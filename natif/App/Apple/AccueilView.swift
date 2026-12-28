@@ -240,29 +240,43 @@ struct TuileElement: View {
     }
 }
 
-/// Une page de texte rédigé, en attendant le lot 5 (le mini-Markdown complet, ses tableaux, ses
-/// images et ses vidéos) : le texte sans balises, le gras gardé.
+/// Un protocole en lecture (lot 5, A2009) : sa tête, puis son texte rendu par `TexteRedigeVue` — titres, listes,
+/// encadrés, tableaux, images, vidéos, liens vers ses documents ; le sommaire dans la barre quand il a des titres.
 struct ProtocoleView: View {
     let protocole: Protocole
     @State private var nouvelleTache: ElementSuivi?
     @State private var exporter = false
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(protocole.titre.isEmpty ? "Sans titre" : protocole.titre).font(.ui(Mesure.tVal, .bold, relativeTo: .largeTitle))
-                HStack(spacing: 8) {
-                    if !protocole.commun.code.isEmpty { Text(protocole.commun.code).monospaced() }
-                    Text(protocole.commun.statut.mot)
-                    if !protocole.commun.valideLe.isEmpty { Text("· \(protocole.commun.valideLe)") }
+        let som = TexteRedigeVue.sommaire(protocole.texte)
+        ScrollViewReader { defile in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(protocole.titre.isEmpty ? "Sans titre" : protocole.titre).font(.ui(Mesure.tVal, .bold, relativeTo: .largeTitle))
+                    HStack(spacing: 8) {
+                        if !protocole.commun.code.isEmpty { Text(protocole.commun.code).monospaced() }
+                        Text(protocole.commun.statut.mot)
+                        if !protocole.commun.valideLe.isEmpty { Text("· \(protocole.commun.valideLe)") }
+                    }
+                    .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
+                    TexteRedigeVue(texte: protocole.texte, images: protocole.commun.images, videos: protocole.videos,
+                                   documents: protocole.commun.documents)
+                        .padding(.top, 8)
                 }
-                .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
-                ForEach(Array(paragraphes.enumerated()), id: \.offset) { _, p in
-                    Text(Markdown.attribue(p)).textSelection(.enabled)
+                .padding()
+                .frame(maxWidth: 738, alignment: .leading)   // la largeur de lecture de la PWA (A1524)
+                .frame(maxWidth: .infinity)
+            }
+            .toolbar {
+                if som.count > 1 {
+                    ToolbarItem(placement: .primaryAction) {
+                        Menu("Sommaire", systemImage: "list.bullet.indent") {
+                            ForEach(som, id: \.ln) { t in
+                                Button((t.niveau == 2 ? "    " : "") + t.texte) { withAnimation { defile.scrollTo("md-\(t.ln)", anchor: .top) } }
+                            }
+                        }
+                    }
                 }
             }
-            .padding()
-            .frame(maxWidth: 738, alignment: .leading)   // la largeur de lecture de la PWA (A1524)
-            .frame(maxWidth: .infinity)
         }
         .navigationTitle(protocole.titre)
         #if !os(macOS)
@@ -278,11 +292,5 @@ struct ProtocoleView: View {
         }
         .sheet(item: $nouvelleTache) { t in FeuilleTache(tache: t, neuve: true) }
         .modifier(ExportAides(ids: [protocole.id], base: Echange.nomDeFichier(protocole.titre), presente: $exporter))
-    }
-
-    private var paragraphes: [String] {
-        protocole.texte.components(separatedBy: "\n\n")
-            .map { TexteRedige.sansBalises($0).trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
     }
 }

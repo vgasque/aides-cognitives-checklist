@@ -152,6 +152,9 @@ public enum MiniMarkdown {
         public var video: Bool
         public var largeur: Int          // 0 : la taille du modèle (A785)
         public var alignement: String    // "", "center", "right" (bloc seulement, A819)
+        public init(legende: String, id: String, ln: Int, video: Bool, largeur: Int, alignement: String) {
+            self.legende = legende; self.id = id; self.ln = ln; self.video = video; self.largeur = largeur; self.alignement = alignement
+        }
     }
     public struct Item: Equatable, Sendable {
         public var texte: String         // ses lignes de continuation séparées par "\n" (A1241)
