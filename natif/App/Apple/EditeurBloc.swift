@@ -1,6 +1,7 @@
 import SwiftUI
 import AidesModele
 import AidesBibliotheque
+import AidesMoteur
 
 // UN BLOC DANS L'ÉDITEUR (lot natif 4) : son titre, ses étapes (ou sa question et ses réponses), sa suite. Une étape
 // s'écrit sur place ; son registre se choisit à gauche (en mots, jamais une couleur seule) ; ses réglages ouvrent la
@@ -30,6 +31,8 @@ struct EditeurBloc: View {
                 }
                 if b.nature == .decision { decision(a, b) } else { etapes(a, b) }
                 if b.nature == .faire { suite(a, b) }
+                // Comme la PWA (A383) : les jalons seulement si le bloc se répète, ou s'ils sont déjà posés.
+                if b.nature != .revue, !b.jalons.isEmpty || Session.dansUneBoucle(blocId, aide: a) { jalons(a, b) }
                 Section {
                     Button("Supprimer ce bloc", role: .destructive) {
                         ed.modifier(nil) { $0.supprimerBloc(blocId) }
@@ -116,6 +119,59 @@ struct EditeurBloc: View {
             } label: { Label("Ajouter une réponse", systemImage: "plus") }
                 .foregroundStyle(Color.Contrat.act)
         } header: { Text("Réponses") } footer: { Text("Une réponse sans libellé n’est pas gardée.") }
+    }
+
+    // MARK: Jalons de boucle
+
+    /// `jalonEditor` : ce que compte le jalon (passages du bloc ou un compteur), le seuil, la phrase mise en avant au seuil,
+    /// et, s'il y a des complications, un renvoi. Trois au plus ; le bouton disparaît au plafond (aucun bouton mort).
+    @ViewBuilder
+    private func jalons(_ a: Aide, _ b: Bloc) -> some View {
+        Section {
+            ForEach(Array(b.jalons.enumerated()), id: \.offset) { i, j in
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Picker("Compte", selection: Binding(get: { j.mesure == .compte ? j.compteur : "" }, set: { v in
+                            ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in
+                                guard bl.jalons.indices.contains(i) else { return }
+                                if v.isEmpty { bl.jalons[i].mesure = .passage; bl.jalons[i].compteur = "" }
+                                else { bl.jalons[i].mesure = .compte; bl.jalons[i].compteur = v }
+                            } }
+                        })) {
+                            Text("Passages du bloc").tag("")
+                            ForEach(a.compteurs) { c in Text(Libelle.parties(c.libelle).nom.isEmpty ? "Compteur" : Libelle.parties(c.libelle).nom).tag(c.id) }
+                        }
+                        .labelsHidden()
+                        Stepper("≥ \(j.n)", value: Binding(get: { j.n }, set: { v in
+                            ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in if bl.jalons.indices.contains(i) { bl.jalons[i].n = max(1, min(99, v)) } } }
+                        }), in: 1...99)
+                        .fixedSize()
+                    }
+                    ChampUneLigne(invite: "ex. 3 CEE sans RACS — envisager une FV réfractaire",
+                                  texte: ed.bloc(blocId, { $0.jalons.indices.contains(i) ? $0.jalons[i].texte : "" }, defaut: "",
+                                                 { bl, v in if bl.jalons.indices.contains(i) { bl.jalons[i].texte = String(uneLigne(v).prefix(140)) } }, cle: "jl\(i):" + blocId))
+                        .accessibilityLabel("Texte du jalon")
+                    if !a.excursions.isEmpty {
+                        Picker("Renvoi", selection: ed.bloc(blocId, { $0.jalons.indices.contains(i) ? $0.jalons[i].renvoi : "" }, defaut: "",
+                                                            { bl, v in if bl.jalons.indices.contains(i) { bl.jalons[i].renvoi = v } })) {
+                            Text("Sans renvoi").tag("")
+                            ForEach(a.excursions, id: \.cible) { x in Text("⚡\u{FE0E} " + (x.libelle.isEmpty ? "Complication" : x.libelle)).tag(x.cible) }
+                        }
+                    }
+                    Text("Si " + a.conditionJalon(j) + (j.texte.isEmpty ? "" : " : " + j.texte))
+                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 2)
+            }
+            .onDelete { idx in ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in bl.jalons.remove(atOffsets: idx) } } }
+            if b.jalons.count < Migration.jalonsMax {
+                Button { ed.modifier(nil) { $0.ajouterJalon(blocId) } } label: { Label("Ajouter un jalon", systemImage: "plus") }
+                    .foregroundStyle(Color.Contrat.act)
+            }
+        } header: { Text("Jalons de boucle") } footer: {
+            Text("Au seuil, la phrase est mise en avant en ambre dans la Conduite. L’app recopie la règle écrite, elle ne déduit rien. Un jalon sans texte n’est pas gardé.")
+        }
     }
 
     // MARK: Suite
@@ -478,6 +534,7 @@ struct VersionsAide: View {
     @Environment(\.dismiss) private var fermer
     let ed: EditeurAide
     @State private var aRestaurer: Bibliotheque.Version?
+    @State private var comparee: String?
 
     var body: some View {
         let V = bibliotheque.versions(de: ed.brouillon.id)
@@ -488,15 +545,20 @@ struct VersionsAide: View {
                     Text("Aucune version précédente conservée.").foregroundStyle(Color.Contrat.ink2)
                 }
                 ForEach(V) { v in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(Date(timeIntervalSince1970: v.date / 1000).formatted(date: .abbreviated, time: .shortened))
-                                .font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
-                            let o = v.origineTexte(partagee: partagee)
-                            if !o.isEmpty { Text(o).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2) }
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(Date(timeIntervalSince1970: v.date / 1000).formatted(date: .abbreviated, time: .shortened))
+                                    .font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
+                                let o = v.origineTexte(partagee: partagee)
+                                if !o.isEmpty { Text(o).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2) }
+                            }
+                            Spacer()
+                            Button(comparee == v.id ? "Masquer" : "Comparer") { comparee = comparee == v.id ? nil : v.id }
+                                .buttonStyle(.pwaContour).controlSize(.small)
+                            Button("Restaurer") { aRestaurer = v }.buttonStyle(.pwaContour).controlSize(.small)
                         }
-                        Spacer()
-                        Button("Restaurer") { aRestaurer = v }.buttonStyle(.pwaContour).controlSize(.small)
+                        if comparee == v.id { ComparaisonVersion(actuelle: ed.brouillon, ancienne: v.lue) }
                     }
                 }
                 Section {} footer: {
@@ -520,5 +582,42 @@ struct VersionsAide: View {
                 Button("Annuler", role: .cancel) {}
             } message: { Text("La version actuelle sera remplacée, et gardée à son tour.") }
         }
+    }
+}
+
+/// `diffFiches` : ce que RESTAURER cette version changerait par rapport à l'aide actuelle, en lignes « + » et « − ».
+struct ComparaisonVersion: View {
+    let actuelle: Aide
+    let ancienne: Aide?
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let ancienne {
+                let d = actuelle.comparer(avec: ancienne)
+                if d.retablirait.isEmpty && d.supprimerait.isEmpty {
+                    Text("Aucune différence de contenu (les images ne sont pas comparées).")
+                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                } else {
+                    if !d.retablirait.isEmpty {
+                        Text("Restaurer rétablirait :").font(.ui(Mesure.tMeta, .bold)).foregroundStyle(Color.Contrat.ink)
+                        ForEach(d.retablirait, id: \.self) { l in
+                            Text("+ " + l).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.act).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    if !d.supprimerait.isEmpty {
+                        Text("Restaurer supprimerait :").font(.ui(Mesure.tMeta, .bold)).foregroundStyle(Color.Contrat.ink)
+                        ForEach(d.supprimerait, id: \.self) { l in
+                            Text("− " + l).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    Text("Images non comparées. La version actuelle est sauvegardée avant toute restauration.")
+                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                }
+            } else {
+                Text("Version illisible.").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.crit)
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r1))
     }
 }

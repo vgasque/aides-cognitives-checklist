@@ -309,3 +309,17 @@ public enum Libelle {
         return ws.joined(separator: " ")
     }
 }
+
+extension Aide {
+    /// `jalonCondLbl` : la condition d'un jalon en mots — « Chocs délivrés ≥ 3 » (le nom sans l'unité, A1225), ou
+    /// « à partir du 2ᵉ passage ».
+    public func conditionJalon(_ j: Jalon) -> String {
+        if j.mesure == .compte {
+            let c = compteurs.first { $0.id == j.compteur }
+            let nom = c.map { Libelle.parties($0.libelle).nom } ?? ""
+            return (nom.isEmpty ? "compteur" : nom) + " ≥ \(j.n)"
+        }
+        return "à partir du " + (j.n == 1 ? "1ᵉʳ" : "\(j.n)ᵉ") + " passage"
+    }
+
+}

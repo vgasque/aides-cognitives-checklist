@@ -338,6 +338,12 @@ public final class Bibliotheque {
         public var origine: Origine?
         public var donnees: JSON
         /// `versOrigine` : d'où vient la ligne, en mots ; rien quand on ne le sait pas (on n'invente pas une origine).
+        /// La version relue par `migrate` (règle 5), pour « Comparer » ; nil si illisible.
+        public var lue: Aide? {
+            guard var d = donnees.objet else { return nil }
+            d["id"] = .string(aide)
+            return Migration.aide(.object(d))
+        }
         public func origineTexte(partagee: Bool) -> String {
             switch origine {
             case .edition: "avant modification"

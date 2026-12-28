@@ -439,6 +439,14 @@ extension Aide {
         blocs.insert(b, at: Swift.max(0, Swift.min(to, blocs.count)))
     }
 
+    /// `[data-jladd]` : un jalon neuf (« passages ≥ 2 », texte à écrire), trois au plus par bloc (`jalonsMax`).
+    @discardableResult
+    public mutating func ajouterJalon(_ bloc: String) -> Bool {
+        guard let b = index(du: bloc), blocs[b].jalons.count < Migration.jalonsMax else { return false }
+        blocs[b].jalons.append(Jalon())
+        return true
+    }
+
     public mutating func modifierBloc(_ id: String, _ geste: (inout Bloc) -> Void) {
         guard let k = index(du: id) else { return }
         geste(&blocs[k])
@@ -596,5 +604,48 @@ extension Compteur {
     /// Un compteur AD HOC de la session (« ＋ Compteur ») : pas de 1, départ à 0.
     public init(adHoc id: String, libelle: String) {
         self.init(id: id, libelle: libelle, pas: 1, depart: 0, relance: "")
+    }
+}
+
+// MARK: - Comparer une version (`flattenFiche`, `diffFicheLines`)
+
+extension Aide {
+    /// `flattenFiche` : l'aide aplatie en lignes « Section · contenu » — le diff de versions devient une comparaison
+    /// d'ensembles (ajouté / retiré), suffisante pour juger avant de restaurer. Les images ne sont pas comparées.
+    public func aplatie() -> [String] {
+        var L: [String] = []
+        func add(_ sec: String, _ v: String) {
+            let t = v.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !t.isEmpty { L.append(sec + " · " + t) }
+        }
+        add("Titre", commun.titre)
+        add("Validation", commun.valideLe)
+        add("À revérifier", commun.revoirTousLes != 24 && commun.revoirTousLes > 0 ? "tous les \(commun.revoirTousLes) mois" : "")
+        add("Contexte", local)
+        add("État", commun.statut == .brouillon ? "brouillon" : "validée")
+        for (l, lbl) in [(Liste.criteres, "Confirmation"), (.surveiller, "À vérifier"), (.nePasOublier, "Ne pas oublier"),
+                         (.differentiels, "Différentiels"), (.reperes, "Posologie")] {
+            for it in items(de: l) { add(lbl, Etape.texte(it)) }
+        }
+        for s in commun.sources { add("Références", s) }
+        for b in blocs {
+            let t = b.titre.isEmpty ? (b.nature == .decision ? "Décision" : "Étapes") : b.titre
+            if b.nature == .decision {
+                add("Bloc « \(t) »", b.question ?? "")
+                for o in b.options ?? [] { add("Bloc « \(t) » — option", o.libelle) }
+            } else {
+                for it in self.items(du: b) { add("Bloc « \(t) »", Etape.texte(it)) }
+            }
+        }
+        for m in minuteurs { add("Minuteur", m.libelle + (m.nature == .cycle ? " (\(m.secondes)\u{00a0}s)" : " (chrono)")) }
+        for c in compteurs { add("Compteur", c.libelle) }
+        return L
+    }
+
+    /// `diffFicheLines` : ce que RESTAURER `ancienne` changerait par rapport à `self` — rétablirait / supprimerait.
+    public func comparer(avec ancienne: Aide) -> (retablirait: [String], supprimerait: [String]) {
+        let a = aplatie(), b = ancienne.aplatie()
+        let sa = Set(a), sb = Set(b)
+        return (b.filter { !sa.contains($0) }, a.filter { !sb.contains($0) })
     }
 }
