@@ -188,6 +188,23 @@ final class EssaisTests: XCTestCase {
         try constater("son compte rendu se relit, avec son nom") { self.present("Durée totale") && self.present("Essai nommé") }
     }
 
+    /// Le partage de session (A2015), sans compte et sans serveur : rejoindre dit ce qui est enregistré avant tout envoi ;
+    /// partager demande d'abord un compte. Ce qui parle au serveur est essayé par le noyau (RelaisTests).
+    func testPartageSansCompte() throws {
+        try aller("Moi")
+        try toucher("Rejoindre une session")
+        try constater("l'écran d'entrée dit ce qui est enregistré, avant tout envoi") {
+            self.present("Ce qui est enregistré, et par qui") && self.present("Rejoindre la session")
+        }
+        try toucher("Annuler", exact: true)
+        try demarrer(Aide.acr)
+        try toucher("Plus", exact: true)
+        try entree("Partager la session")
+        try constater("sans compte, la feuille dit d'abord de se connecter") { self.present("Connectez-vous") }
+        try toucher("Terminé", exact: true)
+        try constater("la session continue") { self.enSession }
+    }
+
     /// Quitter l'écran puis tuer l'app : la session et ses coches reviennent.
     func testLaSessionSurvitALaFermeture() throws {
         try demarrer(Aide.acr)

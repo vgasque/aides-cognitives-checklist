@@ -32,6 +32,17 @@ EXEMPTS = {
     'Image d’un fichier…': "ouvre le panneau de fichiers du système, hors de l'app",
     'Vidéo…': "ouvre le panneau de fichiers du système ; la vidéo jointe est essayée par le noyau (ProtocoleEditionTests)",
     'Une image…': "ouvre la photothèque du système ; la réduction de l'image est essayée par le noyau (AnnotationsTests)",
+    'Partager': "compte connecté et serveur réels ; l'ouverture d'un partage est essayée par le noyau (RelaisTests)",
+    'Préparation…': "pendant l'ouverture d'un partage, qui parle au serveur",
+    'Les invités peuvent tout faire': "compte connecté seulement ; le rôle des invités est essayé par le noyau (PartageTests)",
+    'Inviter quelqu’un d’autre': "partage ouvert, serveur réel ; `share_admit` est porté par le noyau (Relais)",
+    'Arrêter le partage…': "partage ouvert, serveur réel ; la fin est essayée par le noyau (RelaisTests)",
+    'Arrêter le partage': "confirmation de la fin d'un partage ouvert",
+    'Partage en cours…': "le même menu que « Partager la session… », essayé, une fois le partage ouvert",
+    'Rejoindre la session': "envoie le code à un vrai serveur ; la jointure est essayée par le noyau (RelaisTests)",
+    'Connexion…': "pendant la jointure, qui parle au serveur",
+    'Quitter le partage': "écran d'un invité, après une jointure réelle ; le départ est essayé par le noyau (RelaisTests)",
+    'Retirer l’accès': "partage ouvert avec un invité réel ; la RLS ne permet que `revoked_at`",
 }
 
 

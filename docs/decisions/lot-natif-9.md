@@ -1,4 +1,4 @@
-# Lot natif 9 — Le partage de session (A2014)
+# Lot natif 9 — Le partage de session (A2014-A2015)
 
 ## A2014 — Le noyau du partage, porté et comparé à la PWA
 
@@ -20,15 +20,32 @@
 4. **Les identifiants fautifs sont remplacés, jamais recopiés** (`safeId`) ; vérifié par propriété, aucun vecteur ne
    pouvant figer le hasard.
 
-5. **Le client du relais** (`Relais.swift`, `AidesCompte`) parle les fonctions `share_*` comme `Share` dans la PWA :
+## A2015 — Le relais, branché sur la session, et ses écrans
+
+1. **Le client du relais** (`Relais.swift`, `AidesCompte`) parle les fonctions `share_*` comme `Share` dans la PWA :
    la fiche part par la liste blanche du serveur (`SHARE_KEEP`, images de bloc retirées des deux côtés) ; la file pousse
    d'abord, tire ensuite ; un geste part avec l'heure du GESTE, sur l'horloge du serveur mesurée à la Cristian (médiane
    des allers-retours sous 400 ms) ; le curseur rejoint la borne haute sauf lot tronqué ; le miroir se vérifie au COMPTE
    et à l'EMPREINTE du flux (SHA-256 maison, `Hachage`, CryptoKit n'existant pas sous Linux), et un miroir faux se refait
    de zéro ; un geste refusé à l'invité le déclare faux plutôt que muet ; hors ligne, la file attend (amputée dès
-   l'entrée), rien ne se perd. Le rôle est choisi parmi neuf intitulés, borné à 24 caractères. Éprouvé contre un faux
-   relais qui tient les garanties du schéma (`RelaisTests`).
+   l'entrée), rien ne se perd. Éprouvé contre un faux relais qui tient les garanties du schéma (`RelaisTests`).
+2. **Un tour** (`Relais.tour`) : ce que la session a changé part par différence, le fil revient, puis il s'applique —
+   chez l'hôte, les gestes des AUTRES seulement (les siens reviennent aussi ; appliqués, un geste fait pendant
+   l'aller-retour serait défait par son propre écho) ; chez l'invité, l'état plié entier, et seulement quand le miroir
+   est juste. La base d'émission est l'état d'après application : rien de reçu ne repart. La session de l'hôte finie,
+   le partage finit. Une boucle à part (`PartageApp.boucle`) enchaîne les tours au rythme de la PWA (2 s, 5 s au calme
+   pendant une crise, 15 s en arrière-plan, recul exponentiel jusqu'à 30 s) : aucun écran n'attend le réseau (règle 15).
+3. **L'hôte** : « Partager la session… » dans le menu ⋯ (jamais en exercice), une feuille qui demande d'abord un
+   compte, puis qui peut tout faire (« Les invités peuvent tout faire », sinon ils cochent, constatent, notent l'heure
+   et comptent), puis le code en Plex à dicter, son échéance, « Envoyer le code… », les participants (« Retirer
+   l'accès » en balayage), « Inviter quelqu'un d'autre », « Arrêter le partage… ». Dans la tête de session, UN MOT :
+   « Partagé · n », « Connexion perdue », « Partage terminé ».
+4. **L'invité** : Moi › « Rejoindre une session » — le code, le rôle choisi parmi les neuf intitulés de la PWA (jamais
+   un champ), ce qui est enregistré et par qui, dit AVANT tout envoi (la notice de `#joinScreen`, reprise). La session
+   suivie vit dans une bibliothèque À PART, jetable, effacée au départ : rien de la session d'un autre n'entre dans la
+   sienne. Son menu ⋯ dit « Quitter le partage » au lieu de « Terminer la session ». La fiche reçue passe par la
+   migration (règle 5).
 
-**Pas encore.** L'écran
-d'appariement et d'entrée de l'invité, le quai d'état ; le partage SANS serveur (le direct WebRTC demanderait une
+**Pas encore.** Le QR du code (et sa lecture par l'appareil photo), le lien `#j=` ouvert par l'app, les alarmes des
+minuteurs chez l'invité (l'hôte sonne), la passation de la main ; le partage SANS serveur (le direct WebRTC demanderait une
 dépendance, à décider par l'auteur ; le QR optique passerait par Vision).

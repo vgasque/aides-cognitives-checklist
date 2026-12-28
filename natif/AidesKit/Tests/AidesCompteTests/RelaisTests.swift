@@ -191,3 +191,42 @@ final class FauxRelais: Transport, @unchecked Sendable {
         #expect(srv.statut == "ended" && hote.mode == .off)
     }
 }
+
+@Suite("Partage · le tour branché sur la bibliothèque") @MainActor struct RelaisTourTests {
+    @Test func unInviteCocheEtLHoteLeVoit() async throws {
+        let srv = FauxRelais()
+        let bh = Bibliotheque(dossier: dossierNeuf()), bi = Bibliotheque(dossier: dossierNeuf())
+        let acr = try #require(bh.aides.first { $0.commun.code == "ACR" })
+        _ = bh.demarrer(acr)
+        let hote = Relais(compte: Compte(transport: srv, coffre: CoffreMemoire()))
+        let invite = Relais(compte: Compte(transport: srv, coffre: CoffreMemoire()))
+        try await hote.heberger(session: bh.session(pour: acr)!, aide: acr.json)
+        try await invite.rejoindre(code: hote.code!, role: "Infirmier·e")
+        // L'invité monte le miroir dans SA bibliothèque (l'aide reçue, passée par la migration).
+        let recue = Migration.aide(try #require(invite.fiche))
+        bi.enregistrer(recue); _ = bi.demarrer(recue)
+
+        bh.modifier(acr) { _ = $0.basculer(0, aide: acr, t: .now) }
+        await hote.tour(bh)
+        await invite.tour(bi)
+        #expect(bi.session(pour: recue)?.coches == bh.session(pour: acr)?.coches)
+
+        // L'invité coche la 2ᵉ étape : elle arrive chez l'hôte, et rien ne revient en écho.
+        bi.modifier(recue) { _ = $0.basculer(1, aide: recue, t: .now) }
+        let avant = srv.evs.count
+        await invite.tour(bi)
+        await hote.tour(bh)
+        #expect(bh.session(pour: acr)?.coches == bi.session(pour: recue)?.coches)
+        #expect(bh.session(pour: acr)!.coches.count == 2)
+        await hote.tour(bh)
+        await invite.tour(bi)
+        #expect(srv.evs.count == avant + 1, "un seul geste, aucun écho")
+
+        // La session de l'hôte se termine : le partage aussi.
+        bh.terminer(acr)
+        await hote.tour(bh)
+        #expect(hote.mode == .off && srv.statut == "ended")
+        await invite.tour(bi)
+        #expect(invite.statut == "ended")
+    }
+}

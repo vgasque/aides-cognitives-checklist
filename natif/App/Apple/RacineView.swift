@@ -10,6 +10,7 @@ struct RacineView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @State private var onglet: Onglet = .accueil
     @State private var reprendre: String?
+    @Environment(PartageApp.self) private var partage
 
     enum Onglet: Hashable { case accueil, bibliotheque, suivi, moi }
 
@@ -34,6 +35,16 @@ struct RacineView: View {
         }
         .tabViewStyle(.sidebarAdaptable)
         }
+        // L'invité d'un partage (A2015) : la session suivie prend l'écran, dans sa bibliothèque jetable.
+        #if os(iOS)
+        .fullScreenCover(isPresented: Binding(get: { partage.invitee != nil }, set: { if !$0 { Task { await partage.quitter() } } })) {
+            if let b = partage.invitee { SessionInviteeView(bibliotheque: b).minimumScaleFactor(0.6) }
+        }
+        #else
+        .sheet(isPresented: Binding(get: { partage.invitee != nil }, set: { if !$0 { Task { await partage.quitter() } } })) {
+            if let b = partage.invitee { SessionInviteeView(bibliotheque: b).frame(minWidth: 720, minHeight: 640).minimumScaleFactor(0.6) }
+        }
+        #endif
         // RÈGLE COMMUNE, en grand texte : un mot plus large que sa place RÉTRÉCIT (jusqu'à 60 %) au lieu de se couper au
         // hasard (« Accuei / l », « Sélecti / onner »). `minimumScaleFactor` descend par l'environnement : il vaut pour
         // tout texte de l'app, et ne joue que quand un mot ne tient pas — un texte qui passe à la ligne ne change pas.

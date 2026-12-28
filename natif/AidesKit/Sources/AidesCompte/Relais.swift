@@ -32,8 +32,8 @@ public final class Relais {
     }
 
     /// Les neuf intitulés de rôle (le seul texte saisi qui voyage : un CHOIX, jamais un champ libre — règle 15).
-    public static let roles = ["Infirmier·e", "Médecin", "IADE", "Interne", "Ambulancier·e", "Aide-soignant·e",
-                               "Sage-femme", "Étudiant·e", "Autre soignant·e"]
+    public static let roles = ["Médecin", "Interne", "IADE", "IDE", "Ambulancier", "Sage-femme", "Aide-soignant(e)",
+                               "Étudiant(e)", "Renfort"]
 
     public private(set) var mode: Mode = .off
     /// `active`, `revoked`, `detached`, `expired`, `ended`, ou `off`.
@@ -52,6 +52,8 @@ public final class Relais {
     public private(set) var dernierOk: Double = 0
     /// Qui a pris le code (pour le DIRE, jamais pour l'accès) : le code est mort dès que quelqu'un entre.
     public private(set) var codePrisPar: String?
+    /// L'aide de la session partagée (chez l'hôte : la sienne ; chez l'invité : celle de la fiche reçue).
+    public private(set) var aideId: String?
 
     @ObservationIgnored public var curseur = 0
     @ObservationIgnored public private(set) var seq = 0
@@ -135,7 +137,7 @@ public final class Relais {
         } catch { throw Refus.raison("reseau") }
         guard let r, r["ok"].booleen == true else { throw Refus.raison(r?["err"].chaine ?? "refused") }
         mesurer(t0, r["server_time"])
-        mode = .hote; statut = "active"; role = "lead"; partage = id; secret = nil
+        mode = .hote; statut = "active"; role = "lead"; partage = id; secret = nil; aideId = session.aideId; base = nil
         code = r["code"].chaine; codeJusqua = Partage.heure(r["join_open_until"]); expire = Partage.heure(r["expires_at"])
         codePrisPar = nil; curseur = 0; seq = 0; nEvenements = 0; appliques = 0; ids = []; file = []; participants = []
         dernierOk = horloge(); derniereActivite = horloge()
@@ -178,7 +180,7 @@ public final class Relais {
         guard let r, r["ok"].booleen == true, let s = r["share"].chaine, let sec = r["secret"].chaine else { throw Refus.raison(r?["err"].chaine ?? "refused") }
         mesurer(t0, r["server_time"])
         mode = .invite; statut = "active"; partage = s; secret = sec; moi = r["me"].chaine; role = r["role"].chaine
-        fiche = r["fiche"]; expire = Partage.heure(r["expires_at"])
+        fiche = r["fiche"]; expire = Partage.heure(r["expires_at"]); aideId = r["fiche"]["id"].chaine; base = nil
         pli = PliPartage(); curseur = 0; seq = 0; nEvenements = 0; appliques = 0; ids = []; file = []
         dernierOk = horloge(); derniereActivite = horloge()
     }
@@ -202,7 +204,7 @@ public final class Relais {
     }
 
     public func arreter() {
-        mode = .off; statut = "off"; partage = nil; secret = nil; code = nil; pli = nil; fiche = nil; participants = []
+        mode = .off; statut = "off"; partage = nil; secret = nil; code = nil; pli = nil; fiche = nil; participants = []; aideId = nil; base = nil
         file = []; ids = []; curseur = 0
     }
 
@@ -252,12 +254,14 @@ public final class Relais {
     /// Le cycle doit-il continuer ? (un statut terminal est une décision, pas une panne : on cesse de sonder.)
     public var vivant: Bool { mode != .off && (statut == "active" || (statut == "detached" && !file.isEmpty)) }
 
-    public func cycle() async {
-        guard mode != .off, !enVol, let partage else { return }
+    @discardableResult
+    public func cycle() async -> [Partage.EvenementFil] {
+        guard mode != .off, !enVol, let partage else { return [] }
         enVol = true
         defer { enVol = false }
         let t0 = horloge()
         let s: JSON = secret.map { .string($0) } ?? .null
+        var recus: [Partage.EvenementFil] = []
         do {
             if !file.isEmpty {
                 let lot = Array(file.prefix(Self.lotMax))
@@ -268,7 +272,7 @@ public final class Relais {
             }
             let p = try await compte.rpc("share_pull", ["p_secret": s, "p_share": .string(partage), "p_since": .number(Double(curseur))])
             mesurer(t0, p?["server_time"])
-            guard let p, p["ok"].booleen == true else { echecs += 1; return }
+            guard let p, p["ok"].booleen == true else { echecs += 1; return [] }
             echecs = 0; dernierOk = horloge()
             if let st = p["status"].chaine { statut = st }
             if let r = p["role"].chaine { role = r }
@@ -290,6 +294,7 @@ public final class Relais {
                 let fil = ev.map(\.2).filter { $0.genre != "sig" }
                 if mode == .invite { pli = Partage.plier(fil, base: pli ?? PliPartage()) }
                 surEvenements(fil)
+                recus = fil
             }
             // Avancer jusqu'à la borne haute du serveur, sauf lot tronqué : sinon le curseur reste sur un TROU (les
             // numéros sont alloués à tout le lot poussé, seuls les gestes autorisés sont insérés).
@@ -302,6 +307,33 @@ public final class Relais {
         } catch {
             echecs += 1
         }
+        return recus
+    }
+
+    /// Le miroir est-il à jour et juste ? (un invité n'applique jamais un pli à moitié refait.)
+    public var juste: Bool { !resync && curseur >= seq }
+
+    /// UN TOUR du partage, branché sur la bibliothèque : ce que la session a changé part (par différence), le fil
+    /// revient, puis il est appliqué — chez l'hôte, les gestes des AUTRES seulement (les siens reviennent aussi, et un
+    /// geste fait pendant l'aller-retour serait défait par son propre écho) ; chez l'invité, l'état plié tout entier.
+    /// La base d'émission est l'état d'après application : ce qu'on vient de recevoir ne repart jamais (pas d'écho).
+    /// La session de l'hôte a pris fin : le partage aussi.
+    public func tour(_ b: Bibliotheque) async {
+        guard mode != .off else { return }
+        guard let aideId, let aide = b.aideEnSession(aideId), let s = b.session(pour: aide) else {
+            if mode == .hote { await terminer() } else { arreter() }
+            return
+        }
+        if statut == "active" && (mode == .hote || base != nil) { emettre(session: s) }
+        let ev = await cycle()
+        guard let aide2 = b.aideEnSession(aideId) else { return }
+        if mode == .hote {
+            let autres = ev.filter { $0.acteur != moi }
+            if !autres.isEmpty { b.modifier(aide2) { s in s.appliquer(Partage.plier(autres, base: PliPartage(session: s))) } }
+        } else if let pli, juste, !ev.isEmpty || base == nil {
+            b.modifier(aide2) { $0.appliquer(pli) }
+        }
+        if let s2 = b.session(pour: aide2) { base = PliPartage(session: s2) }
     }
 
     /// Reprise TOTALE : on ne rattrape pas un miroir dont on sait qu'il est faux, on le refait. Un lien mort ne se

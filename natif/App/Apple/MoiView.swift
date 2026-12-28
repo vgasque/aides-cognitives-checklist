@@ -12,6 +12,7 @@ struct MoiView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(Compte.self) private var compte
     @Environment(Synchronisation.self) private var synchro
+    @State private var rejoindre = false
 
     var body: some View {
         NavigationStack {
@@ -32,6 +33,12 @@ struct MoiView: View {
                     }
                     .buttonStyle(.plain)
                     .carte()
+                    // Le partage de session (A2015) : suivre la session d'un collègue avec le code qu'il montre.
+                    Button { rejoindre = true } label: {
+                        RangeeListe(titre: "Rejoindre une session", icone: "person.2")
+                    }
+                    .buttonStyle(.plain)
+                    .carte()
                     Text("v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                         .frame(maxWidth: .infinity)
@@ -45,6 +52,7 @@ struct MoiView: View {
             #if os(iOS)
             .toolbar(.hidden, for: .navigationBar)
             #endif
+            .sheet(isPresented: $rejoindre) { RejoindreFeuille() }
         }
     }
 }

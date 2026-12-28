@@ -17,6 +17,9 @@ struct SessionView: View {
     @Environment(\.scenePhase) private var phase
     @Environment(Horloge.self) private var horloge
     @Environment(\.essai) private var essai
+    @Environment(\.partageInvite) private var invite
+    @Environment(PartageApp.self) private var partage
+    @State private var partager = false
     let aideId: String
     /// L'exercice guidé (A467) : lancé depuis l'écran d'entrée.
     var guide = false
@@ -200,6 +203,7 @@ struct SessionView: View {
             .fullScreenCover(isPresented: $conduite) { conduiteVue }
             .fullScreenCover(isPresented: $toutVoir) { ToutVoirView(aideId: aideId) }
             #else
+            .sheet(isPresented: $partager) { PartageFeuille(aide: aide, session: s) }
             .sheet(isPresented: $toutVoir) { ToutVoirView(aideId: aideId).frame(minWidth: 760, minHeight: 680) }
             .sheet(isPresented: $conduite) { conduiteVue.frame(minWidth: 760, minHeight: 680) }
             #endif
@@ -261,11 +265,15 @@ struct SessionView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Accueil")
-            (Text(aide.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline)).foregroundStyle(Color.Contrat.ink)
-             + Text(aide.commun.discriminant.isEmpty ? "" : " · " + aide.commun.discriminant)
-                .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2))
-                .lineLimit(2)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                (Text(aide.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline)).foregroundStyle(Color.Contrat.ink)
+                 + Text(aide.commun.discriminant.isEmpty ? "" : " · " + aide.commun.discriminant)
+                    .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2))
+                    .lineLimit(2)
+                // Règle 15 : le réseau ne change, chez l'hôte, qu'un mot ici.
+                EtatPartage(aideId: aide.id)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             menuPlus(aide, s)
         }
         .foregroundStyle(Color.Contrat.ink)
@@ -290,8 +298,18 @@ struct SessionView: View {
             Toggle("Garder l’écran allumé", systemImage: "sun.max", isOn: $ecranAllume)
                 .onChange(of: ecranAllume) { _, v in garderEcran(v) }
             #endif
+            if !invite && !s.exercice {
+                Button(partage.relais.aideId == aide.id ? "Partage en cours…" : "Partager la session…",
+                       systemImage: "person.2.wave.2") { partager = true }
+            }
             Divider()
-            Button("Terminer la session…", systemImage: "stop.fill", role: .destructive) { confirmerFin = true }
+            if invite {
+                Button("Quitter le partage", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                    Task { await partage.quitter() }
+                }
+            } else {
+                Button("Terminer la session…", systemImage: "stop.fill", role: .destructive) { confirmerFin = true }
+            }
         } label: {
             Image(systemName: "ellipsis").font(.system(size: 17, weight: .bold))
                 .frame(width: 40, height: 40)

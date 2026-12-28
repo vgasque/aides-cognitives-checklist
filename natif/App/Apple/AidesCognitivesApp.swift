@@ -8,6 +8,7 @@ struct AidesCognitivesApp: App {
     @State private var horloge = Horloge()
     @State private var compte: Compte
     @State private var synchro: Synchronisation
+    @State private var partage: PartageApp
     @Environment(\.scenePhase) private var phase
 
     /// Direction A (A1535) : les polices de la PWA, chargées avant le premier écran.
@@ -20,6 +21,7 @@ struct AidesCognitivesApp: App {
         _bibliotheque = State(initialValue: b)
         _compte = State(initialValue: c)
         _synchro = State(initialValue: Synchronisation(compte: c, bibliotheque: b))
+        _partage = State(initialValue: PartageApp(compte: c))
     }
 
     /// La synchro passe au lancement, au retour au premier plan, puis toutes les minutes — jamais pendant une session
@@ -50,6 +52,7 @@ struct AidesCognitivesApp: App {
                 .environment(horloge)
                 .environment(compte)
                 .environment(synchro)
+                .environment(partage)
                 .tint(Color.Contrat.act)
                 // Direction A : tout texte sans police dite est en Manrope (le corps des rangées, des listes, des menus
                 // de l'app) — sans ceci, ce qui n'avait pas de `.font(.ui…)` restait en SF.
@@ -62,6 +65,8 @@ struct AidesCognitivesApp: App {
                         try? await Task.sleep(for: .seconds(60))
                     }
                 }
+                // Le partage de session (A2015) : sa boucle vit tant que le partage vit, hors de tout écran.
+                .task(id: partage.relais.partage) { await partage.boucle(bibliotheque) { phase != .active } }
                 .onChange(of: compte.session?.utilisateur) { _, _ in basculer() }
                 .onChange(of: bibliotheque.sessions.isEmpty) { _, vide in
                     guard vide else { return }
