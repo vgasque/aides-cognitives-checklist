@@ -1,0 +1,407 @@
+[
+ {
+  "d": {
+   "id": "s1",
+   "ficheId": "f1",
+   "ficheTitle": "ACR",
+   "aidRev": 1766890000000,
+   "name": "Box 3",
+   "savedAt": 1798427400000,
+   "startedAt": 1798426800000,
+   "live": false,
+   "checked": {
+    "1:b1:0": true,
+    "1:b1:1": true,
+    "2:b2:0": false,
+    "mauvaise": true,
+    "1:b1:99999": true
+   },
+   "verified": {
+    "1:b1:0": {
+     "a": null,
+     "t": 1798426810000
+    }
+   },
+   "vgaps": {
+    "1:b1:1": {
+     "t": 1798426811000
+    }
+   },
+   "stepTexts": {
+    "1:b1:0": {
+     "b": "Bilan",
+     "s": "Appeler à l’aide"
+    }
+   },
+   "cxBack": {
+    "3": {
+     "id": "b2",
+     "t": 1798426890000
+    },
+    "9": {
+     "id": "b1",
+     "t": 0
+    },
+    "x": {
+     "id": "b1"
+    }
+   },
+   "exercise": false,
+   "nav": [
+    "b1",
+    "b2",
+    "cx1"
+   ],
+   "navSeq": [
+    1,
+    2,
+    3
+   ],
+   "parc": [],
+   "counters": {
+    "cAdre": 3,
+    "toString": 4,
+    "a b": 1,
+    "cChoc": "2"
+   },
+   "timers": {
+    "tRcp": {
+     "elapsedMs": 125000,
+     "cycles": 2,
+     "running": false,
+     "stoppedAt": 1798427390000,
+     "firstAt": 1798426805000
+    }
+   },
+   "extraTimers": [
+    {
+     "id": "tx",
+     "label": "3 min",
+     "seconds": 180,
+     "autoloop": false
+    },
+    "x"
+   ],
+   "extraCounters": [
+    {
+     "id": "nx",
+     "label": "Remplissage"
+    }
+   ],
+   "linkArm": {},
+   "events": [
+    {
+     "id": "e1",
+     "t": 1798426820000,
+     "label": "",
+     "ref": {
+      "type": "counter",
+      "id": "cAdre",
+      "v": 1
+     },
+     "ck": "2:b2:0"
+    },
+    {
+     "id": "e2",
+     "t": 1798426830000,
+     "label": "Intubé",
+     "ref": null
+    },
+    {
+     "id": "e3",
+     "t": 1798426840000,
+     "label": "",
+     "ref": {
+      "type": "timer",
+      "id": "tRcp",
+      "h": 1
+     },
+     "voidAt": 1798426845000
+    },
+    {
+     "id": "e4",
+     "t": 1798426850000,
+     "label": "Renommé",
+     "ref": {
+      "type": "step",
+      "b": "b1",
+      "i": 2
+     }
+    },
+    {
+     "id": "e5",
+     "t": 1798426855000,
+     "label": "",
+     "ref": {
+      "type": "bizarre"
+     }
+    },
+    {
+     "id": "e6",
+     "t": 0,
+     "label": "sans heure"
+    },
+    {
+     "id": "e7",
+     "t": 1798426870000,
+     "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    null
+   ],
+   "natif": {
+    "rep": [
+     {
+      "id": "e9",
+      "t": 1798426860000,
+      "k": "d",
+      "b": "b2",
+      "o": 1,
+      "bloc": "b2"
+     },
+     {
+      "id": "e10",
+      "t": 1798426890000,
+      "k": "c",
+      "c": "cx1",
+      "bloc": "b3"
+     }
+    ],
+    "fin": true
+   }
+  },
+  "r": {
+   "id": "s1",
+   "ficheId": "f1",
+   "ficheTitle": "ACR",
+   "aidRev": 1766890000000,
+   "name": "Box 3",
+   "savedAt": 1798427400000,
+   "startedAt": 1798426800000,
+   "live": false,
+   "checked": {
+    "1:b1:0": true,
+    "1:b1:1": true,
+    "2:b2:0": false
+   },
+   "verified": {},
+   "vgaps": {},
+   "stepTexts": {
+    "1:b1:0": {
+     "b": "Bilan",
+     "s": "Appeler à l’aide"
+    }
+   },
+   "cxBack": {
+    "3": {
+     "id": "b2",
+     "t": 1798426890000
+    },
+    "9": {
+     "id": "b1",
+     "t": 0
+    }
+   },
+   "exercise": false,
+   "nav": [
+    "b1",
+    "b2",
+    "cx1"
+   ],
+   "navSeq": [
+    1,
+    2,
+    3
+   ],
+   "parc": [],
+   "counters": {
+    "cAdre": 3,
+    "cChoc": 2
+   },
+   "timers": {
+    "tRcp": {
+     "elapsedMs": 125000,
+     "cycles": 2,
+     "running": false,
+     "stoppedAt": 1798427390000,
+     "firstAt": 1798426805000
+    }
+   },
+   "extraTimers": [
+    {
+     "id": "tx",
+     "label": "3 min",
+     "seconds": 180,
+     "autoloop": false
+    },
+    {
+     "id": "tmy7v13tnf4r74a18",
+     "label": "",
+     "seconds": 0,
+     "autoloop": false
+    }
+   ],
+   "extraCounters": [
+    {
+     "id": "nx",
+     "label": "Remplissage"
+    }
+   ],
+   "linkArm": {},
+   "events": [
+    {
+     "id": "e1",
+     "t": 1798426820000,
+     "label": "",
+     "ref": {
+      "type": "counter",
+      "id": "cAdre",
+      "v": 1
+     },
+     "ck": "2:b2:0"
+    },
+    {
+     "id": "e2",
+     "t": 1798426830000,
+     "label": "Intubé"
+    },
+    {
+     "id": "e3",
+     "t": 1798426840000,
+     "label": "",
+     "ref": {
+      "type": "timer",
+      "id": "tRcp",
+      "h": 1
+     },
+     "voidAt": 1798426845000
+    },
+    {
+     "id": "e4",
+     "t": 1798426850000,
+     "label": "Renommé",
+     "ref": {
+      "type": "step",
+      "b": "b1",
+      "i": 2
+     }
+    },
+    {
+     "id": "e5",
+     "t": 1798426855000,
+     "label": ""
+    },
+    {
+     "id": "e6",
+     "t": 0,
+     "label": "sans heure"
+    },
+    {
+     "id": "e7",
+     "t": 1798426870000,
+     "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+   ],
+   "natif": {
+    "rep": [
+     {
+      "id": "e9",
+      "t": 1798426860000,
+      "k": "d",
+      "b": "b2",
+      "o": 1,
+      "bloc": "b2"
+     },
+     {
+      "id": "e10",
+      "t": 1798426890000,
+      "k": "c",
+      "c": "cx1",
+      "bloc": "b3"
+     }
+    ],
+    "fin": true
+   },
+   "updatedAt": 1798426800000,
+   "deletedAt": null
+  }
+ },
+ {
+  "d": {
+   "id": "s2",
+   "ficheId": "__proto__",
+   "live": "false",
+   "exercise": 1,
+   "savedAt": 1798426800000,
+   "nav": [
+    "a"
+   ],
+   "navSeq": [
+    1,
+    2
+   ]
+  },
+  "r": {
+   "id": "s2",
+   "ficheId": "fmy7v13topnngcwmy",
+   "live": false,
+   "exercise": true,
+   "savedAt": 1798426800000,
+   "nav": [],
+   "navSeq": [],
+   "ficheTitle": "",
+   "name": "",
+   "startedAt": 0,
+   "aidRev": 0,
+   "checked": {},
+   "verified": {},
+   "vgaps": {},
+   "stepTexts": {},
+   "parc": [],
+   "counters": {},
+   "timers": {},
+   "cxBack": {},
+   "extraTimers": [],
+   "extraCounters": [],
+   "linkArm": {},
+   "events": [],
+   "updatedAt": 1798426800000,
+   "deletedAt": null
+  }
+ },
+ {
+  "d": {
+   "id": "s3",
+   "ficheId": "f3",
+   "live": true,
+   "startedAt": 1798426800000,
+   "savedAt": 1798426801000
+  },
+  "r": {
+   "id": "s3",
+   "ficheId": "f3",
+   "live": true,
+   "startedAt": 1798426800000,
+   "savedAt": 1798426801000,
+   "ficheTitle": "",
+   "name": "",
+   "aidRev": 0,
+   "exercise": false,
+   "checked": {},
+   "verified": {},
+   "vgaps": {},
+   "stepTexts": {},
+   "nav": [],
+   "navSeq": [],
+   "parc": [],
+   "counters": {},
+   "timers": {},
+   "cxBack": {},
+   "extraTimers": [],
+   "extraCounters": [],
+   "linkArm": {},
+   "events": [],
+   "updatedAt": 1798426800000,
+   "deletedAt": null
+  }
+ }
+]

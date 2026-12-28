@@ -49,6 +49,11 @@ public struct EtatEnvoi: Sendable, Equatable {
     /// `ac-ann-sync` : le curseur des annotations et les bibliothèques pour lesquelles il vaut.
     public var annCurseur = ""
     public var annLibs = ""
+    /// L'historique de sessions (`sessions`, opt-in) : la version (`enregistreeLe`, en ms) que le serveur a de chaque
+    /// session, les suppressions faites ici à envoyer (id → heure), le curseur de tirage (`ac-sync-cursor-sess`).
+    public var sessEnvoye: [String: Double] = [:]
+    public var sessTombes: [String: Double] = [:]
+    public var sessCurseur = ""
 
     public init() {}
 
@@ -65,7 +70,9 @@ public struct EtatEnvoi: Sendable, Equatable {
                 "suiviCurseur": .string(suiviCurseur),
                 "etatSale": .array(etatSale.sorted().map(JSON.string)), "etatCurseur": .string(etatCurseur),
                 "fichiers": .object(fichiers.mapValues(JSON.string)), "imgCarte": .object(imgCarte.mapValues(JSON.string)),
-                "annCu": .string(annCurseur), "annLibs": .string(annLibs)]
+                "annCu": .string(annCurseur), "annLibs": .string(annLibs),
+                "sessEnvoye": .object(sessEnvoye.mapValues(JSON.number)), "sessTombes": .object(sessTombes.mapValues(JSON.number)),
+                "sessCu": .string(sessCurseur)]
     }
 
     public static func lu(_ j: JSON) -> EtatEnvoi {
@@ -88,6 +95,9 @@ public struct EtatEnvoi: Sendable, Equatable {
         e.suiviCurseur = j["suiviCurseur"].chaine ?? ""
         e.etatSale = Set((j["etatSale"].tableau ?? []).compactMap(\.chaine).filter { ["veille", "ia", "repr"].contains($0) })
         e.etatCurseur = j["etatCurseur"].chaine ?? ""
+        for (k, v) in j["sessEnvoye"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) { if let n = v.nombre { e.sessEnvoye[k] = n } }
+        for (k, v) in j["sessTombes"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) { if let n = v.nombre { e.sessTombes[k] = n } }
+        e.sessCurseur = String((j["sessCu"].chaine ?? "").prefix(40))
         e.annCurseur = String((j["annCu"].chaine ?? "").prefix(40)); e.annLibs = String((j["annLibs"].chaine ?? "").prefix(4000))
         for (k, v) in j["imgCarte"].objet ?? [:] where Synchro.cheminSur(k) { if let f = v.chaine { e.imgCarte[k] = f } }
         for (k, v) in j["fichiers"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) {

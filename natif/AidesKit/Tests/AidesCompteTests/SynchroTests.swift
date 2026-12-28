@@ -8,7 +8,7 @@ import AidesBibliotheque
 
 final class FauxServeur: Transport, @unchecked Sendable {
     private let verrou = NSLock()
-    var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:], "aid_followups": [:], "user_state": [:], "aid_notes": [:], "pdf_annotations": [:]]
+    var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:], "aid_followups": [:], "user_state": [:], "aid_notes": [:], "pdf_annotations": [:], "sessions": [:]]
     var appels: [String] = []
     var horloge: Double = 1_800_000_000_000
     var rafraichissements = 0
@@ -512,6 +512,46 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         b1.ecrireNote(id, "Tapée ici")
         b1.notesRecues([(id, "Distante", 9_999_999_999_999)])
         #expect(b1.notePerso(id) == "Tapée ici")
+    }
+
+    @Test func lHistoriqueSuitLeCompteSeulementSiOnLeChoisit() async throws {
+        let s = FauxServeur()
+        let (b1, s1) = try await appareil(s)
+        let a = b1.aides[0]
+        let t0 = Date(timeIntervalSince1970: 1_798_426_800)
+        _ = b1.demarrer(a, t: t0)
+        b1.modifier(a) { $0.basculer(0, aide: a, t: t0.addingTimeInterval(5)); $0.horodater("Intubé", t: t0.addingTimeInterval(9)) }
+        b1.terminer(a, t: t0.addingTimeInterval(600))
+        let id = try #require(b1.historique.first?.id)
+        await s1.passer()
+        #expect(s.tables["sessions"]!.isEmpty, "fermé par défaut : rien ne monte")
+
+        b1.suivreHistorique(true)
+        await s1.passer()
+        let ligne = try #require(s.tables["sessions"]?[id])
+        #expect(ligne["data"]["ficheId"].chaine == a.id && ligne["data"]["live"] == .bool(false))
+        #expect(ligne["data"]["stepTexts"] == .null && ligne["data"]["vElsewhere"] == .bool(true), "le texte des étapes reste ici")
+        #expect(s.tables["category_sets"]?["personal:u1"]?["data"]["prefs"]["syncSessions"] == .bool(true), "le réglage suit le compte")
+        #expect(b1.historiqueAEnvoyer.isEmpty)
+
+        // Un autre appareil apprend le réglage et reçoit l'historique dans le même passage.
+        let (b2, s2) = try await appareil(s)
+        await s2.passer()
+        #expect(b2.historiqueSuitLeCompte)
+        let recue = try #require(b2.historique.first { $0.id == id })
+        #expect(recue.coches == b1.historique[0].coches && recue.journal.map(\.id) == b1.historique[0].journal.map(\.id))
+        #expect(recue.textesEtapes.isEmpty, "jamais parti")
+        await s2.passer()
+        #expect(b2.historique.count == 1 && b2.historiqueAEnvoyer.isEmpty, "rien ne revient en écho")
+
+        // Supprimée là-bas : une tombe, et elle disparaît ici.
+        b2.supprimerDeLHistorique(id)
+        await s2.passer()
+        #expect(s.tables["sessions"]?[id]?["deleted_at"].chaine != nil)
+        await s1.passer()
+        #expect(b1.historique.isEmpty)
+        // Le texte d'ici reste ici quand la même session revient.
+        #expect(b1.envoi.sessTombes.isEmpty && b2.envoi.sessTombes.isEmpty)
     }
 
     @Test func uneAnnotationVaDUnAppareilALAutre() async throws {

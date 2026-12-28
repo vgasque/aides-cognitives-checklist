@@ -32,7 +32,7 @@ public final class Bibliotheque {
     /// Les lectures arrêtées au milieu (A1539, A1553), quatre places, sept jours.
     public private(set) var reprendre = EtatReprendre()
     /// Ce que la synchro retient (lot 8, A2013).
-    public private(set) var envoi = EtatEnvoi()
+    public internal(set) var envoi = EtatEnvoi()
     /// Une bibliothèque jetable d'« Essayer » (A2006) : rien n'y touche à ce que le système tient pour l'utilisateur.
     public private(set) var estEssai = false
     @ObservationIgnored private var _videosEcartees = 0
@@ -326,12 +326,13 @@ public final class Bibliotheque {
     public func terminer(_ aide: Aide, t: Date = .now) { terminerSiEnCours(aide.id, t: t) }
 
     /// Les sessions terminées, la plus récente en tête (`historiqueMax` au plus).
-    public private(set) var historique: [Session] = []
+    public internal(set) var historique: [Session] = []
     public static let historiqueMax = 200
 
     public func supprimerDeLHistorique(_ id: String) {
         historique.removeAll { $0.id == id }
         enregistrerHistorique()
+        historiqueSupprime(id)
     }
 
     private func terminerSiEnCours(_ id: String, t: Date = .now) {
@@ -624,13 +625,14 @@ public final class Bibliotheque {
 
     private func enregistrerEnvoi() { ecrire(envoi.json, "synchro.json") }
     func enregistrerEnvoiRangement() { enregistrerEnvoi() }
+    func enregistrerEnvoiHistorique() { enregistrerEnvoi() }
     private func enregistrerReprendre() { ecrire(reprendre.json, "reprendre.json") }
 
     private func enregistrerNotes() { ecrire(NotePerso.json(notes), "notes.json") }
 
     private func enregistrerSuivi() { ecrire(.array(suivi.map(\.json)), "suivi.json") }
 
-    private func enregistrerHistorique() {
+    func enregistrerHistorique() {
         guard let d = try? JSONEncoder().encode(historique) else { return }
         try? d.write(to: fichier("historique.json"), options: [.atomic, .completeFileProtection])
     }

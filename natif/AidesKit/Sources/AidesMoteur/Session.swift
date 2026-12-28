@@ -99,6 +99,13 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         if let d = aide.depart { entrer(d, aide: aide, t: t) }
     }
 
+    /// Une session VIERGE, à remplir champ par champ (relecture d'un enregistrement de la PWA, `Historique.swift`).
+    init(vierge id: String, aideId: String, debut t: Date) {
+        self.id = id; self.aideId = aideId; aideTitre = ""; nom = ""; debut = t; enregistreeLe = t
+        exercice = false; revisionAide = 0; finLe = nil; textesEtapes = [:]; chemin = []; coches = []
+        compteurs = [:]; minuteurs = [:]; journal = []; retours = []; grace = [:]; armes = [:]; prochaineVisite = 1
+    }
+
     enum CodingKeys: String, CodingKey {
         case id, aideId, aideTitre, nom, debut, enregistreeLe, exercice, revisionAide, finLe, textesEtapes
         case chemin, coches, compteurs, minuteurs, journal, retours, ancres, grace, armes, prochaineVisite, algorithmeTermine

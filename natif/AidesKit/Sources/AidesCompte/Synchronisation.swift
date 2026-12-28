@@ -108,6 +108,7 @@ public final class Synchronisation {
             etape = "état personnel"; try? await etatPersonnel(s.utilisateur)
             etape = "notes"; try? await notesPerso(s.utilisateur)
             etape = "annotations"; try? await annotations(s.utilisateur)
+            etape = "historique des sessions"; try? await historique(s.utilisateur)
             etape = "fichiers"; try await fichiers(s.utilisateur)
             etape = "images"; await images(s.utilisateur)
             delaiReprise = 0
@@ -376,6 +377,43 @@ public final class Synchronisation {
                                        "updated_at": .string(Horodatage.iso($0.note.a))] }
         _ = try await compte.rest("POST", "/rest/v1/aid_notes", .array(corps), entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
         bibliotheque.notesEnvoyees(lot)
+    }
+
+    // MARK: Historique de sessions (`_pullSessions`, `_pushSessions`)
+
+    /// Rien ne monte ni ne descend tant que le compte n'a pas choisi (`prefs.syncSessions`, lu après le rangement). Le
+    /// garde est ICI, en tête : un chemin d'appel ajouté demain en hérite. Tirage depuis le curseur (une minute de
+    /// marge), puis les sessions terminées que le serveur n'a pas, et les tombes.
+    @ObservationIgnored private var histAbsente = false
+    func historique(_ moi: String) async throws {
+        guard bibliotheque.historiqueSuitLeCompte, !histAbsente else { return }
+        var cu = bibliotheque.envoi.sessCurseur
+        let depuis = cu.isEmpty ? "" : Horodatage.iso((Horodatage.ms(cu) ?? 0) - 60_000)
+        for page in 0..<40 {
+            var q = "/rest/v1/sessions?select=id,data,exercise,updated_at,deleted_at&order=updated_at.asc,id.asc&limit=200&offset=\(page * 200)"
+            if !depuis.isEmpty { q += "&updated_at=gte." + Self.enc(depuis) }
+            let rows: [JSON]
+            do { rows = try await compte.rest("GET", q).json?.tableau ?? [] }
+            catch let e as ErreurServeur where e.statut == 404 { histAbsente = true; return }
+            bibliotheque.historiqueRecu(rows)
+            for r in rows { if let u = r["updated_at"].chaine, u > cu { cu = u } }
+            if rows.count < 200 { break }
+        }
+        bibliotheque.poserCurseurHistorique(cu)
+        let env = bibliotheque.historiqueAEnvoyer, tombes = bibliotheque.envoi.sessTombes
+        guard !env.isEmpty || !tombes.isEmpty else { return }
+        let maintenant = Date.now.timeIntervalSince1970 * 1000
+        var lignes: [(JSON, String, Double?)] = env.map { (Bibliotheque.ligneHistorique($0, proprietaire: moi, maintenant: maintenant), $0.id,
+                                                           ($0.enregistreeLe.timeIntervalSince1970 * 1000).rounded()) }
+        lignes += tombes.map { (Bibliotheque.tombeHistorique($0.key, le: $0.value, proprietaire: moi), $0.key, nil) }
+        for k in stride(from: 0, to: lignes.count, by: 50) {
+            let lot = Array(lignes[k..<min(k + 50, lignes.count)])
+            _ = try await compte.rest("POST", "/rest/v1/sessions?on_conflict=id", .array(lot.map(\.0)),
+                                      entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
+            var v: [String: Double] = [:], t: [String] = []
+            for (_, id, ver) in lot { if let ver { v[id] = ver } else { t.append(id) } }
+            bibliotheque.historiqueEnvoye(v, tombes: t)
+        }
     }
 
     // MARK: Annotations des PDF (`_syncAnn`, A1492-A1494)
