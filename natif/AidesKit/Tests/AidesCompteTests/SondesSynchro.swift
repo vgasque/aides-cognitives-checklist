@@ -52,11 +52,16 @@ import AidesBibliotheque
         b.enregistrer(a); await y.passer()
         #expect(b.aide(a.id)?.commun.images.count == 1)
         var l = s.tables["cognitive_aids"]![a.id]!.objet!; var dd = l["data"]!.objet!
-        dd["images"] = [["id": "img1", "w": 10, "h": 10, "mime": "image/png", "size": 8, "fp": "x"]]
+        dd["images"] = [["id": "img1", "w": 10, "h": 10, "mime": "image/png", "size": 8, "fp": .string(Synchro.empreinteImage("data:image/png;base64,iVBORw0KGgo="))]]
         l["data"] = .object(dd); l["updated_at"] = .string(Horodatage.iso(Date.now.timeIntervalSince1970 * 1000 + 5000))
         s.tables["cognitive_aids"]![a.id] = .object(l); await y.passer()
         #expect(b.aide(a.id)?.commun.images.count == 1, "image perdue ici")
         #expect(b.aide(a.id)?.commun.imagesEnAttente.count ?? 0 <= 1)
+        // D'autres octets sous le même id (empreinte différente) : l'image d'ici n'est pas gardée à sa place.
+        var c = Aide.vierge().commun; c.imagesEnAttente = [ImageEnAttente(id: "img1", l: 1, h: 1, legende: "", echelle: 100, mime: "image/png", taille: 8, empreinte: "autre")]
+        var l0 = Aide.vierge().commun; l0.images = b.aide(a.id)!.commun.images
+        Bibliotheque.porterImagesPourEssai(&c, de: l0)
+        #expect(c.images.isEmpty && c.imagesEnAttente.count == 1)
         // modifier ici : la reference repart
         var m = b.aide(a.id)!; m.commun.titre = "ACR 2"; m.commun.modifieLe += 1; b.enregistrer(m); await y.passer()
         #expect(s.tables["cognitive_aids"]![a.id]!.ecrireTexte.contains("img1"))

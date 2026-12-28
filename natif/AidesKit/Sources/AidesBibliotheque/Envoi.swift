@@ -39,6 +39,9 @@ public struct EtatEnvoi: Sendable, Equatable {
     public var suiviEnvoye: [String: Double] = [:]
     public var suiviTombes: [String: JSON] = [:]
     public var suiviCurseur = ""
+    /// L'état personnel (`user_state`) : les clés à envoyer (`ac-etat-dirty`) et le curseur (`ac-etat-cursor`).
+    public var etatSale: Set<String> = []
+    public var etatCurseur = ""
 
     public init() {}
 
@@ -52,7 +55,8 @@ public struct EtatEnvoi: Sendable, Equatable {
                 "catsSig": .object(catsSig.mapValues(JSON.string)), "catsMaj": .object(catsMaj.mapValues(JSON.number)),
                 "catsDoc": .object(catsDoc), "coupes": .array(coupes.sorted().map(JSON.string)),
                 "suiviEnvoye": .object(suiviEnvoye.mapValues(JSON.number)), "suiviTombes": .object(suiviTombes),
-                "suiviCurseur": .string(suiviCurseur)]
+                "suiviCurseur": .string(suiviCurseur),
+                "etatSale": .array(etatSale.sorted().map(JSON.string)), "etatCurseur": .string(etatCurseur)]
     }
 
     public static func lu(_ j: JSON) -> EtatEnvoi {
@@ -73,6 +77,8 @@ public struct EtatEnvoi: Sendable, Equatable {
         for (k, v) in j["suiviEnvoye"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) { if let n = v.nombre { e.suiviEnvoye[k] = n } }
         for (k, v) in j["suiviTombes"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) && v.objet != nil { e.suiviTombes[k] = v }
         e.suiviCurseur = j["suiviCurseur"].chaine ?? ""
+        e.etatSale = Set((j["etatSale"].tableau ?? []).compactMap(\.chaine).filter { ["veille", "ia", "repr"].contains($0) })
+        e.etatCurseur = j["etatCurseur"].chaine ?? ""
         e.coupes = Set((j["coupes"].tableau ?? []).compactMap { $0.chaine.flatMap { GardeFous.idSur($0) ? $0 : nil } })
         return e
     }
@@ -258,6 +264,21 @@ public enum Horodatage {
 }
 
 extension Synchro {
+    /// `imgFp` : l'empreinte d'une data-URL (longueur en base 36, FNV-1a sur 64 caractères répartis et les 16 derniers).
+    public static func empreinteImage(_ d: String) -> String {
+        let u = Array(d.utf16)
+        guard let v = u.firstIndex(of: 44) else { return "" }
+        let k = v + 1, n = u.count - k
+        guard n > 0 else { return "" }
+        var h: UInt32 = 2166136261
+        let pas = max(1, n / 64)
+        func mix(_ c: UInt16) { h ^= UInt32(c); h = h &* 16777619 }
+        var i = k
+        while i < u.count { mix(u[i]); i += pas }
+        for j in max(k, u.count - 16)..<u.count { mix(u[j]) }
+        return String(n, radix: 36) + "." + String(h, radix: 36)
+    }
+
     /// Une ligne d'`aid_followups` relue au format du suivi (`sanitizeSuivi`), avec son drapeau de suppression.
     public static func suiviLu(_ r: JSON) -> (ElementSuivi, supprime: Bool)? {
         let j: JSON = ["id": r["id"], "lib": r["library_id"], "ent": r["entity_id"], "k": r["kind"], "body": r["body"],

@@ -58,6 +58,8 @@ public final class Synchronisation {
     @ObservationIgnored private var delaiReprise: Double = 0
     @ObservationIgnored private var reprise: Task<Void, Never>?
     @ObservationIgnored private var etape = ""
+    /// Serveur dont le schéma n'a pas été rejoué (404 sur la table, 400 sur la clé `repr`) : plus d'essai de la session.
+    @ObservationIgnored private var etatKo = false
 
     public init(compte: Compte, bibliotheque: Bibliotheque) {
         self.compte = compte; self.bibliotheque = bibliotheque
@@ -101,6 +103,7 @@ public final class Synchronisation {
             if let err { throw err }
             etape = "catégories"; try await rangement(s.utilisateur)
             etape = "suivi"; try? await suivi()
+            etape = "état personnel"; try? await etatPersonnel(s.utilisateur)
             delaiReprise = 0
             derniere = .now
             etat = .ok
@@ -230,11 +233,13 @@ public final class Synchronisation {
     func rangement(_ moi: String) async throws {
         for cle in bibliotheque.espacesRangement {
             let scope = cle.isEmpty ? "personal:" + moi : "lib:" + cle
-            let distant: JSON?
-            do { distant = try await compte.rest("GET", "/rest/v1/category_sets?select=*&scope_key=eq." + Self.enc(scope)).json?.tableau?.first }
-            catch { continue }
+            // Une réponse illisible n'est pas « rien là-bas » : seul un tableau vide permet d'envoyer sans avoir reçu.
+            guard let rows = (try? await compte.rest("GET", "/rest/v1/category_sets?select=*&scope_key=eq." + Self.enc(scope)))?.json?.tableau
+            else { continue }
+            let distant = rows.first
             let local = bibliotheque.envoi.catsMaj[cle] ?? 0
-            if let d = distant, let t = d["updated_at"].chaine.flatMap(Horodatage.ms), t > local {
+            let jamaisVu = bibliotheque.envoi.catsSig[cle] == nil
+            if let d = distant, let t = d["updated_at"].chaine.flatMap(Horodatage.ms), t > local || jamaisVu {
                 bibliotheque.rangementRecu(cle, doc: d["data"].objet != nil ? d["data"] : [:], le: t)
                 continue
             }
@@ -264,6 +269,37 @@ public final class Synchronisation {
         _ = try await compte.rest("POST", "/rest/v1/aid_followups", .array(env.map { Synchro.suiviLigne($0.0, supprime: $0.1) }),
                                   entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
         bibliotheque.suiviEnvoyes(env)
+    }
+
+    // MARK: État personnel (`_syncEtat`)
+
+    /// Seule la clé `repr` (« Reprendre », A1553) est lue et écrite ici ; `veille` et `ia` arrivent avec le lot 10 et
+    /// ne sont jamais touchées. Au premier passage, ce que l'appareil a déjà part.
+    func etatPersonnel(_ moi: String) async throws {
+        guard !etatKo else { return }
+        let cur = bibliotheque.envoi.etatCurseur
+        let rows: [JSON]
+        do {
+            rows = try await compte.rest("GET", "/rest/v1/user_state?select=k,data,updated_at&order=updated_at.asc"
+                                         + (cur.isEmpty ? "" : "&updated_at=gt." + Self.enc(cur))).json?.tableau ?? []
+        } catch let e as ErreurServeur where e.statut == 404 { etatKo = true; return }
+        var last = cur, vu = false
+        for r in rows {
+            if let u = r["updated_at"].chaine, u > last { last = u }
+            guard r["k"].chaine == "repr", r["data"].objet != nil else { continue }
+            vu = true
+            bibliotheque.etatReprendreRecu(r["data"])
+        }
+        if cur.isEmpty && !vu && bibliotheque.aDesLectures { bibliotheque.etatSali("repr") }
+        if last != cur { bibliotheque.poserCurseurEtat(last) }
+        guard bibliotheque.envoi.etatSale.contains("repr") else { return }
+        let d = bibliotheque.etatReprendre
+        do {
+            _ = try await compte.rest("POST", "/rest/v1/user_state?on_conflict=user_id,k",
+                                      .array([["user_id": .string(moi), "k": "repr", "data": d]]),
+                                      entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
+            bibliotheque.etatEnvoye("repr", d)
+        } catch let e as ErreurServeur where e.statut == 400 { etatKo = true }
     }
 
     // MARK: Envoi

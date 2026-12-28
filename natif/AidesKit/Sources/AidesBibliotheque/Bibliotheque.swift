@@ -974,14 +974,14 @@ extension Bibliotheque {
     public func reprendrePoser(_ e: LectureAReprendre) {
         guard !reprendreTait else { return }
         reprendre.poser(e, maintenant: maintenantMs)
-        enregistrerReprendre()
+        enregistrerReprendre(); etatSali("repr")
     }
 
     /// `reprOte`.
     public func reprendreRetirer(_ k: LectureAReprendre.Sorte, _ id: String) {
         guard reprendre.lecture(k, id) != nil else { return }
         reprendre.retirer(k, id, maintenant: maintenantMs)
-        enregistrerReprendre()
+        enregistrerReprendre(); etatSali("repr")
     }
 
     public func lectureAReprendre(_ k: LectureAReprendre.Sorte, _ id: String) -> LectureAReprendre? {
@@ -1128,7 +1128,8 @@ extension Bibliotheque {
         guard !c.imagesEnAttente.isEmpty else { return }
         var restent: [ImageEnAttente] = []
         for r in c.imagesEnAttente {
-            if let im = l.images.first(where: { $0.id == r.id }), !c.images.contains(where: { $0.id == r.id }) {
+            if let im = l.images.first(where: { $0.id == r.id }), !c.images.contains(where: { $0.id == r.id }),
+               r.empreinte.isEmpty || Synchro.empreinteImage(im.donnees) == r.empreinte {   // mêmes octets seulement
                 var x = im
                 x.legende = r.legende; x.echelle = r.echelle
                 c.images.append(x)
@@ -1136,6 +1137,8 @@ extension Bibliotheque {
         }
         c.imagesEnAttente = restent
     }
+
+    public static func porterImagesPourEssai(_ c: inout Commun, de l: Commun) { porterImages(&c, de: l) }
 
     /// Le texte de ce protocole a été coupé à la réception : il ne se modifie pas ici (il repartirait coupé).
     public func protocoleCoupe(_ id: String) -> Bool { envoi.coupes.contains(id) }
@@ -1208,7 +1211,9 @@ extension Bibliotheque {
     func rangementTouche() {
         guard envoi.initFait else { return }
         var ch = false
-        for k in espacesRangement where sigRangement(k) != envoi.catsSig[k] {
+        // Un espace jamais reçu ni envoyé n'est pas daté : sa date battrait celle du serveur, et le document de
+        // l'appareil (exemples, catégories par défaut, liste vide d'une équipe) écraserait celui du compte (relecture).
+        for k in espacesRangement where envoi.catsSig[k] != nil && sigRangement(k) != envoi.catsSig[k] {
             envoi.catsMaj[k] = max(Self.maintenant, (envoi.catsMaj[k] ?? 0) + 1); ch = true   // la date ne recule jamais
         }
         if ch { enregistrerEnvoiRangement() }
@@ -1290,4 +1295,32 @@ extension Bibliotheque {
     }
 
     public func poserCurseurSuivi(_ iso: String) { envoi.suiviCurseur = iso; enregistrerEnvoi() }
+}
+
+// MARK: - État personnel par le serveur (lot 8, A2013 : `_syncEtat`, clé `repr` seulement)
+
+extension Bibliotheque {
+    /// `etatMark` : la clé change ici, elle partira.
+    public func etatSali(_ k: String) {
+        guard envoi.initFait, !envoi.etatSale.contains(k) else { return }
+        envoi.etatSale.insert(k); enregistrerEnvoi()
+    }
+
+    /// `etatVal` / `etatOut` de la clé `repr` : les lectures à reprendre et leurs retraits datés (A1553).
+    public var etatReprendre: JSON { reprendre.json }
+
+    /// `etatMerge` + `etatApply` : fusionné (`reprMerge`), appliqué s'il apporte, marqué s'il en sait moins qu'ici.
+    public func etatReprendreRecu(_ d: JSON) {
+        let m = EtatReprendre.fusion(reprendre.json, d, maintenant: maintenantMs)
+        if m.change { reprendre = m.v; enregistrerReprendre() }
+        if m.pousse { envoi.etatSale.insert("repr"); enregistrerEnvoi() }
+    }
+
+    public func etatEnvoye(_ k: String, _ envoye: JSON) {
+        if k == "repr", reprendre.json == envoye { envoi.etatSale.remove(k); enregistrerEnvoi() }
+    }
+
+    public func poserCurseurEtat(_ iso: String) { envoi.etatCurseur = iso; enregistrerEnvoi() }
+
+    public var aDesLectures: Bool { !reprendre.lectures.isEmpty }
 }

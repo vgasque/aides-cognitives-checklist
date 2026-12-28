@@ -8,7 +8,7 @@ import AidesBibliotheque
 
 final class FauxServeur: Transport, @unchecked Sendable {
     private let verrou = NSLock()
-    var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:], "aid_followups": [:]]
+    var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:], "aid_followups": [:], "user_state": [:]]
     var appels: [String] = []
     var horloge: Double = 1_800_000_000_000
     var rafraichissements = 0
@@ -61,10 +61,10 @@ final class FauxServeur: Transport, @unchecked Sendable {
         guard tables[table] != nil else { return rep(["message": "table"], 404) }
         if r.methode == "POST" {
             for l in corps.tableau ?? [] {
-                guard let id = l["id"].chaine ?? l["scope_key"].chaine else { continue }
+                guard let id = l["id"].chaine ?? l["scope_key"].chaine ?? l["k"].chaine.map({ "u1:" + $0 }) else { continue }
                 var o = l.objet ?? [:]
                 horloge += 1000
-                o["updated_at"] = l["updated_at"]            // le client fait foi (la PWA aussi)
+                o["updated_at"] = l["updated_at"] == .null || l["updated_at"].chaine == nil ? .string(Horodatage.iso(horloge)) : l["updated_at"]   // le client fait foi (la PWA aussi), sinon now()
                 tables[table]![id] = .object(o)
             }
             return Reponse(statut: 201, corps: Data())
@@ -129,6 +129,11 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(Synchro.lot(10, taille: 100, cible: 1000, max: 60) == 20)
         let l = Synchro.decoupe([40, 40, 40, 200, 10], cible: 100, max: 2) { $0 }
         #expect(l == [[40, 40], [40], [200], [10]])
+    }
+
+    @Test func empreinteDUneImageCommeLaPWA() {   // valeurs relevées sur `imgFp` de la PWA
+        #expect(Synchro.empreinteImage("data:image/png;base64,iVBORw0KGgo=") == "c.emqazp")
+        #expect(Synchro.empreinteImage("data:image/png;base64," + String(repeating: "QUJD", count: 500) + "==") == "1jm.ec3bso")
     }
 
     @Test func manquees() {
@@ -370,6 +375,24 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(s.tables["aid_followups"]?[t.id]?["deleted"] == .bool(true) && b1.envoi.suiviTombes.isEmpty)
         await s2.passer()
         #expect(!b2.suivi.contains { $0.id == t.id }, "supprimée ailleurs")
+    }
+
+    @Test func uneLectureSeReprendSurLAutreAppareil() async throws {
+        let s = FauxServeur()
+        let (b1, s1) = try await appareil(s)
+        var p = Protocole.vierge(); p.commun.titre = "Hyperkaliémie"; p.texte = "# Conduite\n- ECG"; b1.enregistrer(p)
+        await s1.passer()
+        b1.reprendrePoser(LectureAReprendre(protocole: p.id, ligne: 1, hauteur: 0, section: "Conduite", rang: 0, pourcent: 40,
+                                            empreinte: EtatReprendre.empreinte(p.texte)))
+        await s1.passer()
+        #expect(s.tables["user_state"]?["u1:repr"] != nil && b1.envoi.etatSale.isEmpty)
+        let (b2, s2) = try await appareil(s)
+        await s2.passer()
+        #expect(b2.lectureAReprendre(.protocole, p.id)?.h == "Conduite", "laissée au téléphone, reprise à l'ordinateur")
+        b2.reprendreRetirer(.protocole, p.id)
+        await s2.passer()
+        await s1.passer()
+        #expect(b1.lectureAReprendre(.protocole, p.id) == nil, "finie ici, retirée partout")
     }
 
     @Test func unComptePasEncoreValide() async throws {

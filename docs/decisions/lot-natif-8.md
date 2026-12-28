@@ -50,10 +50,6 @@
     `lib:<id>`) — les catégories de l'espace ; au Perso, Accès direct, collections et usage (fusionné). Le plus récent
     gagne ; une bibliothèque ne s'envoie que si l'on y écrit ; le document reçu est gardé et renvoyé avec ce que l'app
     ne lit pas (thème, taille du texte… de la PWA), jamais amputé.
-13. **Le suivi suit le compte** (`_syncSuivi`, `aid_followups`) : notes et tâches tirées depuis un curseur (moins une
-    minute), la copie d'ici remplacée seulement si elle n'est pas « à envoyer » et plus ancienne (`suiviMerge`) ;
-    modifier ou cocher date la tâche après sa dernière version ; une suppression part en `deleted: true` ; ce qui
-    appartient à une bibliothèque quittée part de l'appareil. Une panne du suivi n'arrête pas la synchro.
 12. **Corrigé après relecture** (sondes jouées contre le faux serveur, gardées dans `AidesCompteTests`) :
     l'expiration de la corbeille n'envoie RIEN (A1170 : une tombe datée de l'expiration effaçait sur le serveur une
     aide restaurée ailleurs) ; une suppression reçue plus ancienne que la copie d'ici (restaurée ici, `undel`) est
@@ -62,12 +58,25 @@
     dans aucune corbeille ; un protocole écrasé est gardé comme une aide ; un texte reçu plus long que la borne,
     coupé à la lecture, ne se modifie pas ici et ne repart jamais (`_mdCoupes`) ; l'état d'envoi (`initFait` compris)
     vit dans l'espace du compte, donc un second compte n'adopte rien du premier.
-
+13. **Le suivi suit le compte** (`_syncSuivi`, `aid_followups`) : notes et tâches tirées depuis un curseur (moins une
+    minute), la copie d'ici remplacée seulement si elle n'est pas « à envoyer » et plus ancienne (`suiviMerge`) ;
+    modifier ou cocher date la tâche après sa dernière version ; une suppression part en `deleted: true` ; ce qui
+    appartient à une bibliothèque quittée part de l'appareil. Une panne du suivi n'arrête pas la synchro.
+14. **« Reprendre » d'un appareil à l'autre** (`_syncEtat`, `user_state` clé `repr`, A1553) : fusionné par
+    `reprMerge` (une lecture finie ou retirée l'est partout), marqué quand l'appareil en sait plus ; au premier passage,
+    ce que l'appareil a déjà part. Les clés `veille` et `ia` ne sont ni lues ni écrites (lot 10). Serveur pas à jour
+    (404 sur la table, 400 sur la clé) : plus d'essai de la session.
+15. **Corrigé après la seconde relecture** (sondes gardées dans `SondesRangement`) : un document de rangement jamais
+    reçu ni envoyé n'est pas daté par une écriture locale (ouvrir une aide suffisait à le dater de maintenant : la
+    reprise d'une première synchro interrompue, ou une bibliothèque rejointe, aurait écrasé le rangement du compte ou
+    d'une équipe) ; tant qu'il n'a pas été vu, le document du serveur est toujours pris ; on n'envoie sans avoir reçu
+    que si le serveur a répondu un tableau vide, jamais sur une réponse illisible. `imgCarry` compare l'empreinte
+    (`imgFp`, portée et vérifiée sur deux valeurs de la PWA).
 **Pas encore (dit ici pour ne pas le croire fait).**
 
 - Les images et les fichiers par le stockage (`imgStrip`, documents PDF, vidéos) : les images voyagent dans la ligne,
   les PDF et les vidéos ne voyagent pas encore.
-- Les notes personnelles (`aid_notes`), l'état personnel (`user_state` : Reprendre A1553, veille A1523), les
+- Les notes personnelles (`aid_notes`), l'état personnel de la veille et de l'IA (`user_state`, lot 10), les
   annotations des PDF (`pdf_annotations`), l'historique des sessions, la corbeille du serveur (`trash_days`).
 - Accepter ou refuser une invitation, créer une bibliothèque, inviter : elles sont listées, elles se gèrent encore
   dans la PWA (lot 11 pour Administration).
