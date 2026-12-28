@@ -8,7 +8,7 @@ import AidesBibliotheque
 
 final class FauxServeur: Transport, @unchecked Sendable {
     private let verrou = NSLock()
-    var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:]]
+    var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:]]
     var appels: [String] = []
     var horloge: Double = 1_800_000_000_000
     var rafraichissements = 0
@@ -61,7 +61,7 @@ final class FauxServeur: Transport, @unchecked Sendable {
         guard tables[table] != nil else { return rep(["message": "table"], 404) }
         if r.methode == "POST" {
             for l in corps.tableau ?? [] {
-                guard let id = l["id"].chaine else { continue }
+                guard let id = l["id"].chaine ?? l["scope_key"].chaine else { continue }
                 var o = l.objet ?? [:]
                 horloge += 1000
                 o["updated_at"] = l["updated_at"]            // le client fait foi (la PWA aussi)
@@ -70,6 +70,7 @@ final class FauxServeur: Transport, @unchecked Sendable {
             return Reponse(statut: 201, corps: Data())
         }
         var rows = Array(tables[table]!.values)
+        if let v = q["scope_key"], v.hasPrefix("eq.") { rows = rows.filter { $0["scope_key"].chaine == String(v.dropFirst(3)) } }
         if let v = q["library_id"], v == "is.null" { rows = rows.filter { $0["library_id"] == .null } }
         if let v = q["id"] {
             if v.hasPrefix("in.(") { let ids = Set(v.dropFirst(4).dropLast().split(separator: ",").map(String.init)); rows = rows.filter { ids.contains($0["id"].chaine ?? "") } }
@@ -204,6 +205,20 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(b.envoi.tombes.isEmpty)
     }
 
+    @Test func unTexteCoupeNeRepartPasEtUneTombeNEntreDansAucuneCorbeille() {
+        let b = Bibliotheque(dossier: dossierNeuf())
+        var p = Protocole.vierge(); p.commun.titre = "Long"; p.texte = String(repeating: "a", count: 60_000)
+        var row = Synchro.ligne(.protocole(p), proprietaire: "u1").objet!
+        row["updated_at"] = .string(Horodatage.iso(Date.now.timeIntervalSince1970 * 1000 + 1000))
+        b.appliquerLignes([.object(row)], table: "protocols")
+        #expect(b.protocole(p.id)?.texte.count == Migration.texteProtocoleMax)
+        #expect(b.protocoleCoupe(p.id) && !b.aEnvoyer.contains { $0.id == p.id })
+        var m = b.protocole(p.id)!; m.commun.modifieLe += 10; b.enregistrer(m)
+        #expect(!b.aEnvoyer.contains { $0.id == p.id }, "jamais renvoyé coupé")
+        let t = Synchro.ligneTombe(id: "x", EtatEnvoi.Tombe(table: "protocols", bibliotheque: nil, le: 5), proprietaire: "u1")
+        #expect(t["deleted_at"].chaine == "1970-01-01T00:00:00.001Z")
+    }
+
     @Test func premiereSynchroEtRoles() {
         let b = Bibliotheque(dossier: dossierNeuf())
         _ = aide(b, "ACR")
@@ -305,6 +320,30 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(b1.envoi.tombes.isEmpty, "la tombe est partie")
         await s2.passer()
         #expect(b2.aide(a.id).map { $0.commun.supprimeLe != nil } ?? true, "supprimée sur l'autre appareil aussi")
+    }
+
+    @Test func lesCategoriesEtLAccesDirectSuivent() async throws {
+        let s = FauxServeur()
+        let (b1, s1) = try await appareil(s)
+        await s1.passer()
+        let c = b1.creerCategorie("Pédiatrie")!
+        let k = b1.creerCollection("Garde de nuit")!
+        await s1.passer()
+        let doc = s.tables["category_sets"]?["personal:u1"]?["data"]
+        #expect(doc?["categories"].tableau?.contains { $0["name"].chaine == "Pédiatrie" } == true)
+        // Une préférence de la PWA, que l'app ne lit pas, reste dans le document.
+        var ligne = s.tables["category_sets"]!["personal:u1"]!.objet!
+        ligne["data"] = .object((doc?.objet ?? [:]).merging(["prefs": ["theme": "dark"]]) { a, _ in a })
+        ligne["updated_at"] = .string(Horodatage.iso(Date.now.timeIntervalSince1970 * 1000 + 5000))
+        s.tables["category_sets"]!["personal:u1"] = .object(ligne)
+        let (b2, s2) = try await appareil(s)
+        await s2.passer()
+        #expect(b2.categorie(c.id)?.nom == "Pédiatrie" && b2.collections.contains { $0.id == k.id })
+        b2.supprimerCollection(k.id)
+        await s2.passer()
+        #expect(s.tables["category_sets"]?["personal:u1"]?["data"]["prefs"]["theme"].chaine == "dark")
+        await s1.passer()
+        #expect(!b1.collections.contains { $0.id == k.id })
     }
 
     @Test func unComptePasEncoreValide() async throws {

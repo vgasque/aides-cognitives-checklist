@@ -26,6 +26,14 @@ public struct EtatEnvoi: Sendable, Equatable {
     /// `ac-lib-roles` : le rang du rôle par bibliothèque, au dernier profil lu (A796).
     public var rangs: [String: Int] = [:]
     public var partagees: [BibliothequePartagee] = []
+    /// Le document de rangement de chaque espace (`category_sets`, clé '' = Perso, sinon l'id de la bibliothèque) :
+    /// l'empreinte de ce que le serveur a (`sig`), la date de la dernière modification connue (`maj`, `ac-cats-updated`),
+    /// et le document reçu entier (`doc`), pour renvoyer intact ce que l'app ne lit pas (préférences de la PWA).
+    public var catsSig: [String: String] = [:]
+    public var catsMaj: [String: Double] = [:]
+    public var catsDoc: [String: JSON] = [:]
+    /// Les protocoles dont le texte reçu dépassait la borne (coupé à la lecture) : jamais renvoyés d'ici.
+    public var coupes: Set<String> = []
 
     public init() {}
 
@@ -35,7 +43,9 @@ public struct EtatEnvoi: Sendable, Equatable {
         return ["envoye": .object(envoye.mapValues(JSON.number)), "tombes": .object(t),
                 "curseurs": .object(curseurs.mapValues(JSON.string)), "init": .bool(initFait),
                 "rangs": .object(rangs.mapValues { .number(Double($0)) }),
-                "libs": .array(partagees.map(\.json))]
+                "libs": .array(partagees.map(\.json)),
+                "catsSig": .object(catsSig.mapValues(JSON.string)), "catsMaj": .object(catsMaj.mapValues(JSON.number)),
+                "catsDoc": .object(catsDoc), "coupes": .array(coupes.sorted().map(JSON.string))]
     }
 
     public static func lu(_ j: JSON) -> EtatEnvoi {
@@ -49,6 +59,11 @@ public struct EtatEnvoi: Sendable, Equatable {
         e.initFait = j["init"] == .bool(true)
         for (k, v) in j["rangs"].objet ?? [:] where GardeFous.idSur(k) { if let n = v.nombre { e.rangs[k] = Int(n) } }
         e.partagees = (j["libs"].tableau ?? []).compactMap(BibliothequePartagee.lue)
+        let cle: (String) -> Bool = { $0.isEmpty || (GardeFous.idSur($0) && !GardeFous.cleInterdite($0)) }
+        for (k, v) in j["catsSig"].objet ?? [:] where cle(k) { if let s = v.chaine { e.catsSig[k] = s } }
+        for (k, v) in j["catsMaj"].objet ?? [:] where cle(k) { if let n = v.nombre { e.catsMaj[k] = n } }
+        for (k, v) in j["catsDoc"].objet ?? [:] where cle(k) && v.objet != nil { e.catsDoc[k] = v }
+        e.coupes = Set((j["coupes"].tableau ?? []).compactMap { $0.chaine.flatMap { GardeFous.idSur($0) ? $0 : nil } })
         return e
     }
 }
@@ -86,7 +101,7 @@ public struct BibliothequePartagee: Sendable, Hashable, Identifiable {
 }
 
 /// Les fonctions pures de la synchro de la PWA (`syncLot`, `syncDecoupe`, `pullMissedIds`, les conversions de ligne),
-/// comparées à la PWA par `natif/outils/vecteurs-synchro.mjs`.
+/// relues sur leurs sources de la PWA (aucun vecteur joué : `natif/outils` n'en a pas pour la synchro).
 public enum Synchro {
     public static let tables: Set<String> = ["cognitive_aids", "protocols"]
     /// `SYNC_LOT_OCTETS`, `SYNC_LIGNE_MAX` (A760, A765, A1091).
@@ -164,7 +179,9 @@ public enum Synchro {
     /// La ligne d'une suppression définitive : une tombe vidée de son contenu (le serveur garde la colonne `data` non nulle).
     public static func ligneTombe(id: String, _ t: EtatEnvoi.Tombe, proprietaire: String) -> JSON {
         ["id": .string(id), "owner": .string(proprietaire), "library_id": t.bibliotheque.map(JSON.string) ?? .null,
-         "data": ["id": .string(id)], "updated_at": .string(Horodatage.iso(t.le)), "deleted_at": .string(Horodatage.iso(t.le))]
+         "data": ["id": .string(id)], "updated_at": .string(Horodatage.iso(t.le)),
+         // `TRASH_GONE` : daté de 1970, la tombe n'entre dans aucune corbeille (sans contenu, elle y serait sans titre).
+         "deleted_at": .string(Horodatage.iso(1))]
     }
 
     /// `fromRow` + `imgSplit` : la ligne reçue, relue par la migration (règle 5). Une image sans binaire attend son fichier.

@@ -46,14 +46,28 @@
     déconnecter rouvre l'espace sans compte, les données du compte restent pour la reconnexion. La bascule n'a jamais
     lieu pendant une session vive (elle attend sa fin), et la synchro ne passe que dans l'espace du compte connecté.
 
+11. **Le rangement suit le compte** (`_syncCats`) : un document par espace dans `category_sets` (`personal:<id>`,
+    `lib:<id>`) — les catégories de l'espace ; au Perso, Accès direct, collections et usage (fusionné). Le plus récent
+    gagne ; une bibliothèque ne s'envoie que si l'on y écrit ; le document reçu est gardé et renvoyé avec ce que l'app
+    ne lit pas (thème, taille du texte… de la PWA), jamais amputé.
+12. **Corrigé après relecture** (sondes jouées contre le faux serveur, gardées dans `AidesCompteTests`) :
+    l'expiration de la corbeille n'envoie RIEN (A1170 : une tombe datée de l'expiration effaçait sur le serveur une
+    aide restaurée ailleurs) ; une suppression reçue plus ancienne que la copie d'ici (restaurée ici, `undel`) est
+    ignorée, la restauration date l'élément après sa dernière version ; une ligne revenue allégée garde l'image que
+    l'appareil a déjà (`imgCarry`) ; la tombe d'une suppression définitive est datée de 1970 (`TRASH_GONE`) et n'entre
+    dans aucune corbeille ; un protocole écrasé est gardé comme une aide ; un texte reçu plus long que la borne,
+    coupé à la lecture, ne se modifie pas ici et ne repart jamais (`_mdCoupes`) ; l'état d'envoi (`initFait` compris)
+    vit dans l'espace du compte, donc un second compte n'adopte rien du premier.
+
 **Pas encore (dit ici pour ne pas le croire fait).**
 
 - Les images et les fichiers par le stockage (`imgStrip`, documents PDF, vidéos) : les images voyagent dans la ligne,
   les PDF et les vidéos ne voyagent pas encore.
-- Les catégories, les notes et le suivi, l'état personnel (`user_state` : Reprendre A1553, veille A1523), les
+- Les notes et le suivi, l'état personnel (`user_state` : Reprendre A1553, veille A1523), les
   annotations des PDF (`pdf_annotations`), l'historique des sessions, la corbeille du serveur (`trash_days`).
 - Accepter ou refuser une invitation, créer une bibliothèque, inviter : elles sont listées, elles se gèrent encore
   dans la PWA (lot 11 pour Administration).
 - La réparation d'un 403 en Perso (id neuf) et la copie dans Perso quand on perd ses droits.
+- Aucun vecteur de la PWA joué pour la synchro (les fonctions pures sont relues, pas comparées).
 - Comparé à la PWA sur ses vraies réponses : non. Le faux serveur des essais suit `schema.sql`, il n'a pas été joué
   contre un projet Supabase réel.

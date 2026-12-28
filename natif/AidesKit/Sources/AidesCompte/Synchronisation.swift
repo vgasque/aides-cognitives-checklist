@@ -99,6 +99,7 @@ public final class Synchronisation {
                 do { try await envoyer(t, proprietaire: s.utilisateur) } catch { if err == nil { err = error } }
             }
             if let err { throw err }
+            etape = "catégories"; try await rangement(s.utilisateur)
             delaiReprise = 0
             derniere = .now
             etat = .ok
@@ -219,6 +220,32 @@ public final class Synchronisation {
             try await rapatrier(manquees)
         }
         return conflits
+    }
+
+    // MARK: Rangement (`_syncCats`)
+
+    /// Un document par espace : Perso (`personal:<uid>`) et chaque bibliothèque (`lib:<id>`). Le plus récent gagne ; on
+    /// n'envoie une bibliothèque que si l'on y écrit. Un document illisible n'arrête pas les autres.
+    func rangement(_ moi: String) async throws {
+        for cle in bibliotheque.espacesRangement {
+            let scope = cle.isEmpty ? "personal:" + moi : "lib:" + cle
+            let distant: JSON?
+            do { distant = try await compte.rest("GET", "/rest/v1/category_sets?select=*&scope_key=eq." + Self.enc(scope)).json?.tableau?.first }
+            catch { continue }
+            let local = bibliotheque.envoi.catsMaj[cle] ?? 0
+            if let d = distant, let t = d["updated_at"].chaine.flatMap(Horodatage.ms), t > local {
+                bibliotheque.rangementRecu(cle, doc: d["data"].objet != nil ? d["data"] : [:], le: t)
+                continue
+            }
+            guard bibliotheque.peutModifier(cle.isEmpty ? nil : cle), distant == nil || bibliotheque.rangementSale(cle) else { continue }
+            let le = local > 0 ? local : Date.now.timeIntervalSince1970 * 1000
+            let doc = bibliotheque.rangementAEnvoyer(cle)
+            let ligne: JSON = ["scope_key": .string(scope), "owner": .string(moi), "library_id": cle.isEmpty ? .null : .string(cle),
+                               "data": doc, "updated_at": .string(Horodatage.iso(le))]
+            _ = try await compte.rest("POST", "/rest/v1/category_sets", .array([ligne]),
+                                      entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
+            bibliotheque.rangementEnvoye(cle, doc: doc, le: le)
+        }
     }
 
     // MARK: Envoi

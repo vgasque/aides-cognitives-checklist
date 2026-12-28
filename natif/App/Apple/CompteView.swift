@@ -160,7 +160,7 @@ struct CompteView: View {
             } header: {
                 Text("Modifiées ailleurs")
             } footer: {
-                Text("Une version plus récente est arrivée d’un autre appareil. Votre version est gardée dans « Versions » de l’aide.")
+                Text("Une version plus récente est arrivée d’un autre appareil. Votre version est gardée sur cet appareil ; celle d’une aide se reprend dans « Versions ».")
             }
         }
         if !bibliotheque.envoi.partagees.isEmpty {

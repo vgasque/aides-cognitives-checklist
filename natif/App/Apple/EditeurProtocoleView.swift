@@ -767,10 +767,24 @@ struct PresenterEditeurProtocole: ViewModifier {
 
     func body(content: Content) -> some View {
         #if os(iOS)
-        content.fullScreenCover(item: $cible) { c in EditeurProtocoleView(protocole: c.protocole, neuf: c.neuf, bibliotheque: bibliotheque) }
+        content.fullScreenCover(item: $cible) { c in editeur(c) }
         #else
-        content.sheet(item: $cible) { c in EditeurProtocoleView(protocole: c.protocole, neuf: c.neuf, bibliotheque: bibliotheque).frame(minWidth: 900, minHeight: 680) }
+        content.sheet(item: $cible) { c in editeur(c).frame(minWidth: 900, minHeight: 680) }
         #endif
+    }
+
+    /// Un texte reçu plus long que la borne a été coupé à la lecture : modifié ici, il repartirait coupé et perdrait sa
+    /// fin partout (`_mdCoupes`, lot 8). Il se modifie là où il est entier.
+    @ViewBuilder private func editeur(_ c: ProtocoleAEditer) -> some View {
+        if !c.neuf && bibliotheque.protocoleCoupe(c.protocole.id) {
+            NavigationStack {
+                ContentUnavailableView("Texte trop long pour être modifié ici", systemImage: "text.badge.xmark",
+                                       description: Text("Ce protocole dépasse \(Migration.texteProtocoleMax.formatted()) caractères : cet appareil n’en lit que le début. Modifiez-le dans l’application web, où il est entier."))
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { cible = nil } } }
+            }
+        } else {
+            EditeurProtocoleView(protocole: c.protocole, neuf: c.neuf, bibliotheque: bibliotheque)
+        }
     }
 }
 

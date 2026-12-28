@@ -250,11 +250,11 @@ public final class Bibliotheque {
     public func restaurer(_ id: String) {
         if let i = aides.firstIndex(where: { $0.id == id }) {
             var a = Migration.aide(aides[i].json)
-            a.commun.supprimeLe = nil; a.commun.modifieLe = Self.maintenant
+            a.commun.supprimeLe = nil; a.commun.modifieLe = max(Self.maintenant, aides[i].commun.modifieLe + 1)
             aides[i] = a; enregistrerAides()
         } else if let i = protocoles.firstIndex(where: { $0.id == id }) {
             var p = Migration.protocole(protocoles[i].json)
-            p.commun.supprimeLe = nil; p.commun.modifieLe = Self.maintenant
+            p.commun.supprimeLe = nil; p.commun.modifieLe = max(Self.maintenant, protocoles[i].commun.modifieLe + 1)
             protocoles[i] = p; enregistrerProtocoles()
         }
     }
@@ -276,11 +276,14 @@ public final class Bibliotheque {
         let t = Self.maintenant
         let part: (Commun) -> Bool = { c in c.supprimeLe != nil && !Corbeille.contient(supprimeLe: c.supprimeLe, maintenant: t, jours: self.joursCorbeille) }
         let na = aides.count, np = protocoles.count
-        noterTombes(aides.map(Element.aide) + protocoles.map(Element.protocole), part)
+        // A1170 : l'expiration n'envoie RIEN — le serveur purge de son côté, et l'élément a pu être restauré ailleurs
+        // entre-temps : une tombe partie d'ici l'effacerait (relecture du lot 8).
+        for e in aides.map(Element.aide) + protocoles.map(Element.protocole) where part(e.commun) { envoi.envoye[e.id] = nil }
         aides.removeAll { part($0.commun) }
         protocoles.removeAll { part($0.commun) }
         if aides.count != na { enregistrerAides() }
         if protocoles.count != np { enregistrerProtocoles() }
+        if aides.count != na || protocoles.count != np { enregistrerEnvoi() }
     }
 
     // MARK: - Sessions
@@ -599,15 +602,17 @@ public final class Bibliotheque {
 
     private func enregistrerAides() { ecrire(.array(aides.map(\.json)), "aides.json") }
     private func enregistrerProtocoles() { ecrire(.array(protocoles.map(\.json)), "protocoles.json") }
-    private func enregistrerCategories() { ecrire(.array(categories.map(\.json)), "categories.json") }
+    private func enregistrerCategories() { ecrire(.array(categories.map(\.json)), "categories.json"); rangementTouche() }
 
     private func enregistrerPreferences() {
+        rangementTouche()
         ecrire(["pins": .array(epingles.map(JSON.string)), "colls": Rangement.json(collections),
                 "usage": Rangement.json(usages), "sort": .string(tri.rawValue),
                 "trashDays": .number(Double(joursCorbeille))], "preferences.json")
     }
 
     private func enregistrerEnvoi() { ecrire(envoi.json, "synchro.json") }
+    func enregistrerEnvoiRangement() { enregistrerEnvoi() }
     private func enregistrerReprendre() { ecrire(reprendre.json, "reprendre.json") }
 
     private func enregistrerSuivi() { ecrire(.array(suivi.map(\.json)), "suivi.json") }
@@ -1005,7 +1010,7 @@ extension Bibliotheque {
     /// Ce qui est à envoyer : modifié depuis la copie du serveur, et dans un espace où l'on écrit.
     public var aEnvoyer: [Element] {
         (aides.map(Element.aide) + protocoles.map(Element.protocole)).filter { e in
-            envoi.envoye[e.id] != e.commun.modifieLe && peutModifier(e.commun.bibliotheque)
+            envoi.envoye[e.id] != e.commun.modifieLe && peutModifier(e.commun.bibliotheque) && !envoi.coupes.contains(e.id)
         }
     }
 
@@ -1052,9 +1057,10 @@ extension Bibliotheque {
                 envoi.tombes[id] = nil
             }
             if d["deletedAt"].nombre != nil {
-                if let l = local, l.commun.supprimeLe != nil, localAEnvoyer, maj <= l.commun.modifieLe { continue }
+                // Plus ancienne que la copie d'ici (une restauration ici, `undel`) : ignorée.
+                if let l = local, maj <= l.commun.modifieLe { continue }
                 if let l = local, localAEnvoyer, l.commun.supprimeLe == nil {
-                    if case .aide(let a) = l { garderVersion(a, origine: .synchro) }
+                    garder(l)
                     conflits.append(l.commun.titre.isEmpty ? id : l.commun.titre)
                 }
                 // Supprimé ailleurs : gardé en corbeille ici (A1170) quand la ligne porte son contenu.
@@ -1069,13 +1075,20 @@ extension Bibliotheque {
             }
             if let l = local {
                 guard maj > l.commun.modifieLe || (l.commun.supprimeLe != nil && !localAEnvoyer) else { continue }
-                if localAEnvoyer {
-                    if case .aide(let a) = l { garderVersion(a, origine: .synchro) }
-                    conflits.append(l.commun.titre.isEmpty ? id : l.commun.titre)
-                } else if case .aide(let a) = l { garderVersion(a, origine: .synchro) }
+                if localAEnvoyer { conflits.append(l.commun.titre.isEmpty ? id : l.commun.titre) }
+                garder(l)
             }
-            if estAide { var a = Migration.aide(d); a.commun.modifieLe = maj; remplacer(a); ta = true }
-            else { var p = Migration.protocole(d); p.commun.modifieLe = maj; remplacer(p); tp = true }
+            if estAide {
+                var a = Migration.aide(d); a.commun.modifieLe = maj
+                if let l = local { Self.porterImages(&a.commun, de: l.commun) }
+                remplacer(a); ta = true
+            } else {
+                var p = Migration.protocole(d); p.commun.modifieLe = maj
+                if let l = local { Self.porterImages(&p.commun, de: l.commun) }
+                // Un texte reçu plus long que la borne est coupé à la lecture : il ne repart jamais coupé (`_mdCoupes`).
+                if (d["body"].chaine?.utf16.count ?? 0) > Migration.texteProtocoleMax { envoi.coupes.insert(id) } else { envoi.coupes.remove(id) }
+                remplacer(p); tp = true
+            }
             envoi.envoye[id] = maj
         }
         if ta { enregistrerAides() }
@@ -1083,6 +1096,41 @@ extension Bibliotheque {
         enregistrerEnvoi()
         return conflits
     }
+
+    /// La copie d'ici, écrasée par la synchro, est gardée (« Versions » d'une aide ; un protocole aussi).
+    private func garder(_ l: Element) {
+        switch l {
+        case .aide(let a): garderVersion(a, origine: .synchro)
+        case .protocole(let p):
+            let j = p.json
+            if versions(de: p.id).first?.donnees == j { return }
+            versions.append(Version(id: Identifiant.nouveau("bk"), aide: p.id, date: Self.maintenant, origine: .synchro, donnees: j))
+            let memes = versions.filter { $0.aide == p.id }.sorted { $0.date < $1.date }
+            if memes.count > Self.versionsMax {
+                let jetees = Set(memes.prefix(memes.count - Self.versionsMax).map(\.id))
+                versions.removeAll { jetees.contains($0.id) }
+            }
+            enregistrerVersions()
+        }
+    }
+
+    /// `imgCarry` : une ligne revenue allégée (l'image en référence, son fichier sur le serveur) garde l'image que
+    /// l'appareil a déjà, même identifiant — sinon elle disparaîtrait ici en attendant un fichier qui est déjà là.
+    static func porterImages(_ c: inout Commun, de l: Commun) {
+        guard !c.imagesEnAttente.isEmpty else { return }
+        var restent: [ImageEnAttente] = []
+        for r in c.imagesEnAttente {
+            if let im = l.images.first(where: { $0.id == r.id }), !c.images.contains(where: { $0.id == r.id }) {
+                var x = im
+                x.legende = r.legende; x.echelle = r.echelle
+                c.images.append(x)
+            } else { restent.append(r) }
+        }
+        c.imagesEnAttente = restent
+    }
+
+    /// Le texte de ce protocole a été coupé à la réception : il ne se modifie pas ici (il repartirait coupé).
+    public func protocoleCoupe(_ id: String) -> Bool { envoi.coupes.contains(id) }
 
     private func remplacer(_ a: Aide) {
         if let i = aides.firstIndex(where: { $0.id == a.id }) { aides[i] = a } else { aides.append(a) }
@@ -1118,5 +1166,77 @@ extension Bibliotheque {
         if monte { for k in Synchro.tables { envoi.curseurs[k] = "1970-01-01T00:00:00.000Z" } }
         enregistrerEnvoi()
         return monte
+    }
+}
+
+// MARK: - Rangement par le serveur (lot 8, A2013 : `_syncCats`)
+
+extension Bibliotheque {
+    /// Les espaces dont le document de rangement voyage : Perso, puis chaque bibliothèque du compte.
+    public var espacesRangement: [String] { [""] + envoi.partagees.map(\.id) }
+
+    /// Le contenu d'un document tel que l'app le tient : les catégories de l'espace ; au Perso, Accès direct, collections
+    /// et usage (par utilisateur, jamais imposés à une équipe).
+    public func docRangement(_ cle: String) -> JSON {
+        let lib: String? = cle.isEmpty ? nil : cle
+        var d: [String: JSON] = ["categories": .array(categories.filter { $0.bibliotheque == lib }.map { c in
+            ["id": .string(c.id), "name": .string(c.nom), "color": .string(c.couleur), "library": lib.map(JSON.string) ?? .null]
+        })]
+        if lib == nil {
+            d["pins"] = .array(epingles.map(JSON.string)); d["colls"] = Rangement.json(collections); d["usage"] = Rangement.json(usages)
+        }
+        return .object(d)
+    }
+
+    /// L'empreinte de ce qui compte pour le serveur (l'usage change à chaque ouverture : il voyage, il ne rend pas sale).
+    func sigRangement(_ cle: String) -> String {
+        var d = docRangement(cle).objet ?? [:]
+        d["usage"] = nil
+        return String(decoding: JSON.object(d).ecrire(), as: UTF8.self)
+    }
+
+    /// À chaque écriture du rangement : un espace qui diffère de ce que le serveur a devient « à envoyer », daté de
+    /// maintenant (`ac-cats-dirty`, `ac-cats-updated`).
+    func rangementTouche() {
+        guard envoi.initFait else { return }
+        var ch = false
+        for k in espacesRangement where sigRangement(k) != envoi.catsSig[k] {
+            envoi.catsMaj[k] = max(Self.maintenant, (envoi.catsMaj[k] ?? 0) + 1); ch = true   // la date ne recule jamais
+        }
+        if ch { enregistrerEnvoiRangement() }
+    }
+
+    public func rangementSale(_ cle: String) -> Bool { sigRangement(cle) != envoi.catsSig[cle] }
+
+    /// Le document à envoyer : celui reçu, mis à jour de ce que l'app tient (le reste, préférences de la PWA, intact).
+    public func rangementAEnvoyer(_ cle: String) -> JSON {
+        var d = envoi.catsDoc[cle]?.objet ?? [:]
+        for (k, v) in docRangement(cle).objet ?? [:] { d[k] = v }
+        return .object(d)
+    }
+
+    public func rangementEnvoye(_ cle: String, doc: JSON, le: Double) {
+        envoi.catsDoc[cle] = doc; envoi.catsSig[cle] = sigRangement(cle); envoi.catsMaj[cle] = le
+        enregistrerEnvoiRangement()
+    }
+
+    /// Un document reçu, plus récent que ce qui est ici : les catégories de l'espace remplacées ; au Perso, Accès direct
+    /// et collections remplacés (un document sans le champ, d'un client antérieur, ne les efface pas), l'usage fusionné.
+    public func rangementRecu(_ cle: String, doc: JSON, le: Double) {
+        let lib: String? = cle.isEmpty ? nil : cle
+        var entrants = Migration.categories(doc["categories"])
+        for i in entrants.indices { entrants[i].bibliotheque = lib }
+        categories = categories.filter { $0.bibliotheque != lib } + entrants
+        ecrire(.array(categories.map(\.json)), "categories.json")
+        if lib == nil {
+            if doc["pins"].tableau != nil { epingles = Rangement.epingles(doc["pins"]) }
+            if doc["colls"].tableau != nil { collections = Rangement.collections(doc["colls"]) }
+            if doc["usage"].objet != nil { usages = Rangement.fusionner(usages, Rangement.usages(doc["usage"])) }
+            ecrire(["pins": .array(epingles.map(JSON.string)), "colls": Rangement.json(collections),
+                    "usage": Rangement.json(usages), "sort": .string(tri.rawValue),
+                    "trashDays": .number(Double(joursCorbeille))], "preferences.json")
+        }
+        envoi.catsDoc[cle] = doc; envoi.catsSig[cle] = sigRangement(cle); envoi.catsMaj[cle] = le
+        enregistrerEnvoiRangement()
     }
 }
