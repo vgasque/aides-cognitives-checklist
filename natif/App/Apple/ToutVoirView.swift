@@ -184,7 +184,7 @@ struct ListeAide: View {
                         ForEach(aide.items(du: b).filter { $0.revue == nil }) { it in
                             HStack(alignment: .firstTextBaseline, spacing: 6) {
                                 if it.niveau != .ordinaire { Text(it.niveau == .critique ? "CRITIQUE" : "VIGILANCE").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption2)).foregroundStyle(it.niveau.teinte) }
-                                Text(Markdown.attribue(it.faire)).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline))
+                                Text(Markdown.attribue(it.faire)).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).clinique()
                             }
                         }
                     }

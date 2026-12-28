@@ -402,7 +402,7 @@ struct Criteres: View {
                         .padding(.vertical, 8)
                     }
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(it.faire).font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
+                        Text(it.faire).font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink).clinique()
                         Text(regle(g)).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
                             .padding(.horizontal, 8).padding(.vertical, 3)
                             .overlay(Capsule().strokeBorder(Color.Contrat.ctlLine, lineWidth: 1))
@@ -436,9 +436,9 @@ struct LigneItem: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(Markdown.attribue(item.faire))
-                    .font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink)
+                    .font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink).clinique()
                 if !item.attendu.isEmpty {
-                    Text(item.attendu).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
+                    Text(item.attendu).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2).clinique()
                 }
                 if item.doubleControle {
                     Label("Double contrôle", systemImage: "person.2.fill")

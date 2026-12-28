@@ -43,7 +43,7 @@ struct ConduiteSuite: View {
                                 bibliotheque.modifier(aide) { _ = $0.ajouterMinuteur(secondes: sec, t: .now) }
                                 durees = false
                             } label: {
-                                Text(mmss(Double(sec))).font(.mono(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
+                                Text(mmss(Double(sec))).temps().font(.mono(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
                                     .frame(maxWidth: .infinity, minHeight: 44)
                                     .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r1))
                                     .overlay(RoundedRectangle(cornerRadius: Mesure.r1).strokeBorder(Color.Contrat.ctlLine, lineWidth: 1))

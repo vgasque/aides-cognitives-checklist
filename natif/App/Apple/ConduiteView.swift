@@ -130,7 +130,7 @@ struct ConduiteView: View {
                 Text("Durée").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
                     .foregroundStyle(Color.Contrat.ink2)
                 TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                    Text(mmss(ctx.date.timeIntervalSince(s.debut))).font(.mono(Mesure.tVal, .bold, relativeTo: .title2))
+                    Text(mmss(ctx.date.timeIntervalSince(s.debut))).temps().font(.mono(Mesure.tVal, .bold, relativeTo: .title2))
                         .foregroundStyle(Color.Contrat.ink)
                 }
             }
@@ -187,7 +187,7 @@ struct CarteCycle: View {
                 .buttonStyle(.plain)
             } else {
                 HStack(alignment: .center) {
-                    Text(mmss(reste.rounded(.up)))
+                    Text(mmss(reste.rounded(.up))).temps()
                         .font(.mono(Mesure.tD2, .bold, relativeTo: .largeTitle))
                         .foregroundStyle(Color.Contrat.ink)
                         .contentTransition(.numericText())
@@ -443,7 +443,7 @@ struct JournalConduite: View {
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(Quai.heure(e.t)).font(.mono(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
-                                Text("T+" + mmss(e.t.timeIntervalSince(session.debut))).font(.mono(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                                Text("T+" + mmss(e.t.timeIntervalSince(session.debut))).temps().font(.mono(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
                             }
                             .lineLimit(1).minimumScaleFactor(0.8)
                             .frame(width: compact ? 74 : 88, alignment: .leading)
@@ -533,7 +533,7 @@ struct FriseConduite: View {
                 }
             }
             HStack {
-                Text("0:00"); Spacer(); Text(Duree.chrono(fin.timeIntervalSince(debut)))
+                Text("0:00"); Spacer(); Text(Duree.chrono(fin.timeIntervalSince(debut))).temps()
             }
             .font(.mono(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
             Text("Chaque point est un repère horodaté ; un cercle tireté, la prochaine fois selon la règle de l’aide.")
