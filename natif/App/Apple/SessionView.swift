@@ -214,6 +214,9 @@ struct SessionView: View {
         ConduiteView(aideId: aideId,
                      fin: { Task { try? await Task.sleep(for: .milliseconds(450)); confirmerFin = true } },
                      toutVoir: { Task { try? await Task.sleep(for: .milliseconds(450)); toutVoir = true } })
+            // Bornée comme la tête et le quai du bloc (la PWA borne son zoom à 130 %) : en très grand texte, son quai se
+            // recouvrait et la tête et le fil prenaient plus de la moitié de la hauteur (essai iPhone).
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
     private func terminer(_ aide: Aide) {
@@ -509,6 +512,7 @@ struct Quai: View {
 /// Le bloc courant, dans sa carte : ses étapes à cocher (avec leur moment), sa revue, sa bande des repères — ou sa
 /// question. Titre et « EN COURS » sont portés par `CarteBloc`.
 struct BlocView: View {
+    @Environment(\.dynamicTypeSize) private var tailleTexte
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
     let session: Session
@@ -577,9 +581,9 @@ struct BlocView: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         let cr = Etape.challengeReponse(it.faire)
-                        Text(Markdown.attribue(cr.challenge)).font(.ui(Mesure.tStep, .bold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
+                        Text(Markdown.attribue(cr.challenge)).font(.ui(Mesure.tStep, .bold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink).clinique()
                         let rep = cr.reponse ?? it.attendu
-                        if !rep.isEmpty { Text(rep).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2) }
+                        if !rep.isEmpty { Text(rep).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2).clinique() }
                         if let c {
                             Text(c == .constate ? "✓✓ constaté" : "△ écart").font(.ui(Mesure.tMeta, .heavy))
                                 .foregroundStyle(c == .constate ? Color.Contrat.ok : Color.Contrat.warn)
@@ -660,7 +664,7 @@ struct BlocView: View {
                     ForEach(prochains) { it in
                         HStack(spacing: 6) {
                             Text(Etape.challengeReponse(it.faire).challenge).font(.ui(Mesure.tBody, .bold))
-                                .foregroundStyle(Color.Contrat.ink)
+                                .foregroundStyle(Color.Contrat.ink).clinique()
                             Text("au prochain passage").font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
                         }
                     }
@@ -694,22 +698,30 @@ struct BlocView: View {
                     Rectangle().fill(Color.Contrat.line).frame(height: 1).padding(.leading, 60).padding(.trailing, 12)
                 }
             }
-            HStack(spacing: 8) {
-                if !items.isEmpty {
-                    // A973 : la seconde passe, à côté de ce qui fait avancer (`.blk-ver`).
-                    Button { relue = 0 } label: {
-                        Text("Relire à voix haute").font(.ui(Mesure.tBody, .heavy, relativeTo: .subheadline))
-                            .foregroundStyle(Color.Contrat.ink).multilineTextAlignment(.center)
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 48)
-                            .background(Color.Contrat.amb2, in: .capsule)
-                            .contentShape(.capsule)
+            // A973 : la seconde passe, à côté de ce qui fait avancer (`.blk-ver`). En taille d'accessibilité, au-dessus,
+            // pleine largeur : le bouton de 140 pt coupait « Relire à voix haute » (essai iPhone).
+            let relire = Button { relue = 0 } label: {
+                Text("Relire à voix haute").font(.ui(Mesure.tBody, .heavy, relativeTo: .subheadline))
+                    .foregroundStyle(Color.Contrat.ink).multilineTextAlignment(.center)
+                    .padding(.horizontal, 14)
+                    .frame(maxWidth: tailleTexte.isAccessibilitySize ? .infinity : nil, minHeight: 48)
+                    .background(Color.Contrat.amb2, in: .capsule)
+                    .contentShape(.capsule)
+            }
+            .buttonStyle(.plain)
+            .fixedSize(horizontal: false, vertical: true)
+            Group {
+                if tailleTexte.isAccessibilitySize {
+                    VStack(spacing: 8) {
+                        if !items.isEmpty { relire }
+                        pied(reste)
                     }
-                    .buttonStyle(.plain)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: 140)
+                } else {
+                    HStack(spacing: 8) {
+                        if !items.isEmpty { relire.frame(maxWidth: 140) }
+                        pied(reste)
+                    }
                 }
-                pied(reste)
             }
             .padding(.top, 10)
             if session.algorithmeTermine {
@@ -833,14 +845,16 @@ struct EtapeRangee: View {
                         .font(.ui(Mesure.tStep, cochee ? .semibold : .bold, relativeTo: .title3))
                         .foregroundStyle(cochee || attente ? Color.Contrat.ink2 : Color.Contrat.ink)
                         .multilineTextAlignment(.leading)
+                        .clinique()
                     if !item.attendu.isEmpty {
                         Text(item.attendu).font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).foregroundStyle(Color.Contrat.ink2)
+                            .clinique()
                     }
                     ForEach(liens, id: \.self) { l in
                         HStack(spacing: 6) {
                             Image(systemName: l.symbole).font(.system(size: 13, weight: .medium)).foregroundStyle(Color.Contrat.ink2)
-                            Text(l.valeur).font(.mono(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
-                            Text(l.nom).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                            Text(l.valeur).font(.mono(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink).clinique()
+                            Text(l.nom).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2).clinique()
                         }
                         .frame(minHeight: 24)
                     }
@@ -862,7 +876,16 @@ struct EtapeRangee: View {
     private func marques(_ attente: Bool) -> some View {
         let reg = attente ? nil : item.niveau.mot
         if reg != nil || item.doubleControle || etiquette != nil {
-            HStack(spacing: 6) {
+            // Les marques passent l'une sous l'autre quand elles ne tiennent pas sur une ligne (très grand texte).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) { marquesContenu(reg) }
+                VStack(alignment: .leading, spacing: 4) { marquesContenu(reg) }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    @ViewBuilder private func marquesContenu(_ reg: String?) -> some View {
                 if let reg {
                     Text(reg).font(.ui(Mesure.tBody, .heavy, relativeTo: .subheadline)).textCase(.uppercase).tracking(0.945)
                         .foregroundStyle(item.niveau == .critique ? Color.Contrat.crit : Color.Contrat.warn)
@@ -873,9 +896,6 @@ struct EtapeRangee: View {
                         .foregroundStyle(Color.Contrat.ink2)
                 }
                 if let e = etiquette { PastilleMoment(etiquette: e) }
-            }
-            .accessibilityElement(children: .combine)
-        }
     }
 }
 
@@ -949,7 +969,7 @@ struct EtapeRevue: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(revue.titre.isEmpty ? item.faire : revue.titre)
                             .font(.ui(Mesure.tStep, .bold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
-                            .multilineTextAlignment(.leading)
+                            .multilineTextAlignment(.leading).clinique()
                         Text(e.faite ? "Revue faite · \(e.cochees)/\(e.total)" : (e.cochees > 0 ? "En cours · \(e.cochees)/\(e.total)" : "À faire · \(e.total)"))
                             .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
                     }
@@ -973,6 +993,7 @@ struct EtapeRevue: View {
 /// Repliable, dépliée d'office ; un toucher sur une ligne ouvre son détail.
 struct BandeReperes: View {
     let reperes: [Repere]
+    @Environment(\.dynamicTypeSize) private var tailleTexte
     @State private var ouverte = true
     @State private var detail: String?
 
@@ -983,17 +1004,25 @@ struct BandeReperes: View {
                     ForEach(reperes) { r in
                         Button { detail = detail == r.id ? nil : r.id } label: {
                             VStack(alignment: .leading, spacing: 2) {
-                                HStack {
-                                    Image(systemName: "pills")
-                                    Text(r.nom.isEmpty ? "Repère" : r.nom.uppercased()).font(.ui(Mesure.tBody, .bold, relativeTo: .subheadline))
-                                    Spacer()
+                                // En taille d'accessibilité, le nom AU-DESSUS de l'état plutôt qu'en colonnes : « Amiodaron/e »,
+                                // « ADRÉ/NALIN/E » se coupaient (essai iPhone).
+                                let nom = Text(r.nom.isEmpty ? "Repère" : r.nom.uppercased()).font(.ui(Mesure.tBody, .bold, relativeTo: .subheadline))
+                                let etat = HStack(spacing: 6) {
                                     Text(r.etat.rawValue).font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
                                         .foregroundStyle(r.etat == .fait ? Color.Contrat.ok : (r.etat == .aFaire ? Color.Contrat.warn : Color.Contrat.ink2))
                                     if !r.note.isEmpty { Image(systemName: "chevron.down").rotationEffect(.degrees(detail == r.id ? 180 : 0)) }
                                 }
-                                Text(Markdown.attribue(r.corps)).font(.mono(Mesure.tItem, .semibold, relativeTo: .callout))
+                                if tailleTexte.isAccessibilitySize {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        HStack(alignment: .firstTextBaseline) { Image(systemName: "pills"); nom.clinique() }
+                                        etat
+                                    }
+                                } else {
+                                    HStack { Image(systemName: "pills"); nom; Spacer(); etat }
+                                }
+                                Text(Markdown.attribue(r.corps)).font(.mono(Mesure.tItem, .semibold, relativeTo: .callout)).clinique()
                                 if detail == r.id, !r.note.isEmpty {
-                                    Text(Markdown.attribue(r.note)).font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).foregroundStyle(Color.Contrat.ink2).padding(.top, 4)
+                                    Text(Markdown.attribue(r.note)).font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).foregroundStyle(Color.Contrat.ink2).clinique().padding(.top, 4)
                                 }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)

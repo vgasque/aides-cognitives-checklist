@@ -153,7 +153,7 @@ struct SegmentSession: View {
                 etiquetteSeg("Session", Color.Contrat.ok)
             }
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                Text(mmss(ctx.date.timeIntervalSince(debut)))
+                Text(mmss(ctx.date.timeIntervalSince(debut))).temps()
                     .font(.mono(Mesure.tVal, .bold, relativeTo: .title2))
                     .foregroundStyle(Color.Contrat.ink)
             }
@@ -225,6 +225,7 @@ struct TuileMinuteur: View {
                         .font(.mono(Mesure.tStepL, etat.enMarche || echu ? .bold : .semibold, relativeTo: .title3))
                         .foregroundStyle(echu ? Color.Contrat.crit : (etat.enMarche ? Color.Contrat.ink : Color.Contrat.ink2))
                         .contentTransition(.numericText())
+                        .temps()
                     if etat.enMarche, minuteur.nature == .cycle, minuteur.secondes > 0,
                        let r = session.restant(minuteur.id, aide: aide, t: ctx.date) {
                         // La jauge du cycle : ce qui reste, à la largeur du segment.

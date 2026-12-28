@@ -143,3 +143,17 @@ extension Niveau {
         }
     }
 }
+
+extension View {
+    /// Le CONTENU CLINIQUE (étape, réponse attendue, dose, repère) : jamais tronqué, jamais rétréci, à aucune taille de
+    /// texte. Il passe à la ligne, toute sa hauteur (essai iPhone en très grand texte : « 30:2 — san… »). Aucun `lineLimit`
+    /// ne doit s'y ajouter.
+    func clinique() -> some View {
+        minimumScaleFactor(1).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+extension View {
+    /// Un TEMPS (« 02:00 ») ne se coupe jamais : une ligne, et il rétrécit plutôt que de passer à la ligne.
+    func temps() -> some View { lineLimit(1).minimumScaleFactor(0.5) }
+}

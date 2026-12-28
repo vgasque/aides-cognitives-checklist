@@ -85,9 +85,9 @@ struct RevueContenu: View {
                                         .foregroundStyle(h.niveau == .critique ? Color.Contrat.crit : Color.Contrat.warn)
                                 }
                                 Text(Markdown.attribue(h.faire)).font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
-                                    .multilineTextAlignment(.leading)
+                                    .multilineTextAlignment(.leading).clinique()
                                 if !h.attendu.isEmpty {
-                                    Text(h.attendu).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                                    Text(h.attendu).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2).clinique()
                                 }
                             }
                             Spacer(minLength: 0)

@@ -58,7 +58,7 @@ struct PageCompteRendu: View {
 
             HStack(alignment: .top, spacing: 16) {
                 VStack(alignment: .leading) {
-                    Text(Duree.chrono(r.duree)).font(.system(.title, design: .monospaced).weight(.bold))
+                    Text(Duree.chrono(r.duree)).temps().font(.system(.title, design: .monospaced).weight(.bold))
                     Text("Durée totale").font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                 }
                 ForEach(r.chiffres, id: \.libelle) { c in
