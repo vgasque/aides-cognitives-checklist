@@ -357,8 +357,9 @@ struct CarteSection<Contenu: View>: View {
                     Text(titre).font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .motsEntiers(titre, .ui(Mesure.tItem, .bold))
-                    Spacer(minLength: 0)
+                    // Le compte garde sa ligne : le titre (pleine largeur, motsEntiers) ne le fait plus passer à la ligne.
                     Text(compte).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                        .fixedSize()
                     if repliable {
                         Image(systemName: "chevron.down").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.Contrat.ink2)
                             .rotationEffect(.degrees(ouverte ? 180 : 0))
