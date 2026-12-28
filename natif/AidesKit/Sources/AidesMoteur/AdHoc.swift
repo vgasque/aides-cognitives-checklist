@@ -18,8 +18,10 @@ extension Aide {
     public func avec(_ s: Session?) -> Aide {
         guard let s, !s.adHoc.vide else { return self }
         var a = self
-        a.minuteurs += s.adHoc.minuteurs.map { Minuteur(adHoc: $0.id, libelle: $0.libelle, secondes: $0.secondes) }
-        a.compteurs += s.adHoc.compteurs.map { Compteur(adHoc: $0.id, libelle: $0.libelle) }
+        // Idempotent : une aide déjà augmentée ne reçoit pas deux fois les mêmes instruments.
+        let dejaM = Set(minuteurs.map(\.id)), dejaC = Set(compteurs.map(\.id))
+        a.minuteurs += s.adHoc.minuteurs.filter { !dejaM.contains($0.id) }.map { Minuteur(adHoc: $0.id, libelle: $0.libelle, secondes: $0.secondes) }
+        a.compteurs += s.adHoc.compteurs.filter { !dejaC.contains($0.id) }.map { Compteur(adHoc: $0.id, libelle: $0.libelle) }
         return a
     }
 }

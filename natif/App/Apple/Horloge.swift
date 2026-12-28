@@ -84,6 +84,9 @@ final class Horloge {
                 guard let pre = m.signalAvant, m.secondes > pre, s.minuteurs[m.id]?.enMarche == true,
                       let r = s.restant(m.id, aide: aide, t: t) else { continue }
                 let cle = "\(s.id):\(m.id):\(s.minuteurs[m.id]?.cycles ?? 0)"
+                // A1548 (PWA v6.67.1) : une relance (geste compté, étape cochée, ⟲) remet le temps à zéro sans changer le
+                // numéro du cycle. Hors de sa fenêtre, le signal se réarme : une fois par PASSAGE, pas par numéro.
+                if r > Double(pre) { prevenus.remove(cle); continue }
                 if r > 0 && r <= Double(pre) && !prevenus.contains(cle) {
                     prevenus.insert(cle)
                     Son.partage.signalAvant()

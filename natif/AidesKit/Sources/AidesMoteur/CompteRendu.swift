@@ -39,7 +39,10 @@ public struct CompteRendu: Sendable, Hashable {
     public var compteurs: [Instrument]
     public var minuteurs: [Instrument]
 
-    public init(session s: Session, aide: Aide?, maintenant: Date) {
+    public init(session s: Session, aide aideDonnee: Aide?, maintenant: Date) {
+        // A1550 (PWA v6.67.1) : les compteurs et minuteurs ajoutés en session sont nommés partout — tableaux ET
+        // chronologie —, quel que soit l'appelant (`avec` est idempotent).
+        let aide = aideDonnee?.avec(s)
         titre = aide?.titre ?? (s.aideTitre.isEmpty ? "Aide" : s.aideTitre)
         exercice = s.exercice
         nom = s.nom

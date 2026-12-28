@@ -34,6 +34,19 @@ struct AdHocTests {
         #expect(s.compteurs[id] == 2)
     }
 
+    /// A1550 : le compte rendu nomme un compteur ajouté en session, dans la chronologie comme dans le tableau, que
+    /// l'appelant passe l'aide nue ou déjà augmentée.
+    @Test func compteRenduNommeLeCompteurAdHoc() throws {
+        var s = Session(aide: acr, debut: t0)
+        let nouveau = s.ajouterCompteur(aide: acr, t: t0)
+        _ = try #require(nouveau)
+        for a in [acr, acr.avec(s)] {
+            let r = CompteRendu(session: s, aide: a, maintenant: t0)
+            #expect(r.chronologie.contains { $0.libelle == "Compteur 1 n° 1" })
+            #expect(r.compteurs.filter { $0.libelle == "Compteur 1" }.count == 1)
+        }
+    }
+
     @Test func jalonsSuivisCompteLeCompteur() throws {
         var s = Session(aide: acr, debut: t0)
         let js = s.jalonsSuivis(acr)

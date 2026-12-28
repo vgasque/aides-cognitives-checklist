@@ -55,6 +55,15 @@ struct SessionTests {
         #expect(s.restant(m.id, aide: ana, t: t(999)) == 0)
     }
 
+    /// A1549 : constaté bien après (app suspendue), l'arrêt se date de l'échéance, pas du pas qui le voit.
+    @Test func echuDateDeSonEcheance() throws {
+        var s = Session(aide: ana, debut: t0)
+        let m = try #require(ana.minuteurs.first)
+        s.demarrer(m.id, t: t0)
+        s.avancer(aide: ana, t: t(Double(m.secondes) + 600))
+        #expect(s.minuteurs[m.id]?.arreteDepuis == t(Double(m.secondes)))
+    }
+
     @Test func compteurRelanceSonMinuteur() throws {
         var s = Session(aide: ana, debut: t0)
         let c = try #require(ana.compteurs.first { !$0.relance.isEmpty })

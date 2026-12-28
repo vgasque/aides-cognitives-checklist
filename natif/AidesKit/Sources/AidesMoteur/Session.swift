@@ -489,7 +489,10 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
                 e -= Double(n) * periode
                 m.ecouleMs = e; m.depuis = t
             } else {
-                m.ecouleMs = periode; m.enMarche = false; m.depuis = nil; m.arreteDepuis = t
+                // A1549 (PWA v6.67.1) : l'arrêt se date de l'ÉCHÉANCE, pas du pas qui la constate — une app suspendue
+                // qui revient plus tard raccourcissait « arrêté depuis ».
+                let echeance = d.addingTimeInterval((periode - m.ecouleMs) / 1000)
+                m.ecouleMs = periode; m.enMarche = false; m.depuis = nil; m.arreteDepuis = echeance
                 m.cycles += 1
             }
             minuteurs[def.id] = m

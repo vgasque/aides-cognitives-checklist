@@ -84,3 +84,18 @@ silencieux ? ») : « Oui, pour les minuteurs marqués vitaux ».**
   (« △ Alarmes refusées… »).
 - **L'interrupteur reste caché** (`AlarmesVitales.marquageVisible = false`) tant que la version web qui garde le champ
   n'est pas en ligne : une synchro passée par une PWA plus ancienne l'effacerait sans un mot.
+
+## A2004 — Les défauts de la PWA v6.67.1, vérifiés dans l'app native
+Chaque correction de la chasse aux bugs du 28/12/2026 (A1548-A1551) cherchée dans l'app native avant tout autre travail.
+- **Signal d'avant après une relance (A1548)** : le même défaut. La clé du signal portait le numéro du cycle, qu'une
+  relance ne change pas. Hors de sa fenêtre, la clé est retirée : une fois par passage (`Horloge`).
+- **Minuteur échu, arrêt mal daté (A1549)** : pas de rechargement ici (la session garde ses dates), mais un cousin : un
+  minuteur simple constaté échu par un pas tardif (app suspendue) se datait de ce pas. Il se date désormais de son
+  échéance (`Session.avancer`), et « arrêté depuis » dit le vrai temps.
+- **Compteur ajouté en session au compte rendu (A1550)** : le même défaut, en pire — absent des tableaux, « Compteur »
+  dans la chronologie, et sur l'écran d'entrée d'une aide le compte rendu recevait l'aide nue. `CompteRendu` augmente
+  désormais l'aide lui-même ; `Aide.avec` est rendu idempotent.
+- **Protocole réordonné (A1551)** : sans objet, l'app native n'a pas encore de protocoles ; « Comparer » d'une aide
+  compare déjà la suite (A2002).
+
+Témoins : `echuDateDeSonEcheance`, `compteRenduNommeLeCompteurAdHoc` (noyau, sous Linux).
