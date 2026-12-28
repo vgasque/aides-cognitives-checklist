@@ -219,6 +219,7 @@ struct LigneEtape: View {
     let aide: Aide
     var focus: FocusState<String?>.Binding
     let ouvrirReglages: () -> Void
+    @State private var selection: TextSelection?
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -237,8 +238,11 @@ struct LigneEtape: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Registre : \(item.niveau == .critique ? "critique" : (item.niveau == .vigilance ? "vigilance" : "ordinaire"))")
             VStack(alignment: .leading, spacing: 3) {
-                TextField("Étape", text: texte, axis: .vertical)
+                TextField("Étape", text: texte, selection: $selection, axis: .vertical)
                     .focused(focus, equals: item.id)
+                    // Effacer au début d'une étape nue : elle rejoint la précédente (A1269, `recollerEtape`). Au clavier
+                    // physique (iPad, Mac) ; au clavier de l'écran, iOS ne signale pas l'effacement d'un champ au début.
+                    .onKeyPress(.delete) { auDebut ? recoller() : .ignored }
                     // Rempli, le champ ne dit plus son invite : VoiceOver lirait le texte sans dire ce qu'il est.
                     .accessibilityLabel("Étape \(rang + 1)")
                     .font(.ui(Mesure.tItem, item.niveau == .ordinaire ? .medium : .bold))
@@ -246,6 +250,16 @@ struct LigneEtape: View {
                 if !marques.isEmpty {
                     Text(marques).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                         .fixedSize(horizontal: false, vertical: true)   // entier, sur plusieurs lignes (« compte « Adrénaline IM (… » coupé)
+                }
+                // `stepNote` : la remarque sous la ligne qu'elle vise (ambre = « on risque de se tromper »), jamais bloquante.
+                // Comme `.li.ed-on .li-note` : seulement sur l'étape qu'on écrit.
+                if focus.wrappedValue == item.id, let note = Relecture.noteEtape(item.faire) {
+                    Text("△ Relecture — " + note).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.warn)
+                        .lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 10).padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.Contrat.warnSoft)
+                        .overlay(alignment: .leading) { Rectangle().fill(Color.Contrat.warnLine).frame(width: 3) }
                 }
             }
             Button(action: ouvrirReglages) {
@@ -268,6 +282,21 @@ struct LigneEtape: View {
         if let c = item.compte, let x = aide.compteurs.first(where: { $0.id == c }) { m.append("compte « \(x.libelle) »") }
         if let r = item.repetition { m.append(FeuilleEtape.motRepetition(r, item.tousLes)) }
         return m.joined(separator: " · ")
+    }
+
+    private var auDebut: Bool {
+        if item.faire.isEmpty { return true }
+        guard case .selection(let r)? = selection?.indices else { return false }
+        return r.isEmpty && r.lowerBound == item.faire.startIndex
+    }
+
+    private func recoller() -> KeyPress.Result {
+        var r: (rang: Int, curseur: Int)?
+        let bloc = blocId, i = rang
+        ed.modifier(nil) { r = $0.recollerEtape(bloc, i) }
+        guard let r, let ids = ed.brouillon.bloc(bloc)?.items, ids.indices.contains(r.rang) else { return .ignored }
+        focus.wrappedValue = ids[r.rang]
+        return .handled
     }
 
     private func niveau(_ n: Niveau) { ed.modifier(nil) { $0.modifierItem(item.id) { $0.niveau = n } } }
@@ -315,6 +344,24 @@ struct FeuilleEtape: View {
                             .font(.ui(Mesure.tItem, .semibold))
                         TextField("Réponse attendue (facultative)", text: ed.item(id, { $0.attendu }, defaut: "", { $0.attendu = String($1.prefix(500)) }, cle: "ea:" + id), axis: .vertical)
                     } footer: { Text("Avec une réponse attendue, l’étape se lit à deux : l’un annonce, l’autre répond.") }
+                    // « Régler comme… » (A1199) : une étape du même nom ailleurs, réglée autrement, prête ses réglages.
+                    if let ou = a.blocs.lazy.compactMap({ b in b.items?.firstIndex(of: id).map { (b.id, $0) } }).first,
+                       let j = a.jumelle(ou.0, ou.1) {
+                        Section {
+                            Button {
+                                ed.modifier(nil) { $0.reglerComme(ou.0, ou.1, source: j.item.id) }
+                            } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Régler comme « \(j.item.faire.trimmingCharacters(in: .whitespaces)) » du bloc « \(j.bloc.titre.isEmpty ? "sans titre" : j.bloc.titre) »")
+                                        .font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.act)
+                                    Text(Aide.Reglages(j.item).mots + " · ↶ pour revenir")
+                                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .listRowBackground(Color.Contrat.primarySoft)
+                        }
+                    }
                     Section {
                         Picker("Importance", selection: ed.item(id, { $0.niveau }, defaut: .ordinaire, { $0.niveau = $1 })) {
                             Text("Ordinaire").tag(Niveau.ordinaire)

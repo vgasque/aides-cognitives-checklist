@@ -86,13 +86,16 @@ struct EditeurAideView: View {
     @State private var titrePerdu = false
     @State private var versions = false
     @State private var aSupprimer = false
+    @State private var relecture = false
+    @State private var essai: Aide?
+    @State private var chemin = NavigationPath()
 
     init(aide: Aide, bibliotheque: Bibliotheque) {
         _ed = State(initialValue: EditeurAide(aide, bibliotheque: bibliotheque))
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $chemin) {
             SommaireEditeur(ed: ed)
                 .navigationDestination(for: ZoneEditeur.self) { z in SectionEditeur(ed: ed, zone: z) }
                 .navigationDestination(for: CibleBloc.self) { c in EditeurBloc(ed: ed, blocId: c.id) }
@@ -108,6 +111,23 @@ struct EditeurAideView: View {
             Button("OK", role: .cancel) {}
         } message: { Text("La dernière version enregistrée garde son titre. Donnez-en un pour enregistrer vos changements.") }
         .sheet(isPresented: $versions) { VersionsAide(ed: ed) }
+        #if os(iOS)
+        .fullScreenCover(item: $essai) { a in EssaiAide(aide: a, categories: bibliotheque.categories) }
+        #else
+        .sheet(item: $essai) { a in EssaiAide(aide: a, categories: bibliotheque.categories).frame(minWidth: 720, minHeight: 640) }
+        #endif
+        .sheet(isPresented: $relecture) {
+            FeuilleRelecture(ed: ed) { ancre in
+                relecture = false
+                chemin = NavigationPath()
+                switch ancre {
+                case .nePasOublier: chemin.append(ZoneEditeur.nePasOublier)
+                case .bloc(let id): chemin.append(ZoneEditeur.parcours); chemin.append(CibleBloc(id: id))
+                case .minuteur: chemin.append(ZoneEditeur.outils)
+                case .complication: chemin.append(ZoneEditeur.aToutMoment)
+                }
+            }
+        }
         .modifier(ConfirmationSuppression(ids: [ed.brouillon.id], presente: $aSupprimer, apres: { ed.abandonner(); fermer() }))
         .onDisappear { ed.enregistrer() }
     }
@@ -118,6 +138,25 @@ struct EditeurAideView: View {
             Button("Terminé") { terminer() }.font(.ui(Mesure.tBody, .bold))
         }
         BarreAnnuler(ed: ed)
+        ToolbarItem(placement: .primaryAction) {
+            // « n remarques » (A933, A999) : neutre, sans △ ; absent quand il n'y a rien à dire.
+            let n = Relecture.remarques(ed.brouillon).count
+            if n > 0 {
+                Button { relecture = true } label: {
+                    Label(n > 1 ? "\(n) remarques" : "1 remarque", systemImage: "list.bullet").labelStyle(.titleAndIcon)
+                        .font(.ui(Mesure.tMeta, .semibold))
+                }
+                .accessibilityHint("La relecture de l’aide")
+            }
+        }
+        ToolbarItem(placement: .primaryAction) {
+            // « Essayer » (A390, A520) : le mot gardé (A1086), le brouillon déroulé sans rien écrire.
+            Button { essai = ed.brouillon } label: {
+                Label("Essayer", systemImage: "play").labelStyle(.titleAndIcon).font(.ui(Mesure.tMeta, .semibold))
+            }
+            .disabled(ed.brouillon.blocs.isEmpty)
+            .accessibilityHint("Dérouler l’aide comme une session, sans rien enregistrer")
+        }
         ToolbarItemGroup(placement: .primaryAction) {
             Menu {
                 Button("Versions précédentes…", systemImage: "clock.arrow.circlepath") { versions = true }
@@ -343,4 +382,34 @@ struct AnyLabelStyle: LabelStyle {
     private let fabrique: (Configuration) -> AnyView
     init<S: LabelStyle>(_ s: S) { fabrique = { AnyView(Label($0).labelStyle(s)) } }
     func makeBody(configuration: Configuration) -> some View { fabrique(configuration) }
+}
+
+/// Le volet de relecture (`reviewPanelHtml`) : une rangée par remarque, qui mène à ce qu'elle vise ; jamais bloquant.
+struct FeuilleRelecture: View {
+    let ed: EditeurAide
+    let aller: (Remarque.Ancre) -> Void
+    @Environment(\.dismiss) private var fermer
+
+    var body: some View {
+        let R = Relecture.remarques(ed.brouillon)
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(Array(R.enumerated()), id: \.offset) { _, r in
+                        Button { aller(r.ancre) } label: {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(r.cible).font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
+                                Text(r.texte.hasPrefix("△ ") ? String(r.texte.dropFirst(2)) : r.texte)
+                                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                } footer: { Text("Aucune de ces remarques n’empêche d’enregistrer — vous gardez le contrôle.") }
+            }
+            .navigationTitle(R.count > 1 ? "\(R.count) remarques" : "1 remarque")
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
+        }
+    }
 }

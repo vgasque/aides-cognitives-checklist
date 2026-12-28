@@ -81,7 +81,28 @@ const out = await p.evaluate(({aides}) => {
     for (const c of a0.counters) { const a = mig(k); a.counters = a.counters.filter(x => x.id !== c.id); const r = T.edLiensOk(a);
       liens.push({ aide: k, compteur: c.id, r: { liens: r.liens, seuils: r.seuils, jalons: r.jalons, compteurs: r.cns.map(c => c.n) } }); }
   }
-  return { synth: aides[2], listes, groupes, rang, regles, lignes, plates, liens };
+  // La relecture (`reviewNotes`, `stepNote`) sur une aide qui porte chaque défaut.
+  const long = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua';
+  const rel = T.migrate({ id: 'f-rel', title: 'Relecture', category: '', code: '',
+    items: [
+      ...[1,2,3,4].map(i => ({ id: 'm'+i, role: 'do', do: 'Rappel '+i, memory: true, level: 1 })),
+      { id: 'm5', role: 'do', do: '**'+long.slice(0, 100)+'**', expect: 'valeur longue', memory: true, level: 3 },
+      ...[1,2,3,4,5,6,7].map(i => ({ id: 's'+i, role: 'do', do: 'Étape '+i, level: 1 })),
+      { id: 's8', role: 'do', do: 'Oxygène · voie veineuse · scope', level: 1 },
+      { id: 's9', role: 'do', do: long, level: 1 },
+      { id: 'd1', role: 'do', do: 'Seule', level: 1 },
+    ],
+    blocks: [
+      { id: 'b1', kind: 'do', title: 'Prise en charge', items: ['m1','m2','m3','m4','m5','s1','s2'], next: 'b2' },
+      { id: 'b2', kind: 'decision', question: 'Choquable ?', options: [{ label: 'Oui', target: 'b3' }, { label: 'Non', target: null }, { label: 'Peut-être', target: null }, { label: '', target: null }] },
+      { id: 'b3', kind: 'do', title: '', items: ['s3','s4','s5','s6','s7','s8','s9','d1'], next: null },
+    ],
+    start: 'b1',
+    timers: [{ id: 't1', label: 'Cycle', type: 'interval', seconds: 0 }, { id: 't2', label: '', type: 'interval', seconds: 120 }],
+    counters: [], excursions: [{ label: 'Anaphylaxie', target: '' }, { label: 'Hypoxie', target: 'b3' }], sources: [] });
+  const relecture = { aide: rel, notes: T.reviewNotes(rel).map(n => ({ at: n.at, cible: n.cible, txt: n.txt })),
+    etapes: ['Oxygène · voie veineuse · scope', long, 'Simple', '1 + 1 mg', 'a + b + c'].map(t => ({ t, r: T.stepNote(t) })) };
+  return { synth: aides[2], relecture, listes, groupes, rang, regles, lignes, plates, liens };
 }, {aides});
 fs.writeFileSync('natif/AidesKit/Tests/AidesModeleTests/vecteurs-edition.json', JSON.stringify(out, null, 1));
 await b.close();

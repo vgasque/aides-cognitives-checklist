@@ -12,6 +12,11 @@ import AidesMoteur
 @MainActor
 @Observable
 final class Horloge {
+    /// L'horloge d'un essai (« Essayer », A2006) : elle fait avancer les minuteurs du brouillon et sonne, mais ne touche
+    /// jamais à ce que le système tient pour les vraies sessions (notifications, alarmes vitales, activité en direct).
+    let essai: Bool
+    init(essai: Bool = false) { self.essai = essai }
+
     /// Le nombre d'échéances sonnées : le retour haptique de l'écran de session le suit.
     private(set) var alarmes = 0
 
@@ -38,6 +43,7 @@ final class Horloge {
     /// tuée ne les retire jamais elle-même : elles sonnaient pour une session déjà close).
     func lancer(_ b: Bibliotheque) {
         guard tache == nil else { return }
+        if essai { tache = Task { while !Task.isCancelled { self.battre(b); try? await Task.sleep(for: .milliseconds(250)) } }; return }
         // Au lancement, la file du système est relue : ce qui reste d'une app tuée et n'appartient à aucune session vive
         // part, ce qui manque à une session reprise est posé.
         Alarmes.retirerAffichees()
@@ -55,6 +61,7 @@ final class Horloge {
     /// L'app change de plan : les notifications sont déjà posées (dès le départ d'un minuteur) ; on réconcilie encore, et
     /// au premier plan on retire celles déjà affichées.
     func phase(_ p: ScenePhase, _ b: Bibliotheque) {
+        guard !essai else { return }
         switch p {
         case .background: Alarmes.enArrierePlan(b); AlarmesVitales.phase(p, b)
         case .active: AlarmesVitales.phase(p, b); Alarmes.retirerAffichees(); Alarmes.reconcilier(b)
@@ -71,7 +78,7 @@ final class Horloge {
                 return "\(k)@\(m.depuis?.timeIntervalSince1970 ?? 0)+\(m.ecouleMs)#\(m.cycles)"
             }.joined(separator: ",")
         }.joined(separator: ";")
-        if sig != signature { signature = sig; Alarmes.reconcilier(b); AlarmesVitales.changement(b) }
+        if sig != signature { signature = sig; if !essai { Alarmes.reconcilier(b); AlarmesVitales.changement(b) } }
         for id in b.sessions.keys.sorted() {
             guard let aide = b.aideEnSession(id), let vive = b.session(pour: aide) else { continue }
             // Rien ne tourne : rien à faire avancer, et aucun passage par `modifier` (la boucle bat quatre fois par seconde
@@ -113,15 +120,20 @@ final class Horloge {
                     Son.partage.fin()
                     Alarme.sonner()
                 }
-                ActiviteEnDirect.mettreAJour(s, aide: aide)
+                if !essai { ActiviteEnDirect.mettreAJour(s, aide: aide) }
             }
         }
         // Une session terminée emporte ses annonces.
         if annonces.contains(where: { b.sessions[$0.aide] == nil }) { annonces.removeAll { b.sessions[$0.aide] == nil } }
         // Le métronome ne bat que si son cycle tourne, dans une session encore vive.
-        if let m = Son.partage.metronome,
+        if !essai, let m = Son.partage.metronome,
            !b.sessions.values.contains(where: { $0.minuteurs[m.minuteur]?.enMarche == true }) {
             Son.partage.arreterMetronome()
         }
     }
+}
+
+extension Horloge {
+    /// L'essai fermé : sa boucle s'arrête (elle tenait la bibliothèque jetable).
+    func arreter() { tache?.cancel(); tache = nil }
 }

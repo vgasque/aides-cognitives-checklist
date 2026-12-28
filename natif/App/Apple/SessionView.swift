@@ -16,6 +16,7 @@ struct SessionView: View {
     @Environment(\.dismiss) private var fermer
     @Environment(\.scenePhase) private var phase
     @Environment(Horloge.self) private var horloge
+    @Environment(\.essai) private var essai
     let aideId: String
     /// L'exercice guidé (A467) : lancé depuis l'écran d'entrée.
     var guide = false
@@ -188,12 +189,12 @@ struct SessionView: View {
             .onAppear { if guide && s.exercice && leGuide == nil { leGuide = Guide(aide); leGuide?.suivre(s, aide: aide) } }
             .onChange(of: s) { _, n in leGuide?.suivre(n, aide: aide); if apercu != nil && apercu?.index == nil && n.passageCourant?.bloc == apercu?.bloc { apercu = nil } }
             .sensoryFeedback(.warning, trigger: horloge.alarmes)
-            .task { ActiviteEnDirect.demarrer(aideId: aide.id, titre: aide.titre) }
+            .task { if !essai { ActiviteEnDirect.demarrer(aideId: aide.id, titre: aide.titre) } }
             .onAppear { garderEcran(true); horloge.montrer(aideId) }
             .onDisappear { garderEcran(false); horloge.cacher(aideId); Son.partage.arreterMetronome() }
             .onChange(of: phase) { _, _ in
                 // Les notifications d'arrière-plan sont posées par l'horloge de l'app, pour toutes les sessions vives.
-                ActiviteEnDirect.mettreAJour(s, aide: aide)
+                if !essai { ActiviteEnDirect.mettreAJour(s, aide: aide) }
             }
             #if os(iOS)
             .fullScreenCover(isPresented: $conduite) { conduiteVue }
@@ -229,6 +230,10 @@ struct SessionView: View {
         bibliotheque.terminer(aide)
         leGuide = nil
         Son.partage.arreterMetronome()
+        // L'essai (A390) : rien n'est émis — ni notification, ni activité en direct, ni compte rendu ; « Fin » ramène à
+        // l'entrée du brouillon, d'où l'on rejoue. Surtout, `reconcilier` sur la bibliothèque de l'essai retirerait les
+        // notifications des vraies sessions.
+        if essai { fermer(); return }
         Alarmes.reconcilier(bibliotheque)
         ActiviteEnDirect.finir()
         compteRendu = bibliotheque.historique.first { $0.id == id }
@@ -1071,6 +1076,8 @@ struct BandeReperes: View {
 extension EnvironmentValues {
     /// Quai et instruments serrés quand la hauteur manque (paysage) : cibles à 44 pt, jamais moins (règle 9).
     @Entry var quaiSerre: Bool = false
+    /// « Essayer » depuis l'éditeur (A390, A2006) : le brouillon déroulé dans une bibliothèque jetable.
+    @Entry var essai: Bool = false
 }
 
 /// « Terminer la session ? » (`confirmEndSession`) : la durée, ce qui reste ouvert (étapes critiques non cochées,

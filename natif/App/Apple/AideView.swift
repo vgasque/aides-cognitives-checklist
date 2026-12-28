@@ -17,6 +17,8 @@ struct AideView: View {
     @State private var diagOuverte = false
     @State private var defiler: ScrollViewProxy?
     @Environment(\.dismiss) private var fermer
+    /// « Essayer » (A390, A2006) : le brouillon déroulé sans rien écrire — ni menu ⋯, ni exercice.
+    @Environment(\.essai) private var essai
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var tailleH
     #endif
@@ -54,7 +56,8 @@ struct AideView: View {
     private var boutonDemarrer: some View {
         let vive = bibliotheque.session(pour: aide)
         return Button { lancer(exercice: false, guide: false) } label: {
-            Text(vive == nil ? "Démarrer" : (vive!.exercice ? "Reprendre l’exercice" : "Reprendre la session"))
+            Text(essai ? (vive == nil ? "Démarrer l’essai" : "Reprendre l’essai")
+                 : vive == nil ? "Démarrer" : (vive!.exercice ? "Reprendre l’exercice" : "Reprendre la session"))
                 .font(.ui(Mesure.tStep, .heavy, relativeTo: .title3))
                 .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 12)
                 .foregroundStyle(Color.Contrat.onPrimary)
@@ -215,8 +218,8 @@ struct AideView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // Côte à côte s'ils tiennent, sinon l'un sous l'autre (« Démarre/r » coupé en très grand texte).
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { if vive == nil { porteExercice }; boutonDemarrer }
-                VStack(spacing: 10) { boutonDemarrer; if vive == nil { porteExercice } }
+                HStack(spacing: 10) { if vive == nil && !essai { porteExercice }; boutonDemarrer }
+                VStack(spacing: 10) { boutonDemarrer; if vive == nil && !essai { porteExercice } }
             }
             .padding(.horizontal, 14).padding(.top, 8).padding(.bottom, 6)
             .frame(maxWidth: 760)
@@ -239,7 +242,7 @@ struct AideView: View {
                 }
                 .accessibilityLabel("Tout voir — Liste, Page, Schéma")
             }
-            ToolbarItem(placement: .primaryAction) {
+            if !essai { ToolbarItem(placement: .primaryAction) {
                 // Le menu ⋯ d'avant la session (A964, A1120) : ce qu'on fait de l'aide. « Modifier » en tête ; « Exporter… »
                 // vient avec le lot 7 ; « Partager » ne vaut qu'en session.
                 Menu {
@@ -261,7 +264,7 @@ struct AideView: View {
                         .frame(minWidth: 36, minHeight: 36)
                 }
                 .accessibilityLabel("Plus d'actions")
-            }
+            } }
         }
         .modifier(ConfirmationSuppression(ids: [aide.id], presente: $aSupprimer, apres: { fermer() }))
         .sheet(item: $nouvelleTache) { t in FeuilleTache(tache: t, neuve: true) }

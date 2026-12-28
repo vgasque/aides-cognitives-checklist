@@ -27,8 +27,10 @@ public final class Bibliotheque {
     public private(set) var joursCorbeille = Corbeille.joursParDefaut
     /// Le suivi (A613) : les tâches posées sur une aide ou un protocole, pour moi (sans compte).
     public private(set) var suivi: [ElementSuivi] = []
+    /// Une bibliothèque jetable d'« Essayer » (A2006) : rien n'y touche à ce que le système tient pour l'utilisateur.
+    public private(set) var estEssai = false
 
-    private let dossier: URL
+    let dossier: URL
 
     public init(dossier: URL? = nil) {
         let base = dossier ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -568,5 +570,31 @@ public final class Bibliotheque {
     private func enregistrerSessions() {
         guard let d = try? JSONEncoder().encode(sessions) else { return }
         try? d.write(to: fichier("sessions.json"), options: [.atomic, .completeFileProtection])
+    }
+}
+
+/// « Essayer » (A390, A520, A2006) : le brouillon de l'éditeur déroulé comme une session, sans RIEN écrire dans la
+/// bibliothèque de l'utilisateur. La PWA tient un runtime à part et ne persiste rien ; ici, une bibliothèque JETABLE,
+/// dans un dossier temporaire, qui ne porte que la copie du brouillon (et les catégories, pour que la ligne
+/// d'information dise la bonne). Sa session, ses minuteurs, son « Terminer » vivent et meurent avec elle : l'historique,
+/// l'accès direct et les usages de l'utilisateur ne voient jamais l'essai.
+extension Bibliotheque {
+    public static func essai(_ aide: Aide, categories: [Categorie]) -> Bibliotheque {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent("essai-" + UUID().uuidString, isDirectory: true)
+        let b = Bibliotheque(dossier: d)
+        // Le premier lancement d'un dossier vide pose les exemples : l'essai les remplace par le seul brouillon.
+        b.aides = [aide]
+        b.categories = categories
+        b.epingles = []
+        b.estEssai = true
+        return b
+    }
+
+    /// L'essai fermé : son dossier part. Sans effet sur une vraie bibliothèque (garde par le nom et l'emplacement).
+    public func effacerEssai() {
+        guard estEssai, dossier.lastPathComponent.hasPrefix("essai-"),
+              dossier.deletingLastPathComponent().standardizedFileURL == FileManager.default.temporaryDirectory.standardizedFileURL
+        else { return }
+        try? FileManager.default.removeItem(at: dossier)
     }
 }

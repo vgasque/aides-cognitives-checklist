@@ -132,6 +132,332 @@
   "excursions": [],
   "sources": []
  },
+ "relecture": {
+  "aide": {
+   "id": "f-rel",
+   "title": "Relecture",
+   "category": "",
+   "code": "",
+   "items": [
+    {
+     "id": "m1",
+     "role": "do",
+     "do": "Rappel 1",
+     "expect": "",
+     "level": 1,
+     "memory": true,
+     "dual": false,
+     "note": ""
+    },
+    {
+     "id": "m2",
+     "role": "do",
+     "do": "Rappel 2",
+     "expect": "",
+     "level": 1,
+     "memory": true,
+     "dual": false,
+     "note": ""
+    },
+    {
+     "id": "m3",
+     "role": "do",
+     "do": "Rappel 3",
+     "expect": "",
+     "level": 1,
+     "memory": true,
+     "dual": false,
+     "note": ""
+    },
+    {
+     "id": "m4",
+     "role": "do",
+     "do": "Rappel 4",
+     "expect": "",
+     "level": 1,
+     "memory": true,
+     "dual": false,
+     "note": ""
+    },
+    {
+     "id": "m5",
+     "role": "do",
+     "do": "**Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore **",
+     "expect": "valeur longue",
+     "level": 3,
+     "memory": true,
+     "dual": false,
+     "note": ""
+    },
+    {
+     "id": "s1",
+     "role": "do",
+     "do": "Étape 1",
+     "expect": "",
+     "level": 1,
+     "memory": false,
+     "dual": false,
+     "note": ""
+    },
+    {
+     "id": "s2",
+     "role": "do",
+     "do": "Étape 2",
+     "expect": "",
+     "level": 1,
+     "memory": false,
+     "dual": false,
+     "note": ""
+    },
+    {
+     "id": "s3",
+     "role": "do",
+     "do": "Étape 3",
+     "expect": "",
+     "level": 1,
+     "memory": false,
+     "dual": false,
+     "note": ""
+    },
+    {
+     "id": "s4",
+     "role": "do",
+     "do": "Étape 4",
+     "expect": "",
+     "level": 1,
+     "memory": false,
+     "dual": false,
+     "note": ""
+    },
+    {
+     "id": "s5",
+     "role": "do",
+     "do": "Étape 5",
+     "expect": "",
+     "level": 1,
+     "memory": false,
+     "dual": false,
+     "note": ""
+    },
+    {
+     "id": "s6",
+     "role": "do",
+     "do": "Étape 6",
+     "expect": "",
+     "level": 1,
+     "memory": false,
+     "dual": false,
+     "note": ""
+    },
+    {
+     "id": "s7",
+     "role": "do",
+     "do": "Étape 7",
+     "expect": "",
+     "level": 1,
+     "memory": false,
+     "dual": false,
+     "note": ""
+    },
+    {
+     "id": "s8",
+     "role": "do",
+     "do": "Oxygène · voie veineuse · scope",
+     "expect": "",
+     "level": 1,
+     "memory": false,
+     "dual": false,
+     "note": ""
+    },
+    {
+     "id": "s9",
+     "role": "do",
+     "do": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua",
+     "expect": "",
+     "level": 1,
+     "memory": false,
+     "dual": false,
+     "note": ""
+    },
+    {
+     "id": "d1",
+     "role": "do",
+     "do": "Seule",
+     "expect": "",
+     "level": 1,
+     "memory": false,
+     "dual": false,
+     "note": ""
+    }
+   ],
+   "blocks": [
+    {
+     "id": "b1",
+     "kind": "do",
+     "title": "Prise en charge",
+     "items": [
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m5",
+      "s1",
+      "s2"
+     ],
+     "next": "b2",
+     "phase": "",
+     "image": null,
+     "imageW": 0,
+     "imageH": 0,
+     "nextLbl": "",
+     "milestones": []
+    },
+    {
+     "id": "b2",
+     "kind": "decision",
+     "question": "Choquable ?",
+     "options": [
+      {
+       "label": "Oui",
+       "target": "b3"
+      },
+      {
+       "label": "Non",
+       "target": null
+      },
+      {
+       "label": "Peut-être",
+       "target": null
+      },
+      {
+       "label": "",
+       "target": null
+      }
+     ],
+     "title": "",
+     "phase": "",
+     "image": null,
+     "imageW": 0,
+     "imageH": 0,
+     "milestones": []
+    },
+    {
+     "id": "b3",
+     "kind": "do",
+     "title": "",
+     "items": [
+      "s3",
+      "s4",
+      "s5",
+      "s6",
+      "s7",
+      "s8",
+      "s9",
+      "d1"
+     ],
+     "next": null,
+     "phase": "",
+     "image": null,
+     "imageW": 0,
+     "imageH": 0,
+     "nextLbl": "",
+     "milestones": []
+    }
+   ],
+   "start": "b1",
+   "timers": [
+    {
+     "id": "t1",
+     "label": "Cycle",
+     "type": "interval",
+     "seconds": 0,
+     "autoloop": false,
+     "onDue": ""
+    },
+    {
+     "id": "t2",
+     "label": "",
+     "type": "interval",
+     "seconds": 120,
+     "autoloop": false,
+     "onDue": ""
+    }
+   ],
+   "counters": [],
+   "excursions": [
+    {
+     "label": "Hypoxie",
+     "target": "b3"
+    }
+   ],
+   "sources": [],
+   "v": 4,
+   "kind": "procedure",
+   "validatedAt": "",
+   "reviewEvery": 24,
+   "order": 1798459488950,
+   "images": [],
+   "docs": [],
+   "status": "validated",
+   "discriminant": "",
+   "links": [],
+   "updatedBy": "",
+   "updatedAt": 1798459488950,
+   "deletedAt": null,
+   "ownerId": null,
+   "library": null,
+   "local": ""
+  },
+  "notes": [
+   {
+    "at": "nf",
+    "cible": "Ne pas oublier",
+    "txt": "△ 5 rappels — au-delà de 4, plus rien n’est saillant. Un rappel lié à une étape précise est plus sûr en étape ⚠ du bloc concerné, une surveillance dans « À vérifier » · 1 rappel très long — style télégraphique : au-delà de 110 caractères, le chapeau pousse la première action sous le bas de l’écran"
+   },
+   {
+    "at": "b:b3",
+    "cible": "Bloc d’étapes",
+    "txt": "△ 8 étapes — au-delà de 7, scinder le bloc (lisibilité sous stress) · 1 challenge très long — style télégraphique : une action courte, la valeur en réponse « challenge :: réponse » · 1 étape cumulant plusieurs actions — une action cochable = une ligne (sinon on coche « à moitié fait »)"
+   },
+   {
+    "at": "b:b2",
+    "cible": "Choquable ?",
+    "txt": "△ 2 réponses ne mènent nulle part — choisissez le bloc suivant"
+   },
+   {
+    "at": "b:b3",
+    "cible": "Bloc 3",
+    "txt": "△ Bloc sans titre — c’est son nom dans le parcours et le compte rendu"
+   },
+   {
+    "at": "t:0",
+    "cible": "Cycle",
+    "txt": "△ Minuteur à cycle sans durée — il sonnerait aussitôt lancé"
+   }
+  ],
+  "etapes": [
+   {
+    "t": "Oxygène · voie veineuse · scope",
+    "r": "Plusieurs actions dans une étape cochable — une action = une ligne, sinon on coche « à moitié fait »"
+   },
+   {
+    "t": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua",
+    "r": "Challenge très long (122 c.) — style télégraphique : l’action courte, la valeur en réponse « :: »"
+   },
+   {
+    "t": "Simple",
+    "r": ""
+   },
+   {
+    "t": "1 + 1 mg",
+    "r": ""
+   },
+   {
+    "t": "a + b + c",
+    "r": "Plusieurs actions dans une étape cochable — une action = une ligne, sinon on coche « à moitié fait »"
+   }
+  ]
+ },
  "listes": [
   {
    "aide": 0,

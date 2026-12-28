@@ -120,3 +120,28 @@ la PWA, sans changer le modèle (`images`, `b.image`, `imgAttente` sont déjà l
   « Tout voir », la réception des images en fichiers (avec la synchro).
 
 Témoins : `ImagesTests` (noyau). Les vues se vérifient à la compilation et sur les captures de la CI.
+
+## A2006 — Recoller une étape, « Régler comme… », la relecture et « Essayer » dans l'app native
+Les quatre gestes de l'éditeur d'aide qui manquaient encore, portés de la PWA sans changer le modèle.
+- **Effacer au début d'une étape la recolle à la précédente (A1269)** : le verbe du noyau (`recollerEtape`, déjà comparé
+  à la PWA) branché sur la touche ⌫ quand le curseur est au début du champ. Limite connue : le clavier à l'écran d'iOS ne
+  signale pas ⌫ dans un champ déjà au début ; le geste vaut donc au clavier matériel (iPad, Mac), comme ⌥↑ ⌥↓.
+- **« Régler comme « … » du bloc « … » » (A1199, `sstJumelle`, `sstCfg`)** : dans la feuille d'une étape, quand une
+  étape du même nom (espaces resserrés, casse ignorée) dans un autre bloc « faire » hors revue porte d'autres réglages ;
+  la rangée dit ces réglages en mots et « ↶ pour revenir ». Le geste copie l'importance, le double contrôle, la mémoire,
+  ce que l'étape lance et compte, son moment et son repère — jamais le texte ni la réponse attendue
+  (`Aide.reglerComme`, noyau `ReglerComme.swift`).
+- **La relecture (A933, A999, `reviewNotes`)** : « n remarques » dans la barre de l'éditeur, neutre et absent quand il
+  n'y a rien à dire ; la feuille liste les remarques dans l'ordre de la PWA et mène à leur section ou à leur bloc ; une
+  remarque d'étape se lit aussi sous l'étape qui a le focus (ambre, glyphe △ et mots, jamais rouge). Les textes sont ceux
+  de la PWA, vérifiés par un vecteur (`relecture` de `vecteurs-edition.mjs`, `RelectureTests`) ; aucune n'empêche
+  d'enregistrer.
+- **« Essayer » (A390, A520, A1086)** : le brouillon tel qu'il est, déroulé comme une aide — son entrée, « Démarrer
+  l'essai », le mode crise, la Conduite, « Tout voir » — sans rien écrire. La PWA tient un runtime à part ; l'app native
+  ouvre une bibliothèque JETABLE (`Bibliotheque.essai`, dossier temporaire effacé à la fermeture, `effacerEssai` gardé par
+  le nom et l'emplacement) et une horloge à elle (`Horloge(essai:)`) qui sonne mais ne pose ni notification, ni alarme
+  vitale, ni activité en direct : un `Alarmes.reconcilier` sur la bibliothèque de l'essai aurait retiré les notifications
+  des vraies sessions. Pas de menu ⋯ ni d'« Exercice » dans l'essai ; « Fin » ramène à l'entrée, d'où l'on rejoue, sans
+  compte rendu ni historique ; un bandeau gris « Essai · rien n'est enregistré ».
+
+Témoins : `ReglerCommeTests`, `RelectureTests` (contre les vecteurs de la PWA), `EssaiTests` (noyau, sous Linux).
