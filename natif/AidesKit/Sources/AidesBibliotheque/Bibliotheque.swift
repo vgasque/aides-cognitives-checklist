@@ -616,6 +616,14 @@ public final class Bibliotheque {
     private func enregistrerProtocoles() { ecrire(.array(protocoles.map(\.json)), "protocoles.json") }
     private func enregistrerCategories() { ecrire(.array(categories.map(\.json)), "categories.json"); rangementTouche() }
 
+    /// `trashDaysFetch` (A1170) : la durée de la corbeille réglée dans Administration › Règles, lue du serveur.
+    public func poserJoursCorbeille(_ n: Double) {
+        let j = Corbeille.jours(n.isFinite ? Int(n.rounded()) : nil)
+        guard j != joursCorbeille else { return }
+        joursCorbeille = j
+        enregistrerPreferences()
+    }
+
     private func enregistrerPreferences() {
         rangementTouche()
         ecrire(["pins": .array(epingles.map(JSON.string)), "colls": Rangement.json(collections),

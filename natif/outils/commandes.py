@@ -13,6 +13,8 @@ EXEMPTS = {
     'Se connecter': "après un code reçu par e-mail : un vrai compte ; la connexion est essayée par le noyau (CompteTests)",
     'Changer d’adresse': "après l'envoi d'un code, qui part vers un vrai serveur ; l'essai n'envoie rien",
     'Synchroniser maintenant': "compte connecté seulement ; la synchro est essayée par le noyau, deux appareils (SynchroTests)",
+    'Synchroniser entre vos appareils': "compte connecté seulement ; l'historique qui suit le compte est essayé par le noyau, deux appareils (SynchroTests)",
+    'Synchroniser': "confirmation du réglage précédent, compte connecté seulement (SynchroTests)",
     'Rejoindre': "une invitation d'un compte réel ; la réponse est essayée par le noyau (SynchroTests)",
     'Refuser': "une invitation d'un compte réel ; la réponse est essayée par le noyau (SynchroTests)",
     'Compris': "après un conflit entre deux appareils ; le conflit est essayé par le noyau (SynchroTests)",

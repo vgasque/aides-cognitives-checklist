@@ -59,6 +59,7 @@ struct CompteView: View {
     @State private var supprimer = false
     @State private var aRefuser: Invitation?
     @State private var dit: String?
+    @State private var historiqueAConfirmer = false
 
     var body: some View {
         Form {
@@ -76,6 +77,11 @@ struct CompteView: View {
             }
         } message: {
             Text("Vos données du serveur sont effacées, ainsi que votre accès aux bibliothèques partagées. Ce qui est sur cet appareil reste.")
+        }
+        .confirmationDialog("Synchroniser l’historique ?", isPresented: $historiqueAConfirmer, titleVisibility: .visible) {
+            Button("Synchroniser") { bibliotheque.suivreHistorique(true); Task { await synchro.passer() } }
+        } message: {
+            Text("Vos comptes rendus de sessions terminées seront enregistrés sur le serveur de synchronisation et disponibles sur vos autres appareils. Les sessions en cours ne partent jamais, et la trace de vérification reste sur l’appareil qui l’a produite.")
         }
         .confirmationDialog("Refuser l’invitation à « \(aRefuser?.nom ?? "cette bibliothèque") » ?",
                             isPresented: Binding(get: { aRefuser != nil }, set: { if !$0 { aRefuser = nil } }), titleVisibility: .visible) {
@@ -183,6 +189,21 @@ struct CompteView: View {
             } footer: {
                 Text("Une version plus récente est arrivée d’un autre appareil. Votre version est gardée sur cet appareil ; celle d’une aide se reprend dans « Versions ».")
             }
+        }
+        Section {
+            Toggle("Synchroniser entre vos appareils", isOn: Binding(
+                get: { bibliotheque.historiqueSuitLeCompte },
+                set: { oui in
+                    if oui { historiqueAConfirmer = true }
+                    else { bibliotheque.suivreHistorique(false); Task { await synchro.passer() } }
+                }))
+        } header: {
+            Text("Historique des sessions")
+        } footer: {
+            let n = bibliotheque.historique.count
+            Text(bibliotheque.historiqueSuitLeCompte
+                 ? "Vos \(n) session\(n > 1 ? "s" : "") terminée\(n > 1 ? "s" : "") suivent votre compte. Les sessions en cours ne partent jamais ; la trace de vérification reste sur l’appareil qui l’a produite."
+                 : "Par défaut, un compte rendu de soin ne quitte pas l’appareil. Seules les sessions terminées sont concernées, jamais une session en cours.")
         }
         if !bibliotheque.envoi.partagees.isEmpty {
             Section("Vos bibliothèques") {

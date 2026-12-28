@@ -93,6 +93,11 @@ public final class Synchronisation {
                 let r = try await compte.rest("GET", "/rest/v1/cognitive_aids?select=id&library_id=is.null&limit=1")
                 bibliotheque.premiereSynchro(serveurVide: (r.json?.tableau ?? []).isEmpty)
             }
+            // A1170 : la durée de la corbeille, avant le tirage qui s'en sert.
+            if let q = try? await compte.rpc("get_quotas"),
+               let n = q["trash"].nombre ?? q["trash"].chaine.flatMap({ $0.count <= 3 && $0.allSatisfy(\.isNumber) ? Double($0) : nil }) {
+                bibliotheque.poserJoursCorbeille(n)
+            }
             var conf: [String] = []
             etape = "réception des aides"; conf += try await tirer("cognitive_aids")
             etape = "réception des protocoles"; conf += try await tirer("protocols")

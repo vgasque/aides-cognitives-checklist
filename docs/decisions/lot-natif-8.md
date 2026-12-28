@@ -118,13 +118,33 @@
       le geste sur l'appareil. La portée « pour la bibliothèque » ne se choisit pas encore ici : ce qu'on annote est
       « pour moi » ; une annotation d'équipe reçue se lit.
 
+## A2016 — L'historique des sessions au format de la PWA, et l'envoi des fichiers relu
+
+1. **Une session ↔ l'enregistrement de la PWA** (`Historique.swift`, `enregistrementPWA`, `init(enregistrementPWA:)`) :
+   le format de `snapshotSession`, relu aux bornes de `sanitizeSession` (4 000 coches, 500 compteurs, 200 minuteurs,
+   5 000 repères, libellés à 200), comparé à la PWA par `natif/outils/vecteurs-historique.mjs`. Les réponses aux
+   décisions et les entrées en complication, que la PWA lit dans le chemin et dans `cxBack`, voyagent sous la clé
+   `natif` ; la PWA la garde (sa lecture est une liste grise) et la renvoie, ce que le script vérifie. Écart voulu :
+   un repère sans heure est écarté ici (il se dessinerait en 1970), la PWA le garde.
+2. **L'historique suit le compte si on le choisit** (`_pullSessions`, `_pushSessions`) : fermé par défaut, le
+   RÉGLAGE est celui de la PWA (`prefs.syncSessions` du document de rangement Perso), donc le même partout ; Moi ›
+   Compte › « Historique des sessions », avec la confirmation de la PWA. Seules les sessions terminées partent ; la
+   trace de vérification et le texte des étapes restent sur l'appareil (`vElsewhere`) et sont gardés quand la même
+   session revient ; une suppression laisse une tombe. `updated_at` est l'heure de l'envoi (un historique rattrapé
+   doit passer le curseur des autres appareils), jamais celle du soin.
+3. **La durée de la corbeille** se lit du serveur (`get_quotas`, A1170) avant le tirage.
+4. **L'envoi des fichiers, après relecture** : un chemin que plus aucun élément ne cite (corbeille comprise) est
+   oublié — une version restaurée renvoie son image au lieu de la croire là-bas ; ce qui est noté envoyé se vérifie
+   une fois par lancement sur la liste du dossier (`_attVu`, A767) ; un fichier refusé (400, 403, 413, 415) n'est
+   plus renvoyé de la session et n'empêche plus les images d'arriver ; un document cité aussi dans une bibliothèque
+   part à la bibliothèque, une image trouvée au Perso pour un élément de bibliothèque y remonte.
+
 **Pas encore (dit ici pour ne pas le croire fait).**
 
 - Aucun fichier ne s'efface du serveur d'ici (file des
   suppressions, `attPlan` « relabel » et « purge ») ; l'envoi ne se compte pas encore à l'écran (A763).
-- L'état personnel de la veille et de l'IA (`user_state`, lot 10), l'historique des sessions (table `sessions`,
-  facultatif dans la PWA : son format est à convertir), la corbeille du serveur (`trash_days`), la relève du PDF
-  ouvert toutes les 45 s (A1504).
+- L'état personnel de la veille et de l'IA (`user_state`, lot 10), la relève du PDF ouvert toutes les 45 s (A1504).
+- Un poste partagé qui envoie toujours son historique (A643) : l'app native n'a pas de poste partagé.
 - Créer une bibliothèque, inviter : elles se gèrent encore dans la PWA (lot 11 pour Administration).
 - La réparation d'un 403 en Perso (id neuf) et la copie dans Perso quand on perd ses droits.
 - Aucun vecteur de la PWA joué pour la synchro (les fonctions pures sont relues, pas comparées).

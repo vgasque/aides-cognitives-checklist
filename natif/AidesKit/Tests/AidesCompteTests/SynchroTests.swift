@@ -11,6 +11,7 @@ final class FauxServeur: Transport, @unchecked Sendable {
     /// Le stockage refuse tout envoi (413), pour la sonde d'un fichier refusé.
     var refusPOST = false
     var listes = 0
+    var joursCorbeille: Int?
     var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:], "aid_followups": [:], "user_state": [:], "aid_notes": [:], "pdf_annotations": [:], "sessions": [:]]
     var appels: [String] = []
     var horloge: Double = 1_800_000_000_000
@@ -59,6 +60,7 @@ final class FauxServeur: Transport, @unchecked Sendable {
             switch chemin.dropFirst(13) {
             case "my_status": return rep(.string(statut))
             case "is_app_admin": return rep(false)
+            case "get_quotas": return rep(joursCorbeille.map { ["trash": .number(Double($0))] } ?? [:])
             case "my_invitations": return rep(.array(invitationsEnAttente.map { ["library_id": .string($0), "name": "Équipe SMUR", "role": "editor"] }))
             case "answer_invitation":
                 let lib = corps["p_library"].chaine ?? ""
@@ -572,6 +574,19 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(b1.historique.isEmpty)
         // Le texte d'ici reste ici quand la même session revient.
         #expect(b1.envoi.sessTombes.isEmpty && b2.envoi.sessTombes.isEmpty)
+    }
+
+    @Test func laDureeDeLaCorbeilleVientDuServeur() async throws {
+        let s = FauxServeur()
+        let (b, sy) = try await appareil(s)
+        await sy.passer()
+        #expect(b.joursCorbeille == 30)
+        s.joursCorbeille = 90
+        await sy.passer()
+        #expect(b.joursCorbeille == 90)
+        s.joursCorbeille = 9999
+        await sy.passer()
+        #expect(b.joursCorbeille == 30, "hors bornes : la valeur par défaut")
     }
 
     @Test func uneAnnotationVaDUnAppareilALAutre() async throws {
