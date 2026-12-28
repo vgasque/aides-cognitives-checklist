@@ -105,7 +105,7 @@ final class Horloge {
                     }
                 }
                 alarmes += 1
-                // A1546 : en arrière-plan, une échéance confiée à une alarme du système ne sonne pas une seconde fois.
+                // A2003 : en arrière-plan, une échéance confiée à une alarme du système ne sonne pas une seconde fois.
                 if !nouveaux.allSatisfy({ AlarmesVitales.posees.contains(AlarmesVitales.cle(s.id, $0)) }) {
                     Son.partage.fin()
                     Alarme.sonner()

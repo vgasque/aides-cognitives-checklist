@@ -468,7 +468,7 @@ struct FeuilleMinuteur: View {
                                 Text("aucun").tag(0)
                                 ForEach([60, 80, 100, 110, 120, 140, 160], id: \.self) { Text("\($0) / min").tag($0) }
                             }
-                            // A1546 : l'auteur marque un minuteur « vital » ; il sonne alors même en silencieux, app pas au
+                            // A2003 : l'auteur marque un minuteur « vital » ; il sonne alors même en silencieux, app pas au
                             // premier plan (alarme du système). Caché tant que la PWA en ligne ne garde pas le champ (A1543).
                             if AlarmesVitales.marquageVisible {
                                 Toggle(isOn: ed.minuteur(id, { $0.vital }, defaut: false, { m, v in

@@ -26,7 +26,7 @@ struct AidesCognitivesApp: App {
                 // iPad) — règle 11, rien n'interrompt une session. Le système ne la repose plus une fois répondue.
                 // Une fois la réponse connue, les notifications d'une session reprise sont posées.
                 .task { await Alarmes.demander(); Alarmes.reconcilier(bibliotheque) }
-                // A1546 : l'autorisation des alarmes du système, au lancement aussi (jamais au démarrage d'une session),
+                // A2003 : l'autorisation des alarmes du système, au lancement aussi (jamais au démarrage d'une session),
                 // dès qu'une aide porte un minuteur vital.
                 .task {
                     if bibliotheque.aides.contains(where: { $0.minuteurs.contains(where: \.vital) }) { await AlarmesVitales.demander() }

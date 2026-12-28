@@ -36,7 +36,7 @@ final class EtatAlarmes {
     /// reprises tournent ; dit DÈS le premier refus (essai : 44 s sans un mot, cycle en marche). `echec` : reprises épuisées.
     enum Probleme: Equatable { case refusees, sansReponse, reessai, echec }
     var probleme: Probleme?
-    /// A1546 : l'autorisation des alarmes du système est refusée ; un minuteur vital ne sonnera, app pas au premier
+    /// A2003 : l'autorisation des alarmes du système est refusée ; un minuteur vital ne sonnera, app pas au premier
     /// plan, que par la notification habituelle (pas en silencieux). Dit sur place.
     var vitalesRefusees = false
 }
@@ -122,7 +122,7 @@ enum Alarmes {
                 // Aucun filtre sur le minuteur entier : dans la dernière seconde d'un cycle qui boucle, les échéances
                 // suivantes restent dues (le filtre est par échéance, à la pose).
                 guard let e = s.minuteurs[m.id], e.enMarche, let r = s.restant(m.id, aide: aide, t: t) else { continue }
-                // A1546 : couvert par une alarme du système posée (app pas au premier plan) — pas de notification en
+                // A2003 : couvert par une alarme du système posée (app pas au premier plan) — pas de notification en
                 // plus, sinon deux sons. Le signal d'avant, lui, reste une notification.
                 let couvert = AlarmesVitales.posees.contains(AlarmesVitales.cle(s.id, m.id))
                 let nom = m.court ?? Libelle.parties(m.libelle).nom
@@ -295,7 +295,7 @@ enum Alarmes {
 }
 
 
-/// LES MINUTEURS VITAUX (A1546) : l'auteur marque un minuteur « vital » (`vital`, A1543) ; il sonne alors même en
+/// LES MINUTEURS VITAUX (A2003) : l'auteur marque un minuteur « vital » (`vital`, A1543) ; il sonne alors même en
 /// silencieux, par une ALARME DU SYSTÈME (AlarmKit), qui passe le mode Concentration et l'interrupteur silencieux.
 ///
 /// SEULEMENT QUAND L'APP N'EST PAS AU PREMIER PLAN : une alarme du système sonne jusqu'à ce qu'on la touche, et un

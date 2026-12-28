@@ -1,6 +1,6 @@
-# Lot natif 4 — l'éditeur d'aide (A1544)
+# Lot natif 4 — l'éditeur d'aide (A2001)
 
-## A1544 — L'éditeur d'aide de l'app native : sommaire, sections, séance d'édition
+## A2001 — L'éditeur d'aide de l'app native : sommaire, sections, séance d'édition
 
 **Ce qui est décidé.**
 
@@ -41,7 +41,7 @@
 **Pas encore dans ce lot** (dits, pas cachés) : les images et documents d'une aide, l'effacement au début d'une étape qui recolle la précédente (le champ de texte d'iOS ne
 signale pas Effacer sur un champ vide), « Régler comme… », la relecture (remarques) et « Essayer ».
 
-## A1545 — « Comparer » lit aussi la structure ; les jalons de boucle dans l'éditeur
+## A2002 — « Comparer » lit aussi la structure ; les jalons de boucle dans l'éditeur
 
 Les jalons de boucle s'écrivent dans la page d'un bloc (`EditeurBloc`, section « Jalons de boucle ») : ce qui compte
 (passages du bloc ou un compteur), le seuil, la phrase, le renvoi vers une complication ; trois au plus
@@ -62,7 +62,7 @@ revient au bout du fil, même visite, mêmes coches, aucun minuteur relancé ; u
 introuvable. Le générateur `vecteurs-fil.mjs` simulait la reprise par une entrée neuve : il rejoue maintenant
 `navRestore`, vecteurs régénérés ; témoin `reprendreGardeLesCoches` (deux complications de suite comprises).
 
-## A1546 — Le minuteur vital sonne même en silencieux (AlarmKit), app pas au premier plan
+## A2003 — Le minuteur vital sonne même en silencieux (AlarmKit), app pas au premier plan
 
 **Décision de l'auteur (28/12/2026, carte « Faire sonner les échéances vitales même quand l'iPhone est en
 silencieux ? ») : « Oui, pour les minuteurs marqués vitaux ».**
