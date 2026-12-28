@@ -10,6 +10,7 @@ import UIKit
 /// Le bloc courant au centre ; en bas, la capsule (minuteurs, compteurs) puis le quai (Horodater, complications,
 /// Conduite, Fin), sous le pouce.
 struct SessionView: View {
+    @State private var hauteurFin: CGFloat = 360
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.dismiss) private var fermer
     @Environment(\.scenePhase) private var phase
@@ -171,8 +172,10 @@ struct SessionView: View {
                 Text("Le nom se lit dans l’historique et le compte rendu. Aucune donnée patient.")
             }
             .sheet(isPresented: $confirmerFin) {
-                FinSession(aide: aide, session: s) { confirmerFin = false; terminer(aide) }
-                    .presentationDetents([.height(360)])
+                // Hauteur CALÉE SUR LE CONTENU, et `.large` en plus : à hauteur fixe (360), en très grand texte, « Poursuivre »
+                // et « Terminer » passaient sous le bas de l'écran — on ne pouvait plus terminer une session (essai iPhone).
+                FinSession(aide: aide, session: s, hauteur: { hauteurFin = $0 }) { confirmerFin = false; terminer(aide) }
+                    .presentationDetents([.height(max(240, hauteurFin)), .large])
                     .presentationDragIndicator(.hidden)
             }
             .sheet(item: $apercu) { a in
@@ -347,14 +350,18 @@ struct CarteBloc<Contenu: View>: View {
                     Text("En cours").etiquette(fond: Color.Contrat.act, encre: Color.Contrat.onPrimary)
                     Text(numero.map { "Bloc \($0)" } ?? "Complication")
                         .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                        .lineLimit(1).minimumScaleFactor(0.5)
                     if !phase.isEmpty {
                         Text("· " + phase).font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                            .lineLimit(1).minimumScaleFactor(0.5)
                     }
                 }
                 Text(titre)
                     .font(.ui(Mesure.tStepL, .heavy, relativeTo: .title2))
                     .tracking(-0.21)
                     .foregroundStyle(Color.Contrat.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .motsEntiers(titre, .ui(Mesure.tStepL, .heavy, relativeTo: .title2))
             }
             .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 4)
             contenu
@@ -841,19 +848,23 @@ struct EtapeRangee: View {
                     .padding(.top, item.niveau != .ordinaire && !attente ? 22 : 0)
                 VStack(alignment: .leading, spacing: 4) {
                     marques(attente)
+                    let pFaire = Font.ui(Mesure.tStep, cochee ? .semibold : .bold, relativeTo: .title3)
                     Text(Markdown.attribue(item.faire))
-                        .font(.ui(Mesure.tStep, cochee ? .semibold : .bold, relativeTo: .title3))
+                        .font(pFaire)
                         .foregroundStyle(cochee || attente ? Color.Contrat.ink2 : Color.Contrat.ink)
                         .multilineTextAlignment(.leading)
                         .clinique()
+                        .motsEntiers(item.faire, pFaire)
                     if !item.attendu.isEmpty {
                         Text(item.attendu).font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).foregroundStyle(Color.Contrat.ink2)
                             .clinique()
+                            .motsEntiers(item.attendu, .ui(Mesure.tItem, .medium, relativeTo: .callout))
                     }
                     ForEach(liens, id: \.self) { l in
                         HStack(spacing: 6) {
                             Image(systemName: l.symbole).font(.system(size: 13, weight: .medium)).foregroundStyle(Color.Contrat.ink2)
-                            Text(l.valeur).font(.mono(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink).clinique()
+                            Text(l.valeur).font(.mono(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
+                                .lineLimit(1).fixedSize()   // un temps (« 02:00 ») ne se coupe jamais
                             Text(l.nom).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2).clinique()
                         }
                         .frame(minHeight: 24)
@@ -1057,69 +1068,107 @@ struct FinSession: View {
     @Environment(\.dismiss) private var fermer
     let aide: Aide
     let session: Session
+    var hauteur: (CGFloat) -> Void = { _ in }
     let terminer: () -> Void
     @State private var appui = false
+    @State private var hContenu: CGFloat = 0
+    @State private var hBoutons: CGFloat = 0
 
     /// « Terminer la session ? » au dessin de la PWA (`#endSessModal`, A1129) : une phrase, ce qui reste ouvert dans
     /// une boîte (« CRITIQUE » en mot), « Poursuivre » en contour, « Terminer » rouge à maintenir 1,2 s.
+    /// Le texte DÉFILE, les deux boutons restent fixés en bas : ils sont toujours atteignables, à toute taille de texte.
     var body: some View {
         let r = session.resteOuvert(aide)
-        VStack(alignment: .leading, spacing: 12) {
-            Text(session.exercice ? "Terminer l’exercice ?" : "Terminer la session ?")
-                .font(.ui(Mesure.tStep, .heavy, relativeTo: .title2)).foregroundStyle(Color.Contrat.ink)
-            Text("\(aide.titre) — durée \(Text(mmss(Date.now.timeIntervalSince(session.debut))).font(.mono(Mesure.tBody, .bold)))")
-                .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
-            if !r.vide {
-                VStack(alignment: .leading, spacing: 8) {
-                    if r.critiques > 0 {
-                        HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            Text("Critique").font(.ui(Mesure.tCap, .heavy)).textCase(.uppercase).tracking(0.84)
-                                .foregroundStyle(Color.Contrat.crit)
-                                .padding(.horizontal, 8).padding(.vertical, 3)
-                                .background(Color.Contrat.critSoft, in: .rect(cornerRadius: 6))
-                            Text("\(r.critiques) étape\(r.critiques > 1 ? "s vitales non cochées" : " vitale non cochée")" + (r.ou.isEmpty ? "" : " — \(r.ou)"))
-                                .font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.crit)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(session.exercice ? "Terminer l’exercice ?" : "Terminer la session ?")
+                    .font(.ui(Mesure.tStep, .heavy, relativeTo: .title2)).foregroundStyle(Color.Contrat.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("\(aide.titre) — durée \(Text(mmss(Date.now.timeIntervalSince(session.debut))).font(.mono(Mesure.tBody, .bold)))")
+                    .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !r.vide {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if r.critiques > 0 {
+                            ViewThatFits(in: .horizontal) {
+                                HStack(alignment: .firstTextBaseline, spacing: 10) { critiqueMot; critiqueTexte(r) }
+                                VStack(alignment: .leading, spacing: 6) { critiqueMot; critiqueTexte(r) }
+                            }
+                        }
+                        if r.minuteurs > 0 {
+                            HStack(spacing: 8) {
+                                Image(systemName: "stopwatch").accessibilityHidden(true)
+                                Text("\(r.minuteurs) minuteur\(r.minuteurs > 1 ? "s" : "") en cours").fixedSize(horizontal: false, vertical: true)
+                            }
+                            .font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
                         }
                     }
-                    if r.minuteurs > 0 {
-                        HStack(spacing: 8) {
-                            Image(systemName: "stopwatch").accessibilityHidden(true)
-                            Text("\(r.minuteurs) minuteur\(r.minuteurs > 1 ? "s" : "") en cours")
-                        }
-                        .font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
-                    }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.Contrat.amb2, in: .rect(cornerRadius: Mesure.r3))
                 }
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.Contrat.amb2, in: .rect(cornerRadius: Mesure.r3))
+                Text("Tout s’arrête ; le compte rendu horodaté reste dans l’historique. Maintenez « Terminer » pour confirmer.")
+                    .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text("Tout s’arrête ; le compte rendu horodaté reste dans l’historique. Maintenez « Terminer » pour confirmer.")
-                .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 10) {
-                Button { fermer() } label: {
-                    Text("Poursuivre").font(.ui(Mesure.tItem, .heavy)).foregroundStyle(Color.Contrat.ink)
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
-                        .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.act, lineWidth: 2))
-                }
-                .buttonStyle(.plain)
-                VStack(spacing: 0) {
-                    Text("Terminer").font(.ui(Mesure.tItem, .heavy))
-                    Text("maintenir 1,2 s").font(.ui(Mesure.tMeta, .semibold))
-                }
-                .foregroundStyle(Color.Contrat.onPrimary)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .background(appui ? Color.Contrat.critLine.opacity(0.7) : Color.Contrat.critLine, in: .rect(cornerRadius: Mesure.r3))
-                .onLongPressGesture(minimumDuration: 1.2) { terminer() } onPressingChanged: { appui = $0 }
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityHint("Maintenez pour terminer")
-                .accessibilityAction { terminer() }
-            }
+            .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, 8)
+            .frame(maxWidth: 420, alignment: .leading)
+            .frame(maxWidth: .infinity)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hContenu = $0; hauteur(hContenu + hBoutons) }
         }
-        .padding(20)
-        .frame(maxWidth: 420)
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { poursuivre; terminerBouton }
+                VStack(spacing: 10) { terminerBouton; poursuivre }
+            }
+            .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 16)
+            .frame(maxWidth: 420)
+            .frame(maxWidth: .infinity)
+            .background(Color.Contrat.work)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hBoutons = $0; hauteur(hContenu + hBoutons) }
+        }
         .presentationBackground(Color.Contrat.work)
+    }
+
+    private var critiqueMot: some View {
+        Text("Critique").font(.ui(Mesure.tCap, .heavy)).textCase(.uppercase).tracking(0.84)
+            .foregroundStyle(Color.Contrat.crit)
+            .padding(.horizontal, 8).padding(.vertical, 3)
+            .background(Color.Contrat.critSoft, in: .rect(cornerRadius: 6))
+            .fixedSize()
+    }
+
+    private func critiqueTexte(_ r: ResteOuvert) -> some View {
+        Text("\(r.critiques) étape\(r.critiques > 1 ? "s vitales non cochées" : " vitale non cochée")" + (r.ou.isEmpty ? "" : " — \(r.ou)"))
+            .font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.crit)
+            .clinique()
+    }
+
+    private var poursuivre: some View {
+        Button { fermer() } label: {
+            Text("Poursuivre").font(.ui(Mesure.tItem, .heavy)).foregroundStyle(Color.Contrat.ink)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
+                .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.act, lineWidth: 2))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var terminerBouton: some View {
+        VStack(spacing: 0) {
+            Text("Terminer").font(.ui(Mesure.tItem, .heavy)).lineLimit(1)
+            Text("maintenir 1,2 s").font(.ui(Mesure.tMeta, .semibold)).lineLimit(1)
+        }
+        .foregroundStyle(Color.Contrat.onPrimary)
+        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, minHeight: 48)
+        .background(appui ? Color.Contrat.critLine.opacity(0.7) : Color.Contrat.critLine, in: .rect(cornerRadius: Mesure.r3))
+        .onLongPressGesture(minimumDuration: 1.2) { terminer() } onPressingChanged: { appui = $0 }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Maintenez pour terminer")
+        .accessibilityAction { terminer() }
     }
 }

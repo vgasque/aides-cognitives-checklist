@@ -86,6 +86,7 @@ struct RevueContenu: View {
                                 }
                                 Text(Markdown.attribue(h.faire)).font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
                                     .multilineTextAlignment(.leading).clinique()
+                                    .motsEntiers(h.faire, .ui(Mesure.tBody, .bold))
                                 if !h.attendu.isEmpty {
                                     Text(h.attendu).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2).clinique()
                                 }

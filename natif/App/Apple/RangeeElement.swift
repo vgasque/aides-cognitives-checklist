@@ -21,6 +21,7 @@ struct RangeeElement: View {
                 }
                 Text(element.titre.isEmpty ? "Sans titre" : element.titre)
                     .font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).lineLimit(tailleTexte.isAccessibilitySize ? nil : 2)
+                    .motsEntiers(element.titre, .ui(Mesure.tItem, .semibold, relativeTo: .body))
                 if bibliotheque.estEpingle(element.id) {
                     Image(systemName: "star.fill").font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                         .accessibilityLabel("En accès direct")
