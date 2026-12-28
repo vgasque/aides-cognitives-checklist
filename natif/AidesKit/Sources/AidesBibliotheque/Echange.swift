@@ -59,20 +59,39 @@ public enum Echange {
 
     // MARK: - Export
 
-    /// `exportData` (sans protocoles : l'app native ne les a pas encore). Les champs purement locaux partent
-    /// (`dirty`, `ownerId`, `library`, `imgAttente` — A766 : une image dont le fichier n'est pas sur l'appareil ne voyage
-    /// pas) ; `updatedAt` reste (le plus récent gagne). Catégories : celles que les aides emploient, sauf si on les donne.
-    public static func exporter(_ aides: [Aide], categories: [Categorie], toutes: Bool = false,
+    /// `exportData`. Les champs purement locaux partent (`dirty`, `ownerId`, `library`, `imgAttente` — A766 : une image
+    /// dont le fichier n'est pas sur l'appareil ne voyage pas) ; `updatedAt` reste (le plus récent gagne). Catégories :
+    /// celles que les éléments emploient (A392 : un export de protocoles seuls aussi), sauf si on les donne toutes.
+    public static func exporter(_ aides: [Aide], protocoles: [Protocole] = [], categories: [Categorie], toutes: Bool = false,
                                 origine: String = etiquette(espaceLocal)) -> JSON {
-        let employees = Set(aides.map(\.commun.categorie))
+        let employees = Set(aides.map(\.commun.categorie) + protocoles.map(\.commun.categorie))
         let cats = categories.filter { toutes || employees.contains($0.id) }
             .map { JSON.object(["id": .string($0.id), "name": .string($0.nom), "color": .string($0.couleur)]) }
-        let fiches = aides.map { a -> JSON in
-            guard var o = a.json.objet else { return a.json }
+        func net(_ j: JSON) -> JSON {
+            guard var o = j.objet else { return j }
             for k in ["dirty", "ownerId", "library", "imgAttente"] { o.removeValue(forKey: k) }
             return .object(o)
         }
-        return ["version": 3, "origin": .string(origine), "categories": .array(cats), "fiches": .array(fiches)]
+        var out: JSON = ["version": 3, "origin": .string(origine), "categories": .array(cats), "fiches": .array(aides.map { net($0.json) })]
+        if !protocoles.isEmpty, case .object(var o) = out { o["protocols"] = .array(protocoles.map { net($0.json) }); out = .object(o) }
+        return out
+    }
+
+    // `exportLeger` : les lignes d'image ou de vidéo du texte rédigé, celles des cases de tableau, les liens vers un PDF.
+    private static let mediaAttr = #"(?:\{(?:width=\d{1,3}%|align=(?:left|center|right))(?: (?:width=\d{1,3}%|align=(?:left|center|right)))?\})?"#
+    private static let ligneMedia = try! NSRegularExpression(pattern: #"^\s*!\[[^\]]{0,300}\]\((?:img|vid):[A-Za-z0-9_-]{1,64}\)"# + mediaAttr + #"\s*$"#)
+    private static let mediaCase = try! NSRegularExpression(pattern: #"!\[[^\]\n]{0,300}\]\((?:img|vid):[A-Za-z0-9_-]{1,64}\)"# + mediaAttr)
+    private static let ligneTableau = try! NSRegularExpression(pattern: #"^\s*\|.*\|\s*$"#)
+    private static let lienPDF = try! NSRegularExpression(pattern: #"\[([^\]\n]{1,200})\]\(att:[A-Za-z0-9_-]{1,64}(?:#p\d{1,4})?\)"#)
+    static func trouve(_ r: NSRegularExpression, _ s: String) -> Bool { r.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) != nil }
+    static func remplace(_ r: NSRegularExpression, _ s: String, _ par: String) -> String {
+        r.stringByReplacingMatches(in: s, range: NSRange(s.startIndex..., in: s), withTemplate: par)
+    }
+    /// Le texte rédigé « sans les fichiers joints » (A751, A755, A757).
+    public static func texteLeger(_ body: String) -> String {
+        let lignes = body.components(separatedBy: "\n").filter { !trouve(ligneMedia, $0) }
+            .map { trouve(ligneTableau, $0) ? remplace(mediaCase, $0, "") : $0 }
+        return remplace(lienPDF, lignes.joined(separator: "\n"), "$1")
     }
 
     /// `exportLeger` (A751) : « Sans les fichiers joints » — images (galerie et bloc) et documents retirés, rien qui
@@ -83,6 +102,7 @@ public enum Echange {
             guard var c = x.objet else { return x }
             c["images"] = []; c["docs"] = []
             if c["videos"]?.tableau != nil { c["videos"] = [] }
+            if case .string(let b)? = c["body"] { c["body"] = .string(texteLeger(b)) }
             if let bs = c["blocks"]?.tableau {
                 c["blocks"] = .array(bs.map { b in
                     guard var bo = b.objet, let im = bo["image"], !im.estNul, im != false, im != "" else { return b }
@@ -97,32 +117,77 @@ public enum Echange {
         return .object(o)
     }
 
-    /// Ce que la question « Avec ou sans les fichiers joints ? » compte (A751) : images distinctes, documents distincts.
-    public static func joints(_ aides: [Aide]) -> (images: Int, documents: Int) {
-        let images = aides.reduce(0) { n, a in
+    public struct Joints: Sendable, Equatable { public var images = 0, documents = 0, videos = 0; public var total: Int { images + documents + videos } }
+
+    /// Ce que la question « Avec ou sans les fichiers joints ? » compte (A751) : images, documents et vidéos distincts.
+    public static func joints(_ aides: [Aide], _ protocoles: [Protocole] = []) -> Joints {
+        var j = Joints()
+        for a in aides {
             var d = Set(a.commun.images.map(\.donnees).filter { !$0.isEmpty })
             for b in a.blocs { if let im = b.image, !im.isEmpty { d.insert(im) } }
-            return n + d.count
+            j.images += d.count
         }
-        var vus = Set<String>()
-        for a in aides { for doc in a.commun.documents { vus.insert(doc.id) } }
-        return (images, vus.count)
+        for p in protocoles { j.images += Set(p.commun.images.map(\.donnees).filter { !$0.isEmpty }).count }
+        var docs = Set<String>(), vids = Set<String>()
+        for c in aides.map(\.commun) + protocoles.map(\.commun) { for d in c.documents { docs.insert(d.id) } }
+        for p in protocoles { for v in p.videos { vids.insert(v.id) } }
+        j.documents = docs.count; j.videos = vids.count
+        return j
     }
 
-    /// « 2 images et 1 document PDF ».
-    public static func jointsEnMots(_ j: (images: Int, documents: Int)) -> String {
+    /// « 2 images, 1 document PDF et 1 vidéo ».
+    public static func jointsEnMots(_ j: Joints) -> String {
         let parts = [j.images > 0 ? "\(j.images) image" + (j.images > 1 ? "s" : "") : nil,
-                     j.documents > 0 ? "\(j.documents) document" + (j.documents > 1 ? "s" : "") + " PDF" : nil].compactMap { $0 }
-        return parts.joined(separator: " et ")
+                     j.documents > 0 ? "\(j.documents) document" + (j.documents > 1 ? "s" : "") + " PDF" : nil,
+                     j.videos > 0 ? "\(j.videos) vidéo" + (j.videos > 1 ? "s" : "") : nil].compactMap { $0 }
+        guard parts.count > 1 else { return parts.first ?? "" }
+        return parts.dropLast().joined(separator: ", ") + " et " + parts.last!
     }
 
-    /// L'octet du fichier : un .json, ou le .zip quand des PDF sont là (`documents/<id>.pdf`).
-    public static func fichier(_ export: JSON, documents: [String: Data] = [:]) -> (donnees: Data, zip: Bool) {
+    public static let extensionsVideo = ["video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov"]
+
+    /// L'octet du fichier : un .json, ou le .zip quand des PDF ou des vidéos sont là (`documents/<id>.pdf`,
+    /// `videos/<id>.<ext>`).
+    public static func fichier(_ export: JSON, documents: [String: Data] = [:], videos: [String: (Data, String)] = [:]) -> (donnees: Data, zip: Bool) {
         let json = export.ecrire(trie: true)
-        guard !documents.isEmpty else { return (json, false) }
+        guard !documents.isEmpty || !videos.isEmpty else { return (json, false) }
         var e = [Zip.Entree(nom: "donnees.json", donnees: json)]
         for id in documents.keys.sorted() { if let d = documents[id] { e.append(Zip.Entree(nom: "documents/" + id + ".pdf", donnees: d)) } }
+        for id in videos.keys.sorted() {
+            if let (d, mime) = videos[id], let ext = extensionsVideo[mime] { e.append(Zip.Entree(nom: "videos/" + id + "." + ext, donnees: d)) }
+        }
         return (Zip.construire(e), true)
+    }
+
+    /// `vidKind` : la nature d'une vidéo, à ses octets.
+    public static func natureVideo(_ d: Data) -> String? {
+        let u = [UInt8](d.prefix(12))
+        guard u.count >= 12 else { return nil }
+        if u[0] == 0x1A && u[1] == 0x45 && u[2] == 0xDF && u[3] == 0xA3 { return "video/webm" }
+        guard u[4] == 0x66 && u[5] == 0x74 && u[6] == 0x79 && u[7] == 0x70 else { return nil }
+        let br = String(decoding: u[8..<12], as: UTF8.self)
+        if br == "qt  " { return "video/quicktime" }
+        let mp4 = ["isom", "mp41", "mp42", "avc1", "M4V ", "M4VP", "dash", "mmp4", "MSNV", "3gp4", "3gp5", "3gp6", "3g2a"]
+        if mp4.contains(br) || (br.hasPrefix("iso") && ("2"..."9").contains(br.suffix(1))) { return "video/mp4" }
+        return nil
+    }
+
+    /// `vidRetire` : une vidéo qui n'entre pas laisse une ligne qui le dit.
+    public static func sansVideo(_ body: String, _ id: String) -> String {
+        let s = id.filter { $0.isLetter && $0.isASCII || $0.isNumber && $0.isASCII || $0 == "_" || $0 == "-" }
+        guard let r = try? NSRegularExpression(pattern: #"!\[[^\]\n]{0,300}\]\(vid:"# + s + #"\)"# + mediaAttr) else { return body }
+        return remplace(r, body, "*[Vidéo absente du fichier]*")
+    }
+
+    /// `attRelink` : les liens du texte rédigé suivent un document ou une vidéo réidentifiés.
+    public static func relier(_ body: String, _ chg: [(String, String)]) -> String {
+        var b = body
+        for (o, n) in chg {
+            b = b.replacingOccurrences(of: "](att:" + o + ")", with: "](att:" + n + ")")
+                .replacingOccurrences(of: "](att:" + o + "#", with: "](att:" + n + "#")
+                .replacingOccurrences(of: "](vid:" + o + ")", with: "](vid:" + n + ")")
+        }
+        return b
     }
 
     // MARK: - Import
@@ -148,6 +213,8 @@ public enum Echange {
         public var memeEspace: Bool
         /// Les PDF du .zip, par identifiant de document.
         public var documents: [String: Data]
+        /// Les vidéos du .zip (A757), par identifiant.
+        public var videos: [String: Data] = [:]
     }
 
     /// `normalizeImport` : `aids` lu comme `fiches` ; une entrée vide ou qui n'est pas un objet écartée (A709) ; une
@@ -170,7 +237,7 @@ public enum Echange {
     /// `ia` (A660) : venu de « Créer › avec une IA » — un élément sans état devient brouillon.
     public static func lire(_ donnees: Data, ia: Bool = false, espace: String = espaceLocal) -> Result<Lot, Refus> {
         var texte: String
-        var documents: [String: Data] = [:]
+        var documents: [String: Data] = [:], videos: [String: Data] = [:]
         if Zip.estZip(donnees) {
             guard var es = try? Zip.lire(donnees) else { return .failure(.illisible) }
             if !es.contains(where: { $0.nom.range(of: #"\.(json|md|html?)$"#, options: [.regularExpression, .caseInsensitive]) != nil }) {
@@ -183,7 +250,7 @@ public enum Echange {
             }
             guard let j = es.first(where: { $0.nom == "donnees.json" || $0.nom.hasSuffix("/donnees.json") })
                     ?? es.first(where: { $0.nom.lowercased().hasSuffix(".json") }) else {
-                // Un export Notion (.md, .html) : des protocoles, que l'app native n'a pas encore (lots 5 et 6).
+                // Un export Notion (.md, .html) : son import vient avec l'éditeur de protocole (lot 6).
                 return .failure(es.contains(where: { $0.nom.range(of: #"\.(md|html?)$"#, options: [.regularExpression, .caseInsensitive]) != nil })
                                 ? .vide : .illisible)
             }
@@ -192,6 +259,12 @@ public enum Echange {
                 guard x.nom.hasPrefix("documents/"), x.nom.hasSuffix(".pdf") else { continue }
                 let id = String(x.nom.dropFirst("documents/".count).dropLast(4))
                 if GardeFous.idSur(id), id.utf16.count <= 64 { documents[id] = x.donnees }
+            }
+            for x in es where x.nom.hasPrefix("videos/") {
+                let f = x.nom.dropFirst("videos/".count)
+                guard let point = f.lastIndex(of: "."), ["mp4", "webm", "mov"].contains(String(f[f.index(after: point)...])) else { continue }
+                let id = String(f[..<point])
+                if GardeFous.idSur(id), id.utf16.count <= 64 { videos[id] = x.donnees }
             }
         } else {
             texte = String(decoding: donnees, as: UTF8.self)
@@ -209,6 +282,6 @@ public enum Echange {
         }
         if fiches.isEmpty && protos.isEmpty { return .failure(.vide) }
         return .success(Lot(fiches: fiches, protocoles: protos, categories: imp["categories"].tableau ?? [],
-                            memeEspace: imp["origin"].chaine == etiquette(espace), documents: documents))
+                            memeEspace: imp["origin"].chaine == etiquette(espace), documents: documents, videos: videos))
     }
 }

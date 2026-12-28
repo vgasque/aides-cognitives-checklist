@@ -18,7 +18,8 @@ illustree.docs = [{ id: 'a1', name: 'Reco.pdf', size: 12 }];
 if (illustree.blocks && illustree.blocks[0]) { illustree.blocks[0].image = 'data:image/png;base64,AAAA'; illustree.blocks[0].imageW = 10; illustree.blocks[0].imageH = 10; }
 const out = await p.evaluate(({ illustree }) => {
   const T = window.__ac_test__;
-  const enveloppe = { version: 3, origin: 'spx', categories: [{ id: 'c1', name: 'Urgences', color: '#c00' }], fiches: [illustree] };
+  const proto = { id: 'p1', title: 'Protocole', body: '# Titre\n![Schéma](img:i2){width=50%}\nTexte avec [la reco](att:a2#p3) et [autre](att:a3).\n| A | ![x](img:i2) |\n|---|---|\n  ![Film](vid:v1){align=center}  \nFin ![dans](img:i2) la ligne.', images: [{ id: 'i2', data: 'data:image/png;base64,BBBB' }], docs: [{ id: 'a2', name: 'R.pdf', size: 3 }], videos: [{ id: 'v1', name: 'f.mp4', size: 9, mime: 'video/mp4' }] };
+  const enveloppe = { version: 3, origin: 'spx', categories: [{ id: 'c1', name: 'Urgences', color: '#c00' }], fiches: [illustree], protocols: [proto] };
   const imports = [
     { aids: [{ id: 'f1', title: 'A' }, null, {}, 3, { id: 'r1', kind: 'reference', title: 'Réf' }] },
     { fiches: [{ id: 'f2', title: 'B' }], protocols: [{}, { id: 'p1' }], categories: [] },

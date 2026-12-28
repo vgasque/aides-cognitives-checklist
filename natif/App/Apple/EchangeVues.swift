@@ -24,8 +24,7 @@ struct ExportAides: ViewModifier {
             .onChange(of: presente) { _, oui in
                 guard oui else { return }
                 presente = false
-                let j = Echange.joints(liste)
-                if j.images + j.documents > 0 { question = true } else { preparer(avec: true) }
+                if joints.total > 0 { question = true } else { preparer(avec: true) }
             }
             .confirmationDialog("Exporter", isPresented: $question, titleVisibility: .visible) {
                 Button(avecMots) { preparer(avec: true) }
@@ -47,14 +46,15 @@ struct ExportAides: ViewModifier {
     }
     @State private var alerteManquants = false
 
-    private var liste: [Aide] { ids.map { $0.compactMap { bibliotheque.aide($0) } } ?? bibliotheque.aides.filter { $0.commun.supprimeLe == nil } }
-    private var avecMots: String {
-        liste.contains(where: { !$0.commun.documents.isEmpty }) ? "Avec les fichiers joints (.zip)" : "Avec les fichiers joints"
+    private var joints: Echange.Joints {
+        let (a, p) = bibliotheque.elementsAExporter(ids)
+        return Echange.joints(a, p)
     }
+    private var avecMots: String { joints.documents + joints.videos > 0 ? "Avec les fichiers joints (.zip)" : "Avec les fichiers joints" }
     private var questionMots: String {
-        let zip = liste.contains(where: { !$0.commun.documents.isEmpty })
-        return "Ce contenu a " + Echange.jointsEnMots(Echange.joints(liste)) + ". Les inclure dans le fichier exporté ?"
-            + (zip ? " Avec les documents, le fichier est une archive .zip, à réimporter telle quelle." : "")
+        let j = joints
+        return "Ce contenu a " + Echange.jointsEnMots(j) + ". Les inclure dans le fichier exporté ?"
+            + (j.documents + j.videos > 0 ? " Avec les documents et les vidéos, le fichier est une archive .zip, à réimporter telle quelle." : "")
             + " Sans, le fichier ne garde que le texte."
     }
 
@@ -108,7 +108,7 @@ struct LotImport: Identifiable {
     let nom: String
 }
 
-/// L'ATELIER D'IMPORT (A129, A159, A753) : on voit ce qu'on écrit avant de l'écrire. Une rangée par aide du fichier,
+/// L'ATELIER D'IMPORT (A129, A159, A753) : on voit ce qu'on écrit avant de l'écrire. Une rangée par élément du fichier,
 /// cochée d'office, son état et sa catégorie ; une aide déjà sur l'appareil le dit ; la catégorie se change par
 /// rangée. « Importer » écrit en une fois et dit ce qui n'est pas entré.
 struct AtelierImport: View {
@@ -116,8 +116,8 @@ struct AtelierImport: View {
     @Environment(\.dismiss) private var fermer
     let lot: LotImport
     @State private var rangees: [RangeeImport] = []
-    @State private var coches: Set<Int> = []
-    @State private var destinations: [Int: DestinationImport] = [:]
+    @State private var coches: Set<String> = []
+    @State private var destinations: [String: DestinationImport] = [:]
     @State private var remplacerDoublons = false
     @State private var fusionOuRemplacer = false
     @State private var confirmerRemplacer = false
@@ -130,30 +130,25 @@ struct AtelierImport: View {
                     ForEach(rangees) { r in ligne(r) }
                 } header: {
                     HStack {
-                        Text(rangees.count > 1 ? "\(rangees.count) aides dans « \(lot.nom) »" : "1 aide dans « \(lot.nom) »")
+                        Text(enTete)
                         Spacer()
                         if rangees.count > 1 {
                             Button(coches.count == rangees.count ? "Tout décocher" : "Tout cocher") {
-                                coches = coches.count == rangees.count ? [] : Set(rangees.map(\.index))
+                                coches = coches.count == rangees.count ? [] : Set(rangees.map(\.cle))
                             }
                             .font(.ui(Mesure.tMeta, .semibold))
                         }
-                    }
-                } footer: {
-                    if !lot.lot.protocoles.isEmpty {
-                        Text("△ \(lot.lot.protocoles.count) protocole\(lot.lot.protocoles.count > 1 ? "s" : "") dans ce fichier : l’app ne les affiche pas encore, ils ne seront pas importés.")
-                            .foregroundStyle(Color.Contrat.warn)
                     }
                 }
                 if nDoublons > 0 {
                     Section {
                         Picker("Déjà sur l’appareil", selection: $remplacerDoublons) {
                             Text("Garder les deux").tag(false)
-                            Text("Remplacer les existantes").tag(true)
+                            Text("Remplacer les existants").tag(true)
                         }
                     } footer: {
-                        Text(nDoublons > 1 ? "\(nDoublons) aides cochées sont déjà sur l’appareil (même identifiant)."
-                                           : "1 aide cochée est déjà sur l’appareil (même identifiant).")
+                        Text(nDoublons > 1 ? "\(nDoublons) éléments cochés sont déjà sur l’appareil (même identifiant)."
+                                           : "1 élément coché est déjà sur l’appareil (même identifiant).")
                     }
                 }
             }
@@ -179,7 +174,7 @@ struct AtelierImport: View {
                 Button("Tout remplacer", role: .destructive) { ecrire(toutRemplacer: true) }
                 Button("Annuler", role: .cancel) {}
             } message: {
-                Text("Toutes les aides de l’appareil iront à la corbeille, puis seront remplacées par les \(coches.count) éléments cochés. Elles s’y reprennent pendant \(bibliotheque.joursCorbeille) jours.")
+                Text("Toutes les aides" + (coches.contains { $0.hasPrefix("p:") } ? " et tous les protocoles" : "") + " de l’appareil iront à la corbeille, puis seront remplacés par les \(coches.count) éléments cochés. Ils s’y reprennent pendant \(bibliotheque.joursCorbeille) jours.")
             }
             .alert("Import terminé", isPresented: Binding(get: { rapport != nil }, set: { if !$0 { rapport = nil; fermer() } })) {
                 Button("OK", role: .cancel) {}
@@ -188,17 +183,23 @@ struct AtelierImport: View {
         .tint(Color.Contrat.act)
         .onAppear {
             rangees = bibliotheque.rangeesImport(lot.lot)
-            coches = Set(rangees.map(\.index))
+            coches = Set(rangees.map(\.cle))
         }
     }
 
-    private var nDoublons: Int { rangees.filter { $0.doublon && coches.contains($0.index) }.count }
+    private var enTete: String {
+        let na = lot.lot.fiches.count, np = lot.lot.protocoles.count
+        let quoi = [na > 0 ? "\(na) aide\(na > 1 ? "s" : "")" : nil, np > 0 ? "\(np) protocole\(np > 1 ? "s" : "")" : nil].compactMap { $0 }
+        return quoi.joined(separator: " et ") + " dans « \(lot.nom) »"
+    }
+
+    private var nDoublons: Int { rangees.filter { $0.doublon && coches.contains($0.cle) }.count }
 
     private func ligne(_ r: RangeeImport) -> some View {
-        let coche = coches.contains(r.index)
+        let coche = coches.contains(r.cle)
         return HStack(alignment: .firstTextBaseline, spacing: 12) {
             Button {
-                if coche { coches.remove(r.index) } else { coches.insert(r.index) }
+                if coche { coches.remove(r.cle) } else { coches.insert(r.cle) }
             } label: {
                 Image(systemName: coche ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 20)).foregroundStyle(coche ? Color.Contrat.act : Color.Contrat.ink3)
@@ -206,15 +207,20 @@ struct AtelierImport: View {
             .buttonStyle(.plain)
             .accessibilityLabel(coche ? "Décocher" : "Cocher")
             VStack(alignment: .leading, spacing: 3) {
-                Text(r.aide.titre.isEmpty ? "Sans titre" : r.aide.titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                HStack(spacing: 6) {
+                    if case .protocole = r.element {
+                        Image(systemName: "doc.text").font(.system(size: 13)).foregroundStyle(Color.Contrat.ink2).accessibilityLabel("Protocole")
+                    }
+                    Text(r.element.commun.titre.isEmpty ? "Sans titre" : r.element.commun.titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                }
                 Text(etat(r)).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                 if r.doublon {
                     Text("△ Déjà sur l’appareil").font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.warn)
                 }
                 Menu {
-                    if let c = r.categorieFichier { Button("Celle du fichier : \(c)") { destinations[r.index] = .garder } }
-                    ForEach(bibliotheque.categories) { c in Button(c.nom) { destinations[r.index] = .categorie(c.id) } }
-                    Button("Sans catégorie") { destinations[r.index] = .aucune }
+                    if let c = r.categorieFichier { Button("Celle du fichier : \(c)") { destinations[r.cle] = .garder } }
+                    ForEach(bibliotheque.categories) { c in Button(c.nom) { destinations[r.cle] = .categorie(c.id) } }
+                    Button("Sans catégorie") { destinations[r.cle] = .aucune }
                 } label: {
                     Text("Catégorie : " + categorieMots(r) + " ▾").font(.ui(Mesure.tMeta, .semibold))
                 }
@@ -226,12 +232,12 @@ struct AtelierImport: View {
     }
 
     private func etat(_ r: RangeeImport) -> String {
-        let c = r.aide.commun
+        let c = r.element.commun
         return [c.statut == .aRelire ? "À relire" : c.statut.mot, c.code].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private func categorieMots(_ r: RangeeImport) -> String {
-        switch destinations[r.index] ?? .garder {
+        switch destinations[r.cle] ?? .garder {
         case .garder: return r.categorieFichier ?? "aucune"
         case .categorie(let id): return bibliotheque.categorie(id)?.nom ?? "aucune"
         case .aucune: return "aucune"
@@ -239,12 +245,12 @@ struct AtelierImport: View {
     }
 
     private func importer() {
-        let pleine = bibliotheque.aides.contains { $0.commun.supprimeLe == nil }
+        let pleine = bibliotheque.aides.contains { $0.commun.supprimeLe == nil } || bibliotheque.protocoles.contains { $0.commun.supprimeLe == nil }
         if coches.count > 1 && pleine { fusionOuRemplacer = true } else { ecrire(toutRemplacer: false) }
     }
 
     private func ecrire(toutRemplacer: Bool) {
-        let r = bibliotheque.importer(lot.lot, garder: coches.sorted(), destinations: destinations,
+        let r = bibliotheque.importer(lot.lot, garder: coches, destinations: destinations,
                                       remplacerDoublons: remplacerDoublons, remplacerTout: toutRemplacer)
         rapport = r.phrase
     }

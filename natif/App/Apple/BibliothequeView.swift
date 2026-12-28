@@ -95,8 +95,8 @@ struct BibliothequeView: View {
             .sheet(isPresented: $gererCategories) { CategoriesView() }
             .modifier(PresenterEditeur(aide: $neuve))
             .modifier(ConfirmationSuppression(ids: Array(selection), presente: $aSupprimer) { selection = [] })
-            // A392 : l'export d'une sélection (les aides cochées ; les protocoles viennent avec leur lot).
-            .modifier(ExportAides(ids: Array(selection).filter { bibliotheque.aide($0) != nil }, base: "aides-cognitives", presente: $exporter))
+            // A392 : l’export d’une sélection (aides et protocoles cochés).
+            .modifier(ExportAides(ids: Array(selection), base: "aides-cognitives", presente: $exporter))
             .alert("Nouvelle collection", isPresented: $nouvelleCollection) {
                 TextField("Nom", text: $nomCollection)
                 Button("Annuler", role: .cancel) { nomCollection = "" }

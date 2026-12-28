@@ -245,6 +245,7 @@ struct TuileElement: View {
 struct ProtocoleView: View {
     let protocole: Protocole
     @State private var nouvelleTache: ElementSuivi?
+    @State private var exporter = false
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
@@ -271,10 +272,12 @@ struct ProtocoleView: View {
             ToolbarItem(placement: .primaryAction) {
                 Menu("Plus", systemImage: "ellipsis") {
                     Button("Ajouter une tâche…", systemImage: "checklist") { nouvelleTache = ElementSuivi(ent: protocole.id, corps: "") }
+                    Button("Exporter…", systemImage: "square.and.arrow.up") { exporter = true }
                 }
             }
         }
         .sheet(item: $nouvelleTache) { t in FeuilleTache(tache: t, neuve: true) }
+        .modifier(ExportAides(ids: [protocole.id], base: Echange.nomDeFichier(protocole.titre), presente: $exporter))
     }
 
     private var paragraphes: [String] {

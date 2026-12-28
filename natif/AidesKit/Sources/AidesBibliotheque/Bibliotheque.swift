@@ -29,6 +29,7 @@ public final class Bibliotheque {
     public private(set) var suivi: [ElementSuivi] = []
     /// Une bibliothèque jetable d'« Essayer » (A2006) : rien n'y touche à ce que le système tient pour l'utilisateur.
     public private(set) var estEssai = false
+    @ObservationIgnored private var _videosEcartees = 0
 
     let dossier: URL
 
@@ -609,32 +610,34 @@ public enum DestinationImport: Hashable, Sendable {
     case aucune
 }
 
-/// Une rangée de l'atelier : l'aide telle qu'elle sera écrite (migrée une fois, ici — J194).
+/// Une rangée de l'atelier : l'élément tel qu'il sera écrit (migré une fois, ici — J194). `cle` : « f:i » ou « p:i »,
+/// comme la PWA (`sel`).
 public struct RangeeImport: Identifiable, Sendable {
-    public let index: Int
-    public let aide: Aide
-    /// Même identifiant qu'une aide de l'appareil — n'a de sens que pour un fichier du même espace (A709).
+    public let cle: String
+    public let element: Element
+    /// Même identifiant qu'un élément de l'appareil — n'a de sens que pour un fichier du même espace (A709).
     public let doublon: Bool
     /// Le nom de la catégorie du fichier, s'il en a une.
     public let categorieFichier: String?
-    public var id: Int { index }
+    public var id: String { cle }
 }
 
 public struct RapportImport: Sendable, Equatable {
     public var ajoutees: [String] = []
+    public var aides = 0, protocoles = 0
     public var remplacees = 0
-    /// Références de documents écartées : binaire absent du fichier, illisible ou trop lourd (A660).
+    /// Références écartées : binaire absent du fichier, illisible ou trop lourd (A660).
     public var documentsEcartes = 0
-    /// Des protocoles du fichier : l'app native ne les a pas encore (lots 5 et 6), ils ne sont pas écrits — et c'est dit.
-    public var protocolesIgnores = 0
+    public var videosEcartees = 0
 
     /// Le compte rendu de l'import, en une phrase (A660 : ce qui n'est pas entré se dit).
     public var phrase: String {
-        let n = ajoutees.count
-        var p = n == 0 ? "Aucune aide importée" : n == 1 ? "1 aide importée" : "\(n) aides importées"
-        if remplacees > 0 { p += remplacees == 1 ? ", dont 1 remplacée" : ", dont \(remplacees) remplacées" }
-        if documentsEcartes > 0 { p += " · △ \(documentsEcartes) document\(documentsEcartes > 1 ? "s" : "") PDF absent\(documentsEcartes > 1 ? "s" : "") du fichier, non importé\(documentsEcartes > 1 ? "s" : "")" }
-        if protocolesIgnores > 0 { p += " · △ \(protocolesIgnores) protocole\(protocolesIgnores > 1 ? "s" : "") non importé\(protocolesIgnores > 1 ? "s" : "") : l’app ne les affiche pas encore" }
+        func nb(_ n: Int, _ m: String) -> String { "\(n) \(m)\(n > 1 ? "s" : "")" }
+        let quoi = [aides > 0 ? nb(aides, "aide") : nil, protocoles > 0 ? nb(protocoles, "protocole") : nil].compactMap { $0 }
+        var p = quoi.isEmpty ? "Rien n’a été importé" : quoi.joined(separator: " et ") + (aides + protocoles > 1 ? " importés" : (aides == 1 ? " importée" : " importé"))
+        if remplacees > 0 { p += remplacees == 1 ? ", dont 1 remplacé" : ", dont \(remplacees) remplacés" }
+        if documentsEcartes > 0 { p += " · △ \(nb(documentsEcartes, "document")) PDF absent\(documentsEcartes > 1 ? "s" : "") du fichier, non importé\(documentsEcartes > 1 ? "s" : "")" }
+        if videosEcartees > 0 { p += " · △ \(nb(videosEcartees, "vidéo")) non importée\(videosEcartees > 1 ? "s" : "")" }
         return p + "."
     }
 }
@@ -643,31 +646,37 @@ extension Bibliotheque {
     public static let maxPDF = 15 * 1024 * 1024
     static func estPDF(_ d: Data) -> Bool { d.count >= 5 && d.prefix(5) == Data("%PDF-".utf8) }
 
-    /// Les rangées de l'atelier, dans l'ordre du fichier.
+    public static let maxVideo = 30 * 1024 * 1024
+
+    /// Les rangées de l'atelier, dans l'ordre du fichier : les aides, puis les protocoles.
     public func rangeesImport(_ lot: Echange.Lot) -> [RangeeImport] {
-        let ids = Set(aides.map(\.id))
         let cats = Migration.categories(.array(lot.categories))
-        var vus = Set<String>()
-        return lot.fiches.enumerated().map { i, x in
+        func nom(_ c: Commun) -> String? { cats.first { $0.id == c.categorie }?.nom }
+        let idsA = Set(aides.map(\.id)), idsP = Set(protocoles.map(\.id))
+        var vusA = Set<String>(), vusP = Set<String>()
+        // A1008 : le même élément deux fois dans le fichier compte aussi comme doublon (`heurts`).
+        let ra = lot.fiches.enumerated().map { i, x -> RangeeImport in
             let a = Migration.aide(x)
-            // A1008 : le même élément deux fois dans le fichier compte aussi comme doublon (`heurts`).
-            let doublon = lot.memeEspace && (ids.contains(a.id) || !vus.insert(a.id).inserted)
-            return RangeeImport(index: i, aide: a, doublon: doublon,
-                                categorieFichier: cats.first { $0.id == a.commun.categorie }?.nom)
+            return RangeeImport(cle: "f:\(i)", element: .aide(a), doublon: lot.memeEspace && (idsA.contains(a.id) || !vusA.insert(a.id).inserted), categorieFichier: nom(a.commun))
         }
+        let rp = lot.protocoles.enumerated().map { i, x -> RangeeImport in
+            let p = Migration.protocole(x)
+            return RangeeImport(cle: "p:\(i)", element: .protocole(p), doublon: lot.memeEspace && (idsP.contains(p.id) || !vusP.insert(p.id).inserted), categorieFichier: nom(p.commun))
+        }
+        return ra + rp
     }
 
-    /// `_importLots`, pour les aides : les rangées gardées, chacune à sa destination ; « Remplacer » (doublons) ou
-    /// « Garder les deux » ; « Remplacer tout » met d'abord toutes les aides de l'appareil à la corbeille (A1170 : elles
-    /// s'y reprennent). L'état entrant est préservé (A129) ; un fichier n'apporte jamais une suppression (A669).
-    public func importer(_ lot: Echange.Lot, garder: [Int], destinations: [Int: DestinationImport] = [:],
+    /// `_importLots` : les rangées gardées, chacune à sa destination ; « Remplacer » (doublons) ou « Garder les deux » ;
+    /// « Remplacer tout » met d'abord les éléments de l'appareil à la corbeille (A1170 : ils s'y reprennent). L'état entrant
+    /// est préservé (A129) ; un fichier n'apporte jamais une suppression (A669).
+    public func importer(_ lot: Echange.Lot, garder: Set<String>, destinations: [String: DestinationImport] = [:],
                          remplacerDoublons: Bool = false, remplacerTout: Bool = false) -> RapportImport {
         var r = RapportImport()
-        r.protocolesIgnores = lot.protocoles.count
-        let gardees = Set(garder)
-        guard !gardees.isEmpty else { return r }
+        guard !garder.isEmpty else { return r }
+        let avecProtos = garder.contains { $0.hasPrefix("p:") }
         if remplacerTout {
-            supprimer(aides.filter { $0.commun.supprimeLe == nil }.map(\.id))
+            supprimer(aides.filter { $0.commun.supprimeLe == nil }.map(\.id)
+                      + (avecProtos ? protocoles.filter { $0.commun.supprimeLe == nil }.map(\.id) : []))
         }
         let catsFichier = Migration.categories(.array(lot.categories))
         var carte: [String: String] = [:]   // id de catégorie du fichier → id ici
@@ -683,40 +692,47 @@ extension Bibliotheque {
             carte[id] = nid
             return nid
         }
-        var existants = Set(aides.map(\.id))
-        var remap: [String: Document?] = [:]   // A669 : un document cité deux fois entre une fois
-        let t = Self.maintenant
-        for (i, x) in lot.fiches.enumerated() where gardees.contains(i) {
-            var a = Migration.aide(x)
-            a.commun.supprimeLe = nil
-            a.commun.bibliotheque = nil
-            a.commun.proprietaire = nil
-            switch destinations[i] ?? .garder {
-            case .garder: a.commun.categorie = a.commun.categorie.isEmpty ? "" : resoudre(a.commun.categorie)
-            case .categorie(let c): a.commun.categorie = categories.contains { $0.id == c } ? c : ""
-            case .aucune: a.commun.categorie = ""
+        func poser(_ c: inout Commun, _ cle: String) {
+            c.supprimeLe = nil; c.bibliotheque = nil; c.proprietaire = nil
+            switch destinations[cle] ?? .garder {
+            case .garder: c.categorie = c.categorie.isEmpty ? "" : resoudre(c.categorie)
+            case .categorie(let id): c.categorie = categories.contains { $0.id == id } ? id : ""
+            case .aucune: c.categorie = ""
             }
-            // Documents (`importAtts`) : d'un autre espace, seul ce dont le binaire est dans le fichier entre, sous un
-            // identifiant neuf ; du même espace, la référence reste et le binaire manquant est repris du fichier.
-            let n0 = a.commun.documents.count
-            var docs: [Document] = []
-            for d in a.commun.documents {
+        }
+        var remap: [String: Document?] = [:]   // A669 : un document cité deux fois entre une fois
+        /// `importAtts` : d'un autre espace, seul ce dont le binaire est dans le fichier entre, sous un identifiant neuf ;
+        /// du même espace, la référence reste et le binaire manquant est repris du fichier.
+        func documents(_ c: inout Commun) -> [(String, String)] {
+            var docs: [Document] = [], chg: [(String, String)] = []
+            for d in c.documents {
                 if lot.memeEspace {
                     if !documentPresent(d.id), let z = lot.documents[d.id], z.count <= Self.maxPDF, Self.estPDF(z) { ecrireDocument(d.id, z) }
                     docs.append(d)
                     continue
                 }
-                if let deja = remap[d.id] { if let n = deja { docs.append(Document(id: n.id, nom: d.nom, taille: n.taille)) }; continue }
+                if let deja = remap[d.id] {
+                    if let n = deja { docs.append(Document(id: n.id, nom: d.nom, taille: n.taille)); chg.append((d.id, n.id)) }
+                    continue
+                }
                 var neuf: Document?
                 if let z = lot.documents[d.id], z.count <= Self.maxPDF, Self.estPDF(z) {
                     let id = Identifiant.nouveau("a")
                     if ecrireDocument(id, z) { neuf = Document(id: id, nom: d.nom, taille: z.count) }
                 }
                 remap[d.id] = neuf
-                if let neuf { docs.append(neuf) }
+                if let neuf { docs.append(neuf); chg.append((d.id, neuf.id)) }
             }
-            a.commun.documents = docs
-            r.documentsEcartes += n0 - docs.count
+            r.documentsEcartes += c.documents.count - docs.count
+            c.documents = docs
+            return chg
+        }
+        let t = Self.maintenant
+        var existants = Set(aides.map(\.id))
+        for (i, x) in lot.fiches.enumerated() where garder.contains("f:\(i)") {
+            var a = Migration.aide(x)
+            poser(&a.commun, "f:\(i)")
+            _ = documents(&a.commun)
             if lot.memeEspace && existants.contains(a.id) && remplacerDoublons {
                 if let j = aides.firstIndex(where: { $0.id == a.id }) { aides[j] = a; r.remplacees += 1 } else { aides.append(a) }
             } else {
@@ -725,11 +741,56 @@ extension Bibliotheque {
                 aides.append(a)
             }
             existants.insert(a.id)
+            r.aides += 1
             if !r.ajoutees.contains(a.id) { r.ajoutees.append(a.id) }
         }
+        var existantsP = Set(protocoles.map(\.id))
+        for (i, x) in lot.protocoles.enumerated() where garder.contains("p:\(i)") {
+            var p = Migration.protocole(x)
+            poser(&p.commun, "p:\(i)")
+            let chg = documents(&p.commun)
+            if !chg.isEmpty { p.texte = Echange.relier(p.texte, chg) }
+            videos(&p, lot)
+            if lot.memeEspace && existantsP.contains(p.id) && remplacerDoublons {
+                if let j = protocoles.firstIndex(where: { $0.id == p.id }) { protocoles[j] = p; r.remplacees += 1 } else { protocoles.append(p) }
+            } else {
+                if existantsP.contains(p.id) || !lot.memeEspace { p.commun.id = Identifiant.nouveau("p") }
+                if p.commun.ordre == 0 { p.commun.ordre = t }
+                protocoles.append(p)
+            }
+            existantsP.insert(p.id)
+            r.protocoles += 1
+            if !r.ajoutees.contains(p.id) { r.ajoutees.append(p.id) }
+        }
+        r.videosEcartees = _videosEcartees; _videosEcartees = 0
         enregistrerAides()
+        if r.protocoles > 0 || (remplacerTout && avecProtos) { enregistrerProtocoles() }
         enregistrerCategories()
         return r
+    }
+
+    /// `importVids` (A757) : du même espace, l'identifiant reste ; d'ailleurs, une vidéo n'entre qu'avec son binaire, sous
+    /// un identifiant neuf. Ce qui n'entre pas laisse dans le texte une ligne qui le dit.
+    private func videos(_ p: inout Protocole, _ lot: Echange.Lot) {
+        guard !p.videos.isEmpty else { return }
+        var gardees: [Video] = [], chg: [(String, String)] = [], hors: [String] = []
+        for v in p.videos {
+            let z = lot.videos[v.id]
+            let mime = z.flatMap { $0.count <= Self.maxVideo ? Echange.natureVideo($0) : nil }
+            guard let z, let mime else {
+                if lot.memeEspace && (videoPresente(v.id) || (z == nil && lot.videos.isEmpty)) { gardees.append(v) } else { hors.append(v.id) }
+                continue
+            }
+            let id = lot.memeEspace ? v.id : Identifiant.nouveau("v")
+            guard ecrireVideo(id, z) else { hors.append(v.id); continue }
+            var n = v; n.id = id; n.taille = z.count; n.mime = mime
+            gardees.append(n)
+            if id != v.id { chg.append((v.id, id)) }
+        }
+        p.videos = gardees
+        p.texte = Echange.relier(p.texte, chg)
+        for id in hors { p.texte = Echange.sansVideo(p.texte, id) }
+        _videosEcartees += hors.count
     }
 
     // Les binaires des documents PDF, gardés sur l'appareil (`documents/<id>.pdf`) en attendant la visionneuse (lot 5).
@@ -741,6 +802,21 @@ extension Bibliotheque {
         guard GardeFous.idSur(id) else { return nil }
         return try? Data(contentsOf: dossierDocuments.appendingPathComponent(id + ".pdf"))
     }
+    private var dossierVideos: URL { dossier.appendingPathComponent("videos", isDirectory: true) }
+    public func videoPresente(_ id: String) -> Bool {
+        GardeFous.idSur(id) && FileManager.default.fileExists(atPath: dossierVideos.appendingPathComponent(id).path)
+    }
+    public func video(_ id: String) -> Data? {
+        guard GardeFous.idSur(id) else { return nil }
+        return try? Data(contentsOf: dossierVideos.appendingPathComponent(id))
+    }
+    @discardableResult
+    func ecrireVideo(_ id: String, _ d: Data) -> Bool {
+        guard GardeFous.idSur(id) else { return false }
+        try? FileManager.default.createDirectory(at: dossierVideos, withIntermediateDirectories: true)
+        return (try? d.write(to: dossierVideos.appendingPathComponent(id), options: .atomic)) != nil
+    }
+
     @discardableResult
     func ecrireDocument(_ id: String, _ d: Data) -> Bool {
         guard GardeFous.idSur(id) else { return false }
@@ -749,20 +825,29 @@ extension Bibliotheque {
     }
 
     /// L'export d'une sélection (ou de tout) : le fichier et son nom (`exportData`). « Sans les fichiers joints »
-    /// l'allège (A751) ; avec, les PDF présents sur l'appareil partent dans un .zip, les absents sont comptés.
+    /// l'allège (A751) ; avec, les PDF et les vidéos présents sur l'appareil partent dans un .zip, les absents sont comptés.
     public func exporter(_ ids: [String]?, base: String, avecJoints: Bool, jour: String = Echange.jour())
         -> (donnees: Data, nom: String, manquants: Int) {
-        let liste = ids.map { s in s.compactMap { aide($0) } } ?? aides.filter { $0.commun.supprimeLe == nil }
-        var j = Echange.exporter(liste, categories: categories, toutes: ids == nil)
-        var docs: [String: Data] = [:], manquants = 0, vus = Set<String>()
+        let (la, lp) = elementsAExporter(ids)
+        var j = Echange.exporter(la, protocoles: lp, categories: categories, toutes: ids == nil)
+        var docs: [String: Data] = [:], vids: [String: (Data, String)] = [:], manquants = 0, vus = Set<String>()
         if avecJoints {
-            for a in liste { for d in a.commun.documents where vus.insert(d.id).inserted {
+            for c in la.map(\.commun) + lp.map(\.commun) { for d in c.documents where vus.insert(d.id).inserted {
                 if let b = document(d.id) { docs[d.id] = b } else { manquants += 1 }
+            } }
+            for p in lp { for v in p.videos where vus.insert(v.id).inserted {
+                if let b = video(v.id) { vids[v.id] = (b, v.mime) } else { manquants += 1 }
             } }
         } else {
             j = Echange.leger(j)
         }
-        let f = Echange.fichier(j, documents: docs)
+        let f = Echange.fichier(j, documents: docs, videos: vids)
         return (f.donnees, base + "-" + jour + (f.zip ? ".zip" : ".json"), manquants)
+    }
+
+    /// Les aides et les protocoles d'un export : les ids donnés, ou tout ce qui n'est pas à la corbeille.
+    public func elementsAExporter(_ ids: [String]?) -> ([Aide], [Protocole]) {
+        guard let ids else { return (aides.filter { $0.commun.supprimeLe == nil }, protocoles.filter { $0.commun.supprimeLe == nil }) }
+        return (ids.compactMap { aide($0) }, ids.compactMap { protocole($0) })
     }
 }

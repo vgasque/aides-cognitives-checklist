@@ -524,6 +524,34 @@
       }
      ]
     }
+   ],
+   "protocols": [
+    {
+     "id": "p1",
+     "title": "Protocole",
+     "body": "# Titre\n![Schéma](img:i2){width=50%}\nTexte avec [la reco](att:a2#p3) et [autre](att:a3).\n| A | ![x](img:i2) |\n|---|---|\n  ![Film](vid:v1){align=center}  \nFin ![dans](img:i2) la ligne.",
+     "images": [
+      {
+       "id": "i2",
+       "data": "data:image/png;base64,BBBB"
+      }
+     ],
+     "docs": [
+      {
+       "id": "a2",
+       "name": "R.pdf",
+       "size": 3
+      }
+     ],
+     "videos": [
+      {
+       "id": "v1",
+       "name": "f.mp4",
+       "size": 9,
+       "mime": "video/mp4"
+      }
+     ]
+    }
    ]
   },
   "sortie": {
@@ -1034,6 +1062,16 @@
        "note": ""
       }
      ]
+    }
+   ],
+   "protocols": [
+    {
+     "id": "p1",
+     "title": "Protocole",
+     "body": "# Titre\nTexte avec la reco et autre.\n| A |  |\n|---|---|\nFin ![dans](img:i2) la ligne.",
+     "images": [],
+     "docs": [],
+     "videos": []
     }
    ]
   }
