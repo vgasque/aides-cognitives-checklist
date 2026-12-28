@@ -1537,6 +1537,13 @@ page), la date et l'heure, et une empreinte du texte qui dit s'il a changé. Auc
 jours, ou quand on la retire ; l'ensemble est effacé avec l'espace. Rien n'est envoyé au serveur ni partagé avec une
 bibliothèque, et rien n'est écrit sur un appareil connecté temporairement ni pendant une session.
 
+**Les textes commencés (v6.67).** Restent aussi **sur l'appareil seulement**, jusqu'à ce que l'utilisateur les envoie, les abandonne ou
+efface l'espace : les aides et protocoles sans titre (avec leurs images et leurs documents), sans limite de durée ; le texte d'une
+note ou d'une tâche de suivi, ou d'une réponse dans un document, commencé et non envoyé (`ac-eb`, vingt au plus) ; la liste des
+brouillons écrits sur cet appareil, avec l'heure (`ac-bro`, vingt au plus, aucun texte). Rien de cela n'est envoyé au serveur. Sur un
+appareil connecté temporairement, ces deux dernières ne sont pas écrites. La consigne « aucune information sur un patient » de la
+fenêtre de note vaut dès la frappe.
+
 ## 4. Modèle — conditions d'utilisation
 
 > Modèle court à adapter et faire valider (référent qualité / juridique).

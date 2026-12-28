@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## [6.67.0] — 2026-12-28
+Les brouillons : aucun ne se perd, et « Reprendre » montre le dernier. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Corrigé : une aide ou un protocole sans titre était effacé** dès qu'on en commençait un autre, ou qu'on modifiait un
+  élément existant. Chaque brouillon a maintenant sa place, sans limite de durée. « Créer » propose le dernier et ouvre la
+  liste des autres.
+- **Corrigé : un PDF joint à une aide sans titre** disparaissait à la relance de l'application.
+- **Une note ou une tâche de suivi commencée** est gardée quand la fenêtre se ferme, comme une réponse dans un PDF :
+  rouverte, elle dit « Note commencée à 6 h 31 · Repartir de zéro ». Seul « Annuler » l'abandonne.
+- **Sur l'accueil, « Reprendre » montre un seul brouillon**, le dernier qu'on écrivait ; « 6 autres brouillons », sur une
+  ligne, ouvre leur liste, ceux sans titre en tête. Une lecture ne le chasse pas. La croix le retire de la carte sans rien
+  supprimer.
+- **Sur l'appareil seulement** (registre § 3.13). Les textes écrits par une IA restent dans Suivi › « À traiter ».
+- **Décisions** : A1543 à A1545 (`docs/decisions/lot-v6-67.md`).
+- **Vérifié** : 2 614 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
+
 ## [6.66.1] — 2026-12-28
 Comparer deux versions d'une aide dit aussi ce qui change dans l'algorithme. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -293,15 +309,3 @@ La relève du document ouvert, et une deuxième passe d'audit des annotations (A
 - **Une note supprimée par son autrice pendant qu'on y répond** : la réponse non partie est dite.
 - **Vérifié** : relève pendant un trait, trente traits rapides, réseau lent, erreur du serveur, hors ligne, rafale de
   zooms, clavier ouvert, vingt ouvertures-fermetures ; `npm test` 2 516 verts (Chromium), audit complet.
-
-## [6.60.1] — 2026-12-21
-Audit de robustesse des annotations PDF (A1503, `docs/decisions/lot-v6-60-1.md`). Rien à rejouer sur le serveur.
-
-- **Une image déplacée souvent ne gonfle plus le document** : l'histoire d'annulation ne recopie plus l'image à chaque
-  pas (100 déplacements : 31,6 Mo → 0,19 Mo), et annuler après réouverture la ramène toujours.
-- **Le stylo suit la pointe sur une page chargée** : pendant un geste, seul le tracé en cours est redessiné.
-- **Après un zoom**, le fil d'une note reste à côté de sa pastille, le texte en cours garde sa taille, la bulle de
-  sélection sa place.
-- **Au téléphone, le clavier ne cache plus la note** qu'on écrit.
-- **Vérifié** : zooms répétés (boutons, Ctrl + molette), 500 annuler/rétablir, synchro pendant un trait, réouverture ;
-  banc visuel avant/après le chantier sans régression ; `npm test` 2 511 verts (Chromium), audit complet 40/40.
