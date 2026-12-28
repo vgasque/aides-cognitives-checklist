@@ -151,12 +151,28 @@ struct EditeurBloc: View {
                         // Le nom d'une complication peut être long : l'intitulé au-dessus, le choix à gauche dessous,
                         // pour qu'il ne passe pas à la ligne décalé à droite au téléphone.
                         Text("Renvoi").font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
-                        Picker("Renvoi", selection: ed.bloc(blocId, { $0.jalons.indices.contains(i) ? $0.jalons[i].renvoi : "" }, defaut: "",
-                                                            { bl, v in if bl.jalons.indices.contains(i) { bl.jalons[i].renvoi = v } })) {
-                            Text("Sans renvoi").tag("")
-                            ForEach(a.excursions, id: \.cible) { x in Text("⚡\u{FE0E} " + (x.libelle.isEmpty ? "Complication" : x.libelle)).tag(x.cible) }
+                        // Un Menu à libellé nu plutôt qu'un Picker : le menu système ajoute ~18 pt de marge à gauche.
+                        let renvoi = Binding(get: { a.bloc(blocId)?.jalons.indices.contains(i) == true ? a.bloc(blocId)!.jalons[i].renvoi : "" },
+                                             set: { v in ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in if bl.jalons.indices.contains(i) { bl.jalons[i].renvoi = v } } } })
+                        let nomRenvoi: (String) -> String = { c in
+                            guard !c.isEmpty else { return "Sans renvoi" }
+                            let l = a.excursions.first { $0.cible == c }?.libelle ?? ""
+                            return "⚡\u{FE0E} " + (l.isEmpty ? "Complication" : l)
                         }
-                        .labelsHidden().pickerStyle(.menu).frame(maxWidth: .infinity, alignment: .leading)
+                        Menu {
+                            Picker("Renvoi", selection: renvoi) {
+                                Text("Sans renvoi").tag("")
+                                ForEach(a.excursions, id: \.cible) { x in Text(nomRenvoi(x.cible)).tag(x.cible) }
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(nomRenvoi(renvoi.wrappedValue)).multilineTextAlignment(.leading)
+                                Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .semibold))
+                            }
+                            .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.act)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .accessibilityLabel("Renvoi")
                     }
                     // « Si » pour un compteur seulement : « Si à partir du 2ᵉ passage » ne se dit pas.
                     let cond = a.conditionJalon(j)
