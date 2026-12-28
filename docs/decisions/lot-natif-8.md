@@ -115,8 +115,7 @@
       existe (une note neuve s'écrit par « Suivi », A613-A614) ; pas encore montrée pendant une session.
     - *Les annotations des PDF* (`pdf_annotations`, A1492-A1494) : tirage incrémental, fusion `annFusion` par
       document, celles des bibliothèques quittées retirées, gestes en attente envoyés par `annEnvoi` ; un refus laisse
-      le geste sur l'appareil. La portée « pour la bibliothèque » ne se choisit pas encore ici : ce qu'on annote est
-      « pour moi » ; une annotation d'équipe reçue se lit.
+      le geste sur l'appareil. La portée se choisit depuis A2016 § 5.
 
 ## A2016 — L'historique des sessions au format de la PWA, et l'envoi des fichiers relu
 
@@ -138,6 +137,11 @@
    une fois par lancement sur la liste du dossier (`_attVu`, A767) ; un fichier refusé (400, 403, 413, 415) n'est
    plus renvoyé de la session et n'empêche plus les images d'arriver ; un document cité aussi dans une bibliothèque
    part à la bibliothèque, une image trouvée au Perso pour un élément de bibliothèque y remonte.
+5. **La portée d'une annotation** (A1492, A1522) : connecté, dans un document d'une bibliothèque où l'on écrit, ce
+   qu'on pose va à la bibliothèque, sauf « Pour moi » choisi dans la barre (retenu pour ce document, `sc:'m'`) ;
+   chaque annotation porte son auteur (`by`), et les droits sont ceux de la PWA (`annDroit` : chacun les siennes,
+   l'administrateur supprime celles des autres, un lecteur pour lui). Une annotation change de portée par son menu :
+   elle renaît sous un autre identifiant, et une note qui a des réponses prévient qu'elles seront détachées.
 
 **Pas encore (dit ici pour ne pas le croire fait).**
 

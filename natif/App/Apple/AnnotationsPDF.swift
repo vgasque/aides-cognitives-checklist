@@ -66,9 +66,45 @@ final class AnnotateurPDF {
     /// Le numéro de version des dessins : chaque vue de page se redessine quand il change.
     private(set) var version = 0
 
-    init(attId: String, empreinte: String?, bib: Bibliotheque) {
-        self.attId = attId; self.empreinte = empreinte; self.bib = bib
+    /// Le compte connecté (`annBy`) et la bibliothèque du document : ce qu'on pose y va par défaut quand on y écrit.
+    let moi: String?
+    let lib: String?
+
+    init(attId: String, empreinte: String?, bib: Bibliotheque, moi: String? = nil) {
+        self.attId = attId; self.empreinte = empreinte; self.bib = bib; self.moi = moi
+        lib = bib.fichiersCites.first { $0.id == attId }?.espaces.compactMap { $0 }.first
         etat = bib.annotations(de: attId)
+    }
+
+    // MARK: la portée (A1492-A1494, A1522)
+
+    func droit(_ x: Annotation) -> DroitAnnotation {
+        let roles = Dictionary(bib.envoi.partagees.map { ($0.id, $0.role.rawValue) }, uniquingKeysWith: { a, _ in a })
+        return Annotations.droit(x, moi: moi, role: { roles[$0] })
+    }
+    /// `annPeutLib` : connecté, document d'une bibliothèque où l'on écrit.
+    var peutLib: Bool { moi != nil && lib != nil && bib.peutModifier(lib) }
+    /// `annPortee` : la bibliothèque, sauf si l'on a choisi « Pour moi » dans ce document.
+    var portee: String? { peutLib && !etat.pourMoi ? lib : nil }
+    var nomBibliotheque: String { bib.envoi.partagees.first { $0.id == lib }?.nom ?? "la bibliothèque" }
+    /// `annScChoisir` : retenu pour ce document, sur cet appareil.
+    func choisirPortee(pourMoi: Bool) {
+        guard etat.pourMoi != pourMoi else { return }
+        etat.pourMoi = pourMoi
+        enregistrer()
+    }
+    /// Le nombre de réponses qu'une note perdrait en changeant de portée (elle renaît sous un autre identifiant).
+    func reponsesDetachees(_ id: String) -> Int { max(0, etat.fil(id).count - 1) }
+    /// `annScChanger` : l'annotation part d'un espace et naît dans l'autre (une ligne par espace au serveur).
+    func changerPortee(_ id: String, pourMoi: Bool) {
+        guard let x = etat.a[id], x.del == nil, droit(x).modifier, peutLib else { return }
+        let vers: String? = pourMoi ? nil : lib
+        guard x.s != vers else { return }
+        var n = x
+        n.id = Identifiant.nouveau("an"); n.au = nil; n.s = vers; n.by = moi
+        faire([.init(id: x.id, b: x, x: nil), .init(id: n.id, b: nil, x: n)])
+        selection = n.id
+        annonce = vers == nil ? "Annotation gardée pour vous." : "Annotation partagée avec la bibliothèque."
     }
 
     func rafraichir() { version &+= 1; NotificationCenter.default.post(name: .annotationsChangees, object: self) }
@@ -107,7 +143,7 @@ final class AnnotateurPDF {
 
     func nouvelle(_ t: String, page: Int) -> Annotation {
         var x = Annotation(id: Identifiant.nouveau("an"), t: t, p: page, c: couleur, w: epaisseur, at: maintenant())
-        x.f = empreinte
+        x.f = empreinte; x.by = moi; x.s = portee
         return x
     }
 
@@ -167,7 +203,7 @@ final class AnnotateurPDF {
         guard let p0 = depart else { return }
         switch outil {
         case .sel:
-            guard let o = origine, o.p == page, Annotations.droit(o, moi: nil, role: { _ in nil }).modifier else { return }
+            guard let o = origine, o.p == page, droit(o).modifier else { return }
             let y = poignee.map { Annotations.redimensionner(o, $0, pt, maj: maj) } ?? Annotations.deplacer(o, pt[0] - p0[0], pt[1] - p0[1])
             provisoire = (page, y)
         case .pen, .mk:
@@ -229,7 +265,7 @@ final class AnnotateurPDF {
     }
     private func gommer(page: Int, _ pt: [Double], tol: Double) {
         for x in vues(page: page) where !gommees.contains(where: { $0.id == x.id }) && x.t != "note"
-            && Annotations.droit(x, moi: nil, role: { _ in nil }).supprimer && Annotations.touche(x, pt[0], pt[1], tol: tol) {
+            && droit(x).supprimer && Annotations.touche(x, pt[0], pt[1], tol: tol) {
             gommees.append(.init(id: x.id, b: x, x: nil))
         }
     }
@@ -300,14 +336,14 @@ final class AnnotateurPDF {
         }
     }
     func modifierTexte(_ id: String, _ texte: String) {
-        guard let a = etat.a[id], a.del == nil, a.tx != texte else { return }
+        guard let a = etat.a[id], a.del == nil, a.tx != texte, droit(a).modifier else { return }
         let t = String(texte.prefix(2000))
         if t.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { supprimer(id); return }
         var y = a; y.tx = t
         faire([.init(id: a.id, b: a, x: y)])
     }
     func supprimer(_ id: String) {
-        guard let x = etat.a[id], x.del == nil, Annotations.droit(x, moi: nil, role: { _ in nil }).supprimer else { return }
+        guard let x = etat.a[id], x.del == nil, droit(x).supprimer else { return }
         var c: [GesteAnnotation.Changement] = [.init(id: x.id, b: x, x: nil)]
         if x.t == "note" { c += etat.fil(x.id).dropFirst().map { .init(id: $0.id, b: $0, x: nil) } }
         if selection == id { selection = nil }
@@ -324,26 +360,26 @@ final class AnnotateurPDF {
             if b[1] + dy < p.minY { dy = 12 }
         }
         var n = Annotations.deplacer(x, dx, dy)
-        n.id = Identifiant.nouveau("an"); n.at = maintenant(); n.by = nil; n.au = nil; n.del = nil; n.s = nil
+        n.id = Identifiant.nouveau("an"); n.at = maintenant(); n.by = moi; n.au = nil; n.del = nil; n.s = portee
         faire([.init(id: n.id, b: nil, x: n)])
         selection = n.id
     }
     func recolorer(_ id: String, _ c: String) {
-        guard let x = etat.a[id], x.del == nil, x.c != c else { return }
+        guard let x = etat.a[id], x.del == nil, x.c != c, droit(x).modifier else { return }
         var y = x; y.c = c
         faire([.init(id: x.id, b: x, x: y)])
     }
     func changerEpaisseur(_ id: String, _ w: Int) {
-        guard let x = etat.a[id], x.del == nil, x.ps != nil || x.g != nil, x.w != w else { return }
+        guard let x = etat.a[id], x.del == nil, x.ps != nil || x.g != nil, x.w != w, droit(x).modifier else { return }
         var y = x; y.w = w
         faire([.init(id: x.id, b: x, x: y)])
     }
     func changerCorps(_ id: String, _ pt: Int) {
-        guard let x = etat.a[id], x.del == nil, x.t == "txt", x.corps != pt, let tx = x.tx, let r = x.r else { return }
+        guard let x = etat.a[id], x.del == nil, x.t == "txt", x.corps != pt, let tx = x.tx, let r = x.r, droit(x).modifier else { return }
         var y = x; y.pt = pt; y.w = Annotation.cran(pt); y.r = Self.boiteTexte(tx, x: r[0], haut: r[3], corps: pt)
         faire([.init(id: x.id, b: x, x: y)])
     }
-    func liste(_ f: EtatAnnotations.Filtre) -> [EtatAnnotations.Rangee] { etat.liste(f, moi: nil, fp: empreinte) }
+    func liste(_ f: EtatAnnotations.Filtre) -> [EtatAnnotations.Rangee] { etat.liste(f, moi: moi, fp: empreinte) }
 }
 
 extension Notification.Name {
@@ -680,6 +716,7 @@ struct BarreAnnotations: View {
                         }
                         .fixedSize()
                     }
+                    if annot.peutLib { menuPortee }
                     if annot.outil == .img { menuTampon }
                     menuCouleur(annot.couleur) { annot.couleur = $0 }
                     if [.pen, .mk, .shp].contains(annot.outil) { menuEpaisseur(annot.epaisseur) { annot.epaisseur = $0 } }
@@ -724,6 +761,7 @@ struct BarreAnnotations: View {
                 Button("Modifier le texte") { annot.aEcrire = (x.p, CGPoint(x: x.r?[0] ?? 0, y: x.r?[3] ?? 0), x) }
             }
             if x.t == "note" { Button("Ouvrir la note") { annot.noteOuverte = x.id } }
+            if annot.peutLib, x.t != "rep", annot.droit(x).modifier { menuPorteeDe(x) }
             Button("Dupliquer", systemImage: "plus.square.on.square") { annot.dupliquer(x.id, page: pageDe(x)) }
                 .labelStyle(.iconOnly).keyboardShortcut("d", modifiers: .command)
             Button("Supprimer l’annotation", systemImage: "trash", role: .destructive) { annot.supprimer(x.id) }
@@ -756,6 +794,49 @@ struct BarreAnnotations: View {
         }
         .fixedSize()
     }
+    /// « Ce que vous posez va » : Pour la bibliothèque · Pour moi (`annScMenu`).
+    private var menuPortee: some View {
+        let moi = annot.portee == nil
+        return Menu {
+            Button { annot.choisirPortee(pourMoi: false) } label: {
+                Label("Pour la bibliothèque", systemImage: moi ? "person.2" : "checkmark")
+            }
+            Button { annot.choisirPortee(pourMoi: true) } label: {
+                Label("Pour moi", systemImage: moi ? "checkmark" : "lock")
+            }
+        } label: {
+            Label(moi ? "Pour moi" : "Bibliothèque", systemImage: moi ? "lock" : "person.2").font(.subheadline.weight(.semibold))
+        }
+        .fixedSize()
+        .accessibilityLabel("Ce que vous posez va : " + (moi ? "pour moi" : "pour « \(annot.nomBibliotheque) »"))
+    }
+    @State private var porteeAConfirmer: (id: String, pourMoi: Bool, n: Int)?
+    private func menuPorteeDe(_ x: Annotation) -> some View {
+        Menu {
+            Button("Pour la bibliothèque") { changer(x, pourMoi: false) }.disabled(x.s != nil)
+            Button("Pour moi") { changer(x, pourMoi: true) }.disabled(x.s == nil)
+        } label: {
+            Image(systemName: x.s == nil ? "lock" : "person.2").frame(width: 40, height: 40)
+        }
+        .accessibilityLabel("À qui va l’annotation : " + (x.s == nil ? "pour moi" : "la bibliothèque"))
+        .confirmationDialog(porteeAConfirmer?.pourMoi == true ? "Garder cette note pour vous ?" : "Partager cette note avec la bibliothèque ?",
+                            isPresented: Binding(get: { porteeAConfirmer != nil }, set: { if !$0 { porteeAConfirmer = nil } }),
+                            titleVisibility: .visible) {
+            Button(porteeAConfirmer?.pourMoi == true ? "Garder pour moi" : "Partager", role: .destructive) {
+                if let c = porteeAConfirmer { annot.changerPortee(c.id, pourMoi: c.pourMoi) }
+            }
+        } message: {
+            let n = porteeAConfirmer?.n ?? 0
+            Text(n > 1 ? "Ses \(n) réponses seront détachées : elles ne s’afficheront plus sur ce document."
+                       : "Sa réponse sera détachée : elle ne s’affichera plus sur ce document.")
+        }
+    }
+    /// A1522 : une note qui a des réponses prévient d'abord.
+    private func changer(_ x: Annotation, pourMoi: Bool) {
+        let n = annot.reponsesDetachees(x.id)
+        if n > 0 { porteeAConfirmer = (x.id, pourMoi, n) } else { annot.changerPortee(x.id, pourMoi: pourMoi) }
+    }
+
     @State private var choixImage = false
     private var menuTampon: some View {
         Menu("Tampon") {

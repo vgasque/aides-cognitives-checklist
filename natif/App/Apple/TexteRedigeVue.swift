@@ -4,6 +4,7 @@ import PDFKit
 import UniformTypeIdentifiers
 import AidesModele
 import AidesBibliotheque
+import AidesCompte
 
 // LE TEXTE RÉDIGÉ D'UN PROTOCOLE EN LECTURE (lot natif 5, A2009) — le rendu de `mdRender` à partir des blocs du noyau
 // (`MiniMarkdown`) : titres à trois crans (A723, A828), paragraphes, listes imbriquées et reprises à leur numéro
@@ -402,6 +403,7 @@ extension MiniMarkdown.Bloc {
 struct VisionneusePDF: View {
     let doc: DocOuvert
     @Environment(Bibliotheque.self) private var bib
+    @Environment(Compte.self) private var compte
     @Environment(\.dismiss) private var fermer
     @State private var cherche = ""
     @State private var allerA: Int?
@@ -474,7 +476,7 @@ struct VisionneusePDF: View {
         .task(id: doc.id) {
             guard charge == nil, let d = bib.document(doc.id), let pdf = PDFDocument(data: d) else { return }
             charge = (pdf, d)
-            annot = AnnotateurPDF(attId: doc.id, empreinte: pdf.empreinteAnnotations(d), bib: bib)
+            annot = AnnotateurPDF(attId: doc.id, empreinte: pdf.empreinteAnnotations(d), bib: bib, moi: compte.session?.utilisateur)
             repris = doc.reprise
             // Ouvert à son début alors qu'une page attend : la même proposition que pour un protocole (`reprPdfLigne`).
             if !doc.reprise, doc.page == nil, doc.element != nil { proposee = bib.lectureAReprendre(.pdf, doc.id) }
