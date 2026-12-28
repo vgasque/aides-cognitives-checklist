@@ -89,7 +89,7 @@
 
 **Pas encore (dit ici pour ne pas le croire fait).**
 
-- L'envoi des images par le stockage (`imgStrip`, A766) : une image écrite ici voyage encore dans la ligne. Aucun fichier ne s'efface du serveur d'ici (file des
+- Aucun fichier ne s'efface du serveur d'ici (file des
   suppressions, `attPlan` « relabel » et « purge ») ; l'envoi ne se compte pas encore à l'écran (A763).
 - Les notes personnelles (`aid_notes`), l'état personnel de la veille et de l'IA (`user_state`, lot 10), les
   annotations des PDF (`pdf_annotations`), l'historique des sessions, la corbeille du serveur (`trash_days`).
