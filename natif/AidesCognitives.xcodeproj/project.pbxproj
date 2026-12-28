@@ -45,6 +45,7 @@
 		813747B60FA682F756CB9EE6 /* EditeurAideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9EF5CE0B78F04DA79F5D6F0 /* EditeurAideView.swift */; };
 		86ADA0DC7ED130DCA284C291 /* AidesMoteur in Frameworks */ = {isa = PBXBuildFile; productRef = BEC152E264F62545054C09C0 /* AidesMoteur */; };
 		86CF8B4181DE03C595AB63BB /* CapturesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9EDCA293048A9B385685521 /* CapturesTests.swift */; };
+		8739B8AE24CBAA87AD824A56 /* AdministrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46B7723DCD241164063474E8 /* AdministrationView.swift */; };
 		87448AD18EC70D51828AB53B /* Manrope-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 2B58ECD09A897AF895BCD076 /* Manrope-Medium.ttf */; };
 		8A3B51FE89F28427F7F1A940 /* SuiviView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A51D53DC642766826B993FED /* SuiviView.swift */; };
 		8B82758F449D864CB55BE06F /* AidesModele in Frameworks */ = {isa = PBXBuildFile; productRef = A97C7FBFBA84986E27EA4700 /* AidesModele */; };
@@ -153,6 +154,7 @@
 		3CC2C066FFD8DA9028E505C2 /* SessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionView.swift; sourceTree = "<group>"; };
 		3E1B106A75EEFD5803CE2E4F /* AidesCaptures.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AidesCaptures.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		418A266B9D80C5CA8BCDE728 /* Registre.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Registre.swift; sourceTree = "<group>"; };
+		46B7723DCD241164063474E8 /* AdministrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdministrationView.swift; sourceTree = "<group>"; };
 		4751F8A6615FE84A173D9300 /* IBMPlexMono-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexMono-SemiBold.ttf"; sourceTree = "<group>"; };
 		4A51E2DED9FDFE94EECF2216 /* ImagesVues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagesVues.swift; sourceTree = "<group>"; };
 		503A7DBE7DA56E18C0F2808E /* README.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = README.txt; sourceTree = "<group>"; };
@@ -343,6 +345,7 @@
 			children = (
 				B0D8D18B900B415673F8BC7F /* AccueilView.swift */,
 				A51F3688D1BB06B598148745 /* ActiviteEnDirect.swift */,
+				46B7723DCD241164063474E8 /* AdministrationView.swift */,
 				0B239C3B412CCD11EB8DFE0F /* AidesCognitives.entitlements */,
 				51AE51D23E3C947B2CFD784E /* AidesCognitivesApp.swift */,
 				99BEF2DBE232048DBEAACFE2 /* AideView.swift */,
@@ -620,6 +623,7 @@
 				6715445B78CB11CB1DCBDBE5 /* AccueilView.swift in Sources */,
 				3118135135F9A01463E1A1BF /* ActiviteEnDirect.swift in Sources */,
 				B5C89CC90D67C4E6D638D5B9 /* ActiviteSession.swift in Sources */,
+				8739B8AE24CBAA87AD824A56 /* AdministrationView.swift in Sources */,
 				A02CB8787457D598167F0295 /* AideView.swift in Sources */,
 				471E9906D432AE3D7867BF82 /* AidesCognitivesApp.swift in Sources */,
 				59E4A17668C635AE4AAD1EAD /* Aiguillage.swift in Sources */,

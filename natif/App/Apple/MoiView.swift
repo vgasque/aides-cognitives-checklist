@@ -42,6 +42,12 @@ struct MoiView: View {
                     NavigationLink { LiensView() } label: { RangeeListe(titre: "Liens et raccourcis", icone: "link") }
                         .buttonStyle(.plain)
                         .carte()
+                    // A2019 : l'administrateur de l'instance seul (le serveur le redit à chaque geste).
+                    if compte.connecte && synchro.administrateur {
+                        NavigationLink { AdministrationView() } label: { RangeeListe(titre: "Administration", icone: "checkmark.shield") }
+                            .buttonStyle(.plain)
+                            .carte()
+                    }
                     // Le partage de session (A2015) : suivre la session d'un collègue avec le code qu'il montre.
                     Button { rejoindre = true } label: {
                         RangeeListe(titre: "Rejoindre une session", icone: "person.2")

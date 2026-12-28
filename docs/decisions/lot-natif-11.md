@@ -37,4 +37,24 @@ session sur la vue d'ensemble, une excursion qui ramène au bloc (ni en essai, n
 **Pas encore.** « Tableaux larges », la couleur d'accent, le vocabulaire du journal (`prefs.tags`).
 
 **Pas encore.** Le poste partagé et le QR d'un poste
-(`#lier`, A643 — l'app n'a pas de poste partagé), Administration, appareils connectés, connexion temporaire.
+(`#lier`, A643 — l'app n'a pas de poste partagé), appareils connectés, connexion temporaire.
+
+## A2019 — Moi › Administration, première passe
+
+**La règle.** La rangée « Administration » n'apparaît qu'à l'administrateur de l'instance (`is_app_admin`), et le
+serveur le redit à chaque geste : l'écran ne suppose jamais un geste fait, il relit tout après chacun et dit le refus
+(« ⚠ Changement de statut impossible : … »). Lecture par les RPC de la PWA (`admLoad` : `list_accounts`,
+`list_all_libraries`, `list_library_requests`, `get_instance_stats`, `get_approval_required`), bornée et filtrée par
+`Administration` (`AidesCompte`) comme toute donnée entrante (règle 5) : un identifiant douteux est écarté.
+
+En tête, « À traiter » (`admTodo`) : les comptes en attente, les plus anciens d'abord, puis les demandes de
+bibliothèque — « Refuser » demande confirmation (un compte approuvé qui est refusé perd ses bibliothèques), « Créer »
+dit les invités non ajoutés. Puis la règle « Valider chaque nouveau compte » (`set_approval_required`, demandée avant
+d'être appliquée, A661) ; sans validation, un compte en attente compte parmi les approuvés (`admCat`). Puis « Comptes »
+groupés comme la PWA (À examiner · Approuvés · Administrateurs · Refusés), avec la recherche, l'approbation, le refus,
+la suppression d'un compte refusé et le droit de créer des bibliothèques ; « Bibliothèques » en lecture (membres,
+« △ sans administrateur », contenu) ; « Stockage » détaille le bucket comme A1169 (les PDF sont le reste).
+
+**Pas encore.** Les membres d'un compte et d'une bibliothèque (`list_user_memberships`, ajouter, retirer), le choix
+de qui crée les bibliothèques (`set_library_creation`), la connexion temporaire, les quotas et la corbeille, les
+fichiers sans élément ; l'IA et la veille de l'établissement attendent le lot 10.
