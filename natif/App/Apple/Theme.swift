@@ -1,4 +1,5 @@
 import SwiftUI
+import AidesBibliotheque
 import CoreText
 import AidesModele
 #if canImport(UIKit)
@@ -161,15 +162,17 @@ extension View {
     /// SwiftUI coupe à la lettre un mot plus large que la ligne, et `minimumScaleFactor` n'y peut rien dans un texte à
     /// plusieurs lignes. On mesure donc le mot le plus long avec la même police ; s'il ne tient pas, la taille du texte
     /// descend d'un cran, puis d'un autre, juste assez pour qu'il tienne entier. Rien n'est tronqué : tout passe à la ligne.
-    func motsEntiers(_ texte: String, _ police: Font) -> some View { modifier(MotsEntiers(texte: texte, police: police)) }
+    func motsEntiers(_ texte: String, _ police: Font) -> some View { modifier(MotsEntiersVue(texte: texte, police: police)) }
 }
 
-struct MotsEntiers: ViewModifier {
+struct MotsEntiersVue: ViewModifier {
     let texte: String
     let police: Font
     @Environment(\.dynamicTypeSize) private var taille
-    @State private var plafond: DynamicTypeSize?
-    @State private var largeur: CGFloat = 0
+    /// La place DISPONIBLE (le conteneur pleine largeur, pas le texte) et le mot le plus long À LA TAILLE DE
+    /// L'UTILISATEUR (mesuré hors du plafond) : le cran s'en déduit par un calcul pur (`AidesBibliotheque.MotsEntiers`),
+    /// refait à chaque mesure — il descend ET remonte. Sans mesure, aucun plafond.
+    @State private var place: CGFloat = 0
     @State private var mot: CGFloat = 0
 
     private var plusLong: String {
@@ -178,27 +181,23 @@ struct MotsEntiers: ViewModifier {
         return mots.max(by: { $0.count < $1.count }).map { String($0) } ?? ""
     }
 
-    func body(content: Content) -> some View {
-        let cap = min(plafond ?? taille, taille)
-        content
-            .dynamicTypeSize(...cap)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0; ajuster() }
-            .background(alignment: .topLeading) {
-                Text(plusLong).font(police).lineLimit(1).fixedSize()
-                    .dynamicTypeSize(...cap)
-                    .hidden().accessibilityHidden(true)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { mot = $0; ajuster() }
-            }
-            .onChange(of: taille) { plafond = nil }
-            .onChange(of: texte) { plafond = nil }
+    private var plafond: DynamicTypeSize {
+        let tous = DynamicTypeSize.allCases
+        guard let i = tous.firstIndex(of: taille) else { return taille }
+        let c = AidesBibliotheque.MotsEntiers.cran(mot: Double(mot), place: Double(place), actuel: i)
+        return tous.indices.contains(c) ? tous[c] : taille
     }
 
-    /// Ne fait que DESCENDRE, d'un cran à la fois (chaque cran se remesure), et jamais sous la taille par défaut.
-    private func ajuster() {
-        guard largeur > 1, mot > largeur + 0.5 else { return }
-        let tous = DynamicTypeSize.allCases
-        let actuel = min(plafond ?? taille, taille)
-        guard let i = tous.firstIndex(of: actuel), i > 0, tous[i - 1] >= .large else { return }
-        plafond = tous[i - 1]
+    func body(content: Content) -> some View {
+        content
+            .dynamicTypeSize(...plafond)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { place = $0 }
+            .background(alignment: .topLeading) {
+                // Hors du plafond : à la taille choisie par l'utilisateur, toujours.
+                Text(plusLong).font(police).lineLimit(1).fixedSize()
+                    .hidden().accessibilityHidden(true)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { mot = $0 }
+            }
     }
 }

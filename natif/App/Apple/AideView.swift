@@ -31,6 +31,39 @@ struct AideView: View {
     /// l'aide, « Prêts pour la session ». Le Parcours et les repères quittent alors la colonne du milieu.
     private var troisColonnes: Bool { largeur >= 1000 }
 
+    /// A963 : la porte « ▲ Exercice » de l'entrée d'une aide.
+    private var porteExercice: some View {
+        // A963 : une porte « ▲ Exercice » — le choix démarre, aucun état armé ; l'exercice guidé (A467) à côté.
+        Menu {
+            Button("Exercice", systemImage: "graduationcap") { lancer(exercice: true, guide: false) }
+            Button("Exercice guidé", systemImage: "hand.point.up.left") { lancer(exercice: true, guide: true) }
+        } label: {
+            VStack(spacing: 2) {
+                Image(systemName: "triangle.fill").font(.system(size: 13)).accessibilityHidden(true)
+                Text("Exercice").font(.ui(Mesure.tCap, .heavy)).lineLimit(1).fixedSize()
+            }
+            .foregroundStyle(Color.Contrat.act)
+            .padding(.horizontal, 8)
+            .frame(minWidth: 76, minHeight: 56)
+            .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
+            .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.ctlLine, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var boutonDemarrer: some View {
+        let vive = bibliotheque.session(pour: aide)
+        return Button { lancer(exercice: false, guide: false) } label: {
+            Text(vive == nil ? "Démarrer" : (vive!.exercice ? "Reprendre l’exercice" : "Reprendre la session"))
+                .font(.ui(Mesure.tStep, .heavy, relativeTo: .title3))
+                .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 12)
+                .foregroundStyle(Color.Contrat.onPrimary)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
+        }
+        .buttonStyle(.plain)
+    }
+
     var body: some View {
         let vive = bibliotheque.session(pour: aide)
         HStack(spacing: 0) {
@@ -176,33 +209,10 @@ struct AideView: View {
         #endif
         .background(Color.Contrat.amb)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            HStack(spacing: 10) {
-                if vive == nil {
-                    // A963 : une porte « ▲ Exercice » — le choix démarre, aucun état armé ; l'exercice guidé (A467) à côté.
-                    Menu {
-                        Button("Exercice", systemImage: "graduationcap") { lancer(exercice: true, guide: false) }
-                        Button("Exercice guidé", systemImage: "hand.point.up.left") { lancer(exercice: true, guide: true) }
-                    } label: {
-                        VStack(spacing: 2) {
-                            Image(systemName: "triangle.fill").font(.system(size: 13)).accessibilityHidden(true)
-                            Text("Exercice").font(.ui(Mesure.tCap, .heavy)).lineLimit(1).fixedSize()
-                        }
-                        .foregroundStyle(Color.Contrat.act)
-                        .padding(.horizontal, 8)
-                        .frame(minWidth: 76, minHeight: 56)
-                        .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
-                        .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.ctlLine, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
-                    }
-                    .buttonStyle(.plain)
-                }
-                Button { lancer(exercice: false, guide: false) } label: {
-                    Text(vive == nil ? "Démarrer" : (vive!.exercice ? "Reprendre l’exercice" : "Reprendre la session"))
-                        .font(.ui(Mesure.tStep, .heavy, relativeTo: .title3))
-                        .foregroundStyle(Color.Contrat.onPrimary)
-                        .frame(maxWidth: .infinity, minHeight: 56)
-                        .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
-                }
-                .buttonStyle(.plain)
+            // Côte à côte s'ils tiennent, sinon l'un sous l'autre (« Démarre/r » coupé en très grand texte).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { if vive == nil { porteExercice }; boutonDemarrer }
+                VStack(spacing: 10) { boutonDemarrer; if vive == nil { porteExercice } }
             }
             .padding(.horizontal, 14).padding(.top, 8).padding(.bottom, 6)
             .frame(maxWidth: 760)
@@ -345,7 +355,9 @@ struct CarteSection<Contenu: View>: View {
                 HStack(spacing: 12) {
                     IconeCarte(symbole: symbole, teinte: teinte, fond: fond)
                     Text(titre).font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
-                    Spacer()
+                        .fixedSize(horizontal: false, vertical: true)
+                        .motsEntiers(titre, .ui(Mesure.tItem, .bold))
+                    Spacer(minLength: 0)
                     Text(compte).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
                     if repliable {
                         Image(systemName: "chevron.down").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.Contrat.ink2)

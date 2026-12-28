@@ -39,8 +39,12 @@ struct CompteRenduView: View {
 struct PageCompteRendu: View {
     let r: CompteRendu
     var papier = false
+    @Environment(\.dynamicTypeSize) private var tailleTexte
 
     var body: some View {
+        // Les chiffres clés côte à côte, sauf en très grand texte : l'un sous l'autre (« Adrénalin/e » se coupait).
+        let chiffresDispo = tailleTexte.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(r.exercice ? "COMPTE RENDU D’EXERCICE" : "COMPTE RENDU DE SESSION").font(.ui(Mesure.tMeta, .bold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
@@ -56,7 +60,7 @@ struct PageCompteRendu: View {
                  ?? "Révision de l’aide lue pendant le soin : non enregistrée")
                 .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
 
-            HStack(alignment: .top, spacing: 16) {
+            chiffresDispo {
                 VStack(alignment: .leading) {
                     Text(Duree.chrono(r.duree)).temps().font(.system(.title, design: .monospaced).weight(.bold))
                     Text("Durée totale").font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
@@ -64,7 +68,8 @@ struct PageCompteRendu: View {
                 ForEach(r.chiffres, id: \.libelle) { c in
                     VStack(alignment: .leading) {
                         Text("\(c.valeur)").font(.system(.title, design: .monospaced).weight(.bold))
-                        Text(c.libelle).font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2).lineLimit(2)
+                        Text(c.libelle).font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
