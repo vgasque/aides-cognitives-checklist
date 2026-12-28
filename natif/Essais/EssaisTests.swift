@@ -864,7 +864,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Ajouter", exact: true)
         try aller("Suivi")
         try constater("la tâche est dans « Suivi », avec sa date") { self.present(texte) && self.present("avant le") }
-        try toucher("Modifier la tâche", exact: true)
+        try toucherDansLaRangee("Modifier la tâche", de: texte)
         // Rempli, le champ ne dit plus son invite : on le retrouve à ce qu'il contient.
         let rempli = app.descendants(matching: .any).matching(NSPredicate(
             format: "elementType IN %@ AND value BEGINSWITH %@",
@@ -874,10 +874,10 @@ final class EssaisTests: XCTestCase {
         rempli.typeText(suite)
         try toucher("Enregistrer", exact: true)
         try constater("la tâche est modifiée") { self.present(texte + suite) }
-        try toucher("Marquer comme fait", exact: true)
+        try toucherDansLaRangee("Marquer comme fait", de: texte)
         try constater("elle passe dans « Fait », replié") { !self.present(texte) && self.present("Afficher") }
         try toucher("Afficher")
-        try toucher("Rouvrir", exact: true)
+        try toucherDansLaRangee("Rouvrir", de: texte)
         try constater("elle est de nouveau à faire") { self.app.buttons["Marquer comme fait"].exists }
         try toucher(texte)
         try constater("son texte ouvre l'aide") { self.aideOuverte }
@@ -889,6 +889,15 @@ final class EssaisTests: XCTestCase {
     }
 
     // MARK: - Outils
+
+    /// Le bouton de CETTE rangée : une tâche laissée par un essai interrompu porte les mêmes boutons.
+    private func toucherDansLaRangee(_ bouton: String, de texte: String) throws {
+        let y = try commande(texte).frame.midY
+        guard let b = app.buttons.matching(egal(bouton)).allElementsBoundByIndex.filter(\.isHittable)
+            .min(by: { abs($0.frame.midY - y) < abs($1.frame.midY - y) }) else { throw echec("« \(bouton) » manque dans la rangée") }
+        b.tap()
+        Thread.sleep(forTimeInterval: 1)
+    }
 
     private static let premierBloc = ["Vérifier conscience", "Alerter, appeler", "Relais du masseur", "RCP immédiate"]
 
