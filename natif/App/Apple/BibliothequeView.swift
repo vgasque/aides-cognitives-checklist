@@ -7,6 +7,7 @@ import AidesBibliotheque
 /// « Gérer les catégories » et « Collections ». « Sélectionner » range, met en collection ou supprime plusieurs
 /// éléments d'un coup (A170). « ＋ Créer » ouvre l'éditeur, la catégorie filtrée déjà posée (A725).
 struct BibliothequeView: View {
+    @Environment(\.dynamicTypeSize) private var tailleTexte
     @Environment(Bibliotheque.self) private var bibliotheque
     @State private var filtre = Filtre()
     @State private var requete = ""
@@ -214,10 +215,18 @@ struct BibliothequeView: View {
         return VStack(alignment: .leading, spacing: 2) {
             Text(e.titre.isEmpty ? "Sans titre" : e.titre)
                 .font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
-                .lineLimit(2).multilineTextAlignment(.leading)
-            HStack(spacing: 0) {
-                Text(info.joined(separator: " · ") + (info.isEmpty || sansEtat ? "" : " · ")).lineLimit(1)
-                if !sansEtat { Etat(element: e) }
+                // En taille d'accessibilité, le titre entier : tronqué, une copie ne se distinguait plus de l'original.
+                .lineLimit(tailleTexte.isAccessibilitySize ? nil : 2).multilineTextAlignment(.leading)
+            // L'état ne se coupe jamais au milieu du mot : s'il ne tient pas au bout de la ligne, il passe dessous.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 0) {
+                    Text(info.joined(separator: " · ") + (info.isEmpty || sansEtat ? "" : " · ")).lineLimit(1)
+                    if !sansEtat { Etat(element: e).fixedSize() }
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    if !info.isEmpty { Text(info.joined(separator: " · ")) }
+                    if !sansEtat { Etat(element: e).fixedSize() }
+                }
             }
             .font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
             if let x = r.extrait {
@@ -277,11 +286,12 @@ struct BibliothequeView: View {
             }
             HStack(spacing: 10) {
                 compte.frame(maxWidth: .infinity, alignment: .leading)
+                // « Supprimer… » en tête : en grand texte, le bas du menu système sortait de l'écran à l'ouverture.
                 Menu {
+                    Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
+                    Divider()
                     Menu("Ranger dans une catégorie") { menuRanger(ids) }
                     Menu("Ajouter à une collection") { menuCollection(ids) }
-                    Divider()
-                    Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
                 } label: {
                     HStack(spacing: 4) { Text("Actions"); Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold)) }
                         .fixedSize().modifier(Puce(on: false))
