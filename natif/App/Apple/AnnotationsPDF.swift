@@ -106,7 +106,7 @@ final class AnnotateurPDF {
     private func enregistrer() { bib.enregistrerAnnotations(etat, de: attId); rafraichir() }
 
     func nouvelle(_ t: String, page: Int) -> Annotation {
-        var x = Annotation(id: GardeFous.nouveau("an"), t: t, p: page, c: couleur, w: epaisseur, at: maintenant())
+        var x = Annotation(id: Identifiant.nouveau("an"), t: t, p: page, c: couleur, w: epaisseur, at: maintenant())
         x.f = empreinte
         return x
     }
@@ -324,7 +324,7 @@ final class AnnotateurPDF {
             if b[1] + dy < p.minY { dy = 12 }
         }
         var n = Annotations.deplacer(x, dx, dy)
-        n.id = GardeFous.nouveau("an"); n.at = maintenant(); n.by = nil; n.au = nil; n.del = nil; n.s = nil
+        n.id = Identifiant.nouveau("an"); n.at = maintenant(); n.by = nil; n.au = nil; n.del = nil; n.s = nil
         faire([.init(id: n.id, b: nil, x: n)])
         selection = n.id
     }
