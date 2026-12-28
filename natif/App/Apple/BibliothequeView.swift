@@ -75,8 +75,8 @@ struct BibliothequeView: View {
                     if !enSelection {
                         BoutonCreer { neuve = .neuve(categorie: filtre.categorie.flatMap { $0.isEmpty ? nil : $0 }) }
                     }
-                    Button(enSelection ? "OK" : "Sélectionner") {
-                        withAnimation(.snappy) { enSelection.toggle(); selection = [] }
+                    Button { withAnimation(.snappy) { enSelection.toggle(); selection = [] } } label: {
+                        Text(enSelection ? "OK" : "Sélectionner").lineLimit(1)
                     }
                     .buttonStyle(.pwaContour)
                 }

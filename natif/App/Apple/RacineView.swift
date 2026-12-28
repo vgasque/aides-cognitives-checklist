@@ -34,10 +34,14 @@ struct RacineView: View {
         }
         .tabViewStyle(.sidebarAdaptable)
         }
+        // RÈGLE COMMUNE, en grand texte : un mot plus large que sa place RÉTRÉCIT (jusqu'à 60 %) au lieu de se couper au
+        // hasard (« Accuei / l », « Sélecti / onner »). `minimumScaleFactor` descend par l'environnement : il vaut pour
+        // tout texte de l'app, et ne joue que quand un mot ne tient pas — un texte qui passe à la ligne ne change pas.
+        .minimumScaleFactor(0.6)
         #if os(iOS)
-        .fullScreenCover(item: Binding(get: { reprendre.map(IdAide.init) }, set: { reprendre = $0?.id })) { SessionView(aideId: $0.id) }
+        .fullScreenCover(item: Binding(get: { reprendre.map(IdAide.init) }, set: { reprendre = $0?.id })) { SessionView(aideId: $0.id).minimumScaleFactor(0.6) }
         #else
-        .sheet(item: Binding(get: { reprendre.map(IdAide.init) }, set: { reprendre = $0?.id })) { SessionView(aideId: $0.id).frame(minWidth: 720, minHeight: 640) }
+        .sheet(item: Binding(get: { reprendre.map(IdAide.init) }, set: { reprendre = $0?.id })) { SessionView(aideId: $0.id).frame(minWidth: 720, minHeight: 640).minimumScaleFactor(0.6) }
         #endif
     }
 }
