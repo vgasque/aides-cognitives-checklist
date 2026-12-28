@@ -1,4 +1,6 @@
 import SwiftUI
+import CoreImage
+import CoreImage.CIFilterBuiltins
 import AidesModele
 import AidesBibliotheque
 import AidesMoteur
@@ -177,6 +179,11 @@ struct PartageFeuille: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
+                if let qr = Self.qr(code) {
+                    Image(decorative: qr, scale: 1).interpolation(.none).resizable().scaledToFit()
+                        .frame(maxWidth: 220).frame(maxWidth: .infinity)
+                        .accessibilityLabel("Code de session à scanner")
+                }
                 ShareLink(item: Partage.codeAffiche(code)) { Label("Envoyer le code…", systemImage: "square.and.arrow.up") }
             } else {
                 Text(r.codePrisPar.map { "\($0) a rejoint — un code ne sert qu’une fois." } ?? "La porte est fermée.")
@@ -204,6 +211,16 @@ struct PartageFeuille: View {
                 }
             }
         }
+    }
+
+    /// Le QR du code seul (comme la PWA quand elle n'a pas d'adresse partageable) : l'app ne connaît pas l'adresse de
+    /// la PWA de l'installation, elle n'en invente pas une.
+    static func qr(_ code: String) -> CGImage? {
+        let f = CIFilter.qrCodeGenerator()
+        f.message = Data(Partage.codeNorme(code).utf8)
+        f.correctionLevel = "M"
+        guard let img = f.outputImage?.transformed(by: CGAffineTransform(scaleX: 8, y: 8)) else { return nil }
+        return CIContext().createCGImage(img, from: img.extent)
     }
 
     private func ouvrir() async {
