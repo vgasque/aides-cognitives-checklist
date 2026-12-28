@@ -148,11 +148,15 @@ struct EditeurBloc: View {
                                                  { bl, v in if bl.jalons.indices.contains(i) { bl.jalons[i].texte = String(uneLigne(v).prefix(140)) } }, cle: "jl\(i):" + blocId))
                         .accessibilityLabel("Texte du jalon")
                     if !a.excursions.isEmpty {
+                        // Le nom d'une complication peut être long : l'intitulé au-dessus, le choix à gauche dessous,
+                        // pour qu'il ne passe pas à la ligne décalé à droite au téléphone.
+                        Text("Renvoi").font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
                         Picker("Renvoi", selection: ed.bloc(blocId, { $0.jalons.indices.contains(i) ? $0.jalons[i].renvoi : "" }, defaut: "",
                                                             { bl, v in if bl.jalons.indices.contains(i) { bl.jalons[i].renvoi = v } })) {
                             Text("Sans renvoi").tag("")
                             ForEach(a.excursions, id: \.cible) { x in Text("⚡\u{FE0E} " + (x.libelle.isEmpty ? "Complication" : x.libelle)).tag(x.cible) }
                         }
+                        .labelsHidden().pickerStyle(.menu).frame(maxWidth: .infinity, alignment: .leading)
                     }
                     // « Si » pour un compteur seulement : « Si à partir du 2ᵉ passage » ne se dit pas.
                     let cond = a.conditionJalon(j)
@@ -599,13 +603,13 @@ struct ComparaisonVersion: View {
                     if !d.retablirait.isEmpty {
                         Text("Restaurer rétablirait :").font(.ui(Mesure.tMeta, .bold)).foregroundStyle(Color.Contrat.ink)
                         ForEach(d.retablirait, id: \.self) { l in
-                            Text("+ " + l).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.act).fixedSize(horizontal: false, vertical: true)
+                            Text(Markdown.attribue("+ " + l)).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.act).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     if !d.supprimerait.isEmpty {
                         Text("Restaurer supprimerait :").font(.ui(Mesure.tMeta, .bold)).foregroundStyle(Color.Contrat.ink)
                         ForEach(d.supprimerait, id: \.self) { l in
-                            Text("− " + l).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2).fixedSize(horizontal: false, vertical: true)
+                            Text(Markdown.attribue("− " + l)).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     Text("Images non comparées. La version actuelle est sauvegardée avant toute restauration.")
