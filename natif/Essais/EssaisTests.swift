@@ -843,6 +843,52 @@ final class EssaisTests: XCTestCase {
         try constater("l'original est toujours là") { self.present(Aide.ana) }
     }
 
+    /// Une copie de l'arrêt cardiaque : le jalon des chocs est là, son seuil se règle, un autre s'ajoute ; « Comparer »
+    /// dit ce que restaurer changerait.
+    func testJalonsEtComparerUneVersion() throws {
+        try ouvrirHorsSession(Aide.acr)
+        try toucher("Plus d'actions")
+        try entree("Dupliquer")
+        try constater("la copie s'ouvre dans l'éditeur") { self.present("Minuteurs et compteurs") }
+        try toucher("Parcours")
+        try toucher("Analyse du rythme")
+        _ = try commande("Jalons de boucle")
+        let condition = NSPredicate(format: "label BEGINSWITH 'Si ' AND label CONTAINS '≥'")
+        let avant = app.staticTexts.matching(condition).firstMatch
+        for _ in 0..<4 where !avant.exists { app.swipeUp() }
+        guard avant.exists else { throw echec("le jalon des chocs n'est pas dans le bloc") }
+        let dit = avant.label
+        let pas = app.steppers.firstMatch
+        for _ in 0..<4 where !pas.isHittable { app.swipeUp() }
+        guard pas.exists else { throw echec("le seuil du jalon n'a pas de réglage") }
+        pas.buttons.element(boundBy: 1).tap()
+        try constater("le seuil change, et la phrase le dit") { self.app.staticTexts.matching(condition).firstMatch.label != dit }
+
+        let seuils = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Si '"))
+        try toucher("Ajouter un jalon")
+        try ecrire("Texte du jalon", "Essai jalon")
+        try constater("le jalon ajouté se lit en entier") { seuils.allElementsBoundByIndex.contains { $0.label.contains("Essai jalon") } }
+        let image = XCTAttachment(screenshot: app.screenshot())
+        image.name = "editeur-jalons"; image.lifetime = .keepAlways
+        add(image)
+        try retour(a: "Parcours")
+        try retour(a: Aide.acr)
+
+        try toucher("Plus d’actions")
+        try entree("Versions précédentes…")
+        try toucher("Comparer", exact: true)
+        try constater("la comparaison dit le jalon ajouté") { self.present("Restaurer supprimerait") && self.present("Essai jalon") }
+        let image2 = XCTAttachment(screenshot: app.screenshot())
+        image2.name = "editeur-comparer"; image2.lifetime = .keepAlways
+        add(image2)
+        try toucher("Masquer", exact: true)
+        try constater("la comparaison se referme") { !self.present("Restaurer supprimerait") }
+        try toucher("Terminé", exact: true)
+        try toucher("Plus d’actions")
+        try entree("Supprimer…")
+        try toucher("Supprimer", exact: true)
+    }
+
     // MARK: - Suivi
 
     /// Une tâche naît d'une aide, se retrouve dans « Suivi », se modifie, se coche, se rouvre, se supprime.
