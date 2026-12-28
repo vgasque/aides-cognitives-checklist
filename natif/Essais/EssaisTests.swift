@@ -541,7 +541,9 @@ final class EssaisTests: XCTestCase {
 
     func testCollections() throws {
         let nom = "Essai collection"
-        try lancer()
+        // La session laissée par l'essai d'avant se termine d'abord : son bandeau d'alarme arrivait au milieu d'un
+        // toucher, poussait la liste, et le toucher tombait à côté de la collection (28/12/2026).
+        try ouvrirHorsSession(Aide.acr)
         try aller("Bibliothèque")
         try toucher("Collections")
         try toucher("Nouvelle collection")
