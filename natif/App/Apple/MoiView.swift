@@ -43,6 +43,8 @@ struct MoiView: View {
 /// Moi › Données : ce qui est gardé sur l'appareil — les sessions terminées, la corbeille (A1170).
 struct DonneesView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    @State private var exporter = false
+    @State private var importer = false
 
     var body: some View {
         ScrollView {
@@ -59,6 +61,19 @@ struct DonneesView: View {
                     .buttonStyle(.plain)
                 }
                 .carte()
+                // « Exporter mes données » (A990) et « Importer un fichier » : le même fichier que la PWA (A2007).
+                VStack(spacing: 0) {
+                    Button { exporter = true } label: {
+                        RangeeListe(titre: "Exporter mes données", icone: "square.and.arrow.up")
+                    }
+                    .buttonStyle(.plain)
+                    FiletRangee(retrait: Mesure.cardPad + 36)
+                    Button { importer = true } label: {
+                        RangeeListe(titre: "Importer un fichier", icone: "square.and.arrow.down")
+                    }
+                    .buttonStyle(.plain)
+                }
+                .carte()
                 Text("Tout est gardé sur cet appareil. Un élément supprimé se reprend depuis la corbeille pendant \(bibliotheque.joursCorbeille) jours.")
                     .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                     .padding(.horizontal, Mesure.cardPad)
@@ -69,6 +84,8 @@ struct DonneesView: View {
         }
         .background(Color.Contrat.amb)
         .navigationTitle("Données")
+        .modifier(ExportAides(ids: nil, base: "aides-cognitives", presente: $exporter))
+        .modifier(PorteImport(presente: $importer))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif

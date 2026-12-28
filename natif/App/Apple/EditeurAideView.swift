@@ -355,13 +355,16 @@ struct PresenterEditeur: ViewModifier {
     }
 }
 
-/// « ＋ Créer » (`pg-top`, A1124) : ce lot crée une aide ; le protocole et l'import viennent avec leurs lots.
+/// « ＋ Créer » (`pg-top`, A1124) : une aide, ou « Importer un fichier… » (A1012, A2007) ; le protocole vient avec son lot.
 struct BoutonCreer: View {
     let creer: () -> Void
     @Environment(\.dynamicTypeSize) private var tailleTexte
+    @State private var importer = false
     var body: some View {
         Menu {
             Button("Aide cognitive", systemImage: "list.bullet.rectangle", action: creer)
+            Divider()
+            Button("Importer un fichier…", systemImage: "square.and.arrow.down") { importer = true }
         } label: {
             // En taille d'accessibilité, l'icône seule, nommée « Créer » : le mot se coupait (« Crée / r »).
             Label("Créer", systemImage: "plus")
@@ -374,6 +377,7 @@ struct BoutonCreer: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Créer une aide")
+        .modifier(PorteImport(presente: $importer))
     }
 }
 

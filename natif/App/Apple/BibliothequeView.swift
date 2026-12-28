@@ -12,6 +12,7 @@ struct BibliothequeView: View {
     @State private var filtre = Filtre()
     @State private var requete = ""
     @State private var selection: Set<String> = []
+    @State private var exporter = false
     @State private var enSelection = false
     @State private var gererCategories = false
     @State private var aSupprimer = false
@@ -94,6 +95,8 @@ struct BibliothequeView: View {
             .sheet(isPresented: $gererCategories) { CategoriesView() }
             .modifier(PresenterEditeur(aide: $neuve))
             .modifier(ConfirmationSuppression(ids: Array(selection), presente: $aSupprimer) { selection = [] })
+            // A392 : l'export d'une sélection (les aides cochées ; les protocoles viennent avec leur lot).
+            .modifier(ExportAides(ids: Array(selection).filter { bibliotheque.aide($0) != nil }, base: "aides-cognitives", presente: $exporter))
             .alert("Nouvelle collection", isPresented: $nouvelleCollection) {
                 TextField("Nom", text: $nomCollection)
                 Button("Annuler", role: .cancel) { nomCollection = "" }
@@ -280,6 +283,7 @@ struct BibliothequeView: View {
             HStack(spacing: 10) {
                 Menu { menuRanger(ids) } label: { Text("Ranger").fixedSize().modifier(Puce(on: false)) }
                 Menu { menuCollection(ids) } label: { Text("Collection").fixedSize().modifier(Puce(on: false)) }
+                Button { exporter = true } label: { Text("Exporter").fixedSize().modifier(Puce(on: false)) }.buttonStyle(.plain)
                 Spacer(minLength: 4)
                 compte
                 Button(role: .destructive) { aSupprimer = true } label: { Text("Supprimer").fixedSize() }
@@ -293,6 +297,7 @@ struct BibliothequeView: View {
                     Divider()
                     Menu("Ranger dans une catégorie") { menuRanger(ids) }
                     Menu("Ajouter à une collection") { menuCollection(ids) }
+                    Button("Exporter…", systemImage: "square.and.arrow.up") { exporter = true }
                 } label: {
                     HStack(spacing: 4) { Text("Actions"); Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold)) }
                         .fixedSize().modifier(Puce(on: false))

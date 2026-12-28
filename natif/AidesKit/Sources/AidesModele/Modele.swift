@@ -183,6 +183,7 @@ public struct Document: Sendable, Hashable, Identifiable {
     public var id: String
     public var nom: String
     public var taille: Int
+    public init(id: String, nom: String, taille: Int) { self.id = id; self.nom = nom; self.taille = taille }
 }
 
 public struct Video: Sendable, Hashable, Identifiable {

@@ -19,6 +19,7 @@ struct AideView: View {
     @Environment(\.dismiss) private var fermer
     /// « Essayer » (A390, A2006) : le brouillon déroulé sans rien écrire — ni menu ⋯, ni exercice.
     @Environment(\.essai) private var essai
+    @State private var exporter = false
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var tailleH
     #endif
@@ -244,7 +245,7 @@ struct AideView: View {
             }
             if !essai { ToolbarItem(placement: .primaryAction) {
                 // Le menu ⋯ d'avant la session (A964, A1120) : ce qu'on fait de l'aide. « Modifier » en tête ; « Exporter… »
-                // vient avec le lot 7 ; « Partager » ne vaut qu'en session.
+                // (A2007) ; « Partager » ne vaut qu'en session.
                 Menu {
                     Button("Modifier", systemImage: "pencil") { aEditer = aide }
                         .disabled(vive != nil)
@@ -256,6 +257,7 @@ struct AideView: View {
                     }
                     MenuCollections(ids: [aide.id], nouvelle: $nouvelleCollection)
                     MenuCategories(ids: [aide.id])
+                    Button("Exporter…", systemImage: "square.and.arrow.up") { exporter = true }
                     Divider()
                     Button("Ajouter une tâche…", systemImage: "checklist") { nouvelleTache = ElementSuivi(ent: aide.id, corps: "") }
                     Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
@@ -269,6 +271,7 @@ struct AideView: View {
         .modifier(ConfirmationSuppression(ids: [aide.id], presente: $aSupprimer, apres: { fermer() }))
         .sheet(item: $nouvelleTache) { t in FeuilleTache(tache: t, neuve: true) }
         .modifier(PresenterEditeur(aide: $aEditer))
+        .modifier(ExportAides(ids: [aide.id], base: Echange.nomDeFichier(aide.titre), presente: $exporter))
         .alert("Accès direct", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(refus ?? "") }
