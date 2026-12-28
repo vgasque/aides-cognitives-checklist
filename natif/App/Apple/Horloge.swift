@@ -41,6 +41,8 @@ final class Horloge {
         // Au lancement, la file du système est relue : ce qui reste d'une app tuée et n'appartient à aucune session vive
         // part, ce qui manque à une session reprise est posé.
         Alarmes.retirerAffichees()
+        // Une alarme vitale d'un lancement précédent (app tuée) : l'app est au premier plan, elle sonne elle-même.
+        AlarmesVitales.retirer()
         Alarmes.auLancement(b)
         tache = Task {
             while !Task.isCancelled {
@@ -54,9 +56,9 @@ final class Horloge {
     /// au premier plan on retire celles déjà affichées.
     func phase(_ p: ScenePhase, _ b: Bibliotheque) {
         switch p {
-        case .background: Alarmes.enArrierePlan(b)
-        case .active: Alarmes.retirerAffichees(); Alarmes.reconcilier(b)
-        default: break
+        case .background: Alarmes.enArrierePlan(b); AlarmesVitales.phase(p, b)
+        case .active: AlarmesVitales.phase(p, b); Alarmes.retirerAffichees(); Alarmes.reconcilier(b)
+        default: break   // inactif (centre de contrôle, appel) : l'app tourne et sonne encore elle-même
         }
     }
 
@@ -69,7 +71,7 @@ final class Horloge {
                 return "\(k)@\(m.depuis?.timeIntervalSince1970 ?? 0)+\(m.ecouleMs)#\(m.cycles)"
             }.joined(separator: ",")
         }.joined(separator: ";")
-        if sig != signature { signature = sig; Alarmes.reconcilier(b) }
+        if sig != signature { signature = sig; Alarmes.reconcilier(b); AlarmesVitales.changement(b) }
         for id in b.sessions.keys.sorted() {
             guard let aide = b.aideEnSession(id), let vive = b.session(pour: aide) else { continue }
             // Rien ne tourne : rien à faire avancer, et aucun passage par `modifier` (la boucle bat quatre fois par seconde
@@ -103,8 +105,11 @@ final class Horloge {
                     }
                 }
                 alarmes += 1
-                Son.partage.fin()
-                Alarme.sonner()
+                // A1546 : en arrière-plan, une échéance confiée à une alarme du système ne sonne pas une seconde fois.
+                if !nouveaux.allSatisfy({ AlarmesVitales.posees.contains(AlarmesVitales.cle(s.id, $0)) }) {
+                    Son.partage.fin()
+                    Alarme.sonner()
+                }
                 ActiviteEnDirect.mettreAJour(s, aide: aide)
             }
         }

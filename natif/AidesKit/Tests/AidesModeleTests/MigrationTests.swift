@@ -126,6 +126,18 @@ struct MigrationTests {
         #expect(a.compteurs[1].pas == 3)
     }
 
+    /// `vital` : gardé seulement s'il vaut strictement `true`, sur un minuteur de cycle ; écrit seulement s'il est vrai.
+    @Test func minuteurVital() {
+        let a = Migration.aide(["timers": [["id": "a", "type": "interval", "seconds": 120, "vital": true],
+                                           ["id": "b", "type": "interval", "seconds": 60, "vital": "true"],
+                                           ["id": "c", "type": "stopwatch", "vital": true],
+                                           ["id": "d", "type": "interval", "seconds": 60]]])
+        #expect(a.minuteurs.map(\.vital) == [true, false, false, false])
+        #expect(a.minuteurs[0].json["vital"] == .bool(true))
+        #expect(a.minuteurs[3].json["vital"] == .null)
+        #expect(Migration.aide(a.json).minuteurs[0].vital)
+    }
+
     @Test func champsInconnusBornes() {
         var j: [String: JSON] = ["futur": "ok", "gros": .string(String(repeating: "x", count: 3000)), "a b": "clé non sûre"]
         for i in 0..<20 { j["k\(i)"] = 1 }

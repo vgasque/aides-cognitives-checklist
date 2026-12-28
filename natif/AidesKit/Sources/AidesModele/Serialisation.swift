@@ -77,6 +77,7 @@ extension Minuteur {
         if let reprise { o["resume"] = .string(reprise) }
         if let arretVers { o["haltTo"] = .string(arretVers) }
         if let repriseVers { o["resumeTo"] = .string(repriseVers) }
+        if vital { o["vital"] = .bool(true) }
         return .object(o)
     }
 }

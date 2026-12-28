@@ -61,3 +61,26 @@ derrière, « pas terminé ». `Session.reprendre` suit désormais `cxResume` �
 revient au bout du fil, même visite, mêmes coches, aucun minuteur relancé ; un passage neuf seulement s'il est
 introuvable. Le générateur `vecteurs-fil.mjs` simulait la reprise par une entrée neuve : il rejoue maintenant
 `navRestore`, vecteurs régénérés ; témoin `reprendreGardeLesCoches` (deux complications de suite comprises).
+
+## A1546 — Le minuteur vital sonne même en silencieux (AlarmKit), app pas au premier plan
+
+**Décision de l'auteur (28/12/2026, carte « Faire sonner les échéances vitales même quand l'iPhone est en
+silencieux ? ») : « Oui, pour les minuteurs marqués vitaux ».**
+
+- **C'est l'auteur qui marque** un minuteur de cycle « vital » (`vital: true`, absent sinon ; champ commun aux deux
+  apps, gardé par la PWA en A1543). Rien ne l'est par défaut, ni dans les aides d'exemple.
+- **Une alarme du système seulement quand l'app n'est pas au premier plan** : posée au passage en arrière-plan
+  (`AlarmesVitales.poser`, échéance exacte `Alarm.Schedule.fixed`, huit échéances pour un cycle qui boucle), retirée au
+  retour. App ouverte, le son de l'app sonne comme avant (catégorie audio « lecture », entendu en silencieux) : aucun
+  geste de plus pendant un massage — c'est ce qui rend la chose tenable, une alarme du système se touche pour s'arrêter.
+  L'état inactif (centre de contrôle, appel) ne change rien. **Forme écartée** : une alarme du système à chaque cycle,
+  app ouverte (un geste par cycle pendant la RCP).
+- **Ni double son** : une échéance couverte par une alarme posée n'a plus sa notification (`Alarmes.voulues`), et l'app
+  restée vive en arrière-plan (métronome) ne la sonne pas une seconde fois (`Horloge`).
+- **Arrêter l'alarme n'arrête pas le cycle** (elle ne touche pas la session). « Terminer », « RACS », « Pause » se font
+  dans l'app ; tout changement d'état en arrière-plan repose les alarmes d'après le nouvel état.
+- **Autorisation** demandée au lancement si une aide porte un minuteur vital, ou quand l'auteur en marque un — jamais
+  au démarrage d'une session (règle 11). Refusée : les notifications habituelles restent, et l'écran de session le dit
+  (« △ Alarmes refusées… »).
+- **L'interrupteur reste caché** (`AlarmesVitales.marquageVisible = false`) tant que la version web qui garde le champ
+  n'est pas en ligne : une synchro passée par une PWA plus ancienne l'effacerait sans un mot.
