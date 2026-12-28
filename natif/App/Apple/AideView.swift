@@ -279,6 +279,10 @@ struct AideView: View {
                     MenuCollections(ids: [aide.id], nouvelle: $nouvelleCollection)
                     MenuCategories(ids: [aide.id])
                     Button("Exporter…", systemImage: "square.and.arrow.up") { exporter = true }
+                    // `copyDirectLink` (A464) : un lien qui ouvre cette aide sur tout appareil qui la possède.
+                    if let u = URL(string: LienApp.ouvrir(aide.id).adresse) {
+                        ShareLink(item: u, subject: Text(aide.titre)) { Label("Lien direct…", systemImage: "link") }
+                    }
                     Divider()
                     Button("Ajouter une tâche…", systemImage: "checklist") { nouvelleTache = ElementSuivi(ent: aide.id, corps: "") }
                     Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }

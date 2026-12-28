@@ -256,9 +256,11 @@ struct RejoindreFeuille: View {
     @Environment(PartageApp.self) private var partage
     @Environment(\.dismiss) private var fermer
     @AppStorage("partageRole") private var role = "Renfort"
-    @State private var code = ""
+    @State private var code: String
     @State private var enCours = false
     @State private var lireQR = false
+    /// `#j=<code>` : le code d'un lien d'invitation, déjà dans le champ — rejoindre reste un geste (rôle, notice).
+    init(codeInitial: String = "") { _code = State(initialValue: codeInitial.isEmpty ? "" : Partage.codeAffiche(codeInitial)) }
 
     var body: some View {
         NavigationStack {

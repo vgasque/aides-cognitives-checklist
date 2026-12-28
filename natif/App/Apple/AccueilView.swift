@@ -15,9 +15,11 @@ struct AccueilView: View {
     @State private var repriseOuverte = false
     @State private var pdfRepris: DocOuvert?
     @Environment(\.horizontalSizeClass) private var largeur
+    @Environment(Aiguillage.self) private var aig: Aiguillage?
+    @State private var chemin = NavigationPath()
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: Binding(get: { aig?.accueil ?? chemin }, set: { if let aig { aig.accueil = $0 } else { chemin = $0 } })) {
             let cat = bibliotheque.catalogue
             let enCours = bibliotheque.visibles.filter { bibliotheque.session(pour: $0) != nil }
             let direct = cat.accesDirect
@@ -100,6 +102,8 @@ struct AccueilView: View {
             }
             .background(Color.Contrat.amb)
             .navigationDestination(for: String.self) { DetailElement(id: $0) }
+            .navigationDestination(for: CibleSessions.self) { _ in SessionsView() }
+            .onChange(of: aig?.creer ?? false, initial: true) { _, v in if v { aig?.creer = false; neuve = .neuve() } }
             .navigationDestination(for: CibleReprise.self) { c in
                 if let p = bibliotheque.protocole(c.id) {
                     ProtocoleView(protocole: p, parCarte: true).id(p.id).onAppear { bibliotheque.ouvert(p.id) }

@@ -11,6 +11,7 @@ struct RacineView: View {
     @State private var onglet: Onglet = .accueil
     @State private var reprendre: String?
     @Environment(PartageApp.self) private var partage
+    @State private var aig = Aiguillage()
 
     enum Onglet: Hashable { case accueil, bibliotheque, suivi, moi }
 
@@ -35,6 +36,13 @@ struct RacineView: View {
         }
         .tabViewStyle(.sidebarAdaptable)
         }
+        .onOpenURL { suivre($0) }
+        .alert("Lien", isPresented: Binding(get: { aig.refus != nil }, set: { if !$0 { aig.refus = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(aig.refus ?? "") }
+        .sheet(isPresented: Binding(get: { aig.rejoindre != nil }, set: { if !$0 { aig.rejoindre = nil } })) {
+            RejoindreFeuille(codeInitial: aig.rejoindre ?? "").environment(aig)
+        }
         // L'invité d'un partage (A2015) : la session suivie prend l'écran, dans sa bibliothèque jetable.
         #if os(iOS)
         .fullScreenCover(isPresented: Binding(get: { partage.invitee != nil }, set: { if !$0 { Task { await partage.quitter() } } })) {
@@ -54,10 +62,48 @@ struct RacineView: View {
         #else
         .sheet(item: Binding(get: { reprendre.map(IdAide.init) }, set: { reprendre = $0?.id })) { SessionView(aideId: $0.id).frame(minWidth: 720, minHeight: 640).minimumScaleFactor(0.6) }
         #endif
+        // En dernier : les feuilles et les écrans plein écran posés au-dessus en héritent aussi.
+        .environment(aig)
     }
 }
 
 private struct IdAide: Identifiable { let id: String }
+
+extension RacineView {
+    /// `applyDeepLink` : un lien ouvre, il n'écrit rien ; ce qu'il vise et qui manque ici se dit en une phrase.
+    func suivre(_ url: URL) {
+        guard let l = LienApp.lire(url.absoluteString) else { return }
+        // Jamais par-dessus une session réelle à l'écran (règle 11) : le lien n'est pas suivi.
+        guard reprendre == nil, partage.invitee == nil, aig.enSession == 0 else { return }
+        switch l {
+        case .ouvrir(let id):
+            guard bibliotheque.element(id) != nil else {
+                aig.refus = "Ce lien vise une aide absente de cet appareil (autre bibliothèque, ou pas encore synchronisée)."; return
+            }
+            onglet = .accueil
+            var p = NavigationPath(); p.append(id); aig.accueil = p
+        case .aller(let d):
+            switch d {
+            case .chercher, .accesDirect: onglet = .accueil; aig.accueil = NavigationPath()
+            case .sessions: onglet = .accueil; var p = NavigationPath(); p.append(CibleSessions()); aig.accueil = p
+            case .creer: onglet = .accueil; aig.accueil = NavigationPath(); aig.creer = true
+            case .bibliotheques: onglet = .bibliotheque
+            }
+        case .bibliotheque(let id):
+            if let id, !bibliotheque.envoi.partagees.contains(where: { $0.id == id }) {
+                aig.refus = "Ce lien vise une bibliothèque dont vous n’êtes pas membre sur cet appareil (connectez-vous, ou demandez l’accès)."; return
+            }
+            onglet = .bibliotheque
+        case .collection(let id):
+            guard bibliotheque.collections.contains(where: { $0.id == id }) else {
+                aig.refus = "Ce lien vise une collection absente de cet appareil (créée ailleurs, ou supprimée)."; return
+            }
+            onglet = .bibliotheque; aig.collection = id
+        case .rejoindre(let c):
+            aig.rejoindre = c
+        }
+    }
+}
 
 /// La bande des sessions hors de leur écran : UNE ligne par session dont un minuteur tourne ou a sonné. Neutre tant que
 /// rien ne sonne (« Session en cours », l'aide, « Reprendre ») ; la même ligne, à la même place et à la même hauteur,

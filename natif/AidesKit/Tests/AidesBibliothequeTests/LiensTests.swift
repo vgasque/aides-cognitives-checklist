@@ -1,0 +1,26 @@
+import Testing
+@testable import AidesBibliotheque
+
+/// Les liens d'application, cas par cas contre `deepLinkFromHash` et `shareCodeFromHash` de la PWA.
+@Suite("Liens d'application") struct LiensTests {
+    @Test func commeLaPWA() {
+        #expect(LienApp.lire("https://exemple.fr/app/#a=f_abc-1") == .ouvrir("f_abc-1"))
+        #expect(LienApp.lire("aidescognitives://#a=f_abc") == .ouvrir("f_abc"))
+        #expect(LienApp.lire("aidescognitives://a=f_abc") == .ouvrir("f_abc"))
+        #expect(LienApp.lire("https://x.fr/#a=__proto__") == nil, "badKey")
+        #expect(LienApp.lire("https://x.fr/#creer") == .aller(.creer))
+        #expect(LienApp.lire("https://x.fr/#acces-direct") == .aller(.accesDirect))
+        #expect(LienApp.lire("https://x.fr/#inconnu") == nil)
+        #expect(LienApp.lire("https://x.fr/#bibliotheque=perso") == .bibliotheque(nil))
+        #expect(LienApp.lire("https://x.fr/#bibliotheque=lib_1") == .bibliotheque("lib_1"))
+        #expect(LienApp.lire("https://x.fr/#collection=c1") == .collection("c1"))
+        #expect(LienApp.lire("https://x.fr/#collection=c1&x") == nil)
+        #expect(LienApp.lire("https://x.fr/#j=abcd-2345") == .rejoindre("ABCD2345"))
+        #expect(LienApp.lire("https://x.fr/sans-fragment") == nil)
+    }
+    @Test func allerRetour() {
+        for l: LienApp in [.ouvrir("f1"), .aller(.sessions), .bibliotheque(nil), .bibliotheque("l1"), .collection("c"), .rejoindre("ABCD2345")] {
+            #expect(LienApp.lire(l.adresse) == l)
+        }
+    }
+}

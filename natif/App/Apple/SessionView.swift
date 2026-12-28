@@ -19,6 +19,7 @@ struct SessionView: View {
     @Environment(\.essai) private var essai
     @Environment(\.partageInvite) private var invite
     @Environment(PartageApp.self) private var partage
+    @Environment(Aiguillage.self) private var aig: Aiguillage?
     @State private var partager = false
     let aideId: String
     /// L'exercice guidé (A467) : lancé depuis l'écran d'entrée.
@@ -193,8 +194,8 @@ struct SessionView: View {
             .onChange(of: s) { _, n in leGuide?.suivre(n, aide: aide); if apercu != nil && apercu?.index == nil && n.passageCourant?.bloc == apercu?.bloc { apercu = nil } }
             .sensoryFeedback(.warning, trigger: horloge.alarmes)
             .task { if !essai { ActiviteEnDirect.demarrer(aideId: aide.id, titre: aide.titre) } }
-            .onAppear { garderEcran(true); horloge.montrer(aideId) }
-            .onDisappear { garderEcran(false); horloge.cacher(aideId); Son.partage.arreterMetronome() }
+            .onAppear { garderEcran(true); horloge.montrer(aideId); aig?.enSession += 1 }
+            .onDisappear { garderEcran(false); horloge.cacher(aideId); Son.partage.arreterMetronome(); aig.map { $0.enSession = max(0, $0.enSession - 1) } }
             .onChange(of: phase) { _, _ in
                 // Les notifications d'arrière-plan sont posées par l'horloge de l'app, pour toutes les sessions vives.
                 if !essai { ActiviteEnDirect.mettreAJour(s, aide: aide) }

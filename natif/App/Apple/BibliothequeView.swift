@@ -20,6 +20,7 @@ struct BibliothequeView: View {
     @State private var nomCollection = ""
     @State private var refus: String?
     @State private var neuve: Aide?
+    @Environment(Aiguillage.self) private var aig: Aiguillage?
 
     var body: some View {
         @Bindable var b = bibliotheque
@@ -86,6 +87,10 @@ struct BibliothequeView: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) { if enSelection { barreSelection } }
             .navigationDestination(for: String.self) { DetailElement(id: $0) }
+            // `#collection=<id>` : la liste arrive filtrée sur la collection.
+            .onChange(of: aig?.collection, initial: true) { _, c in
+                if let c { filtre = Filtre(collection: c); requete = ""; aig?.collection = nil }
+            }
             #if os(iOS)
             .toolbar(.hidden, for: .navigationBar)
             // En sélection, la barre d'onglets cède la place à la barre de sélection (comme Photos) : sur iPhone,
