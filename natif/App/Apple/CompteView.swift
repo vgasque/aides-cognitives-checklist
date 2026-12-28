@@ -127,8 +127,7 @@ struct CompteView: View {
             do {
                 try await compte.verifierCode(email.trimmingCharacters(in: .whitespaces).lowercased(),
                                               code.filter(\.isNumber))
-                code = ""; codeEnvoye = false
-                if bibliotheque.sessions.isEmpty { await synchro.passer() }
+                code = ""; codeEnvoye = false   // l'espace du compte s'ouvre, puis sa synchro passe (App)
             } catch { erreur = Compte.message(error, code: true) }
         }
     }
@@ -181,7 +180,7 @@ struct CompteView: View {
             Button("Supprimer mon compte…", role: .destructive) { supprimer = true }
             if let erreur { Text("△ " + erreur).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2) }
         } footer: {
-            Text("Se déconnecter ne touche qu’à cet appareil : vos aides y restent.")
+            Text("Se déconnecter ne touche qu’à cet appareil : les données du compte y restent et reviennent à la reconnexion ; sans compte, l’app rouvre un espace vide.")
         }
     }
 }

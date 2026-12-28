@@ -325,3 +325,21 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(p.titre == "Serveur injoignable" && b.aEnvoyer.contains { $0.id == a.id })
     }
 }
+
+@Suite("Espaces par compte") @MainActor struct EspacesTests {
+    @Test func laPremiereConnexionAdopteLesDonneesSansCompte() {
+        let racine = dossierNeuf()
+        let b = Bibliotheque(dossier: Espaces.dossier(nil, racine: racine))
+        var a = Aide.vierge(); a.commun.titre = "Faite sans compte"; b.enregistrer(a)
+        #expect(Espaces.preparer("u1", racine: racine))
+        let u1 = Bibliotheque(dossier: Espaces.dossier("u1", racine: racine))
+        #expect(u1.aide(a.id)?.commun.titre == "Faite sans compte")
+        #expect(Bibliotheque(dossier: Espaces.dossier(nil, racine: racine)).aide(a.id) == nil, "l'espace sans compte est vidé")
+        // Un autre compte ensuite : un espace neuf, rien de u1.
+        Espaces.preparer("u2", racine: racine)
+        #expect(Bibliotheque(dossier: Espaces.dossier("u2", racine: racine)).aide(a.id) == nil)
+        // Reconnexion de u1 : rien ne bouge.
+        #expect(!Espaces.preparer("u1", racine: racine))
+        #expect(Espaces.dossier("../x", racine: racine) == racine, "un identifiant n'est jamais un chemin")
+    }
+}

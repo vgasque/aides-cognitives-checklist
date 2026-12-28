@@ -58,6 +58,12 @@ final class Horloge {
         }
     }
 
+    /// Un autre espace s'ouvre (connexion ou déconnexion d'un compte, A2013) : l'horloge bat pour sa bibliothèque.
+    func changer(_ b: Bibliotheque) {
+        tache?.cancel(); tache = nil
+        lancer(b)
+    }
+
     /// L'app change de plan : les notifications sont déjà posées (dès le départ d'un minuteur) ; on réconcilie encore, et
     /// au premier plan on retire celles déjà affichées.
     func phase(_ p: ScenePhase, _ b: Bibliotheque) {

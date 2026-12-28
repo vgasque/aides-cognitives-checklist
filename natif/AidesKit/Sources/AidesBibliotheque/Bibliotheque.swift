@@ -35,7 +35,7 @@ public final class Bibliotheque {
     public private(set) var estEssai = false
     @ObservationIgnored private var _videosEcartees = 0
 
-    let dossier: URL
+    public let dossier: URL
 
     public init(dossier: URL? = nil) {
         let base = dossier ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]

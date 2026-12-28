@@ -13,7 +13,10 @@ struct AidesCognitivesApp: App {
     /// Direction A (A1535) : les polices de la PWA, chargées avant le premier écran.
     init() {
         Theme.enregistrerPolices()
-        let b = Bibliotheque(), c = Compte(coffre: Trousseau())
+        let c = Compte(coffre: Trousseau())
+        // Un espace par compte (A2013) : celui du compte connecté, ce qui était sans compte adopté à la 1ʳᵉ connexion.
+        Espaces.preparer(c.session?.utilisateur)
+        let b = Bibliotheque(dossier: Espaces.dossier(c.session?.utilisateur))
         _bibliotheque = State(initialValue: b)
         _compte = State(initialValue: c)
         _synchro = State(initialValue: Synchronisation(compte: c, bibliotheque: b))
@@ -22,8 +25,22 @@ struct AidesCognitivesApp: App {
     /// La synchro passe au lancement, au retour au premier plan, puis toutes les minutes — jamais pendant une session
     /// (règle 11 : rien ne redessine le mode crise) ; elle reprend dès la session terminée (A2013).
     private func synchroniser() async {
-        guard compte.connecte, bibliotheque.sessions.isEmpty else { return }
+        // Jamais l'espace d'un autre (la bascule n'a pas encore eu lieu) : rien de sans-compte ne part par mégarde.
+        guard compte.connecte, bibliotheque.sessions.isEmpty,
+              bibliotheque.dossier == Espaces.dossier(compte.session?.utilisateur) else { return }
         await synchro.passer()
+    }
+
+    /// Le compte a changé (connexion, déconnexion, session refusée par le serveur) : son espace s'ouvre — jamais pendant
+    /// une session vive, qui finit dans l'espace où elle a commencé ; la bascule attend sa fin.
+    private func basculer() {
+        let u = compte.session?.utilisateur
+        guard bibliotheque.dossier != Espaces.dossier(u), bibliotheque.sessions.isEmpty else { return }
+        Espaces.preparer(u)
+        let b = Bibliotheque(dossier: Espaces.dossier(u))
+        bibliotheque = b
+        synchro = Synchronisation(compte: compte, bibliotheque: b)
+        horloge.changer(b)
     }
 
     var body: some Scene {
@@ -45,7 +62,12 @@ struct AidesCognitivesApp: App {
                         try? await Task.sleep(for: .seconds(60))
                     }
                 }
-                .onChange(of: bibliotheque.sessions.isEmpty) { _, vide in if vide { Task { await synchroniser() } } }
+                .onChange(of: compte.session?.utilisateur) { _, _ in basculer() }
+                .onChange(of: bibliotheque.sessions.isEmpty) { _, vide in
+                    guard vide else { return }
+                    basculer()
+                    Task { await synchroniser() }
+                }
                 // L'autorisation des notifications se demande au lancement, hors de toute session : demandée au
                 // démarrage d'une aide, sa feuille système tombait par-dessus le mode crise ou le compte rendu (essai
                 // iPad) — règle 11, rien n'interrompt une session. Le système ne la repose plus une fois répondue.

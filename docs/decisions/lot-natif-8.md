@@ -40,10 +40,14 @@
    la connexion, l'état, la dernière synchro, les bibliothèques et leur rôle, les invitations, « Synchroniser
    maintenant », « Se déconnecter », « Supprimer mon compte… » (`delete_my_account`, confirmé).
 
+10. **Un espace local par compte** (`currentSpace`, `moveLocalDataTo`) : sans compte, le dossier de base ; avec un
+    compte, `comptes/<id>` (l'identifiant passe par le garde-fou, jamais un chemin). À la première connexion d'un compte
+    sur l'appareil, ce qui avait été fait sans compte devient le sien ; un autre compte ouvre un espace neuf ; se
+    déconnecter rouvre l'espace sans compte, les données du compte restent pour la reconnexion. La bascule n'a jamais
+    lieu pendant une session vive (elle attend sa fin), et la synchro ne passe que dans l'espace du compte connecté.
+
 **Pas encore (dit ici pour ne pas le croire fait).**
 
-- Un espace local PAR COMPTE (`currentSpace`) : les données restent celles de l'appareil quand on se connecte ou se
-  déconnecte. À faire avant la première version publique.
 - Les images et les fichiers par le stockage (`imgStrip`, documents PDF, vidéos) : les images voyagent dans la ligne,
   les PDF et les vidéos ne voyagent pas encore.
 - Les catégories, les notes et le suivi, l'état personnel (`user_state` : Reprendre A1553, veille A1523), les
