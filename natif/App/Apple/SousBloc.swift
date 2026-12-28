@@ -25,12 +25,18 @@ struct SousBloc: View {
                     RevueContenu(aide: aide, session: session, revue: rv)
                 }
             }
-            let parts: [(String, String, Role)] = [("À vérifier", "À vérifier", .surveiller),
-                                                    ("diagnostics", "Diagnostics différentiels", .differentiel),
-                                                    ("repères", "Repères posologiques", .repere)]
-            let presentes = parts.filter { !aide.items(role: $0.2).isEmpty }
+            // La PWA (A354) range « Références » dans la même carte : images, sources (les documents et « Voir aussi »
+            // viendront avec les protocoles et la visionneuse PDF).
+            let sources = aide.commun.sources.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            let nRefs = aide.commun.images.count + aide.commun.imagesEnAttente.count + sources.count
+            let parts: [(String, String, Role?)] = [("À vérifier", "À vérifier", .surveiller),
+                                                     ("diagnostics", "Diagnostics différentiels", .differentiel),
+                                                     ("repères", "Repères posologiques", .repere),
+                                                     ("références", "Références", nil)]
+            let compte: (Role?) -> Int = { r in r.map { aide.items(role: $0).count } ?? nRefs }
+            let presentes = parts.filter { compte($0.2) > 0 }
             if !presentes.isEmpty {
-                let n = presentes.reduce(0) { $0 + aide.items(role: $1.2).count }
+                let n = presentes.reduce(0) { $0 + compte($1.2) }
                 let titre = presentes.enumerated().map { k, p in k == 0 ? p.1.prefix(1).uppercased() + p.0.dropFirst() : p.0 }
                 CarteSection(titre: presentes.count == 1 ? presentes[0].1 : titre.joined(separator: " · "),
                              symbole: "triangle", compte: "\(n)") {
@@ -39,7 +45,7 @@ struct SousBloc: View {
                             if presentes.count > 1 {
                                 Text(p.1).font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink2).padding(.top, 8)
                             }
-                            Lignes(items: aide.items(role: p.2))
+                            if let r = p.2 { Lignes(items: aide.items(role: r)) } else { References(aide: aide, sources: sources) }
                         }
                     }
                 }
@@ -113,5 +119,30 @@ struct RevueContenu: View {
             }
         }
         .padding(.vertical, 4)
+    }
+}
+
+/// `refSheetHtml(f, true)` : « Schémas & captures » puis « Sources » (liste numérotée).
+struct References: View {
+    let aide: Aide
+    let sources: [String]
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if !aide.commun.images.isEmpty || !aide.commun.imagesEnAttente.isEmpty {
+                Text("Schémas & captures").font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                Galerie(aide: aide)
+            }
+            if !sources.isEmpty {
+                Text("Sources").font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                ForEach(Array(sources.enumerated()), id: \.offset) { k, t in
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text("\(k + 1).").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                        Text(Markdown.attribue(t)).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 6)
     }
 }

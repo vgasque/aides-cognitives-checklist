@@ -99,3 +99,24 @@ Chaque correction de la chasse aux bugs du 28/12/2026 (A1548-A1551) cherchée da
   compare déjà la suite (A2002).
 
 Témoins : `echuDateDeSonEcheance`, `compteRenduNommeLeCompteurAdHoc` (noyau, sous Linux).
+
+## A2005 — Les images d'une aide dans l'app native
+L'app native n'affichait aucune image : ni celle d'un bloc en session, ni la galerie, ni rien dans l'éditeur. Portées de
+la PWA, sans changer le modèle (`images`, `b.image`, `imgAttente` sont déjà lus par `Migration`).
+- **Noyau** (`AidesModele/Images.swift`, testé sous Linux) : `imgOctets`, `imgsOctets` (une image affichée dans un bloc
+  compte deux fois), `imgJauge` (ambre à 80 %, plein au-delà de 10 Mo), 200 images au plus ; les gestes de la feuille de
+  la PWA — ajouter, légender, « Affichée dans » (`galDetach` puis pose, un bloc à la fois), « Remplacer… » (le bloc suit),
+  « Retirer de l'aide » ; la réconciliation `b.image` → galerie faite à l'ouverture de l'éditeur, écrite avec le premier
+  vrai geste.
+- **Lecture** : l'image du bloc en tête de son corps (`.node-img` : pleine largeur, rayon 8, filet), la galerie
+  « Schémas & captures » (vignettes 4:3 de 120 pt au moins, légende dessous) sur l'écran d'une aide et dans la carte
+  « … · Références » sous le bloc en session, avec les sources (A354). Un toucher agrandit (`openLightbox` : pincer,
+  double toucher, légende, croix) — un geste demandé, la règle 11 tient. Une image pas encore sur l'appareil ou
+  illisible garde sa place, avec un glyphe et des mots (A781).
+- **Éditeur** : la carte « Schémas & captures » de la section des références — Photos ou Fichiers, l'image réduite sur
+  l'appareil comme `downscale` (1180 px, qualité 0,78, WebP sinon JPEG, orientation appliquée), la feuille d'une image,
+  le poids dit en mots (« Images : 3,4 Mo sur 10,0 Mo »), un ajout refusé dit pourquoi.
+- **Pas encore** : la compression proposée au-delà de 10 Mo (`imgPlan`, A759), les images dans la Page et le Schéma de
+  « Tout voir », la réception des images en fichiers (avec la synchro).
+
+Témoins : `ImagesTests` (noyau). Les vues se vérifient à la compilation et sur les captures de la CI.

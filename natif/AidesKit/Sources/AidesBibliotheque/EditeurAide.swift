@@ -42,9 +42,13 @@ public final class EditeurAide {
 
     public init(_ aide: Aide, bibliotheque: Bibliotheque) {
         self.bibliotheque = bibliotheque
-        brouillon = aide
-        ouverture = aide
-        dernierEcrit = aide
+        // Comme au rendu de l'éditeur de la PWA : une image de bloc absente de la galerie y entre, pour qu'on la
+        // retrouve, la légende et la retire (A2005). Écrite avec le premier vrai geste, jamais seule.
+        var a = aide
+        a.reconcilierImages()
+        brouillon = a
+        ouverture = a
+        dernierEcrit = a
         neuve = bibliotheque.aide(aide.id) == nil
     }
 

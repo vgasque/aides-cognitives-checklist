@@ -536,6 +536,8 @@ struct BlocView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
+            // `.node-img` : l'image du bloc en tête de son corps, avant la question ou les étapes (A2005).
+            ImageDuBloc(aide: aide, bloc: bloc)
             ForEach(session.jalonsAtteints(aide), id: \.self) { j in
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: "flag.fill").foregroundStyle(Color.Contrat.warn)

@@ -63,7 +63,7 @@ enum ZoneEditeur: String, Hashable, CaseIterable, Identifiable {
                 .filter { !$0.isEmpty }
             return r.isEmpty ? "aucun" : r.joined(separator: " · ")
         case .references:
-            let n = a.items(de: .surveiller).filter(\.ecrit).count + a.items(de: .reperes).filter(\.ecrit).count + a.commun.sources.count
+            let n = a.items(de: .surveiller).filter(\.ecrit).count + a.items(de: .reperes).filter(\.ecrit).count + a.commun.sources.count + a.commun.images.count
             let loc = a.local.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0 : 1
             return n + loc > 0 ? pl(n + loc, "élément") : "rien"
         }

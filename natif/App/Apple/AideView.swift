@@ -172,6 +172,10 @@ struct AideView: View {
                     .id("diag")
                 }
                 if !troisColonnes { liste("Repères posologiques", "pills", .repere) }
+                if !aide.commun.images.isEmpty || !aide.commun.imagesEnAttente.isEmpty {
+                    CarteSection(titre: "Schémas & captures", symbole: "photo",
+                                 compte: "\(aide.commun.images.count + aide.commun.imagesEnAttente.count)") { Galerie(aide: aide) }
+                }
                 if !aide.excursions.isEmpty {
                     CarteSection(titre: "À tout moment", symbole: "bolt.fill", teinte: Color.Contrat.bolt, fond: Color.Contrat.warnSoft,
                                  compte: "\(aide.excursions.count)") {

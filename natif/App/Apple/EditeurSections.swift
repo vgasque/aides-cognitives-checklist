@@ -174,6 +174,7 @@ struct PageListes: View {
         List {
             ForEach(listes, id: \.self) { l in SectionListe(ed: ed, liste: l, focus: $focus) }
             if avecReferences {
+                SectionImages(ed: ed)
                 Section {
                     let S = ed.brouillon.commun.sources
                     ForEach(S.indices, id: \.self) { i in
@@ -183,7 +184,6 @@ struct PageListes: View {
                     .onMove { de, vers in ed.modifier(nil) { $0.commun.sources.move(fromOffsets: de, toOffset: vers) } }
                     .onDelete { idx in ed.modifier(nil) { $0.commun.sources.remove(atOffsets: idx) } }
                     Button { ed.modifier(nil) { $0.commun.sources.append("") } } label: { Label("Ajouter une référence", systemImage: "plus") }
-                .foregroundStyle(Color.Contrat.act)
                         .foregroundStyle(Color.Contrat.act)
                 } header: { Text("Références") }
                 Section {
