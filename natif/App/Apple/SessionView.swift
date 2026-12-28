@@ -61,6 +61,9 @@ struct SessionView: View {
                             }
                             SousBloc(aide: aide, session: s)
                         }
+                        // Une étape, une dose ne deviennent JAMAIS plus petites : elles passent à la ligne. La règle commune
+                        // de rétrécissement (RacineView) ne vaut pas pour le contenu clinique.
+                        .minimumScaleFactor(1)
                         .padding(.horizontal, 18)
                         .padding(.top, 4)
                         .padding(.bottom, 16)
@@ -128,11 +131,17 @@ struct SessionView: View {
                     }
                     .padding(.bottom, 4)
                     .background(Color.Contrat.amb)
+                    // La tête, la capsule et le fil sont BORNÉS en taille de texte (comme la PWA borne son zoom à 130 %) :
+                    // en très grand texte ils ne laissaient qu'un quart de l'écran au bloc (essai iPhone). Les étapes et
+                    // les doses, elles, suivent le réglage en entier.
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     // Le quai de session (`#sessionDock`) : une barre blanche, en pilule, sous le pouce.
                     Quai(aide: aide, session: s, conduite: $conduite, confirmerFin: $confirmerFin, toutVoir: $toutVoir,
                          numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) })
+                        // Le quai est borné comme la tête ; ses touches s'agrandissent par appui long (visionneuse du système).
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
                         .padding(.horizontal, 14)
                         .padding(.bottom, 6)
                         // En trois colonnes, le quai est sous la colonne du bloc et en prend la largeur (comme la PWA) ;
@@ -280,22 +289,28 @@ struct SessionView: View {
     }
 
     private func bandeauComplication(_ aide: Aide) -> some View {
-        HStack(spacing: 10) {
+        let titre = HStack(spacing: 10) {
             Image(systemName: "bolt.fill").foregroundStyle(Color.Contrat.bolt)
             Text("Complication").font(.ui(Mesure.tBody, .heavy, relativeTo: .headline)).foregroundStyle(Color.Contrat.warn)
-            Spacer()
-            Button {
-                bibliotheque.modifier(aide) { _ = $0.reprendre(aide: aide, t: .now) }
-            } label: {
-                Label("Reprendre", systemImage: "arrow.uturn.backward")
-                    .font(.ui(Mesure.tBody, .bold, relativeTo: .subheadline))
-                    .foregroundStyle(Color.Contrat.onPrimary)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 44)
-                    .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
-            }
-            .buttonStyle(.plain)
         }
+        let bouton = Button {
+            bibliotheque.modifier(aide) { _ = $0.reprendre(aide: aide, t: .now) }
+        } label: {
+            Label("Reprendre", systemImage: "arrow.uturn.backward")
+                .font(.ui(Mesure.tBody, .bold, relativeTo: .subheadline))
+                .foregroundStyle(Color.Contrat.onPrimary)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
+        }
+        .buttonStyle(.plain)
+        // En très grand texte, « Complication » et « Reprendre » ne tenaient plus côte à côte : l'écran devenait plus
+        // large que le téléphone et glissait à gauche (essai iPhone). Alors ils passent l'un sous l'autre.
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { titre; Spacer(); bouton }
+            VStack(alignment: .leading, spacing: 8) { titre; bouton }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16).padding(.vertical, 8)
         .background(Color.Contrat.warnSoft, in: .rect(cornerRadius: Mesure.cardR))
         .overlay(RoundedRectangle(cornerRadius: Mesure.cardR).strokeBorder(Color.Contrat.warnLine, lineWidth: 1))
@@ -458,6 +473,7 @@ struct Quai: View {
         }
         .background(fond, in: .capsule)
         .contentShape(.capsule)
+        .accessibilityShowsLargeContentViewer { Label(mot, systemImage: symbole) }
     }
 
     static func heure(_ d: Date) -> String { d.formatted(.dateTime.hour().minute().second()) }
