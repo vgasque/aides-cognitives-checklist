@@ -27,6 +27,9 @@ struct ColonneParcours: View {
         }
         .background(Color.Contrat.amb)
         .overlay(alignment: .trailing) { Rectangle().fill(Color.Contrat.line).frame(width: 1) }
+        // Une colonne étroite n'a pas la largeur du très grand texte (essai iPad : « RAC/S », « Reconna/issance ») :
+        // on la borne comme la Conduite du téléphone. Le bloc du milieu, lui, suit la taille choisie.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 }
 
@@ -51,8 +54,13 @@ struct ColonneConduite: View {
                             BoutonMetronome(minuteur: cy.id, bpm: bpm, actif: session.minuteurs[cy.id]?.enMarche == true, compact: true)
                         }
                         Button(action: pleinEcran) {
-                            Label("Plein écran", systemImage: "arrow.up.left.and.arrow.down.right")
-                                .lineLimit(1).fixedSize().padding(.horizontal, 4)
+                            // Le mot s'il tient, sinon l'icône seule (le nom reste pour VoiceOver).
+                            ViewThatFits(in: .horizontal) {
+                                Label("Plein écran", systemImage: "arrow.up.left.and.arrow.down.right")
+                                    .lineLimit(1).fixedSize().padding(.horizontal, 4)
+                                Label("Plein écran", systemImage: "arrow.up.left.and.arrow.down.right")
+                                    .labelStyle(.iconOnly).padding(.horizontal, 4)
+                            }
                         }
                         .buttonStyle(.pwaContour).controlSize(.small)
                     }
@@ -72,6 +80,9 @@ struct ColonneConduite: View {
         }
         .background(Color.Contrat.amb)
         .overlay(alignment: .leading) { Rectangle().fill(Color.Contrat.line).frame(width: 1) }
+        // Une colonne étroite n'a pas la largeur du très grand texte (essai iPad : « RAC/S », « Reconna/issance ») :
+        // on la borne comme la Conduite du téléphone. Le bloc du milieu, lui, suit la taille choisie.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 }
 
@@ -108,11 +119,15 @@ struct ColonnePrets: View {
         }
         .background(Color.Contrat.amb)
         .overlay(alignment: .leading) { Rectangle().fill(Color.Contrat.line).frame(width: 1) }
+        // Une colonne étroite n'a pas la largeur du très grand texte (essai iPad : « RAC/S », « Reconna/issance ») :
+        // on la borne comme la Conduite du téléphone. Le bloc du milieu, lui, suit la taille choisie.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
     private func entete(_ t: String, _ n: Int) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(t).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer()
             Text("\(n)").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
         }
@@ -125,7 +140,7 @@ struct ColonnePrets: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(nom).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
-                Text(duree).font(.mono(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                Text(duree).font(.mono(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink2).temps()
             }
             Spacer(minLength: 8)
             Text(quand).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
