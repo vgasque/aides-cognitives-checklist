@@ -203,7 +203,7 @@ struct ConfirmationSuppression: ViewModifier {
     var apres: () -> Void = {}
 
     func body(content: Content) -> some View {
-        content.confirmationDialog(titre, isPresented: $presente, titleVisibility: .visible) {
+        content.alert(titre, isPresented: $presente) {
             Button("Supprimer", role: .destructive) { bibliotheque.supprimer(ids); apres() }
             Button("Annuler", role: .cancel) {}
         } message: {

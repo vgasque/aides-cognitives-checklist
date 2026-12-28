@@ -33,21 +33,22 @@ struct AdministrationView: View {
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK") { message = nil }
         }
-        .confirmationDialog("Refuser le compte \(aRefuser?.email ?? "") ?", isPresented: Binding(get: { aRefuser != nil }, set: { if !$0 { aRefuser = nil } }),
-                            titleVisibility: .visible) {
+        .alert("Refuser le compte \(aRefuser?.email ?? "") ?", isPresented: Binding(get: { aRefuser != nil }, set: { if !$0 { aRefuser = nil } })) {
             Button("Refuser", role: .destructive) { if let c = aRefuser { agir { await $0.poserStatut(c, "rejected") } } }
+            Button("Annuler", role: .cancel) {}
         } message: {
             if let c = aRefuser, c.statut == "approved" {
                 Text("Ce compte perd l’accès à la synchronisation et à ses \(c.bibliotheques) bibliothèque(s) partagée(s). S’il est réapprouvé, il faudra le réinviter.")
             }
         }
-        .confirmationDialog("Supprimer définitivement le compte \(aSupprimer?.email ?? "") ?", isPresented: Binding(get: { aSupprimer != nil }, set: { if !$0 { aSupprimer = nil } }),
-                            titleVisibility: .visible) {
+        .alert("Supprimer définitivement le compte \(aSupprimer?.email ?? "") ?", isPresented: Binding(get: { aSupprimer != nil }, set: { if !$0 { aSupprimer = nil } })) {
             Button("Supprimer le compte", role: .destructive) { if let c = aSupprimer { agir { await $0.supprimer(c) } } }
+            Button("Annuler", role: .cancel) {}
         } message: { Text("La personne pourra recréer un compte avec cette adresse e-mail (nouvelle demande à valider).") }
-        .confirmationDialog(validation == true ? "Valider chaque nouveau compte ?" : "Accepter les nouveaux comptes sans validation ?",
-                            isPresented: Binding(get: { validation != nil }, set: { if !$0 { validation = nil } }), titleVisibility: .visible) {
+        .alert(validation == true ? "Valider chaque nouveau compte ?" : "Accepter les nouveaux comptes sans validation ?",
+                            isPresented: Binding(get: { validation != nil }, set: { if !$0 { validation = nil } })) {
             Button("Confirmer") { if let v = validation { agir { await $0.poserValidation(v) } } }
+            Button("Annuler", role: .cancel) {}
         } message: {
             Text(validation == true ? "Les comptes créés à partir de maintenant attendront votre approbation."
                                     : "Toute personne qui vérifie son adresse e-mail pourra synchroniser aussitôt.")

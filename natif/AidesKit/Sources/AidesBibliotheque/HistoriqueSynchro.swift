@@ -12,7 +12,7 @@ import AidesMoteur
 
 extension Bibliotheque {
     /// `sessSyncOn()` : le choix du compte, lu dans les préférences reçues.
-    public var historiqueSuitLeCompte: Bool { envoi.catsDoc[""]?["prefs"]["syncSessions"] == .bool(true) }
+    public var historiqueSuitLeCompte: Bool { preference("syncSessions") == .bool(true) }
 
     /// `setSessSync` : le réglage part avec les préférences (le document Perso devient « à envoyer »). Activé, tout
     /// l'historique déjà là est à envoyer (le rattrapage de la PWA) : rien ne l'a encore marqué comme envoyé.
@@ -22,11 +22,17 @@ extension Bibliotheque {
 
     /// Une préférence de personne (`theme`, `zoom`, `readMode`…), lue dans le document Perso : la même partout où le
     /// compte est connecté, et celle de cet appareil tant qu'il ne l'est pas.
-    public func preference(_ k: String) -> JSON { envoi.catsDoc[""]?["prefs"][k] ?? .null }
+    public func preference(_ k: String) -> JSON { envoi.prefsAttente[k] ?? envoi.catsDoc[""]?["prefs"][k] ?? .null }
     /// Écrite, elle part avec le document Perso (qui devient « à envoyer ») ; la synchro ne fait que l'écrire, elle ne
     /// change jamais l'écran ouvert (une action non commandée).
     public func poserPreference(_ k: String, _ v: JSON) {
         guard preference(k) != v else { return }
+        // Document Perso jamais vu : la préférence attend le document du compte (`rangementRecu` l'y fusionne).
+        if envoi.catsSig[""] == nil {
+            envoi.prefsAttente[k] = v
+            enregistrerEnvoiHistorique()
+            return
+        }
         var d = envoi.catsDoc[""]?.objet ?? [:]
         var p = d["prefs"]?.objet ?? [:]
         p[k] = v

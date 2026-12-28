@@ -273,7 +273,9 @@ public final class Synchronisation {
             let jamaisVu = bibliotheque.envoi.catsSig[cle] == nil
             if let d = distant, let t = d["updated_at"].chaine.flatMap(Horodatage.ms), t > local || jamaisVu {
                 bibliotheque.rangementRecu(cle, doc: d["data"].objet != nil ? d["data"] : [:], le: t)
-                continue
+                // Reçu tel quel : rien à renvoyer. Des préférences posées avant ce premier document s'y sont fusionnées :
+                // il repart dans le même passage.
+                if !bibliotheque.rangementSale(cle) { continue }
             }
             guard bibliotheque.peutModifier(cle.isEmpty ? nil : cle), distant == nil || bibliotheque.rangementSale(cle) else { continue }
             let le = local > 0 ? local : Date.now.timeIntervalSince1970 * 1000

@@ -34,6 +34,12 @@ en mots, « Tester l'alarme » (le son de fin), « Autoriser les notifications �
 « Plus de réglages » porte « Ouvrir les aides en » (`readMode`, dans `data.prefs` aussi) : « Tout voir » ouvre la
 session sur la vue d'ensemble, une excursion qui ramène au bloc (ni en essai, ni pour l'exercice guidé).
 
+**Rectificatif (relecture de sûreté).** Une préférence posée avant que le document Perso du compte ait été reçu (sans
+compte, ou avant la première synchro) ne touche plus ce document : elle attend à part (`prefsAttente`), se fusionne dans
+le document du compte à sa réception, puis repart avec lui dans le même passage. La première forme datait un document
+local presque vide, qui passait pour plus récent et ÉCRASAIT au serveur les catégories, collections et préférences du
+compte (prouvé par une sonde, tenu par deux tests : thème avant la première synchro, thème sans compte puis connexion).
+
 **Pas encore.** « Tableaux larges », la couleur d'accent, le vocabulaire du journal (`prefs.tags`).
 
 **Pas encore.** Le poste partagé et le QR d'un poste

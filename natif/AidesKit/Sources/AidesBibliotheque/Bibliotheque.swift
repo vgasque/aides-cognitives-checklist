@@ -1250,11 +1250,17 @@ extension Bibliotheque {
     public func rangementAEnvoyer(_ cle: String) -> JSON {
         var d = envoi.catsDoc[cle]?.objet ?? [:]
         for (k, v) in docRangement(cle).objet ?? [:] { d[k] = v }
+        if cle.isEmpty && !envoi.prefsAttente.isEmpty {
+            var p = d["prefs"]?.objet ?? [:]
+            for (k, v) in envoi.prefsAttente { p[k] = v }
+            d["prefs"] = .object(p)
+        }
         return .object(d)
     }
 
     public func rangementEnvoye(_ cle: String, doc: JSON, le: Double) {
         envoi.catsDoc[cle] = doc; envoi.catsSig[cle] = sigRangement(cle); envoi.catsMaj[cle] = le
+        if cle.isEmpty { envoi.prefsAttente = [:] }   // parties avec ce document (`rangementAEnvoyer`)
         enregistrerEnvoiRangement()
     }
 
@@ -1275,6 +1281,16 @@ extension Bibliotheque {
                     "trashDays": .number(Double(joursCorbeille))], "preferences.json")
         }
         envoi.catsDoc[cle] = doc; envoi.catsSig[cle] = sigRangement(cle); envoi.catsMaj[cle] = le
+        // Les préférences posées avant ce premier document s'y fusionnent, et le document repart (daté après lui).
+        if lib == nil && !envoi.prefsAttente.isEmpty {
+            var d = doc.objet ?? [:], p = d["prefs"]?.objet ?? [:]
+            for (k, v) in envoi.prefsAttente { p[k] = v }
+            d["prefs"] = .object(p)
+            envoi.catsDoc[""] = .object(d)
+            envoi.prefsAttente = [:]
+            envoi.catsSig[""] = ""
+            envoi.catsMaj[""] = max(Self.maintenant, le + 1)
+        }
         enregistrerEnvoiRangement()
     }
 }

@@ -149,6 +149,13 @@ public enum Partage {
         default: return .null
         }
     }
+    /// Un nombre reçu devenu entier, borné : le serveur ne vérifie que « c'est un nombre », et `Int(1e300)` arrête l'app
+    /// en pleine session, chez l'hôte comme chez l'invité (relecture). Non fini → 0.
+    public static func entier(_ v: Double?, borne: Double = 1e9) -> Int {
+        guard let v, v.isFinite else { return 0 }
+        return Int(Swift.max(-borne, Swift.min(borne, v.rounded())))
+    }
+
     /// Les clés du vocabulaire livré (`TAG_CORE`) : une clé inconnue n'est pas « à tolérer », elle n'existe pas.
     public static let noyau: Set<String> = ["renfort", "regul", "dep-base", "arr-lieu", "bilan", "transm", "releve", "depart", "arr-hop"]
 
@@ -171,7 +178,7 @@ public enum Partage {
         var r: [Int: PliPartage.Ancre] = [:]
         for (k, v) in o {
             let n = arrondi(Double(k.trimmingCharacters(in: .whitespaces)) ?? .nan)
-            guard n.isFinite, n > 0, connues.contains(Int(n)), let w = v.objet else { continue }
+            guard n.isFinite, n > 0, n < 1e6, connues.contains(Int(n)), let w = v.objet else { continue }
             let t = nombre(w["t"], .nan)
             r[Int(n)] = .init(id: GardeFous.id(w["id"] ?? .null, prefixe: "b"), t: t.isNaN ? 0 : t)
         }
@@ -399,12 +406,12 @@ public extension Session {
         coches = p.checked
         verifiees = p.verified.mapValues { Date(ms: $0.t) }
         ecarts = p.vgaps.mapValues { Date(ms: $0.t) }
-        for (k, v) in p.counters { compteurs[k] = Int(v.rounded()) }
+        for (k, v) in p.counters { compteurs[k] = Partage.entier(v) }
         for (k, m) in p.timers {
             var e = minuteurs[k] ?? EtatMinuteur()
             e.enMarche = m.running
             e.ecouleMs = m.elapsedMs
-            e.cycles = Int(m.cycles)
+            e.cycles = Partage.entier(m.cycles)
             e.depuis = m.running && m.anchor > 0 ? Date(ms: m.anchor) : nil
             e.arreteDepuis = !m.running && m.stoppedAt > 0 ? Date(ms: m.stoppedAt) : nil
             if m.running, m.anchor > 0, e.premierLancement == nil { e.premierLancement = Date(ms: m.anchor) }
@@ -422,9 +429,9 @@ public extension Session {
             e.annuleLe = r.voidAt.map { Date(ms: $0) }
             switch (r.ref["type"].chaine, r.ref) {
             case ("step"?, let o):
-                if let b = o["b"].chaine, let i = o["i"].nombre { e.ref = .etape(bloc: b, index: Int(i)) }
+                if let b = o["b"].chaine, let i = o["i"].nombre { e.ref = .etape(bloc: b, index: Partage.entier(i, borne: 1e6)) }
             case ("counter"?, let o):
-                if let id = o["id"].chaine { e.ref = .compteur(id); e.valeur = o["v"].nombre.map { Int($0) } }
+                if let id = o["id"].chaine { e.ref = .compteur(id); e.valeur = o["v"].nombre.map { Partage.entier($0) } }
             case ("timer"?, let o):
                 if let id = o["id"].chaine, let h = o["h"].nombre { e.ref = h == 1 ? .arretCycle(minuteur: id) : .repriseCycle(minuteur: id) }
             default:

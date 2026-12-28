@@ -369,10 +369,10 @@ struct CategoriesView: View {
             .background(Color.Contrat.amb)
             .navigationTitle("Catégories")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
-            .confirmationDialog("Supprimer « \(aSupprimer?.nom ?? "") » ?",
-                                isPresented: Binding(get: { aSupprimer != nil }, set: { if !$0 { aSupprimer = nil } }),
-                                titleVisibility: .visible) {
+            .alert("Supprimer « \(aSupprimer?.nom ?? "") » ?",
+                                isPresented: Binding(get: { aSupprimer != nil }, set: { if !$0 { aSupprimer = nil } })) {
                 Button("Supprimer la catégorie", role: .destructive) { if let c = aSupprimer { bibliotheque.supprimerCategorie(c.id) } }
+                Button("Annuler", role: .cancel) {}
             }
         }
     }

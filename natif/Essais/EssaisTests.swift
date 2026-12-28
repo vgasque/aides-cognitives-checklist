@@ -847,7 +847,7 @@ final class EssaisTests: XCTestCase {
         let reperes = ["Gras", "Italique", "Barré", "Surligné", "Titre", "Liste", "Encadré", "Insérer", "Monter la ligne", "Descendre la ligne"]
         for sens in [(0.8, 0.2), (0.2, 0.8)] {
             for _ in 0..<5 {
-                if let e = visible(mot, exact: true) { e.tap(); Thread.sleep(forTimeInterval: 0.6); return }
+                if let e = visible(mot, exact: true) { presser(e); Thread.sleep(forTimeInterval: 0.6); return }
                 guard let r = reperes.lazy.compactMap({ m -> XCUIElement? in
                     let b = self.app.buttons[m]
                     return b.exists && self.app.frame.contains(CGPoint(x: b.frame.midX, y: b.frame.midY)) ? b : nil
@@ -1445,7 +1445,22 @@ final class EssaisTests: XCTestCase {
             for (e, r) in zip(trouves, rangs).reversed() where r == rang && e.exists && page.contains(CGPoint(x: e.frame.midX, y: e.frame.midY))
                 && app.frame.contains(CGPoint(x: e.frame.midX, y: e.frame.midY)) && e.isHittable { return e }
         }
+        // CLAVIER OUVERT, la fenêtre du clavier trompe `isHittable` (« Insérer », « Aperçu » de l'éditeur de protocole :
+        // touchés au centre, ils répondent — vérifié sur le Mac). Un bouton actif dont le centre est à l'écran ET au-dessus
+        // du clavier est donc accepté ; `presser` le touche par coordonnées, et le constat de l'effet qui suit tranche.
+        let clavier = app.keyboards.firstMatch
+        if clavier.exists, !clavier.frame.isEmpty {
+            for (e, r) in zip(trouves, rangs).reversed() where r == 0 && e.exists && e.isEnabled {
+                let c = CGPoint(x: e.frame.midX, y: e.frame.midY)
+                if page.contains(c) && app.frame.contains(c) && c.y < clavier.frame.minY { return e }
+            }
+        }
         return nil
+    }
+
+    /// Toucher un élément trouvé par `visible` : directement s'il est touchable, sinon par son milieu (clavier ouvert).
+    private func presser(_ e: XCUIElement) {
+        if e.isHittable { e.tap() } else { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
     }
 
     private static let natures: [XCUIElement.ElementType] = [.button, .switch, .menuItem, .cell, .staticText, .other]
@@ -1478,7 +1493,7 @@ final class EssaisTests: XCTestCase {
     private func toucher(_ mot: String, exact: Bool = false, quai: Bool = false) throws {
         // Dans une session, ce qui n'est pas au quai se touche dans la page, au-dessus de lui.
         let page = enSession && !quai && Self.estDansLaPage(mot)
-        try commande(mot, exact: exact, quai: quai, dansLaPage: page).tap()
+        presser(try commande(mot, exact: exact, quai: quai, dansLaPage: page))
         Thread.sleep(forTimeInterval: 0.6)
     }
 

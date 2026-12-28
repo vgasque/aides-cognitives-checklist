@@ -55,6 +55,12 @@
    d'abord, promouvant ensuite (`accorderMain`). Un `handoff` reçu n'accorde rien : le rôle vient toujours de la
    lecture suivante du serveur. L'hôte écrit toujours après avoir passé la main.
 
+**Rectificatif (relecture de sûreté).** (a) L'invité applique le pli du serveur sans défaire un geste fait pendant
+l'aller-retour : juste avant, la différence de la session du moment part, et ce qui attend dans la file (échecs d'envoi
+compris) se plie par-dessus le pli reçu ; la base se prend après (sonde `SondesPartage`). (b) Les nombres reçus
+deviennent des entiers bornés (`Partage.entier`) : compteurs, cycles, valeur et index d'un repère, ancres, `seq`,
+`n_events` — un `1e300` accepté par le serveur arrêtait l'app en pleine session.
+
 **Pas encore.** Le lien `#j=` ouvert par l'app (il ouvre la PWA tant que l'app n'a pas de lien universel), les alarmes des
 minuteurs chez l'invité (l'hôte sonne) ; le partage SANS serveur (le direct WebRTC demanderait une
 dépendance, à décider par l'auteur ; le QR optique passerait par Vision).

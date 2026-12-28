@@ -33,7 +33,8 @@ import AidesModele
         #expect(b.theme == "auto" && b.zoom == 100 && b.modeLecture == "overview")
         b.poserPreference("theme", .string("dark")); b.poserPreference("zoom", .number(130))
         #expect(b.theme == "dark" && b.zoom == 130)
-        #expect(b.envoi.catsSig[""] == "", "le document Perso repart")
+        // Document Perso jamais vu : la préférence attend le document du compte, sans dater un document local.
+        #expect(b.envoi.catsSig[""] == nil && b.envoi.prefsAttente["theme"] == .string("dark"))
         b.poserPreference("zoom", .number(117)); b.poserPreference("theme", .string("rose"))
         #expect(b.zoom == 100 && b.theme == "auto", "hors du jeu fermé : la valeur par défaut")
         b.suivreHistorique(true)

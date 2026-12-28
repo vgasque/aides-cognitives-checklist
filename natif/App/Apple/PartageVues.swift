@@ -159,8 +159,9 @@ struct PartageFeuille: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
-            .confirmationDialog("Arrêter le partage pour tous ?", isPresented: $confirmerFin, titleVisibility: .visible) {
+            .alert("Arrêter le partage pour tous ?", isPresented: $confirmerFin) {
                 Button("Arrêter le partage", role: .destructive) { Task { await partage.relais.terminer(); fermer() } }
+                Button("Annuler", role: .cancel) {}
             } message: { Text("Votre session continue sur cet appareil ; ceux qui la suivaient ne la voient plus.") }
         }
     }

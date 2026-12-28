@@ -411,9 +411,10 @@ struct CorbeilleView: View {
                 Button("Vider", role: .destructive) { aEffacer = els.map(\.id); confirmer = true }
             }
         }
-        .confirmationDialog(aEffacer.count == 1 ? "Supprimer définitivement cet élément ?" : "Vider la corbeille ?",
-                            isPresented: $confirmer, titleVisibility: .visible) {
+        .alert(aEffacer.count == 1 ? "Supprimer définitivement cet élément ?" : "Vider la corbeille ?",
+                            isPresented: $confirmer) {
             Button("Supprimer définitivement", role: .destructive) { bibliotheque.effacer(aEffacer); aEffacer = [] }
+            Button("Annuler", role: .cancel) {}
         } message: { Text("Il ne pourra plus être repris.") }
     }
 }

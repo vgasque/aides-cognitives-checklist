@@ -69,12 +69,13 @@ struct CompteView: View {
         .scrollContentBackground(.hidden)
         .background(Color.Contrat.amb)
         .navigationTitle("Compte")
-        .confirmationDialog("Supprimer votre compte ?", isPresented: $supprimer, titleVisibility: .visible) {
+        .alert("Supprimer votre compte ?", isPresented: $supprimer) {
             Button("Supprimer le compte", role: .destructive) {
                 Task {
                     do { try await compte.supprimerLeCompte() } catch { erreur = Compte.message(error, code: false) }
                 }
             }
+            Button("Annuler", role: .cancel) {}
         } message: {
             Text("Vos données du serveur sont effacées, ainsi que votre accès aux bibliothèques partagées. Ce qui est sur cet appareil reste.")
         }
@@ -83,9 +84,10 @@ struct CompteView: View {
         } message: {
             Text("Vos comptes rendus de sessions terminées seront enregistrés sur le serveur de synchronisation et disponibles sur vos autres appareils. Les sessions en cours ne partent jamais, et la trace de vérification reste sur l’appareil qui l’a produite.")
         }
-        .confirmationDialog("Refuser l’invitation à « \(aRefuser?.nom ?? "cette bibliothèque") » ?",
-                            isPresented: Binding(get: { aRefuser != nil }, set: { if !$0 { aRefuser = nil } }), titleVisibility: .visible) {
+        .alert("Refuser l’invitation à « \(aRefuser?.nom ?? "cette bibliothèque") » ?",
+                            isPresented: Binding(get: { aRefuser != nil }, set: { if !$0 { aRefuser = nil } })) {
             Button("Refuser", role: .destructive) { if let i = aRefuser { repondre(i, false) } }
+            Button("Annuler", role: .cancel) {}
         } message: {
             Text("Vous ne recevrez rien de cette bibliothèque. Un de ses administrateurs pourra vous réinviter.")
         }

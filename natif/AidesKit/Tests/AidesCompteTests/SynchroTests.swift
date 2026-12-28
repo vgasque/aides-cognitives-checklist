@@ -675,3 +675,49 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(Espaces.dossier("../x", racine: racine) == racine, "un identifiant n'est jamais un chemin")
     }
 }
+
+// MARK: - Une préférence posée avant le premier document du compte (relecture, sonde des préférences)
+
+@Suite("Synchro · préférences avant le premier document") @MainActor struct PreferencesAvantSynchroTests {
+    private func docCompte(_ s: FauxServeur) {
+        let doc: JSON = ["categories": [["id": "c1", "name": "Réanimation", "color": "#123456"]], "favs": ["f1"],
+                         "colls": [["id": "k1", "name": "Garde", "ids": ["f1"]]], "prefs": ["zoom": 115]]
+        s.tables["category_sets", default: [:]]["personal:u1"] = ["scope_key": "personal:u1", "owner": "u1", "library_id": .null,
+            "updated_at": .string(Horodatage.iso(Date.now.timeIntervalSince1970 * 1000 - 3_600_000)), "data": doc]
+    }
+
+    private func verifier(_ s: FauxServeur, _ b: Bibliotheque) {
+        let d = s.tables["category_sets"]?["personal:u1"]?["data"] ?? .null
+        #expect(d["categories"].tableau?.contains { $0["id"] == "c1" } == true, "catégories du compte écrasées : \(d)")
+        #expect(d["colls"].tableau?.isEmpty == false, "collections du compte écrasées")
+        #expect(d["prefs"]["zoom"].nombre == 115, "préférences du compte écrasées")
+        #expect(d["prefs"]["theme"].chaine == "dark", "le thème choisi ici n'est pas parti")
+        #expect(b.categories.contains { $0.id == "c1" })
+        #expect(b.theme == "dark" && b.zoom == 115)
+    }
+
+    @Test func unThemeChoisiAvantLaPremiereSynchroNEffaceRien() async throws {
+        let s = FauxServeur()
+        let (b, sy) = try await SynchroDeuxAppareilsTests().appareil(s)
+        docCompte(s)
+        b.poserPreference("theme", "dark")
+        #expect(b.theme == "dark")
+        await sy.passer()
+        verifier(s, b)
+    }
+
+    @Test func unThemeChoisiSansCompteRejointLeCompte() async throws {
+        let s = FauxServeur()
+        docCompte(s)
+        let b = Bibliotheque(dossier: dossierNeuf())
+        b.poserPreference("theme", "dark")
+        // relu après un redémarrage : la préférence en attente survit
+        let b2 = Bibliotheque(dossier: b.dossier)
+        #expect(b2.theme == "dark")
+        let k = Compte(transport: s, coffre: CoffreMemoire())
+        try await k.verifierCode("v@exemple.fr", "12345678")
+        let sy = Synchronisation(compte: k, bibliotheque: b2)
+        await sy.passer()
+        verifier(s, b2)
+    }
+}

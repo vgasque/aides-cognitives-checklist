@@ -331,9 +331,9 @@ public final class Relais {
                 code = nil; codeJusqua = 0; codePrisPar = n.libelle
             }
             participants = neufs
-            seq = Int(p["seq"].nombre ?? 0); nEvenements = Int(p["n_events"].nombre ?? 0)
+            seq = Partage.entier(p["seq"].nombre, borne: 1e15); nEvenements = Partage.entier(p["n_events"].nombre, borne: 1e15)
             let ev = (p["events"].tableau ?? []).map { e in
-                (Int(e["seq"].nombre ?? 0), e["id"].texteJS,
+                (Partage.entier(e["seq"].nombre, borne: 1e15), e["id"].texteJS,
                  Partage.EvenementFil(genre: e["kind"].chaine ?? "", charge: e["payload"], acteur: e["actor"].chaine, ts: e["ts"]))
             }
             if !ev.isEmpty {
@@ -382,7 +382,15 @@ public final class Relais {
             let autres = ev.filter { $0.acteur != moi }
             if !autres.isEmpty { b.modifier(aide2) { s in s.appliquer(Partage.plier(autres, base: PliPartage(session: s))) } }
         } else if let pli, juste, !ev.isEmpty || base == nil {
-            b.modifier(aide2) { $0.appliquer(pli) }
+            // UN GESTE FAIT PENDANT L'ALLER-RETOUR NE SE PERD PAS (relecture, sonde du partage) : le pli du serveur ne le
+            // connaît pas encore. Il part d'abord (différence de la session du moment), puis ce qui attend dans la file
+            // — échecs d'envoi compris — se plie PAR-DESSUS le pli reçu ; la base se prend après.
+            if let s1 = b.session(pour: aide2), statut == "active", base != nil { emettre(session: s1) }
+            let attente = file.map { e in
+                Partage.EvenementFil(genre: e["kind"].chaine ?? "", charge: e["payload"], acteur: moi, ts: e["ts"])
+            }.filter { $0.genre != "sig" && $0.genre != "detach" }
+            let vu = attente.isEmpty ? pli : Partage.plier(attente, base: pli)
+            b.modifier(aide2) { $0.appliquer(vu) }
         }
         if let s2 = b.session(pour: aide2) { base = PliPartage(session: s2) }
     }

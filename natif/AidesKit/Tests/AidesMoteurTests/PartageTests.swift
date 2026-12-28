@@ -136,3 +136,21 @@ struct PartageTests {
         #expect(invite.blocCourant(acr)?.id == hote.blocCourant(acr)?.id)
     }
 }
+
+/// Relecture : le serveur ne vérifie que « c'est un nombre ». Un 1e300 reçu ne doit pas arrêter l'app en session.
+@Suite("Partage · nombres reçus bornés") struct PartageNombresTests {
+    @Test func unNombreDemesureNArreteRien() {
+        let ev: [Partage.EvenementFil] = [
+            .init(genre: "counter", charge: ["id": "c1", "v": 1e300]),
+            .init(genre: "timer_arm", charge: ["id": "t1", "running": true, "elapsedMs": 0, "cycles": -1e300, "anchor": 1]),
+            .init(genre: "mark", charge: ["id": "e1", "t": 1, "ref": ["type": "counter", "id": "c1", "v": 1e300]]),
+            .init(genre: "mark", charge: ["id": "e2", "t": 1, "ref": ["type": "step", "b": "b1", "i": 1e300]]),
+            .init(genre: "nav", charge: ["nav": ["b1"], "navSeq": [1], "cxb": ["1e300": ["id": "b1", "t": 1]]]),
+        ]
+        var s = Session(aide: Aide.vierge(), debut: .now)
+        s.appliquer(Partage.plier(ev))
+        #expect(s.compteurs["c1"] == 1_000_000_000)
+        #expect(s.minuteurs["t1"]?.cycles == -1_000_000_000)
+        #expect(Partage.entier(.nan) == 0 && Partage.entier(.infinity) == 0)
+    }
+}

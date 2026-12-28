@@ -32,6 +32,10 @@ public struct EtatEnvoi: Sendable, Equatable {
     public var catsSig: [String: String] = [:]
     public var catsMaj: [String: Double] = [:]
     public var catsDoc: [String: JSON] = [:]
+    /// Les préférences posées tant que le document Perso n'a jamais été reçu ni envoyé (sans compte, ou avant la première
+    /// synchro) : gardées à part, fusionnées dans le document du compte quand il arrive, puis envoyées. Les poser dans un
+    /// document local aurait daté ce document et écrasé le rangement du compte (relecture, sonde des préférences).
+    public var prefsAttente: [String: JSON] = [:]
     /// Les protocoles dont le texte reçu dépassait la borne (coupé à la lecture) : jamais renvoyés d'ici.
     public var coupes: Set<String> = []
     /// Le suivi (`aid_followups`) : la date de la copie que le serveur a de chaque note ou tâche, les suppressions faites
@@ -65,7 +69,7 @@ public struct EtatEnvoi: Sendable, Equatable {
                 "rangs": .object(rangs.mapValues { .number(Double($0)) }),
                 "libs": .array(partagees.map(\.json)),
                 "catsSig": .object(catsSig.mapValues(JSON.string)), "catsMaj": .object(catsMaj.mapValues(JSON.number)),
-                "catsDoc": .object(catsDoc), "coupes": .array(coupes.sorted().map(JSON.string)),
+                "catsDoc": .object(catsDoc), "prefsAttente": .object(prefsAttente), "coupes": .array(coupes.sorted().map(JSON.string)),
                 "suiviEnvoye": .object(suiviEnvoye.mapValues(JSON.number)), "suiviTombes": .object(suiviTombes),
                 "suiviCurseur": .string(suiviCurseur),
                 "etatSale": .array(etatSale.sorted().map(JSON.string)), "etatCurseur": .string(etatCurseur),
@@ -90,6 +94,8 @@ public struct EtatEnvoi: Sendable, Equatable {
         for (k, v) in j["catsSig"].objet ?? [:] where cle(k) { if let s = v.chaine { e.catsSig[k] = s } }
         for (k, v) in j["catsMaj"].objet ?? [:] where cle(k) { if let n = v.nombre { e.catsMaj[k] = n } }
         for (k, v) in j["catsDoc"].objet ?? [:] where cle(k) && v.objet != nil { e.catsDoc[k] = v }
+        for (k, v) in (j["prefsAttente"].objet ?? [:]).sorted(by: { $0.key < $1.key }).prefix(30)
+            where !k.isEmpty && k.count <= 40 && !GardeFous.cleInterdite(k) { e.prefsAttente[k] = v }
         for (k, v) in j["suiviEnvoye"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) { if let n = v.nombre { e.suiviEnvoye[k] = n } }
         for (k, v) in j["suiviTombes"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) && v.objet != nil { e.suiviTombes[k] = v }
         e.suiviCurseur = j["suiviCurseur"].chaine ?? ""
