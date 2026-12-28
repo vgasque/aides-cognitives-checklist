@@ -1405,6 +1405,7 @@ quitte l'appareil.
 | Les lectures | idem | pour chaque parution vue : son numéro PubMed, son état (lue, à confronter, écartée, remise à lire, mise en avant) et deux dates |
 | Les termes trouvés et les parutions classées (v6.64.6) | idem | pour chaque aide ou protocole suivi : son identifiant, les mots de son titre qui servent à chercher ou les numéros d'article de ses sources, les titres de sections d'un protocole à plusieurs sujets, les termes de recherche trouvés et leurs dates ; pour chaque parution classée (500 au plus) : son titre, sa revue, sa date, son type, et les éléments qui la citent |
 | Les réglages d'IA | idem (clé `ia`) | les usages allumés, l'interrupteur « Révision », la lecture d'office et son nombre par jour, le plafond de demandes par jour (v5.189), et les **consignes personnelles** (un texte libre de l'utilisateur, 2 000 caractères au plus par usage) |
+| Les lectures à reprendre (v6.69) | idem (clé `repr`) | quatre au plus, sept jours : l'identifiant du protocole ou du document, l'endroit (ligne et titre de la section, ou page), la date et l'heure, une empreinte du texte ; et, pour quarante éléments au plus, la date à laquelle une lecture a été finie ou retirée. Aucun extrait |
 
 **Qui les lit.** Le compte lui-même, sur ses appareils. Aucune fonction de l'application ne les montre à un autre
 compte, à une bibliothèque ou à un administrateur de l'instance ; un appareil temporaire ne les lit ni ne les écrit.
@@ -1529,13 +1530,14 @@ d'une annotation est un **texte libre** : comme pour le suivi, il porte sur le d
 n'annote jamais pendant une session (règle 11), et l'application n'en tire rien (ni compte, ni comparaison entre
 personnes).
 
-### 3.13 « Reprendre » (v6.66) — ce qui reste sur l'appareil
+### 3.13 « Reprendre » (v6.66, v6.69) — ce qui est gardé, et ce qui reste sur l'appareil
 
-Pour ramener à une lecture laissée au milieu, l'application garde **sur l'appareil seulement** (`ac-repr`, par espace) quatre
+Pour ramener à une lecture laissée au milieu, l'application garde (`ac-repr`, par espace) quatre
 entrées au plus : l'identifiant du protocole ou du document, l'endroit (numéro de ligne et titre de la section, ou numéro de
 page), la date et l'heure, et une empreinte du texte qui dit s'il a changé. Aucun extrait. Une entrée est écartée après sept
-jours, ou quand on la retire ; l'ensemble est effacé avec l'espace. Rien n'est envoyé au serveur ni partagé avec une
-bibliothèque, et rien n'est écrit sur un appareil connecté temporairement ni pendant une session.
+jours, ou quand on la retire ; l'ensemble est effacé avec l'espace. **Avec un compte, ces entrées le suivent sur
+ses autres appareils (v6.69, § 3.8)** ; sans compte, elles ne quittent pas l'appareil. Elles ne sont montrées à aucun autre compte, à
+aucune bibliothèque ni à l'administrateur, et rien n'est écrit sur un appareil connecté temporairement ni pendant une session.
 
 **Les textes commencés (v6.67).** Restent aussi **sur l'appareil seulement**, jusqu'à ce que l'utilisateur les envoie, les abandonne ou
 efface l'espace : les aides et protocoles sans titre (avec leurs images et leurs documents), sans limite de durée ; le texte d'une
@@ -1543,6 +1545,11 @@ note ou d'une tâche de suivi, ou d'une réponse dans un document, commencé et 
 brouillons écrits sur cet appareil, avec l'heure (`ac-bro`, vingt au plus, aucun texte). Rien de cela n'est envoyé au serveur. Sur un
 appareil connecté temporairement, ces deux dernières ne sont pas écrites. La consigne « aucune information sur un patient » de la
 fenêtre de note vaut dès la frappe.
+
+**La séance d'« Apprendre » (v6.68).** Reste aussi **sur l'appareil seulement** (`ac-appr-run`, une seule) : l'identifiant de l'élément, les
+exercices (ou les questions et le cas fictif écrits par une IA), les réponses données, la réponse en cours de frappe et l'heure. Elle est
+effacée quand la séance se termine ou qu'on l'abandonne, écartée après sept jours, et n'est pas écrite sur un appareil connecté
+temporairement.
 
 ## 4. Modèle — conditions d'utilisation
 

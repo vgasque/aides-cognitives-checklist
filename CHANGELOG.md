@@ -1,5 +1,31 @@
 # Journal des modifications
 
+## [6.69.0] — 2026-12-28
+« Reprendre » suit votre compte. **À rejouer sur le serveur : `supabase/schema.sql`** (une seule ligne change ; sans cela, tout marche
+comme avant, chaque appareil gardant ses reprises pour lui).
+
+- **Une lecture laissée au téléphone se reprend à l'ordinateur**, à la même ligne d'un protocole ou à la même page d'un PDF.
+- **Finie ou retirée d'un côté, elle l'est partout.**
+- **La place part dès que vous quittez l'application**, sans attendre la synchronisation suivante.
+- **Ce qui part** : quel élément, à quel endroit, quand. Aucun extrait, et votre compte seul le lit (registre § 3.8 et § 3.13).
+- **Restent sur l'appareil** : les textes commencés, et la séance d'« Apprendre » avec ses réponses.
+- **Décision** : A1553 (`docs/decisions/lot-v6-69.md`).
+- **Vérifié** : 2 631 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
+
+## [6.68.0] — 2026-12-28
+Une séance d'« Apprendre » interrompue se reprend. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **L'application fermée pendant une séance ne la fait plus repartir de zéro.** « Reprendre », sur l'accueil et en tête
+  d'« Apprendre », rouvre le même exercice, avec la réponse en cours de frappe. Les questions et les cas écrits par une IA sont
+  gardés aussi : pas de nouvelle demande.
+- **« Arrêter » interrompt la séance** ; c'est la croix de la carte qui l'abandonne. Les réponses déjà jugées restent dans vos
+  résultats dans les deux cas.
+- **Une seule séance, la dernière commencée**, pendant sept jours. Si le texte de l'aide ou du protocole a changé, elle n'est plus
+  proposée : elle serait corrigée contre un texte périmé.
+- **Sur l'appareil seulement** (registre § 3.13). Rien en session, ni sur un appareil connecté temporairement.
+- **Décision** : A1552 (`docs/decisions/lot-v6-68.md`).
+- **Vérifié** : 2 623 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
+
 ## [6.67.1] — 2026-12-28
 Quatre défauts trouvés par la passe d'audit du 28 décembre. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -270,41 +296,3 @@ par l'IA » (A1510, `docs/decisions/lot-v6-63-1.md`). Rien à faire sur le serv
 - **L'étoile** (`sparkles`, 12 px) devant « IA » sur la rangée « Questions de votre IA », chaque cas de la semaine et
   « Un autre cas clinique ». L'étiquette reste grise.
 - **Témoin** (`audit-doctrine`) : l'étiquette porte son étoile.
-
-## [6.63.0] — 2026-12-21
-Retours sur les annotations des PDF, à l'usage sur iPhone. **Serveur à rejouer** (`supabase/schema.sql`) pour que les
-réponses à ses propres notes « pour moi » se synchronisent ; sans cela elles restent sur l'appareil.
-
-- **Changer la taille ou la couleur d'un texte pendant qu'on l'écrit** : la barre montre « A− · 14 pt · A+ » et la
-  couleur du texte en cours ; les toucher change le texte sur place, sans le terminer ni fermer le clavier. La liste des
-  tailles, ouverte pendant la frappe, rend le clavier une fois le choix fait.
-- **Se répondre à soi-même** : une note « pour moi » a son fil, comme une note de la bibliothèque ; la réponse reste pour
-  soi. Le serveur ne l'accepte que de l'auteur de la note, sur le même document.
-- **Les feuilles du bas ne font plus défiler la page** en s'ouvrant (« Poser dans la page », « Outils », les tailles, et
-  toute feuille de menu de l'application) : la rangée cochée prenait le focus avant que la feuille soit montée, et Safari
-  faisait défiler tout le contenu pour la montrer.
-- **La feuille des tailles** : douze rangées, sans champ « Filtrer… » ni pastilles grises vides.
-- **Dupliquer** une annotation (texte, forme, trait, image, tampon, note) : « Dupliquer » dans sa bulle, ⌘D au clavier.
-  La copie se pose juste en bas à droite, choisie, prête à être déplacée ; ↶ la retire.
-- **La bulle d'une annotation tient dans la page** : au téléphone elle débordait de l'écran (ses couleurs sont déjà dans
-  la barre du bas, elle ne les redit plus) ; ailleurs elle passe à la ligne au lieu de sortir.
-- **Décision** : A1509 (`docs/decisions/lot-v6-63.md`), qui amende A1497 (une note « pour moi » n'avait pas de fil).
-- **Vérifié** : 2 527 tests (Chromium), 36 garde-fous, audit complet ; simulation iPhone 390 px au toucher.
-  **Non vérifié** : WebKit (la CI le joue), un iPhone réel.
-
-## [6.62.0] — 2026-12-21
-La taille du texte d'une annotation se règle en points. Rien à rejouer sur le serveur ; rien ne casse pour un appareil
-resté sur une version antérieure.
-
-- **Douze tailles, de 8 à 48 pt**, au lieu des trois de l'épaisseur (Fin, Moyen, Épais). Le champ ajouté `pt` est
-  accompagné de l'ancien cran le plus proche : une version antérieure montre le texte à la taille la plus voisine.
-- **Au bureau**, avec l'outil Texte ou un texte sélectionné, la barre montre « A− · 14 pt · A+ » à la place des trois
-  épaisseurs ; toucher la valeur ouvre la liste entière.
-- **Au téléphone, la barre ne grandit pas** : en mode Texte, les six couleurs se replient en une pastille et
-  « A− · 24 pt · A+ » prend leur place ; toucher la pastille déplie les couleurs, choisir une couleur les replie
-  (93 px de haut dans les trois cas, mesurés). Le menu « ⋯ » ne parle plus de taille.
-- **Sur un texte déjà posé** : le changement est annulable (↶), synchronisé, et le PDF téléchargé écrit la même taille.
-  La taille des prochains textes se retient par appareil, à part de l'épaisseur des traits.
-- **Décision** : A1508 (`docs/decisions/lot-v6-62.md`), avec les formes montrées et écartées sur planche.
-- **Vérifié** : 2 522 tests (Chromium), 36 garde-fous, audit complet 40/40 ; captures à 390 et 320 px.
-  **Non vérifié** : WebKit (la CI le joue), un iPhone réel.

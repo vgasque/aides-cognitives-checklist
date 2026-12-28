@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-r9e/v9snK9n7R9KGLaPHrwBvJZUUO4Y0XnW48DT+46I='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-HwNaTHpiUIcxuRksY5bW2AxyMt6yagN9DN+1i04P3wI='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -3012,6 +3012,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A1539-A1541 — « Reprendre » : la carte de l'accueil, la ligne en tête d'une lecture, le bandeau posé sur la page. */
   .rpr-row{display:flex;align-items:center;min-width:0}
   .rpr-row+*{border-top:1px solid var(--line)}
+  .vi-card>.rpr-row{margin:0 calc(-1*var(--card-pad))}   /* A1552 : la carte d'« Apprendre » a déjà son retrait */
   .rpr-go{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:var(--row-h);margin:0;padding:12px var(--card-pad);border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .rpr-row:hover,.rpr-go:hover,.rpr-tog:hover{background:var(--amb-2)}
   .rpr-x:hover{background:var(--line);color:var(--ink)}
@@ -13786,7 +13787,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.67.1';
+const APP_VERSION='6.69.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -17855,6 +17856,63 @@ function apprSemFait(){const x=_ap.v==='run'?_ap.exos[_ap.i]:null;if(!x||x.id!==
 function apprCasHasard(){const C=apprCasEls().filter(x=>!apprNonIci(x.e.id)),d=appr.cas.slice(-1)[0],P=C.filter(x=>x.e.id!==d);const L=P.length?P:C;return L.length?L[Math.floor(Math.random()*L.length)].e:null;}
 const apprResOf=el=>{const o=Object.create(null);Object.keys(appr.res).forEach(k=>{const i=k.indexOf('|');if(k.slice(0,i)===el)o[k.slice(i+1)]=appr.res[k];});return o;};
 let _ap={v:'home',el:null,exos:[],i:0,st:null,sco:[]};
+/* A1552 — UNE SÉANCE INTERROMPUE SE REPREND. `_ap` ne vivait qu'en mémoire : l'app relancée (l'iPhone la tue souvent en
+   arrière-plan), la séance repartait de zéro, et les questions d'une IA étaient à redemander.
+   · CE QUI EST GARDÉ (`ac-appr-run`, par espace, SUR L'APPAREIL SEULEMENT) : UNE séance, la dernière. Un exercice tiré du
+     texte n'est gardé que par son identifiant (il est refait depuis l'élément) ; une question ou un cas écrits par l'IA le
+     sont en entier ; avec ce qu'on a répondu, frappe en cours comprise.
+   · SEULEMENT COMMENCÉE : rien de répondu ni de tapé, il n'y a rien à reprendre — sauf ce qu'une IA a écrit.
+   · LE TEXTE A CHANGÉ (`sg`) : la séance n'est plus proposée. La corriger contre un texte périmé serait faux ; les réponses
+     déjà jugées restent dans `appr.res`.
+   · Sept jours, comme une lecture (A1539). « Arrêter » interrompt, la croix de la carte abandonne. */
+const APPR_RUN_K='ac-appr-run';
+const apprRunSg=e=>!e?'':protoSig(Array.isArray(e.blocks)?apprMdDeTexte(iaTexte(e)):e.body);
+// Ce qui s'écrit : la séance, sans ce qui se refait depuis l'élément (PURE, testée).
+function apprRunOut(S,w){return {r:S.r,el:S.el||'',sg:S.sg||'',i:S.i,sco:S.sco.slice(0,S.i),dr:S.dr||null,st:S.st||null,sem:S.sem||'',w,ch:S.ch||null,sj:S.sj||'',
+  X:S.exos.map(x=>x.id==='cas'?{k:'c',lieu:x.lieu,ctx:x.ctx,q:x.q,libre:!!x.libre,cible:!!x.cible,rep:x.libre||x.cible?x.rep:[],src:x.src||null,so:x.so||''}:x.ia?{k:'q',q:x.q,rep:x.rep}:{k:'t',id:x.id,mix:x.mix||null})};}
+/* Ce qui se relit (PURE, testée) : la séance prête à jouer, ou null — périmée, malformée, texte changé, exercice disparu.
+   Tout vient du stockage : jeux fermés, longueurs bornées ; la relecture d'une IA est RECONTRÔLÉE contre le texte (`iaRelire`). */
+function apprRunIn(o,e,now,w){if(!o||typeof o!=='object'||typeof o.at!=='number'||!(o.at<=now+864e5&&now-o.at<REPR_MS)||typeof o.r!=='number'||!isFinite(o.r)||!Array.isArray(o.X)||!o.X.length||o.X.length>8)return null;
+  const T=(a,n,m)=>(Array.isArray(a)?a:[]).filter(y=>typeof y==='string'&&y.trim()).slice(0,n).map(y=>y.slice(0,m)),libre=!o.el;
+  if(libre?!(o.X.length===1&&o.X[0]&&o.X[0].k==='c'&&o.X[0].libre):!e||e.id!==o.el||e.deletedAt||o.sg!==apprRunSg(e))return null;
+  const i=o.i,sco=Array.isArray(o.sco)?o.sco:[];if(!Number.isInteger(i)||i<0||i>=o.X.length||sco.length!==i||sco.some(v=>['ok','part','no'].indexOf(v)<0))return null;
+  const par=new Map(libre?[]:apprExosDe(e).map(x=>[x.id,x])),C=libre||Array.isArray(e.blocks)?[]:apprChapitres(e.body),
+    ch=C.length&&o.ch&&typeof o.ch==='object'&&APPR_LIEUX.indexOf(o.ch.l)>=0?{i:C[o.ch.i]?o.ch.i:-1,l:o.ch.l,hebdo:!!o.ch.hebdo&&o.w===w}:null;
+  const perm=(m,n)=>Array.isArray(m)&&m.length===n&&m.slice().sort((a,b)=>a-b).every((v,j)=>v===j);
+  const exos=o.X.map((x,j)=>{if(!x||typeof x!=='object')return null;
+    if(x.k==='t'){const y=par.get(x.id);if(!y)return null;return y.k!=='ordre'?y:perm(x.mix,y.steps.length)?Object.assign({},y,{mix:x.mix.slice()}):null;}
+    const q=sstr(x.q,2400),rep=T(x.rep,60,400);if(!q.trim())return null;
+    if(x.k==='q')return rep.length?{k:'libre',id:'qia'+j,ia:true,ctx:'Question écrite par votre IA',q,rep,md:rep.map(l=>'- '+l).join('\n')}:null;
+    if(x.k!=='c'||APPR_LIEUX.indexOf(x.lieu)<0||(libre||x.cible)&&!rep.length)return null;
+    const b={k:'libre',id:'cas',lieu:x.lieu,ctx:sstr(x.ctx,240),q};
+    if(libre){const src=T(x.src,60,400);return Object.assign(b,{libre:true,src:src.length===rep.length?src:null,so:sstr(x.so,240),rep,md:null});}
+    const t=apprCasTexte(e,ch?C[ch.i]||null:null);return Object.assign(b,{cible:!!x.cible,cite:x.cible?rep.slice():[],rep:x.cible?rep:t.L,md:t.md});});
+  if(exos.some(x=>!x))return null;
+  const x=exos[i],s=o.st&&typeof o.st==='object'?o.st:null;let st=null;
+  if(s&&x.k==='trou'&&Array.isArray(s.g)){const g=x.vals.map((v,j)=>sstr(s.g[j],80));st={g,r:x.vals.map((v,j)=>apprMatch(v,g[j]))};}
+  else if(s&&x.k==='ordre'&&perm(s.ord,x.steps.length))st={ord:s.ord.slice(),vu:!!s.vu};
+  else if(s&&x.k==='libre'&&s.vu){st={vu:true,txt:sstr(s.txt,2000)};const a=s.ia,L=v=>Array.isArray(v)?v:[];
+    if(a&&typeof a==='object')st.ia=iaRelire({acquis:L(a.acquis).map(c=>({cite:c})),manques:L(a.manques).map(c=>({cite:c})),partiel:a.partiel,ecarts:a.ecarts,hors:L(a.hors).map(v=>({vous:v}))},x.rep.join('\n'),st.txt);}
+  let dr=null;if(o.dr&&typeof o.dr==='object')Object.keys(o.dr).slice(0,20).forEach(k=>{if(/^(?:t|\d{1,2})$/.test(k)&&typeof o.dr[k]==='string')(dr=dr||{})[k]=o.dr[k].slice(0,2000);});
+  return {v:'run',r:o.r,sg:o.sg||'',el:libre?null:e.id,exos,i,st,sco:sco.slice(),dr,sem:o.w===w&&APPR_LIEUX.indexOf(o.sem)>=0?o.sem:'',ch,sj:sstr(o.sj,80)};}
+// Y a-t-il quelque chose à reprendre ? Un cas dont la correction est montrée est fini (A1038).
+const apprRunVaut=S=>{const x=S.exos[S.i];return !!x&&(x.id==='cas'?!(S.st&&S.st.vu):S.i>0||!!S.st||!!x.ia||!!S.dr&&Object.keys(S.dr).some(k=>S.dr[k].trim()));};   // PURE (testée)
+const apprRunLu=()=>{try{const o=JSON.parse(localStorage.getItem(spaceKey(APPR_RUN_K))||'null');return o&&typeof o==='object'?o:null;}catch(e){return null;}};
+function apprRunOte(r){const o=apprRunLu();if(o&&(r==null||o.r===r))try{localStorage.removeItem(spaceKey(APPR_RUN_K));}catch(e){}}
+// Après chaque geste d'une séance. L'heure ne bouge que si la séance a bougé : un redessin n'est pas une reprise.
+function apprRunGarde(){if(_ap.v!=='run'||!apprOn()||apprLive())return;
+  if(!_ap.r){_ap.r=Date.now();_ap.sg=apprRunSg(suiviEnt(_ap.el));}
+  if(!apprRunVaut(_ap)){apprRunOte(_ap.r);return;}
+  const n=JSON.stringify(apprRunOut(_ap,apprWeek())),a=apprRunLu();
+  if(a){const at=a.at;delete a.at;if(JSON.stringify(a)===n&&at)return;}
+  try{localStorage.setItem(spaceKey(APPR_RUN_K),n.slice(0,-1)+',"at":'+Date.now()+'}');}catch(e){}}
+// La séance à proposer : {S (prête à jouer), at, e (son élément)}, ou null.
+function apprRunVive(){if(!apprOn()||apprLive())return null;const o=apprRunLu();if(!o)return null;const e=o.el&&typeof o.el==='string'?suiviEnt(o.el):null,S=apprRunIn(o,e,Date.now(),apprWeek());return S?{S,at:o.at,e}:null;}
+function apprRunReprend(){const V=apprRunVive();if(!V)return false;if(!(_ap.v==='run'&&_ap.r===V.S.r))_ap=V.S;return true;}
+function apprRunAbandon(){const o=apprRunLu();if(!o)return;if(_ap.v==='run'&&_ap.r===o.r)_ap={v:'home',el:null,exos:[],i:0,st:null,sco:[]};apprRunOte();}
+// Comment elle se dit : le titre, l'endroit, la nature (PURE quant à l'élément).
+function apprRunMots(V){const S=V.S,x=S.exos[S.i],cas=x.id==='cas';return {t:V.e?String(V.e.title||'').trim()||'Sans titre':'Cas libre',
+  ou:cas?(S.dr&&S.dr.t&&S.dr.t.trim()?'réponse commencée':'à répondre'):(S.exos.every(y=>y.k==='libre')?'question ':'exercice ')+(S.i+1)+' sur\u00a0'+S.exos.length,nat:cas?'Cas clinique · '+x.lieu:'Révision'};}
 // A866 : le mode « Revue par l'IA » ne tire que des questions ouvertes (la maquette : « 5 questions, réponse libre »).
 /* A1484 : `appr.mode` n'est plus un mode de la PAGE (le segmenté « Les questions » est purgé) ; c'est la FAÇON de la
    révision qu'on lance — choisie sur la rangée (« Cette semaine ») ou en tête de la feuille « Réviser quel élément ? »,
@@ -17908,18 +17966,20 @@ const iaTexteMd=(titre,md)=>[apprTxt(titre),''].concat(String(md||'').split('\n'
 function apprMdDeTexte(t){const out=[];let vide=true;
   String(t||'').split('\n').slice(1).forEach(l=>{const x=l.trim();if(!x){vide=true;out.push('');return;}out.push(/^- /.test(x)?x:vide?'## '+x:x);vide=false;});
   return out.join('\n').trim();}
+// Le texte sur lequel porte un cas : tel que l'IA le reçoit, tel qu'on le dessine (Markdown), et ligne à ligne.
+function apprCasTexte(en,c){const nom=String(en.title||'').trim()||'Sans titre',texte=c?iaTexteMd(nom+' — '+c.t,c.md):iaTexte(en);
+  return {texte,md:Array.isArray(en.blocks)?apprMdDeTexte(texte):c?c.md:String(en.body||''),L:texte.split('\n').slice(1).map(x=>x.replace(/^- /,'').trim()).filter(Boolean).slice(0,60)};}
 function apprCas(l,en,hebdo,chap){if(!en||apprLive()||APPR_LIEUX.indexOf(l)<0)return;
   const aide=Array.isArray(en.blocks),C=aide?[]:apprChapitres(en.body),m=appr.ch[en.id];let ci=-1;
   let g=hebdo&&chap===undefined?apprSemGarde(appr.sem,apprWeek(),l,en.id):null;   // A1038 : déjà écrit cette semaine, rejoué tel quel
   if(g&&g.ch){ci=C.findIndex(c=>c.t===g.ch);if(ci<0)g=null;}
   if(!g&&C.length){if(chap==='*')ci=-1;else if(typeof chap==='number'&&C[chap])ci=chap;else if(m&&m.t==='c')ci=apprChapPropose(C,m.j);else ci=-1;}   // A906 : sans choix retenu, tout le protocole
-  const c=ci>=0?C[ci]:null,nom=String(en.title||'').trim()||'Sans titre',texte=c?iaTexteMd(nom+' — '+c.t,c.md):iaTexte(en);
-  const md=aide?apprMdDeTexte(texte):c?c.md:String(en.body||'');
+  const c=ci>=0?C[ci]:null,nom=String(en.title||'').trim()||'Sans titre',{texte,md,L}=apprCasTexte(en,c);
   /* A1048 : la correction est ce que le texte dit de faire DANS CE LIEU — les extraits retrouvés (`cite`), contre lesquels
      la relecture juge (`rep`) ; le texte reste dessiné comme en lecture (A905), le reste replié (`apprMarquer`). Un cas
      écrit avant la v6.9 (gardé cette semaine, sans extraits) se rejoue comme avant. */
   const jouer=res=>{const ci_=Array.isArray(res.cite)&&res.cite.length?res.cite:null;
-    _ap={v:'run',el:en.id,i:0,st:null,sco:[],sem:hebdo?l:'',ch:C.length?{i:ci,l,hebdo:!!hebdo}:null,exos:[{k:'libre',id:'cas',lieu:l,cible:!!ci_,cite:ci_||[],ctx:'Cas fictif écrit par une IA · '+l+(C.length?' · '+(c?c.t:'tout le protocole'):''),q:iaTypo(res.situation)+'\n\n'+iaTypo(res.question),rep:ci_?ci_.slice():texte.split('\n').slice(1).map(x=>x.replace(/^- /,'').trim()).filter(Boolean).slice(0,60),md}]};apprRepaint();};
+    _ap={v:'run',el:en.id,i:0,st:null,sco:[],sem:hebdo?l:'',ch:C.length?{i:ci,l,hebdo:!!hebdo}:null,exos:[{k:'libre',id:'cas',lieu:l,cible:!!ci_,cite:ci_||[],ctx:'Cas fictif écrit par une IA · '+l+(C.length?' · '+(c?c.t:'tout le protocole'):''),q:iaTypo(res.situation)+'\n\n'+iaTypo(res.question),rep:ci_?ci_.slice():L,md}]};apprRepaint();};
   if(g){jouer({situation:g.s,question:g.q,cite:g.a});return;}
   iaAsk('cas',{nom:c?nom+' — '+c.t:nom,texte,lieu:l,lib:en.library||''},res=>{
     if(res&&res.err==='lieu'){appr.hl[en.id+'|'+l]=1;apprSave();   // A1048
@@ -17987,7 +18047,7 @@ function apprCasSrcMenu(l,tr){openPickMenu(tr.parentNode,Object.assign({aria:'Av
   onPick:v=>apprCasSrc(l,tr,v)},deskFlot()));}
 function apprNote(r){const x=_ap.exos[_ap.i];if(!x)return;if(!x.ia&&!x.libre)appr.res[_ap.el+'|'+x.id]={r,at:Date.now()};   // A878 : une question écrite par l'IA ne revient jamais — son résultat n'est pas gardé (la séance, si)
   _ap.sco[_ap.i]=r;apprSave();
-  _ap.dr=null;if(_ap.i+1<_ap.exos.length){_ap.i++;_ap.st=null;}else{if(x.id==='cas')apprSemFait();_ap.v='fin';   // A895 : ce cas de la semaine est fait (A1038 : déjà dès la correction montrée)
+  _ap.dr=null;if(_ap.i+1<_ap.exos.length){_ap.i++;_ap.st=null;}else{if(x.id==='cas')apprSemFait();_ap.v='fin';apprRunOte(_ap.r);   // A895 : ce cas de la semaine est fait (A1038 : déjà dès la correction montrée)
     if(x.id!=='cas'){appr.his.push({el:_ap.el,at:Date.now(),n:_ap.exos.length,ok:_ap.sco.filter(v=>v==='ok').length});appr.his=appr.his.slice(-30);}apprSave();}   // A855 : un cas n'est pas une révision de l'élément
   apprRepaint();}
 /* A905 — « VOTRE TEXTE », DESSINÉ COMME EN LECTURE (l'auteur : « ça fait liste, et quand il y a 50 lignes c'est
@@ -18160,7 +18220,9 @@ function apprViewHtml(){
     deux=!!suj&&iaCan('relire')&&entIaOk(suj)&&(quiz||nLib>0),rev=h?' · révisé le '+suiviDay(h.at):'',
     rang=(m,l,sub,f)=>`<button type="button" class="vi-row vi-nav" data-apstart="${esc(suj.id)}" data-apm="${m}"${f?' data-dlgfocus':''}><span class="vi-t"><span class="su-l">${l}</span><span class="su-s">${sub}${rev}</span></span>${chev}</button>`,
     titre=suj?esc(String(suj.title||'').trim()||'Sans titre'):'',iaT=apprIaTag();
-  return (!suj?'':deux?`<div class="su-sub">Cette semaine · ${titre}</div><div class="vi-card">`
+  const V=apprRunVive(),M=V&&apprRunMots(V);   // A1552
+  return (!V?'':`<div class="su-sub">Reprendre</div><div class="vi-card"><div class="rpr-row"><button type="button" class="rpr-go" data-aprep data-dlgfocus><span class="rpr-tx"><b class="rpr-t">${esc(M.t)}</b><span class="rpr-ou">${esc(M.ou)}</span><span class="rpr-s">${esc(M.nat)} · ${esc(reprQuand(V.at,Date.now()))}</span></span></button><button type="button" class="rpr-x" data-aprepx aria-label="${esc('Abandonner la séance «\u00a0'+M.t+'\u00a0»')}" title="Abandonner la séance">${uiIcon('x',14)}</button></div></div>`)
+    +(!suj?'':deux?`<div class="su-sub">Cette semaine · ${titre}</div><div class="vi-card">`
       +rang('ia',(quiz?'Questions de votre IA':'Questions ouvertes')+iaT,quiz?'réponse libre, relue par votre IA':nb(nLib,'question')+', réponse relue par votre IA',true)
       +rang('sans','Exercices du texte',nb(nTxt,'exercice')+', corrigés à la lettre',false)+`</div>`
     :`<div class="su-sub">Cette semaine</div><div class="vi-card">${rang('sans','Révision · '+titre,nb(nTxt,'exercice'),true)}</div>`)
@@ -18179,7 +18241,7 @@ function apprOpenView(){if(!apprOn())return;if(homeTabsOn()){setHomeTab('appr');
 /* A1394 : pendant une séance, la page « Suivi » ne garde que la séance — son grand titre et le sélecteur reviennent à
    « Arrêter » (ou à la fin). Une classe sur la page, posée à chaque rendu de `#apprPage`. */
 function apprRunSync(){const v=document.getElementById('apprPage'),pg=v&&v.closest('.sv-page');if(pg)pg.classList.toggle('sv-run',_ap.v==='run'&&!!v.querySelector('.ap-run'));}
-function apprRepaint(){const act=document.activeElement,dans=!!(act&&act.closest&&act.closest('#apprView,#apprPage'));
+function apprRepaint(){apprRunGarde();const act=document.activeElement,dans=!!(act&&act.closest&&act.closest('#apprView,#apprPage'));
   if(apprModal.classList.contains('on'))document.getElementById('apprView').innerHTML=apprViewHtml();
   const v=document.getElementById('apprPage');if(v){v.innerHTML=apprViewHtml();apprRunSync();}
   const R=apprModal.classList.contains('on')?document.getElementById('apprView'):v;if(!R)return;
@@ -18211,6 +18273,8 @@ function apprCasFeuille(b){const L=apprCasEls();if(!L.length||!b)return;_apCasTr
     onPick:v=>{if(v==='+'){const tr=_apCasTrig&&document.contains(_apCasTrig)?_apCasTrig:b;setTimeout(()=>apprCasSrcMenu(apprLieu(),tr),0);return;}/* A1050 : puis la source */const en=v==='*'?sug:v==='?'?apprCasHasard():(L.find(x=>x.e.id===v)||{}).e;if(en)apprCas(apprLieu(),en);}},deskFlot()));}
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;const cl=s=>t.closest(s);let b;
   if((b=cl('[data-apstart]'))){if(b.dataset.apm){appr.mode=b.dataset.apm==='ia'?'ia':'sans';apprSave();}apprStart(b.dataset.apstart);return;}   // A1484 : la rangée dit sa façon, retenue
+  if(cl('[data-aprep]')){if(!apprRunReprend())_ap.v='home';apprRepaint();return;}   // A1552
+  if(cl('[data-aprepx]')){apprRunAbandon();apprRepaint();return;}
   if(cl('[data-apquit]')||cl('[data-aphome]')){apprHome();return;}
   if(cl('[data-aphis]')){_ap.v='his';apprRepaint();return;}
   /* A1484 — LA FAÇON SE CHOISIT EN TÊTE DE LA FEUILLE (comme « Où » d'un cas, A952) : « Sans IA · Avec votre IA »,
@@ -18230,7 +18294,8 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
     openPickMenu(b.parentNode,Object.assign({aria:'Sur quel chapitre',title:'Sur quel chapitre ?',ctx:'Un nouveau cas sera écrit · '+(String(en.title||'').trim()||'Sans titre'),trigger:b,value:ch.i<0?'*':String(ch.i),seuilFiltre:12,   // A956 : choisir relance un envoi — il le dit
       options:[{val:'*',name:'Tout le protocole'},{head:'Un chapitre à la fois'}].concat(C.map((c,i)=>({val:String(i),name:c.t}))),
       onPick:v=>apprCas(ch.l,en,ch.hebdo,v==='*'?'*':+v)},deskFlot()));return;}
-  if((b=cl('[data-apsem]'))){const c=apprCasHebdo().find(x=>x.l===b.dataset.apsem);if(c){if(c.libre){if(appr.src==='pm'&&!apprSemGarde(appr.sem,apprWeek(),c.l,'libre')){toast('Recherche d’une recommandation sur PubMed…',3000,true);apprPmReco(c.l).then(S=>apprCasLibre(c.l,true,S||undefined)).catch(()=>apprCasLibre(c.l,true));}else apprCasLibre(c.l,true);}else apprCas(c.l,c.e,true);}return;}   // A1049 ; A1050 : la source PubMed retenue vaut aussi ici (un document se choisit, il n'est pas d'office)   // A895 : un toucher, le lieu et l'élément sont ceux de la semaine
+  if((b=cl('[data-apsem]'))){const c=apprCasHebdo().find(x=>x.l===b.dataset.apsem);if(c){const V=apprRunVive();if(V&&V.S.sem===c.l&&V.S.el===(c.libre?null:c.e.id)){apprRunReprend();apprRepaint();return;}   // A1552 : avec la réponse commencée
+    if(c.libre){if(appr.src==='pm'&&!apprSemGarde(appr.sem,apprWeek(),c.l,'libre')){toast('Recherche d’une recommandation sur PubMed…',3000,true);apprPmReco(c.l).then(S=>apprCasLibre(c.l,true,S||undefined)).catch(()=>apprCasLibre(c.l,true));}else apprCasLibre(c.l,true);}else apprCas(c.l,c.e,true);}return;}   // A1049 ; A1050 : la source PubMed retenue vaut aussi ici (un document se choisit, il n'est pas d'office)   // A895 : un toucher, le lieu et l'élément sont ceux de la semaine
   if((b=cl('[data-apcasm]'))){apprCasFeuille(b);return;}   // A952 : une feuille — où, puis sur quoi
   if((b=cl('[data-apcasl]'))){const l=b.dataset.apcasl;if(APPR_LIEUX.indexOf(l)<0)return;appr.lieu=l;apprSave();   // A952 : le lieu, peint sur place (la pastille glisse, A704)
     const S=b.closest('.seg');if(S){const B=[...S.querySelectorAll('[data-apcasl]')];B.forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on?'true':'false');});S.style.setProperty('--seg-i',B.indexOf(b));}return;}
@@ -18275,7 +18340,7 @@ document.addEventListener('keydown',e=>{const h=e.target&&e.target.closest?e.tar
   [o[p],o[q]]=[o[q],o[p]];_ap.st={ord:o,vu:false};apprRepaint();const n=document.querySelector('#apprView [data-apsi="'+si+'"] [data-aphand],#apprPage [data-apsi="'+si+'"] [data-aphand]');if(n)n.focus();});
 // A856 : la saisie en cours est gardée — au bureau, une synchro ou un changement de largeur re-rend la page et vidait les blancs.
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.closest||_ap.v!=='run')return;const a=t.closest('[data-apin]');
-  if(a){(_ap.dr=_ap.dr||{})[a.dataset.apin]=String(a.value).slice(0,80);return;}if(t.id==='apTa'){(_ap.dr=_ap.dr||{}).t=String(t.value).slice(0,2000);if(t.classList.contains('ap-ta-face'))taFit(t);}});   // lot 4 (A1077, A1136) : la réponse « en face » grandit avec son texte
+  if(a){(_ap.dr=_ap.dr||{})[a.dataset.apin]=String(a.value).slice(0,80);apprRunGarde();return;}if(t.id==='apTa'){(_ap.dr=_ap.dr||{}).t=String(t.value).slice(0,2000);apprRunGarde();if(t.classList.contains('ap-ta-face'))taFit(t);}});   // lot 4 (A1077, A1136) : la réponse « en face » grandit avec son texte
 // Entrée dans un blanc = « Vérifier » (la page large n'est pas une fenêtre : `data-dlgdef` n'y joue pas).
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!e.target||!e.target.matches||!e.target.matches('.ap-in'))return;
   const r=e.target.closest('#apprView,#apprPage'),b=r&&r.querySelector('[data-apcheck]');if(b){e.preventDefault();b.click();}});
@@ -18493,7 +18558,7 @@ function iaSave(){iaBgNorm(ia);const c=iaCfg(ia);if(c!==_iaCfg0){_iaCfg0=c;ia.cu
      deux appareils qui écrivent en même temps finissent par s'accorder, sans jamais perdre un « Lu ».
    · L'ÉTAPE DE SYNCHRO EST ISOLÉE (`Sync._syncEtat`, sous `try`) : son échec ne prive rien d'autre, et un serveur qui
      n'a pas la table la fait taire pour la session. Jamais pendant un soin. */
-const ETAT_K=['veille','ia'],ETAT_DIRTY='ac-etat-dirty',ETAT_CUR='ac-etat-cursor';
+const ETAT_K=['veille','ia','repr'],ETAT_DIRTY='ac-etat-dirty',ETAT_CUR='ac-etat-cursor';
 function etatDirtyGet(){try{const o=JSON.parse(localStorage.getItem(spaceKey(ETAT_DIRTY))||'{}'),r={};ETAT_K.forEach(k=>{if(o&&o[k])r[k]=1;});return r;}catch(e){return {};}}
 function etatMark(k,v){if(ETAT_K.indexOf(k)<0)return;try{const o=etatDirtyGet();if(v===false)delete o[k];else o[k]=1;localStorage.setItem(spaceKey(ETAT_DIRTY),JSON.stringify(o));}catch(e){}}
 function etatDirty(k){etatMark(k);if(Auth.signedIn()&&!linkShared())Sync.schedule();}
@@ -18547,9 +18612,9 @@ function veilleCaMerge(v,r){let change=false,rech=false;const ca=Object.assign(O
   const pousse=Object.keys(o.ca).some(id=>{const a=o.ca[id],b=p.ca[id];return !b||J(a)!==J(b)||(a.ids||[]).some(k=>(b.ids||[]).indexOf(k)<0);})||Object.keys(o.pub).some(k=>!p.pub[k]);
   return {change,rech,pousse};}
 // Ce qui voyage (PURE, testée) : de la veille, ses réglages, ses lectures, ses termes et ses parutions classées (A1523) ; jamais ce que l'appareil sait de la clé d'IA.
-function etatOut(k,v){if(k==='veille'){const o={cu:v.cu||0,on:v.on===true,scope:v.scope,socs:v.socs,socx:v.socx,pause:v.pause,els:v.els,elu:v.elu,st:v.st};return Object.assign(o,veilleCaOut(v,Math.max(0,ETAT_MAX-etatLg(o))));}
+function etatOut(k,v){if(k==='repr')return v;if(k==='veille'){const o={cu:v.cu||0,on:v.on===true,scope:v.scope,socs:v.socs,socx:v.socx,pause:v.pause,els:v.els,elu:v.elu,st:v.st};return Object.assign(o,veilleCaOut(v,Math.max(0,ETAT_MAX-etatLg(o))));}
   return {cu:v.cu||0,on:v.on,t:v.t,cons:v.cons,rev:v.rev,auto:v.auto,cap:v.cap,bg:v.bg};}
-const etatAContenu=k=>k==='veille'?(veille.cu>0||Object.keys(veille.st).length>0||Object.keys(veille.els).length>0):ia.cu>0;   // A1053 : des choix par élément partent aussi
+const etatAContenu=k=>k==='veille'?(veille.cu>0||Object.keys(veille.st).length>0||Object.keys(veille.els).length>0):k==='repr'?reprLire().length>0:ia.cu>0;   // A1053 : des choix par élément partent aussi
 /* LA FUSION (PURE, testée). `loc` : l'état de l'appareil ; `rem` : ce que rend le serveur — une donnée ENTRANTE, qui
    passe par l'assainisseur (règle 5). Rend l'état fusionné, `change` (l'appareil doit l'adopter) et `pousse` (le serveur
    n'a pas tout ce que l'appareil a). */
@@ -18567,7 +18632,9 @@ function veilleElsMerge(l,r){const els=Object.create(null),elu=Object.create(nul
     const lj=J(has(le,id)?le[id]:null)+'|'+(a||0),rj=J(has(re,id)?re[id]:null)+'|'+(b||0),vj=J(e||null)+'|'+(u||0);
     if(vj!==lj)change=true;if(vj!==rj)pousse=true;});
   return {els,elu,change,pousse};}
+const etatVal=k=>k==='veille'?veille:k==='ia'?ia:reprDoc();   // A1553
 function etatMerge(k,loc,rem){
+  if(k==='repr')return reprMerge(loc,rem,Date.now());
   if(k==='ia'){const l=sanitizeIa(loc),r=sanitizeIa(rem);
     if(r.cu>l.cu)return {v:Object.assign({},l,{on:r.on,t:r.t,cons:r.cons,rev:r.rev,auto:r.auto,cap:IA_CAPS.indexOf(+(rem&&rem.cap))>=0?r.cap:l.cap,bg:[0,1,2,3].indexOf(rem&&rem.bg)>=0?r.bg:l.bg,cu:r.cu})   /* A896 : un appareil d'avant n'écrit pas de plafond — on garde le sien */,change:true,pousse:false};
     return {v:l,change:false,pousse:l.cu>r.cu};}
@@ -18585,6 +18652,7 @@ function etatMerge(k,loc,rem){
   return {v,change:change||C.change,pousse:pousse||C.pousse,rech:C.rech};}
 // Adopter ce qui vient d'un autre appareil : enregistré sans être re-marqué, repeint si rien n'est en cours de saisie ni de soin.
 function etatApply(k,v){
+  if(k==='repr'){reprEcrire(v.L);reprXEcrire(v.x);broRepaint();return;}
   if(k==='veille'){veille=v;_veilleCfg0=veilleCfg(veille);try{localStorage.setItem(spaceKey(VEILLE_KEY),JSON.stringify(veille));}catch(e){}
     const a=document.activeElement,saisie=!!(a&&a.closest&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('#veilleView,#veilleModal,#veilleElModal,#iaSetModal,#meIaPage'));
     if(!apprLive()&&!saisie)veilleRepaint();return;}
@@ -19161,7 +19229,7 @@ function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='cons')retur
       :ia.on?`<p class="hint">Par copier-coller, rien ne part seul\u00a0: vous portez chaque demande à votre IA. Les niveaux d’usage servent quand elle est branchée.</p>`:'')
     +`<div class="vi-card">${iaSrvOn()?`<button type="button" class="vi-row vi-nav" data-iapg="conso"><span class="vi-t"><span class="su-l">Consommation</span><span class="su-s">aujourd’hui</span></span><span class="vi-val">${iaUsed()} sur ${ia.cap}</span>${chev}</button>`:''}<button type="button" class="vi-row vi-nav" data-iapg="det"><span class="vi-t"><span class="su-l">Réglages détaillés</span><span class="su-s">chaque usage, les consignes</span></span>${chev}</button></div>`
     +(vOn||ia.on?`<button type="button" class="btn vi-all" data-viall>Tout mettre en pause</button>`:'')
-    +`<p class="hint">${Auth.signedIn()?'Vos réglages et vos termes de veille, ce que vous avez lu ou écarté et vos consignes suivent votre compte, sur vos autres appareils. Vos résultats de révision restent sur cet appareil.':'Sans compte, tout ceci reste sur cet appareil.'}</p>`;   // A875
+    +`<p class="hint">${Auth.signedIn()?'Vos réglages et vos termes de veille, ce que vous avez lu ou écarté, vos consignes et vos lectures à reprendre suivent votre compte, sur vos autres appareils. Vos résultats de révision restent sur cet appareil.':'Sans compte, tout ceci reste sur cet appareil.'}</p>`;   // A875
   return h;}
 function iaSetPaint(){const m=document.getElementById('iaSetModal'),v=document.getElementById('iaSetBody');
   if(m&&!m.classList.contains('on')){const P=document.getElementById('meIaPage');if(!P)return;   // A1033 : la page de Moi
@@ -23669,7 +23737,7 @@ function edRetArrivee(){const R=_edRet;if(!R)return null;const v=state.view;
   return ()=>{let y=pose();requestAnimationFrame(()=>{if(window.scrollY===y)y=pose();});setTimeout(()=>{if(window.scrollY===y)pose();},300);};}
 /* ===== Reprendre où l'on en était (A1539-A1541) =====
    Demande de l'auteur, sur planches : retrouver la lecture laissée en plan — un protocole à la ligne lue, un PDF à sa page.
-   · CE QUI EST GARDÉ (`ac-repr`, par espace, SUR L'APPAREIL SEULEMENT) : l'identifiant de l'élément, l'endroit (ligne de source,
+   · CE QUI EST GARDÉ (`ac-repr`, par espace ; suit le compte depuis A1553) : l'identifiant de l'élément, l'endroit (ligne de source,
      hauteur, titre de section ; ou page), l'heure, et l'empreinte du texte (`protoSig`). Aucun extrait.
    · CE QUI Y ENTRE : une lecture arrêtée AU MILIEU. Restée en haut ou allée au bout, elle n'a rien à reprendre. Quatre
      places, sept jours. UNE AIDE N'Y ENTRE JAMAIS : devant un patient, on commence par le début.
@@ -23696,15 +23764,33 @@ function reprTait(){return !!linkShared()||Object.keys(liveSessions).some(sessio
 function reprLire(){try{return reprSan(JSON.parse(localStorage.getItem(spaceKey(REPR_K))||'[]'),Date.now());}catch(e){return [];}}
 function reprEcrire(L){try{if(L.length)localStorage.setItem(spaceKey(REPR_K),JSON.stringify(L));else localStorage.removeItem(spaceKey(REPR_K));}catch(e){}}
 const reprDe=(k,id)=>reprLire().find(e=>e.k===k&&e.id===id)||null;
-function reprOte(k,id){const L=reprLire();if(L.some(e=>e.k===k&&e.id===id))reprEcrire(L.filter(e=>!(e.k===k&&e.id===id)));}
-function reprPut(e){e.at=Date.now();reprEcrire(reprSan([e].concat(reprLire().filter(x=>!(x.k===e.k&&x.id===e.id))),e.at));}
+/* A1553 — LES LECTURES À REPRENDRE SUIVENT LE COMPTE (amende A1539) : lues au téléphone, reprises à l'ordinateur. Un document
+   par compte (`user_state`, clé `repr`) : {L : les entrées, x : ce qui a été retiré, et quand}. Sans `x`, une lecture finie ou
+   retirée ici serait revenue de l'autre appareil. Chaque élément pour lui-même, le geste le plus récent gagne. Les brouillons et
+   la séance d'« Apprendre » restent sur l'appareil. */
+const REPR_X='ac-repr-x';
+function reprXSan(x,now){const o={};if(x&&typeof x==='object'&&!Array.isArray(x))Object.keys(x).filter(c=>/^[pd]:[^:]+$/.test(c)&&SAFE_ID.test(c.slice(2))&&!badKey(c.slice(2))&&typeof x[c]==='number'&&x[c]<=now+864e5&&now-x[c]<REPR_MS)
+  .sort((a,b)=>x[b]-x[a]||(a<b?-1:1)).slice(0,40).forEach(c=>{o[c]=x[c];});return o;}
+const reprXLire=()=>{try{return reprXSan(JSON.parse(localStorage.getItem(spaceKey(REPR_X))||'null'),Date.now());}catch(e){return {};}};
+const reprXEcrire=x=>{try{localStorage.setItem(spaceKey(REPR_X),JSON.stringify(x));}catch(e){}};
+const reprDoc=()=>({L:reprLire(),x:reprXLire()});
+// Deux appareils mis d'accord — PURE (testée). `change` : l'autre apporte quelque chose ; `pousse` : ici en sait plus que lui.
+function reprMerge(loc,rem,now){const D=o=>({L:reprSan(o&&o.L,now),x:reprXSan(o&&o.x,now)}),l=D(loc),r=D(rem),x={};
+  [l.x,r.x].forEach(m=>Object.keys(m).forEach(c=>{x[c]=Math.max(x[c]||0,m[c]);}));
+  const v={L:reprSan(l.L.concat(r.L).filter(e=>!(x[e.k+':'+e.id]>=e.at)),now),x:reprXSan(x,now)},J=JSON.stringify;
+  return {v,change:J(v)!==J(l),pousse:J(v)!==J(r)};}
+function reprOte(k,id){const L=reprLire(),e=L.find(y=>y.k===k&&y.id===id);if(!e)return;
+  reprEcrire(L.filter(y=>y!==e));const x=reprXLire();x[k+':'+id]=Math.max(Date.now(),e.at);reprXEcrire(reprXSan(x,Date.now()));etatDirty('repr');}
+function reprPut(e){e.at=Math.max(Date.now(),(reprXLire()[e.k+':'+e.id]||0)+1);etatDirty('repr');reprEcrire(reprSan([e].concat(reprLire().filter(x=>!(x.k===e.k&&x.id===e.id))),e.at));}
 /* Les entrées dont l'élément est là, avec lui. Un élément absent (pas encore reçu, supprimé) se tait ; l'entrée expire seule. */
 function reprVivantes(){if(reprTait())return [];
   return reprLire().map(e=>{if(e.k==='p'){const p=protocols.find(x=>x.id===e.id&&!x.deletedAt);return p?{e,p,t:p.title||'Sans titre',mod:e.s!==protoSig(p.body)}:null;}
     const ent=fiches.concat(protocols).find(x=>x.id===e.e&&!x.deletedAt),a=ent&&(ent.docs||[]).find(x=>x&&x.id===e.id);
     return a?{e,ent,a,t:pdfNom(a.name)}:null;}).filter(Boolean);}
 /* A1546 — ce que l'accueil montre : les lectures (A1539) et UN brouillon, le dernier qu'on écrivait, à son rang d'heure. */
-function reprAccueil(){const L=reprVivantes();if(reprTait())return L;const b=broCourant();if(!b)return L;
+function reprAccueil(){const L=reprVivantes();if(reprTait())return L;
+  const V=apprRunVive();if(V){L.push({e:{k:'s',id:'appr',at:V.at},s:apprRunMots(V),t:apprRunMots(V).t});L.sort((a,c)=>c.e.at-a.e.at);}   // A1552
+  const b=broCourant();if(!b)return L;
   const x={e:{k:'b',id:b.cle,at:b.at},b,p:b.x||null,t:b.t,n:broTous().length-1};
   return L.filter(y=>!(b.x&&y.e.k==='p'&&y.e.id===b.x.id)&&!(b.a&&y.e.k==='d'&&y.e.id===b.a.id)).concat(x).sort((a,c)=>c.e.at-a.e.at);}
 const reprModTxt=p=>{const u=Auth.signedIn()&&Auth.user(),de=p.updatedBy&&!(u&&u.email===p.updatedBy)?' par '+attAvant(p.updatedBy):'';return 'Modifié'+de+' depuis votre lecture';};
@@ -23798,23 +23884,24 @@ function reprVus(L){const v=reprPlan(L.length).vus,M=L.slice(0,v),b=v>1&&L.find(
 const broLigne=x=>x.b&&x.n>0?`<button type="button" class="rpr-tog rpr-bro" data-brol aria-haspopup="listbox"><span>${x.n>1?x.n+' autres brouillons':'1 autre brouillon'}</span>${uiIcon('chev',14,{sw:2.4})}</button>`:'';
 function reprHtml(L){if(!L.length)return '';const {desk,vus}=reprPlan(L.length),M=reprVus(L),croix=desk||_reprOpen||L.length===1,now=Date.now();
   const col=M.length===4?2:Math.min(3,M.length),row=(x,i)=>{const e=x.e,k=esc(e.k+':'+e.id);
-    return `<div class="rpr-row${i%col?'':' deb'}${i>=col?' bas':''}"><button type="button" class="rpr-go" data-repr="${k}"><span class="rpr-ic" aria-hidden="true">${uiIcon(e.k==='b'?'pen':e.k==='d'?'bookmark':'doc',18)}</span>`
-      +`<span class="rpr-tx"><b class="rpr-t">${esc(x.t)}</b><span class="rpr-ou">${esc(x.b?x.b.ou:reprOu(e))}</span>`
-      +(x.mod?`<span class="rpr-s rpr-mod">${pic('tri')}${esc(reprModTxt(x.p))}</span>`:`<span class="rpr-s">${x.b?esc(x.b.nat):e.k==='d'?'PDF':'Protocole'} · ${esc(reprQuand(e.at,now))}</span>`)+`</span>`
+    return `<div class="rpr-row${i%col?'':' deb'}${i>=col?' bas':''}"><button type="button" class="rpr-go" data-repr="${k}"><span class="rpr-ic" aria-hidden="true">${uiIcon(e.k==='b'?'pen':e.k==='d'?'bookmark':e.k==='s'?'bulb':'doc',18)}</span>`
+      +`<span class="rpr-tx"><b class="rpr-t">${esc(x.t)}</b><span class="rpr-ou">${esc(x.b?x.b.ou:x.s?x.s.ou:reprOu(e))}</span>`
+      +(x.mod?`<span class="rpr-s rpr-mod">${pic('tri')}${esc(reprModTxt(x.p))}</span>`:`<span class="rpr-s">${x.b?esc(x.b.nat):x.s?esc(x.s.nat):e.k==='d'?'PDF':'Protocole'} · ${esc(reprQuand(e.at,now))}</span>`)+`</span>`
       +(croix?'':`<span class="dir-chev" aria-hidden="true">${uiIcon('chev',14,{sw:2.4})}</span>`)+`</button>`
       +(croix?`<button type="button" class="rpr-x" data-reprx="${k}" aria-label="Retirer «\u00a0${esc(x.t)}\u00a0» de Reprendre" title="Retirer de Reprendre">${uiIcon('x',14)}</button>`:'')+`</div>`+(desk?'':broLigne(x));};
-  const reste=L.length-(desk?3:1),lec=M.some(x=>x.b),lbl=_reprOpen?(desk?'replier':'Replier'):desk?'tout voir · '+L.length:lec?(reste>1?reste+' lectures':'1 lecture'):reste>1?reste+' autres':'1 autre';
+  const reste=L.length-(desk?3:1),lec=M.some(x=>x.b)&&!L.some(x=>x.s),lbl=_reprOpen?(desk?'replier':'Replier'):desk?'tout voir · '+L.length:lec?(reste>1?reste+' lectures':'1 lecture'):reste>1?reste+' autres':'1 autre';
   const tog=reste>0?`<button type="button" class="rpr-tog" data-reprtog aria-expanded="${_reprOpen}">${lbl}${desk?'':uiIcon('chev',14,{sw:2.4,cls:'ti '+(_reprOpen?'up':'dn')})}</button>`:'';
   return `<div class="qa-sec rpr"><div class="dir-book"><div class="dir-g"><div class="dir-l"><span class="dir-ll">Reprendre</span>${desk?tog:''}</div>`
     +`<div class="dir-grid${desk?' rpr-desk':''}"${desk?` style="--rpr-n:${col}"`:''}>${M.map(row).join('')}${desk?M.map(broLigne).join(''):tog}</div></div></div></div>`;}
 function reprOuvre(cle){if(cle.startsWith('b:')){broOuvre(cle.slice(2));return;}
+  if(cle[0]==='s'){if(apprRunReprend())apprOpenView();else render();return;}   // A1552
   const x=reprVivantes().find(v=>v.e.k+':'+v.e.id===cle);if(!x)return;
   if(x.e.k==='p'){_reprVers=x.e.id;openProtocolRead(x.e.id);}else openPdfViewer(x.a,x.ent,x.e.p,null,true);}
 function reprBind(rerender){const refait=(sel,kb)=>{rerender();const b=kb&&main.querySelector(sel);if(b)b.focus({preventScroll:true});};
   main.querySelectorAll('[data-repr]').forEach(b=>b.onclick=()=>reprOuvre(b.dataset.repr));
   main.querySelectorAll('[data-brol]').forEach(b=>b.onclick=()=>{const c=broCourant();broListe(b,broTous().filter(x=>!c||x.cle!==c.cle));});
   main.querySelectorAll('[data-reprtog]').forEach(b=>b.onclick=e=>{_reprOpen=!_reprOpen;refait('[data-reprtog]',e.detail===0);});
-  main.querySelectorAll('[data-reprx]').forEach(b=>b.onclick=e=>{const c=b.dataset.reprx,i=c.indexOf(':');if(c[0]==='b')broTaire();else reprOte(c.slice(0,i),c.slice(i+1));refait('[data-reprx],[data-repr]',e.detail===0);});}
+  main.querySelectorAll('[data-reprx]').forEach(b=>b.onclick=e=>{const c=b.dataset.reprx,i=c.indexOf(':');if(c[0]==='b')broTaire();else if(c[0]==='s')apprRunAbandon();else reprOte(c.slice(0,i),c.slice(i+1));refait('[data-reprx],[data-repr]',e.detail===0);});}
 /* — La lecture d'un protocole. `_reprOn` : celui qui est à l'écran ; `_reprVers` : celui que la carte ouvre ;
    `_reprVue` : ce que CETTE ouverture propose ({e, m:'carte'|'ligne'}), vidé une fois servi. */
 let _reprOn=null,_reprVers=null,_reprVue=null;
@@ -23881,7 +23968,10 @@ function reprPdfLigne(sc){const e=reprTait()?null:reprDe('d',_pvAtt.id),el=e&&sc
   const b=document.createElement('button');b.type='button';b.className='rpr-line rpr-pdf';b.innerHTML=`<span class="rpr-tx">Reprendre ${esc(reprOu(e))}</span>${uiIcon('down',16,{sw:2.2})}`;
   b.onclick=()=>{b.remove();if(!_pv||!_pvAtt)return;_pvAtt.rep=true;sc.scrollTop=Math.max(0,el.offsetTop-8);pdfRenderNear();sc.focus({preventScroll:true});};
   sc.insertBefore(b,sc.firstChild);}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)reprRelever();});
+/* A1553 : l'app quittée, la place part tout de suite — c'est là qu'on change d'appareil. Au tour suivant : le PDF ouvert relève
+   la sienne au même évènement (`pdfPart`). */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;reprRelever();
+  setTimeout(()=>{if(etatDirtyGet().repr&&!Sync.running)Sync._syncEtat().catch(()=>{});},0);});
 /* A1093 — la PLACE d'un lieu de l'accueil : un retour ou un redessin qui revient au même lieu y retrouve sa hauteur. */
 const homePlaceCle=()=>homeTab()+'|'+JSON.stringify(state.cnav||{})+'|'+(state.coll||'');
 // Transition de vue (défilement ci-dessus) : vue du rendu précédent, fiche affichée, position bibliothèque.
@@ -48647,7 +48737,7 @@ let _authStep={mode:'email',email:'',msg:'',msgcls:''};let _authDelete=false;
    que wipeCurrentSpace la retirait — sa forme nue échappe aussi à la boucle générique, qui exige
    un `@`. Prouvé à la sonde deux moteurs, corrigé par construction (A290, v5.20.3). */
 const TEMP_PENDING_KEY='ac-temp-pending';   // A672
-const WIPE_SPACE_KEYS=['ac-repr','ac-eb','ac-bro','draftpark_v1','ac-pdf-ann','ac-ann-sig','ac-ann-sync','ac-ia-atraiter','ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
+const WIPE_SPACE_KEYS=['ac-repr','ac-repr-x','ac-appr-run','ac-eb','ac-bro','draftpark_v1','ac-pdf-ann','ac-ann-sig','ac-ann-sync','ac-ia-atraiter','ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
   'ac-tags','ac-sync-sessions','ac-sync-cursor-sess','ac-sync-first-pending','ac-sess-backfilled','ac-accent','ac-read-mode','ac-home-group','ac-wake','ac-fold','ac-boot-log','ac-att-split'];   // A660 : quatre clés lues par `spaceKey`, oubliées ; A671 : dix autres (dont `ac-tags`, du texte saisi)
 async function wipeLocal(){
   // SCELLÉ : la reprise automatique d'IDB (_try) ne doit surtout pas rouvrir — elle recréerait la
@@ -52193,6 +52283,7 @@ const Sync={
     vluSave();if(change)veilleRepaint();},
   async _syncEtat(){if(!Auth.signedIn()||linkShared()||this._etatKo||apprLive())return;
     const uidv=(Auth.user()||{}).id||'',curK=spaceKey(ETAT_CUR);let cur='';try{cur=localStorage.getItem(curK)||'';}catch(e){}
+    const neufR=localStorage.getItem(spaceKey(REPR_X))===null;if(neufR)cur='';   // A1553 : une fois par appareil — sa version d'avant a passé le curseur sur des reprises qu'elle ne savait pas lire
     if(veille.tc!==1)cur='';   // A1523 : une fois par appareil, tout est relu — ses termes, trouvés avant qu'ils ne voyagent, se confrontent à ceux du compte
     let rows;try{rows=await rest('GET','/rest/v1/user_state?select=k,data,updated_at&order=updated_at.asc'+(cur?'&updated_at=gt.'+encodeURIComponent(cur):''))||[];}
     catch(e){if(/^REST 404\b/.test(String(e&&e.message))){this._etatKo=true;this._etatLu=true;}return;}   // serveur pas à jour : on n'y revient pas de la session
@@ -52200,15 +52291,21 @@ const Sync={
     if(_veilleAvant){_veilleAvant=false;etatMark('veille');veilleSave();}   // A1025 : une veille active d'avant ce champ l'écrit et l'apprend au compte — ses autres appareils la gardent active
     let last=cur;const vus={};
     (Array.isArray(rows)?rows:[]).forEach(r=>{if(!r||ETAT_K.indexOf(r.k)<0||!r.data||typeof r.data!=='object'||Array.isArray(r.data))return;vus[r.k]=1;
-      const m=etatMerge(r.k,r.k==='veille'?veille:ia,r.data);if(m.change)etatApply(r.k,m.v);if(m.pousse)etatMark(r.k);if(m.rech)this._vlRech=true;
+      const m=etatMerge(r.k,etatVal(r.k),r.data);if(m.change)etatApply(r.k,m.v);if(m.pousse)etatMark(r.k);if(m.rech)this._vlRech=true;
       if(typeof r.updated_at==='string'&&r.updated_at>last)last=r.updated_at;});
     if(!cur)ETAT_K.forEach(k=>{if(!vus[k]&&etatAContenu(k))etatMark(k);});   // premier passage : ce que cet appareil a déjà part
     if(last!==cur)try{localStorage.setItem(curK,last);}catch(e){}
     if(veille.tc!==1){veille.tc=1;veilleSave();}
-    const d=etatDirtyGet(),snap=ETAT_K.filter(k=>d[k]).map(k=>({k,j:JSON.stringify(etatOut(k,k==='veille'?veille:ia))}));
+    if(neufR&&localStorage.getItem(spaceKey(REPR_X))===null)reprXEcrire({});
+    const d=etatDirtyGet(),snap=ETAT_K.filter(k=>d[k]).map(k=>({k,j:JSON.stringify(etatOut(k,etatVal(k)))}));
     if(!snap.length||!uidv)return;
-    await rest('POST','/rest/v1/user_state?on_conflict=user_id,k',snap.map(s=>({user_id:uidv,k:s.k,data:JSON.parse(s.j)})),{'Prefer':'resolution=merge-duplicates,return=minimal'});
-    snap.forEach(s=>{if(JSON.stringify(etatOut(s.k,s.k==='veille'?veille:ia))===s.j)etatMark(s.k,false);});},   // changé pendant l'envoi : reste marqué
+    const envoie=async L=>{if(!L.length)return;
+      await rest('POST','/rest/v1/user_state?on_conflict=user_id,k',L.map(s=>({user_id:uidv,k:s.k,data:JSON.parse(s.j)})),{'Prefer':'resolution=merge-duplicates,return=minimal'});
+      L.forEach(s=>{if(JSON.stringify(etatOut(s.k,etatVal(s.k)))===s.j)etatMark(s.k,false);});};
+    await envoie(snap.filter(s=>s.k!=='repr'));
+    /* A1553 : à part — un serveur dont le schéma n'a pas été rejoué refuse cette clé (400), et la veille et l'IA partiraient avec
+       elle. Refusée : plus d'essai de la session, la marque reste. */
+    if(!this._reprKo)try{await envoie(snap.filter(s=>s.k==='repr'));}catch(e){if(/^REST 400\b/.test(String(e&&e.message)))this._reprKo=true;else throw e;}},   // changé pendant l'envoi : reste marqué
   /* A1492 — LES ANNOTATIONS DES PDF. On tire ce qui a changé depuis le curseur (60 s de recouvrement : une écriture
      validée après une plus récente n'est pas perdue), on fusionne document par document (`annFusion` : le plus récent
      gagne, un geste d'ici pas encore parti n'est jamais écrasé), puis on envoie les gestes en attente (`annEnvoi`).
@@ -55245,7 +55342,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={reprSan,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={reprSan,reprMerge,reprXSan,apprRunOut,apprRunIn,apprRunVaut,apprRunSg,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdTblLarges,mdTblLargeTxt,mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatLg,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,flattenAide,diffReste,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

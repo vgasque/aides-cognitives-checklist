@@ -1094,6 +1094,8 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1549 | `lot-v6-67-1.md` | Un minuteur échu avant un rechargement n'est pas daté de la sauvegarde : « plus de 4:00 » (`tmStopFrom`, `momSince`) |
 | A1550 | `lot-v6-67-1.md` | La chronologie du compte rendu nomme les compteurs et minuteurs ajoutés en session (`exportSessionReport`) |
 | A1551 | `lot-v6-67-1.md` | « Comparer » deux protocoles dit un ordre ou un nombre de lignes différent (`diffSuite`) |
+| A1552 | `lot-v6-68.md` | Une séance d'« Apprendre » interrompue se reprend à l'exercice en cours, depuis l'accueil ou « Apprendre » (complète A853, A1539) |
+| A1553 | `lot-v6-69.md` | Les lectures à reprendre suivent le compte, retraits compris (amende A1539, étend A875) — serveur à rejouer |
 | A1231 | `lot-v6-30-1.md` | Le fondu d'entrée du minuteur armé dans la capsule tient à une réécriture de la capsule : `_capFresh` tombe à `animationstart` (mouvement réduit : à la pose) ; le témoin joue la course à chaque passe |
 | A1230 | `lot-v6-29-2.md` | « RACS — pouls repris », réponse de l'analyse du rythme de l'ACR d'exemple, et `haltTo` vers ce bloc ; Page : « Sur RACS · Cycle RCP » au lieu d'« Autre entrée » ; `.options` à trois réponses en une colonne ; `.pf-brief` à trois réponses espacé ; `.gd-tip.serre` |
 | A1229 | `lot-v6-30.md` | « Éléments suivis » : la liste de la veille devient une page de « Veille et IA », rangée par état (À régler en tête, Pas de veille repliée), avec une recherche et « Sélectionner » qui passe plusieurs éléments en Automatique ou en Pas de veille (amende A945) |
