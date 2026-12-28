@@ -35,6 +35,10 @@ public final class EditeurAide {
     private var clos = false
     /// La dernière coupe de chaque champ : id du champ → (id de la ligne neuve, heure). Voir `ecrireLigne`.
     @ObservationIgnored private var coupes: [String: (neuf: String, t: Date)] = [:]
+    /// Ce que la ligne neuve a valu pendant que l'ancien champ y versait sa frappe en retard : id → valeurs, dans l'ordre.
+    @ObservationIgnored private var versees: [String: (vals: [String], t: Date)] = [:]
+    /// Un champ neuf resté sur une valeur passée (`vue`) alors que la ligne a reçu plus (`base`) : id → (vue, base, heure).
+    @ObservationIgnored private var decalages: [String: (vue: String, base: String, t: Date)] = [:]
 
     public static let pauseFrappe: Duration = .milliseconds(420)
     public static let regroupement: TimeInterval = 1.5
@@ -85,7 +89,8 @@ public final class EditeurAide {
     public func ecrireLigne(_ id: String, _ v: String, cle: String, t: Date = .now, max: Int = 2000,
                             creer: (inout Aide, [String]) -> String?) -> String? {
         guard v.contains(where: \.isNewline) else {
-            modifier(cle, t: t) { $0.modifierItem(id) { $0.faire = String(v.prefix(max)) } }
+            let ecrit = String(recale(id, v, t: t).prefix(max))
+            modifier(cle, t: t) { $0.modifierItem(id) { $0.faire = ecrit } }
             return nil
         }
         let parts = v.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map(String.init)
@@ -96,6 +101,9 @@ public final class EditeurAide {
                 a.modifierItem(id) { $0.faire = String(parts[0].prefix(max)) }
                 if !suite.isEmpty && suite.count > deja.count && suite.hasPrefix(deja) { a.modifierItem(c.neuf) { $0.faire = suite } }
             }
+            if let f = brouillon.item(c.neuf)?.faire, versees[c.neuf]?.vals.last != f {
+                versees[c.neuf] = ((versees[c.neuf]?.vals ?? []) + [f], t)
+            }
             coupes[id] = (c.neuf, t)
             return c.neuf
         }
@@ -105,8 +113,32 @@ public final class EditeurAide {
             a.modifierItem(id) { $0.faire = String(parts[0].prefix(max)) }
             neuf = creer(&a, reste.isEmpty ? [""] : reste)
         }
-        if let neuf { coupes[id] = (neuf, t) }
+        if let neuf { coupes[id] = (neuf, t); versees[neuf] = ([], t) }
         return neuf
+    }
+
+    /// LA LIGNE NEUVE NE PERD PAS CE QUE L'ANCIEN CHAMP LUI A VERSÉ (essai iPhone, vidéo : « Poser une voie » tapé juste
+    /// après Entrée devenait « Posie »). L'ancien champ, encore focalisé un instant, verse « Pos… er une vo » dans la ligne
+    /// neuve ; le champ neuf, lui, est resté sur « Pos » et écrit « Pos » + « ie », qui effaçait le reste. Une frappe du
+    /// champ neuf partie d'une valeur VERSÉE plus courte que la ligne s'ajoute donc à la ligne ; tant que le champ reste
+    /// décalé, ses frappes suivantes aussi. Dès qu'il montre la ligne entière, il écrit normalement. PURE (hors l'état).
+    private func recale(_ id: String, _ v: String, t: Date) -> String {
+        let fenetre = Self.regroupement * 4
+        if let d = decalages[id], t.timeIntervalSince(d.t) < fenetre {
+            if v.hasPrefix(d.base) { decalages[id] = nil; return v }
+            if v.hasPrefix(d.vue) { decalages[id]?.t = t; return d.base + v.dropFirst(d.vue.count) }
+            decalages[id] = nil; return v
+        }
+        decalages[id] = nil
+        // Un effacement (la frappe est un début de la ligne) ou une frappe tardive ne sont pas un décalage.
+        guard let vs = versees[id], t.timeIntervalSince(vs.t) < Self.regroupement * 2,
+              let ligne = brouillon.item(id)?.faire, !v.hasPrefix(ligne), !ligne.hasPrefix(v),
+              let vue = vs.vals.filter({ $0.count < ligne.count && $0.count < v.count && ligne.hasPrefix($0) && v.hasPrefix($0) })
+                .max(by: { $0.count < $1.count })
+        else { return v }
+        versees[id] = nil
+        decalages[id] = (vue, ligne, t)
+        return ligne + v.dropFirst(vue.count)
     }
 
     /// ↶ : le brouillon revient d'un geste ; ↷ le refait.

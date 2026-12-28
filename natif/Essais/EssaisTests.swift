@@ -627,7 +627,16 @@ final class EssaisTests: XCTestCase {
         try toucher("Sélectionner", exact: true)
         try toucher(Aide.ana)
         try constater("la sélection se compte") { self.present("1 coché") }
-        for m in ["Ranger", "Collection", "Supprimer"] { _ = try commande(m, exact: true) }
+        // A599 : deux actes directs, le reste derrière « ⋯ » ; « Actions » seulement quand même eux ne tiennent pas.
+        if visible("Actions", exact: true) == nil {
+            for m in ["Collection…", "Exporter…"] { _ = try commande(m, exact: true) }
+            try toucher("Autres actions", exact: true)
+            for m in ["Ranger dans une catégorie", "Supprimer…"] { _ = try entreeDeMenu(m) }
+            // Referme le menu sur le compte, qui ne fait rien : un toucher sur la liste cocherait une rangée.
+            app.staticTexts["1 coché"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            Thread.sleep(forTimeInterval: 0.6)
+            try constater("le menu se referme, la sélection reste") { self.present("1 coché") && self.visible("Ranger dans une catégorie") == nil }
+        }
         try toucher("OK", exact: true)
         try constater("la sélection se referme") { !self.present("1 coché") }
     }
@@ -713,9 +722,6 @@ final class EssaisTests: XCTestCase {
     /// La recherche vit en tête de l'accueil (l'onglet a laissé la place à « Suivi »).
     func testRecherche() throws {
         try lancer()
-        // Une session laissée par un autre essai, son cycle arrivé à échéance pendant celui-ci, faisait naguère descendre
-        // la page sous le doigt (vidéo iPad) : l'essai part sans elle ; la bande garde ses propres essais.
-        try terminerLesSessionsHorsEcran()
         let champ = app.textFields.firstMatch
         guard champ.waitForExistence(timeout: 5) else { throw echec("le champ de recherche manque") }
         champ.tap()
@@ -811,6 +817,26 @@ final class EssaisTests: XCTestCase {
 
     // MARK: - Éditeur de protocole
 
+    /// Une commande de la barre de l'éditeur de protocole : elle défile à l'horizontale sur iPhone, on la fait défiler
+    /// jusqu'à elle (dans les deux sens) avant de la toucher.
+    private func toucherLaBarre(_ mot: String) throws {
+        let reperes = ["Gras", "Italique", "Barré", "Surligné", "Titre", "Liste", "Encadré", "Insérer", "Monter la ligne", "Descendre la ligne"]
+        for sens in [(0.8, 0.2), (0.2, 0.8)] {
+            for _ in 0..<5 {
+                if let e = visible(mot, exact: true) { e.tap(); Thread.sleep(forTimeInterval: 0.6); return }
+                guard let r = reperes.lazy.compactMap({ m -> XCUIElement? in
+                    let b = self.app.buttons[m]
+                    return b.exists && self.app.frame.contains(CGPoint(x: b.frame.midX, y: b.frame.midY)) ? b : nil
+                }).first else { break }
+                let y = r.frame.midY / app.frame.height
+                app.coordinate(withNormalizedOffset: CGVector(dx: sens.0, dy: y))
+                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: sens.1, dy: y)))
+                Thread.sleep(forTimeInterval: 0.5)
+            }
+        }
+        try toucher(mot, exact: true)
+    }
+
     private func texteDuProtocole() -> String {
         app.textViews.matching(NSPredicate(format: "label == %@", "Texte du protocole, en Markdown")).firstMatch.value as? String ?? ""
     }
@@ -827,21 +853,21 @@ final class EssaisTests: XCTestCase {
         try constater("le texte est écrit") { self.texteDuProtocole().hasSuffix("Dernière") }
 
         for (choix, attendu) in [("Grand titre  #", "# Dernière"), ("Titre  ##", "## Dernière"), ("Sous-titre  ###", "### Dernière"), ("Texte", "\nDernière")] {
-            try toucher("Titre", exact: true)
+            try toucherLaBarre("Titre")
             try entree(choix)
             try constater("« \(choix) » pose « \(attendu) »") { self.texteDuProtocole().hasSuffix(attendu) }
         }
-        try toucher("Liste", exact: true)
+        try toucherLaBarre("Liste")
         try entree("Citation")
         try constater("la ligne devient une citation") { self.texteDuProtocole().hasSuffix("> Dernière") }
-        try toucher("Encadré", exact: true)
+        try toucherLaBarre("Encadré")
         try entree("Alerte")
         try constater("la citation devient un encadré « Alerte »") { self.texteDuProtocole().contains("> [!CAUTION]\n> Dernière") }
 
-        try toucher("Insérer", exact: true)
+        try toucherLaBarre("Insérer")
         try entree("Filet")
         try constater("le filet est posé") { self.texteDuProtocole().contains("---") }
-        try toucher("Insérer", exact: true)
+        try toucherLaBarre("Insérer")
         try entree("Tableau…")
         try constater("la fenêtre du tableau s'ouvre") { self.present("Nouveau tableau") }
         try toucher("＋ Rangée")
@@ -850,11 +876,11 @@ final class EssaisTests: XCTestCase {
         try basculer("Colonne d’en-tête")
         try toucher("Poser", exact: true)
         try constater("le tableau est écrit") { self.texteDuProtocole().contains("| --") || self.texteDuProtocole().contains("|----") }
-        try toucher("Insérer", exact: true)
+        try toucherLaBarre("Insérer")
         try entree("Mettre en grille…")
         try constater("sans deux images, la grille le dit") { self.present("au moins deux images") && self.present("Mettre en grille") }
         try toucher("Annuler", exact: true)
-        try toucher("Insérer", exact: true)
+        try toucherLaBarre("Insérer")
         try entree("Lien web…")
         try ecrire("Adresse", "exemple.org")
         try toucher("Lier", exact: true)
@@ -915,6 +941,8 @@ final class EssaisTests: XCTestCase {
             try aller("Bibliothèque")
             try toucher(nom)
             for _ in 0..<5 { app.swipeUp() }
+            // Sur iPhone, l'onglet se rouvrirait sur ce protocole : on revient à la liste, comme à la main.
+            if !grandEcran { try retour(a: "Bibliothèque") }
             try aller("Accueil")
         }
         try constater("la carte « Reprendre » dit la dernière lecture") { self.present("Reprendre") && self.present(noms[1]) }
@@ -953,7 +981,7 @@ final class EssaisTests: XCTestCase {
         try ecrire("Texte du protocole, en Markdown", "Voir ")
         // Comme testCreerUnProtocole, où « Insérer » répond : le texte écrit, et le clavier posé, avant la barre.
         try constater("le texte est écrit") { self.texteDuProtocole().hasSuffix("Voir ") }
-        try toucher("Insérer", exact: true)
+        try toucherLaBarre("Insérer")
         try entree("Lien vers un document")
         try entree("Joindre un PDF…")
         try constater("le document est joint et lié") { self.texteDuProtocole().contains("](att:") }
@@ -1385,7 +1413,9 @@ final class EssaisTests: XCTestCase {
         guard !trouves.isEmpty else { return nil }
         let rangs = trouves.map { e in Self.natures.firstIndex(of: e.elementType) ?? Self.natures.count }
         for rang in Self.natures.indices {
-            for (e, r) in zip(trouves, rangs).reversed() where r == rang && e.exists && page.contains(CGPoint(x: e.frame.midX, y: e.frame.midY)) && e.isHittable { return e }
+            // Hors de la fenêtre (une barre qui défile à l'horizontale), XCTest échoue à juger « touchable » : on n'y demande pas.
+            for (e, r) in zip(trouves, rangs).reversed() where r == rang && e.exists && page.contains(CGPoint(x: e.frame.midX, y: e.frame.midY))
+                && app.frame.contains(CGPoint(x: e.frame.midX, y: e.frame.midY)) && e.isHittable { return e }
         }
         return nil
     }
@@ -1484,6 +1514,9 @@ final class EssaisTests: XCTestCase {
         app.launch()
         autoriser(attente: Self.dejaLancee ? 0 : 5)
         Self.dejaLancee = true
+        // Chaque essai part sans les sessions laissées par les autres : leur bande (et leur alarme) prenait la hauteur de
+        // la page et la faisait descendre sous le doigt (vidéos iPad et iPhone). Les essais de la bande lancent la leur.
+        try terminerLesSessionsHorsEcran()
     }
 
     /// La demande d'autoriser les notifications vient du système, au premier lancement ; dans la langue du simulateur.
@@ -1548,9 +1581,9 @@ final class EssaisTests: XCTestCase {
     /// Termine, par la bande en tête de l'écran, chaque session laissée en cours par un autre essai.
     private func terminerLesSessionsHorsEcran() throws {
         let bande = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Alarme — ' OR label BEGINSWITH 'Session en cours, '"))
-        for _ in 0..<4 {
+        for k in 0..<4 {
             let l = bande.firstMatch
-            guard l.waitForExistence(timeout: 1), l.isHittable else { return }
+            guard l.waitForExistence(timeout: k == 0 ? 1.5 : 0.5), l.isHittable else { return }
             Thread.sleep(forTimeInterval: 0.7)   // horloge : la ligne n'agit qu'après 600 ms de présence
             l.tap()
             try constater("la bande rouvre la session") { self.enSession }

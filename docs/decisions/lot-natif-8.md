@@ -94,6 +94,19 @@
     session. Essais : `testRecherche` termine d'abord les sessions laissées par un autre essai ; l'essai de la bande
     vérifie que l'alarme prend la place réservée.
 
+20. **Passe d'essais iPhone sur f2f005d, trois défauts de l'app corrigés** :
+    - *Des lettres se perdaient après Entrée* dans une étape (« Poser une voie » → « Posie ») : l'ancien champ versait
+      encore la frappe dans l'étape neuve pendant que le champ neuf, resté sur « Pos », réécrivait « Posi ».
+      `EditeurAide.recale` : une frappe du champ neuf partie d'une valeur versée plus courte que l'étape s'y ajoute,
+      tant qu'il reste décalé ; un effacement reste un effacement. Essai du noyau sur la suite exacte.
+    - *La rangée sous le nom d'un protocole* se coupait sur iPhone (« Sans caté-gorie », « Brouil lon ») et « Validé
+      le » rétrécissait : une ligne quand elle tient, sinon deux rangées, à taille normale.
+    - *La barre de sélection* passait tout derrière « Actions » depuis « Exporter » : comme la PWA (A599),
+      « Collection… » et « Exporter… » sur la ligne, « ⋯ » (« Autres actions ») pour ranger et « Supprimer… » ;
+      « Actions » seulement quand même eux ne tiennent pas.
+    Essais : chacun part sans les sessions laissées par les autres ; la barre de l'éditeur de protocole défile jusqu'à
+    la commande ; « Reprendre une lecture » revient à la liste sur iPhone.
+
 **Pas encore (dit ici pour ne pas le croire fait).**
 
 - Aucun fichier ne s'efface du serveur d'ici (file des

@@ -273,21 +273,28 @@ struct BibliothequeView: View {
         Button("Nouvelle collection…", systemImage: "plus") { nouvelleCollection = true }
     }
 
-    /// `selBarHtml` : le compte est le SEUL élément élastique de la ligne, aucun libellé ne se coupe. Quand les actes ne
-    /// tiennent pas en entier (iPhone, grand texte), ils passent tous derrière « Actions ▾ », comme la PWA sous 360 px (A476, A599).
+    /// `selBarHtml` : le compte est le SEUL élément élastique de la ligne, aucun libellé ne se coupe. Quand même les deux
+    /// actes directs ne tiennent pas (petit écran, grand texte), tout passe derrière « Actions ▾ », comme la PWA (A476, A599).
     private var barreSelection: some View {
         let ids = Array(selection)
         let compte = Text("\(ids.count) coché\(ids.count > 1 ? "s" : "")").font(.ui(Mesure.tMeta, .medium)).monospacedDigit()
             .foregroundStyle(Color.Contrat.ink2).lineLimit(1)
         return ViewThatFits(in: .horizontal) {
+            // A599 : « Collection… » et « Exporter… » en toutes lettres, le reste derrière « ⋯ » — « Supprimer… » y
+            // garde une étape de plus. Les cinq actes sur la ligne ne tenaient plus sur iPhone depuis « Exporter ».
             HStack(spacing: 10) {
-                Menu { menuRanger(ids) } label: { Text("Ranger").fixedSize().modifier(Puce(on: false)) }
-                Menu { menuCollection(ids) } label: { Text("Collection").fixedSize().modifier(Puce(on: false)) }
-                Button { exporter = true } label: { Text("Exporter").fixedSize().modifier(Puce(on: false)) }.buttonStyle(.plain)
+                Menu { menuCollection(ids) } label: { Text("Collection…").fixedSize().modifier(Puce(on: false)) }
+                Button { exporter = true } label: { Text("Exporter…").fixedSize().modifier(Puce(on: false)) }.buttonStyle(.plain)
                 Spacer(minLength: 4)
                 compte
-                Button(role: .destructive) { aSupprimer = true } label: { Text("Supprimer").fixedSize() }
-                    .buttonStyle(.pwaContour)
+                Menu {
+                    Menu("Ranger dans une catégorie") { menuRanger(ids) }
+                    Divider()
+                    Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
+                } label: {
+                    Image(systemName: "ellipsis").frame(width: 32, height: 32).modifier(Puce(on: false))
+                }
+                .accessibilityLabel("Autres actions")
             }
             HStack(spacing: 10) {
                 compte.frame(maxWidth: .infinity, alignment: .leading)

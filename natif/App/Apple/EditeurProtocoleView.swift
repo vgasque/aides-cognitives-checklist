@@ -186,28 +186,48 @@ struct EditeurProtocoleView: View {
                 get: { ed.brouillon.commun.titre },
                 set: { v in ed.modifier { $0.commun.titre = String(uneLigne(v).prefix(200)) } }), focusAuDebut: ed.neuf)
                 .font(.ui(Mesure.tStep, .bold))
-            HStack(spacing: 10) {
-                TextField("Code", text: Binding(get: { ed.brouillon.commun.code }, set: { v in ed.modifier { $0.commun.code = String(v.prefix(24)) } }))
-                    .frame(maxWidth: 120)
-                    #if os(iOS)
-                    .textInputAutocapitalization(.characters)
-                    #endif
-                Picker("Catégorie", selection: Binding(get: { ed.brouillon.commun.categorie }, set: { v in ed.modifier { $0.commun.categorie = v } })) {
-                    Text("Sans catégorie").tag("")
-                    ForEach(bibliotheque.categories) { c in Text(c.nom).tag(c.id) }
+            // Sur une ligne quand elle tient ; sinon en deux rangées, à taille normale (essai iPhone : « Sans caté-gorie »,
+            // « Brouil lon » coupés, « Validé le » rétréci à 60 % par la règle commune).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { champCode; choixCategorie; choixEtat; champValide }
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 10) { champCode; champValide }
+                    HStack(spacing: 10) { choixCategorie; choixEtat; Spacer(minLength: 0) }
                 }
-                Picker("État", selection: Binding(get: { ed.brouillon.commun.statut }, set: { v in ed.modifier { $0.commun.statut = v } })) {
-                    ForEach([Statut.brouillon, .aRelire, .validee], id: \.self) { Text($0.mot).tag($0) }
-                }
-                TextField("Validé le (AAAA-MM)", text: Binding(get: { ed.brouillon.commun.valideLe }, set: { v in ed.modifier { $0.commun.valideLe = String(v.prefix(10)) } }))
-                    .frame(maxWidth: 150)
-                    #if os(iOS)
-                    .keyboardType(.numbersAndPunctuation)
-                    #endif
             }
+            .lineLimit(1)
+            .minimumScaleFactor(1)
             .font(.ui(Mesure.tBody, .medium))
         }
         .padding(.horizontal).padding(.vertical, 10)
+    }
+
+    private var champCode: some View {
+        TextField("Code", text: Binding(get: { ed.brouillon.commun.code }, set: { v in ed.modifier { $0.commun.code = String(v.prefix(24)) } }))
+            .frame(minWidth: 80, maxWidth: 120)
+            #if os(iOS)
+            .textInputAutocapitalization(.characters)
+            #endif
+    }
+    private var choixCategorie: some View {
+        Picker("Catégorie", selection: Binding(get: { ed.brouillon.commun.categorie }, set: { v in ed.modifier { $0.commun.categorie = v } })) {
+            Text("Sans catégorie").tag("")
+            ForEach(bibliotheque.categories) { c in Text(c.nom).tag(c.id) }
+        }
+        .fixedSize()
+    }
+    private var choixEtat: some View {
+        Picker("État", selection: Binding(get: { ed.brouillon.commun.statut }, set: { v in ed.modifier { $0.commun.statut = v } })) {
+            ForEach([Statut.brouillon, .aRelire, .validee], id: \.self) { Text($0.mot).tag($0) }
+        }
+        .fixedSize()
+    }
+    private var champValide: some View {
+        TextField("Validé le (AAAA-MM)", text: Binding(get: { ed.brouillon.commun.valideLe }, set: { v in ed.modifier { $0.commun.valideLe = String(v.prefix(10)) } }))
+            .frame(minWidth: 150, maxWidth: 170)
+            #if os(iOS)
+            .keyboardType(.numbersAndPunctuation)
+            #endif
     }
 
     // MARK: - La barre (A452, A844, A1264)
