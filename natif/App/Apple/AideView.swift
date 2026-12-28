@@ -15,6 +15,7 @@ struct AideView: View {
     @State private var guide = false
     @State private var toutVoir = false
     @State private var diagOuverte = false
+    @State private var noteEnEdition = false
     @State private var defiler: ScrollViewProxy?
     @Environment(\.dismiss) private var fermer
     /// « Essayer » (A390, A2006) : le brouillon déroulé sans rien écrire — ni menu ⋯, ni exercice.
@@ -189,6 +190,26 @@ struct AideView: View {
                                 Text(cx.libelle).font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink).padding(.vertical, 10)
                             }
                         }
+                    }
+                }
+                // La note personnelle d'avant le Suivi (A613, A614) : lisible et modifiable quand elle existe ; une note
+                // neuve s'écrit par « Suivi ». Jamais partagée, la même sur les appareils du compte.
+                if !bibliotheque.notePerso(aide.id).isEmpty || noteEnEdition {
+                    CarteSection(titre: "Notes personnelles", symbole: "note.text", compte: "", repliable: false) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            if noteEnEdition {
+                                TextEditor(text: Binding(get: { bibliotheque.notePerso(aide.id) }, set: { bibliotheque.ecrireNote(aide.id, $0) }))
+                                    .font(.ui(Mesure.tItem, .medium)).frame(minHeight: 90)
+                                    .accessibilityLabel("Notes personnelles")
+                                Text("Jamais partagée : visible par vous seulement.")
+                                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                            } else {
+                                Text(bibliotheque.notePerso(aide.id)).font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink)
+                            }
+                            Button(noteEnEdition ? "Terminer" : "Modifier la note") { noteEnEdition.toggle() }
+                                .buttonStyle(noteEnEdition ? .pwaPlein : .pwaContour)
+                        }
+                        .padding(.vertical, 8)
                     }
                 }
                 if !aide.local.isEmpty {

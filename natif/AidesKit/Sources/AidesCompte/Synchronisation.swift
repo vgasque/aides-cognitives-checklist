@@ -106,6 +106,7 @@ public final class Synchronisation {
             etape = "catégories"; try await rangement(s.utilisateur)
             etape = "suivi"; try? await suivi()
             etape = "état personnel"; try? await etatPersonnel(s.utilisateur)
+            etape = "notes"; try? await notesPerso(s.utilisateur)
             etape = "fichiers"; try await fichiers(s.utilisateur)
             etape = "images"; await images(s.utilisateur)
             delaiReprise = 0
@@ -356,6 +357,24 @@ public final class Synchronisation {
             }
         }
         if let premiere { throw premiere }
+    }
+
+    // MARK: Notes personnelles (`_syncNotes`)
+
+    /// Volume minuscule : tout est relu à chaque passage (pas de curseur), puis les notes modifiées ici partent.
+    func notesPerso(_ moi: String) async throws {
+        if let rows = try? await compte.rest("GET", "/rest/v1/aid_notes?select=fiche_id,note,updated_at").json?.tableau {
+            bibliotheque.notesRecues(rows.compactMap { r in
+                guard let id = r["fiche_id"].chaine else { return nil }
+                return (id, r["note"].chaine ?? "", Horodatage.ms(r["updated_at"].chaine ?? "") ?? 0)
+            })
+        }
+        let lot = bibliotheque.notesAEnvoyer
+        guard !lot.isEmpty else { return }
+        let corps: [JSON] = lot.map { ["user_id": .string(moi), "fiche_id": .string($0.id), "note": .string($0.note.texte),
+                                       "updated_at": .string(Horodatage.iso($0.note.a))] }
+        _ = try await compte.rest("POST", "/rest/v1/aid_notes", .array(corps), entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
+        bibliotheque.notesEnvoyees(lot)
     }
 
     // MARK: Images en fichiers (`imgStrip`, A766)

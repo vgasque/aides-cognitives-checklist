@@ -27,6 +27,8 @@ public final class Bibliotheque {
     public private(set) var joursCorbeille = Corbeille.joursParDefaut
     /// Le suivi (A613) : les tâches posées sur une aide ou un protocole, pour moi (sans compte).
     public private(set) var suivi: [ElementSuivi] = []
+    /// Les notes personnelles des aides (`notes`, table `aid_notes`) : id de l'aide → texte, date (ms), à envoyer.
+    public private(set) var notes: [String: NotePerso] = [:]
     /// Les lectures arrêtées au milieu (A1539, A1553), quatre places, sept jours.
     public private(set) var reprendre = EtatReprendre()
     /// Ce que la synchro retient (lot 8, A2013).
@@ -596,6 +598,7 @@ public final class Bibliotheque {
             enregistrerPreferences()
         }
         if let j = lire("suivi.json") { suivi = Suivi.lire(j) }
+        if let j = lire("notes.json") { notes = NotePerso.lire(j) }
         if let j = lire("synchro.json") { envoi = EtatEnvoi.lu(j) }
         if let j = lire("reprendre.json") { reprendre = EtatReprendre.lu(j, maintenant: Date.now.timeIntervalSince1970 * 1000) }
         if let d = try? Data(contentsOf: fichier("sessions.json")),
@@ -622,6 +625,8 @@ public final class Bibliotheque {
     private func enregistrerEnvoi() { ecrire(envoi.json, "synchro.json") }
     func enregistrerEnvoiRangement() { enregistrerEnvoi() }
     private func enregistrerReprendre() { ecrire(reprendre.json, "reprendre.json") }
+
+    private func enregistrerNotes() { ecrire(NotePerso.json(notes), "notes.json") }
 
     private func enregistrerSuivi() { ecrire(.array(suivi.map(\.json)), "suivi.json") }
 
@@ -1420,5 +1425,60 @@ extension Bibliotheque {
             enregistrerProtocoles(); return true
         }
         return false
+    }
+}
+
+// MARK: - Notes personnelles (lot 8, A2013 : `saveNote`, `_syncNotes`)
+
+/// La note personnelle d'une aide : jamais partagée, la même sur les appareils du compte (dernier écrivain gagnant ; une
+/// note effacée garde son entrée vide, pour que l'effacement voyage).
+public struct NotePerso: Sendable, Equatable {
+    public var texte: String
+    public var a: Double
+    public var sale: Bool
+
+    static func lire(_ j: JSON) -> [String: NotePerso] {
+        var r: [String: NotePerso] = [:]
+        for (id, v) in j.objet ?? [:] where GardeFous.idSur(id) && !GardeFous.cleInterdite(id) {
+            r[id] = NotePerso(texte: String((v["t"].chaine ?? "").prefix(10_000)), a: v["at"].nombre ?? 0, sale: v["dirty"] == .bool(true))
+        }
+        return r
+    }
+    static func json(_ n: [String: NotePerso]) -> JSON {
+        .object(n.mapValues { ["t": .string($0.texte), "at": .number($0.a), "dirty": .bool($0.sale)] })
+    }
+}
+
+extension Bibliotheque {
+    public func notePerso(_ id: String) -> String { notes[id]?.texte ?? "" }
+
+    /// `saveNote` : jamais eu de note et rien d'écrit → rien ; sinon la note, datée, à envoyer.
+    public func ecrireNote(_ id: String, _ texte: String, maintenant: Double = Date.now.timeIntervalSince1970 * 1000) {
+        let t = String(texte.prefix(10_000))
+        let vide = t.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        guard !(vide && notes[id] == nil), GardeFous.idSur(id), !GardeFous.cleInterdite(id) else { return }
+        let a = max(maintenant, (notes[id]?.a ?? 0) + 1)
+        notes[id] = NotePerso(texte: vide ? "" : t, a: a, sale: true)
+        enregistrerNotes()
+    }
+
+    /// Le distant ne s'applique que plus récent ET sans modification locale en attente : une note en cours ici gagne.
+    public func notesRecues(_ lignes: [(id: String, texte: String, a: Double)]) {
+        var change = false
+        for l in lignes where GardeFous.idSur(l.id) && !GardeFous.cleInterdite(l.id) {
+            let loc = notes[l.id]
+            if loc == nil || (loc!.sale == false && l.a > loc!.a) {
+                notes[l.id] = NotePerso(texte: String(l.texte.prefix(10_000)), a: l.a, sale: false); change = true
+            }
+        }
+        if change { enregistrerNotes() }
+    }
+
+    public var notesAEnvoyer: [(id: String, note: NotePerso)] { notes.filter(\.value.sale).map { ($0.key, $0.value) }.sorted { $0.id < $1.id } }
+
+    /// Envoyées : seules les entrées restées identiques perdent leur marque (une frappe pendant l'envoi repartira).
+    public func notesEnvoyees(_ lot: [(id: String, note: NotePerso)]) {
+        for (id, n) in lot where notes[id]?.a == n.a { notes[id]?.sale = false }
+        enregistrerNotes()
     }
 }

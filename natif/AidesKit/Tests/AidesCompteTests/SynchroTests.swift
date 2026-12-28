@@ -8,7 +8,7 @@ import AidesBibliotheque
 
 final class FauxServeur: Transport, @unchecked Sendable {
     private let verrou = NSLock()
-    var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:], "aid_followups": [:], "user_state": [:]]
+    var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:], "aid_followups": [:], "user_state": [:], "aid_notes": [:]]
     var appels: [String] = []
     var horloge: Double = 1_800_000_000_000
     var rafraichissements = 0
@@ -76,7 +76,7 @@ final class FauxServeur: Transport, @unchecked Sendable {
         guard tables[table] != nil else { return rep(["message": "table"], 404) }
         if r.methode == "POST" {
             for l in corps.tableau ?? [] {
-                guard let id = l["id"].chaine ?? l["scope_key"].chaine ?? l["k"].chaine.map({ "u1:" + $0 }) else { continue }
+                guard let id = l["id"].chaine ?? l["scope_key"].chaine ?? l["k"].chaine.map({ "u1:" + $0 }) ?? l["fiche_id"].chaine else { continue }
                 var o = l.objet ?? [:]
                 horloge += 1000
                 o["updated_at"] = l["updated_at"] == .null || l["updated_at"].chaine == nil ? .string(Horodatage.iso(horloge)) : l["updated_at"]   // le client fait foi (la PWA aussi), sinon now()
@@ -490,6 +490,28 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(await sy.repondre(i2, accepter: false) == .refusee)
         #expect(sy.invitations.isEmpty)
         #expect(await sy.repondre(i2, accepter: true) == .introuvable, "retirée entre-temps : jamais un succès")
+    }
+
+    @Test func uneNotePersonnelleSuitLeCompte() async throws {
+        let s = FauxServeur()
+        let (b1, s1) = try await appareil(s)
+        let id = b1.aides[0].id
+        b1.ecrireNote(id, "Mon repère local")
+        await s1.passer()
+        #expect(s.tables["aid_notes"]?[id]?["note"].chaine == "Mon repère local")
+        #expect(b1.notesAEnvoyer.isEmpty)
+
+        let (b2, s2) = try await appareil(s)
+        await s2.passer()
+        #expect(b2.notePerso(id) == "Mon repère local")
+        b2.ecrireNote(id, "  ")
+        await s2.passer()
+        await s1.passer()
+        #expect(b1.notePerso(id) == "", "l'effacement voyage")
+        // une note en cours ici gagne sur le serveur
+        b1.ecrireNote(id, "Tapée ici")
+        b1.notesRecues([(id, "Distante", 9_999_999_999_999)])
+        #expect(b1.notePerso(id) == "Tapée ici")
     }
 
     @Test func unComptePasEncoreValide() async throws {
