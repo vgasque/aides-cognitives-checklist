@@ -44,7 +44,7 @@ touche une surface — c'est la seule protection dont il dispose.
 >   (A498), un brouillon ne s'épingle pas et une seule étoile s'anime (A487) — § Ranger.
 > - **l'architecture « lanceur + catalogue »** (A600-A606, v5.100-v5.103 ; A911, v6.3 : dès le premier élément, sans
 >   seuil, les exemples arrivent épinglés) : l'accueil est un
->   LANCEUR (En cours, Accès direct, Vos collections, Ouvertes récemment, porte « Toutes les aides et protocoles ») ; le
+>   LANCEUR (En cours, Reprendre [A1539], Accès direct, Vos collections, Ouvertes récemment, porte « Toutes les aides et protocoles ») ; le
 >   CATALOGUE (onglet / rangée « Bibliothèques ») porte bibliothèque › SES catégories › éléments, « Tout » filtrable et
 >   les portes de gestion ; la colonne ne filtre plus (navigation + collections) ; la barre de sélection est en
 >   matière système (A599) ; la pastille du dock se découpe (`clip-path`, A605). Ces paragraphes PRIMENT sur les

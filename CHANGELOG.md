@@ -1,5 +1,44 @@
 # Journal des modifications
 
+## [6.66.2] — 2026-12-28
+Un minuteur marqué « vital » dans l'app native garde son marquage dans l'app web. Rien à rejouer sur le serveur, rien ne change à l'écran.
+
+- **Minuteur vital** : dans l'app native, un minuteur que l'auteur marque « vital » sonnera même quand l'iPhone est en
+  silencieux. L'app web réécrivait chaque minuteur avec ses seuls réglages connus : une aide marquée sur l'iPhone, puis
+  ouverte ou synchronisée ici, aurait perdu ce marquage sans un mot. Elle le garde maintenant.
+- **Aucun réglage ici** : une page web ne peut pas forcer le son d'un iPhone.
+- **Décisions** : A1543 (`docs/decisions/lot-v6-66-2.md`), choix de l'auteur.
+- **Vérifié** : 2 608 tests (Chromium), 36 garde-fous ; l'audit complet et WebKit sont joués par la CI avant la mise en ligne.
+
+## [6.66.1] — 2026-12-28
+Comparer deux versions d'une aide dit aussi ce qui change dans l'algorithme. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **« Comparer »** (dans « Versions précédentes » et dans l'atelier d'import) montre maintenant une suite redirigée vers un
+  autre bloc, une réponse qui mène ailleurs, une complication, un jalon, le bloc de départ ou le réglage d'une étape, d'un
+  minuteur ou d'un compteur. Jusqu'ici, la fenêtre disait « Aucune différence de contenu », juste avant de restaurer ou de
+  remplacer.
+- **Mêmes textes, autre ordre** : quand seuls l'ordre des étapes ou un réglage diffèrent, la fenêtre le dit.
+- **Inchangé** : la comparaison des protocoles, et ce qui est donné à lire à une IA.
+- **Décisions** : A1542 (`docs/decisions/lot-v6-66-1.md`).
+- **Vérifié** : 2 606 tests (Chromium), 36 garde-fous ; l'audit complet et WebKit sont joués par la CI avant la mise en ligne.
+
+## [6.66.0] — 2026-12-27
+« Reprendre » : l'accueil ramène à la lecture laissée au milieu. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Sur l'accueil**, avant l'Accès direct, une carte dit le titre, l'endroit (« à « Antibiothérapie » », « page 12 sur 48 »)
+  et l'heure. Au téléphone la plus récente, puis « n autres » ; au bureau trois côte à côte. Quatre au plus, pendant sept
+  jours. La croix retire l'entrée, jamais l'élément.
+- **Un protocole** se rouvre à la même ligne, sous « Vous étiez ici hier · Revenir au début ». Ouvert autrement (recherche,
+  liste), il reste en haut et propose « Reprendre à « … » ».
+- **Un PDF** se rouvre à sa page. Ouvert à une page par une recherche et refermé là, il n'entre pas dans la carte.
+- **Si le texte a changé**, la carte le dit et ramène à la section ; si la section n'existe plus, le protocole s'ouvre au
+  début et le dit.
+- **Elle se tait** pendant une session et sur un appareil connecté temporairement. Une aide n'y entre jamais : elle s'ouvre
+  toujours au début.
+- **Sur l'appareil seulement** : aucun extrait gardé, rien d'envoyé (registre § 3.13). D'un appareil à l'autre, les
+  brouillons et les révisions viendront ensuite.
+- **Décisions** : A1539 à A1541 (`docs/decisions/lot-v6-66.md`), dessin validé par l'auteur.
+
 ## [6.65.1] — 2026-12-27
 Une complication ouverte par son aperçu offre « Reprendre ». Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -264,54 +303,3 @@ La relève du document ouvert, et une deuxième passe d'audit des annotations (A
 - **Une note supprimée par son autrice pendant qu'on y répond** : la réponse non partie est dite.
 - **Vérifié** : relève pendant un trait, trente traits rapides, réseau lent, erreur du serveur, hors ligne, rafale de
   zooms, clavier ouvert, vingt ouvertures-fermetures ; `npm test` 2 516 verts (Chromium), audit complet.
-
-## [6.60.1] — 2026-12-21
-Audit de robustesse des annotations PDF (A1503, `docs/decisions/lot-v6-60-1.md`). Rien à rejouer sur le serveur.
-
-- **Une image déplacée souvent ne gonfle plus le document** : l'histoire d'annulation ne recopie plus l'image à chaque
-  pas (100 déplacements : 31,6 Mo → 0,19 Mo), et annuler après réouverture la ramène toujours.
-- **Le stylo suit la pointe sur une page chargée** : pendant un geste, seul le tracé en cours est redessiné.
-- **Après un zoom**, le fil d'une note reste à côté de sa pastille, le texte en cours garde sa taille, la bulle de
-  sélection sa place.
-- **Au téléphone, le clavier ne cache plus la note** qu'on écrit.
-- **Vérifié** : zooms répétés (boutons, Ctrl + molette), 500 annuler/rétablir, synchro pendant un trait, réouverture ;
-  banc visuel avant/après le chantier sans régression ; `npm test` 2 511 verts (Chromium), audit complet 40/40.
-
-## [6.60.0] — 2026-12-21
-Annoter un PDF, lot 3, fin : images, tampons, signature ; le texte du PDF se sélectionne ; le document remplacé ; la
-barre du téléphone (A1499-A1502, `docs/decisions/lot-v6-60.md`). **Rien à rejouer sur le serveur.** Registre RGPD mis à
-jour avant le code (`docs/deploiement-et-conformite.md` § 3.12).
-
-- **Image ou tampon** : une image de l'appareil, réduite sur l'appareil ; un tampon « Vu », « À revoir » ou « Validé le
-  … » (liste fermée) ; posés d'un toucher, agrandis par leur coin en gardant la proportion.
-- **Ma signature** : tracée une fois au doigt, au stylet ou à la souris, gardée sur cet appareil seulement, posée d'un
-  toucher là où l'on signe.
-- **Le PDF téléchargé** écrit l'image et le tampon en Stamp, lisibles dans tout lecteur.
-- **Sélectionner le texte d'un PDF** ouvre une bulle : surligner en quatre couleurs, souligner, barrer, note, copier —
-  sans passer en mode « Annoter ». Hors de ce mode, toucher une annotation ouvre sa pastille.
-- **Un document remplacé** ne montre plus les annotations posées sur l'ancien fichier : elles restent gardées, et une
-  ligne en tête du document le dit.
-- **Au téléphone**, Souligner, Barrer, Image, l'épaisseur et Rétablir passent dans « ⋯ » : la barre tient à 320 px.
-
-## [6.59.0] — 2026-12-21
-Annoter un PDF, lot 3, première partie : formes, trait redressé, notes et réponses, liste des annotations (A1496-A1498,
-`docs/decisions/lot-v6-59.md`). **Serveur à rejouer** : `supabase/schema.sql` (un lecteur répond aux notes de la
-bibliothèque), puis `supabase/rls-tests.sql`. Tant qu'il ne l'est pas, une réponse de lecteur reste sur son appareil.
-Registre RGPD mis à jour avant le code (`docs/deploiement-et-conformite.md` § 3.12).
-
-- **Formes** : rectangle, ellipse, ligne, flèche ; Maj donne un carré, un cercle, une ligne à 45° près. La sélection
-  prend une forme par l'intérieur ; la gomme ne passe que sur son trait.
-- **Le trait se redresse, comme dans l'outil de marquage d'Apple** : le marqueur tracé à peu près droit devient une
-  bande droite (horizontale s'il l'était presque) ; tenir le trait immobile à sa fin le redresse tout de suite, et au
-  stylo un rond devient une ellipse, un carré un rectangle. L'écriture à main levée n'est jamais touchée sans ce
-  maintien.
-- **Notes** : une pastille sur la page, son fil ouvert à côté d'elle, dans la page. Une note pour la bibliothèque
-  reçoit des réponses, **un lecteur compris** ; chacun modifie et supprime ses messages. Hors du mode « Annoter », un
-  toucher sur la pastille ouvre le fil.
-- **La liste des annotations** : à droite de la page au bureau, en feuille au téléphone ; « Toutes · Les miennes ·
-  Équipe », rangée par page ; un surlignage cite le passage qu'il couvre ; une rangée mène à l'annotation.
-- **Dans le PDF téléchargé** : formes en traits, la note en pastille et son fil en texte à côté, chaque message
-  précédé de son auteur (pdf.js n'écrit ni formes ni notes natives).
-- **Témoins** : `tests.html` (groupes « A1496 », « A1497 », « A1498 », 40 contrôles) ; `audit-doctrine`, section
-  « A1496-A1498 » au vrai pointeur (vue rouge le redressement et la réponse du lecteur retirés) ;
-  `rls-tests.sql` § 8.4quater.

@@ -829,22 +829,22 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   ok('diff détecte une suppression (liste du pool)', d.removed.some(x=>/·\s*b$/.test(x)));
   ok('diff détecte un ajout', d.added.some(x=>/s2$/.test(x)));
   eq('aucune diff si identiques', A.diffFicheLines(fA,fA), {removed:[],added:[]});
-  // A1540 : la structure compte. Avant, un algorithme redirigé se comparait « Aucune différence ».
-  eq('A1540 · aide nulle → []', A.flattenAide(null), []);
+  // A1542 : la structure compte. Avant, un algorithme redirigé se comparait « Aucune différence ».
+  eq('A1542 · aide nulle → []', A.flattenAide(null), []);
   const fS=o=>A.migrate({id:'fs',title:'T',start:'a',counters:[{id:'c1',label:'Chocs (choc)'}],timers:[{id:'t1',label:'Cycle',type:'interval',seconds:120}],
     items:[{id:'i1',role:'do',do:'Masser',dual:!!o.dual},{id:'i2',role:'do',do:'Ventiler'}],
     blocks:[{id:'a',kind:'do',title:'A',items:o.inv?['i2','i1']:['i1','i2'],next:o.next||'d',milestones:[{at:'count',counter:'c1',n:o.n||3,text:'FV **réfractaire**',go:''}]},
       {id:'d',kind:'decision',title:'D',question:'Q ?',options:[{label:'Oui',target:o.oui||'a'},{label:'Non',target:'b'}]},{id:'b',kind:'do',title:'B',items:[],next:null}],
     excursions:[{label:'Laryngospasme',target:o.cx||'b'}]});
   const f0=fS({}),dit=(o,re)=>{const x=A.diffFicheLines(f0,fS(o));return x.added.some(l=>re.test(l))&&x.removed.length>0;};
-  eq('A1540 · deux lectures de la même aide : aucune ligne, aucun reste', [A.diffFicheLines(f0,fS({})),A.diffReste(f0,fS({}))], [{removed:[],added:[]},false]);
-  ok('A1540 · la suite d’un bloc redirigée se dit', dit({next:'b'},/Bloc «\sA\s» — suite · «\sB\s»/));
-  ok('A1540 · la réponse redirigée se dit', dit({oui:'b'},/Bloc «\sD\s» — réponse · Oui → «\sB\s»/));
-  ok('A1540 · la complication redirigée se dit', dit({cx:'a'},/Complication · Laryngospasme → «\sA\s»/));
-  ok('A1540 · le seuil d’un jalon se dit, sans astérisques', dit({n:4},/Bloc «\sA\s» — jalon · Chocs ≥ 4\s: FV réfractaire$/));
-  ok('A1540 · un double contrôle ajouté se dit', A.diffFicheLines(f0,fS({dual:true})).added.some(l=>/réglages · Masser\s: double contrôle/.test(l)));
-  eq('A1540 · l’ordre seul : aucune ligne, mais « reste » le voit', [A.diffFicheLines(f0,fS({inv:true})),A.diffReste(f0,fS({inv:true}))], [{removed:[],added:[]},true]);
-  ok('A1540 · flattenFiche, lue par la revue et l’IA, ne change pas', !A.flattenFiche(f0).some(l=>/→|— suite|jalon/.test(l)));
+  eq('A1542 · deux lectures de la même aide : aucune ligne, aucun reste', [A.diffFicheLines(f0,fS({})),A.diffReste(f0,fS({}))], [{removed:[],added:[]},false]);
+  ok('A1542 · la suite d’un bloc redirigée se dit', dit({next:'b'},/Bloc «\sA\s» — suite · «\sB\s»/));
+  ok('A1542 · la réponse redirigée se dit', dit({oui:'b'},/Bloc «\sD\s» — réponse · Oui → «\sB\s»/));
+  ok('A1542 · la complication redirigée se dit', dit({cx:'a'},/Complication · Laryngospasme → «\sA\s»/));
+  ok('A1542 · le seuil d’un jalon se dit, sans astérisques', dit({n:4},/Bloc «\sA\s» — jalon · Chocs ≥ 4\s: FV réfractaire$/));
+  ok('A1542 · un double contrôle ajouté se dit', A.diffFicheLines(f0,fS({dual:true})).added.some(l=>/réglages · Masser\s: double contrôle/.test(l)));
+  eq('A1542 · l’ordre seul : aucune ligne, mais « reste » le voit', [A.diffFicheLines(f0,fS({inv:true})),A.diffReste(f0,fS({inv:true}))], [{removed:[],added:[]},true]);
+  ok('A1542 · flattenFiche, lue par la revue et l’IA, ne change pas', !A.flattenFiche(f0).some(l=>/→|— suite|jalon/.test(l)));
 
   group('stepTextFromKey()');
   const fK={blocks:[{id:'b1',kind:'do',title:'Mesures',items:['Étape A','Étape B'].map(x=>A.v4MakeItem(A.uid('i'),'do',x))}]};
@@ -952,6 +952,16 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
       eq('A1172 : supprimé à 0 h 30, vu à 23 h -> « aujourd’hui », effacé dans 30 jours', A.trashQuand(L(7,0,30),L(7,23)), 'supprimé aujourd’hui · effacé dans 30 jours');
       eq('A1172 : avant-hier à 22 h, vu à 9 h -> « il y a 2 jours »', A.trashQuand(L(5,22),L(7,9)), 'supprimé il y a 2 jours · effacé dans 28 jours');
       eq('A1172 : écart de calendrier, passage à l’heure d’hiver compris', [A.trashJc(L(6,23),L(7,1)),A.trashJc(new Date(2026,9,24,12).getTime(),new Date(2026,9,26,12).getTime()),A.trashJc(L(7,8),L(7,9))], [1,2,0]); }
+    { /* A1539 : « Reprendre » — ce qui se garde, et comment il se dit. */
+      const J=864e5,N=new Date(2026,11,27,15,0).getTime(),P=(id,at,o)=>({k:'p',id,at,ln:12,y:3.4,h:'Antibiothérapie',hi:0,pc:41.6,s:'abc',...o}),D=(id,at,o)=>({k:'d',id,at,e:'f1',p:12,n:48,...o}),ids=l=>l.map(e=>e.id).join(',');
+      eq('A1539 : quatre places, les plus récentes d’abord, une par élément', ids(A.reprSan([P('a',N-5*J),D('b',N-J),P('c',N-2*J),P('b',N-3*J),P('a',N-4*J),D('z',N)],N)), 'z,b,c,b');
+      eq('A1539 : sept jours, puis plus rien', ids(A.reprSan([P('a',N-7*J+1),P('b',N-7*J)],N)), 'a');
+      eq('A1539 : identifiant hérité, nature inconnue, dernière page, page 1, élément hôte illisible -> écartés', A.reprSan([P('__proto__',N),P('toString',N),{k:'f',id:'x',at:N},D('d',N,{p:48}),D('e',N,{p:1}),D('g',N,{e:'<b>'}),P('h',N,{ln:'x'}),null,7],N).length, 0);
+      eq('A1539 : pas une liste -> vide', [A.reprSan({a:1},N).length,A.reprSan(null,N).length], [0,0]);
+      eq('A1539 : une entrée ne garde que ses champs, bornés', A.reprSan([P('a',N,{x:'extrait',pc:140,h:'t'.repeat(500)})],N).map(e=>[Object.keys(e).join(),e.pc,e.h.length,e.y])[0], ['k,id,at,ln,y,h,hi,pc,s',99,160,3]);
+      eq('A1539 : l’heure se dit au calendrier', [new Date(2026,11,27,0,5),new Date(2026,11,26,22,40),new Date(2026,11,22,8,0),new Date(2026,11,20,16,0)].map(d=>A.reprQuand(d.getTime(),N)), ['aujourd’hui, 0\u00a0h\u00a005','hier, 22\u00a0h\u00a040','mardi','il y a 7 jours']);
+      eq('A1539 : dans le bandeau, court', [new Date(2026,11,27,9,5),new Date(2026,11,26,22,40)].map(d=>A.reprQuand(d.getTime(),N,true)), ['à 9\u00a0h\u00a005','hier']);
+      eq('A1539 : l’endroit — section, page, ou part du texte', [A.reprOu(P('a',N)),A.reprOu(D('b',N)),A.reprOu(P('a',N,{h:'',pc:42}))], ['à «\u00a0Antibiothérapie\u00a0»','page\u00a012 sur\u00a048','à 42\u00a0% du texte']); }
     const oui=()=>true, non=()=>false, del={id:'a',updated_at:'2026-01-02T00:00:00Z',deleted_at:'2026-01-02T00:00:00Z'};
     eq('suppression que la corbeille doit garder et n\'a pas -> repêchée', A.pullMissedIds([del],{},oui).join(','), 'a');
     eq('suppression que la corbeille ne garde pas (lecteur, hors fenêtre) -> rien', A.pullMissedIds([del],{},non).length, 0);
@@ -2898,6 +2908,8 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('tmSigField : délai hors du jeu, cadence hors bornes — rien', A.tmSigField({type:'interval',autoloop:true,pre:7,metro:300}), {});
     eq('tmSigField : pas de métronome sans boucle, rien sur un chronomètre', [A.tmSigField({type:'interval',pre:5,metro:110}),A.tmSigField({type:'stopwatch',pre:5,metro:110}),A.tmSigField(null)], [{pre:5},{},{}]);
     eq('migrate : pre et metro traversent, les valeurs folles tombent', (m=>[m.timers[0].pre,m.timers[0].metro,m.timers[1].pre,m.timers[1].metro])(A.migrate({title:'t',timers:[{id:'t1',label:'c',type:'interval',seconds:120,autoloop:true,pre:10,metro:110},{id:'t2',label:'d',type:'interval',seconds:60,pre:'<b>',metro:9999}],blocks:[]})), [10,110,undefined,undefined]);
+    eq('A1543 · tmSigField : vital gardé s’il vaut true, sur un minuteur seulement', [A.tmSigField({type:'interval',vital:true}),A.tmSigField({type:'interval',vital:'oui'}),A.tmSigField({type:'interval',vital:false}),A.tmSigField({type:'stopwatch',vital:true})], [{vital:true},{},{},{}]);
+    eq('A1543 · migrate : vital traverse deux lectures', (m=>[m.timers[0].vital,'vital' in m.timers[1]])(A.migrate(JSON.parse(JSON.stringify(A.migrate({title:'t',timers:[{id:'t1',label:'c',type:'interval',seconds:120,vital:true},{id:'t2',label:'d',type:'interval',seconds:60}]}))))), [true,false]);
     eq('tmSigField : halt et resume — bornés, minuteur bouclé seulement, pas de reprise sans arrêt', [A.tmSigField({type:'interval',autoloop:true,halt:' RACS ',resume:'Nouvel arrêt — reprendre la RCP'}),A.tmSigField({type:'interval',halt:'RACS'}),A.tmSigField({type:'interval',autoloop:true,resume:'x'}),A.tmSigField({type:'interval',autoloop:true,halt:'x'.repeat(60)}).halt.length], [{halt:'RACS',resume:'Nouvel arrêt — reprendre la RCP'},{},{},24]);
     eq('tmHalted : le dernier repère d’arrêt ou de reprise décide ; un repère retiré ne compte plus ; un minuteur qui tourne n’est jamais arrêté', (()=>{const R={fiche:{timers:[{id:'t1',halt:'RACS'}]},events:[{t:1,ref:{type:'timer',id:'t1',h:1}}]},t={id:'t1',running:false};const a=A.tmHalted(R,t);R.events.push({t:2,ref:{type:'timer',id:'t1',h:2}});const b=A.tmHalted(R,t);R.events.push({t:3,ref:{type:'timer',id:'t1',h:1}});const c=A.tmHalted(R,t);R.events[2].voidAt=4;const d=A.tmHalted(R,t);R.events[1].voidAt=4;const e=A.tmHalted(R,t),f=A.tmHalted(R,{id:'t1',running:true});return [a,b,c,d,e,f];})(), [true,false,true,false,true,false]);
     eq('tmDueMot : le début de onDue avant le tiret ; rien d’écrit, rien', [A.tmDueMot({fiche:{timers:[{id:'t1',onDue:'**Analyse du rythme** — relais du masseur'}]}},{id:'t1'}),A.tmDueMot({fiche:{timers:[{id:'t1'}]}},{id:'t1'})], ['Analyse du rythme','']);
