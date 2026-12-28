@@ -718,6 +718,80 @@ final class EssaisTests: XCTestCase {
         try constater("le résultat s'ouvre") { self.aideOuverte }
     }
 
+    // MARK: - Import, export, lecture d'un protocole
+
+    /// Le fichier de l'essai : une aide et un protocole illustré, au format de la PWA. Les identifiants changent à chaque
+    /// passage (un fichier venu d'un autre espace en reçoit de neufs, J191) : rien ne se confond avec un passage précédent.
+    private static func fichierEssai(aide: String, protocole: String) -> String {
+        let png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+        let corps = "# Premier titre\n\nUn **texte** rédigé.\n\n## Deuxième titre\n\n- [ ] Vérifier la voie\n\n> [!alerte] Ne pas oublier\n\n![Schéma d’essai](img:im1)"
+        let o: [String: Any] = [
+            "version": 3,
+            "categories": [["id": "essai", "name": "Essai", "color": "#888888"]],
+            "fiches": [["id": "ea1", "title": aide, "category": "essai"]],
+            "protocols": [["id": "ep1", "title": protocole, "category": "essai", "body": corps,
+                           "images": [["id": "im1", "data": png, "w": 1, "h": 1]]]],
+        ]
+        return (try? JSONSerialization.data(withJSONObject: o))?.base64EncodedString() ?? ""
+    }
+
+    /// Importer un fichier (A2007) : l'atelier, ses coches et ses catégories, « Fusionner · Remplacer » ; puis lire le
+    /// protocole importé (A2009) — sommaire, case cochée sur l'appareil, encadré à son mot — et l'exporter « Sans les
+    /// fichiers joints ». Le panneau de fichiers du système, hors de l'app, est remplacé par le fichier de l'essai.
+    func testImporterPuisLireUnProtocole() throws {
+        let n = Int(Date.now.timeIntervalSince1970) % 100_000
+        let aide = "Aide importée \(n)", proto = "Protocole importé \(n)"
+        app.launchEnvironment["AIDES_ESSAI_IMPORT"] = Self.fichierEssai(aide: aide, protocole: proto)
+        try lancer()
+        try toucher("Créer une aide")
+        try entree("Importer un fichier…")
+        try constater("l'atelier s'ouvre sur le fichier") { self.present("dans « essai.json »") }
+        try toucher("Tout décocher")
+        try constater("plus rien n'est coché") { self.present("Tout cocher") && !self.present("Importer 2") }
+        try toucher("Tout cocher")
+        try constater("tout est de nouveau coché") { self.present("Importer 2") }
+        try toucher("Catégorie :")
+        try entree("Celle du fichier :")
+        try constater("la rangée garde la catégorie du fichier") { self.present("Catégorie : Essai") }
+
+        // « Remplacer votre bibliothèque » demande encore ; on n'y va pas (l'aide d'exemple irait à la corbeille).
+        try toucher("Importer 2")
+        try entree("Remplacer votre bibliothèque")
+        try constater("la seconde question dit la corbeille et porte « Tout remplacer »") {
+            self.present("iront à la corbeille") && self.present("Tout remplacer")
+        }
+        try toucher("Annuler", exact: true)
+        try toucher("Importer 2")
+        try entree("Fusionner avec votre bibliothèque")
+        try constater("l'import se termine") { self.present("Import terminé") }
+        try toucher("OK", exact: true)
+
+        // La lecture du protocole importé.
+        try aller("Bibliothèque")
+        try toucher(proto)
+        try constater("le protocole s'ouvre, son texte rendu") { self.present("Premier titre") && self.present("Alerte") }
+        try toucher("Non cochée")
+        try constater("la case se coche") { self.present("Cochée") }
+        try toucher("Sommaire", exact: true)
+        try entree("Deuxième titre")
+        try constater("le sommaire mène au titre") { self.visible("Deuxième titre") != nil }
+        try toucher("Plus", exact: true)
+        try entree("Exporter…")
+        try constater("l'export demande avec ou sans l'image") { self.present("Sans les fichiers joints") }
+        try toucher("Sans les fichiers joints")
+        // Le panneau d'enregistrement du système : refermé sans rien écrire.
+        let annuler = app.buttons.matching(NSPredicate(format: "label IN %@", ["Annuler", "Cancel"])).firstMatch
+        if annuler.waitForExistence(timeout: 6) { annuler.tap() }
+
+        // L'aide importée repart ; le protocole reste (l'app native ne supprime pas encore un protocole, lot 6).
+        try lancer()
+        try aller("Bibliothèque")
+        try toucher(aide)
+        try toucher("Plus d'actions")
+        try entree("Supprimer…")
+        try toucher("Supprimer", exact: true)
+    }
+
     // MARK: - Éditeur d'aide
 
     /// Créer une aide, l'écrire, la retrouver, la supprimer : ce que l'éditeur dit enregistré l'est.

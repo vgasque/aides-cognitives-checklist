@@ -16,6 +16,7 @@ EXEMPTS = {
     'Épingler': "le même geste que « Mettre en accès direct », essayé par le menu",
     'Retirer': "balayage ; le même geste est essayé par le menu",
     "Retirer de l'accueil": "l'inverse de « Garder en tête », essayé",
+    'Compresser': "n'apparaît qu'au-delà de 10 Mo d'images ; le plan est essayé par le noyau (CompressionTests)",
 }
 
 

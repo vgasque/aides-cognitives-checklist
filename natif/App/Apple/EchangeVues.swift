@@ -85,20 +85,36 @@ struct PorteImport: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .fileImporter(isPresented: $presente, allowedContentTypes: [.json, .zip, .data]) { r in
+            .fileImporter(isPresented: Self.fichierEssai == nil ? $presente : .constant(false),
+                          allowedContentTypes: [.json, .zip, .data]) { r in
                 guard case .success(let url) = r else { return }
                 let ok = url.startAccessingSecurityScopedResource()
                 defer { if ok { url.stopAccessingSecurityScopedResource() } }
                 guard let d = try? Data(contentsOf: url) else { refus = Echange.Refus.illisible.phrase; return }
-                switch Echange.lire(d) {
-                case .success(let l): lot = LotImport(lot: l, nom: url.lastPathComponent)
-                case .failure(let e): refus = e.phrase
-                }
+                lire(d, nom: url.lastPathComponent)
+            }
+            // L'essai des commandes (`natif/Essais`) donne son fichier : le panneau du système, hors de l'app, est sauté.
+            .onChange(of: presente) { _, v in
+                guard v, let d = Self.fichierEssai else { return }
+                presente = false
+                lire(d, nom: "essai.json")
             }
             .sheet(item: $lot) { l in AtelierImport(lot: l) }
             .alert("Importer", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(refus ?? "") }
+    }
+}
+
+extension PorteImport {
+    /// Le fichier que l'essai fait importer (`AIDES_ESSAI_IMPORT`, en base 64) ; jamais posé hors de l'essai.
+    static let fichierEssai: Data? = ProcessInfo.processInfo.environment["AIDES_ESSAI_IMPORT"].flatMap { Data(base64Encoded: $0) }
+
+    private func lire(_ d: Data, nom: String) {
+        switch Echange.lire(d) {
+        case .success(let l): lot = LotImport(lot: l, nom: nom)
+        case .failure(let e): refus = e.phrase
+        }
     }
 }
 
