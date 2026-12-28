@@ -5,6 +5,9 @@ import AidesModele
 import AidesBibliotheque
 import AidesMoteur
 import AidesCompte
+#if os(iOS)
+import VisionKit
+#endif
 
 /// LE PARTAGE DE SESSION, côté écran (lot natif 9, A2015). Le relais tourne à part, au rythme de la PWA (2 s quand on
 /// agit, 5 s au calme pendant une crise, 15 s en arrière-plan) ; rien ici n'attend le réseau (règle 15) : un geste se
@@ -246,6 +249,7 @@ struct RejoindreFeuille: View {
     @AppStorage("partageRole") private var role = "Renfort"
     @State private var code = ""
     @State private var enCours = false
+    @State private var lireQR = false
 
     var body: some View {
         NavigationStack {
@@ -261,6 +265,13 @@ struct RejoindreFeuille: View {
                         .textInputAutocapitalization(.characters)
                         #endif
                         .onSubmit { Task { await go() } }
+                        // Un lien d'invitation collé (`…#j=XXXX-XXXX`) : son code seul (`shareCodeFromHash`).
+                        .onChange(of: code) { _, v in if let c = Partage.codeDuLien(v), c != v { code = c } }
+                    #if os(iOS)
+                    if LecteurQR.disponible {
+                        Button("Lire le QR de son écran", systemImage: "qrcode.viewfinder") { lireQR = true }
+                    }
+                    #endif
                 }
                 Section("Votre rôle, tel qu’il apparaîtra à l’équipe") {
                     Picker("Rôle", selection: $role) { ForEach(Relais.roles, id: \.self) { Text($0) } }
@@ -287,6 +298,17 @@ struct RejoindreFeuille: View {
             #endif
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Annuler") { fermer() } } }
             .onAppear { partage.erreur = nil; if !Relais.roles.contains(role) { role = "Renfort" } }
+            #if os(iOS)
+            .fullScreenCover(isPresented: $lireQR) {
+                LecteurQR { lu in
+                    // Le QR de la PWA porte l'adresse et le code (`shareJoinUrl`), le nôtre le code seul.
+                    guard let c = Partage.codeDuLien(lu) ?? (Partage.codeValide(lu) ? Partage.codeNorme(lu) : nil) else { return false }
+                    code = c; lireQR = false
+                    Task { await go() }
+                    return true
+                }
+            }
+            #endif
         }
     }
 
@@ -324,3 +346,50 @@ struct SessionInviteeView: View {
         }
     }
 }
+
+#if os(iOS)
+/// Le viseur (VisionKit) : le premier QR qui porte un code de session ferme la vue ; un autre QR est ignoré, dit en une
+/// ligne. Rien n'est enregistré, l'image ne quitte pas l'appareil.
+struct LecteurQR: View {
+    static var disponible: Bool { DataScannerViewController.isSupported && DataScannerViewController.isAvailable }
+    let lu: (String) -> Bool
+    @Environment(\.dismiss) private var fermer
+    @State private var autre = false
+    var body: some View {
+        NavigationStack {
+            Viseur(lu: { s in if !lu(s) { autre = true } })
+                .ignoresSafeArea()
+                .overlay(alignment: .bottom) {
+                    Text(autre ? "Ce QR ne porte pas de code de session." : "Visez le QR affiché sur l’écran du soignant.")
+                        .font(.ui(Mesure.tBody, .semibold))
+                        .padding(12).background(.regularMaterial, in: .rect(cornerRadius: 12)).padding(24)
+                }
+                .navigationTitle("Lire le QR")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Annuler") { fermer() } } }
+        }
+    }
+
+    private struct Viseur: UIViewControllerRepresentable {
+        let lu: (String) -> Void
+        func makeUIViewController(context: Context) -> DataScannerViewController {
+            let v = DataScannerViewController(recognizedDataTypes: [.barcode(symbologies: [.qr])], qualityLevel: .balanced,
+                                              recognizesMultipleItems: false, isHighFrameRateTrackingEnabled: false,
+                                              isHighlightingEnabled: true)
+            v.delegate = context.coordinator
+            try? v.startScanning()
+            return v
+        }
+        func updateUIViewController(_ v: DataScannerViewController, context: Context) {}
+        static func dismantleUIViewController(_ v: DataScannerViewController, coordinator: Coordinator) { v.stopScanning() }
+        func makeCoordinator() -> Coordinator { Coordinator(lu: lu) }
+        @MainActor final class Coordinator: NSObject, DataScannerViewControllerDelegate {
+            let lu: (String) -> Void
+            init(lu: @escaping (String) -> Void) { self.lu = lu }
+            func dataScanner(_ s: DataScannerViewController, didAdd items: [RecognizedItem], allItems: [RecognizedItem]) {
+                for case let .barcode(b) in items { if let t = b.payloadStringValue { lu(t); return } }
+            }
+        }
+    }
+}
+#endif

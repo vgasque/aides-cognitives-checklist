@@ -45,7 +45,11 @@
    suivie vit dans une bibliothèque À PART, jetable, effacée au départ : rien de la session d'un autre n'entre dans la
    sienne. Son menu ⋯ dit « Quitter le partage » au lieu de « Terminer la session ». La fiche reçue passe par la
    migration (règle 5).
+5. **Lire le QR** (iPhone et iPad, VisionKit) : « Lire le QR de son écran » sous le code ; le QR de la PWA porte son
+   adresse et le code dans le fragment (`shareJoinUrl`), le nôtre le code seul — les deux se lisent, puis on rejoint
+   aussitôt ; un autre QR est dit et ignoré. Un lien d'invitation collé dans le champ y laisse son code seul. L'image
+   ne quitte pas l'appareil (rien à ajouter au registre, la caméra servait déjà à la PWA, A646).
 
-**Pas encore.** Le QR du code (et sa lecture par l'appareil photo), le lien `#j=` ouvert par l'app, les alarmes des
+**Pas encore.** Le lien `#j=` ouvert par l'app (il ouvre la PWA tant que l'app n'a pas de lien universel), les alarmes des
 minuteurs chez l'invité (l'hôte sonne), la passation de la main ; le partage SANS serveur (le direct WebRTC demanderait une
 dépendance, à décider par l'auteur ; le QR optique passerait par Vision).
