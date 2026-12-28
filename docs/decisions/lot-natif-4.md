@@ -54,3 +54,10 @@ contenu » juste avant de restaurer. `aplatie()` ajoute désormais la structure 
 bloc, minuteur d'entrée, jalons, réglages d'une étape (★, ×2, lance, compte, revient), complications → bloc. Quand
 aucune ligne ne diffère mais que l'ordre ou un autre réglage change, `reste` le dit (« Le contenu est le même, dans un
 autre ordre. » / « … d'autres réglages diffèrent. »), au lieu de « Aucune différence ». Même règle que la PWA (A1540).
+
+**Correctif de sûreté (même lot, mode crise)** : « Reprendre » après une complication créait un passage neuf
+(`entrer`) — les coches du bloc interrompu disparaissaient (« passage 2 », 1/16 → 0/16) et l'ancien passage restait
+derrière, « pas terminé ». `Session.reprendre` suit désormais `cxResume` → `navRestore` (A333) : le passage interrompu
+revient au bout du fil, même visite, mêmes coches, aucun minuteur relancé ; un passage neuf seulement s'il est
+introuvable. Le générateur `vecteurs-fil.mjs` simulait la reprise par une entrée neuve : il rejoue maintenant
+`navRestore`, vecteurs régénérés ; témoin `reprendreGardeLesCoches` (deux complications de suite comprises).

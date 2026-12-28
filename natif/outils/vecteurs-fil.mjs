@@ -62,7 +62,12 @@ const out = await p.evaluate(({ex, graphes, scenarios}) => {
       else if (g === 'k') enter(bl.next);
       else if (g === 'o') enter(bl.options[n].target);
       else if (g === 'x') { const t = f.excursions[n].target; pile.push(bl.id); enter(t); if (bl.id !== t) cxb[navSeq[navSeq.length-1]] = bl.id; }
-      else if (g === 'r') enter(pile.pop());
+      else if (g === 'r') {
+        // `cxResume` (A333) : on REVIENT sur le passage interrompu (`navRestore`), un passage neuf seulement s'il est introuvable.
+        const back = pile.pop(), bout = nav.length - 1; let k = -1;
+        if (cxb[navSeq[bout]]) for (let i = bout - 1; i >= 0; i--) if (nav[i] === back) { k = i; break; }
+        if (k >= 0) { const id = nav.splice(k, 1)[0], sq = navSeq.splice(k, 1)[0]; nav.push(id); navSeq.push(sq); } else enter(back);
+      }
       pas.push(etat());
     }
     return { aide: sc.aide, gestes: sc.gestes, pas };

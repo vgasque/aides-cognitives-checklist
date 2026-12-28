@@ -105,6 +105,33 @@ struct SessionTests {
         #expect(!s.dansUneComplication)
     }
 
+    /// A333 : « Reprendre » revient sur le passage interrompu — même visite, mêmes coches, rien ne repart.
+    @Test func reprendreGardeLesCoches() throws {
+        var s = Session(aide: acr, debut: t0)
+        let ici = try #require(s.passageCourant)
+        s.basculer(0, aide: acr, t: t(1))
+        #expect(s.estCochee(0))
+        let m = acr.bloc(ici.bloc)?.minuteur
+        let avant = m.flatMap { s.minuteurs[$0] }
+        let cx = try #require(acr.excursions.first { $0.cible != ici.bloc })
+        s.ouvrirComplication(cx.cible, aide: acr, t: t(5))
+        s.basculer(0, aide: acr, t: t(6))
+        s.reprendre(aide: acr, t: t(10))
+        #expect(s.passageCourant == ici)                 // même visite
+        #expect(s.estCochee(0))                          // la coche est toujours là
+        #expect(s.chemin.count == 2)                     // aucun passage neuf
+        #expect(s.chemin.first?.bloc == cx.cible)        // la carte ⚡ juste avant
+        if let m { #expect(s.minuteurs[m] == avant) }    // le minuteur du bloc ne repart pas
+        // Deux complications de suite : chacune ramène la précédente.
+        let cx2 = try #require(acr.excursions.last)
+        s.ouvrirComplication(cx.cible, aide: acr, t: t(20))
+        s.ouvrirComplication(cx2.cible, aide: acr, t: t(21))
+        s.reprendre(aide: acr, t: t(22))
+        if cx2.cible != cx.cible { #expect(s.passageCourant?.bloc == cx.cible) }
+        s.reprendre(aide: acr, t: t(23))
+        #expect(s.passageCourant == ici && s.estCochee(0))
+    }
+
     @Test func racsArreteEtMene() throws {
         var s = Session(aide: acr, debut: t0)
         let cycle = try #require(acr.minuteurs.first { $0.arret != nil })
