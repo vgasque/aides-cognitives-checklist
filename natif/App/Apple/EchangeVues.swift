@@ -186,7 +186,10 @@ struct AtelierImport: View {
                 Button("Remplacer votre bibliothèque", role: .destructive) { confirmerRemplacer = true }
                 Button("Annuler", role: .cancel) {}
             }
-            .confirmationDialog("Remplacer la bibliothèque", isPresented: $confirmerRemplacer, titleVisibility: .visible) {
+            // Une alerte, pas une feuille d'actions : sur iPhone, iOS 26+ ancre la feuille en bulle et n'y dessine plus le
+            // bouton d'annulation (essai iPhone : « Remplacer la bibliothèque » sans « Annuler »). Une question qui envoie
+            // tout à la corbeille garde son « Annuler » visible.
+            .alert("Remplacer la bibliothèque ?", isPresented: $confirmerRemplacer) {
                 Button("Tout remplacer", role: .destructive) { ecrire(toutRemplacer: true) }
                 Button("Annuler", role: .cancel) {}
             } message: {

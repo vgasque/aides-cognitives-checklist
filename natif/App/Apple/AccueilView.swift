@@ -153,6 +153,7 @@ struct AccueilView: View {
                             }
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("repriseLigne")   // l'essai vise la carte, pas la tuile « Récents » du même nom
                         Button {
                             withAnimation { bibliotheque.reprendreRetirer(x.lecture.k, x.lecture.id) }
                         } label: {

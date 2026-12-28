@@ -113,7 +113,9 @@ public final class EditeurAide {
             a.modifierItem(id) { $0.faire = String(parts[0].prefix(max)) }
             neuf = creer(&a, reste.isEmpty ? [""] : reste)
         }
-        if let neuf { coupes[id] = (neuf, t); versees[neuf] = ([], t) }
+        // Ce que la ligne neuve porte À SA NAISSANCE est aussi une valeur versée : la frappe rapide arrive groupée
+        // (« …\nPos » d'un coup), le champ neuf s'affiche sur « Pos » et ne doit pas l'effacer (essai iPhone, « Posne voie »).
+        if let neuf { coupes[id] = (neuf, t); let ne = brouillon.item(neuf)?.faire ?? ""; versees[neuf] = (ne.isEmpty ? [] : [ne], t) }
         return neuf
     }
 

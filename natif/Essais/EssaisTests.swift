@@ -649,8 +649,10 @@ final class EssaisTests: XCTestCase {
             for m in ["Collection…", "Exporter…"] { _ = try commande(m, exact: true) }
             try toucher("Autres actions", exact: true)
             for m in ["Ranger dans une catégorie", "Supprimer…"] { _ = try entreeDeMenu(m) }
-            // Referme le menu sur le compte, qui ne fait rien : un toucher sur la liste cocherait une rangée.
-            app.staticTexts["1 coché"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            // Referme le menu sans toucher la liste : un toucher sur la liste cocherait une rangée.
+            // Pas sur « 1 coché » : le menu, ouvert vers le haut, le couvre (essai iPhone : le toucher ouvrait « Ranger dans
+            // une catégorie »). En haut de la fenêtre, sous la barre d'état, rien ne répond : le toucher ne fait que refermer.
+            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).tap()
             Thread.sleep(forTimeInterval: 0.6)
             try constater("le menu se referme, la sélection reste") { self.present("1 coché") && self.visible("Ranger dans une catégorie") == nil }
         }
@@ -720,7 +722,12 @@ final class EssaisTests: XCTestCase {
         try toucher("Aides et protocoles")
         try toucher("Protocoles", exact: true)
         try constater("le filtre s'applique") { !acrListee() }
-        try toucher("Retirer les filtres")
+        // « Retirer les filtres » n'existe que sur une liste vide ; des protocoles laissés par d'autres essais la
+        // remplissent (essai iPhone). La puce elle-même rend les deux types.
+        if let r = visible("Retirer les filtres", exact: true) { r.tap() } else {
+            try toucher("Protocoles", exact: true)
+            try entree("Aides et protocoles")
+        }
         try constater("tout est revenu") { self.present(Aide.acr) }
         // Les puces défilent de côté : « Catégorie » est la dernière.
         let type = try commande("Aides et protocoles")
@@ -968,7 +975,10 @@ final class EssaisTests: XCTestCase {
             try constater("dépliée, elle dit les deux") { self.present(noms[0]) }
             try toucher("Replier", exact: true)
         }
-        try toucher(noms[1])
+        // La rangée de la carte, pas la tuile « Récents » qui porte le même nom (essai iPhone).
+        let ligne = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'repriseLigne' AND label CONTAINS %@", noms[1])).firstMatch
+        guard ligne.waitForExistence(timeout: 5) else { throw echec("la rangée « Reprendre » de « \(noms[1]) » manque") }
+        ligne.tap()
         try constater("le protocole revient à la ligne lue") { self.present("Vous étiez ici") && !self.present("Paragraphe 1 du") }
         try toucher("Revenir au début")
         try constater("au début") { self.present("Paragraphe 1 du") }
@@ -1177,19 +1187,20 @@ final class EssaisTests: XCTestCase {
         for regle in ["Un seul suffit", "Au moins … parmi les critères", "Selon la tranche", "Score", "Tous"] {
             let avant = regleDuGroupe()
             guard let r = avant else { throw echec("le groupe ne dit pas sa règle") }
-            // Un autre groupe porte peut-être déjà cette règle : l'entrée du menu est celle qui paraît après le toucher.
-            let deja = self.app.buttons.matching(self.contient(regle)).allElementsBoundByIndex.map(\.frame)
+            // Un autre groupe porte peut-être déjà cette règle (essai iPhone : son bouton était touché) : l'entrée du menu
+            // a le nom exact de la règle et n'est le bouton d'aucun groupe (`regleGroupe`).
             r.tap()
             let fin = Date.now.addingTimeInterval(6)
             var choix: XCUIElement?
             repeat {
                 Thread.sleep(forTimeInterval: 0.4)
-                choix = self.app.buttons.matching(self.contient(regle)).allElementsBoundByIndex.last { b in b.exists && !b.frame.isEmpty && !deja.contains(b.frame) }
+                choix = self.app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != 'regleGroupe'", regle))
+                    .allElementsBoundByIndex.last { b in b.exists && !b.frame.isEmpty && b.isHittable }
             } while choix == nil && Date.now < fin
             guard let choix else { throw echec("la règle « \(regle) » n'est pas au menu") }
             choix.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             Thread.sleep(forTimeInterval: 1)
-            try constater("la règle « \(regle) » se lit") { self.regleDuGroupe()?.label != nil && self.present(String(regle.prefix(5))) }
+            try constater("la règle « \(regle) » se lit") { self.regleDuGroupe()?.label.hasPrefix(String(regle.prefix(5))) ?? false }
         }
         // Un critère, pas le titre d'un groupe : seul le critère se déplace par ce menu.
         let critere = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND value CONTAINS 'Hypotension'",
@@ -1679,8 +1690,8 @@ final class EssaisTests: XCTestCase {
 
     /// La règle d'un groupe de critères, dite par sa puce.
     private func regleDuGroupe() -> XCUIElement? {
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tous' OR label BEGINSWITH 'Un seul' OR label BEGINSWITH 'Au moins' OR label BEGINSWITH 'Selon' OR label BEGINSWITH 'Score'"))
-            .allElementsBoundByIndex.first { $0.exists && $0.isHittable }
+        // Le groupe qu'on vient d'ajouter : le dernier de la section.
+        app.buttons.matching(identifier: "regleGroupe").allElementsBoundByIndex.last { $0.exists && $0.isHittable }
     }
 
     /// Le bouton de retour : par son nom, sinon « Précédent » (iPad), sinon le premier de la barre.

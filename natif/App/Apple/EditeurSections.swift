@@ -296,6 +296,7 @@ struct TeteGroupe: View {
                         .overlay(Capsule().strokeBorder(Color.Contrat.ctlLine, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("regleGroupe")   // l'essai distingue le bouton d'un groupe des entrées de son menu
                 if case .auMoins(let n) = regle {
                     Stepper("Au moins \(n)", value: Binding(get: { n }, set: { poser(.auMoins(Swift.max(1, Swift.min(20, $0)))) }), in: 1...20)
                         .labelsHidden()

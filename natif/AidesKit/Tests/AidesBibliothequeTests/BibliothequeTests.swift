@@ -295,6 +295,27 @@ struct EditeurAideTests {
         #expect(e.brouillon.item(premier)?.faire == "Appeler le renfort")
     }
 
+    /// Essai iPhone : « Posne voie ». La frappe rapide arrive groupée, la ligne neuve naît avec « Pos » ; l'ancien champ
+    /// verse encore « Poser u », le champ neuf resté sur « Pos » écrit « Posn » : rien ne doit se perdre.
+    @Test func laLigneNeuveNeeAvecDuTexteNePerdRien() {
+        let b = biblio()
+        let e = EditeurAide(Aide.vierge(), bibliotheque: b)
+        var bloc = ""
+        e.modifier(nil) { bloc = $0.ajouterBloc() }
+        let premier = e.brouillon.blocs.first { $0.id == bloc }!.items!.first!
+        let creer: (inout Aide, [String]) -> String? = { a, l in a.ajouterEtape(bloc, 1, l[0]) }
+        var t = Date()
+        func pas() -> Date { t = t.addingTimeInterval(0.05); return t }
+        e.ecrireLigne(premier, "Appeler le renfort", cle: "e", t: pas(), creer: creer)
+        let n = e.ecrireLigne(premier, "Appeler le renfort\nPos", cle: "e", t: pas(), creer: creer)!
+        e.ecrireLigne(premier, "Appeler le renfort\nPoser u", cle: "e", t: pas(), creer: creer)
+        for s in ["Posn", "Posne", "Posne ", "Posne v", "Posne vo", "Posne voi", "Posne voie"] {
+            e.ecrireLigne(n, s, cle: "e", t: pas(), creer: creer)
+        }
+        #expect(e.brouillon.item(n)?.faire == "Poser une voie")
+        #expect(e.brouillon.item(premier)?.faire == "Appeler le renfort")
+    }
+
     /// Hors d'un retard, un champ neuf s'écrit et s'efface comme les autres.
     @Test func leChampNeufSansRetard() {
         let b = biblio()

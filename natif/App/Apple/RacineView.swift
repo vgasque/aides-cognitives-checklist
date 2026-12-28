@@ -150,8 +150,14 @@ struct BandeAlarmes: View {
                     } label: {
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(sonne.map { $0.mot + (l.echus.count > 1 ? " · \(l.echus.count - 1) autre\(l.echus.count > 2 ? "s" : "")" : "") } ?? "Session en cours")
-                                    .font(.ui(Mesure.tItem, .heavy, relativeTo: .headline)).lineLimit(1)
+                                // LA BANDE NE CHANGE PAS DE HAUTEUR À L'ÉCHÉANCE (essai iPhone : elle perdait 2,5 pt et la page
+                                // sautait). « △ » vient d'une police de repli à d'autres métriques : la ligne garde la hauteur
+                                // de la plus haute des deux formes, posée à vide dessous.
+                                ZStack(alignment: .leading) {
+                                    Text("△ Session en cours").hidden().accessibilityHidden(true)
+                                    Text(sonne.map { $0.mot + (l.echus.count > 1 ? " · \(l.echus.count - 1) autre\(l.echus.count > 2 ? "s" : "")" : "") } ?? "Session en cours")
+                                }
+                                .font(.ui(Mesure.tItem, .heavy, relativeTo: .headline)).lineLimit(1)
                                 Text(a.titre).font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).lineLimit(1)
                             }
                             Spacer(minLength: 8)
