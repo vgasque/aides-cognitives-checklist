@@ -248,23 +248,45 @@ struct BibliothequeView: View {
     }
 
     /// La barre de sélection, en bas (A540, A619) : Ranger, Collection, le compte, Supprimer.
+    @ViewBuilder private func menuRanger(_ ids: [String]) -> some View {
+        ForEach(bibliotheque.catalogue.categories) { c in Button(c.nom) { bibliotheque.ranger(ids, dans: c.id); selection = [] } }
+        Divider()
+        Button("Sans catégorie") { bibliotheque.ranger(ids, dans: ""); selection = [] }
+    }
+
+    @ViewBuilder private func menuCollection(_ ids: [String]) -> some View {
+        ForEach(bibliotheque.collections) { c in Button(c.nom) { bibliotheque.basculer(ids, dans: c.id); selection = [] } }
+        Divider()
+        Button("Nouvelle collection…", systemImage: "plus") { nouvelleCollection = true }
+    }
+
+    /// `selBarHtml` : le compte est le SEUL élément élastique de la ligne, aucun libellé ne se coupe. Quand les actes ne
+    /// tiennent pas en entier (iPhone, grand texte), ils passent tous derrière « Actions ▾ », comme la PWA sous 360 px (A476, A599).
     private var barreSelection: some View {
         let ids = Array(selection)
-        return HStack(spacing: 10) {
-            Menu {
-                ForEach(bibliotheque.catalogue.categories) { c in Button(c.nom) { bibliotheque.ranger(ids, dans: c.id); selection = [] } }
-                Divider()
-                Button("Sans catégorie") { bibliotheque.ranger(ids, dans: ""); selection = [] }
-            } label: { Text("Ranger").modifier(Puce(on: false)) }
-            Menu {
-                ForEach(bibliotheque.collections) { c in Button(c.nom) { bibliotheque.basculer(ids, dans: c.id); selection = [] } }
-                Divider()
-                Button("Nouvelle collection…", systemImage: "plus") { nouvelleCollection = true }
-            } label: { Text("Collection").modifier(Puce(on: false)) }
-            Spacer(minLength: 4)
-            Text("\(ids.count) sélectionné\(ids.count > 1 ? "s" : "")").font(.ui(Mesure.tMeta, .medium)).monospacedDigit()
-                .foregroundStyle(Color.Contrat.ink2)
-            Button("Supprimer", role: .destructive) { aSupprimer = true }.buttonStyle(.pwaContour)
+        let compte = Text("\(ids.count) coché\(ids.count > 1 ? "s" : "")").font(.ui(Mesure.tMeta, .medium)).monospacedDigit()
+            .foregroundStyle(Color.Contrat.ink2).lineLimit(1)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                Menu { menuRanger(ids) } label: { Text("Ranger").fixedSize().modifier(Puce(on: false)) }
+                Menu { menuCollection(ids) } label: { Text("Collection").fixedSize().modifier(Puce(on: false)) }
+                Spacer(minLength: 4)
+                compte
+                Button(role: .destructive) { aSupprimer = true } label: { Text("Supprimer").fixedSize() }
+                    .buttonStyle(.pwaContour)
+            }
+            HStack(spacing: 10) {
+                compte.frame(maxWidth: .infinity, alignment: .leading)
+                Menu {
+                    Menu("Ranger dans une catégorie") { menuRanger(ids) }
+                    Menu("Ajouter à une collection") { menuCollection(ids) }
+                    Divider()
+                    Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
+                } label: {
+                    HStack(spacing: 4) { Text("Actions"); Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold)) }
+                        .fixedSize().modifier(Puce(on: false))
+                }
+            }
         }
         .disabled(ids.isEmpty)
         .padding(.horizontal, 18).padding(.vertical, 10)
