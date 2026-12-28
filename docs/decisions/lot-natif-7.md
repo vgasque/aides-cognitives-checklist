@@ -17,7 +17,7 @@
 3. **L'espace de l'app native est celui de la PWA sans compte** (`spaceTag('')`) jusqu'au compte (lot 8) : un fichier
    venu d'ailleurs reçoit des identifiants neufs (J191) ; un fichier du même espace garde les siens, et le doublon se
    dit (A709).
-4. **Export.** « Exporter… » dans le menu ⋯ d'une aide (A964) et d'un protocole (A1120), dans la barre de sélection des Bibliothèques (A392, les aides cochées) et « Exporter mes données » dans Moi › Données (A990). Dès
+4. **Export.** « Exporter… » dans le menu ⋯ d'une aide (A964) et d'un protocole (A1120), dans la barre de sélection des Bibliothèques (A392, les éléments cochés) et « Exporter mes données » dans Moi › Données (A990). Dès
    qu'il y a une image ou un document, la question « Avec · Sans les fichiers joints » compte ce qu'il y a (A751) ;
    « Sans » allège vraiment (images, documents, vidéos, et dans le texte les lignes d'image ou de vidéo et les liens vers
    un PDF — `texteLeger`, comparé à la PWA). Le fichier part par le panneau d'enregistrement du système ; il est nommé au jour LOCAL
