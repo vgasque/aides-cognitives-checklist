@@ -864,10 +864,19 @@ final class EssaisTests: XCTestCase {
         pas.buttons.element(boundBy: 1).tap()
         try constater("le seuil change, et la phrase le dit") { self.app.staticTexts.matching(condition).firstMatch.label != dit }
 
-        let seuils = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Si '"))
         try toucher("Ajouter un jalon")
-        try ecrire("Texte du jalon", "Essai jalon")
-        try constater("le jalon ajouté se lit en entier") { seuils.allElementsBoundByIndex.contains { $0.label.contains("Essai jalon") } }
+        // Le champ VIDE, celui du jalon ajouté : le premier jalon porte le même nom de champ, et un essai qui
+        // écrivait dedans réussissait sans rien prouver.
+        let vides = app.descendants(matching: .any).matching(NSPredicate(
+            format: "elementType IN %@ AND label == 'Texte du jalon' AND (value == nil OR value == '' OR value BEGINSWITH 'ex. ')",
+            [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue]))
+        for _ in 0..<5 where !vides.allElementsBoundByIndex.contains(where: \.isHittable) { app.swipeUp() }
+        guard let vide = vides.allElementsBoundByIndex.last(where: \.isHittable) else { throw echec("le jalon ajouté n'a pas de champ vide") }
+        vide.tap()
+        vide.typeText("Essai jalon")
+        // Un jalon neuf compte les passages : « À partir du », jamais « Si ».
+        let phrase = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'À partir du' AND label ENDSWITH 'Essai jalon'"))
+        try constater("le jalon ajouté se lit en entier") { phrase.firstMatch.exists }
         let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         image.name = "editeur-jalons"; image.lifetime = .keepAlways
         add(image)
