@@ -1,0 +1,1199 @@
+{
+ "plis": [
+  {
+   "ev": [
+    {
+     "kind": "session_start",
+     "payload": {
+      "t": 1766916000000,
+      "exo": true,
+      "id": "s-abc"
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "nav",
+     "payload": {
+      "nav": [
+       "b1"
+      ],
+      "navSeq": [
+       1
+      ]
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "check",
+     "payload": {
+      "k": "1:b1:0"
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "check",
+     "payload": {
+      "k": "1:b1:1"
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "uncheck",
+     "payload": {
+      "k": "1:b1:0"
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "counter",
+     "payload": {
+      "id": "c1",
+      "v": 3
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "timer_arm",
+     "payload": {
+      "id": "t1",
+      "running": true,
+      "elapsedMs": 0,
+      "cycles": 0,
+      "anchor": 1766916001000
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "timer_stop",
+     "payload": {
+      "id": "t1",
+      "running": false,
+      "elapsedMs": 42000,
+      "cycles": 1,
+      "anchor": 1766916001000
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:43.000Z"
+    },
+    {
+     "kind": "mark",
+     "payload": {
+      "id": "e1",
+      "t": 1766916010000,
+      "ref": {
+       "type": "counter",
+       "id": "c1",
+       "v": 3
+      }
+     },
+     "actor": "p1",
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "mark",
+     "payload": {
+      "id": "e2",
+      "t": 1766916020000,
+      "ref": {
+       "type": "step",
+       "b": "b1",
+       "i": 1
+      }
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "mark",
+     "payload": {
+      "id": "e3",
+      "t": 1766916030000,
+      "ref": null
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "mark_void",
+     "payload": {
+      "id": "e3",
+      "on": true,
+      "t": 1766916031000
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "mark",
+     "payload": {
+      "id": "e1",
+      "t": 1766916011000,
+      "ref": {
+       "type": "core",
+       "k": "renfort"
+      }
+     },
+     "actor": "p2",
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "nav",
+     "payload": {
+      "nav": [
+       "b1",
+       "b2",
+       "x1"
+      ],
+      "navSeq": [
+       1,
+       2,
+       3
+      ],
+      "cxb": {
+       "3": {
+        "id": "b2",
+        "t": 5
+       },
+       "9": {
+        "id": "b1",
+        "t": 1
+       }
+      }
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "flow_end",
+     "payload": {
+      "on": true
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "verify",
+     "payload": {
+      "k": "1:b1:1",
+      "t": 1766916040000
+     },
+     "actor": "p1",
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "gap",
+     "payload": {
+      "k": "2:b2:0",
+      "t": 1766916050000
+     },
+     "actor": "p2",
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "offline_mark",
+     "payload": {
+      "t": 1766916060000,
+      "ref": {
+       "type": "timer",
+       "id": "t1",
+       "h": 1
+      }
+     },
+     "actor": "p3",
+     "ts": "2026-12-28T10:00:00.000Z"
+    }
+   ],
+   "pli": {
+    "checked": {
+     "1:b1:1": true
+    },
+    "verified": {
+     "1:b1:1": {
+      "a": "p1",
+      "t": 1766916040000
+     }
+    },
+    "vgaps": {
+     "2:b2:0": {
+      "a": "p2",
+      "t": 1766916050000
+     }
+    },
+    "counters": {
+     "c1": 3
+    },
+    "timers": {
+     "t1": {
+      "running": false,
+      "elapsedMs": 42000,
+      "cycles": 1,
+      "anchor": 1766916001000,
+      "stoppedAt": 1798452043000
+     }
+    },
+    "nav": [
+     "b1",
+     "b2",
+     "x1"
+    ],
+    "navSeq": [
+     1,
+     2,
+     3
+    ],
+    "cxb": {
+     "3": {
+      "id": "b2",
+      "t": 5
+     }
+    },
+    "events": [
+     {
+      "id": "e1",
+      "t": 1766916011000,
+      "ref": {
+       "type": "core",
+       "k": "renfort"
+      },
+      "a": "p2"
+     },
+     {
+      "id": "e2",
+      "t": 1766916020000,
+      "ref": {
+       "type": "step",
+       "b": "b1",
+       "i": 1
+      },
+      "a": null
+     },
+     {
+      "id": "e3",
+      "t": 1766916030000,
+      "ref": null,
+      "a": null,
+      "voidAt": 1766916031000
+     }
+    ],
+    "flowEnded": true,
+    "annex": [
+     {
+      "t": 1766916060000,
+      "ref": {
+       "type": "timer",
+       "id": "t1",
+       "h": 1
+      },
+      "a": "p3"
+     }
+    ],
+    "startedAt": 1766916000000,
+    "exercise": true,
+    "sessId": "s-abc"
+   }
+  },
+  {
+   "ev": [
+    {
+     "kind": "check",
+     "payload": {
+      "k": "b1:0"
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "check",
+     "payload": {
+      "k": "1:b 1:0"
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "check",
+     "payload": {
+      "k": "1:b1:00000"
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "check",
+     "payload": {
+      "k": "2:b2:3"
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "nav",
+     "payload": {
+      "nav": [
+       "b1",
+       "b2"
+      ],
+      "navSeq": [
+       1
+      ]
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "nav",
+     "payload": {
+      "nav": [],
+      "navSeq": []
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "nav",
+     "payload": {
+      "nav": [
+       "b1",
+       "b2"
+      ],
+      "navSeq": [
+       1,
+       -4
+      ]
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "mark",
+     "payload": {
+      "id": "e1",
+      "t": "x",
+      "ref": {
+       "type": "step",
+       "b": "b1",
+       "i": 12000
+      }
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "mark",
+     "payload": {
+      "id": "e2",
+      "t": 5,
+      "ref": {
+       "type": "poso",
+       "i": 2
+      }
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "mark",
+     "payload": {
+      "id": "e3",
+      "t": 6,
+      "ref": {
+       "type": "core",
+       "k": "inconnu"
+      }
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "mark",
+     "payload": {
+      "id": "e4",
+      "t": 7,
+      "ref": {
+       "type": "tag",
+       "k": "t-x"
+      }
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "mark",
+     "payload": {
+      "id": "e5",
+      "t": 8,
+      "ref": {
+       "type": "timer",
+       "id": "t1",
+       "h": 3
+      }
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "mark",
+     "payload": {
+      "id": "e6",
+      "t": 9,
+      "ref": {
+       "type": "counter",
+       "id": "c1",
+       "v": -2.6
+      }
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "mark",
+     "payload": {
+      "id": "e7",
+      "t": 10,
+      "ref": {
+       "type": "bizarre"
+      }
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "mark_void",
+     "payload": {
+      "id": "e9",
+      "on": true,
+      "t": 1
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "mark_void",
+     "payload": {
+      "id": "e2",
+      "on": true
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "counter",
+     "payload": {
+      "id": "c2",
+      "v": "7"
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "counter",
+     "payload": {
+      "v": 1
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "verify",
+     "payload": {
+      "k": "2:b2:3"
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "check",
+     "payload": {
+      "k": "2:b2:3"
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "session_start",
+     "payload": {
+      "t": 0
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "inconnu",
+     "payload": {
+      "k": "1:b1:0"
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    },
+    {
+     "kind": "timer_reset",
+     "payload": {
+      "id": "t2",
+      "running": false
+     },
+     "actor": null,
+     "ts": "2026-12-28T10:00:00.000Z"
+    }
+   ],
+   "pli": {
+    "checked": {
+     "2:b2:3": true
+    },
+    "verified": {
+     "2:b2:3": {
+      "a": null,
+      "t": 1798452000000
+     }
+    },
+    "vgaps": {},
+    "counters": {
+     "c2": 7
+    },
+    "timers": {
+     "t2": {
+      "running": false,
+      "elapsedMs": 0,
+      "cycles": 0,
+      "anchor": 0,
+      "stoppedAt": 1798452000000
+     }
+    },
+    "nav": [
+     "b1",
+     "b2"
+    ],
+    "navSeq": [
+     1,
+     1
+    ],
+    "cxb": {},
+    "events": [
+     {
+      "id": "e1",
+      "t": 1798452000000,
+      "ref": null,
+      "a": null
+     },
+     {
+      "id": "e2",
+      "t": 5,
+      "ref": {
+       "type": "poso",
+       "i": 2
+      },
+      "a": null,
+      "voidAt": 1798452000000
+     },
+     {
+      "id": "e3",
+      "t": 6,
+      "ref": null,
+      "a": null
+     },
+     {
+      "id": "e4",
+      "t": 7,
+      "ref": {
+       "type": "tag",
+       "k": "t-x"
+      },
+      "a": null
+     },
+     {
+      "id": "e5",
+      "t": 8,
+      "ref": {
+       "type": "timer",
+       "id": "t1"
+      },
+      "a": null
+     },
+     {
+      "id": "e6",
+      "t": 9,
+      "ref": {
+       "type": "counter",
+       "id": "c1",
+       "v": 0
+      },
+      "a": null
+     },
+     {
+      "id": "e7",
+      "t": 10,
+      "ref": null,
+      "a": null
+     }
+    ],
+    "flowEnded": false,
+    "annex": [],
+    "startedAt": 0,
+    "exercise": false
+   }
+  }
+ ],
+ "diffs": [
+  {
+   "a": null,
+   "b": {
+    "checked": {
+     "1:b1:0": true
+    },
+    "verified": {},
+    "vgaps": {},
+    "counters": {
+     "c1": 1
+    },
+    "timers": {
+     "t1": {
+      "running": true,
+      "elapsedMs": 0,
+      "cycles": 0,
+      "anchor": 100,
+      "stoppedAt": 0
+     }
+    },
+    "events": [
+     {
+      "id": "e1",
+      "t": 5,
+      "ref": {
+       "type": "counter",
+       "id": "c1",
+       "v": 1
+      },
+      "voidAt": null
+     }
+    ],
+    "nav": [
+     "b1"
+    ],
+    "navSeq": [
+     1
+    ],
+    "flowEnded": false,
+    "cxb": {},
+    "exercise": true,
+    "startedAt": 99
+   },
+   "out": [
+    {
+     "kind": "check",
+     "payload": {
+      "k": "1:b1:0"
+     }
+    },
+    {
+     "kind": "counter",
+     "payload": {
+      "id": "c1",
+      "v": 1
+     }
+    },
+    {
+     "kind": "timer_arm",
+     "payload": {
+      "id": "t1",
+      "running": true,
+      "elapsedMs": 0,
+      "cycles": 0,
+      "anchor": 100
+     }
+    },
+    {
+     "kind": "mark",
+     "payload": {
+      "id": "e1",
+      "t": 5,
+      "ref": {
+       "type": "counter",
+       "id": "c1",
+       "v": 1
+      }
+     }
+    },
+    {
+     "kind": "nav",
+     "payload": {
+      "nav": [
+       "b1"
+      ],
+      "navSeq": [
+       1
+      ],
+      "cxb": {}
+     }
+    },
+    {
+     "kind": "session_start",
+     "payload": {
+      "t": 99,
+      "exo": true
+     }
+    }
+   ]
+  },
+  {
+   "a": {
+    "checked": {
+     "1:b1:0": true,
+     "1:b1:1": true
+    },
+    "verified": {
+     "1:b1:0": {
+      "a": null,
+      "t": 4
+     }
+    },
+    "vgaps": {},
+    "counters": {
+     "c1": 1
+    },
+    "timers": {
+     "t1": {
+      "running": true,
+      "elapsedMs": 0,
+      "cycles": 0,
+      "anchor": 100,
+      "stoppedAt": 0
+     }
+    },
+    "events": [
+     {
+      "id": "e1",
+      "t": 5,
+      "ref": null,
+      "voidAt": null
+     },
+     {
+      "id": "e2",
+      "t": 6,
+      "ref": null,
+      "voidAt": null
+     }
+    ],
+    "nav": [
+     "b1"
+    ],
+    "navSeq": [
+     1
+    ],
+    "flowEnded": false,
+    "cxb": {},
+    "exercise": false,
+    "startedAt": 99
+   },
+   "b": {
+    "checked": {
+     "1:b1:1": true,
+     "2:b2:0": true
+    },
+    "verified": {
+     "1:b1:0": {
+      "a": null,
+      "t": 8
+     }
+    },
+    "vgaps": {
+     "1:b1:1": {
+      "a": null,
+      "t": 9
+     }
+    },
+    "counters": {
+     "c1": 2
+    },
+    "timers": {
+     "t1": {
+      "running": false,
+      "elapsedMs": 900,
+      "cycles": 1,
+      "anchor": 100,
+      "stoppedAt": 1000
+     }
+    },
+    "events": [
+     {
+      "id": "e1",
+      "t": 5,
+      "ref": {
+       "type": "core",
+       "k": "bilan"
+      },
+      "voidAt": null
+     },
+     {
+      "id": "e2",
+      "t": 6,
+      "ref": null,
+      "voidAt": 7
+     },
+     {
+      "id": "e3",
+      "t": 11,
+      "ref": null,
+      "voidAt": 12
+     }
+    ],
+    "nav": [
+     "b1",
+     "b2"
+    ],
+    "navSeq": [
+     1,
+     2
+    ],
+    "flowEnded": true,
+    "cxb": {
+     "2": {
+      "id": "b1",
+      "t": 3
+     }
+    },
+    "exercise": false,
+    "startedAt": 99
+   },
+   "out": [
+    {
+     "kind": "check",
+     "payload": {
+      "k": "2:b2:0"
+     }
+    },
+    {
+     "kind": "uncheck",
+     "payload": {
+      "k": "1:b1:0"
+     }
+    },
+    {
+     "kind": "verify",
+     "payload": {
+      "k": "1:b1:0",
+      "t": 8
+     }
+    },
+    {
+     "kind": "gap",
+     "payload": {
+      "k": "1:b1:1",
+      "t": 9
+     }
+    },
+    {
+     "kind": "counter",
+     "payload": {
+      "id": "c1",
+      "v": 2
+     }
+    },
+    {
+     "kind": "timer_stop",
+     "payload": {
+      "id": "t1",
+      "running": false,
+      "elapsedMs": 900,
+      "cycles": 1,
+      "anchor": 100
+     }
+    },
+    {
+     "kind": "mark",
+     "payload": {
+      "id": "e1",
+      "t": 5,
+      "ref": {
+       "type": "core",
+       "k": "bilan"
+      }
+     }
+    },
+    {
+     "kind": "mark_void",
+     "payload": {
+      "id": "e2",
+      "on": true,
+      "t": 7
+     }
+    },
+    {
+     "kind": "mark",
+     "payload": {
+      "id": "e3",
+      "t": 11,
+      "ref": null
+     }
+    },
+    {
+     "kind": "mark_void",
+     "payload": {
+      "id": "e3",
+      "on": true,
+      "t": 12
+     }
+    },
+    {
+     "kind": "nav",
+     "payload": {
+      "nav": [
+       "b1",
+       "b2"
+      ],
+      "navSeq": [
+       1,
+       2
+      ],
+      "cxb": {
+       "2": {
+        "id": "b1",
+        "t": 3
+       }
+      }
+     }
+    },
+    {
+     "kind": "flow_end",
+     "payload": {
+      "on": true
+     }
+    }
+   ]
+  },
+  {
+   "a": {
+    "checked": {},
+    "verified": {},
+    "vgaps": {},
+    "counters": {},
+    "timers": {},
+    "events": [
+     {
+      "id": "e1",
+      "t": 5,
+      "ref": null,
+      "voidAt": 7
+     }
+    ],
+    "nav": [
+     "b1"
+    ],
+    "navSeq": [
+     1
+    ],
+    "flowEnded": true,
+    "cxb": {},
+    "exercise": false,
+    "startedAt": 0
+   },
+   "b": {
+    "checked": {},
+    "verified": {},
+    "vgaps": {},
+    "counters": {},
+    "timers": {},
+    "events": [
+     {
+      "id": "e1",
+      "t": 5,
+      "ref": null,
+      "voidAt": null
+     }
+    ],
+    "nav": [
+     "b1"
+    ],
+    "navSeq": [
+     1
+    ],
+    "flowEnded": false,
+    "cxb": {},
+    "exercise": false,
+    "startedAt": 0
+   },
+   "out": [
+    {
+     "kind": "mark_void",
+     "payload": {
+      "id": "e1",
+      "on": false,
+      "t": 0
+     }
+    },
+    {
+     "kind": "flow_end",
+     "payload": {
+      "on": false
+     }
+    }
+   ]
+  }
+ ],
+ "roles": [
+  "lead",
+  "scribe",
+  "viewer",
+  "autre"
+ ],
+ "kinds": [
+  "sig",
+  "check",
+  "uncheck",
+  "verify",
+  "gap",
+  "counter",
+  "timer_arm",
+  "timer_stop",
+  "timer_reset",
+  "mark",
+  "mark_void",
+  "nav",
+  "flow_end",
+  "cx",
+  "presence",
+  "detach",
+  "offline_mark",
+  "handoff",
+  "end",
+  "session_start",
+  "inconnu"
+ ],
+ "can": [
+  [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false
+  ],
+  [
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   false,
+   false
+  ],
+  [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ]
+ ],
+ "codes": [
+  [
+   "ABCD-EFGH",
+   true
+  ],
+  [
+   "abcd efgh",
+   true
+  ],
+  [
+   "ABCDEFG",
+   false
+  ],
+  [
+   "ABCDEFGHJ",
+   false
+  ],
+  [
+   "ABCD0FGH",
+   false
+  ],
+  [
+   "I1O0ABCD",
+   false
+  ],
+  [
+   "2345-6789",
+   true
+  ],
+  [
+   "zz99zz99",
+   true
+  ],
+  [
+   "",
+   false
+  ]
+ ]
+}

@@ -43,7 +43,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     private var grace: [String: Grace]
     /// Les minuteurs de BLOC armés à l'entrée, et leur bloc (`linkArm`) : on les arrête quand on quitte leur boucle.
     private var armes: [String: String]
-    private var prochaineVisite: Int
+    var prochaineVisite: Int
     /// « Terminer l'algorithme ✓ » (`flowEnded`) : le dernier bloc est fait, la session reste ouverte pour la
     /// surveillance. Retombe dès qu'on entre dans un autre bloc.
     public internal(set) var algorithmeTermine: Bool = false
