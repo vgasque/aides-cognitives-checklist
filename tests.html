@@ -701,7 +701,14 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('instantané ancien (ni running ni stoppedAt) : repli sur savedAt', c.stoppedAt, 5000);
    ok('… et il ne s’invente pas de motif', c.stopClosed===false);
    const d=A.tmStopFrom(null,SES);
-   ok('aucun instantané : rien à dire, aucune ligne', d.stoppedAt===0&&d.stopClosed===false);}
+   ok('aucun instantané : rien à dire, aucune ligne', d.stoppedAt===0&&d.stopClosed===false);
+   /* A1549 : un minuteur déjà ÉCHU à l'enregistrement ne s'est pas arrêté à cet enregistrement — son échéance n'est
+      pas datée, la légende du geste dit « plus de 4:00 » (A1175), jamais l'heure de la sauvegarde. */
+   const e=A.tmStopFrom({elapsedMs:240000,cycles:0,running:false,stoppedAt:0},SES,240000);
+   eq('A1549 · échu à l’enregistrement : aucune heure d’arrêt inventée, la borne seule',
+     [e,A.momSince({type:'interval',seconds:240,elapsedMs:240000,running:false,cycles:0,...e},900000)],[{stoppedAt:0,stopClosed:false},{plus:240000}]);
+   eq('A1549 · en pause avant la fin, ou encore en marche : rien ne change',
+     [A.tmStopFrom({elapsedMs:1000,cycles:0,running:false,stoppedAt:3000},SES,240000).stoppedAt,A.tmStopFrom({elapsedMs:240000,cycles:0,running:true},SES,240000).stoppedAt],[3000,5000]);}
 
   group('v5.6 (planche 11c) — liveWhereText : où l’on va retomber, dit AVANT le geste');
   /* `resumeSession` restaure déjà tout ; ce qui manquait est le MOT. La ligne ne dit que ce
@@ -844,6 +851,9 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   ok('A1542 · le seuil d’un jalon se dit, sans astérisques', dit({n:4},/Bloc «\sA\s» — jalon · Chocs ≥ 4\s: FV réfractaire$/));
   ok('A1542 · un double contrôle ajouté se dit', A.diffFicheLines(f0,fS({dual:true})).added.some(l=>/réglages · Masser\s: double contrôle/.test(l)));
   eq('A1542 · l’ordre seul : aucune ligne, mais « reste » le voit', [A.diffFicheLines(f0,fS({inv:true})),A.diffReste(f0,fS({inv:true}))], [{removed:[],added:[]},true]);
+  { const pr=b=>A.migrateProtocol({id:'pD',title:'P',body:b,sources:[]}),sq=(x,y)=>A.diffSuite(pr(x),pr(y),A.flattenProtocol);
+    eq('A1551 · un protocole : deux lignes échangées, une répétition en moins se voient ; le même texte, non',
+      [sq('- Un\n- Deux','- Deux\n- Un'),sq('Rappel\n\nDose\n\nRappel','Rappel\n\nDose'),sq('- Un\n- Deux','- Un\n- Deux')],[true,true,false]); }
   ok('A1542 · flattenFiche, lue par la revue et l’IA, ne change pas', !A.flattenFiche(f0).some(l=>/→|— suite|jalon/.test(l)));
 
   group('stepTextFromKey()');
@@ -952,6 +962,43 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
       eq('A1172 : supprimé à 0 h 30, vu à 23 h -> « aujourd’hui », effacé dans 30 jours', A.trashQuand(L(7,0,30),L(7,23)), 'supprimé aujourd’hui · effacé dans 30 jours');
       eq('A1172 : avant-hier à 22 h, vu à 9 h -> « il y a 2 jours »', A.trashQuand(L(5,22),L(7,9)), 'supprimé il y a 2 jours · effacé dans 28 jours');
       eq('A1172 : écart de calendrier, passage à l’heure d’hiver compris', [A.trashJc(L(6,23),L(7,1)),A.trashJc(new Date(2026,9,24,12).getTime(),new Date(2026,9,26,12).getTime()),A.trashJc(L(7,8),L(7,9))], [1,2,0]); }
+    { /* A1544-A1546 : les brouillons gardés, les textes commencés, l'ordre de la carte. */
+      const D={id:'n1',blocks:[{title:'Prise en charge'}],items:[{do:'  Appeler  le renfort '}]};
+      const v=A.parkVieux({f:{forId:'n1',isNew:true,draft:D,ts:5},p:{forId:'__proto__',isNew:true,draft:D}});
+      eq('A1544 : l’ancien parc à deux places se convertit, un par élément', [Object.keys(v),v.n1.k,v.n1.ts], [['n1'],'f',5]);
+      eq('A1544 : la forme nouvelle ou vide n’est pas reconvertie', [A.parkVieux(null),A.parkVieux({n1:{k:'f',forId:'n1',draft:D}}),A.parkVieux({f:{k:'f',forId:'f',draft:D}})], [null,null,null]);
+      eq('A1544 : un brouillon sans titre se reconnaît à ses premiers mots', [A.broTexte('f',D),A.broTexte('f',{blocks:[{title:'Bronchospasme'}],items:[]}),A.broTexte('p',{body:'\n## **Sepsis**\n\ntexte'}),A.broTexte('f',{blocks:[{title:'Prise en charge'}],items:[{do:''}]})], ['Appeler le renfort','Bronchospasme','Sepsis','']);
+      eq('A1544 : au-delà de 90 caractères, coupé et dit', A.broTexte('p',{body:'mot '.repeat(60)}).length<=90&&/…$/.test(A.broTexte('p',{body:'mot '.repeat(60)})), true);
+      const b=A.broSan({x:'z',L:[{k:'f',id:'a',at:1},{k:'p',id:'b',at:3,an:{ln:4,y:80,z:1}},{k:'f',id:'a',at:2},{k:'q',id:'c',at:9},{k:'f',id:'constructor',at:9},null]});
+      eq('A1546 : l’ordre des brouillons — un par élément, jeu fermé', [b.x,b.L], [0,[{k:'p',id:'b',at:3,an:{ln:4,y:80}},{k:'f',id:'a',at:2}]]);
+      eq('A1546 : vingt au plus', A.broSan({L:Array.from({length:40},(_,i)=>({k:'f',id:'x'+i,at:i+1}))}).L.map(e=>e.id).slice(0,2).concat(A.broSan({L:Array.from({length:40},(_,i)=>({k:'f',id:'x'+i,at:i+1}))}).L.length), ['x39','x38',20]);
+      const S=(o)=>Object.assign({k:'s',ent:'e1',sk:'note',at:5,body:'x'},o);
+      const e=A.ebSan([S({}),S({at:9,body:'y'.repeat(3000),prio:7,due:'demain',type:'toString',lib:'__proto__'}),S({sid:'m1'}),S({sk:'autre'}),{k:'a',id:'n',att:'d',ent:'e1',v:'  ',at:3},{k:'a',id:'n2',att:'d',ent:'e1',v:'oui',at:3}]);
+      eq('A1545 : les textes commencés — un par endroit, bornés, champs illisibles remis à leur défaut', [e.map(A.ebCle),e[0].body.length,e[0].prio,e[0].due,e[0].type,e[0].lib], [['s:e1.note','s:m1','a:n2'],2000,2,'','revoir',null]);
+      eq('A1545 : pas une liste -> vide', [A.ebSan(null).length,A.ebSan({a:1}).length], [0,0]); }
+    { /* A1553 : les lectures à reprendre, d'un appareil à l'autre. */
+      const N=1.8e12,E=(id,at,o)=>({k:'p',id,at:N-at,ln:1,y:0,h:'',hi:0,pc:9,s:'z',...o}),M=(l,r)=>A.reprMerge(l,r,N),I=m=>m.v.L.map(e=>e.id+(N-e.at)).join();
+      const a={L:[E('a',10),E('b',50)],x:{}},b={L:[E('a',5),E('c',20)],x:{}},m=M(a,b);
+      eq('A1553 : chacun apporte les siennes, la plus récente gagne', [I(m),m.change,m.pousse], ['a5,c20,b50',true,true]);
+      eq('A1553 : dans l’autre sens, le même accord ; une fois d’accord, plus rien à dire', [I(M(b,a)),M(m.v,m.v).change,M(m.v,m.v).pousse,JSON.stringify(M(a,b).v)===JSON.stringify(M(b,a).v)], ['a5,c20,b50',false,false,true]);
+      eq('A1553 : retirée ici, elle ne revient pas de l’autre ; relue ensuite, elle revient', [I(M({L:[],x:{'p:a':N-8}},{L:[E('a',10)],x:{}})),I(M({L:[],x:{'p:a':N-8}},{L:[E('a',5)],x:{}}))], ['','a5']);
+      eq('A1553 : quatre au plus, et rien d’un document illisible', [M({L:[E('a',1),E('b',2),E('c',3)]},{L:[E('d',4),E('e',5)]}).v.L.length,M(a,null).change,M(a,{L:'x',x:[1]}).pousse], [4,false,true]);
+      eq('A1553 : les retraits relus — jeu fermé, sept jours', A.reprXSan({'p:a':N-1,'d:b':N-7*864e5,'x:c':N,'p:__proto__':N,'p:d':'1','p:e':N+9e9},N), {'p:a':N-1}); }
+    { /* A1552 : une séance « Apprendre » interrompue — ce qui s'écrit, ce qui se relit. */
+      const N=1.8e12,W='2026-53',e={id:'p1',title:'Sepsis',body:'# Remplissage\nCristalloïdes 30 mL/kg en 3 h\nLactate à refaire à 2 h si > 2 mmol/L\n# Pression\nNoradrénaline si PAM < 65 mmHg\nDébuter à 0,1 µg/kg/min',updatedAt:1};
+      const X=A.apprPick(A.apprExos(e),null,'g',8),S=(o)=>({v:'run',r:5,el:'p1',sg:A.apprRunSg(e),exos:X,i:1,st:null,sco:['ok'],dr:{0:'30',t:'frappe'},...o}),tour=(S0,m)=>A.apprRunIn(Object.assign(JSON.parse(JSON.stringify(A.apprRunOut(S0,W))),{at:N-1000},m),e,N,W);
+      const V=tour(S());
+      ok('A1552 : la séance revient à l’exercice en cours, les mêmes, dans le même ordre, frappe comprise', X.length>2&&V.i===1&&JSON.stringify(V.exos)===JSON.stringify(X)&&V.sco[0]==='ok'&&V.dr.t==='frappe'&&V.el==='p1');
+      ok('A1552 : un exercice du texte n’est gardé que par son identifiant', !/Cristallo|Noradr/.test(JSON.stringify(A.apprRunOut(S(),W))));
+      const it=X.findIndex(x=>x.k==='trou'),g=X[it].vals.slice();
+      eq('A1552 : une correction affichée est refaite, pas relue', tour(S({i:it,sco:X.slice(0,it).map(()=>'no'),st:{g,r:['pirate']}})).st, {g,r:g.map(()=>'ok')});
+      eq('A1552 : texte changé, élément absent, sept jours, exercice disparu, score incomplet -> plus rien à reprendre', [A.apprRunIn({...A.apprRunOut(S(),W),at:N},{...e,body:e.body+' !'},N,W),A.apprRunIn({...A.apprRunOut(S(),W),at:N},null,N,W),tour(S(),{at:N-7*864e5}),tour(S(),{X:[{k:'t',id:'zz'},{k:'t',id:'zz'}]}),tour(S(),{sco:[]}),tour(S(),{i:99}),A.apprRunIn(null,e,N,W),A.apprRunIn({X:1},e,N,W)], [null,null,null,null,null,null,null,null]);
+      const L={v:'run',r:6,el:null,sj:'Hyperkaliémie',i:0,sco:[],st:null,sem:'SMUR',ch:null,exos:[{k:'libre',id:'cas',libre:true,lieu:'SMUR',ctx:'Cas libre',q:'Un homme…',rep:['ECG douze dérivations sans attendre','Gluconate de calcium'],src:null,so:'',md:null}]};
+      const l=A.apprRunIn({...A.apprRunOut(L,W),at:N},null,N,W);
+      eq('A1552 : un cas libre revient en entier ; la semaine d’après, il n’est plus « de la semaine »', [l.exos[0].rep.length,l.sj,l.sem,A.apprRunIn({...A.apprRunOut(L,'2026-52'),at:N},null,N,W).sem], [2,'Hyperkaliémie','SMUR','']);
+      const R={acquis:['ECG douze dérivations sans attendre'],partiel:[],manques:['Gluconate de calcium','une ligne inventée'],ecarts:[],hors:[],rej:0},v=A.apprRunIn({...A.apprRunOut({...L,st:{vu:true,txt:'ECG',ia:R}},W),at:N},null,N,W).st.ia;
+      eq('A1552 : la relecture gardée est recontrôlée contre le texte', [v.acquis,v.manques], [['ECG douze dérivations sans attendre'],['Gluconate de calcium']]);
+      eq('A1552 : ce qui vaut d’être repris — commencée, écrite par une IA ; pas une séance vierge, ni un cas corrigé', [S(),S({i:0,sco:[],dr:null}),S({i:0,sco:[],dr:{0:' '}}),S({i:0,sco:[],dr:{0:'3'}}),L,{...L,st:{vu:true}}].map(A.apprRunVaut), [true,false,false,true,true,false]); }
     { /* A1539 : « Reprendre » — ce qui se garde, et comment il se dit. */
       const J=864e5,N=new Date(2026,11,27,15,0).getTime(),P=(id,at,o)=>({k:'p',id,at,ln:12,y:3.4,h:'Antibiothérapie',hi:0,pc:41.6,s:'abc',...o}),D=(id,at,o)=>({k:'d',id,at,e:'f1',p:12,n:48,...o}),ids=l=>l.map(e=>e.id).join(',');
       eq('A1539 : quatre places, les plus récentes d’abord, une par élément', ids(A.reprSan([P('a',N-5*J),D('b',N-J),P('c',N-2*J),P('b',N-3*J),P('a',N-4*J),D('z',N)],N)), 'z,b,c,b');

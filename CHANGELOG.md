@@ -1,5 +1,63 @@
 # Journal des modifications
 
+## [6.69.0] — 2026-12-28
+« Reprendre » suit votre compte. **À rejouer sur le serveur : `supabase/schema.sql`** (une seule ligne change ; sans cela, tout marche
+comme avant, chaque appareil gardant ses reprises pour lui).
+
+- **Une lecture laissée au téléphone se reprend à l'ordinateur**, à la même ligne d'un protocole ou à la même page d'un PDF.
+- **Finie ou retirée d'un côté, elle l'est partout.**
+- **La place part dès que vous quittez l'application**, sans attendre la synchronisation suivante.
+- **Ce qui part** : quel élément, à quel endroit, quand. Aucun extrait, et votre compte seul le lit (registre § 3.8 et § 3.13).
+- **Restent sur l'appareil** : les textes commencés, et la séance d'« Apprendre » avec ses réponses.
+- **Décision** : A1553 (`docs/decisions/lot-v6-69.md`).
+- **Vérifié** : 2 631 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
+
+## [6.68.0] — 2026-12-28
+Une séance d'« Apprendre » interrompue se reprend. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **L'application fermée pendant une séance ne la fait plus repartir de zéro.** « Reprendre », sur l'accueil et en tête
+  d'« Apprendre », rouvre le même exercice, avec la réponse en cours de frappe. Les questions et les cas écrits par une IA sont
+  gardés aussi : pas de nouvelle demande.
+- **« Arrêter » interrompt la séance** ; c'est la croix de la carte qui l'abandonne. Les réponses déjà jugées restent dans vos
+  résultats dans les deux cas.
+- **Une seule séance, la dernière commencée**, pendant sept jours. Si le texte de l'aide ou du protocole a changé, elle n'est plus
+  proposée : elle serait corrigée contre un texte périmé.
+- **Sur l'appareil seulement** (registre § 3.13). Rien en session, ni sur un appareil connecté temporairement.
+- **Décision** : A1552 (`docs/decisions/lot-v6-68.md`).
+- **Vérifié** : 2 623 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
+
+## [6.67.1] — 2026-12-28
+Quatre défauts trouvés par la passe d'audit du 28 décembre. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Signal avant la fin d'un minuteur** : il sonne de nouveau après une relance. Un minuteur relancé par un geste après
+  avoir déjà prévenu arrivait au bout du passage suivant sans signal.
+- **Application rouverte, minuteur déjà échu** : la Conduite dit « dernière fois il y a plus de 4:00 ». Elle comptait depuis
+  la dernière sauvegarde et annonçait un délai trop court (4 min 05 pour une dose notée 10 minutes plus tôt).
+- **Compte rendu** : la chronologie nomme un compteur ajouté pendant la session (« Relais masseur »), au lieu de
+  « Compteur n° 1 ».
+- **« Comparer » deux versions d'un protocole**, ou un fichier importé avec le vôtre, dit quand des lignes ont changé
+  d'ordre. La fenêtre annonçait « Aucune différence de contenu ».
+- **Décisions** : A1548 à A1551 (`docs/decisions/lot-v6-67-1.md`).
+- **Vérifié** : 2 619 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI avant la mise en ligne.
+
+## [6.67.0] — 2026-12-28
+Les brouillons : aucun ne se perd, et « Reprendre » montre le dernier. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Corrigé : une aide ou un protocole sans titre était effacé** dès qu'on en commençait un autre, ou qu'on modifiait un
+  élément existant. Chaque brouillon a maintenant sa place, sans limite de durée. « Créer » propose le dernier et ouvre la
+  liste des autres.
+- **Corrigé : un PDF joint à une aide sans titre** disparaissait à la relance de l'application.
+- **Une note ou une tâche de suivi commencée** est gardée quand la fenêtre se ferme, comme une réponse dans un PDF :
+  rouverte, elle dit « Note commencée à 6 h 31 · Repartir de zéro ». Seul « Annuler » l'abandonne.
+- **Sur l'accueil, « Reprendre » montre un seul brouillon**, le dernier qu'on écrivait ; « 6 autres brouillons », sur une
+  ligne, ouvre leur liste, ceux sans titre en tête. Une lecture ne le chasse pas. La croix le retire de la carte sans rien
+  supprimer.
+- **Sur l'appareil seulement** (registre § 3.13). Les textes écrits par une IA restent dans Suivi › « À traiter ».
+- **Corrigé : l'annotation d'un collègue sur un PDF ouvert** pouvait apparaître sans être annoncée, quand la synchronisation du
+  retour dans l'application l'apportait avant la relève du document.
+- **Décisions** : A1544 à A1547 (`docs/decisions/lot-v6-67.md`).
+- **Vérifié** : 2 616 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
+
 ## [6.66.2] — 2026-12-28
 Un minuteur marqué « vital » dans l'app native garde son marquage dans l'app web. Rien à rejouer sur le serveur, rien ne change à l'écran.
 
@@ -238,68 +296,3 @@ par l'IA » (A1510, `docs/decisions/lot-v6-63-1.md`). Rien à faire sur le serv
 - **L'étoile** (`sparkles`, 12 px) devant « IA » sur la rangée « Questions de votre IA », chaque cas de la semaine et
   « Un autre cas clinique ». L'étiquette reste grise.
 - **Témoin** (`audit-doctrine`) : l'étiquette porte son étoile.
-
-## [6.63.0] — 2026-12-21
-Retours sur les annotations des PDF, à l'usage sur iPhone. **Serveur à rejouer** (`supabase/schema.sql`) pour que les
-réponses à ses propres notes « pour moi » se synchronisent ; sans cela elles restent sur l'appareil.
-
-- **Changer la taille ou la couleur d'un texte pendant qu'on l'écrit** : la barre montre « A− · 14 pt · A+ » et la
-  couleur du texte en cours ; les toucher change le texte sur place, sans le terminer ni fermer le clavier. La liste des
-  tailles, ouverte pendant la frappe, rend le clavier une fois le choix fait.
-- **Se répondre à soi-même** : une note « pour moi » a son fil, comme une note de la bibliothèque ; la réponse reste pour
-  soi. Le serveur ne l'accepte que de l'auteur de la note, sur le même document.
-- **Les feuilles du bas ne font plus défiler la page** en s'ouvrant (« Poser dans la page », « Outils », les tailles, et
-  toute feuille de menu de l'application) : la rangée cochée prenait le focus avant que la feuille soit montée, et Safari
-  faisait défiler tout le contenu pour la montrer.
-- **La feuille des tailles** : douze rangées, sans champ « Filtrer… » ni pastilles grises vides.
-- **Dupliquer** une annotation (texte, forme, trait, image, tampon, note) : « Dupliquer » dans sa bulle, ⌘D au clavier.
-  La copie se pose juste en bas à droite, choisie, prête à être déplacée ; ↶ la retire.
-- **La bulle d'une annotation tient dans la page** : au téléphone elle débordait de l'écran (ses couleurs sont déjà dans
-  la barre du bas, elle ne les redit plus) ; ailleurs elle passe à la ligne au lieu de sortir.
-- **Décision** : A1509 (`docs/decisions/lot-v6-63.md`), qui amende A1497 (une note « pour moi » n'avait pas de fil).
-- **Vérifié** : 2 527 tests (Chromium), 36 garde-fous, audit complet ; simulation iPhone 390 px au toucher.
-  **Non vérifié** : WebKit (la CI le joue), un iPhone réel.
-
-## [6.62.0] — 2026-12-21
-La taille du texte d'une annotation se règle en points. Rien à rejouer sur le serveur ; rien ne casse pour un appareil
-resté sur une version antérieure.
-
-- **Douze tailles, de 8 à 48 pt**, au lieu des trois de l'épaisseur (Fin, Moyen, Épais). Le champ ajouté `pt` est
-  accompagné de l'ancien cran le plus proche : une version antérieure montre le texte à la taille la plus voisine.
-- **Au bureau**, avec l'outil Texte ou un texte sélectionné, la barre montre « A− · 14 pt · A+ » à la place des trois
-  épaisseurs ; toucher la valeur ouvre la liste entière.
-- **Au téléphone, la barre ne grandit pas** : en mode Texte, les six couleurs se replient en une pastille et
-  « A− · 24 pt · A+ » prend leur place ; toucher la pastille déplie les couleurs, choisir une couleur les replie
-  (93 px de haut dans les trois cas, mesurés). Le menu « ⋯ » ne parle plus de taille.
-- **Sur un texte déjà posé** : le changement est annulable (↶), synchronisé, et le PDF téléchargé écrit la même taille.
-  La taille des prochains textes se retient par appareil, à part de l'épaisseur des traits.
-- **Décision** : A1508 (`docs/decisions/lot-v6-62.md`), avec les formes montrées et écartées sur planche.
-- **Vérifié** : 2 522 tests (Chromium), 36 garde-fous, audit complet 40/40 ; captures à 390 et 320 px.
-  **Non vérifié** : WebKit (la CI le joue), un iPhone réel.
-
-## [6.61.1] — 2026-12-21
-Les annotations des PDF (v6.57 à v6.61) rejoignent la branche principale, avec la chasse aux bugs de la v6.56.2.
-Rien à rejouer sur le serveur ; rien ne change dans le modèle.
-
-- **Contient la v6.56.2** : Entrée sur une sélection qui va jusqu'au bout d'une étape la remplace ; un menu de choix
-  quitté au clavier se ferme.
-- **Numéros de décision** : celles de la v6.56.2, publiées sous A1487-A1488, deviennent **A1506-A1507** — A1487 à A1505
-  étaient déjà attribués aux annotations (`docs/decisions/lot-v6-56-2.md` le dit en tête).
-- **Une version de plus que la 6.61.0** pour que tout appareil qui l'avait déjà (aperçu de la branche) reçoive la
-  fusion : le service worker ne se met à jour qu'à un numéro nouveau.
-
-## [6.61.0] — 2026-12-21
-La relève du document ouvert, et une deuxième passe d'audit des annotations (A1504-A1505,
-`docs/decisions/lot-v6-61.md`). **Rien à rejouer sur le serveur.** Registre RGPD mis à jour avant le code
-(`docs/deploiement-et-conformite.md` § 3.12, « Quand ça part »).
-
-- **Les annotations d'un collègue arrivent pendant qu'on lit** : un document ouvert est relevé à l'ouverture, puis
-  toutes les 45 secondes tant que l'app est au premier plan. Ce qui arrive est dessiné à sa place, et une ligne le dit
-  (« Une nouvelle annotation sur ce document. »).
-- **Ce qu'on annote part tout seul**, quelques secondes après le dernier geste (une rafale de traits fait un seul envoi),
-  et même si l'on ferme le document juste après.
-- Pas de « direct » trait à trait : aucune connexion tenue ouverte, rien en arrière-plan.
-- **Répondre à une note pendant qu'une collègue répond** ne ferme plus le clavier et ne déplace plus le curseur.
-- **Une note supprimée par son autrice pendant qu'on y répond** : la réponse non partie est dite.
-- **Vérifié** : relève pendant un trait, trente traits rapides, réseau lent, erreur du serveur, hors ligne, rafale de
-  zooms, clavier ouvert, vingt ouvertures-fermetures ; `npm test` 2 516 verts (Chromium), audit complet.
