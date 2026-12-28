@@ -44,5 +44,12 @@ garder suffit).
 **Limites dites.** Un brouillon sans titre reste sur son appareil. Une note NEUVE posée dans un PDF s'enregistre à la fermeture du
 document (A1497), pas si l'app est tuée pendant la frappe.
 
+## A1547 — Le passage complet dit aussi ce qu'il apporte au document ouvert
+Une annotation d'un collègue se dit « Une nouvelle annotation sur ce document. » (A1504) quand la relève de 45 s l'apporte. Mais au
+retour au premier plan, c'est souvent le passage complet (`Sync._syncAnn`) qui l'apporte le premier : elle se dessinait sans un mot,
+et la relève suivante ne la trouvait plus neuve. Le passage complet la compte de la même façon (`annNeuves`), pour le seul document
+ouvert ; elle n'est dite qu'une fois. Trouvé par la CI : le croisement, au démarrage, rendait le contrôle d'A1504 rouge par
+intermittence. Témoin : section A1504 d'`audit-doctrine`, rouge avant la correction. Complète A1504.
+
 **Témoins.** `tests.html` (8 contrôles : `parkVieux`, `broTexte`, `broSan`, `ebSan`) ; `audit-doctrine`, section « A1544-A1546 »
 (41 contrôles, à 1 280 et 390 px, et à 320 px en texte 130 %).

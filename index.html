@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Ob9eY/LFcRWLdI8gKyJIRhAQTTEdEwO2eNTvQrmb/GI='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-gPGZDrAJP+3E9n+1tKnagx0bzltk6VlVs32YH7u8iq4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -52222,7 +52222,11 @@ const Sync={
         if(r.library_id&&!libs.has(r.library_id))continue;
         (par[r.att_id]=par[r.att_id]||[]).push({id:r.id,lib:r.library_id||null,owner:typeof r.owner==='string'?r.owner:'',author:r.author,del:r.deleted===true,at:Date.parse(r.updated_at)||0,data:r.data});}
       if(rows.length<500)break;}
-    for(const att of Object.keys(par))await annAppliquer(att,st=>annFusion(st,par[att])>0);
+    /* A1547 : le document OUVERT dit ce que ce passage lui apporte, comme sa relève (A1504) — au retour au premier plan,
+       c'est souvent ce passage qui arrive le premier, et l'annotation d'un collègue se posait sans un mot. */
+    for(const att of Object.keys(par)){let neuf=null;
+      await annAppliquer(att,st=>{const avant=new Set(Object.keys(st.a)),n=annFusion(st,par[att]);neuf=annNeuves(st,par[att],avant,me);return n>0;});
+      if(_pa&&_pa.id===att&&neuf&&(neuf.a||neuf.r))toast(annNeuvesTxt(neuf),5000);}
     try{localStorage.setItem(K,JSON.stringify({cu:last,libs:sig}));}catch(e){}
     const recs=await IDB.getAnnAll().catch(()=>[]);
     for(const [k,v] of recs){const att=String(k).slice(4);if(!SAFE_ID.test(att)||badKey(att)||!v||typeof v!=='object')continue;

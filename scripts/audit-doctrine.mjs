@@ -21153,9 +21153,10 @@ await sec('A1492 · annotations synchronisées : pour moi ou pour la bibliothèq
   const r1=await page.evaluate(()=>{const L=annVives(_pa.st).filter(x=>x.id!=='an-u2').sort((a,b)=>a.at-b.at);   // celle du collègue peut déjà être arrivée (synchro du démarrage)
 
     return {s:L.map(x=>x.s||'moi'),mot:document.querySelector('[data-ansc]').textContent.trim(),sc:_pa.st.sc,sales:Object.keys(_pa.st.d).length};});
+  const partis=new Set(srv.posts.map(r=>r.id)).size;   // un trait part seul 3 s après (A1504) : sous charge, le premier est déjà parti — en attente ou envoyé, aucun ne manque
   t('A1492 · éditeur d’un document de bibliothèque : « Bibliothèque ▾ » dans la barre ; ce qu’on pose va à la bibliothèque, puis « Pour moi » choisi s’y retient',
     r0.vu&&r0.mot==='Bibliothèque'&&/SAMU 31/.test(r0.titre)&&menu.length===2&&/^Pour la bibliothèque/.test(menu[0])&&/SAMU 31/.test(menu[0])&&/^Pour moi/.test(menu[1])
-    &&r1.s.join()==='lib-1,moi'&&r1.mot==='Pour moi'&&r1.sc==='m'&&r1.sales===2,JSON.stringify({r0,menu,r1}));
+    &&r1.s.join()==='lib-1,moi'&&r1.mot==='Pour moi'&&r1.sc==='m'&&r1.sales+partis===2,JSON.stringify({r0,menu,r1,partis}));
   const r2=await page.evaluate(async()=>{await Sync._syncAnn();await __acCalme(300);
     const u2=_pa.st.a['an-u2'];_pa.sel='an-u2';annOutil('sel');_pa.sel='an-u2';annBarSync();annRepaint();await __acCalme(100);
     const pop=document.querySelector('.pdf-anpop');
@@ -21577,12 +21578,22 @@ await sec('A1504 · la relève du document ouvert : demandée à l’ouverture, 
   const g0=srv.gets;
   t('A1504 · à l’ouverture, ce document seul est demandé, et la relève est armée',g0>=1&&r0.tic,JSON.stringify({g0,r0}));
   // Un collègue annote pendant qu'on lit : la relève suivante l'apporte, dessinée, et le dit.
+  await page.evaluate(()=>document.querySelectorAll('.toast').forEach(x=>x.remove()));   // AVANT la ligne : le passage du démarrage peut la dire le premier (A1547)
   srv.rows.push({id:'an-c1',att_id:'a1504',library_id:'lib-1',owner:'u2',author:'marie.durand@chu.fr',deleted:false,updated_at:new Date().toISOString(),
     data:{t:'pen',p:0,c:'bleu',w:1,at:1,ps:[[300,300,400,320]]}});
-  const r1=await page.evaluate(async()=>{document.querySelectorAll('.toast').forEach(x=>x.remove());annReleve(false);await __acCalme(600);
+  const r1=await page.evaluate(async()=>{annReleve(false);await __acCalme(600);
     return {dessine:!!document.querySelector('.pdf-ann [data-anid="an-c1"]'),mot:[...document.querySelectorAll('.toast')].map(x=>x.textContent.trim()).join('|'),n:(document.querySelector('#pdfLstB .fz-n')||{}).textContent};});
   t('A1504 · l’annotation d’un collègue arrive à la relève, dessinée, comptée, et dite « Une nouvelle annotation sur ce document. »',
     r1.dessine&&/Une nouvelle annotation sur ce document\./.test(r1.mot)&&r1.n==='1',JSON.stringify(r1));
+  /* A1547 : le passage complet peut l'apporter AVANT la relève (retour au premier plan, démarrage) — le mot est le même, dit
+     une fois. C'est ce croisement, au démarrage, qui rendait le contrôle ci-dessus rouge par intermittence. */
+  srv.rows.push({id:'an-c2',att_id:'a1504',library_id:'lib-1',owner:'u2',author:'marie.durand@chu.fr',deleted:false,updated_at:new Date().toISOString(),
+    data:{t:'pen',p:0,c:'bleu',w:1,at:2,ps:[[300,340,400,360]]}});
+  const rp=await page.evaluate(async()=>{const dit=()=>[...document.querySelectorAll('.toast')].map(x=>x.textContent.trim()).join('|');
+    document.querySelectorAll('.toast').forEach(x=>x.remove());await Sync._syncAnn();await __acCalme(600);const passage=dit();
+    document.querySelectorAll('.toast').forEach(x=>x.remove());annReleve(false);await __acCalme(600);return {passage,releve:dit(),dessine:!!document.querySelector('.pdf-ann [data-anid="an-c2"]')};});
+  t('A1547 · apportée par le passage complet, l’annotation d’un collègue se dit aussi sur le document ouvert, une seule fois',
+    rp.dessine&&rp.passage==='Une nouvelle annotation sur ce document.'&&rp.releve==='',JSON.stringify(rp));
   // La même relevée une seconde fois : rien de neuf, aucun mot.
   const r1b=await page.evaluate(async()=>{document.querySelectorAll('.toast').forEach(x=>x.remove());annReleve(false);await __acCalme(600);return document.querySelectorAll('.toast').length;});
   t('A1504 · relevée de nouveau sans changement : aucun mot',r1b===0,String(r1b));

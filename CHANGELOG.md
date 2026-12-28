@@ -13,7 +13,9 @@ Les brouillons : aucun ne se perd, et « Reprendre » montre le dernier. Rien à
   ligne, ouvre leur liste, ceux sans titre en tête. Une lecture ne le chasse pas. La croix le retire de la carte sans rien
   supprimer.
 - **Sur l'appareil seulement** (registre § 3.13). Les textes écrits par une IA restent dans Suivi › « À traiter ».
-- **Décisions** : A1544 à A1546 (`docs/decisions/lot-v6-67.md`).
+- **Corrigé : l'annotation d'un collègue sur un PDF ouvert** pouvait apparaître sans être annoncée, quand la synchronisation du
+  retour dans l'application l'apportait avant la relève du document.
+- **Décisions** : A1544 à A1547 (`docs/decisions/lot-v6-67.md`).
 - **Vérifié** : 2 616 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
 
 ## [6.66.2] — 2026-12-28
