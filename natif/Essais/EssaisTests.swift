@@ -847,7 +847,7 @@ final class EssaisTests: XCTestCase {
 
     /// Une tâche naît d'une aide, se retrouve dans « Suivi », se modifie, se coche, se rouvre, se supprime.
     func testSuivi() throws {
-        let texte = "Essai tâche", suite = " relue"
+        let texte = "Essai tâche \(Int(Date.now.timeIntervalSince1970) % 100_000)", suite = " relue"   // un nom par passage
         try ouvrirHorsSession(Aide.ana)
         try toucher("Plus d'actions")
         try entree("Ajouter une tâche…")
