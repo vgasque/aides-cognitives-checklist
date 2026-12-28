@@ -10,6 +10,7 @@ struct RangeeElement: View {
     let element: Element
     var extrait: Recherche.Extrait? = nil
     var montrerCategorie = true
+    @Environment(\.dynamicTypeSize) private var tailleTexte
 
     var body: some View {
         let c = element.commun
@@ -19,7 +20,7 @@ struct RangeeElement: View {
                     Image(systemName: "doc.text").foregroundStyle(Color.Contrat.ink2).accessibilityLabel("Protocole")
                 }
                 Text(element.titre.isEmpty ? "Sans titre" : element.titre)
-                    .font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).lineLimit(2)
+                    .font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).lineLimit(tailleTexte.isAccessibilitySize ? nil : 2)
                 if bibliotheque.estEpingle(element.id) {
                     Image(systemName: "star.fill").font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                         .accessibilityLabel("En accès direct")
@@ -28,6 +29,10 @@ struct RangeeElement: View {
             ViewThatFits(in: .horizontal) {
                 ligne(c, categorie: montrerCategorie)
                 ligne(c, categorie: false)
+                VStack(alignment: .leading, spacing: 2) {
+                    if !c.discriminant.isEmpty { Text(c.discriminant) }
+                    Etat(element: element).fixedSize()
+                }
             }
             .font(.ui(Mesure.tMeta, .medium, relativeTo: .caption))
             .foregroundStyle(Color.Contrat.ink2)
@@ -44,7 +49,7 @@ struct RangeeElement: View {
             if !c.discriminant.isEmpty { Text(c.discriminant).lineLimit(1) }
             if !c.code.isEmpty { Text(c.code).monospaced() }
             if categorie, let cat = bibliotheque.categorie(c.categorie) { PastilleCategorie(categorie: cat) }
-            Etat(element: element)
+            Etat(element: element).fixedSize()
         }
     }
 
