@@ -368,7 +368,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     }
 
     /// `blkInLoop`.
-    static func dansUneBoucle(_ id: String, aide: Aide) -> Bool {
+    public static func dansUneBoucle(_ id: String, aide: Aide) -> Bool {
         successeurs(id, aide: aide).contains { atteints(depuis: $0, aide: aide).contains(id) }
     }
 

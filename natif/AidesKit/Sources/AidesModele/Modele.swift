@@ -89,6 +89,9 @@ public struct Jalon: Sendable, Hashable {
     public var compteur: String   // `counter` ('' pour un passage)
     public var texte: String      // `text`
     public var renvoi: String     // `go` — cible d'une complication déclarée, ou ''
+    public init(mesure: Mesure = .passage, n: Int = 2, compteur: String = "", texte: String = "", renvoi: String = "") {
+        self.mesure = mesure; self.n = n; self.compteur = compteur; self.texte = texte; self.renvoi = renvoi
+    }
 }
 
 public struct Bloc: Sendable, Hashable, Identifiable {
