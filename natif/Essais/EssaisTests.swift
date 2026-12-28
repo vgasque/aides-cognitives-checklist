@@ -267,6 +267,9 @@ final class EssaisTests: XCTestCase {
         // Le premier signal vient dix secondes avant la fin des deux minutes : plus tôt, c'est l'alarme d'une AUTRE session.
         let apres = Date.now.timeIntervalSince(depart)
         if apres < 90 { throw echec("une notification est arrivée au bout de \(Int(apres)) s : elle n'est pas de ce cycle") }
+        // La session se termine ici : son cycle sonnait pendant l'essai suivant, et la bande recevait son toucher.
+        try lancer()
+        try ouvrirHorsSession(Aide.acr)
     }
 
     func testUnMinuteurEchuSAcquitte() throws {
