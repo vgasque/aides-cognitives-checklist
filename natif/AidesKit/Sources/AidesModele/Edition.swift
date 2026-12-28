@@ -637,15 +637,62 @@ extension Aide {
                 for it in self.items(du: b) { add("Bloc « \(t) »", Etape.texte(it)) }
             }
         }
+        // LA STRUCTURE AUSSI (A1541, comme A1540 pour la PWA) : une suite, une réponse, un jalon, une complication
+        // redirigés donnaient « Aucune différence de contenu » juste avant de restaurer.
+        func nom(_ id: String?) -> String {
+            guard let id, let b = blocs.first(where: { $0.id == id }) else { return "—" }
+            return b.titre.isEmpty ? (b.nature == .decision ? "Décision" : "Étapes") : b.titre
+        }
+        if let d = depart { add("Départ", nom(d)) }
+        for b in blocs {
+            let t = "Bloc « \(nom(b.id)) »"
+            if b.nature == .decision {
+                for o in b.options ?? [] { add(t + " — réponse « \(o.libelle) »", "→ " + nom(o.cible)) }
+            } else if let s = b.suivant {
+                add(t + " — suite", "→ " + nom(s) + ((b.libelleSuivant ?? "").isEmpty ? "" : " (« \(b.libelleSuivant!) »)"))
+            }
+            if let m = b.minuteur, let x = minuteurs.first(where: { $0.id == m }) { add(t + " — minuteur à l’entrée", x.libelle) }
+            for j in b.jalons {
+                let c = j.mesure == .compte ? (compteurs.first { $0.id == j.compteur }?.libelle ?? "compteur") + " ≥ \(j.n)" : "passage ≥ \(j.n)"
+                add(t + " — jalon", c + " : " + j.texte + (j.renvoi.isEmpty ? "" : " → " + nom(j.renvoi)))
+            }
+            if b.nature != .decision {
+                for it in self.items(du: b) {
+                    var r: [String] = []
+                    if it.memoire { r.append("★") }
+                    if it.doubleControle { r.append("×2") }
+                    if let l = it.lance { r.append("lance " + (minuteurs.first { $0.id == l }?.libelle ?? "?")) }
+                    if let c = it.compte { r.append("compte " + (compteurs.first { $0.id == c }?.libelle ?? "?")) }
+                    if let p = it.repetition { r.append("revient \(p)" + (it.tousLes.map { " /\($0)" } ?? "")) }
+                    if !r.isEmpty { add(t + " — réglages de « \(it.faire) »", r.joined(separator: ", ")) }
+                }
+            }
+        }
+        for x in excursions { add("Complication", x.libelle + " → " + nom(x.cible)) }
         for m in minuteurs { add("Minuteur", m.libelle + (m.nature == .cycle ? " (\(m.secondes)\u{00a0}s)" : " (chrono)")) }
         for c in compteurs { add("Compteur", c.libelle) }
         return L
     }
 
     /// `diffFicheLines` : ce que RESTAURER `ancienne` changerait par rapport à `self` — rétablirait / supprimerait.
-    public func comparer(avec ancienne: Aide) -> (retablirait: [String], supprimerait: [String]) {
+    /// `reste` : quand aucune ligne ne diffère mais que l'ordre ou un autre réglage change, la phrase qui le dit (A1541),
+    /// au lieu de « Aucune différence ».
+    public func comparer(avec ancienne: Aide) -> (retablirait: [String], supprimerait: [String], reste: String?) {
         let a = aplatie(), b = ancienne.aplatie()
         let sa = Set(a), sb = Set(b)
-        return (b.filter { !sa.contains($0) }, a.filter { !sb.contains($0) })
+        let plus = b.filter { !sa.contains($0) }, moins = a.filter { !sb.contains($0) }
+        var reste: String?
+        if plus.isEmpty && moins.isEmpty {
+            if a != b { reste = "Le contenu est le même, dans un autre ordre." }
+            else if Self.sansDates(self) != Self.sansDates(ancienne) { reste = "Le contenu est le même ; d’autres réglages diffèrent." }
+        }
+        return (plus, moins, reste)
+    }
+
+    private static func sansDates(_ x: Aide) -> Aide {
+        var y = x
+        y.commun.modifieLe = 0; y.commun.modifiePar = ""
+        y.commun.images = []; y.commun.imagesEnAttente = []
+        return y
     }
 }

@@ -38,6 +38,19 @@
    (`status='draft'`), le curseur dans son titre (A1273). L'éditeur s'ouvre en plein écran sur iPhone et iPad, en
    feuille sur Mac.
 
-**Pas encore dans ce lot** (dits, pas cachés) : les jalons de boucle d'un bloc, les images et documents d'une aide,
-« Comparer » une version, l'effacement au début d'une étape qui recolle la précédente (le champ de texte d'iOS ne
+**Pas encore dans ce lot** (dits, pas cachés) : les images et documents d'une aide, l'effacement au début d'une étape qui recolle la précédente (le champ de texte d'iOS ne
 signale pas Effacer sur un champ vide), « Régler comme… », la relecture (remarques) et « Essayer ».
+
+## A1541 — « Comparer » lit aussi la structure ; les jalons de boucle dans l'éditeur
+
+Les jalons de boucle s'écrivent dans la page d'un bloc (`EditeurBloc`, section « Jalons de boucle ») : ce qui compte
+(passages du bloc ou un compteur), le seuil, la phrase, le renvoi vers une complication ; trois au plus
+(`ajouterJalon`). L'aperçu dit « Si Chocs délivrés ≥ 3 : … » pour un compteur, « À partir du 2ᵉ passage : … » pour un
+passage — « Si à partir du 2ᵉ passage » ne se dit pas — et rend le Markdown de la phrase.
+
+« Comparer » une version (`Aide.comparer(avec:)`, port de `diffFicheLines`) ne lisait que les textes, comme la PWA
+avant A1540 : un jalon changé, une suite, une réponse ou une complication redirigées donnaient « Aucune différence de
+contenu » juste avant de restaurer. `aplatie()` ajoute désormais la structure en lignes : départ, suite et réponse →
+bloc, minuteur d'entrée, jalons, réglages d'une étape (★, ×2, lance, compte, revient), complications → bloc. Quand
+aucune ligne ne diffère mais que l'ordre ou un autre réglage change, `reste` le dit (« Le contenu est le même, dans un
+autre ordre. » / « … d'autres réglages diffèrent. »), au lieu de « Aucune différence ». Même règle que la PWA (A1540).
