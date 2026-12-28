@@ -10,7 +10,7 @@ comme avant, chaque appareil gardant ses reprises pour lui).
 - **Ce qui part** : quel élément, à quel endroit, quand. Aucun extrait, et votre compte seul le lit (registre § 3.8 et § 3.13).
 - **Restent sur l'appareil** : les textes commencés, et la séance d'« Apprendre » avec ses réponses.
 - **Décision** : A1553 (`docs/decisions/lot-v6-69.md`).
-- **Vérifié** : 2 628 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
+- **Vérifié** : 2 631 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
 
 ## [6.68.0] — 2026-12-28
 Une séance d'« Apprendre » interrompue se reprend. Rien à rejouer sur le serveur, rien ne change dans le modèle.
@@ -25,6 +25,20 @@ Une séance d'« Apprendre » interrompue se reprend. Rien à rejouer sur le ser
 - **Sur l'appareil seulement** (registre § 3.13). Rien en session, ni sur un appareil connecté temporairement.
 - **Décision** : A1552 (`docs/decisions/lot-v6-68.md`).
 - **Vérifié** : 2 623 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
+
+## [6.67.1] — 2026-12-28
+Quatre défauts trouvés par la passe d'audit du 28 décembre. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Signal avant la fin d'un minuteur** : il sonne de nouveau après une relance. Un minuteur relancé par un geste après
+  avoir déjà prévenu arrivait au bout du passage suivant sans signal.
+- **Application rouverte, minuteur déjà échu** : la Conduite dit « dernière fois il y a plus de 4:00 ». Elle comptait depuis
+  la dernière sauvegarde et annonçait un délai trop court (4 min 05 pour une dose notée 10 minutes plus tôt).
+- **Compte rendu** : la chronologie nomme un compteur ajouté pendant la session (« Relais masseur »), au lieu de
+  « Compteur n° 1 ».
+- **« Comparer » deux versions d'un protocole**, ou un fichier importé avec le vôtre, dit quand des lignes ont changé
+  d'ordre. La fenêtre annonçait « Aucune différence de contenu ».
+- **Décisions** : A1548 à A1551 (`docs/decisions/lot-v6-67-1.md`).
+- **Vérifié** : 2 619 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI avant la mise en ligne.
 
 ## [6.67.0] — 2026-12-28
 Les brouillons : aucun ne se perd, et « Reprendre » montre le dernier. Rien à rejouer sur le serveur, rien ne change dans le modèle.
@@ -282,24 +296,3 @@ par l'IA » (A1510, `docs/decisions/lot-v6-63-1.md`). Rien à faire sur le serv
 - **L'étoile** (`sparkles`, 12 px) devant « IA » sur la rangée « Questions de votre IA », chaque cas de la semaine et
   « Un autre cas clinique ». L'étiquette reste grise.
 - **Témoin** (`audit-doctrine`) : l'étiquette porte son étoile.
-
-## [6.63.0] — 2026-12-21
-Retours sur les annotations des PDF, à l'usage sur iPhone. **Serveur à rejouer** (`supabase/schema.sql`) pour que les
-réponses à ses propres notes « pour moi » se synchronisent ; sans cela elles restent sur l'appareil.
-
-- **Changer la taille ou la couleur d'un texte pendant qu'on l'écrit** : la barre montre « A− · 14 pt · A+ » et la
-  couleur du texte en cours ; les toucher change le texte sur place, sans le terminer ni fermer le clavier. La liste des
-  tailles, ouverte pendant la frappe, rend le clavier une fois le choix fait.
-- **Se répondre à soi-même** : une note « pour moi » a son fil, comme une note de la bibliothèque ; la réponse reste pour
-  soi. Le serveur ne l'accepte que de l'auteur de la note, sur le même document.
-- **Les feuilles du bas ne font plus défiler la page** en s'ouvrant (« Poser dans la page », « Outils », les tailles, et
-  toute feuille de menu de l'application) : la rangée cochée prenait le focus avant que la feuille soit montée, et Safari
-  faisait défiler tout le contenu pour la montrer.
-- **La feuille des tailles** : douze rangées, sans champ « Filtrer… » ni pastilles grises vides.
-- **Dupliquer** une annotation (texte, forme, trait, image, tampon, note) : « Dupliquer » dans sa bulle, ⌘D au clavier.
-  La copie se pose juste en bas à droite, choisie, prête à être déplacée ; ↶ la retire.
-- **La bulle d'une annotation tient dans la page** : au téléphone elle débordait de l'écran (ses couleurs sont déjà dans
-  la barre du bas, elle ne les redit plus) ; ailleurs elle passe à la ligne au lieu de sortir.
-- **Décision** : A1509 (`docs/decisions/lot-v6-63.md`), qui amende A1497 (une note « pour moi » n'avait pas de fil).
-- **Vérifié** : 2 527 tests (Chromium), 36 garde-fous, audit complet ; simulation iPhone 390 px au toucher.
-  **Non vérifié** : WebKit (la CI le joue), un iPhone réel.

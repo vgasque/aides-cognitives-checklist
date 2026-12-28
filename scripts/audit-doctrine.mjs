@@ -19230,6 +19230,38 @@ await sec('v6.21.5 · A1190 — signal d’avant et fin accordés, une sortie co
   t('A1190 · à 130 % (palier étroit), il reprend sa ligne sous le temps, à 12 px au moins du bouton, sans coupe',r.etroit.sous&&r.etroit.air>=12*1.3-1&&!r.etroit.coupe,JSON.stringify(r.etroit));
   await page.close();
 });
+
+/* v6.67.1 — quatre défauts trouvés à l'audit du 28/12/2026, mesurés par les vrais gestes. */
+await sec('v6.67.1 · A1548-A1551 — signal d’avant après une relance, minuteur échu rouvert, noms du compte rendu, protocole réordonné', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844}});let pe=0;page.on('pageerror',()=>pe++);
+  await page.goto(`http://127.0.0.1:${port}/index.html`);await amorce(page);await ouvrirFiche(page,'arr[êe]t');await demarrerSession(page);
+  const r=await page.evaluate(async()=>{const R=Runtime,f=R.fiche,o={};
+    const cc=f.counters.find(c=>c.timerId&&R.timers[c.timerId]),t=R.timers[cc.timerId],d=tmDef(R,t);d.pre=10;
+    let n=0;const b0=window.bipCourt;window.bipCourt=()=>{n++;};
+    /* Un tour de l'horloge loin de la fin, puis un à 5 s de la fin : ce que fait `tickAll` seconde après seconde. */
+    const passe=()=>{const now=Date.now();t.lastStart=now-1000;tmPreWatch(R,t,now);t.lastStart=now-(t.seconds-5)*1000;tmPreWatch(R,t,now);tmPreWatch(R,t,now);};
+    toggleTimer(t);passe();o.un=n;cnBump(cc.id,1);passe();o.deux=n;window.bipCourt=b0;
+    /* Échu depuis 6 minutes, l'app est rechargée. */
+    t.running=true;t.elapsedMs=0;t.lastStart=Date.now()-t.seconds*1000-1;tickAll();t.endAt=Date.now()-6*60000;
+    o.per=t.seconds*1000;o.vif=Math.round(momSince(t,Date.now())/1000);
+    const R2=buildRuntime(f,JSON.parse(JSON.stringify(snapshotSession(R,true))));o.rouvert=momSince(R2.timers[t.id],Date.now()+5000);
+    /* Un compteur ajouté en session, compté, puis le compte rendu. */
+    R.adhocCounters.push({id:'cRelais',label:'Relais masseur',adhoc:true});R.counters.cRelais=0;cnBump('cRelais',1);
+    await persistLive(R,true);const id=R.sessionId;endSession(R);exportSessionReport(id);await __acCalme(300);
+    const T=[...document.querySelectorAll('#reportBody table')].find(x=>/Action/.test((x.tHead||{}).textContent||''));
+    o.chrono=T?[...T.tBodies[0].rows].map(x=>x.cells[3].textContent.trim()):[];document.getElementById('reportModal').classList.remove('on');
+    /* Un protocole dont deux lignes ont été échangées : « Comparer » de Versions, puis de l'import. */
+    const P=migrateProtocol({id:'pOrdre',title:'Ordre',body:'- Adrénaline\n- Remplissage'}),V=migrateProtocol({id:'pOrdre',title:'Ordre',body:'- Remplissage\n- Adrénaline'});
+    const txt=h=>{const e=document.createElement('div');e.innerHTML=h;return e.textContent;};
+    o.vers=txt(diffFiches(P,V,flattenProtocol));o.imp=txt(impDiffHtml({kind:'Protocole',mien:P,o:V}));o.meme=txt(diffFiches(P,P,flattenProtocol));
+    return o;});
+  t('A1548 · le signal d’avant sonne une fois par passage, et de nouveau après une relance par le geste',r.un===1&&r.deux===2,JSON.stringify([r.un,r.deux]));
+  t('A1549 · un minuteur échu avant le rechargement : « plus de 4:00 », jamais l’heure de la sauvegarde',r.vif>=r.per/1000+359&&!!r.rouvert&&r.rouvert.plus===r.per,JSON.stringify([r.vif,r.rouvert,r.per]));
+  t('A1550 · la chronologie du compte rendu nomme le compteur ajouté en session',r.chrono.some(x=>/^Relais masseur/.test(x))&&!r.chrono.some(x=>/^Compteur/.test(x)),JSON.stringify(r.chrono));
+  t('A1551 · un protocole réordonné n’est pas « Aucune différence » (Versions, import) ; le même texte, si',/leur ordre ou leur nombre/.test(r.vers)&&/leur ordre ou leur nombre/.test(r.imp)&&/Aucune différence/.test(r.meme),JSON.stringify([r.vers,r.imp,r.meme]));
+  t('A1548-A1551 · aucune erreur de page',pe===0,String(pe));
+  await page.close();
+});
 /* ══ v6.21.7 · A1192 — SUPPRIMER UN MINUTEUR, UN COMPTEUR OU UN REPÈRE NE RETIRE NI NE DÉPLACE AUCUNE ÉTAPE ══════════
    Signalé par l'auteur : « lorsque j'ai supprimé un compteur ou un minuteur ça a supprimé l'étape dans le bloc ». Trois
    défauts mesurés : (1) un bloc ajouté par la porte naissait sans item — la première étape tapée n'atteignait jamais le

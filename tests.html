@@ -701,7 +701,14 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('instantané ancien (ni running ni stoppedAt) : repli sur savedAt', c.stoppedAt, 5000);
    ok('… et il ne s’invente pas de motif', c.stopClosed===false);
    const d=A.tmStopFrom(null,SES);
-   ok('aucun instantané : rien à dire, aucune ligne', d.stoppedAt===0&&d.stopClosed===false);}
+   ok('aucun instantané : rien à dire, aucune ligne', d.stoppedAt===0&&d.stopClosed===false);
+   /* A1549 : un minuteur déjà ÉCHU à l'enregistrement ne s'est pas arrêté à cet enregistrement — son échéance n'est
+      pas datée, la légende du geste dit « plus de 4:00 » (A1175), jamais l'heure de la sauvegarde. */
+   const e=A.tmStopFrom({elapsedMs:240000,cycles:0,running:false,stoppedAt:0},SES,240000);
+   eq('A1549 · échu à l’enregistrement : aucune heure d’arrêt inventée, la borne seule',
+     [e,A.momSince({type:'interval',seconds:240,elapsedMs:240000,running:false,cycles:0,...e},900000)],[{stoppedAt:0,stopClosed:false},{plus:240000}]);
+   eq('A1549 · en pause avant la fin, ou encore en marche : rien ne change',
+     [A.tmStopFrom({elapsedMs:1000,cycles:0,running:false,stoppedAt:3000},SES,240000).stoppedAt,A.tmStopFrom({elapsedMs:240000,cycles:0,running:true},SES,240000).stoppedAt],[3000,5000]);}
 
   group('v5.6 (planche 11c) — liveWhereText : où l’on va retomber, dit AVANT le geste');
   /* `resumeSession` restaure déjà tout ; ce qui manquait est le MOT. La ligne ne dit que ce
@@ -844,6 +851,9 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   ok('A1542 · le seuil d’un jalon se dit, sans astérisques', dit({n:4},/Bloc «\sA\s» — jalon · Chocs ≥ 4\s: FV réfractaire$/));
   ok('A1542 · un double contrôle ajouté se dit', A.diffFicheLines(f0,fS({dual:true})).added.some(l=>/réglages · Masser\s: double contrôle/.test(l)));
   eq('A1542 · l’ordre seul : aucune ligne, mais « reste » le voit', [A.diffFicheLines(f0,fS({inv:true})),A.diffReste(f0,fS({inv:true}))], [{removed:[],added:[]},true]);
+  { const pr=b=>A.migrateProtocol({id:'pD',title:'P',body:b,sources:[]}),sq=(x,y)=>A.diffSuite(pr(x),pr(y),A.flattenProtocol);
+    eq('A1551 · un protocole : deux lignes échangées, une répétition en moins se voient ; le même texte, non',
+      [sq('- Un\n- Deux','- Deux\n- Un'),sq('Rappel\n\nDose\n\nRappel','Rappel\n\nDose'),sq('- Un\n- Deux','- Un\n- Deux')],[true,true,false]); }
   ok('A1542 · flattenFiche, lue par la revue et l’IA, ne change pas', !A.flattenFiche(f0).some(l=>/→|— suite|jalon/.test(l)));
 
   group('stepTextFromKey()');

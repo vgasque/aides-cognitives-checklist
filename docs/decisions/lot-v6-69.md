@@ -28,3 +28,6 @@ quitter l'app dépend du temps que le système lui laisse ; sinon il part à la 
 
 **Témoins.** `tests.html` (5 contrôles : `reprMerge`, `reprXSan`) ; `audit-doctrine`, section « A1553 » (8 contrôles, deux
 navigateurs et un serveur simulé commun) ; `supabase/rls-tests.sql` 25.1 (non joué ici).
+
+**Numéros.** Écrites sous A1548 et A1549, les décisions des lots v6.68 et v6.69 ont été renumérotées A1552 et A1553 à la fusion : le lot
+v6.67.1, publié entre-temps sur `main`, avait pris A1548-A1551.
