@@ -157,6 +157,21 @@ public final class Synchronisation {
         administrateur = (try? await compte.rpc("is_app_admin")) == .bool(true)
     }
 
+    /// `inviteAnswer` (A685, A710) : Rejoindre ou Refuser. Rend le message à dire ; seul « ok » est un succès — une
+    /// invitation retirée entre-temps (`not_found`) le dit et disparaît. Rejoindre relance un passage : le contenu arrive.
+    public enum Reponse: Sendable, Equatable { case rejointe, refusee, introuvable, nonPrise, echec(String) }
+    @discardableResult
+    public func repondre(_ i: Invitation, accepter: Bool) async -> Reponse {
+        let r: JSON?
+        do { r = try await compte.rpc("answer_invitation", ["p_library": .string(i.id), "p_accept": .bool(accepter)]) }
+        catch { return .echec(ProblemeSynchro.de(error, etape: "invitation").titre) }
+        if r == .string("refused") { return .nonPrise }
+        invitations.removeAll { $0.id == i.id }
+        guard r == .string("ok") else { return .introuvable }
+        if accepter { await passer(); return .rejointe }
+        return .refusee
+    }
+
     // MARK: Tirage
 
     static func enc(_ s: String) -> String {

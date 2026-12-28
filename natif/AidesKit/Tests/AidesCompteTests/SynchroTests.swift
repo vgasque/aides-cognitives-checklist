@@ -17,6 +17,8 @@ final class FauxServeur: Transport, @unchecked Sendable {
     var jetonValide = "A1"
     var statut = "approved"
     var stockage: [String: Data] = [:]
+    var invitationsEnAttente: [String] = []
+    var rejointes: [String] = []
 
     func sous<T>(_ f: () -> T) -> T { verrou.lock(); defer { verrou.unlock() }; return f() }
 
@@ -54,6 +56,13 @@ final class FauxServeur: Transport, @unchecked Sendable {
             switch chemin.dropFirst(13) {
             case "my_status": return rep(.string(statut))
             case "is_app_admin": return rep(false)
+            case "my_invitations": return rep(.array(invitationsEnAttente.map { ["library_id": .string($0), "name": "Équipe SMUR", "role": "editor"] }))
+            case "answer_invitation":
+                let lib = corps["p_library"].chaine ?? ""
+                guard invitationsEnAttente.contains(lib) else { return rep("not_found") }
+                invitationsEnAttente.removeAll { $0 == lib }
+                if corps["p_accept"] == .bool(true) { rejointes.append(lib) }
+                return rep("ok")
             default: return rep([])
             }
         }
@@ -467,6 +476,20 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         let l = Synchro.ligne(.aide(a), proprietaire: "u1", carte: [:])
         #expect(l["data"]["images"].tableau![0]["data"].chaine != nil)
         #expect(l["data"]["blocks"].tableau![0]["image"].chaine != nil)
+    }
+
+    @Test func rejoindreOuRefuserUneInvitation() async throws {
+        let s = FauxServeur()
+        s.invitationsEnAttente = ["lib1", "lib2"]
+        let (_, sy) = try await appareil(s)
+        await sy.passer()
+        #expect(sy.invitations.map(\.id) == ["lib1", "lib2"])
+        #expect(await sy.repondre(sy.invitations[0], accepter: true) == .rejointe)
+        #expect(s.rejointes == ["lib1"])
+        let i2 = sy.invitations[0]
+        #expect(await sy.repondre(i2, accepter: false) == .refusee)
+        #expect(sy.invitations.isEmpty)
+        #expect(await sy.repondre(i2, accepter: true) == .introuvable, "retirée entre-temps : jamais un succès")
     }
 
     @Test func unComptePasEncoreValide() async throws {

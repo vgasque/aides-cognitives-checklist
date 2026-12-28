@@ -57,6 +57,8 @@ struct CompteView: View {
     @State private var occupe = false
     @State private var erreur: String?
     @State private var supprimer = false
+    @State private var aRefuser: Invitation?
+    @State private var dit: String?
 
     var body: some View {
         Form {
@@ -74,6 +76,25 @@ struct CompteView: View {
             }
         } message: {
             Text("Vos données du serveur sont effacées, ainsi que votre accès aux bibliothèques partagées. Ce qui est sur cet appareil reste.")
+        }
+        .confirmationDialog("Refuser l’invitation à « \(aRefuser?.nom ?? "cette bibliothèque") » ?",
+                            isPresented: Binding(get: { aRefuser != nil }, set: { if !$0 { aRefuser = nil } }), titleVisibility: .visible) {
+            Button("Refuser", role: .destructive) { if let i = aRefuser { repondre(i, false) } }
+        } message: {
+            Text("Vous ne recevrez rien de cette bibliothèque. Un de ses administrateurs pourra vous réinviter.")
+        }
+    }
+
+    /// `inviteAnswer` : seul « ok » est un succès ; le reste est dit sur place (aucune fenêtre, rien en session).
+    private func repondre(_ i: Invitation, _ ok: Bool) {
+        Task {
+            switch await synchro.repondre(i, accepter: ok) {
+            case .rejointe: dit = "Vous avez rejoint « \(i.nom.isEmpty ? "la bibliothèque" : i.nom) ». Son contenu arrive."
+            case .refusee: dit = nil
+            case .introuvable: dit = "△ Cette invitation n’existe plus."
+            case .nonPrise: dit = "△ Réponse non prise en compte : réessayez sur un appareil à vous."
+            case .echec(let m): dit = "△ Réponse à l’invitation impossible : " + m
+            }
         }
     }
 
@@ -172,8 +193,24 @@ struct CompteView: View {
         }
         if !synchro.invitations.isEmpty {
             Section("Invitations") {
-                ForEach(synchro.invitations) { i in LabeledContent(i.nom.isEmpty ? "Bibliothèque" : i.nom, value: i.role.mot) }
+                ForEach(synchro.invitations) { i in
+                    HStack(spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(i.nom.isEmpty ? "Bibliothèque partagée" : i.nom).font(.ui(Mesure.tItem, .semibold))
+                            Text("invitation" + (i.par.isEmpty ? "" : " de " + i.par) + " · " + i.role.mot)
+                                .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                        }
+                        Spacer(minLength: 8)
+                        Button("Refuser") { aRefuser = i }.buttonStyle(.pwaContour)
+                            .accessibilityLabel("Refuser l’invitation à « \(i.nom) »")
+                        Button("Rejoindre") { repondre(i, true) }.buttonStyle(.pwaPlein)
+                            .accessibilityLabel("Rejoindre « \(i.nom) »")
+                    }
+                }
             }
+        }
+        if let dit {
+            Section { Text(dit).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2) }
         }
         Section {
             Button("Se déconnecter") { Task { await compte.deconnecter() } }
