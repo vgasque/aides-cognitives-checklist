@@ -217,6 +217,7 @@ struct BibliothequeView: View {
                 .font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
                 // En taille d'accessibilité, le titre entier : tronqué, une copie ne se distinguait plus de l'original.
                 .lineLimit(tailleTexte.isAccessibilitySize ? nil : 2).multilineTextAlignment(.leading)
+                .motsEntiers(e.titre, .ui(Mesure.tItem, .semibold, relativeTo: .body))
             // L'état ne se coupe jamais au milieu du mot : s'il ne tient pas au bout de la ligne, il passe dessous.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 0) {

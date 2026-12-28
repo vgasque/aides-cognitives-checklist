@@ -185,10 +185,11 @@ struct AideView: View {
                     } label: {
                         VStack(spacing: 2) {
                             Image(systemName: "triangle.fill").font(.system(size: 13)).accessibilityHidden(true)
-                            Text("Exercice").font(.ui(Mesure.tCap, .heavy))
+                            Text("Exercice").font(.ui(Mesure.tCap, .heavy)).lineLimit(1).fixedSize()
                         }
                         .foregroundStyle(Color.Contrat.act)
-                        .frame(width: 76, height: 56)
+                        .padding(.horizontal, 8)
+                        .frame(minWidth: 76, minHeight: 56)
                         .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
                         .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.ctlLine, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
                     }
@@ -437,6 +438,7 @@ struct LigneItem: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(Markdown.attribue(item.faire))
                     .font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink).clinique()
+                    .motsEntiers(item.faire, .ui(Mesure.tItem, .medium))
                 if !item.attendu.isEmpty {
                     Text(item.attendu).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2).clinique()
                 }

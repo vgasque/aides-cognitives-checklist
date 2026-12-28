@@ -156,4 +156,49 @@ extension View {
 extension View {
     /// Un TEMPS (« 02:00 ») ne se coupe jamais : une ligne, et il rétrécit plutôt que de passer à la ligne.
     func temps() -> some View { lineLimit(1).minimumScaleFactor(0.5) }
+
+    /// UN MOT N'EST JAMAIS COUPÉ EN SON MILIEU (essai iPhone en très grand texte : « Amiodaron/e », « défibrillate/ur »).
+    /// SwiftUI coupe à la lettre un mot plus large que la ligne, et `minimumScaleFactor` n'y peut rien dans un texte à
+    /// plusieurs lignes. On mesure donc le mot le plus long avec la même police ; s'il ne tient pas, la taille du texte
+    /// descend d'un cran, puis d'un autre, juste assez pour qu'il tienne entier. Rien n'est tronqué : tout passe à la ligne.
+    func motsEntiers(_ texte: String, _ police: Font) -> some View { modifier(MotsEntiers(texte: texte, police: police)) }
+}
+
+struct MotsEntiers: ViewModifier {
+    let texte: String
+    let police: Font
+    @Environment(\.dynamicTypeSize) private var taille
+    @State private var plafond: DynamicTypeSize?
+    @State private var largeur: CGFloat = 0
+    @State private var mot: CGFloat = 0
+
+    private var plusLong: String {
+        let propre = texte.filter { !"*_`=#>".contains($0) }
+        return propre.split(whereSeparator: { $0.isWhitespace || $0 == "/" })
+            .max(by: { $0.count < $1.count }).map(String.init) ?? ""
+    }
+
+    func body(content: Content) -> some View {
+        let cap = min(plafond ?? taille, taille)
+        content
+            .dynamicTypeSize(...cap)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0; ajuster() }
+            .background(alignment: .topLeading) {
+                Text(plusLong).font(police).lineLimit(1).fixedSize()
+                    .dynamicTypeSize(...cap)
+                    .hidden().accessibilityHidden(true)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { mot = $0; ajuster() }
+            }
+            .onChange(of: taille) { plafond = nil }
+            .onChange(of: texte) { plafond = nil }
+    }
+
+    /// Ne fait que DESCENDRE, d'un cran à la fois (chaque cran se remesure), et jamais sous la taille par défaut.
+    private func ajuster() {
+        guard largeur > 1, mot > largeur + 0.5 else { return }
+        let tous = DynamicTypeSize.allCases
+        let actuel = min(plafond ?? taille, taille)
+        guard let i = tous.firstIndex(of: actuel), i > 0, tous[i - 1] >= .large else { return }
+        plafond = tous[i - 1]
+    }
 }
