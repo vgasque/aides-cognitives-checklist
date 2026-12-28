@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-8GQVxrbIiTA97UnWP8nzWyamKs603rLazXbCbEbB06k='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-TmOjfMKFscJCwxppWe71Mx8envP3emgL2+nGJsz48KQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -13787,7 +13787,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.68.0';
+const APP_VERSION='6.69.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -18558,7 +18558,7 @@ function iaSave(){iaBgNorm(ia);const c=iaCfg(ia);if(c!==_iaCfg0){_iaCfg0=c;ia.cu
      deux appareils qui écrivent en même temps finissent par s'accorder, sans jamais perdre un « Lu ».
    · L'ÉTAPE DE SYNCHRO EST ISOLÉE (`Sync._syncEtat`, sous `try`) : son échec ne prive rien d'autre, et un serveur qui
      n'a pas la table la fait taire pour la session. Jamais pendant un soin. */
-const ETAT_K=['veille','ia'],ETAT_DIRTY='ac-etat-dirty',ETAT_CUR='ac-etat-cursor';
+const ETAT_K=['veille','ia','repr'],ETAT_DIRTY='ac-etat-dirty',ETAT_CUR='ac-etat-cursor';
 function etatDirtyGet(){try{const o=JSON.parse(localStorage.getItem(spaceKey(ETAT_DIRTY))||'{}'),r={};ETAT_K.forEach(k=>{if(o&&o[k])r[k]=1;});return r;}catch(e){return {};}}
 function etatMark(k,v){if(ETAT_K.indexOf(k)<0)return;try{const o=etatDirtyGet();if(v===false)delete o[k];else o[k]=1;localStorage.setItem(spaceKey(ETAT_DIRTY),JSON.stringify(o));}catch(e){}}
 function etatDirty(k){etatMark(k);if(Auth.signedIn()&&!linkShared())Sync.schedule();}
@@ -18612,9 +18612,9 @@ function veilleCaMerge(v,r){let change=false,rech=false;const ca=Object.assign(O
   const pousse=Object.keys(o.ca).some(id=>{const a=o.ca[id],b=p.ca[id];return !b||J(a)!==J(b)||(a.ids||[]).some(k=>(b.ids||[]).indexOf(k)<0);})||Object.keys(o.pub).some(k=>!p.pub[k]);
   return {change,rech,pousse};}
 // Ce qui voyage (PURE, testée) : de la veille, ses réglages, ses lectures, ses termes et ses parutions classées (A1523) ; jamais ce que l'appareil sait de la clé d'IA.
-function etatOut(k,v){if(k==='veille'){const o={cu:v.cu||0,on:v.on===true,scope:v.scope,socs:v.socs,socx:v.socx,pause:v.pause,els:v.els,elu:v.elu,st:v.st};return Object.assign(o,veilleCaOut(v,Math.max(0,ETAT_MAX-etatLg(o))));}
+function etatOut(k,v){if(k==='repr')return v;if(k==='veille'){const o={cu:v.cu||0,on:v.on===true,scope:v.scope,socs:v.socs,socx:v.socx,pause:v.pause,els:v.els,elu:v.elu,st:v.st};return Object.assign(o,veilleCaOut(v,Math.max(0,ETAT_MAX-etatLg(o))));}
   return {cu:v.cu||0,on:v.on,t:v.t,cons:v.cons,rev:v.rev,auto:v.auto,cap:v.cap,bg:v.bg};}
-const etatAContenu=k=>k==='veille'?(veille.cu>0||Object.keys(veille.st).length>0||Object.keys(veille.els).length>0):ia.cu>0;   // A1053 : des choix par élément partent aussi
+const etatAContenu=k=>k==='veille'?(veille.cu>0||Object.keys(veille.st).length>0||Object.keys(veille.els).length>0):k==='repr'?reprLire().length>0:ia.cu>0;   // A1053 : des choix par élément partent aussi
 /* LA FUSION (PURE, testée). `loc` : l'état de l'appareil ; `rem` : ce que rend le serveur — une donnée ENTRANTE, qui
    passe par l'assainisseur (règle 5). Rend l'état fusionné, `change` (l'appareil doit l'adopter) et `pousse` (le serveur
    n'a pas tout ce que l'appareil a). */
@@ -18632,7 +18632,9 @@ function veilleElsMerge(l,r){const els=Object.create(null),elu=Object.create(nul
     const lj=J(has(le,id)?le[id]:null)+'|'+(a||0),rj=J(has(re,id)?re[id]:null)+'|'+(b||0),vj=J(e||null)+'|'+(u||0);
     if(vj!==lj)change=true;if(vj!==rj)pousse=true;});
   return {els,elu,change,pousse};}
+const etatVal=k=>k==='veille'?veille:k==='ia'?ia:reprDoc();   // A1549
 function etatMerge(k,loc,rem){
+  if(k==='repr')return reprMerge(loc,rem,Date.now());
   if(k==='ia'){const l=sanitizeIa(loc),r=sanitizeIa(rem);
     if(r.cu>l.cu)return {v:Object.assign({},l,{on:r.on,t:r.t,cons:r.cons,rev:r.rev,auto:r.auto,cap:IA_CAPS.indexOf(+(rem&&rem.cap))>=0?r.cap:l.cap,bg:[0,1,2,3].indexOf(rem&&rem.bg)>=0?r.bg:l.bg,cu:r.cu})   /* A896 : un appareil d'avant n'écrit pas de plafond — on garde le sien */,change:true,pousse:false};
     return {v:l,change:false,pousse:l.cu>r.cu};}
@@ -18650,6 +18652,7 @@ function etatMerge(k,loc,rem){
   return {v,change:change||C.change,pousse:pousse||C.pousse,rech:C.rech};}
 // Adopter ce qui vient d'un autre appareil : enregistré sans être re-marqué, repeint si rien n'est en cours de saisie ni de soin.
 function etatApply(k,v){
+  if(k==='repr'){reprEcrire(v.L);reprXEcrire(v.x);broRepaint();return;}
   if(k==='veille'){veille=v;_veilleCfg0=veilleCfg(veille);try{localStorage.setItem(spaceKey(VEILLE_KEY),JSON.stringify(veille));}catch(e){}
     const a=document.activeElement,saisie=!!(a&&a.closest&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('#veilleView,#veilleModal,#veilleElModal,#iaSetModal,#meIaPage'));
     if(!apprLive()&&!saisie)veilleRepaint();return;}
@@ -19226,7 +19229,7 @@ function iaSetHtml(){if(_iaPg==='det')return iaDetHtml();if(_iaPg==='cons')retur
       :ia.on?`<p class="hint">Par copier-coller, rien ne part seul\u00a0: vous portez chaque demande à votre IA. Les niveaux d’usage servent quand elle est branchée.</p>`:'')
     +`<div class="vi-card">${iaSrvOn()?`<button type="button" class="vi-row vi-nav" data-iapg="conso"><span class="vi-t"><span class="su-l">Consommation</span><span class="su-s">aujourd’hui</span></span><span class="vi-val">${iaUsed()} sur ${ia.cap}</span>${chev}</button>`:''}<button type="button" class="vi-row vi-nav" data-iapg="det"><span class="vi-t"><span class="su-l">Réglages détaillés</span><span class="su-s">chaque usage, les consignes</span></span>${chev}</button></div>`
     +(vOn||ia.on?`<button type="button" class="btn vi-all" data-viall>Tout mettre en pause</button>`:'')
-    +`<p class="hint">${Auth.signedIn()?'Vos réglages et vos termes de veille, ce que vous avez lu ou écarté et vos consignes suivent votre compte, sur vos autres appareils. Vos résultats de révision restent sur cet appareil.':'Sans compte, tout ceci reste sur cet appareil.'}</p>`;   // A875
+    +`<p class="hint">${Auth.signedIn()?'Vos réglages et vos termes de veille, ce que vous avez lu ou écarté, vos consignes et vos lectures à reprendre suivent votre compte, sur vos autres appareils. Vos résultats de révision restent sur cet appareil.':'Sans compte, tout ceci reste sur cet appareil.'}</p>`;   // A875
   return h;}
 function iaSetPaint(){const m=document.getElementById('iaSetModal'),v=document.getElementById('iaSetBody');
   if(m&&!m.classList.contains('on')){const P=document.getElementById('meIaPage');if(!P)return;   // A1033 : la page de Moi
@@ -23727,7 +23730,7 @@ function edRetArrivee(){const R=_edRet;if(!R)return null;const v=state.view;
   return ()=>{let y=pose();requestAnimationFrame(()=>{if(window.scrollY===y)y=pose();});setTimeout(()=>{if(window.scrollY===y)pose();},300);};}
 /* ===== Reprendre où l'on en était (A1539-A1541) =====
    Demande de l'auteur, sur planches : retrouver la lecture laissée en plan — un protocole à la ligne lue, un PDF à sa page.
-   · CE QUI EST GARDÉ (`ac-repr`, par espace, SUR L'APPAREIL SEULEMENT) : l'identifiant de l'élément, l'endroit (ligne de source,
+   · CE QUI EST GARDÉ (`ac-repr`, par espace ; suit le compte depuis A1549) : l'identifiant de l'élément, l'endroit (ligne de source,
      hauteur, titre de section ; ou page), l'heure, et l'empreinte du texte (`protoSig`). Aucun extrait.
    · CE QUI Y ENTRE : une lecture arrêtée AU MILIEU. Restée en haut ou allée au bout, elle n'a rien à reprendre. Quatre
      places, sept jours. UNE AIDE N'Y ENTRE JAMAIS : devant un patient, on commence par le début.
@@ -23754,8 +23757,24 @@ function reprTait(){return !!linkShared()||Object.keys(liveSessions).some(sessio
 function reprLire(){try{return reprSan(JSON.parse(localStorage.getItem(spaceKey(REPR_K))||'[]'),Date.now());}catch(e){return [];}}
 function reprEcrire(L){try{if(L.length)localStorage.setItem(spaceKey(REPR_K),JSON.stringify(L));else localStorage.removeItem(spaceKey(REPR_K));}catch(e){}}
 const reprDe=(k,id)=>reprLire().find(e=>e.k===k&&e.id===id)||null;
-function reprOte(k,id){const L=reprLire();if(L.some(e=>e.k===k&&e.id===id))reprEcrire(L.filter(e=>!(e.k===k&&e.id===id)));}
-function reprPut(e){e.at=Date.now();reprEcrire(reprSan([e].concat(reprLire().filter(x=>!(x.k===e.k&&x.id===e.id))),e.at));}
+/* A1549 — LES LECTURES À REPRENDRE SUIVENT LE COMPTE (amende A1539) : lues au téléphone, reprises à l'ordinateur. Un document
+   par compte (`user_state`, clé `repr`) : {L : les entrées, x : ce qui a été retiré, et quand}. Sans `x`, une lecture finie ou
+   retirée ici serait revenue de l'autre appareil. Chaque élément pour lui-même, le geste le plus récent gagne. Les brouillons et
+   la séance d'« Apprendre » restent sur l'appareil. */
+const REPR_X='ac-repr-x';
+function reprXSan(x,now){const o={};if(x&&typeof x==='object'&&!Array.isArray(x))Object.keys(x).filter(c=>/^[pd]:[^:]+$/.test(c)&&SAFE_ID.test(c.slice(2))&&!badKey(c.slice(2))&&typeof x[c]==='number'&&x[c]<=now+864e5&&now-x[c]<REPR_MS)
+  .sort((a,b)=>x[b]-x[a]||(a<b?-1:1)).slice(0,40).forEach(c=>{o[c]=x[c];});return o;}
+const reprXLire=()=>{try{return reprXSan(JSON.parse(localStorage.getItem(spaceKey(REPR_X))||'null'),Date.now());}catch(e){return {};}};
+const reprXEcrire=x=>{try{localStorage.setItem(spaceKey(REPR_X),JSON.stringify(x));}catch(e){}};
+const reprDoc=()=>({L:reprLire(),x:reprXLire()});
+// Deux appareils mis d'accord — PURE (testée). `change` : l'autre apporte quelque chose ; `pousse` : ici en sait plus que lui.
+function reprMerge(loc,rem,now){const D=o=>({L:reprSan(o&&o.L,now),x:reprXSan(o&&o.x,now)}),l=D(loc),r=D(rem),x={};
+  [l.x,r.x].forEach(m=>Object.keys(m).forEach(c=>{x[c]=Math.max(x[c]||0,m[c]);}));
+  const v={L:reprSan(l.L.concat(r.L).filter(e=>!(x[e.k+':'+e.id]>=e.at)),now),x:reprXSan(x,now)},J=JSON.stringify;
+  return {v,change:J(v)!==J(l),pousse:J(v)!==J(r)};}
+function reprOte(k,id){const L=reprLire(),e=L.find(y=>y.k===k&&y.id===id);if(!e)return;
+  reprEcrire(L.filter(y=>y!==e));const x=reprXLire();x[k+':'+id]=Math.max(Date.now(),e.at);reprXEcrire(reprXSan(x,Date.now()));etatDirty('repr');}
+function reprPut(e){e.at=Math.max(Date.now(),(reprXLire()[e.k+':'+e.id]||0)+1);etatDirty('repr');reprEcrire(reprSan([e].concat(reprLire().filter(x=>!(x.k===e.k&&x.id===e.id))),e.at));}
 /* Les entrées dont l'élément est là, avec lui. Un élément absent (pas encore reçu, supprimé) se tait ; l'entrée expire seule. */
 function reprVivantes(){if(reprTait())return [];
   return reprLire().map(e=>{if(e.k==='p'){const p=protocols.find(x=>x.id===e.id&&!x.deletedAt);return p?{e,p,t:p.title||'Sans titre',mod:e.s!==protoSig(p.body)}:null;}
@@ -23942,7 +23961,10 @@ function reprPdfLigne(sc){const e=reprTait()?null:reprDe('d',_pvAtt.id),el=e&&sc
   const b=document.createElement('button');b.type='button';b.className='rpr-line rpr-pdf';b.innerHTML=`<span class="rpr-tx">Reprendre ${esc(reprOu(e))}</span>${uiIcon('down',16,{sw:2.2})}`;
   b.onclick=()=>{b.remove();if(!_pv||!_pvAtt)return;_pvAtt.rep=true;sc.scrollTop=Math.max(0,el.offsetTop-8);pdfRenderNear();sc.focus({preventScroll:true});};
   sc.insertBefore(b,sc.firstChild);}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)reprRelever();});
+/* A1549 : l'app quittée, la place part tout de suite — c'est là qu'on change d'appareil. Au tour suivant : le PDF ouvert relève
+   la sienne au même évènement (`pdfPart`). */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;reprRelever();
+  setTimeout(()=>{if(etatDirtyGet().repr&&!Sync.running)Sync._syncEtat().catch(()=>{});},0);});
 /* A1093 — la PLACE d'un lieu de l'accueil : un retour ou un redessin qui revient au même lieu y retrouve sa hauteur. */
 const homePlaceCle=()=>homeTab()+'|'+JSON.stringify(state.cnav||{})+'|'+(state.coll||'');
 // Transition de vue (défilement ci-dessus) : vue du rendu précédent, fiche affichée, position bibliothèque.
@@ -48707,7 +48729,7 @@ let _authStep={mode:'email',email:'',msg:'',msgcls:''};let _authDelete=false;
    que wipeCurrentSpace la retirait — sa forme nue échappe aussi à la boucle générique, qui exige
    un `@`. Prouvé à la sonde deux moteurs, corrigé par construction (A290, v5.20.3). */
 const TEMP_PENDING_KEY='ac-temp-pending';   // A672
-const WIPE_SPACE_KEYS=['ac-repr','ac-appr-run','ac-eb','ac-bro','draftpark_v1','ac-pdf-ann','ac-ann-sig','ac-ann-sync','ac-ia-atraiter','ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
+const WIPE_SPACE_KEYS=['ac-repr','ac-repr-x','ac-appr-run','ac-eb','ac-bro','draftpark_v1','ac-pdf-ann','ac-ann-sig','ac-ann-sync','ac-ia-atraiter','ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
   'ac-tags','ac-sync-sessions','ac-sync-cursor-sess','ac-sync-first-pending','ac-sess-backfilled','ac-accent','ac-read-mode','ac-home-group','ac-wake','ac-fold','ac-boot-log','ac-att-split'];   // A660 : quatre clés lues par `spaceKey`, oubliées ; A671 : dix autres (dont `ac-tags`, du texte saisi)
 async function wipeLocal(){
   // SCELLÉ : la reprise automatique d'IDB (_try) ne doit surtout pas rouvrir — elle recréerait la
@@ -52253,6 +52275,7 @@ const Sync={
     vluSave();if(change)veilleRepaint();},
   async _syncEtat(){if(!Auth.signedIn()||linkShared()||this._etatKo||apprLive())return;
     const uidv=(Auth.user()||{}).id||'',curK=spaceKey(ETAT_CUR);let cur='';try{cur=localStorage.getItem(curK)||'';}catch(e){}
+    const neufR=localStorage.getItem(spaceKey(REPR_X))===null;if(neufR)cur='';   // A1549 : une fois par appareil — sa version d'avant a passé le curseur sur des reprises qu'elle ne savait pas lire
     if(veille.tc!==1)cur='';   // A1523 : une fois par appareil, tout est relu — ses termes, trouvés avant qu'ils ne voyagent, se confrontent à ceux du compte
     let rows;try{rows=await rest('GET','/rest/v1/user_state?select=k,data,updated_at&order=updated_at.asc'+(cur?'&updated_at=gt.'+encodeURIComponent(cur):''))||[];}
     catch(e){if(/^REST 404\b/.test(String(e&&e.message))){this._etatKo=true;this._etatLu=true;}return;}   // serveur pas à jour : on n'y revient pas de la session
@@ -52260,15 +52283,21 @@ const Sync={
     if(_veilleAvant){_veilleAvant=false;etatMark('veille');veilleSave();}   // A1025 : une veille active d'avant ce champ l'écrit et l'apprend au compte — ses autres appareils la gardent active
     let last=cur;const vus={};
     (Array.isArray(rows)?rows:[]).forEach(r=>{if(!r||ETAT_K.indexOf(r.k)<0||!r.data||typeof r.data!=='object'||Array.isArray(r.data))return;vus[r.k]=1;
-      const m=etatMerge(r.k,r.k==='veille'?veille:ia,r.data);if(m.change)etatApply(r.k,m.v);if(m.pousse)etatMark(r.k);if(m.rech)this._vlRech=true;
+      const m=etatMerge(r.k,etatVal(r.k),r.data);if(m.change)etatApply(r.k,m.v);if(m.pousse)etatMark(r.k);if(m.rech)this._vlRech=true;
       if(typeof r.updated_at==='string'&&r.updated_at>last)last=r.updated_at;});
     if(!cur)ETAT_K.forEach(k=>{if(!vus[k]&&etatAContenu(k))etatMark(k);});   // premier passage : ce que cet appareil a déjà part
     if(last!==cur)try{localStorage.setItem(curK,last);}catch(e){}
     if(veille.tc!==1){veille.tc=1;veilleSave();}
-    const d=etatDirtyGet(),snap=ETAT_K.filter(k=>d[k]).map(k=>({k,j:JSON.stringify(etatOut(k,k==='veille'?veille:ia))}));
+    if(neufR&&localStorage.getItem(spaceKey(REPR_X))===null)reprXEcrire({});
+    const d=etatDirtyGet(),snap=ETAT_K.filter(k=>d[k]).map(k=>({k,j:JSON.stringify(etatOut(k,etatVal(k)))}));
     if(!snap.length||!uidv)return;
-    await rest('POST','/rest/v1/user_state?on_conflict=user_id,k',snap.map(s=>({user_id:uidv,k:s.k,data:JSON.parse(s.j)})),{'Prefer':'resolution=merge-duplicates,return=minimal'});
-    snap.forEach(s=>{if(JSON.stringify(etatOut(s.k,s.k==='veille'?veille:ia))===s.j)etatMark(s.k,false);});},   // changé pendant l'envoi : reste marqué
+    const envoie=async L=>{if(!L.length)return;
+      await rest('POST','/rest/v1/user_state?on_conflict=user_id,k',L.map(s=>({user_id:uidv,k:s.k,data:JSON.parse(s.j)})),{'Prefer':'resolution=merge-duplicates,return=minimal'});
+      L.forEach(s=>{if(JSON.stringify(etatOut(s.k,etatVal(s.k)))===s.j)etatMark(s.k,false);});};
+    await envoie(snap.filter(s=>s.k!=='repr'));
+    /* A1549 : à part — un serveur dont le schéma n'a pas été rejoué refuse cette clé (400), et la veille et l'IA partiraient avec
+       elle. Refusée : plus d'essai de la session, la marque reste. */
+    if(!this._reprKo)try{await envoie(snap.filter(s=>s.k==='repr'));}catch(e){if(/^REST 400\b/.test(String(e&&e.message)))this._reprKo=true;else throw e;}},   // changé pendant l'envoi : reste marqué
   /* A1492 — LES ANNOTATIONS DES PDF. On tire ce qui a changé depuis le curseur (60 s de recouvrement : une écriture
      validée après une plus récente n'est pas perdue), on fusionne document par document (`annFusion` : le plus récent
      gagne, un geste d'ici pas encore parti n'est jamais écrasé), puis on envoie les gestes en attente (`annEnvoi`).
@@ -55301,7 +55330,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={reprSan,apprRunOut,apprRunIn,apprRunVaut,apprRunSg,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={reprSan,reprMerge,reprXSan,apprRunOut,apprRunIn,apprRunVaut,apprRunSg,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdTblLarges,mdTblLargeTxt,mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatLg,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,flattenAide,diffReste,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

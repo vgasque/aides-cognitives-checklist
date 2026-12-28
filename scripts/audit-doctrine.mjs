@@ -22366,6 +22366,51 @@ await sec('A1548 · « Apprendre » : une séance interrompue se reprend depuis 
   t(`${w} · A1548 · aucune erreur de page`,pe===0,String(pe));
   await page.close();}
 });
+/* A1549 — LES LECTURES À REPRENDRE D'UN APPAREIL À L'AUTRE : deux navigateurs, un faux serveur commun. Lue au téléphone, la lecture est
+   sur l'ordinateur ; finie ou retirée d'un côté, elle ne revient pas de l'autre ; un serveur dont le schéma n'a pas été rejoué n'empêche
+   pas la veille et l'IA de partir ; brouillons et séance d'« Apprendre » ne partent jamais. */
+await sec('A1549 · « Reprendre » suit le compte : du téléphone à l’ordinateur, les retraits aussi, et le serveur pas à jour', async () => {
+  const srv={rows:{},t:0,vieux:false},vus=[],cors={'access-control-allow-origin':'*'},heure=()=>'2026-12-01T10:00:'+String(++srv.t).padStart(2,'0')+'.000000+00:00';
+  const appareil=async(w,h)=>{const c=await br.newContext({viewport:{width:w,height:h}}),page=await c.newPage();page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.route(/\/rest\/v1\/|\/auth\/v1\/|\/functions\/v1\//,route=>{const q=route.request(),u=decodeURIComponent(q.url()),J=(o,st=200)=>route.fulfill({status:st,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+      if(!/\/rest\/v1\/user_state/.test(u))return J([]);
+      if(q.method()==='GET'){const m=u.match(/updated_at=gt\.([^&]+)/);return J(Object.values(srv.rows).filter(r=>!m||r.updated_at>m[1]));}
+      const b=JSON.parse(q.postData()||'[]');vus.push(b);if(srv.vieux&&b.some(r=>r.k==='repr'))return J({message:'check'},400);
+      b.forEach(r=>{srv.rows[r.k]={k:r.k,data:r.data,updated_at:heure()};});return route.fulfill({status:201,headers:cors,body:''});});
+    await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+    await page.goto(`http://127.0.0.1:${port}/index.html`);await amorce(page);
+    await page.evaluate(async()=>{for(let i=0;i<50&&Sync.running;i++)await __acCalme(100);Sync.running=true;LANCEUR_SEUIL=0;
+      const corps=['Reconnaître','Antibiothérapie','Remplissage'].map(t=>'## '+t+'\n\n'+Array.from({length:14},(_,i)=>'Paragraphe '+(i+1)+' de la section '+t+', assez long pour occuper deux lignes sur un téléphone tenu debout.').join('\n\n')).join('\n\n');
+      ['pA','pB'].forEach((id,i)=>protocols.push(migrateProtocol({id,title:i?'Brûlés':'Sepsis',body:corps,status:'validated'})));state.view='library';state.homeTab='aides';render();});
+    page.sync=()=>page.evaluate(async()=>{await Sync._syncEtat();await __acCalme(300);return [...document.querySelectorAll('.rpr-row')].map(x=>x.innerText.replace(/\s+/g,' ').trim());});
+    page.lire=(id,y)=>page.evaluate(async([id,y])=>{openProtocolRead(id);await __acCalme(400);scrollTo(0,y);await __acCalme(300);state.view='library';state.homeTab='aides';render();await __acCalme(300);},[id,y]);
+    return page;};
+  const tel=await appareil(390,844),ordi=await appareil(1280,900);
+  await tel.sync();await ordi.sync();
+  await tel.lire('pA',1500);await tel.sync();const env=vus.flat().filter(r=>r.k==='repr').pop();let C=await ordi.sync();
+  if(process.env.AC_VUES)await ordi.screenshot({path:process.env.AC_VUES+'/repr-compte.png'});
+  t('A1549 · lue au téléphone, la lecture est sur l’ordinateur, à sa section',C.length===1&&/^Sepsis à « /.test(C[0]),C.join('|'));
+  t('A1549 · ce qui part : l’endroit, l’heure, une empreinte ; aucun texte, sous l’identité du compte',!!env&&env.user_id==='u1'&&Object.keys(env.data).join()==='L,x'&&Object.keys(env.data.L[0]).join()==='k,id,at,ln,y,h,hi,pc,s'&&!/Paragraphe/.test(JSON.stringify(env)),JSON.stringify(env));
+  await ordi.click('[data-repr^="p:"]');await calme(ordi,700);
+  t('A1549 · l’ordinateur l’ouvre au milieu',await ordi.evaluate(()=>state.view==='protocolRead'&&scrollY>200&&!!document.querySelector('.rpr-ici')));
+  // Finie sur l'ordinateur : elle quitte aussi le téléphone. L'autre lecture y reste.
+  await tel.lire('pB',1500);await ordi.evaluate(async()=>{scrollTo(0,document.documentElement.scrollHeight);await __acCalme(300);state.view='library';render();await __acCalme(300);});
+  await ordi.sync();C=await tel.sync();const C2=await ordi.sync();
+  t('A1549 · finie sur l’ordinateur, elle quitte le téléphone ; celle d’à côté arrive',C.length===1&&/^Brûlés/.test(C[0])&&C2.length===1&&/^Brûlés/.test(C2[0]),JSON.stringify({C,C2}));
+  const n=vus.length;await tel.sync();await ordi.sync();await tel.sync();t('A1549 · d’accord, plus rien ne part',vus.length===n,String(vus.length-n));
+  // Mise en arrière-plan : la place part sans attendre le passage suivant.
+  const nb=vus.length;await tel.evaluate(async()=>{openProtocolRead('pA');await __acCalme(400);scrollTo(0,1500);await __acCalme(300);Sync.running=false;Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));Sync.running=false;});
+  await tel.waitForTimeout(800);await tel.evaluate(()=>{delete document.hidden;Sync.running=true;});
+  t('A1549 · l’app quittée, la place part tout de suite',vus.slice(nb).flat().some(r=>r.k==='repr'&&r.data.L.some(e=>e.id==='pA')));
+  // Une session, un appareil temporaire : rien. Brouillon et séance : jamais dans l'envoi.
+  const ex=await ordi.evaluate(async()=>{const o={};localStorage.setItem(spaceKey('ac-bro'),JSON.stringify({x:0,L:[{k:'p',id:'pA',at:Date.now()}]}));localStorage.setItem(spaceKey('ac-appr-run'),'{"el":"pA"}');o.d=JSON.stringify(etatOut('repr',etatVal('repr')));return o;});
+  t('A1549 · brouillon et séance d’« Apprendre » restent sur l’appareil',!/ac-|"X"|"b"/.test(ex.d)&&Object.keys(JSON.parse(ex.d)).join()==='L,x',ex.d);
+  // Le schéma n'a pas été rejoué : la clé est refusée, le reste part, et l'on n'insiste pas.
+  srv.vieux=true;const nv=vus.length;const v=await ordi.evaluate(async()=>{etatMark('repr');ia.cons.lire='Ma consigne';iaSave();await Sync._syncEtat();await Sync._syncEtat();return JSON.stringify(etatDirtyGet());});
+  const env2=vus.slice(nv).map(b=>b.map(r=>r.k).join());
+  t('A1549 · serveur pas à jour : les réglages d’IA partent quand même, les reprises attendent sans insister',env2.join('|')==='ia|repr'&&v==='{"repr":1}',JSON.stringify({env2,v}));
+  await tel.context().close();await ordi.context().close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

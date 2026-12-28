@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.69.0] — 2026-12-28
+« Reprendre » suit votre compte. **À rejouer sur le serveur : `supabase/schema.sql`** (une seule ligne change ; sans cela, tout marche
+comme avant, chaque appareil gardant ses reprises pour lui).
+
+- **Une lecture laissée au téléphone se reprend à l'ordinateur**, à la même ligne d'un protocole ou à la même page d'un PDF.
+- **Finie ou retirée d'un côté, elle l'est partout.**
+- **La place part dès que vous quittez l'application**, sans attendre la synchronisation suivante.
+- **Ce qui part** : quel élément, à quel endroit, quand. Aucun extrait, et votre compte seul le lit (registre § 3.8 et § 3.13).
+- **Restent sur l'appareil** : les textes commencés, et la séance d'« Apprendre » avec ses réponses.
+- **Décision** : A1549 (`docs/decisions/lot-v6-69.md`).
+- **Vérifié** : 2 628 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
+
 ## [6.68.0] — 2026-12-28
 Une séance d'« Apprendre » interrompue se reprend. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -290,21 +302,4 @@ réponses à ses propres notes « pour moi » se synchronisent ; sans cela elles
   la barre du bas, elle ne les redit plus) ; ailleurs elle passe à la ligne au lieu de sortir.
 - **Décision** : A1509 (`docs/decisions/lot-v6-63.md`), qui amende A1497 (une note « pour moi » n'avait pas de fil).
 - **Vérifié** : 2 527 tests (Chromium), 36 garde-fous, audit complet ; simulation iPhone 390 px au toucher.
-  **Non vérifié** : WebKit (la CI le joue), un iPhone réel.
-
-## [6.62.0] — 2026-12-21
-La taille du texte d'une annotation se règle en points. Rien à rejouer sur le serveur ; rien ne casse pour un appareil
-resté sur une version antérieure.
-
-- **Douze tailles, de 8 à 48 pt**, au lieu des trois de l'épaisseur (Fin, Moyen, Épais). Le champ ajouté `pt` est
-  accompagné de l'ancien cran le plus proche : une version antérieure montre le texte à la taille la plus voisine.
-- **Au bureau**, avec l'outil Texte ou un texte sélectionné, la barre montre « A− · 14 pt · A+ » à la place des trois
-  épaisseurs ; toucher la valeur ouvre la liste entière.
-- **Au téléphone, la barre ne grandit pas** : en mode Texte, les six couleurs se replient en une pastille et
-  « A− · 24 pt · A+ » prend leur place ; toucher la pastille déplie les couleurs, choisir une couleur les replie
-  (93 px de haut dans les trois cas, mesurés). Le menu « ⋯ » ne parle plus de taille.
-- **Sur un texte déjà posé** : le changement est annulable (↶), synchronisé, et le PDF téléchargé écrit la même taille.
-  La taille des prochains textes se retient par appareil, à part de l'épaisseur des traits.
-- **Décision** : A1508 (`docs/decisions/lot-v6-62.md`), avec les formes montrées et écartées sur planche.
-- **Vérifié** : 2 522 tests (Chromium), 36 garde-fous, audit complet 40/40 ; captures à 390 et 320 px.
   **Non vérifié** : WebKit (la CI le joue), un iPhone réel.
