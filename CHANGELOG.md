@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.65.2] — 2026-12-28
+Comparer deux versions d'une aide dit aussi ce qui change dans l'algorithme. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **« Comparer »** (dans « Versions précédentes » et dans l'atelier d'import) montre maintenant une suite redirigée vers un
+  autre bloc, une réponse qui mène ailleurs, une complication, un jalon, le bloc de départ ou le réglage d'une étape, d'un
+  minuteur ou d'un compteur. Jusqu'ici, la fenêtre disait « Aucune différence de contenu », juste avant de restaurer ou de
+  remplacer.
+- **Mêmes textes, autre ordre** : quand seuls l'ordre des étapes ou un réglage diffèrent, la fenêtre le dit.
+- **Inchangé** : la comparaison des protocoles, et ce qui est donné à lire à une IA.
+- **Décisions** : A1540 (`docs/decisions/lot-v6-65-2.md`).
+- **Vérifié** : 2 598 tests (Chromium), 36 garde-fous, audit complet. **Non vérifié** : WebKit (la CI joue les tests).
+
 ## [6.65.1] — 2026-12-27
 Une complication ouverte par son aperçu offre « Reprendre ». Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -292,26 +304,3 @@ jour avant le code (`docs/deploiement-et-conformite.md` § 3.12).
 - **Un document remplacé** ne montre plus les annotations posées sur l'ancien fichier : elles restent gardées, et une
   ligne en tête du document le dit.
 - **Au téléphone**, Souligner, Barrer, Image, l'épaisseur et Rétablir passent dans « ⋯ » : la barre tient à 320 px.
-
-## [6.59.0] — 2026-12-21
-Annoter un PDF, lot 3, première partie : formes, trait redressé, notes et réponses, liste des annotations (A1496-A1498,
-`docs/decisions/lot-v6-59.md`). **Serveur à rejouer** : `supabase/schema.sql` (un lecteur répond aux notes de la
-bibliothèque), puis `supabase/rls-tests.sql`. Tant qu'il ne l'est pas, une réponse de lecteur reste sur son appareil.
-Registre RGPD mis à jour avant le code (`docs/deploiement-et-conformite.md` § 3.12).
-
-- **Formes** : rectangle, ellipse, ligne, flèche ; Maj donne un carré, un cercle, une ligne à 45° près. La sélection
-  prend une forme par l'intérieur ; la gomme ne passe que sur son trait.
-- **Le trait se redresse, comme dans l'outil de marquage d'Apple** : le marqueur tracé à peu près droit devient une
-  bande droite (horizontale s'il l'était presque) ; tenir le trait immobile à sa fin le redresse tout de suite, et au
-  stylo un rond devient une ellipse, un carré un rectangle. L'écriture à main levée n'est jamais touchée sans ce
-  maintien.
-- **Notes** : une pastille sur la page, son fil ouvert à côté d'elle, dans la page. Une note pour la bibliothèque
-  reçoit des réponses, **un lecteur compris** ; chacun modifie et supprime ses messages. Hors du mode « Annoter », un
-  toucher sur la pastille ouvre le fil.
-- **La liste des annotations** : à droite de la page au bureau, en feuille au téléphone ; « Toutes · Les miennes ·
-  Équipe », rangée par page ; un surlignage cite le passage qu'il couvre ; une rangée mène à l'annotation.
-- **Dans le PDF téléchargé** : formes en traits, la note en pastille et son fil en texte à côté, chaque message
-  précédé de son auteur (pdf.js n'écrit ni formes ni notes natives).
-- **Témoins** : `tests.html` (groupes « A1496 », « A1497 », « A1498 », 40 contrôles) ; `audit-doctrine`, section
-  « A1496-A1498 » au vrai pointeur (vue rouge le redressement et la réponse du lecteur retirés) ;
-  `rls-tests.sql` § 8.4quater.
