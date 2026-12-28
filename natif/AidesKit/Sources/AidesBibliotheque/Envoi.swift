@@ -34,6 +34,11 @@ public struct EtatEnvoi: Sendable, Equatable {
     public var catsDoc: [String: JSON] = [:]
     /// Les protocoles dont le texte reçu dépassait la borne (coupé à la lecture) : jamais renvoyés d'ici.
     public var coupes: Set<String> = []
+    /// Le suivi (`aid_followups`) : la date de la copie que le serveur a de chaque note ou tâche, les suppressions faites
+    /// ici à envoyer (`deleted: true`, la ligne entière gardée pour partir), le curseur de tirage (`ac-suivi-cursor`).
+    public var suiviEnvoye: [String: Double] = [:]
+    public var suiviTombes: [String: JSON] = [:]
+    public var suiviCurseur = ""
 
     public init() {}
 
@@ -45,7 +50,9 @@ public struct EtatEnvoi: Sendable, Equatable {
                 "rangs": .object(rangs.mapValues { .number(Double($0)) }),
                 "libs": .array(partagees.map(\.json)),
                 "catsSig": .object(catsSig.mapValues(JSON.string)), "catsMaj": .object(catsMaj.mapValues(JSON.number)),
-                "catsDoc": .object(catsDoc), "coupes": .array(coupes.sorted().map(JSON.string))]
+                "catsDoc": .object(catsDoc), "coupes": .array(coupes.sorted().map(JSON.string)),
+                "suiviEnvoye": .object(suiviEnvoye.mapValues(JSON.number)), "suiviTombes": .object(suiviTombes),
+                "suiviCurseur": .string(suiviCurseur)]
     }
 
     public static func lu(_ j: JSON) -> EtatEnvoi {
@@ -63,6 +70,9 @@ public struct EtatEnvoi: Sendable, Equatable {
         for (k, v) in j["catsSig"].objet ?? [:] where cle(k) { if let s = v.chaine { e.catsSig[k] = s } }
         for (k, v) in j["catsMaj"].objet ?? [:] where cle(k) { if let n = v.nombre { e.catsMaj[k] = n } }
         for (k, v) in j["catsDoc"].objet ?? [:] where cle(k) && v.objet != nil { e.catsDoc[k] = v }
+        for (k, v) in j["suiviEnvoye"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) { if let n = v.nombre { e.suiviEnvoye[k] = n } }
+        for (k, v) in j["suiviTombes"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) && v.objet != nil { e.suiviTombes[k] = v }
+        e.suiviCurseur = j["suiviCurseur"].chaine ?? ""
         e.coupes = Set((j["coupes"].tableau ?? []).compactMap { $0.chaine.flatMap { GardeFous.idSur($0) ? $0 : nil } })
         return e
     }
@@ -244,5 +254,24 @@ public enum Horodatage {
         f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
         guard let d = f.date(from: base) else { return nil }
         return d.timeIntervalSince1970 * 1000 + frac - decal
+    }
+}
+
+extension Synchro {
+    /// Une ligne d'`aid_followups` relue au format du suivi (`sanitizeSuivi`), avec son drapeau de suppression.
+    public static func suiviLu(_ r: JSON) -> (ElementSuivi, supprime: Bool)? {
+        let j: JSON = ["id": r["id"], "lib": r["library_id"], "ent": r["entity_id"], "k": r["kind"], "body": r["body"],
+                       "t": r["task"], "author": r["author"],
+                       "at": .number(r["updated_at"].chaine.flatMap(Horodatage.ms) ?? 0)]
+        guard let id = r["id"].chaine, !GardeFous.cleInterdite(id), let x = ElementSuivi(json: j) else { return nil }
+        return (x, r["deleted"] == .bool(true))
+    }
+
+    /// La ligne envoyée (`_syncSuivi`) : une tâche porte `task`, une note non.
+    public static func suiviLigne(_ x: ElementSuivi, supprime: Bool = false) -> JSON {
+        ["id": .string(x.id), "library_id": x.lib.map(JSON.string) ?? .null, "entity_id": .string(x.ent),
+         "kind": .string(x.k.rawValue), "body": .string(x.corps), "task": x.k == .tache ? x.json["t"] : .null,
+         "author": .string(x.auteur), "deleted": .bool(supprime),
+         "updated_at": .string(Horodatage.iso(x.a > 0 ? x.a : Date.now.timeIntervalSince1970 * 1000))]
     }
 }

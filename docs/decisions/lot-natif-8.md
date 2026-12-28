@@ -50,6 +50,10 @@
     `lib:<id>`) — les catégories de l'espace ; au Perso, Accès direct, collections et usage (fusionné). Le plus récent
     gagne ; une bibliothèque ne s'envoie que si l'on y écrit ; le document reçu est gardé et renvoyé avec ce que l'app
     ne lit pas (thème, taille du texte… de la PWA), jamais amputé.
+13. **Le suivi suit le compte** (`_syncSuivi`, `aid_followups`) : notes et tâches tirées depuis un curseur (moins une
+    minute), la copie d'ici remplacée seulement si elle n'est pas « à envoyer » et plus ancienne (`suiviMerge`) ;
+    modifier ou cocher date la tâche après sa dernière version ; une suppression part en `deleted: true` ; ce qui
+    appartient à une bibliothèque quittée part de l'appareil. Une panne du suivi n'arrête pas la synchro.
 12. **Corrigé après relecture** (sondes jouées contre le faux serveur, gardées dans `AidesCompteTests`) :
     l'expiration de la corbeille n'envoie RIEN (A1170 : une tombe datée de l'expiration effaçait sur le serveur une
     aide restaurée ailleurs) ; une suppression reçue plus ancienne que la copie d'ici (restaurée ici, `undel`) est
@@ -63,7 +67,7 @@
 
 - Les images et les fichiers par le stockage (`imgStrip`, documents PDF, vidéos) : les images voyagent dans la ligne,
   les PDF et les vidéos ne voyagent pas encore.
-- Les notes et le suivi, l'état personnel (`user_state` : Reprendre A1553, veille A1523), les
+- Les notes personnelles (`aid_notes`), l'état personnel (`user_state` : Reprendre A1553, veille A1523), les
   annotations des PDF (`pdf_annotations`), l'historique des sessions, la corbeille du serveur (`trash_days`).
 - Accepter ou refuser une invitation, créer une bibliothèque, inviter : elles sont listées, elles se gèrent encore
   dans la PWA (lot 11 pour Administration).

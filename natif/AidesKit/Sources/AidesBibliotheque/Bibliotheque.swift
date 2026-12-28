@@ -81,6 +81,8 @@ public final class Bibliotheque {
 
     public func modifierTache(_ t: ElementSuivi) {
         guard let i = suivi.firstIndex(where: { $0.id == t.id }) else { return }
+        var t = t
+        t.a = max(Self.maintenant, suivi[i].a + 1)   // modifiée : elle repart, et gagne sur sa copie
         suivi[i] = t; enregistrerSuivi()
     }
 
@@ -88,10 +90,16 @@ public final class Bibliotheque {
     public func basculerFait(_ id: String, maintenant: Date = .now) {
         guard let i = suivi.firstIndex(where: { $0.id == id }), suivi[i].k == .tache else { return }
         suivi[i].fait = suivi[i].fait > 0 ? 0 : maintenant.timeIntervalSince1970 * 1000
+        suivi[i].a = max(Self.maintenant, suivi[i].a + 1)
         enregistrerSuivi()
     }
 
     public func supprimerSuivi(_ id: String) {
+        if let x = suivi.first(where: { $0.id == id }), envoi.suiviEnvoye[id] != nil {
+            // Le serveur la connaît : la suppression part (`deleted: true`), datée après sa dernière version.
+            var y = x; y.a = max(Self.maintenant, x.a + 1)
+            envoi.suiviTombes[id] = y.json; envoi.suiviEnvoye[id] = nil; enregistrerEnvoi()
+        }
         suivi.removeAll { $0.id == id }; enregistrerSuivi()
     }
 
@@ -1239,4 +1247,47 @@ extension Bibliotheque {
         envoi.catsDoc[cle] = doc; envoi.catsSig[cle] = sigRangement(cle); envoi.catsMaj[cle] = le
         enregistrerEnvoiRangement()
     }
+}
+
+// MARK: - Suivi par le serveur (lot 8, A2013 : `_syncSuivi`)
+
+extension Bibliotheque {
+    /// Notes et tâches modifiées ici, dans un espace où l'on écrit, et les suppressions à envoyer.
+    public var suiviAEnvoyer: [(ElementSuivi, supprime: Bool)] {
+        suivi.filter { envoi.suiviEnvoye[$0.id] != $0.a && peutModifier($0.lib) }.map { ($0, false) }
+            + envoi.suiviTombes.values.compactMap { ElementSuivi(json: $0) }.filter { peutModifier($0.lib) }.map { ($0, true) }
+    }
+
+    public func suiviEnvoyes(_ xs: [(ElementSuivi, supprime: Bool)]) {
+        for (x, sup) in xs {
+            if sup { if envoi.suiviTombes[x.id]?["at"].nombre == x.a { envoi.suiviTombes[x.id] = nil } }
+            else if suivi.first(where: { $0.id == x.id })?.a == x.a { envoi.suiviEnvoye[x.id] = x.a }
+        }
+        enregistrerEnvoi()
+    }
+
+    /// `suiviMerge` : une ligne reçue remplace la copie d'ici si celle-ci n'est pas « à envoyer » et qu'elle est plus
+    /// récente ; une suppression reçue retire. Puis ce qui appartient à une bibliothèque quittée part de l'appareil.
+    public func suiviRecu(_ rows: [JSON]) {
+        var ch = false
+        for r in rows {
+            guard let (x, sup) = Synchro.suiviLu(r) else { continue }
+            if let t = envoi.suiviTombes[x.id], (t["at"].nombre ?? 0) >= x.a { continue }
+            let i = suivi.firstIndex { $0.id == x.id }
+            if let i {
+                let sale = envoi.suiviEnvoye[x.id] != suivi[i].a
+                guard !sale, x.a > suivi[i].a else { continue }
+                if sup { suivi.remove(at: i) } else { suivi[i] = x }
+            } else if !sup { suivi.append(x) }
+            envoi.suiviTombes[x.id] = nil
+            if sup { envoi.suiviEnvoye[x.id] = nil } else { envoi.suiviEnvoye[x.id] = x.a }
+            ch = true
+        }
+        let libs = Set(envoi.partagees.map(\.id))
+        let n0 = suivi.count
+        suivi.removeAll { $0.lib.map { !libs.contains($0) } ?? false }
+        if ch || suivi.count != n0 { enregistrerSuivi(); enregistrerEnvoi() }
+    }
+
+    public func poserCurseurSuivi(_ iso: String) { envoi.suiviCurseur = iso; enregistrerEnvoi() }
 }

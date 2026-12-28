@@ -8,7 +8,7 @@ import AidesBibliotheque
 
 final class FauxServeur: Transport, @unchecked Sendable {
     private let verrou = NSLock()
-    var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:]]
+    var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:], "aid_followups": [:]]
     var appels: [String] = []
     var horloge: Double = 1_800_000_000_000
     var rafraichissements = 0
@@ -79,6 +79,10 @@ final class FauxServeur: Transport, @unchecked Sendable {
         if let v = q["updated_at"], v.hasPrefix("gt.") {
             let t = Horodatage.ms(String(v.dropFirst(3))) ?? 0
             rows = rows.filter { (Horodatage.ms($0["updated_at"].chaine ?? "") ?? 0) > t }
+        }
+        if let v = q["updated_at"], v.hasPrefix("gte.") {
+            let t = Horodatage.ms(String(v.dropFirst(4))) ?? 0
+            rows = rows.filter { (Horodatage.ms($0["updated_at"].chaine ?? "") ?? 0) >= t }
         }
         if q["order"] == "id.asc" { rows.sort { ($0["id"].chaine ?? "") < ($1["id"].chaine ?? "") } }
         else { rows.sort { (Horodatage.ms($0["updated_at"].chaine ?? "") ?? 0) < (Horodatage.ms($1["updated_at"].chaine ?? "") ?? 0) } }
@@ -344,6 +348,28 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(s.tables["category_sets"]?["personal:u1"]?["data"]["prefs"]["theme"].chaine == "dark")
         await s1.passer()
         #expect(!b1.collections.contains { $0.id == k.id })
+    }
+
+    @Test func uneTacheVaEtVientEtSeSupprime() async throws {
+        let s = FauxServeur()
+        let (b1, s1) = try await appareil(s)
+        var a = Aide.vierge(); a.commun.titre = "ACR"; b1.enregistrer(a)
+        let t = ElementSuivi(ent: a.id, type: .revoir, corps: "les doses")
+        b1.ajouterTache(t)
+        await s1.passer()
+        #expect(s.tables["aid_followups"]?[t.id]?["body"].chaine == "les doses")
+        let (b2, s2) = try await appareil(s)
+        await s2.passer()
+        #expect(b2.suivi.first { $0.id == t.id }?.type == .revoir)
+        b2.basculerFait(t.id)
+        await s2.passer()
+        await s1.passer()
+        #expect(b1.suivi.first { $0.id == t.id }?.fait ?? 0 > 0, "faite ailleurs")
+        b1.supprimerSuivi(t.id)
+        await s1.passer()
+        #expect(s.tables["aid_followups"]?[t.id]?["deleted"] == .bool(true) && b1.envoi.suiviTombes.isEmpty)
+        await s2.passer()
+        #expect(!b2.suivi.contains { $0.id == t.id }, "supprimée ailleurs")
     }
 
     @Test func unComptePasEncoreValide() async throws {

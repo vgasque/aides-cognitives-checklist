@@ -100,6 +100,7 @@ public final class Synchronisation {
             }
             if let err { throw err }
             etape = "catégories"; try await rangement(s.utilisateur)
+            etape = "suivi"; try? await suivi()
             delaiReprise = 0
             derniere = .now
             etat = .ok
@@ -246,6 +247,23 @@ public final class Synchronisation {
                                       entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
             bibliotheque.rangementEnvoye(cle, doc: doc, le: le)
         }
+    }
+
+    // MARK: Suivi (`_syncSuivi`)
+
+    /// Volume minuscule : tiré depuis le curseur (moins une minute), puis l'envoi de ce qui a changé ici. Une panne du
+    /// suivi n'arrête pas la synchro (la PWA l'attrape de même).
+    func suivi() async throws {
+        let cur = bibliotheque.envoi.suiviCurseur
+        let rows = try await compte.rest("GET", "/rest/v1/aid_followups?select=id,library_id,entity_id,kind,body,task,author,deleted,updated_at&order=updated_at.asc&limit=1000"
+                                         + (cur.isEmpty ? "" : "&updated_at=gte." + Self.enc(cur))).json?.tableau ?? []
+        bibliotheque.suiviRecu(rows)
+        if let last = rows.last?["updated_at"].chaine.flatMap(Horodatage.ms) { bibliotheque.poserCurseurSuivi(Horodatage.iso(last - 60000)) }
+        let env = bibliotheque.suiviAEnvoyer
+        guard !env.isEmpty else { return }
+        _ = try await compte.rest("POST", "/rest/v1/aid_followups", .array(env.map { Synchro.suiviLigne($0.0, supprime: $0.1) }),
+                                  entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
+        bibliotheque.suiviEnvoyes(env)
     }
 
     // MARK: Envoi
