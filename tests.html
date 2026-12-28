@@ -829,6 +829,22 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   ok('diff détecte une suppression (liste du pool)', d.removed.some(x=>/·\s*b$/.test(x)));
   ok('diff détecte un ajout', d.added.some(x=>/s2$/.test(x)));
   eq('aucune diff si identiques', A.diffFicheLines(fA,fA), {removed:[],added:[]});
+  // A1540 : la structure compte. Avant, un algorithme redirigé se comparait « Aucune différence ».
+  eq('A1540 · aide nulle → []', A.flattenAide(null), []);
+  const fS=o=>A.migrate({id:'fs',title:'T',start:'a',counters:[{id:'c1',label:'Chocs (choc)'}],timers:[{id:'t1',label:'Cycle',type:'interval',seconds:120}],
+    items:[{id:'i1',role:'do',do:'Masser',dual:!!o.dual},{id:'i2',role:'do',do:'Ventiler'}],
+    blocks:[{id:'a',kind:'do',title:'A',items:o.inv?['i2','i1']:['i1','i2'],next:o.next||'d',milestones:[{at:'count',counter:'c1',n:o.n||3,text:'FV **réfractaire**',go:''}]},
+      {id:'d',kind:'decision',title:'D',question:'Q ?',options:[{label:'Oui',target:o.oui||'a'},{label:'Non',target:'b'}]},{id:'b',kind:'do',title:'B',items:[],next:null}],
+    excursions:[{label:'Laryngospasme',target:o.cx||'b'}]});
+  const f0=fS({}),dit=(o,re)=>{const x=A.diffFicheLines(f0,fS(o));return x.added.some(l=>re.test(l))&&x.removed.length>0;};
+  eq('A1540 · deux lectures de la même aide : aucune ligne, aucun reste', [A.diffFicheLines(f0,fS({})),A.diffReste(f0,fS({}))], [{removed:[],added:[]},false]);
+  ok('A1540 · la suite d’un bloc redirigée se dit', dit({next:'b'},/Bloc «\sA\s» — suite · «\sB\s»/));
+  ok('A1540 · la réponse redirigée se dit', dit({oui:'b'},/Bloc «\sD\s» — réponse · Oui → «\sB\s»/));
+  ok('A1540 · la complication redirigée se dit', dit({cx:'a'},/Complication · Laryngospasme → «\sA\s»/));
+  ok('A1540 · le seuil d’un jalon se dit, sans astérisques', dit({n:4},/Bloc «\sA\s» — jalon · Chocs ≥ 4\s: FV réfractaire$/));
+  ok('A1540 · un double contrôle ajouté se dit', A.diffFicheLines(f0,fS({dual:true})).added.some(l=>/réglages · Masser\s: double contrôle/.test(l)));
+  eq('A1540 · l’ordre seul : aucune ligne, mais « reste » le voit', [A.diffFicheLines(f0,fS({inv:true})),A.diffReste(f0,fS({inv:true}))], [{removed:[],added:[]},true]);
+  ok('A1540 · flattenFiche, lue par la revue et l’IA, ne change pas', !A.flattenFiche(f0).some(l=>/→|— suite|jalon/.test(l)));
 
   group('stepTextFromKey()');
   const fK={blocks:[{id:'b1',kind:'do',title:'Mesures',items:['Étape A','Étape B'].map(x=>A.v4MakeItem(A.uid('i'),'do',x))}]};
