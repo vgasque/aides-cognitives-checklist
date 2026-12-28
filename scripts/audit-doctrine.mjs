@@ -13847,10 +13847,10 @@ await sec('A875-A876 · l’état personnel synchronisé (réglages de veille, l
   t('A875 · sans compte, sur un appareil temporaire, pendant un soin : aucune requête, et ce qui est marqué attend ; « Veille et IA » dit où vont les réglages (et que les résultats de révision restent sur l’appareil) ; un serveur sans la table fait taire l’étape pour la session, sans erreur',
     e.sansCompte&&e.poste&&n5b===n5&&e.marque==='{"veille":1}'&&e.dit&&e2.tu&&e2.marque==='{"veille":1}'&&n5c===n5b,JSON.stringify({e,e2,n5,n5b,n5c}));
   // 6. Les résultats de révision ne voyagent pas : rien d'eux dans aucun envoi.
-  const f=await page.evaluate(async()=>{appr.res[fiches[0].id+'|x1']={r:'ok',at:Date.now()};appr.his.push({el:fiches[0].id,at:Date.now(),n:3,ok:2});apprSave();await Sync._syncEtat();return {marque:JSON.stringify(etatDirtyGet())};});
+  const f=await page.evaluate(async()=>{appr.res[fiches[0].id+'|exo_temoin']={r:'ok',at:Date.now()};appr.his.push({el:fiches[0].id,at:Date.now(),n:3,ok:2});apprSave();await Sync._syncEtat();return {marque:JSON.stringify(etatDirtyGet())};});
   const tout=JSON.stringify(vus.filter(x=>x.post));
   t('A875 · les résultats de révision restent sur l’appareil : ils ne marquent rien, et aucun envoi n’en porte',
-    f.marque==='{}'&&!/"res"|"his"|x1/.test(tout)&&vus.filter(x=>x.post).every(x=>x.post.every(k=>k==='veille'||k==='ia')),JSON.stringify(f));
+    f.marque==='{}'&&!/"res"|"his"|exo_temoin/.test(tout)   /* un nom qu’un identifiant tiré au hasard ne contient pas : « x1 » s’y trouvait */&&vus.filter(x=>x.post).every(x=>x.post.every(k=>k==='veille'||k==='ia')),JSON.stringify(f));
   // 7. (A876) En mode « Revue par l'IA », le bouton plein de la question ouverte lance la relecture, affichée avant le texte.
   const g=await page.evaluate(async()=>{const o={};Sync.running=false;ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});ia.srv={p:'claude',m:'claude-opus-5-5',h:'WXYZ'};iaSave();appr.mode='ia';apprSave();
     apprOpenView();const el=apprEls().find(x=>apprTirage(x).length);apprStart(el.id);await __acCalme(300);const V=document.querySelector(':is(#apprPage,#apprView),#apprPage');
