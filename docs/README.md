@@ -1085,6 +1085,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1540 | `lot-v6-66.md` | Un protocole se rouvre à la ligne lue par la carte, propose l'endroit sinon ; texte modifié : la section, ou le dire |
 | A1541 | `lot-v6-66.md` | Un PDF se rouvre à sa page ; ouvert à une page et refermé là, il a été consulté, pas lu |
 | A1542 | `lot-v6-66-1.md` | « Comparer » deux versions dit la structure (suite, réponse → bloc, complication, jalon, départ, réglages) et, à défaut de ligne, que l'ordre ou un réglage diffère : `flattenAide`, `diffReste` |
+| A1543 | `lot-v6-66-2.md` | `timers[].vital` (`true` ou absent) traverse la PWA : l'app native y lit les minuteurs qui sonnent en silencieux |
 | A1544 | `lot-v6-67.md` | Un brouillon gardé par élément, plus un par type ; ses fichiers comptent dans les ménages ; l'ancien parc converti (amende A709) |
 | A1545 | `lot-v6-67.md` | Une note, une tâche de suivi, une réponse de PDF commencée est gardée sur l'appareil ; « Annuler » seul l'abandonne (étend A1520) |
 | A1546 | `lot-v6-67.md` | « Reprendre » : le dernier brouillon qu'on écrivait, les autres sur une ligne ; la croix tait, sans supprimer (étend A1539) |

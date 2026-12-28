@@ -14,7 +14,17 @@ Les brouillons : aucun ne se perd, et « Reprendre » montre le dernier. Rien à
   supprimer.
 - **Sur l'appareil seulement** (registre § 3.13). Les textes écrits par une IA restent dans Suivi › « À traiter ».
 - **Décisions** : A1544 à A1546 (`docs/decisions/lot-v6-67.md`).
-- **Vérifié** : 2 614 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
+- **Vérifié** : 2 616 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
+
+## [6.66.2] — 2026-12-28
+Un minuteur marqué « vital » dans l'app native garde son marquage dans l'app web. Rien à rejouer sur le serveur, rien ne change à l'écran.
+
+- **Minuteur vital** : dans l'app native, un minuteur que l'auteur marque « vital » sonnera même quand l'iPhone est en
+  silencieux. L'app web réécrivait chaque minuteur avec ses seuls réglages connus : une aide marquée sur l'iPhone, puis
+  ouverte ou synchronisée ici, aurait perdu ce marquage sans un mot. Elle le garde maintenant.
+- **Aucun réglage ici** : une page web ne peut pas forcer le son d'un iPhone.
+- **Décisions** : A1543 (`docs/decisions/lot-v6-66-2.md`), choix de l'auteur.
+- **Vérifié** : 2 608 tests (Chromium), 36 garde-fous ; l'audit complet et WebKit sont joués par la CI avant la mise en ligne.
 
 ## [6.66.1] — 2026-12-28
 Comparer deux versions d'une aide dit aussi ce qui change dans l'algorithme. Rien à rejouer sur le serveur, rien ne change dans le modèle.
@@ -293,19 +303,3 @@ Rien à rejouer sur le serveur ; rien ne change dans le modèle.
   étaient déjà attribués aux annotations (`docs/decisions/lot-v6-56-2.md` le dit en tête).
 - **Une version de plus que la 6.61.0** pour que tout appareil qui l'avait déjà (aperçu de la branche) reçoive la
   fusion : le service worker ne se met à jour qu'à un numéro nouveau.
-
-## [6.61.0] — 2026-12-21
-La relève du document ouvert, et une deuxième passe d'audit des annotations (A1504-A1505,
-`docs/decisions/lot-v6-61.md`). **Rien à rejouer sur le serveur.** Registre RGPD mis à jour avant le code
-(`docs/deploiement-et-conformite.md` § 3.12, « Quand ça part »).
-
-- **Les annotations d'un collègue arrivent pendant qu'on lit** : un document ouvert est relevé à l'ouverture, puis
-  toutes les 45 secondes tant que l'app est au premier plan. Ce qui arrive est dessiné à sa place, et une ligne le dit
-  (« Une nouvelle annotation sur ce document. »).
-- **Ce qu'on annote part tout seul**, quelques secondes après le dernier geste (une rafale de traits fait un seul envoi),
-  et même si l'on ferme le document juste après.
-- Pas de « direct » trait à trait : aucune connexion tenue ouverte, rien en arrière-plan.
-- **Répondre à une note pendant qu'une collègue répond** ne ferme plus le clavier et ne déplace plus le curseur.
-- **Une note supprimée par son autrice pendant qu'on y répond** : la réponse non partie est dite.
-- **Vérifié** : relève pendant un trait, trente traits rapides, réseau lent, erreur du serveur, hors ligne, rafale de
-  zooms, clavier ouvert, vingt ouvertures-fermetures ; `npm test` 2 516 verts (Chromium), audit complet.
