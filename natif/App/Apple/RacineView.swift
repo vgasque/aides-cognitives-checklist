@@ -48,47 +48,52 @@ struct RacineView: View {
 
 private struct IdAide: Identifiable { let id: String }
 
-/// La bande des alarmes hors session : une ligne par minuteur échu et pas encore « Vu », « △ » et son mot, l'aide, et
-/// « Reprendre » qui rouvre la session. Rien quand rien ne sonne.
+/// La bande des sessions hors de leur écran : UNE ligne par session dont un minuteur tourne ou a sonné. Neutre tant que
+/// rien ne sonne (« Session en cours », l'aide, « Reprendre ») ; la même ligne, à la même place et à la même hauteur,
+/// passe au rouge à l'échéance (« △ » et son mot, « · n autres » s'il en sonne plusieurs).
+/// LA PLACE EST RÉSERVÉE DÈS QUE LE MINUTEUR TOURNE (essai iPad, vidéo) : une bande qui apparaissait à l'échéance
+/// poussait la page sous le doigt, et le toucher visé sur la croix du champ de recherche tombait sur « Créer ». Rien de
+/// touchable ne bouge plus quand une alarme arrive ; la ligne ne s'ajoute qu'au lancement d'un minuteur, geste de
+/// l'utilisateur dans la session, donc jamais pendant qu'il vise autre chose ici.
 struct BandeAlarmes: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(Horloge.self) private var horloge
     let maintenant: Date
     let reprendre: (String) -> Void
-    /// L'instant où chaque ligne est apparue. La bande POUSSE la page : un toucher parti vers une rangée juste avant
-    /// qu'elle se pose tombait sur elle et rouvrait la session au lieu d'ouvrir l'aide visée (essai en vidéo, 0,4 s).
-    /// Pendant ses 600 premières ms, une ligne absorbe le toucher et ne fait rien — ni la session, ni la rangée dessous.
-    /// L'affichage et le son, eux, ne sont pas retardés.
+    /// L'instant où chaque ligne est apparue : pendant ses 600 premières ms, une ligne absorbe le toucher et ne fait rien
+    /// (un toucher parti vers une rangée juste avant qu'elle se pose rouvrait la session, essai en vidéo, 0,4 s).
     @State private var apparue: [String: Date] = [:]
     static let garde: TimeInterval = 0.6
 
     var body: some View {
-        let echus = AlarmesHorsSession.lignes(bibliotheque, horloge)
-        if !echus.isEmpty {
+        let lignes = AlarmesHorsSession.bande(bibliotheque, horloge)
+        if !lignes.isEmpty {
             VStack(spacing: 6) {
-                ForEach(echus, id: \.id) { l in
-                    let a = l.aide, m = l.minuteur
+                ForEach(lignes, id: \.aide.id) { l in
+                    let a = l.aide, sonne = l.echus.first
                     Button {
-                        guard Date.now.timeIntervalSince(apparue[l.id] ?? .distantPast) >= Self.garde else { return }
+                        guard Date.now.timeIntervalSince(apparue[a.id] ?? .distantPast) >= Self.garde else { return }
                         horloge.retirer(a.id); reprendre(a.id)
                     } label: {
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(l.mot)
-                                    .font(.ui(Mesure.tItem, .heavy, relativeTo: .headline))
+                                Text(sonne.map { $0.mot + (l.echus.count > 1 ? " · \(l.echus.count - 1) autre\(l.echus.count > 2 ? "s" : "")" : "") } ?? "Session en cours")
+                                    .font(.ui(Mesure.tItem, .heavy, relativeTo: .headline)).lineLimit(1)
                                 Text(a.titre).font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).lineLimit(1)
                             }
                             Spacer(minLength: 8)
-                            Text("Reprendre").font(.ui(Mesure.tBody, .heavy))
+                            Text(sonne == nil ? "Revenir" : "Reprendre").font(.ui(Mesure.tBody, .heavy))
                         }
-                        .foregroundStyle(Color.Contrat.onPrimary)
+                        .foregroundStyle(sonne == nil ? Color.Contrat.ink : Color.Contrat.onPrimary)
                         .padding(.horizontal, 14).padding(.vertical, 8).frame(minHeight: 52)
-                        .background(Color.Contrat.crit, in: .rect(cornerRadius: Mesure.r3))
+                        .background(sonne == nil ? Color.Contrat.work : Color.Contrat.crit, in: .rect(cornerRadius: Mesure.r3))
+                        .overlay { if sonne == nil { RoundedRectangle(cornerRadius: Mesure.r3).stroke(Color.Contrat.line) } }
                     }
                     .buttonStyle(.plain)
-                    .onAppear { apparue[l.id] = .now }
-                    .onDisappear { apparue[l.id] = nil }
-                    .accessibilityLabel("Alarme — \(m.aEcheance.isEmpty ? m.libelle : m.aEcheance), \(a.titre). Reprendre la session")
+                    .onAppear { apparue[a.id] = .now }
+                    .onDisappear { apparue[a.id] = nil }
+                    .accessibilityLabel(sonne.map { s in "Alarme — \(s.minuteur.aEcheance.isEmpty ? s.minuteur.libelle : s.minuteur.aEcheance), \(a.titre). Reprendre la session" }
+                                        ?? "Session en cours, \(a.titre). Revenir à la session")
                 }
             }
             .padding(.horizontal, 14).padding(.vertical, 6)
@@ -117,6 +122,18 @@ enum AlarmesHorsSession {
             }
         }
         return out
+    }
+
+    /// La bande : une entrée par session dont un minuteur tourne ou a sonné, avec ce qui sonne (vide : la ligne neutre).
+    struct Entree { let aide: Aide; let echus: [Ligne] }
+    @MainActor static func bande(_ b: Bibliotheque, _ h: Horloge) -> [Entree] {
+        let echus = lignes(b, h)
+        return b.aides.compactMap { a0 in
+            guard let s = b.session(pour: a0) else { return nil }
+            let e = echus.filter { $0.aide.id == a0.id }
+            guard !e.isEmpty || s.minuteurs.values.contains(where: { $0.enMarche }) else { return nil }
+            return Entree(aide: e.first?.aide ?? a0.avec(s), echus: e)
+        }
     }
 
     static func nom(_ m: Minuteur) -> String { m.court ?? Libelle.parties(m.libelle).nom }

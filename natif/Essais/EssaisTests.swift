@@ -237,8 +237,16 @@ final class EssaisTests: XCTestCase {
         try toucher("Accueil", exact: true)
         // La bande des alarmes est devant tout écran hors session, et ramène à la session d'un toucher. On l'attend elle :
         // « Analyse du rythme » seul est aussi un bloc, écrit dans la page de l'aide sur iPad.
+        // La place est réservée dès que le cycle tourne : l'alarme prend la ligne sans rien déplacer (vidéo iPad : la page
+        // descendait sous le doigt à l'échéance).
+        let enCours = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Session en cours, '")).firstMatch
+        try constater("la session qui tourne a sa ligne, avant l'échéance") { enCours.exists }
+        let place = enCours.frame
         let bande = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Alarme — '")).firstMatch
         try constater("l'alarme du cycle s'annonce hors de la session", delai: 140) { bande.exists }
+        try constater("l'alarme prend la même place, rien ne bouge") {
+            abs(bande.frame.minY - place.minY) < 2 && abs(bande.frame.height - place.height) < 2
+        }
         try constater("la bande des alarmes est touchable") { bande.exists && bande.isHittable }
         // Elle pousse la page, elle ne la recouvre pas : « Sélectionner » de la Bibliothèque restait à demi caché dessous.
         try aller("Bibliothèque")
@@ -705,6 +713,9 @@ final class EssaisTests: XCTestCase {
     /// La recherche vit en tête de l'accueil (l'onglet a laissé la place à « Suivi »).
     func testRecherche() throws {
         try lancer()
+        // Une session laissée par un autre essai, son cycle arrivé à échéance pendant celui-ci, faisait naguère descendre
+        // la page sous le doigt (vidéo iPad) : l'essai part sans elle ; la bande garde ses propres essais.
+        try terminerLesSessionsHorsEcran()
         let champ = app.textFields.firstMatch
         guard champ.waitForExistence(timeout: 5) else { throw echec("le champ de recherche manque") }
         champ.tap()
@@ -940,6 +951,8 @@ final class EssaisTests: XCTestCase {
         try entree("Protocole")
         try ecrire("Nom du protocole", nom)
         try ecrire("Texte du protocole, en Markdown", "Voir ")
+        // Comme testCreerUnProtocole, où « Insérer » répond : le texte écrit, et le clavier posé, avant la barre.
+        try constater("le texte est écrit") { self.texteDuProtocole().hasSuffix("Voir ") }
         try toucher("Insérer", exact: true)
         try entree("Lien vers un document")
         try entree("Joindre un PDF…")
@@ -1390,7 +1403,11 @@ final class EssaisTests: XCTestCase {
         let x = colonne ? 0.9 : 0.6
         if !quai {
             // Sous la tête de la session (la capsule et le fil descendent au quart de l'écran), sinon la page ne défile pas.
-            for (de, a) in Array(repeating: (0.72, 0.34), count: 8) + Array(repeating: (0.34, 0.72), count: 10) {
+            // Au-dessus du clavier s'il est ouvert : parti de 0,72, le glisser tombait sur ses touches et écrivait « îîîî ».
+            let clavier = app.keyboards.firstMatch
+            let haut = clavier.exists && clavier.frame.height > 0 && app.frame.height > 0 ? clavier.frame.minY / app.frame.height - 0.04 : 0.76
+            let bas = max(0.2, min(0.72, haut)), sommet = max(0.12, bas - 0.38)
+            for (de, a) in Array(repeating: (bas, sommet), count: 8) + Array(repeating: (sommet, bas), count: 10) {
                 app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: de))
                     .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: a)))
                 Thread.sleep(forTimeInterval: 0.6)
@@ -1528,6 +1545,22 @@ final class EssaisTests: XCTestCase {
     }
 
     /// « Terminer » se maintient 1,2 s, comme dans la PWA.
+    /// Termine, par la bande en tête de l'écran, chaque session laissée en cours par un autre essai.
+    private func terminerLesSessionsHorsEcran() throws {
+        let bande = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Alarme — ' OR label BEGINSWITH 'Session en cours, '"))
+        for _ in 0..<4 {
+            let l = bande.firstMatch
+            guard l.waitForExistence(timeout: 1), l.isHittable else { return }
+            Thread.sleep(forTimeInterval: 0.7)   // horloge : la ligne n'agit qu'après 600 ms de présence
+            l.tap()
+            try constater("la bande rouvre la session") { self.enSession }
+            try toucher("Fin", exact: true, quai: true)
+            try terminerSiDemande()
+            try toucher("Fermer", exact: true)
+            try aller("Accueil")
+        }
+    }
+
     private func terminerSiDemande() throws {
         let t = try commande("maintenir 1,2 s")
         t.press(forDuration: 2)

@@ -87,6 +87,13 @@
     confirmé — la carte (`imgCarte`, par chemin et empreinte, A769) le retient. Un envoi qui échoue laisse l'image
     dans la ligne. Une image reçue est inscrite à la carte : elle ne remonte pas.
 
+19. **Une alarme ne déplace plus la page sous le doigt** (essai iPad, vidéo) : la bande en tête des écrans hors
+    session réserve sa ligne dès qu'un minuteur tourne (« Session en cours », l'aide, « Revenir ») ; à l'échéance, la
+    même ligne, à la même place, passe au rouge (« △ » et son mot, « Reprendre »). Une ligne par session, celles qui
+    sonnent à plusieurs le disent (« · n autres »). Elle n'apparaît qu'au lancement d'un minuteur, geste fait dans la
+    session. Essais : `testRecherche` termine d'abord les sessions laissées par un autre essai ; l'essai de la bande
+    vérifie que l'alarme prend la place réservée.
+
 **Pas encore (dit ici pour ne pas le croire fait).**
 
 - Aucun fichier ne s'efface du serveur d'ici (file des
