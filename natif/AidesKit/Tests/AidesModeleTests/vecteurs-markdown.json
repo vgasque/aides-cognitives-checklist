@@ -1,0 +1,686 @@
+{
+ "blocs": [
+  {
+   "entree": "# Titre\n## Sous-titre\n### Rubrique\nUn paragraphe\nsur deux lignes.\n\nUn autre.",
+   "sortie": [
+    {
+     "t": "h1",
+     "text": "Titre",
+     "ln": 0
+    },
+    {
+     "t": "h2",
+     "text": "Sous-titre",
+     "ln": 1
+    },
+    {
+     "t": "h3",
+     "text": "Rubrique",
+     "ln": 2
+    },
+    {
+     "t": "p",
+     "lines": [
+      "Un paragraphe",
+      "sur deux lignes."
+     ],
+     "ln": 3
+    },
+    {
+     "t": "p",
+     "lines": [
+      "Un autre."
+     ],
+     "ln": 6
+    }
+   ]
+  },
+  {
+   "entree": "- un\n- deux\n  - sous-un\n    - sous-sous\n- trois\n\n1. premier\n2. second",
+   "sortie": [
+    {
+     "t": "ul",
+     "items": [
+      {
+       "text": "un",
+       "sub": null,
+       "task": null
+      },
+      {
+       "text": "deux",
+       "sub": {
+        "t": "ul",
+        "items": [
+         {
+          "text": "sous-un",
+          "sub": {
+           "t": "ul",
+           "items": [
+            {
+             "text": "sous-sous",
+             "sub": null,
+             "task": null
+            }
+           ]
+          },
+          "task": null
+         }
+        ]
+       },
+       "task": null
+      },
+      {
+       "text": "trois",
+       "sub": null,
+       "task": null
+      }
+     ],
+     "ln": 0
+    },
+    {
+     "t": "ol",
+     "items": [
+      {
+       "text": "premier",
+       "sub": null,
+       "task": null
+      },
+      {
+       "text": "second",
+       "sub": null,
+       "task": null
+      }
+     ],
+     "ln": 6
+    }
+   ]
+  },
+  {
+   "entree": "3. reprise\n4. suite",
+   "sortie": [
+    {
+     "t": "ol",
+     "items": [
+      {
+       "text": "reprise",
+       "sub": null,
+       "task": null
+      },
+      {
+       "text": "suite",
+       "sub": null,
+       "task": null
+      }
+     ],
+     "ln": 0,
+     "de": 3
+    }
+   ]
+  },
+  {
+   "entree": "- [ ] à faire\n- [x] fait\n- [] pas une tâche\n  1. [X] sous-tâche",
+   "sortie": [
+    {
+     "t": "ul",
+     "items": [
+      {
+       "text": "à faire",
+       "sub": null,
+       "task": {
+        "done": false
+       }
+      },
+      {
+       "text": "fait",
+       "sub": null,
+       "task": {
+        "done": true
+       }
+      },
+      {
+       "text": "[] pas une tâche",
+       "sub": {
+        "t": "ol",
+        "items": [
+         {
+          "text": "sous-tâche",
+          "sub": null,
+          "task": {
+           "done": true
+          }
+         }
+        ]
+       },
+       "task": null
+      }
+     ],
+     "ln": 0
+    }
+   ]
+  },
+  {
+   "entree": "> [!WARNING] Attention à la dose\n> deuxième ligne\n\n> citation simple\n> suite\n\n> ⚠ alerte glyphe\n\n> [!inconnu] reste texte",
+   "sortie": [
+    {
+     "t": "q",
+     "kind": "vig",
+     "lines": [
+      "Attention à la dose",
+      "deuxième ligne"
+     ],
+     "ln": 0
+    },
+    {
+     "t": "q",
+     "kind": "",
+     "lines": [
+      "citation simple",
+      "suite"
+     ],
+     "ln": 3
+    },
+    {
+     "t": "q",
+     "kind": "crit",
+     "lines": [
+      "alerte glyphe"
+     ],
+     "ln": 6
+    },
+    {
+     "t": "q",
+     "kind": "",
+     "lines": [
+      "[!inconnu] reste texte"
+     ],
+     "ln": 8
+    }
+   ]
+  },
+  {
+   "entree": "```\n| pas | un tableau |\n**pas gras**\n```\napres",
+   "sortie": [
+    {
+     "t": "code",
+     "lines": [
+      "| pas | un tableau |",
+      "**pas gras**"
+     ],
+     "ln": 0
+    },
+    {
+     "t": "p",
+     "lines": [
+      "apres"
+     ],
+     "ln": 4
+    }
+   ]
+  },
+  {
+   "entree": "```\nnon refermé",
+   "sortie": [
+    {
+     "t": "code",
+     "lines": [
+      "non refermé"
+     ],
+     "ln": 0
+    }
+   ]
+  },
+  {
+   "entree": "| A | B | C |\n|:--|:-:|--:|\n| 1 | 2 |\n| 4 | 5 | 6 | 7 |\n{widths=\"20 30 50\"}\nFin",
+   "sortie": [
+    {
+     "t": "tbl",
+     "align": [
+      "l",
+      "c",
+      "r"
+     ],
+     "head": [
+      "A",
+      "B",
+      "C"
+     ],
+     "rows": [
+      [
+       "1",
+       "2",
+       ""
+      ],
+      [
+       "4",
+       "5",
+       "6"
+      ]
+     ],
+     "ln": 0,
+     "w": [
+      20,
+      30,
+      50
+     ]
+    },
+    {
+     "t": "p",
+     "lines": [
+      "Fin"
+     ],
+     "ln": 5
+    }
+   ]
+  },
+  {
+   "entree": "| Seule |\n|---|",
+   "sortie": [
+    {
+     "t": "tbl",
+     "align": [
+      ""
+     ],
+     "head": [
+      "Seule"
+     ],
+     "rows": [],
+     "ln": 0
+    }
+   ]
+  },
+  {
+   "entree": "---\n***\n![Schéma](img:i1)\n![Film](vid:v1){width=45% align=center}\n![x](img:__proto__)",
+   "sortie": [
+    {
+     "t": "hr",
+     "ln": 0
+    },
+    {
+     "t": "hr",
+     "ln": 1
+    },
+    {
+     "t": "img",
+     "caption": "Schéma",
+     "id": "i1",
+     "ln": 2
+    },
+    {
+     "t": "vid",
+     "caption": "Film",
+     "id": "v1",
+     "ln": 3,
+     "w": 45,
+     "al": "center"
+    },
+    {
+     "t": "img",
+     "caption": "x",
+     "id": "__proto__",
+     "ln": 4
+    }
+   ]
+  },
+  {
+   "entree": "- élément\n\n    ![image](img:i2){width=50%}\n- suivant\n    ![vid](vid:v2)",
+   "sortie": [
+    {
+     "t": "ul",
+     "items": [
+      {
+       "text": "élément",
+       "sub": null,
+       "task": null,
+       "imgs": [
+        {
+         "caption": "image",
+         "id": "i2",
+         "ln": 2,
+         "w": 50
+        }
+       ]
+      },
+      {
+       "text": "suivant",
+       "sub": null,
+       "task": null,
+       "imgs": [
+        {
+         "caption": "vid",
+         "id": "v2",
+         "ln": 4,
+         "vid": true
+        }
+       ]
+      }
+     ],
+     "ln": 0
+    }
+   ]
+  },
+  {
+   "entree": "- puce\n  qui continue\n  encore\nNon indenté",
+   "sortie": [
+    {
+     "t": "ul",
+     "items": [
+      {
+       "text": "puce\nqui continue\nencore",
+       "sub": null,
+       "task": null
+      }
+     ],
+     "ln": 0
+    },
+    {
+     "t": "p",
+     "lines": [
+      "Non indenté"
+     ],
+     "ln": 3
+    }
+   ]
+  },
+  {
+   "entree": "    - indenté sans liste\n- puis normal",
+   "sortie": [
+    {
+     "t": "ul",
+     "items": [
+      {
+       "text": "indenté sans liste",
+       "sub": null,
+       "task": null
+      },
+      {
+       "text": "puis normal",
+       "sub": null,
+       "task": null
+      }
+     ],
+     "ln": 0
+    }
+   ]
+  },
+  {
+   "entree": "Paragraphe\n- liste après paragraphe\n  1. sous numérotée",
+   "sortie": [
+    {
+     "t": "p",
+     "lines": [
+      "Paragraphe"
+     ],
+     "ln": 0
+    },
+    {
+     "t": "ul",
+     "items": [
+      {
+       "text": "liste après paragraphe",
+       "sub": {
+        "t": "ol",
+        "items": [
+         {
+          "text": "sous numérotée",
+          "sub": null,
+          "task": null
+         }
+        ]
+       },
+       "task": null
+      }
+     ],
+     "ln": 1
+    }
+   ]
+  },
+  {
+   "entree": "1) parenthèse\n2) deux\n- autre type",
+   "sortie": [
+    {
+     "t": "ol",
+     "items": [
+      {
+       "text": "parenthèse",
+       "sub": null,
+       "task": null
+      },
+      {
+       "text": "deux",
+       "sub": null,
+       "task": null
+      }
+     ],
+     "ln": 0
+    },
+    {
+     "t": "ul",
+     "items": [
+      {
+       "text": "autre type",
+       "sub": null,
+       "task": null
+      }
+     ],
+     "ln": 2
+    }
+   ]
+  },
+  {
+   "entree": "- a\n  - b\n    - c\n      - d\n        - e\n          - f\n            - g trop profond",
+   "sortie": [
+    {
+     "t": "ul",
+     "items": [
+      {
+       "text": "a",
+       "sub": {
+        "t": "ul",
+        "items": [
+         {
+          "text": "b",
+          "sub": {
+           "t": "ul",
+           "items": [
+            {
+             "text": "c",
+             "sub": {
+              "t": "ul",
+              "items": [
+               {
+                "text": "d",
+                "sub": {
+                 "t": "ul",
+                 "items": [
+                  {
+                   "text": "e",
+                   "sub": {
+                    "t": "ul",
+                    "items": [
+                     {
+                      "text": "f",
+                      "sub": null,
+                      "task": null
+                     },
+                     {
+                      "text": "g trop profond",
+                      "sub": null,
+                      "task": null
+                     }
+                    ]
+                   },
+                   "task": null
+                  }
+                 ]
+                },
+                "task": null
+               }
+              ]
+             },
+             "task": null
+            }
+           ]
+          },
+          "task": null
+         }
+        ]
+       },
+       "task": null
+      }
+     ],
+     "ln": 0
+    }
+   ]
+  },
+  {
+   "entree": "\r\n# Titre CRLF\r\ntexte\r\n",
+   "sortie": [
+    {
+     "t": "p",
+     "lines": [
+      "# Titre CRLF\r",
+      "texte\r"
+     ],
+     "ln": 1
+    }
+   ]
+  },
+  {
+   "entree": "#pas titre\n####  quatre dièses\n- \n*  étoile",
+   "sortie": [
+    {
+     "t": "p",
+     "lines": [
+      "#pas titre",
+      "####  quatre dièses"
+     ],
+     "ln": 0
+    },
+    {
+     "t": "ul",
+     "items": [
+      {
+       "text": "",
+       "sub": null,
+       "task": null
+      },
+      {
+       "text": "étoile",
+       "sub": null,
+       "task": null
+      }
+     ],
+     "ln": 2
+    }
+   ]
+  },
+  {
+   "entree": "> - liste dans encadré\n> - deux",
+   "sortie": [
+    {
+     "t": "q",
+     "kind": "",
+     "lines": [
+      "- liste dans encadré",
+      "- deux"
+     ],
+     "ln": 0
+    }
+   ]
+  }
+ ],
+ "enLigne": [
+  {
+   "entree": "texte simple",
+   "sortie": "texte simple"
+  },
+  {
+   "entree": "**gras** et *italique* et ***les deux***",
+   "sortie": "<b>gras</b> et <i>italique</i> et <b><i>les deux</i></b>"
+  },
+  {
+   "entree": "**gras avec *italique* dedans**",
+   "sortie": "<b>gras avec <i>italique</i> dedans</b>"
+  },
+  {
+   "entree": "~~barré~~ et ==surligné==",
+   "sortie": "<s>barré</s> et <mark class=\"md-mk\">surligné</mark>"
+  },
+  {
+   "entree": "5 * 3 = 15 et 2 * 2",
+   "sortie": "5 * 3 = 15 et 2 * 2"
+  },
+  {
+   "entree": "PaO2 == 60 ou SpO2 == 90",
+   "sortie": "PaO2 == 60 ou SpO2 == 90"
+  },
+  {
+   "entree": "`code **pas gras**` puis **gras**",
+   "sortie": "<code class=\"md-ci\">code **pas gras**</code> puis <b>gras</b>"
+  },
+  {
+   "entree": "[lien](https://exemple.org/a?b=1&c=2) et [mail](mailto:a@b.fr) et [tel](tel:+33612345678)",
+   "sortie": "<a href=\"https://exemple.org/a?b=1&amp;c=2\" target=\"_blank\" rel=\"noopener noreferrer\">lien</a> et <a href=\"mailto:a@b.fr\">mail</a> et <a href=\"tel:+33612345678\">tel</a>"
+  },
+  {
+   "entree": "[doc](att:a1) et [page](att:a1#p12) et [mauvais](javascript:alert(1)) et [proto](att:__proto__)",
+   "sortie": "<a href=\"#\" data-mdatt=\"a1\">doc</a> et <a href=\"#\" data-mdatt=\"a1\" data-mdpage=\"12\">page</a> et [mauvais](javascript:alert(1)) et [proto](att:__proto__)"
+  },
+  {
+   "entree": "[**gras** lien](https://x.org/==y==)",
+   "sortie": "<a href=\"https://x.org/==y==\" target=\"_blank\" rel=\"noopener noreferrer\"><b>gras</b> lien</a>"
+  },
+  {
+   "entree": "<script>alert(\"x\")</script> & 'apostrophe'",
+   "sortie": "&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &#39;apostrophe&#39;"
+  },
+  {
+   "entree": "****gras quatre****",
+   "sortie": "<b>gras quatre</b>"
+  },
+  {
+   "entree": "****titre** : suite**",
+   "sortie": "<b>titre : suite</b>"
+  },
+  {
+   "entree": "**suite **titre****",
+   "sortie": "<b>suite titre</b>"
+  },
+  {
+   "entree": "un * seul",
+   "sortie": "un * seul"
+  },
+  {
+   "entree": "*a*b*c*",
+   "sortie": "<i>a</i>b<i>c</i>"
+  },
+  {
+   "entree": "==  ==",
+   "sortie": "==  =="
+  },
+  {
+   "entree": "mélange `a` `b` **c** `d`",
+   "sortie": "mélange <code class=\"md-ci\">a</code> <code class=\"md-ci\">b</code> <b>c</b> <code class=\"md-ci\">d</code>"
+  },
+  {
+   "entree": "url nue https://x.org",
+   "sortie": "url nue https://x.org"
+  },
+  {
+   "entree": "[a](http://insecure.org)",
+   "sortie": "<a href=\"http://insecure.org\" target=\"_blank\" rel=\"noopener noreferrer\">a</a>"
+  },
+  {
+   "entree": "[sans fin](https://x.org",
+   "sortie": "[sans fin](https://x.org"
+  },
+  {
+   "entree": "\u0000nul",
+   "sortie": "nul"
+  },
+  {
+   "entree": "é**à**ü",
+   "sortie": "é<b>à</b>ü"
+  }
+ ]
+}
