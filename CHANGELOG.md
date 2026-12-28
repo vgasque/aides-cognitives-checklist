@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.67.1] — 2026-12-28
+Quatre défauts trouvés par la passe d'audit du 28 décembre. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Signal avant la fin d'un minuteur** : il sonne de nouveau après une relance. Un minuteur relancé par un geste après
+  avoir déjà prévenu arrivait au bout du passage suivant sans signal.
+- **Application rouverte, minuteur déjà échu** : la Conduite dit « dernière fois il y a plus de 4:00 ». Elle comptait depuis
+  la dernière sauvegarde et annonçait un délai trop court (4 min 05 pour une dose notée 10 minutes plus tôt).
+- **Compte rendu** : la chronologie nomme un compteur ajouté pendant la session (« Relais masseur »), au lieu de
+  « Compteur n° 1 ».
+- **« Comparer » deux versions d'un protocole**, ou un fichier importé avec le vôtre, dit quand des lignes ont changé
+  d'ordre. La fenêtre annonçait « Aucune différence de contenu ».
+- **Décisions** : A1548 à A1551 (`docs/decisions/lot-v6-67-1.md`).
+- **Vérifié** : 2 619 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI avant la mise en ligne.
+
 ## [6.67.0] — 2026-12-28
 Les brouillons : aucun ne se perd, et « Reprendre » montre le dernier. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -294,14 +308,3 @@ resté sur une version antérieure.
 - **Décision** : A1508 (`docs/decisions/lot-v6-62.md`), avec les formes montrées et écartées sur planche.
 - **Vérifié** : 2 522 tests (Chromium), 36 garde-fous, audit complet 40/40 ; captures à 390 et 320 px.
   **Non vérifié** : WebKit (la CI le joue), un iPhone réel.
-
-## [6.61.1] — 2026-12-21
-Les annotations des PDF (v6.57 à v6.61) rejoignent la branche principale, avec la chasse aux bugs de la v6.56.2.
-Rien à rejouer sur le serveur ; rien ne change dans le modèle.
-
-- **Contient la v6.56.2** : Entrée sur une sélection qui va jusqu'au bout d'une étape la remplace ; un menu de choix
-  quitté au clavier se ferme.
-- **Numéros de décision** : celles de la v6.56.2, publiées sous A1487-A1488, deviennent **A1506-A1507** — A1487 à A1505
-  étaient déjà attribués aux annotations (`docs/decisions/lot-v6-56-2.md` le dit en tête).
-- **Une version de plus que la 6.61.0** pour que tout appareil qui l'avait déjà (aperçu de la branche) reçoive la
-  fusion : le service worker ne se met à jour qu'à un numéro nouveau.

@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-gPGZDrAJP+3E9n+1tKnagx0bzltk6VlVs32YH7u8iq4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-r9e/v9snK9n7R9KGLaPHrwBvJZUUO4Y0XnW48DT+46I='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -13786,7 +13786,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.67.0';
+const APP_VERSION='6.67.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -21568,12 +21568,12 @@ function buildRuntime(f,session){
   // fait pas « rattraper » le temps passé app fermée. Une session vive rechargée reprend en pause.
   /* A664 : tables SANS prototype (comme `makeRuntime`). En `{}`, `R.timers['__proto__']` rendait
      `Object.prototype` — qu'un évènement de partage `timer_arm` écrivait alors chez tous les pairs. */
-  R.timers=Object.create(null);(f.timers||[]).forEach(t=>{const sv=session&&session.timers&&session.timers[t.id];R.timers[t.id]={id:t.id,label:t.label,short:t.short||'',type:t.type,seconds:t.seconds||0,autoloop:!!t.autoloop,elapsedMs:sv?sv.elapsedMs:0,cycles:sv?sv.cycles:0,running:false,lastStart:0,firstAt:tmFirstFrom(sv),deb:tmDebFrom(sv),...tmStopFrom(sv,session)};});
+  R.timers=Object.create(null);(f.timers||[]).forEach(t=>{const sv=session&&session.timers&&session.timers[t.id];R.timers[t.id]={id:t.id,label:t.label,short:t.short||'',type:t.type,seconds:t.seconds||0,autoloop:!!t.autoloop,elapsedMs:sv?sv.elapsedMs:0,cycles:sv?sv.cycles:0,running:false,lastStart:0,firstAt:tmFirstFrom(sv),deb:tmDebFrom(sv),...tmStopFrom(sv,session,t.type==='interval'?(t.seconds||0)*1000:0)};});
   // Minuteurs AD HOC de la session (« ＋ Minuteur PA 5:00 », SPEC §7) : définitions embarquées
   // dans la session (extraTimers) — restaurés en pause, comme les autres.
   (session&&Array.isArray(session.extraTimers)?session.extraTimers:[]).forEach(x=>{if(!x||typeof x.id!=='string'||!SAFE_ID.test(x.id)||badKey(x.id)||R.timers[x.id])return;   // A664 : la clé EST l'id assaini
     const sv=session.timers&&session.timers[x.id];
-    R.timers[x.id]={id:x.id,label:sstr(x.label,120),type:'interval',seconds:Math.max(0,Math.min(86400,Math.round(+x.seconds)||300)),autoloop:!!x.autoloop,elapsedMs:sv?sv.elapsedMs:0,cycles:sv?sv.cycles:0,running:false,lastStart:0,adhoc:true,firstAt:tmFirstFrom(sv),deb:tmDebFrom(sv),...tmStopFrom(sv,session)};});
+    R.timers[x.id]={id:x.id,label:sstr(x.label,120),type:'interval',seconds:Math.max(0,Math.min(86400,Math.round(+x.seconds)||300)),autoloop:!!x.autoloop,elapsedMs:sv?sv.elapsedMs:0,cycles:sv?sv.cycles:0,running:false,lastStart:0,adhoc:true,firstAt:tmFirstFrom(sv),deb:tmDebFrom(sv),...tmStopFrom(sv,session,Math.max(0,Math.min(86400,Math.round(+x.seconds)||300))*1000)};});
   R.events=(session&&Array.isArray(session.events))?session.events.map(e=>({...e})):[];
   R.linkArm=linkArmSnap(session&&session.linkArm);R.linkGrace={};   // A377 : la grâce de 10 s ne survit pas à un rechargement
   return R;
@@ -21640,8 +21640,11 @@ function tmDebNote(t){if(!tmCyc(t)||!t.running)return;if(!Array.isArray(t.deb))t
   if(der&&der[0]===n)return;if(der&&n<der[0]){d.length=0;der=null;}   // remis à zéro : on recompte
   if(der&&per>0)for(let k=der[0]+1;k<n;k++){const tk=a-(n-k)*per;if(tk>d[d.length-1][1])d.push([k,tk]);}
   const z=d.length?d[d.length-1][1]:0;d.push([n,Math.max(a,z+1)]);if(d.length>TM_DEB_MAX)d.splice(0,d.length-TM_DEB_MAX);}
-function tmStopFrom(sv,session){
+/* A1549 — `per` : la durée d'un minuteur (ms). Un minuteur déjà ÉCHU à l'enregistrement ne s'est pas arrêté à cet
+   enregistrement : son échéance n'est pas datée, `stoppedAt` reste à 0 et la légende dit « plus de 4:00 » (A1175). */
+function tmStopFrom(sv,session,per){
   if(!sv)return {stoppedAt:0,stopClosed:false};
+  if(per>0&&!sv.running&&!sv.stoppedAt&&(+sv.elapsedMs||0)>=per)return {stoppedAt:0,stopClosed:false};
   const sav=(session&&session.savedAt)||0;
   if(sv.running)return {stoppedAt:sav,stopClosed:true};
   return {stoppedAt:sv.stoppedAt||sav,stopClosed:false};}
@@ -21706,7 +21709,8 @@ function exportSessionReport(sessionId){
   const evDl=evDeltas(evs);
   // Libellés dérivés APRÈS le tri chronologique : « Action N » suit l'ordre réel des gestes, et un
   // repère de compteur porte le nom du compteur tel qu'il est aujourd'hui dans la fiche.
-  const evLabs=tkLabels(evs,f,myTags());
+  // A1550 : les compteurs et minuteurs ajoutés en session gardent leur nom ici aussi (4ᵉ argument, comme au journal).
+  const evLabs=tkLabels(evs,f,myTags(),{timers:(Array.isArray(s.extraTimers)?s.extraTimers:[]).map(x=>({...x,type:'interval',adhoc:true})),counters:(Array.isArray(s.extraCounters)?s.extraCounters:[]).map(x=>({...x,adhoc:true}))});
   // Un repère ANNULÉ reste dans la chronologie, barré et dit comme tel : le retirer du document
   // rendrait le compte-rendu muet sur une décision qui a bien été prise, et à quelle heure.
   const evRows=evs.length?evs.map((e,ix)=>{const vd=!!e.voidAt;
@@ -22151,7 +22155,10 @@ function bipCourt(n){if(!soundOn)return;try{ensureAudio();}catch(e){}if(!AC)retu
   if(AC.state==='running')go();else{try{const p=AC.resume();if(p&&p.then)p.then(go).catch(()=>{});}catch(e){}}}
 function tmPreWatch(R,t,now){const d=tmDef(R,t);if(!d||!d.pre||!t.running)return;const per=(t.seconds||0)*1000;if(per<=d.pre*1000)return;
   const rem=per-(t.elapsedMs+(now-t.lastStart));
-  if(rem>0&&rem<=d.pre*1000&&t._pre!==t.cycles){t._pre=t.cycles;bipCourt(2);if(R===Runtime)announce((tmDueMot(R,t)||'Fin du minuteur')+' dans '+d.pre+' secondes');}}
+  /* A1548 : `_pre` retient le cycle déjà signalé, et une relance (geste, coche, ⟲) garde le même numéro : le signal
+     restait muet au passage suivant. Hors de la fenêtre, il se réarme. */
+  if(rem>d.pre*1000){delete t._pre;return;}
+  if(rem>0&&t._pre!==t.cycles){t._pre=t.cycles;bipCourt(2);if(R===Runtime)announce((tmDueMot(R,t)||'Fin du minuteur')+' dans '+d.pre+' secondes');}}
 /* LE MÉTRONOME. Programmé à l'horloge AUDIO (jamais un `setTimeout` par battement : il dérive) : toutes les 100 ms, les
    battements des 300 ms à venir. Il ne bat que si le cycle TOURNE, dans la session affichée ; son coupé, le point bat
    quand même. Il ne mesure rien et ne juge rien : une cadence écrite par l'auteur. */
@@ -47106,6 +47113,7 @@ function impDiffHtml(r){
   const d=impDiff(r.mien,r.o,r.kind!=='Aide');
   if(!d.plus.length&&!d.moins.length)
     return r.kind==='Aide'&&diffReste(r.mien,r.o)?`<p class="diff-note">${esc(DIFF_RESTE_TXT)}</p>`
+      :r.kind!=='Aide'&&diffSuite(r.mien,r.o,flattenProto)?`<p class="diff-note">${esc(DIFF_SUITE_TXT)}</p>`
       :`<p class="diff-note">Aucune différence de contenu — remplacer ne changerait rien (images et documents non comparés).</p>`;
   return (d.plus.length?`<p class="diff-h">Remplacer ajouterait :</p>`+d.plus.map(x=>`<div class="diff-line add">+ ${esc(x)}</div>`).join(''):'')
     +(d.moins.length?`<p class="diff-h">Remplacer supprimerait :</p>`+d.moins.map(x=>`<div class="diff-line del">− ${esc(x)}</div>`).join(''):'')
@@ -54544,12 +54552,16 @@ function diffReste(a,b){const n=(x,haut)=>{if(Array.isArray(x)){const r=x.map(y=
     if(x&&typeof x==='object'){const o={};Object.keys(x).sort().forEach(k=>{if(haut&&DIFF_HORS.has(k)||/^image/.test(k))return;const v=n(x[k]);if(v!==undefined)o[k]=v;});return Object.keys(o).length?o:undefined;}
     return x===''||x==null||x===false?undefined:x;};
   return JSON.stringify(n(a||{},true))!==JSON.stringify(n(b||{},true));}
+/* A1551 — UN PROTOCOLE SE COMPARE LIGNE À LIGNE, comme un ENSEMBLE : deux paragraphes échangés, ou une ligne répétée en
+   moins, passaient pour « Aucune différence de contenu ». `flat` = son aplatissement ; la suite des lignes fait foi. PURE. */
+function diffSuite(a,b,flat){const A=flat(a),B=flat(b);return A.length!==B.length||A.some((x,i)=>x!==B[i]);}
+const DIFF_SUITE_TXT='Mêmes lignes, mais leur ordre ou leur nombre diffère (images non comparées).';
 const DIFF_RESTE_TXT='Mêmes textes et même enchaînement, mais l’ordre ou des réglages diffèrent (images non comparées).';
 function diffFicheLines(cur,old,flat){flat=flat||flattenAide;const a=flat(cur),b=flat(old);const sa=new Set(a),sb=new Set(b);
   return {removed:a.filter(x=>!sb.has(x)),added:b.filter(x=>!sa.has(x))};}
 function diffFiches(cur,old,flat){if(!old)return '<p class="auth-msg err">Version illisible.</p>';
   const d=diffFicheLines(cur,old,flat);
-  if(!d.added.length&&!d.removed.length)return emptyLine(!flat&&diffReste(cur,old)?DIFF_RESTE_TXT:'Aucune différence de contenu (les images ne sont pas comparées).');
+  if(!d.added.length&&!d.removed.length)return emptyLine(!flat&&diffReste(cur,old)?DIFF_RESTE_TXT:flat&&diffSuite(cur,old,flat)?DIFF_SUITE_TXT:'Aucune différence de contenu (les images ne sont pas comparées).');
   return (d.added.length?'<p class="diff-h">Restaurer rétablirait :</p>'+d.added.map(x=>`<div class="diff-line add">+ ${esc(x)}</div>`).join(''):'')+
          (d.removed.length?'<p class="diff-h">Restaurer supprimerait :</p>'+d.removed.map(x=>`<div class="diff-line del">− ${esc(x)}</div>`).join(''):'')+
          '<p class="diff-note">Images non comparées. La version actuelle est sauvegardée avant toute restauration.</p>';}
@@ -55246,7 +55258,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
     posoTokens,posoName,posoScore,posoRank,posoSplit,revBlocks,revState,posBandModel,REV_SEQ,revKeysLift,
     qrTotalCw,qrGen,qrRs,qrEncode,qrSvg,qrMul,
     sanitizeTags,tagAll,tagSuggest,tagLabel,tagRank,tkRefNorm,tkLabels,tkParseTime,Share,sessionToRow,sessionFromRow,sanitizeSession,shareNavNorm,
-    tmStopFrom,liveWhereText,
+    tmStopFrom,diffSuite,flattenProtocol,liveWhereText,
     QR_ECW,QR_BLK,QR_MAXVER,QR_EXP,QR_LOG,
     sharePayload,shareCan,shareFold,shareStateHash,shareOffset,slFoldSan,
     slSdpExtract,slSdpRebuild,slRpcPack,slRpcReply,slRpcUnpack,slHub,
