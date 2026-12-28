@@ -166,7 +166,6 @@ final class EssaisTests: XCTestCase {
         fermerFeuille()
         try toucher("Fermer", exact: true)
         _ = try commande("Démarrer", exact: true)
-        if grandEcran { try retour(a: "Accueil") }   // sur iPad, la page d'une aide masque la barre des lieux
         try aller("Moi")
         try toucher("Données")
         try toucher("Sessions terminées")
@@ -908,7 +907,11 @@ final class EssaisTests: XCTestCase {
     }
 
     /// Un texte mis en capitales par le style peut se dire en capitales : les deux formes sont le même mot.
-    private func contient(_ mot: String) -> NSPredicate { NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", mot, mot.uppercased()) }
+    private func contient(_ mot: String) -> NSPredicate {
+        // Le nom d'une aide désigne l'original : une copie laissée par un essai interrompu porte le même, suivi de « (copie) ».
+        if mot == Aide.ana || mot == Aide.acr { return NSPredicate(format: "label CONTAINS %@ AND NOT label CONTAINS '(copie)'", mot) }
+        return NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", mot, mot.uppercased())
+    }
     /// Une touche faite d'une icône et d'un mot se dit parfois « icône, mot ».
     private func egal(_ mot: String) -> NSPredicate { NSPredicate(format: "label == %@ OR label == %@ OR label ENDSWITH %@", mot, mot.uppercased(), ", " + mot) }
 
@@ -1092,7 +1095,11 @@ final class EssaisTests: XCTestCase {
         if b.exists || (attente > 0 && b.waitForExistence(timeout: attente)) { b.tap(); Self.autorisee = true }
     }
 
-    private func aller(_ lieu: String) throws { try toucher(lieu, exact: true) }
+    private func aller(_ lieu: String) throws {
+        // Sur iPad, la page d'une aide masque la barre des lieux : on en sort d'abord, comme on le ferait à la main.
+        if grandEcran, visible(lieu, exact: true) == nil { try retour(a: "Accueil") }
+        try toucher(lieu, exact: true)
+    }
 
     /// Par l'accueil, où l'app s'ouvre ; l'ouverture depuis la bibliothèque a son propre essai.
     private func ouvrir(_ aide: String) throws {
