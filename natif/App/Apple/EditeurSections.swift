@@ -33,9 +33,12 @@ struct ChampUneLigne: View {
                 local = texte
                 if focusAuDebut { actif = true }
             }
-            .onChange(of: local) { _, v in
+            .onChange(of: local) { avant, v in
                 if v.contains(where: \.isNewline) {
-                    local = uneLigne(v)
+                    // Entrée tapée (un seul caractère de plus) : le retour part sans rien laisser — au milieu d'un nom, une
+                    // espace s'y glissait (« Anaphylaxie ( choc »). Un collage de plusieurs lignes, lui, les joint d'une espace.
+                    let tape = v.count == avant.count + 1 && v.filter(\.isNewline).count == 1
+                    local = tape ? v.filter { !$0.isNewline } : uneLigne(v)
                     actif = false
                     return   // le changement de `local` repasse ici et écrit la valeur propre
                 }
