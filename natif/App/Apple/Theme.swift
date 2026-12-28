@@ -174,8 +174,8 @@ struct MotsEntiers: ViewModifier {
 
     private var plusLong: String {
         let propre = texte.filter { !"*_`=#>".contains($0) }
-        return propre.split(whereSeparator: { $0.isWhitespace || $0 == "/" })
-            .max(by: { $0.count < $1.count }).map(String.init) ?? ""
+        let mots: [Substring] = propre.split(whereSeparator: { (c: Character) -> Bool in c.isWhitespace || c == "/" })
+        return mots.max(by: { $0.count < $1.count }).map { String($0) } ?? ""
     }
 
     func body(content: Content) -> some View {
