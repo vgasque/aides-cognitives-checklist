@@ -20,6 +20,15 @@
 4. **Les identifiants fautifs sont remplacés, jamais recopiés** (`safeId`) ; vérifié par propriété, aucun vecteur ne
    pouvant figer le hasard.
 
-**Pas encore.** Le client du relais (`share_open`, `share_join`, `share_pull`, `share_push`, `share_admit`), l'écran
+5. **Le client du relais** (`Relais.swift`, `AidesCompte`) parle les fonctions `share_*` comme `Share` dans la PWA :
+   la fiche part par la liste blanche du serveur (`SHARE_KEEP`, images de bloc retirées des deux côtés) ; la file pousse
+   d'abord, tire ensuite ; un geste part avec l'heure du GESTE, sur l'horloge du serveur mesurée à la Cristian (médiane
+   des allers-retours sous 400 ms) ; le curseur rejoint la borne haute sauf lot tronqué ; le miroir se vérifie au COMPTE
+   et à l'EMPREINTE du flux (SHA-256 maison, `Hachage`, CryptoKit n'existant pas sous Linux), et un miroir faux se refait
+   de zéro ; un geste refusé à l'invité le déclare faux plutôt que muet ; hors ligne, la file attend (amputée dès
+   l'entrée), rien ne se perd. Le rôle est choisi parmi neuf intitulés, borné à 24 caractères. Éprouvé contre un faux
+   relais qui tient les garanties du schéma (`RelaisTests`).
+
+**Pas encore.** L'écran
 d'appariement et d'entrée de l'invité, le quai d'état ; le partage SANS serveur (le direct WebRTC demanderait une
 dépendance, à décider par l'auteur ; le QR optique passerait par Vision).

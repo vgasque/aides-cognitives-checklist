@@ -18,7 +18,7 @@ let package = Package(
         .target(name: "AidesModele", resources: [.process("Ressources")]),
         .target(name: "AidesMoteur", dependencies: ["AidesModele"]),
         .target(name: "AidesBibliotheque", dependencies: ["AidesModele", "AidesMoteur"]),
-        .target(name: "AidesCompte", dependencies: ["AidesModele", "AidesBibliotheque"]),
+        .target(name: "AidesCompte", dependencies: ["AidesModele", "AidesMoteur", "AidesBibliotheque"]),
         .testTarget(name: "AidesCompteTests", dependencies: ["AidesCompte"]),
         .testTarget(name: "AidesBibliothequeTests", dependencies: ["AidesBibliotheque"], resources: [.process("vecteurs-pwa.json"), .process("vecteurs-echange.json"), .process("vecteurs-reprendre.json")]),
         .testTarget(name: "AidesModeleTests", dependencies: ["AidesModele"], exclude: ["vecteurs-edition.json", "vecteurs-markdown.json", "vecteurs-md-edition.json", "vecteurs-annotations.json"]),
