@@ -39,6 +39,9 @@ struct SectionImages: View {
     @State private var ouverte: ImageJointe?
     @State private var refus: String?
     @State private var enCours = false
+    /// L'image refusée pour son poids, gardée réduite : la compression lui fait de la place puis l'ajoute (A2008).
+    @State private var enAttente: (donnees: String, l: Int, h: Int)?
+    @State private var compresser = false
 
     private var aide: Aide { ed.brouillon }
 
@@ -76,6 +79,10 @@ struct SectionImages: View {
                 .foregroundStyle(Color.Contrat.act)
                 .disabled(enCours)
             }
+            if Images.jauge(Images.poids(aide)) == .plein || enAttente != nil {
+                Button { compresser = true } label: { Label("Compresser les images…", systemImage: "arrow.down.right.and.arrow.up.left") }
+                    .foregroundStyle(Color.Contrat.act)
+            }
         } header: { Text("Schémas & captures") } footer: { pied }
         .onChange(of: choix) { _, item in
             guard let item else { return }
@@ -89,6 +96,14 @@ struct SectionImages: View {
             if let d = try? Data(contentsOf: url) { Task { await ajouter(d) } } else { refus = "△ Ce fichier n’a pas pu être lu." }
         }
         .sheet(item: $ouverte) { im in FeuilleImage(ed: ed, id: im.id) }
+        .sheet(isPresented: $compresser) {
+            FeuilleCompression(ed: ed, place: enAttente.map { Images.poids($0.donnees) } ?? 0) {
+                guard let r = enAttente else { return }
+                var ok = false
+                ed.modifier(nil) { ok = $0.ajouterImage(r.donnees, l: r.l, h: r.h) != nil }
+                if ok { enAttente = nil; refus = nil }
+            }
+        }
     }
 
     @ViewBuilder private var pied: some View {
@@ -113,14 +128,89 @@ struct SectionImages: View {
     private func titre(_ b: Bloc) -> String { b.titre.isEmpty ? "Bloc sans titre" : b.titre }
 
     @MainActor private func ajouter(_ d: Data) async {
-        enCours = true; refus = nil
+        enCours = true; refus = nil; enAttente = nil
         let r = await Task.detached(priority: .userInitiated) { Reduction.reduire(d) }.value
         enCours = false
         guard let r else { refus = "△ Cette image n’a pas pu être lue."; return }
         var ok = false
         ed.modifier(nil) { ok = $0.ajouterImage(r.donnees, l: r.l, h: r.h) != nil }
-        if !ok { refus = "△ Image non ajoutée : la limite de \(Images.mo(Images.maxAide)) ou de \(Images.maxNombre) images serait dépassée." }
+        if !ok {
+            if aide.commun.images.count >= Images.maxNombre {
+                refus = "△ Image non ajoutée : la limite de \(Images.maxNombre) images est atteinte."
+            } else {
+                enAttente = r
+                refus = "△ Image non ajoutée : elle dépasserait \(Images.mo(Images.maxAide)). Compressez les images pour lui faire de la place."
+            }
+        }
     }
+}
+
+/// `imgzModal` (A759, A2008) : la compression la plus douce qui suffit, calculée sur l'appareil, dite en mots avant
+/// d'être posée. Rien ne change tant qu'on n'a pas touché « Compresser » ; le brouillon garde une version avant.
+struct FeuilleCompression: View {
+    let ed: EditeurAide
+    /// Ce qu'il faut libérer en plus pour une image en attente.
+    var place = 0
+    var apres: () -> Void = {}
+    @Environment(\.dismiss) private var fermer
+    @State private var plan: Images.Plan?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let plan {
+                    Section {
+                        LabeledContent("Avant", value: Images.mo(plan.avant))
+                        LabeledContent("Après", value: Images.mo(plan.apres))
+                    } footer: {
+                        if plan.recodages.isEmpty {
+                            Text(plan.avant <= budget ? "Les images tiennent déjà dans la limite." : "△ Aucune compression ne gagne assez de place : retirez une image.")
+                                .foregroundStyle(plan.avant <= budget ? Color.Contrat.ink2 : Color.Contrat.warn)
+                        } else if !plan.ok {
+                            Text("△ Même au plus fort, les images dépassent encore \(Images.mo(budget)) : il faudra en retirer une.")
+                                .foregroundStyle(Color.Contrat.warn)
+                        } else {
+                            Text("La plus douce qui suffit : les images les plus lourdes d’abord, rien de plus.")
+                        }
+                    }
+                    if !plan.recodages.isEmpty {
+                        Section("Ce qui change") {
+                            ForEach(plan.lignes, id: \.self) { Text($0) }
+                        }
+                    }
+                } else {
+                    Section { Label("Calcul de la compression…", systemImage: "hourglass") }
+                }
+            }
+            .navigationTitle("Compresser les images")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Annuler") { fermer() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Compresser") {
+                        guard let plan else { return }
+                        ed.modifier(nil) { _ = $0.appliquer(plan) }
+                        apres()
+                        fermer()
+                    }
+                    .disabled(plan?.recodages.isEmpty ?? true)
+                }
+            }
+            .task {
+                let a = ed.brouillon, b = budget
+                plan = await Task.detached(priority: .userInitiated) {
+                    await Images.plan(a, budget: b) { d, cote, q in
+                        guard let o = Images.octets(d), let r = Reduction.reduire(o, cote: cote, qualite: q) else { return nil }
+                        return (r.donnees, r.l, r.h)
+                    }
+                }.value
+            }
+        }
+    }
+
+    private var budget: Int { Images.maxAide - place }
 }
 
 /// La feuille d'une image (`galClick` de la PWA).

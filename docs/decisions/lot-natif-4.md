@@ -116,7 +116,7 @@ la PWA, sans changer le modèle (`images`, `b.image`, `imgAttente` sont déjà l
 - **Éditeur** : la carte « Schémas & captures » de la section des références — Photos ou Fichiers, l'image réduite sur
   l'appareil comme `downscale` (1180 px, qualité 0,78, WebP sinon JPEG, orientation appliquée), la feuille d'une image,
   le poids dit en mots (« Images : 3,4 Mo sur 10,0 Mo »), un ajout refusé dit pourquoi.
-- **Pas encore** : la compression proposée au-delà de 10 Mo (`imgPlan`, A759), les images dans la Page et le Schéma de
+- **Pas encore** : ~~la compression proposée au-delà de 10 Mo~~ (faite en A2008), les images dans la Page et le Schéma de
   « Tout voir », la réception des images en fichiers (avec la synchro).
 
 Témoins : `ImagesTests` (noyau). Les vues se vérifient à la compilation et sur les captures de la CI.
@@ -145,3 +145,27 @@ Les quatre gestes de l'éditeur d'aide qui manquaient encore, portés de la PWA 
   compte rendu ni historique ; un bandeau gris « Essai · rien n'est enregistré ».
 
 Témoins : `ReglerCommeTests`, `RelectureTests` (contre les vecteurs de la PWA), `EssaiTests` (noyau, sous Linux).
+
+## A2008 — La compression des images au-delà de 10 Mo dans l'app native
+
+**Ce qui change.** La carte « Schémas & captures » propose « Compresser les images… » quand le poids atteint 10 Mo, ou
+quand une image vient d'être refusée pour son poids. La feuille porte `imgPlan` (A759) tel quel :
+
+- **la plus douce qui suffit** : les images les plus lourdes d'abord (une image affichée dans un bloc compte deux
+  fois), palier par palier — qualité 78, 70, 62 % à 1 180 px, puis 1 000 px à 60 %, 860 px à 55 % —, en s'arrêtant
+  dès que le total tient ; un recodage qui ne gagne pas 3 % est ignoré, chaque palier repart de l'image d'origine ;
+- **dite avant d'être posée** : « Avant », « Après », puis ce qui change en mots (« 2 images réencodées à taille
+  gardée (qualité 70 à 78 %) », « 1 image réduite (jusqu'à 1000 px de côté) », « 3 inchangées ») ; « △ » quand
+  même le palier le plus fort ne suffit pas, ou quand rien ne gagne assez ;
+- **posée d'un geste** : « Compresser » change la galerie ET les images de bloc qui partagent la même donnée
+  (`Aide.appliquer`), par une seule modification du brouillon — ↶ la défait ;
+- **l'image refusée attend** : réduite et gardée, la compression vise 10 Mo moins son poids, puis l'ajoute.
+
+Le recodage passe par la même réduction que l'ajout (ImageIO, WebP sinon JPEG), hors du fil principal. Le noyau ne
+dépend d'aucun encodeur : `Images.plan` reçoit le sien.
+
+**Pas encore** : le choix par rangée dans l'atelier d'import (`impImgFit`), le plafond de 20 Mo des protocoles
+(A1091, avec le lot 6).
+
+Témoins : `CompressionTests` (noyau, encodeur factice : palier le plus doux, image doublée laissée intacte, poids
+après application égal au plan).
