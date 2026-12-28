@@ -10,6 +10,8 @@ from pathlib import Path
 NATIF = Path(__file__).resolve().parent.parent
 # Ce que l'essai ne touche pas, et pourquoi.
 EXEMPTS = {
+    'autres': "« Reprendre » à plus de deux lectures au téléphone ; « 1 autre » est essayé",
+    'tout voir ·': "« Reprendre » à plus de trois lectures en large ; le même repli, « 1 autre », est essayé au téléphone",
     'Annuler': "referme une question sans rien faire",
     'Nouvelle collection…': "même fenêtre que « Nouvelle collection », essayée",
     'suites ›': "n'existe qu'au-delà de trois réponses : aucune dans les aides d'exemple",

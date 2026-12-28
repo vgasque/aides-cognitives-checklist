@@ -18,6 +18,10 @@ struct TexteRedigeVue: View {
     var images: [ImageJointe] = []
     var videos: [Video] = []
     var documents: [AidesModele.Document] = []
+    /// L'élément qui porte les documents : un PDF lu au milieu se retrouve dans « Reprendre » (A1541).
+    var element: String? = nil
+    /// Le haut de chaque bloc dans la page (`named("lecture")`), par sa ligne de source : la lecture relevée (A1539).
+    var reperes: Binding<[Int: CGFloat]>? = nil
     @State private var coches: [Int: Bool] = [:]
     @State private var agrandie: Agrandie?
     @State private var ouvert: DocOuvert?
@@ -30,6 +34,10 @@ struct TexteRedigeVue: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(b.enumerated()), id: \.offset) { i, bloc in
                 vue(bloc, premier: i == 0, taches: taches)
+                    .id("md-\(bloc.ligne)")   // le sommaire et « Reprendre » y mènent
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("lecture")).minY } action: { y in
+                        reperes?.wrappedValue[bloc.ligne] = y
+                    }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -37,7 +45,7 @@ struct TexteRedigeVue: View {
             guard url.scheme == "aides-doc" else { return .systemAction }
             let id = url.host() ?? ""
             let page = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "p" }?.value.flatMap { Int($0) }
-            ouvert = DocOuvert(id: id, nom: documents.first { $0.id == id }?.nom ?? "Document", page: page)
+            ouvert = DocOuvert(id: id, nom: documents.first { $0.id == id }?.nom ?? "Document", page: page, element: element)
             return .handled
         })
         .agrandissement($agrandie)
@@ -49,8 +57,8 @@ struct TexteRedigeVue: View {
 
     @ViewBuilder private func vue(_ b: MiniMarkdown.Bloc, premier: Bool, taches: [String: Int]) -> some View {
         switch b {
-        case .titre(let n, let t, let ln):
-            titre(n, t, premier: premier).id("md-\(ln)")   // le sommaire y mène
+        case .titre(let n, let t, _):
+            titre(n, t, premier: premier)
         case .paragraphe(let l, _):
             Text(Self.attribue(l.joined(separator: "\n")))
                 .lineSpacing(4).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
@@ -370,6 +378,22 @@ struct DocOuvert: Identifiable {
     let id: String
     let nom: String
     let page: Int?
+    /// L'élément qui porte le document ; sans lui (éditeur), la lecture n'est pas retenue.
+    var element: String? = nil
+    /// Ouvert par la carte « Reprendre » : revenu à la première page, il n'a plus rien à reprendre (`_pvAtt.rep`).
+    var reprise = false
+}
+
+extension MiniMarkdown.Bloc {
+    /// La ligne de source du bloc.
+    var ligne: Int {
+        switch self {
+        case .titre(_, _, let ln), .paragraphe(_, let ln), .citation(_, _, let ln), .code(_, let ln), .filet(let ln): ln
+        case .liste(let l): l.ln ?? 0
+        case .media(let m): m.ln
+        case .tableau(let t): t.ln
+        }
+    }
 }
 
 /// Un document PDF du protocole, ouvert à sa page (PDFKit) ; absent de l'appareil, il le dit. « Annoter » (lot natif
@@ -385,6 +409,10 @@ struct VisionneusePDF: View {
     @State private var annot: AnnotateurPDF?
     @State private var lien = LienPDF()
     @State private var copie: FichierPDF?
+    /// Ouvert par la carte, ou repris depuis la proposition : revenir en haut retire la lecture (`_pvAtt.rep`).
+    @State private var repris = false
+    @State private var proposee: LectureAReprendre?
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         NavigationStack {
@@ -407,6 +435,18 @@ struct VisionneusePDF: View {
                         }
                         .sheet(isPresented: Binding(get: { annot.aEcrire != nil }, set: { if !$0 { annot.aEcrire = nil } })) {
                             if let e = annot.aEcrire { FeuilleTexteAnnotation(annot: annot, page: e.page, point: e.point, ancienne: e.ancienne) }
+                        }
+                        .overlay(alignment: .top) {
+                            if let e = proposee {
+                                Button {
+                                    proposee = nil; repris = true; allerA = e.p - 1
+                                } label: {
+                                    Label("Reprendre " + EtatReprendre.ou(e), systemImage: "arrow.down")
+                                        .font(.ui(Mesure.tBody, .semibold)).padding(.horizontal, 14).frame(minHeight: 44)
+                                        .background(.regularMaterial, in: Capsule())
+                                }
+                                .buttonStyle(.plain).foregroundStyle(Color.Contrat.act).padding(.top, 8)
+                            }
                         }
                         .overlay(alignment: .top) {
                             if let a = annot.annonce {
@@ -435,10 +475,25 @@ struct VisionneusePDF: View {
             guard charge == nil, let d = bib.document(doc.id), let pdf = PDFDocument(data: d) else { return }
             charge = (pdf, d)
             annot = AnnotateurPDF(attId: doc.id, empreinte: pdf.empreinteAnnotations(d), bib: bib)
+            repris = doc.reprise
+            // Ouvert à son début alors qu'une page attend : la même proposition que pour un protocole (`reprPdfLigne`).
+            if !doc.reprise, doc.page == nil, doc.element != nil { proposee = bib.lectureAReprendre(.pdf, doc.id) }
         }
+        .onDisappear { relever() }
+        .onChange(of: phase) { _, p in if p != .active { relever() } }
         #if os(macOS)
         .frame(minWidth: 640, minHeight: 720)
         #endif
+    }
+
+    /// `reprPdf` : la page à l'écran, relevée au départ. À la dernière page, rien à reprendre ; à la première, rien (et la
+    /// lecture reprise est retirée) ; ouvert à une page par un lien et refermé sans l'avoir quittée, il a été consulté, pas lu.
+    private func relever() {
+        guard let el = doc.element, !bib.reprendreTait, let i = lien.page, lien.pages > 0 else { return }
+        let n = lien.pages
+        if i == n - 1 { bib.reprendreRetirer(.pdf, doc.id) }
+        else if i == 0 { if repris { bib.reprendreRetirer(.pdf, doc.id) } }
+        else if repris || i + 1 != doc.page { bib.reprendrePoser(LectureAReprendre(pdf: doc.id, page: i + 1, pages: n, element: el)) }
     }
 
     /// Pendant une session, on lit le document et ses annotations, on n'annote pas (A1491).
@@ -511,6 +566,9 @@ struct VisionneusePDF: View {
 @MainActor @Observable final class LienPDF {
     @ObservationIgnored weak var vue: PDFView?
     var texteChoisi = false
+    /// La page à l'écran (0 pour la première) et le nombre de pages, suivis au défilement : relevés au départ (A1541).
+    @ObservationIgnored var page: Int?
+    @ObservationIgnored var pages = 0
 }
 
 struct FichierPDF: FileDocument {
@@ -570,6 +628,7 @@ extension VuePDF {
             lien.vue = v
             s.lien = lien
             NotificationCenter.default.addObserver(s, selector: #selector(Suivi.selection(_:)), name: .PDFViewSelectionChanged, object: v)
+            NotificationCenter.default.addObserver(s, selector: #selector(Suivi.pageChangee(_:)), name: .PDFViewPageChanged, object: v)
         }
     }
     /// Le sommaire mène à sa page une fois par choix ; on défile ensuite librement.
@@ -580,6 +639,10 @@ extension VuePDF {
         @objc func selection(_ n: Notification) {
             let t = (n.object as? PDFView)?.currentSelection?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             lien?.texteChoisi = !t.isEmpty
+        }
+        @objc func pageChangee(_ n: Notification) {
+            guard let v = n.object as? PDFView, let d = v.document, let p = v.currentPage else { return }
+            lien?.page = d.index(for: p); lien?.pages = d.pageCount
         }
     }
     func aller(_ v: PDFView, _ s: Suivi) {

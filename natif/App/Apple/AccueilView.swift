@@ -12,6 +12,9 @@ struct AccueilView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @State private var requete = ""
     @State private var neuve: Aide?
+    @State private var repriseOuverte = false
+    @State private var pdfRepris: DocOuvert?
+    @Environment(\.horizontalSizeClass) private var largeur
 
     var body: some View {
         NavigationStack {
@@ -50,6 +53,8 @@ struct AccueilView: View {
                         if !enCours.isEmpty {
                             groupe("Sessions en cours", enCours.count) { grille(enCours.map { Element.aide($0) }) }
                         }
+                        let repr = bibliotheque.aReprendre
+                        if !repr.isEmpty { reprendre(repr) }
                         groupe("Accès direct · épinglés", direct.count) {
                             if direct.isEmpty {
                                 Text("Épinglez une aide ou un protocole pour le retrouver ici d’un toucher : maintenez sa rangée, puis « Mettre en accès direct ».")
@@ -95,11 +100,86 @@ struct AccueilView: View {
             }
             .background(Color.Contrat.amb)
             .navigationDestination(for: String.self) { DetailElement(id: $0) }
+            .navigationDestination(for: CibleReprise.self) { c in
+                if let p = bibliotheque.protocole(c.id) {
+                    ProtocoleView(protocole: p, parCarte: true).id(p.id).onAppear { bibliotheque.ouvert(p.id) }
+                }
+            }
+            .sheet(item: $pdfRepris) { d in VisionneusePDF(doc: d) }
             #if os(iOS)
             .toolbar(.hidden, for: .navigationBar)
             #endif
             .modifier(PresenterEditeur(aide: $neuve))
         }
+    }
+
+    /// « Reprendre » (A1539), avant l'Accès direct : les lectures arrêtées au milieu, la plus récente d'abord. Au téléphone
+    /// une seule, les autres derrière « n autres » ; en large, trois côte à côte. Chacune se retire d'une croix.
+    private func reprendre(_ L: [AReprendre]) -> some View {
+        let large = largeur != .compact
+        let vus = repriseOuverte ? L.count : (large ? 3 : 1)
+        let reste = L.count - (large ? 3 : 1)
+        let now = Date.now.timeIntervalSince1970 * 1000
+        return VStack(alignment: .leading, spacing: Mesure.gapLie) {
+            HStack {
+                Text("Reprendre").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                Spacer()
+                if reste > 0 {
+                    Button(repriseOuverte ? "Replier" : (large ? "tout voir · \(L.count)" : reste > 1 ? "\(reste) autres" : "1 autre")) {
+                        withAnimation { repriseOuverte.toggle() }
+                    }
+                    .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
+                }
+            }
+            .padding(.horizontal, Mesure.cardPad)
+            VStack(spacing: 0) {
+                ForEach(Array(L.prefix(vus).enumerated()), id: \.element.id) { i, x in
+                    if i > 0 { Rectangle().fill(Color.Contrat.line).frame(height: 1) }
+                    HStack(spacing: 0) {
+                        Group {
+                            if x.lecture.k == .protocole {
+                                NavigationLink(value: CibleReprise(id: x.lecture.id)) { rangeeReprise(x, now) }
+                            } else {
+                                Button {
+                                    if let d = x.document {
+                                        pdfRepris = DocOuvert(id: d.id, nom: Bibliotheque.nomPDF(d.nom), page: x.lecture.p,
+                                                              element: x.lecture.e, reprise: true)
+                                    }
+                                } label: { rangeeReprise(x, now) }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        Button {
+                            withAnimation { bibliotheque.reprendreRetirer(x.lecture.k, x.lecture.id) }
+                        } label: {
+                            Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.Contrat.ink2)
+                                .frame(width: 44, height: 44).contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Retirer «\u{a0}\(x.titre)\u{a0}» de Reprendre")
+                    }
+                }
+            }
+            .carte()
+        }
+    }
+
+    private func rangeeReprise(_ x: AReprendre, _ now: Double) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(x.titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink).lineLimit(2)
+            Text(EtatReprendre.ou(x.lecture)).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act).lineLimit(2)
+            if x.modifie {
+                Text("△ Modifié depuis votre lecture").font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.warn)
+            } else {
+                Text((x.lecture.k == .pdf ? "PDF" : "Protocole") + " · " + EtatReprendre.quand(x.lecture.at, maintenant: now))
+                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, minHeight: Mesure.rowH, alignment: .leading)
+        .padding(.leading, Mesure.cardPad).padding(.vertical, 12)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
     }
 
     /// Un groupe de l'accueil : l'intertitre 13,5/600 et son compte à droite (`.gh-n`), puis son contenu.
@@ -242,33 +322,103 @@ struct TuileElement: View {
 
 /// Un protocole en lecture (lot 5, A2009) : sa tête, puis son texte rendu par `TexteRedigeVue` — titres, listes,
 /// encadrés, tableaux, images, vidéos, liens vers ses documents ; le sommaire dans la barre quand il a des titres.
+/// « Reprendre » (A1539-A1540) : la lecture arrêtée au milieu est relevée au départ et quand l'app passe en arrière-plan ;
+/// ouvert par la carte de l'accueil, il revient à la ligne lue (« Vous étiez ici … · Revenir au début ») ; ouvert autrement,
+/// il reste en haut et propose « Reprendre à … » — aucun saut non demandé.
 struct ProtocoleView: View {
     let protocole: Protocole
+    /// Ouvert par la carte « Reprendre » de l'accueil.
+    var parCarte = false
     @Environment(\.dismiss) private var fermer
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(\.scenePhase) private var phase
     @State private var nouvelleTache: ElementSuivi?
     @State private var exporter = false
     @State private var aEditer: ProtocoleAEditer?
     @State private var aSupprimer = false
+    @State private var reperes: [Int: CGFloat] = [:]
+    @State private var geo: GeoLecture?
+    @State private var proposee: LectureAReprendre?
+    @State private var bande: LectureAReprendre?
+    @State private var bandeY: CGFloat?
+    @State private var perdu: String?
+    @State private var revenuParCarte = false
+
+    struct GeoLecture: Equatable { var haut: CGFloat; var visible: CGFloat; var contenu: CGFloat }
+
     var body: some View {
         let som = TexteRedigeVue.sommaire(protocole.texte)
         ScrollViewReader { defile in
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(protocole.titre.isEmpty ? "Sans titre" : protocole.titre).font(.ui(Mesure.tVal, .bold, relativeTo: .largeTitle))
+                        .id("haut")
                     HStack(spacing: 8) {
                         if !protocole.commun.code.isEmpty { Text(protocole.commun.code).monospaced() }
                         Text(protocole.commun.statut.mot)
                         if !protocole.commun.valideLe.isEmpty { Text("· \(protocole.commun.valideLe)") }
                     }
                     .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
+                    if let perdu {
+                        Label(perdu, systemImage: "exclamationmark.triangle.fill")
+                            .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.warn)
+                    }
+                    if let e = proposee {
+                        Button { proposee = nil; aller(e, defile) } label: {
+                            HStack(spacing: 12) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Reprendre " + EtatReprendre.ou(e)).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
+                                    if e.s != EtatReprendre.empreinte(protocole.texte) {
+                                        Text("△ " + modifTxt).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.warn)
+                                    }
+                                }
+                                Spacer(minLength: 0)
+                                Image(systemName: "arrow.down").font(.system(size: 15, weight: .bold)).foregroundStyle(Color.Contrat.act)
+                            }
+                            .padding(.horizontal, Mesure.cardPad).frame(minHeight: 44)
+                            .carte()
+                        }
+                        .buttonStyle(.plain)
+                    }
                     TexteRedigeVue(texte: protocole.texte, images: protocole.commun.images, videos: protocole.videos,
-                                   documents: protocole.commun.documents)
+                                   documents: protocole.commun.documents, element: protocole.id, reperes: $reperes)
                         .padding(.top, 8)
                 }
                 .padding()
                 .frame(maxWidth: 738, alignment: .leading)   // la largeur de lecture de la PWA (A1524)
                 .frame(maxWidth: .infinity)
+                .coordinateSpace(.named("lecture"))
             }
+            .onScrollGeometryChange(for: GeoLecture.self) { g in
+                GeoLecture(haut: g.contentOffset.y + g.contentInsets.top,
+                           visible: g.containerSize.height - g.contentInsets.top - g.contentInsets.bottom,
+                           contenu: g.contentSize.height)
+            } action: { _, n in
+                geo = n
+                // La bande s'en va dès qu'on reprend la lecture (160 points).
+                if bande != nil, let y0 = bandeY, abs(n.haut - y0) > 160 { bande = nil }
+            }
+            .overlay(alignment: .top) {
+                if let e = bande {
+                    HStack(spacing: 12) {
+                        Text(e.s != EtatReprendre.empreinte(protocole.texte) ? "△ " + modifTxt
+                             : "Vous étiez ici " + EtatReprendre.quand(e.at, maintenant: Date.now.timeIntervalSince1970 * 1000, court: true))
+                            .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(e.s != EtatReprendre.empreinte(protocole.texte) ? Color.Contrat.warn : Color.Contrat.ink2)
+                        Spacer(minLength: 0)
+                        Button("Revenir au début") {
+                            bande = nil
+                            bibliotheque.reprendreRetirer(.protocole, protocole.id)
+                            withAnimation { defile.scrollTo("haut", anchor: .top) }
+                        }
+                        .font(.ui(Mesure.tBody, .semibold))
+                    }
+                    .padding(.horizontal, Mesure.cardPad).frame(minHeight: 44)
+                    .background(.regularMaterial, in: .rect(cornerRadius: Mesure.r2))
+                    .padding(.horizontal).padding(.top, 4)
+                    .accessibilityElement(children: .contain)
+                }
+            }
+            .task(id: protocole.id) { await arriver(defile) }
             .toolbar {
                 if som.count > 1 {
                     ToolbarItem(placement: .primaryAction) {
@@ -281,6 +431,8 @@ struct ProtocoleView: View {
                 }
             }
         }
+        .onDisappear { relever() }
+        .onChange(of: phase) { _, p in if p != .active { relever() } }
         .navigationTitle(protocole.titre)
         #if !os(macOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -303,4 +455,75 @@ struct ProtocoleView: View {
         .modifier(ConfirmationSuppression(ids: [protocole.id], presente: $aSupprimer, apres: { fermer() }))
         .onChange(of: protocole.commun.supprimeLe) { _, v in if v != nil { fermer() } }
     }
+
+    // MARK: Reprendre
+
+    /// `reprModTxt`.
+    private var modifTxt: String {
+        let par = protocole.commun.modifiePar.split(separator: "@").first.map(String.init) ?? ""
+        return "Modifié" + (par.isEmpty ? "" : " par " + par) + " depuis votre lecture"
+    }
+
+    /// Les titres `#` et `##` du texte, dans l'ordre (`reprTitres`).
+    private var titres: [(ln: Int, texte: String)] {
+        TexteRedigeVue.sommaire(protocole.texte).map { ($0.ln, $0.texte.trimmingCharacters(in: .whitespacesAndNewlines)) }
+    }
+
+    /// Où aller : texte inchangé, le bloc de la ligne lue ; texte changé, le titre de la section retrouvé par son nom.
+    private func cible(_ e: LectureAReprendre) -> Int? {
+        if e.s == EtatReprendre.empreinte(protocole.texte) {
+            return MiniMarkdown.blocs(protocole.texte).map(\.ligne).filter { $0 <= e.ln }.last
+        }
+        guard !e.h.isEmpty else { return nil }
+        let memes = titres.filter { String($0.texte.utf16.prefix(160)) == e.h }
+        return (e.hi < memes.count ? memes[e.hi] : memes.first)?.ln
+    }
+
+    private func aller(_ e: LectureAReprendre, _ defile: ScrollViewProxy) {
+        guard let ln = cible(e) else { return }
+        defile.scrollTo("md-\(ln)", anchor: .top)
+    }
+
+    /// L'arrivée (`reprTransition`) : par la carte, la ligne lue ; autrement, la proposition en haut.
+    private func arriver(_ defile: ScrollViewProxy) async {
+        guard let e = bibliotheque.lectureAReprendre(.protocole, protocole.id) else { return }
+        guard parCarte else {
+            if cible(e) != nil || e.s == EtatReprendre.empreinte(protocole.texte) { proposee = e }
+            return
+        }
+        revenuParCarte = true
+        guard cible(e) != nil else {
+            perdu = modifTxt + " : " + (e.h.isEmpty ? "l’endroit ne se retrouve plus" : "la section «\u{a0}\(e.h)\u{a0}» n’y est plus") + ". Vous êtes au début."
+            return
+        }
+        try? await Task.sleep(for: .milliseconds(150))   // la page posée avant d'y aller
+        aller(e, defile)
+        bande = e
+        try? await Task.sleep(for: .milliseconds(400))
+        bandeY = geo?.haut
+    }
+
+    /// `reprRelever` : allé au bout, rien à reprendre ; resté en haut, rien ; au milieu, la ligne lue, la section, la part.
+    private func relever() {
+        guard !bibliotheque.reprendreTait, let g = geo, !reperes.isEmpty, bibliotheque.protocole(protocole.id) != nil else { return }
+        if g.haut + g.visible >= g.contenu - 8 { bibliotheque.reprendreRetirer(.protocole, protocole.id); return }
+        if g.haut < g.visible / 2 {
+            if revenuParCarte { bibliotheque.reprendreRetirer(.protocole, protocole.id) }
+            return
+        }
+        let blocs = reperes.sorted { $0.value < $1.value }
+        guard let an = blocs.last(where: { $0.value <= g.haut + 1 }) else { return }
+        let seuil = g.haut + g.visible / 4
+        let T = titres.compactMap { t in reperes[t.ln].map { (t.ln, t.texte, $0) } }
+        let cur = T.last { $0.2 <= seuil }
+        let h = cur?.1 ?? ""
+        let hi = cur.map { c in T.filter { $0.1 == c.1 }.firstIndex { $0.0 == c.0 } ?? 0 } ?? 0
+        let haut = blocs.first?.value ?? 0
+        let pc = Int((100 * (g.haut - haut) / max(1, g.contenu - haut)).rounded())
+        bibliotheque.reprendrePoser(LectureAReprendre(protocole: protocole.id, ligne: an.key, hauteur: Int((an.value - g.haut).rounded()),
+                                                       section: h, rang: hi, pourcent: pc, empreinte: EtatReprendre.empreinte(protocole.texte)))
+    }
 }
+
+/// La carte « Reprendre » ouvre un protocole à la ligne lue (et non en haut, comme une ouverture ordinaire).
+struct CibleReprise: Hashable { let id: String }

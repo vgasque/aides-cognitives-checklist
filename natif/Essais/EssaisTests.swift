@@ -874,6 +874,49 @@ final class EssaisTests: XCTestCase {
         try constater("le protocole quitte la bibliothèque") { !self.present(nom) }
     }
 
+    /// « Reprendre » (A1539-A1540) : deux protocoles lus jusqu'au milieu, la carte de l'accueil les dit ; elle ramène à
+    /// la ligne lue (« Vous étiez ici »), « Revenir au début » retire la lecture ; la croix aussi.
+    func testReprendreUneLecture() throws {
+        let n = Int(Date.now.timeIntervalSince1970) % 100_000
+        let noms = ["Essai lecture A \(n)", "Essai lecture B \(n)"]
+        let texte = (1...60).map { "Paragraphe \($0) du protocole d’essai, assez long pour défiler." }.joined(separator: "\n\n")
+        try lancer()
+        for nom in noms {
+            try toucher("Créer une aide")
+            try entree("Protocole")
+            try ecrire("Nom du protocole", nom)
+            try ecrire("Texte du protocole, en Markdown", texte)
+            try toucher("Terminé", exact: true)
+        }
+        for nom in noms {
+            try aller("Bibliothèque")
+            try toucher(nom)
+            for _ in 0..<5 { app.swipeUp() }
+            try aller("Accueil")
+        }
+        try constater("la carte « Reprendre » dit la dernière lecture") { self.present("Reprendre") && self.present(noms[1]) }
+        if !grandEcran {
+            try toucher("1 autre")
+            try constater("dépliée, elle dit les deux") { self.present(noms[0]) }
+            try toucher("Replier", exact: true)
+        }
+        try toucher(noms[1])
+        try constater("le protocole revient à la ligne lue") { self.present("Vous étiez ici") && !self.present("Paragraphe 1 du") }
+        try toucher("Revenir au début")
+        try constater("au début") { self.present("Paragraphe 1 du") }
+        try aller("Accueil")
+        try constater("la lecture est retirée") { !self.present(noms[1]) || !self.present("Reprendre") }
+        try toucher("Retirer «\u{a0}\(noms[0])\u{a0}» de Reprendre")
+        try constater("la croix retire la dernière") { !self.present(noms[0]) }
+        for nom in noms {
+            try aller("Bibliothèque")
+            try toucher(nom)
+            try toucher("Plus", exact: true)
+            try entree("Supprimer…")
+            try toucher("Supprimer", exact: true)
+        }
+    }
+
     /// Annoter un PDF (A2011) : le document d'essai joint au protocole (le panneau de fichiers du système, hors de l'app,
     /// est remplacé par lui), ouvert depuis son lien ; un trait, ↶ ↷, une forme, un texte, une note et sa réponse, un
     /// tampon, la gomme, la liste ; le texte sélectionné surligné, souligné, barré ; la copie avec et sans annotations.

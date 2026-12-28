@@ -69,3 +69,24 @@ struct ReprendreTests {
         for c in v["sig"].tableau! { #expect(EtatReprendre.empreinte(c["t"].chaine!) == c["r"].chaine!) }
     }
 }
+
+@Suite("Reprendre dans la bibliothèque") @MainActor struct ReprendreBibliothequeTests {
+    @Test func uneLectureSeGardeEtSeDit() {
+        let dossier = FileManager.default.temporaryDirectory.appendingPathComponent("repr-" + UUID().uuidString)
+        let b = Bibliotheque(dossier: dossier)
+        var p = Protocole.vierge(); p.commun.titre = "Hyperkaliémie"; p.texte = "# Conduite\n- ECG"
+        b.enregistrer(p)
+        b.reprendrePoser(LectureAReprendre(protocole: p.id, ligne: 1, hauteur: 0, section: "Conduite", rang: 0, pourcent: 40,
+                                           empreinte: EtatReprendre.empreinte(p.texte)))
+        b.reprendrePoser(LectureAReprendre(protocole: "absent", ligne: 1, hauteur: 0, section: "", rang: 0, pourcent: 40, empreinte: ""))
+        #expect(b.aReprendre.map(\.titre) == ["Hyperkaliémie"], "un élément absent se tait")
+        #expect(b.aReprendre.first?.modifie == false)
+        // Relue au lancement suivant.
+        let relue = Bibliotheque(dossier: dossier)
+        #expect(relue.lectureAReprendre(.protocole, p.id)?.h == "Conduite")
+        p.texte += "\n- Calcium"; relue.enregistrer(p)
+        #expect(relue.aReprendre.first?.modifie == true, "le texte a changé depuis la lecture")
+        relue.reprendreRetirer(.protocole, p.id)
+        #expect(relue.aReprendre.isEmpty && relue.reprendre.retires["p:" + p.id] != nil)
+    }
+}

@@ -27,6 +27,8 @@ public final class Bibliotheque {
     public private(set) var joursCorbeille = Corbeille.joursParDefaut
     /// Le suivi (A613) : les tâches posées sur une aide ou un protocole, pour moi (sans compte).
     public private(set) var suivi: [ElementSuivi] = []
+    /// Les lectures arrêtées au milieu (A1539, A1553), quatre places, sept jours.
+    public private(set) var reprendre = EtatReprendre()
     /// Une bibliothèque jetable d'« Essayer » (A2006) : rien n'y touche à ce que le système tient pour l'utilisateur.
     public private(set) var estEssai = false
     @ObservationIgnored private var _videosEcartees = 0
@@ -578,6 +580,7 @@ public final class Bibliotheque {
             enregistrerPreferences()
         }
         if let j = lire("suivi.json") { suivi = Suivi.lire(j) }
+        if let j = lire("reprendre.json") { reprendre = EtatReprendre.lu(j, maintenant: Date.now.timeIntervalSince1970 * 1000) }
         if let d = try? Data(contentsOf: fichier("sessions.json")),
            let s = try? JSONDecoder().decode([String: Session].self, from: d) {
             sessions = s.filter { aide($0.key) != nil }
@@ -597,6 +600,8 @@ public final class Bibliotheque {
                 "usage": Rangement.json(usages), "sort": .string(tri.rawValue),
                 "trashDays": .number(Double(joursCorbeille))], "preferences.json")
     }
+
+    private func enregistrerReprendre() { ecrire(reprendre.json, "reprendre.json") }
 
     private func enregistrerSuivi() { ecrire(.array(suivi.map(\.json)), "suivi.json") }
 
@@ -899,5 +904,67 @@ extension Bibliotheque {
     public func elementsAExporter(_ ids: [String]?) -> ([Aide], [Protocole]) {
         guard let ids else { return (aides.filter { $0.commun.supprimeLe == nil }, protocoles.filter { $0.commun.supprimeLe == nil }) }
         return (ids.compactMap { aide($0) }, ids.compactMap { protocole($0) })
+    }
+}
+
+// MARK: - Reprendre (A1539-A1541, A1553)
+
+/// Une lecture à reprendre dont l'élément est là, avec lui (`reprVivantes`).
+public struct AReprendre: Sendable, Hashable, Identifiable {
+    public var lecture: LectureAReprendre
+    public var titre: String
+    public var protocole: Protocole?
+    public var element: Element?
+    public var document: Document?
+    /// Le texte du protocole a changé depuis la lecture : la section est cherchée par son nom.
+    public var modifie: Bool
+    public var id: String { lecture.cle }
+}
+
+extension Bibliotheque {
+    private var maintenantMs: Double { Date.now.timeIntervalSince1970 * 1000 }
+
+    /// `reprTait` : une session vive, et « Reprendre » se tait — rien n'est écrit ni montré.
+    public var reprendreTait: Bool { !sessions.isEmpty }
+
+    /// Les lectures dont l'élément est sur l'appareil ; un élément absent se tait, l'entrée expire seule.
+    public var aReprendre: [AReprendre] {
+        if reprendreTait { return [] }
+        let now = maintenantMs
+        return EtatReprendre.lu(reprendre.json, maintenant: now).lectures.compactMap { e in
+            switch e.k {
+            case .protocole:
+                guard let p = protocole(e.id), p.commun.supprimeLe == nil else { return nil }
+                return AReprendre(lecture: e, titre: p.commun.titre.isEmpty ? "Sans titre" : p.commun.titre, protocole: p,
+                                  modifie: e.s != EtatReprendre.empreinte(p.texte))
+            case .pdf:
+                guard let el = element(e.e), el.commun.supprimeLe == nil,
+                      let d = el.commun.documents.first(where: { $0.id == e.id }) else { return nil }
+                return AReprendre(lecture: e, titre: Self.nomPDF(d.nom), element: el, document: d, modifie: false)
+            }
+        }
+    }
+
+    /// `pdfNom` : le nom d'un document sans son extension.
+    public static func nomPDF(_ n: String) -> String {
+        n.lowercased().hasSuffix(".pdf") ? String(n.dropLast(4)) : n
+    }
+
+    /// `reprPut`, quand aucune session ne tourne.
+    public func reprendrePoser(_ e: LectureAReprendre) {
+        guard !reprendreTait else { return }
+        reprendre.poser(e, maintenant: maintenantMs)
+        enregistrerReprendre()
+    }
+
+    /// `reprOte`.
+    public func reprendreRetirer(_ k: LectureAReprendre.Sorte, _ id: String) {
+        guard reprendre.lecture(k, id) != nil else { return }
+        reprendre.retirer(k, id, maintenant: maintenantMs)
+        enregistrerReprendre()
+    }
+
+    public func lectureAReprendre(_ k: LectureAReprendre.Sorte, _ id: String) -> LectureAReprendre? {
+        reprendreTait ? nil : EtatReprendre.lu(reprendre.json, maintenant: maintenantMs).lecture(k, id)
     }
 }
