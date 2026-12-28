@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## [6.66.2] — 2026-12-28
+Un minuteur marqué « vital » dans l'app native garde son marquage dans l'app web. Rien à rejouer sur le serveur, rien ne change à l'écran.
+
+- **Minuteur vital** : dans l'app native, un minuteur que l'auteur marque « vital » sonnera même quand l'iPhone est en
+  silencieux. L'app web réécrivait chaque minuteur avec ses seuls réglages connus : une aide marquée sur l'iPhone, puis
+  ouverte ou synchronisée ici, aurait perdu ce marquage sans un mot. Elle le garde maintenant.
+- **Aucun réglage ici** : une page web ne peut pas forcer le son d'un iPhone.
+- **Décisions** : A1543 (`docs/decisions/lot-v6-66-2.md`), choix de l'auteur.
+- **Vérifié** : 2 608 tests (Chromium), 36 garde-fous ; l'audit complet et WebKit sont joués par la CI avant la mise en ligne.
+
 ## [6.66.1] — 2026-12-28
 Comparer deux versions d'une aide dit aussi ce qui change dans l'algorithme. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -293,15 +303,3 @@ La relève du document ouvert, et une deuxième passe d'audit des annotations (A
 - **Une note supprimée par son autrice pendant qu'on y répond** : la réponse non partie est dite.
 - **Vérifié** : relève pendant un trait, trente traits rapides, réseau lent, erreur du serveur, hors ligne, rafale de
   zooms, clavier ouvert, vingt ouvertures-fermetures ; `npm test` 2 516 verts (Chromium), audit complet.
-
-## [6.60.1] — 2026-12-21
-Audit de robustesse des annotations PDF (A1503, `docs/decisions/lot-v6-60-1.md`). Rien à rejouer sur le serveur.
-
-- **Une image déplacée souvent ne gonfle plus le document** : l'histoire d'annulation ne recopie plus l'image à chaque
-  pas (100 déplacements : 31,6 Mo → 0,19 Mo), et annuler après réouverture la ramène toujours.
-- **Le stylo suit la pointe sur une page chargée** : pendant un geste, seul le tracé en cours est redessiné.
-- **Après un zoom**, le fil d'une note reste à côté de sa pastille, le texte en cours garde sa taille, la bulle de
-  sélection sa place.
-- **Au téléphone, le clavier ne cache plus la note** qu'on écrit.
-- **Vérifié** : zooms répétés (boutons, Ctrl + molette), 500 annuler/rétablir, synchro pendant un trait, réouverture ;
-  banc visuel avant/après le chantier sans régression ; `npm test` 2 511 verts (Chromium), audit complet 40/40.
