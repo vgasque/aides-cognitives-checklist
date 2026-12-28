@@ -7,9 +7,10 @@ import AidesCompte
 /// La session du compte gardée dans le trousseau (jamais dans un fichier ni dans les réglages), lisible après le
 /// premier déverrouillage pour que la synchro de fond reprenne (lot 8, A2013).
 struct Trousseau: CoffreSession {
-    private let base: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
-                                       kSecAttrService as String: "aides-cognitives.compte",
-                                       kSecAttrAccount as String: "session"]
+    private var base: [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "aides-cognitives.compte",
+         kSecAttrAccount as String: "session"]
+    }
 
     func lire() -> Data? {
         var q = base
