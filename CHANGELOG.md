@@ -9,7 +9,7 @@ comme avant, chaque appareil gardant ses reprises pour lui).
 - **La place part dès que vous quittez l'application**, sans attendre la synchronisation suivante.
 - **Ce qui part** : quel élément, à quel endroit, quand. Aucun extrait, et votre compte seul le lit (registre § 3.8 et § 3.13).
 - **Restent sur l'appareil** : les textes commencés, et la séance d'« Apprendre » avec ses réponses.
-- **Décision** : A1549 (`docs/decisions/lot-v6-69.md`).
+- **Décision** : A1553 (`docs/decisions/lot-v6-69.md`).
 - **Vérifié** : 2 628 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
 
 ## [6.68.0] — 2026-12-28
@@ -23,7 +23,7 @@ Une séance d'« Apprendre » interrompue se reprend. Rien à rejouer sur le ser
 - **Une seule séance, la dernière commencée**, pendant sept jours. Si le texte de l'aide ou du protocole a changé, elle n'est plus
   proposée : elle serait corrigée contre un texte périmé.
 - **Sur l'appareil seulement** (registre § 3.13). Rien en session, ni sur un appareil connecté temporairement.
-- **Décision** : A1548 (`docs/decisions/lot-v6-68.md`).
+- **Décision** : A1552 (`docs/decisions/lot-v6-68.md`).
 - **Vérifié** : 2 623 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
 
 ## [6.67.0] — 2026-12-28

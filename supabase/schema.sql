@@ -3326,7 +3326,7 @@ create policy memberships_temp_del on public.memberships as restrictive for dele
 -- ============================================================================================
 -- Ce qu'un compte règle pour LUI-MÊME et veut retrouver sur ses autres appareils : ses réglages de veille et ce
 -- qu'il a lu, mis de côté ou écarté (`veille`), ses réglages d'IA et ses consignes (`ia`), les quatre lectures
--- laissées au milieu — quel élément, à quelle ligne ou page, quand (`repr`, A1549). Un document JSON par
+-- laissées au milieu — quel élément, à quelle ligne ou page, quand (`repr`, A1553). Un document JSON par
 -- compte et par clé — pas une ligne par parution : l'app FUSIONNE (entrée par entrée, la plus récente gagne) avant
 -- d'écrire, le serveur ne fait que garder et dater.
 -- CE QUI N'Y ENTRE PAS, par construction (jeu fermé de clés) : les résultats de révision — ils restent sur
@@ -3344,7 +3344,7 @@ create table if not exists public.user_state (
   updated_at timestamptz not null default now(),
   primary key (user_id, k)
 );
--- A1549 (v6.69) : la clé `repr` (les lectures à reprendre) entre dans le jeu fermé d'une table déjà créée.
+-- A1553 (v6.69) : la clé `repr` (les lectures à reprendre) entre dans le jeu fermé d'une table déjà créée.
 alter table public.user_state drop constraint if exists user_state_k_check;
 alter table public.user_state add constraint user_state_k_check check (k in ('veille','ia','repr'));
 alter table public.user_state enable row level security;

@@ -3012,7 +3012,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   /* A1539-A1541 — « Reprendre » : la carte de l'accueil, la ligne en tête d'une lecture, le bandeau posé sur la page. */
   .rpr-row{display:flex;align-items:center;min-width:0}
   .rpr-row+*{border-top:1px solid var(--line)}
-  .vi-card>.rpr-row{margin:0 calc(-1*var(--card-pad))}   /* A1548 : la carte d'« Apprendre » a déjà son retrait */
+  .vi-card>.rpr-row{margin:0 calc(-1*var(--card-pad))}   /* A1552 : la carte d'« Apprendre » a déjà son retrait */
   .rpr-go{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:var(--row-h);margin:0;padding:12px var(--card-pad);border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .rpr-row:hover,.rpr-go:hover,.rpr-tog:hover{background:var(--amb-2)}
   .rpr-x:hover{background:var(--line);color:var(--ink)}
@@ -17856,7 +17856,7 @@ function apprSemFait(){const x=_ap.v==='run'?_ap.exos[_ap.i]:null;if(!x||x.id!==
 function apprCasHasard(){const C=apprCasEls().filter(x=>!apprNonIci(x.e.id)),d=appr.cas.slice(-1)[0],P=C.filter(x=>x.e.id!==d);const L=P.length?P:C;return L.length?L[Math.floor(Math.random()*L.length)].e:null;}
 const apprResOf=el=>{const o=Object.create(null);Object.keys(appr.res).forEach(k=>{const i=k.indexOf('|');if(k.slice(0,i)===el)o[k.slice(i+1)]=appr.res[k];});return o;};
 let _ap={v:'home',el:null,exos:[],i:0,st:null,sco:[]};
-/* A1548 — UNE SÉANCE INTERROMPUE SE REPREND. `_ap` ne vivait qu'en mémoire : l'app relancée (l'iPhone la tue souvent en
+/* A1552 — UNE SÉANCE INTERROMPUE SE REPREND. `_ap` ne vivait qu'en mémoire : l'app relancée (l'iPhone la tue souvent en
    arrière-plan), la séance repartait de zéro, et les questions d'une IA étaient à redemander.
    · CE QUI EST GARDÉ (`ac-appr-run`, par espace, SUR L'APPAREIL SEULEMENT) : UNE séance, la dernière. Un exercice tiré du
      texte n'est gardé que par son identifiant (il est refait depuis l'élément) ; une question ou un cas écrits par l'IA le
@@ -18220,7 +18220,7 @@ function apprViewHtml(){
     deux=!!suj&&iaCan('relire')&&entIaOk(suj)&&(quiz||nLib>0),rev=h?' · révisé le '+suiviDay(h.at):'',
     rang=(m,l,sub,f)=>`<button type="button" class="vi-row vi-nav" data-apstart="${esc(suj.id)}" data-apm="${m}"${f?' data-dlgfocus':''}><span class="vi-t"><span class="su-l">${l}</span><span class="su-s">${sub}${rev}</span></span>${chev}</button>`,
     titre=suj?esc(String(suj.title||'').trim()||'Sans titre'):'',iaT=apprIaTag();
-  const V=apprRunVive(),M=V&&apprRunMots(V);   // A1548
+  const V=apprRunVive(),M=V&&apprRunMots(V);   // A1552
   return (!V?'':`<div class="su-sub">Reprendre</div><div class="vi-card"><div class="rpr-row"><button type="button" class="rpr-go" data-aprep data-dlgfocus><span class="rpr-tx"><b class="rpr-t">${esc(M.t)}</b><span class="rpr-ou">${esc(M.ou)}</span><span class="rpr-s">${esc(M.nat)} · ${esc(reprQuand(V.at,Date.now()))}</span></span></button><button type="button" class="rpr-x" data-aprepx aria-label="${esc('Abandonner la séance «\u00a0'+M.t+'\u00a0»')}" title="Abandonner la séance">${uiIcon('x',14)}</button></div></div>`)
     +(!suj?'':deux?`<div class="su-sub">Cette semaine · ${titre}</div><div class="vi-card">`
       +rang('ia',(quiz?'Questions de votre IA':'Questions ouvertes')+iaT,quiz?'réponse libre, relue par votre IA':nb(nLib,'question')+', réponse relue par votre IA',true)
@@ -18273,7 +18273,7 @@ function apprCasFeuille(b){const L=apprCasEls();if(!L.length||!b)return;_apCasTr
     onPick:v=>{if(v==='+'){const tr=_apCasTrig&&document.contains(_apCasTrig)?_apCasTrig:b;setTimeout(()=>apprCasSrcMenu(apprLieu(),tr),0);return;}/* A1050 : puis la source */const en=v==='*'?sug:v==='?'?apprCasHasard():(L.find(x=>x.e.id===v)||{}).e;if(en)apprCas(apprLieu(),en);}},deskFlot()));}
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;const cl=s=>t.closest(s);let b;
   if((b=cl('[data-apstart]'))){if(b.dataset.apm){appr.mode=b.dataset.apm==='ia'?'ia':'sans';apprSave();}apprStart(b.dataset.apstart);return;}   // A1484 : la rangée dit sa façon, retenue
-  if(cl('[data-aprep]')){if(!apprRunReprend())_ap.v='home';apprRepaint();return;}   // A1548
+  if(cl('[data-aprep]')){if(!apprRunReprend())_ap.v='home';apprRepaint();return;}   // A1552
   if(cl('[data-aprepx]')){apprRunAbandon();apprRepaint();return;}
   if(cl('[data-apquit]')||cl('[data-aphome]')){apprHome();return;}
   if(cl('[data-aphis]')){_ap.v='his';apprRepaint();return;}
@@ -18294,7 +18294,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
     openPickMenu(b.parentNode,Object.assign({aria:'Sur quel chapitre',title:'Sur quel chapitre ?',ctx:'Un nouveau cas sera écrit · '+(String(en.title||'').trim()||'Sans titre'),trigger:b,value:ch.i<0?'*':String(ch.i),seuilFiltre:12,   // A956 : choisir relance un envoi — il le dit
       options:[{val:'*',name:'Tout le protocole'},{head:'Un chapitre à la fois'}].concat(C.map((c,i)=>({val:String(i),name:c.t}))),
       onPick:v=>apprCas(ch.l,en,ch.hebdo,v==='*'?'*':+v)},deskFlot()));return;}
-  if((b=cl('[data-apsem]'))){const c=apprCasHebdo().find(x=>x.l===b.dataset.apsem);if(c){const V=apprRunVive();if(V&&V.S.sem===c.l&&V.S.el===(c.libre?null:c.e.id)){apprRunReprend();apprRepaint();return;}   // A1548 : avec la réponse commencée
+  if((b=cl('[data-apsem]'))){const c=apprCasHebdo().find(x=>x.l===b.dataset.apsem);if(c){const V=apprRunVive();if(V&&V.S.sem===c.l&&V.S.el===(c.libre?null:c.e.id)){apprRunReprend();apprRepaint();return;}   // A1552 : avec la réponse commencée
     if(c.libre){if(appr.src==='pm'&&!apprSemGarde(appr.sem,apprWeek(),c.l,'libre')){toast('Recherche d’une recommandation sur PubMed…',3000,true);apprPmReco(c.l).then(S=>apprCasLibre(c.l,true,S||undefined)).catch(()=>apprCasLibre(c.l,true));}else apprCasLibre(c.l,true);}else apprCas(c.l,c.e,true);}return;}   // A1049 ; A1050 : la source PubMed retenue vaut aussi ici (un document se choisit, il n'est pas d'office)   // A895 : un toucher, le lieu et l'élément sont ceux de la semaine
   if((b=cl('[data-apcasm]'))){apprCasFeuille(b);return;}   // A952 : une feuille — où, puis sur quoi
   if((b=cl('[data-apcasl]'))){const l=b.dataset.apcasl;if(APPR_LIEUX.indexOf(l)<0)return;appr.lieu=l;apprSave();   // A952 : le lieu, peint sur place (la pastille glisse, A704)
@@ -18632,7 +18632,7 @@ function veilleElsMerge(l,r){const els=Object.create(null),elu=Object.create(nul
     const lj=J(has(le,id)?le[id]:null)+'|'+(a||0),rj=J(has(re,id)?re[id]:null)+'|'+(b||0),vj=J(e||null)+'|'+(u||0);
     if(vj!==lj)change=true;if(vj!==rj)pousse=true;});
   return {els,elu,change,pousse};}
-const etatVal=k=>k==='veille'?veille:k==='ia'?ia:reprDoc();   // A1549
+const etatVal=k=>k==='veille'?veille:k==='ia'?ia:reprDoc();   // A1553
 function etatMerge(k,loc,rem){
   if(k==='repr')return reprMerge(loc,rem,Date.now());
   if(k==='ia'){const l=sanitizeIa(loc),r=sanitizeIa(rem);
@@ -23730,7 +23730,7 @@ function edRetArrivee(){const R=_edRet;if(!R)return null;const v=state.view;
   return ()=>{let y=pose();requestAnimationFrame(()=>{if(window.scrollY===y)y=pose();});setTimeout(()=>{if(window.scrollY===y)pose();},300);};}
 /* ===== Reprendre où l'on en était (A1539-A1541) =====
    Demande de l'auteur, sur planches : retrouver la lecture laissée en plan — un protocole à la ligne lue, un PDF à sa page.
-   · CE QUI EST GARDÉ (`ac-repr`, par espace ; suit le compte depuis A1549) : l'identifiant de l'élément, l'endroit (ligne de source,
+   · CE QUI EST GARDÉ (`ac-repr`, par espace ; suit le compte depuis A1553) : l'identifiant de l'élément, l'endroit (ligne de source,
      hauteur, titre de section ; ou page), l'heure, et l'empreinte du texte (`protoSig`). Aucun extrait.
    · CE QUI Y ENTRE : une lecture arrêtée AU MILIEU. Restée en haut ou allée au bout, elle n'a rien à reprendre. Quatre
      places, sept jours. UNE AIDE N'Y ENTRE JAMAIS : devant un patient, on commence par le début.
@@ -23757,7 +23757,7 @@ function reprTait(){return !!linkShared()||Object.keys(liveSessions).some(sessio
 function reprLire(){try{return reprSan(JSON.parse(localStorage.getItem(spaceKey(REPR_K))||'[]'),Date.now());}catch(e){return [];}}
 function reprEcrire(L){try{if(L.length)localStorage.setItem(spaceKey(REPR_K),JSON.stringify(L));else localStorage.removeItem(spaceKey(REPR_K));}catch(e){}}
 const reprDe=(k,id)=>reprLire().find(e=>e.k===k&&e.id===id)||null;
-/* A1549 — LES LECTURES À REPRENDRE SUIVENT LE COMPTE (amende A1539) : lues au téléphone, reprises à l'ordinateur. Un document
+/* A1553 — LES LECTURES À REPRENDRE SUIVENT LE COMPTE (amende A1539) : lues au téléphone, reprises à l'ordinateur. Un document
    par compte (`user_state`, clé `repr`) : {L : les entrées, x : ce qui a été retiré, et quand}. Sans `x`, une lecture finie ou
    retirée ici serait revenue de l'autre appareil. Chaque élément pour lui-même, le geste le plus récent gagne. Les brouillons et
    la séance d'« Apprendre » restent sur l'appareil. */
@@ -23782,7 +23782,7 @@ function reprVivantes(){if(reprTait())return [];
     return a?{e,ent,a,t:pdfNom(a.name)}:null;}).filter(Boolean);}
 /* A1546 — ce que l'accueil montre : les lectures (A1539) et UN brouillon, le dernier qu'on écrivait, à son rang d'heure. */
 function reprAccueil(){const L=reprVivantes();if(reprTait())return L;
-  const V=apprRunVive();if(V){L.push({e:{k:'s',id:'appr',at:V.at},s:apprRunMots(V),t:apprRunMots(V).t});L.sort((a,c)=>c.e.at-a.e.at);}   // A1548
+  const V=apprRunVive();if(V){L.push({e:{k:'s',id:'appr',at:V.at},s:apprRunMots(V),t:apprRunMots(V).t});L.sort((a,c)=>c.e.at-a.e.at);}   // A1552
   const b=broCourant();if(!b)return L;
   const x={e:{k:'b',id:b.cle,at:b.at},b,p:b.x||null,t:b.t,n:broTous().length-1};
   return L.filter(y=>!(b.x&&y.e.k==='p'&&y.e.id===b.x.id)&&!(b.a&&y.e.k==='d'&&y.e.id===b.a.id)).concat(x).sort((a,c)=>c.e.at-a.e.at);}
@@ -23887,7 +23887,7 @@ function reprHtml(L){if(!L.length)return '';const {desk,vus}=reprPlan(L.length),
   return `<div class="qa-sec rpr"><div class="dir-book"><div class="dir-g"><div class="dir-l"><span class="dir-ll">Reprendre</span>${desk?tog:''}</div>`
     +`<div class="dir-grid${desk?' rpr-desk':''}"${desk?` style="--rpr-n:${col}"`:''}>${M.map(row).join('')}${desk?M.map(broLigne).join(''):tog}</div></div></div></div>`;}
 function reprOuvre(cle){if(cle.startsWith('b:')){broOuvre(cle.slice(2));return;}
-  if(cle[0]==='s'){if(apprRunReprend())apprOpenView();else render();return;}   // A1548
+  if(cle[0]==='s'){if(apprRunReprend())apprOpenView();else render();return;}   // A1552
   const x=reprVivantes().find(v=>v.e.k+':'+v.e.id===cle);if(!x)return;
   if(x.e.k==='p'){_reprVers=x.e.id;openProtocolRead(x.e.id);}else openPdfViewer(x.a,x.ent,x.e.p,null,true);}
 function reprBind(rerender){const refait=(sel,kb)=>{rerender();const b=kb&&main.querySelector(sel);if(b)b.focus({preventScroll:true});};
@@ -23961,7 +23961,7 @@ function reprPdfLigne(sc){const e=reprTait()?null:reprDe('d',_pvAtt.id),el=e&&sc
   const b=document.createElement('button');b.type='button';b.className='rpr-line rpr-pdf';b.innerHTML=`<span class="rpr-tx">Reprendre ${esc(reprOu(e))}</span>${uiIcon('down',16,{sw:2.2})}`;
   b.onclick=()=>{b.remove();if(!_pv||!_pvAtt)return;_pvAtt.rep=true;sc.scrollTop=Math.max(0,el.offsetTop-8);pdfRenderNear();sc.focus({preventScroll:true});};
   sc.insertBefore(b,sc.firstChild);}
-/* A1549 : l'app quittée, la place part tout de suite — c'est là qu'on change d'appareil. Au tour suivant : le PDF ouvert relève
+/* A1553 : l'app quittée, la place part tout de suite — c'est là qu'on change d'appareil. Au tour suivant : le PDF ouvert relève
    la sienne au même évènement (`pdfPart`). */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;reprRelever();
   setTimeout(()=>{if(etatDirtyGet().repr&&!Sync.running)Sync._syncEtat().catch(()=>{});},0);});
@@ -52275,7 +52275,7 @@ const Sync={
     vluSave();if(change)veilleRepaint();},
   async _syncEtat(){if(!Auth.signedIn()||linkShared()||this._etatKo||apprLive())return;
     const uidv=(Auth.user()||{}).id||'',curK=spaceKey(ETAT_CUR);let cur='';try{cur=localStorage.getItem(curK)||'';}catch(e){}
-    const neufR=localStorage.getItem(spaceKey(REPR_X))===null;if(neufR)cur='';   // A1549 : une fois par appareil — sa version d'avant a passé le curseur sur des reprises qu'elle ne savait pas lire
+    const neufR=localStorage.getItem(spaceKey(REPR_X))===null;if(neufR)cur='';   // A1553 : une fois par appareil — sa version d'avant a passé le curseur sur des reprises qu'elle ne savait pas lire
     if(veille.tc!==1)cur='';   // A1523 : une fois par appareil, tout est relu — ses termes, trouvés avant qu'ils ne voyagent, se confrontent à ceux du compte
     let rows;try{rows=await rest('GET','/rest/v1/user_state?select=k,data,updated_at&order=updated_at.asc'+(cur?'&updated_at=gt.'+encodeURIComponent(cur):''))||[];}
     catch(e){if(/^REST 404\b/.test(String(e&&e.message))){this._etatKo=true;this._etatLu=true;}return;}   // serveur pas à jour : on n'y revient pas de la session
@@ -52295,7 +52295,7 @@ const Sync={
       await rest('POST','/rest/v1/user_state?on_conflict=user_id,k',L.map(s=>({user_id:uidv,k:s.k,data:JSON.parse(s.j)})),{'Prefer':'resolution=merge-duplicates,return=minimal'});
       L.forEach(s=>{if(JSON.stringify(etatOut(s.k,etatVal(s.k)))===s.j)etatMark(s.k,false);});};
     await envoie(snap.filter(s=>s.k!=='repr'));
-    /* A1549 : à part — un serveur dont le schéma n'a pas été rejoué refuse cette clé (400), et la veille et l'IA partiraient avec
+    /* A1553 : à part — un serveur dont le schéma n'a pas été rejoué refuse cette clé (400), et la veille et l'IA partiraient avec
        elle. Refusée : plus d'essai de la session, la marque reste. */
     if(!this._reprKo)try{await envoie(snap.filter(s=>s.k==='repr'));}catch(e){if(/^REST 400\b/.test(String(e&&e.message)))this._reprKo=true;else throw e;}},   // changé pendant l'envoi : reste marqué
   /* A1492 — LES ANNOTATIONS DES PDF. On tire ce qui a changé depuis le curseur (60 s de recouvrement : une écriture

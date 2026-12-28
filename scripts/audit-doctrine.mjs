@@ -22311,10 +22311,10 @@ await sec('A1544-A1546 · Les brouillons : aucun ne se perd, un seul dans « Rep
   t(`${w} · A1544-A1546 · aucune erreur de page`,pe===0,String(pe));
   await page.close();}
 });
-/* A1548 — UNE SÉANCE « APPRENDRE » INTERROMPUE SE REPREND : l'app relancée (vrai rechargement), la carte de l'accueil et la page
+/* A1552 — UNE SÉANCE « APPRENDRE » INTERROMPUE SE REPREND : l'app relancée (vrai rechargement), la carte de l'accueil et la page
    « Apprendre » la proposent, et la rouvrent à l'exercice en cours, frappe comprise. Rien pour une séance vierge, finie, ou
    dont le texte a changé ; rien en session ni sur un appareil temporaire. */
-await sec('A1548 · « Apprendre » : une séance interrompue se reprend depuis l’accueil, à l’exercice en cours', async () => {
+await sec('A1552 · « Apprendre » : une séance interrompue se reprend depuis l’accueil, à l’exercice en cours', async () => {
   for(const [w,h] of [[1280,900],[390,844]]){
   const page=await br.newPage({viewport:{width:w,height:h}});let pe=0;page.on('pageerror',e=>{pe++;console.log(e.message);});
   await page.goto(`http://127.0.0.1:${port}/index.html`,{waitUntil:'networkidle'});await amorce(page);
@@ -22325,51 +22325,51 @@ await sec('A1548 · « Apprendre » : une séance interrompue se reprend depuis 
   const seance=()=>page.evaluate(()=>({v:_ap.v,i:_ap.i,ids:_ap.exos.map(x=>x.id).join(),el:_ap.el,vu:!!document.querySelector('#apprPage .ap-run'),num:(document.querySelector('#apprPage .ap-num')||{}).textContent||''}));
   const ouvre=()=>page.evaluate(async()=>{appr.mode='sans';state.view='library';state.homeTab='appr';render();apprStart('pApr');await __acCalme(300);});
   await ouvre();let C=await carte();
-  t(`${w} · A1548 : une séance ouverte sans rien répondre n’entre pas`,!C.length,C.join('|'));
+  t(`${w} · A1552 : une séance ouverte sans rien répondre n’entre pas`,!C.length,C.join('|'));
   // Deux exercices faits, le troisième commencé (une frappe dans un champ), puis l'app est tuée.
   await page.evaluate(async()=>{setHomeTab('appr');await __acCalme(200);apprNote('ok');apprNote('no');
     const k=_ap.exos.findIndex((x,i)=>i>=2&&x.k!=='ordre');if(k>2){[_ap.exos[2],_ap.exos[k]]=[_ap.exos[k],_ap.exos[2]];apprRepaint();}await __acCalme(200);});
   await page.fill('#apprPage :is(.ap-in,#apTa)','30 mL');const av=await seance();await relance();C=await carte();await vu('seance-carte');
-  t(`${w} · A1548 : application relancée, la carte dit l’élément, l’exercice et l’heure`,C.length===1&&/^Sepsis, première heure (exercice|question) 3 sur \d Révision · aujourd’hui/.test(C[0]),C.join('|'));
+  t(`${w} · A1552 : application relancée, la carte dit l’élément, l’exercice et l’heure`,C.length===1&&/^Sepsis, première heure (exercice|question) 3 sur \d Révision · aujourd’hui/.test(C[0]),C.join('|'));
   await page.click('[data-repr^="s:"]');await calme(page,400);const ap=await seance(),fr=await page.inputValue('#apprPage :is(.ap-in,#apTa)');await vu('seance-reprise');
-  t(`${w} · A1548 : la toucher rouvre le même exercice, la frappe en place`,ap.vu&&ap.i===2&&ap.ids===av.ids&&ap.el==='pApr'&&fr==='30 mL'&&/^3/.test(ap.num),JSON.stringify({av,ap,fr}));
+  t(`${w} · A1552 : la toucher rouvre le même exercice, la frappe en place`,ap.vu&&ap.i===2&&ap.ids===av.ids&&ap.el==='pApr'&&fr==='30 mL'&&/^3/.test(ap.num),JSON.stringify({av,ap,fr}));
   // « Arrêter » interrompt : la page « Apprendre » la propose en tête, et la reprend.
   await page.click('[data-apquit]');await calme(page,300);await vu('seance-page');
   const pg=await page.evaluate(()=>{const r=document.querySelector('#apprPage [data-aprep]'),s=document.querySelector('#apprPage [data-apstart]');if(!r)return null;const b=[r,document.querySelector('#apprPage [data-aprepx]')].map(x=>x.getBoundingClientRect());return {haut:b[0].top<s.getBoundingClientRect().top,cib:Math.min(...b.map(x=>Math.min(x.width,x.height))),dans:b[1].right<=innerWidth,t:r.innerText.replace(/\s+/g,' ')};});
-  t(`${w} · A1548 : « Arrêter » la garde, en tête d’« Apprendre »`,!!pg&&pg.haut&&pg.cib>=44&&pg.dans&&/3 sur/.test(pg.t),JSON.stringify(pg));
-  await page.click('[data-aprep]');await calme(page,300);t(`${w} · A1548 : la toucher la reprend`,(await seance()).i===2);
+  t(`${w} · A1552 : « Arrêter » la garde, en tête d’« Apprendre »`,!!pg&&pg.haut&&pg.cib>=44&&pg.dans&&/3 sur/.test(pg.t),JSON.stringify(pg));
+  await page.click('[data-aprep]');await calme(page,300);t(`${w} · A1552 : la toucher la reprend`,(await seance()).i===2);
   // Sur un appareil temporaire, la carte se tait ; rien n'est écrit sur l'appareil temporaire.
   const tait=await page.evaluate(async()=>{const o={},n=()=>!!document.querySelector('[data-repr^="s:"]');state.homeTab='aides';render();await __acCalme(200);o.la=n();
     const k=spaceKey('ac-appr-run'),g=localStorage.getItem(k);localStorage.setItem(LINK_KEY,JSON.stringify({id:'11111111-1111-4111-8111-111111111111',key:'B'.repeat(43),uid:'u',endsAt:Date.now()+36e5}));
     localStorage.removeItem(k);render();await __acCalme(200);_ap.st=null;apprRunGarde();o.poste=n()||!!localStorage.getItem(k);localStorage.removeItem(LINK_KEY);localStorage.setItem(k,g);return o;});
-  t(`${w} · A1548 : sur un appareil temporaire, ni carte ni écriture`,tait.la&&!tait.poste,JSON.stringify(tait));
+  t(`${w} · A1552 : sur un appareil temporaire, ni carte ni écriture`,tait.la&&!tait.poste,JSON.stringify(tait));
   // Texte modifié : plus proposée (la correction serait celle d'un texte périmé). Puis la croix.
   const md=await page.evaluate(async()=>{const p=protocols.find(x=>x.id==='pApr'),b=p.body,n=async()=>{render();await __acCalme(200);return !!document.querySelector('[data-repr^="s:"]');},o={};p.body=b.replace('65','70');o.chg=await n();p.body=b;o.rev=await n();return o;});
-  t(`${w} · A1548 : le texte a changé, elle n’est plus proposée`,!md.chg&&md.rev,JSON.stringify(md));
+  t(`${w} · A1552 : le texte a changé, elle n’est plus proposée`,!md.chg&&md.rev,JSON.stringify(md));
   await page.evaluate(()=>{_reprOpen=true;render();});await page.click('[data-reprx^="s:"]');await calme(page,300);
-  t(`${w} · A1548 : la croix l’abandonne, les réponses déjà jugées restent`,await page.evaluate(()=>!document.querySelector('.rpr')&&!localStorage.getItem(spaceKey('ac-appr-run'))&&_ap.v==='home'&&Object.keys(appr.res).filter(k=>k.startsWith('pApr|')).length===2));
+  t(`${w} · A1552 : la croix l’abandonne, les réponses déjà jugées restent`,await page.evaluate(()=>!document.querySelector('.rpr')&&!localStorage.getItem(spaceKey('ac-appr-run'))&&_ap.v==='home'&&Object.keys(appr.res).filter(k=>k.startsWith('pApr|')).length===2));
   // Un cas écrit par une IA vaut d'être repris sans réponse ; corrigé, il ne l'est plus. Menée au bout, une séance s'efface.
   const cas=await page.evaluate(async()=>{const o={},g=()=>!!localStorage.getItem(spaceKey('ac-appr-run'));setHomeTab('appr');ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});
     _ap={v:'run',el:null,sj:'Hyperkaliémie',i:0,st:null,sco:[],sem:'',ch:null,exos:[{k:'libre',id:'cas',libre:true,lieu:'SMUR',ctx:'Cas libre · SMUR',q:'Un homme de 70 ans, bradycarde. Que faites-vous ?',rep:['ECG sans attendre','Gluconate de calcium'],src:null,so:'',md:null}]};apprRepaint();await __acCalme(100);o.ecrit=g();
     const T=document.getElementById('apTa');T.value='ECG';T.dispatchEvent(new Event('input',{bubbles:true}));state.homeTab='aides';render();await __acCalme(200);o.c=document.querySelector('.rpr-row').innerText.replace(/\s+/g,' ').trim();return o;});await vu('seance-cas');
-  t(`${w} · A1548 : un cas écrit par une IA se garde, réponse comprise`,cas.ecrit&&/^Cas libre réponse commencée Cas clinique · SMUR/.test(cas.c),JSON.stringify(cas));
+  t(`${w} · A1552 : un cas écrit par une IA se garde, réponse comprise`,cas.ecrit&&/^Cas libre réponse commencée Cas clinique · SMUR/.test(cas.c),JSON.stringify(cas));
   await relance();await carte();await page.click('[data-repr^="s:"]');await calme(page,300);
   const rc=await page.evaluate(async()=>{const o={q:document.querySelector('#apprPage .ap-cas').textContent,t:document.getElementById('apTa').value};document.querySelector('#apprPage [data-apvoir]').click();await __acCalme(200);o.garde=!!localStorage.getItem(spaceKey('ac-appr-run'));o.rep=document.getElementById('apprPage').textContent.includes('Gluconate de calcium');return o;});
-  t(`${w} · A1548 : relancée, il revient en entier ; corrigé, il n’est plus à reprendre`,/bradycarde/.test(rc.q)&&rc.t==='ECG'&&!rc.garde&&rc.rep,JSON.stringify(rc));
+  t(`${w} · A1552 : relancée, il revient en entier ; corrigé, il n’est plus à reprendre`,/bradycarde/.test(rc.q)&&rc.t==='ECG'&&!rc.garde&&rc.rep,JSON.stringify(rc));
   await page.evaluate(()=>{apprNote('ok');});await ouvre();
-  t(`${w} · A1548 : menée au bout, elle ne laisse rien`,await page.evaluate(()=>{const n=_ap.exos.length;for(let i=0;i<n-1;i++)apprNote('ok');const a=!!localStorage.getItem(spaceKey('ac-appr-run'));apprNote('ok');return a&&_ap.v==='fin'&&!localStorage.getItem(spaceKey('ac-appr-run'));}));
+  t(`${w} · A1552 : menée au bout, elle ne laisse rien`,await page.evaluate(()=>{const n=_ap.exos.length;for(let i=0;i<n-1;i++)apprNote('ok');const a=!!localStorage.getItem(spaceKey('ac-appr-run'));apprNote('ok');return a&&_ap.v==='fin'&&!localStorage.getItem(spaceKey('ac-appr-run'));}));
   if(w<1000){await ouvre();await page.evaluate(()=>apprNote('ok'));await page.setViewportSize({width:320,height:640});const et=await page.evaluate(async()=>{document.documentElement.style.zoom='130%';document.documentElement.style.setProperty('--zf','1.3');dispatchEvent(new Event('resize'));const ok=()=>[...document.querySelectorAll('.rpr button,#apprPage .rpr-row button')].length>1&&[...document.querySelectorAll('.rpr button,#apprPage .rpr-row button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+.5&&r.height>=44;})&&document.documentElement.scrollWidth<=innerWidth;
-      apprHome();await __acCalme(300);const a=ok();state.homeTab='aides';render();await __acCalme(300);return [a,ok()];});await vu('seance-320');t('320 à 130 % · A1548 : la carte et la rangée tiennent dans l’écran',et[0]&&et[1],JSON.stringify(et));}
+      apprHome();await __acCalme(300);const a=ok();state.homeTab='aides';render();await __acCalme(300);return [a,ok()];});await vu('seance-320');t('320 à 130 % · A1552 : la carte et la rangée tiennent dans l’écran',et[0]&&et[1],JSON.stringify(et));}
   // En session, elle se tait (en dernier : la session survit au rechargement).
   await ouvre();await page.evaluate(()=>apprNote('ok'));const avS=(await carte()).length;await page.evaluate(()=>openRead(fiches[0].id));await calme(page,300);await demarrerSession(page);const se=await page.evaluate(async()=>{state.view='library';render();await __acCalme(300);const o={vive:apprLive(),carte:!!document.querySelector('.rpr')};return o;});
-  t(`${w} · A1548 : une session en cours, elle se tait`,avS===1&&se.vive&&!se.carte,JSON.stringify(se));
-  t(`${w} · A1548 · aucune erreur de page`,pe===0,String(pe));
+  t(`${w} · A1552 : une session en cours, elle se tait`,avS===1&&se.vive&&!se.carte,JSON.stringify(se));
+  t(`${w} · A1552 · aucune erreur de page`,pe===0,String(pe));
   await page.close();}
 });
-/* A1549 — LES LECTURES À REPRENDRE D'UN APPAREIL À L'AUTRE : deux navigateurs, un faux serveur commun. Lue au téléphone, la lecture est
+/* A1553 — LES LECTURES À REPRENDRE D'UN APPAREIL À L'AUTRE : deux navigateurs, un faux serveur commun. Lue au téléphone, la lecture est
    sur l'ordinateur ; finie ou retirée d'un côté, elle ne revient pas de l'autre ; un serveur dont le schéma n'a pas été rejoué n'empêche
    pas la veille et l'IA de partir ; brouillons et séance d'« Apprendre » ne partent jamais. */
-await sec('A1549 · « Reprendre » suit le compte : du téléphone à l’ordinateur, les retraits aussi, et le serveur pas à jour', async () => {
+await sec('A1553 · « Reprendre » suit le compte : du téléphone à l’ordinateur, les retraits aussi, et le serveur pas à jour', async () => {
   const srv={rows:{},t:0,vieux:false},vus=[],cors={'access-control-allow-origin':'*'},heure=()=>'2026-12-01T10:00:'+String(++srv.t).padStart(2,'0')+'.000000+00:00';
   const appareil=async(w,h)=>{const c=await br.newContext({viewport:{width:w,height:h}}),page=await c.newPage();page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
     await page.route(/\/rest\/v1\/|\/auth\/v1\/|\/functions\/v1\//,route=>{const q=route.request(),u=decodeURIComponent(q.url()),J=(o,st=200)=>route.fulfill({status:st,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
@@ -22389,26 +22389,26 @@ await sec('A1549 · « Reprendre » suit le compte : du téléphone à l’ordin
   await tel.sync();await ordi.sync();
   await tel.lire('pA',1500);await tel.sync();const env=vus.flat().filter(r=>r.k==='repr').pop();let C=await ordi.sync();
   if(process.env.AC_VUES)await ordi.screenshot({path:process.env.AC_VUES+'/repr-compte.png'});
-  t('A1549 · lue au téléphone, la lecture est sur l’ordinateur, à sa section',C.length===1&&/^Sepsis à « /.test(C[0]),C.join('|'));
-  t('A1549 · ce qui part : l’endroit, l’heure, une empreinte ; aucun texte, sous l’identité du compte',!!env&&env.user_id==='u1'&&Object.keys(env.data).join()==='L,x'&&Object.keys(env.data.L[0]).join()==='k,id,at,ln,y,h,hi,pc,s'&&!/Paragraphe/.test(JSON.stringify(env)),JSON.stringify(env));
+  t('A1553 · lue au téléphone, la lecture est sur l’ordinateur, à sa section',C.length===1&&/^Sepsis à « /.test(C[0]),C.join('|'));
+  t('A1553 · ce qui part : l’endroit, l’heure, une empreinte ; aucun texte, sous l’identité du compte',!!env&&env.user_id==='u1'&&Object.keys(env.data).join()==='L,x'&&Object.keys(env.data.L[0]).join()==='k,id,at,ln,y,h,hi,pc,s'&&!/Paragraphe/.test(JSON.stringify(env)),JSON.stringify(env));
   await ordi.click('[data-repr^="p:"]');await calme(ordi,700);
-  t('A1549 · l’ordinateur l’ouvre au milieu',await ordi.evaluate(()=>state.view==='protocolRead'&&scrollY>200&&!!document.querySelector('.rpr-ici')));
+  t('A1553 · l’ordinateur l’ouvre au milieu',await ordi.evaluate(()=>state.view==='protocolRead'&&scrollY>200&&!!document.querySelector('.rpr-ici')));
   // Finie sur l'ordinateur : elle quitte aussi le téléphone. L'autre lecture y reste.
   await tel.lire('pB',1500);await ordi.evaluate(async()=>{scrollTo(0,document.documentElement.scrollHeight);await __acCalme(300);state.view='library';render();await __acCalme(300);});
   await ordi.sync();C=await tel.sync();const C2=await ordi.sync();
-  t('A1549 · finie sur l’ordinateur, elle quitte le téléphone ; celle d’à côté arrive',C.length===1&&/^Brûlés/.test(C[0])&&C2.length===1&&/^Brûlés/.test(C2[0]),JSON.stringify({C,C2}));
-  const n=vus.length;await tel.sync();await ordi.sync();await tel.sync();t('A1549 · d’accord, plus rien ne part',vus.length===n,String(vus.length-n));
+  t('A1553 · finie sur l’ordinateur, elle quitte le téléphone ; celle d’à côté arrive',C.length===1&&/^Brûlés/.test(C[0])&&C2.length===1&&/^Brûlés/.test(C2[0]),JSON.stringify({C,C2}));
+  const n=vus.length;await tel.sync();await ordi.sync();await tel.sync();t('A1553 · d’accord, plus rien ne part',vus.length===n,String(vus.length-n));
   // Mise en arrière-plan : la place part sans attendre le passage suivant.
   const nb=vus.length;await tel.evaluate(async()=>{openProtocolRead('pA');await __acCalme(400);scrollTo(0,1500);await __acCalme(300);Sync.running=false;Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));Sync.running=false;});
   await tel.waitForTimeout(800);await tel.evaluate(()=>{delete document.hidden;Sync.running=true;});
-  t('A1549 · l’app quittée, la place part tout de suite',vus.slice(nb).flat().some(r=>r.k==='repr'&&r.data.L.some(e=>e.id==='pA')));
+  t('A1553 · l’app quittée, la place part tout de suite',vus.slice(nb).flat().some(r=>r.k==='repr'&&r.data.L.some(e=>e.id==='pA')));
   // Une session, un appareil temporaire : rien. Brouillon et séance : jamais dans l'envoi.
   const ex=await ordi.evaluate(async()=>{const o={};localStorage.setItem(spaceKey('ac-bro'),JSON.stringify({x:0,L:[{k:'p',id:'pA',at:Date.now()}]}));localStorage.setItem(spaceKey('ac-appr-run'),'{"el":"pA"}');o.d=JSON.stringify(etatOut('repr',etatVal('repr')));return o;});
-  t('A1549 · brouillon et séance d’« Apprendre » restent sur l’appareil',!/ac-|"X"|"b"/.test(ex.d)&&Object.keys(JSON.parse(ex.d)).join()==='L,x',ex.d);
+  t('A1553 · brouillon et séance d’« Apprendre » restent sur l’appareil',!/ac-|"X"|"b"/.test(ex.d)&&Object.keys(JSON.parse(ex.d)).join()==='L,x',ex.d);
   // Le schéma n'a pas été rejoué : la clé est refusée, le reste part, et l'on n'insiste pas.
   srv.vieux=true;const nv=vus.length;const v=await ordi.evaluate(async()=>{etatMark('repr');ia.cons.lire='Ma consigne';iaSave();await Sync._syncEtat();await Sync._syncEtat();return JSON.stringify(etatDirtyGet());});
   const env2=vus.slice(nv).map(b=>b.map(r=>r.k).join());
-  t('A1549 · serveur pas à jour : les réglages d’IA partent quand même, les reprises attendent sans insister',env2.join('|')==='ia|repr'&&v==='{"repr":1}',JSON.stringify({env2,v}));
+  t('A1553 · serveur pas à jour : les réglages d’IA partent quand même, les reprises attendent sans insister',env2.join('|')==='ia|repr'&&v==='{"repr":1}',JSON.stringify({env2,v}));
   await tel.context().close();await ordi.context().close();
 });
 const bilanSec=sec.bilan();

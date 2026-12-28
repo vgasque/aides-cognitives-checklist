@@ -3079,7 +3079,7 @@ begin
   update public.user_state set data = '{"cu":2}', updated_at = '2001-01-01' where user_id = cyd and k = 'veille';
   select updated_at into v_t1 from public.user_state where user_id = cyd and k = 'veille';
   if v_t1 <= v_t0 then raise exception 'ÉCHEC 25.1 : une modification n''avance pas l''heure (% puis %)', v_t0, v_t1; end if;
-  insert into public.user_state(user_id,k,data) values (cyd,'repr','{"L":[],"x":{}}');   -- A1549
+  insert into public.user_state(user_id,k,data) values (cyd,'repr','{"L":[],"x":{}}');   -- A1553
   -- 25.2 Jeu fermé de clés (les résultats de révision n'y entrent pas), objet seulement, taille bornée.
   begin insert into public.user_state(user_id,k,data) values (cyd,'appr','{}');
     raise exception 'ÉCHEC 25.2 : une clé hors du jeu fermé est acceptée';

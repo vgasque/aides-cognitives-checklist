@@ -3,7 +3,7 @@
 **Origine.** La suite annoncée par le lot v6.66 (« une révision d'« Apprendre » interrompue »), lancée par l'auteur le 28/12/2026
 (« Super poursuis »).
 
-## A1548 — Une séance interrompue se reprend à l'exercice en cours
+## A1552 — Une séance interrompue se reprend à l'exercice en cours
 **Ce qu'on avait.** La séance ne vivait qu'en mémoire (`_ap`). L'app relancée — l'iPhone la ferme souvent en arrière-plan —, elle
 repartait de zéro ; les questions écrites par une IA étaient perdues, et à redemander.
 
@@ -29,5 +29,5 @@ Complète A853, A907 et A1539. Registre § 3.13. Rien n'est envoyé.
 **Formes écartées.** Plusieurs séances en attente (une seule suffit, et la carte resterait courte) ; rouvrir d'office la séance en
 arrivant sur « Apprendre » après une relance (un saut que personne n'a demandé) ; une notification.
 
-**Témoins.** `tests.html` (7 contrôles : `apprRunOut`, `apprRunIn`, `apprRunVaut`) ; `audit-doctrine`, section « A1548 » (27 contrôles,
+**Témoins.** `tests.html` (7 contrôles : `apprRunOut`, `apprRunIn`, `apprRunVaut`) ; `audit-doctrine`, section « A1552 » (27 contrôles,
 avec de vrais rechargements, à 1 280 et 390 px, et à 320 px en texte 130 %).

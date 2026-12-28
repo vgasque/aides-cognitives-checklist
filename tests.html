@@ -966,29 +966,29 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
       const e=A.ebSan([S({}),S({at:9,body:'y'.repeat(3000),prio:7,due:'demain',type:'toString',lib:'__proto__'}),S({sid:'m1'}),S({sk:'autre'}),{k:'a',id:'n',att:'d',ent:'e1',v:'  ',at:3},{k:'a',id:'n2',att:'d',ent:'e1',v:'oui',at:3}]);
       eq('A1545 : les textes commencés — un par endroit, bornés, champs illisibles remis à leur défaut', [e.map(A.ebCle),e[0].body.length,e[0].prio,e[0].due,e[0].type,e[0].lib], [['s:e1.note','s:m1','a:n2'],2000,2,'','revoir',null]);
       eq('A1545 : pas une liste -> vide', [A.ebSan(null).length,A.ebSan({a:1}).length], [0,0]); }
-    { /* A1549 : les lectures à reprendre, d'un appareil à l'autre. */
+    { /* A1553 : les lectures à reprendre, d'un appareil à l'autre. */
       const N=1.8e12,E=(id,at,o)=>({k:'p',id,at:N-at,ln:1,y:0,h:'',hi:0,pc:9,s:'z',...o}),M=(l,r)=>A.reprMerge(l,r,N),I=m=>m.v.L.map(e=>e.id+(N-e.at)).join();
       const a={L:[E('a',10),E('b',50)],x:{}},b={L:[E('a',5),E('c',20)],x:{}},m=M(a,b);
-      eq('A1549 : chacun apporte les siennes, la plus récente gagne', [I(m),m.change,m.pousse], ['a5,c20,b50',true,true]);
-      eq('A1549 : dans l’autre sens, le même accord ; une fois d’accord, plus rien à dire', [I(M(b,a)),M(m.v,m.v).change,M(m.v,m.v).pousse,JSON.stringify(M(a,b).v)===JSON.stringify(M(b,a).v)], ['a5,c20,b50',false,false,true]);
-      eq('A1549 : retirée ici, elle ne revient pas de l’autre ; relue ensuite, elle revient', [I(M({L:[],x:{'p:a':N-8}},{L:[E('a',10)],x:{}})),I(M({L:[],x:{'p:a':N-8}},{L:[E('a',5)],x:{}}))], ['','a5']);
-      eq('A1549 : quatre au plus, et rien d’un document illisible', [M({L:[E('a',1),E('b',2),E('c',3)]},{L:[E('d',4),E('e',5)]}).v.L.length,M(a,null).change,M(a,{L:'x',x:[1]}).pousse], [4,false,true]);
-      eq('A1549 : les retraits relus — jeu fermé, sept jours', A.reprXSan({'p:a':N-1,'d:b':N-7*864e5,'x:c':N,'p:__proto__':N,'p:d':'1','p:e':N+9e9},N), {'p:a':N-1}); }
-    { /* A1548 : une séance « Apprendre » interrompue — ce qui s'écrit, ce qui se relit. */
+      eq('A1553 : chacun apporte les siennes, la plus récente gagne', [I(m),m.change,m.pousse], ['a5,c20,b50',true,true]);
+      eq('A1553 : dans l’autre sens, le même accord ; une fois d’accord, plus rien à dire', [I(M(b,a)),M(m.v,m.v).change,M(m.v,m.v).pousse,JSON.stringify(M(a,b).v)===JSON.stringify(M(b,a).v)], ['a5,c20,b50',false,false,true]);
+      eq('A1553 : retirée ici, elle ne revient pas de l’autre ; relue ensuite, elle revient', [I(M({L:[],x:{'p:a':N-8}},{L:[E('a',10)],x:{}})),I(M({L:[],x:{'p:a':N-8}},{L:[E('a',5)],x:{}}))], ['','a5']);
+      eq('A1553 : quatre au plus, et rien d’un document illisible', [M({L:[E('a',1),E('b',2),E('c',3)]},{L:[E('d',4),E('e',5)]}).v.L.length,M(a,null).change,M(a,{L:'x',x:[1]}).pousse], [4,false,true]);
+      eq('A1553 : les retraits relus — jeu fermé, sept jours', A.reprXSan({'p:a':N-1,'d:b':N-7*864e5,'x:c':N,'p:__proto__':N,'p:d':'1','p:e':N+9e9},N), {'p:a':N-1}); }
+    { /* A1552 : une séance « Apprendre » interrompue — ce qui s'écrit, ce qui se relit. */
       const N=1.8e12,W='2026-53',e={id:'p1',title:'Sepsis',body:'# Remplissage\nCristalloïdes 30 mL/kg en 3 h\nLactate à refaire à 2 h si > 2 mmol/L\n# Pression\nNoradrénaline si PAM < 65 mmHg\nDébuter à 0,1 µg/kg/min',updatedAt:1};
       const X=A.apprPick(A.apprExos(e),null,'g',8),S=(o)=>({v:'run',r:5,el:'p1',sg:A.apprRunSg(e),exos:X,i:1,st:null,sco:['ok'],dr:{0:'30',t:'frappe'},...o}),tour=(S0,m)=>A.apprRunIn(Object.assign(JSON.parse(JSON.stringify(A.apprRunOut(S0,W))),{at:N-1000},m),e,N,W);
       const V=tour(S());
-      ok('A1548 : la séance revient à l’exercice en cours, les mêmes, dans le même ordre, frappe comprise', X.length>2&&V.i===1&&JSON.stringify(V.exos)===JSON.stringify(X)&&V.sco[0]==='ok'&&V.dr.t==='frappe'&&V.el==='p1');
-      ok('A1548 : un exercice du texte n’est gardé que par son identifiant', !/Cristallo|Noradr/.test(JSON.stringify(A.apprRunOut(S(),W))));
+      ok('A1552 : la séance revient à l’exercice en cours, les mêmes, dans le même ordre, frappe comprise', X.length>2&&V.i===1&&JSON.stringify(V.exos)===JSON.stringify(X)&&V.sco[0]==='ok'&&V.dr.t==='frappe'&&V.el==='p1');
+      ok('A1552 : un exercice du texte n’est gardé que par son identifiant', !/Cristallo|Noradr/.test(JSON.stringify(A.apprRunOut(S(),W))));
       const it=X.findIndex(x=>x.k==='trou'),g=X[it].vals.slice();
-      eq('A1548 : une correction affichée est refaite, pas relue', tour(S({i:it,sco:X.slice(0,it).map(()=>'no'),st:{g,r:['pirate']}})).st, {g,r:g.map(()=>'ok')});
-      eq('A1548 : texte changé, élément absent, sept jours, exercice disparu, score incomplet -> plus rien à reprendre', [A.apprRunIn({...A.apprRunOut(S(),W),at:N},{...e,body:e.body+' !'},N,W),A.apprRunIn({...A.apprRunOut(S(),W),at:N},null,N,W),tour(S(),{at:N-7*864e5}),tour(S(),{X:[{k:'t',id:'zz'},{k:'t',id:'zz'}]}),tour(S(),{sco:[]}),tour(S(),{i:99}),A.apprRunIn(null,e,N,W),A.apprRunIn({X:1},e,N,W)], [null,null,null,null,null,null,null,null]);
+      eq('A1552 : une correction affichée est refaite, pas relue', tour(S({i:it,sco:X.slice(0,it).map(()=>'no'),st:{g,r:['pirate']}})).st, {g,r:g.map(()=>'ok')});
+      eq('A1552 : texte changé, élément absent, sept jours, exercice disparu, score incomplet -> plus rien à reprendre', [A.apprRunIn({...A.apprRunOut(S(),W),at:N},{...e,body:e.body+' !'},N,W),A.apprRunIn({...A.apprRunOut(S(),W),at:N},null,N,W),tour(S(),{at:N-7*864e5}),tour(S(),{X:[{k:'t',id:'zz'},{k:'t',id:'zz'}]}),tour(S(),{sco:[]}),tour(S(),{i:99}),A.apprRunIn(null,e,N,W),A.apprRunIn({X:1},e,N,W)], [null,null,null,null,null,null,null,null]);
       const L={v:'run',r:6,el:null,sj:'Hyperkaliémie',i:0,sco:[],st:null,sem:'SMUR',ch:null,exos:[{k:'libre',id:'cas',libre:true,lieu:'SMUR',ctx:'Cas libre',q:'Un homme…',rep:['ECG douze dérivations sans attendre','Gluconate de calcium'],src:null,so:'',md:null}]};
       const l=A.apprRunIn({...A.apprRunOut(L,W),at:N},null,N,W);
-      eq('A1548 : un cas libre revient en entier ; la semaine d’après, il n’est plus « de la semaine »', [l.exos[0].rep.length,l.sj,l.sem,A.apprRunIn({...A.apprRunOut(L,'2026-52'),at:N},null,N,W).sem], [2,'Hyperkaliémie','SMUR','']);
+      eq('A1552 : un cas libre revient en entier ; la semaine d’après, il n’est plus « de la semaine »', [l.exos[0].rep.length,l.sj,l.sem,A.apprRunIn({...A.apprRunOut(L,'2026-52'),at:N},null,N,W).sem], [2,'Hyperkaliémie','SMUR','']);
       const R={acquis:['ECG douze dérivations sans attendre'],partiel:[],manques:['Gluconate de calcium','une ligne inventée'],ecarts:[],hors:[],rej:0},v=A.apprRunIn({...A.apprRunOut({...L,st:{vu:true,txt:'ECG',ia:R}},W),at:N},null,N,W).st.ia;
-      eq('A1548 : la relecture gardée est recontrôlée contre le texte', [v.acquis,v.manques], [['ECG douze dérivations sans attendre'],['Gluconate de calcium']]);
-      eq('A1548 : ce qui vaut d’être repris — commencée, écrite par une IA ; pas une séance vierge, ni un cas corrigé', [S(),S({i:0,sco:[],dr:null}),S({i:0,sco:[],dr:{0:' '}}),S({i:0,sco:[],dr:{0:'3'}}),L,{...L,st:{vu:true}}].map(A.apprRunVaut), [true,false,false,true,true,false]); }
+      eq('A1552 : la relecture gardée est recontrôlée contre le texte', [v.acquis,v.manques], [['ECG douze dérivations sans attendre'],['Gluconate de calcium']]);
+      eq('A1552 : ce qui vaut d’être repris — commencée, écrite par une IA ; pas une séance vierge, ni un cas corrigé', [S(),S({i:0,sco:[],dr:null}),S({i:0,sco:[],dr:{0:' '}}),S({i:0,sco:[],dr:{0:'3'}}),L,{...L,st:{vu:true}}].map(A.apprRunVaut), [true,false,false,true,true,false]); }
     { /* A1539 : « Reprendre » — ce qui se garde, et comment il se dit. */
       const J=864e5,N=new Date(2026,11,27,15,0).getTime(),P=(id,at,o)=>({k:'p',id,at,ln:12,y:3.4,h:'Antibiothérapie',hi:0,pc:41.6,s:'abc',...o}),D=(id,at,o)=>({k:'d',id,at,e:'f1',p:12,n:48,...o}),ids=l=>l.map(e=>e.id).join(',');
       eq('A1539 : quatre places, les plus récentes d’abord, une par élément', ids(A.reprSan([P('a',N-5*J),D('b',N-J),P('c',N-2*J),P('b',N-3*J),P('a',N-4*J),D('z',N)],N)), 'z,b,c,b');
