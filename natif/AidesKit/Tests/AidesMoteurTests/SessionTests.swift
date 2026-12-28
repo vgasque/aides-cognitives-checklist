@@ -105,6 +105,21 @@ struct SessionTests {
         #expect(!s.dansUneComplication)
     }
 
+    /// A918 : une complication où l'on est déjà ne se rouvre pas (un seul « Reprendre » ramène au bloc).
+    @Test func complicationDejaOuverte() throws {
+        var s = Session(aide: acr, debut: t0)
+        let ici = try #require(s.passageCourant)
+        let cx = try #require(acr.excursions.first { $0.cible != ici.bloc })
+        let a1 = s.ouvrirComplication(cx.cible, aide: acr, t: t(1))
+        #expect(a1)
+        let n = s.chemin.count
+        let a2 = s.ouvrirComplication(cx.cible, aide: acr, t: t(2))
+        #expect(!a2)
+        #expect(s.chemin.count == n && s.retours.count == 1)
+        s.reprendre(aide: acr, t: t(3))
+        #expect(s.passageCourant == ici && !s.dansUneComplication)
+    }
+
     /// A333 : « Reprendre » revient sur le passage interrompu — même visite, mêmes coches, rien ne repart.
     @Test func reprendreGardeLesCoches() throws {
         var s = Session(aide: acr, debut: t0)

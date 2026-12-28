@@ -399,7 +399,17 @@ struct Quai: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("Tout voir — l’aide entière, puis retour au bloc")
             }
-            if aide.excursions.count == 1, let cx = aide.excursions.first {
+            if aide.excursions.count == 1, let cx = aide.excursions.first, session.passageCourant?.bloc == cx.cible {
+                // A918 : on Y EST — la touche ne la rouvre pas ; elle montre « vous y êtes » et le retour de « Reprendre ».
+                Menu {
+                    Button("\(cx.libelle) — vous y êtes", systemImage: "mappin") {}.disabled(true)
+                    reprendreBouton
+                } label: {
+                    touche(cx.court ?? Libelle.courtTete(nomCourt(cx.libelle)), "bolt.fill", icone: Color.Contrat.bolt, encre: Color.Contrat.warn, large: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Complication — \(cx.libelle), vous y êtes")
+            } else if aide.excursions.count == 1, let cx = aide.excursions.first {
                 // Une seule complication : la touche l'ouvre d'un toucher, sans menu à traverser.
                 Button {
                     bibliotheque.modifier(aide) { _ = $0.ouvrirComplication(cx.cible, aide: aide, t: .now) }
@@ -412,8 +422,14 @@ struct Quai: View {
             } else if !aide.excursions.isEmpty {
                 Menu {
                     ForEach(aide.excursions, id: \.cible) { cx in
-                        Button(cx.libelle, systemImage: "bolt.fill") {
-                            bibliotheque.modifier(aide) { _ = $0.ouvrirComplication(cx.cible, aide: aide, t: .now) }
+                        if session.passageCourant?.bloc == cx.cible {
+                            // A918 : la rangée « ICI », inerte, suivie de « Reprendre ».
+                            Button("\(cx.libelle) — vous y êtes", systemImage: "mappin") {}.disabled(true)
+                            reprendreBouton
+                        } else {
+                            Button(cx.libelle, systemImage: "bolt.fill") {
+                                bibliotheque.modifier(aide) { _ = $0.ouvrirComplication(cx.cible, aide: aide, t: .now) }
+                            }
                         }
                     }
                 } label: {
@@ -451,6 +467,17 @@ struct Quai: View {
     }
 
     /// Une touche du quai : l'icône au-dessus du mot (12/700), 44 pt de haut au moins (règle 9).
+    /// `cxbRow` (A918) : « Reprendre · bloc n, titre » — le bloc quitté, coches gardées (A333). Seulement quand le passage
+    /// courant est celui d'une complication qui a un bloc où revenir.
+    @ViewBuilder private var reprendreBouton: some View {
+        if session.dansUneComplication, let v = session.passageCourant?.visite, let id = session.ancres[v], let b = aide.bloc(id) {
+            let no = Plan(aide).numero(id).map { "bloc \($0), " } ?? ""
+            Button("Reprendre · \(no)\(b.titre.isEmpty ? "le parcours" : b.titre)", systemImage: "arrow.uturn.backward") {
+                bibliotheque.modifier(aide) { _ = $0.reprendre(aide: aide, t: .now) }
+            }
+        }
+    }
+
     private func touche(_ mot: String, _ symbole: String, icone: Color? = nil, encre: Color = Color.Contrat.ink2,
                         fond: Color = .clear, large: Bool = false) -> some View {
         // A1103, A1259 : aucune touche ne coupe son mot. « Fin », « Tout voir », « Bloc n » et « Horodater » prennent la
@@ -498,7 +525,7 @@ struct BlocView: View {
                     Text(Markdown.attribue(j.texte))
                         .font(.ui(Mesure.tItem, .bold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
                     Spacer(minLength: 0)
-                    if !j.renvoi.isEmpty {
+                    if !j.renvoi.isEmpty && session.passageCourant?.bloc != j.renvoi {
                         Button {
                             bibliotheque.modifier(aide) { _ = $0.ouvrirComplication(j.renvoi, aide: aide, t: .now) }
                         } label: {
