@@ -437,6 +437,38 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(Bibliotheque.typeImage(Data("pas une image".utf8)) == nil)
     }
 
+    @Test func uneImageVoyageEnFichierEtRevientEntiere() async throws {
+        let s = FauxServeur()
+        let (b1, s1) = try await appareil(s)
+        let png = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3, 4])
+        let url = "data:image/png;base64," + png.base64EncodedString()
+        var a = Aide.vierge(); a.commun.titre = "Illustrée"
+        let bloc = a.blocs[0].id
+        let id = a.ajouterImage(url, l: 4, h: 3, bloc: bloc)!
+        b1.enregistrer(a)
+        await s1.passer()
+        #expect(s.stockage["u/u1/\(id).png"] == png, "le fichier est monté")
+        let d = s.tables["cognitive_aids"]![a.id]!["data"]
+        #expect(d["images"].tableau![0]["data"] == nil, "la ligne est allégée")
+        #expect(d["images"].tableau![0]["fp"].chaine == Synchro.empreinteImage(url))
+        #expect(d["blocks"].tableau![0]["imageRef"].chaine == id)
+
+        let (b2, s2) = try await appareil(s)
+        await s2.passer()
+        let r = b2.aide(a.id)!
+        #expect(r.commun.images.first?.donnees == url)
+        #expect(r.blocs[0].image == url, "le bloc l'affiche de nouveau")
+        #expect(r.commun.imagesEnAttente.isEmpty)
+    }
+
+    @Test func uneImageNonConfirmeeResteDansLaLigne() {
+        var a = Aide.vierge()
+        _ = a.ajouterImage("data:image/png;base64,iVBORw0KGgo=", l: 1, h: 1, bloc: a.blocs[0].id)
+        let l = Synchro.ligne(.aide(a), proprietaire: "u1", carte: [:])
+        #expect(l["data"]["images"].tableau![0]["data"].chaine != nil)
+        #expect(l["data"]["blocks"].tableau![0]["image"].chaine != nil)
+    }
+
     @Test func unComptePasEncoreValide() async throws {
         let s = FauxServeur(); s.statut = "pending"
         let (b, sy) = try await appareil(s)

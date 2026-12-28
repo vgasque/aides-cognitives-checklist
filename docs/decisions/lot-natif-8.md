@@ -82,6 +82,10 @@
     PWA, son fichier au stockage) se cherche dans l'espace de son élément puis au Perso ; ses octets doivent être une
     image du jeu fermé (`imgKind`, `safeImg`) ; elle passe dans la galerie et le bloc qui la nommait l'affiche
     (`imgResolve`), sans dater l'élément ni le rendre « à envoyer ». Introuvable partout : 30 min de répit.
+18. **Les images écrites ici partent en fichiers** (`imgStrip`) : avant sa ligne, chaque image monte à son chemin ; la
+    ligne ne l'allège (référence `{id,w,h,caption,scale,mime,size,fp}`, bloc en `imageRef`) qu'une fois le fichier
+    confirmé — la carte (`imgCarte`, par chemin et empreinte, A769) le retient. Un envoi qui échoue laisse l'image
+    dans la ligne. Une image reçue est inscrite à la carte : elle ne remonte pas.
 
 **Pas encore (dit ici pour ne pas le croire fait).**
 

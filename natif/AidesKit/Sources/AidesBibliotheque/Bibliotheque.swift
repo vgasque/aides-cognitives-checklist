@@ -1362,6 +1362,9 @@ extension Bibliotheque {
     }
 
     public func fichierEnvoye(_ id: String, chemin: String) { envoi.fichiers[id] = chemin; enregistrerEnvoi() }
+
+    /// `imgCarte` : le fichier d'une image est confirmé au serveur, à ce chemin et avec cette empreinte (A769).
+    public func imageEnFichier(_ chemin: String, empreinte: String) { envoi.imgCarte[chemin] = empreinte; enregistrerEnvoi() }
 }
 
 // MARK: - Images en attente (lot 8, A2013 : `imgHydrate`, A766)

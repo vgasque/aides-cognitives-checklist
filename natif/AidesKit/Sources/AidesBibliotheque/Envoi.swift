@@ -44,6 +44,8 @@ public struct EtatEnvoi: Sendable, Equatable {
     public var etatCurseur = ""
     /// Les fichiers (PDF, vidéos) que le serveur a : l'id et son chemin dans le stockage (`remotePath`).
     public var fichiers: [String: String] = [:]
+    /// `imgCarte` (A769) : ce qui est en fichier sur le serveur, par CHEMIN → empreinte (`imgFp`).
+    public var imgCarte: [String: String] = [:]
 
     public init() {}
 
@@ -59,7 +61,7 @@ public struct EtatEnvoi: Sendable, Equatable {
                 "suiviEnvoye": .object(suiviEnvoye.mapValues(JSON.number)), "suiviTombes": .object(suiviTombes),
                 "suiviCurseur": .string(suiviCurseur),
                 "etatSale": .array(etatSale.sorted().map(JSON.string)), "etatCurseur": .string(etatCurseur),
-                "fichiers": .object(fichiers.mapValues(JSON.string))]
+                "fichiers": .object(fichiers.mapValues(JSON.string)), "imgCarte": .object(imgCarte.mapValues(JSON.string))]
     }
 
     public static func lu(_ j: JSON) -> EtatEnvoi {
@@ -82,6 +84,7 @@ public struct EtatEnvoi: Sendable, Equatable {
         e.suiviCurseur = j["suiviCurseur"].chaine ?? ""
         e.etatSale = Set((j["etatSale"].tableau ?? []).compactMap(\.chaine).filter { ["veille", "ia", "repr"].contains($0) })
         e.etatCurseur = j["etatCurseur"].chaine ?? ""
+        for (k, v) in j["imgCarte"].objet ?? [:] where Synchro.cheminSur(k) { if let f = v.chaine { e.imgCarte[k] = f } }
         for (k, v) in j["fichiers"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) {
             if let p = v.chaine, Synchro.cheminSur(p) { e.fichiers[k] = p }
         }
@@ -196,6 +199,47 @@ public enum Synchro {
         return ["id": .string(c.id), "owner": .string(proprietaire), "library_id": c.bibliotheque.map(JSON.string) ?? .null,
                 "data": .object(d), "updated_at": .string(Horodatage.iso(c.modifieLe > 0 ? c.modifieLe : Date.now.timeIntervalSince1970 * 1000)),
                 "deleted_at": c.supprimeLe.map { .string(Horodatage.iso($0)) } ?? .null]
+    }
+
+    /// Les images d'un élément : leur type, leur chemin au stockage et leur empreinte (`imgStrip`).
+    public static let typesImage: [String: String] = ["image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif"]
+    public static func typeImage(_ dataURL: String) -> String? {
+        guard dataURL.hasPrefix("data:"), let f = dataURL.firstIndex(of: ";") else { return nil }
+        let m = String(dataURL[dataURL.index(dataURL.startIndex, offsetBy: 5)..<f]).lowercased()
+        let n = m == "image/jpg" ? "image/jpeg" : m
+        return typesImage[n] != nil ? n : nil
+    }
+
+    /// `imgStrip` : la ligne allégée — une image dont le fichier est CONFIRMÉ au serveur (même chemin, même empreinte)
+    /// part en référence (`{id,w,h,caption,scale,mime,size,fp}`), le bloc qui l'affiche en `imageRef` ; les autres
+    /// restent dans la ligne. Rien ne s'allège sur la foi d'un envoi non confirmé.
+    public static func ligne(_ e: Element, proprietaire: String, carte: [String: String]) -> JSON {
+        var r = ligne(e, proprietaire: proprietaire)
+        guard var d = r["data"].objet, !e.commun.images.isEmpty else { return r }
+        var meta: [JSON] = [], enLigne: [JSON] = [], parDonnees: [String: String] = [:]
+        for im in e.commun.images {
+            let brut: JSON = ["id": .string(im.id), "data": .string(im.donnees), "w": .number(Double(im.l)), "h": .number(Double(im.h)),
+                              "caption": .string(im.legende), "scale": .number(Double(im.echelle))]
+            guard let mime = typeImage(im.donnees), let ext = typesImage[mime] else { enLigne.append(brut); continue }
+            let fp = empreinteImage(im.donnees)
+            let c = chemin(espace: e.commun.bibliotheque, moi: proprietaire, id: im.id, ext: ext)
+            guard carte[c] == fp else { enLigne.append(brut); continue }
+            meta.append(["id": .string(im.id), "w": .number(Double(im.l)), "h": .number(Double(im.h)), "caption": .string(im.legende),
+                         "scale": .number(Double(im.echelle)), "mime": .string(mime), "size": .number(Double(Images.poids(im.donnees))),
+                         "fp": .string(fp)])
+            parDonnees[im.donnees] = im.id
+        }
+        guard !meta.isEmpty else { return r }
+        for a in d["imgAttente"]?.tableau ?? [] where !meta.contains(where: { $0["id"] == a["id"] }) { meta.append(a) }   // `imgCarry` : l'attente part en référence
+        d["images"] = .array(enLigne + meta); d["imgAttente"] = nil
+        if let bl = d["blocks"]?.tableau {
+            d["blocks"] = .array(bl.map { b in
+                guard var o = b.objet, let im = o["image"]?.chaine, let id = parDonnees[im] else { return b }
+                o["image"] = .null; o["imageRef"] = .string(id); return .object(o)
+            })
+        }
+        r = .object((r.objet ?? [:]).merging(["data": .object(d)]) { _, n in n })
+        return r
     }
 
     /// La ligne d'une suppression définitive : une tombe vidée de son contenu (le serveur garde la colonne `data` non nulle).

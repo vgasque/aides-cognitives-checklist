@@ -343,6 +343,22 @@ public final class Synchronisation {
         if let premiere { throw premiere }
     }
 
+    // MARK: Images en fichiers (`imgStrip`, A766)
+
+    /// Avant sa ligne, chaque image d'un élément monte en fichier à son chemin ; la ligne ne l'allège qu'une fois le fichier
+    /// confirmé. Un échec laisse l'image dans la ligne, rien de plus (elle repartira au passage suivant).
+    func envoyerImages(_ e: Element, moi: String) async {
+        for im in e.commun.images {
+            guard let mime = Synchro.typeImage(im.donnees), let ext = Synchro.typesImage[mime],
+                  let octets = Images.octets(im.donnees) else { continue }
+            let c = Synchro.chemin(espace: e.commun.bibliotheque, moi: moi, id: im.id, ext: ext)
+            let fp = Synchro.empreinteImage(im.donnees)
+            guard bibliotheque.envoi.imgCarte[c] != fp else { continue }
+            do { _ = try await compte.stockage("POST", c, corps: octets, type: mime); bibliotheque.imageEnFichier(c, empreinte: fp) }
+            catch { continue }
+        }
+    }
+
     // MARK: Images en attente (`imgHydrate`)
 
     /// Une image arrivée en référence seule (son fichier sur le serveur, A766) se cherche dans l'espace de son élément,
@@ -358,7 +374,11 @@ public final class Synchronisation {
                 do {
                     let d = try await compte.stockage("GET", c)
                     trouve = true
-                    bibliotheque.imageRecue(x, d)
+                    if bibliotheque.imageRecue(x, d),
+                       let el = bibliotheque.aide(x.element).map(Element.aide) ?? bibliotheque.protocole(x.element).map(Element.protocole),
+                       let im = el.commun.images.first(where: { $0.id == x.image.id }) {
+                        bibliotheque.imageEnFichier(c, empreinte: Synchro.empreinteImage(im.donnees))   // elle n'a pas à repartir
+                    }
                     break
                 } catch let er as ErreurServeur where [400, 404].contains(er.statut ?? 0) { continue }
                 catch { trouve = true; break }
@@ -375,8 +395,9 @@ public final class Synchronisation {
         let els = bibliotheque.aEnvoyer.filter { ($0.estAide ? "cognitive_aids" : "protocols") == table }
         let tombes = bibliotheque.envoi.tombes.filter { $0.value.table == table && bibliotheque.peutModifier($0.value.bibliotheque) }
         var lignes: [(JSON, Element?, String)] = []
+        for e in els { await envoyerImages(e, moi: proprietaire) }
         for e in els {
-            let l = Synchro.ligne(e, proprietaire: proprietaire)
+            let l = Synchro.ligne(e, proprietaire: proprietaire, carte: bibliotheque.envoi.imgCarte)
             if !Synchro.tropLourde(l) { lignes.append((l, e, e.id)) }
         }
         for (id, t) in tombes { lignes.append((Synchro.ligneTombe(id: id, t, proprietaire: proprietaire), nil, id)) }
