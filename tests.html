@@ -952,6 +952,20 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
       eq('A1172 : supprimé à 0 h 30, vu à 23 h -> « aujourd’hui », effacé dans 30 jours', A.trashQuand(L(7,0,30),L(7,23)), 'supprimé aujourd’hui · effacé dans 30 jours');
       eq('A1172 : avant-hier à 22 h, vu à 9 h -> « il y a 2 jours »', A.trashQuand(L(5,22),L(7,9)), 'supprimé il y a 2 jours · effacé dans 28 jours');
       eq('A1172 : écart de calendrier, passage à l’heure d’hiver compris', [A.trashJc(L(6,23),L(7,1)),A.trashJc(new Date(2026,9,24,12).getTime(),new Date(2026,9,26,12).getTime()),A.trashJc(L(7,8),L(7,9))], [1,2,0]); }
+    { /* A1544-A1546 : les brouillons gardés, les textes commencés, l'ordre de la carte. */
+      const D={id:'n1',blocks:[{title:'Prise en charge'}],items:[{do:'  Appeler  le renfort '}]};
+      const v=A.parkVieux({f:{forId:'n1',isNew:true,draft:D,ts:5},p:{forId:'__proto__',isNew:true,draft:D}});
+      eq('A1544 : l’ancien parc à deux places se convertit, un par élément', [Object.keys(v),v.n1.k,v.n1.ts], [['n1'],'f',5]);
+      eq('A1544 : la forme nouvelle ou vide n’est pas reconvertie', [A.parkVieux(null),A.parkVieux({n1:{k:'f',forId:'n1',draft:D}}),A.parkVieux({f:{k:'f',forId:'f',draft:D}})], [null,null,null]);
+      eq('A1544 : un brouillon sans titre se reconnaît à ses premiers mots', [A.broTexte('f',D),A.broTexte('f',{blocks:[{title:'Bronchospasme'}],items:[]}),A.broTexte('p',{body:'\n## **Sepsis**\n\ntexte'}),A.broTexte('f',{blocks:[{title:'Prise en charge'}],items:[{do:''}]})], ['Appeler le renfort','Bronchospasme','Sepsis','']);
+      eq('A1544 : au-delà de 90 caractères, coupé et dit', A.broTexte('p',{body:'mot '.repeat(60)}).length<=90&&/…$/.test(A.broTexte('p',{body:'mot '.repeat(60)})), true);
+      const b=A.broSan({x:'z',L:[{k:'f',id:'a',at:1},{k:'p',id:'b',at:3,an:{ln:4,y:80,z:1}},{k:'f',id:'a',at:2},{k:'q',id:'c',at:9},{k:'f',id:'constructor',at:9},null]});
+      eq('A1546 : l’ordre des brouillons — un par élément, jeu fermé', [b.x,b.L], [0,[{k:'p',id:'b',at:3,an:{ln:4,y:80}},{k:'f',id:'a',at:2}]]);
+      eq('A1546 : vingt au plus', A.broSan({L:Array.from({length:40},(_,i)=>({k:'f',id:'x'+i,at:i+1}))}).L.map(e=>e.id).slice(0,2).concat(A.broSan({L:Array.from({length:40},(_,i)=>({k:'f',id:'x'+i,at:i+1}))}).L.length), ['x39','x38',20]);
+      const S=(o)=>Object.assign({k:'s',ent:'e1',sk:'note',at:5,body:'x'},o);
+      const e=A.ebSan([S({}),S({at:9,body:'y'.repeat(3000),prio:7,due:'demain',type:'toString',lib:'__proto__'}),S({sid:'m1'}),S({sk:'autre'}),{k:'a',id:'n',att:'d',ent:'e1',v:'  ',at:3},{k:'a',id:'n2',att:'d',ent:'e1',v:'oui',at:3}]);
+      eq('A1545 : les textes commencés — un par endroit, bornés, champs illisibles remis à leur défaut', [e.map(A.ebCle),e[0].body.length,e[0].prio,e[0].due,e[0].type,e[0].lib], [['s:e1.note','s:m1','a:n2'],2000,2,'','revoir',null]);
+      eq('A1545 : pas une liste -> vide', [A.ebSan(null).length,A.ebSan({a:1}).length], [0,0]); }
     { /* A1539 : « Reprendre » — ce qui se garde, et comment il se dit. */
       const J=864e5,N=new Date(2026,11,27,15,0).getTime(),P=(id,at,o)=>({k:'p',id,at,ln:12,y:3.4,h:'Antibiothérapie',hi:0,pc:41.6,s:'abc',...o}),D=(id,at,o)=>({k:'d',id,at,e:'f1',p:12,n:48,...o}),ids=l=>l.map(e=>e.id).join(',');
       eq('A1539 : quatre places, les plus récentes d’abord, une par élément', ids(A.reprSan([P('a',N-5*J),D('b',N-J),P('c',N-2*J),P('b',N-3*J),P('a',N-4*J),D('z',N)],N)), 'z,b,c,b');

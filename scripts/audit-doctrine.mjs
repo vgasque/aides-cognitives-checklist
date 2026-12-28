@@ -13847,10 +13847,10 @@ await sec('A875-A876 · l’état personnel synchronisé (réglages de veille, l
   t('A875 · sans compte, sur un appareil temporaire, pendant un soin : aucune requête, et ce qui est marqué attend ; « Veille et IA » dit où vont les réglages (et que les résultats de révision restent sur l’appareil) ; un serveur sans la table fait taire l’étape pour la session, sans erreur',
     e.sansCompte&&e.poste&&n5b===n5&&e.marque==='{"veille":1}'&&e.dit&&e2.tu&&e2.marque==='{"veille":1}'&&n5c===n5b,JSON.stringify({e,e2,n5,n5b,n5c}));
   // 6. Les résultats de révision ne voyagent pas : rien d'eux dans aucun envoi.
-  const f=await page.evaluate(async()=>{appr.res[fiches[0].id+'|x1']={r:'ok',at:Date.now()};appr.his.push({el:fiches[0].id,at:Date.now(),n:3,ok:2});apprSave();await Sync._syncEtat();return {marque:JSON.stringify(etatDirtyGet())};});
+  const f=await page.evaluate(async()=>{appr.res[fiches[0].id+'|exo_temoin']={r:'ok',at:Date.now()};appr.his.push({el:fiches[0].id,at:Date.now(),n:3,ok:2});apprSave();await Sync._syncEtat();return {marque:JSON.stringify(etatDirtyGet())};});
   const tout=JSON.stringify(vus.filter(x=>x.post));
   t('A875 · les résultats de révision restent sur l’appareil : ils ne marquent rien, et aucun envoi n’en porte',
-    f.marque==='{}'&&!/"res"|"his"|x1/.test(tout)&&vus.filter(x=>x.post).every(x=>x.post.every(k=>k==='veille'||k==='ia')),JSON.stringify(f));
+    f.marque==='{}'&&!/"res"|"his"|exo_temoin/.test(tout)   /* un nom qu’un identifiant tiré au hasard ne contient pas : « x1 » s’y trouvait */&&vus.filter(x=>x.post).every(x=>x.post.every(k=>k==='veille'||k==='ia')),JSON.stringify(f));
   // 7. (A876) En mode « Revue par l'IA », le bouton plein de la question ouverte lance la relecture, affichée avant le texte.
   const g=await page.evaluate(async()=>{const o={};Sync.running=false;ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});ia.srv={p:'claude',m:'claude-opus-5-5',h:'WXYZ'};iaSave();appr.mode='ia';apprSave();
     apprOpenView();const el=apprEls().find(x=>apprTirage(x).length);apprStart(el.id);await __acCalme(300);const V=document.querySelector(':is(#apprPage,#apprView),#apprPage');
@@ -21153,9 +21153,10 @@ await sec('A1492 · annotations synchronisées : pour moi ou pour la bibliothèq
   const r1=await page.evaluate(()=>{const L=annVives(_pa.st).filter(x=>x.id!=='an-u2').sort((a,b)=>a.at-b.at);   // celle du collègue peut déjà être arrivée (synchro du démarrage)
 
     return {s:L.map(x=>x.s||'moi'),mot:document.querySelector('[data-ansc]').textContent.trim(),sc:_pa.st.sc,sales:Object.keys(_pa.st.d).length};});
+  const partis=new Set(srv.posts.map(r=>r.id)).size;   // un trait part seul 3 s après (A1504) : sous charge, le premier est déjà parti — en attente ou envoyé, aucun ne manque
   t('A1492 · éditeur d’un document de bibliothèque : « Bibliothèque ▾ » dans la barre ; ce qu’on pose va à la bibliothèque, puis « Pour moi » choisi s’y retient',
     r0.vu&&r0.mot==='Bibliothèque'&&/SAMU 31/.test(r0.titre)&&menu.length===2&&/^Pour la bibliothèque/.test(menu[0])&&/SAMU 31/.test(menu[0])&&/^Pour moi/.test(menu[1])
-    &&r1.s.join()==='lib-1,moi'&&r1.mot==='Pour moi'&&r1.sc==='m'&&r1.sales===2,JSON.stringify({r0,menu,r1}));
+    &&r1.s.join()==='lib-1,moi'&&r1.mot==='Pour moi'&&r1.sc==='m'&&r1.sales+partis===2,JSON.stringify({r0,menu,r1,partis}));
   const r2=await page.evaluate(async()=>{await Sync._syncAnn();await __acCalme(300);
     const u2=_pa.st.a['an-u2'];_pa.sel='an-u2';annOutil('sel');_pa.sel='an-u2';annBarSync();annRepaint();await __acCalme(100);
     const pop=document.querySelector('.pdf-anpop');
@@ -21577,12 +21578,22 @@ await sec('A1504 · la relève du document ouvert : demandée à l’ouverture, 
   const g0=srv.gets;
   t('A1504 · à l’ouverture, ce document seul est demandé, et la relève est armée',g0>=1&&r0.tic,JSON.stringify({g0,r0}));
   // Un collègue annote pendant qu'on lit : la relève suivante l'apporte, dessinée, et le dit.
+  await page.evaluate(()=>document.querySelectorAll('.toast').forEach(x=>x.remove()));   // AVANT la ligne : le passage du démarrage peut la dire le premier (A1547)
   srv.rows.push({id:'an-c1',att_id:'a1504',library_id:'lib-1',owner:'u2',author:'marie.durand@chu.fr',deleted:false,updated_at:new Date().toISOString(),
     data:{t:'pen',p:0,c:'bleu',w:1,at:1,ps:[[300,300,400,320]]}});
-  const r1=await page.evaluate(async()=>{document.querySelectorAll('.toast').forEach(x=>x.remove());annReleve(false);await __acCalme(600);
+  const r1=await page.evaluate(async()=>{annReleve(false);await __acCalme(600);
     return {dessine:!!document.querySelector('.pdf-ann [data-anid="an-c1"]'),mot:[...document.querySelectorAll('.toast')].map(x=>x.textContent.trim()).join('|'),n:(document.querySelector('#pdfLstB .fz-n')||{}).textContent};});
   t('A1504 · l’annotation d’un collègue arrive à la relève, dessinée, comptée, et dite « Une nouvelle annotation sur ce document. »',
     r1.dessine&&/Une nouvelle annotation sur ce document\./.test(r1.mot)&&r1.n==='1',JSON.stringify(r1));
+  /* A1547 : le passage complet peut l'apporter AVANT la relève (retour au premier plan, démarrage) — le mot est le même, dit
+     une fois. C'est ce croisement, au démarrage, qui rendait le contrôle ci-dessus rouge par intermittence. */
+  srv.rows.push({id:'an-c2',att_id:'a1504',library_id:'lib-1',owner:'u2',author:'marie.durand@chu.fr',deleted:false,updated_at:new Date().toISOString(),
+    data:{t:'pen',p:0,c:'bleu',w:1,at:2,ps:[[300,340,400,360]]}});
+  const rp=await page.evaluate(async()=>{const dit=()=>[...document.querySelectorAll('.toast')].map(x=>x.textContent.trim()).join('|');
+    document.querySelectorAll('.toast').forEach(x=>x.remove());await Sync._syncAnn();await __acCalme(600);const passage=dit();
+    document.querySelectorAll('.toast').forEach(x=>x.remove());annReleve(false);await __acCalme(600);return {passage,releve:dit(),dessine:!!document.querySelector('.pdf-ann [data-anid="an-c2"]')};});
+  t('A1547 · apportée par le passage complet, l’annotation d’un collègue se dit aussi sur le document ouvert, une seule fois',
+    rp.dessine&&rp.passage==='Une nouvelle annotation sur ce document.'&&rp.releve==='',JSON.stringify(rp));
   // La même relevée une seconde fois : rien de neuf, aucun mot.
   const r1b=await page.evaluate(async()=>{document.querySelectorAll('.toast').forEach(x=>x.remove());annReleve(false);await __acCalme(600);return document.querySelectorAll('.toast').length;});
   t('A1504 · relevée de nouveau sans changement : aucun mot',r1b===0,String(r1b));
@@ -22217,6 +22228,87 @@ await sec('A1539-A1541 · « Reprendre » : la carte, la ligne lue, la page d’
     await page.evaluate(()=>reprOuvre('p:pRepr2'));await calme(page,700);const eb=await page.evaluate(()=>{const b=document.querySelector('.rpr-ici'),r=b&&b.getBoundingClientRect();return {y:scrollY,ok:!!r&&r.left>=0&&r.right<=innerWidth+.5&&b.scrollWidth<=b.clientWidth+1&&Math.abs(r.top-__base())<=2};});await vu('320-lu');
     t('320 à 130 % · A1539-A1540 : la carte et le bandeau tiennent dans l’écran',et.n>=2&&et.carte&&eb.ok&&eb.y>100,JSON.stringify({et,eb}));}
   t(`${w} · A1539-A1541 · aucune erreur de page`,pe===0,String(pe));
+  await page.close();}
+});
+/* A1544-A1546 — LES BROUILLONS : chacun est gardé (deux aides sans titre, une aide existante modifiée ensuite, l'app relancée,
+   leur PDF joint) ; une note commencée et une réponse de PDF aussi ; la carte n'en montre qu'un, les autres sur une ligne. */
+await sec('A1544-A1546 · Les brouillons : aucun ne se perd, un seul dans « Reprendre »', async () => {
+  for(const [w,h] of [[1280,900],[390,844]]){
+  const page=await br.newPage({viewport:{width:w,height:h}});let pe=0;page.on('pageerror',e=>{pe++;console.log(e.message);});
+  await page.goto(`http://127.0.0.1:${port}/index.html`,{waitUntil:'networkidle'});await amorce(page);await page.evaluate(()=>{LANCEUR_SEUIL=0;});
+  const vu=async nom=>{if(process.env.AC_VUES)await page.screenshot({path:`${process.env.AC_VUES}/${w}-${nom}.png`});};
+  const sortir=async()=>{for(let i=0;i<3&&await page.evaluate(()=>state.view)!=='library';i++){await page.click('#hdrBack');await calme(page,800);if(/Read$|^read$/.test(await page.evaluate(()=>state.view)))await page.evaluate(()=>{state.view='library';render();});}};
+  const neuf=async(k,txt)=>{await page.evaluate(k=>k==='p'?newProtocol():newFiche(),k);await calme(page,500);
+    await page.evaluate(([k,t])=>{if(k==='p')state.pdraft.body=t;else state.draft.items[0].do=t;},[k,txt]);await sortir();};
+  const carte=()=>page.evaluate(async()=>{state.view='library';render();await __acCalme(300);return {R:[...document.querySelectorAll('.rpr-row')].map(r=>r.innerText.replace(/\s+/g,' ').trim()),l:(document.querySelector('[data-brol]')||{}).innerText||''};});
+  await neuf('f','Appeler le renfort');await neuf('f','Bronchospasme sévère');await neuf('p','Protocole de garde');
+  let C=await carte();await vu('bro');
+  t(`${w} · A1544 : trois éléments sans titre commencés à la suite, tous gardés`,await page.evaluate(async()=>(await Data.getParks()).length)===3);
+  t(`${w} · A1546 : la carte montre le dernier, et les deux autres sur une ligne`,C.R.length===1&&/Protocole sans titre « Protocole de garde »/.test(C.R[0])&&/2 autres brouillons/.test(C.l),JSON.stringify(C));
+  // Modifier une aide existante n'efface plus le brouillon sans titre ; vide, un brouillon ne laisse rien.
+  await page.evaluate(()=>openEdit(fiches[0].id));await calme(page,600);await page.evaluate(()=>{const s=state.draft.status;state.draft.title+=' bis';state.draft.status=s;return parkDraftNow('f');});await calme(page,300);
+  const pend=await page.evaluate(async()=>(await Data.getParks()).filter(v=>v.isNew).length);await sortir();
+  await page.evaluate(()=>newFiche());await calme(page,500);await sortir();
+  t(`${w} · A1544 : modifier une aide existante, ouvrir une aide vierge : les trois sont toujours là, rien de plus`,pend===3&&await page.evaluate(async()=>(await Data.getParks()).length)===3);
+  // Le PDF joint à un brouillon sans titre survit au ménage du lancement.
+  await page.evaluate(async()=>{const v=(await Data.getParks()).find(x=>x.k==='f');v.draft.docs=[{id:'pdfBro',name:'a.pdf',size:4}];v.newAtts=['pdfBro'];await Data.putPark(v.forId,v);await attPut({id:'pdfBro',buf:new ArrayBuffer(4),size:4,type:'application/pdf',createdAt:Date.now(),dirty:1});await attPut({id:'pdfPerdu',buf:new ArrayBuffer(4),size:4,type:'application/pdf',createdAt:Date.now(),dirty:1});});
+  await page.reload({waitUntil:'networkidle'});await page.waitForFunction(async()=>!(await IDB.getAttIds()).includes('pdfPerdu'));await page.evaluate(()=>{LANCEUR_SEUIL=0;});
+  const rl=await page.evaluate(async()=>(await IDB.getAttIds()).includes('pdfBro'));C=await carte();
+  t(`${w} · A1544 : application relancée, les brouillons et leur PDF sont là (le ménage retire l’orphelin seul)`,rl&&C.R.length===1&&/2 autres/.test(C.l),JSON.stringify({rl,C}));
+  // La liste, et la reprise.
+  await page.click('[data-brol]');await calme(page,300);await vu('bro-liste');
+  const li=await page.evaluate(()=>{const m=document.querySelector('[data-pickopt]').closest('.popmenu'),r=m.getBoundingClientRect();return {t:[...m.querySelectorAll('[data-pickopt]')].map(x=>x.innerText.replace(/\s+/g,' ')),d:r.left>=0&&r.right<=innerWidth+.5};});
+  t(`${w} · A1546 : la liste les dit par leurs premiers mots`,li.d&&li.t.length===2&&/Bronchospasme sévère/.test(li.t[0])&&/Appeler le renfort/.test(li.t[1]),JSON.stringify(li));
+  await page.click('[data-pickopt]:nth-of-type(1)');await calme(page,600);
+  t(`${w} · A1546 : en toucher un le rouvre dans l’éditeur`,await page.evaluate(()=>state.view==='edit'&&state.draft.items[0].do)==='Bronchospasme sévère');
+  // Titré : il entre dans la bibliothèque, quitte le parc, reste dans la carte tant qu'il est « Brouillon ».
+  await page.evaluate(async()=>{state.draft.title='Bronchospasme';edTouch(true);await edFlush();});await sortir();C=await carte();
+  const pk=await page.evaluate(()=>[_parks.size,fiches.some(f=>f.title==='Bronchospasme')]);
+  t(`${w} · A1546 : titré, il est dans la bibliothèque et en tête de la carte`,pk[0]===2&&pk[1]&&/^Bronchospasme en cours d’écriture Aide · Brouillon/.test(C.R[0]),JSON.stringify({pk,C}));
+  await page.evaluate(()=>{fiches.find(f=>f.title==='Bronchospasme').status='validated';});C=await carte();
+  t(`${w} · A1546 : validé, il laisse la place au précédent`,/Protocole sans titre/.test(C.R[0]),JSON.stringify(C));
+  // La croix : la carte se tait, rien n'est supprimé, « Créer » les garde.
+  await page.evaluate(()=>{_reprOpen=true;render();});await page.click('[data-reprx^="b:"]');await calme(page,300);C=await carte();
+  t(`${w} · A1546 : la croix tait la carte sans rien supprimer`,!C.R.length&&!C.l&&await page.evaluate(async()=>(await Data.getParks()).length)===2,JSON.stringify(C));
+  await page.evaluate(()=>openCreateDlg());await calme(page,300);
+  const cr=await page.evaluate(()=>[(document.getElementById('crtResume')||{}).innerText||'',(document.getElementById('crtBrouillons')||{}).innerText||'']);await vu('bro-creer');
+  t(`${w} · A1544 : « Créer » propose le dernier et l’autre`,/Protocole de garde/.test(cr[0])&&/1 autre brouillon sans titre/.test(cr[1]),JSON.stringify(cr));await page.click('#createModal .ai-x');
+  // Une note commencée.
+  const n=()=>page.evaluate(()=>suiviEdOpen({ent:fiches[0].id,k:'note'}));
+  await n();await page.fill('#svBody','Vérifier la dose');await page.click('#suiviEdModal .ai-x');await calme(page,300);C=await carte();
+  t(`${w} · A1545 : fermée par la croix, une note commencée est gardée, et dans la carte`,/« Vérifier la dose » Note commencée/.test(C.R[0]||''),JSON.stringify(C));
+  await page.click('[data-repr^="b:"]');await calme(page,300);await vu('bro-note');
+  const re=await page.evaluate(()=>[document.getElementById('svBody').value,(document.querySelector('.su-repris')||{}).innerText||'',suivi.length]);
+  t(`${w} · A1545 : la carte la rouvre, elle dit quand, rien n’est entré dans le suivi`,re[0]==='Vérifier la dose'&&/Note commencée à/.test(re[1])&&re[2]===0,JSON.stringify(re));
+  await page.click('[data-suedx="neuf"]');t(`${w} · A1545 : « Repartir de zéro » la vide`,await page.evaluate(()=>document.getElementById('svBody').value===''&&!ebTous().length));
+  await page.fill('#svBody','Autre');await page.click('#suiviEdModal [data-suedx="x"]');const an=await page.evaluate(()=>ebTous().length);
+  await n();await page.fill('#svBody','Envoyée');await page.click('#suiviEdModal [data-suedx="ok"]');
+  t(`${w} · A1545 : « Annuler » l’abandonne, « Ajouter » l’envoie : plus rien en attente`,an===0&&await page.evaluate(()=>ebTous().length===0&&suivi.length===1));
+  // Sur un appareil temporaire, rien n'est écrit.
+  const tp=await page.evaluate(()=>{localStorage.setItem(LINK_KEY,JSON.stringify({id:'11111111-1111-4111-8111-111111111111',key:'B'.repeat(43),uid:'u',endsAt:Date.now()+36e5}));
+    ebMet({k:'s',ent:fiches[0].id,sk:'note',sid:'',body:'poste',at:Date.now()});const o={mem:ebTous().length,ecrit:/poste/.test(localStorage.getItem(spaceKey('ac-eb'))||'')};localStorage.removeItem(LINK_KEY);_ebMem=[];return o;});
+  t(`${w} · A1545 : sur un appareil temporaire, en mémoire seulement`,tp.mem===1&&!tp.ecrit,JSON.stringify(tp));
+  // Une réponse commencée dans un PDF.
+  await pdfTailles(page,'pdfEb');await page.click('#pdfModal .ai-x');
+  await page.evaluate(async()=>{const p=migrateProtocol({id:'pEb',title:'Brûlés',body:'x',status:'validated',docs:[{id:'pdfEb',name:'Référentiel.pdf',size:1000}]});protocols.push(p);await Data.putProtocol(p);
+    await openPdfViewer(p.docs[0],p);});
+  await page.waitForFunction(()=>_pa&&_pv&&_pv.pages[0].canvas);await calme(page,300);
+  await page.evaluate(()=>{annCommit([{id:'nt1',b:null,x:{id:'nt1',t:'note',p:2,c:'jaune',w:1,at:Date.now(),by:'',r:[60,500,78,518],tx:'Relire ce tableau'}}]);
+    const sc=document.getElementById('pdfScroll');sc.scrollTop=_pv.pages[2].el.offsetTop-8;pdfRenderNear();annNoteOuvre('nt1');});
+  await page.fill('.pdf-annote [data-ntin]','Fait, voir la page 4');await page.click('#pdfModal .ai-x');await calme(page,500);
+  await page.reload({waitUntil:'networkidle'});await page.evaluate(()=>{LANCEUR_SEUIL=0;});C=await carte();const lg=C.R.find(x=>/Réponse commencée/.test(x))||'';
+  t(`${w} · A1545 : application relancée, la réponse commencée est dans la carte`,/^Référentiel « Fait, voir la page 4 »/.test(lg),JSON.stringify(C));
+  await page.click('[data-repr^="b:a:"]');await page.waitForSelector('.pdf-annote [data-ntin]');await calme(page,300);
+  t(`${w} · A1545 : la carte rouvre le PDF sur la note, le texte en place`,await page.inputValue('.pdf-annote [data-ntin]')==='Fait, voir la page 4');
+  await page.click('[data-ntgo]');await calme(page,200);t(`${w} · A1545 : envoyée, elle n’attend plus`,await page.evaluate(()=>!ebTous().length));await page.click('#pdfModal .ai-x');await calme(page,400);
+  // Une lecture plus récente ne chasse pas le brouillon ; à 320 px et 130 %, tout tient.
+  const mix=await page.evaluate(async()=>{const D=migrateProtocol({id:'pMix',title:'Un protocole en brouillon au titre assez long pour deux lignes',body:'x',status:'draft'});protocols.push(D);localStorage.setItem(spaceKey('ac-bro'),JSON.stringify({x:0,L:[{k:'p',id:'pMix',at:Date.now()-9e8}]}));_parks.clear();
+    const s=protoSig('x');for(let i=0;i<4;i++)protocols.push(migrateProtocol({id:'pL'+i,title:'Lecture '+i,body:'x',status:'validated'}));reprEcrire([0,1,2,3].map(i=>({k:'p',id:'pL'+i,ln:0,y:0,h:'',hi:0,pc:40,s,at:Date.now()-i*1000})));_reprOpen=false;render();await __acCalme(200);
+    const n=()=>[...document.querySelectorAll('.rpr-row')].map(x=>/Brouillon/.test(x.textContent)),o={a:n()};_reprOpen=true;render();await __acCalme(200);o.b=n();o.dep=document.documentElement.scrollWidth<=innerWidth;return o;});await vu('bro-mix');
+  t(`${w} · A1546 : quatre lectures plus récentes ne chassent pas un brouillon ancien`,mix.b.length===5&&mix.b.includes(true)&&(w<1000||mix.a.length===3&&mix.a.includes(true))&&mix.dep,JSON.stringify(mix));
+  if(w<1000){await page.setViewportSize({width:320,height:640});const et=await page.evaluate(async()=>{document.documentElement.style.zoom='130%';document.documentElement.style.setProperty('--zf','1.3');dispatchEvent(new Event('resize'));render();await __acCalme(400);
+      return [...document.querySelectorAll('.rpr button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+.5&&r.height>=44;})&&document.documentElement.scrollWidth<=innerWidth;});await vu('bro-320');t('320 à 130 % · A1546 : la carte tient dans l’écran',et);}
+  t(`${w} · A1544-A1546 · aucune erreur de page`,pe===0,String(pe));
   await page.close();}
 });
 const bilanSec=sec.bilan();

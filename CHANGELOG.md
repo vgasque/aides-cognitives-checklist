@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## [6.67.0] — 2026-12-28
+Les brouillons : aucun ne se perd, et « Reprendre » montre le dernier. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Corrigé : une aide ou un protocole sans titre était effacé** dès qu'on en commençait un autre, ou qu'on modifiait un
+  élément existant. Chaque brouillon a maintenant sa place, sans limite de durée. « Créer » propose le dernier et ouvre la
+  liste des autres.
+- **Corrigé : un PDF joint à une aide sans titre** disparaissait à la relance de l'application.
+- **Une note ou une tâche de suivi commencée** est gardée quand la fenêtre se ferme, comme une réponse dans un PDF :
+  rouverte, elle dit « Note commencée à 6 h 31 · Repartir de zéro ». Seul « Annuler » l'abandonne.
+- **Sur l'accueil, « Reprendre » montre un seul brouillon**, le dernier qu'on écrivait ; « 6 autres brouillons », sur une
+  ligne, ouvre leur liste, ceux sans titre en tête. Une lecture ne le chasse pas. La croix le retire de la carte sans rien
+  supprimer.
+- **Sur l'appareil seulement** (registre § 3.13). Les textes écrits par une IA restent dans Suivi › « À traiter ».
+- **Corrigé : l'annotation d'un collègue sur un PDF ouvert** pouvait apparaître sans être annoncée, quand la synchronisation du
+  retour dans l'application l'apportait avant la relève du document.
+- **Décisions** : A1544 à A1547 (`docs/decisions/lot-v6-67.md`).
+- **Vérifié** : 2 616 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
+
 ## [6.66.2] — 2026-12-28
 Un minuteur marqué « vital » dans l'app native garde son marquage dans l'app web. Rien à rejouer sur le serveur, rien ne change à l'écran.
 
@@ -287,19 +305,3 @@ Rien à rejouer sur le serveur ; rien ne change dans le modèle.
   étaient déjà attribués aux annotations (`docs/decisions/lot-v6-56-2.md` le dit en tête).
 - **Une version de plus que la 6.61.0** pour que tout appareil qui l'avait déjà (aperçu de la branche) reçoive la
   fusion : le service worker ne se met à jour qu'à un numéro nouveau.
-
-## [6.61.0] — 2026-12-21
-La relève du document ouvert, et une deuxième passe d'audit des annotations (A1504-A1505,
-`docs/decisions/lot-v6-61.md`). **Rien à rejouer sur le serveur.** Registre RGPD mis à jour avant le code
-(`docs/deploiement-et-conformite.md` § 3.12, « Quand ça part »).
-
-- **Les annotations d'un collègue arrivent pendant qu'on lit** : un document ouvert est relevé à l'ouverture, puis
-  toutes les 45 secondes tant que l'app est au premier plan. Ce qui arrive est dessiné à sa place, et une ligne le dit
-  (« Une nouvelle annotation sur ce document. »).
-- **Ce qu'on annote part tout seul**, quelques secondes après le dernier geste (une rafale de traits fait un seul envoi),
-  et même si l'on ferme le document juste après.
-- Pas de « direct » trait à trait : aucune connexion tenue ouverte, rien en arrière-plan.
-- **Répondre à une note pendant qu'une collègue répond** ne ferme plus le clavier et ne déplace plus le curseur.
-- **Une note supprimée par son autrice pendant qu'on y répond** : la réponse non partie est dite.
-- **Vérifié** : relève pendant un trait, trente traits rapides, réseau lent, erreur du serveur, hors ligne, rafale de
-  zooms, clavier ouvert, vingt ouvertures-fermetures ; `npm test` 2 516 verts (Chromium), audit complet.
