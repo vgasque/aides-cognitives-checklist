@@ -55,6 +55,12 @@ struct BandeAlarmes: View {
     @Environment(Horloge.self) private var horloge
     let maintenant: Date
     let reprendre: (String) -> Void
+    /// L'instant où chaque ligne est apparue. La bande POUSSE la page : un toucher parti vers une rangée juste avant
+    /// qu'elle se pose tombait sur elle et rouvrait la session au lieu d'ouvrir l'aide visée (essai en vidéo, 0,4 s).
+    /// Pendant ses 600 premières ms, une ligne absorbe le toucher et ne fait rien — ni la session, ni la rangée dessous.
+    /// L'affichage et le son, eux, ne sont pas retardés.
+    @State private var apparue: [String: Date] = [:]
+    static let garde: TimeInterval = 0.6
 
     var body: some View {
         let echus = AlarmesHorsSession.lignes(bibliotheque, horloge)
@@ -62,7 +68,10 @@ struct BandeAlarmes: View {
             VStack(spacing: 6) {
                 ForEach(echus, id: \.id) { l in
                     let a = l.aide, m = l.minuteur
-                    Button { horloge.retirer(a.id); reprendre(a.id) } label: {
+                    Button {
+                        guard Date.now.timeIntervalSince(apparue[l.id] ?? .distantPast) >= Self.garde else { return }
+                        horloge.retirer(a.id); reprendre(a.id)
+                    } label: {
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(l.mot)
@@ -77,6 +86,8 @@ struct BandeAlarmes: View {
                         .background(Color.Contrat.crit, in: .rect(cornerRadius: Mesure.r3))
                     }
                     .buttonStyle(.plain)
+                    .onAppear { apparue[l.id] = .now }
+                    .onDisappear { apparue[l.id] = nil }
                     .accessibilityLabel("Alarme — \(m.aEcheance.isEmpty ? m.libelle : m.aEcheance), \(a.titre). Reprendre la session")
                 }
             }
