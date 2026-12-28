@@ -13659,7 +13659,7 @@ await sec('A877-A879 · la veille d’après le titre, les questions écrites pa
   await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
   const mesure=sel=>page.evaluate(sel=>{const L=e=>{const r=document.createRange(),ys=new Set(),w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;
       while((n=w.nextNode())){if(!n.nodeValue.trim())continue;r.selectNodeContents(n);[...r.getClientRects()].forEach(c=>{if(c.width>1)ys.add(Math.round(c.top/4));});}return ys.size;};
-    const V=document.querySelector(sel),bs=[...V.querySelectorAll('button,summary')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vl-el')&&!b.classList.contains('vi-nav'));
+    const V=document.querySelector(sel),bs=[...V.querySelectorAll('button,summary')].filter(b=>b.getBoundingClientRect().width>0&&!b.classList.contains('vl-el')&&!b.classList.contains('vi-nav')&&!b.classList.contains('rpr-go'));
     return {multi:bs.filter(b=>L(b)>1).map(b=>b.textContent.trim().slice(0,30)),petits:bs.filter(b=>{const c=b.getBoundingClientRect();return c.height<31.5||c.width<31.5;}).map(b=>b.textContent.trim().slice(0,20)),deb:V.scrollWidth>V.clientWidth+1};},sel);
   const net=m=>!m.multi.length&&!m.petits.length&&!m.deb;
   // 1. A877 — un élément validé SANS numéro d'article : les mots de son titre trouvent ses termes, la veille tourne sans réglage.
@@ -22309,6 +22309,61 @@ await sec('A1544-A1546 · Les brouillons : aucun ne se perd, un seul dans « Rep
   if(w<1000){await page.setViewportSize({width:320,height:640});const et=await page.evaluate(async()=>{document.documentElement.style.zoom='130%';document.documentElement.style.setProperty('--zf','1.3');dispatchEvent(new Event('resize'));render();await __acCalme(400);
       return [...document.querySelectorAll('.rpr button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+.5&&r.height>=44;})&&document.documentElement.scrollWidth<=innerWidth;});await vu('bro-320');t('320 à 130 % · A1546 : la carte tient dans l’écran',et);}
   t(`${w} · A1544-A1546 · aucune erreur de page`,pe===0,String(pe));
+  await page.close();}
+});
+/* A1548 — UNE SÉANCE « APPRENDRE » INTERROMPUE SE REPREND : l'app relancée (vrai rechargement), la carte de l'accueil et la page
+   « Apprendre » la proposent, et la rouvrent à l'exercice en cours, frappe comprise. Rien pour une séance vierge, finie, ou
+   dont le texte a changé ; rien en session ni sur un appareil temporaire. */
+await sec('A1548 · « Apprendre » : une séance interrompue se reprend depuis l’accueil, à l’exercice en cours', async () => {
+  for(const [w,h] of [[1280,900],[390,844]]){
+  const page=await br.newPage({viewport:{width:w,height:h}});let pe=0;page.on('pageerror',e=>{pe++;console.log(e.message);});
+  await page.goto(`http://127.0.0.1:${port}/index.html`,{waitUntil:'networkidle'});await amorce(page);
+  const vu=async nom=>{if(process.env.AC_VUES)await page.screenshot({path:`${process.env.AC_VUES}/${w}-${nom}.png`});};
+  await page.evaluate(async()=>{const p=migrateProtocol({id:'pApr',title:'Sepsis, première heure',status:'validated',body:'# Remplissage\n\nCristalloïdes : 30 mL/kg en 3 h\n\nLactate : à refaire si > 2 mmol/L\n\n# Pression\n\nNoradrénaline si la PAM reste < 65 mmHg\n\nDébuter à 0,1 µg/kg/min par voie centrale'});protocols.push(p);await Data.putProtocol(p);});
+  const relance=async()=>{await page.reload({waitUntil:'networkidle'});await page.evaluate(()=>{LANCEUR_SEUIL=0;});};
+  const carte=()=>page.evaluate(async()=>{state.view='library';state.homeTab='aides';render();await __acCalme(300);return [...document.querySelectorAll('.rpr-row')].map(x=>x.innerText.replace(/\s+/g,' ').trim());});
+  const seance=()=>page.evaluate(()=>({v:_ap.v,i:_ap.i,ids:_ap.exos.map(x=>x.id).join(),el:_ap.el,vu:!!document.querySelector('#apprPage .ap-run'),num:(document.querySelector('#apprPage .ap-num')||{}).textContent||''}));
+  const ouvre=()=>page.evaluate(async()=>{appr.mode='sans';state.view='library';state.homeTab='appr';render();apprStart('pApr');await __acCalme(300);});
+  await ouvre();let C=await carte();
+  t(`${w} · A1548 : une séance ouverte sans rien répondre n’entre pas`,!C.length,C.join('|'));
+  // Deux exercices faits, le troisième commencé (une frappe dans un champ), puis l'app est tuée.
+  await page.evaluate(async()=>{setHomeTab('appr');await __acCalme(200);apprNote('ok');apprNote('no');
+    const k=_ap.exos.findIndex((x,i)=>i>=2&&x.k!=='ordre');if(k>2){[_ap.exos[2],_ap.exos[k]]=[_ap.exos[k],_ap.exos[2]];apprRepaint();}await __acCalme(200);});
+  await page.fill('#apprPage :is(.ap-in,#apTa)','30 mL');const av=await seance();await relance();C=await carte();await vu('seance-carte');
+  t(`${w} · A1548 : application relancée, la carte dit l’élément, l’exercice et l’heure`,C.length===1&&/^Sepsis, première heure (exercice|question) 3 sur \d Révision · aujourd’hui/.test(C[0]),C.join('|'));
+  await page.click('[data-repr^="s:"]');await calme(page,400);const ap=await seance(),fr=await page.inputValue('#apprPage :is(.ap-in,#apTa)');await vu('seance-reprise');
+  t(`${w} · A1548 : la toucher rouvre le même exercice, la frappe en place`,ap.vu&&ap.i===2&&ap.ids===av.ids&&ap.el==='pApr'&&fr==='30 mL'&&/^3/.test(ap.num),JSON.stringify({av,ap,fr}));
+  // « Arrêter » interrompt : la page « Apprendre » la propose en tête, et la reprend.
+  await page.click('[data-apquit]');await calme(page,300);await vu('seance-page');
+  const pg=await page.evaluate(()=>{const r=document.querySelector('#apprPage [data-aprep]'),s=document.querySelector('#apprPage [data-apstart]');if(!r)return null;const b=[r,document.querySelector('#apprPage [data-aprepx]')].map(x=>x.getBoundingClientRect());return {haut:b[0].top<s.getBoundingClientRect().top,cib:Math.min(...b.map(x=>Math.min(x.width,x.height))),dans:b[1].right<=innerWidth,t:r.innerText.replace(/\s+/g,' ')};});
+  t(`${w} · A1548 : « Arrêter » la garde, en tête d’« Apprendre »`,!!pg&&pg.haut&&pg.cib>=44&&pg.dans&&/3 sur/.test(pg.t),JSON.stringify(pg));
+  await page.click('[data-aprep]');await calme(page,300);t(`${w} · A1548 : la toucher la reprend`,(await seance()).i===2);
+  // Sur un appareil temporaire, la carte se tait ; rien n'est écrit sur l'appareil temporaire.
+  const tait=await page.evaluate(async()=>{const o={},n=()=>!!document.querySelector('[data-repr^="s:"]');state.homeTab='aides';render();await __acCalme(200);o.la=n();
+    const k=spaceKey('ac-appr-run'),g=localStorage.getItem(k);localStorage.setItem(LINK_KEY,JSON.stringify({id:'11111111-1111-4111-8111-111111111111',key:'B'.repeat(43),uid:'u',endsAt:Date.now()+36e5}));
+    localStorage.removeItem(k);render();await __acCalme(200);_ap.st=null;apprRunGarde();o.poste=n()||!!localStorage.getItem(k);localStorage.removeItem(LINK_KEY);localStorage.setItem(k,g);return o;});
+  t(`${w} · A1548 : sur un appareil temporaire, ni carte ni écriture`,tait.la&&!tait.poste,JSON.stringify(tait));
+  // Texte modifié : plus proposée (la correction serait celle d'un texte périmé). Puis la croix.
+  const md=await page.evaluate(async()=>{const p=protocols.find(x=>x.id==='pApr'),b=p.body,n=async()=>{render();await __acCalme(200);return !!document.querySelector('[data-repr^="s:"]');},o={};p.body=b.replace('65','70');o.chg=await n();p.body=b;o.rev=await n();return o;});
+  t(`${w} · A1548 : le texte a changé, elle n’est plus proposée`,!md.chg&&md.rev,JSON.stringify(md));
+  await page.evaluate(()=>{_reprOpen=true;render();});await page.click('[data-reprx^="s:"]');await calme(page,300);
+  t(`${w} · A1548 : la croix l’abandonne, les réponses déjà jugées restent`,await page.evaluate(()=>!document.querySelector('.rpr')&&!localStorage.getItem(spaceKey('ac-appr-run'))&&_ap.v==='home'&&Object.keys(appr.res).filter(k=>k.startsWith('pApr|')).length===2));
+  // Un cas écrit par une IA vaut d'être repris sans réponse ; corrigé, il ne l'est plus. Menée au bout, une séance s'efface.
+  const cas=await page.evaluate(async()=>{const o={},g=()=>!!localStorage.getItem(spaceKey('ac-appr-run'));setHomeTab('appr');ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});
+    _ap={v:'run',el:null,sj:'Hyperkaliémie',i:0,st:null,sco:[],sem:'',ch:null,exos:[{k:'libre',id:'cas',libre:true,lieu:'SMUR',ctx:'Cas libre · SMUR',q:'Un homme de 70 ans, bradycarde. Que faites-vous ?',rep:['ECG sans attendre','Gluconate de calcium'],src:null,so:'',md:null}]};apprRepaint();await __acCalme(100);o.ecrit=g();
+    const T=document.getElementById('apTa');T.value='ECG';T.dispatchEvent(new Event('input',{bubbles:true}));state.homeTab='aides';render();await __acCalme(200);o.c=document.querySelector('.rpr-row').innerText.replace(/\s+/g,' ').trim();return o;});await vu('seance-cas');
+  t(`${w} · A1548 : un cas écrit par une IA se garde, réponse comprise`,cas.ecrit&&/^Cas libre réponse commencée Cas clinique · SMUR/.test(cas.c),JSON.stringify(cas));
+  await relance();await carte();await page.click('[data-repr^="s:"]');await calme(page,300);
+  const rc=await page.evaluate(async()=>{const o={q:document.querySelector('#apprPage .ap-cas').textContent,t:document.getElementById('apTa').value};document.querySelector('#apprPage [data-apvoir]').click();await __acCalme(200);o.garde=!!localStorage.getItem(spaceKey('ac-appr-run'));o.rep=document.getElementById('apprPage').textContent.includes('Gluconate de calcium');return o;});
+  t(`${w} · A1548 : relancée, il revient en entier ; corrigé, il n’est plus à reprendre`,/bradycarde/.test(rc.q)&&rc.t==='ECG'&&!rc.garde&&rc.rep,JSON.stringify(rc));
+  await page.evaluate(()=>{apprNote('ok');});await ouvre();
+  t(`${w} · A1548 : menée au bout, elle ne laisse rien`,await page.evaluate(()=>{const n=_ap.exos.length;for(let i=0;i<n-1;i++)apprNote('ok');const a=!!localStorage.getItem(spaceKey('ac-appr-run'));apprNote('ok');return a&&_ap.v==='fin'&&!localStorage.getItem(spaceKey('ac-appr-run'));}));
+  if(w<1000){await ouvre();await page.evaluate(()=>apprNote('ok'));await page.setViewportSize({width:320,height:640});const et=await page.evaluate(async()=>{document.documentElement.style.zoom='130%';document.documentElement.style.setProperty('--zf','1.3');dispatchEvent(new Event('resize'));const ok=()=>[...document.querySelectorAll('.rpr button,#apprPage .rpr-row button')].length>1&&[...document.querySelectorAll('.rpr button,#apprPage .rpr-row button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+.5&&r.height>=44;})&&document.documentElement.scrollWidth<=innerWidth;
+      apprHome();await __acCalme(300);const a=ok();state.homeTab='aides';render();await __acCalme(300);return [a,ok()];});await vu('seance-320');t('320 à 130 % · A1548 : la carte et la rangée tiennent dans l’écran',et[0]&&et[1],JSON.stringify(et));}
+  // En session, elle se tait (en dernier : la session survit au rechargement).
+  await ouvre();await page.evaluate(()=>apprNote('ok'));const avS=(await carte()).length;await page.evaluate(()=>openRead(fiches[0].id));await calme(page,300);await demarrerSession(page);const se=await page.evaluate(async()=>{state.view='library';render();await __acCalme(300);const o={vive:apprLive(),carte:!!document.querySelector('.rpr')};return o;});
+  t(`${w} · A1548 : une session en cours, elle se tait`,avS===1&&se.vive&&!se.carte,JSON.stringify(se));
+  t(`${w} · A1548 · aucune erreur de page`,pe===0,String(pe));
   await page.close();}
 });
 const bilanSec=sec.bilan();

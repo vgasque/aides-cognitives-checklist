@@ -1090,6 +1090,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1545 | `lot-v6-67.md` | Une note, une tâche de suivi, une réponse de PDF commencée est gardée sur l'appareil ; « Annuler » seul l'abandonne (étend A1520) |
 | A1546 | `lot-v6-67.md` | « Reprendre » : le dernier brouillon qu'on écrivait, les autres sur une ligne ; la croix tait, sans supprimer (étend A1539) |
 | A1547 | `lot-v6-67.md` | Le passage complet dit aussi l'annotation qu'il apporte au document ouvert, une seule fois (complète A1504) |
+| A1548 | `lot-v6-68.md` | Une séance d'« Apprendre » interrompue se reprend à l'exercice en cours, depuis l'accueil ou « Apprendre » (complète A853, A1539) |
 | A1231 | `lot-v6-30-1.md` | Le fondu d'entrée du minuteur armé dans la capsule tient à une réécriture de la capsule : `_capFresh` tombe à `animationstart` (mouvement réduit : à la pose) ; le témoin joue la course à chaque passe |
 | A1230 | `lot-v6-29-2.md` | « RACS — pouls repris », réponse de l'analyse du rythme de l'ACR d'exemple, et `haltTo` vers ce bloc ; Page : « Sur RACS · Cycle RCP » au lieu d'« Autre entrée » ; `.options` à trois réponses en une colonne ; `.pf-brief` à trois réponses espacé ; `.gd-tip.serre` |
 | A1229 | `lot-v6-30.md` | « Éléments suivis » : la liste de la veille devient une page de « Veille et IA », rangée par état (À régler en tête, Pas de veille repliée), avec une recherche et « Sélectionner » qui passe plusieurs éléments en Automatique ou en Pas de veille (amende A945) |

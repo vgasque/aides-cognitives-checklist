@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.68.0] — 2026-12-28
+Une séance d'« Apprendre » interrompue se reprend. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **L'application fermée pendant une séance ne la fait plus repartir de zéro.** « Reprendre », sur l'accueil et en tête
+  d'« Apprendre », rouvre le même exercice, avec la réponse en cours de frappe. Les questions et les cas écrits par une IA sont
+  gardés aussi : pas de nouvelle demande.
+- **« Arrêter » interrompt la séance** ; c'est la croix de la carte qui l'abandonne. Les réponses déjà jugées restent dans vos
+  résultats dans les deux cas.
+- **Une seule séance, la dernière commencée**, pendant sept jours. Si le texte de l'aide ou du protocole a changé, elle n'est plus
+  proposée : elle serait corrigée contre un texte périmé.
+- **Sur l'appareil seulement** (registre § 3.13). Rien en session, ni sur un appareil connecté temporairement.
+- **Décision** : A1548 (`docs/decisions/lot-v6-68.md`).
+- **Vérifié** : 2 623 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
+
 ## [6.67.0] — 2026-12-28
 Les brouillons : aucun ne se perd, et « Reprendre » montre le dernier. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -294,14 +308,3 @@ resté sur une version antérieure.
 - **Décision** : A1508 (`docs/decisions/lot-v6-62.md`), avec les formes montrées et écartées sur planche.
 - **Vérifié** : 2 522 tests (Chromium), 36 garde-fous, audit complet 40/40 ; captures à 390 et 320 px.
   **Non vérifié** : WebKit (la CI le joue), un iPhone réel.
-
-## [6.61.1] — 2026-12-21
-Les annotations des PDF (v6.57 à v6.61) rejoignent la branche principale, avec la chasse aux bugs de la v6.56.2.
-Rien à rejouer sur le serveur ; rien ne change dans le modèle.
-
-- **Contient la v6.56.2** : Entrée sur une sélection qui va jusqu'au bout d'une étape la remplace ; un menu de choix
-  quitté au clavier se ferme.
-- **Numéros de décision** : celles de la v6.56.2, publiées sous A1487-A1488, deviennent **A1506-A1507** — A1487 à A1505
-  étaient déjà attribués aux annotations (`docs/decisions/lot-v6-56-2.md` le dit en tête).
-- **Une version de plus que la 6.61.0** pour que tout appareil qui l'avait déjà (aperçu de la branche) reçoive la
-  fusion : le service worker ne se met à jour qu'à un numéro nouveau.

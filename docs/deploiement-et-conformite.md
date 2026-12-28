@@ -1544,6 +1544,11 @@ brouillons écrits sur cet appareil, avec l'heure (`ac-bro`, vingt au plus, aucu
 appareil connecté temporairement, ces deux dernières ne sont pas écrites. La consigne « aucune information sur un patient » de la
 fenêtre de note vaut dès la frappe.
 
+**La séance d'« Apprendre » (v6.68).** Reste aussi **sur l'appareil seulement** (`ac-appr-run`, une seule) : l'identifiant de l'élément, les
+exercices (ou les questions et le cas fictif écrits par une IA), les réponses données, la réponse en cours de frappe et l'heure. Elle est
+effacée quand la séance se termine ou qu'on l'abandonne, écartée après sept jours, et n'est pas écrite sur un appareil connecté
+temporairement.
+
 ## 4. Modèle — conditions d'utilisation
 
 > Modèle court à adapter et faire valider (référent qualité / juridique).
