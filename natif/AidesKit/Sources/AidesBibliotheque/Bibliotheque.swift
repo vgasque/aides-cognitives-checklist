@@ -1363,3 +1363,59 @@ extension Bibliotheque {
 
     public func fichierEnvoye(_ id: String, chemin: String) { envoi.fichiers[id] = chemin; enregistrerEnvoi() }
 }
+
+// MARK: - Images en attente (lot 8, A2013 : `imgHydrate`, A766)
+
+extension Bibliotheque {
+    /// Une image qu'un élément cite sans ses octets (son fichier est sur le serveur).
+    public struct ImageAttendue: Sendable, Equatable {
+        public var element: String
+        public var espace: String?
+        public var image: ImageEnAttente
+    }
+
+    /// Ce qui attend, éléments vivants seulement (une tombe n'a pas besoin de ses images à l'écran).
+    public var imagesAttendues: [ImageAttendue] {
+        (aides.map(Element.aide) + protocoles.map(Element.protocole)).filter { $0.commun.supprimeLe == nil }.flatMap { e in
+            e.commun.imagesEnAttente.map { ImageAttendue(element: e.id, espace: e.commun.bibliotheque, image: $0) }
+        }
+    }
+
+    /// `imgKind` : les octets sont bien une image du jeu fermé (png, jpeg, gif, webp) ; rend son type.
+    public static func typeImage(_ d: Data) -> String? {
+        let b = [UInt8](d.prefix(12))
+        if b.starts(with: [0x89, 0x50, 0x4E, 0x47]) { return "image/png" }
+        if b.starts(with: [0xFF, 0xD8, 0xFF]) { return "image/jpeg" }
+        if b.starts(with: [0x47, 0x49, 0x46, 0x38]) { return "image/gif" }
+        if b.count >= 12, b.starts(with: [0x52, 0x49, 0x46, 0x46]), Array(b[8..<12]) == [0x57, 0x45, 0x42, 0x50] { return "image/webp" }
+        return nil
+    }
+
+    /// Reçue : elle passe de l'attente à la galerie, le bloc qui la nommait l'affiche (`imgResolve`) ; ni date ni « à
+    /// envoyer » — rien n'a changé pour le serveur. Rend faux si les octets ne sont pas une image sûre.
+    @discardableResult
+    public func imageRecue(_ x: ImageAttendue, _ d: Data) -> Bool {
+        guard let mime = Self.typeImage(d) else { return false }
+        let url = "data:" + mime + ";base64," + d.base64EncodedString()
+        guard GardeFous.image(.string(url)) != nil else { return false }
+        func poser(_ c: inout Commun) -> Bool {
+            guard let i = c.imagesEnAttente.firstIndex(where: { $0.id == x.image.id }) else { return false }
+            let a = c.imagesEnAttente.remove(at: i)
+            c.images.append(ImageJointe(id: a.id, donnees: url, l: a.l, h: a.h, legende: a.legende, echelle: a.echelle))
+            return true
+        }
+        if let i = aides.firstIndex(where: { $0.id == x.element }) {
+            guard poser(&aides[i].commun) else { return false }
+            for k in aides[i].blocs.indices where aides[i].blocs[k].imageRef == x.image.id && aides[i].blocs[k].image == nil {
+                aides[i].blocs[k].image = url; aides[i].blocs[k].imageL = x.image.l; aides[i].blocs[k].imageH = x.image.h
+                aides[i].blocs[k].imageRef = nil
+            }
+            enregistrerAides(); return true
+        }
+        if let i = protocoles.firstIndex(where: { $0.id == x.element }) {
+            guard poser(&protocoles[i].commun) else { return false }
+            enregistrerProtocoles(); return true
+        }
+        return false
+    }
+}

@@ -78,11 +78,14 @@
     citent, bibliothèques d'abord, et un fichier introuvable partout n'est plus cherché pendant 30 min (A770). Une
     bibliothèque rejointe remet aussi le curseur du suivi à zéro (relecture : ses notes et tâches anciennes ne
     venaient jamais ; la PWA a le même défaut).
+17. **Les images en attente arrivent** (`imgHydrate`, A766, A781) : une image reçue en référence seule (écrite dans la
+    PWA, son fichier au stockage) se cherche dans l'espace de son élément puis au Perso ; ses octets doivent être une
+    image du jeu fermé (`imgKind`, `safeImg`) ; elle passe dans la galerie et le bloc qui la nommait l'affiche
+    (`imgResolve`), sans dater l'élément ni le rendre « à envoyer ». Introuvable partout : 30 min de répit.
 
 **Pas encore (dit ici pour ne pas le croire fait).**
 
-- Les images par le stockage (`imgStrip`, A766) : elles voyagent encore dans la ligne ; une image reçue en
-  référence seule attend son fichier sans le chercher. Aucun fichier ne s'efface du serveur d'ici (file des
+- L'envoi des images par le stockage (`imgStrip`, A766) : une image écrite ici voyage encore dans la ligne. Aucun fichier ne s'efface du serveur d'ici (file des
   suppressions, `attPlan` « relabel » et « purge ») ; l'envoi ne se compte pas encore à l'écran (A763).
 - Les notes personnelles (`aid_notes`), l'état personnel de la veille et de l'IA (`user_state`, lot 10), les
   annotations des PDF (`pdf_annotations`), l'historique des sessions, la corbeille du serveur (`trash_days`).

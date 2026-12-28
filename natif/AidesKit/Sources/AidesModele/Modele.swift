@@ -165,6 +165,9 @@ public struct ImageJointe: Sendable, Hashable, Identifiable {
     public var h: Int
     public var legende: String
     public var echelle: Int              // `scale` : 25·33·50·66·75·100
+    public init(id: String, donnees: String, l: Int, h: Int, legende: String, echelle: Int) {
+        self.id = id; self.donnees = donnees; self.l = l; self.h = h; self.legende = legende; self.echelle = echelle
+    }
 }
 
 /// A766 : une image dont le binaire est un fichier du serveur, pas encore sur l'appareil.

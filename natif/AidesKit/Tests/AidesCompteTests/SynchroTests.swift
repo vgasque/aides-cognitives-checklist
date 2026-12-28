@@ -420,6 +420,23 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(!s.appels[avant...].contains { $0.contains("/storage/") }, "rien ne repart ni ne se retélécharge")
     }
 
+    @Test func uneImageEnReferenceArriveDuStockage() async throws {
+        let s = FauxServeur()
+        let (b, sy) = try await appareil(s)
+        let png = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0])
+        var a = Aide.vierge(); a.commun.titre = "Écrite dans la PWA"
+        var l = Synchro.ligne(.aide(a), proprietaire: "u1").objet!
+        var d = l["data"]!.objet!
+        d["images"] = [["id": "im1", "w": 4, "h": 3, "mime": "image/png", "size": 12, "fp": "x"]]
+        l["data"] = .object(d); s.tables["cognitive_aids"]![a.id] = .object(l)
+        s.stockage["u/u1/im1.png"] = png
+        await sy.passer()
+        #expect(b.aide(a.id)?.commun.images.first?.donnees == "data:image/png;base64," + png.base64EncodedString())
+        #expect(b.aide(a.id)?.commun.imagesEnAttente.isEmpty == true)
+        #expect(!b.aEnvoyer.contains { $0.id == a.id }, "rien à renvoyer")
+        #expect(Bibliotheque.typeImage(Data("pas une image".utf8)) == nil)
+    }
+
     @Test func unComptePasEncoreValide() async throws {
         let s = FauxServeur(); s.statut = "pending"
         let (b, sy) = try await appareil(s)

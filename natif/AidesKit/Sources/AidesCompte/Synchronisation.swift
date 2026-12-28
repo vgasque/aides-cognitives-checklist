@@ -107,6 +107,7 @@ public final class Synchronisation {
             etape = "suivi"; try? await suivi()
             etape = "état personnel"; try? await etatPersonnel(s.utilisateur)
             etape = "fichiers"; try await fichiers(s.utilisateur)
+            etape = "images"; await images(s.utilisateur)
             delaiReprise = 0
             derniere = .now
             etat = .ok
@@ -340,6 +341,30 @@ public final class Synchronisation {
             }
         }
         if let premiere { throw premiere }
+    }
+
+    // MARK: Images en attente (`imgHydrate`)
+
+    /// Une image arrivée en référence seule (son fichier sur le serveur, A766) se cherche dans l'espace de son élément,
+    /// puis au Perso ; introuvable partout, elle attend 30 min (A781). Une panne n'arrête rien : elle reviendra.
+    func images(_ moi: String) async {
+        let ext: [String: String] = ["image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif"]
+        for x in bibliotheque.imagesAttendues {
+            if let t = absents[x.image.id], Date.now.timeIntervalSince(t) < 1800 { continue }
+            let e = ext[x.image.mime] ?? "webp"
+            let chemins = ([x.espace] + (x.espace == nil ? [] : [nil])).map { Synchro.chemin(espace: $0, moi: moi, id: x.image.id, ext: e) }
+            var trouve = false
+            for c in chemins {
+                do {
+                    let d = try await compte.stockage("GET", c)
+                    trouve = true
+                    bibliotheque.imageRecue(x, d)
+                    break
+                } catch let er as ErreurServeur where [400, 404].contains(er.statut ?? 0) { continue }
+                catch { trouve = true; break }
+            }
+            if !trouve { absents[x.image.id] = .now }
+        }
     }
 
     // MARK: Envoi
