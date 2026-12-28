@@ -254,11 +254,21 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         return true
     }
 
-    /// « Reprendre » : retour au passage interrompu par la dernière complication.
+    /// « Reprendre » : retour au passage interrompu par la dernière complication (`cxResume` → `navRestore`, A333).
+    /// On REVIENT sur ce passage — même visite, mêmes coches — et il redevient le bout du fil ; la carte ⚡ reste juste
+    /// avant lui. Rien ne repart : ni le minuteur du bloc, ni ceux des étapes déjà cochées. Un passage neuf seulement si
+    /// l'ancien est introuvable. Avant, `entrer` créait un passage neuf : les coches du bloc interrompu disparaissaient
+    /// (« passage 2 », 1/16 → 0/16) et l'ancien restait derrière, « pas terminé » (essai iPhone).
     @discardableResult
     public mutating func reprendre(aide: Aide, t: Date) -> Bool {
         guard let r = retours.popLast() else { return false }
-        entrer(r.bloc, aide: aide, t: t)
+        if let k = chemin.lastIndex(of: r), k < chemin.count - 1 {
+            chemin.append(chemin.remove(at: k))
+            algorithmeTermine = false
+            enregistreeLe = t
+        } else if chemin.last != r {
+            entrer(r.bloc, aide: aide, t: t)
+        }
         return true
     }
 

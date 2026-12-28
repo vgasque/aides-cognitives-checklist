@@ -4890,32 +4890,23 @@
         "done": true
        },
        {
-        "id": "ex-ana-b2",
-        "num": 4,
+        "id": "ex-ana-b4",
+        "num": null,
         "dec": false,
-        "cx": false,
+        "cx": true,
         "idx": 2,
         "k": "past",
         "done": false
        },
        {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 3,
-        "k": "past",
-        "done": false
-       },
-       {
         "id": "ex-ana-b2",
         "num": 4,
         "dec": false,
         "cx": false,
-        "idx": 4,
+        "idx": 3,
         "k": "here",
-        "pass": 2,
-        "total": 2
+        "pass": 1,
+        "total": 1
        },
        {
         "id": "ex-ana-b0",
@@ -4931,10 +4922,10 @@
        "num": 4,
        "dec": false,
        "cx": false,
-       "idx": 4,
+       "idx": 3,
        "k": "here",
-       "pass": 2,
-       "total": 2
+       "pass": 1,
+       "total": 1
       }
      },
      {
@@ -4954,32 +4945,23 @@
         "idx": 1
        },
        {
-        "id": "ex-ana-b2",
-        "num": 4,
+        "id": "ex-ana-b4",
+        "num": null,
         "dec": false,
-        "cx": false,
+        "cx": true,
         "idx": 2,
         "k": "past",
         "done": false
        },
        {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 3,
-        "k": "past",
-        "done": false
-       },
-       {
         "id": "ex-ana-b2",
         "num": 4,
         "dec": false,
         "cx": false,
-        "idx": 4,
+        "idx": 3,
         "k": "here",
-        "pass": 2,
-        "total": 2
+        "pass": 1,
+        "total": 1
        },
        {
         "id": "ex-ana-b0",
@@ -4995,10 +4977,10 @@
        "num": 4,
        "dec": false,
        "cx": false,
-       "idx": 4,
+       "idx": 3,
        "k": "here",
-       "pass": 2,
-       "total": 2
+       "pass": 1,
+       "total": 1
       }
      }
     ],
@@ -5024,358 +5006,39 @@
         "done": true
        },
        {
-        "id": "ex-ana-b2",
-        "num": 4,
+        "id": "ex-ana-b4",
+        "num": null,
         "dec": false,
-        "cx": false,
+        "cx": true,
         "idx": 2,
         "k": "past",
         "done": false
        },
        {
-        "id": "ex-ana-b4",
-        "num": null,
+        "id": "ex-ana-b2",
+        "num": 4,
         "dec": false,
-        "cx": true,
+        "cx": false,
         "idx": 3,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b2",
-        "num": 4,
-        "dec": false,
-        "cx": false,
-        "idx": 4,
-        "k": "here",
-        "pass": 2,
-        "total": 2
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "again": true,
-        "k": "next"
-       }
-      ],
-      "here": {
-       "id": "ex-ana-b2",
-       "num": 4,
-       "dec": false,
-       "cx": false,
-       "idx": 4,
-       "k": "here",
-       "pass": 2,
-       "total": 2
-      }
-     },
-     {
-      "items": [
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 0,
-        "k": "past",
-        "done": false
-       },
-       {
-        "k": "dots",
-        "n": 1,
-        "idx": 1
-       },
-       {
-        "id": "ex-ana-b2",
-        "num": 4,
-        "dec": false,
-        "cx": false,
-        "idx": 2,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 3,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b2",
-        "num": 4,
-        "dec": false,
-        "cx": false,
-        "idx": 4,
-        "k": "here",
-        "pass": 2,
-        "total": 2
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "again": true,
-        "k": "next"
-       }
-      ],
-      "here": {
-       "id": "ex-ana-b2",
-       "num": 4,
-       "dec": false,
-       "cx": false,
-       "idx": 4,
-       "k": "here",
-       "pass": 2,
-       "total": 2
-      }
-     }
-    ],
-    [
-     {
-      "items": [
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 0,
-        "k": "past",
-        "done": false
-       },
-       {
-        "k": "dots",
-        "n": 1,
-        "idx": 1
-       },
-       {
-        "id": "ex-ana-b2",
-        "num": 4,
-        "dec": false,
-        "cx": false,
-        "idx": 2,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 3,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b2",
-        "num": 4,
-        "dec": false,
-        "cx": false,
-        "idx": 4,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "idx": 5,
-        "k": "here",
-        "pass": 2,
-        "total": 2
-       },
-       {
-        "k": "fork",
-        "opts": [
-         {
-          "id": "ex-ana-b3",
-          "num": 3,
-          "dec": false,
-          "cx": false,
-          "again": false
-         },
-         {
-          "id": "ex-ana-b2",
-          "num": 4,
-          "dec": false,
-          "cx": false,
-          "again": true
-         }
-        ]
-       }
-      ],
-      "here": {
-       "id": "ex-ana-b0",
-       "num": 2,
-       "dec": true,
-       "cx": false,
-       "idx": 5,
-       "k": "here",
-       "pass": 2,
-       "total": 2
-      }
-     },
-     {
-      "items": [
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 0,
-        "k": "past",
-        "done": false
-       },
-       {
-        "k": "dots",
-        "n": 1,
-        "idx": 1
-       },
-       {
-        "id": "ex-ana-b2",
-        "num": 4,
-        "dec": false,
-        "cx": false,
-        "idx": 2,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 3,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b2",
-        "num": 4,
-        "dec": false,
-        "cx": false,
-        "idx": 4,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "idx": 5,
-        "k": "here",
-        "pass": 2,
-        "total": 2
-       },
-       {
-        "k": "fork",
-        "opts": [
-         {
-          "id": "ex-ana-b3",
-          "num": 3,
-          "dec": false,
-          "cx": false,
-          "again": false
-         },
-         {
-          "id": "ex-ana-b2",
-          "num": 4,
-          "dec": false,
-          "cx": false,
-          "again": true
-         }
-        ]
-       }
-      ],
-      "here": {
-       "id": "ex-ana-b0",
-       "num": 2,
-       "dec": true,
-       "cx": false,
-       "idx": 5,
-       "k": "here",
-       "pass": 2,
-       "total": 2
-      }
-     }
-    ],
-    [
-     {
-      "items": [
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 0,
-        "k": "past",
-        "done": false
-       },
-       {
-        "k": "dots",
-        "n": 1,
-        "idx": 1
-       },
-       {
-        "id": "ex-ana-b2",
-        "num": 4,
-        "dec": false,
-        "cx": false,
-        "idx": 2,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 3,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b2",
-        "num": 4,
-        "dec": false,
-        "cx": false,
-        "idx": 4,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "idx": 5,
-        "k": "past",
-        "done": true
-       },
-       {
-        "id": "ex-ana-b3",
-        "num": 3,
-        "dec": false,
-        "cx": false,
-        "idx": 6,
         "k": "here",
         "pass": 1,
         "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
        }
       ],
       "here": {
-       "id": "ex-ana-b3",
-       "num": 3,
+       "id": "ex-ana-b2",
+       "num": 4,
        "dec": false,
        "cx": false,
-       "idx": 6,
+       "idx": 3,
        "k": "here",
        "pass": 1,
        "total": 1
@@ -5398,29 +5061,54 @@
         "idx": 1
        },
        {
-        "id": "ex-ana-b2",
-        "num": 4,
+        "id": "ex-ana-b4",
+        "num": null,
         "dec": false,
-        "cx": false,
+        "cx": true,
         "idx": 2,
         "k": "past",
         "done": false
        },
        {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 3,
-        "k": "past",
-        "done": false
-       },
-       {
         "id": "ex-ana-b2",
         "num": 4,
         "dec": false,
         "cx": false,
-        "idx": 4,
+        "idx": 3,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 3,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
         "k": "past",
         "done": false
        },
@@ -5429,7 +5117,186 @@
         "num": 2,
         "dec": true,
         "cx": false,
-        "idx": 5,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 1
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 1
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 4,
         "k": "past",
         "done": true
        },
@@ -5438,7 +5305,7 @@
         "num": 3,
         "dec": false,
         "cx": false,
-        "idx": 6,
+        "idx": 5,
         "k": "here",
         "pass": 1,
         "total": 1
@@ -5449,7 +5316,72 @@
        "num": 3,
        "dec": false,
        "cx": false,
-       "idx": 6,
+       "idx": 5,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 1
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b3",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 5,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b3",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 5,
        "k": "here",
        "pass": 1,
        "total": 1
@@ -8447,32 +8379,23 @@
      {
       "items": [
        {
-        "id": "ex-ana-b1",
-        "num": 1,
+        "id": "ex-ana-b4",
+        "num": null,
         "dec": false,
-        "cx": false,
+        "cx": true,
         "idx": 0,
         "k": "past",
         "done": false
        },
        {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 1,
-        "k": "past",
-        "done": false
-       },
-       {
         "id": "ex-ana-b1",
         "num": 1,
         "dec": false,
         "cx": false,
-        "idx": 2,
+        "idx": 1,
         "k": "here",
-        "pass": 2,
-        "total": 2
+        "pass": 1,
+        "total": 1
        },
        {
         "id": "ex-ana-b0",
@@ -8488,7 +8411,482 @@
        "num": 1,
        "dec": false,
        "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
        "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 3,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "k": "resume",
+        "id": "ex-ana-b0",
+        "num": 2
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b4",
+       "num": null,
+       "dec": false,
+       "cx": true,
+       "idx": 3,
        "k": "here",
        "pass": 2,
        "total": 2
@@ -8497,11 +8895,29 @@
      {
       "items": [
        {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
         "id": "ex-ana-b1",
         "num": 1,
         "dec": false,
         "cx": false,
-        "idx": 0,
+        "idx": 1,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 2,
         "k": "past",
         "done": false
        },
@@ -8510,35 +8926,23 @@
         "num": null,
         "dec": false,
         "cx": true,
-        "idx": 1,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 2,
+        "idx": 3,
         "k": "here",
         "pass": 2,
         "total": 2
        },
        {
+        "k": "resume",
         "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "again": false,
-        "k": "next"
+        "num": 2
        }
       ],
       "here": {
-       "id": "ex-ana-b1",
-       "num": 1,
+       "id": "ex-ana-b4",
+       "num": null,
        "dec": false,
-       "cx": false,
-       "idx": 2,
+       "cx": true,
+       "idx": 3,
        "k": "here",
        "pass": 2,
        "total": 2
@@ -8549,11 +8953,20 @@
      {
       "items": [
        {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
         "id": "ex-ana-b1",
         "num": 1,
         "dec": false,
         "cx": false,
-        "idx": 0,
+        "idx": 1,
         "k": "past",
         "done": false
        },
@@ -8562,321 +8975,6 @@
         "num": null,
         "dec": false,
         "cx": true,
-        "idx": 1,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 2,
-        "k": "here",
-        "pass": 2,
-        "total": 2
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "again": false,
-        "k": "next"
-       }
-      ],
-      "here": {
-       "id": "ex-ana-b1",
-       "num": 1,
-       "dec": false,
-       "cx": false,
-       "idx": 2,
-       "k": "here",
-       "pass": 2,
-       "total": 2
-      }
-     },
-     {
-      "items": [
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 0,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 1,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 2,
-        "k": "here",
-        "pass": 2,
-        "total": 2
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "again": false,
-        "k": "next"
-       }
-      ],
-      "here": {
-       "id": "ex-ana-b1",
-       "num": 1,
-       "dec": false,
-       "cx": false,
-       "idx": 2,
-       "k": "here",
-       "pass": 2,
-       "total": 2
-      }
-     }
-    ],
-    [
-     {
-      "items": [
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 0,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 1,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 2,
-        "k": "here",
-        "pass": 2,
-        "total": 2
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "again": false,
-        "k": "next"
-       }
-      ],
-      "here": {
-       "id": "ex-ana-b1",
-       "num": 1,
-       "dec": false,
-       "cx": false,
-       "idx": 2,
-       "k": "here",
-       "pass": 2,
-       "total": 2
-      }
-     },
-     {
-      "items": [
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 0,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 1,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 2,
-        "k": "here",
-        "pass": 2,
-        "total": 2
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "again": false,
-        "k": "next"
-       }
-      ],
-      "here": {
-       "id": "ex-ana-b1",
-       "num": 1,
-       "dec": false,
-       "cx": false,
-       "idx": 2,
-       "k": "here",
-       "pass": 2,
-       "total": 2
-      }
-     }
-    ],
-    [
-     {
-      "items": [
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 0,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 1,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 2,
-        "k": "here",
-        "pass": 2,
-        "total": 2
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "again": false,
-        "k": "next"
-       }
-      ],
-      "here": {
-       "id": "ex-ana-b1",
-       "num": 1,
-       "dec": false,
-       "cx": false,
-       "idx": 2,
-       "k": "here",
-       "pass": 2,
-       "total": 2
-      }
-     },
-     {
-      "items": [
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 0,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 1,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 2,
-        "k": "here",
-        "pass": 2,
-        "total": 2
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "again": false,
-        "k": "next"
-       }
-      ],
-      "here": {
-       "id": "ex-ana-b1",
-       "num": 1,
-       "dec": false,
-       "cx": false,
-       "idx": 2,
-       "k": "here",
-       "pass": 2,
-       "total": 2
-      }
-     }
-    ],
-    [
-     {
-      "items": [
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 0,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 1,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
         "idx": 2,
         "k": "past",
         "done": false
@@ -8925,11 +9023,20 @@
      {
       "items": [
        {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
         "id": "ex-ana-b1",
         "num": 1,
         "dec": false,
         "cx": false,
-        "idx": 0,
+        "idx": 1,
         "k": "past",
         "done": false
        },
@@ -8938,15 +9045,6 @@
         "num": null,
         "dec": false,
         "cx": true,
-        "idx": 1,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
         "idx": 2,
         "k": "past",
         "done": false
@@ -8997,11 +9095,20 @@
      {
       "items": [
        {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
         "id": "ex-ana-b1",
         "num": 1,
         "dec": false,
         "cx": false,
-        "idx": 0,
+        "idx": 1,
         "k": "past",
         "done": false
        },
@@ -9010,15 +9117,6 @@
         "num": null,
         "dec": false,
         "cx": true,
-        "idx": 1,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
         "idx": 2,
         "k": "past",
         "done": false
@@ -9029,334 +9127,6 @@
         "dec": true,
         "cx": false,
         "idx": 3,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 4,
-        "k": "here",
-        "pass": 2,
-        "total": 2
-       },
-       {
-        "k": "resume",
-        "id": "ex-ana-b0",
-        "num": 2
-       }
-      ],
-      "here": {
-       "id": "ex-ana-b4",
-       "num": null,
-       "dec": false,
-       "cx": true,
-       "idx": 4,
-       "k": "here",
-       "pass": 2,
-       "total": 2
-      }
-     },
-     {
-      "items": [
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 0,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 1,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 2,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "idx": 3,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 4,
-        "k": "here",
-        "pass": 2,
-        "total": 2
-       },
-       {
-        "k": "resume",
-        "id": "ex-ana-b0",
-        "num": 2
-       }
-      ],
-      "here": {
-       "id": "ex-ana-b4",
-       "num": null,
-       "dec": false,
-       "cx": true,
-       "idx": 4,
-       "k": "here",
-       "pass": 2,
-       "total": 2
-      }
-     }
-    ],
-    [
-     {
-      "items": [
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 0,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 1,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 2,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "idx": 3,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 4,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "idx": 5,
-        "k": "here",
-        "pass": 2,
-        "total": 2
-       },
-       {
-        "k": "fork",
-        "opts": [
-         {
-          "id": "ex-ana-b3",
-          "num": 3,
-          "dec": false,
-          "cx": false,
-          "again": false
-         },
-         {
-          "id": "ex-ana-b2",
-          "num": 4,
-          "dec": false,
-          "cx": false,
-          "again": false
-         }
-        ]
-       }
-      ],
-      "here": {
-       "id": "ex-ana-b0",
-       "num": 2,
-       "dec": true,
-       "cx": false,
-       "idx": 5,
-       "k": "here",
-       "pass": 2,
-       "total": 2
-      }
-     },
-     {
-      "items": [
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 0,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 1,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 2,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "idx": 3,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 4,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "idx": 5,
-        "k": "here",
-        "pass": 2,
-        "total": 2
-       },
-       {
-        "k": "fork",
-        "opts": [
-         {
-          "id": "ex-ana-b3",
-          "num": 3,
-          "dec": false,
-          "cx": false,
-          "again": false
-         },
-         {
-          "id": "ex-ana-b2",
-          "num": 4,
-          "dec": false,
-          "cx": false,
-          "again": false
-         }
-        ]
-       }
-      ],
-      "here": {
-       "id": "ex-ana-b0",
-       "num": 2,
-       "dec": true,
-       "cx": false,
-       "idx": 5,
-       "k": "here",
-       "pass": 2,
-       "total": 2
-      }
-     }
-    ],
-    [
-     {
-      "items": [
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 0,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 1,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
-        "idx": 2,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "idx": 3,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 4,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "idx": 5,
         "k": "past",
         "done": true
        },
@@ -9365,7 +9135,7 @@
         "num": 3,
         "dec": false,
         "cx": false,
-        "idx": 6,
+        "idx": 4,
         "k": "here",
         "pass": 1,
         "total": 1
@@ -9376,7 +9146,7 @@
        "num": 3,
        "dec": false,
        "cx": false,
-       "idx": 6,
+       "idx": 4,
        "k": "here",
        "pass": 1,
        "total": 1
@@ -9385,11 +9155,20 @@
      {
       "items": [
        {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
         "id": "ex-ana-b1",
         "num": 1,
         "dec": false,
         "cx": false,
-        "idx": 0,
+        "idx": 1,
         "k": "past",
         "done": false
        },
@@ -9398,15 +9177,6 @@
         "num": null,
         "dec": false,
         "cx": true,
-        "idx": 1,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b1",
-        "num": 1,
-        "dec": false,
-        "cx": false,
         "idx": 2,
         "k": "past",
         "done": false
@@ -9418,24 +9188,6 @@
         "cx": false,
         "idx": 3,
         "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b4",
-        "num": null,
-        "dec": false,
-        "cx": true,
-        "idx": 4,
-        "k": "past",
-        "done": false
-       },
-       {
-        "id": "ex-ana-b0",
-        "num": 2,
-        "dec": true,
-        "cx": false,
-        "idx": 5,
-        "k": "past",
         "done": true
        },
        {
@@ -9443,7 +9195,7 @@
         "num": 3,
         "dec": false,
         "cx": false,
-        "idx": 6,
+        "idx": 4,
         "k": "here",
         "pass": 1,
         "total": 1
@@ -9454,7 +9206,7 @@
        "num": 3,
        "dec": false,
        "cx": false,
-       "idx": 6,
+       "idx": 4,
        "k": "here",
        "pass": 1,
        "total": 1
