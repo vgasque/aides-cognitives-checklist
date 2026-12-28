@@ -246,7 +246,11 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     /// Entrer dans une complication « à tout moment » : on garde le passage interrompu.
     @discardableResult
     public mutating func ouvrirComplication(_ cible: String, aide: Aide, t: Date) -> Bool {
-        guard aide.excursions.contains(where: { $0.cible == cible }), aide.bloc(cible) != nil, let p = chemin.last else { return false }
+        // On y est déjà (A918 : la rangée « ICI », inerte) : rien. La rouvrir empilait un second passage vide, et il
+        // fallait deux « Reprendre » pour revenir (essai iPhone). Avancé d'un bloc DANS la complication, on n'y est plus :
+        // elle se rouvre, comme dans la PWA (`curId === target` seulement).
+        guard aide.excursions.contains(where: { $0.cible == cible }), aide.bloc(cible) != nil, let p = chemin.last,
+              p.bloc != cible else { return false }
         retours.append(p)
         noter(.complication(cible: cible), t: t, bloc: p.bloc)
         entrer(cible, aide: aide, t: t)
