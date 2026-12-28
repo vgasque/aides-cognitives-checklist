@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [6.66.0] — 2026-12-27
+« Reprendre » : l'accueil ramène à la lecture laissée au milieu. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Sur l'accueil**, avant l'Accès direct, une carte dit le titre, l'endroit (« à « Antibiothérapie » », « page 12 sur 48 »)
+  et l'heure. Au téléphone la plus récente, puis « n autres » ; au bureau trois côte à côte. Quatre au plus, pendant sept
+  jours. La croix retire l'entrée, jamais l'élément.
+- **Un protocole** se rouvre à la même ligne, sous « Vous étiez ici hier · Revenir au début ». Ouvert autrement (recherche,
+  liste), il reste en haut et propose « Reprendre à « … » ».
+- **Un PDF** se rouvre à sa page. Ouvert à une page par une recherche et refermé là, il n'entre pas dans la carte.
+- **Si le texte a changé**, la carte le dit et ramène à la section ; si la section n'existe plus, le protocole s'ouvre au
+  début et le dit.
+- **Elle se tait** pendant une session et sur un appareil connecté temporairement. Une aide n'y entre jamais : elle s'ouvre
+  toujours au début.
+- **Sur l'appareil seulement** : aucun extrait gardé, rien d'envoyé (registre § 3.13). D'un appareil à l'autre, les
+  brouillons et les révisions viendront ensuite.
+- **Décisions** : A1539 à A1541 (`docs/decisions/lot-v6-66.md`), dessin validé par l'auteur.
+
 ## [6.65.1] — 2026-12-27
 Une complication ouverte par son aperçu offre « Reprendre ». Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -292,26 +309,3 @@ jour avant le code (`docs/deploiement-et-conformite.md` § 3.12).
 - **Un document remplacé** ne montre plus les annotations posées sur l'ancien fichier : elles restent gardées, et une
   ligne en tête du document le dit.
 - **Au téléphone**, Souligner, Barrer, Image, l'épaisseur et Rétablir passent dans « ⋯ » : la barre tient à 320 px.
-
-## [6.59.0] — 2026-12-21
-Annoter un PDF, lot 3, première partie : formes, trait redressé, notes et réponses, liste des annotations (A1496-A1498,
-`docs/decisions/lot-v6-59.md`). **Serveur à rejouer** : `supabase/schema.sql` (un lecteur répond aux notes de la
-bibliothèque), puis `supabase/rls-tests.sql`. Tant qu'il ne l'est pas, une réponse de lecteur reste sur son appareil.
-Registre RGPD mis à jour avant le code (`docs/deploiement-et-conformite.md` § 3.12).
-
-- **Formes** : rectangle, ellipse, ligne, flèche ; Maj donne un carré, un cercle, une ligne à 45° près. La sélection
-  prend une forme par l'intérieur ; la gomme ne passe que sur son trait.
-- **Le trait se redresse, comme dans l'outil de marquage d'Apple** : le marqueur tracé à peu près droit devient une
-  bande droite (horizontale s'il l'était presque) ; tenir le trait immobile à sa fin le redresse tout de suite, et au
-  stylo un rond devient une ellipse, un carré un rectangle. L'écriture à main levée n'est jamais touchée sans ce
-  maintien.
-- **Notes** : une pastille sur la page, son fil ouvert à côté d'elle, dans la page. Une note pour la bibliothèque
-  reçoit des réponses, **un lecteur compris** ; chacun modifie et supprime ses messages. Hors du mode « Annoter », un
-  toucher sur la pastille ouvre le fil.
-- **La liste des annotations** : à droite de la page au bureau, en feuille au téléphone ; « Toutes · Les miennes ·
-  Équipe », rangée par page ; un surlignage cite le passage qu'il couvre ; une rangée mène à l'annotation.
-- **Dans le PDF téléchargé** : formes en traits, la note en pastille et son fil en texte à côté, chaque message
-  précédé de son auteur (pdf.js n'écrit ni formes ni notes natives).
-- **Témoins** : `tests.html` (groupes « A1496 », « A1497 », « A1498 », 40 contrôles) ; `audit-doctrine`, section
-  « A1496-A1498 » au vrai pointeur (vue rouge le redressement et la réponse du lecteur retirés) ;
-  `rls-tests.sql` § 8.4quater.
