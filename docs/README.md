@@ -1084,6 +1084,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1539 | `lot-v6-66.md` | « Reprendre » sur l'accueil : une lecture arrêtée au milieu, quatre places, sept jours, `ac-repr` sur l'appareil seulement ; jamais une aide, rien en session |
 | A1540 | `lot-v6-66.md` | Un protocole se rouvre à la ligne lue par la carte, propose l'endroit sinon ; texte modifié : la section, ou le dire |
 | A1541 | `lot-v6-66.md` | Un PDF se rouvre à sa page ; ouvert à une page et refermé là, il a été consulté, pas lu |
+| A1542 | `lot-v6-66-1.md` | « Comparer » deux versions dit la structure (suite, réponse → bloc, complication, jalon, départ, réglages) et, à défaut de ligne, que l'ordre ou un réglage diffère : `flattenAide`, `diffReste` |
 | A1231 | `lot-v6-30-1.md` | Le fondu d'entrée du minuteur armé dans la capsule tient à une réécriture de la capsule : `_capFresh` tombe à `animationstart` (mouvement réduit : à la pose) ; le témoin joue la course à chaque passe |
 | A1230 | `lot-v6-29-2.md` | « RACS — pouls repris », réponse de l'analyse du rythme de l'ACR d'exemple, et `haltTo` vers ce bloc ; Page : « Sur RACS · Cycle RCP » au lieu d'« Autre entrée » ; `.options` à trois réponses en une colonne ; `.pf-brief` à trois réponses espacé ; `.gd-tip.serre` |
 | A1229 | `lot-v6-30.md` | « Éléments suivis » : la liste de la veille devient une page de « Veille et IA », rangée par état (À régler en tête, Pas de veille repliée), avec une recherche et « Sélectionner » qui passe plusieurs éléments en Automatique ou en Pas de veille (amende A945) |
