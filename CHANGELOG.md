@@ -1,16 +1,21 @@
 # Journal des modifications
 
-## [6.65.2] — 2026-12-28
-Comparer deux versions d'une aide dit aussi ce qui change dans l'algorithme. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+## [6.66.0] — 2026-12-27
+« Reprendre » : l'accueil ramène à la lecture laissée au milieu. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
-- **« Comparer »** (dans « Versions précédentes » et dans l'atelier d'import) montre maintenant une suite redirigée vers un
-  autre bloc, une réponse qui mène ailleurs, une complication, un jalon, le bloc de départ ou le réglage d'une étape, d'un
-  minuteur ou d'un compteur. Jusqu'ici, la fenêtre disait « Aucune différence de contenu », juste avant de restaurer ou de
-  remplacer.
-- **Mêmes textes, autre ordre** : quand seuls l'ordre des étapes ou un réglage diffèrent, la fenêtre le dit.
-- **Inchangé** : la comparaison des protocoles, et ce qui est donné à lire à une IA.
-- **Décisions** : A1540 (`docs/decisions/lot-v6-65-2.md`).
-- **Vérifié** : 2 598 tests (Chromium), 36 garde-fous, audit complet. **Non vérifié** : WebKit (la CI joue les tests).
+- **Sur l'accueil**, avant l'Accès direct, une carte dit le titre, l'endroit (« à « Antibiothérapie » », « page 12 sur 48 »)
+  et l'heure. Au téléphone la plus récente, puis « n autres » ; au bureau trois côte à côte. Quatre au plus, pendant sept
+  jours. La croix retire l'entrée, jamais l'élément.
+- **Un protocole** se rouvre à la même ligne, sous « Vous étiez ici hier · Revenir au début ». Ouvert autrement (recherche,
+  liste), il reste en haut et propose « Reprendre à « … » ».
+- **Un PDF** se rouvre à sa page. Ouvert à une page par une recherche et refermé là, il n'entre pas dans la carte.
+- **Si le texte a changé**, la carte le dit et ramène à la section ; si la section n'existe plus, le protocole s'ouvre au
+  début et le dit.
+- **Elle se tait** pendant une session et sur un appareil connecté temporairement. Une aide n'y entre jamais : elle s'ouvre
+  toujours au début.
+- **Sur l'appareil seulement** : aucun extrait gardé, rien d'envoyé (registre § 3.13). D'un appareil à l'autre, les
+  brouillons et les révisions viendront ensuite.
+- **Décisions** : A1539 à A1541 (`docs/decisions/lot-v6-66.md`), dessin validé par l'auteur.
 
 ## [6.65.1] — 2026-12-27
 Une complication ouverte par son aperçu offre « Reprendre ». Rien à rejouer sur le serveur, rien ne change dans le modèle.

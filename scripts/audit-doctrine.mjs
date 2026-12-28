@@ -22131,6 +22131,94 @@ await sec('A1528 · un tableau de plus de 12 colonnes se dit au collage et à l�
   t(`${w} · A1528 : aucune erreur de page`,pe===0,String(pe));
   await page.close();}
 });
+/* A1539-A1541 — « REPRENDRE » : une lecture laissée au milieu (protocole, PDF) est sur l'accueil, et la carte y ramène.
+   Témoins mesurés : la ligne revient à la même hauteur sous le bandeau ; rien pour une lecture restée en haut ou finie ; rien
+   en session ni sur un appareil temporaire ; ouvert autrement, aucun saut ; texte changé, la section ; section partie, le dire. */
+await sec('A1539-A1541 · « Reprendre » : la carte, la ligne lue, la page d’un PDF, et quand elle se tait', async () => {
+  for(const [w,h] of [[1280,900],[390,844]]){
+  const page=await br.newPage({viewport:{width:w,height:h}});let pe=0;page.on('pageerror',e=>{pe++;console.log(e.message);});
+  await page.goto(`http://127.0.0.1:${port}/index.html`,{waitUntil:'networkidle'});await amorce(page);await pdfTailles(page,'pdfRepr');await page.click('#pdfModal .ai-x');
+  const vu=async nom=>{if(process.env.AC_VUES)await page.screenshot({path:`${process.env.AC_VUES}/${w}-${nom}.png`});};
+  const R=await page.evaluate(async()=>{LANCEUR_SEUIL=0;const T=['Reconnaître','Prélèvements','Antibiothérapie','Remplissage','Vasopresseur','Surveillance'];
+    const corps=T.map(t=>'## '+t+'\n\n'+Array.from({length:9},(_,i)=>`Paragraphe ${i+1} de la section ${t}, assez long pour occuper deux lignes sur un téléphone tenu debout.`).join('\n\n')).join('\n\n');
+    protocols.push(migrateProtocol({id:'pRepr',title:'Sepsis, première heure',body:corps,status:'draft'}),migrateProtocol({id:'pRepr2',title:'Deuxième lecture',body:corps,status:'draft'}),
+      migrateProtocol({id:'pDoc',title:'Brûlés',body:'Court.',status:'draft',docs:[{id:'pdfRepr',name:'Référentiel brûlés.pdf',size:1000}]}));
+    state.view='library';render();await __acCalme(300);return {carte:!!document.querySelector('.rpr')};});
+  t(`${w} · A1539 : rien à reprendre, pas de carte`,!R.carte);
+  const base=()=>{const t=document.querySelector('.ref-tocwrap'),hb=document.querySelector('header.bar').getBoundingClientRect().bottom,r=t&&t.firstChild&&t.getBoundingClientRect();return r&&r.top<=hb+1&&r.bottom>hb?r.bottom:hb;};
+  await page.evaluate(`window.__base=${base}`);
+  const premier=()=>page.evaluate(()=>{const b=document.querySelector('.rpr-ici'),h=b?b.getBoundingClientRect().bottom:__base();const e=[...document.querySelectorAll('.ref-main .md-body [data-ln]')].find(x=>x.getBoundingClientRect().bottom>h+4);return {txt:e&&e.textContent.slice(0,60),dy:e&&Math.round(e.getBoundingClientRect().top-h),y:Math.round(scrollY)};});
+  const va=async(id,sel)=>{await page.evaluate(async([id,sel])=>{if(id)openProtocolRead(id);await __acCalme(500);if(sel){const e=[...document.querySelectorAll('.ref-main .md-body p')].find(x=>x.textContent.startsWith(sel));scrollTo(0,scrollY+e.getBoundingClientRect().top-__base()-10);await __acCalme(200);scrollTo(0,scrollY+e.getBoundingClientRect().top-__base()-10);await __acCalme(200);}},[id,sel]);};
+  const accueil=()=>page.evaluate(async()=>{state.view='library';render();await __acCalme(300);return [...document.querySelectorAll('.rpr-row')].map(r=>r.innerText.replace(/\s+/g,' ').trim());});
+  // Restée en haut, puis finie : rien.
+  await va('pRepr');let L=await accueil();t(`${w} · A1539 : une lecture restée en haut n’entre pas`,!L.length,L.join('|'));
+  await va('pRepr');await page.evaluate(async()=>{scrollTo(0,document.documentElement.scrollHeight);await __acCalme(300);});L=await accueil();t(`${w} · A1539 : une lecture allée au bout non plus`,!L.length,L.join('|'));
+  // Au milieu : la carte dit la section, et ramène à la ligne.
+  await va('pRepr','Paragraphe 2 de la section Antibio');const av=await premier();L=await accueil();await vu('carte');
+  t(`${w} · A1539 : au milieu, la carte dit le titre, la section et l’heure`,L.length===1&&/Sepsis, première heure/.test(L[0])&&/à « Antibiothérapie »/.test(L[0])&&/Protocole · aujourd’hui, \d+ h \d\d/.test(L[0]),L.join('|'));
+  const g=await page.evaluate(()=>{const c=document.querySelector('.rpr'),ad=[...document.querySelectorAll('.dir-ll')].map(x=>x.textContent),rec=document.querySelector('.recents'),b=[...document.querySelectorAll('.rpr button')].map(x=>x.getBoundingClientRect());
+    return {ordre:ad.findIndex(x=>x==='Reprendre')<ad.findIndex(x=>/^Accès direct/.test(x))||!ad.some(x=>/^Accès direct/.test(x)),dbl:!!rec&&/Sepsis/.test(rec.textContent),cib:Math.min(...b.map(r=>Math.min(r.width,r.height))),dans:b.every(r=>r.left>=0&&r.right<=innerWidth)};});
+  t(`${w} · A1539 : avant l’Accès direct, pas redite dessous, cibles de 44 px`,g.ordre&&!g.dbl&&g.cib>=44&&g.dans,JSON.stringify(g));
+  await page.click('[data-repr]');await calme(page,700);const ap=await premier();await vu('repris');
+  const bd=await page.evaluate(()=>{const b=document.querySelector('.rpr-ici');if(!b)return null;const r=b.getBoundingClientRect();return {t:b.textContent,sous:Math.round(r.top-__base()),d:r.left>=0&&r.right<=innerWidth};});
+  t(`${w} · A1540 : la même ligne, juste sous le bandeau`,ap.txt===av.txt&&Math.abs(ap.dy-av.dy)<=12,JSON.stringify({av,ap}));
+  t(`${w} · A1540 : le bandeau dit quand, sous l’en-tête, dans l’écran`,bd&&/Vous étiez ici à .*Revenir au début/.test(bd.t)&&bd.sous>=0&&bd.sous<=16&&bd.d,JSON.stringify(bd));
+  const suite=await page.evaluate(async()=>{const e=document.querySelectorAll('.ref-main .md-body p')[24],o={};scrollBy(0,60);await __acCalme(150);const a=e.getBoundingClientRect().top;o.reste=!!document.querySelector('.rpr-ici');scrollBy(0,200);await __acCalme(150);o.parti=!document.querySelector('.rpr-ici');o.saut=Math.round(a-e.getBoundingClientRect().top)-200;return o;});
+  t(`${w} · A1540 : il s’en va quand la lecture reprend, sans déplacer le texte`,suite.reste&&suite.parti&&suite.saut===0,JSON.stringify(suite));
+  // Ouvert autrement : en haut, et la ligne propose.
+  await accueil();await va('pRepr');const au=await page.evaluate(()=>{const l=document.querySelector('.rpr-line');return {y:scrollY,l:l&&l.textContent,b:!!document.querySelector('.rpr-ici')};});await vu('ligne');
+  t(`${w} · A1540 : ouvert autrement, il reste en haut et propose l’endroit`,au.y===0&&/Reprendre à «\s.+\s»/.test(au.l||'')&&!au.b,JSON.stringify(au));
+  await page.evaluate(()=>{render();});await calme(page,200);t(`${w} · A1540 : la proposition survit à un redessin`,await page.evaluate(()=>!!document.querySelector('.rpr-line')));
+  await page.click('.rpr-line');await calme(page,300);t(`${w} · A1540 : la toucher y mène`,await page.evaluate(()=>scrollY>innerHeight/2&&!document.querySelector('.rpr-line')));
+  // Texte changé : la section ; section partie : le dire.
+  await va(null,'Paragraphe 2 de la section Rempl');await accueil();
+  await page.evaluate(async()=>{const i=protocols.findIndex(p=>p.id==='pRepr');protocols[i]=migrateProtocol({...protocols[i],updatedBy:'b.martin@chu.fr',body:'## Avant tout\n\nUn ajout en tête.\n\n'+protocols[i].body});render();await __acCalme(200);});
+  L=await page.evaluate(()=>[document.querySelector('.rpr-row').textContent]);await vu('modifie');t(`${w} · A1540 : la carte dit que le texte a changé, et par qui`,/Modifié par b\.martin depuis votre lecture/.test(L[0]),L[0]);
+  await page.click('[data-repr]');await calme(page,700);const mo=await page.evaluate(()=>{const h=[...document.querySelectorAll('.ref-main .md-h2')].find(x=>x.textContent.trim()==='Remplissage'),b=document.querySelector('.rpr-ici');return {d:Math.round(h.getBoundingClientRect().top-b.getBoundingClientRect().bottom),b:b.textContent};});await vu('modifie-ouvert');
+  t(`${w} · A1540 : on revient au titre de la section, sous le bandeau`,mo.d>=0&&mo.d<=16&&/Modifié par/.test(mo.b),JSON.stringify(mo));
+  await page.click('.rpr-deb');await calme(page,200);t(`${w} · A1540 : « Revenir au début » y ramène et vide la carte`,await page.evaluate(()=>scrollY===0&&!document.querySelector('.rpr-ici')&&!reprDe('p','pRepr')));
+  await va(null,'Paragraphe 2 de la section Rempl');await accueil();
+  await page.evaluate(async()=>{const i=protocols.findIndex(p=>p.id==='pRepr');protocols[i]=migrateProtocol({...protocols[i],body:protocols[i].body.replace('## Remplissage','## Volume')});render();await __acCalme(200);});
+  await page.click('[data-repr]');await calme(page,700);const pd=await page.evaluate(()=>({y:scrollY,m:(document.querySelector('.rpr-perdu')||{}).textContent||''}));await vu('perdu');
+  t(`${w} · A1540 : section disparue, il s’ouvre au début et le dit`,pd.y===0&&/la section «\sRemplissage\s» n’y est plus/.test(pd.m),JSON.stringify(pd));
+  // PDF : la page.
+  await accueil();const pdf=async(pg,rep)=>page.evaluate(async([pg,rep])=>{const e=protocols.find(p=>p.id==='pDoc');await openPdfViewer(e.docs[0],e,pg,null,rep);await __acCalme(500);},[pg,rep]);
+  const page2=n=>page.evaluate(async n=>{const sc=document.getElementById('pdfScroll');sc.scrollTop=sc.querySelector('.pdf-page[data-p="'+n+'"]').offsetTop-8;await __acCalme(200);},n);
+  const ferme=()=>page.evaluate(async()=>{document.querySelector('#pdfModal .ai-x').click();await __acCalme(400);return [...document.querySelectorAll('.rpr-row')].map(r=>r.innerText.replace(/\s+/g,' ').trim()).join('|');});
+  await pdf(5);let P=await ferme();t(`${w} · A1541 : ouvert à une page et refermé là, un PDF a été consulté, pas lu`,!/PDF/.test(P),P);
+  await pdf();await page2(6);P=await ferme();t(`${w} · A1541 : refermé à la page 6, la carte le dit sans quitter l’accueil`,/Référentiel brûlés page 6 sur 14 PDF · aujourd’hui/.test(P),P);
+  await page.click('[data-repr^="d:"]');await calme(page,700);
+  const pp=await page.evaluate(()=>{const sc=document.getElementById('pdfScroll'),e=sc.querySelector('.pdf-page[data-p="6"]');return {d:Math.round(e.getBoundingClientRect().top-sc.getBoundingClientRect().top),l:!!sc.querySelector('.rpr-line')};});
+  t(`${w} · A1541 : la carte rouvre à la page 6`,Math.abs(pp.d-8)<=2&&!pp.l,JSON.stringify(pp));
+  await ferme();await pdf();const lp=await page.evaluate(async()=>{const sc=document.getElementById('pdfScroll'),l=sc.querySelector('.rpr-line'),o={y:sc.scrollTop,l:l&&l.textContent};return o;});await vu('pdf');
+  t(`${w} · A1541 : ouvert autrement, il reste à sa première page et propose la 6`,lp.y===0&&/Reprendre page\s6 sur\s14/.test(lp.l||''),JSON.stringify(lp));
+  await page.click('.rpr-pdf');await calme(page,300);t(`${w} · A1541 : la toucher y mène`,await page.evaluate(()=>{const sc=document.getElementById('pdfScroll');return Math.abs(sc.querySelector('.pdf-page[data-p="6"]').getBoundingClientRect().top-sc.getBoundingClientRect().top-8)<=2;}));
+  await page2(14);P=await ferme();t(`${w} · A1541 : allé à la dernière page, il quitte la carte`,!/PDF/.test(P),P);
+  // Quatre entrées : replier, déplier, retirer.
+  const q=await page.evaluate(async()=>{const at=Date.now(),s=protoSig(protocols.find(p=>p.id==='pRepr2').body),E=(o,i)=>({at:at-i*864e5,...o});
+    protocols.push(migrateProtocol({id:'pR3',title:'Un titre de protocole assez long pour passer sur deux lignes',body:'x',status:'draft'}));
+    reprEcrire([E({k:'p',id:'pRepr2',ln:8,y:0,h:'Prélèvements',hi:0,pc:30,s},0),E({k:'d',id:'pdfRepr',e:'pDoc',p:6,n:14},1),E({k:'p',id:'pR3',ln:0,y:0,h:'',hi:0,pc:42,s:protoSig('x')},2),E({k:'p',id:'pRepr',ln:3,y:0,h:'Volume',hi:0,pc:50,s:protoSig(protocols.find(p=>p.id==='pRepr').body)},3)]);
+    render();await __acCalme(300);const n=()=>document.querySelectorAll('.rpr-row').length,R=[...document.querySelectorAll('.rpr-row')].map(x=>x.getBoundingClientRect()),o={n0:n(),rang:R.every(r=>Math.abs(r.top-R[0].top)<2&&r.width<=innerWidth/R.length)};return o;});await vu('plie');
+  await page.click('[data-reprtog]');await calme(page,300);await vu('deplie');
+  const q2=await page.evaluate(async()=>{const n=()=>document.querySelectorAll('.rpr-row').length,o={n1:n(),x:document.querySelectorAll('.rpr-x').length,cib:Math.min(...[...document.querySelectorAll('.rpr-x')].map(x=>x.getBoundingClientRect().width)),dep:document.documentElement.scrollWidth<=innerWidth};
+    document.querySelector('[data-reprx="d:pdfRepr"]').click();await __acCalme(200);o.n2=n();o.garde=!!(await IDB.getAtt('pdfRepr'));return o;});
+  t(`${w} · A1539 : ${w>1000?'trois côte à côte':'la plus récente'}, puis quatre ; la croix retire sans rien supprimer`,q.n0===(w>1000?3:1)&&q.rang&&q2.n1===4&&q2.x===4&&q2.cib>=44&&q2.dep&&q2.n2===3&&q2.garde,JSON.stringify({q,q2}));
+  // Elle se tait.
+  const si=await page.evaluate(async()=>{const o={};localStorage.setItem(LINK_KEY,JSON.stringify({id:'11111111-1111-4111-8111-111111111111',key:'B'.repeat(43),uid:'u',endsAt:Date.now()+36e5}));o.lie=!!linkShared();render();await __acCalme(150);o.poste=!!document.querySelector('.rpr');
+    const av=localStorage.getItem(spaceKey('ac-repr'));openProtocolRead('pRepr2');await __acCalme(300);scrollTo(0,1500);await __acCalme(150);o.ligne=!!document.querySelector('.rpr-line');state.view='library';render();o.ecrit=localStorage.getItem(spaceKey('ac-repr'))!==av;localStorage.removeItem(LINK_KEY);render();await __acCalme(150);o.revient=!!document.querySelector('.rpr');
+    const f=fiches[0];openRead(f.id);await __acCalme(400);scrollTo(0,900);await __acCalme(150);state.view='library';render();o.aide=/"id":"/.test(localStorage.getItem(spaceKey('ac-repr')))&&localStorage.getItem(spaceKey('ac-repr')).includes(f.id);return o;});
+  t(`${w} · A1539 : sur un appareil temporaire, ni carte, ni ligne, ni écriture`,si.lie&&!si.poste&&!si.ligne&&!si.ecrit&&si.revient,JSON.stringify(si));
+  t(`${w} · A1539 : une aide n’y entre jamais`,!si.aide);
+  await page.evaluate(()=>openRead(fiches[0].id));await calme(page,300);await demarrerSession(page);const se=await page.evaluate(async()=>{state.view='library';render();await __acCalme(300);return {vive:fiches.some(f=>sessionLive(f.id)),carte:!!document.querySelector('.rpr'),bande:!!document.querySelector('.live-grp')};});
+  t(`${w} · A1539 : une session en cours, la carte se tait`,se.vive&&se.bande&&!se.carte,JSON.stringify(se));
+  if(w<1000){   // 320 px à 130 % : la carte et le bandeau tiennent
+    await page.setViewportSize({width:320,height:640});const et=await page.evaluate(async()=>{Object.keys(liveSessions).forEach(k=>delete liveSessions[k]);document.documentElement.style.zoom='130%';document.documentElement.style.setProperty('--zf','1.3');dispatchEvent(new Event('resize'));
+      state.view='library';render();await __acCalme(400);const o={},T=[...document.querySelectorAll('.rpr button')];o.n=T.length;o.carte=T.every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+.5;})&&document.documentElement.scrollWidth<=innerWidth;return o;});await vu('320');
+    await page.evaluate(()=>reprOuvre('p:pRepr2'));await calme(page,700);const eb=await page.evaluate(()=>{const b=document.querySelector('.rpr-ici'),r=b&&b.getBoundingClientRect();return {y:scrollY,ok:!!r&&r.left>=0&&r.right<=innerWidth+.5&&b.scrollWidth<=b.clientWidth+1&&Math.abs(r.top-__base())<=2};});await vu('320-lu');
+    t('320 à 130 % · A1539-A1540 : la carte et le bandeau tiennent dans l’écran',et.n>=2&&et.carte&&eb.ok&&eb.y>100,JSON.stringify({et,eb}));}
+  t(`${w} · A1539-A1541 · aucune erreur de page`,pe===0,String(pe));
+  await page.close();}
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

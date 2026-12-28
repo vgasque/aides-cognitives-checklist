@@ -1529,6 +1529,14 @@ d'une annotation est un **texte libre** : comme pour le suivi, il porte sur le d
 n'annote jamais pendant une session (règle 11), et l'application n'en tire rien (ni compte, ni comparaison entre
 personnes).
 
+### 3.13 « Reprendre » (v6.66) — ce qui reste sur l'appareil
+
+Pour ramener à une lecture laissée au milieu, l'application garde **sur l'appareil seulement** (`ac-repr`, par espace) quatre
+entrées au plus : l'identifiant du protocole ou du document, l'endroit (numéro de ligne et titre de la section, ou numéro de
+page), la date et l'heure, et une empreinte du texte qui dit s'il a changé. Aucun extrait. Une entrée est écartée après sept
+jours, ou quand on la retire ; l'ensemble est effacé avec l'espace. Rien n'est envoyé au serveur ni partagé avec une
+bibliothèque, et rien n'est écrit sur un appareil connecté temporairement ni pendant une session.
+
 ## 4. Modèle — conditions d'utilisation
 
 > Modèle court à adapter et faire valider (référent qualité / juridique).
