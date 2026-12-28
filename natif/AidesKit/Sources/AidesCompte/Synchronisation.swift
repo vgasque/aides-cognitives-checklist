@@ -107,6 +107,7 @@ public final class Synchronisation {
             etape = "suivi"; try? await suivi()
             etape = "état personnel"; try? await etatPersonnel(s.utilisateur)
             etape = "notes"; try? await notesPerso(s.utilisateur)
+            etape = "annotations"; try? await annotations(s.utilisateur)
             etape = "fichiers"; try await fichiers(s.utilisateur)
             etape = "images"; await images(s.utilisateur)
             delaiReprise = 0
@@ -375,6 +376,68 @@ public final class Synchronisation {
                                        "updated_at": .string(Horodatage.iso($0.note.a))] }
         _ = try await compte.rest("POST", "/rest/v1/aid_notes", .array(corps), entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
         bibliotheque.notesEnvoyees(lot)
+    }
+
+    // MARK: Annotations des PDF (`_syncAnn`, A1492-A1494)
+
+    /// Tirage incrémental (curseur `updated_at`, une minute de marge ; repart de zéro quand mes bibliothèques changent),
+    /// fusion par document (`annFusion` : le plus récent gagne, un geste d'ici plus récent n'est jamais écrasé) ; puis les
+    /// annotations des bibliothèques quittées disparaissent, et les gestes en attente partent (`annEnvoi`). Un refus
+    /// (rôle perdu) laisse le geste sur l'appareil sans le renvoyer.
+    @ObservationIgnored private var annAbsente = false
+    func annotations(_ moi: String) async throws {
+        guard !annAbsente else { return }
+        let libs = Set(bibliotheque.envoi.partagees.map(\.id)), sig = libs.sorted().joined(separator: ",")
+        var cu = bibliotheque.envoi.annLibs == sig ? bibliotheque.envoi.annCurseur : ""
+        let depuis = cu.isEmpty ? "" : Horodatage.iso((Horodatage.ms(cu) ?? 0) - 60_000)
+        var par: [String: [LigneAnnotation]] = [:]
+        for page in 0..<40 {
+            var q = "/rest/v1/pdf_annotations?select=id,att_id,library_id,owner,author,data,deleted,updated_at&order=updated_at.asc,id.asc&limit=500&offset=\(page * 500)"
+            if !depuis.isEmpty { q += "&updated_at=gte." + Self.enc(depuis) }
+            let rows: [JSON]
+            do { rows = try await compte.rest("GET", q).json?.tableau ?? [] }
+            catch let e as ErreurServeur where e.statut == 404 { annAbsente = true; return }
+            for r in rows {
+                guard let att = r["att_id"].chaine, GardeFous.idSur(att), !GardeFous.cleInterdite(att), let id = r["id"].chaine else { continue }
+                if let u = r["updated_at"].chaine, u > cu { cu = u }
+                let lib = r["library_id"].chaine
+                if let lib, !libs.contains(lib) { continue }
+                par[att, default: []].append(LigneAnnotation(id: id, lib: lib, owner: r["owner"].chaine, author: r["author"].chaine,
+                                                             del: r["deleted"] == .bool(true), at: Horodatage.ms(r["updated_at"].chaine ?? "") ?? 0,
+                                                             data: r["data"]))
+            }
+            if rows.count < 500 { break }
+        }
+        for (att, rows) in par {
+            var st = bibliotheque.annotations(de: att)
+            if st.fusion(rows) > 0 { bibliotheque.enregistrerAnnotations(st, de: att) }
+        }
+        bibliotheque.poserCurseurAnnotations(cu, libs: sig)
+        let roles = Dictionary(bibliotheque.envoi.partagees.map { ($0.id, $0.role.rawValue) }, uniquingKeysWith: { a, _ in a })
+        for att in bibliotheque.documentsAnnotes {
+            var st = bibliotheque.annotations(de: att)
+            let quittees = st.a.filter { if let s = $0.value.s { return !libs.contains(s) } else { return false } }.map(\.key)
+            if !quittees.isEmpty { for id in quittees { st.a[id] = nil; st.d[id] = nil }; bibliotheque.enregistrerAnnotations(st, de: att) }
+            guard !st.d.isEmpty else { continue }
+            let p = st.envoi(att: att, moi: moi, role: { roles[$0] })
+            if !p.drop.isEmpty { for id in p.drop { st.d[id] = nil }; bibliotheque.enregistrerAnnotations(st, de: att) }
+            guard !p.rows.isEmpty else { continue }
+            var fait: [String: Double] = [:]
+            for k in stride(from: 0, to: p.rows.count, by: 100) {
+                let lot = Array(p.rows[k..<min(k + 100, p.rows.count)])
+                let corps: [JSON] = lot.map { r in
+                    ["id": .string(r.id), "att_id": .string(r.att), "library_id": r.library.map(JSON.string) ?? .null,
+                     "data": r.data, "deleted": .bool(r.deleted), "updated_at": .string(r.updatedAt)]
+                }
+                do { _ = try await compte.rest("POST", "/rest/v1/pdf_annotations?on_conflict=id", .array(corps),
+                                               entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"]) }
+                catch let e as ErreurServeur where [400, 403, 409].contains(e.statut ?? 0) {}
+                for r in lot { fait[r.id] = p.ids[r.id] }
+            }
+            var apres = bibliotheque.annotations(de: att)
+            for (id, t) in fait where apres.d[id] == t { apres.d[id] = nil }
+            bibliotheque.enregistrerAnnotations(apres, de: att)
+        }
     }
 
     // MARK: Images en fichiers (`imgStrip`, A766)

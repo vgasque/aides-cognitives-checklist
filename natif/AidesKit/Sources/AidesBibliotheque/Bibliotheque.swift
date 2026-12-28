@@ -877,6 +877,12 @@ extension Bibliotheque {
               let j = JSON.lire(d) else { return EtatAnnotations() }
         return EtatAnnotations.lu(j)
     }
+    /// Les documents qui ont un calque sur cet appareil.
+    public var documentsAnnotes: [String] {
+        ((try? FileManager.default.contentsOfDirectory(atPath: dossierAnnotations.path)) ?? [])
+            .filter { $0.hasSuffix(".json") }.map { String($0.dropLast(5)) }.filter { GardeFous.idSur($0) && !GardeFous.cleInterdite($0) }.sorted()
+    }
+    public func poserCurseurAnnotations(_ cu: String, libs: String) { envoi.annCurseur = cu; envoi.annLibs = libs; enregistrerEnvoi() }
     public func enregistrerAnnotations(_ st: EtatAnnotations, de id: String) {
         guard GardeFous.idSur(id) else { return }
         try? FileManager.default.createDirectory(at: dossierAnnotations, withIntermediateDirectories: true)

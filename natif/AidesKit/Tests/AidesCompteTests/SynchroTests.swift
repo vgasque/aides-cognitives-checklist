@@ -8,7 +8,7 @@ import AidesBibliotheque
 
 final class FauxServeur: Transport, @unchecked Sendable {
     private let verrou = NSLock()
-    var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:], "aid_followups": [:], "user_state": [:], "aid_notes": [:]]
+    var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:], "aid_followups": [:], "user_state": [:], "aid_notes": [:], "pdf_annotations": [:]]
     var appels: [String] = []
     var horloge: Double = 1_800_000_000_000
     var rafraichissements = 0
@@ -512,6 +512,22 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         b1.ecrireNote(id, "Tapée ici")
         b1.notesRecues([(id, "Distante", 9_999_999_999_999)])
         #expect(b1.notePerso(id) == "Tapée ici")
+    }
+
+    @Test func uneAnnotationVaDUnAppareilALAutre() async throws {
+        let s = FauxServeur()
+        let (b1, s1) = try await appareil(s)
+        var st = EtatAnnotations()
+        var x = Annotation(id: "an1", t: "pen", p: 0, c: "rouge", at: 1_800_000_000_000); x.ps = [[10, 10, 20, 20]]
+        st.a["an1"] = x; st.d["an1"] = 1_800_000_000_500
+        b1.enregistrerAnnotations(st, de: "att1")
+        await s1.passer()
+        #expect(s.tables["pdf_annotations"]?["an1"]?["att_id"].chaine == "att1")
+        #expect(b1.annotations(de: "att1").d.isEmpty, "envoyée : plus rien en attente")
+
+        let (b2, s2) = try await appareil(s)
+        await s2.passer()
+        #expect(b2.annotations(de: "att1").a["an1"] != nil)
     }
 
     @Test func unComptePasEncoreValide() async throws {

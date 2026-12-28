@@ -46,6 +46,9 @@ public struct EtatEnvoi: Sendable, Equatable {
     public var fichiers: [String: String] = [:]
     /// `imgCarte` (A769) : ce qui est en fichier sur le serveur, par CHEMIN → empreinte (`imgFp`).
     public var imgCarte: [String: String] = [:]
+    /// `ac-ann-sync` : le curseur des annotations et les bibliothèques pour lesquelles il vaut.
+    public var annCurseur = ""
+    public var annLibs = ""
 
     public init() {}
 
@@ -61,7 +64,8 @@ public struct EtatEnvoi: Sendable, Equatable {
                 "suiviEnvoye": .object(suiviEnvoye.mapValues(JSON.number)), "suiviTombes": .object(suiviTombes),
                 "suiviCurseur": .string(suiviCurseur),
                 "etatSale": .array(etatSale.sorted().map(JSON.string)), "etatCurseur": .string(etatCurseur),
-                "fichiers": .object(fichiers.mapValues(JSON.string)), "imgCarte": .object(imgCarte.mapValues(JSON.string))]
+                "fichiers": .object(fichiers.mapValues(JSON.string)), "imgCarte": .object(imgCarte.mapValues(JSON.string)),
+                "annCu": .string(annCurseur), "annLibs": .string(annLibs)]
     }
 
     public static func lu(_ j: JSON) -> EtatEnvoi {
@@ -84,6 +88,7 @@ public struct EtatEnvoi: Sendable, Equatable {
         e.suiviCurseur = j["suiviCurseur"].chaine ?? ""
         e.etatSale = Set((j["etatSale"].tableau ?? []).compactMap(\.chaine).filter { ["veille", "ia", "repr"].contains($0) })
         e.etatCurseur = j["etatCurseur"].chaine ?? ""
+        e.annCurseur = String((j["annCu"].chaine ?? "").prefix(40)); e.annLibs = String((j["annLibs"].chaine ?? "").prefix(4000))
         for (k, v) in j["imgCarte"].objet ?? [:] where Synchro.cheminSur(k) { if let f = v.chaine { e.imgCarte[k] = f } }
         for (k, v) in j["fichiers"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) {
             if let p = v.chaine, Synchro.cheminSur(p) { e.fichiers[k] = p }

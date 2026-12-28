@@ -107,14 +107,25 @@
     Essais : chacun part sans les sessions laissées par les autres ; la barre de l'éditeur de protocole défile jusqu'à
     la commande ; « Reprendre une lecture » revient à la liste sur iPhone.
 
+21. **Invitations, note personnelle, annotations** :
+    - *Rejoindre · Refuser* une invitation dans Moi › Compte (`answer_invitation`, A685) ; seul « ok » est un succès,
+      une invitation retirée entre-temps le dit (A710) ; refuser demande confirmation ; rejoindre relance un passage.
+    - *La note personnelle* d'une aide (`aid_notes`) : relue entière à chaque passage, dernier écrivain gagnant, une
+      note en cours ici gagne toujours, l'effacement voyage. Lisible et modifiable sur l'entrée de l'aide quand elle
+      existe (une note neuve s'écrit par « Suivi », A613-A614) ; pas encore montrée pendant une session.
+    - *Les annotations des PDF* (`pdf_annotations`, A1492-A1494) : tirage incrémental, fusion `annFusion` par
+      document, celles des bibliothèques quittées retirées, gestes en attente envoyés par `annEnvoi` ; un refus laisse
+      le geste sur l'appareil. La portée « pour la bibliothèque » ne se choisit pas encore ici : ce qu'on annote est
+      « pour moi » ; une annotation d'équipe reçue se lit.
+
 **Pas encore (dit ici pour ne pas le croire fait).**
 
 - Aucun fichier ne s'efface du serveur d'ici (file des
   suppressions, `attPlan` « relabel » et « purge ») ; l'envoi ne se compte pas encore à l'écran (A763).
-- Les notes personnelles (`aid_notes`), l'état personnel de la veille et de l'IA (`user_state`, lot 10), les
-  annotations des PDF (`pdf_annotations`), l'historique des sessions, la corbeille du serveur (`trash_days`).
-- Accepter ou refuser une invitation, créer une bibliothèque, inviter : elles sont listées, elles se gèrent encore
-  dans la PWA (lot 11 pour Administration).
+- L'état personnel de la veille et de l'IA (`user_state`, lot 10), l'historique des sessions (table `sessions`,
+  facultatif dans la PWA : son format est à convertir), la corbeille du serveur (`trash_days`), la relève du PDF
+  ouvert toutes les 45 s (A1504).
+- Créer une bibliothèque, inviter : elles se gèrent encore dans la PWA (lot 11 pour Administration).
 - La réparation d'un 403 en Perso (id neuf) et la copie dans Perso quand on perd ses droits.
 - Aucun vecteur de la PWA joué pour la synchro (les fonctions pures sont relues, pas comparées).
 - Comparé à la PWA sur ses vraies réponses : non. Le faux serveur des essais suit `schema.sql`, il n'a pas été joué
