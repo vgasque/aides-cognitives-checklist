@@ -31,8 +31,10 @@ choisie dans le système reste la plus petite : L et XL relèvent le plancher (`
 `.xxxLarge...`), comme le zoom de la PWA s'ajoute à celui du navigateur. Sous « Alarmes » : l'état des notifications
 en mots, « Tester l'alarme » (le son de fin), « Autoriser les notifications » tant que la demande est sans réponse.
 
-**Pas encore.** « Ouvrir les aides en » (`readMode`, lu par `Bibliotheque.modeLecture` mais pas encore appliqué à
-l'ouverture), « Tableaux larges », la couleur d'accent, le vocabulaire du journal (`prefs.tags`).
+« Plus de réglages » porte « Ouvrir les aides en » (`readMode`, dans `data.prefs` aussi) : « Tout voir » ouvre la
+session sur la vue d'ensemble, une excursion qui ramène au bloc (ni en essai, ni pour l'exercice guidé).
+
+**Pas encore.** « Tableaux larges », la couleur d'accent, le vocabulaire du journal (`prefs.tags`).
 
 **Pas encore.** Le poste partagé et le QR d'un poste
 (`#lier`, A643 — l'app n'a pas de poste partagé), Administration, appareils connectés, connexion temporaire.

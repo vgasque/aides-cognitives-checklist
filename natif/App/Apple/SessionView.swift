@@ -28,6 +28,7 @@ struct SessionView: View {
     @State private var conduite = false
     @State private var compteRendu: Session?
     @State private var toutVoir = false
+    @State private var ouvertUneFois = false
     @State private var pinceFait = false
     @State private var apercu: Apercu?
     @State private var leGuide: Guide?
@@ -194,7 +195,12 @@ struct SessionView: View {
             .onChange(of: s) { _, n in leGuide?.suivre(n, aide: aide); if apercu != nil && apercu?.index == nil && n.passageCourant?.bloc == apercu?.bloc { apercu = nil } }
             .sensoryFeedback(.warning, trigger: horloge.alarmes)
             .task { if !essai { ActiviteEnDirect.demarrer(aideId: aide.id, titre: aide.titre) } }
-            .onAppear { garderEcran(true); horloge.montrer(aideId); aig?.enSession += 1 }
+            .onAppear {
+                garderEcran(true); horloge.montrer(aideId); aig?.enSession += 1
+                // « Ouvrir les aides en : Tout voir » (`readMode`, Moi › Affichage) : une excursion qui ramène au bloc,
+                // jamais le réglage changé ; seulement à l'ouverture, ni en essai ni pour l'exercice guidé.
+                if !ouvertUneFois { ouvertUneFois = true; if bibliotheque.modeLecture == "static" && !essai && !guide { toutVoir = true } }
+            }
             .onDisappear { garderEcran(false); horloge.cacher(aideId); Son.partage.arreterMetronome(); aig.map { $0.enSession = max(0, $0.enSession - 1) } }
             .onChange(of: phase) { _, _ in
                 // Les notifications d'arrière-plan sont posées par l'horloge de l'app, pour toutes les sessions vives.

@@ -95,6 +95,19 @@ struct AffichageView: View {
                     Text("La taille s’applique à toute l’application ; le thème et la taille sont enregistrés pour votre compte, vous les retrouvez sur vos autres appareils connectés. La taille choisie dans les réglages du système reste la plus petite.")
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                         .padding(.horizontal, Mesure.cardPad)
+                    DisclosureGroup("Plus de réglages") {
+                        ligne("Ouvrir les aides en") {
+                            Picker("Ouvrir les aides en", selection: Binding(get: { bibliotheque.modeLecture },
+                                                                             set: { bibliotheque.poserPreference("readMode", .string($0)) })) {
+                                Text("Un bloc").tag("overview"); Text("Tout voir").tag("static")
+                            }
+                        }
+                        .padding(.horizontal, -Mesure.cardPad)
+                        Text("Le format dans lequel une session s’ouvre. Pendant un soin, « Tout voir » montre l’aide entière et ramène au bloc sans changer ce réglage.")
+                            .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                    }
+                    .font(.ui(Mesure.tBody, .semibold)).tint(Color.Contrat.act)
+                    .padding(.horizontal, Mesure.cardPad)
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Alarmes").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
