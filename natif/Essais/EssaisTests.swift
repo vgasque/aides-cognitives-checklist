@@ -86,10 +86,15 @@ final class EssaisTests: XCTestCase {
     /// Une aide qui n'a qu'une complication l'ouvre d'un seul toucher ; « Reprendre » ramène au bloc interrompu.
     func testComplicationEtReprendre() throws {
         try demarrer(Aide.acr)
+        let etape = Self.premierBloc[0]
+        if !coche(etape) { try toucher(etape) }
+        try constater("l'étape est cochée") { self.coche(etape) }
         try toucher("FV réfractaire", quai: true)
         try constater("la complication s'ouvre d'un toucher") { self.present("Changer la position des pads") }
         try toucher("Reprendre")
-        try constater("on revient au bloc interrompu") { self.present("Vérifier conscience") }
+        try constater("on revient au bloc interrompu") { self.present(etape) }
+        // Le MÊME passage, pas un second passage vide (A333) : ce qui était fait reste fait.
+        try constater("l'étape cochée avant la complication l'est encore") { self.coche(etape) }
     }
 
     func testHorodater() throws {
