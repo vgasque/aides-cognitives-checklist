@@ -229,7 +229,7 @@ final class EssaisTests: XCTestCase {
         // Elle pousse la page, elle ne la recouvre pas : « Sélectionner » de la Bibliothèque restait à demi caché dessous.
         try aller("Bibliothèque")
         let selectionner = try commande("Sélectionner", exact: true)
-        let image = XCTAttachment(screenshot: app.screenshot())
+        let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         image.name = "bande-alarme-bibliotheque"; image.lifetime = .keepAlways
         add(image)
         try constater("la bande ne recouvre pas la Bibliothèque") {
@@ -868,7 +868,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Ajouter un jalon")
         try ecrire("Texte du jalon", "Essai jalon")
         try constater("le jalon ajouté se lit en entier") { seuils.allElementsBoundByIndex.contains { $0.label.contains("Essai jalon") } }
-        let image = XCTAttachment(screenshot: app.screenshot())
+        let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         image.name = "editeur-jalons"; image.lifetime = .keepAlways
         add(image)
         try retour(a: "Parcours")
@@ -878,7 +878,7 @@ final class EssaisTests: XCTestCase {
         try entree("Versions précédentes…")
         try toucher("Comparer", exact: true)
         try constater("la comparaison dit le jalon ajouté") { self.present("Restaurer supprimerait") && self.present("Essai jalon") }
-        let image2 = XCTAttachment(screenshot: app.screenshot())
+        let image2 = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         image2.name = "editeur-comparer"; image2.lifetime = .keepAlways
         add(image2)
         try toucher("Masquer", exact: true)

@@ -130,8 +130,7 @@ struct EditeurBloc: View {
         Section {
             ForEach(Array(b.jalons.enumerated()), id: \.offset) { i, j in
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Picker("Compte", selection: Binding(get: { j.mesure == .compte ? j.compteur : "" }, set: { v in
+                    Picker("Ce qui compte", selection: Binding(get: { j.mesure == .compte ? j.compteur : "" }, set: { v in
                             ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in
                                 guard bl.jalons.indices.contains(i) else { return }
                                 if v.isEmpty { bl.jalons[i].mesure = .passage; bl.jalons[i].compteur = "" }
@@ -141,12 +140,9 @@ struct EditeurBloc: View {
                             Text("Passages du bloc").tag("")
                             ForEach(a.compteurs) { c in Text(Libelle.parties(c.libelle).nom.isEmpty ? "Compteur" : Libelle.parties(c.libelle).nom).tag(c.id) }
                         }
-                        .labelsHidden()
-                        Stepper("≥ \(j.n)", value: Binding(get: { j.n }, set: { v in
+                    Stepper("Seuil : ≥ \(j.n)", value: Binding(get: { j.n }, set: { v in
                             ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in if bl.jalons.indices.contains(i) { bl.jalons[i].n = max(1, min(99, v)) } } }
                         }), in: 1...99)
-                        .fixedSize()
-                    }
                     ChampUneLigne(invite: "ex. 3 CEE sans RACS — envisager une FV réfractaire",
                                   texte: ed.bloc(blocId, { $0.jalons.indices.contains(i) ? $0.jalons[i].texte : "" }, defaut: "",
                                                  { bl, v in if bl.jalons.indices.contains(i) { bl.jalons[i].texte = String(uneLigne(v).prefix(140)) } }, cle: "jl\(i):" + blocId))
@@ -158,7 +154,10 @@ struct EditeurBloc: View {
                             ForEach(a.excursions, id: \.cible) { x in Text("⚡\u{FE0E} " + (x.libelle.isEmpty ? "Complication" : x.libelle)).tag(x.cible) }
                         }
                     }
-                    Text("Si " + a.conditionJalon(j) + (j.texte.isEmpty ? "" : " : " + j.texte))
+                    // « Si » pour un compteur seulement : « Si à partir du 2ᵉ passage » ne se dit pas.
+                    let cond = a.conditionJalon(j)
+                    Text(Markdown.attribue((j.mesure == .compte ? "Si " + cond : cond.prefix(1).uppercased() + cond.dropFirst())
+                                           + (j.texte.isEmpty ? "" : " : " + j.texte)))
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -594,7 +593,7 @@ struct ComparaisonVersion: View {
             if let ancienne {
                 let d = actuelle.comparer(avec: ancienne)
                 if d.retablirait.isEmpty && d.supprimerait.isEmpty {
-                    Text("Aucune différence de contenu (les images ne sont pas comparées).")
+                    Text((d.reste ?? "Aucune différence de contenu.") + " Les images ne sont pas comparées.")
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                 } else {
                     if !d.retablirait.isEmpty {

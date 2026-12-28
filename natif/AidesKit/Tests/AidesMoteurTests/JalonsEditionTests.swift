@@ -39,4 +39,24 @@ struct ComparerVersionTests {
         #expect(d.supprimerait.contains("Titre · Choc anaphylactique"))
         #expect(actuelle.comparer(avec: actuelle).retablirait.isEmpty)
     }
+
+    /// A1541 : la structure compte — un jalon, une réponse, une suite redirigés ne sont plus « aucune différence ».
+    @Test func laStructureCompte() {
+        var ancienne = Aide.vierge()
+        let b1 = ancienne.ajouterBloc(titre: "Début")
+        let b2 = ancienne.ajouterBloc(titre: "Fin")
+        ancienne.modifierBloc(b1) { $0.suivant = b2 }
+        var actuelle = ancienne
+        actuelle.modifierBloc(b1) { $0.suivant = nil }
+        #expect(actuelle.comparer(avec: ancienne).retablirait.contains { $0.contains("suite") && $0.hasSuffix("→ Fin") })
+        var j = ancienne
+        _ = j.ajouterJalon(b1)
+        let dj = j.comparer(avec: ancienne)
+        #expect(dj.supprimerait.contains { $0.contains("jalon") })
+        var o = ancienne
+        o.blocs.swapAt(0, 1)
+        let d = o.comparer(avec: ancienne)
+        #expect(d.retablirait.isEmpty && d.supprimerait.isEmpty)
+        #expect(d.reste != nil)
+    }
 }
