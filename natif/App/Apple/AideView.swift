@@ -357,7 +357,6 @@ struct CarteSection<Contenu: View>: View {
                     Text(titre).font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .motsEntiers(titre, .ui(Mesure.tItem, .bold))
-                    Spacer(minLength: 0)
                     Text(compte).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
                     if repliable {
                         Image(systemName: "chevron.down").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.Contrat.ink2)

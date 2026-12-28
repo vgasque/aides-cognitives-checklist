@@ -866,6 +866,7 @@ struct EtapeRangee: View {
                             Text(l.valeur).font(.mono(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
                                 .lineLimit(1).fixedSize()   // un temps (« 02:00 ») ne se coupe jamais
                             Text(l.nom).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2).clinique()
+                                .motsEntiers(l.nom, .ui(Mesure.tBody, .semibold))
                         }
                         .frame(minHeight: 24)
                     }
@@ -981,6 +982,7 @@ struct EtapeRevue: View {
                         Text(revue.titre.isEmpty ? item.faire : revue.titre)
                             .font(.ui(Mesure.tStep, .bold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
                             .multilineTextAlignment(.leading).clinique()
+                            .motsEntiers(revue.titre.isEmpty ? item.faire : revue.titre, .ui(Mesure.tStep, .bold, relativeTo: .body))
                         Text(e.faite ? "Revue faite · \(e.cochees)/\(e.total)" : (e.cochees > 0 ? "En cours · \(e.cochees)/\(e.total)" : "À faire · \(e.total)"))
                             .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
                     }
