@@ -63,18 +63,19 @@ premier en urgence vitale.
 | 1 | Bibliothèque locale complète : catégories, collections, Accès direct, recherche par pertinence (`qScore`), tris et filtres, sélection multiple, corbeille | **fait** (A1531 ; compilée par Xcode 27, pas encore lancée sur un appareil) |
 | 2 | Mode crise complet : moment des étapes (`momentOf`, un passage sur N), revue « à tout moment », bande des repères, quai et capsule, Conduite (plein écran, Cartes, Frise), métronome, signal d'avant, sons (`AVAudioEngine`), alarmes en arrière-plan, Live Activity, écran gardé allumé, reprise, compte rendu et son PDF, exercice et exercice guidé | **fait** (A1532 ; compilé et archivé) ; l'exercice guidé au lot 3 |
 | 3 | « Tout voir » : Liste, Page imprimable, Schéma (organigramme en couches, `Canvas`), le fil, l'aperçu, le pincer, l'exercice guidé | **fait** (A1533 ; noyau testé contre la PWA, interface pas encore compilée) |
-| 4 | Éditeur d'aide : sommaire et sections, étapes au clavier, feuilles de l'étape, du minuteur et du compteur, critères en groupes, glisser-déposer, annuler, versions précédentes | **première passe** (A2001 ; noyau testé contre la PWA, interface pas encore compilée) ; restent les jalons, les images, « Comparer » |
+| 4 | Éditeur d'aide : sommaire et sections, étapes au clavier, feuilles de l'étape, du minuteur et du compteur, critères en groupes, glisser-déposer, annuler, versions précédentes | **première passe** (A2001 ; noyau testé contre la PWA, interface pas encore compilée) ; jalons et « Comparer » faits (A2002), minuteur vital (A2003) ; restent les images d'une aide et leur lecture |
 | 5 | Protocoles en lecture : mini-Markdown (parseur porté), images, grilles, tableaux, vidéos (AVKit), PDF (PDFKit) avec sommaire, liens et recherche plein texte ; tableau de plus de 12 colonnes signalé (A1528) | |
 | 6 | Éditeur de protocole (blocs, Markdown, tableaux, médias, collage Notion/Word) | |
 | 6 bis | Annoter un PDF (v6.57 à v6.64.5 ; A1487-A1505, A1508-A1509, A1512-A1522) : les outils de PencilKit et de PDFKit, mais le calque reste celui de la PWA (`'ann:'+id`, coordonnées de la page, portée « pour moi » ou « pour la bibliothèque », tombes, histoire gardée avec le document, tampons, signature, fils de réponses) et se synchronise par `pdf_annotations` ; rien pendant une session | |
 | 7 | Import et export : `.json`, `.zip` avec documents, export Notion (Markdown et HTML), atelier d'import, export avec ou sans fichiers | |
+| 7 bis | « Reprendre » sur l'accueil (PWA v6.66 à v6.69, A1539-A1553) : la lecture d'un protocole ou d'un PDF arrêtée au milieu, les brouillons, la séance interrompue ; puis d'un appareil à l'autre avec le compte (lot 8) | |
 | 8 | Compte et synchro Supabase (REST, sans SDK tiers) : connexion par code, bibliothèques partagées et rôles, invitations, quotas, fichiers, images, notes, suivi, état personnel (veille comprise, la même sur tous les appareils d'un compte, A1523), annotations des PDF, historique des sessions, réconciliation | |
 | 9 | Partage de session : relais en ligne, direct sur le réseau local, par l'écran (QR par Vision), rôles, passation de la main, « Continuer seul » | |
-| 10 | Veille (PubMed, HAS, SFMU), IA (copier-coller et branchée), « Apprendre », cas cliniques | |
 | 11 | Moi, Administration, appareils connectés et poste partagé, connexion temporaire, liens d'application (`#a=` → liens universels) | |
 | 12 | Apple Watch complète : miroir de la session de l'iPhone (WatchConnectivity), minuteurs au poignet, complications et Smart Stack, retours haptiques | |
 | 13 | Finitions par plateforme : Mac (menus, raccourcis, plusieurs fenêtres), iPad (Stage Manager, clavier, glisser entre apps), Spotlight, Raccourcis (App Intents), widgets | |
 | 14 | Parité : audit fonctionnalité par fonctionnalité contre la PWA, accessibilité, TestFlight, App Store | |
+| 10 (en dernier) | Veille (PubMed, HAS, SFMU), IA (copier-coller et branchée), « Apprendre », cas cliniques. **Mis de côté, après tous les autres lots, à la demande de l'auteur (28/12/2026)** : la piste d'une IA locale (sur l'appareil) sera discutée avec lui avant tout code | |
 
 ## Construire
 
