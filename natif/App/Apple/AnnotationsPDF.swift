@@ -74,6 +74,27 @@ final class AnnotateurPDF {
         self.attId = attId; self.empreinte = empreinte; self.bib = bib; self.moi = moi
         lib = bib.fichiersCites.first { $0.id == attId }?.espaces.compactMap { $0 }.first
         etat = bib.annotations(de: attId)
+        vuRecu = bib.calquesRecus[attId] ?? 0
+    }
+
+    // MARK: la relève (A1504)
+
+    /// Le numéro du calque relu ici : la synchro l'a changé sur le disque quand il diffère (`Bibliotheque.calquesRecus`).
+    @ObservationIgnored private var vuRecu = 0
+    /// Le nombre de gestes faits ici : la vue les envoie 3 s après le dernier (`annPartSoon`).
+    private(set) var gestes = 0
+    /// Ce que la synchro a fusionné se montre, jamais sous un geste en cours (`annAppliquer`).
+    func relire() {
+        guard provisoire == nil, (bib.calquesRecus[attId] ?? 0) != vuRecu else { return }
+        recharger()
+        if let s = selection, etat.a[s]?.del != nil || etat.a[s] == nil { selection = nil }
+        rafraichir()
+    }
+    /// Avant d'écrire : un calque changé par la synchro est relu d'abord, sans quoi le geste l'écraserait.
+    private func recharger() {
+        let n = bib.calquesRecus[attId] ?? 0
+        guard n != vuRecu else { return }
+        etat = bib.annotations(de: attId); vuRecu = n
     }
 
     // MARK: la portée (A1492-A1494, A1522)
@@ -122,17 +143,21 @@ final class AnnotateurPDF {
     /// `annCommit` : un geste, l'empreinte posée sur ce qui naît, l'histoire, « à envoyer », l'enregistrement.
     func faire(_ c: [GesteAnnotation.Changement]) {
         guard !c.isEmpty else { return }
+        recharger()
         var c = c
         if let fp = empreinte { for i in c.indices where c[i].b == nil && c[i].x != nil && c[i].x?.f == nil { c[i].x?.f = fp } }
         let ts = maintenant()
         etat.faire(c, ts: ts)
         etat.sale(GesteAnnotation(t: ts, c: c), ts: ts)
+        gestes &+= 1
         enregistrer()
     }
     func annuler(_ retablir: Bool = false) {
+        recharger()
         let ts = maintenant()
         guard let op = retablir ? etat.retablir(ts: ts) : etat.annuler(ts: ts) else { return }
         etat.sale(op, ts: ts)
+        gestes &+= 1
         selection = nil
         enregistrer()
         if let e = op.c.first, let x = e.x ?? e.b {

@@ -142,12 +142,19 @@
    chaque annotation porte son auteur (`by`), et les droits sont ceux de la PWA (`annDroit` : chacun les siennes,
    l'administrateur supprime celles des autres, un lecteur pour lui). Une annotation change de portée par son menu :
    elle renaît sous un autre identifiant, et une note qui a des réponses prévient qu'elles seront détachées.
+6. **La relève du document ouvert** (A1504, A1547 ; `releverDocument`) : tant qu'un PDF est ouvert, app au premier
+   plan, ce seul document est relevé à l'ouverture puis toutes les 45 s, depuis le curseur du passage complet puis
+   depuis la dernière relève ; nos gestes partent 3 s après le dernier, et ce qui attend part quand on ferme. Ce
+   qu'apporte un autre compte se dit en une ligne (« Une nouvelle annotation sur ce document. », `annNeuvesTxt`),
+   jamais pendant une session ; ce que le passage complet apporte au document ouvert aussi. Le calque ouvert se relit
+   quand la synchro l'a changé (`calquesRecus`), jamais sous un geste en cours, et un geste relit d'abord ce qui est
+   arrivé : avant, un trait posé pendant un passage pouvait écraser ce que ce passage venait de fusionner.
 
 **Pas encore (dit ici pour ne pas le croire fait).**
 
 - Aucun fichier ne s'efface du serveur d'ici (file des
   suppressions, `attPlan` « relabel » et « purge ») ; l'envoi ne se compte pas encore à l'écran (A763).
-- L'état personnel de la veille et de l'IA (`user_state`, lot 10), la relève du PDF ouvert toutes les 45 s (A1504).
+- L'état personnel de la veille et de l'IA (`user_state`, lot 10).
 - Un poste partagé qui envoie toujours son historique (A643) : l'app native n'a pas de poste partagé.
 - Créer une bibliothèque, inviter : elles se gèrent encore dans la PWA (lot 11 pour Administration).
 - La réparation d'un 403 en Perso (id neuf) et la copie dans Perso quand on perd ses droits.

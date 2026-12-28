@@ -100,6 +100,7 @@ final class FauxServeur: Transport, @unchecked Sendable {
         }
         var rows = Array(tables[table]!.values)
         if let v = q["scope_key"], v.hasPrefix("eq.") { rows = rows.filter { $0["scope_key"].chaine == String(v.dropFirst(3)) } }
+        if let v = q["att_id"], v.hasPrefix("eq.") { rows = rows.filter { $0["att_id"].chaine == String(v.dropFirst(3)) } }
         if let v = q["library_id"], v == "is.null" { rows = rows.filter { $0["library_id"] == .null } }
         if let v = q["id"] {
             if v.hasPrefix("in.(") { let ids = Set(v.dropFirst(4).dropLast().split(separator: ",").map(String.init)); rows = rows.filter { ids.contains($0["id"].chaine ?? "") } }
@@ -603,6 +604,39 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         let (b2, s2) = try await appareil(s)
         await s2.passer()
         #expect(b2.annotations(de: "att1").a["an1"] != nil)
+    }
+
+    @Test func leDocumentOuvertSeReleveSeulEtDitCeQuiArrive() async throws {
+        let s = FauxServeur()
+        let (b1, s1) = try await appareil(s)
+        let (b2, s2) = try await appareil(s)
+        await s1.passer(); await s2.passer()
+        // Un geste d'ici part à la relève, sans attendre le passage complet.
+        var st = EtatAnnotations()
+        var x = Annotation(id: "an1", t: "pen", p: 0, c: "rouge", at: 1_800_000_000_000); x.ps = [[10, 10, 20, 20]]
+        st.a["an1"] = x; st.d["an1"] = 1_800_000_000_500
+        b1.enregistrerAnnotations(st, de: "att1")
+        let r1 = await s1.releverDocument("att1", envoyer: true)
+        #expect(r1?.a == 0 && r1?.r == 0)
+        #expect(s.tables["pdf_annotations"]?["an1"] != nil && b1.annotations(de: "att1").d.isEmpty)
+        // L'autre appareil relève ce seul document : l'annotation d'un autre compte arrive et se dit.
+        s.tables["pdf_annotations"]!["an1"]!.objet.map { o in var o = o; o["owner"] = .string("autre"); s.tables["pdf_annotations"]!["an1"] = .object(o) }
+        let avant = b2.calquesRecus["att1"] ?? 0
+        let r2 = await s2.releverDocument("att1", envoyer: false)
+        #expect(r2?.a == 1 && r2?.r == 0)
+        #expect(b2.annotations(de: "att1").a["an1"] != nil && (b2.calquesRecus["att1"] ?? 0) == avant + 1)
+        #expect(Annotations.neuvesTexte(r2!.a, r2!.r) == "Une nouvelle annotation sur ce document.")
+        // Relevée de nouveau sans rien de neuf : rien ne se dit.
+        let r3 = await s2.releverDocument("att1", envoyer: false)
+        #expect(r3?.a == 0 && r3?.r == 0)
+        // Le même compte, d'un autre appareil : arrive sans un mot.
+        var y = Annotation(id: "an2", t: "pen", p: 0, c: "bleu", at: 1_800_000_001_000); y.ps = [[1, 1, 2, 2]]
+        var st1 = b1.annotations(de: "att1"); st1.a["an2"] = y; st1.d["an2"] = 1_800_000_001_500
+        b1.enregistrerAnnotations(st1, de: "att1")
+        _ = await s1.releverDocument("att1", envoyer: true)
+        s.tables["pdf_annotations"]!["an2"]!.objet.map { o in var o = o; o["owner"] = .string("u1"); s.tables["pdf_annotations"]!["an2"] = .object(o) }
+        let r4 = await s2.releverDocument("att1", envoyer: false)
+        #expect(r4?.a == 0 && b2.annotations(de: "att1").a["an2"] != nil)
     }
 
     @Test func unComptePasEncoreValide() async throws {

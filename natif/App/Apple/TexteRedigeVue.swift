@@ -404,7 +404,9 @@ struct VisionneusePDF: View {
     let doc: DocOuvert
     @Environment(Bibliotheque.self) private var bib
     @Environment(Compte.self) private var compte
+    @Environment(Synchronisation.self) private var synchro
     @Environment(\.dismiss) private var fermer
+    @State private var envoyes = 0
     @State private var cherche = ""
     @State private var allerA: Int?
     @State private var charge: (pdf: PDFDocument, donnees: Data)?
@@ -481,11 +483,48 @@ struct VisionneusePDF: View {
             // Ouvert à son début alors qu'une page attend : la même proposition que pour un protocole (`reprPdfLigne`).
             if !doc.reprise, doc.page == nil, doc.element != nil { proposee = bib.lectureAReprendre(.pdf, doc.id) }
         }
-        .onDisappear { relever() }
-        .onChange(of: phase) { _, p in if p != .active { relever() } }
+        .onDisappear { relever(); envoyerCeQuiAttend() }
+        .onChange(of: phase) { _, p in if p != .active { relever(); envoyerCeQuiAttend() } }
+        // A1504 : relevé à l'ouverture puis toutes les 45 s, app au premier plan seulement.
+        .task(id: phase == .active && annot != nil ? doc.id : nil) {
+            guard phase == .active, annot != nil else { return }
+            while !Task.isCancelled {
+                await releverAnnotations(envoyer: annot?.gestes != envoyes)
+                try? await Task.sleep(for: .seconds(45))
+            }
+        }
+        // Nos gestes partent 3 s après le dernier (`annPartSoon`) : trente traits, un envoi.
+        .task(id: annot?.gestes ?? 0) {
+            guard let annot, annot.gestes != envoyes else { return }
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            await releverAnnotations(envoyer: true)
+        }
+        .onChange(of: bib.calquesRecus[doc.id]) { _, _ in annot?.relire() }
+        .onChange(of: synchro.annotationsNeuves) { _, n in
+            guard let n, n.att == doc.id, !enSession else { return }
+            annot?.annonce = Annotations.neuvesTexte(n.a, n.r)
+        }
         #if os(macOS)
         .frame(minWidth: 640, minHeight: 720)
         #endif
+    }
+
+    /// `annReleve` : ce document seul ; ce qui arrive d'un autre compte se dit en une ligne (jamais pendant un soin).
+    private func releverAnnotations(envoyer: Bool) async {
+        guard compte.session != nil, let annot else { return }
+        let g = annot.gestes
+        guard let n = await synchro.releverDocument(doc.id, envoyer: envoyer) else { return }
+        if envoyer { envoyes = g }
+        annot.relire()
+        if n.a + n.r > 0, !enSession { annot.annonce = Annotations.neuvesTexte(n.a, n.r) }
+    }
+    /// Fermé (ou l'app quittée) avant le départ : ce qui attend part.
+    private func envoyerCeQuiAttend() {
+        guard compte.session != nil, let annot, annot.gestes != envoyes else { return }
+        envoyes = annot.gestes
+        let id = doc.id, s = synchro
+        Task { _ = await s.releverDocument(id, envoyer: true) }
     }
 
     /// `reprPdf` : la page à l'écran, relevée au départ. À la dernière page, rien à reprendre ; à la première, rien (et la

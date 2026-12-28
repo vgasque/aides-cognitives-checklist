@@ -327,6 +327,8 @@ public final class Bibliotheque {
 
     /// Les sessions terminées, la plus récente en tête (`historiqueMax` au plus).
     public internal(set) var historique: [Session] = []
+    /// Le calque d'un document a reçu des annotations de la synchro : le document ouvert se relit (son numéro change).
+    public private(set) var calquesRecus: [String: Int] = [:]
     public static let historiqueMax = 200
 
     public func supprimerDeLHistorique(_ id: String) {
@@ -892,6 +894,7 @@ extension Bibliotheque {
         ((try? FileManager.default.contentsOfDirectory(atPath: dossierAnnotations.path)) ?? [])
             .filter { $0.hasSuffix(".json") }.map { String($0.dropLast(5)) }.filter { GardeFous.idSur($0) && !GardeFous.cleInterdite($0) }.sorted()
     }
+    public func calqueRecu(_ id: String) { calquesRecus[id, default: 0] &+= 1 }
     public func poserCurseurAnnotations(_ cu: String, libs: String) { envoi.annCurseur = cu; envoi.annLibs = libs; enregistrerEnvoi() }
     public func enregistrerAnnotations(_ st: EtatAnnotations, de id: String) {
         guard GardeFous.idSur(id) else { return }
