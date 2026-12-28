@@ -22,5 +22,17 @@ moment du lien.
 servi par elle) : chaque établissement a le sien, l'app n'en connaît aucun. Le schéma suffit à Raccourcis et aux liens
 copiés ; un lien `https://…#a=` ouvre la PWA.
 
+## A2018 — Moi › Affichage et alarmes, les préférences du compte
+
+**La règle.** Le thème (Auto · Clair · Sombre) et la taille du texte (M · L · XL) sont des réglages de PERSONNE : ils
+vivent dans `data.prefs` du document Perso (`theme`, `zoom`), comme la PWA, donc suivent le compte d'un appareil à
+l'autre et d'une app à l'autre ; sans compte, ils restent sur l'appareil. La synchro ne fait que les écrire. La taille
+choisie dans le système reste la plus petite : L et XL relèvent le plancher (`dynamicTypeSize(.xLarge...)`,
+`.xxxLarge...`), comme le zoom de la PWA s'ajoute à celui du navigateur. Sous « Alarmes » : l'état des notifications
+en mots, « Tester l'alarme » (le son de fin), « Autoriser les notifications » tant que la demande est sans réponse.
+
+**Pas encore.** « Ouvrir les aides en » (`readMode`, lu par `Bibliotheque.modeLecture` mais pas encore appliqué à
+l'ouverture), « Tableaux larges », la couleur d'accent, le vocabulaire du journal (`prefs.tags`).
+
 **Pas encore.** Le poste partagé et le QR d'un poste
 (`#lier`, A643 — l'app n'a pas de poste partagé), Administration, appareils connectés, connexion temporaire.

@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 import AidesModele
 import AidesBibliotheque
 import AidesMoteur
@@ -33,6 +34,11 @@ struct MoiView: View {
                     }
                     .buttonStyle(.plain)
                     .carte()
+                    NavigationLink { AffichageView() } label: {
+                        RangeeListe(titre: "Affichage et alarmes", icone: "textformat.size")
+                    }
+                    .buttonStyle(.plain)
+                    .carte()
                     NavigationLink { LiensView() } label: { RangeeListe(titre: "Liens et raccourcis", icone: "link") }
                         .buttonStyle(.plain)
                         .carte()
@@ -57,6 +63,90 @@ struct MoiView: View {
             #endif
             .sheet(isPresented: $rejoindre) { RejoindreFeuille() }
         }
+    }
+}
+
+/// Moi › « Affichage et alarmes » (A990, A1396) : le thème et la taille du texte, réglages de PERSONNE — ils suivent le
+/// compte (`data.prefs`, comme la PWA) ; puis l'état des notifications et « Tester l'alarme ».
+struct AffichageView: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @State private var autorisation: UNAuthorizationStatus?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
+                VStack(alignment: .leading, spacing: 8) {
+                    VStack(spacing: 0) {
+                        ligne("Thème") {
+                            Picker("Thème", selection: Binding(get: { bibliotheque.theme },
+                                                               set: { bibliotheque.poserPreference("theme", .string($0)) })) {
+                                Text("Auto").tag("auto"); Text("Clair").tag("light"); Text("Sombre").tag("dark")
+                            }
+                        }
+                        FiletRangee(retrait: Mesure.cardPad)
+                        ligne("Taille du texte") {
+                            Picker("Taille du texte", selection: Binding(get: { bibliotheque.zoom },
+                                                                         set: { bibliotheque.poserPreference("zoom", .number(Double($0))) })) {
+                                Text("M").tag(100); Text("L").tag(115); Text("XL").tag(130)
+                            }
+                        }
+                    }
+                    .carte()
+                    Text("La taille s’applique à toute l’application ; le thème et la taille sont enregistrés pour votre compte, vous les retrouvez sur vos autres appareils connectés. La taille choisie dans les réglages du système reste la plus petite.")
+                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                        .padding(.horizontal, Mesure.cardPad)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Alarmes").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                        .padding(.horizontal, Mesure.cardPad)
+                    Text(motNotifications)
+                        .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink)
+                        .padding(Mesure.cardPad).frame(maxWidth: .infinity, alignment: .leading).carte()
+                    VStack(spacing: 0) {
+                        Button { Son.partage.fin() } label: { RangeeListe(titre: "Tester l’alarme", icone: "bell") }
+                            .buttonStyle(.plain)
+                        if autorisation == .notDetermined {
+                            FiletRangee(retrait: Mesure.cardPad + 36)
+                            Button { Task { await Alarmes.demander(); await relire() } } label: {
+                                RangeeListe(titre: "Autoriser les notifications", icone: "bell.badge")
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .carte()
+                    Text("Un minuteur échu sonne, vibre et s’annonce sur l’écran. La notification prévient quand l’application est en arrière-plan.")
+                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                        .padding(.horizontal, Mesure.cardPad)
+                }
+            }
+            .padding(18)
+            .frame(maxWidth: 820)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Color.Contrat.amb)
+        .navigationTitle("Affichage et alarmes")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .task { await relire() }
+    }
+
+    private var motNotifications: String {
+        switch autorisation {
+        case .authorized?, .provisional?: "Notifications autorisées : un minuteur échu prévient aussi app fermée."
+        case .denied?: "△ Notifications désactivées : app fermée, les minuteurs ne sonneront pas. Réglages › Notifications."
+        case .notDetermined?: "Notifications pas encore autorisées : app fermée, les minuteurs ne sonneront pas."
+        default: "…"
+        }
+    }
+    private func relire() async { autorisation = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus }
+    private func ligne(_ titre: String, @ViewBuilder _ controle: () -> some View) -> some View {
+        HStack(spacing: 12) {
+            Text(titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+            Spacer(minLength: 8)
+            controle().pickerStyle(.segmented).fixedSize()
+        }
+        .padding(.horizontal, Mesure.cardPad).frame(minHeight: Mesure.rowH)
     }
 }
 

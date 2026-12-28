@@ -62,12 +62,28 @@ struct RacineView: View {
         #else
         .sheet(item: Binding(get: { reprendre.map(IdAide.init) }, set: { reprendre = $0?.id })) { SessionView(aideId: $0.id).frame(minWidth: 720, minHeight: 640).minimumScaleFactor(0.6) }
         #endif
+        // Le thème et la taille du texte du compte (Moi › Affichage, `data.prefs`) : la taille du système reste la plus
+        // petite (L et XL ne font que relever le plancher, comme le zoom de la PWA s'ajoute à celle du navigateur).
+        .preferredColorScheme(bibliotheque.theme == "dark" ? .dark : bibliotheque.theme == "light" ? .light : nil)
+        .modifier(PlancherTexte(zoom: bibliotheque.zoom))
         // En dernier : les feuilles et les écrans plein écran posés au-dessus en héritent aussi.
         .environment(aig)
     }
 }
 
 private struct IdAide: Identifiable { let id: String }
+
+/// `zoom` 115 et 130 : la taille du texte ne descend pas sous L ou XL.
+private struct PlancherTexte: ViewModifier {
+    let zoom: Int
+    func body(content: Content) -> some View {
+        switch zoom {
+        case 130: content.dynamicTypeSize(.xxxLarge...)
+        case 115: content.dynamicTypeSize(.xLarge...)
+        default: content
+        }
+    }
+}
 
 extension RacineView {
     /// `applyDeepLink` : un lien ouvre, il n'écrit rien ; ce qu'il vise et qui manque ici se dit en une phrase.

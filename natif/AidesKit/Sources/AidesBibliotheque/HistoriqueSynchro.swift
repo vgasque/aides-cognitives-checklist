@@ -16,16 +16,32 @@ extension Bibliotheque {
 
     /// `setSessSync` : le réglage part avec les préférences (le document Perso devient « à envoyer »). Activé, tout
     /// l'historique déjà là est à envoyer (le rattrapage de la PWA) : rien ne l'a encore marqué comme envoyé.
-    public func suivreHistorique(_ oui: Bool) {
+    public func suivreHistorique(_ oui: Bool) { poserPreference("syncSessions", .bool(oui)) }
+
+    // MARK: les préférences du compte (`data.prefs` du document Perso)
+
+    /// Une préférence de personne (`theme`, `zoom`, `readMode`…), lue dans le document Perso : la même partout où le
+    /// compte est connecté, et celle de cet appareil tant qu'il ne l'est pas.
+    public func preference(_ k: String) -> JSON { envoi.catsDoc[""]?["prefs"][k] ?? .null }
+    /// Écrite, elle part avec le document Perso (qui devient « à envoyer ») ; la synchro ne fait que l'écrire, elle ne
+    /// change jamais l'écran ouvert (une action non commandée).
+    public func poserPreference(_ k: String, _ v: JSON) {
+        guard preference(k) != v else { return }
         var d = envoi.catsDoc[""]?.objet ?? [:]
         var p = d["prefs"]?.objet ?? [:]
-        p["syncSessions"] = .bool(oui)
+        p[k] = v
         d["prefs"] = .object(p)
         envoi.catsDoc[""] = .object(d)
         envoi.catsSig[""] = ""   // diffère de toute empreinte : le document repart
         envoi.catsMaj[""] = max(Self.maintenant, (envoi.catsMaj[""] ?? 0) + 1)
         enregistrerEnvoiHistorique()
     }
+    /// `_themeMode` : `auto`, `light` ou `dark`.
+    public var theme: String { let t = preference("theme").chaine ?? ""; return ["light", "dark"].contains(t) ? t : "auto" }
+    /// `currentZoom` : 100, 115 ou 130 (`ZOOM_STEPS`).
+    public var zoom: Int { let z = Int(preference("zoom").nombre ?? 100); return [100, 115, 130].contains(z) ? z : 100 }
+    /// `currentReadMode` : `overview` (un bloc) ou `static` (tout voir).
+    public var modeLecture: String { preference("readMode").chaine == "static" ? "static" : "overview" }
 
     /// Les sessions dont le serveur n'a pas cette version.
     public var historiqueAEnvoyer: [Session] {
