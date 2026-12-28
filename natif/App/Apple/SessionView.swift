@@ -364,6 +364,10 @@ struct CarteBloc<Contenu: View>: View {
                     .motsEntiers(titre, .ui(Mesure.tStepL, .heavy, relativeTo: .title2))
             }
             .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 4)
+            // L'intitulé du bloc se repère, il ne se lit pas comme une consigne : en très grand texte il plafonne à
+            // accessibility1, pour que la première étape (souvent critique) se voie dès l'ouverture (essai iPad :
+            // « RCP immédiate » arrivait sous le quai). Les étapes, elles, gardent la taille choisie.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             contenu
                 .padding(.horizontal, 10)
                 .padding(.bottom, 12)
@@ -893,6 +897,8 @@ struct EtapeRangee: View {
                 HStack(spacing: 6) { marquesContenu(reg) }
                 VStack(alignment: .leading, spacing: 4) { marquesContenu(reg) }
             }
+            // Des étiquettes, pas la consigne : plafonnées comme l'intitulé du bloc, elles restent écrites en entier.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .accessibilityElement(children: .combine)
         }
     }
