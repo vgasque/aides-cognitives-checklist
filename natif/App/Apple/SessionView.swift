@@ -11,6 +11,7 @@ import UIKit
 /// Conduite, Fin), sous le pouce.
 struct SessionView: View {
     @State private var hauteurFin: CGFloat = 360
+    @Environment(\.dynamicTypeSize) private var tailleTexte
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.dismiss) private var fermer
     @Environment(\.scenePhase) private var phase
@@ -134,8 +135,9 @@ struct SessionView: View {
                     .background(Color.Contrat.amb)
                     // La tête, la capsule et le fil sont BORNÉS en taille de texte (comme la PWA borne son zoom à 130 %) :
                     // en très grand texte ils ne laissaient qu'un quart de l'écran au bloc (essai iPhone). Les étapes et
-                    // les doses, elles, suivent le réglage en entier.
-                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    // les doses, elles, suivent le réglage en entier. En taille d'accessibilité, bornés plus bas encore
+                    // (large) : la première étape doit se voir dès l'ouverture du bloc (essai iPad, 170 pt manquaient).
+                    .dynamicTypeSize(...(tailleTexte.isAccessibilitySize ? DynamicTypeSize.large : .xLarge))
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     // Le quai de session (`#sessionDock`) : une barre blanche, en pilule, sous le pouce.
@@ -365,9 +367,9 @@ struct CarteBloc<Contenu: View>: View {
             }
             .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 4)
             // L'intitulé du bloc se repère, il ne se lit pas comme une consigne : en très grand texte il plafonne à
-            // accessibility1, pour que la première étape (souvent critique) se voie dès l'ouverture (essai iPad :
+            // xxxLarge (le plus grand cran hors accessibilité), pour que la première étape (souvent critique) se voie dès l'ouverture (essai iPad :
             // « RCP immédiate » arrivait sous le quai). Les étapes, elles, gardent la taille choisie.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             contenu
                 .padding(.horizontal, 10)
                 .padding(.bottom, 12)
@@ -898,7 +900,7 @@ struct EtapeRangee: View {
                 VStack(alignment: .leading, spacing: 4) { marquesContenu(reg) }
             }
             // Des étiquettes, pas la consigne : plafonnées comme l'intitulé du bloc, elles restent écrites en entier.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .accessibilityElement(children: .combine)
         }
     }
