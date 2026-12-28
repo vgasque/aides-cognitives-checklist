@@ -18,7 +18,8 @@ final class EditeurProtocole {
     var brouillon: Protocole
     let neuf: Bool
     private(set) var enregistre: Protocole?
-    private var avant: [Protocole] = [], apres: [Protocole] = []
+    private var avant: [Protocole] = []
+    private var apres: [Protocole] = []
     private var ecriture: Task<Void, Never>?
     private let bibliotheque: Bibliotheque
 
@@ -249,7 +250,9 @@ struct EditeurProtocoleView: View {
                     Divider()
                     Menu("Lien vers un document", systemImage: "link") {
                         ForEach(ed.brouillon.commun.documents) { d in Button(d.nom) { lierDocument(d) } }
-                        Button("Joindre un PDF…", systemImage: "paperclip") { fichier = .pdf }
+                        Button("Joindre un PDF…", systemImage: "paperclip") {
+                            if let d = DocumentEssai.pdf { joindreDocument(d, nom: "Document d’essai.pdf") } else { fichier = .pdf }
+                        }
                     }
                     Button("Lien web…", systemImage: "globe") { lien = true }
                 } label: { etiquette("Insérer", "plus") }

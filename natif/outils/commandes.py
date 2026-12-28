@@ -20,8 +20,7 @@ EXEMPTS = {
     'Image…': "ouvre la photothèque du système, hors de l'app ; l'ajout est essayé par le noyau (ProtocoleEditionTests)",
     'Image d’un fichier…': "ouvre le panneau de fichiers du système, hors de l'app",
     'Vidéo…': "ouvre le panneau de fichiers du système ; la vidéo jointe est essayée par le noyau (ProtocoleEditionTests)",
-    'Joindre un PDF…': "ouvre le panneau de fichiers du système ; le PDF joint est essayé par le noyau (ProtocoleEditionTests)",
-    'Lien vers un document': "sous-menu des documents joints ; sans document, sa seule entrée est « Joindre un PDF… »",
+    'Une image…': "ouvre la photothèque du système ; la réduction de l'image est essayée par le noyau (AnnotationsTests)",
 }
 
 

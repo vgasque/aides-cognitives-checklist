@@ -839,6 +839,19 @@ extension Bibliotheque {
         guard GardeFous.idSur(id) else { return nil }
         return try? Data(contentsOf: dossierDocuments.appendingPathComponent(id + ".pdf"))
     }
+    // Les annotations d'un document (lot natif 6 bis, A2011) : à côté du fichier, jamais dedans (A1487) —
+    // `annotations/<id>.json`, l'état de la PWA (`'ann:'+id`) : annotations, tombes, histoire, ce qui attend d'être envoyé.
+    private var dossierAnnotations: URL { dossier.appendingPathComponent("annotations", isDirectory: true) }
+    public func annotations(de id: String) -> EtatAnnotations {
+        guard GardeFous.idSur(id), let d = try? Data(contentsOf: dossierAnnotations.appendingPathComponent(id + ".json")),
+              let j = JSON.lire(d) else { return EtatAnnotations() }
+        return EtatAnnotations.lu(j)
+    }
+    public func enregistrerAnnotations(_ st: EtatAnnotations, de id: String) {
+        guard GardeFous.idSur(id) else { return }
+        try? FileManager.default.createDirectory(at: dossierAnnotations, withIntermediateDirectories: true)
+        try? st.json.ecrire().write(to: dossierAnnotations.appendingPathComponent(id + ".json"), options: [.atomic, .completeFileProtection])
+    }
     private var dossierVideos: URL { dossier.appendingPathComponent("videos", isDirectory: true) }
     public func videoPresente(_ id: String) -> Bool {
         GardeFous.idSur(id) && FileManager.default.fileExists(atPath: dossierVideos.appendingPathComponent(id).path)

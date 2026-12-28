@@ -874,6 +874,103 @@ final class EssaisTests: XCTestCase {
         try constater("le protocole quitte la bibliothèque") { !self.present(nom) }
     }
 
+    /// Annoter un PDF (A2011) : le document d'essai joint au protocole (le panneau de fichiers du système, hors de l'app,
+    /// est remplacé par lui), ouvert depuis son lien ; un trait, ↶ ↷, une forme, un texte, une note et sa réponse, un
+    /// tampon, la gomme, la liste ; le texte sélectionné surligné, souligné, barré ; la copie avec et sans annotations.
+    func testAnnoterUnPDF() throws {
+        let nom = "Essai annoter \(Int(Date.now.timeIntervalSince1970) % 100_000)"
+        app.launchEnvironment["AIDES_ESSAI_PDF"] = "1"
+        try lancer()
+        try toucher("Créer une aide")
+        try entree("Protocole")
+        try ecrire("Nom du protocole", nom)
+        try ecrire("Texte du protocole, en Markdown", "Voir ")
+        try toucher("Insérer", exact: true)
+        try entree("Lien vers un document")
+        try entree("Joindre un PDF…")
+        try constater("le document est joint et lié") { self.texteDuProtocole().contains("](att:") }
+        try toucher("Terminé", exact: true)
+        try aller("Bibliothèque")
+        try toucher(nom)
+        try toucher("Document d’essai")
+        try constater("le document s'ouvre, « Annoter » proposé") { self.present("Annoter") }
+
+        try toucher("Annoter", exact: true)
+        try toucher("Stylo", exact: true)
+        glisserSurLaPage(CGVector(dx: 0.3, dy: 0.55), CGVector(dx: 0.7, dy: 0.6))
+        try toucher("Liste des annotations")
+        try constater("la liste a le trait") { self.present("Page 1 · trait") }
+        try toucher("Terminé", exact: true)
+        try toucher("Annuler", exact: true)
+        try constater("↶ retire le trait") { self.present("Annulé : trait") }
+        try toucher("Rétablir", exact: true)
+        try constater("↷ le rend") { self.present("Rétabli : trait") }
+
+        try toucher("Formes", exact: true)
+        glisserSurLaPage(CGVector(dx: 0.3, dy: 0.65), CGVector(dx: 0.6, dy: 0.72))
+        try toucher("Texte", exact: true)
+        toucherLaPage(CGVector(dx: 0.3, dy: 0.45))
+        try ecrire("Texte", "Vu ce jour")
+        try toucher("Poser", exact: true)
+        try toucher("Note", exact: true)
+        toucherLaPage(CGVector(dx: 0.75, dy: 0.4))
+        try ecrire("Écrire la note…", "À revoir")
+        try toucher("Poser la note")
+        try toucher("Image ou tampon", exact: true)
+        try toucher("Tampon", exact: true)
+        try entree("Validé le (date du jour)")
+        toucherLaPage(CGVector(dx: 0.4, dy: 0.8))
+        try toucher("Liste des annotations")
+        try constater("la liste a la forme, le texte, la note et le tampon") {
+            self.present("rectangle") && self.present("Vu ce jour") && self.present("À revoir") && self.present("tampon")
+        }
+        try toucher("Terminé", exact: true)
+
+        // La note s'ouvre d'un toucher, et l'on se répond (A1509).
+        try toucher("Sélectionner", exact: true)
+        toucherLaPage(CGVector(dx: 0.75, dy: 0.4))
+        if !present("Répondre…") {
+            try toucher("Ouvrir la note")
+        }
+        try ecrire("Répondre…", "Fait")
+        try toucher("Répondre", exact: true)
+        try constater("la réponse rejoint le fil") { self.present("Fait") }
+        try toucher("Terminé", exact: true)
+
+        try toucher("Gomme", exact: true)
+        glisserSurLaPage(CGVector(dx: 0.45, dy: 0.5), CGVector(dx: 0.55, dy: 0.65))
+        try toucher("Terminer d’annoter")
+
+        // Le texte du document se sélectionne (appui long), puis se marque.
+        for geste in ["Surligner", "Souligner", "Barrer"] {
+            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25)).press(forDuration: 1.2)
+            try toucher(geste, exact: true)
+        }
+        try toucher("Liste des annotations")
+        try constater("le passage est surligné") { self.present("surlignage") }
+        try toucher("Terminé", exact: true)
+
+        for copie in ["Avec les annotations", "Sans les annotations"] {
+            try toucher("Enregistrer une copie")
+            try entree(copie)
+            let annuler = app.buttons.matching(NSPredicate(format: "label IN %@", ["Annuler", "Cancel"])).firstMatch
+            if annuler.waitForExistence(timeout: 6) { annuler.tap() }
+        }
+        try toucher("Terminé", exact: true)
+        try toucher("Plus", exact: true)
+        try entree("Supprimer…")
+        try toucher("Supprimer", exact: true)
+    }
+    private func glisserSurLaPage(_ a: CGVector, _ b: CGVector) {
+        let w = app.windows.firstMatch
+        w.coordinate(withNormalizedOffset: a).press(forDuration: 0.1, thenDragTo: w.coordinate(withNormalizedOffset: b))
+        Thread.sleep(forTimeInterval: 0.6)
+    }
+    private func toucherLaPage(_ a: CGVector) {
+        app.windows.firstMatch.coordinate(withNormalizedOffset: a).tap()
+        Thread.sleep(forTimeInterval: 0.8)
+    }
+
     // MARK: - Éditeur d'aide
 
     /// Créer une aide, l'écrire, la retrouver, la supprimer : ce que l'éditeur dit enregistré l'est.

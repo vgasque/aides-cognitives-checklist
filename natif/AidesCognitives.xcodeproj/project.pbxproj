@@ -19,6 +19,7 @@
 		2ABA871F5F45E9B11C64E774 /* CompteRenduView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DEF41CD8E45B5949500BE51 /* CompteRenduView.swift */; };
 		3118135135F9A01463E1A1BF /* ActiviteEnDirect.swift in Sources */ = {isa = PBXBuildFile; fileRef = A51F3688D1BB06B598148745 /* ActiviteEnDirect.swift */; };
 		32D042F2703FAE757C7B3274 /* RacineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADC7FCC24245C200A33519AA /* RacineView.swift */; };
+		38BE774BCA78280E6B58CF32 /* AnnotationsPDF.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF6EF7845F37DC20F7AA3B7E /* AnnotationsPDF.swift */; };
 		394EB65E29BF3F0FBDF8D661 /* IBMPlexMono-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4751F8A6615FE84A173D9300 /* IBMPlexMono-SemiBold.ttf */; };
 		3AFBB0334152AA27D477B513 /* ImagesVues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A51E2DED9FDFE94EECF2216 /* ImagesVues.swift */; };
 		43C6A6126CD7E70A961C4502 /* ActiviteWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA0DA800DB15C1F428FB909 /* ActiviteWidget.swift */; };
@@ -170,6 +171,7 @@
 		ADC7FCC24245C200A33519AA /* RacineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RacineView.swift; sourceTree = "<group>"; };
 		B0D8D18B900B415673F8BC7F /* AccueilView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccueilView.swift; sourceTree = "<group>"; };
 		BBE1BD211850D13CF5014F33 /* Alarme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Alarme.swift; sourceTree = "<group>"; };
+		BF6EF7845F37DC20F7AA3B7E /* AnnotationsPDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationsPDF.swift; sourceTree = "<group>"; };
 		C193CE66EB814979118BB7D2 /* ConduiteSuite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConduiteSuite.swift; sourceTree = "<group>"; };
 		C2883E8040BC9A1414C83E68 /* EssaiAide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EssaiAide.swift; sourceTree = "<group>"; };
 		C70AADB0CBCD652651CF8E70 /* ColonnesCrise.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColonnesCrise.swift; sourceTree = "<group>"; };
@@ -337,6 +339,7 @@
 				51AE51D23E3C947B2CFD784E /* AidesCognitivesApp.swift */,
 				99BEF2DBE232048DBEAACFE2 /* AideView.swift */,
 				5D66B7A952516CC7B3C81D6C /* Alarmes.swift */,
+				BF6EF7845F37DC20F7AA3B7E /* AnnotationsPDF.swift */,
 				E664D7F3D3B5C8A7BA71692A /* Assets.xcassets */,
 				FD9C0A3749DB9BE05D4A7A3B /* BibliothequeView.swift */,
 				C70AADB0CBCD652651CF8E70 /* ColonnesCrise.swift */,
@@ -609,6 +612,7 @@
 				471E9906D432AE3D7867BF82 /* AidesCognitivesApp.swift in Sources */,
 				8CF1760DB81A83D92603395C /* Alarme.swift in Sources */,
 				AB1C67F0289A5793853C7192 /* Alarmes.swift in Sources */,
+				38BE774BCA78280E6B58CF32 /* AnnotationsPDF.swift in Sources */,
 				8F08A48438C4C4F7AA1F3C1A /* BibliothequeView.swift in Sources */,
 				F1BC8B309C749AF6E0E7655A /* ColonnesCrise.swift in Sources */,
 				2ABA871F5F45E9B11C64E774 /* CompteRenduView.swift in Sources */,

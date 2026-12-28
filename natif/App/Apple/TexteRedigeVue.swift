@@ -1,6 +1,7 @@
 import SwiftUI
 import AVKit
 import PDFKit
+import UniformTypeIdentifiers
 import AidesModele
 import AidesBibliotheque
 
@@ -371,31 +372,51 @@ struct DocOuvert: Identifiable {
     let page: Int?
 }
 
-/// Un document PDF du protocole, ouvert à sa page (PDFKit) ; absent de l'appareil, il le dit.
+/// Un document PDF du protocole, ouvert à sa page (PDFKit) ; absent de l'appareil, il le dit. « Annoter » (lot natif
+/// 6 bis, A2011) : le calque de la PWA, jamais pendant une session (A1491) ; « Enregistrer une copie » avec ou sans les
+/// annotations (A1490).
 struct VisionneusePDF: View {
     let doc: DocOuvert
     @Environment(Bibliotheque.self) private var bib
     @Environment(\.dismiss) private var fermer
     @State private var cherche = ""
     @State private var allerA: Int?
+    @State private var charge: (pdf: PDFDocument, donnees: Data)?
+    @State private var annot: AnnotateurPDF?
+    @State private var lien = LienPDF()
+    @State private var copie: FichierPDF?
 
     var body: some View {
         NavigationStack {
             Group {
-                if let d = bib.document(doc.id), let pdf = PDFDocument(data: d) {
-                    VuePDF(pdf: pdf, page: doc.page, cherche: cherche, allerA: allerA)
-                        .toolbar {
-                            let som = Self.sommaire(pdf)
-                            if !som.isEmpty {
-                                ToolbarItem(placement: .primaryAction) {
-                                    Menu("Sommaire", systemImage: "list.bullet.indent") {
-                                        ForEach(Array(som.enumerated()), id: \.offset) { _, e in
-                                            Button(String(repeating: "    ", count: e.niveau) + e.titre) { allerA = e.page }
-                                        }
-                                    }
+                if let charge, let annot {
+                    VuePDF(pdf: charge.pdf, page: doc.page, cherche: cherche, allerA: allerA, annot: annot, lien: lien)
+                        .ignoresSafeArea(edges: .bottom)
+                        .safeAreaInset(edge: .bottom, spacing: 0) {
+                            VStack(spacing: 0) {
+                                if lien.texteChoisi { barreTexte(annot) }
+                                if annot.actif {
+                                    BarreAnnotations(annot: annot, pageDe: { x in charge.pdf.page(at: x.p)?.bounds(for: .mediaBox) },
+                                                     aller: { allerA = $0.p })
                                 }
                             }
                         }
+                        .toolbar { outils(charge.pdf, annot) }
+                        .sheet(isPresented: Binding(get: { annot.noteOuverte != nil }, set: { if !$0 { annot.noteOuverte = nil } })) {
+                            if let id = annot.noteOuverte { FeuilleNote(annot: annot, id: id) }
+                        }
+                        .sheet(isPresented: Binding(get: { annot.aEcrire != nil }, set: { if !$0 { annot.aEcrire = nil } })) {
+                            if let e = annot.aEcrire { FeuilleTexteAnnotation(annot: annot, page: e.page, point: e.point, ancienne: e.ancienne) }
+                        }
+                        .overlay(alignment: .top) {
+                            if let a = annot.annonce {
+                                Text(a).font(.footnote.weight(.medium)).padding(.horizontal, 14).padding(.vertical, 8)
+                                    .background(.regularMaterial, in: Capsule()).padding(.top, 8)
+                                    .task(id: a) { try? await Task.sleep(for: .seconds(3)); if annot.annonce == a { annot.annonce = nil } }
+                            }
+                        }
+                } else if bib.documentPresent(doc.id) {
+                    ProgressView()
                 } else {
                     ContentUnavailableView("△ Document pas sur cet appareil", systemImage: "doc",
                                            description: Text("Il arrivera avec la synchronisation."))
@@ -407,10 +428,68 @@ struct VisionneusePDF: View {
             #endif
             .searchable(text: $cherche, prompt: "Chercher dans le document")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
+            .fileExporter(isPresented: Binding(get: { copie != nil }, set: { if !$0 { copie = nil } }),
+                          document: copie, contentType: .pdf, defaultFilename: copie?.nom) { _ in }
+        }
+        .task(id: doc.id) {
+            guard charge == nil, let d = bib.document(doc.id), let pdf = PDFDocument(data: d) else { return }
+            charge = (pdf, d)
+            annot = AnnotateurPDF(attId: doc.id, empreinte: pdf.empreinteAnnotations(d), bib: bib)
         }
         #if os(macOS)
         .frame(minWidth: 640, minHeight: 720)
         #endif
+    }
+
+    /// Pendant une session, on lit le document et ses annotations, on n'annote pas (A1491).
+    private var enSession: Bool { !bib.sessions.isEmpty }
+
+    @ToolbarContentBuilder private func outils(_ pdf: PDFDocument, _ annot: AnnotateurPDF) -> some ToolbarContent {
+        ToolbarItemGroup(placement: .primaryAction) {
+            let som = Self.sommaire(pdf)
+            if !som.isEmpty {
+                Menu("Sommaire", systemImage: "list.bullet.indent") {
+                    ForEach(Array(som.enumerated()), id: \.offset) { _, e in
+                        Button(String(repeating: "    ", count: e.niveau) + e.titre) { allerA = e.page }
+                    }
+                }
+            }
+            if !enSession {
+                Button(annot.actif ? "Terminer d’annoter" : "Annoter", systemImage: annot.actif ? "pencil.tip.crop.circle.fill" : "pencil.tip.crop.circle") {
+                    annot.actif.toggle()
+                }
+            }
+            Menu("Enregistrer une copie", systemImage: "square.and.arrow.up") {
+                Button("Sans les annotations") { copie = FichierPDF(donnees: charge?.donnees ?? Data(), nom: doc.nom) }
+                Button("Avec les annotations") {
+                    copie = DessinAnnotation.pdfAvecAnnotations(pdf, annot.vues).map { FichierPDF(donnees: $0, nom: doc.nom + " (annoté)") }
+                    if copie == nil { annot.annonce = "△ La copie annotée n’a pas pu être écrite." }
+                }
+                .disabled(annot.vues.isEmpty)
+            }
+        }
+    }
+
+    /// Le texte sélectionné dans le document : le surligner, le souligner, le barrer (A1500).
+    private func barreTexte(_ annot: AnnotateurPDF) -> some View {
+        HStack(spacing: 16) {
+            Button("Surligner") { marquer("hl", annot) }
+            Button("Souligner") { marquer("ul", annot) }
+            Button("Barrer") { marquer("st", annot) }
+        }
+        .buttonStyle(.bordered)
+        .padding(8)
+        .frame(maxWidth: .infinity)
+        .background(.bar)
+        .disabled(enSession)
+    }
+    private func marquer(_ t: String, _ annot: AnnotateurPDF) {
+        guard let v = lien.vue, let sel = v.currentSelection, let d = v.document else { return }
+        var lignes: [(page: Int, rect: CGRect)] = []
+        for l in sel.selectionsByLine() { for p in l.pages { lignes.append((d.index(for: p), l.bounds(for: p))) } }
+        annot.marquer(t, lignes: lignes, passage: sel.string ?? "")
+        v.clearSelection()
+        lien.texteChoisi = false
     }
 
     /// Le sommaire du PDF (A418) : ses signets, deux niveaux, chacun vers sa page.
@@ -428,14 +507,39 @@ struct VisionneusePDF: View {
     }
 }
 
+/// Ce que la visionneuse sait de la vue PDFKit : elle-même, et s'il y a du texte sélectionné.
+@MainActor @Observable final class LienPDF {
+    @ObservationIgnored weak var vue: PDFView?
+    var texteChoisi = false
+}
+
+struct FichierPDF: FileDocument {
+    static let readableContentTypes: [UTType] = [.pdf]
+    var donnees: Data
+    var nom: String
+    init(donnees: Data, nom: String) { self.donnees = donnees; self.nom = nom }
+    init(configuration: ReadConfiguration) throws { donnees = configuration.file.regularFileContents ?? Data(); nom = "document" }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: donnees) }
+}
+
 #if canImport(UIKit)
 struct VuePDF: UIViewRepresentable {
     let pdf: PDFDocument
     let page: Int?
     let cherche: String
     let allerA: Int?
-    func makeUIView(context: Context) -> PDFView { let v = PDFView(); regler(v); return v }
-    func updateUIView(_ v: PDFView, context: Context) { surligner(v, cherche); aller(v, context.coordinator) }
+    var annot: AnnotateurPDF? = nil
+    var lien: LienPDF? = nil
+    func makeUIView(context: Context) -> PDFView { let v = PDFView(); regler(v, context.coordinator); return v }
+    func updateUIView(_ v: PDFView, context: Context) {
+        surligner(v, cherche); aller(v, context.coordinator)
+        // Un outil qui dessine prend un doigt ; deux doigts défilent et zooment (A1489).
+        let deux = annot?.actif == true && annot?.outil.dessine == true
+        for g in Self.defileurs(v) { g.panGestureRecognizer.minimumNumberOfTouches = deux ? 2 : 1 }
+    }
+    static func defileurs(_ v: UIView) -> [UIScrollView] {
+        (v as? UIScrollView).map { [$0] } ?? v.subviews.flatMap(defileurs)
+    }
     func makeCoordinator() -> Suivi { Suivi() }
 }
 #else
@@ -444,21 +548,40 @@ struct VuePDF: NSViewRepresentable {
     let page: Int?
     let cherche: String
     let allerA: Int?
-    func makeNSView(context: Context) -> PDFView { let v = PDFView(); regler(v); return v }
+    var annot: AnnotateurPDF? = nil
+    var lien: LienPDF? = nil
+    func makeNSView(context: Context) -> PDFView { let v = PDFView(); regler(v, context.coordinator); return v }
     func updateNSView(_ v: PDFView, context: Context) { surligner(v, cherche); aller(v, context.coordinator) }
     func makeCoordinator() -> Suivi { Suivi() }
 }
 #endif
 
 extension VuePDF {
-    func regler(_ v: PDFView) {
+    func regler(_ v: PDFView, _ s: Suivi) {
+        if let annot {   // le fournisseur des calques, posé AVANT le document
+            s.calques.annot = annot
+            v.pageOverlayViewProvider = s.calques
+        }
         v.document = pdf
         v.autoScales = true
         v.displayMode = .singlePageContinuous
         if let page, page >= 1, let p = pdf.page(at: min(page, pdf.pageCount) - 1) { v.go(to: p) }
+        if let lien {
+            lien.vue = v
+            s.lien = lien
+            NotificationCenter.default.addObserver(s, selector: #selector(Suivi.selection(_:)), name: .PDFViewSelectionChanged, object: v)
+        }
     }
     /// Le sommaire mène à sa page une fois par choix ; on défile ensuite librement.
-    final class Suivi { var fait: Int? }
+    @MainActor final class Suivi: NSObject {
+        var fait: Int?
+        let calques = FournisseurCalques()
+        weak var lien: LienPDF?
+        @objc func selection(_ n: Notification) {
+            let t = (n.object as? PDFView)?.currentSelection?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            lien?.texteChoisi = !t.isEmpty
+        }
+    }
     func aller(_ v: PDFView, _ s: Suivi) {
         guard let allerA, allerA != s.fait, let p = pdf.page(at: allerA) else { return }
         s.fait = allerA

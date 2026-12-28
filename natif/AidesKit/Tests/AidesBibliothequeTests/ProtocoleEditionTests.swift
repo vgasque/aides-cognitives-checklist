@@ -47,3 +47,19 @@ struct ProtocoleEditionTests {
         #expect(v.mime == "video/mp4" && v.nom == "video.mp4" && b.videoPresente(v.id))
     }
 }
+
+@Suite("Annoter un document") @MainActor struct AnnotationsDocumentTests {
+    @Test func lesAnnotationsSeGardentACoteDuFichier() throws {
+        let dossier = FileManager.default.temporaryDirectory.appendingPathComponent("ann-" + UUID().uuidString)
+        let bib = Bibliotheque(dossier: dossier)
+        #expect(bib.annotations(de: "a1").a.isEmpty)
+        var st = EtatAnnotations()
+        var x = Annotation(id: "n1", t: "note", p: 0, at: 1); x.r = [0, 0, 18, 18]; x.tx = "À revoir"
+        st.faire([.init(id: "n1", b: nil, x: x)], ts: 5)
+        bib.enregistrerAnnotations(st, de: "a1")
+        let relu = Bibliotheque(dossier: dossier).annotations(de: "a1")
+        #expect(relu.a["n1"]?.tx == "À revoir" && relu.h.count == 1)
+        bib.enregistrerAnnotations(st, de: "../x")   // jamais hors du dossier
+        #expect(bib.annotations(de: "../x").a.isEmpty)
+    }
+}
