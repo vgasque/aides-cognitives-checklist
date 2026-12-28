@@ -95,6 +95,15 @@ final class EssaisTests: XCTestCase {
         try constater("on revient au bloc interrompu") { self.present(etape) }
         // Le MÊME passage, pas un second passage vide (A333) : ce qui était fait reste fait.
         try constater("l'étape cochée avant la complication l'est encore") { self.coche(etape) }
+
+        // Une fois dedans, la touche ⚡ ne la rouvre pas : elle dit « vous y êtes » et porte le retour (A918). Un seul
+        // « Reprendre » suffit ; rouverte, elle en demandait deux, sur des cases vides.
+        try toucher("FV réfractaire", quai: true)
+        try constater("la complication s'ouvre de nouveau") { self.present("Changer la position des pads") }
+        try toucher("FV réfractaire", quai: true)
+        try constater("la touche dit où l'on est") { self.present("— vous y êtes") }
+        try entree("Reprendre ·")
+        try constater("un seul « Reprendre » ramène au bloc, coches comprises") { self.present(etape) && self.coche(etape) }
     }
 
     func testHorodater() throws {
