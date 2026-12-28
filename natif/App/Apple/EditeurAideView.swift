@@ -319,11 +319,15 @@ struct PresenterEditeur: ViewModifier {
 /// « ＋ Créer » (`pg-top`, A1124) : ce lot crée une aide ; le protocole et l'import viennent avec leurs lots.
 struct BoutonCreer: View {
     let creer: () -> Void
+    @Environment(\.dynamicTypeSize) private var tailleTexte
     var body: some View {
         Menu {
             Button("Aide cognitive", systemImage: "list.bullet.rectangle", action: creer)
         } label: {
+            // En taille d'accessibilité, l'icône seule, nommée « Créer » : le mot se coupait (« Crée / r »).
             Label("Créer", systemImage: "plus")
+                .labelStyle(tailleTexte.isAccessibilitySize ? AnyLabelStyle(.iconOnly) : AnyLabelStyle(.titleAndIcon))
+                .lineLimit(1)
                 .font(.ui(Mesure.tBody, .bold))
                 .foregroundStyle(Color.Contrat.onPrimary)
                 .padding(.horizontal, 14).frame(minHeight: 40)
@@ -332,4 +336,11 @@ struct BoutonCreer: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Créer une aide")
     }
+}
+
+/// Un style d'étiquette choisi à l'exécution.
+struct AnyLabelStyle: LabelStyle {
+    private let fabrique: (Configuration) -> AnyView
+    init<S: LabelStyle>(_ s: S) { fabrique = { AnyView(Label($0).labelStyle(s)) } }
+    func makeBody(configuration: Configuration) -> some View { fabrique(configuration) }
 }

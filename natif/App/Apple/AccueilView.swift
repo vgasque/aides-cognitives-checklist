@@ -8,6 +8,7 @@ import AidesMoteur
 /// la rangée « Sessions » (historique). Aucun bandeau (A908). « ＋ Créer » à droite du titre ouvre l'éditeur (lot 4) ;
 /// « Importer » vient avec le lot 7.
 struct AccueilView: View {
+    @Environment(\.dynamicTypeSize) private var tailleTexte
     @Environment(Bibliotheque.self) private var bibliotheque
     @State private var requete = ""
     @State private var neuve: Aide?
@@ -114,9 +115,10 @@ struct AccueilView: View {
         }
     }
 
-    /// Les tuiles, deux par rangée au téléphone, à hauteur égale (A1355).
+    /// Les tuiles, deux par rangée au téléphone, à hauteur égale (A1355) ; une seule colonne en taille d'accessibilité,
+    /// où deux tuiles de 150 pt coupaient les mots du titre.
     private func grille(_ els: [Element]) -> some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: tailleTexte.isAccessibilitySize ? 600 : 150), spacing: 12)], spacing: 12) {
             ForEach(els) { e in
                 NavigationLink(value: e.id) { TuileElement(element: e) }
                     .buttonStyle(.plain)
