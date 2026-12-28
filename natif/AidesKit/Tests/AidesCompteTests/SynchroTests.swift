@@ -8,6 +8,9 @@ import AidesBibliotheque
 
 final class FauxServeur: Transport, @unchecked Sendable {
     private let verrou = NSLock()
+    /// Le stockage refuse tout envoi (413), pour la sonde d'un fichier refusé.
+    var refusPOST = false
+    var listes = 0
     var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:], "aid_followups": [:], "user_state": [:], "aid_notes": [:], "pdf_annotations": [:], "sessions": [:]]
     var appels: [String] = []
     var horloge: Double = 1_800_000_000_000
@@ -66,9 +69,18 @@ final class FauxServeur: Transport, @unchecked Sendable {
             default: return rep([])
             }
         }
+        if chemin == "/storage/v1/object/list/attachments" {
+            let pre = (corps["prefix"].chaine ?? "") + "/"
+            let noms = stockage.keys.filter { $0.hasPrefix(pre) }.map { String($0.dropFirst(pre.count)) }.filter { !$0.contains("/") }.sorted()
+            listes += 1
+            return rep(.array(noms.map { ["name": .string($0)] }))
+        }
         if chemin.hasPrefix("/storage/v1/object/attachments/") {
             let p = String(chemin.dropFirst(31))
-            if r.methode == "POST" { stockage[p] = r.corps ?? Data(); return rep([:]) }
+            if r.methode == "POST" {
+                if refusPOST { return rep(["message": "Payload too large"], 413) }
+                stockage[p] = r.corps ?? Data(); return rep([:])
+            }
             return stockage[p].map { Reponse(statut: 200, corps: $0) } ?? rep(["message": "not found"], 400)
         }
         let table = String(chemin.dropFirst(9))
@@ -426,7 +438,15 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(b2.document(doc.id) == pdf, "le PDF arrive sur l'autre appareil")
         let avant = s.appels.count
         await s2.passer()
-        #expect(!s.appels[avant...].contains { $0.contains("/storage/") }, "rien ne repart ni ne se retélécharge")
+        #expect(!s.appels[avant...].contains { $0.contains("/storage/") && !$0.contains("/object/list/") }, "rien ne repart ni ne se retélécharge")
+        // Vérifié une fois par lancement (A767) : le fichier effacé du serveur repart d'un appareil qui l'a.
+        s.stockage["u/u1/\(doc.id).pdf"] = nil
+        let k = Synchronisation(compte: s1.compte, bibliotheque: b1)
+        await k.passer()
+        #expect(s.stockage["u/u1/\(doc.id).pdf"] == pdf, "noté envoyé, absent du serveur : renvoyé")
+        let n = s.listes
+        await k.passer()
+        #expect(s.listes == n, "une seule liste par lancement")
     }
 
     @Test func uneImageEnReferenceArriveDuStockage() async throws {

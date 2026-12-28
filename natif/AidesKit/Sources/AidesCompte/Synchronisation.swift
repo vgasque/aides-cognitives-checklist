@@ -97,6 +97,7 @@ public final class Synchronisation {
             etape = "réception des aides"; conf += try await tirer("cognitive_aids")
             etape = "réception des protocoles"; conf += try await tirer("protocols")
             if !conf.isEmpty { conflits += conf }
+            etape = "vérification des fichiers"; await verifierDossiers()
             var err: Error?
             for (t, nom) in [("cognitive_aids", "envoi des aides"), ("protocols", "envoi des protocoles")] {
                 etape = nom
@@ -109,8 +110,12 @@ public final class Synchronisation {
             etape = "notes"; try? await notesPerso(s.utilisateur)
             etape = "annotations"; try? await annotations(s.utilisateur)
             etape = "historique des sessions"; try? await historique(s.utilisateur)
-            etape = "fichiers"; try await fichiers(s.utilisateur)
+            // Un fichier qui ne passe pas n'empêche pas les images d'arriver : l'erreur se dit après elles.
+            var errFichiers: Error?
+            etape = "fichiers"; do { try await fichiers(s.utilisateur) } catch { errFichiers = error }
             etape = "images"; await images(s.utilisateur)
+            bibliotheque.oublierFichiersSansElement()
+            if let errFichiers { etape = "fichiers"; throw errFichiers }
             delaiReprise = 0
             derniere = .now
             etat = .ok
@@ -326,21 +331,48 @@ public final class Synchronisation {
 
     // MARK: Fichiers (`_syncAttachments`)
 
+    /// Les fichiers que le serveur a refusés (taille, type, droit) : plus renvoyés pendant ce lancement.
+    @ObservationIgnored private var refuses: Set<String> = []
+    /// Les dossiers du stockage déjà vérifiés pendant ce lancement (`_attVu`, A767).
+    @ObservationIgnored private var dossiersVus: Set<String> = []
+
+    /// `_attVu` (A767) : ce qui est noté « envoyé » se vérifie, une fois par lancement et par dossier, sur la liste du
+    /// serveur ; ce qui manque est oublié, donc renvoyé. Un échec de liste ne bloque rien (on réessaiera au lancement
+    /// suivant), et ne fait rien oublier.
+    func verifierDossiers() async {
+        for d in bibliotheque.dossiersEnvoyes.subtracting(dossiersVus).sorted() {
+            var noms = Set<String>(), ok = true
+            for off in stride(from: 0, to: 20_000, by: 1000) {
+                let corps: JSON = ["prefix": .string(d), "limit": 1000, "offset": .number(Double(off)), "sortBy": ["column": "name", "order": "asc"]]
+                guard let j = try? await compte.rest("POST", "/storage/v1/object/list/attachments", corps).json?.tableau else { ok = false; break }
+                for x in j { if let n = x["name"].chaine { noms.insert(n) } }
+                if j.count < 1000 { break }
+            }
+            guard ok else { continue }
+            dossiersVus.insert(d)
+            bibliotheque.verifierDossier(d, noms: noms)
+        }
+    }
+
     /// Documents PDF et vidéos : ce qui est ici et que le serveur n'a pas à son chemin part, dans l'espace de l'élément
     /// qui le cite et où l'on écrit (jamais par un lecteur) ; ce qui est cité et manque ici se cherche dans les espaces
     /// qui le citent, bibliothèques d'abord. Rien ne s'efface sur le serveur d'ici (première passe).
     func fichiers(_ moi: String) async throws {
         var premiere: Error?
-        for f in bibliotheque.fichiersCites {
+        for f in bibliotheque.fichiersCites where !refuses.contains(f.id) {
             let ext = Synchro.extension_(f.mime)
             let connu = bibliotheque.envoi.fichiers[f.id]
             if bibliotheque.fichierPresent(f) {
                 if let c = connu, f.espaces.contains(where: { Synchro.chemin(espace: $0, moi: moi, id: f.id, ext: ext) == c }) { continue }
-                guard let esp = f.espaces.first(where: { bibliotheque.peutModifier($0) }), let d = bibliotheque.fichier(f) else { continue }
+                // Une bibliothèque d'abord : un document cité aussi au Perso doit atteindre ses membres.
+                guard let esp = f.espaces.first(where: { $0 != nil && bibliotheque.peutModifier($0) }) ?? f.espaces.first(where: { bibliotheque.peutModifier($0) }),
+                      let d = bibliotheque.fichier(f) else { continue }
                 let chemin = Synchro.chemin(espace: esp, moi: moi, id: f.id, ext: ext)
                 do {
                     _ = try await compte.stockage("POST", chemin, corps: d, type: f.mime ?? "application/pdf")
                     bibliotheque.fichierEnvoye(f.id, chemin: chemin)
+                } catch let e as ErreurServeur where [400, 403, 413, 415].contains(e.statut ?? 0) {
+                    refuses.insert(f.id)   // trop lourd, type refusé, droit perdu : plus renvoyé de cette session
                 } catch { if premiere == nil { premiere = error } }
             } else {
                 if let t = absents[f.id], Date.now.timeIntervalSince(t) < 1800 { continue }
@@ -512,7 +544,16 @@ public final class Synchronisation {
                     if bibliotheque.imageRecue(x, d),
                        let el = bibliotheque.aide(x.element).map(Element.aide) ?? bibliotheque.protocole(x.element).map(Element.protocole),
                        let im = el.commun.images.first(where: { $0.id == x.image.id }) {
-                        bibliotheque.imageEnFichier(c, empreinte: Synchro.empreinteImage(im.donnees))   // elle n'a pas à repartir
+                        let fp = Synchro.empreinteImage(im.donnees)
+                        bibliotheque.imageEnFichier(c, empreinte: fp)   // elle n'a pas à repartir
+                        // Trouvée au Perso pour un élément de bibliothèque : elle remonte au chemin de la bibliothèque,
+                        // sans quoi ses membres ne la recevraient jamais.
+                        let propre = chemins[0]
+                        if c != propre, bibliotheque.peutModifier(x.espace) {
+                            if (try? await compte.stockage("POST", propre, corps: d, type: x.image.mime)) != nil {
+                                bibliotheque.imageEnFichier(propre, empreinte: fp)
+                            }
+                        }
                     }
                     break
                 } catch let er as ErreurServeur where [400, 404].contains(er.statut ?? 0) { continue }

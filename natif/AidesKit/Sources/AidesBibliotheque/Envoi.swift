@@ -334,6 +334,12 @@ extension Synchro {
         (espace.map { "l/" + $0 } ?? "u/" + moi) + "/" + id + "." + ext
     }
 
+    /// L'identifiant d'un chemin du stockage : le nom du fichier sans son extension.
+    public static func idDuChemin(_ c: String) -> String {
+        let nom = c.split(separator: "/").last.map(String.init) ?? c
+        return nom.split(separator: ".").first.map(String.init) ?? nom
+    }
+
     /// `attPathSpace` : la forme d'un chemin du stockage (rien d'autre ne s'écrit ni ne se lit).
     public static func cheminSur(_ p: String) -> Bool {
         p.wholeMatch(of: /[ul]\/[A-Za-z0-9_-]{1,64}\/[A-Za-z0-9_-]{1,64}\.(?:pdf|mp4|webm|mov|webp|jpg|png|gif)/) != nil

@@ -1378,6 +1378,50 @@ extension Bibliotheque {
 
     /// `imgCarte` : le fichier d'une image est confirmé au serveur, à ce chemin et avec cette empreinte (A769).
     public func imageEnFichier(_ chemin: String, empreinte: String) { envoi.imgCarte[chemin] = empreinte; enregistrerEnvoi() }
+
+    /// Les images que cite un élément, corbeille comprise, présentes ou en attente de leur fichier.
+    public var imagesCitees: Set<String> {
+        var r = Set<String>()
+        for e in aides.map(Element.aide) + protocoles.map(Element.protocole) {
+            for im in e.commun.images { r.insert(im.id) }
+            for im in e.commun.imagesEnAttente { r.insert(im.id) }
+        }
+        return r
+    }
+
+    /// Fin de `_syncImages` : un chemin que plus aucun élément ne cite est oublié — son fichier a pu être effacé
+    /// ailleurs, et une version qui le citerait de nouveau (restaurée) doit le renvoyer, pas le croire là-bas.
+    /// Même chose pour les documents et les vidéos. Rend le nombre de chemins oubliés.
+    @discardableResult
+    public func oublierFichiersSansElement() -> Int {
+        let im = imagesCitees, fi = Set(fichiersCites.map(\.id))
+        let avant = envoi.imgCarte.count + envoi.fichiers.count
+        envoi.imgCarte = envoi.imgCarte.filter { im.contains(Synchro.idDuChemin($0.key)) }
+        envoi.fichiers = envoi.fichiers.filter { fi.contains($0.key) }
+        let n = avant - envoi.imgCarte.count - envoi.fichiers.count
+        if n > 0 { enregistrerEnvoi() }
+        return n
+    }
+
+    /// `_attVu` (A767) : la liste d'un dossier du serveur, lue une fois par lancement. Ce qui est noté envoyé dans ce
+    /// dossier et n'y est pas est oublié, donc renvoyé. Rend le nombre de chemins oubliés.
+    @discardableResult
+    public func verifierDossier(_ dossier: String, noms: Set<String>) -> Int {
+        let la: (String) -> Bool = { c in !c.hasPrefix(dossier + "/") || noms.contains(String(c.dropFirst(dossier.count + 1))) }
+        let avant = envoi.imgCarte.count + envoi.fichiers.count
+        envoi.imgCarte = envoi.imgCarte.filter { la($0.key) }
+        envoi.fichiers = envoi.fichiers.filter { la($0.value) }
+        let n = avant - envoi.imgCarte.count - envoi.fichiers.count
+        if n > 0 { enregistrerEnvoi() }
+        return n
+    }
+
+    /// Les dossiers où l'appareil a noté des fichiers envoyés.
+    public var dossiersEnvoyes: Set<String> {
+        Set((Array(envoi.imgCarte.keys) + Array(envoi.fichiers.values)).compactMap { c in
+            c.lastIndex(of: "/").map { String(c[..<$0]) }
+        })
+    }
 }
 
 // MARK: - Images en attente (lot 8, A2013 : `imgHydrate`, A766)
