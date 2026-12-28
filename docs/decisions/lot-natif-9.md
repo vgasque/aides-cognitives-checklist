@@ -49,7 +49,12 @@
    adresse et le code dans le fragment (`shareJoinUrl`), le nôtre le code seul — les deux se lisent, puis on rejoint
    aussitôt ; un autre QR est dit et ignoré. Un lien d'invitation collé dans le champ y laisse son code seul. L'image
    ne quitte pas l'appareil (rien à ajouter au registre, la caméra servait déjà à la PWA, A646).
+6. **Passer la main** (« PASSATION DE LA MAIN », A302, A714) : trois temps, aucun écran ne change seul. L'hôte
+   PROPOSE (balayage d'un participant, « Passer la main » : `handoff {to}`) ; l'invité voit « Main offerte » dans la
+   tête et PREND par le menu ⋯ (« Prendre la main » : `handoff {take}`) ; l'hôte INSCRIT aussitôt, rétrogradant
+   d'abord, promouvant ensuite (`accorderMain`). Un `handoff` reçu n'accorde rien : le rôle vient toujours de la
+   lecture suivante du serveur. L'hôte écrit toujours après avoir passé la main.
 
 **Pas encore.** Le lien `#j=` ouvert par l'app (il ouvre la PWA tant que l'app n'a pas de lien universel), les alarmes des
-minuteurs chez l'invité (l'hôte sonne), la passation de la main ; le partage SANS serveur (le direct WebRTC demanderait une
+minuteurs chez l'invité (l'hôte sonne) ; le partage SANS serveur (le direct WebRTC demanderait une
 dépendance, à décider par l'auteur ; le QR optique passerait par Vision).

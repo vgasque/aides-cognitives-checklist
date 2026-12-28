@@ -54,6 +54,11 @@ public final class Relais {
     public private(set) var codePrisPar: String?
     /// L'aide de la session partagée (chez l'hôte : la sienne ; chez l'invité : celle de la fiche reçue).
     public private(set) var aideId: String?
+    /// PASSATION DE LA MAIN (trois temps, AC 61-115) : l'hôte propose, l'autre prend, le changement de rôle confirme.
+    /// Chez l'invité : la main lui est offerte (un mot dans la tête, le geste dans le menu ⋯). Chez l'hôte : à qui.
+    public private(set) var mainOfferte = false
+    public private(set) var mainProposeeA: String?
+    @ObservationIgnored private var prise: String?
 
     @ObservationIgnored public var curseur = 0
     @ObservationIgnored public private(set) var seq = 0
@@ -168,6 +173,48 @@ public final class Relais {
         arreter()
     }
 
+    // MARK: - La passation de la main (offerLead, takeLead, grantLead)
+
+    /// Un `handoff` reçu n'accorde rien à personne : il AFFICHE (un état, jamais une interruption). Le rôle vient
+    /// toujours de la lecture suivante du serveur, jamais de l'évènement — sinon chacun se l'accorderait.
+    func passation(_ fil: [Partage.EvenementFil]) {
+        for e in fil where e.genre == "handoff" && e.acteur != moi {
+            if let to = e.charge["to"].chaine {
+                if to == moi { mainOfferte = true } else if mainOfferte { mainOfferte = false }   // offerte à un autre
+            }
+            if e.charge["take"] == .bool(true), mode == .hote, let a = e.acteur { prise = a }
+        }
+    }
+    /// L'hôte PROPOSE : une offre, pas une décision ; le rôle changera quand l'autre l'aura prise.
+    @discardableResult
+    public func proposerMain(_ participant: String) -> Bool {
+        guard mode == .hote, participants.contains(where: { $0.id == participant && !$0.hote && !$0.retire }) else { return false }
+        mainProposeeA = participant
+        return emettre("handoff", ["to": .string(participant)])
+    }
+    /// L'invité PREND : le geste est sur son écran, et il ne s'accorde rien — l'hôte l'inscrit.
+    @discardableResult
+    public func prendreMain() -> Bool {
+        guard mode == .invite, mainOfferte else { return false }
+        mainOfferte = false
+        return emettre("handoff", ["take": .bool(true)])
+    }
+    /// Inscrire la passation (l'hôte seul, la RLS le veut) : rétrograder d'abord, promouvoir ensuite — une coupure entre
+    /// les deux laisse zéro conducteur (dégradé, non ambigu), jamais deux. L'hôte, lui, écrit toujours (A714).
+    @discardableResult
+    public func accorderMain(_ participant: String) async -> Bool {
+        guard mode == .hote, let partage, GardeFous.idSur(partage) else { return false }
+        func poser(_ id: String, _ r: String) async throws {
+            _ = try await compte.rest("PATCH", "/rest/v1/session_participants?share_id=eq.\(partage)&participant=eq.\(id)", ["role": .string(r)])
+        }
+        do {
+            if let soi = participants.first(where: \.hote) { try await poser(soi.id, "scribe") }
+            try await poser(participant, "lead")
+            role = "scribe"; mainProposeeA = nil; prise = nil
+            return true
+        } catch { return false }
+    }
+
     // MARK: - L'invité
 
     /// Rejoindre par le code dicté. Le rôle choisi dans la liste fermée est le seul texte qui voyage.
@@ -205,6 +252,7 @@ public final class Relais {
 
     public func arreter() {
         mode = .off; statut = "off"; partage = nil; secret = nil; code = nil; pli = nil; fiche = nil; participants = []; aideId = nil; base = nil
+        mainOfferte = false; mainProposeeA = nil; prise = nil
         file = []; ids = []; curseur = 0
     }
 
@@ -293,12 +341,15 @@ public final class Relais {
                 ids += ev.map { "\($0.0):\($0.1)" }
                 let fil = ev.map(\.2).filter { $0.genre != "sig" }
                 if mode == .invite { pli = Partage.plier(fil, base: pli ?? PliPartage()) }
+                passation(fil)
                 surEvenements(fil)
                 recus = fil
             }
             // Avancer jusqu'à la borne haute du serveur, sauf lot tronqué : sinon le curseur reste sur un TROU (les
             // numéros sont alloués à tout le lot poussé, seuls les gestes autorisés sont insérés).
             if ev.count < 500 { curseur = Swift.max(curseur, seq) }
+            // L'inscription est automatique : l'hôte a consenti en proposant (un quatrième temps serait de trop).
+            if let who = prise { prise = nil; _ = await accorderMain(who) }
             let ajour = curseur >= seq
             if ajour && appliques != nEvenements { diverger("compte") }
             else if ajour, let st = p["stream"].chaine {

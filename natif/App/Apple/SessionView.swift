@@ -302,6 +302,10 @@ struct SessionView: View {
                 Button(partage.relais.aideId == aide.id ? "Partage en cours…" : "Partager la session…",
                        systemImage: "person.2.wave.2") { partager = true }
             }
+            // La passation : l'offre se dit dans la tête (« Main offerte »), le geste vit ici (doctrine du menu ⋯).
+            if invite && partage.relais.mainOfferte {
+                Button("Prendre la main", systemImage: "hand.raised") { partage.relais.prendreMain() }
+            }
             Divider()
             if invite {
                 Button("Quitter le partage", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {

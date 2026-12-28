@@ -37,7 +37,10 @@ final class FauxRelais: Transport, @unchecked Sendable {
         if r.methode == "PATCH" {
             if r.chemin.contains("shared_sessions") { statut = c["status"].chaine ?? statut }
             if r.chemin.contains("session_participants"), let p = r.chemin.components(separatedBy: "participant=eq.").last,
-               let i = parts.firstIndex(where: { $0.id == p }) { parts[i].retire = true }
+               let i = parts.firstIndex(where: { $0.id == p }) {
+                if let r = c["role"].chaine { parts[i].role = r }
+                if c["revoked_at"].chaine != nil { parts[i].retire = true }
+            }
             return rep([])
         }
         switch r.chemin.replacingOccurrences(of: "/rest/v1/rpc/", with: "") {
@@ -228,5 +231,40 @@ final class FauxRelais: Transport, @unchecked Sendable {
         #expect(hote.mode == .off && srv.statut == "ended")
         await invite.tour(bi)
         #expect(invite.statut == "ended")
+    }
+
+    @Test func laMainSePasseEnTroisTemps() async throws {
+        let srv = FauxRelais()
+        let bh = Bibliotheque(dossier: dossierNeuf()), bi = Bibliotheque(dossier: dossierNeuf())
+        let acr = try #require(bh.aides.first { $0.commun.code == "ACR" })
+        _ = bh.demarrer(acr)
+        let hote = Relais(compte: Compte(transport: srv, coffre: CoffreMemoire()))
+        let invite = Relais(compte: Compte(transport: srv, coffre: CoffreMemoire()))
+        try await hote.heberger(session: bh.session(pour: acr)!, aide: acr.json)
+        try await invite.rejoindre(code: hote.code!, role: "IDE")
+        let recue = Migration.aide(try #require(invite.fiche))
+        bi.enregistrer(recue); _ = bi.demarrer(recue)
+        await hote.tour(bh); await invite.tour(bi)
+        #expect(invite.role == "scribe" && !invite.prendreMain(), "rien à prendre tant que rien n'est offert")
+        #expect(!invite.peutEcrire("uncheck"))
+
+        // 1. L'hôte propose : rien ne change de rôle, l'invité voit l'offre.
+        let pid = try #require(invite.moi)
+        #expect(hote.proposerMain(pid) && hote.mainProposeeA == pid)
+        await hote.tour(bh); await invite.tour(bi)
+        #expect(invite.mainOfferte && invite.role == "scribe")
+
+        // 2. L'invité prend : il ne s'accorde rien.
+        #expect(invite.prendreMain() && !invite.mainOfferte)
+        await invite.tour(bi)
+        #expect(invite.role == "scribe")
+
+        // 3. L'hôte inscrit (rétrograde d'abord, promeut ensuite) ; le rôle vient de la lecture suivante.
+        await hote.tour(bh)
+        #expect(hote.role == "scribe" && hote.mainProposeeA == nil)
+        #expect(srv.parts.first { $0.hote }?.role == "scribe" && srv.parts.first { $0.id == pid }?.role == "lead")
+        await invite.tour(bi)
+        #expect(invite.role == "lead" && invite.peutEcrire("uncheck"))
+        #expect(hote.peutEcrire("uncheck"), "l'hôte écrit toujours, même après avoir passé la main (A714)")
     }
 }

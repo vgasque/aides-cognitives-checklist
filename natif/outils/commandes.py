@@ -13,6 +13,8 @@ EXEMPTS = {
     'Se connecter': "après un code reçu par e-mail : un vrai compte ; la connexion est essayée par le noyau (CompteTests)",
     'Changer d’adresse': "après l'envoi d'un code, qui part vers un vrai serveur ; l'essai n'envoie rien",
     'Synchroniser maintenant': "compte connecté seulement ; la synchro est essayée par le noyau, deux appareils (SynchroTests)",
+    'Passer la main': "hôte d'une session partagée avec un invité réel ; essayé par RelaisTests.laMainSePasseEnTroisTemps",
+    'Prendre la main': "invité d'une session partagée à qui l'hôte a offert la main ; les trois temps sont essayés par RelaisTests.laMainSePasseEnTroisTemps",
     'Lire le QR de son écran': "caméra d'un iPhone réel seulement (VisionKit n'existe pas dans le simulateur) ; le code lu est essayé par PartageTests.codeDuLien",
     'Pour la bibliothèque': "document d'une bibliothèque partagée, compte connecté seulement ; la portée et ses droits sont essayés par le noyau (AnnotationsTests, SynchroTests)",
     'Pour moi': "même condition que « Pour la bibliothèque »",

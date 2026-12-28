@@ -99,7 +99,10 @@ struct EtatPartage: View {
     private func etat(_ r: Relais) -> (String, Color) {
         if r.statut != "active" { return (r.statut == "revoked" ? "Accès retiré" : "Partage terminé", Color.Contrat.ink2) }
         if r.perime { return ("Connexion perdue", Color.Contrat.warn) }
-        if r.mode == .invite { return ("En direct", Color.Contrat.ok) }
+        if r.mode == .invite {
+            if r.mainOfferte { return ("Main offerte", Color.Contrat.act) }
+            return (r.role == "lead" ? "En direct · vous conduisez" : "En direct", Color.Contrat.ok)
+        }
         let n = r.participants.filter { !$0.hote && !$0.retire && !$0.detache }.count
         return (n > 0 ? "Partagé · \(n)" : "Partagé", Color.Contrat.ok)
     }
@@ -205,11 +208,17 @@ struct PartageFeuille: View {
                 HStack {
                     Text(p.libelle)
                     Spacer()
-                    Text(p.retire ? "retiré" : p.detache ? "parti" : "suit la session").foregroundStyle(Color.Contrat.ink2)
+                    Text(p.retire ? "retiré" : p.detache ? "parti" : p.role == "lead" ? "conduit"
+                         : partage.relais.mainProposeeA == p.id ? "main proposée" : "suit la session")
+                        .foregroundStyle(Color.Contrat.ink2)
                 }
                 .swipeActions {
                     if !p.retire && !p.detache {
                         Button("Retirer l’accès", role: .destructive) { Task { await partage.relais.retirer(p.id) } }
+                        // Proposer, jamais décider : le rôle change quand l'autre a pris la main (trois temps).
+                        if p.role != "lead" && partage.relais.mainProposeeA != p.id {
+                            Button("Passer la main") { partage.relais.proposerMain(p.id) }.tint(Color.Contrat.act)
+                        }
                     }
                 }
             }
