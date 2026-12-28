@@ -7,6 +7,8 @@ import Foundation
 public enum Images {
     /// `MAX_IMG_TOTAL` : 10 Mo d'images enregistrées par aide (A759 ; un protocole en porte 20, A1091).
     public static let maxAide = 10 * 1024 * 1024
+    /// `MAX_IMG_PROTO` (A1091) : un protocole porte 20 Mo d'images, l'aide garde 10.
+    public static let maxProtocole = 20 * 1024 * 1024
     /// `MAX_IMG_PER_ENTITY`.
     public static let maxNombre = Migration.imagesMax
     /// `downscale` : plus grand côté et qualité JPEG d'une image ajoutée.
@@ -39,6 +41,11 @@ public enum Images {
         for im in a.commun.images { copies[im.donnees, default: 0] += 1 }
         for b in a.blocs { if let d = b.image { copies[d, default: 0] += 1 } }
         return copies.reduce(0) { $0 + poids($1.key) * $1.value } + a.commun.imagesEnAttente.reduce(0) { $0 + $1.taille }
+    }
+
+    /// Le poids des images d'un protocole, plus ce qui n'est pas encore arrivé.
+    public static func poids(_ p: Protocole) -> Int {
+        p.commun.images.reduce(0) { $0 + poids($1.donnees) } + p.commun.imagesEnAttente.reduce(0) { $0 + $1.taille }
     }
 
     /// `imgJauge` : sous 80 % le poids seul ; de 80 à 100 % ambre ; au-delà, plein (aucun ajout).
@@ -202,4 +209,17 @@ extension Aide {
         afficher(id, dans: nil)
         commun.images.removeAll { $0.id == im.id }
     }
+}
+
+extension Protocole {
+    /// Ajouter une image au protocole ; son texte la cite par `![légende](img:id)`. nil : nombre ou poids dépassé.
+    @discardableResult
+    public mutating func ajouterImage(_ dataURL: String, l: Int, h: Int, legende: String = "") -> String? {
+        guard commun.images.count < Images.maxNombre, Images.poids(self) + Images.poids(dataURL) <= Images.maxProtocole else { return nil }
+        let id = Identifiant.nouveau("i")
+        commun.images.append(ImageJointe(id: id, donnees: dataURL, l: l, h: h, legende: String(legende.prefix(300)), echelle: 100))
+        return id
+    }
+    /// Les images que le texte ne cite plus (`miUses`) : proposées au retrait, jamais retirées d'office.
+    public var imagesNonCitees: [ImageJointe] { commun.images.filter { !texte.contains("(img:\($0.id))") } }
 }

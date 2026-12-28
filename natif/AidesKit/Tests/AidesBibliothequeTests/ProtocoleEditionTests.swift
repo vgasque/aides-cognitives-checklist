@@ -1,0 +1,49 @@
+import Foundation
+import Testing
+import AidesModele
+@testable import AidesBibliotheque
+
+/// L'éditeur de protocole écrit dans la bibliothèque (lot natif 6).
+@Suite("Éditer un protocole") @MainActor
+struct ProtocoleEditionTests {
+    static func bib() -> Bibliotheque {
+        Bibliotheque(dossier: FileManager.default.temporaryDirectory.appendingPathComponent("proto-" + UUID().uuidString))
+    }
+
+    @Test func creerEnregistrerSupprimer() {
+        let b = Self.bib()
+        var p = Protocole.vierge()
+        #expect(p.titre.isEmpty && p.texte.isEmpty && p.id.hasPrefix("p"))
+        p.commun.titre = "Hyperkaliémie"
+        p.texte = "# Conduite\n- ECG"
+        b.enregistrer(p)
+        #expect(b.protocole(p.id)?.texte == "# Conduite\n- ECG")
+        p.texte += "\n- Calcium"
+        b.enregistrer(p)
+        #expect(b.protocoles.filter { $0.id == p.id }.count == 1)
+        #expect(b.protocole(p.id)?.texte.hasSuffix("Calcium") == true)
+        b.supprimer([p.id])
+        #expect(b.corbeille.contains { $0.id == p.id })
+    }
+
+    @Test func lePlafondDuTexteTient() {
+        let b = Self.bib()
+        var p = Protocole.vierge()
+        p.commun.titre = "Long"
+        p.texte = String(repeating: "a", count: MiniMarkdown.maxCaracteres + 10)
+        b.enregistrer(p)
+        #expect(b.protocole(p.id)?.texte.utf16.count == MiniMarkdown.maxCaracteres)
+    }
+
+    @Test func joindreUnPdfEtUneVideo() {
+        let b = Self.bib()
+        if case .failure(let e) = b.joindreDocument(Data("pas un pdf".utf8), nom: "x.pdf", deja: 0) { #expect(e == .illisible) } else { Issue.record("refus attendu") }
+        let pdf = Data("%PDF-1.4\n%%EOF".utf8)
+        guard case .success(let d) = b.joindreDocument(pdf, nom: "guide/officiel.pdf", deja: 0) else { Issue.record("PDF refusé"); return }
+        #expect(b.document(d.id) == pdf && !d.nom.contains("/"))
+        if case .failure(let e) = b.joindreDocument(pdf, nom: "y.pdf", deja: Bibliotheque.maxDocuments) { #expect(e == .tropNombreux) } else { Issue.record("plafond attendu") }
+        var mp4 = Data([0, 0, 0, 0x18]); mp4.append(Data("ftypisom".utf8)); mp4.append(Data(repeating: 0, count: 20))
+        guard case .success(let v) = b.joindreVideo(mp4, nom: "", deja: 0) else { Issue.record("vidéo refusée"); return }
+        #expect(v.mime == "video/mp4" && v.nom == "video.mp4" && b.videoPresente(v.id))
+    }
+}

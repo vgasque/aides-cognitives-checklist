@@ -196,6 +196,9 @@ public struct Video: Sendable, Hashable, Identifiable {
     public var h: Int?
     public var vignette: String?         // `poster`
     public var duree: Int?               // `dur`
+    public init(id: String, nom: String, taille: Int, mime: String, echelle: Int? = nil, l: Int? = nil, h: Int? = nil, vignette: String? = nil, duree: Int? = nil) {
+        self.id = id; self.nom = nom; self.taille = taille; self.mime = mime; self.echelle = echelle; self.l = l; self.h = h; self.vignette = vignette; self.duree = duree
+    }
 }
 
 public struct ProtocoleSource: Sendable, Hashable {

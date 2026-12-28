@@ -17,6 +17,11 @@ EXEMPTS = {
     'Retirer': "balayage ; le même geste est essayé par le menu",
     "Retirer de l'accueil": "l'inverse de « Garder en tête », essayé",
     'Compresser': "n'apparaît qu'au-delà de 10 Mo d'images ; le plan est essayé par le noyau (CompressionTests)",
+    'Image…': "ouvre la photothèque du système, hors de l'app ; l'ajout est essayé par le noyau (ProtocoleEditionTests)",
+    'Image d’un fichier…': "ouvre le panneau de fichiers du système, hors de l'app",
+    'Vidéo…': "ouvre le panneau de fichiers du système ; la vidéo jointe est essayée par le noyau (ProtocoleEditionTests)",
+    'Joindre un PDF…': "ouvre le panneau de fichiers du système ; le PDF joint est essayé par le noyau (ProtocoleEditionTests)",
+    'Lien vers un document': "sous-menu des documents joints ; sans document, sa seule entrée est « Joindre un PDF… »",
 }
 
 

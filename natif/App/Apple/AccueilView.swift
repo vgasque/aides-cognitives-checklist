@@ -244,8 +244,11 @@ struct TuileElement: View {
 /// encadrés, tableaux, images, vidéos, liens vers ses documents ; le sommaire dans la barre quand il a des titres.
 struct ProtocoleView: View {
     let protocole: Protocole
+    @Environment(\.dismiss) private var fermer
     @State private var nouvelleTache: ElementSuivi?
     @State private var exporter = false
+    @State private var aEditer: ProtocoleAEditer?
+    @State private var aSupprimer = false
     var body: some View {
         let som = TexteRedigeVue.sommaire(protocole.texte)
         ScrollViewReader { defile in
@@ -285,12 +288,19 @@ struct ProtocoleView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu("Plus", systemImage: "ellipsis") {
+                    // « Modifier » en tête (A1001, A1120) ; la suppression va à la corbeille (A1170).
+                    Button("Modifier", systemImage: "pencil") { aEditer = ProtocoleAEditer(protocole: protocole, neuf: false) }
                     Button("Ajouter une tâche…", systemImage: "checklist") { nouvelleTache = ElementSuivi(ent: protocole.id, corps: "") }
                     Button("Exporter…", systemImage: "square.and.arrow.up") { exporter = true }
+                    Divider()
+                    Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
                 }
             }
         }
         .sheet(item: $nouvelleTache) { t in FeuilleTache(tache: t, neuve: true) }
         .modifier(ExportAides(ids: [protocole.id], base: Echange.nomDeFichier(protocole.titre), presente: $exporter))
+        .modifier(PresenterEditeurProtocole(cible: $aEditer))
+        .modifier(ConfirmationSuppression(ids: [protocole.id], presente: $aSupprimer, apres: { fermer() }))
+        .onChange(of: protocole.commun.supprimeLe) { _, v in if v != nil { fermer() } }
     }
 }

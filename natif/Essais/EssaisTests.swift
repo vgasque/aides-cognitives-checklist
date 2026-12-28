@@ -783,13 +783,95 @@ final class EssaisTests: XCTestCase {
         let annuler = app.buttons.matching(NSPredicate(format: "label IN %@", ["Annuler", "Cancel"])).firstMatch
         if annuler.waitForExistence(timeout: 6) { annuler.tap() }
 
-        // L'aide importée repart ; le protocole reste (l'app native ne supprime pas encore un protocole, lot 6).
+        // L'aide et le protocole importés repartent (à la corbeille).
         try lancer()
         try aller("Bibliothèque")
         try toucher(aide)
         try toucher("Plus d'actions")
         try entree("Supprimer…")
         try toucher("Supprimer", exact: true)
+        try aller("Bibliothèque")
+        try toucher(proto)
+        try toucher("Plus", exact: true)
+        try entree("Supprimer…")
+        try toucher("Supprimer", exact: true)
+        try constater("le protocole quitte la bibliothèque") { !self.present(proto) }
+    }
+
+    // MARK: - Éditeur de protocole
+
+    private func texteDuProtocole() -> String {
+        app.textViews.matching(NSPredicate(format: "label == %@", "Texte du protocole, en Markdown")).firstMatch.value as? String ?? ""
+    }
+
+    /// Créer un protocole (A2010) : le nom, le texte, chaque geste de la barre (titre, liste, encadré, filet, tableau, lien),
+    /// la relecture et « Tout corriger », l'aperçu ; puis le rouvrir par « Modifier » et le supprimer.
+    func testCreerUnProtocole() throws {
+        let nom = "Essai protocole \(Int(Date.now.timeIntervalSince1970) % 100_000)"
+        try lancer()
+        try toucher("Créer une aide")
+        try entree("Protocole")
+        try ecrire("Nom du protocole", nom)
+        try ecrire("Texte du protocole, en Markdown", "**Un**\n\n**Deux**\n\nAdré .5 mg puis 5,0 mg\n\nDernière")
+        try constater("le texte est écrit") { self.texteDuProtocole().hasSuffix("Dernière") }
+
+        for (choix, attendu) in [("Grand titre  #", "# Dernière"), ("Titre  ##", "## Dernière"), ("Sous-titre  ###", "### Dernière"), ("Texte", "\nDernière")] {
+            try toucher("Titre", exact: true)
+            try entree(choix)
+            try constater("« \(choix) » pose « \(attendu) »") { self.texteDuProtocole().hasSuffix(attendu) }
+        }
+        try toucher("Liste", exact: true)
+        try entree("Citation")
+        try constater("la ligne devient une citation") { self.texteDuProtocole().hasSuffix("> Dernière") }
+        try toucher("Encadré", exact: true)
+        try entree("Alerte")
+        try constater("la citation devient un encadré « Alerte »") { self.texteDuProtocole().contains("> [!CAUTION]\n> Dernière") }
+
+        try toucher("Insérer", exact: true)
+        try entree("Filet")
+        try constater("le filet est posé") { self.texteDuProtocole().contains("---") }
+        try toucher("Insérer", exact: true)
+        try entree("Tableau…")
+        try constater("la fenêtre du tableau s'ouvre") { self.present("Nouveau tableau") }
+        try toucher("＋ Rangée")
+        try toucher("＋ Colonne")
+        try basculer("Ligne d’en-tête")
+        try basculer("Colonne d’en-tête")
+        try toucher("Poser", exact: true)
+        try constater("le tableau est écrit") { self.texteDuProtocole().contains("| --") || self.texteDuProtocole().contains("|----") }
+        try toucher("Insérer", exact: true)
+        try entree("Mettre en grille…")
+        try constater("sans deux images, la grille le dit") { self.present("au moins deux images") && self.present("Mettre en grille") }
+        try toucher("Annuler", exact: true)
+        try toucher("Insérer", exact: true)
+        try entree("Lien web…")
+        try ecrire("Adresse", "exemple.org")
+        try toucher("Lier", exact: true)
+        try constater("le lien est écrit") { self.texteDuProtocole().contains("(https://exemple.org)") }
+
+        // La relecture : deux lignes en gras seules, deux écritures de dose.
+        try toucher("remarques")
+        try toucher("Tout convertir en titres (")
+        try constater("les lignes en gras deviennent des titres") { self.texteDuProtocole().contains("## Un") && self.texteDuProtocole().contains("## Deux") }
+        try toucher("Tout corriger l’écriture des doses (")
+        try constater("les doses sont réécrites") { self.texteDuProtocole().contains("0,5 mg") && self.texteDuProtocole().contains("5 mg") }
+        try toucher("Terminé", exact: true)
+
+        if !grandEcran { try toucher("Aperçu", exact: true) }
+        try constater("l'aperçu rend le texte") { self.present("Dernière") }
+        try toucher("Terminé", exact: true)
+
+        try aller("Bibliothèque")
+        try toucher(nom)
+        try constater("le protocole s'ouvre, son texte rendu") { self.present("Dernière") }
+        try toucher("Plus", exact: true)
+        try entree("Modifier")
+        try constater("l'éditeur rouvre le protocole") { self.texteDuProtocole().contains("Dernière") }
+        try toucher("Terminé", exact: true)
+        try toucher("Plus", exact: true)
+        try entree("Supprimer…")
+        try toucher("Supprimer", exact: true)
+        try constater("le protocole quitte la bibliothèque") { !self.present(nom) }
     }
 
     // MARK: - Éditeur d'aide

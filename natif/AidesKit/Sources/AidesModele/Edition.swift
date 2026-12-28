@@ -697,3 +697,14 @@ extension Aide {
         return y
     }
 }
+
+extension Protocole {
+    /// `blankProtocol` : un protocole neuf, sans titre ni texte, passé par la migration (règle 5).
+    public static func vierge(id: String = Identifiant.nouveau("p"), maintenant: Double = Date.now.timeIntervalSince1970 * 1000) -> Protocole {
+        Migration.protocole([
+            "id": .string(id), "title": "", "code": "", "category": "", "validatedAt": "", "reviewEvery": 24, "body": "",
+            "images": [], "docs": [], "videos": [], "links": [], "sources": [], "order": .number(maintenant), "status": "",
+            "updatedAt": .number(maintenant), "deletedAt": nil
+        ])
+    }
+}

@@ -332,6 +332,43 @@ public final class Bibliotheque {
         enregistrerAides()
     }
 
+    /// Écrire un protocole publié par son éditeur : il repasse par la migration (règle 5), remplace celui du même
+    /// identifiant ou s'ajoute.
+    public func enregistrer(_ protocole: Protocole) {
+        var p = Migration.protocole(protocole.json)
+        p.commun.modifieLe = Self.maintenant
+        if let i = protocoles.firstIndex(where: { $0.id == p.id }) { protocoles[i] = p } else { protocoles.append(p) }
+        enregistrerProtocoles()
+    }
+
+    /// Les plafonds d'un protocole (`MAX_ATT_PER_ENTITY`, `MAX_VID_PER_ENTITY`).
+    public static let maxDocuments = 10, maxVideos = 20
+
+    public enum RefusFichier: Error, Equatable { case illisible, tropLourd, tropNombreux }
+
+    /// Joindre un PDF : reconnu à ses octets, 15 Mo au plus, gardé sur l'appareil. Rend sa fiche, que l'éditeur ajoute.
+    public func joindreDocument(_ d: Data, nom: String, deja: Int) -> Result<Document, RefusFichier> {
+        guard Self.estPDF(d) else { return .failure(.illisible) }
+        guard d.count <= Self.maxPDF else { return .failure(.tropLourd) }
+        guard deja < Self.maxDocuments else { return .failure(.tropNombreux) }
+        let id = Identifiant.nouveau("a")
+        guard ecrireDocument(id, d) else { return .failure(.illisible) }
+        let n = GardeFous.nomDeFichier(.string(nom))
+        return .success(Document(id: id, nom: n.isEmpty ? "document.pdf" : n, taille: d.count))
+    }
+
+    /// Joindre une vidéo (MP4, MOV, WebM, A757) : reconnue à ses octets, 30 Mo au plus.
+    public func joindreVideo(_ d: Data, nom: String, deja: Int, largeur: Int? = nil, hauteur: Int? = nil) -> Result<Video, RefusFichier> {
+        guard let mime = Echange.natureVideo(d) else { return .failure(.illisible) }
+        guard d.count <= Self.maxVideo else { return .failure(.tropLourd) }
+        guard deja < Self.maxVideos else { return .failure(.tropNombreux) }
+        let id = Identifiant.nouveau("v")
+        guard ecrireVideo(id, d) else { return .failure(.illisible) }
+        let ext = ["video/webm": "webm", "video/quicktime": "mov"][mime] ?? "mp4"
+        let n = GardeFous.nomDeFichier(.string(nom))
+        return .success(Video(id: id, nom: n.isEmpty ? "video." + ext : n, taille: d.count, mime: mime, echelle: nil, l: largeur, h: hauteur, vignette: nil, duree: nil))
+    }
+
     /// Une version précédente (A661, A1004) : l'état d'une aide gardé sur cet appareil, avec son origine.
     public struct Version: Sendable, Hashable, Identifiable {
         public enum Origine: String, Sendable { case edition = "edit", synchro = "sync", restauration = "rest" }

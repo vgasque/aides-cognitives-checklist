@@ -63,6 +63,7 @@
 		D668F0ABCE2829A957B71A51 /* EditeurImages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 117CCB7AFE02F35B005B0D90 /* EditeurImages.swift */; };
 		D7BD0C1ED150C6A078A8ED76 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E744AD3C09A23BC5C32A9337 /* Assets.xcassets */; };
 		DB497329F5C0B307E212BF98 /* Son.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F4A4B5492824BD003BCD68C /* Son.swift */; };
+		E49BA60ADA71DDD4F1D57A3D /* EditeurProtocoleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86211306AF8B9D96007C6414 /* EditeurProtocoleView.swift */; };
 		E698486AEDC35DC2AF89E78A /* Manrope-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6FFFC8F66C4E6E8F39B998CF /* Manrope-Bold.ttf */; };
 		E96A4E0956889B18FFF7841F /* Son.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F4A4B5492824BD003BCD68C /* Son.swift */; };
 		EAE7D7FE7A639EAF6D832217 /* Registre.swift in Sources */ = {isa = PBXBuildFile; fileRef = 418A266B9D80C5CA8BCDE728 /* Registre.swift */; };
@@ -158,6 +159,7 @@
 		669EF0D1BF18496FB1FEB16C /* AidesEssais.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AidesEssais.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		6EF03C8A914C7E3464882F21 /* Manrope-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Manrope-SemiBold.ttf"; sourceTree = "<group>"; };
 		6FFFC8F66C4E6E8F39B998CF /* Manrope-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Manrope-Bold.ttf"; sourceTree = "<group>"; };
+		86211306AF8B9D96007C6414 /* EditeurProtocoleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditeurProtocoleView.swift; sourceTree = "<group>"; };
 		8A9232B442333950694EFE80 /* ActiviteSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiviteSession.swift; sourceTree = "<group>"; };
 		8F6307BD94E358DC1D071124 /* EssaisTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EssaisTests.swift; sourceTree = "<group>"; };
 		9096745E9BE47E9840CC535B /* ConduiteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConduiteView.swift; sourceTree = "<group>"; };
@@ -345,6 +347,7 @@
 				E9EF5CE0B78F04DA79F5D6F0 /* EditeurAideView.swift */,
 				2F99FC961F8F70B9C7747665 /* EditeurBloc.swift */,
 				117CCB7AFE02F35B005B0D90 /* EditeurImages.swift */,
+				86211306AF8B9D96007C6414 /* EditeurProtocoleView.swift */,
 				E0DA3788C5F7369F5B2BCF44 /* EditeurSections.swift */,
 				C2883E8040BC9A1414C83E68 /* EssaiAide.swift */,
 				11B7AC7DAEC3ED3AAF48DB88 /* Horloge.swift */,
@@ -615,6 +618,7 @@
 				813747B60FA682F756CB9EE6 /* EditeurAideView.swift in Sources */,
 				73E72AC8843AF8EA26FAA8E4 /* EditeurBloc.swift in Sources */,
 				D668F0ABCE2829A957B71A51 /* EditeurImages.swift in Sources */,
+				E49BA60ADA71DDD4F1D57A3D /* EditeurProtocoleView.swift in Sources */,
 				7D264A860E104AA886306F3C /* EditeurSections.swift in Sources */,
 				43C9DFDD7B32BB7F38243E48 /* EssaiAide.swift in Sources */,
 				7529A0114635277E00C592D8 /* Horloge.swift in Sources */,

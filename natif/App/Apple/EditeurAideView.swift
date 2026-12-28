@@ -355,14 +355,17 @@ struct PresenterEditeur: ViewModifier {
     }
 }
 
-/// « ＋ Créer » (`pg-top`, A1124) : une aide, ou « Importer un fichier… » (A1012, A2007) ; le protocole vient avec son lot.
+/// « ＋ Créer » (`pg-top`, A1124) : une aide, un protocole (A2010), ou « Importer un fichier… » (A1012, A2007).
 struct BoutonCreer: View {
     let creer: () -> Void
     @Environment(\.dynamicTypeSize) private var tailleTexte
+    var categorie: String? = nil
     @State private var importer = false
+    @State private var protocole: ProtocoleAEditer?
     var body: some View {
         Menu {
             Button("Aide cognitive", systemImage: "list.bullet.rectangle", action: creer)
+            Button("Protocole", systemImage: "doc.text") { protocole = .neuf(categorie: categorie) }
             Divider()
             Button("Importer un fichier…", systemImage: "square.and.arrow.down") { importer = true }
         } label: {
@@ -378,6 +381,7 @@ struct BoutonCreer: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Créer une aide")
         .modifier(PorteImport(presente: $importer))
+        .modifier(PresenterEditeurProtocole(cible: $protocole))
     }
 }
 

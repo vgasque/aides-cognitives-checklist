@@ -16,7 +16,7 @@ struct TexteRedigeVue: View {
     let texte: String
     var images: [ImageJointe] = []
     var videos: [Video] = []
-    var documents: [Document] = []
+    var documents: [AidesModele.Document] = []
     @State private var coches: [Int: Bool] = [:]
     @State private var agrandie: Agrandie?
     @State private var ouvert: DocOuvert?
