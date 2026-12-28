@@ -1,6 +1,6 @@
-# Lot natif 4 — l'éditeur d'aide (A1539)
+# Lot natif 4 — l'éditeur d'aide (A1544)
 
-## A1539 — L'éditeur d'aide de l'app native : sommaire, sections, séance d'édition
+## A1544 — L'éditeur d'aide de l'app native : sommaire, sections, séance d'édition
 
 **Ce qui est décidé.**
 
@@ -41,7 +41,7 @@
 **Pas encore dans ce lot** (dits, pas cachés) : les images et documents d'une aide, l'effacement au début d'une étape qui recolle la précédente (le champ de texte d'iOS ne
 signale pas Effacer sur un champ vide), « Régler comme… », la relecture (remarques) et « Essayer ».
 
-## A1541 — « Comparer » lit aussi la structure ; les jalons de boucle dans l'éditeur
+## A1545 — « Comparer » lit aussi la structure ; les jalons de boucle dans l'éditeur
 
 Les jalons de boucle s'écrivent dans la page d'un bloc (`EditeurBloc`, section « Jalons de boucle ») : ce qui compte
 (passages du bloc ou un compteur), le seuil, la phrase, le renvoi vers une complication ; trois au plus
@@ -49,11 +49,11 @@ Les jalons de boucle s'écrivent dans la page d'un bloc (`EditeurBloc`, section 
 passage — « Si à partir du 2ᵉ passage » ne se dit pas — et rend le Markdown de la phrase.
 
 « Comparer » une version (`Aide.comparer(avec:)`, port de `diffFicheLines`) ne lisait que les textes, comme la PWA
-avant A1540 : un jalon changé, une suite, une réponse ou une complication redirigées donnaient « Aucune différence de
+avant A1542 : un jalon changé, une suite, une réponse ou une complication redirigées donnaient « Aucune différence de
 contenu » juste avant de restaurer. `aplatie()` ajoute désormais la structure en lignes : départ, suite et réponse →
 bloc, minuteur d'entrée, jalons, réglages d'une étape (★, ×2, lance, compte, revient), complications → bloc. Quand
 aucune ligne ne diffère mais que l'ordre ou un autre réglage change, `reste` le dit (« Le contenu est le même, dans un
-autre ordre. » / « … d'autres réglages diffèrent. »), au lieu de « Aucune différence ». Même règle que la PWA (A1540).
+autre ordre. » / « … d'autres réglages diffèrent. »), au lieu de « Aucune différence ». Même règle que la PWA (A1542).
 
 **Correctif de sûreté (même lot, mode crise)** : « Reprendre » après une complication créait un passage neuf
 (`entrer`) — les coches du bloc interrompu disparaissaient (« passage 2 », 1/16 → 0/16) et l'ancien passage restait

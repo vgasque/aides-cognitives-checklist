@@ -637,7 +637,7 @@ extension Aide {
                 for it in self.items(du: b) { add("Bloc « \(t) »", Etape.texte(it)) }
             }
         }
-        // LA STRUCTURE AUSSI (A1541, comme A1540 pour la PWA) : une suite, une réponse, un jalon, une complication
+        // LA STRUCTURE AUSSI (A1545, comme A1542 pour la PWA) : une suite, une réponse, un jalon, une complication
         // redirigés donnaient « Aucune différence de contenu » juste avant de restaurer.
         func nom(_ id: String?) -> String {
             guard let id, let b = blocs.first(where: { $0.id == id }) else { return "—" }
@@ -676,7 +676,7 @@ extension Aide {
     }
 
     /// `diffFicheLines` : ce que RESTAURER `ancienne` changerait par rapport à `self` — rétablirait / supprimerait.
-    /// `reste` : quand aucune ligne ne diffère mais que l'ordre ou un autre réglage change, la phrase qui le dit (A1541),
+    /// `reste` : quand aucune ligne ne diffère mais que l'ordre ou un autre réglage change, la phrase qui le dit (A1545),
     /// au lieu de « Aucune différence ».
     public func comparer(avec ancienne: Aide) -> (retablirait: [String], supprimerait: [String], reste: String?) {
         let a = aplatie(), b = ancienne.aplatie()

@@ -40,7 +40,7 @@ struct ComparerVersionTests {
         #expect(actuelle.comparer(avec: actuelle).retablirait.isEmpty)
     }
 
-    /// A1541 : la structure compte — un jalon, une réponse, une suite redirigés ne sont plus « aucune différence ».
+    /// A1545 : la structure compte — un jalon, une réponse, une suite redirigés ne sont plus « aucune différence ».
     @Test func laStructureCompte() {
         var ancienne = Aide.vierge()
         let b1 = ancienne.ajouterBloc(titre: "Début")

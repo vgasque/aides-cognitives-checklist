@@ -2,7 +2,7 @@ import SwiftUI
 import AidesModele
 import AidesBibliotheque
 
-// L'ÉDITEUR D'AIDE (lot natif 4, A1539) — au dessin de la PWA du téléphone (A997) : un SOMMAIRE de rangées qui disent
+// L'ÉDITEUR D'AIDE (lot natif 4, A1544) — au dessin de la PWA du téléphone (A997) : un SOMMAIRE de rangées qui disent
 // leur section en mots (`edSomResume`), puis une page par section. Le même sur iPad et Mac : la page longue du bureau de
 // la PWA n'a pas d'équivalent natif plus clair qu'une pile de pages (choix noté dans `lot-natif-4.md`).
 //
