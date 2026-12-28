@@ -558,6 +558,8 @@ final class EssaisTests: XCTestCase {
         // La session laissée par l'essai d'avant se termine d'abord : son bandeau d'alarme arrivait au milieu d'un
         // toucher, poussait la liste, et le toucher tombait à côté de la collection (28/12/2026).
         try ouvrirHorsSession(Aide.acr)
+        // Relancée : l'onglet Accueil garderait la page de l'aide, et l'essai finit sur la liste de l'accueil.
+        try lancer()
         try aller("Bibliothèque")
         try toucher("Collections")
         try toucher("Nouvelle collection")
