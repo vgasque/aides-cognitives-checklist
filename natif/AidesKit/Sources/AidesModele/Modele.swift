@@ -138,6 +138,9 @@ public struct Minuteur: Sendable, Hashable, Identifiable {
     public var reprise: String?          // `resume`
     public var arretVers: String?        // `haltTo`
     public var repriseVers: String?      // `resumeTo`
+    /// `vital` : marqué par l'AUTEUR, il sonne même en silencieux (alarme du système, app pas au premier plan). Écrit
+    /// seulement quand il vaut `true` ; absent = non vital. Rien ne l'est par défaut.
+    public var vital: Bool = false
 }
 
 public struct Compteur: Sendable, Hashable, Identifiable {

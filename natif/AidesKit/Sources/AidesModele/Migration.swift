@@ -206,6 +206,8 @@ public enum Migration {
             let metro = GardeFous.arrondiJS(t["metro"].nombreJS ?? 0)
             if cycle, signauxAvant.contains(pre) { m.signalAvant = pre }
             if cycle, m.boucle, (60...160).contains(metro) { m.metronome = metro }
+            // Strictement `true` (comme la PWA : `t.vital === true`) ; un minuteur de cycle seulement.
+            if cycle, case .bool(true) = t["vital"] { m.vital = true }
             if cycle, m.boucle {
                 let h = GardeFous.texte(t["halt"], max: 24).trimmingCharacters(in: .whitespacesAndNewlines)
                 if !h.isEmpty {

@@ -47,6 +47,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationPortraitUpsideDown]
         ITSAppUsesNonExemptEncryption: false
         NSSupportsLiveActivities: true
+        NSAlarmKitUsageDescription: "Pour qu’un minuteur marqué vital par l’auteur de l’aide sonne même en silencieux, quand l’app n’est pas à l’écran."
         UIBackgroundModes: [audio]
     settings:
       base:

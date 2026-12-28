@@ -5,6 +5,9 @@ import os
 #if os(iOS)
 import UIKit
 #endif
+#if os(iOS) && canImport(AlarmKit)
+import AlarmKit
+#endif
 import AidesBibliotheque
 import AidesModele
 import AidesMoteur
@@ -33,13 +36,26 @@ final class EtatAlarmes {
     /// reprises tournent ; dit DÈS le premier refus (essai : 44 s sans un mot, cycle en marche). `echec` : reprises épuisées.
     enum Probleme: Equatable { case refusees, sansReponse, reessai, echec }
     var probleme: Probleme?
+    /// A1546 : l'autorisation des alarmes du système est refusée ; un minuteur vital ne sonnera, app pas au premier
+    /// plan, que par la notification habituelle (pas en silencieux). Dit sur place.
+    var vitalesRefusees = false
 }
 
 /// La ligne de l'écran de session quand un minuteur tourne et que son alarme ne sonnera pas app fermée : sur place, en
 /// ambre (là où l'on risque de se tromper, règle 8), un glyphe et des mots ; jamais une fenêtre (règle 11).
 struct NoticeAlarmes: View {
     let session: Session
+    var aide: Aide? = nil
     var body: some View {
+        if EtatAlarmes.partage.vitalesRefusees, let aide,
+           aide.minuteurs.contains(where: { $0.vital && session.minuteurs[$0.id]?.enMarche == true }) {
+            Text("△ Alarmes refusées : en silencieux, un minuteur vital ne sonnera pas, app fermée. Réglages › Aides cognitives › Alarmes.")
+                .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
+                .foregroundStyle(Color.Contrat.warn)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 10).padding(.vertical, 6)
+                .background(Color.Contrat.warnSoft, in: .rect(cornerRadius: Mesure.r1))
+        }
         if let p = EtatAlarmes.partage.probleme, session.minuteurs.values.contains(where: { $0.enMarche }) {
             Text(Self.mot(p))
                 .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
@@ -106,6 +122,9 @@ enum Alarmes {
                 // Aucun filtre sur le minuteur entier : dans la dernière seconde d'un cycle qui boucle, les échéances
                 // suivantes restent dues (le filtre est par échéance, à la pose).
                 guard let e = s.minuteurs[m.id], e.enMarche, let r = s.restant(m.id, aide: aide, t: t) else { continue }
+                // A1546 : couvert par une alarme du système posée (app pas au premier plan) — pas de notification en
+                // plus, sinon deux sons. Le signal d'avant, lui, reste une notification.
+                let couvert = AlarmesVitales.posees.contains(AlarmesVitales.cle(s.id, m.id))
                 let nom = m.court ?? Libelle.parties(m.libelle).nom
                 let titre = m.aEcheance.isEmpty ? "Fin du minuteur" : Conduite.motEcheance(m)
                 // Un cycle qui boucle : les huit prochaines échéances (le système en garde 64 par app).
@@ -113,8 +132,10 @@ enum Alarmes {
                 for k in 0..<n {
                     let dans = r + Double(k * m.secondes)
                     let cle = prefixe + "\(s.id)|\(m.id)|\(e.cycles + k)"
-                    out.append(Voulue(id: cle, date: t.addingTimeInterval(dans), titre: titre,
-                                      corps: "\(nom) — \(aide.titre)" + (s.exercice ? " · exercice" : "")))
+                    if !couvert {
+                        out.append(Voulue(id: cle, date: t.addingTimeInterval(dans), titre: titre,
+                                          corps: "\(nom) — \(aide.titre)" + (s.exercice ? " · exercice" : "")))
+                    }
                     if let pre = m.signalAvant, m.secondes > pre, dans - Double(pre) > 1 {
                         out.append(Voulue(id: cle + "|avant", date: t.addingTimeInterval(dans - Double(pre)),
                                           titre: "\(titre) dans \(pre) s", corps: nom))
@@ -272,3 +293,116 @@ enum Alarmes {
             async -> UNNotificationPresentationOptions { [] }
     }
 }
+
+
+/// LES MINUTEURS VITAUX (A1546) : l'auteur marque un minuteur « vital » (`vital`, A1543) ; il sonne alors même en
+/// silencieux, par une ALARME DU SYSTÈME (AlarmKit), qui passe le mode Concentration et l'interrupteur silencieux.
+///
+/// SEULEMENT QUAND L'APP N'EST PAS AU PREMIER PLAN : une alarme du système sonne jusqu'à ce qu'on la touche, et un
+/// geste de plus à chaque cycle n'est pas tenable pendant un massage. App ouverte, c'est le son de l'app qui sonne,
+/// comme avant (catégorie audio « lecture » : il s'entend en silencieux). Les alarmes sont posées au passage en
+/// arrière-plan (`background`) et retirées au retour (`active`) ; l'état inactif (centre de contrôle, appel entrant)
+/// ne change rien — l'app tourne encore et sonne elle-même, aucun trou ni double son.
+///
+/// Arrêter l'alarme n'arrête pas le cycle : elle ne touche pas à la session. « Terminer », « RACS », « Pause » se font
+/// dans l'app ; si l'état des minuteurs change pendant que l'app est en arrière-plan (activité en direct), les alarmes
+/// sont reposées d'après le nouvel état. Autorisation refusée : les notifications habituelles restent, l'app le dit.
+@MainActor
+enum AlarmesVitales {
+    /// Montrer l'interrupteur « Vital » dans l'éditeur : FAUX tant que la PWA en ligne ne garde pas le champ (A1543) —
+    /// une synchro passée par une PWA plus ancienne effacerait le marquage sans un mot.
+    static let marquageVisible = false
+
+    /// Les minuteurs (« session|minuteur ») dont l'échéance est confiée à une alarme du système.
+    private(set) static var posees: Set<String> = []
+    private static var enFond = false
+    private static let journal = Logger(subsystem: "fr.aides-cognitives", category: "alarmes-vitales")
+
+    static func cle(_ session: String, _ minuteur: String) -> String { session + "|" + minuteur }
+
+    struct Voulue { let cle: String; let date: Date; let titre: String }
+
+    /// Les échéances vitales à confier au système : minuteurs de cycle marqués, en marche ; pour un cycle qui boucle,
+    /// les huit prochaines (comme les notifications).
+    static func voulues(_ b: Bibliotheque, t: Date) -> [Voulue] {
+        var out: [Voulue] = []
+        for (id, s) in b.sessions {
+            guard let aide = b.aide(id)?.avec(s) else { continue }
+            for m in aide.minuteurs where m.vital && m.nature == .cycle && m.secondes > 0 {
+                guard s.minuteurs[m.id]?.enMarche == true, let r = s.restant(m.id, aide: aide, t: t) else { continue }
+                let nom = m.court ?? Libelle.parties(m.libelle).nom
+                let titre = (m.aEcheance.isEmpty ? nom : Conduite.motEcheance(m)) + " — " + aide.titre
+                for k in 0..<(m.boucle ? 8 : 1) {
+                    let dans = r + Double(k * m.secondes)
+                    if dans > 1 { out.append(Voulue(cle: cle(s.id, m.id), date: t.addingTimeInterval(dans), titre: titre)) }
+                }
+            }
+        }
+        return out
+    }
+
+    /// Au démarrage d'une session dont un minuteur est vital : la demande d'autorisation, une fois. Jamais pendant le
+    /// soin s'il y a déjà une réponse (le système ne la repose pas).
+    static func demander() async {
+        #if os(iOS) && canImport(AlarmKit)
+        let m = AlarmManager.shared
+        if m.authorizationState == .notDetermined { _ = try? await m.requestAuthorization() }
+        EtatAlarmes.partage.vitalesRefusees = m.authorizationState == .denied
+        #endif
+    }
+
+    /// L'app change de plan.
+    static func phase(_ p: ScenePhase, _ b: Bibliotheque) {
+        switch p {
+        case .background: enFond = true; Task { await poser(b) }
+        case .active: enFond = false; retirer(); Alarmes.reconcilier(b)
+        default: break
+        }
+    }
+
+    /// L'état des minuteurs a changé : en arrière-plan, les alarmes sont reposées d'après le nouvel état.
+    static func changement(_ b: Bibliotheque) { if enFond { Task { await poser(b) } } }
+
+    /// Pose les alarmes vitales (après avoir retiré les précédentes), puis réconcilie les notifications : celles que
+    /// couvre une alarme partent. Sans autorisation, rien n'est posé et les notifications restent.
+    static func poser(_ b: Bibliotheque) async {
+        #if os(iOS) && canImport(AlarmKit)
+        retirer()
+        let voulues = voulues(b, t: .now)
+        let m = AlarmManager.shared
+        EtatAlarmes.partage.vitalesRefusees = m.authorizationState == .denied && !voulues.isEmpty
+        guard !voulues.isEmpty, m.authorizationState == .authorized else { return }
+        var ok: Set<String> = [], ko: Set<String> = []
+        for v in voulues {
+            let alerte = AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: v.titre),
+                                                 stopButton: AlarmButton(text: "Arrêter", textColor: .white, systemImageName: "stop.circle"),
+                                                 secondaryButton: nil, secondaryButtonBehavior: nil)
+            let attributs = AlarmAttributes<DonneesAlarmeVitale>(presentation: AlarmPresentation(alert: alerte),
+                                                                 metadata: DonneesAlarmeVitale(), tintColor: Color.Contrat.crit)
+            let config = AlarmManager.AlarmConfiguration<DonneesAlarmeVitale>.alarm(schedule: .fixed(v.date), attributes: attributs,
+                                                                                     stopIntent: nil, secondaryIntent: nil, sound: .default)
+            do { _ = try await m.schedule(id: UUID(), configuration: config); ok.insert(v.cle) } catch {
+                ko.insert(v.cle)
+                journal.error("alarme vitale refusée : \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        // Une seule alarme refusée suffit pour garder la notification de ce minuteur.
+        posees = ok.subtracting(ko)
+        Alarmes.reconcilier(b)
+        #endif
+    }
+
+    /// Retire toutes les alarmes de l'app (au retour au premier plan, au lancement, avant une nouvelle pose).
+    static func retirer() {
+        #if os(iOS) && canImport(AlarmKit)
+        let m = AlarmManager.shared
+        for a in (try? m.alarms) ?? [] { try? m.cancel(id: a.id) }
+        #endif
+        posees = []
+    }
+}
+
+#if os(iOS) && canImport(AlarmKit)
+/// Aucune donnée : l'alarme dit son titre, rien d'autre ne quitte l'app.
+nonisolated struct DonneesAlarmeVitale: AlarmMetadata {}
+#endif
