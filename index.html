@@ -117,7 +117,7 @@
       getAll/put/del (fiches), getCats/setCats (catégories),
       getSessions/putSession/delSession (sessions),
       getBackups/putBackup/delBackup (versions locales gardées avant écrasement),
-      getParks/putPark (v4.5, A1543 : brouillons auto-enregistrés des éditeurs, UN PAR ÉLÉMENT —
+      getParks/putPark (v4.5, A1544 : brouillons auto-enregistrés des éditeurs, UN PAR ÉLÉMENT —
         {k:'f'|'p',forId,isNew,draft,newAtts,ts}, clés 'dp:<id>' du store meta).
     Le CLOUD (Supabase) est une couche SÉPARÉE et asynchrone PAR-DESSUS (objet `Sync`) :
     IndexedDB reste la SOURCE DE VÉRITÉ ; rien ne bloque jamais l'usage hors-ligne.
@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-bqP6ctfYTMYEW4MDcDh9zWEtLpUAtf8B7VO8XSItCXE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-z/6+cwLcbP3ATUuDzB+XfaBa3WuIlzOLuhj1X3HX8dE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -13839,7 +13839,7 @@ function catHueHex(h){h=((h%360)+360)%360;const n=CAT_ANK.length;let i=CAT_ANK.f
    attachments (ArrayBuffer PDF)/protocols). Méthodes communes getAll/put/del, getCats/setCats,
    getSessions/putSession/delSession, getBackups/putBackup/delBackup. Détail : doctrine-js.md J2. */
 const MEM={};
-/* A1543 — l'ancien parc à deux places ({f:{…},p:{…}}) → une table par identifiant d'élément, ou null si ce n'en est pas un
+/* A1544 — l'ancien parc à deux places ({f:{…},p:{…}}) → une table par identifiant d'élément, ou null si ce n'en est pas un
    — PURE (testée). */
 function parkVieux(o){if(!o||typeof o!=='object'||!['f','p'].some(k=>o[k]&&typeof o[k]==='object'&&o[k].forId&&!o[k].k))return null;
   const r=Object.create(null);['f','p'].forEach(k=>{const v=o[k];if(v&&typeof v==='object'&&typeof v.forId==='string'&&SAFE_ID.test(v.forId)&&!badKey(v.forId)&&v.draft)r[v.forId]=Object.assign({k},v);});return r;}
@@ -13915,7 +13915,7 @@ const KV={
   async del(id){const a=await this._r('fiches_v1',[]);await this._w('fiches_v1',a.filter(x=>x.id!==id));},
   async getCats(){return this._r('cats_v1',null);},async setCats(c){return this._w('cats_v1',c);},
   async getNotes(){return this._r('notes_v1',{});},async setNotes(n){return this._w('notes_v1',n);},
-  // Brouillons auto-enregistrés (SPEC gestion §2.2), un par élément (A1543). L'ancienne forme à deux places se relit.
+  // Brouillons auto-enregistrés (SPEC gestion §2.2), un par élément (A1544). L'ancienne forme à deux places se relit.
   async _parks(){const o=await this._r('draftpark_v1',null);return parkVieux(o)||(o&&typeof o==='object'?o:{});},
   async getParks(){return Object.values(await this._parks());},
   async putPark(id,v){const o=Object.assign(Object.create(null),await this._parks());if(v)o[id]=v;else delete o[id];return this._w('draftpark_v1',o);},
@@ -14025,7 +14025,7 @@ const IDB={
   del(id){this._gen.fiches++;return req2p(this._s('fiches','readwrite').delete(id));},
   getCats(){return req2p(this._s('meta','readonly').get('categories'),null);},
   setCats(c){return req2p(this._s('meta','readwrite').put(c,'categories'));},
-  /* Brouillons auto-enregistrés (SPEC gestion §2.2), un par élément (A1543) : 'dp:<id>'. L'ancien enregistrement unique
+  /* Brouillons auto-enregistrés (SPEC gestion §2.2), un par élément (A1544) : 'dp:<id>'. L'ancien enregistrement unique
      ('draftpark', deux places) est converti à la première lecture — les nouveaux écrits d'abord, l'ancien retiré ensuite. */
   async getParks(){const v=parkVieux(await req2p(this._s('meta','readonly').get('draftpark'),null));
     if(v){for(const id of Object.keys(v))await this.putPark(id,v[id]);await req2p(this._s('meta','readwrite').delete('draftpark'));}
@@ -14164,7 +14164,7 @@ async function moveLocalDataTo(space){
   // PDF, pour des octets qu'on a déjà sous la main.
   const attix=(Data===IDB)?await IDB.getIxAll().catch(()=>[]):[];
   const anns=(Data===IDB)?await IDB.getAnnAll().catch(()=>[]):[];   // A1487 : les annotations des PDF suivent leurs documents
-  const parks=(await Data.getParks()).filter(v=>v&&v.forId);   // A1543 : les brouillons sans titre aussi — ils n'existent nulle part ailleurs
+  const parks=(await Data.getParks()).filter(v=>v&&v.forId);   // A1544 : les brouillons sans titre aussi — ils n'existent nulle part ailleurs
   let owner=null;try{owner=localStorage.getItem('ac-db-owner');}catch(e){}
   if(owner===null)owner=currentSpace();
   if(Data===IDB){
@@ -14202,7 +14202,7 @@ async function moveLocalDataTo(space){
     localStorage.setItem(spaceKeyFor(ETAT_DIRTY,space,owner),JSON.stringify({veille:1,ia:1}));}catch(e){}
   try{localStorage.setItem(spaceKeyFor('ac-cats-dirty:',space,owner),'1');
       localStorage.setItem(spaceKeyFor('ac-cats-updated:',space,owner),String(Date.now()));}catch(e){}
-  try{const lis=k=>{try{const a=JSON.parse(localStorage.getItem(spaceKeyFor(k,space,owner))||'null');return a;}catch(e){return null;}};   // A1544 : les notes commencées, et l'ordre des brouillons
+  try{const lis=k=>{try{const a=JSON.parse(localStorage.getItem(spaceKeyFor(k,space,owner))||'null');return a;}catch(e){return null;}};   // A1545 : les notes commencées, et l'ordre des brouillons
     localStorage.setItem(spaceKeyFor(EB_K,space,owner),JSON.stringify(ebSan((lis(EB_K)||[]).concat(ebTous()))));
     localStorage.setItem(spaceKeyFor(BRO_K,space,owner),JSON.stringify(broSan(broLire())));}catch(e){}
   // Vide l'espace source : ces données n'existent plus « hors compte ».
@@ -16486,7 +16486,7 @@ function suiviEdOpen(o){if(linkGate(()=>suiviEdOpen(o),'Écrire une note ou une 
   const lib=ent.library&&canEditScope(ent.library)?ent.library:null;
   _svEd={ent:ent.id,k,id:x?x.id:uid('s'),lib:x?x.lib:(lib&&o.k==='note'?lib:null),libOk:lib||(x&&x.lib)||null,
     type:x&&x.t?x.t.type:'revoir',ref:x&&x.t?x.t.ref:'',refTxt:x&&x.t?x.t.refTxt:'',prio:x&&x.t?x.t.prio:2,due:x&&x.t?x.t.due:'',body:x?x.body:'',author:x?x.author:'',old:x};
-  suiviEdRepris();   // A1544
+  suiviEdRepris();   // A1545
   document.getElementById('suiviEdTitle').textContent=(x?'Modifier la ':'Nouvelle ')+(k==='task'?'tâche':'note');
   suiviEdPaint();suiviEdModal.classList.add('on');
   const t=document.getElementById('svBody');if(t&&!x&&k==='note')t.focus({preventScroll:true});}
@@ -16522,7 +16522,7 @@ function suiviEdSave(){suiviEdRead();const e=_svEd;
   const o={id:e.id,ent:e.ent,k:e.k,lib:e.lib||null,body:e.body.trim(),author:e.author||suiviAuthor()};
   if(e.k==='task')o.t={type:e.type,ref:(e.type==='fusion'||e.type==='confronter')?e.ref:'',refTxt:e.type==='confronter'&&!e.ref?e.refTxt.trim():'',prio:e.prio,due:e.due,done:e.old?e.old.t.done:0,by:e.old?e.old.t.by:''};
   suiviPut(o);suiviEdClose(true);suiviRepaint();toast(e.old?'Enregistré.':(e.k==='task'?'Tâche ajoutée':'Note ajoutée')+(o.lib?' pour l’équipe.':' pour vous.'),3000,true);}
-/* A1544 — UNE NOTE OU UNE TÂCHE COMMENCÉE N'EST PLUS PERDUE : la croix, Échap, le retour système, un toucher à côté ou l'app
+/* A1545 — UNE NOTE OU UNE TÂCHE COMMENCÉE N'EST PLUS PERDUE : la croix, Échap, le retour système, un toucher à côté ou l'app
    fermée en jetaient le texte sans un mot. Il est gardé à chaque frappe et revient à la réouverture ; « Annuler » est le
    seul geste qui l'abandonne. Rien n'entre dans le suivi tant qu'on n'a pas touché « Ajouter ». */
 const suiviEdCle=e=>'s:'+(e.old?e.old.id:e.ent+'.'+e.k);
@@ -16555,7 +16555,7 @@ suiviEdModal.addEventListener('click',async e=>{const b=e.target.closest('button
   if(b.dataset.suprio){suiviEdRead();E.prio=+b.dataset.suprio;suiviEdPaint();suiviEdGarde();return;}
   if(b.dataset.sulib!=null){suiviEdRead();E.lib=b.dataset.sulib||null;suiviEdPaint();suiviEdGarde();return;}
   const k=b.dataset.suedx;if(!k)return;
-  if(k==='x')return suiviEdClose(true);   // A1544 : « Annuler » abandonne
+  if(k==='x')return suiviEdClose(true);   // A1545 : « Annuler » abandonne
   if(k==='neuf'){Object.assign(E,E.base);E.repris=0;ebOte(suiviEdCle(E));suiviEdPaint();const t=document.getElementById('svBody');if(t)t.focus({preventScroll:true});return;}
   if(k==='ok')return suiviEdSave();
   if(k==='del'&&E.old&&await confirmDlg(E.k==='task'?'La tâche disparaît'+(E.old.lib?' pour toute l’équipe':'')+'.':'La note disparaît'+(E.old.lib?' pour toute l’équipe':'')+'.',{title:(E.k==='task'?'Supprimer la tâche':'Supprimer la note')+(E.old.body?' «\u00a0'+String(E.old.body).split('\n')[0].slice(0,60).trim()+'\u00a0»':'')+'\u00a0?',yes:'Supprimer',danger:true})){
@@ -21166,7 +21166,7 @@ async function load(){
   render();
   try{applyDeepLink();}catch(e){}   // A464
   updateStorageInfo();
-  /* A1543 : les brouillons gardés d'abord — leurs PDF et vidéos ne sont cités que par eux. Le ménage les ignorait : un document
+  /* A1544 : les brouillons gardés d'abord — leurs PDF et vidéos ne sont cités que par eux. Le ménage les ignorait : un document
      joint à une aide sans titre disparaissait au lancement suivant. Parc illisible : pas de ménage. */
   broCharge().then(lu=>{if(!lu)return;gcAttachments(allFiches.concat(allProtocols,parkRefs()));   // nettoyage des blobs PDF orphelins (non bloquant)
     if(broTous().length&&state.view==='library'&&!_topModal())render();}).catch(()=>{});
@@ -23693,12 +23693,12 @@ function reprVivantes(){if(reprTait())return [];
   return reprLire().map(e=>{if(e.k==='p'){const p=protocols.find(x=>x.id===e.id&&!x.deletedAt);return p?{e,p,t:p.title||'Sans titre',mod:e.s!==protoSig(p.body)}:null;}
     const ent=fiches.concat(protocols).find(x=>x.id===e.e&&!x.deletedAt),a=ent&&(ent.docs||[]).find(x=>x&&x.id===e.id);
     return a?{e,ent,a,t:pdfNom(a.name)}:null;}).filter(Boolean);}
-/* A1545 — ce que l'accueil montre : les lectures (A1539) et UN brouillon, le dernier qu'on écrivait, à son rang d'heure. */
+/* A1546 — ce que l'accueil montre : les lectures (A1539) et UN brouillon, le dernier qu'on écrivait, à son rang d'heure. */
 function reprAccueil(){const L=reprVivantes();if(reprTait())return L;const b=broCourant();if(!b)return L;
   const x={e:{k:'b',id:b.cle,at:b.at},b,p:b.x||null,t:b.t,n:broTous().length-1};
   return L.filter(y=>!(b.x&&y.e.k==='p'&&y.e.id===b.x.id)&&!(b.a&&y.e.k==='d'&&y.e.id===b.a.id)).concat(x).sort((a,c)=>c.e.at-a.e.at);}
 const reprModTxt=p=>{const u=Auth.signedIn()&&Auth.user(),de=p.updatedBy&&!(u&&u.email===p.updatedBy)?' par '+attAvant(p.updatedBy):'';return 'Modifié'+de+' depuis votre lecture';};
-/* ===== Les brouillons, et ce qu'on avait commencé d'écrire (A1543-A1545) =====
+/* ===== Les brouillons, et ce qu'on avait commencé d'écrire (A1544-A1546) =====
    · UNE AIDE OU UN PROTOCOLE SANS TITRE n'est rangé nulle part : le parc (`_parks`) en est la seule copie, sans limite de durée.
    · UN BROUILLON TITRÉ vit dans la bibliothèque. `ac-bro` retient seulement lesquels ont été écrits ICI, et quand.
    · UNE NOTE, UNE TÂCHE, UNE RÉPONSE COMMENCÉE (`ac-eb`) : le texte, sur l'appareil seulement, jusqu'à l'envoi ou l'abandon.
@@ -26218,7 +26218,7 @@ function renderHomeList(cfg){
        les largeurs — en large elles précédaient le titre (le titre est dans la liste, A517), au téléphone elles le suivaient. */
     const topH=(dansFiltre?'':attenteHtml())+(state.selOn?'':(cfg.topHtml?cfg.topHtml():''));   // A1015 : ce qui attend une réponse, en tête — LE point d'appel
     const enCours=topH+(live.length?`<div class="qa-sec"><div class="dir-book live-grp${state.homeCompact?' compact':''}"><div class="dir-g"><div class="dir-l"><span class="dir-ll">En cours</span><span class="dir-lr"></span><span class="dir-ln">${live.length}</span></div><div class="dir-grid">${(()=>{_rowCtx={coll:null,tile:false,live:true};try{return live.map(cfg.row).join('');}finally{_rowCtx={coll:null,tile:false,live:false};}})()}</div></div></div></div>`:'');
-    const repr=lanceur&&!state.selOn&&!state.coll&&!chargement?reprAccueil():[];   // A1539, A1545
+    const repr=lanceur&&!state.selOn&&!state.coll&&!chargement?reprAccueil():[];   // A1539, A1546
     const gk=homeGroupKey();
     const srt=state.homeSort==='recent'?((a,b)=>String(b.validatedAt||'').localeCompare(String(a.validatedAt||''))||byTitle(a,b)):byTitle;
     const az=gk==='bib'?bibGroups(listR.slice().sort(srt))
@@ -39335,7 +39335,7 @@ function openCxTargetPicker(f,i,rerender,trigger){
 let draftNewAtts=[];
 async function purgeDraftAtts(){const ids=draftNewAtts;draftNewAtts=[];
   if(!ids.length||!supportsAttachments())return;
-  const ref=attCiteIds(fiches.concat(protocols,parkRefs()));   // A768 : les vidéos aussi ; A1543 : un autre brouillon aussi
+  const ref=attCiteIds(fiches.concat(protocols,parkRefs()));   // A768 : les vidéos aussi ; A1544 : un autre brouillon aussi
   for(const id of ids){if(!ref.has(id)){try{await IDB.delAtt(id);}catch(e){}}}}
 /* A1274 : `neuf` (une réponse de décision) ajoute en dernier « ＋ Nouveau bloc « réponse » » — créer la suite d'une
    réponse ne demande plus de sortir de la décision, d'ajouter un bloc en fin d'aide et de revenir le choisir. */
@@ -42001,11 +42001,11 @@ async function deleteDraft(){
 
 /* ===== Auto-enregistrement des brouillons (SPEC gestion §2.2) =====
    Toutes les 2,5 s, le brouillon ouvert (fiche OU protocole) est « parqué » dans le store meta
-   (clé 'dp:<id>', un par élément depuis A1543) dès qu'il diffère de la version enregistrée. Quitter
+   (clé 'dp:<id>', un par élément depuis A1544) dès qu'il diffère de la version enregistrée. Quitter
    l'éditeur ne perd donc plus rien — « ‹ Retour » (ex-« Annuler ») conserve le brouillon :
    - fiche/protocole EXISTANT : reproposé à la prochaine ouverture de l'éditeur (notice
      « restauré », avec porte de sortie « Repartir de la version enregistrée ») ;
-   - CRÉATION : repris depuis « Reprendre » sur l'accueil (A1545), ou par le dialogue Créer.
+   - CRÉATION : repris depuis « Reprendre » sur l'accueil (A1546), ou par le dialogue Créer.
    Enregistrer / Supprimer vide l'emplacement (clearDraftParkIf : seulement si l'emplacement
    concerne bien CET élément). Le badge d'en-tête devient « … · auto-enregistré » au premier
    parcage. Les ids des blobs PDF ajoutés pendant l'édition (draftNewAtts) suivent le brouillon
@@ -42293,7 +42293,7 @@ async function edCommit(kind){
   await clearDraftParkIf(kind,d.id);_lastParked=null;   // le parc n'a plus rien à protéger
   _edSaveAt=Date.now();edSaySave('saved');
   {const cur=kind==='f'?state.draft:state.pdraft;const mod=!!cur&&edSig(cur)!==draftBase;_edPubFor=mod?draftBase:null;
-    if(mod&&d.status==='draft')broNote(kind,d.id);}   // A1545 ;   // A707 : ce qui est publié diffère-t-il de l'état d'ouverture ?
+    if(mod&&d.status==='draft')broNote(kind,d.id);}   // A1546 ;   // A707 : ce qui est publié diffère-t-il de l'état d'ouverture ?
   return true;}
 /* Appelé par TOUT ce qui touche au brouillon. `now` pour les gestes STRUCTURELS (ajout,
    suppression, déplacement, changement d'état) : eux n'ont pas de pause de frappe à attendre. */
@@ -42431,7 +42431,7 @@ main.addEventListener('dragstart',e=>{
   try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');const r=h.closest('.li,.tmr,.es-mv,.eds-row');if(r)e.dataTransfer.setDragImage(r,24,16);}catch(x){}
   if(state.edGrab)return;
   setTimeout(()=>{if(!document.contains(h)||state.edGrab)return;_glLoc=!!h.closest('.blk.ed-cur')&&/^s:/.test(h.dataset.grab||'');try{h.click();}finally{_glLoc=false;}},0);});
-/* A1543 — UN BROUILLON GARDÉ PAR ÉLÉMENT, PLUS UN PAR TYPE. Le parc n'avait que deux places (une aide, un protocole) : commencer
+/* A1544 — UN BROUILLON GARDÉ PAR ÉLÉMENT, PLUS UN PAR TYPE. Le parc n'avait que deux places (une aide, un protocole) : commencer
    une seconde aide sans titre, ou seulement modifier une aide existante, effaçait la première sans un mot — sa seule copie.
    Chaque brouillon a désormais son enregistrement. `_parks` en garde le RÉSUMÉ en mémoire (jamais les images) : l'accueil, « Créer »
    et les ménages de fichiers le lisent sans attendre la base. */
@@ -44158,7 +44158,7 @@ function annNoteAcote(s,x){const b=annCadre(s.vp,annBox(x)),h=ANN_NOTE_PT/2;
   annNoteNeuve(s,s.vp.convertToPdfPoint(Math.min(s.vp.width-h,b[0]+b[2]+h+2),Math.max(h,b[1])));}
 /* A1520 — CE QU'ON ÉCRIVAIT DANS UN FIL N'EST PAS JETÉ : un toucher à côté fermait la note, et la réponse commencée (ou le
    message qu'on modifiait) disparaissait sans un mot, quand une note NEUVE, elle, est gardée (A1497). Le texte attend gardé
-   sur l'appareil (A1544 : plus seulement en mémoire, où fermer l'application l'effaçait) et revient à la réouverture ; il ne part jamais seul — seuls « Envoyer » et « Enregistrer » écrivent. */
+   sur l'appareil (A1545 : plus seulement en mémoire, où fermer l'application l'effaçait) et revient à la réouverture ; il ne part jamais seul — seuls « Envoyer » et « Enregistrer » écrivent. */
 const _ntEb={get:id=>{const b=ebDe('a:'+id);return b?{v:b.v,ed:b.ed||null,ev:b.ed?b.ev:null}:undefined;},delete:id=>ebOte('a:'+id),
   set:(id,o)=>{const A=_pvAtt;if(!A||!A.ent)return;const a=ebDe('a:'+id);if(a&&a.v===o.v&&(a.ed||null)===(o.ed||null)&&(!o.ed||a.ev===o.ev))return;
     ebMet({k:'a',id,att:A.id,ent:A.ent.id,v:o.v,ed:o.ed||'',ev:o.ev||'',at:Date.now()});}};
@@ -45983,7 +45983,7 @@ function renderCreateDlg(screen){
     return;
   }
   // Brouillon de CRÉATION auto-enregistré en attente (jamais publié) : proposé en tête.
-  const neufs=broNeufs();   // A1543 : tous, du plus récent au plus ancien
+  const neufs=broNeufs();   // A1544 : tous, du plus récent au plus ancien
   /* v5.19.1 (demande de l'auteur) : le dialogue DIT ce qu'on s'apprête à créer. Une phrase, pas
      un cours — l'anatomie complète vit dans le bandeau de bibliothèque vide, d'où vient ce texte
      (source unique : `EMPTY_INTRO`, jamais recopiée). */
@@ -51845,7 +51845,7 @@ const Sync={
         else if(!firstErr)firstErr=e;}}
     // Blobs du brouillon EN COURS d'édition (fiche OU protocole) : pas encore référencés par une
     // entité enregistrée -> à protéger de la purge (une synchro peut arriver pendant la saisie).
-    const parcLu=await broCharge();   // A1543
+    const parcLu=await broCharge();   // A1544
     const draftIds=new Set(draftNewAtts.concat(parkRefs().flatMap(x=>x.docs.map(a=>a.id)))
       .concat(((state.draft&&state.draft.docs)||[]).map(a=>a.id))
       .concat(((state.pdraft&&state.pdraft.docs)||[]).map(a=>a.id))

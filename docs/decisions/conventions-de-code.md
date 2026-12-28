@@ -111,7 +111,7 @@
   l'ALGORITHME, cf. « LA COLONNE DE DROITE PORTE L'ALGORITHME » plus bas) via `state.previewFrom`.
   Une session d'ESSAI y démarre depuis la v4.72.0 (K5), marquée `essai`, et ne laisse rien.
   **Auto-enregistrement des brouillons (v4.5)** : les éditeurs se sauvent en continu dans le
-  store meta, un par élément (A1543 : clés `dp:<id>`, `getParks`/`putPark`) — « ‹ Retour » remplace « Annuler »,
+  store meta, un par élément (A1544 : clés `dp:<id>`, `getParks`/`putPark`) — « ‹ Retour » remplace « Annuler »,
   un brouillon interrompu est proposé en « fantôme » (carte « Reprendre le brouillon » du
   dialogue Créer, lien « Repartir de la version enregistrée ») ; badge d'état
   « auto-enregistré » (+ « · synchro en attente » si le push a échoué).

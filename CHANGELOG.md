@@ -13,7 +13,7 @@ Les brouillons : aucun ne se perd, et « Reprendre » montre le dernier. Rien à
   ligne, ouvre leur liste, ceux sans titre en tête. Une lecture ne le chasse pas. La croix le retire de la carte sans rien
   supprimer.
 - **Sur l'appareil seulement** (registre § 3.13). Les textes écrits par une IA restent dans Suivi › « À traiter ».
-- **Décisions** : A1543 à A1545 (`docs/decisions/lot-v6-67.md`).
+- **Décisions** : A1544 à A1546 (`docs/decisions/lot-v6-67.md`).
 - **Vérifié** : 2 614 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
 
 ## [6.66.1] — 2026-12-28
