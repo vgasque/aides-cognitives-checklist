@@ -1,4 +1,6 @@
 import Testing
+import Foundation
+import AidesModele
 @testable import AidesBibliotheque
 
 /// Les liens d'application, cas par cas contre `deepLinkFromHash` et `shareCodeFromHash` de la PWA.
@@ -22,5 +24,19 @@ import Testing
         for l: LienApp in [.ouvrir("f1"), .aller(.sessions), .bibliotheque(nil), .bibliotheque("l1"), .collection("c"), .rejoindre("ABCD2345")] {
             #expect(LienApp.lire(l.adresse) == l)
         }
+    }
+}
+
+@Suite("Préférences du compte") @MainActor struct PreferencesTests {
+    @Test func commeLaPWA() {
+        let b = Bibliotheque(dossier: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        #expect(b.theme == "auto" && b.zoom == 100 && b.modeLecture == "overview")
+        b.poserPreference("theme", .string("dark")); b.poserPreference("zoom", .number(130))
+        #expect(b.theme == "dark" && b.zoom == 130)
+        #expect(b.envoi.catsSig[""] == "", "le document Perso repart")
+        b.poserPreference("zoom", .number(117)); b.poserPreference("theme", .string("rose"))
+        #expect(b.zoom == 100 && b.theme == "auto", "hors du jeu fermé : la valeur par défaut")
+        b.suivreHistorique(true)
+        #expect(b.historiqueSuitLeCompte && b.preference("theme") == .string("rose"), "une préférence n'efface pas les autres")
     }
 }
