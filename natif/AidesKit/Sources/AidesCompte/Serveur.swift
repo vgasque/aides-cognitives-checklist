@@ -198,6 +198,23 @@ public final class Compte {
         return (r.json, r.corps.count)
     }
 
+    /// Le stockage des fichiers (bucket `attachments`, `storageReq`) : octets bruts, délai à la taille (`fileTimeout`).
+    public func stockage(_ methode: String, _ chemin: String, corps: Data? = nil, type: String? = nil, rejeu: Bool = false) async throws -> Data {
+        await frais()
+        var h = entetes(); h["Content-Type"] = type
+        if methode == "POST" { h["x-upsert"] = "true" }
+        let delai = max(120, Double(corps?.count ?? 0) / 40_000)
+        let r = try await transport.envoyer(Requete(methode: methode, chemin: "/storage/v1/object/attachments/" + chemin,
+                                                    corps: corps, entetes: h, delai: delai), a: serveur)
+        if r.statut == 401 && !rejeu && session != nil, await rafraichir() {
+            return try await stockage(methode, chemin, corps: corps, type: type, rejeu: true)
+        }
+        guard (200..<300).contains(r.statut) else {
+            throw ErreurServeur(statut: r.statut, message: String(decoding: r.corps.prefix(200), as: UTF8.self))
+        }
+        return r.corps
+    }
+
     public func rpc(_ nom: String, _ corps: JSON = [:]) async throws -> JSON? {
         try await rest("POST", "/rest/v1/rpc/" + nom, corps).json
     }

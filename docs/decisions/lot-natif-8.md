@@ -72,10 +72,18 @@
     d'une équipe) ; tant qu'il n'a pas été vu, le document du serveur est toujours pris ; on n'envoie sans avoir reçu
     que si le serveur a répondu un tableau vide, jamais sur une réponse illisible. `imgCarry` compare l'empreinte
     (`imgFp`, portée et vérifiée sur deux valeurs de la PWA).
+16. **Les fichiers suivent le compte** (`_syncAttachments`, documents PDF et vidéos) : ce qui est sur l'appareil et que
+    le serveur n'a pas à son chemin (`u/<compte>/…` au Perso, `l/<bibliothèque>/…`) part dans l'espace d'un élément qui
+    le cite et où l'on écrit — jamais par un lecteur ; ce qui est cité et manque ici se cherche dans les espaces qui le
+    citent, bibliothèques d'abord, et un fichier introuvable partout n'est plus cherché pendant 30 min (A770). Une
+    bibliothèque rejointe remet aussi le curseur du suivi à zéro (relecture : ses notes et tâches anciennes ne
+    venaient jamais ; la PWA a le même défaut).
+
 **Pas encore (dit ici pour ne pas le croire fait).**
 
-- Les images et les fichiers par le stockage (`imgStrip`, documents PDF, vidéos) : les images voyagent dans la ligne,
-  les PDF et les vidéos ne voyagent pas encore.
+- Les images par le stockage (`imgStrip`, A766) : elles voyagent encore dans la ligne ; une image reçue en
+  référence seule attend son fichier sans le chercher. Aucun fichier ne s'efface du serveur d'ici (file des
+  suppressions, `attPlan` « relabel » et « purge ») ; l'envoi ne se compte pas encore à l'écran (A763).
 - Les notes personnelles (`aid_notes`), l'état personnel de la veille et de l'IA (`user_state`, lot 10), les
   annotations des PDF (`pdf_annotations`), l'historique des sessions, la corbeille du serveur (`trash_days`).
 - Accepter ou refuser une invitation, créer une bibliothèque, inviter : elles sont listées, elles se gèrent encore

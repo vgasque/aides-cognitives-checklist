@@ -42,6 +42,8 @@ public struct EtatEnvoi: Sendable, Equatable {
     /// L'état personnel (`user_state`) : les clés à envoyer (`ac-etat-dirty`) et le curseur (`ac-etat-cursor`).
     public var etatSale: Set<String> = []
     public var etatCurseur = ""
+    /// Les fichiers (PDF, vidéos) que le serveur a : l'id et son chemin dans le stockage (`remotePath`).
+    public var fichiers: [String: String] = [:]
 
     public init() {}
 
@@ -56,7 +58,8 @@ public struct EtatEnvoi: Sendable, Equatable {
                 "catsDoc": .object(catsDoc), "coupes": .array(coupes.sorted().map(JSON.string)),
                 "suiviEnvoye": .object(suiviEnvoye.mapValues(JSON.number)), "suiviTombes": .object(suiviTombes),
                 "suiviCurseur": .string(suiviCurseur),
-                "etatSale": .array(etatSale.sorted().map(JSON.string)), "etatCurseur": .string(etatCurseur)]
+                "etatSale": .array(etatSale.sorted().map(JSON.string)), "etatCurseur": .string(etatCurseur),
+                "fichiers": .object(fichiers.mapValues(JSON.string))]
     }
 
     public static func lu(_ j: JSON) -> EtatEnvoi {
@@ -79,6 +82,9 @@ public struct EtatEnvoi: Sendable, Equatable {
         e.suiviCurseur = j["suiviCurseur"].chaine ?? ""
         e.etatSale = Set((j["etatSale"].tableau ?? []).compactMap(\.chaine).filter { ["veille", "ia", "repr"].contains($0) })
         e.etatCurseur = j["etatCurseur"].chaine ?? ""
+        for (k, v) in j["fichiers"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) {
+            if let p = v.chaine, Synchro.cheminSur(p) { e.fichiers[k] = p }
+        }
         e.coupes = Set((j["coupes"].tableau ?? []).compactMap { $0.chaine.flatMap { GardeFous.idSur($0) ? $0 : nil } })
         return e
     }
@@ -264,6 +270,21 @@ public enum Horodatage {
 }
 
 extension Synchro {
+    /// `attStoragePath` : `u/<compte>/<id>.<ext>` au Perso, `l/<bibliothèque>/<id>.<ext>` dans une bibliothèque.
+    public static func chemin(espace: String?, moi: String, id: String, ext: String) -> String {
+        (espace.map { "l/" + $0 } ?? "u/" + moi) + "/" + id + "." + ext
+    }
+
+    /// `attPathSpace` : la forme d'un chemin du stockage (rien d'autre ne s'écrit ni ne se lit).
+    public static func cheminSur(_ p: String) -> Bool {
+        p.wholeMatch(of: /[ul]\/[A-Za-z0-9_-]{1,64}\/[A-Za-z0-9_-]{1,64}\.(?:pdf|mp4|webm|mov|webp|jpg|png|gif)/) != nil
+    }
+
+    /// `attExt` : l'extension d'après le type (`VID_EXT`), un document est un PDF.
+    public static func extension_(_ mime: String?) -> String {
+        switch mime { case "video/mp4": "mp4"; case "video/webm": "webm"; case "video/quicktime": "mov"; case nil: "pdf"; default: "mp4" }
+    }
+
     /// `imgFp` : l'empreinte d'une data-URL (longueur en base 36, FNV-1a sur 64 caractères répartis et les 16 derniers).
     public static func empreinteImage(_ d: String) -> String {
         let u = Array(d.utf16)

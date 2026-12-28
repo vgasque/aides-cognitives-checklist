@@ -60,6 +60,8 @@ public final class Synchronisation {
     @ObservationIgnored private var etape = ""
     /// Serveur dont le schéma n'a pas été rejoué (404 sur la table, 400 sur la clé `repr`) : plus d'essai de la session.
     @ObservationIgnored private var etatKo = false
+    /// Un fichier introuvable partout n'est plus cherché pendant 30 min (`attAbsentRecent`, A770).
+    @ObservationIgnored private var absents: [String: Date] = [:]
 
     public init(compte: Compte, bibliotheque: Bibliotheque) {
         self.compte = compte; self.bibliotheque = bibliotheque
@@ -104,6 +106,7 @@ public final class Synchronisation {
             etape = "catégories"; try await rangement(s.utilisateur)
             etape = "suivi"; try? await suivi()
             etape = "état personnel"; try? await etatPersonnel(s.utilisateur)
+            etape = "fichiers"; try await fichiers(s.utilisateur)
             delaiReprise = 0
             derniere = .now
             etat = .ok
@@ -300,6 +303,43 @@ public final class Synchronisation {
                                       entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
             bibliotheque.etatEnvoye("repr", d)
         } catch let e as ErreurServeur where e.statut == 400 { etatKo = true }
+    }
+
+    // MARK: Fichiers (`_syncAttachments`)
+
+    /// Documents PDF et vidéos : ce qui est ici et que le serveur n'a pas à son chemin part, dans l'espace de l'élément
+    /// qui le cite et où l'on écrit (jamais par un lecteur) ; ce qui est cité et manque ici se cherche dans les espaces
+    /// qui le citent, bibliothèques d'abord. Rien ne s'efface sur le serveur d'ici (première passe).
+    func fichiers(_ moi: String) async throws {
+        var premiere: Error?
+        for f in bibliotheque.fichiersCites {
+            let ext = Synchro.extension_(f.mime)
+            let connu = bibliotheque.envoi.fichiers[f.id]
+            if bibliotheque.fichierPresent(f) {
+                if let c = connu, f.espaces.contains(where: { Synchro.chemin(espace: $0, moi: moi, id: f.id, ext: ext) == c }) { continue }
+                guard let esp = f.espaces.first(where: { bibliotheque.peutModifier($0) }), let d = bibliotheque.fichier(f) else { continue }
+                let chemin = Synchro.chemin(espace: esp, moi: moi, id: f.id, ext: ext)
+                do {
+                    _ = try await compte.stockage("POST", chemin, corps: d, type: f.mime ?? "application/pdf")
+                    bibliotheque.fichierEnvoye(f.id, chemin: chemin)
+                } catch { if premiere == nil { premiere = error } }
+            } else {
+                if let t = absents[f.id], Date.now.timeIntervalSince(t) < 1800 { continue }
+                let chemins = (f.espaces.filter { $0 != nil } + f.espaces.filter { $0 == nil })
+                    .map { Synchro.chemin(espace: $0, moi: moi, id: f.id, ext: ext) }
+                var trouve = false
+                for c in chemins {
+                    do {
+                        let d = try await compte.stockage("GET", c)
+                        bibliotheque.fichierRecu(f, d, chemin: c); trouve = true; break
+                    } catch let e as ErreurServeur where [400, 404].contains(e.statut ?? 0) {
+                        continue
+                    } catch { if premiere == nil { premiere = error }; trouve = true; break }
+                }
+                if !trouve { absents[f.id] = .now }
+            }
+        }
+        if let premiere { throw premiere }
     }
 
     // MARK: Envoi

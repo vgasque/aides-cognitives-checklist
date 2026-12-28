@@ -16,6 +16,7 @@ final class FauxServeur: Transport, @unchecked Sendable {
     var horsLigne = false
     var jetonValide = "A1"
     var statut = "approved"
+    var stockage: [String: Data] = [:]
 
     func sous<T>(_ f: () -> T) -> T { verrou.lock(); defer { verrou.unlock() }; return f() }
 
@@ -55,6 +56,11 @@ final class FauxServeur: Transport, @unchecked Sendable {
             case "is_app_admin": return rep(false)
             default: return rep([])
             }
+        }
+        if chemin.hasPrefix("/storage/v1/object/attachments/") {
+            let p = String(chemin.dropFirst(31))
+            if r.methode == "POST" { stockage[p] = r.corps ?? Data(); return rep([:]) }
+            return stockage[p].map { Reponse(statut: 200, corps: $0) } ?? rep(["message": "not found"], 400)
         }
         let table = String(chemin.dropFirst(9))
         if table == "memberships" { return rep([]) }
@@ -241,7 +247,9 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         b.poserCurseur("cognitive_aids", "2026-12-02T00:00:00.000Z")
         #expect(!b.poserBibliotheques([lect]))
         var ed = lect; ed.role = .editeur
+        b.poserCurseurSuivi("2026-12-02T00:00:00.000Z")
         #expect(b.poserBibliotheques([ed]), "un rôle qui monte : tout reprendre (A796)")
+        #expect(b.envoi.suiviCurseur.isEmpty, "le suivi aussi")
         #expect(b.peutModifier("L1") && b.nomBibliotheque("L1") == "SAMU")
     }
 }
@@ -393,6 +401,23 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         await s2.passer()
         await s1.passer()
         #expect(b1.lectureAReprendre(.protocole, p.id) == nil, "finie ici, retirée partout")
+    }
+
+    @Test func unDocumentPDFVaDUnAppareilALAutre() async throws {
+        let s = FauxServeur()
+        let (b1, s1) = try await appareil(s)
+        let pdf = Data("%PDF-1.4 essai".utf8)
+        var a = Aide.vierge(); a.commun.titre = "ACR"
+        guard case .success(let doc) = b1.joindreDocument(pdf, nom: "reco.pdf", deja: 0) else { Issue.record("PDF refusé"); return }
+        a.commun.documents = [doc]; b1.enregistrer(a)
+        await s1.passer()
+        #expect(s.stockage["u/u1/\(doc.id).pdf"] == pdf)
+        let (b2, s2) = try await appareil(s)
+        await s2.passer()
+        #expect(b2.document(doc.id) == pdf, "le PDF arrive sur l'autre appareil")
+        let avant = s.appels.count
+        await s2.passer()
+        #expect(!s.appels[avant...].contains { $0.contains("/storage/") }, "rien ne repart ni ne se retélécharge")
     }
 
     @Test func unComptePasEncoreValide() async throws {

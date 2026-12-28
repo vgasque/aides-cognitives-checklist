@@ -1174,7 +1174,8 @@ extension Bibliotheque {
         let monte = now.contains { k, r in (avant[k] ?? 0) < r } && !envoi.curseurs.isEmpty
         envoi.partagees = libs.sorted { Texte.compare($0.nom, $1.nom) == .orderedAscending }
         envoi.rangs = now
-        if monte { for k in Synchro.tables { envoi.curseurs[k] = "1970-01-01T00:00:00.000Z" } }
+        // Le suivi aussi : les notes et tâches d'une bibliothèque rejointe, écrites avant l'arrivée, viennent (relecture).
+        if monte { for k in Synchro.tables { envoi.curseurs[k] = "1970-01-01T00:00:00.000Z" }; envoi.suiviCurseur = "" }
         enregistrerEnvoi()
         return monte
     }
@@ -1323,4 +1324,42 @@ extension Bibliotheque {
     public func poserCurseurEtat(_ iso: String) { envoi.etatCurseur = iso; enregistrerEnvoi() }
 
     public var aDesLectures: Bool { !reprendre.lectures.isEmpty }
+}
+
+// MARK: - Fichiers par le serveur (lot 8, A2013 : `_syncAttachments`, documents et vidéos)
+
+extension Bibliotheque {
+    /// Un fichier cité par au moins un élément (corbeille comprise : une tombe reste restaurable, A1170).
+    public struct FichierCite: Sendable, Equatable {
+        public var id: String
+        public var mime: String?          // nil = document PDF
+        public var espaces: [String?]     // les espaces des éléments qui le citent, Perso d'abord
+    }
+
+    public var fichiersCites: [FichierCite] {
+        var par: [String: FichierCite] = [:], ordre: [String] = []
+        func cite(_ id: String, _ mime: String?, _ lib: String?) {
+            guard GardeFous.idSur(id), !GardeFous.cleInterdite(id) else { return }
+            if par[id] == nil { par[id] = FichierCite(id: id, mime: mime, espaces: []); ordre.append(id) }
+            if !par[id]!.espaces.contains(lib) { par[id]!.espaces.append(lib) }
+        }
+        for e in aides.map(Element.aide) + protocoles.map(Element.protocole) {
+            for d in e.commun.documents { cite(d.id, nil, e.commun.bibliotheque) }
+            if case .protocole(let p) = e { for v in p.videos { cite(v.id, v.mime.isEmpty ? "video/mp4" : v.mime, e.commun.bibliotheque) } }
+        }
+        return ordre.compactMap { id in
+            par[id].map { var f = $0; f.espaces.sort { a, b in a == nil && b != nil }; return f }
+        }
+    }
+
+    public func fichierPresent(_ f: FichierCite) -> Bool { f.mime == nil ? documentPresent(f.id) : videoPresente(f.id) }
+    public func fichier(_ f: FichierCite) -> Data? { f.mime == nil ? document(f.id) : video(f.id) }
+
+    /// Reçu du serveur : rangé sur l'appareil, et noté comme présent là-bas.
+    public func fichierRecu(_ f: FichierCite, _ d: Data, chemin: String) {
+        let ok = f.mime == nil ? ecrireDocument(f.id, d) : ecrireVideo(f.id, d)
+        if ok { envoi.fichiers[f.id] = chemin; enregistrerEnvoi() }
+    }
+
+    public func fichierEnvoye(_ id: String, chemin: String) { envoi.fichiers[id] = chemin; enregistrerEnvoi() }
 }
