@@ -597,10 +597,10 @@ final class EssaisTests: XCTestCase {
         try aller("Bibliothèque")
         try toucher("Sélectionner", exact: true)
         try toucher(Aide.ana)
-        try constater("la sélection se compte") { self.present("1 sélectionné") }
+        try constater("la sélection se compte") { self.present("1 coché") }
         for m in ["Ranger", "Collection", "Supprimer"] { _ = try commande(m, exact: true) }
         try toucher("OK", exact: true)
-        try constater("la sélection se referme") { !self.present("1 sélectionné") }
+        try constater("la sélection se referme") { !self.present("1 coché") }
     }
 
     /// L'étoile d'une rangée : le même effet que le menu, d'un toucher.
