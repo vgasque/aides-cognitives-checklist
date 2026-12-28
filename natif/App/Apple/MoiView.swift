@@ -33,6 +33,9 @@ struct MoiView: View {
                     }
                     .buttonStyle(.plain)
                     .carte()
+                    NavigationLink { LiensView() } label: { RangeeListe(titre: "Liens et raccourcis", icone: "link") }
+                        .buttonStyle(.plain)
+                        .carte()
                     // Le partage de session (A2015) : suivre la session d'un collègue avec le code qu'il montre.
                     Button { rejoindre = true } label: {
                         RangeeListe(titre: "Rejoindre une session", icone: "person.2")
@@ -53,6 +56,60 @@ struct MoiView: View {
             .toolbar(.hidden, for: .navigationBar)
             #endif
             .sheet(isPresented: $rejoindre) { RejoindreFeuille() }
+        }
+    }
+}
+
+/// Moi › « Liens et raccourcis » (A586, A992, A2017) : les adresses de l'app (`APP_LINK_ROWS`), puis ses
+/// bibliothèques et ses collections ; un toucher partage ou copie le lien. Le lien ne transporte aucune donnée.
+struct LiensView: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    static let lignes: [(LienApp.Destination, String, String)] = [
+        (.accesDirect, "Accès direct", "star"), (.chercher, "Chercher une aide", "magnifyingglass"),
+        (.creer, "Créer une aide", "plus"), (.bibliotheques, "Bibliothèques", "books.vertical"),
+        (.sessions, "Sessions", "clock.arrow.circlepath")]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
+                groupe("Adresses de l’application", Self.lignes.map { ($0.1, $0.2, LienApp.aller($0.0)) })
+                groupe("Bibliothèques", [("Perso", "person", LienApp.bibliotheque(nil))]
+                       + bibliotheque.envoi.partagees.map { ($0.nom, "books.vertical", LienApp.bibliotheque($0.id)) })
+                if !bibliotheque.collections.isEmpty {
+                    groupe("Collections", bibliotheque.collections.map { ($0.nom, "bookmark", LienApp.collection($0.id)) })
+                }
+                Text("Touchez une rangée pour partager ou copier son lien. Dans l’application **Raccourcis** d’Apple, l’action « Ouvrir les URL » suivie du lien crée un raccourci « Créer une aide » ou « Accès direct », à lancer par Siri, depuis l’écran d’accueil ou un widget. Le lien ne transporte **aucune donnée** : il ouvre l’endroit, et ce qu’on y voit vient de l’appareil qui l’ouvre.")
+                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                    .padding(.horizontal, Mesure.cardPad)
+            }
+            .padding(18)
+            .frame(maxWidth: 820)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Color.Contrat.amb)
+        .navigationTitle("Liens et raccourcis")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+    }
+
+    private func groupe(_ titre: String, _ rangs: [(String, String, LienApp)]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(titre).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                .padding(.horizontal, Mesure.cardPad)
+            VStack(spacing: 0) {
+                ForEach(Array(rangs.enumerated()), id: \.offset) { i, r in
+                    if i > 0 { FiletRangee(retrait: Mesure.cardPad + 36) }
+                    if let u = URL(string: r.2.adresse) {
+                        ShareLink(item: u, subject: Text(r.0)) {
+                            RangeeListe(titre: r.0, icone: r.1, resume: r.2.adresse)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Partager le lien « \(r.0) »")
+                    }
+                }
+            }
+            .carte()
         }
     }
 }
