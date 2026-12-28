@@ -37,6 +37,8 @@ targets:
         product: AidesMoteur
       - package: AidesKit
         product: AidesBibliotheque
+      - package: AidesKit
+        product: AidesCompte
       - target: AidesMontre
         destinationFilters: [iOS]
       - target: AidesActivite
@@ -164,3 +166,4 @@ schemes:
         - package: AidesKit/AidesModeleTests
         - package: AidesKit/AidesMoteurTests
         - package: AidesKit/AidesBibliothequeTests
+        - package: AidesKit/AidesCompteTests

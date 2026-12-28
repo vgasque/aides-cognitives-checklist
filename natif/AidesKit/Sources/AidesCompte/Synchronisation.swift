@@ -1,0 +1,252 @@
+import Foundation
+import Observation
+import AidesModele
+import AidesBibliotheque
+
+/// Ce qu'une synchro en panne dit (`explainSyncError`, A765 : l'étape et le message du serveur voyagent avec).
+public struct ProblemeSynchro: Sendable, Equatable {
+    public var titre: String
+    public var detail: String
+    public var etape: String
+    public var technique: String
+
+    public static func de(_ e: Error, etape: String) -> ProblemeSynchro {
+        let s = (e as? ErreurServeur)?.statut
+        let tech = String(((e as? ErreurServeur)?.message ?? String(describing: e)).prefix(300))
+        let (t, d): (String, String)
+        switch s {
+        case 401?: (t, d) = ("Session expirée", "Votre connexion au compte a expiré. Reconnectez-vous depuis Moi › Compte pour reprendre la synchronisation.")
+        case 403?: (t, d) = ("Écriture refusée", "Le serveur a refusé d’enregistrer certaines données. Cause la plus fréquente : vos droits sur une bibliothèque partagée ont changé — ces données restent lisibles, mais vos modifications n’y sont plus publiées.")
+        case 413?: (t, d) = ("Contenu trop volumineux", "Une aide ou un protocole contient des images trop lourdes, ou un document dépasse la taille maximale autorisée. Réduisez ou supprimez des images, puis réessayez.")
+        case 409?: (t, d) = ("Conflit de données", "Une incohérence a été détectée en enregistrant vos données. Nouvelle tentative automatique en cours.")
+        case let x? where x >= 500: (t, d) = ("Service indisponible", "Le service de synchronisation rencontre un problème de son côté. Nouvelle tentative automatique en cours.")
+        case nil: (t, d) = ("Serveur injoignable", "Le service de synchronisation n’a pas répondu (réseau instable, Wi-Fi filtrant, coupure). Nouvelle tentative automatique en cours ; vos modifications restent sur cet appareil en attendant.")
+        default: (t, d) = ("Erreur inattendue", "Détail technique : " + tech)
+        }
+        return ProblemeSynchro(titre: t, detail: d, etape: etape, technique: tech)
+    }
+}
+
+/// Une invitation à rejoindre une bibliothèque (`my_invitations`, A685).
+public struct Invitation: Sendable, Hashable, Identifiable {
+    public var id: String
+    public var nom: String
+    public var role: BibliothequePartagee.Role
+    public var par: String
+}
+
+/// La synchronisation local-first (`Sync.full`) : l'appareil reste la source de vérité, le serveur un miroir. Le tirage
+/// d'abord (dernier écrivain gagnant, version locale gardée), puis l'envoi de ce qui a changé ici. Tout échec est
+/// silencieux à l'usage, dit dans Moi, et retenté.
+@MainActor
+@Observable
+public final class Synchronisation {
+    public enum Etat: Sendable, Equatable {
+        case repos, enCours(String), ok, enAttente, refuse, erreur(ProblemeSynchro)
+    }
+
+    public private(set) var etat: Etat = .repos
+    public private(set) var derniere: Date?
+    public private(set) var invitations: [Invitation] = []
+    public private(set) var administrateur = false
+    /// Les modifications locales écrasées par une version plus récente du serveur (gardées dans « Versions »).
+    public private(set) var conflits: [String] = []
+    @ObservationIgnored let compte: Compte
+    @ObservationIgnored let bibliotheque: Bibliotheque
+    @ObservationIgnored private var enVol = false
+    @ObservationIgnored private var encore = false
+    @ObservationIgnored private var delaiReprise: Double = 0
+    @ObservationIgnored private var reprise: Task<Void, Never>?
+    @ObservationIgnored private var etape = ""
+
+    public init(compte: Compte, bibliotheque: Bibliotheque) {
+        self.compte = compte; self.bibliotheque = bibliotheque
+    }
+
+    public func oublierConflits() { conflits = [] }
+
+    /// `full` : une demande pendant un passage n'est pas perdue, elle est rejouée à la fin (A661).
+    public func passer() async {
+        guard let s = compte.session else { etat = .repos; return }
+        if enVol { encore = true; return }
+        enVol = true
+        reprise?.cancel()
+        defer {
+            enVol = false
+            if encore { encore = false; Task { await self.passer() } }
+        }
+        do {
+            await compte.frais()
+            etape = "état du compte"; etat = .enCours("Synchro en cours")
+            switch try await compte.rpc("my_status")?.chaine {
+            case "pending": etat = .enAttente; return
+            case "rejected": etat = .refuse; return
+            default: break
+            }
+            etape = "profil"
+            try await lireProfil(s.utilisateur)
+            if !bibliotheque.envoi.initFait {
+                let r = try await compte.rest("GET", "/rest/v1/cognitive_aids?select=id&library_id=is.null&limit=1")
+                bibliotheque.premiereSynchro(serveurVide: (r.json?.tableau ?? []).isEmpty)
+            }
+            var conf: [String] = []
+            etape = "réception des aides"; conf += try await tirer("cognitive_aids")
+            etape = "réception des protocoles"; conf += try await tirer("protocols")
+            if !conf.isEmpty { conflits += conf }
+            var err: Error?
+            for (t, nom) in [("cognitive_aids", "envoi des aides"), ("protocols", "envoi des protocoles")] {
+                etape = nom
+                do { try await envoyer(t, proprietaire: s.utilisateur) } catch { if err == nil { err = error } }
+            }
+            if let err { throw err }
+            delaiReprise = 0
+            derniere = .now
+            etat = .ok
+        } catch {
+            etat = .erreur(ProblemeSynchro.de(error, etape: etape))
+            reprogrammer()
+        }
+    }
+
+    /// Nouvelle tentative : 5 s, 10 s, 20 s… jusqu'à 2 min.
+    private func reprogrammer() {
+        delaiReprise = min(delaiReprise > 0 ? delaiReprise * 2 : 5, 120)
+        let d = delaiReprise
+        reprise = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(d))
+            guard !Task.isCancelled else { return }
+            await self?.passer()
+        }
+    }
+
+    // MARK: Profil
+
+    /// `loadProfile` : mes bibliothèques (filtrées sur moi, A483), mes invitations d'abord (A685) ; en échec, la
+    /// dernière liste connue reste.
+    private func lireProfil(_ moi: String) async throws {
+        let inv = (try? await compte.rpc("my_invitations"))?.tableau ?? []
+        invitations = inv.prefix(50).compactMap { r in
+            guard let id = r["library_id"].chaine ?? r["id"].chaine, GardeFous.idSur(id), !GardeFous.cleInterdite(id) else { return nil }
+            return Invitation(id: id, nom: String((r["name"].chaine ?? "").prefix(120)),
+                              role: BibliothequePartagee.Role(rawValue: r["role"].chaine ?? "") ?? .lecteur,
+                              par: String((r["invited_by"].chaine ?? r["by"].chaine ?? "").prefix(160)))
+        }
+        let attente = Set(invitations.map(\.id))
+        let q = "/rest/v1/memberships?select=role,library_id,libraries(id,name,ai_ok)&user_id=eq." + Self.enc(moi)
+        let rows: [JSON]
+        do { rows = try await compte.rest("GET", q).json?.tableau ?? [] }
+        catch { rows = try await compte.rest("GET", q.replacingOccurrences(of: ",ai_ok", with: "")).json?.tableau ?? [] }
+        var par: [String: BibliothequePartagee] = [:]
+        for r in rows {
+            guard let id = r["library_id"].chaine, GardeFous.idSur(id), !GardeFous.cleInterdite(id), !attente.contains(id), r["libraries"].objet != nil else { continue }
+            let role = BibliothequePartagee.Role(rawValue: r["role"].chaine ?? "") ?? .lecteur
+            if let c = par[id], c.role.rang >= role.rang { continue }
+            par[id] = BibliothequePartagee(id: id, nom: String((r["libraries"]["name"].chaine ?? "").prefix(120)), role: role,
+                                           sansIA: r["libraries"]["ai_ok"] == .bool(false))
+        }
+        bibliotheque.poserBibliotheques(Array(par.values))
+        administrateur = (try? await compte.rpc("is_app_admin")) == .bool(true)
+    }
+
+    // MARK: Tirage
+
+    static func enc(_ s: String) -> String {
+        var ok = CharacterSet.alphanumerics; ok.insert(charactersIn: "-._~")
+        return s.addingPercentEncoding(withAllowedCharacters: ok) ?? s
+    }
+
+    private func legere(_ j: JSON) -> Synchro.Legere? {
+        guard let id = j["id"].chaine else { return nil }
+        return Synchro.Legere(id: id, maj: j["updated_at"].chaine.flatMap(Horodatage.ms) ?? 0,
+                              supprimee: j["deleted_at"].chaine != nil, bibliotheque: j["library_id"].chaine)
+    }
+
+    /// Une suppression récente, dans un espace où j'écris, a besoin de ses données : elle va dans la corbeille (A1170).
+    private func corbeille(_ r: Synchro.Legere, ligne: JSON) -> Bool {
+        guard r.supprimee, let d = ligne["deleted_at"].chaine.flatMap(Horodatage.ms) else { return false }
+        return Corbeille.contient(supprimeLe: d, maintenant: Date.now.timeIntervalSince1970 * 1000, jours: bibliotheque.joursCorbeille)
+            && bibliotheque.peutModifier(r.bibliotheque)
+    }
+
+    /// `_pullTable` : la page légère d'abord, puis les seules lignes à rapatrier, par lots bornés en octets ; le
+    /// curseur s'écrit après chaque lot ; puis le repêchage de complétude (`pullMissedIds`). Rend les conflits.
+    func tirer(_ table: String) async throws -> [String] {
+        let cur = bibliotheque.curseur(table)
+        var maxTs = cur.flatMap(Horodatage.ms) ?? 0
+        var since = cur.flatMap(Horodatage.ms).map { Horodatage.iso($0 - 2000) } ?? "1970-01-01T00:00:00.000Z"
+        var conflits: [String] = []
+        var k = 1
+        let leger = "id,updated_at,deleted_at,library_id"
+        func rapatrier(_ ids: [String]) async throws {
+            var i = 0
+            while i < ids.count {
+                let lot = Array(ids[i..<min(ids.count, i + k)]); i += lot.count
+                let r = try await compte.rest("GET", "/rest/v1/\(table)?select=*&id=in.(" + lot.joined(separator: ",") + ")", delai: 120)
+                conflits += bibliotheque.appliquerLignes(r.json?.tableau ?? [], table: table)
+                k = Synchro.lot(k, taille: r.taille, cible: Synchro.lotOctets, max: 60)
+            }
+        }
+        for _ in 0..<50 {
+            let page = try await compte.rest("GET", "/rest/v1/\(table)?select=\(leger)&updated_at=gt.\(Self.enc(since))&order=updated_at.asc&limit=1000").json?.tableau ?? []
+            let locales = bibliotheque.locales(table)
+            var aPrendre: [String] = [], directes: [JSON] = []
+            for j in page {
+                guard let r = legere(j), GardeFous.idSur(r.id), !GardeFous.cleInterdite(r.id) else { continue }
+                if r.supprimee {
+                    if corbeille(r, ligne: j) && (locales[r.id].map { !$0.supprime || r.maj > $0.maj } ?? true) { aPrendre.append(r.id) }
+                    else { directes.append(j) }
+                } else if locales[r.id].map({ r.maj > $0.maj }) ?? true { aPrendre.append(r.id) }
+            }
+            if !directes.isEmpty { conflits += bibliotheque.appliquerLignes(directes, table: table) }
+            try await rapatrier(aPrendre)
+            for j in page { if let t = j["updated_at"].chaine.flatMap(Horodatage.ms), t > maxTs { maxTs = t } }
+            if maxTs > 0 { bibliotheque.poserCurseur(table, Horodatage.iso(maxTs)) }
+            if page.count < 1000 { break }
+            let next = Horodatage.iso(maxTs)
+            if next == since { break }
+            since = next
+        }
+        if cur != nil {
+            var manquees: [String] = [], apres = ""
+            for _ in 0..<50 {
+                let rows = try await compte.rest("GET", "/rest/v1/\(table)?select=\(leger)&order=id.asc" + (apres.isEmpty ? "" : "&id=gt." + Self.enc(apres)) + "&limit=1000").json?.tableau ?? []
+                let L = rows.compactMap(legere)
+                let brut = Dictionary(rows.compactMap { j in j["id"].chaine.map { ($0, j) } }, uniquingKeysWith: { a, _ in a })
+                manquees += Synchro.manquees(L, locales: bibliotheque.locales(table)) { r in self.corbeille(r, ligne: brut[r.id] ?? .null) }
+                if rows.count < 1000 { break }
+                apres = L.last?.id ?? ""
+            }
+            try await rapatrier(manquees)
+        }
+        return conflits
+    }
+
+    // MARK: Envoi
+
+    /// `_pushTable` : ce qui a changé ici, par lots bornés en octets ; un lot refusé repasse ligne par ligne, pour
+    /// isoler la fautive. Une ligne trop lourde attend (A1091).
+    func envoyer(_ table: String, proprietaire: String) async throws {
+        let els = bibliotheque.aEnvoyer.filter { ($0.estAide ? "cognitive_aids" : "protocols") == table }
+        let tombes = bibliotheque.envoi.tombes.filter { $0.value.table == table && bibliotheque.peutModifier($0.value.bibliotheque) }
+        var lignes: [(JSON, Element?, String)] = []
+        for e in els {
+            let l = Synchro.ligne(e, proprietaire: proprietaire)
+            if !Synchro.tropLourde(l) { lignes.append((l, e, e.id)) }
+        }
+        for (id, t) in tombes { lignes.append((Synchro.ligneTombe(id: id, t, proprietaire: proprietaire), nil, id)) }
+        guard !lignes.isEmpty else { return }
+        let entetes = ["Prefer": "resolution=merge-duplicates,return=minimal"]
+        func envoi(_ lot: [(JSON, Element?, String)]) async throws {
+            _ = try await compte.rest("POST", "/rest/v1/\(table)", .array(lot.map(\.0)), entetes: entetes, delai: 120)
+            bibliotheque.marquerEnvoyes(lot.compactMap(\.1))
+            let tb = lot.filter { $0.1 == nil }.map(\.2)
+            if !tb.isEmpty { bibliotheque.tombesEnvoyees(tb) }
+        }
+        let lots = Synchro.decoupe(lignes, cible: Synchro.lotOctets, max: 200) { $0.0.ecrire().count }
+        var reste: [(JSON, Element?, String)] = []
+        for l in lots { do { try await envoi(l) } catch { reste += l } }
+        var premiere: Error?
+        for l in reste { do { try await envoi([l]) } catch { if premiere == nil { premiere = error } } }
+        if let premiere { throw premiere }
+    }
+}

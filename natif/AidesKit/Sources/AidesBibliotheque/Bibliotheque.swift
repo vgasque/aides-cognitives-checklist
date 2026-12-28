@@ -29,6 +29,8 @@ public final class Bibliotheque {
     public private(set) var suivi: [ElementSuivi] = []
     /// Les lectures arrêtées au milieu (A1539, A1553), quatre places, sept jours.
     public private(set) var reprendre = EtatReprendre()
+    /// Ce que la synchro retient (lot 8, A2013).
+    public private(set) var envoi = EtatEnvoi()
     /// Une bibliothèque jetable d'« Essayer » (A2006) : rien n'y touche à ce que le système tient pour l'utilisateur.
     public private(set) var estEssai = false
     @ObservationIgnored private var _videosEcartees = 0
@@ -261,6 +263,7 @@ public final class Bibliotheque {
     /// synchro (lot 8), une tombe vidée de son contenu partira au serveur.
     public func effacer(_ ids: [String]) {
         let s = Set(ids)
+        noterTombes(aides.map(Element.aide) + protocoles.map(Element.protocole)) { s.contains($0.id) && $0.supprimeLe != nil }
         aides.removeAll { s.contains($0.id) && $0.commun.supprimeLe != nil }
         protocoles.removeAll { s.contains($0.id) && $0.commun.supprimeLe != nil }
         enregistrerAides(); enregistrerProtocoles()
@@ -273,6 +276,7 @@ public final class Bibliotheque {
         let t = Self.maintenant
         let part: (Commun) -> Bool = { c in c.supprimeLe != nil && !Corbeille.contient(supprimeLe: c.supprimeLe, maintenant: t, jours: self.joursCorbeille) }
         let na = aides.count, np = protocoles.count
+        noterTombes(aides.map(Element.aide) + protocoles.map(Element.protocole), part)
         aides.removeAll { part($0.commun) }
         protocoles.removeAll { part($0.commun) }
         if aides.count != na { enregistrerAides() }
@@ -465,10 +469,11 @@ public final class Bibliotheque {
     // MARK: - Écriture commune
 
     private func modifierCommun(_ ids: Set<String>, _ geste: (inout Commun) -> Void) {
+        // La date ne recule jamais : une copie reçue d'un appareil en avance doit perdre contre ce geste (LWW, A2013).
         let t = Self.maintenant
         var ta = false, tp = false
-        for i in aides.indices where ids.contains(aides[i].id) { geste(&aides[i].commun); aides[i].commun.modifieLe = t; ta = true }
-        for i in protocoles.indices where ids.contains(protocoles[i].id) { geste(&protocoles[i].commun); protocoles[i].commun.modifieLe = t; tp = true }
+        for i in aides.indices where ids.contains(aides[i].id) { geste(&aides[i].commun); aides[i].commun.modifieLe = max(t, aides[i].commun.modifieLe + 1); ta = true }
+        for i in protocoles.indices where ids.contains(protocoles[i].id) { geste(&protocoles[i].commun); protocoles[i].commun.modifieLe = max(t, protocoles[i].commun.modifieLe + 1); tp = true }
         if ta { enregistrerAides() }
         if tp { enregistrerProtocoles() }
     }
@@ -580,6 +585,7 @@ public final class Bibliotheque {
             enregistrerPreferences()
         }
         if let j = lire("suivi.json") { suivi = Suivi.lire(j) }
+        if let j = lire("synchro.json") { envoi = EtatEnvoi.lu(j) }
         if let j = lire("reprendre.json") { reprendre = EtatReprendre.lu(j, maintenant: Date.now.timeIntervalSince1970 * 1000) }
         if let d = try? Data(contentsOf: fichier("sessions.json")),
            let s = try? JSONDecoder().decode([String: Session].self, from: d) {
@@ -601,6 +607,7 @@ public final class Bibliotheque {
                 "trashDays": .number(Double(joursCorbeille))], "preferences.json")
     }
 
+    private func enregistrerEnvoi() { ecrire(envoi.json, "synchro.json") }
     private func enregistrerReprendre() { ecrire(reprendre.json, "reprendre.json") }
 
     private func enregistrerSuivi() { ecrire(.array(suivi.map(\.json)), "suivi.json") }
@@ -966,5 +973,150 @@ extension Bibliotheque {
 
     public func lectureAReprendre(_ k: LectureAReprendre.Sorte, _ id: String) -> LectureAReprendre? {
         reprendreTait ? nil : EtatReprendre.lu(reprendre.json, maintenant: maintenantMs).lecture(k, id)
+    }
+}
+
+// MARK: - Synchro (lot 8, A2013)
+
+extension Bibliotheque {
+    /// Une suppression définitive d'un élément que le serveur connaît : la tombe partira, vidée de son contenu.
+    fileprivate func noterTombes(_ els: [Element], _ quoi: (Commun) -> Bool) {
+        var ch = false
+        for e in els where quoi(e.commun) && envoi.envoye[e.id] != nil {
+            envoi.tombes[e.id] = EtatEnvoi.Tombe(table: e.estAide ? "cognitive_aids" : "protocols",
+                                                 bibliotheque: e.commun.bibliotheque,
+                                                 le: max(Self.maintenant, e.commun.modifieLe + 1))   // gagne sur sa dernière version
+            envoi.envoye[e.id] = nil; ch = true
+        }
+        if ch { enregistrerEnvoi() }
+    }
+
+    /// `canEditScope` : Perso toujours ; une bibliothèque, éditeur ou administrateur.
+    public func peutModifier(_ bibliotheque: String?) -> Bool {
+        guard let b = bibliotheque else { return true }
+        return envoi.partagees.first { $0.id == b }?.peutModifier ?? false
+    }
+
+    public func nomBibliotheque(_ id: String?) -> String {
+        guard let id else { return "Perso" }
+        return envoi.partagees.first { $0.id == id }?.nom ?? ""
+    }
+
+    /// Ce qui est à envoyer : modifié depuis la copie du serveur, et dans un espace où l'on écrit.
+    public var aEnvoyer: [Element] {
+        (aides.map(Element.aide) + protocoles.map(Element.protocole)).filter { e in
+            envoi.envoye[e.id] != e.commun.modifieLe && peutModifier(e.commun.bibliotheque)
+        }
+    }
+
+    /// Ce que l'appareil sait de chaque élément d'une table, pour le tirage.
+    public func locales(_ table: String) -> [String: Synchro.Locale] {
+        let els: [Element] = table == "protocols" ? protocoles.map(Element.protocole) : aides.map(Element.aide)
+        var r: [String: Synchro.Locale] = [:]
+        for e in els {
+            r[e.id] = Synchro.Locale(maj: e.commun.modifieLe, supprime: e.commun.supprimeLe != nil,
+                                     aEnvoyer: envoi.envoye[e.id] != e.commun.modifieLe)
+        }
+        for (id, t) in envoi.tombes where t.table == table && r[id] == nil {
+            r[id] = Synchro.Locale(maj: t.le, supprime: true, aEnvoyer: true)
+        }
+        return r
+    }
+
+    /// Le serveur a maintenant ces copies (envoi réussi).
+    public func marquerEnvoyes(_ els: [Element]) {
+        for e in els { envoi.envoye[e.id] = e.commun.modifieLe }
+        enregistrerEnvoi()
+    }
+
+    public func tombesEnvoyees(_ ids: [String]) {
+        for id in ids { envoi.tombes[id] = nil }
+        enregistrerEnvoi()
+    }
+
+    /// Les lignes reçues d'une table, appliquées au dernier écrivain (LWW, `applyRow`) : plus récente que la copie
+    /// locale, elle la remplace (la version locale gardée, A1004) ; une suppression distante retire l'élément, sauf
+    /// une tombe d'ici pas encore envoyée et plus récente. Rend les titres des modifications locales écrasées.
+    @discardableResult
+    public func appliquerLignes(_ rows: [JSON], table: String) -> [String] {
+        var conflits: [String] = []
+        let estAide = table != "protocols"
+        var ta = false, tp = false
+        for row in rows {
+            guard let d = Synchro.donnees(row), let id = d["id"].chaine else { continue }
+            let maj = d["updatedAt"].nombre ?? 0
+            let local: Element? = estAide ? aide(id).map(Element.aide) : protocole(id).map(Element.protocole)
+            let localAEnvoyer = local.map { envoi.envoye[$0.id] != $0.commun.modifieLe } ?? false
+            if let t = envoi.tombes[id] {
+                if maj <= t.le { continue }
+                envoi.tombes[id] = nil
+            }
+            if d["deletedAt"].nombre != nil {
+                if let l = local, l.commun.supprimeLe != nil, localAEnvoyer, maj <= l.commun.modifieLe { continue }
+                if let l = local, localAEnvoyer, l.commun.supprimeLe == nil {
+                    if case .aide(let a) = l { garderVersion(a, origine: .synchro) }
+                    conflits.append(l.commun.titre.isEmpty ? id : l.commun.titre)
+                }
+                // Supprimé ailleurs : gardé en corbeille ici (A1170) quand la ligne porte son contenu.
+                if d["title"].chaine != nil || d["body"].chaine != nil {
+                    if estAide { var a = Migration.aide(d); a.commun.modifieLe = maj; remplacer(a); ta = true }
+                    else { var p = Migration.protocole(d); p.commun.modifieLe = maj; remplacer(p); tp = true }
+                } else if local != nil {
+                    if estAide { aides.removeAll { $0.id == id }; ta = true } else { protocoles.removeAll { $0.id == id }; tp = true }
+                }
+                envoi.envoye[id] = maj
+                continue
+            }
+            if let l = local {
+                guard maj > l.commun.modifieLe || (l.commun.supprimeLe != nil && !localAEnvoyer) else { continue }
+                if localAEnvoyer {
+                    if case .aide(let a) = l { garderVersion(a, origine: .synchro) }
+                    conflits.append(l.commun.titre.isEmpty ? id : l.commun.titre)
+                } else if case .aide(let a) = l { garderVersion(a, origine: .synchro) }
+            }
+            if estAide { var a = Migration.aide(d); a.commun.modifieLe = maj; remplacer(a); ta = true }
+            else { var p = Migration.protocole(d); p.commun.modifieLe = maj; remplacer(p); tp = true }
+            envoi.envoye[id] = maj
+        }
+        if ta { enregistrerAides() }
+        if tp { enregistrerProtocoles() }
+        enregistrerEnvoi()
+        return conflits
+    }
+
+    private func remplacer(_ a: Aide) {
+        if let i = aides.firstIndex(where: { $0.id == a.id }) { aides[i] = a } else { aides.append(a) }
+    }
+    private func remplacer(_ p: Protocole) {
+        if let i = protocoles.firstIndex(where: { $0.id == p.id }) { protocoles[i] = p } else { protocoles.append(p) }
+    }
+
+    public func curseur(_ table: String) -> String? { envoi.curseurs[table] }
+    public func poserCurseur(_ table: String, _ iso: String) { envoi.curseurs[table] = iso; enregistrerEnvoi() }
+
+    /// `_initIfNeeded` : la première synchro de ce compte ici. Serveur vide : tout le Perso part (il est déjà « à
+    /// envoyer ») ; sinon rien de local ne part — on adopte le serveur, et les exemples ne le polluent pas.
+    public func premiereSynchro(serveurVide: Bool) {
+        if !serveurVide {
+            for e in aides.map(Element.aide) + protocoles.map(Element.protocole) where e.commun.bibliotheque == nil {
+                envoi.envoye[e.id] = e.commun.modifieLe
+            }
+        }
+        envoi.initFait = true
+        enregistrerEnvoi()
+    }
+
+    /// Le profil lu (`loadProfile`) : les bibliothèques du compte. Un rôle qui monte, ou une bibliothèque rejointe,
+    /// remet les curseurs à zéro pour tout recevoir (A796). Rend vrai dans ce cas.
+    @discardableResult
+    public func poserBibliotheques(_ libs: [BibliothequePartagee]) -> Bool {
+        let now = Dictionary(libs.map { ($0.id, $0.role.rang) }, uniquingKeysWith: max)
+        let avant = envoi.rangs
+        let monte = now.contains { k, r in (avant[k] ?? 0) < r } && !envoi.curseurs.isEmpty
+        envoi.partagees = libs.sorted { Texte.compare($0.nom, $1.nom) == .orderedAscending }
+        envoi.rangs = now
+        if monte { for k in Synchro.tables { envoi.curseurs[k] = "1970-01-01T00:00:00.000Z" } }
+        enregistrerEnvoi()
+        return monte
     }
 }

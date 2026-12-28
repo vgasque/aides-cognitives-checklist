@@ -1,0 +1,55 @@
+# Lot natif 8 — Le compte et la synchro, première passe (A2013)
+
+## A2013 — Connexion par code, synchro des aides et des protocoles au format de la PWA
+
+**Ce qui est décidé.**
+
+1. **Le même serveur, en REST, sans SDK** (règle 13). Un module du noyau, `AidesCompte`, parle à Supabase comme la PWA :
+   même adresse, même clé publiable, mêmes tables (`cognitive_aids`, `protocols`), mêmes lignes (`toRow` : l'élément
+   entier dans `data`, `updated_at` et `deleted_at` qui font foi). Une aide écrite sur l'iPhone se lit dans la PWA, et
+   l'inverse. Le transport est une interface : l'app passe par URLSession, les essais par un faux serveur qui tient la
+   sémantique de PostgREST.
+2. **La connexion** (`Auth`) : un code à usage unique par e-mail, aucun mot de passe (A648) ; la session est gardée
+   dans le TROUSSEAU, jamais dans un fichier ; le jeton se rafraîchit une seule fois à la fois (le jeton de
+   rafraîchissement tourne) ; une panne réseau ne déconnecte jamais, seul un refus du serveur (400, 401, 403) le fait ;
+   un 401 d'un appel se rattrape une fois ; « Se déconnecter » ne touche qu'à cet appareil (`scope=local`) ; les
+   messages d'erreur sont ceux de la PWA (`authErrMsg`).
+3. **Ce qui est à envoyer** se tient sans toucher au modèle : `synchro.json` garde, par élément, la date de la copie que
+   le serveur a (`envoye`). Un élément dont `modifieLe` diffère, dans un espace où l'on écrit (Perso, ou une
+   bibliothèque où l'on est éditeur), part. Une suppression définitive laisse une TOMBE vidée de son contenu, datée
+   après la dernière version, qui part puis s'oublie.
+4. **Le tirage** (`_pullTable`) : la page légère d'abord (`id,updated_at,deleted_at,library_id`, depuis le curseur moins
+   2 s), puis les seules lignes plus récentes, par lots bornés en octets (`syncLot`) ; le curseur s'écrit après chaque
+   lot ; puis le repêchage de complétude (`pullMissedIds`). Chaque ligne repasse par la migration (règle 5) ; une image
+   sans binaire attend son fichier (`imgSplit`).
+5. **Le dernier écrivain gagne** (LWW, comme la PWA). Une modification locale non envoyée, écrasée par plus récent, est
+   gardée dans « Versions » de l'aide et dite dans Moi › Compte (« Modifiées ailleurs »). Une suppression venue
+   d'ailleurs garde l'élément dans la corbeille (A1170). Corollaire : **la date d'un geste ne recule jamais**
+   (`modifierCommun` prend la plus grande de l'horloge et de la version + 1), sinon une copie reçue d'un appareil en
+   avance gagnerait contre lui.
+6. **L'envoi** (`_pushTable`) : `merge-duplicates`, par lots bornés (`syncDecoupe`, 4 Mo, 200 lignes) ; un lot refusé
+   repasse ligne par ligne pour isoler la fautive ; une ligne de plus de 19 Mo attend (A1091).
+7. **Le profil** (`loadProfile`) : `my_status` (compte en attente ou refusé : rien ne part, c'est dit), mes
+   bibliothèques et mon rôle, mes invitations ; un rôle qui monte ou une bibliothèque rejointe remet les curseurs à
+   zéro pour tout recevoir (A796). La première synchro d'un compte (`_initIfNeeded`) : serveur vide, le Perso part ;
+   sinon on adopte le serveur.
+8. **Jamais pendant une session** (règle 11) : la synchro passe au lancement, au retour au premier plan, en partant en
+   arrière-plan et toutes les minutes, seulement sans session vive ; elle reprend dès la session terminée. En panne,
+   elle se retente (5 s, puis le double, jusqu'à 2 min) et le dit dans Moi par les titres de `explainSyncError`.
+9. **Moi › Compte** : la rangée en tête de Moi (l'adresse et « ✓ à jour », « △ serveur injoignable »…), la page avec
+   la connexion, l'état, la dernière synchro, les bibliothèques et leur rôle, les invitations, « Synchroniser
+   maintenant », « Se déconnecter », « Supprimer mon compte… » (`delete_my_account`, confirmé).
+
+**Pas encore (dit ici pour ne pas le croire fait).**
+
+- Un espace local PAR COMPTE (`currentSpace`) : les données restent celles de l'appareil quand on se connecte ou se
+  déconnecte. À faire avant la première version publique.
+- Les images et les fichiers par le stockage (`imgStrip`, documents PDF, vidéos) : les images voyagent dans la ligne,
+  les PDF et les vidéos ne voyagent pas encore.
+- Les catégories, les notes et le suivi, l'état personnel (`user_state` : Reprendre A1553, veille A1523), les
+  annotations des PDF (`pdf_annotations`), l'historique des sessions, la corbeille du serveur (`trash_days`).
+- Accepter ou refuser une invitation, créer une bibliothèque, inviter : elles sont listées, elles se gèrent encore
+  dans la PWA (lot 11 pour Administration).
+- La réparation d'un 403 en Perso (id neuf) et la copie dans Perso quand on perd ses droits.
+- Comparé à la PWA sur ses vraies réponses : non. Le faux serveur des essais suit `schema.sql`, il n'a pas été joué
+  contre un projet Supabase réel.

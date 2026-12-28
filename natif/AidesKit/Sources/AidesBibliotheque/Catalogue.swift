@@ -12,6 +12,7 @@ public enum Element: Sendable, Hashable, Identifiable {
         switch self { case .aide(let a): a.commun; case .protocole(let p): p.commun }
     }
     public var titre: String { commun.titre }
+    public var json: JSON { switch self { case .aide(let a): a.json; case .protocole(let p): p.json } }
     public var estAide: Bool { if case .aide = self { true } else { false } }
 }
 

@@ -1,0 +1,186 @@
+import SwiftUI
+import Security
+import AidesModele
+import AidesBibliotheque
+import AidesCompte
+
+/// La session du compte gardée dans le trousseau (jamais dans un fichier ni dans les réglages), lisible après le
+/// premier déverrouillage pour que la synchro de fond reprenne (lot 8, A2013).
+struct Trousseau: CoffreSession {
+    private let base: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+                                       kSecAttrService as String: "aides-cognitives.compte",
+                                       kSecAttrAccount as String: "session"]
+
+    func lire() -> Data? {
+        var q = base
+        q[kSecReturnData as String] = true
+        q[kSecMatchLimit as String] = kSecMatchLimitOne
+        var r: AnyObject?
+        return SecItemCopyMatching(q as CFDictionary, &r) == errSecSuccess ? r as? Data : nil
+    }
+
+    func ecrire(_ d: Data?) {
+        SecItemDelete(base as CFDictionary)
+        guard let d else { return }
+        var q = base
+        q[kSecValueData as String] = d
+        q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        SecItemAdd(q as CFDictionary, nil)
+    }
+}
+
+/// Ce que dit la rangée « Compte » de Moi.
+extension Synchronisation.Etat {
+    var mot: String {
+        switch self {
+        case .repos: "pas encore synchronisé"
+        case .enCours: "↻ synchro en cours"
+        case .ok: "✓ à jour"
+        case .enAttente: "○ en attente de validation"
+        case .refuse: "✕ accès refusé"
+        case .erreur(let p): "△ " + p.titre.lowercased()
+        }
+    }
+}
+
+/// Moi › Compte : se connecter par un code reçu par e-mail (aucun mot de passe, A648), voir où en est la synchro, se
+/// déconnecter, supprimer son compte. Tout reste utilisable sans compte : la synchro est un miroir, jamais une
+/// dépendance.
+struct CompteView: View {
+    @Environment(Compte.self) private var compte
+    @Environment(Synchronisation.self) private var synchro
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @State private var email = ""
+    @State private var code = ""
+    @State private var codeEnvoye = false
+    @State private var occupe = false
+    @State private var erreur: String?
+    @State private var supprimer = false
+
+    var body: some View {
+        Form {
+            if let s = compte.session { connecte(s) } else { connexion }
+        }
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .background(Color.Contrat.amb)
+        .navigationTitle("Compte")
+        .confirmationDialog("Supprimer votre compte ?", isPresented: $supprimer, titleVisibility: .visible) {
+            Button("Supprimer le compte", role: .destructive) {
+                Task {
+                    do { try await compte.supprimerLeCompte() } catch { erreur = Compte.message(error, code: false) }
+                }
+            }
+        } message: {
+            Text("Vos données du serveur sont effacées, ainsi que votre accès aux bibliothèques partagées. Ce qui est sur cet appareil reste.")
+        }
+    }
+
+    // MARK: Sans compte
+
+    @ViewBuilder private var connexion: some View {
+        Section {
+            TextField("Adresse e-mail", text: $email)
+                .textContentType(.emailAddress)
+                .autocorrectionDisabled()
+                #if os(iOS)
+                .keyboardType(.emailAddress)
+                .textInputAutocapitalization(.never)
+                #endif
+                .disabled(codeEnvoye)
+            if codeEnvoye {
+                TextField("Code reçu par e-mail", text: $code)
+                    .textContentType(.oneTimeCode)
+                    #if os(iOS)
+                    .keyboardType(.numberPad)
+                    #endif
+                Button("Se connecter") { verifier() }
+                    .disabled(occupe || code.trimmingCharacters(in: .whitespaces).count < 6)
+                Button("Changer d’adresse") { codeEnvoye = false; code = ""; erreur = nil }
+            } else {
+                Button("Recevoir un code") { envoyer() }
+                    .disabled(occupe || !email.contains("@"))
+            }
+            if let erreur { Text("△ " + erreur).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2) }
+        } header: {
+            Text("Se connecter ou créer un compte")
+        } footer: {
+            Text(codeEnvoye ? "Un code a été envoyé à \(email). Il vaut quelques minutes."
+                 : "Aucun mot de passe : un code à usage unique arrive par e-mail. Avec un compte, vos aides et vos protocoles se retrouvent sur vos autres appareils et dans vos bibliothèques partagées.")
+        }
+    }
+
+    private func envoyer() {
+        occupe = true; erreur = nil
+        Task {
+            defer { occupe = false }
+            do { try await compte.envoyerCode(email.trimmingCharacters(in: .whitespaces).lowercased()); codeEnvoye = true }
+            catch { erreur = Compte.message(error, code: false) }
+        }
+    }
+
+    private func verifier() {
+        occupe = true; erreur = nil
+        Task {
+            defer { occupe = false }
+            do {
+                try await compte.verifierCode(email.trimmingCharacters(in: .whitespaces).lowercased(),
+                                              code.filter(\.isNumber))
+                code = ""; codeEnvoye = false
+                if bibliotheque.sessions.isEmpty { await synchro.passer() }
+            } catch { erreur = Compte.message(error, code: true) }
+        }
+    }
+
+    // MARK: Connecté
+
+    @ViewBuilder private func connecte(_ s: SessionCompte) -> some View {
+        Section {
+            LabeledContent("Adresse", value: s.email)
+            LabeledContent("Synchro", value: synchro.etat.mot)
+            if let d = synchro.derniere {
+                LabeledContent("Dernière", value: d.formatted(date: .abbreviated, time: .shortened))
+            }
+            if case .erreur(let p) = synchro.etat {
+                Text(p.detail).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+            }
+            if case .enAttente = synchro.etat {
+                Text("Un administrateur doit valider votre compte. Vos données restent sur cet appareil en attendant.")
+                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+            }
+            Button("Synchroniser maintenant") { Task { await synchro.passer() } }
+                .disabled(!bibliotheque.sessions.isEmpty || synchro.etat == .enCours("Synchro en cours"))
+        } footer: {
+            if !bibliotheque.sessions.isEmpty { Text("La synchro attend la fin de la session en cours.") }
+        }
+        if !synchro.conflits.isEmpty {
+            Section {
+                ForEach(synchro.conflits, id: \.self) { Text($0) }
+                Button("Compris") { synchro.oublierConflits() }
+            } header: {
+                Text("Modifiées ailleurs")
+            } footer: {
+                Text("Une version plus récente est arrivée d’un autre appareil. Votre version est gardée dans « Versions » de l’aide.")
+            }
+        }
+        if !bibliotheque.envoi.partagees.isEmpty {
+            Section("Vos bibliothèques") {
+                ForEach(bibliotheque.envoi.partagees, id: \.id) { b in
+                    LabeledContent(b.nom.isEmpty ? "Sans nom" : b.nom, value: b.role.mot)
+                }
+            }
+        }
+        if !synchro.invitations.isEmpty {
+            Section("Invitations") {
+                ForEach(synchro.invitations) { i in LabeledContent(i.nom.isEmpty ? "Bibliothèque" : i.nom, value: i.role.mot) }
+            }
+        }
+        Section {
+            Button("Se déconnecter") { Task { await compte.deconnecter() } }
+            Button("Supprimer mon compte…", role: .destructive) { supprimer = true }
+            if let erreur { Text("△ " + erreur).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2) }
+        } footer: {
+            Text("Se déconnecter ne touche qu’à cet appareil : vos aides y restent.")
+        }
+    }
+}

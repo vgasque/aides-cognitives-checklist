@@ -73,6 +73,17 @@
                ReferencedContainer = "container:AidesKit">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "AidesCompteTests"
+               BuildableName = "AidesCompteTests"
+               BlueprintName = "AidesCompteTests"
+               ReferencedContainer = "container:AidesKit">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>

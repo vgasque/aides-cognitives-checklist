@@ -1,0 +1,231 @@
+import Foundation
+import AidesModele
+
+/// Ce que la synchro retient sur l'appareil, dans l'espace du compte (lot 8, A2013) : ce que le serveur a déjà de chaque
+/// élément, les tombes à envoyer, les curseurs de tirage, les bibliothèques du compte et leur rôle.
+///
+/// La PWA marque un élément « à envoyer » (`dirty`) à chaque écriture. Ici, rien n'est ajouté au modèle : l'appareil
+/// retient la date de modification de la copie que le serveur a (`envoye`) ; un élément dont la date diffère est à
+/// envoyer. Toute écriture date l'élément (`modifieLe`), donc rien ne peut être oublié par un chemin d'écriture neuf.
+public struct EtatEnvoi: Sendable, Equatable {
+    /// Une suppression définitive faite ici, que le serveur ne connaît pas encore.
+    public struct Tombe: Sendable, Equatable {
+        public var table: String          // `cognitive_aids` ou `protocols`
+        public var bibliotheque: String?
+        public var le: Double
+        public init(table: String, bibliotheque: String?, le: Double) {
+            self.table = table; self.bibliotheque = bibliotheque; self.le = le
+        }
+    }
+
+    public var envoye: [String: Double] = [:]
+    public var tombes: [String: Tombe] = [:]
+    public var curseurs: [String: String] = [:]
+    /// `ac-sync-init-<uid>` : la première synchro de ce compte sur cet appareil a eu lieu.
+    public var initFait = false
+    /// `ac-lib-roles` : le rang du rôle par bibliothèque, au dernier profil lu (A796).
+    public var rangs: [String: Int] = [:]
+    public var partagees: [BibliothequePartagee] = []
+
+    public init() {}
+
+    public var json: JSON {
+        var t: [String: JSON] = [:]
+        for (k, v) in tombes { t[k] = ["t": .string(v.table), "l": v.bibliotheque.map(JSON.string) ?? .null, "at": .number(v.le)] }
+        return ["envoye": .object(envoye.mapValues(JSON.number)), "tombes": .object(t),
+                "curseurs": .object(curseurs.mapValues(JSON.string)), "init": .bool(initFait),
+                "rangs": .object(rangs.mapValues { .number(Double($0)) }),
+                "libs": .array(partagees.map(\.json))]
+    }
+
+    public static func lu(_ j: JSON) -> EtatEnvoi {
+        var e = EtatEnvoi()
+        for (k, v) in j["envoye"].objet ?? [:] where GardeFous.idSur(k) { if let n = v.nombre { e.envoye[k] = n } }
+        for (k, v) in j["tombes"].objet ?? [:] where GardeFous.idSur(k) {
+            guard let t = v["t"].chaine, Synchro.tables.contains(t), let at = v["at"].nombre else { continue }
+            e.tombes[k] = Tombe(table: t, bibliotheque: v["l"].chaine.flatMap { GardeFous.idSur($0) ? $0 : nil }, le: at)
+        }
+        for (k, v) in j["curseurs"].objet ?? [:] { if let s = v.chaine { e.curseurs[k] = s } }
+        e.initFait = j["init"] == .bool(true)
+        for (k, v) in j["rangs"].objet ?? [:] where GardeFous.idSur(k) { if let n = v.nombre { e.rangs[k] = Int(n) } }
+        e.partagees = (j["libs"].tableau ?? []).compactMap(BibliothequePartagee.lue)
+        return e
+    }
+}
+
+/// Une bibliothèque partagée dont le compte est membre (`myLibraries`).
+public struct BibliothequePartagee: Sendable, Hashable, Identifiable {
+    public enum Role: String, Sendable, CaseIterable {
+        case lecteur = "viewer", editeur = "editor", administrateur = "admin"
+        public var rang: Int { switch self { case .lecteur: 1; case .editeur: 2; case .administrateur: 3 } }
+        public var mot: String { switch self { case .lecteur: "Lecteur"; case .editeur: "Éditeur"; case .administrateur: "Administrateur" } }
+    }
+    public var id: String
+    public var nom: String
+    public var role: Role
+    /// « L'IA peut lire cette bibliothèque » éteint (A899).
+    public var sansIA: Bool
+
+    public init(id: String, nom: String, role: Role, sansIA: Bool = false) {
+        self.id = id; self.nom = nom; self.role = role; self.sansIA = sansIA
+    }
+
+    public var peutModifier: Bool { role != .lecteur }
+
+    public var json: JSON {
+        var o: [String: JSON] = ["id": .string(id), "name": .string(nom), "role": .string(role.rawValue)]
+        if sansIA { o["noia"] = .bool(true) }
+        return .object(o)
+    }
+
+    public static func lue(_ j: JSON) -> BibliothequePartagee? {
+        guard let id = j["id"].chaine, GardeFous.idSur(id) else { return nil }
+        return BibliothequePartagee(id: id, nom: String((j["name"].chaine ?? "").prefix(120)),
+                                    role: Role(rawValue: j["role"].chaine ?? "") ?? .lecteur, sansIA: j["noia"] == .bool(true))
+    }
+}
+
+/// Les fonctions pures de la synchro de la PWA (`syncLot`, `syncDecoupe`, `pullMissedIds`, les conversions de ligne),
+/// comparées à la PWA par `natif/outils/vecteurs-synchro.mjs`.
+public enum Synchro {
+    public static let tables: Set<String> = ["cognitive_aids", "protocols"]
+    /// `SYNC_LOT_OCTETS`, `SYNC_LIGNE_MAX` (A760, A765, A1091).
+    public static let lotOctets = 4 * 1024 * 1024
+    public static let ligneMax = 19 * 1024 * 1024
+
+    /// `syncLot` : la taille du lot suivant d'après le précédent — viser `cible` octets, entre 1 et `max` lignes, sans
+    /// jamais plus que doubler.
+    public static func lot(_ k: Int, taille: Int, cible: Int, max m: Int) -> Int {
+        let k = Swift.max(1, k)
+        guard taille > 0 else { return Swift.min(m, k * 2) }
+        return Swift.max(1, Swift.min(m, k * 2, Int((Double(k) * Double(cible) / Double(taille)).rounded(.down))))
+    }
+
+    /// `syncDecoupe` : des lignes à envoyer, en lots bornés en octets et en nombre.
+    public static func decoupe<T>(_ lignes: [T], cible: Int, max m: Int, taille: (T) -> Int) -> [[T]] {
+        var out: [[T]] = [], cur: [T] = [], t = 0
+        for r in lignes {
+            let n = taille(r)
+            if !cur.isEmpty && (t + n > cible || cur.count >= m) { out.append(cur); cur = []; t = 0 }
+            cur.append(r); t += n
+        }
+        if !cur.isEmpty { out.append(cur) }
+        return out
+    }
+
+    /// Une ligne de la page légère (`id,updated_at,deleted_at[,library_id]`).
+    public struct Legere: Sendable, Equatable {
+        public var id: String
+        public var maj: Double          // `updated_at` en ms
+        public var supprimee: Bool
+        public var bibliotheque: String?
+        public init(id: String, maj: Double, supprimee: Bool, bibliotheque: String? = nil) {
+            self.id = id; self.maj = maj; self.supprimee = supprimee; self.bibliotheque = bibliotheque
+        }
+    }
+
+    /// Ce que l'appareil sait d'un élément, pour décider.
+    public struct Locale: Sendable, Equatable {
+        public var maj: Double
+        public var supprime: Bool
+        public var aEnvoyer: Bool
+        public init(maj: Double, supprime: Bool, aEnvoyer: Bool) { self.maj = maj; self.supprime = supprime; self.aEnvoyer = aEnvoyer }
+    }
+
+    /// `pullMissedIds` : les lignes que le tirage incrémental ne ramènera jamais (révélées par une adhésion, horloge en
+    /// retard, tombe locale restaurée ailleurs, suppression que la corbeille doit garder — `corb`).
+    public static func manquees(_ lignes: [Legere], locales: [String: Locale], corb: ((Legere) -> Bool)?) -> [String] {
+        var out: [String] = []
+        for r in lignes where GardeFous.idSur(r.id) && !GardeFous.cleInterdite(r.id) {
+            let l = locales[r.id]
+            if r.supprimee, let corb {
+                if let l { if r.maj > l.maj { out.append(r.id) } } else if corb(r) { out.append(r.id) }
+                continue
+            }
+            if let l {
+                if r.maj > l.maj || (!r.supprimee && l.supprime && !l.aEnvoyer) { out.append(r.id) }
+            } else if !r.supprimee { out.append(r.id) }
+        }
+        return out
+    }
+
+    // MARK: Lignes
+
+    /// `toRow` : l'élément entier dans `data`, les colonnes qui font foi à côté.
+    public static func ligne(_ e: Element, proprietaire: String) -> JSON {
+        var d = e.json.objet ?? [:]
+        d["dirty"] = nil; d["undel"] = nil
+        let c = e.commun
+        return ["id": .string(c.id), "owner": .string(proprietaire), "library_id": c.bibliotheque.map(JSON.string) ?? .null,
+                "data": .object(d), "updated_at": .string(Horodatage.iso(c.modifieLe > 0 ? c.modifieLe : Date.now.timeIntervalSince1970 * 1000)),
+                "deleted_at": c.supprimeLe.map { .string(Horodatage.iso($0)) } ?? .null]
+    }
+
+    /// La ligne d'une suppression définitive : une tombe vidée de son contenu (le serveur garde la colonne `data` non nulle).
+    public static func ligneTombe(id: String, _ t: EtatEnvoi.Tombe, proprietaire: String) -> JSON {
+        ["id": .string(id), "owner": .string(proprietaire), "library_id": t.bibliotheque.map(JSON.string) ?? .null,
+         "data": ["id": .string(id)], "updated_at": .string(Horodatage.iso(t.le)), "deleted_at": .string(Horodatage.iso(t.le))]
+    }
+
+    /// `fromRow` + `imgSplit` : la ligne reçue, relue par la migration (règle 5). Une image sans binaire attend son fichier.
+    public static func donnees(_ row: JSON) -> JSON? {
+        guard let id = row["id"].chaine, GardeFous.idSur(id), !GardeFous.cleInterdite(id) else { return nil }
+        var d = row["data"].objet ?? [:]
+        let ims = d["images"]?.tableau ?? []
+        let sans = ims.filter { $0.objet != nil && ($0["data"].chaine ?? "").isEmpty }
+        if !sans.isEmpty {
+            d["imgAttente"] = .array(sans + (d["imgAttente"]?.tableau ?? []))
+            d["images"] = .array(ims.filter { !($0["data"].chaine ?? "").isEmpty })
+        }
+        d["id"] = .string(id)
+        d["updatedAt"] = .number(row["updated_at"].chaine.flatMap(Horodatage.ms) ?? Date.now.timeIntervalSince1970 * 1000)
+        d["deletedAt"] = row["deleted_at"].chaine.flatMap(Horodatage.ms).map(JSON.number) ?? .null
+        d["ownerId"] = row["owner"].chaine.map(JSON.string) ?? .null
+        d["library"] = row["library_id"].chaine.map(JSON.string) ?? .null
+        return .object(d)
+    }
+
+    /// `syncLigneTrop` : au-delà, le serveur refuserait la ligne (20 Mo) — elle attend ses fichiers.
+    public static func tropLourde(_ ligne: JSON) -> Bool { ligne["data"].ecrire().count > ligneMax }
+}
+
+/// Les horodatages du serveur (`timestamptz` de PostgreSQL) et ceux de la PWA (`toISOString`).
+public enum Horodatage {
+    /// `new Date(ms).toISOString()` : « 2026-12-28T13:05:00.000Z ».
+    public static func iso(_ ms: Double) -> String {
+        let s = (ms / 1000).rounded(.down), frac = Int(ms - s * 1000)
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = TimeZone(identifier: "UTC")
+        f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
+        return f.string(from: Date(timeIntervalSince1970: s)) + "." + String(format: "%03d", frac) + "Z"
+    }
+
+    /// `Date.parse` d'un `timestamptz` : « 2026-12-28T13:05:00.123456+00:00 », « …Z », ou sans fraction ; au millième.
+    public static func ms(_ s: String) -> Double? {
+        let t = s.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: " ", with: "T")
+        guard t.count >= 19 else { return nil }
+        let base = String(t.prefix(19))
+        var reste = Substring(t.dropFirst(19))
+        var frac = 0.0
+        if reste.first == "." {
+            reste = reste.dropFirst()
+            let ch = reste.prefix { $0.isNumber }
+            reste = reste.dropFirst(ch.count)
+            let m = String((String(ch) + "000").prefix(3))
+            frac = Double(m) ?? 0
+        }
+        var decal = 0.0
+        if reste == "Z" || reste.isEmpty { decal = 0 }
+        else if let sg = reste.first, sg == "+" || sg == "-" {
+            let n = reste.dropFirst().filter(\.isNumber)
+            guard n.count >= 2 else { return nil }
+            let h = Double(n.prefix(2)) ?? 0, mi = n.count >= 4 ? Double(n.dropFirst(2).prefix(2)) ?? 0 : 0
+            decal = (h * 60 + mi) * 60000 * (sg == "+" ? 1 : -1)
+        } else { return nil }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = TimeZone(identifier: "UTC")
+        f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
+        guard let d = f.date(from: base) else { return nil }
+        return d.timeIntervalSince1970 * 1000 + frac - decal
+    }
+}

@@ -876,6 +876,18 @@ final class EssaisTests: XCTestCase {
 
     /// « Reprendre » (A1539-A1540) : deux protocoles lus jusqu'au milieu, la carte de l'accueil les dit ; elle ramène à
     /// la ligne lue (« Vous étiez ici »), « Revenir au début » retire la lecture ; la croix aussi.
+    /// Lot 8 (A2013) : Moi › Compte sans serveur — le formulaire se tient, rien ne part tant qu'on ne demande pas de
+    /// code (l'essai n'envoie aucun e-mail réel).
+    func testCompteSeConnecterSansEnvoyer() throws {
+        try lancer()
+        try aller("Moi")
+        try toucher("Se connecter ou créer un compte")
+        try constater("le formulaire dit l'absence de mot de passe") { self.present("Aucun mot de passe") }
+        try constater("« Recevoir un code » attend une adresse") { !self.app.buttons["Recevoir un code"].isEnabled }
+        try ecrire("Adresse e-mail", "essai@exemple.invalid")
+        try constater("l'adresse saisie, la commande s'ouvre") { self.app.buttons["Recevoir un code"].isEnabled }
+    }
+
     func testReprendreUneLecture() throws {
         let n = Int(Date.now.timeIntervalSince1970) % 100_000
         let noms = ["Essai lecture A \(n)", "Essai lecture B \(n)"]

@@ -10,6 +10,13 @@ from pathlib import Path
 NATIF = Path(__file__).resolve().parent.parent
 # Ce que l'essai ne touche pas, et pourquoi.
 EXEMPTS = {
+    'Se connecter': "après un code reçu par e-mail : un vrai compte ; la connexion est essayée par le noyau (CompteTests)",
+    'Changer d’adresse': "après l'envoi d'un code, qui part vers un vrai serveur ; l'essai n'envoie rien",
+    'Synchroniser maintenant': "compte connecté seulement ; la synchro est essayée par le noyau, deux appareils (SynchroTests)",
+    'Compris': "après un conflit entre deux appareils ; le conflit est essayé par le noyau (SynchroTests)",
+    'Se déconnecter': "compte connecté seulement ; essayé par le noyau (CompteTests)",
+    'Supprimer mon compte…': "compte connecté seulement, et irréversible",
+    'Supprimer le compte': "confirmation de la suppression du compte, irréversible",
     'autres': "« Reprendre » à plus de deux lectures au téléphone ; « 1 autre » est essayé",
     'tout voir ·': "« Reprendre » à plus de trois lectures en large ; le même repli, « 1 autre », est essayé au téléphone",
     'Annuler': "referme une question sans rien faire",

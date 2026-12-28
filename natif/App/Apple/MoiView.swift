@@ -2,13 +2,16 @@ import SwiftUI
 import AidesModele
 import AidesBibliotheque
 import AidesMoteur
+import AidesCompte
 
 /// MOI, en racine et en pages (A880, A886, A990), au dessin de la PWA : des cartes de rangées qui ouvrent leur page,
 /// la version en pied. Ce lot a « Données » (sessions terminées, corbeille) ; le rangement (catégories, collections)
 /// est dans la Bibliothèque, comme la PWA (A1147). Le compte, l'affichage et les alarmes, la veille et l'IA, « Prendre
-/// en main » viennent avec leurs lots : aucune rangée qui ne mène nulle part (A1160).
+/// en main » viennent avec leurs lots ; le compte et sa synchro sont arrivés au lot 8 (A2013) : aucune rangée qui ne mène nulle part (A1160).
 struct MoiView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(Compte.self) private var compte
+    @Environment(Synchronisation.self) private var synchro
 
     var body: some View {
         NavigationStack {
@@ -17,6 +20,12 @@ struct MoiView: View {
                     Text("Moi").font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
                         .foregroundStyle(Color.Contrat.ink)
                         .padding(.top, 8)
+                    NavigationLink { CompteView() } label: {
+                        RangeeListe(titre: compte.session?.email ?? "Se connecter ou créer un compte", icone: "person.crop.circle",
+                                    valeur: compte.connecte ? synchro.etat.mot : "")
+                    }
+                    .buttonStyle(.plain)
+                    .carte()
                     NavigationLink { DonneesView() } label: {
                         let n = bibliotheque.catalogue.visibles.filter(\.estAide).count
                         RangeeListe(titre: "Données", valeur: "\(n) aide\(n > 1 ? "s" : "")")

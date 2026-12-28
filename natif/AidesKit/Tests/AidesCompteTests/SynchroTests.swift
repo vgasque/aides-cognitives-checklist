@@ -1,0 +1,327 @@
+import Foundation
+import Testing
+import AidesModele
+import AidesBibliotheque
+@testable import AidesCompte
+
+// MARK: - Un faux serveur Supabase (auth + PostgREST), assez fidèle pour la synchro
+
+final class FauxServeur: Transport, @unchecked Sendable {
+    private let verrou = NSLock()
+    var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:]]
+    var appels: [String] = []
+    var horloge: Double = 1_800_000_000_000
+    var rafraichissements = 0
+    var refusRafraichir = false
+    var horsLigne = false
+    var jetonValide = "A1"
+    var statut = "approved"
+
+    func sous<T>(_ f: () -> T) -> T { verrou.lock(); defer { verrou.unlock() }; return f() }
+
+    func envoyer(_ r: Requete, a serveur: Serveur) async throws -> Reponse {
+        if sous({ horsLigne }) { throw ErreurServeur(statut: nil, message: "hors ligne") }
+        if r.chemin.hasPrefix("/auth/v1/token") { try await Task.sleep(for: .milliseconds(20)) }
+        return sous { traiter(r) }
+    }
+
+    private func rep(_ j: JSON, _ s: Int = 200) -> Reponse { Reponse(statut: s, corps: j.ecrire()) }
+
+    private func session(_ jeton: String) -> JSON {
+        ["access_token": .string(jeton), "refresh_token": .string("R-" + jeton), "expires_in": 3600,
+         "user": ["id": "u1", "email": "v@exemple.fr"]]
+    }
+
+    private func traiter(_ r: Requete) -> Reponse {
+        appels.append(r.methode + " " + r.chemin)
+        let corps = r.corps.flatMap(JSON.lire) ?? .null
+        let (chemin, q) = Self.decouper(r.chemin)
+        switch chemin {
+        case "/auth/v1/otp": return rep([:])
+        case "/auth/v1/verify":
+            return corps["token"].chaine == "12345678" ? rep(session(jetonValide)) : rep(["msg": "Token has expired or is invalid"], 403)
+        case "/auth/v1/token":
+            rafraichissements += 1
+            if refusRafraichir { return rep(["error": "invalid_grant"], 400) }
+            jetonValide = "A\(rafraichissements + 1)"
+            return rep(session(jetonValide))
+        case "/auth/v1/logout": return rep([:], 204)
+        default: break
+        }
+        guard r.entetes["Authorization"] == "Bearer " + jetonValide else { return rep(["message": "JWT expired"], 401) }
+        if chemin.hasPrefix("/rest/v1/rpc/") {
+            switch chemin.dropFirst(13) {
+            case "my_status": return rep(.string(statut))
+            case "is_app_admin": return rep(false)
+            default: return rep([])
+            }
+        }
+        let table = String(chemin.dropFirst(9))
+        if table == "memberships" { return rep([]) }
+        guard tables[table] != nil else { return rep(["message": "table"], 404) }
+        if r.methode == "POST" {
+            for l in corps.tableau ?? [] {
+                guard let id = l["id"].chaine else { continue }
+                var o = l.objet ?? [:]
+                horloge += 1000
+                o["updated_at"] = l["updated_at"]            // le client fait foi (la PWA aussi)
+                tables[table]![id] = .object(o)
+            }
+            return Reponse(statut: 201, corps: Data())
+        }
+        var rows = Array(tables[table]!.values)
+        if let v = q["library_id"], v == "is.null" { rows = rows.filter { $0["library_id"] == .null } }
+        if let v = q["id"] {
+            if v.hasPrefix("in.(") { let ids = Set(v.dropFirst(4).dropLast().split(separator: ",").map(String.init)); rows = rows.filter { ids.contains($0["id"].chaine ?? "") } }
+            if v.hasPrefix("gt.") { let a = String(v.dropFirst(3)); rows = rows.filter { ($0["id"].chaine ?? "") > a } }
+        }
+        if let v = q["updated_at"], v.hasPrefix("gt.") {
+            let t = Horodatage.ms(String(v.dropFirst(3))) ?? 0
+            rows = rows.filter { (Horodatage.ms($0["updated_at"].chaine ?? "") ?? 0) > t }
+        }
+        if q["order"] == "id.asc" { rows.sort { ($0["id"].chaine ?? "") < ($1["id"].chaine ?? "") } }
+        else { rows.sort { (Horodatage.ms($0["updated_at"].chaine ?? "") ?? 0) < (Horodatage.ms($1["updated_at"].chaine ?? "") ?? 0) } }
+        if let l = q["limit"].flatMap(Int.init) { rows = Array(rows.prefix(l)) }
+        return rep(.array(rows))
+    }
+
+    static func decouper(_ s: String) -> (String, [String: String]) {
+        let p = s.split(separator: "?", maxSplits: 1).map(String.init)
+        var q: [String: String] = [:]
+        if p.count > 1 {
+            for kv in p[1].split(separator: "&") {
+                let x = kv.split(separator: "=", maxSplits: 1).map { String($0).removingPercentEncoding ?? String($0) }
+                if x.count == 2 { q[x[0]] = x[1] }
+            }
+        }
+        return (p[0], q)
+    }
+}
+
+final class CoffreMemoire: CoffreSession, @unchecked Sendable {
+    var d: Data?
+    func lire() -> Data? { d }
+    func ecrire(_ d: Data?) { self.d = d }
+}
+
+func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent("sync-" + UUID().uuidString) }
+
+// MARK: - Noyau pur
+
+@Suite("Synchro · fonctions pures") struct SynchroPureTests {
+    @Test func horodatages() {
+        #expect(Horodatage.iso(0) == "1970-01-01T00:00:00.000Z")
+        #expect(Horodatage.iso(1_798_464_300_123) == "2026-12-28T13:25:00.123Z")
+        #expect(Horodatage.ms("2026-12-28T13:25:00.123456+00:00") == 1_798_464_300_123)
+        #expect(Horodatage.ms("2026-12-28T14:25:00+01:00") == 1_798_464_300_000)
+        #expect(Horodatage.ms("2026-12-28 13:25:00.1Z") == 1_798_464_300_100)
+        #expect(Horodatage.ms("n'importe quoi") == nil)
+    }
+
+    @Test func lotsEtDecoupe() {
+        #expect(Synchro.lot(1, taille: 0, cible: 100, max: 60) == 2)
+        #expect(Synchro.lot(10, taille: 1000, cible: 100, max: 60) == 1)
+        #expect(Synchro.lot(10, taille: 100, cible: 1000, max: 60) == 20)
+        let l = Synchro.decoupe([40, 40, 40, 200, 10], cible: 100, max: 2) { $0 }
+        #expect(l == [[40, 40], [40], [200], [10]])
+    }
+
+    @Test func manquees() {
+        let loc = ["a": Synchro.Locale(maj: 10, supprime: false, aEnvoyer: false),
+                   "b": Synchro.Locale(maj: 10, supprime: true, aEnvoyer: false)]
+        let L = [Synchro.Legere(id: "a", maj: 10, supprimee: false), Synchro.Legere(id: "b", maj: 5, supprimee: false),
+                 Synchro.Legere(id: "c", maj: 1, supprimee: false), Synchro.Legere(id: "d", maj: 1, supprimee: true)]
+        #expect(Synchro.manquees(L, locales: loc, corb: nil) == ["b", "c"])
+        #expect(Synchro.manquees(L, locales: loc, corb: { _ in true }) == ["b", "c", "d"])
+    }
+
+    @Test func uneImageSansBinaireAttendSonFichier() {
+        let row: JSON = ["id": "f1", "updated_at": "2026-12-28T13:25:00Z", "deleted_at": .null, "library_id": .null,
+                         "data": ["title": "ACR", "images": [["id": "i1", "data": ""], ["id": "i2", "data": "data:image/png;base64,AA"]]]]
+        let d = Synchro.donnees(row)!
+        #expect(d["images"].tableau?.count == 1 && d["imgAttente"].tableau?.count == 1)
+        #expect(d["updatedAt"].nombre == 1_798_464_300_000)
+        #expect(Synchro.donnees(["id": "__proto__"]) == nil)
+    }
+}
+
+// MARK: - La bibliothèque face au serveur
+
+@Suite("Synchro · bibliothèque") @MainActor struct SynchroBibliothequeTests {
+    func aide(_ b: Bibliotheque, _ titre: String) -> Aide {
+        var a = Aide.vierge(); a.commun.titre = titre; b.enregistrer(a); return b.aide(a.id)!
+    }
+
+    func ligne(_ a: Aide, titre: String, maj: Double, supprime: Double? = nil) -> JSON {
+        var x = a; x.commun.titre = titre; x.commun.modifieLe = maj; x.commun.supprimeLe = supprime
+        return Synchro.ligne(.aide(x), proprietaire: "u1")
+    }
+
+    @Test func ceQuiEstAEnvoyer() {
+        let dossier = dossierNeuf()
+        let b = Bibliotheque(dossier: dossier)
+        let a = aide(b, "ACR")
+        #expect(b.aEnvoyer.contains { $0.id == a.id })
+        b.marquerEnvoyes(b.aEnvoyer)
+        #expect(!b.aEnvoyer.contains { $0.id == a.id })
+        var m = b.aide(a.id)!; m.commun.titre = "ACR adulte"; m.commun.modifieLe += 5; b.enregistrer(m)
+        #expect(b.aEnvoyer.contains { $0.id == a.id }, "modifiée depuis l'envoi")
+        let relue = Bibliotheque(dossier: dossier)
+        #expect(relue.envoi.envoye[a.id] != nil, "l'état d'envoi survit au lancement")
+    }
+
+    @Test func dernierEcrivainGagne() {
+        let b = Bibliotheque(dossier: dossierNeuf())
+        let a = aide(b, "ACR")
+        b.marquerEnvoyes(b.aEnvoyer)
+        let t = a.commun.modifieLe
+        #expect(b.appliquerLignes([ligne(a, titre: "plus ancien", maj: t - 1000)], table: "cognitive_aids").isEmpty)
+        #expect(b.aide(a.id)?.commun.titre == "ACR")
+        #expect(b.appliquerLignes([ligne(a, titre: "d'ailleurs", maj: t + 1000)], table: "cognitive_aids").isEmpty)
+        #expect(b.aide(a.id)?.commun.titre == "d'ailleurs")
+        #expect(!b.aEnvoyer.contains { $0.id == a.id }, "reçue = déjà sur le serveur")
+        // Une modification locale non envoyée, écrasée par plus récent : dite, et gardée dans les versions.
+        var m = b.aide(a.id)!; m.commun.titre = "ici"; m.commun.modifieLe += 5; b.enregistrer(m)
+        let ici = b.aide(a.id)!.commun.modifieLe
+        #expect(b.appliquerLignes([ligne(a, titre: "là-bas", maj: ici + 1000)], table: "cognitive_aids") == ["ici"])
+        #expect(b.versions(de: a.id).contains { $0.donnees["title"].chaine == "ici" })
+    }
+
+    @Test func suppressions() {
+        let b = Bibliotheque(dossier: dossierNeuf())
+        let a = aide(b, "ACR"), c = aide(b, "Anaphylaxie")
+        b.marquerEnvoyes(b.aEnvoyer)
+        // Supprimée ailleurs avec son contenu : dans la corbeille ici.
+        let t = Date.now.timeIntervalSince1970 * 1000
+        b.appliquerLignes([ligne(a, titre: "ACR", maj: t, supprime: t)], table: "cognitive_aids")
+        #expect(b.aide(a.id)?.commun.supprimeLe != nil)
+        // Effacée ici pour de bon : une tombe part, et une ligne plus ancienne ne la ressuscite pas.
+        b.supprimer([c.id]); b.effacer([c.id])
+        #expect(b.envoi.tombes[c.id] != nil)
+        b.appliquerLignes([ligne(c, titre: "revenue", maj: c.commun.modifieLe)], table: "cognitive_aids")
+        #expect(b.aide(c.id) == nil)
+        b.tombesEnvoyees([c.id])
+        #expect(b.envoi.tombes.isEmpty)
+    }
+
+    @Test func premiereSynchroEtRoles() {
+        let b = Bibliotheque(dossier: dossierNeuf())
+        _ = aide(b, "ACR")
+        b.premiereSynchro(serveurVide: false)
+        #expect(b.aEnvoyer.filter { $0.commun.bibliotheque == nil }.isEmpty, "le serveur a déjà un Perso : on l'adopte")
+        b.poserCurseur("cognitive_aids", "2026-12-01T00:00:00.000Z")
+        let lect = BibliothequePartagee(id: "L1", nom: "SAMU", role: .lecteur, sansIA: false)
+        #expect(b.poserBibliotheques([lect]), "rejointe : tout reprendre")
+        #expect(b.curseur("cognitive_aids") == "1970-01-01T00:00:00.000Z")
+        #expect(!b.peutModifier("L1") && b.peutModifier(nil))
+        b.poserCurseur("cognitive_aids", "2026-12-02T00:00:00.000Z")
+        #expect(!b.poserBibliotheques([lect]))
+        var ed = lect; ed.role = .editeur
+        #expect(b.poserBibliotheques([ed]), "un rôle qui monte : tout reprendre (A796)")
+        #expect(b.peutModifier("L1") && b.nomBibliotheque("L1") == "SAMU")
+    }
+}
+
+// MARK: - Le compte
+
+@Suite("Compte · connexion") @MainActor struct CompteTests {
+    @Test func connexionParCode() async throws {
+        let s = FauxServeur(), c = CoffreMemoire()
+        let k = Compte(transport: s, coffre: c)
+        try await k.envoyerCode("v@exemple.fr")
+        await #expect(throws: ErreurServeur.self) { try await k.verifierCode("v@exemple.fr", "000") }
+        try await k.verifierCode("v@exemple.fr", "12345678")
+        #expect(k.connecte && k.session?.utilisateur == "u1")
+        #expect(Compte(transport: s, coffre: c).session?.email == "v@exemple.fr", "gardée dans le coffre")
+        await k.deconnecter()
+        #expect(!k.connecte && c.d == nil)
+    }
+
+    @Test func unSeulRafraichissementALaFois() async throws {
+        let s = FauxServeur(), k = Compte(transport: s, coffre: CoffreMemoire())
+        try await k.verifierCode("v@exemple.fr", "12345678")
+        async let a = k.rafraichir()
+        async let b = k.rafraichir()
+        let (x, y) = await (a, b)
+        #expect(x && y && s.rafraichissements == 1)
+    }
+
+    @Test func un401SeRattrapeUneFois() async throws {
+        let s = FauxServeur(), k = Compte(transport: s, coffre: CoffreMemoire())
+        try await k.verifierCode("v@exemple.fr", "12345678")
+        s.jetonValide = "autre"                  // le jeton a été révoqué côté serveur
+        s.sous { s.rafraichissements = 0 }
+        let r = try await k.rpc("my_status")
+        #expect(r == .string("approved") && s.rafraichissements == 1)
+    }
+
+    @Test func unePanneNeDeconnecteJamais() async throws {
+        let s = FauxServeur(), k = Compte(transport: s, coffre: CoffreMemoire())
+        try await k.verifierCode("v@exemple.fr", "12345678")
+        s.horsLigne = true
+        #expect(await k.rafraichir() == false && k.connecte)
+        s.horsLigne = false; s.refusRafraichir = true
+        #expect(await k.rafraichir() == false && !k.connecte, "un refus du serveur, lui, déconnecte")
+    }
+
+    @Test func messages() {
+        #expect(Compte.message(ErreurServeur(statut: nil, message: ""), code: true).hasPrefix("Serveur injoignable"))
+        #expect(Compte.message(ErreurServeur(statut: 403, message: ""), code: true) == "Code invalide ou expiré.")
+        #expect(ProblemeSynchro.de(ErreurServeur(statut: 413, message: ""), etape: "envoi des aides").titre == "Contenu trop volumineux")
+    }
+}
+
+// MARK: - La synchronisation de bout en bout
+
+@Suite("Synchro · deux appareils") @MainActor struct SynchroDeuxAppareilsTests {
+    func appareil(_ s: FauxServeur) async throws -> (Bibliotheque, Synchronisation) {
+        let b = Bibliotheque(dossier: dossierNeuf())
+        let k = Compte(transport: s, coffre: CoffreMemoire())
+        try await k.verifierCode("v@exemple.fr", "12345678")
+        return (b, Synchronisation(compte: k, bibliotheque: b))
+    }
+
+    @Test func uneAideVaDUnAppareilALAutre() async throws {
+        let s = FauxServeur()
+        let (b1, s1) = try await appareil(s)
+        var a = Aide.vierge(); a.commun.titre = "Hyperkaliémie"; b1.enregistrer(a)
+        await s1.passer()
+        #expect(s1.etat == .ok)
+        #expect(s.tables["cognitive_aids"]?[a.id]?["data"]["title"].chaine == "Hyperkaliémie")
+        #expect(!b1.aEnvoyer.contains { $0.id == a.id })
+
+        let (b2, s2) = try await appareil(s)
+        await s2.passer()
+        #expect(s2.etat == .ok)
+        #expect(b2.aide(a.id)?.commun.titre == "Hyperkaliémie")
+
+        var m = b2.aide(a.id)!; m.commun.titre = "Hyperkaliémie sévère"; m.commun.modifieLe += 10_000; b2.enregistrer(m)
+        await s2.passer()
+        await s1.passer()
+        #expect(b1.aide(a.id)?.commun.titre == "Hyperkaliémie sévère")
+
+        b1.supprimer([a.id]); b1.effacer([a.id])
+        await s1.passer()
+        #expect(b1.envoi.tombes.isEmpty, "la tombe est partie")
+        await s2.passer()
+        #expect(b2.aide(a.id).map { $0.commun.supprimeLe != nil } ?? true, "supprimée sur l'autre appareil aussi")
+    }
+
+    @Test func unComptePasEncoreValide() async throws {
+        let s = FauxServeur(); s.statut = "pending"
+        let (b, sy) = try await appareil(s)
+        var a = Aide.vierge(); a.commun.titre = "x"; b.enregistrer(a)
+        await sy.passer()
+        #expect(sy.etat == .enAttente && s.tables["cognitive_aids"]!.isEmpty)
+    }
+
+    @Test func horsLigneLaSynchroAttendEtLeDit() async throws {
+        let s = FauxServeur()
+        let (b, sy) = try await appareil(s)
+        var a = Aide.vierge(); a.commun.titre = "x"; b.enregistrer(a)
+        s.horsLigne = true
+        await sy.passer()
+        guard case .erreur(let p) = sy.etat else { Issue.record("état \(sy.etat)"); return }
+        #expect(p.titre == "Serveur injoignable" && b.aEnvoyer.contains { $0.id == a.id })
+    }
+}
