@@ -48,9 +48,11 @@ struct ComparerVersionTests {
         ancienne.modifierBloc(b1) { $0.suivant = b2 }
         var actuelle = ancienne
         actuelle.modifierBloc(b1) { $0.suivant = nil }
-        #expect(actuelle.comparer(avec: ancienne).retablirait.contains { $0.contains("suite") && $0.hasSuffix("→ Fin") })
+        #expect(actuelle.comparer(avec: ancienne).retablirait.contains { $0.contains("suite → Fin") })
         var j = ancienne
         _ = j.ajouterJalon(b1)
+        #expect(j.comparer(avec: ancienne).supprimerait.isEmpty)   // un jalon vide n'est pas gardé
+        j.modifierBloc(b1) { $0.jalons[0].texte = "Envisager une FV réfractaire" }
         let dj = j.comparer(avec: ancienne)
         #expect(dj.supprimerait.contains { $0.contains("jalon") })
         var o = ancienne

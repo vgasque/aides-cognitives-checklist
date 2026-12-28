@@ -616,7 +616,7 @@ extension Aide {
         var L: [String] = []
         func add(_ sec: String, _ v: String) {
             let t = v.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !t.isEmpty { L.append(sec + " · " + t) }
+            if !t.isEmpty { L.append(sec + (t.hasPrefix("→") ? " " : " · ") + t) }
         }
         add("Titre", commun.titre)
         add("Validation", commun.valideLe)
@@ -652,7 +652,8 @@ extension Aide {
                 add(t + " — suite", "→ " + nom(s) + ((b.libelleSuivant ?? "").isEmpty ? "" : " (« \(b.libelleSuivant!) »)"))
             }
             if let m = b.minuteur, let x = minuteurs.first(where: { $0.id == m }) { add(t + " — minuteur à l’entrée", x.libelle) }
-            for j in b.jalons {
+            // Un jalon sans phrase ni renvoi n'est pas gardé (l'éditeur le dit) : il ne se compare pas.
+            for j in b.jalons where !j.texte.trimmingCharacters(in: .whitespaces).isEmpty || !j.renvoi.isEmpty {
                 let c = j.mesure == .compte ? (compteurs.first { $0.id == j.compteur }?.libelle ?? "compteur") + " ≥ \(j.n)" : "passage ≥ \(j.n)"
                 add(t + " — jalon", c + " : " + j.texte + (j.renvoi.isEmpty ? "" : " → " + nom(j.renvoi)))
             }
