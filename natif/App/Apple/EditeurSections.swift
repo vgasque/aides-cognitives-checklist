@@ -14,6 +14,37 @@ func uneLigne(_ v: String) -> String {
     return v.split(whereSeparator: \.isNewline).joined(separator: " ")
 }
 
+/// Un champ à une valeur qui passe à la ligne à l'affichage (nom, titres, question, référence). Entrée QUITTE le champ
+/// et le retour disparaît aussi de l'écran : corriger la seule liaison ne suffisait pas, le champ ne se relit pas tant
+/// que la valeur lue n'a pas changé (essai iPhone : une ligne vide affichée, le titre d'un groupe effacé jusqu'à la
+/// lettre suivante). Le champ tient donc son propre texte, qu'on réécrit, et suit le modèle (↶, synchro) quand il change.
+struct ChampUneLigne: View {
+    let invite: String
+    @Binding var texte: String
+    var focusAuDebut = false
+    @State private var local = ""
+    @FocusState private var actif: Bool
+
+    var body: some View {
+        TextField(invite, text: $local, axis: .vertical)
+            .focused($actif)
+            .submitLabel(.done)
+            .onAppear {
+                local = texte
+                if focusAuDebut { actif = true }
+            }
+            .onChange(of: local) { _, v in
+                if v.contains(where: \.isNewline) {
+                    local = uneLigne(v)
+                    actif = false
+                    return   // le changement de `local` repasse ici et écrit la valeur propre
+                }
+                if v != texte { texte = v }
+            }
+            .onChange(of: texte) { _, v in if v != local { local = v } }
+    }
+}
+
 struct IdFeuille: Identifiable, Hashable { let id: String }
 
 // MARK: - Identité
@@ -25,7 +56,7 @@ struct EditeurIdentite: View {
     var body: some View {
         Form {
             Section {
-                TextField("Nom de l’aide", text: ed.texte("titre", { $0.commun.titre }, { $0.commun.titre = String(uneLigne($1).prefix(200)) }), axis: .vertical)
+                ChampUneLigne(invite: "Nom de l’aide", texte: ed.texte("titre", { $0.commun.titre }, { $0.commun.titre = String(uneLigne($1).prefix(200)) }))
                 TextField("Précision (adulte, enfant…)", text: ed.texte("disc", { $0.commun.discriminant }, { $0.commun.discriminant = String($1.prefix(80)) }))
                 TextField("Code", text: ed.texte("code", { $0.commun.code }, { $0.commun.code = String($1.prefix(24)) }))
                     #if os(iOS)
@@ -143,8 +174,8 @@ struct PageListes: View {
                 Section {
                     let S = ed.brouillon.commun.sources
                     ForEach(S.indices, id: \.self) { i in
-                        TextField("Référence (recommandation, article)", text: ed.texte("src\(i)", { $0.commun.sources.indices.contains(i) ? $0.commun.sources[i] : "" },
-                                                                                       { a, v in if a.commun.sources.indices.contains(i) { a.commun.sources[i] = String(uneLigne(v).prefix(500)) } }), axis: .vertical)
+                        ChampUneLigne(invite: "Référence (recommandation, article)", texte: ed.texte("src\(i)", { $0.commun.sources.indices.contains(i) ? $0.commun.sources[i] : "" },
+                                                                                       { a, v in if a.commun.sources.indices.contains(i) { a.commun.sources[i] = String(uneLigne(v).prefix(500)) } }))
                     }
                     .onMove { de, vers in ed.modifier(nil) { $0.commun.sources.move(fromOffsets: de, toOffset: vers) } }
                     .onDelete { idx in ed.modifier(nil) { $0.commun.sources.remove(atOffsets: idx) } }
@@ -210,7 +241,6 @@ struct EditeurCriteres: View {
                      ? "Un critère par ligne ; sa valeur (seuil, points) à droite. Un groupe dit sa règle en mots : l’app la recopie, elle ne coche ni n’additionne rien."
                      : "Deux groupes se lisent « ou ». Maintenez un critère pour le déplacer vers un autre groupe.")
             }
-            .foregroundStyle(Color.Contrat.ink)
             SectionListe(ed: ed, liste: .differentiels, focus: $focus)
         }
     }
@@ -246,7 +276,7 @@ struct TeteGroupe: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            TextField("Titre du groupe (facultatif)", text: ed.item(tete.id, { $0.faire }, defaut: "", { $0.faire = String(uneLigne($1).prefix(200)) }, cle: "g:" + tete.id), axis: .vertical)
+            ChampUneLigne(invite: "Titre du groupe (facultatif)", texte: ed.item(tete.id, { $0.faire }, defaut: "", { $0.faire = String(uneLigne($1).prefix(200)) }, cle: "g:" + tete.id))
                 .accessibilityLabel("Titre du groupe")
                 .font(.ui(Mesure.tItem, .bold))
             HStack(spacing: 8) {

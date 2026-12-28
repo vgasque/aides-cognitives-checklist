@@ -183,18 +183,17 @@ struct EtatEnregistrement: View {
 struct SommaireEditeur: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let ed: EditeurAide
-    @FocusState private var titreActif: Bool
+    @State private var nomSousLaBarre = false
 
     var body: some View {
         let a = ed.brouillon
         ScrollView {
             VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
                 VStack(alignment: .leading, spacing: 6) {
-                    TextField("Nom de l’aide", text: ed.texte("titre", { $0.commun.titre }, { $0.commun.titre = String(uneLigne($1).prefix(200)) }), axis: .vertical)
+                    ChampUneLigne(invite: "Nom de l’aide", texte: ed.texte("titre", { $0.commun.titre }, { $0.commun.titre = String(uneLigne($1).prefix(200)) }),
+                                  focusAuDebut: a.titre.isEmpty)   // A1273 : une aide neuve, le curseur dans son titre
                         .font(.ui(Mesure.tVal, .heavy, relativeTo: .largeTitle))
                         .foregroundStyle(Color.Contrat.ink)
-                        .focused($titreActif)
-                        .submitLabel(.done)
                     EtatEnregistrement(ed: ed)
                 }
                 .padding(.horizontal, 8)
@@ -220,12 +219,13 @@ struct SommaireEditeur: View {
             .frame(maxWidth: 820)
             .frame(maxWidth: .infinity)
         }
+        // A826 : la barre ne relaie le nom qu'une fois passé dessous — sinon il y paraissait coupé, entier juste en dessous.
+        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 48 } action: { _, v in nomSousLaBarre = v }
         .background(Color.Contrat.amb)
-        .navigationTitle(a.titre.isEmpty ? "Nouvelle aide" : a.titre)
+        .navigationTitle(nomSousLaBarre ? (a.titre.isEmpty ? "Nouvelle aide" : a.titre) : "")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .onAppear { if a.titre.isEmpty { titreActif = true } }   // A1273 : une aide neuve, le curseur dans son titre
     }
 }
 
