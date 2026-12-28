@@ -385,6 +385,7 @@ struct RangeeGeste: View {
             Text(parts.nom.isEmpty ? "Compteur" : parts.nom)
                 .font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
                 .foregroundStyle(Color.Contrat.ink2).lineLimit(2)
+                .motsEntiers((parts.nom.isEmpty ? "Compteur" : parts.nom).uppercased(), .ui(Mesure.tCap, .heavy, relativeTo: .caption))
                 .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading).contentShape(.rect)
                 .onLongPressGesture(minimumDuration: 0.5) { menu = true }
                 .confirmationDialog(compteur.libelle, isPresented: $menu, titleVisibility: .visible) {

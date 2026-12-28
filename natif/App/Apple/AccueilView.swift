@@ -157,12 +157,16 @@ struct AccueilView: View {
 struct ChampRecherche: View {
     @Binding var texte: String
     var invite = "Rechercher une aide, un protocole…"
+    @Environment(\.dynamicTypeSize) private var tailleTexte
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass").font(.system(size: 16, weight: .semibold)).foregroundStyle(Color.Contrat.ink2)
             // L'invite au gris de la PWA (`--ink-2`), plus le gris pâle du système.
-            TextField(text: $texte, prompt: Text(invite).foregroundStyle(Color.Contrat.ink2)) { Text(invite) }
+            // En très grand texte, l'invite longue se coupait (« Recherch/er ») : un mot court, qui rétrécit au besoin.
+            let inv = tailleTexte.isAccessibilitySize ? "Chercher" : invite
+            TextField(text: $texte, prompt: Text(inv).foregroundStyle(Color.Contrat.ink2)) { Text(invite) }
                 .font(.ui(16, .medium))
+                .minimumScaleFactor(0.6)
                 .foregroundStyle(Color.Contrat.ink)
                 .submitLabel(.search)
                 #if os(iOS)
