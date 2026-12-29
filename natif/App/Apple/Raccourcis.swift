@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 import AppIntents
 import CoreSpotlight
 import AidesBibliotheque
@@ -97,12 +98,19 @@ struct IndexSpotlight: ViewModifier {
         var h = Hasher()
         h.combine(bibliotheque.dossier)
         for e in bibliotheque.catalogue.visibles { h.combine(e.id); h.combine(e.titre); h.combine(e.estAide) }
+        for e in bibliotheque.catalogue.accesDirect { h.combine(e.id) }
         return h.finalize()
     }
 
     func body(content: Content) -> some View {
         content.task(id: signature) {
             Raccourcis.partage.bibliotheque = bibliotheque
+            // Le widget « Accès direct » (A2025) : les épinglés, titres seuls ; « Essayer » n'y écrit rien.
+            if !bibliotheque.estEssai {
+                let x = InstantaneAccesDirect(entrees: bibliotheque.catalogue.accesDirect.prefix(InstantaneAccesDirect.max)
+                    .map { .init(id: $0.id, titre: $0.titre, aide: $0.estAide) })
+                if x.ecrire() { WidgetCenter.shared.reloadTimelines(ofKind: InstantaneAccesDirect.genre) }
+            }
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }
             let ents = bibliotheque.estEssai ? [] : bibliotheque.catalogue.visibles.map(ElementEntite.init)

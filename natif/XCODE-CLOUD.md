@@ -53,13 +53,14 @@ Il faut : un abonnement Apple Developer Program actif, Xcode 27, être administr
 
    | App ID | Pour | À cocher |
    |---|---|---|
-   | `fr.aidescognitives.app` | l'app iPhone, iPad et Mac | **Time Sensitive Notifications** : les alarmes passent un mode Concentration |
+   | `fr.aidescognitives.app` | l'app iPhone, iPad et Mac | **Time Sensitive Notifications** : les alarmes passent un mode Concentration ; **App Groups** → `group.fr.aidescognitives.app` (le widget « Accès direct ») |
    | `fr.aidescognitives.app.watchkitapp` | l'app de la montre | rien |
-   | `fr.aidescognitives.app.activite` | l'activité en direct (écran verrouillé, Dynamic Island) | rien |
+   | `fr.aidescognitives.app.activite` | l'activité en direct et le widget « Accès direct » | **App Groups** → `group.fr.aidescognitives.app` |
 
    Apple demande de déclarer celui de la montre à la main, sinon le build peut échouer ; l'extension suit la même règle par
    prudence. L'activité en direct ne demande pas de capacité : elle se déclare dans l'app (`NSSupportsLiveActivities`) et
-   rien ne lui est envoyé par un serveur. Une case oubliée se coche après coup, sur la page de l'App ID.
+   rien ne lui est envoyé par un serveur. Une case oubliée se coche après coup, sur la page de l'App ID. Le groupe d'apps `group.fr.aidescognitives.app` se crée une
+   fois (*Identifiers › App Groups*) puis se coche sur les deux App ID ; sans lui, le widget reste vide, rien d'autre ne change.
 2. **Équipe.** Fait : l'identifiant d'équipe est dans `DEVELOPMENT_TEAM` de `project.yml`, rien à choisir dans Xcode. Il n'est
    pas secret : il est lisible dans toute app signée.
 3. **Xcode.** Ouvrir `natif/AidesCognitives.xcodeproj`, puis *Integrate › Create Workflow*, choisir **AidesCognitives**.

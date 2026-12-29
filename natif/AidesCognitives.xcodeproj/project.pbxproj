@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0217B415D3E63770D40CA3E0 /* PontMontre.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28961FEBC90D06DE1F77C528 /* PontMontre.swift */; };
+		03189CC48ACE0CAD6C568280 /* InstantaneAccesDirect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E6A57580321C8471D8D3889 /* InstantaneAccesDirect.swift */; };
 		09595F60B7F91565634950B8 /* Markdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DC71C7FD019D818F943BFE5 /* Markdown.swift */; };
 		0C65F34FE1B45B2C409DED58 /* ToutVoirView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 113CA86CB83C83D4EB04D88F /* ToutVoirView.swift */; };
 		11A1D776BF0E8D13E92EE331 /* AidesCompte in Frameworks */ = {isa = PBXBuildFile; productRef = C6015E7023B51AA193D26CDA /* AidesCompte */; };
@@ -64,6 +65,8 @@
 		AF0691985D4CD69788072B08 /* RangeeElement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29D491672D18D5FD248397D1 /* RangeeElement.swift */; };
 		B4694936F35ACD061FCBD010 /* AidesMontre.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = E13DD27D5CD14D075DF1B498 /* AidesMontre.app */; platformFilters = (ios, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B5C89CC90D67C4E6D638D5B9 /* ActiviteSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A9232B442333950694EFE80 /* ActiviteSession.swift */; };
+		B74EEDE54045970AC0943F21 /* AccesDirectWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 795CE13A2F8C17BD0BB80697 /* AccesDirectWidget.swift */; };
+		B9116A7EFF2A206C3FEFA399 /* InstantaneAccesDirect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E6A57580321C8471D8D3889 /* InstantaneAccesDirect.swift */; };
 		BCC3E86A737481D52414F276 /* MoiView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C886DF7364B6B42B34347FE9 /* MoiView.swift */; };
 		C1B1DDCE135D8C98EB282DF7 /* EchangeVues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19756E390DEE4BD0699A576F /* EchangeVues.swift */; };
 		C6E792AD9FD864BDCC28E9D2 /* AidesMontreApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B86FFB2C27502D79862E7A2 /* AidesMontreApp.swift */; };
@@ -169,10 +172,12 @@
 		541C5317422E3A7F1950D6CD /* AidesActivite.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = AidesActivite.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		5D66B7A952516CC7B3C81D6C /* Alarmes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Alarmes.swift; sourceTree = "<group>"; };
 		5DC71C7FD019D818F943BFE5 /* Markdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Markdown.swift; sourceTree = "<group>"; };
+		5E6A57580321C8471D8D3889 /* InstantaneAccesDirect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstantaneAccesDirect.swift; sourceTree = "<group>"; };
 		669EF0D1BF18496FB1FEB16C /* AidesEssais.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AidesEssais.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		6BF11A78AED7224EE561B9C9 /* Aiguillage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aiguillage.swift; sourceTree = "<group>"; };
 		6EF03C8A914C7E3464882F21 /* Manrope-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Manrope-SemiBold.ttf"; sourceTree = "<group>"; };
 		6FFFC8F66C4E6E8F39B998CF /* Manrope-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Manrope-Bold.ttf"; sourceTree = "<group>"; };
+		795CE13A2F8C17BD0BB80697 /* AccesDirectWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccesDirectWidget.swift; sourceTree = "<group>"; };
 		86211306AF8B9D96007C6414 /* EditeurProtocoleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditeurProtocoleView.swift; sourceTree = "<group>"; };
 		8A9232B442333950694EFE80 /* ActiviteSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiviteSession.swift; sourceTree = "<group>"; };
 		8F6307BD94E358DC1D071124 /* EssaisTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EssaisTests.swift; sourceTree = "<group>"; };
@@ -200,6 +205,7 @@
 		E664D7F3D3B5C8A7BA71692A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E744AD3C09A23BC5C32A9337 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E9EF5CE0B78F04DA79F5D6F0 /* EditeurAideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditeurAideView.swift; sourceTree = "<group>"; };
+		EA33B6CB7E26FEF110EA3064 /* AidesActivite.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AidesActivite.entitlements; sourceTree = "<group>"; };
 		EAA0DA800DB15C1F428FB909 /* ActiviteWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiviteWidget.swift; sourceTree = "<group>"; };
 		ED8C258CB584C8CB87A0E68D /* Theme+Contrat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Theme+Contrat.swift"; sourceTree = "<group>"; };
 		EFEF715386942C37CF05C70B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -318,7 +324,9 @@
 		BDC0DA3F2E854BBC3FAC2CD9 /* Activite */ = {
 			isa = PBXGroup;
 			children = (
+				795CE13A2F8C17BD0BB80697 /* AccesDirectWidget.swift */,
 				EAA0DA800DB15C1F428FB909 /* ActiviteWidget.swift */,
+				EA33B6CB7E26FEF110EA3064 /* AidesActivite.entitlements */,
 				C981E58449EECB17721ED274 /* Info.plist */,
 			);
 			path = Activite;
@@ -328,6 +336,7 @@
 			isa = PBXGroup;
 			children = (
 				8A9232B442333950694EFE80 /* ActiviteSession.swift */,
+				5E6A57580321C8471D8D3889 /* InstantaneAccesDirect.swift */,
 			);
 			path = Partage;
 			sourceTree = "<group>";
@@ -593,8 +602,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B74EEDE54045970AC0943F21 /* AccesDirectWidget.swift in Sources */,
 				D12EAB2705230017B3127968 /* ActiviteSession.swift in Sources */,
 				43C6A6126CD7E70A961C4502 /* ActiviteWidget.swift in Sources */,
+				B9116A7EFF2A206C3FEFA399 /* InstantaneAccesDirect.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -657,6 +668,7 @@
 				43C9DFDD7B32BB7F38243E48 /* EssaiAide.swift in Sources */,
 				7529A0114635277E00C592D8 /* Horloge.swift in Sources */,
 				3AFBB0334152AA27D477B513 /* ImagesVues.swift in Sources */,
+				03189CC48ACE0CAD6C568280 /* InstantaneAccesDirect.swift in Sources */,
 				9F42566D3FAB23AC71504250 /* InstrumentsView.swift in Sources */,
 				A833246A2C779E6A41B81C45 /* Markdown.swift in Sources */,
 				BCC3E86A737481D52414F276 /* MoiView.swift in Sources */,
@@ -846,6 +858,7 @@
 		82886F66AC7FC3B3004E29EE /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = App/Activite/AidesActivite.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = App/Activite/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -933,6 +946,7 @@
 		DC641115961B64C0A72F6EBE /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = App/Activite/AidesActivite.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = App/Activite/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (

@@ -5,7 +5,10 @@ import ActivityKit
 /// L'extension de widgets : l'activité en direct d'une session (écran verrouillé, Dynamic Island).
 @main
 struct AidesActiviteBundle: WidgetBundle {
-    var body: some Widget { ActiviteSessionWidget() }
+    var body: some Widget {
+        ActiviteSessionWidget()
+        AccesDirectWidget()
+    }
 }
 
 struct ActiviteSessionWidget: Widget {

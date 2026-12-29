@@ -1,4 +1,4 @@
-# Lot natif 13 — Finitions par plateforme (A2023-A2024)
+# Lot natif 13 — Finitions par plateforme (A2023-A2025)
 
 ## A2023 — Les menus du Mac et de l'iPad : les adresses de l'app au clavier, jamais pendant une session ; une seule fenêtre
 
@@ -54,3 +54,28 @@ rien) ; `testLesRaccourcisNeFermentPasLEditeur` (éditeur ouvert, une étape éc
 **Essai** : aucun automatique (XCUITest n'atteint ni Spotlight, ni Siri, ni le glisser entre deux apps) ; à vérifier à
 la main : chercher le titre d'une aide dans Spotlight, toucher le résultat, l'aide s'ouvre ; en session, rien ne
 change ; sur iPad, glisser une tuile dans Notes y pose le lien ; glisser un export .json sur la fenêtre ouvre l'atelier.
+
+## A2025 — Le widget « Accès direct » : les épinglés, en lecture seule, un toucher pour ouvrir
+
+**Décision.** L'extension de widgets de l'iPhone et de l'iPad (celle de l'activité en direct) porte un second widget,
+« Accès direct » : petit (le premier épinglé), moyen (quatre, en deux colonnes), grand (huit), et un rectangle d'écran
+verrouillé (deux). Toucher un titre ouvre l'élément par son lien d'application (`aidescognitives://a=<id>`, A586), donc
+avec les refus du lien : rien pendant une session (règle 11), rien par-dessus un éditeur ou une feuille (A2023). Un petit
+widget et l'écran verrouillé n'ont qu'une zone de toucher : l'élément seul, sinon la liste d'Accès direct.
+
+1. **Ce que le widget lit.** Un instantané écrit par l'app dans le conteneur du groupe d'apps
+   `group.fr.aidescognitives.app` (`InstantaneAccesDirect`) : identifiant, titre, nature — comme l'index de Spotlight
+   (A2024), rien du contenu, rien d'une session. Il est réécrit quand l'Accès direct, un titre ou l'espace change, et le
+   widget n'est rechargé que si le fichier a changé ; aucun rafraîchissement programmé. « Essayer » n'y écrit rien.
+2. **Ce que le widget ne fait pas.** Il n'agit sur rien : pas de bouton qui démarre une session, coche ou relance un
+   minuteur — le mode crise reste dans l'app (règle 11). Le fichier lu vient d'un autre processus : il est borné et
+   assaini à la lecture (règle 5 : identifiants à la forme d'un identifiant, huit au plus, titres coupés à 120).
+3. **Vide.** Sans épinglé, le widget dit « Épinglez une aide dans l'app pour la retrouver ici. » et ouvre l'Accès direct.
+4. **Pas encore.** Le widget du Mac (une extension macOS à part) et les complications de la montre, qui liront le même
+   instantané.
+
+**À faire une fois** (XCODE-CLOUD.md) : créer le groupe d'apps et le cocher sur les App ID de l'app et de l'extension ;
+sans lui le widget reste vide, rien d'autre ne change.
+
+**Essai** : à la main (XCUITest n'atteint pas l'écran d'accueil) — épingler une aide, ajouter le widget, toucher le titre :
+l'aide s'ouvre ; en session, rien ne change ; retirer l'épingle : le widget suit.

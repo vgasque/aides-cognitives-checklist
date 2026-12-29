@@ -67,6 +67,9 @@ targets:
         # Sans ce droit, le système rabat une alarme `.timeSensitive` (Alarmes.swift) au rang ordinaire : un mode
         # Concentration la retient. À cocher aussi sur l'App ID « Time Sensitive Notifications » (XCODE-CLOUD.md).
         com.apple.developer.usernotifications.time-sensitive: true
+        # Le conteneur partagé avec l'extension de widgets (A2025 : l'instantané de l'Accès direct). À cocher aussi
+        # sur les App ID de l'app et de l'extension, « App Groups » (XCODE-CLOUD.md).
+        com.apple.security.application-groups: [group.fr.aidescognitives.app]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app
@@ -82,6 +85,10 @@ targets:
     sources:
       - App/Activite
       - App/Partage
+    entitlements:
+      path: App/Activite/AidesActivite.entitlements
+      properties:
+        com.apple.security.application-groups: [group.fr.aidescognitives.app]
     info:
       path: App/Activite/Info.plist
       properties:
