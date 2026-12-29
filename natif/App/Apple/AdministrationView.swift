@@ -43,7 +43,7 @@ struct AdministrationView: View {
             Button("Annuler", role: .cancel) {}
         } message: { c in
             if c.statut == "approved" {
-                Text("Ce compte perd l’accès à la synchronisation et à ses \(c.bibliotheques) bibliothèque(s) partagée(s). S’il est réapprouvé, il faudra le réinviter.")
+                Text("Ce compte perd l’accès à la synchronisation et à ses \(c.bibliotheques) bibliothèque\(c.bibliotheques > 1 ? "s" : "") partagée\(c.bibliotheques > 1 ? "s" : ""). S’il est réapprouvé, il faudra le réinviter.")
             }
         }
         .alert("Supprimer définitivement le compte \(aSupprimer?.email ?? "") ?", isPresented: Binding(get: { aSupprimer != nil }, set: { if !$0 { aSupprimer = nil } }), presenting: aSupprimer) { c in

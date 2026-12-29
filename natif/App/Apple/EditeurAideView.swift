@@ -392,7 +392,7 @@ struct BoutonCreer: View {
                 .contentShape(.capsule)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Créer une aide")
+        .accessibilityLabel("Créer")
         .modifier(PorteImport(presente: $importer))
         .modifier(PresenterEditeurProtocole(cible: $protocole))
     }

@@ -359,10 +359,30 @@ public final class Bibliotheque {
         historiqueSupprime(id)
     }
 
+    /// « Rouvrir » (`resumeSession`, audit U7) : une session terminée par erreur redevient la session vive de son aide —
+    /// minuteurs arrêtés, coches et repères gardés. Refusé quand l'aide n'existe plus ou qu'une session y vit déjà
+    /// (une session vive par aide, A707). Elle quitte l'historique sans tombe : terminée de nouveau, elle y revient
+    /// sous le même identifiant, et la synchro la remplace au lieu d'en ajouter une seconde.
+    @discardableResult
+    public func rouvrir(_ id: String) -> Bool {
+        guard let i = historique.firstIndex(where: { $0.id == id }) else { return false }
+        var s = historique[i]
+        guard aide(s.aideId) != nil, sessions[s.aideId] == nil else { return false }
+        s.finLe = nil
+        historique.remove(at: i)
+        sessions[s.aideId] = s
+        enregistrerSessions(); enregistrerHistorique()
+        return true
+    }
+
+    /// Ce que « Rouvrir » refuserait, pour griser le bouton avant le toucher.
+    public func peutRouvrir(_ s: Session) -> Bool { aide(s.aideId) != nil && sessions[s.aideId] == nil }
+
     private func terminerSiEnCours(_ id: String, t: Date = .now) {
         guard var s = sessions[id] else { return }
         s.terminer(t: t)
         sessions[id] = nil
+        historique.removeAll { $0.id == s.id }
         historique.insert(s, at: 0)
         if historique.count > Self.historiqueMax { historique.removeLast(historique.count - Self.historiqueMax) }
         enregistrerSessions(); enregistrerHistorique()

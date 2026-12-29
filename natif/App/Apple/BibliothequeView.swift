@@ -723,10 +723,10 @@ struct ListeBibliotheque: View {
         VStack(spacing: 6) {
             Text(total == 0 ? "La bibliothèque est vide" : "Rien ne correspond")
                 .font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
-            Text(total == 0 ? "Les aides et les protocoles que vous créez ou importez arrivent ici." : "Aucun élément ne passe les filtres choisis.")
+            Text(total == 0 ? "Les aides et les protocoles que vous créez ou importez arrivent ici." : (filtre != Filtre() ? "Aucun élément ne passe les filtres choisis." : "Aucun élément ne correspond à cette recherche."))
                 .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2).multilineTextAlignment(.center)
             if filtreActif {
-                Button("Retirer les filtres") { filtre = Filtre(); requete = "" }.buttonStyle(.pwaContour).padding(.top, 6)
+                Button(filtre != Filtre() ? "Retirer les filtres" : "Effacer la recherche") { filtre = Filtre(); requete = "" }.buttonStyle(.pwaContour).padding(.top, 6)
             }
         }
         .padding(24)
@@ -882,13 +882,18 @@ struct RangeeCategorie: View {
     let categorie: Categorie
     @State private var nom = ""
     @FocusState private var focus: Bool
+    /// Les noms des douze teintes de `Bibliotheque.palette`, dans son ordre.
+    static let nomsTeintes = ["Brun", "Olive", "Mousse", "Vert", "Sarcelle", "Bleu",
+                              "Ardoise", "Pin", "Indigo", "Violet", "Prune", "Rose"]
 
     var body: some View {
         HStack {
             Menu {
                 ForEach(Bibliotheque.palette, id: \.self) { h in
                     Button { bibliotheque.modifierCategorie(categorie.id, couleur: h) } label: {
-                        Label(h == categorie.couleur ? "Teinte actuelle" : "Teinte", systemImage: h == categorie.couleur ? "checkmark.circle.fill" : "circle.fill")
+                        // U36 : chaque teinte a son nom, VoiceOver ne dit plus douze fois « Teinte ».
+                        let nomT = Self.nomsTeintes[Bibliotheque.palette.firstIndex(of: h) ?? 0]
+                        Label(h == categorie.couleur ? "\(nomT), teinte actuelle" : nomT, systemImage: h == categorie.couleur ? "checkmark.circle.fill" : "circle.fill")
                     }
                     .tint(Color(hex: h))
                 }

@@ -8,7 +8,14 @@ import AidesMoteur
 struct CompteRenduView: View {
     let session: Session
     let aide: Aide?
+    /// Faux à la fin d'une session, dans son propre écran : la rouvrir de là doublerait l'écran de session.
+    var rouvrable = true
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(Aiguillage.self) private var aig: Aiguillage?
+    @Environment(\.dismiss) private var fermer
     @State private var pdf: URL?
+    /// U40 : une écriture du PDF qui échoue le dit, au lieu d'un sablier sans fin.
+    @State private var echec = false
 
     var body: some View {
         let r = CompteRendu(session: session, aide: aide, maintenant: .now)
@@ -23,15 +30,30 @@ struct CompteRenduView: View {
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {
+            // U7 : une session terminée par erreur se rouvre (`resumeSession`), sauf si une autre vit déjà sur l'aide.
+            if rouvrable, !session.estVive, bibliotheque.historique.contains(where: { $0.id == session.id }) {
+                ToolbarItem(placement: .secondaryAction) {
+                    Button("Rouvrir la session", systemImage: "arrow.uturn.backward") {
+                        if bibliotheque.rouvrir(session.id) {
+                            fermer()
+                            aig?.reprendreSession = session.aideId
+                        }
+                    }
+                    .disabled(!bibliotheque.peutRouvrir(session))
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 if let pdf {
                     ShareLink(item: pdf) { Label("Enregistrer…", systemImage: "square.and.arrow.up") }
+                } else if echec {
+                    Label("PDF impossible à écrire", systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(Color.Contrat.warn)
                 } else {
                     ProgressView()
                 }
             }
         }
-        .task { pdf = PDFCompteRendu.ecrire(r) }
+        .task { pdf = PDFCompteRendu.ecrire(r); echec = pdf == nil }
     }
 }
 
@@ -49,7 +71,7 @@ struct PageCompteRendu: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(r.exercice ? "COMPTE RENDU D’EXERCICE" : "COMPTE RENDU DE SESSION").font(.ui(Mesure.tMeta, .bold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                 Text(r.titre).font(.system(.largeTitle, design: .serif).weight(.semibold))
-                if !r.valideLe.isEmpty { Text("Validation : \(r.valideLe)").font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2) }
+                if !r.valideLe.isEmpty { Text("Validation : \(AideView.moisAnnee(r.valideLe))").font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2) }
             }
             Divider().overlay(Color.Contrat.ink).frame(height: 2)
             if r.exercice { Text("Exercice — répétition sans patient, aucune trace clinique").font(.ui(Mesure.tBody, .semibold, relativeTo: .subheadline)) }

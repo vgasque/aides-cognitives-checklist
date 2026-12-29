@@ -195,7 +195,7 @@ struct CompteView: View {
             } header: {
                 Text("Modifiées ailleurs")
             } footer: {
-                Text("Une version plus récente est arrivée d’un autre appareil. Votre version est gardée sur cet appareil ; celle d’une aide se reprend dans « Versions ».")
+                Text("Une version plus récente est arrivée d’un autre appareil. Votre version est gardée sur cet appareil ; celle d’une aide se reprend dans « Versions précédentes ».")
             }
         }
         Section {

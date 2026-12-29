@@ -172,3 +172,16 @@ plus quatre points de la relecture du lot 3.
   iPad debout, des parts égales de 128 laissaient déborder « Bronchospasme ») ; les autres ont la largeur ferme de leur mot.
 - **P2-15, suite** : les listes des éditeurs et le gestionnaire de catégories posent aussi `rangeePWA()` (leur forme
   ne change pas) ; une liste à paramètre (`List(libs) { l in … }`) porte le `Group` dans sa fermeture.
+- **U7** : une session terminée par erreur se rouvre depuis son compte rendu (« Rouvrir la session »,
+  `Bibliotheque.rouvrir`, comme `resumeSession`) — refusé quand l'aide n'existe plus ou qu'une session y vit ; elle
+  quitte l'historique sans tombe et y revient sous le même identifiant. Pas depuis l'écran de fin de la session même.
+- **U8, U34, U35** : supprimer un compte rendu se confirme en nommant l'aide, le jour et l'heure (« sans corbeille ») ;
+  supprimer une collection se confirme ; « Restaurer » est visible sur chaque rangée de la corbeille, et la question
+  de suppression s'accorde au nombre.
+- **U21** : les dates de validation lisibles (« validée le 12/03/2025 », « validée en 03/2025 »), jamais « 2025-01 ».
+- **U28** : « Récents » compte ce qu'il montre (six au plus).
+- **U36 à U39** : douze teintes nommées pour VoiceOver ; « ＋ Créer » se dit « Créer » ; une recherche sans filtre dit
+  « Aucun élément ne correspond à cette recherche » et propose « Effacer la recherche » ; « bibliothèques partagées »
+  accordé, « Versions précédentes », apostrophes courbes.
+- **U40** : un export qui échoue le dit, un PDF (compte rendu, Page) qui ne s'écrit pas le dit au lieu d'un sablier ;
+  le nom de fichier de la Page passe par `Echange.nomDeFichier` (un « / » dans le code faisait échouer l'écriture).

@@ -306,6 +306,7 @@ struct PageAide: View {
     let aide: Aide
     let plan: Plan
     @State private var pdf: URL?
+    @State private var echec = false
     @Environment(Bibliotheque.self) private var bibliotheque
 
     var body: some View {
@@ -323,12 +324,15 @@ struct PageAide: View {
             ToolbarItem(placement: .primaryAction) {
                 if let pdf {
                     ShareLink(item: pdf) { Label("Imprimer ou enregistrer…", systemImage: "printer") }
+                } else if echec {
+                    // U40 : l'échec dit, jamais un sablier sans fin.
+                    Label("PDF impossible à écrire", systemImage: "exclamationmark.triangle").foregroundStyle(Color.Contrat.warn)
                 } else {
                     ProgressView()
                 }
             }
         }
-        .task(id: aide.id) { pdf = PDFPapier.ecrire(DocumentAide(aide: aide, plan: plan, categorie: bibliotheque.categorie(aide.commun.categorie)?.nom ?? ""), nom: aide.commun.code.isEmpty ? "aide" : aide.commun.code) }
+        .task(id: aide.id) { pdf = PDFPapier.ecrire(DocumentAide(aide: aide, plan: plan, categorie: bibliotheque.categorie(aide.commun.categorie)?.nom ?? ""), nom: Echange.nomDeFichier(aide.commun.code.isEmpty ? "aide" : aide.commun.code)); echec = pdf == nil }
     }
 }
 
@@ -342,7 +346,7 @@ struct DocumentAide: View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
                 // Le sur-titre de la Page (`svCartoucheHtml`, A1109) : la catégorie, le code, le statut, en capitales 12/700.
-                Text([categorie, aide.commun.code, aide.commun.statut.mot, aide.commun.valideLe.isEmpty ? "" : "validée le \(aide.commun.valideLe)"]
+                Text([categorie, aide.commun.code, aide.commun.statut.mot, aide.commun.valideLe.isEmpty ? "" : AideView.valideeTxt(aide.commun.valideLe)]
                     .filter { !$0.isEmpty }.joined(separator: " · ").uppercased())
                     .font(.ui(Mesure.tCap, .bold, relativeTo: .caption)).tracking(0.84).foregroundStyle(Color.Contrat.ink2)
                 Text(aide.titre).font(.titre(Mesure.tStepL, relativeTo: .largeTitle))

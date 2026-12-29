@@ -35,9 +35,15 @@ struct ExportAides: ViewModifier {
             }
             .fileExporter(isPresented: Binding(get: { fichier != nil }, set: { if !$0 { fichier = nil } }),
                           document: fichier, contentType: fichier?.zip == true ? .zip : .json,
-                          defaultFilename: fichier?.nom) { _ in
-                if manquants > 0 { DispatchQueue.main.async { alerteManquants = true } }
+                          defaultFilename: fichier?.nom) { r in
+                // U40 : un export qui échoue le dit (il était ignoré).
+                if case .failure(let e) = r, (e as NSError).code != NSUserCancelledError {
+                    DispatchQueue.main.async { echecExport = e.localizedDescription }
+                } else if manquants > 0 { DispatchQueue.main.async { alerteManquants = true } }
             }
+            .alert("L’export n’a pas pu être écrit", isPresented: Binding(get: { echecExport != nil }, set: { if !$0 { echecExport = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(echecExport ?? "") }
             .alert("Documents absents de l’appareil", isPresented: $alerteManquants) {
                 Button("OK", role: .cancel) { manquants = 0 }
             } message: {
@@ -45,6 +51,7 @@ struct ExportAides: ViewModifier {
             }
     }
     @State private var alerteManquants = false
+    @State private var echecExport: String?
 
     private var joints: Echange.Joints {
         let (a, p) = bibliotheque.elementsAExporter(ids)

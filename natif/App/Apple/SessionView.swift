@@ -245,7 +245,7 @@ struct SessionView: View {
             #endif
         } else if let s = compteRendu {
             NavigationStack {
-                CompteRenduView(session: s, aide: bibliotheque.aide(s.aideId)?.avec(s))
+                CompteRenduView(session: s, aide: bibliotheque.aide(s.aideId)?.avec(s), rouvrable: false)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fermer") { fermer() } } }
             }
         } else {

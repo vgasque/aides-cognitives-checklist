@@ -289,6 +289,8 @@ struct CollectionsView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @State private var nouvelle = false
     @State private var nom = ""
+    /// U35 : supprimer une collection se confirme, comme la PWA, en la nommant.
+    @State private var aSupprimer: CollectionPerso?
 
     var body: some View {
         List {
@@ -302,8 +304,8 @@ struct CollectionsView: View {
                     }
                 }
                 .swipeActions {
-                    Button("Supprimer", systemImage: "trash", role: .destructive) { bibliotheque.supprimerCollection(c.id) }
-                    Button(c.enTete ? "Retirer de l'accueil" : "Garder en tête", systemImage: c.enTete ? "pin.slash" : "pin") {
+                    Button("Supprimer", systemImage: "trash", role: .destructive) { aSupprimer = c }
+                    Button(c.enTete ? "Retirer de l’accueil" : "Garder en tête", systemImage: c.enTete ? "pin.slash" : "pin") {
                         bibliotheque.basculerEnTete(c.id)
                     }
                 }
@@ -312,6 +314,11 @@ struct CollectionsView: View {
             .rangeePWA()
         }
         .listePWA()
+        .alert("Supprimer la collection « \(aSupprimer?.nom ?? "") » ?",
+               isPresented: Binding(get: { aSupprimer != nil }, set: { if !$0 { aSupprimer = nil } })) {
+            Button("Supprimer", role: .destructive) { if let c = aSupprimer { bibliotheque.supprimerCollection(c.id) }; aSupprimer = nil }
+            Button("Annuler", role: .cancel) { aSupprimer = nil }
+        } message: { Text("Les aides et les protocoles qu’elle range restent dans leur bibliothèque.") }
         .overlay {
             if bibliotheque.collections.isEmpty {
                 ContentUnavailableView("Aucune collection", systemImage: "folder",
@@ -372,7 +379,7 @@ struct CollectionView: View {
             #endif
             .toolbar {
                 Menu("Collection", systemImage: "ellipsis.circle") {
-                    Button(c.enTete ? "Retirer de l'accueil" : "Garder en tête de l'accueil", systemImage: "pin") { bibliotheque.basculerEnTete(c.id) }
+                    Button(c.enTete ? "Retirer de l’accueil" : "Garder en tête de l’accueil", systemImage: "pin") { bibliotheque.basculerEnTete(c.id) }
                     Button("Renommer…", systemImage: "pencil") { nom = c.nom; renommer = true }
                 }
             }
@@ -401,9 +408,15 @@ struct CorbeilleView: View {
             Group {
             Section {
                 ForEach(els) { e in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(e.titre.isEmpty ? "Sans titre" : e.titre).font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
-                        Text(bibliotheque.quand(e)).font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                    // U34 : « Restaurer » visible sur la rangée, comme les boutons de la PWA ; le balayage reste un raccourci.
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(e.titre.isEmpty ? "Sans titre" : e.titre).font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
+                            Text(bibliotheque.quand(e)).font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                        }
+                        Spacer(minLength: 8)
+                        Button("Restaurer") { restaurer(e) }
+                            .buttonStyle(.pwaContour).controlSize(.small)
                     }
                     .swipeActions(edge: .leading) {
                         Button("Restaurer", systemImage: "arrow.uturn.backward") { restaurer(e) }.tint(.accentColor)
@@ -439,7 +452,7 @@ struct CorbeilleView: View {
                             isPresented: $confirmer) {
             Button("Supprimer définitivement", role: .destructive) { bibliotheque.effacer(aEffacer); aEffacer = [] }
             Button("Annuler", role: .cancel) {}
-        } message: { Text("Il ne pourra plus être repris.") }
+        } message: { Text(aEffacer.count == 1 ? "Il ne pourra plus être repris." : "Les \(aEffacer.count) éléments ne pourront plus être repris.") }
         .alert("Remis dans Perso", isPresented: Binding(get: { remisPerso != nil }, set: { if !$0 { remisPerso = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(remisPerso ?? "") }
@@ -457,6 +470,8 @@ struct CorbeilleView: View {
 /// L'historique des sessions terminées, groupé en jours du calendrier (A1296), chacune avec son compte rendu.
 struct SessionsView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    /// U8 : supprimer un compte rendu se confirme (`deleteSession`) : l'aide, le jour, l'heure, et pas de corbeille.
+    @State private var aSupprimer: Session?
 
     var body: some View {
         let jours = Dictionary(grouping: bibliotheque.historique) { Calendar.current.startOfDay(for: $0.debut) }
@@ -479,7 +494,7 @@ struct SessionsView: View {
                             }
                         }
                         .swipeActions {
-                            Button("Supprimer", systemImage: "trash", role: .destructive) { bibliotheque.supprimerDeLHistorique(s.id) }
+                            Button("Supprimer", systemImage: "trash", role: .destructive) { aSupprimer = s }
                         }
                     }
                 }
@@ -488,6 +503,14 @@ struct SessionsView: View {
             .rangeePWA()
         }
         .listePWA()
+        .alert("Supprimer cette session ?", isPresented: Binding(get: { aSupprimer != nil }, set: { if !$0 { aSupprimer = nil } })) {
+            Button("Supprimer", role: .destructive) { if let s = aSupprimer { bibliotheque.supprimerDeLHistorique(s.id) }; aSupprimer = nil }
+            Button("Annuler", role: .cancel) { aSupprimer = nil }
+        } message: {
+            if let s = aSupprimer {
+                Text("« \(bibliotheque.aide(s.aideId)?.titre ?? s.aideTitre) », \(s.debut.formatted(date: .abbreviated, time: .shortened)) : le compte rendu sera effacé de l’historique, sans corbeille.")
+            }
+        }
         .navigationTitle("Sessions")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)

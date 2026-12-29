@@ -283,7 +283,7 @@ struct AideView: View {
                         Button("Dupliquer", systemImage: "plus.square.on.square") { aEditer = bibliotheque.dupliquer(aide.id) }
                     }
                     Divider()
-                    Button(bibliotheque.estEpingle(aide.id) ? "Retirer de l'accès direct" : "Mettre en accès direct",
+                    Button(bibliotheque.estEpingle(aide.id) ? "Retirer de l’accès direct" : "Mettre en accès direct",
                            systemImage: bibliotheque.estEpingle(aide.id) ? "star.slash" : "star") {
                         refus = bibliotheque.basculerEpingle(aide.id)
                     }
@@ -301,7 +301,7 @@ struct AideView: View {
                     Image(systemName: "ellipsis").font(.system(size: 15, weight: .bold)).foregroundStyle(Color.Contrat.ink)
                         .frame(minWidth: 36, minHeight: 36)
                 }
-                .accessibilityLabel("Plus d'actions")
+                .accessibilityLabel("Plus d’actions")
             } }
         }
         .modifier(ConfirmationSuppression(ids: [aide.id], presente: $aSupprimer, apres: { fermer() }))
@@ -349,6 +349,11 @@ struct AideView: View {
     }
 
     /// « 2025-01 » → « 01/2025 », comme la PWA ; une autre forme est rendue telle quelle.
+    /// « validée le 12/03/2025 », ou « validée en 03/2025 » quand la date n'a pas de jour (U21).
+    static func valideeTxt(_ v: String) -> String {
+        (v.split(separator: "-").count >= 3 ? "validée le " : "validée en ") + moisAnnee(v)
+    }
+
     static func moisAnnee(_ v: String) -> String {
         let p = v.split(separator: "-")
         guard p.count >= 2, p[0].count == 4, p[1].count == 2 else { return v }

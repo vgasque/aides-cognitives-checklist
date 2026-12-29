@@ -84,7 +84,7 @@ struct AccueilView: View {
                             }
                         }
                         if !recents.isEmpty {
-                            groupe("Récents", recents.count) { grille(Array(recents.prefix(6))) }
+                            groupe("Récents", min(6, recents.count)) { grille(Array(recents.prefix(6))) }
                         }
                         NavigationLink { SessionsView() } label: {
                             HStack(spacing: 12) {
@@ -474,7 +474,7 @@ struct ProtocoleView: View {
                     HStack(spacing: 8) {
                         if !protocole.commun.code.isEmpty { Text(protocole.commun.code).monospaced() }
                         Text(protocole.commun.statut.mot)
-                        if !protocole.commun.valideLe.isEmpty { Text("· \(protocole.commun.valideLe)") }
+                        if !protocole.commun.valideLe.isEmpty { Text("· \(AideView.valideeTxt(protocole.commun.valideLe))") }
                     }
                     .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
                     if let perdu {

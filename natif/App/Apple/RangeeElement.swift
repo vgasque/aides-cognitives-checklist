@@ -143,7 +143,7 @@ struct ActionsElement: ViewModifier {
 
     @ViewBuilder var menu: some View {
         if ids.count == 1 {
-            Button(bibliotheque.estEpingle(ids[0]) ? "Retirer de l'accès direct" : "Mettre en accès direct",
+            Button(bibliotheque.estEpingle(ids[0]) ? "Retirer de l’accès direct" : "Mettre en accès direct",
                    systemImage: bibliotheque.estEpingle(ids[0]) ? "star.slash" : "star") {
                 refus = bibliotheque.basculerEpingle(ids[0])
             }

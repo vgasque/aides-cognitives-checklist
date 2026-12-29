@@ -269,7 +269,7 @@ struct DetailElement: View {
             ProtocoleView(protocole: p).id(p.id).onAppear { bibliotheque.ouvert(p.id); bibliotheque.aLEcran.insert(p.id) }.onDisappear { bibliotheque.aLEcran.remove(p.id) }
         case nil:
             ContentUnavailableView("Choisissez une aide ou un protocole", systemImage: "cross.case",
-                                   description: Text("Il s'ouvre ici."))
+                                   description: Text("Il s’ouvre ici."))
         }
     }
 }
