@@ -209,11 +209,12 @@ public final class Bibliotheque {
                                  "#45556b", "#0d5b56", "#5156b6", "#755a96", "#7a2f6b", "#95516c"]
 
     @discardableResult
-    public func creerCategorie(_ nom: String) -> Categorie? {
+    public func creerCategorie(_ nom: String, bibliotheque lib: String? = nil) -> Categorie? {
         let n = GardeFous.texte(nom, max: 120).trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !n.isEmpty else { return nil }
+        guard !n.isEmpty, lib == nil || peutModifier(lib) else { return nil }
         let utilisees = Set(categories.map(\.couleur))
-        let c = Categorie(nom: n, couleur: Self.palette.first { !utilisees.contains($0) } ?? Self.palette[categories.count % 12])
+        let c = Categorie(nom: n, couleur: Self.palette.first { !utilisees.contains($0) } ?? Self.palette[categories.count % 12],
+                          bibliotheque: lib)
         categories.append(c)
         enregistrerCategories()
         return c

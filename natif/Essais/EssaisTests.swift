@@ -1438,6 +1438,69 @@ final class EssaisTests: XCTestCase {
         try constater("l'original est toujours là") { self.present(Aide.ana) }
     }
 
+    /// A2027 : plusieurs bibliothèques, l'onglet les liste (« Vos bibliothèques ») ; une bibliothèque mène à ses
+    /// catégories, une catégorie à ses éléments — en parcours sur iPhone, en volets sur iPad couché. Bibliothèque partagée
+    /// posée sans serveur (`-essaiPartagee`, simulateur seulement).
+    func testLaBibliothequeParBibliotheque() throws {
+        try lancer(enPlus: ["-essaiPartagee"])
+        try aller("Bibliothèque")
+        try constater("l'onglet liste les bibliothèques") { self.present("Vos bibliothèques") && self.present("Perso") }
+        try toucher("SMUR")
+        try constater("la bibliothèque montre ses catégories") { self.present("Voies aériennes") }
+        try toucher("Voies aériennes")
+        try constater("la catégorie montre ses éléments") { self.present("Intubation difficile") }
+        try constater("un élément de Perso n'y est pas") { !self.present(Aide.acr) }
+        if !grandEcran {   // le parcours : on remonte à la racine par le retour du système
+            try retour(a: "SMUR")
+            try retour(a: "Bibliothèques")
+        }
+        try toucher("Tout", exact: true)
+        try constater("« Tout » réunit les bibliothèques") { self.present(Aide.acr) && self.present("Intubation difficile") }
+    }
+
+    /// A2003 : « Vital » se marque sur un compte à rebours (section « Sons ») ; iOS demande l'autorisation des alarmes, qui
+    /// est acceptée ; le marquage reste après la fermeture de la feuille et une relance de l'app.
+    func testMarquerUnMinuteurVital() throws {
+        try marquerVital(lancement: [])
+        let ok = accueilSysteme.buttons.matching(NSPredicate(format: "label IN %@", ["Autoriser", "Allow"])).firstMatch
+        if ok.waitForExistence(timeout: 6) { ok.tap() }
+        try constater("acceptée, aucun avertissement") { !self.app.staticTexts["alarmes-refusees"].exists }
+        try toucher("Terminé", exact: true)
+        try retour(a: Aide.acr)
+        try lancer(garde: true)   // relancée sur ce qui a été écrit
+        try aller("Bibliothèque")
+        try toucher(Aide.acr + " (copie)")
+        try toucher("Plus d'actions")
+        try entree("Modifier")
+        try toucher("Minuteurs et compteurs")
+        try toucher("Essai vital")
+        let v = try commande("Vital : sonne même en silencieux")
+        try constater("le marquage est gardé") { (v.value as? String) == "1" }
+    }
+
+    /// L'autorisation des alarmes refusée (`-alarmesRefusees`, simulateur seulement : la réponse d'iOS ne se rejoue pas) :
+    /// l'interrupteur ne laisse pas croire que le minuteur sonnera en silencieux.
+    func testVitalAlarmesRefusees() throws {
+        try marquerVital(lancement: ["-alarmesRefusees"])
+        try constater("le refus est dit sous l'interrupteur") { self.app.staticTexts["alarmes-refusees"].exists }
+        try toucher("Terminé", exact: true)
+    }
+
+    private func marquerVital(lancement: [String]) throws {
+        try lancer(enPlus: lancement)
+        try toucher(Aide.acr)
+        try constater("l'aide s'ouvre") { self.aideOuverte }
+        try toucher("Plus d'actions")
+        try entree("Dupliquer")
+        try constater("la copie s'ouvre dans l'éditeur") { self.present("Minuteurs et compteurs") }
+        try toucher("Minuteurs et compteurs")
+        try toucher("Ajouter un minuteur")
+        try entree("Minuteur (compte à rebours)")
+        try ecrire("Nom (« Cycle RCP »)", "Essai vital")
+        _ = try amener("Vital : sonne même en silencieux")
+        try basculer("Vital : sonne même en silencieux")
+    }
+
     /// Une copie de l'arrêt cardiaque : le jalon des chocs est là, son seuil se règle, un autre s'ajoute ; « Comparer »
     /// dit ce que restaurer changerait.
     func testJalonsEtComparerUneVersion() throws {
@@ -1749,10 +1812,10 @@ final class EssaisTests: XCTestCase {
     }
 
     /// `garde` : une relance sur les données déjà écrites par l'essai (`-essaiGarde`) ; sinon un appareil neuf.
-    private func lancer(garde: Bool = false) throws {
+    private func lancer(garde: Bool = false, enPlus: [String] = []) throws {
         XCUIDevice.shared.orientation = UIDevice.current.userInterfaceIdiom == .pad ? .landscapeLeft : .portrait
         // Un appareil neuf à chaque essai (`-essaiNeuf`) : rien n'hérite des essais d'avant.
-        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR", "-temoins", garde ? "-essaiGarde" : "-essaiNeuf"]
+        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR", "-temoins", garde ? "-essaiGarde" : "-essaiNeuf"] + enPlus
         if surveillance == nil { surveillance = surveillerLaDemande() }
         app.launch()
         autoriser(attente: Self.dejaLancee ? 0 : 5)

@@ -2,11 +2,373 @@ import SwiftUI
 import AidesModele
 import AidesBibliotheque
 
+/// LA BIBLIOTHÈQUE PAR BIBLIOTHÈQUE (A2027, au dessin de la PWA : `renderCatalogue`, `renderCatalogueVolets`).
+/// Une seule bibliothèque : sa liste, titrée « Bibliothèque » (A935, A1121). Plusieurs : au téléphone et sous 900 pt de
+/// large, un PARCOURS (A1072) — « Tout », puis « Vos bibliothèques » ; une bibliothèque montre ses catégories ; une
+/// catégorie, ses éléments. Au-delà de 900 pt (iPad couché, Mac), des VOLETS (A602) : la colonne des bibliothèques, la
+/// bibliothèque choisie dépliée sur ses catégories, et la liste à côté.
+enum LieuBib: Hashable {
+    case tout(collection: String?)
+    case biblio(String)                 // "" = Perso
+    case elements(String)               // tous les éléments d'une bibliothèque
+    case categorie(String, String)      // bibliothèque, catégorie ("" = sans catégorie)
+}
+
+struct BibliothequeView: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(Aiguillage.self) private var aig: Aiguillage?
+    @State private var chemin = NavigationPath()
+    @State private var largeur: CGFloat = 0
+    @State private var lieu: LieuBib = .tout(collection: nil)   // en volets
+    @State private var gererCategories: String?
+
+    private var volets: Bool { largeur >= 900 }
+
+    var body: some View {
+        let groupes = bibliotheque.catalogue.groupes(partagees: bibliotheque.envoi.partagees)
+        NavigationStack(path: $chemin) {
+            Group {
+                if volets { voletsVue(groupes) }
+                else if groupes.count == 1 {
+                    ListeBibliotheque(contexte: Filtre(), titre: "Bibliothèque", racine: true, gestion: true)
+                } else { RacineBibliotheques(groupes: groupes) }
+            }
+            .navigationDestination(for: String.self) { DetailElement(id: $0) }
+            .navigationDestination(for: LieuBib.self) { page($0, groupes) }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
+        // `#collection=<id>` : la liste de « Tout », filtrée sur la collection.
+        .onChange(of: aig?.collection, initial: true) { _, c in
+            guard let c, groupes.count > 1 else { return }
+            aig?.collection = nil
+            if volets { lieu = .tout(collection: c) } else { chemin = NavigationPath(); chemin.append(LieuBib.tout(collection: c)) }
+        }
+        // Une bibliothèque quittée pendant qu'on y est : retour à la racine (`renderCatalogue` : « bibliothèque disparue »).
+        .onChange(of: groupes.map(\.cle)) { _, cles in
+            if case .biblio(let k) = lieu, !cles.contains(k) { lieu = .tout(collection: nil) }
+            if case .elements(let k) = lieu, !cles.contains(k) { lieu = .tout(collection: nil) }
+            if case .categorie(let k, _) = lieu, !cles.contains(k) { lieu = .tout(collection: nil) }
+        }
+        .sheet(item: Binding(get: { gererCategories.map { EspaceCat(id: $0) } }, set: { gererCategories = $0?.id })) { e in
+            CategoriesView(espace: e.id == "*" ? nil : e.id).couvreLaFenetre()
+        }
+    }
+
+    @ViewBuilder private func page(_ l: LieuBib, _ groupes: [GroupeBibliotheque]) -> some View {
+        switch l {
+        case .tout(let c):
+            ListeBibliotheque(contexte: Filtre(collection: c), titre: "Tout", puceBibliotheque: true)
+        case .biblio(let k):
+            if let g = groupes.first(where: { $0.cle == k }) { PageBibliotheque(groupe: g) }
+            else { ContentUnavailableView("Cette bibliothèque n’est plus sur l’appareil", systemImage: "books.vertical") }
+        case .elements(let k):
+            ListeBibliotheque(contexte: Filtre(bibliotheque: k), titre: groupes.first { $0.cle == k }?.nom ?? "",
+                              surTitre: "Tous ses éléments")
+        case .categorie(let k, let c):
+            ListeBibliotheque(contexte: Filtre(categorie: c, bibliotheque: k), titre: nomCategorie(c),
+                              surTitre: groupes.first { $0.cle == k }?.nom)
+        }
+    }
+
+    private func nomCategorie(_ c: String) -> String { c.isEmpty ? "Sans catégorie" : (bibliotheque.categorie(c)?.nom ?? "Catégorie") }
+
+    // MARK: Volets
+
+    private func voletsVue(_ groupes: [GroupeBibliotheque]) -> some View {
+        let une = groupes.count == 1 ? groupes[0] : nil
+        let ouverte: String? = {
+            if let une { return une.cle }
+            switch lieu { case .biblio(let k), .elements(let k), .categorie(let k, _): return k; case .tout: return nil }
+        }()
+        return HStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
+                    if let une {
+                        // A1009 : une seule bibliothèque, la colonne des bibliothèques disparaît ; celle des catégories
+                        // porte son nom, « Tout » en tête.
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(une.partagee ? une.nom : "Bibliothèque").font(.ui(22, .heavy, relativeTo: .title2)).foregroundStyle(Color.Contrat.ink)
+                            Text(sousLigne(une) + " · \(une.nombre)").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                        }
+                        VStack(spacing: 0) {
+                            rangeeVolet(.tout(collection: nil), "Tout", icone: "list.bullet", n: une.nombre, courante: estTout)
+                            categoriesVolet(une)
+                        }
+                        .carte()
+                    } else {
+                        VStack(spacing: 0) {
+                            rangeeVolet(.tout(collection: nil), "Tout", icone: "list.bullet",
+                                        n: groupes.reduce(0) { $0 + $1.nombre }, courante: estTout)
+                        }
+                        .carte()
+                        IntertitreGroupe(titre: "Vos bibliothèques", n: groupes.count)
+                        VStack(spacing: 0) {
+                            ForEach(Array(groupes.enumerated()), id: \.element.id) { i, g in
+                                if i > 0 { FiletRangee(retrait: Mesure.cardPad + 36) }
+                                rangeeVolet(.biblio(g.cle), g.nom, icone: g.partagee ? "person.2" : "person",
+                                            sous: sousLigne(g) + (g.aTraiter > 0 ? " · \(g.aTraiter) à traiter" : ""),
+                                            n: g.nombre, courante: ouverte == g.cle && !estCategorie)
+                                if ouverte == g.cle {
+                                    categoriesVolet(g).padding(.leading, 20)
+                                }
+                            }
+                        }
+                        .carte()
+                    }
+                    gestion(ouverte)
+                }
+                .padding(18)
+            }
+            .frame(width: 320)
+            .background(Color.Contrat.amb)
+            Rectangle().fill(Color.Contrat.line).frame(width: 1).ignoresSafeArea()
+            listeVolet(groupes, une: une).id(lieu)
+        }
+        #if os(iOS)
+        .toolbar(.hidden, for: .navigationBar)
+        #endif
+    }
+
+    private var estTout: Bool { if case .tout = lieu { true } else { false } }
+    private var estCategorie: Bool { if case .categorie = lieu { true } else { false } }
+
+    @ViewBuilder private func listeVolet(_ groupes: [GroupeBibliotheque], une: GroupeBibliotheque?) -> some View {
+        switch lieu {
+        case .tout(let c):
+            ListeBibliotheque(contexte: Filtre(collection: c, bibliotheque: une?.cle), titre: une.map { $0.partagee ? $0.nom : "Bibliothèque" } ?? "Tout",
+                              racine: true, puceBibliotheque: une == nil, puceCategorie: une == nil)
+        case .biblio(let k), .elements(let k):
+            ListeBibliotheque(contexte: Filtre(bibliotheque: k), titre: groupes.first { $0.cle == k }?.nom ?? "", racine: true)
+        case .categorie(let k, let c):
+            ListeBibliotheque(contexte: Filtre(categorie: c, bibliotheque: k), titre: nomCategorie(c),
+                              surTitre: une == nil ? groupes.first { $0.cle == k }?.nom : nil, racine: true)
+        }
+    }
+
+    @ViewBuilder private func categoriesVolet(_ g: GroupeBibliotheque) -> some View {
+        let courante: String? = { if case .categorie(let k, let c) = lieu, k == g.cle { return c }; return nil }()
+        ForEach(bibliotheque.catalogue.categories(de: g.cle, courante: courante)) { c in
+            FiletRangee(retrait: Mesure.cardPad + 36)
+            rangeeVolet(.categorie(g.cle, c.id), c.nom, pastille: c.couleur, n: c.nombre, courante: courante == c.id)
+        }
+    }
+
+    private func rangeeVolet(_ l: LieuBib, _ titre: String, icone: String? = nil, pastille: String? = nil, sous: String = "",
+                             n: Int, courante: Bool) -> some View {
+        Button { withAnimation(.snappy) { lieu = l } } label: {
+            RangeeBib(titre: titre, icone: icone, pastille: pastille, sous: sous, n: n)
+                .background(courante ? Color.Contrat.act.opacity(0.10) : .clear)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(courante ? .isSelected : [])
+    }
+
+    /// Les portes de gestion (A606, A730) : les catégories de la bibliothèque ouverte (si on peut y écrire), les collections.
+    @ViewBuilder private func gestion(_ ouverte: String?) -> some View {
+        VStack(spacing: 12) {
+            if bibliotheque.peutModifier(ouverte.flatMap { $0.isEmpty ? nil : $0 }) {
+                Button { gererCategories = ouverte ?? "*" } label: { RangeeListe(titre: "Gérer les catégories", icone: "tag") }
+                    .buttonStyle(.plain).carte()
+            }
+            NavigationLink { CollectionsView() } label: {
+                RangeeListe(titre: "Collections", icone: "bookmark",
+                            valeur: bibliotheque.collections.isEmpty ? "" : "\(bibliotheque.collections.count)")
+            }
+            .buttonStyle(.plain).carte()
+        }
+    }
+}
+
+/// `libWho` : « vous seul » pour Perso ; pour une bibliothèque partagée, le rôle qu'on y a.
+func sousLigne(_ g: GroupeBibliotheque) -> String {
+    guard let r = g.role else { return "vous seul" }
+    return "partagée · " + r.mot.lowercased()
+}
+
+/// La feuille « Gérer les catégories » d'un espace ("*" = toutes, "" = Perso).
+private struct EspaceCat: Identifiable { let id: String }
+
+/// Un intertitre de groupe (A1481) : 13,5/600 et son compte à droite.
+struct IntertitreGroupe: View {
+    let titre: String
+    var n: Int? = nil
+    var body: some View {
+        HStack {
+            Text(titre).font(.ui(Mesure.tBody, .semibold, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
+            Spacer()
+            if let n { Text("\(n)").font(.ui(Mesure.tBody, .medium)).monospacedDigit().foregroundStyle(Color.Contrat.ink2) }
+        }
+        .padding(.horizontal, Mesure.cardPad)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// `ctgRowHtml` : l'icône ou la pastille de catégorie, le nom, la sous-ligne, le compte, le chevron.
+struct RangeeBib: View {
+    let titre: String
+    var icone: String? = nil
+    var pastille: String? = nil
+    var sous: String = ""
+    var n: Int
+    var body: some View {
+        HStack(spacing: 14) {
+            if let icone {
+                Image(systemName: icone).font(.system(size: 17, weight: .medium)).foregroundStyle(Color.Contrat.act)
+                    .frame(width: 22).accessibilityHidden(true)
+            } else if let pastille {
+                Circle().fill(Color(hex: pastille)).frame(width: 10, height: 10).frame(width: 22).accessibilityHidden(true)
+            } else {
+                Image(systemName: "list.bullet").font(.system(size: 15, weight: .medium)).foregroundStyle(Color.Contrat.ink2)
+                    .frame(width: 22).accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(titre).font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
+                    .multilineTextAlignment(.leading)
+                if !sous.isEmpty {
+                    Text(sous).font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                }
+            }
+            .padding(.vertical, 8)
+            Spacer(minLength: 8)
+            Text("\(n)").font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).monospacedDigit().foregroundStyle(Color.Contrat.ink2)
+            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.Contrat.rowChevC)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, Mesure.cardPad)
+        .frame(minHeight: Mesure.rowH)
+        .contentShape(.rect)
+        // Le nom seul en libellé (on le dit, on le vise) ; le compte et la sous-ligne en valeur.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(titre)
+        .accessibilityValue("\(n) élément\(n > 1 ? "s" : "")" + (sous.isEmpty ? "" : ", " + sous))
+    }
+}
+
+/// La racine du parcours (plusieurs bibliothèques, téléphone) : « Tout », puis « Vos bibliothèques » (A1147).
+struct RacineBibliotheques: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    let groupes: [GroupeBibliotheque]
+    @State private var gererCategories = false
+    @State private var neuve: Aide?
+
+    var body: some View {
+        let total = groupes.reduce(0) { $0 + $1.nombre }
+        ScrollView {
+            VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Bibliothèques").font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
+                        .foregroundStyle(Color.Contrat.ink).accessibilityAddTraits(.isHeader)
+                    Text("\(groupes.count) bibliothèques · \(total) élément\(total > 1 ? "s" : "")")
+                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                }
+                NavigationLink(value: LieuBib.tout(collection: nil)) { RangeeBib(titre: "Tout", icone: "list.bullet", n: total) }
+                    .buttonStyle(.plain).carte()
+                VStack(alignment: .leading, spacing: 8) {
+                    IntertitreGroupe(titre: "Vos bibliothèques", n: groupes.count)
+                    VStack(spacing: 0) {
+                        ForEach(Array(groupes.enumerated()), id: \.element.id) { i, g in
+                            if i > 0 { FiletRangee(retrait: Mesure.cardPad + 36) }
+                            NavigationLink(value: LieuBib.biblio(g.cle)) {
+                                RangeeBib(titre: g.nom, icone: g.partagee ? "person.2" : "person",
+                                          sous: sousLigne(g) + (g.aTraiter > 0 ? " · \(g.aTraiter) à traiter" : ""), n: g.nombre)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .carte()
+                }
+                VStack(spacing: 12) {
+                    Button { gererCategories = true } label: { RangeeListe(titre: "Gérer les catégories", icone: "tag") }
+                        .buttonStyle(.plain).carte()
+                    NavigationLink { CollectionsView() } label: {
+                        RangeeListe(titre: "Collections", icone: "bookmark",
+                                    valeur: bibliotheque.collections.isEmpty ? "" : "\(bibliotheque.collections.count)")
+                    }
+                    .buttonStyle(.plain).carte()
+                }
+            }
+            .padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 24)
+            .frame(maxWidth: 820).frame(maxWidth: .infinity)
+        }
+        .background(Color.Contrat.amb)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            HStack { Spacer(); BoutonCreer { neuve = .neuve() } }
+                .padding(.horizontal, 18).padding(.top, 4).background(Color.Contrat.amb)
+        }
+        #if os(iOS)
+        .toolbar(.hidden, for: .navigationBar)
+        #endif
+        .sheet(isPresented: $gererCategories) { CategoriesView().couvreLaFenetre() }
+        .modifier(PresenterEditeur(aide: $neuve))
+    }
+}
+
+/// Une bibliothèque ouverte (parcours) : ses catégories, puis « Gérer les catégories » (A730).
+struct PageBibliotheque: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    let groupe: GroupeBibliotheque
+    @State private var gererCategories = false
+    @State private var neuve: Aide?
+
+    var body: some View {
+        let cats = bibliotheque.catalogue.categories(de: groupe.cle)
+        let lib = groupe.cle.isEmpty ? nil : groupe.cle
+        ScrollView {
+            VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Bibliothèque · " + sousLigne(groupe)).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                    Text(groupe.nom).font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
+                        .foregroundStyle(Color.Contrat.ink).accessibilityAddTraits(.isHeader)
+                    Text("\(groupe.nombre) élément\(groupe.nombre > 1 ? "s" : "")" + (groupe.aTraiter > 0 ? " · \(groupe.aTraiter) à traiter" : ""))
+                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                }
+                if cats.isEmpty {
+                    Text("Cette bibliothèque est vide.").font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
+                        .padding(Mesure.cardPad).frame(maxWidth: .infinity, alignment: .leading).carte()
+                } else {
+                    VStack(spacing: 0) {
+                        NavigationLink(value: LieuBib.elements(groupe.cle)) { RangeeBib(titre: "Tous ses éléments", icone: "list.bullet", n: groupe.nombre) }
+                            .buttonStyle(.plain)
+                        ForEach(cats) { c in
+                            FiletRangee(retrait: Mesure.cardPad + 36)
+                            NavigationLink(value: LieuBib.categorie(groupe.cle, c.id)) {
+                                RangeeBib(titre: c.nom, pastille: c.couleur, n: c.nombre)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .carte()
+                }
+                if bibliotheque.peutModifier(lib) {
+                    Button { gererCategories = true } label: { RangeeListe(titre: "Gérer les catégories", icone: "tag") }
+                        .buttonStyle(.plain).carte()
+                }
+            }
+            .padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 24)
+            .frame(maxWidth: 820).frame(maxWidth: .infinity)
+        }
+        .background(Color.Contrat.amb)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            HStack {
+                Spacer()
+                if bibliotheque.peutModifier(lib) { BoutonCreer(creer: { neuve = .neuve(bibliotheque: lib) }, bibliotheque: lib) }
+            }
+            .padding(.horizontal, 18).padding(.top, 4).background(Color.Contrat.amb)
+        }
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .sheet(isPresented: $gererCategories) { CategoriesView(espace: groupe.cle).couvreLaFenetre() }
+        .modifier(PresenterEditeur(aide: $neuve))
+    }
+}
+
 /// LA BIBLIOTHÈQUE (A1009, A1072, A1147), au dessin de la PWA : le grand titre et son compte, la recherche, les puces
 /// de filtre (« À traiter », le tri, le type, la catégorie — un filtre est toujours DIT), la liste en une carte, puis
 /// « Gérer les catégories » et « Collections ». « Sélectionner » range, met en collection ou supprime plusieurs
 /// éléments d'un coup (A170). « ＋ Créer » ouvre l'éditeur, la catégorie filtrée déjà posée (A725).
-struct BibliothequeView: View {
+struct ListeBibliotheque: View {
     @Environment(\.dynamicTypeSize) private var tailleTexte
     @Environment(Bibliotheque.self) private var bibliotheque
     @State private var filtre = Filtre()
@@ -22,95 +384,125 @@ struct BibliothequeView: View {
     @State private var neuve: Aide?
     @Environment(Aiguillage.self) private var aig: Aiguillage?
 
+    /// Ce que le lieu fixe (bibliothèque, catégorie, collection d'un lien) ; les puces filtrent dans ce lieu.
+    var contexte = Filtre()
+    var titre = "Bibliothèque"
+    var surTitre: String? = nil
+    /// À la racine d'un onglet (pas de retour) : la barre de navigation reste cachée.
+    var racine = false
+    /// Dans « Tout » de plusieurs bibliothèques : la puce « Bibliothèque » (`ctgFiltresHtml`).
+    var puceBibliotheque = false
+    var puceCategorie = true
+    /// « Gérer les catégories » et « Collections » sous la liste (une seule bibliothèque, au téléphone).
+    var gestion = false
+
+    /// Le filtre appliqué : celui des puces, dans le lieu.
+    private var applique: Filtre {
+        var f = filtre
+        if let l = contexte.bibliotheque { f.bibliotheque = l }
+        if let c = contexte.categorie { f.categorie = c }
+        if let k = contexte.collection, f.collection == nil { f.collection = k }
+        return f
+    }
+    /// L'espace où « Créer » range : la bibliothèque du lieu ou de la puce, si l'on peut y écrire ; sinon Perso.
+    private var espaceCreer: String? {
+        guard let l = applique.bibliotheque, !l.isEmpty, bibliotheque.peutModifier(l) else { return nil }
+        return l
+    }
+
     var body: some View {
         @Bindable var b = bibliotheque
-        NavigationStack {
-            let cat = bibliotheque.catalogue
-            let res = cat.liste(filtre, tri: bibliotheque.tri, requete: requete)
-            let total = cat.visibles.count
-            let aRelire = cat.visibles.filter { Revision.aTraiter($0.commun) }.count
-            ScrollView {
-                VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Bibliothèque").font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
-                            .foregroundStyle(Color.Contrat.ink)
-                        Text("\(total) élément\(total > 1 ? "s" : "")" + (aRelire > 0 ? " · \(aRelire) à traiter" : ""))
-                            .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+        let cat = bibliotheque.catalogue
+        let res = cat.liste(applique, tri: bibliotheque.tri, requete: requete)
+        let lieu = cat.liste(Filtre(categorie: contexte.categorie, bibliotheque: contexte.bibliotheque)).map(\.element)
+        let total = lieu.count
+        let aRelire = lieu.filter { Revision.aTraiter($0.commun) }.count
+        ScrollView {
+            VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
+                VStack(alignment: .leading, spacing: 4) {
+                    if let surTitre {
+                        Text(surTitre).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
                     }
-                    VStack(alignment: .leading, spacing: 12) {
-                        ChampRecherche(texte: $requete)
-                        puces(b, aRelire: aRelire)
-                    }
-                    if res.isEmpty {
-                        vide(total: total)
-                    } else {
-                        VStack(spacing: 0) {
-                            ForEach(Array(res.enumerated()), id: \.element.id) { i, r in
-                                if i > 0 { FiletRangee(retrait: Mesure.cardPad + (enSelection ? 44 : 20)) }
-                                rangee(r)
-                            }
+                    Text(titre).font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
+                        .foregroundStyle(Color.Contrat.ink).accessibilityAddTraits(.isHeader)
+                    Text("\(total) élément\(total > 1 ? "s" : "")" + (aRelire > 0 ? " · \(aRelire) à traiter" : ""))
+                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                }
+                VStack(alignment: .leading, spacing: 12) {
+                    ChampRecherche(texte: $requete)
+                    puces(b, aRelire: aRelire)
+                }
+                if res.isEmpty {
+                    vide(total: total)
+                } else {
+                    VStack(spacing: 0) {
+                        ForEach(Array(res.enumerated()), id: \.element.id) { i, r in
+                            if i > 0 { FiletRangee(retrait: Mesure.cardPad + (enSelection ? 44 : 20)) }
+                            rangee(r)
                         }
-                        .carte()
                     }
-                    if !enSelection {
-                        VStack(spacing: 12) {
-                            Button { gererCategories = true } label: { RangeeListe(titre: "Gérer les catégories", icone: "tag") }
-                                .buttonStyle(.plain).carte()
-                            NavigationLink { CollectionsView() } label: {
-                                RangeeListe(titre: "Collections", icone: "bookmark",
-                                            valeur: bibliotheque.collections.isEmpty ? "" : "\(bibliotheque.collections.count)")
-                            }
+                    .carte()
+                }
+                if !enSelection && gestion {
+                    VStack(spacing: 12) {
+                        Button { gererCategories = true } label: { RangeeListe(titre: "Gérer les catégories", icone: "tag") }
                             .buttonStyle(.plain).carte()
+                        NavigationLink { CollectionsView() } label: {
+                            RangeeListe(titre: "Collections", icone: "bookmark",
+                                        valeur: bibliotheque.collections.isEmpty ? "" : "\(bibliotheque.collections.count)")
                         }
+                        .buttonStyle(.plain).carte()
                     }
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 8)
-                .padding(.bottom, enSelection ? 96 : 24)
-                .frame(maxWidth: 820)
-                .frame(maxWidth: .infinity)
             }
-            .background(Color.Contrat.amb)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                HStack {
-                    Spacer()
-                    if !enSelection {
-                        BoutonCreer { neuve = .neuve(categorie: filtre.categorie.flatMap { $0.isEmpty ? nil : $0 }) }
-                    }
-                    Button { withAnimation(.snappy) { enSelection.toggle(); selection = [] } } label: {
-                        Text(enSelection ? "OK" : "Sélectionner").lineLimit(1)
-                    }
-                    .buttonStyle(.pwaContour)
-                }
-                .padding(.horizontal, 18).padding(.top, 4)
-                .background(Color.Contrat.amb)
-            }
-            .safeAreaInset(edge: .bottom, spacing: 0) { if enSelection { barreSelection } }
-            .navigationDestination(for: String.self) { DetailElement(id: $0) }
-            // `#collection=<id>` : la liste arrive filtrée sur la collection.
-            .onChange(of: aig?.collection, initial: true) { _, c in
-                if let c { filtre = Filtre(collection: c); requete = ""; aig?.collection = nil }
-            }
-            #if os(iOS)
-            .toolbar(.hidden, for: .navigationBar)
-            // En sélection, la barre d'onglets cède la place à la barre de sélection (comme Photos) : sur iPhone,
-            // elle la recouvrait et la rendait inatteignable.
-            .toolbar(enSelection ? .hidden : .automatic, for: .tabBar)
-            #endif
-            .sheet(isPresented: $gererCategories) { CategoriesView().couvreLaFenetre() }
-            .modifier(PresenterEditeur(aide: $neuve))
-            .modifier(ConfirmationSuppression(ids: Array(selection), presente: $aSupprimer) { selection = [] })
-            // A392 : l’export d’une sélection (aides et protocoles cochés).
-            .modifier(ExportAides(ids: Array(selection), base: "aides-cognitives", presente: $exporter))
-            .alert("Nouvelle collection", isPresented: $nouvelleCollection) {
-                TextField("Nom", text: $nomCollection)
-                Button("Annuler", role: .cancel) { nomCollection = "" }
-                Button("Créer") { bibliotheque.creerCollection(nomCollection, ids: Array(selection)); nomCollection = ""; selection = [] }
-            }
-            .alert("Accès direct", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
-                Button("OK", role: .cancel) {}
-            } message: { Text(refus ?? "") }
+            .padding(.horizontal, 18)
+            .padding(.top, 8)
+            .padding(.bottom, enSelection ? 96 : 24)
+            .frame(maxWidth: 820)
+            .frame(maxWidth: .infinity)
         }
+        .background(Color.Contrat.amb)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            HStack {
+                Spacer()
+                if !enSelection {
+                    let catNeuve = applique.categorie.flatMap { $0.isEmpty ? nil : $0 }
+                    BoutonCreer(creer: { neuve = .neuve(categorie: catNeuve, bibliotheque: espaceCreer) },
+                                categorie: catNeuve, bibliotheque: espaceCreer)
+                }
+                Button { withAnimation(.snappy) { enSelection.toggle(); selection = [] } } label: {
+                    Text(enSelection ? "OK" : "Sélectionner").lineLimit(1)
+                }
+                .buttonStyle(.pwaContour)
+            }
+            .padding(.horizontal, 18).padding(.top, 4)
+            .background(Color.Contrat.amb)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { if enSelection { barreSelection } }
+        // `#collection=<id>` : la liste arrive filtrée sur la collection (une seule bibliothèque ; sinon, « Tout »).
+        .onChange(of: aig?.collection, initial: true) { _, c in
+            if racine, let c, bibliotheque.envoi.partagees.isEmpty { filtre = Filtre(collection: c); requete = ""; aig?.collection = nil }
+        }
+        #if os(iOS)
+        .toolbar(racine ? .hidden : .automatic, for: .navigationBar)
+        .navigationBarTitleDisplayMode(.inline)
+        // En sélection, la barre d'onglets cède la place à la barre de sélection (comme Photos) : sur iPhone,
+        // elle la recouvrait et la rendait inatteignable.
+        .toolbar(enSelection ? .hidden : .automatic, for: .tabBar)
+        #endif
+        .sheet(isPresented: $gererCategories) { CategoriesView(espace: contexte.bibliotheque).couvreLaFenetre() }
+        .modifier(PresenterEditeur(aide: $neuve))
+        .modifier(ConfirmationSuppression(ids: Array(selection), presente: $aSupprimer) { selection = [] })
+        // A392 : l’export d’une sélection (aides et protocoles cochés).
+        .modifier(ExportAides(ids: Array(selection), base: "aides-cognitives", presente: $exporter))
+        .alert("Nouvelle collection", isPresented: $nouvelleCollection) {
+            TextField("Nom", text: $nomCollection)
+            Button("Annuler", role: .cancel) { nomCollection = "" }
+            Button("Créer") { bibliotheque.creerCollection(nomCollection, ids: Array(selection)); nomCollection = ""; selection = [] }
+        }
+        .alert("Accès direct", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(refus ?? "") }
     }
 
     private var filtreActif: Bool { filtre != Filtre() || !requete.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -145,15 +537,33 @@ struct BibliothequeView: View {
                     puceMenu(filtre.type == .aides ? "Aides" : filtre.type == .protocoles ? "Protocoles" : "Aides et protocoles",
                              on: filtre.type != .tout)
                 }
-                Menu {
-                    Picker("Catégorie", selection: $filtre.categorie) {
-                        Text("Toutes les catégories").tag(String?.none)
-                        ForEach(bibliotheque.catalogue.categories) { c in Text(c.nom).tag(String?.some(c.id)) }
-                        Text("Sans catégorie").tag(String?.some(""))
+                if puceBibliotheque {
+                    let groupes = bibliotheque.catalogue.groupes(partagees: bibliotheque.envoi.partagees)
+                    Menu {
+                        Picker("Bibliothèque", selection: $filtre.bibliotheque) {
+                            Text("Toutes les bibliothèques").tag(String?.none)
+                            ForEach(groupes) { g in Text(g.nom).tag(String?.some(g.cle)) }
+                        }
+                    } label: {
+                        puceMenu(filtre.bibliotheque.map { bibliotheque.nomBibliotheque($0.isEmpty ? nil : $0) } ?? "Bibliothèque",
+                                 on: filtre.bibliotheque != nil)
                     }
-                } label: {
-                    puceMenu(filtre.categorie.map { $0.isEmpty ? "Sans catégorie" : (bibliotheque.categorie($0)?.nom ?? "Catégorie") } ?? "Catégorie",
-                             on: filtre.categorie != nil)
+                    .onChange(of: filtre.bibliotheque) { filtre.categorie = nil }   // une catégorie est d'un espace
+                }
+                if puceCategorie && contexte.categorie == nil {
+                    // Dans une bibliothèque, ses catégories seulement (`ctgCatRows`).
+                    let espace = applique.bibliotheque
+                    let cats = espace.map { e in bibliotheque.catalogue.categories(de: e).filter { !$0.id.isEmpty }.map(\.id) }
+                    Menu {
+                        Picker("Catégorie", selection: $filtre.categorie) {
+                            Text("Toutes les catégories").tag(String?.none)
+                            ForEach(bibliotheque.catalogue.categories.filter { cats?.contains($0.id) ?? true }) { c in Text(c.nom).tag(String?.some(c.id)) }
+                            Text("Sans catégorie").tag(String?.some(""))
+                        }
+                    } label: {
+                        puceMenu(filtre.categorie.map { $0.isEmpty ? "Sans catégorie" : (bibliotheque.categorie($0)?.nom ?? "Catégorie") } ?? "Catégorie",
+                                 on: filtre.categorie != nil)
+                    }
                 }
             }
             .padding(.vertical, 1)
@@ -343,6 +753,8 @@ struct Puce: ViewModifier {
 /// catégorie supprimée passent « sans catégorie », rien n'est perdu).
 struct CategoriesView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    /// L'espace dont on gère les catégories (A730) : nil = toutes, "" = Perso, sinon une bibliothèque.
+    var espace: String? = nil
     @Environment(\.dismiss) private var fermer
     @State private var nouvelle = ""
     @State private var aSupprimer: Categorie?
@@ -357,7 +769,7 @@ struct CategoriesView: View {
                     }
                 }
                 Section {
-                    ForEach(bibliotheque.catalogue.categories) { c in
+                    ForEach(bibliotheque.catalogue.categories.filter { c in espace.map { (c.bibliotheque ?? "") == $0 } ?? true }) { c in
                         RangeeCategorie(categorie: c)
                             .swipeActions { Button("Supprimer", systemImage: "trash", role: .destructive) { aSupprimer = c } }
                     }
@@ -367,7 +779,7 @@ struct CategoriesView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Color.Contrat.amb)
-            .navigationTitle("Catégories")
+            .navigationTitle(espace.map { "Catégories · " + bibliotheque.nomBibliotheque($0.isEmpty ? nil : $0) } ?? "Catégories")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
             .alert("Supprimer « \(aSupprimer?.nom ?? "") » ?",
                                 isPresented: Binding(get: { aSupprimer != nil }, set: { if !$0 { aSupprimer = nil } })) {
@@ -378,7 +790,7 @@ struct CategoriesView: View {
     }
 
     private func ajouter() {
-        if bibliotheque.creerCategorie(nouvelle) != nil { nouvelle = "" }
+        if bibliotheque.creerCategorie(nouvelle, bibliotheque: espace.flatMap { $0.isEmpty ? nil : $0 }) != nil { nouvelle = "" }
     }
 }
 

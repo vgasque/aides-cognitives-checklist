@@ -29,8 +29,11 @@ public struct Filtre: Sendable, Hashable {
     public var categorie: String? = nil      // nil = toutes ; "" = sans catégorie
     public var collection: String? = nil
     public var aTraiter = false              // `CTG_ETATS.rev` : brouillon, à relire ou à revérifier
-    public init(type: TypeMontre = .tout, categorie: String? = nil, collection: String? = nil, aTraiter: Bool = false) {
+    public var bibliotheque: String? = nil   // `state.cnav.lib` / `F.lib` : nil = toutes ; "" = Perso
+    public init(type: TypeMontre = .tout, categorie: String? = nil, collection: String? = nil, aTraiter: Bool = false,
+                bibliotheque: String? = nil) {
         self.type = type; self.categorie = categorie; self.collection = collection; self.aTraiter = aTraiter
+        self.bibliotheque = bibliotheque
     }
 }
 
@@ -62,6 +65,25 @@ public enum Revision {
     }
 }
 
+/// Une bibliothèque de l'onglet (`bibGroups`) : Perso (clé "") puis chaque bibliothèque partagée, avec ses éléments.
+public struct GroupeBibliotheque: Sendable, Identifiable, Hashable {
+    public var cle: String                  // "" = Perso
+    public var nom: String
+    public var role: BibliothequePartagee.Role?   // nil = Perso
+    public var nombre: Int
+    public var aTraiter: Int
+    public var id: String { cle }
+    public var partagee: Bool { role != nil }
+}
+
+/// Une catégorie d'une bibliothèque (`ctgCatRows`) : id "" = « Sans catégorie ».
+public struct GroupeCategorie: Sendable, Identifiable, Hashable {
+    public var id: String
+    public var nom: String
+    public var couleur: String?
+    public var nombre: Int
+}
+
 /// Un résultat de liste : l'élément, son score de recherche (0 hors recherche), son extrait.
 public struct Resultat: Sendable, Identifiable {
     public var element: Element
@@ -90,13 +112,50 @@ public struct Catalogue: Sendable {
     /// Visibles : ni supprimés, ni dans la corbeille.
     public var visibles: [Element] { elements.filter { $0.commun.supprimeLe == nil } }
 
+    /// `bibGroups(vis, true)` : Perso puis les bibliothèques partagées par nom, VIDES comprises (on doit pouvoir y créer).
+    /// Le contenu d'une bibliothèque qu'on ne connaît plus part de l'appareil à la synchro (A2026) : pas de file orpheline.
+    public func groupes(partagees: [BibliothequePartagee], maintenant: Date = .now) -> [GroupeBibliotheque] {
+        var par: [String: [Element]] = [:]
+        for e in visibles { par[e.commun.bibliotheque ?? "", default: []].append(e) }
+        func g(_ cle: String, _ nom: String, _ r: BibliothequePartagee.Role?, _ l: [Element]) -> GroupeBibliotheque {
+            GroupeBibliotheque(cle: cle, nom: nom, role: r, nombre: l.count,
+                               aTraiter: l.filter { Revision.aTraiter($0.commun, maintenant: maintenant) }.count)
+        }
+        var out = [g("", "Perso", nil, par[""] ?? [])]
+        let connues = partagees.sorted { Texte.compare($0.nom, $1.nom) == .orderedAscending }
+        for p in connues { out.append(g(p.id, p.nom.isEmpty ? "Bibliothèque partagée" : p.nom, p.role, par[p.id] ?? [])) }
+        return out
+    }
+
+    /// `ctgCatRows` : les catégories d'une bibliothèque qui ont des éléments (la courante aussi, même vide), par nom,
+    /// puis « Sans catégorie » (id "") s'il y en a — un élément rangé dans une catégorie d'un autre espace y compte,
+    /// comme dans `passe`.
+    public func categories(de cle: String, courante: String? = nil) -> [GroupeCategorie] {
+        let l = visibles.filter { ($0.commun.bibliotheque ?? "") == cle }
+        let siennes = categories.filter { ($0.bibliotheque ?? "") == cle }
+        let ids = Set(siennes.map(\.id))
+        var n: [String: Int] = [:]; var sans = 0
+        for e in l { if ids.contains(e.commun.categorie) { n[e.commun.categorie, default: 0] += 1 } else { sans += 1 } }
+        var out = siennes.filter { n[$0.id] != nil || $0.id == courante }
+            .map { GroupeCategorie(id: $0.id, nom: $0.nom, couleur: $0.couleur, nombre: n[$0.id] ?? 0) }
+        if sans > 0 || courante == "" { out.append(GroupeCategorie(id: "", nom: "Sans catégorie", couleur: nil, nombre: sans)) }
+        return out
+    }
+
     public func passe(_ e: Element, _ f: Filtre, maintenant: Date = .now) -> Bool {
         switch f.type {
         case .tout: break
         case .aides: guard e.estAide else { return false }
         case .protocoles: guard !e.estAide else { return false }
         }
-        if let c = f.categorie, e.commun.categorie != c { return false }
+        if let c = f.categorie {
+            if c.isEmpty {
+                // « Sans catégorie » : aucune, ou une catégorie qui n'est pas de cette bibliothèque (`ctgCatRows`).
+                let k = e.commun.categorie
+                if !k.isEmpty && categories.contains(where: { $0.id == k && (f.bibliotheque == nil || ($0.bibliotheque ?? "") == f.bibliotheque) }) { return false }
+            } else if e.commun.categorie != c { return false }
+        }
+        if let l = f.bibliotheque, (e.commun.bibliotheque ?? "") != l { return false }
         if let k = f.collection {
             guard let col = collections.first(where: { $0.id == k }), col.ids.contains(e.id) else { return false }
         }

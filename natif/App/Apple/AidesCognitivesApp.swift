@@ -1,4 +1,5 @@
 import SwiftUI
+import AidesModele
 import AidesBibliotheque
 import AidesCompte
 
@@ -34,6 +35,17 @@ struct AidesCognitivesApp: App {
         Espaces.preparer(c.session?.utilisateur)
         let b = Bibliotheque(dossier: Espaces.dossier(c.session?.utilisateur))
         _bibliotheque = State(initialValue: b)
+        #if targetEnvironment(simulator)
+        // `-essaiPartagee` (essais d'interface, simulateur seulement) : une bibliothèque partagée posée sans serveur, pour
+        // voir l'onglet par bibliothèque (A2027) ; rien n'est envoyé (aucun compte).
+        if ProcessInfo.processInfo.arguments.contains("-essaiPartagee"), b.envoi.partagees.isEmpty {
+            b.poserBibliotheques([BibliothequePartagee(id: "essai-smur", nom: "SMUR", role: .editeur)])
+            if let c = b.creerCategorie("Voies aériennes", bibliotheque: "essai-smur") {
+                var x = Aide.neuve(categorie: c.id, bibliotheque: "essai-smur"); x.commun.titre = "Intubation difficile"
+                b.enregistrer(x)
+            }
+        }
+        #endif
         Raccourcis.partage.bibliotheque = b   // Spotlight et Raccourcis (A2024) : lisible dès un lancement à froid
         _compte = State(initialValue: c)
         _synchro = State(initialValue: Synchronisation(compte: c, bibliotheque: b))

@@ -344,6 +344,10 @@ enum AlarmesVitales {
     /// Au démarrage d'une session dont un minuteur est vital : la demande d'autorisation, une fois. Jamais pendant le
     /// soin s'il y a déjà une réponse (le système ne la repose pas).
     static func demander() async {
+        #if targetEnvironment(simulator)
+        // Les essais d'interface : la réponse d'iOS ne se rejoue pas, le refus se simule (simulateur seulement).
+        if ProcessInfo.processInfo.arguments.contains("-alarmesRefusees") { EtatAlarmes.partage.vitalesRefusees = true; return }
+        #endif
         #if os(iOS) && canImport(AlarmKit)
         let m = AlarmManager.shared
         if m.authorizationState == .notDetermined { _ = try? await m.requestAuthorization() }

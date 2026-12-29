@@ -45,3 +45,27 @@ balises, le gras gardé), la catégorie par bibliothèque partagée et ses droit
 **Vérifié** : le noyau, magasin compris, sous Linux (55 tests verts) ; l'interface **compilée** par Xcode 27 sur un Mac
 de GitHub (archives non signées iPhone · iPad · Watch et Mac, sans erreur, PR 297, 26/12/2026). **Non vérifié** :
 l'app n'a encore été lancée sur aucun appareil.
+
+## A2027 — L'onglet Bibliothèque, bibliothèque par bibliothèque (29/12/2026)
+Signalé par V sur iPhone (TestFlight) : l'onglet montrait une seule liste à plat, là où la PWA montre ses bibliothèques
+(`renderCatalogue`, `renderCatalogueVolets`). Repris de la PWA :
+- **Une seule bibliothèque** (aucun compte, ou aucune bibliothèque partagée) : sa liste, titrée « Bibliothèque », comme
+  avant (A935, A1121).
+- **Plusieurs, au téléphone et sous 900 pt de large** (A1072) : un parcours. La racine « Bibliothèques » donne « Tout »,
+  puis « Vos bibliothèques » (Perso, puis chaque bibliothèque partagée par nom, vides comprises, avec « vous seul » ou
+  « partagée · rôle », le compte et « n à traiter »). Une bibliothèque montre ses catégories (`ctgCatRows` : une
+  catégorie vide n'y est pas, « Sans catégorie » à la fin), « Tous ses éléments », puis « Gérer les catégories » si l'on y
+  écrit. Une catégorie mène à sa liste. Le retour est celui du système.
+- **Au-delà de 900 pt** (iPad couché, iPad 13 pouces debout, Mac) : des volets (A602). La colonne des bibliothèques, la
+  bibliothèque choisie dépliée sur ses catégories, la liste à côté ; une seule bibliothèque, la colonne de ses
+  catégories, titrée de son nom, « Tout » en tête (A1009).
+- « Tout » de plusieurs bibliothèques a la puce « Bibliothèque » (`ctgFiltresHtml`) ; dans une bibliothèque, la puce
+  « Catégorie » ne propose que les siennes. « Créer » range dans la bibliothèque ouverte si l'on peut y écrire (A725) ;
+  « Gérer les catégories » gère celles de la bibliothèque ouverte, et en crée dans la bibliothèque.
+- Noyau : `Filtre.bibliotheque` ("" = Perso), `Catalogue.groupes(partagees:)` (`bibGroups`), `Catalogue.categories(de:)`
+  (`ctgCatRows`) ; « Sans catégorie » d'une bibliothèque compte aussi un élément rangé dans une catégorie d'un autre
+  espace, et le filtre le montre (la rangée et la liste disent le même nombre).
+
+**Essais** : `parBibliotheque` (noyau) ; `testLaBibliothequeParBibliotheque` (interface, bibliothèque partagée posée sans
+serveur par `-essaiPartagee`, simulateur seulement). **Pas fait** : « Gérer la bibliothèque » (membres, invitations,
+lot 11) ; la file des éléments d'une bibliothèque qu'on ne connaît plus (elle part de l'appareil, A2026).

@@ -558,6 +558,13 @@ struct FeuilleMinuteur: View {
                                             .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                                     }
                                 }
+                                // L'interrupteur ne laisse pas croire à une alarme qu'iOS a refusée : dit sur place, en ambre.
+                                if m.vital && EtatAlarmes.partage.vitalesRefusees {
+                                    Text("△ Alarmes refusées par iOS : ce minuteur ne sonnera pas en silencieux, app fermée. Réglages › Aides cognitives › Alarmes.")
+                                        .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
+                                        .foregroundStyle(Color.Contrat.warn)
+                                        .accessibilityIdentifier("alarmes-refusees")
+                                }
                             }
                         } header: { Text("Sons") }
                         Section {

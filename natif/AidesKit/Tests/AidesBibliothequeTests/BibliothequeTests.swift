@@ -185,6 +185,32 @@ struct CatalogueTests {
         #expect(c.liste(requete: "urgences").first?.id == "ex-ana")   // le nom de catégorie se cherche, et pèse plus que le contenu
     }
 
+    /// L'onglet Bibliothèque de la PWA (`bibGroups`, `ctgCatRows`) : Perso puis les partagées, vides comprises ; les
+    /// catégories d'une bibliothèque, « Sans catégorie » à la fin ; le filtre par bibliothèque (A2027).
+    @Test func parBibliotheque() {
+        var a = Vecteurs.aides
+        a[0].commun.categorie = "c-urg"
+        var smur = Aide.vierge(); smur.commun.titre = "Intubation"; smur.commun.bibliotheque = "L1"; smur.commun.categorie = "c-l1"
+        var autre = Aide.vierge(); autre.commun.titre = "Rangée ailleurs"; autre.commun.bibliotheque = "L1"; autre.commun.categorie = "c-urg"
+        let c = Catalogue(elements: (a + [smur, autre]).map(Element.aide),
+                          categories: [Categorie(id: "c-urg", nom: "Urgences", couleur: "#45556b"),
+                                       Categorie(id: "c-l1", nom: "Voies aériennes", couleur: "#116b4c", bibliotheque: "L1"),
+                                       Categorie(id: "c-vide", nom: "Vide", couleur: "#116b4c", bibliotheque: "L1")])
+        let g = c.groupes(partagees: [BibliothequePartagee(id: "L2", nom: "Zèbre", role: .lecteur),
+                                      BibliothequePartagee(id: "L1", nom: "SMUR", role: .editeur)])
+        #expect(g.map(\.nom) == ["Perso", "SMUR", "Zèbre"])
+        #expect(g.map(\.nombre) == [2, 2, 0], "une bibliothèque vide reste, pour y créer")
+        #expect(g[0].role == nil && g[1].role == .editeur)
+        #expect(c.categories(de: "L1").map(\.nom) == ["Voies aériennes", "Sans catégorie"], "une catégorie vide ne mène nulle part")
+        #expect(c.categories(de: "L1", courante: "c-vide").map(\.id) == ["c-l1", "c-vide", ""], "sauf la courante")
+        #expect(c.categories(de: "").map(\.nom) == ["Urgences", "Sans catégorie"])
+        #expect(c.liste(Filtre(bibliotheque: "L1")).map(\.element.titre).sorted() == ["Intubation", "Rangée ailleurs"])
+        #expect(c.liste(Filtre(bibliotheque: "")).count == 2)
+        #expect(c.liste(Filtre(categorie: "", bibliotheque: "L1")).map(\.element.titre) == ["Rangée ailleurs"],
+                "une catégorie d'un autre espace compte « Sans catégorie », comme la rangée qui y mène")
+        #expect(c.liste(Filtre(categorie: "c-urg")).count == 2, "hors bibliothèque, le filtre de catégorie ne change pas")
+    }
+
     @Test func correctionSurZeroResultat() {
         let c = catalogue
         #expect(c.liste(requete: "anafilaxie").isEmpty)

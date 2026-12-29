@@ -825,10 +825,11 @@ struct ProtocoleAEditer: Identifiable {
     let neuf: Bool
     var id: String { protocole.id }
     /// Un protocole neuf (`blankProtocol`), en brouillon, dans la catégorie ouverte (A725).
-    static func neuf(categorie: String? = nil) -> ProtocoleAEditer {
+    static func neuf(categorie: String? = nil, bibliotheque: String? = nil) -> ProtocoleAEditer {
         var p = Protocole.vierge()
         p.commun.statut = .brouillon
         if let c = categorie { p.commun.categorie = c }
+        p.commun.bibliotheque = bibliotheque
         return ProtocoleAEditer(protocole: p, neuf: true)
     }
 }

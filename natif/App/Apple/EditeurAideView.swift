@@ -341,10 +341,11 @@ func nomDeBloc(_ b: Bloc) -> String {
 
 extension Aide {
     /// Une aide neuve (`blankFiche`, puis `status='draft'` et la catégorie ouverte — A725) : en brouillon, prête à nommer.
-    static func neuve(categorie: String? = nil) -> Aide {
+    static func neuve(categorie: String? = nil, bibliotheque: String? = nil) -> Aide {
         var a = Aide.vierge()
         a.commun.statut = .brouillon
         if let c = categorie { a.commun.categorie = c }
+        a.commun.bibliotheque = bibliotheque   // A725 : la bibliothèque ouverte
         return a
     }
 }
@@ -368,12 +369,13 @@ struct BoutonCreer: View {
     let creer: () -> Void
     @Environment(\.dynamicTypeSize) private var tailleTexte
     var categorie: String? = nil
+    var bibliotheque: String? = nil
     @State private var importer = false
     @State private var protocole: ProtocoleAEditer?
     var body: some View {
         Menu {
             Button("Aide cognitive", systemImage: "list.bullet.rectangle", action: creer)
-            Button("Protocole", systemImage: "doc.text") { protocole = .neuf(categorie: categorie) }
+            Button("Protocole", systemImage: "doc.text") { protocole = .neuf(categorie: categorie, bibliotheque: bibliotheque) }
             Divider()
             Button("Importer un fichier…", systemImage: "square.and.arrow.down") { importer = true }
         } label: {
