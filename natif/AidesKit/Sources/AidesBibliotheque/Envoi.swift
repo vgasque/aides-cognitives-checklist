@@ -88,7 +88,7 @@ public struct EtatEnvoi: Sendable, Equatable {
         }
         for (k, v) in j["curseurs"].objet ?? [:] { if let s = v.chaine { e.curseurs[k] = s } }
         e.initFait = j["init"] == .bool(true)
-        for (k, v) in j["rangs"].objet ?? [:] where GardeFous.idSur(k) { if let n = v.nombre { e.rangs[k] = Int(n) } }
+        for (k, v) in j["rangs"].objet ?? [:] where GardeFous.idSur(k) { if let n = v.nombre { e.rangs[k] = GardeFous.entierSur(n) } }
         e.partagees = (j["libs"].tableau ?? []).compactMap(BibliothequePartagee.lue)
         let cle: (String) -> Bool = { $0.isEmpty || (GardeFous.idSur($0) && !GardeFous.cleInterdite($0)) }
         for (k, v) in j["catsSig"].objet ?? [:] where cle(k) { if let s = v.chaine { e.catsSig[k] = s } }
@@ -297,7 +297,7 @@ public enum Synchro {
 public enum Horodatage {
     /// `new Date(ms).toISOString()` : « 2026-12-28T13:05:00.000Z ».
     public static func iso(_ ms: Double) -> String {
-        let s = (ms / 1000).rounded(.down), frac = Int(ms - s * 1000)
+        let s = (ms / 1000).rounded(.down), frac = GardeFous.entierSur(ms - s * 1000, borne: 999)
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = TimeZone(identifier: "UTC")
         f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"

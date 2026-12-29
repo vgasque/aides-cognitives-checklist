@@ -84,6 +84,11 @@ fait (une page poussée ne voit pas l'alerte de la liste).
   envoyer l'élément qui le cite) ; « Supprimer » par rangée ou « Tout supprimer », chacun confirmé avec la taille ;
   seuls les chemins au format de l'app (`ATT_PATH_RX`) sont lus, et le serveur revérifie chacun.
 
+**Aucun nombre lu n'arrête l'app** (relecture de fc5bec6) : toute conversion d'un nombre reçu en `Int` passe par
+`GardeFous.entierSur` (borné à ±10¹⁵, 0 si non fini) — quotas, usage, corbeille, taille d'un fichier, et la même
+famille ailleurs dans le noyau (historique, suivi, rangs, préférence de taille, date d'une source). Chaque question
+passe sa valeur à son bouton (`presenting:`) : « Confirmer » ne dépend pas de l'ordre entre la fermeture et l'action.
+
 Un serveur d'une version antérieure (RPC absente) donne « indisponible » à la rangée, sans geste. Essayé par le
 noyau (`ReglesAdministrationTests`) ; les écrans demandent un compte administrateur, que l'essai n'a pas.
 

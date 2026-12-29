@@ -71,7 +71,7 @@ public enum Duree {
 
     /// `fmtMs` : « mm:ss », « h:mm:ss » au-delà d'une heure ; borné à zéro.
     public static func chrono(_ intervalle: TimeInterval) -> String {
-        let t = Swift.max(0, Int(intervalle.rounded(.down)))
+        let t = Swift.max(0, GardeFous.entierSur(intervalle.rounded(.down)))
         let h = t / 3600, m = (t % 3600) / 60, s = t % 60
         return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%02d:%02d", m, s)
     }

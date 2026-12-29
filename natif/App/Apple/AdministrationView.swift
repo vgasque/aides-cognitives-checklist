@@ -33,24 +33,24 @@ struct AdministrationView: View {
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK") { message = nil }
         }
-        .alert("Refuser le compte \(aRefuser?.email ?? "") ?", isPresented: Binding(get: { aRefuser != nil }, set: { if !$0 { aRefuser = nil } })) {
-            Button("Refuser", role: .destructive) { if let c = aRefuser { agir { await $0.poserStatut(c, "rejected") } } }
+        .alert("Refuser le compte \(aRefuser?.email ?? "") ?", isPresented: Binding(get: { aRefuser != nil }, set: { if !$0 { aRefuser = nil } }), presenting: aRefuser) { c in
+            Button("Refuser", role: .destructive) { agir { await $0.poserStatut(c, "rejected") } }
             Button("Annuler", role: .cancel) {}
-        } message: {
-            if let c = aRefuser, c.statut == "approved" {
+        } message: { c in
+            if c.statut == "approved" {
                 Text("Ce compte perd l’accès à la synchronisation et à ses \(c.bibliotheques) bibliothèque(s) partagée(s). S’il est réapprouvé, il faudra le réinviter.")
             }
         }
-        .alert("Supprimer définitivement le compte \(aSupprimer?.email ?? "") ?", isPresented: Binding(get: { aSupprimer != nil }, set: { if !$0 { aSupprimer = nil } })) {
-            Button("Supprimer le compte", role: .destructive) { if let c = aSupprimer { agir { await $0.supprimer(c) } } }
+        .alert("Supprimer définitivement le compte \(aSupprimer?.email ?? "") ?", isPresented: Binding(get: { aSupprimer != nil }, set: { if !$0 { aSupprimer = nil } }), presenting: aSupprimer) { c in
+            Button("Supprimer le compte", role: .destructive) { agir { await $0.supprimer(c) } }
             Button("Annuler", role: .cancel) {}
-        } message: { Text("La personne pourra recréer un compte avec cette adresse e-mail (nouvelle demande à valider).") }
+        } message: { _ in Text("La personne pourra recréer un compte avec cette adresse e-mail (nouvelle demande à valider).") }
         .alert(validation == true ? "Valider chaque nouveau compte ?" : "Accepter les nouveaux comptes sans validation ?",
-                            isPresented: Binding(get: { validation != nil }, set: { if !$0 { validation = nil } })) {
-            Button("Confirmer") { if let v = validation { agir { await $0.poserValidation(v) } } }
+                            isPresented: Binding(get: { validation != nil }, set: { if !$0 { validation = nil } }), presenting: validation) { v in
+            Button("Confirmer") { agir { await $0.poserValidation(v) } }
             Button("Annuler", role: .cancel) {}
-        } message: {
-            Text(validation == true ? "Les comptes créés à partir de maintenant attendront votre approbation."
+        } message: { v in
+            Text(v ? "Les comptes créés à partir de maintenant attendront votre approbation."
                                     : "Toute personne qui vérifie son adresse e-mail pourra synchroniser aussitôt.")
         }
     }
@@ -255,10 +255,10 @@ private struct CreationAdminView: View {
         .background(Color.Contrat.amb)
         .navigationTitle("Création de bibliothèques")
         .issueAdmin($issue)
-        .alert("Passer à « \(demande?.nom ?? "") » ?", isPresented: Binding(get: { demande != nil }, set: { if !$0 { demande = nil } })) {
-            Button("Confirmer") { if let m = demande { adm.faire({ await $0.poserModeCreation(m) }) { issue = $0 } } }
+        .alert("Passer à « \(demande?.nom ?? "") » ?", isPresented: Binding(get: { demande != nil }, set: { if !$0 { demande = nil } }), presenting: demande) { m in
+            Button("Confirmer") { adm.faire({ await $0.poserModeCreation(m) }) { issue = $0 } }
             Button("Annuler", role: .cancel) {}
-        } message: { Text("Appliqué tout de suite : " + (demande?.effet ?? "")) }
+        } message: { m in Text("Appliqué tout de suite : " + m.effet) }
     }
 }
 
@@ -318,16 +318,15 @@ private struct QuotasAdminView: View {
                 Button("Appliquer") { appliquer() }.disabled(!aChange)
             }
         }
-        .alert(titre, isPresented: Binding(get: { demande != nil }, set: { if !$0 { demande = nil } })) {
+        .alert(titre, isPresented: Binding(get: { demande != nil }, set: { if !$0 { demande = nil } }), presenting: demande) { d in
             Button("Confirmer") {
-                switch demande {
-                case .quota(let k, let v)?: adm.faire({ await $0.poserQuota(k, v) }) { issue = $0 }; saisies[k] = nil
-                case .corbeille(let j)?: adm.faire({ await $0.poserCorbeille(j) }) { issue = $0 }; jours = ""
-                case nil: break
+                switch d {
+                case .quota(let k, let v): adm.faire({ await $0.poserQuota(k, v) }) { issue = $0 }; saisies[k] = nil
+                case .corbeille(let j): adm.faire({ await $0.poserCorbeille(j) }) { issue = $0 }; jours = ""
                 }
             }
             Button("Annuler", role: .cancel) {}
-        } message: { Text(message) }
+        } message: { _ in Text(message) }
     }
 
     private var aChange: Bool { saisies.values.contains { !$0.isEmpty } || !jours.isEmpty }
@@ -445,14 +444,15 @@ private struct OrphelinsAdminView: View {
             }
         }
         .alert(aSupprimer.count == 1 ? "Supprimer ce fichier du serveur ?" : "Supprimer ces \(aSupprimer.count) fichiers du serveur ?",
-               isPresented: Binding(get: { !aSupprimer.isEmpty }, set: { if !$0 { aSupprimer = [] } })) {
+               isPresented: Binding(get: { !aSupprimer.isEmpty }, set: { if !$0 { aSupprimer = [] } }),
+               presenting: aSupprimer.isEmpty ? nil : aSupprimer) { L in
             Button("Supprimer", role: .destructive) {
-                let c = aSupprimer.map(\.chemin)
+                let c = L.map(\.chemin)
                 adm.faire({ await $0.supprimerOrphelins(c) }) { issue = $0 }
             }
             Button("Annuler", role: .cancel) {}
-        } message: {
-            Text("\(o(aSupprimer.reduce(0) { $0 + $1.taille })). Aucune aide ni aucun protocole ne " + (aSupprimer.count == 1 ? "le" : "les") + " cite. La suppression est définitive.")
+        } message: { L in
+            Text("\(o(L.reduce(0) { $0 + $1.taille })). Aucune aide ni aucun protocole ne " + (L.count == 1 ? "le" : "les") + " cite. La suppression est définitive.")
         }
     }
 }

@@ -101,6 +101,13 @@ public enum GardeFous {
     }
 
     /// `Math.round` de JavaScript (demi vers +∞), borné à l'entier 64 bits.
+    /// Un nombre reçu devenu `Int` sans jamais arrêter l'app : `Int(1e300)` ou `Int(.nan)` est un arrêt net (relecture).
+    /// Tronqué vers zéro comme `Int(_:)`, borné à ±`borne`, 0 si non fini. Toute conversion d'un nombre lu passe par ici.
+    public static func entierSur(_ v: Double, borne: Double = 1e15) -> Int {
+        guard v.isFinite else { return 0 }
+        return Int(Swift.max(-borne, Swift.min(borne, v.rounded(.towardZero))))
+    }
+
     public static func arrondiJS(_ n: Double) -> Int {
         guard n.isFinite else { return 0 }
         let r = (n + 0.5).rounded(.down)

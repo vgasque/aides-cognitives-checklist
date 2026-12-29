@@ -45,7 +45,7 @@ extension Bibliotheque {
     /// `_themeMode` : `auto`, `light` ou `dark`.
     public var theme: String { let t = preference("theme").chaine ?? ""; return ["light", "dark"].contains(t) ? t : "auto" }
     /// `currentZoom` : 100, 115 ou 130 (`ZOOM_STEPS`).
-    public var zoom: Int { let z = Int(preference("zoom").nombre ?? 100); return [100, 115, 130].contains(z) ? z : 100 }
+    public var zoom: Int { let z = GardeFous.entierSur(preference("zoom").nombre ?? 100); return [100, 115, 130].contains(z) ? z : 100 }
     /// `currentReadMode` : `overview` (un bloc) ou `static` (tout voir).
     public var modeLecture: String { preference("readMode").chaine == "static" ? "static" : "overview" }
 

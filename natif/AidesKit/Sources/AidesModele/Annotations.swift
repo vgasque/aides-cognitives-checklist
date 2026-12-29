@@ -821,7 +821,7 @@ public enum Annotations {
     /// `annRzMot` : ce que dit l'étiquette pendant le geste.
     public static func motRedim(_ x0: Annotation, _ x1: Annotation) -> String {
         let S = sorte(x1)
-        func e(_ v: Double) -> String { v.isNaN ? "NaN" : v.isInfinite ? (v > 0 ? "Infinity" : "-Infinity") : String(Int(v)) }
+        func e(_ v: Double) -> String { v.isNaN ? "NaN" : v.isInfinite ? (v > 0 ? "Infinity" : "-Infinity") : String(GardeFous.entierSur(v)) }
         func mm(_ v: Double) -> String { e(rond(abs(v) * 25.4 / 72)) }
         if x1.t == "txt" { return "\(x1.corps)\u{a0}pt" }
         if S == .bouts, let g = x1.g { return "\(mm(hypot(g[2] - g[0], g[3] - g[1])))\u{a0}mm" }

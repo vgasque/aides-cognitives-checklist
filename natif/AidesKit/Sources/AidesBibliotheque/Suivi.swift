@@ -60,7 +60,7 @@ public struct ElementSuivi: Sendable, Hashable, Identifiable {
         type = TypeTache(rawValue: t["type"].chaine ?? "") ?? .autre
         ref = GardeFous.reference(t["ref"]) ?? ""
         refTexte = GardeFous.texte(t["refTxt"], max: 200)
-        let p = Int(t["prio"].nombreJS ?? 2)
+        let p = GardeFous.entierSur(t["prio"].nombreJS ?? 2)
         prio = [1, 2, 3].contains(p) ? p : 2
         let d = t["due"].chaine ?? ""
         echeance = Self.dateSure(d) ? d : ""

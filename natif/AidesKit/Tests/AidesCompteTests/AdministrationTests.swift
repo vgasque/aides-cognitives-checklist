@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import AidesModele
 @testable import AidesCompte
+import AidesBibliotheque
 
 /// Un faux serveur d'administration : les RPC d'`admLoad` et des gestes d'`admBind`, rien d'autre.
 final class FauxAdmin: Transport, @unchecked Sendable {
@@ -154,5 +155,22 @@ struct AdministrationTests {
     @Test func chaqueModeDitSonEffet() {
         #expect(ModeCreation(rawValue: "creators") == .createurs)
         #expect(Set(ModeCreation.allCases.map(\.effet)).count == 3)
+    }
+}
+
+/// La famille `Int(1e300)` fermée (relecture de fc5bec6) : aucun nombre reçu n'arrête l'app.
+@Suite struct NombresDemesuresTests {
+    @Test func aucuneLectureNeSArreteSurUnNombreDemesure() {
+        #expect(GardeFous.entierSur(1e300) == Int(1e15))
+        #expect(GardeFous.entierSur(-1e300) == -Int(1e15))
+        #expect(GardeFous.entierSur(.nan) == 0)
+        #expect(GardeFous.entierSur(.infinity) == 0)
+        #expect(GardeFous.entierSur(-2.7) == -2)
+        #expect(Quotas.borne(1e300) == Quotas.max)
+        #expect(Quotas.lus(["aids": 1e300])[.aides] == Quotas.max)
+        #expect(Quotas.usage(["aids": 1e300])[.aides] == Int(1e15))
+        #expect(DureeCorbeille.lue(1e300) == DureeCorbeille.defaut)
+        #expect(FichierOrphelin.lus([["name": "u/a/b.pdf", "size_bytes": 1e300]]).first?.taille == Int(1e15))
+        #expect(Horodatage.iso(1e300).isEmpty == false)
     }
 }

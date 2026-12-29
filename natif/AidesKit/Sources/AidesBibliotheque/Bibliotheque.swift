@@ -623,7 +623,7 @@ public final class Bibliotheque {
 
     /// `trashDaysFetch` (A1170) : la durée de la corbeille réglée dans Administration › Règles, lue du serveur.
     public func poserJoursCorbeille(_ n: Double) {
-        let j = Corbeille.jours(n.isFinite ? Int(n.rounded()) : nil)
+        let j = Corbeille.jours(n.isFinite ? GardeFous.entierSur(n.rounded()) : nil)
         guard j != joursCorbeille else { return }
         joursCorbeille = j
         enregistrerPreferences()

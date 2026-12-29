@@ -102,14 +102,14 @@ public extension Session {
 
         for (k, v) in (o["counters"]?.objet ?? [:]) where compteurs.count < HistoriquePWA.maxCompteurs {
             guard GardeFous.idSur(k), !GardeFous.cleInterdite(k) else { continue }
-            compteurs[k] = Int(Partage.arrondi(Partage.nombre(v, 0)))
+            compteurs[k] = GardeFous.entierSur(Partage.arrondi(Partage.nombre(v, 0)))
         }
         for (k, v) in (o["timers"]?.objet ?? [:]) where minuteurs.count < HistoriquePWA.maxMinuteurs {
             guard GardeFous.idSur(k), !GardeFous.cleInterdite(k) else { continue }
             let w = v.objet ?? [:]
             var e = EtatMinuteur()
             e.ecouleMs = Swift.max(0, Partage.nombre(w["elapsedMs"], 0))
-            e.cycles = Swift.max(0, Int(Partage.nombre(w["cycles"], 0)))
+            e.cycles = Swift.max(0, GardeFous.entierSur(Partage.nombre(w["cycles"], 0)))
             // Un minuteur se relit EN PAUSE (comme la PWA) : l'heure de son départ n'est pas enregistrée.
             let arret = Partage.nombre(w["stoppedAt"], 0)
             e.arreteDepuis = arret > 0 ? Date(ms: arret) : nil
@@ -120,7 +120,7 @@ public extension Session {
         adHoc.minuteurs = (o["extraTimers"]?.tableau ?? []).prefix(HistoriquePWA.maxAdHoc).compactMap { x in
             guard let w = x.objet else { return nil }
             return AdHoc.M(id: GardeFous.id(w["id"] ?? .null, prefixe: "t"), libelle: GardeFous.texte(w["label"] ?? .null, max: 120),
-                           secondes: Swift.max(0, Int(Partage.nombre(w["seconds"], 0))))
+                           secondes: Swift.max(0, GardeFous.entierSur(Partage.nombre(w["seconds"], 0))))
         }
         adHoc.compteurs = (o["extraCounters"]?.tableau ?? []).prefix(HistoriquePWA.maxAdHoc).compactMap { x in
             guard let w = x.objet else { return nil }
@@ -187,8 +187,8 @@ extension Session {
         var ref: Evenement.Reference = .libre(lib.isEmpty ? nil : lib)
         var valeur: Int?
         switch r["type"].chaine {
-        case "step"?: if let b = r["b"].chaine, let i = r["i"].nombre { ref = .etape(bloc: b, index: Int(i)) }
-        case "counter"?: if let c = r["id"].chaine { ref = .compteur(c); valeur = r["v"].nombre.map { Int($0) } }
+        case "step"?: if let b = r["b"].chaine, let i = r["i"].nombre { ref = .etape(bloc: b, index: GardeFous.entierSur(i)) }
+        case "counter"?: if let c = r["id"].chaine { ref = .compteur(c); valeur = r["v"].nombre.map { GardeFous.entierSur($0) } }
         case "timer"?:
             if let m = r["id"].chaine, let h = r["h"].nombre { ref = h == 1 ? .arretCycle(minuteur: m) : .repriseCycle(minuteur: m) }
         default: break
@@ -203,7 +203,7 @@ extension Session {
         switch w["k"]?.chaine {
         case "d"?:
             guard let b = GardeFous.reference(w["b"] ?? .null) else { return nil }
-            let o = Int(Partage.nombre(w["o"], 0))
+            let o = GardeFous.entierSur(Partage.nombre(w["o"], 0))
             return Evenement(id: id, t: t, ref: .decision(bloc: b, option: Swift.max(0, o)), annuleLe: annule, bloc: bloc)
         case "c"?:
             guard let c = GardeFous.reference(w["c"] ?? .null) else { return nil }

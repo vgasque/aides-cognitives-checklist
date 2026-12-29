@@ -59,7 +59,7 @@ public enum Migration {
         if let sp = f["srcP"]?.objet, let id = GardeFous.reference(sp["id"] ?? .null),
            let h = sp["h"]?.chaine, h.wholeMatch(of: /[0-9a-z]{1,16}/) != nil {
             let at = sp["at"]?.nombreJS ?? 0
-            source = ProtocoleSource(id: id, empreinte: h, date: at > 0 ? Int(at.rounded(.down)) : 0)
+            source = ProtocoleSource(id: id, empreinte: h, date: at > 0 ? GardeFous.entierSur(at.rounded(.down)) : 0)
         }
 
         // ═══ LE POOL D'ITEMS

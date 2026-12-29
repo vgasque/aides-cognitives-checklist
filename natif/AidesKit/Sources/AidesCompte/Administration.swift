@@ -62,7 +62,7 @@ public struct Quotas: Sendable, Hashable {
     /// `quotaClamp` : arrondi, borné ; nil si ce n'est pas un nombre.
     public static func borne(_ v: Double?) -> Int? {
         guard let v, v.isFinite else { return nil }
-        return Swift.max(min, Swift.min(max, Int(v.rounded())))
+        return Swift.max(min, Swift.min(max, GardeFous.entierSur(v.rounded())))
     }
     public static func lus(_ j: JSON) -> Quotas {
         // Une clé absente vaut son défaut (`hasOwnProperty`), une clé nulle se lit comme 0, donc le minimum (`+null`).
@@ -73,7 +73,7 @@ public struct Quotas: Sendable, Hashable {
     public static func usage(_ j: JSON) -> Quotas {
         Quotas(valeurs: Dictionary(uniqueKeysWithValues: Cle.allCases.map { k in
             let n = j[k.rawValue].nombreJS.map { $0.rounded() } ?? 0
-            return (k, n.isFinite && n > 0 ? Int(n) : 0)
+            return (k, n.isFinite && n > 0 ? GardeFous.entierSur(n) : 0)
         }))
     }
 
@@ -93,7 +93,7 @@ public enum DureeCorbeille {
     public static let defaut = 30, min = 1, max = 365
     public static func lue(_ v: JSON) -> Int? {
         let n: Double? = v.nombre ?? v.chaine.flatMap { $0.range(of: #"^\d{1,3}$"#, options: .regularExpression) != nil ? Double($0) : nil }
-        guard let n, n == n.rounded(), Int(n) >= min, Int(n) <= max else { return v.estNul ? nil : defaut }
+        guard let n, n == n.rounded(), n >= Double(min), n <= Double(max) else { return v.estNul ? nil : defaut }
         return Int(n)
     }
 }
@@ -155,7 +155,7 @@ public struct FichierOrphelin: Sendable, Hashable, Identifiable {
             guard let n = x["name"].chaine, n.range(of: cheminRx, options: .regularExpression) != nil else { return nil }
             let t = x["size_bytes"].nombreJS ?? 0
             let d = x["created_at"].chaine.flatMap { iso.date(from: $0) ?? iso2.date(from: $0) }
-            return FichierOrphelin(chemin: n, taille: t.isFinite && t > 0 ? Int(t.rounded()) : 0, depose: d)
+            return FichierOrphelin(chemin: n, taille: t.isFinite && t > 0 ? GardeFous.entierSur(t.rounded()) : 0, depose: d)
         }
     }
 }
@@ -242,7 +242,7 @@ public final class Administration {
         await charger()
         guard creer else { return .fait("Demande refusée.") }
         guard r?["status"].chaine == "created" else { return .fait("Demande déjà traitée.") }
-        let n = Int(r?["not_invited"].nombre ?? 0)
+        let n = GardeFous.entierSur(r?["not_invited"].nombre ?? 0)
         return .fait("Bibliothèque créée" + (n > 0 ? " · \(n) invité\(n > 1 ? "s" : "") non ajouté\(n > 1 ? "s" : "") (compte absent ou en attente)" : "") + ".")
     }
 
@@ -297,7 +297,7 @@ public final class Administration {
     // MARK: Lecture bornée (règle 5 : rien d'entrant sans garde)
 
     private static func s(_ j: JSON, _ k: String, _ n: Int = 200) -> String { String((j[k].chaine ?? "").prefix(n)) }
-    private static func i(_ j: JSON, _ k: String) -> Int { max(0, Int(j[k].nombreJS ?? 0)) }
+    private static func i(_ j: JSON, _ k: String) -> Int { max(0, GardeFous.entierSur(j[k].nombreJS ?? 0)) }
 
     static func compteDe(_ j: JSON) -> CompteAdmin? {
         guard let id = j["user_id"].chaine, GardeFous.idSur(id) else { return nil }

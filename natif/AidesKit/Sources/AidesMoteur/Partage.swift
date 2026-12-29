@@ -153,7 +153,7 @@ public enum Partage {
     /// en pleine session, chez l'hôte comme chez l'invité (relecture). Non fini → 0.
     public static func entier(_ v: Double?, borne: Double = 1e9) -> Int {
         guard let v, v.isFinite else { return 0 }
-        return Int(Swift.max(-borne, Swift.min(borne, v.rounded())))
+        return GardeFous.entierSur(v.rounded(), borne: borne)
     }
 
     /// Les clés du vocabulaire livré (`TAG_CORE`) : une clé inconnue n'est pas « à tolérer », elle n'existe pas.
