@@ -1461,13 +1461,12 @@ final class EssaisTests: XCTestCase {
     /// A2003 : « Vital » se marque sur un compte à rebours (section « Sons ») ; iOS demande l'autorisation des alarmes, qui
     /// est acceptée ; le marquage reste après la fermeture de la feuille et une relance de l'app.
     func testMarquerUnMinuteurVital() throws {
-        try marquerVital(lancement: [])
-        let ok = accueilSysteme.buttons.matching(NSPredicate(format: "label IN %@", ["Autoriser", "Allow"])).firstMatch
-        if ok.waitForExistence(timeout: 6) { ok.tap() }
-        try constater("acceptée, aucun avertissement") { !self.app.staticTexts["alarmes-refusees"].exists }
+        // L'autorisation à part (`-alarmesAcceptees`, simulateur seulement) : le simulateur ne montre pas la question
+        // d'AlarmKit et refuse seul. Ici, seul compte que le marquage soit écrit et relu.
+        try marquerVital(lancement: ["-alarmesAcceptees"])
         try toucher("Terminé", exact: true)
         try retour(a: Aide.acr)
-        try lancer(garde: true)   // relancée sur ce qui a été écrit
+        try lancer(garde: true, enPlus: ["-alarmesAcceptees"])   // relancée sur ce qui a été écrit
         try aller("Bibliothèque")
         try toucher(Aide.acr + " (copie)")
         try toucher("Plus d'actions")
@@ -1476,6 +1475,14 @@ final class EssaisTests: XCTestCase {
         try toucher("Essai vital")
         let v = try commande("Vital : sonne même en silencieux")
         try constater("le marquage est gardé") { (v.value as? String) == "1" }
+    }
+
+    /// L'autorisation acceptée (`-alarmesAcceptees`) : aucun avertissement sous l'interrupteur. L'acceptation réelle et la
+    /// sonnerie en silencieux ne se prouvent que sur un vrai iPhone.
+    func testVitalAlarmesAcceptees() throws {
+        try marquerVital(lancement: ["-alarmesAcceptees"])
+        try constater("acceptée, aucun avertissement") { !self.app.staticTexts["alarmes-refusees"].exists }
+        try toucher("Terminé", exact: true)
     }
 
     /// L'autorisation des alarmes refusée (`-alarmesRefusees`, simulateur seulement : la réponse d'iOS ne se rejoue pas) :

@@ -93,8 +93,11 @@ silencieux ? ») : « Oui, pour les minuteurs marqués vitaux ».**
   l'éprouver. Il est dans la feuille du minuteur (compte à rebours seulement), section « Sons » ; la PWA ne
   l'affiche pas (A1543), elle le garde.
   Refusée par iOS, l'interrupteur le dit sous lui, en ambre (« △ Alarmes refusées par iOS… ») : il ne laisse pas croire à
-  une alarme qui ne sonnera pas. Essais : `testMarquerUnMinuteurVital` (accepter la demande, relancer, le marquage reste),
-  `testVitalAlarmesRefusees` (refus simulé par `-alarmesRefusees`, simulateur seulement).
+  une alarme qui ne sonnera pas. Essais : `testMarquerUnMinuteurVital` (marquer, relancer, le marquage reste),
+  `testVitalAlarmesAcceptees` (aucun avertissement) et `testVitalAlarmesRefusees` (l'avertissement dit). La réponse
+  d'iOS est simulée (`-alarmesAcceptees`, `-alarmesRefusees`, simulateur seulement) : le simulateur d'iOS 27.3 ne sait
+  pas montrer la question d'AlarmKit et refuse seul (journal : « Denial … to use AlarmKit », vu sur le Mac le 29/12/2026).
+  **L'acceptation réelle et la sonnerie en silencieux ou en Sommeil ne se prouvent que sur un vrai iPhone**, à la main.
 
 ## A2004 — Les défauts de la PWA v6.67.1, vérifiés dans l'app native
 Chaque correction de la chasse aux bugs du 28/12/2026 (A1548-A1551) cherchée dans l'app native avant tout autre travail.

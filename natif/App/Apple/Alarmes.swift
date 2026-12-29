@@ -347,6 +347,8 @@ enum AlarmesVitales {
         #if targetEnvironment(simulator)
         // Les essais d'interface : la réponse d'iOS ne se rejoue pas, le refus se simule (simulateur seulement).
         if ProcessInfo.processInfo.arguments.contains("-alarmesRefusees") { EtatAlarmes.partage.vitalesRefusees = true; return }
+        // L'acceptation aussi : le simulateur ne sait pas montrer la question d'AlarmKit et refuse seul (iOS 27.3, vu sur le Mac).
+        if ProcessInfo.processInfo.arguments.contains("-alarmesAcceptees") { EtatAlarmes.partage.vitalesRefusees = false; return }
         #endif
         #if os(iOS) && canImport(AlarmKit)
         let m = AlarmManager.shared
