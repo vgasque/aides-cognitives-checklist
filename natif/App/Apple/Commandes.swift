@@ -50,11 +50,15 @@ struct CommandesApp: Commands {
                 .disabled(!libre)
         }
         #endif
+        // Sur le Mac seulement : sur l'iPhone et l'iPad, ⌘F est déjà la commande « Rechercher » du système, qu'on reçoit
+        // (`DelegueApp.find`) — une seconde sur la même touche n'agissait pas.
+        #if os(macOS)
         CommandGroup(after: .textEditing) {
             Button("Rechercher") { ordres?.chercher() }
                 .keyboardShortcut("f", modifiers: .command)
                 .disabled(!libre)
         }
+        #endif
         CommandMenu("Aller") {
             Button("Accueil") { ordres?.aller(.accueil) }.keyboardShortcut("1", modifiers: .command).disabled(!libre)
             Button("Bibliothèque") { ordres?.aller(.bibliotheque) }.keyboardShortcut("2", modifiers: .command).disabled(!libre)

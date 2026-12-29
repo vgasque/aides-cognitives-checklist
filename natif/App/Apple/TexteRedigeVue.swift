@@ -481,13 +481,19 @@ struct VisionneusePDF: View {
             #endif
             .searchable(text: $cherche, prompt: "Chercher dans le document")
             .searchFocused($chercheAuClavier)
-            // ⌘F met le champ au clavier (iPad à clavier, Mac) : les menus sont grisés sous le lecteur, qui couvre la
-            // fenêtre (`couvert`), donc ce raccourci est le sien. Invisible, il ne prend aucune place.
+            // ⌘F met le champ au clavier : les menus sont grisés sous le lecteur, qui couvre la fenêtre (`couvert`), donc
+            // ce raccourci est le sien. Sur le Mac, un bouton invisible, qui ne prend aucune place.
+            #if os(macOS)
             .background {
                 Button("Chercher dans le document") { chercheAuClavier = true }
                     .keyboardShortcut("f", modifiers: .command)
                     .opacity(0).frame(width: 0, height: 0).accessibilityHidden(true)
             }
+            #else
+            // Sur l'iPhone et l'iPad, ⌘F est la commande du système, reçue par le délégué (`DelegueApp.chercherIci`).
+            .onAppear { DelegueApp.chercherIci = { chercheAuClavier = true } }
+            .onDisappear { DelegueApp.chercherIci = nil }
+            #endif
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
             .fileExporter(isPresented: Binding(get: { copie != nil }, set: { if !$0 { copie = nil } }),
                           document: copie, contentType: .pdf, defaultFilename: copie?.nom) { _ in }
