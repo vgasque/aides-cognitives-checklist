@@ -1263,15 +1263,17 @@ final class EssaisTests: XCTestCase {
         let avant = tousLesChamps()
         try toucher("Essayer", exact: true)
         try constater("l'essai s'ouvre") { self.present("Essai · rien n’est enregistré") }
-        try toucher("Démarrer", exact: true)
+        try toucher("Démarrer l’essai", exact: true)   // le mot de l'essai (AideView)
         autoriser(attente: 1)
         try cocherPremierBloc()
         try ouvrirConduite()
         try fermerConduite()
         try toucher("Plus", exact: true)
         try entree("Terminer la session")
-        try terminerSiDemande()
-        // Le compte rendu, puis l'essai : chaque « Fermer » jusqu'à l'éditeur.
+        // En essai, pas de compte rendu : la fin ramène à l'entrée du brouillon, d'où l'on rejoue (SessionView `terminer`).
+        try commande("maintenir 1,2 s").press(forDuration: 2)
+        try constater("la fin ramène à l'entrée de l'essai") { self.present("Démarrer l’essai") && !self.present("Compte rendu") }
+        // Puis « Fermer » (celui de l'essai) jusqu'à l'éditeur.
         for _ in 0..<3 where !present("Minuteurs et compteurs") {
             if let f = app.buttons.matching(egal("Fermer")).allElementsBoundByIndex.last(where: \.isHittable) { f.tap() }
             Thread.sleep(forTimeInterval: 1)
