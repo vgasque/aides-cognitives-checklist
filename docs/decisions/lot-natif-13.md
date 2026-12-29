@@ -10,11 +10,15 @@
    - Fichier : « Créer une aide ou un protocole… » (⌘N), « Rejoindre une session… » (⌘J) ;
    - « Réglages… » (⌘,) mène à Moi, où vivent affichage, alarmes et compte — pas de seconde fenêtre de réglages ; sur le
      Mac seulement : sur l'iPad, ⌘, appartient au système, qui ouvrait parfois l'app Réglages (essai sur iPad Pro), et ⌘4
-     y mène à Moi ; ⌘F met le champ au clavier même quand l'accueil naît de la bascule d'onglet (`chercherPris`) ;
-   - Édition : « Rechercher » (⌘F) revient à l'accueil et met son champ au clavier ; sur l'iPhone et l'iPad, ⌘F est la commande
-     « Rechercher » du système (`find:`) : l'app n'en ajoute pas une seconde (en double, elle n'agissait pas, et retirer
-     le menu du système n'y faisait rien) ; elle la reçoit au bout de la chaîne de réponse (`DelegueApp.find`), grisée en
-     session et sous une feuille ; le Mac garde sa commande, à essayer à la main ; dans le lecteur PDF, que les menus ne servent pas (il couvre la fenêtre), ⌘F met au clavier son champ « Chercher dans le document » ;
+     y mène à Moi ; « Rechercher » met le champ au clavier même quand l'accueil naît de la bascule d'onglet (`chercherPris`) ;
+   - Édition : « Rechercher » revient à l'accueil et met son champ au clavier — **⌘F sur le Mac, ⇧⌘F sur l'iPhone et
+     l'iPad** (`CommandesApp.toucheChercher`). Pourquoi pas ⌘F sur iOS : c'est la commande « Rechercher » du menu Édition
+     du système (`find:`) ; une commande de l'app sur la même touche tombait en double et n'agissait pas (journal d'iOS :
+     « duplicate modifierFlags: command, input: F »), retirer le menu du système n'y faisait rien, et la recevoir au bout
+     de la chaîne de réponse (un délégué `find(_:)`) n'avait aucun effet visible non plus (rouge 2 fois sur 2 sur le Mac
+     de l'auteur, 29/12/2026 ; délégué retiré). ⌥⌘F est « Rechercher et remplacer » du même menu, ⌘K le lien de
+     l'éditeur : ⇧⌘F n'est pas dans le menu Édition standard d'UIKit (à confirmer sur un clavier d'iPad). Le Mac garde ⌘F, à essayer à la main. Dans le lecteur PDF, que les menus ne servent pas
+     (il couvre la fenêtre), la même touche met au clavier son champ « Chercher dans le document » (bouton invisible) ;
    - Aller : Accueil, Bibliothèque, Suivi, Moi (⌘1 à ⌘4), Sessions (⌘5).
    Une commande ne fait qu'aiguiller, par les mêmes chemins qu'un lien (`RacineView.ordres`) : elle n'écrit rien.
 2. **Jamais pendant une session à l'écran (règle 11).** La fenêtre publie ses ordres (`focusedSceneValue`) avec
@@ -23,15 +27,15 @@
    d'aide ou de protocole, PDF, « Tout voir », feuille (tâche, brouillons, catégories, atelier d'import, rejoindre).
    Chacune se compte à sa racine (`couvreLaFenetre()`, `Aiguillage.couvert`) : « Rechercher », « Créer » et
    « Sessions » vident le chemin de l'accueil, ce qui aurait fermé l'éditeur en pleine frappe. Une feuille ouverte
-   depuis une présentation déjà comptée n'a pas besoin de l'être. ⌘F vers le champ « Chercher » d'un PDF ouvert : pas encore. Les raccourcis propres à un écran (⌘Z des éditeurs, ⌘⌥1 des titres, ⌘D d'une
+   depuis une présentation déjà comptée n'a pas besoin de l'être. Les raccourcis propres à un écran (⌘Z des éditeurs, ⌘⌥1 des titres, ⌘D d'une
    annotation) restent à leur écran.
 3. **Une seule fenêtre sur le Mac.** « Nouvelle fenêtre » est remplacé par « Créer… » : deux fenêtres pouvaient montrer
    la même session vive et doubler ses gestes, et l'horloge qui fait sonner les minuteurs est unique. Le PLAN prévoyait
    « plusieurs fenêtres » ; c'est écarté tant qu'une session ne sait pas appartenir à une seule fenêtre. Réversible :
    rendre le groupe `.newItem`.
 
-**Essai** : `testLesRaccourcisDuClavier` (depuis Moi, ⌘F met le champ de l'accueil au clavier ; en session, ⌘J et ⌘F ne
-font rien) ; `testLesRaccourcisNeFermentPasLEditeur` (éditeur ouvert, une étape écrite : ⌘J, ⌘F, ⌘N ne le ferment pas).
+**Essai** : `testLesRaccourcisDuClavier` (depuis Moi, ⇧⌘F met le champ de l'accueil au clavier ; en session, ⌘J et ⇧⌘F ne
+font rien) ; `testLesRaccourcisNeFermentPasLEditeur` (éditeur ouvert, une étape écrite : ⌘J, ⇧⌘F, ⌘N ne le ferment pas).
 Aucun chiffre dans les essais : le simulateur est en AZERTY, où `typeKey("4", .command)` part en ⌘⇧4 (la capture d'écran
 d'iPadOS). ⌘1 à ⌘5 sur un vrai clavier français restent à essayer à la main.
 

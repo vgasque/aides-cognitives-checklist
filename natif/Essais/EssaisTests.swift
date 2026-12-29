@@ -31,26 +31,26 @@ final class EssaisTests: XCTestCase {
     // MARK: - Menus et raccourcis (clavier d'iPad, barre des menus du Mac)
 
     /// Les commandes des menus (`CommandesApp`) au clavier : « Moi » (⌘4 ; « Réglages… », ⌘,, sur le Mac seulement)
-    /// mène à Moi, « Rechercher » (⌘F) met le champ de l'accueil au clavier ; pendant une session, aucune n'emporte le
+    /// mène à Moi, « Rechercher » (⇧⌘F ; ⌘F sur le Mac) met le champ de l'accueil au clavier ; pendant une session, aucune n'emporte le
     /// mode crise (règle 11).
     func testLesRaccourcisDuClavier() throws {
-        _ = ["Réglages…": ",", "Rechercher": "f", "Rejoindre une session…": "j"]   // les commandes et leurs touches
+        _ = ["Réglages…": ",", "Rechercher": "⇧f", "Rejoindre une session…": "j"]   // les commandes et leurs touches
         try lancer()
         // Aucun chiffre au clavier : le simulateur est en AZERTY, où ⌘4 part en ⌘⇧4 (la capture d'écran d'iPadOS).
         try aller("Moi")
         try constater("Moi est à l'écran") { self.present("Rejoindre une session") }
-        app.typeKey("f", modifierFlags: .command)   // « Rechercher »
+        app.typeKey("f", modifierFlags: [.command, .shift])   // « Rechercher »
         app.typeText("Anaph")
-        try constater("⌘F (« Rechercher ») revient à l'accueil, le champ au clavier") { self.present("Recherche") && self.present(Aide.ana) }
+        try constater("⇧⌘F (« Rechercher ») revient à l'accueil, le champ au clavier") { self.present("Recherche") && self.present(Aide.ana) }
         try toucher("Effacer", exact: true)
         try demarrer(Aide.acr)
         app.typeKey("j", modifierFlags: .command)   // « Rejoindre une session… »
-        app.typeKey("f", modifierFlags: .command)
+        app.typeKey("f", modifierFlags: [.command, .shift])
         Thread.sleep(forTimeInterval: 1)   // horloge : un témoin négatif, rien ne doit se passer
-        try constater("pendant une session, ⌘J et ⌘F ne quittent pas le mode crise") { self.enSession && !self.present("Rejoindre une session") }
+        try constater("pendant une session, ⌘J et ⇧⌘F ne quittent pas le mode crise") { self.enSession && !self.present("Rejoindre une session") }
     }
 
-    /// Un éditeur ouvert couvre la fenêtre : ⌘2, ⌘F et ⌘N vidaient le chemin de l'accueil et pouvaient le fermer en
+    /// Un éditeur ouvert couvre la fenêtre : ⌘2, « Rechercher » et ⌘N vidaient le chemin de l'accueil et pouvaient le fermer en
     /// pleine frappe (relecture de d94f9e6). L'éditeur reste, et ce qu'on a écrit aussi.
     func testLesRaccourcisNeFermentPasLEditeur() throws {
         try lancer()
@@ -60,7 +60,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Prise en charge")
         try ecrire("Étape", "Raccourci tenu")
         app.typeKey("j", modifierFlags: .command)   // pas de chiffre : en AZERTY, ⌘2 partirait en ⌘⇧2
-        app.typeKey("f", modifierFlags: .command)
+        app.typeKey("f", modifierFlags: [.command, .shift])
         app.typeKey("n", modifierFlags: .command)
         Thread.sleep(forTimeInterval: 1)   // horloge : un témoin négatif, rien ne doit se passer
         try constater("l'éditeur est toujours là, l'étape aussi") { self.tousLesChamps().contains("Raccourci tenu") }

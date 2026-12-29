@@ -48,11 +48,6 @@ struct RacineView: View {
         .depotImport(libre: !ordres.enSession && aig.couvert == 0)
         // Les menus du Mac et de l'iPad (`CommandesApp`) : la fenêtre publie ses ordres, grisés pendant une session.
         .focusedSceneValue(\.ordresFenetre, ordres)
-        #if os(iOS)
-        // ⌘F est la commande du système sur l'iPhone et l'iPad : son délégué la reçoit et la passe par l'aiguillage.
-        .onAppear { DelegueApp.aiguillage = aig }
-        .onChange(of: aig.chercherDemande) { if !ordres.enSession { ordres.chercher() } }
-        #endif
         .alert("Lien", isPresented: Binding(get: { aig.refus != nil }, set: { if !$0 { aig.refus = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(aig.refus ?? "") }

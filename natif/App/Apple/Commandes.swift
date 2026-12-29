@@ -25,6 +25,13 @@ extension FocusedValues {
 }
 
 struct CommandesApp: Commands {
+    /// La touche de « Rechercher » (A2023) : ⌘F au Mac, ⇧⌘F à l'iPhone et à l'iPad.
+    #if os(macOS)
+    static let toucheChercher: EventModifiers = .command
+    #else
+    static let toucheChercher: EventModifiers = [.command, .shift]
+    #endif
+
     @FocusedValue(\.ordresFenetre) private var ordres
 
     private var libre: Bool { ordres.map { !$0.enSession } ?? false }
@@ -50,15 +57,13 @@ struct CommandesApp: Commands {
                 .disabled(!libre)
         }
         #endif
-        // Sur le Mac seulement : sur l'iPhone et l'iPad, ⌘F est déjà la commande « Rechercher » du système, qu'on reçoit
-        // (`DelegueApp.find`) — une seconde sur la même touche n'agissait pas.
-        #if os(macOS)
+        // ⌘F au Mac ; ⇧⌘F à l'iPhone et à l'iPad, où ⌘F est la commande « Rechercher » du système (en double, la nôtre
+        // n'agissait pas ; reçue par un délégué, rien non plus), et ⌥⌘F « Rechercher et remplacer », du même menu.
         CommandGroup(after: .textEditing) {
             Button("Rechercher") { ordres?.chercher() }
-                .keyboardShortcut("f", modifiers: .command)
+                .keyboardShortcut("f", modifiers: Self.toucheChercher)
                 .disabled(!libre)
         }
-        #endif
         CommandMenu("Aller") {
             Button("Accueil") { ordres?.aller(.accueil) }.keyboardShortcut("1", modifiers: .command).disabled(!libre)
             Button("Bibliothèque") { ordres?.aller(.bibliotheque) }.keyboardShortcut("2", modifiers: .command).disabled(!libre)

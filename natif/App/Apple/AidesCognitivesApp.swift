@@ -5,9 +5,6 @@ import AidesCompte
 
 @main
 struct AidesCognitivesApp: App {
-    #if os(iOS)
-    @UIApplicationDelegateAdaptor(DelegueApp.self) private var delegue   // la barre des menus du clavier (⌘F)
-    #endif
     @State private var bibliotheque: Bibliotheque
     @State private var horloge = Horloge()
     @State private var compte: Compte

@@ -12,13 +12,11 @@ final class Aiguillage {
     var collection: String?
     var rejoindre: String?
     var refus: String?
-    /// ⌘F (menus du Mac et de l'iPad) : chaque demande met le champ de recherche de l'accueil au clavier.
+    /// « Rechercher » (⌘F au Mac, ⇧⌘F à l'iPhone et à l'iPad) : chaque demande met le champ de recherche de l'accueil au clavier.
     var chercher = 0
     /// La dernière demande prise par le champ : il la prend en apparaissant aussi (l'accueil peut naître de la bascule
     /// d'onglet, après la demande — un `onChange` ne la voyait jamais, et le champ restait sans clavier).
     var chercherPris = 0
-    /// ⌘F reçu du menu du système sur l'iPhone et l'iPad (`DelegueApp.find`) : la fenêtre le suit comme sa commande.
-    var chercherDemande = 0
     /// Le nombre de présentations (éditeur, PDF, « Tout voir », feuille) qui couvrent la fenêtre : les menus s'y grisent,
     /// car ils vident le chemin de l'accueil, ce qui fermerait l'éditeur en pleine frappe (relecture de d94f9e6).
     var couvert = 0
