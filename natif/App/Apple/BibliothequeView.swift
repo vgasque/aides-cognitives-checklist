@@ -187,7 +187,7 @@ struct BibliothequeView: View {
                     Button { if choisi { selection.remove(r.id) } else { selection.insert(r.id) } } label: { texteRangee(r) }
                         .accessibilityAddTraits(choisi ? .isSelected : [])
                 } else {
-                    NavigationLink(value: r.id) { texteRangee(r) }
+                    NavigationLink(value: r.id) { texteRangee(r) }.glissable(r.id)
                 }
             }
             .buttonStyle(.plain)

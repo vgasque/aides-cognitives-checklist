@@ -274,3 +274,33 @@ struct AtelierImport: View {
         rapport = r.phrase
     }
 }
+
+/// Glisser un fichier de l'app (.json, .zip, PWA comprise) sur la fenêtre, depuis Fichiers ou le Finder (iPad, Mac ;
+/// A2024) : la même lecture que « Importer un fichier… », puis l'atelier — rien n'est écrit avant. Jamais pendant une
+/// session ni par-dessus une feuille (`libre`) ; un lien de l'app glissé sur elle-même n'est pas un fichier : rien.
+struct DepotImport: ViewModifier {
+    var libre: Bool
+    @State private var lot: LotImport?
+    @State private var refus: String?
+
+    func body(content: Content) -> some View {
+        content
+            .dropDestination(for: Data.self) { items, _ in
+                guard libre, let d = items.first else { return false }
+                if let s = String(data: d.prefix(64), encoding: .utf8), s.lowercased().hasPrefix(LienApp.schema + ":") { return false }
+                switch Echange.lire(d) {
+                case .success(let l): lot = LotImport(lot: l, nom: "fichier déposé")
+                case .failure(let e): refus = e.phrase
+                }
+                return true
+            }
+            .sheet(item: $lot) { l in AtelierImport(lot: l).couvreLaFenetre() }
+            .alert("Importer", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(refus ?? "") }
+    }
+}
+
+extension View {
+    func depotImport(libre: Bool) -> some View { modifier(DepotImport(libre: libre)) }
+}

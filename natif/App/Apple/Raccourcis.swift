@@ -118,5 +118,11 @@ struct IndexSpotlight: ViewModifier {
 }
 
 extension View {
+    /// Glisser une aide ou un protocole vers une autre app (iPad, Mac) : son lien `aidescognitives://a=<id>`, rien de
+    /// son contenu (A586 : le lien ne transporte aucune donnée).
+    func glissable(_ id: String) -> some View {
+        draggable(URL(string: "\(LienApp.schema)://a=\(id)") ?? URL(string: "\(LienApp.schema)://")!)
+    }
+
     func indexSpotlight() -> some View { modifier(IndexSpotlight()) }
 }

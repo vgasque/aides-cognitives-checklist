@@ -28,7 +28,7 @@
 **Essai** : `testLesRaccourcisDuClavier` (⌘, mène à Moi ; ⌘F met le champ au clavier ; en session, ⌘2 et ⌘F ne font
 rien) ; `testLesRaccourcisNeFermentPasLEditeur` (éditeur ouvert, une étape écrite : ⌘2, ⌘F, ⌘N ne le ferment pas).
 
-## A2024 — Spotlight et Raccourcis : une aide se trouve et s'ouvre par le système, par le chemin d'un lien
+## A2024 — Spotlight, Raccourcis, glisser entre apps : une aide se trouve et s'ouvre par le système, par le chemin d'un lien
 
 **Ce qui est décidé.**
 
@@ -43,8 +43,14 @@ rien) ; `testLesRaccourcisNeFermentPasLEditeur` (éditeur ouvert, une étape éc
    Il reste sur l'appareil. Il est refait trois secondes après tout changement d'élément ou de titre, et entièrement
    à chaque bascule d'espace (un compte ne trouve jamais les éléments d'un autre) ; une bibliothèque d'« Essayer »
    n'est jamais indexée, un élément à la corbeille en sort.
-3. **Pas de widget ni de commande par Siri qui agirait sur une session** (démarrer, cocher, relancer) : un geste de soin
+3. **Glisser entre apps (iPad, Mac).** Une rangée ou une tuile de l'accueil, un élément des Bibliothèques se glisse
+   vers une autre app : il y arrive comme son lien `aidescognitives://a=<id>`, jamais comme son contenu (le lien ne
+   transporte aucune donnée, A586). Dans l'autre sens, un fichier de l'app (.json, .zip, PWA comprise) glissé sur la
+   fenêtre ouvre l'atelier d'import, comme « Importer un fichier… » — rien n'est écrit avant (`DepotImport`) ; jamais
+   pendant une session ni sous une feuille ouverte.
+4. **Pas de widget ni de commande par Siri qui agirait sur une session** (démarrer, cocher, relancer) : un geste de soin
    reste un geste à l'écran. Les widgets restent à faire (lot 13), en lecture seule.
 
-**Essai** : aucun automatique (XCUITest n'atteint ni Spotlight ni Siri) ; à vérifier à la main : chercher le titre
-d'une aide dans Spotlight, toucher le résultat, l'aide s'ouvre ; en session, rien ne change.
+**Essai** : aucun automatique (XCUITest n'atteint ni Spotlight, ni Siri, ni le glisser entre deux apps) ; à vérifier à
+la main : chercher le titre d'une aide dans Spotlight, toucher le résultat, l'aide s'ouvre ; en session, rien ne
+change ; sur iPad, glisser une tuile dans Notes y pose le lien ; glisser un export .json sur la fenêtre ouvre l'atelier.

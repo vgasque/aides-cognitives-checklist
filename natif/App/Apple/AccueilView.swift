@@ -274,6 +274,7 @@ struct AccueilView: View {
                 NavigationLink(value: e.id) { TuileElement(element: e) }
                     .buttonStyle(.plain)
                     .actionsElement([e.id])
+                    .glissable(e.id)
             }
         }
     }
@@ -298,6 +299,7 @@ struct AccueilView: View {
                         .carte()
                 }
                 .buttonStyle(.plain)
+                .glissable(r.id)
                 .actionsElement([r.id])
             }
         }

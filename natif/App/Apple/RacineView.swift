@@ -44,6 +44,8 @@ struct RacineView: View {
             suivre(u)
         }
         .indexSpotlight()
+        // Un fichier de l'app glissé sur la fenêtre (A2024) : l'atelier d'import, jamais en session ni sous une feuille.
+        .depotImport(libre: !ordres.enSession && aig.couvert == 0)
         // Les menus du Mac et de l'iPad (`CommandesApp`) : la fenêtre publie ses ordres, grisés pendant une session.
         .focusedSceneValue(\.ordresFenetre, ordres)
         .alert("Lien", isPresented: Binding(get: { aig.refus != nil }, set: { if !$0 { aig.refus = nil } })) {
