@@ -286,13 +286,10 @@ struct DepotImport: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .dropDestination(for: URL.self) { items, _ in
-                guard libre, let url = items.first, url.isFileURL else { return false }
-                let ok = url.startAccessingSecurityScopedResource()
-                defer { if ok { url.stopAccessingSecurityScopedResource() } }
-                guard let d = try? Data(contentsOf: url) else { refus = Echange.Refus.illisible.phrase; return true }
-                switch Echange.lire(d) {
-                case .success(let l): lot = LotImport(lot: l, nom: url.lastPathComponent)
+            .dropDestination(for: FichierDepose.self) { items, _ in
+                guard libre, let f = items.first else { return false }
+                switch Echange.lire(f.donnees) {
+                case .success(let l): lot = LotImport(lot: l, nom: f.nom)
                 case .failure(let e): refus = e.phrase
                 }
                 return true
@@ -301,6 +298,22 @@ struct DepotImport: ViewModifier {
             .alert("Importer", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(refus ?? "") }
+    }
+}
+
+/// Ce que reçoit le dépôt : un FICHIER .json ou .zip, lu par sa représentation de fichier — le Finder comme l'app
+/// Fichiers d'iPad (qui livre le contenu typé, pas forcément une URL de fichier). Le lien d'une tuile n'y correspond pas.
+struct FichierDepose: Transferable {
+    let donnees: Data
+    let nom: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(importedContentType: .json) { r in try lire(r) }
+        FileRepresentation(importedContentType: .zip) { r in try lire(r) }
+    }
+
+    private static func lire(_ r: ReceivedTransferredFile) throws -> FichierDepose {
+        FichierDepose(donnees: try Data(contentsOf: r.file), nom: r.file.lastPathComponent)
     }
 }
 

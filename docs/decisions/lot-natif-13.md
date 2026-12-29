@@ -46,7 +46,7 @@ rien) ; `testLesRaccourcisNeFermentPasLEditeur` (éditeur ouvert, une étape éc
 3. **Glisser entre apps (iPad, Mac).** Une rangée ou une tuile de l'accueil, un élément des Bibliothèques se glisse
    vers une autre app : il y arrive comme son lien `aidescognitives://a=<id>`, jamais comme son contenu (le lien ne
    transporte aucune donnée, A586). Dans l'autre sens, un fichier de l'app (.json, .zip, PWA comprise) glissé sur la
-   fenêtre ouvre l'atelier d'import, comme « Importer un fichier… » — rien n'est écrit avant (`DepotImport`) ; jamais
+   fenêtre ouvre l'atelier d'import, comme « Importer un fichier… » — rien n'est écrit avant (`DepotImport`, lu par la représentation de fichier `.json` / `.zip` de `FichierDepose`, que livrent le Finder comme l'app Fichiers ; le lien d'une tuile reposée sur sa fenêtre n'y correspond pas) ; jamais
    pendant une session ni sous une feuille ouverte.
 4. **Pas de widget ni de commande par Siri qui agirait sur une session** (démarrer, cocher, relancer) : un geste de soin
    reste un geste à l'écran. Les widgets restent à faire (lot 13), en lecture seule.
