@@ -6,8 +6,10 @@
 
 1. **Sans titre, rien n'entre dans la bibliothèque, mais rien n'est perdu.** Une aide ou un protocole neuf quitté sans
    titre est gardé sur l'appareil, données entières, un par élément (`brouillons.json`, `EtatBrouillons` dans
-   `AidesBibliotheque/Brouillons.swift`). Un brouillon encore vierge (aucun mot, aucune image) n'est pas gardé. Relu,
-   il repasse par la migration (règle 5). Vingt au plus, le plus récent d'abord.
+   `AidesBibliotheque/Brouillons.swift`). Un brouillon encore vierge (aucun mot, aucune image, aucun document, aucune
+   vidéo) n'est pas gardé. Relu, il repasse par la migration (règle 5). AUCUN PLAFOND à l'écriture (relecture du
+   79b2611) : jeter le plus ancien perdrait sans le dire un travail enregistré nulle part ailleurs, et la PWA n'en
+   plafonne aucun ; seule la lecture borne (500) contre un fichier forgé.
 2. **La question du départ change.** « Cette aide n'a pas de titre » propose « Garder en brouillon », « Quitter sans la
    garder » (le brouillon est effacé) et « Lui donner un titre ». Un brouillon rouvert repose la question à la sortie.
 3. **Un brouillon titré est dans la bibliothèque** : on retient seulement quand il a été écrit ici (`ecrits`), pour

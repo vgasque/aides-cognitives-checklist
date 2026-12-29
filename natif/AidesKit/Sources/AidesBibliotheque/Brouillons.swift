@@ -22,7 +22,10 @@ public struct EtatBrouillons: Sendable, Equatable {
         public var at: Double
     }
 
-    public static let max = 20
+    /// Les écritures retenues (`BRO_MAX`). Les brouillons gardés ne sont jamais plafonnés à l'écriture : ce serait
+    /// jeter sans le dire un travail enregistré nulle part ailleurs (la PWA n'en plafonne aucun) ; la lecture borne
+    /// seulement contre un fichier forgé (règle 5).
+    public static let max = 20, gardesLus = 500
 
     public var gardes: [Garde] = []
     public var ecrits: [Ecrit] = []
@@ -61,7 +64,7 @@ public struct EtatBrouillons: Sendable, Equatable {
         vu = []
         for o in (v["P"].tableau ?? []).sorted(by: { (at($0["at"]) ?? 0) > (at($1["at"]) ?? 0) }) {
             guard let k = Sorte(rawValue: o["k"].chaine ?? ""), let id = idSur(o["id"].chaine), let t = at(o["at"]),
-                  o["d"].objet != nil, !vu.contains(id), e.gardes.count < max else { continue }
+                  o["d"].objet != nil, !vu.contains(id), e.gardes.count < gardesLus else { continue }
             vu.insert(id); e.gardes.append(Garde(k: k, id: id, at: t, donnees: o["d"]))
         }
         return e
@@ -70,7 +73,6 @@ public struct EtatBrouillons: Sendable, Equatable {
     public mutating func garder(_ k: Sorte, _ id: String, _ d: JSON, at t: Double) {
         gardes.removeAll { $0.id == id }
         gardes.insert(Garde(k: k, id: id, at: t, donnees: d), at: 0)
-        if gardes.count > Self.max { gardes.removeLast(gardes.count - Self.max) }
     }
     public mutating func noter(_ k: Sorte, _ id: String, at t: Double) {
         ecrits.removeAll { $0.id == id }
@@ -128,15 +130,18 @@ public struct Brouillon: Sendable, Identifiable, Hashable {
 extension Bibliotheque {
     private var nowMs: Double { Date.now.timeIntervalSince1970 * 1000 }
 
-    /// Une aide sans titre quittée : gardée, sauf si elle est encore vierge (rien écrit, aucune image).
+    /// Une aide sans titre quittée : gardée, sauf si elle est encore vierge (rien écrit, aucune image, aucun document,
+    /// aucune vidéo).
     public func garderBrouillon(_ a: Aide) {
         guard aide(a.id) == nil else { return }
-        if EtatBrouillons.premiersMots(a).isEmpty && a.commun.images.isEmpty { oterBrouillon(a.id); return }
+        if EtatBrouillons.premiersMots(a).isEmpty && a.commun.images.isEmpty && a.commun.documents.isEmpty { oterBrouillon(a.id); return }
         brouillons.garder(.aide, a.id, a.json, at: nowMs); enregistrerBrouillons()
     }
     public func garderBrouillon(_ p: Protocole) {
         guard protocole(p.id) == nil else { return }
-        if EtatBrouillons.premiersMots(p).isEmpty && p.commun.images.isEmpty { oterBrouillon(p.id); return }
+        if EtatBrouillons.premiersMots(p).isEmpty && p.commun.images.isEmpty && p.commun.documents.isEmpty && p.videos.isEmpty {
+            oterBrouillon(p.id); return
+        }
         brouillons.garder(.protocole, p.id, p.json, at: nowMs); enregistrerBrouillons()
     }
     /// Un élément titré vient d'être écrit ici : son brouillon sans titre part, l'écriture est notée.
