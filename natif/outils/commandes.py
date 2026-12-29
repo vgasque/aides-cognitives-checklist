@@ -35,6 +35,7 @@ EXEMPTS = {
     'Supprimer le compte': "confirmation de la suppression du compte, irréversible",
     'autres': "« Reprendre » à plus de deux lectures au téléphone ; « 1 autre » est essayé",
     'tout voir ·': "« Reprendre » à plus de trois lectures en large ; le même repli, « 1 autre », est essayé au téléphone",
+    'Chercher dans le document': "raccourci ⌘F du lecteur PDF, invisible ; il met au clavier le champ `.searchable` du lecteur, rien de plus",
     'Annuler': "referme une question sans rien faire",
     'Nouvelle collection…': "même fenêtre que « Nouvelle collection », essayée",
     'suites ›': "n'existe qu'au-delà de trois réponses : aucune dans les aides d'exemple",

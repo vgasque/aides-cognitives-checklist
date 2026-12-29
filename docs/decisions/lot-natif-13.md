@@ -11,7 +11,7 @@
    - « Réglages… » (⌘,) mène à Moi, où vivent affichage, alarmes et compte — pas de seconde fenêtre de réglages ; sur le
      Mac seulement : sur l'iPad, ⌘, appartient au système, qui ouvrait parfois l'app Réglages (essai sur iPad Pro), et ⌘4
      y mène à Moi ; ⌘F met le champ au clavier même quand l'accueil naît de la bascule d'onglet (`chercherPris`) ;
-   - Édition : « Rechercher » (⌘F) revient à l'accueil et met son champ au clavier ;
+   - Édition : « Rechercher » (⌘F) revient à l'accueil et met son champ au clavier ; dans le lecteur PDF, que les menus ne servent pas (il couvre la fenêtre), ⌘F met au clavier son champ « Chercher dans le document » ;
    - Aller : Accueil, Bibliothèque, Suivi, Moi (⌘1 à ⌘4), Sessions (⌘5).
    Une commande ne fait qu'aiguiller, par les mêmes chemins qu'un lien (`RacineView.ordres`) : elle n'écrit rien.
 2. **Jamais pendant une session à l'écran (règle 11).** La fenêtre publie ses ordres (`focusedSceneValue`) avec
