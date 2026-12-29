@@ -208,8 +208,8 @@ private struct BibliothequesAdminView: View {
     let libs: [BibliothequeAdmin]
 
     var body: some View {
-        List(libs) {
-            Group { l in
+        List(libs) { l in
+            Group {
             VStack(alignment: .leading, spacing: 2) {
                 Text(l.nom.isEmpty ? "Bibliothèque partagée" : l.nom).font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
                 Text(["\(l.membres) membre\(l.membres > 1 ? "s" : "")", l.admins == 0 ? "△ sans administrateur" : "",

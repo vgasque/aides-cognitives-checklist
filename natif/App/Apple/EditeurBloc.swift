@@ -18,6 +18,7 @@ struct EditeurBloc: View {
         let a = ed.brouillon
         if let b = a.bloc(blocId) {
             List {
+                Group {
                 Section {
                     ChampUneLigne(invite: b.nature == .decision ? "Titre de la décision" : "Titre du bloc",
                               texte: ed.bloc(blocId, { $0.titre }, defaut: "", { $0.titre = String(uneLigne($1).prefix(200)) }, cle: "bt:" + blocId))
@@ -39,6 +40,8 @@ struct EditeurBloc: View {
                         retour()
                     }
                 } footer: { Text("Ce qui menait à ce bloc (suite, réponse, complication) ne mènera plus nulle part. \(Image(systemName: "arrow.uturn.backward")) le rétablit.") }
+            }
+                .rangeePWA()
             }
             .scrollContentBackground(.hidden)
             .background(Color.Contrat.amb)
@@ -368,6 +371,7 @@ struct FeuilleEtape: View {
         let a = ed.brouillon
         NavigationStack {
             Form {
+                Group {
                 if let it = a.item(id) {
                     Section {
                         TextField("Étape", text: ed.item(id, { $0.faire }, defaut: "", { $0.faire = String($1.prefix(2000)) }, cle: "e:" + id), axis: .vertical)
@@ -468,6 +472,8 @@ struct FeuilleEtape: View {
                     Text("Cette étape n’existe plus.")
                 }
             }
+                .rangeePWA()
+            }
             .scrollContentBackground(.hidden)
             .background(Color.Contrat.amb)
             .font(.ui(Mesure.tItem, .medium))
@@ -515,6 +521,7 @@ struct FeuilleMinuteur: View {
         let a = ed.brouillon
         NavigationStack {
             Form {
+                Group {
                 if let m = a.minuteurs.first(where: { $0.id == id }) {
                     Section {
                         TextField("Nom (« Cycle RCP »)", text: ed.minuteur(id, { $0.libelle }, defaut: "", { $0.libelle = String($1.prefix(80)) }, cle: "tl:" + id))
@@ -596,6 +603,8 @@ struct FeuilleMinuteur: View {
                     Text("Ce minuteur n’existe plus.")
                 }
             }
+                .rangeePWA()
+            }
             .scrollContentBackground(.hidden)
             // Clavier ouvert (le nom), la feuille défile encore et un glisser le ferme : « Vital » est plus bas.
             .scrollDismissesKeyboard(.interactively)
@@ -619,6 +628,7 @@ struct FeuilleCompteur: View {
         let a = ed.brouillon
         NavigationStack {
             Form {
+                Group {
                 if let c = a.compteurs.first(where: { $0.id == id }) {
                     Section {
                         TextField("Nom (« Adrénaline »)", text: ed.compteur(id, { $0.libelle }, defaut: "", { $0.libelle = String($1.prefix(80)) }, cle: "cl:" + id))
@@ -640,6 +650,8 @@ struct FeuilleCompteur: View {
                 } else {
                     Text("Ce compteur n’existe plus.")
                 }
+            }
+                .rangeePWA()
             }
             .scrollContentBackground(.hidden)
             .background(Color.Contrat.amb)
@@ -667,6 +679,7 @@ struct VersionsAide: View {
         let partagee = ed.brouillon.commun.bibliotheque != nil
         NavigationStack {
             List {
+                Group {
                 if V.isEmpty {
                     Text("Aucune version précédente conservée.").foregroundStyle(Color.Contrat.ink2)
                 }
@@ -690,6 +703,8 @@ struct VersionsAide: View {
                 Section {} footer: {
                     Text("Une version est gardée avant chaque séance de modification. Elles restent sur cet appareil.")
                 }
+            }
+                .rangeePWA()
             }
             .scrollContentBackground(.hidden)
             .background(Color.Contrat.amb)

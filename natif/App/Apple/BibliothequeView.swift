@@ -831,6 +831,7 @@ struct CategoriesView: View {
             // Lecture seule dans cette bibliothèque : ses catégories se lisent, rien ne s'y change (audit U1).
             let lecture = espace.map { !$0.isEmpty && !bibliotheque.ecritDans($0) } ?? false
             List {
+                Group {
                 if lecture {
                     Text("Lecture seule dans « \(bibliotheque.nomBibliotheque(espace)) »").foregroundStyle(Color.Contrat.ink2)
                 } else {
@@ -852,6 +853,8 @@ struct CategoriesView: View {
                 } footer: {
                     if !lecture { Text("Supprimer une catégorie ne supprime aucun élément : ils passent « Sans catégorie ».") }
                 }
+            }
+                .rangeePWA()
             }
             .scrollContentBackground(.hidden)
             .background(Color.Contrat.amb)

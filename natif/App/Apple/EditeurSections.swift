@@ -58,6 +58,7 @@ struct EditeurIdentite: View {
 
     var body: some View {
         Form {
+            Group {
             Section {
                 ChampUneLigne(invite: "Nom de l’aide", texte: ed.texte("titre", { $0.commun.titre }, { $0.commun.titre = String(uneLigne($1).prefix(200)) }))
                 TextField("Précision (adulte, enfant…)", text: ed.texte("disc", { $0.commun.discriminant }, { $0.commun.discriminant = String($1.prefix(80)) }))
@@ -87,6 +88,8 @@ struct EditeurIdentite: View {
             } header: { Text("État") } footer: {
                 Text("Une aide « à relire » ou en brouillon le dit à l’entrée. La date de validation fixe la prochaine revérification.")
             }
+        }
+            .rangeePWA()
         }
     }
 }
@@ -195,6 +198,7 @@ struct PageListes: View {
 
     var body: some View {
         List {
+            Group {
             ForEach(listes, id: \.self) { l in SectionListe(ed: ed, liste: l, focus: $focus) }
             if avecReferences {
                 SectionImages(ed: ed)
@@ -215,6 +219,8 @@ struct PageListes: View {
                 } header: { Text("Contexte local") } footer: { Text("Ce qui ne vaut qu’ici : il se lit en pied de l’aide.") }
             }
         }
+            .rangeePWA()
+        }
     }
 }
 
@@ -228,6 +234,7 @@ struct EditeurCriteres: View {
         let L = ed.brouillon.items(de: .criteres)
         let G = Aide.groupes(L)
         List {
+            Group {
             Section {
                 ForEach(Array(L.enumerated()), id: \.element.id) { i, it in
                     if let g = it.groupe {
@@ -268,6 +275,8 @@ struct EditeurCriteres: View {
                      : "Deux groupes se lisent « ou ». Maintenez un critère pour le déplacer vers un autre groupe.")
             }
             SectionListe(ed: ed, liste: .differentiels, focus: $focus)
+        }
+            .rangeePWA()
         }
     }
 
@@ -378,6 +387,7 @@ struct EditeurParcours: View {
         let hors = a.horsParcours
         let P = a.blocs.filter { $0.nature != .revue && !hors.contains($0.id) }
         List {
+            Group {
             Section {
                 ForEach(P) { b in
                     NavigationLink(value: CibleBloc(id: b.id)) { RangeeBloc(aide: a, bloc: b) }
@@ -404,6 +414,8 @@ struct EditeurParcours: View {
                     .foregroundStyle(Color.Contrat.act)
             } header: { Text("Ajouter") }
         }
+            .rangeePWA()
+        }
     }
 }
 
@@ -416,6 +428,7 @@ struct EditeurAToutMoment: View {
         let a = ed.brouillon
         let cibles = a.blocs.filter { $0.nature != .revue }
         List {
+            Group {
             Section {
                 ForEach(Array(a.excursions.enumerated()), id: \.offset) { i, x in
                     VStack(alignment: .leading, spacing: 6) {
@@ -458,6 +471,8 @@ struct EditeurAToutMoment: View {
                 }
             }
         }
+            .rangeePWA()
+        }
     }
 }
 
@@ -471,6 +486,7 @@ struct EditeurOutils: View {
     var body: some View {
         let a = ed.brouillon
         List {
+            Group {
             Section {
                 ForEach(a.minuteurs) { m in
                     Button { minuteur = IdFeuille(id: m.id) } label: {
@@ -503,6 +519,8 @@ struct EditeurOutils: View {
             } header: { Text("Compteurs") } footer: {
                 Text("Une étape lance un minuteur ou compte un geste depuis ses réglages. Supprimer un minuteur retire ce qui le lançait.")
             }
+        }
+            .rangeePWA()
         }
         .sheet(item: $minuteur) { f in FeuilleMinuteur(ed: ed, id: f.id) }
         .sheet(item: $compteur) { f in FeuilleCompteur(ed: ed, id: f.id) }

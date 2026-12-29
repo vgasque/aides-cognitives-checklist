@@ -170,3 +170,5 @@ plus quatre points de la relecture du lot 3.
 - **P2-17** : toutes les pages sous Moi titrées en petit (`.inline`), comme leur page mère.
 - **Rectificatif du quai** : une touche qui s'étire n'a pas de largeur minimale écrite, son minimum est son mot (sur
   iPad debout, des parts égales de 128 laissaient déborder « Bronchospasme ») ; les autres ont la largeur ferme de leur mot.
+- **P2-15, suite** : les listes des éditeurs et le gestionnaire de catégories posent aussi `rangeePWA()` (leur forme
+  ne change pas) ; une liste à paramètre (`List(libs) { l in … }`) porte le `Group` dans sa fermeture.
