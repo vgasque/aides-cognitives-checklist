@@ -206,11 +206,12 @@ struct SessionView: View {
                 // Les notifications d'arrière-plan sont posées par l'horloge de l'app, pour toutes les sessions vives.
                 if !essai { ActiviteEnDirect.mettreAJour(s, aide: aide) }
             }
+            // « Partager la session… » sur toutes les plateformes (essai iPhone : la feuille n'était posée que sur le Mac).
+            .sheet(isPresented: $partager) { PartageFeuille(aide: aide, session: s) }
             #if os(iOS)
             .fullScreenCover(isPresented: $conduite) { conduiteVue }
             .fullScreenCover(isPresented: $toutVoir) { ToutVoirView(aideId: aideId) }
             #else
-            .sheet(isPresented: $partager) { PartageFeuille(aide: aide, session: s) }
             .sheet(isPresented: $toutVoir) { ToutVoirView(aideId: aideId).frame(minWidth: 760, minHeight: 680) }
             .sheet(isPresented: $conduite) { conduiteVue.frame(minWidth: 760, minHeight: 680) }
             #endif

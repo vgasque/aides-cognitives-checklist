@@ -1237,7 +1237,9 @@ final class EssaisTests: XCTestCase {
         // Un critère, pas le titre d'un groupe : seul le critère se déplace par ce menu.
         let critere = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND value CONTAINS 'Hypotension'",
             [XCUIElement.ElementType.textField, .textView].map(\.rawValue))).firstMatch
-        for _ in 0..<6 where !critere.exists || !critere.isHittable { app.swipeDown() }
+        // Clavier refermé d'abord, puis dans les deux sens (essai iPhone : hors champ sous le clavier, on ne cherchait qu'en haut).
+        if app.keyboards.firstMatch.exists { app.swipeDown() }
+        for i in 0..<12 where !critere.exists || !critere.isHittable { if i < 6 { app.swipeDown() } else { app.swipeUp() } }
         guard critere.exists, critere.isHittable else { throw echec("critère introuvable : « Hypotension »") }
         critere.press(forDuration: 1.2)
         try entree("Déplacer vers")
