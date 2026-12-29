@@ -244,16 +244,20 @@ public final class Synchronisation {
             since = next
         }
         if cur != nil {
-            var manquees: [String] = [], apres = ""
+            var manquees: [String] = [], apres = "", presents = Set<String>(), complet = false
             for _ in 0..<50 {
                 let rows = try await compte.rest("GET", "/rest/v1/\(table)?select=\(leger)&order=id.asc" + (apres.isEmpty ? "" : "&id=gt." + Self.enc(apres)) + "&limit=1000").json?.tableau ?? []
                 let L = rows.compactMap(legere)
+                for j in rows { if let id = j["id"].chaine { presents.insert(id) } }
                 let brut = Dictionary(rows.compactMap { j in j["id"].chaine.map { ($0, j) } }, uniquingKeysWith: { a, _ in a })
                 manquees += Synchro.manquees(L, locales: bibliotheque.locales(table)) { r in self.corbeille(r, ligne: brut[r.id] ?? .null) }
-                if rows.count < 1000 { break }
+                if rows.count < 1000 { complet = true; break }
                 apres = L.last?.id ?? ""
             }
             try await rapatrier(manquees)
+            // `_reconcileTable` (A796) : la liste lue en ENTIER, ce qui n'y est plus part de l'appareil — une bibliothèque
+            // dont l'accès a été retiré ne restait pas (essai de V, 29/12/2026). Une lecture coupée n'efface rien.
+            if complet, compte.connecte { bibliotheque.retirerAbsents(table: table, presents: presents) }
         }
         return conflits
     }

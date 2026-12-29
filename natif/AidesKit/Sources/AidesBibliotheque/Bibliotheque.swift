@@ -1134,6 +1134,34 @@ extension Bibliotheque {
         return conflits
     }
 
+    /// `_reconcileTable` (A710, A796) : ce que le serveur ne me renvoie plus part de l'appareil — accès à une bibliothèque
+    /// retiré, bibliothèque supprimée, élément repassé en brouillon pour un lecteur. `presents` : la liste ENTIÈRE des ids
+    /// lisibles de la table (une lecture incomplète n'efface sur la foi de rien : l'appelant ne vient pas). Seulement les
+    /// éléments d'une bibliothèque (le Perso est à moi), jamais une modification pas encore envoyée, jamais l'aide d'une
+    /// session vive (règle 11). Rien ne part vers le serveur : ni tombe, ni corbeille — l'élément n'est plus à moi.
+    @discardableResult
+    public func retirerAbsents(table: String, presents: Set<String>) -> Int {
+        func part(_ c: Commun) -> Bool {
+            c.bibliotheque != nil && !presents.contains(c.id) && envoi.envoye[c.id] == c.modifieLe && sessions[c.id] == nil
+        }
+        var n = 0
+        if table == "protocols" {
+            let partent = Set(protocoles.filter { part($0.commun) }.map(\.id))
+            guard !partent.isEmpty else { return 0 }
+            protocoles.removeAll { partent.contains($0.id) }; n = partent.count
+            for id in partent { envoi.envoye[id] = nil }
+            enregistrerProtocoles()
+        } else {
+            let partent = Set(aides.filter { part($0.commun) }.map(\.id))
+            guard !partent.isEmpty else { return 0 }
+            aides.removeAll { partent.contains($0.id) }; n = partent.count
+            for id in partent { envoi.envoye[id] = nil }
+            enregistrerAides()
+        }
+        enregistrerEnvoi()
+        return n
+    }
+
     /// La copie d'ici, écrasée par la synchro, est gardée (« Versions » d'une aide ; un protocole aussi).
     private func garder(_ l: Element) {
         switch l {
@@ -1203,6 +1231,12 @@ extension Bibliotheque {
         let monte = now.contains { k, r in (avant[k] ?? 0) < r } && !envoi.curseurs.isEmpty
         envoi.partagees = libs.sorted { Texte.compare($0.nom, $1.nom) == .orderedAscending }
         envoi.rangs = now
+        // Les catégories d'une bibliothèque quittée partent avec elle (ses éléments, au tirage : `retirerAbsents`) ; rien
+        // ne voyage, son document de rangement n'est plus lu ni écrit.
+        if categories.contains(where: { $0.bibliotheque.map { now[$0] == nil } ?? false }) {
+            categories.removeAll { $0.bibliotheque.map { now[$0] == nil } ?? false }
+            ecrire(.array(categories.map(\.json)), "categories.json")
+        }
         // Le suivi aussi : les notes et tâches d'une bibliothèque rejointe, écrites avant l'arrivée, viennent (relecture).
         if monte { for k in Synchro.tables { envoi.curseurs[k] = "1970-01-01T00:00:00.000Z" }; envoi.suiviCurseur = "" }
         enregistrerEnvoi()

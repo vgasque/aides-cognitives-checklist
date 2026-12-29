@@ -363,6 +363,31 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(b2.aide(a.id).map { $0.commun.supprimeLe != nil } ?? true, "supprimée sur l'autre appareil aussi")
     }
 
+    /// `_reconcileTable` (A796) : l'accès à une bibliothèque retiré, ses éléments partent de l'appareil au passage suivant
+    /// — sauf une modification pas encore envoyée ; le Perso ne bouge pas (essai de V, 29/12/2026).
+    @Test func uneBibliothequeRetireePartDeLAppareil() async throws {
+        let s = FauxServeur()
+        let (b, sy) = try await appareil(s)
+        var x = Aide.vierge(); x.commun.titre = "Partagée"; x.commun.bibliotheque = "L1"; x.commun.modifieLe = 1_000
+        var y = Aide.vierge(); y.commun.titre = "Partagée, modifiée ici"; y.commun.bibliotheque = "L1"; y.commun.modifieLe = 1_000
+        for a in [x, y] {
+            var o = Synchro.ligne(.aide(a), proprietaire: "u2").objet!
+            o["updated_at"] = .string(Horodatage.iso(s.horloge)); o["library_id"] = "L1"
+            s.tables["cognitive_aids"]![a.id] = .object(o)
+        }
+        var p = Aide.vierge(); p.commun.titre = "Perso"; b.enregistrer(p)
+        await sy.passer()
+        #expect(sy.etat == .ok && b.aide(x.id) != nil && b.aide(y.id) != nil, "reçues")
+        var m = b.aide(y.id)!; m.commun.titre = "Modifiée ici"; m.commun.modifieLe += 10; b.enregistrer(m)
+        // L'accès est retiré : le serveur ne les renvoie plus.
+        s.tables["cognitive_aids"]![x.id] = nil; s.tables["cognitive_aids"]![y.id] = nil
+        await sy.passer()
+        #expect(b.aide(x.id) == nil, "partie de l'appareil")
+        #expect(b.aide(y.id)?.commun.titre == "Modifiée ici", "une modification pas encore envoyée reste")
+        #expect(b.aide(p.id) != nil && s.tables["cognitive_aids"]![p.id] != nil, "le Perso ne bouge pas")
+        #expect(b.envoi.tombes[x.id] == nil, "rien ne part vers le serveur")
+    }
+
     @Test func lesCategoriesEtLAccesDirectSuivent() async throws {
         let s = FauxServeur()
         let (b1, s1) = try await appareil(s)

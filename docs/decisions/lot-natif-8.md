@@ -161,3 +161,23 @@
 - Aucun vecteur de la PWA joué pour la synchro (les fonctions pures sont relues, pas comparées).
 - Comparé à la PWA sur ses vraies réponses : non. Le faux serveur des essais suit `schema.sql`, il n'a pas été joué
   contre un projet Supabase réel.
+
+## A2026 — Une bibliothèque quittée part de l'appareil (`_reconcileTable`, A796)
+
+**Constat (V, 29/12/2026, sur son iPhone)** : l'accès de son compte à une bibliothèque partagée retiré, elle restait dans
+l'app native. Le tirage ne demandait que ce qui avait changé, et le repêchage ne faisait que rapatrier ce qui manquait :
+rien ne retirait ce que le serveur ne renvoyait plus. La PWA le fait depuis A796 (`_reconcileTable`).
+
+**Décision** : le repêchage lit déjà la liste ENTIÈRE des ids lisibles de chaque table ; quand elle est complète (une
+lecture coupée n'efface rien), ce qui n'y est plus part de l'appareil (`Bibliotheque.retirerAbsents`) :
+- seulement les éléments d'une bibliothèque — le Perso est à moi et ne part jamais ainsi ;
+- jamais une modification pas encore envoyée (elle reste, comme dans la PWA) ;
+- jamais l'aide d'une session vive (règle 11 ; la synchro ne passe déjà pas pendant une session) ;
+- rien ne part vers le serveur : ni tombe, ni corbeille — l'élément n'est plus à moi.
+Les catégories de la bibliothèque quittée partent avec elle quand le profil est relu (`poserBibliotheques`), sans
+toucher au document de rangement du Perso. Les fichiers qu'elle seule citait partent au ménage habituel
+(`oublierFichiersSansElement`).
+
+**Essai** : `SynchroDeuxAppareilsTests.uneBibliothequeRetireePartDeLAppareil` (rouge sans le correctif, vérifié).
+**Pas fait** : la PWA garde aussi l'élément qu'on a sous les yeux jusqu'à la synchro suivante ; ici il part au passage
+(aucune vue ne le force à exister : la page se vide). La copie dans Perso quand on perd ses droits reste à faire.
