@@ -994,9 +994,13 @@ final class EssaisTests: XCTestCase {
         try toucher("Revenir au début")
         try constater("au début") { aLEcran("Paragraphe 1 du") }
         try aller("Accueil")
-        try constater("la lecture est retirée") { !self.present(noms[1]) || !self.present("Reprendre") }
+        // Par les rangées de la carte : les titres restent dans « Récents » (essai iPhone).
+        func aReprendre(_ nom: String) -> Bool {
+            app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'repriseLigne' AND label CONTAINS %@", nom)).firstMatch.exists
+        }
+        try constater("la lecture est retirée") { !aReprendre(noms[1]) }
         try toucher("Retirer «\u{a0}\(noms[0])\u{a0}» de Reprendre")
-        try constater("la croix retire la dernière") { !self.present(noms[0]) }
+        try constater("la croix retire la dernière") { !aReprendre(noms[0]) }
         for nom in noms {
             try aller("Bibliothèque")
             try toucher(nom)

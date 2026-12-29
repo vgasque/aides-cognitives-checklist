@@ -346,6 +346,9 @@ struct ProtocoleView: View {
     @State private var proposee: LectureAReprendre?
     @State private var bande: LectureAReprendre?
     @State private var bandeY: CGFloat?
+    /// La place de la bande au-dessus de la ligne lue (essai iPhone : la bande en surimpression couvrait le paragraphe
+    /// où l'on reprend). Posée à l'arrivée et GARDÉE quand la bande s'en va : la page ne saute pas sous le doigt.
+    @State private var marge: CGFloat = 0
     @State private var perdu: String?
     @State private var revenuParCarte = false
     /// La transition de navigation est finie (`FinDeTransition`).
@@ -405,6 +408,7 @@ struct ProtocoleView: View {
                 // La bande s'en va dès qu'on reprend la lecture (160 points).
                 if bande != nil, let y0 = bandeY, abs(n.haut - y0) > 160 { bande = nil }
             }
+            .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: marge) }
             .overlay(alignment: .top) {
                 if let e = bande {
                     HStack(spacing: 12) {
@@ -415,7 +419,7 @@ struct ProtocoleView: View {
                         Button("Revenir au début") {
                             bande = nil
                             bibliotheque.reprendreRetirer(.protocole, protocole.id)
-                            withAnimation { defile.scrollTo("haut", anchor: .top) }
+                            withAnimation { marge = 0; defile.scrollTo("haut", anchor: .top) }
                         }
                         .font(.ui(Mesure.tBody, .semibold))
                     }
@@ -504,12 +508,13 @@ struct ProtocoleView: View {
             perdu = modifTxt + " : " + (e.h.isEmpty ? "l’endroit ne se retrouve plus" : "la section «\u{a0}\(e.h)\u{a0}» n’y est plus") + ". Vous êtes au début."
             return
         }
-        // UNE FOIS LA TRANSITION FINIE, PAS APRÈS UNE DURÉE DEVINÉE (essai iPhone : un défilement lancé 150 ms après
-        // l'ouverture, en pleine animation de navigation, laissait la page à ses coins arrondis, le titre sur le texte).
-        // `FinDeTransition` dit quand la page est apparue ; une seconde et demie au plus, pour le Mac et le cas sans retour.
+        // Une fois la transition de navigation finie plutôt qu'après une durée devinée : `FinDeTransition` dit quand la
+        // page est apparue ; une seconde et demie au plus, pour le Mac et le cas sans retour.
         let fin = Date.now.addingTimeInterval(1.5)
         while !apparue && Date.now < fin { try? await Task.sleep(for: .milliseconds(40)) }
         guard !Task.isCancelled else { return }
+        marge = 56   // la bande (44) et son air : la ligne lue se pose dessous
+        try? await Task.sleep(for: .milliseconds(30))
         aller(e, defile)
         bande = e
         try? await Task.sleep(for: .milliseconds(400))
