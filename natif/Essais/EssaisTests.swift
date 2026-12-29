@@ -257,6 +257,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Accueil", exact: true)
         Thread.sleep(forTimeInterval: 1)
         app.terminate()
+        app.launchArguments.removeAll { $0 == "-essaiNeuf" }   // la relance garde ce qui a été écrit : c'est le témoin
         app.launch()
         try toucher(Aide.acr)
         try toucher("Reprendre la session")
@@ -1331,7 +1332,10 @@ final class EssaisTests: XCTestCase {
         // En essai, pas de compte rendu : la fin ramène à l'entrée du brouillon, d'où l'on rejoue (SessionView `terminer`).
         try commande("maintenir 1,2 s").press(forDuration: 2)
         try constater("la fin ramène à l'entrée de l'essai") { self.present("Démarrer l’essai") && !self.present("Compte rendu") }
-        try constater("l'entrée de l'essai ne montre aucune « Dernière session »") { !self.present("Dernière session") }
+        try constater("l'entrée de l'essai ne montre aucune « Dernière session »") {
+            // Sur l'écran de l'essai seulement : la fiche restée derrière l'éditeur n'est pas concernée.
+            !self.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Dernière session'")).allElementsBoundByIndex.contains(where: \.isHittable)
+        }
         // Puis « Fermer » (celui de l'essai) jusqu'à l'éditeur. Sur l'iPad, l'éditeur reste dans l'arbre derrière
         // l'essai : on attend la disparition du bandeau, pas l'apparition de l'éditeur.
         for _ in 0..<3 where present("Essai · rien n’est enregistré") {
@@ -1745,7 +1749,8 @@ final class EssaisTests: XCTestCase {
 
     private func lancer() throws {
         XCUIDevice.shared.orientation = UIDevice.current.userInterfaceIdiom == .pad ? .landscapeLeft : .portrait
-        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR", "-temoins"]
+        // Un appareil neuf à chaque essai (`-essaiNeuf`) : rien n'hérite des essais d'avant.
+        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR", "-temoins", "-essaiNeuf"]
         if surveillance == nil { surveillance = surveillerLaDemande() }
         app.launch()
         autoriser(attente: Self.dejaLancee ? 0 : 5)

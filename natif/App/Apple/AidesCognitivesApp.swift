@@ -14,6 +14,9 @@ struct AidesCognitivesApp: App {
     /// Direction A (A1535) : les polices de la PWA, chargées avant le premier écran.
     init() {
         Theme.enregistrerPolices()
+        // Les essais de l'interface partent d'un appareil neuf (`-essaiNeuf`) : sans les sessions, l'historique et les
+        // brouillons des essais d'avant, qui faisaient mentir l'accueil (série iPhone du 29/12/2026). Jamais hors essai.
+        if ProcessInfo.processInfo.arguments.contains("-essaiNeuf") { try? FileManager.default.removeItem(at: Espaces.racine) }
         let c = Compte(coffre: Trousseau())
         // Un espace par compte (A2013) : celui du compte connecté, ce qui était sans compte adopté à la 1ʳᵉ connexion.
         Espaces.preparer(c.session?.utilisateur)
