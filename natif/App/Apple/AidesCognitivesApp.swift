@@ -19,6 +19,7 @@ struct AidesCognitivesApp: App {
         Espaces.preparer(c.session?.utilisateur)
         let b = Bibliotheque(dossier: Espaces.dossier(c.session?.utilisateur))
         _bibliotheque = State(initialValue: b)
+        Raccourcis.partage.bibliotheque = b   // Spotlight et Raccourcis (A2024) : lisible dès un lancement à froid
         _compte = State(initialValue: c)
         _synchro = State(initialValue: Synchronisation(compte: c, bibliotheque: b))
         _partage = State(initialValue: PartageApp(compte: c))
@@ -41,6 +42,7 @@ struct AidesCognitivesApp: App {
         Espaces.preparer(u)
         let b = Bibliotheque(dossier: Espaces.dossier(u))
         bibliotheque = b
+        Raccourcis.partage.bibliotheque = b
         synchro = Synchronisation(compte: compte, bibliotheque: b)
         horloge.changer(b)
     }

@@ -30,6 +30,7 @@
 		471E9906D432AE3D7867BF82 /* AidesCognitivesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51AE51D23E3C947B2CFD784E /* AidesCognitivesApp.swift */; };
 		496DB15E0B8F90204EA3E1E7 /* AidesActivite.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 541C5317422E3A7F1950D6CD /* AidesActivite.appex */; platformFilters = (ios, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		4D122BD5CE2A8133D935F4C0 /* Theme+Contrat.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED8C258CB584C8CB87A0E68D /* Theme+Contrat.swift */; };
+		504A6906E78E1552AAB507C2 /* Raccourcis.swift in Sources */ = {isa = PBXBuildFile; fileRef = F25FE17229586E08BAEE2E60 /* Raccourcis.swift */; };
 		57DA33E3715BB7568A120480 /* Manrope-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6EF03C8A914C7E3464882F21 /* Manrope-SemiBold.ttf */; };
 		59E4A17668C635AE4AAD1EAD /* Aiguillage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF11A78AED7224EE561B9C9 /* Aiguillage.swift */; };
 		6715445B78CB11CB1DCBDBE5 /* AccueilView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0D8D18B900B415673F8BC7F /* AccueilView.swift */; };
@@ -202,6 +203,7 @@
 		EAA0DA800DB15C1F428FB909 /* ActiviteWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiviteWidget.swift; sourceTree = "<group>"; };
 		ED8C258CB584C8CB87A0E68D /* Theme+Contrat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Theme+Contrat.swift"; sourceTree = "<group>"; };
 		EFEF715386942C37CF05C70B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		F25FE17229586E08BAEE2E60 /* Raccourcis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Raccourcis.swift; sourceTree = "<group>"; };
 		FA258F2A9AEEDA387C211C1B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		FA31CF327EBAA6B1D1ABBBDF /* Manrope-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Manrope-Regular.ttf"; sourceTree = "<group>"; };
 		FD9C0A3749DB9BE05D4A7A3B /* BibliothequeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibliothequeView.swift; sourceTree = "<group>"; };
@@ -379,6 +381,7 @@
 				539731AD0E46C71E091B58BD /* InstrumentsView.swift */,
 				C886DF7364B6B42B34347FE9 /* MoiView.swift */,
 				36980FEC76539C67463720F2 /* PartageVues.swift */,
+				F25FE17229586E08BAEE2E60 /* Raccourcis.swift */,
 				ADC7FCC24245C200A33519AA /* RacineView.swift */,
 				29D491672D18D5FD248397D1 /* RangeeElement.swift */,
 				3CC2C066FFD8DA9028E505C2 /* SessionView.swift */,
@@ -659,6 +662,7 @@
 				BCC3E86A737481D52414F276 /* MoiView.swift in Sources */,
 				18FB4EC7982A8E3C799D4CCD /* PartageVues.swift in Sources */,
 				0217B415D3E63770D40CA3E0 /* PontMontre.swift in Sources */,
+				504A6906E78E1552AAB507C2 /* Raccourcis.swift in Sources */,
 				32D042F2703FAE757C7B3274 /* RacineView.swift in Sources */,
 				AF0691985D4CD69788072B08 /* RangeeElement.swift in Sources */,
 				EAE7D7FE7A639EAF6D832217 /* Registre.swift in Sources */,

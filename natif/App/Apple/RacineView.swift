@@ -37,6 +37,13 @@ struct RacineView: View {
         .tabViewStyle(.sidebarAdaptable)
         }
         .onOpenURL { suivre($0) }
+        // Spotlight, Siri, un raccourci (A2024) : le même chemin qu'un lien.
+        .onChange(of: Raccourcis.partage.lien, initial: true) { _, u in
+            guard let u else { return }
+            Raccourcis.partage.lien = nil
+            suivre(u)
+        }
+        .indexSpotlight()
         // Les menus du Mac et de l'iPad (`CommandesApp`) : la fenêtre publie ses ordres, grisés pendant une session.
         .focusedSceneValue(\.ordresFenetre, ordres)
         .alert("Lien", isPresented: Binding(get: { aig.refus != nil }, set: { if !$0 { aig.refus = nil } })) {
@@ -113,6 +120,8 @@ extension RacineView {
         guard let l = LienApp.lire(url.absoluteString) else { return }
         // Jamais par-dessus une session réelle à l'écran (règle 11) : le lien n'est pas suivi.
         guard reprendre == nil, partage.invitee == nil, aig.enSession == 0 else { return }
+        // Ni par-dessus un éditeur, une feuille ou un PDF ouverts : vider la pile de l'accueil les fermerait (A2023).
+        guard aig.couvert == 0 else { return }
         switch l {
         case .ouvrir(let id):
             guard bibliotheque.element(id) != nil else {

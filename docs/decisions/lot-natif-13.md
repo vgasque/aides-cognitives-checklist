@@ -1,4 +1,4 @@
-# Lot natif 13 — Finitions par plateforme (A2023)
+# Lot natif 13 — Finitions par plateforme (A2023-A2024)
 
 ## A2023 — Les menus du Mac et de l'iPad : les adresses de l'app au clavier, jamais pendant une session ; une seule fenêtre
 
@@ -27,3 +27,24 @@
 
 **Essai** : `testLesRaccourcisDuClavier` (⌘, mène à Moi ; ⌘F met le champ au clavier ; en session, ⌘2 et ⌘F ne font
 rien) ; `testLesRaccourcisNeFermentPasLEditeur` (éditeur ouvert, une étape écrite : ⌘2, ⌘F, ⌘N ne le ferment pas).
+
+## A2024 — Spotlight et Raccourcis : une aide se trouve et s'ouvre par le système, par le chemin d'un lien
+
+**Ce qui est décidé.**
+
+1. **Une intention, « Ouvrir une aide ou un protocole »** (`App/Apple/Raccourcis.swift`, `OuvrirElement`), pour
+   Spotlight, Siri et l'app Raccourcis. Elle ne fait que poser le lien `aidescognitives://a=<id>` ; l'écran le suit
+   par `suivre`, donc avec ses refus : rien par-dessus une session (règle 11), rien par-dessus un éditeur, un PDF ou une
+   feuille ouverts (`Aiguillage.couvert`, A2023 — ce refus vaut désormais aussi pour un lien venu de l'extérieur), et
+   la phrase « Ce lien vise une aide absente de cet appareil » quand l'élément n'est pas là. Deux phrases pour Siri
+   (« Ouvrir une aide dans Aides cognitives », « Ouvrir un protocole… ») ; le choix propose l'Accès direct, puis les
+   récents, puis l'ordre alphabétique, et se cherche avec la recherche de l'accueil (`Catalogue.liste`).
+2. **L'index de Spotlight porte le titre et la nature, rien d'autre** (`IndexedEntity`) : ni le contenu, ni les doses.
+   Il reste sur l'appareil. Il est refait trois secondes après tout changement d'élément ou de titre, et entièrement
+   à chaque bascule d'espace (un compte ne trouve jamais les éléments d'un autre) ; une bibliothèque d'« Essayer »
+   n'est jamais indexée, un élément à la corbeille en sort.
+3. **Pas de widget ni de commande par Siri qui agirait sur une session** (démarrer, cocher, relancer) : un geste de soin
+   reste un geste à l'écran. Les widgets restent à faire (lot 13), en lecture seule.
+
+**Essai** : aucun automatique (XCUITest n'atteint ni Spotlight ni Siri) ; à vérifier à la main : chercher le titre
+d'une aide dans Spotlight, toucher le résultat, l'aide s'ouvre ; en session, rien ne change.
