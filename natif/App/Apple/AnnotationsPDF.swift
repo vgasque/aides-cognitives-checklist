@@ -720,41 +720,41 @@ struct BarreAnnotations: View {
     var aller: (Annotation) -> Void = { _ in }
     @State private var liste = false
 
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var classe
+    private var compacte: Bool { classe == .compact }
+    #else
+    private var compacte: Bool { false }
+    #endif
+
     var body: some View {
         VStack(spacing: 8) {
             if let x = annot.choisie { choisie(x) }
-            ScrollView(.horizontal, showsIndicators: false) {
+            if compacte {
+                // AU TÉLÉPHONE, RIEN D'ESSENTIEL DERRIÈRE UN DÉFILEMENT DE CÔTÉ (essai iPhone : ↶, ↷ et la liste hors de
+                // l'écran, à droite, sans rien qui le dise). Comme la PWA (`html.zw700 .pdf-anb`) : une rangée d'actions
+                // — les réglages de l'outil, puis ↶ ↷ et la liste, fixes à droite — et les outils sur une rangée entière.
                 HStack(spacing: 4) {
-                    ForEach(AnnotateurPDF.Outil.allCases) { o in
-                        Button { annot.outil = o } label: {
-                            Image(systemName: o.symbole).frame(width: 40, height: 40)
-                                .background(annot.outil == o ? Color.Contrat.act.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 10))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(o.nom)
-                        .accessibilityAddTraits(annot.outil == o ? .isSelected : [])
-                    }
+                    ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 4) { options } }
                     Divider().frame(height: 28)
-                    if annot.outil == .shp {
-                        Picker("Forme", selection: $annot.forme) {
-                            ForEach(Annotation.formes, id: \.self) { Text(Annotation.nomForme[$0] ?? $0).tag($0) }
-                        }
-                        .fixedSize()
-                    }
-                    if annot.peutLib { menuPortee }
-                    if annot.outil == .img { menuTampon }
-                    menuCouleur(annot.couleur) { annot.couleur = $0 }
-                    if [.pen, .mk, .shp].contains(annot.outil) { menuEpaisseur(annot.epaisseur) { annot.epaisseur = $0 } }
-                    if annot.outil == .txt { menuCorps(annot.corps) { annot.corps = $0 } }
-                    Divider().frame(height: 28)
-                    Button("Annuler", systemImage: "arrow.uturn.backward") { annot.annuler() }
-                        .labelStyle(.iconOnly).disabled(!annot.peutAnnuler).keyboardShortcut("z", modifiers: .command)
-                    Button("Rétablir", systemImage: "arrow.uturn.forward") { annot.annuler(true) }
-                        .labelStyle(.iconOnly).disabled(!annot.peutRetablir).keyboardShortcut("z", modifiers: [.command, .shift])
-                    Button("Liste des annotations", systemImage: "list.bullet.rectangle") { liste = true }
-                        .labelStyle(.iconOnly)
+                    actions
                 }
                 .padding(.horizontal, 12)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 2) { outils(36) }.padding(.horizontal, 12)
+                    ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 2) { outils(36) }.padding(.horizontal, 12) }
+                }
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 4) {
+                        outils(40)
+                        Divider().frame(height: 28)
+                        options
+                        Divider().frame(height: 28)
+                        actions
+                    }
+                    .padding(.horizontal, 12)
+                }
             }
             if annot.outil.dessine && annot.outil != .gom {
                 Text(consigne).font(.footnote).foregroundStyle(Color.Contrat.ink2)
@@ -763,6 +763,43 @@ struct BarreAnnotations: View {
         .padding(.vertical, 8)
         .background(.bar)
         .sheet(isPresented: $liste) { ListeAnnotations(annot: annot, aller: aller) }
+    }
+
+    @ViewBuilder private func outils(_ cote: CGFloat) -> some View {
+        ForEach(AnnotateurPDF.Outil.allCases) { o in
+            Button { annot.outil = o } label: {
+                Image(systemName: o.symbole).frame(width: cote, height: 40)
+                    .background(annot.outil == o ? Color.Contrat.act.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 10))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(o.nom)
+            .accessibilityAddTraits(annot.outil == o ? .isSelected : [])
+        }
+    }
+
+    @ViewBuilder private var options: some View {
+        if annot.outil == .shp {
+            Picker("Forme", selection: $annot.forme) {
+                ForEach(Annotation.formes, id: \.self) { Text(Annotation.nomForme[$0] ?? $0).tag($0) }
+            }
+            .fixedSize()
+        }
+        if annot.peutLib { menuPortee }
+        if annot.outil == .img { menuTampon }
+        menuCouleur(annot.couleur) { annot.couleur = $0 }
+        if [.pen, .mk, .shp].contains(annot.outil) { menuEpaisseur(annot.epaisseur) { annot.epaisseur = $0 } }
+        if annot.outil == .txt { menuCorps(annot.corps) { annot.corps = $0 } }
+    }
+
+    @ViewBuilder private var actions: some View {
+        Button("Annuler", systemImage: "arrow.uturn.backward") { annot.annuler() }
+            .labelStyle(.iconOnly).frame(minWidth: 40, minHeight: 40)
+            .disabled(!annot.peutAnnuler).keyboardShortcut("z", modifiers: .command)
+        Button("Rétablir", systemImage: "arrow.uturn.forward") { annot.annuler(true) }
+            .labelStyle(.iconOnly).frame(minWidth: 40, minHeight: 40)
+            .disabled(!annot.peutRetablir).keyboardShortcut("z", modifiers: [.command, .shift])
+        Button("Liste des annotations", systemImage: "list.bullet.rectangle") { liste = true }
+            .labelStyle(.iconOnly).frame(minWidth: 40, minHeight: 40)
     }
 
     private var consigne: String {

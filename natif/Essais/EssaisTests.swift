@@ -1020,6 +1020,13 @@ final class EssaisTests: XCTestCase {
         try constater("le document s'ouvre, « Annoter » proposé") { self.present("Annoter") }
 
         try toucher("Annoter", exact: true)
+        // ↶, ↷ et la liste visibles d'emblée, sans faire glisser la barre (essai iPhone : hors de l'écran, à droite).
+        try constater("↶, ↷ et la liste sont à l'écran") {
+            ["Annuler", "Rétablir", "Liste des annotations"].allSatisfy { m in
+                let b = self.app.buttons[m].firstMatch
+                return b.exists && self.app.frame.contains(CGPoint(x: b.frame.midX, y: b.frame.midY)) && b.frame.maxX <= self.app.frame.maxX
+            }
+        }
         try toucher("Stylo", exact: true)
         glisserSurLaPage(CGVector(dx: 0.3, dy: 0.55), CGVector(dx: 0.7, dy: 0.6))
         try toucher("Liste des annotations")
