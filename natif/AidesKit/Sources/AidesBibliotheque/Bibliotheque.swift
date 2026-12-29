@@ -31,6 +31,8 @@ public final class Bibliotheque {
     public private(set) var notes: [String: NotePerso] = [:]
     /// Les lectures arrêtées au milieu (A1539, A1553), quatre places, sept jours.
     public private(set) var reprendre = EtatReprendre()
+    /// Les brouillons (A2020) : sur l'appareil seulement.
+    public internal(set) var brouillons = EtatBrouillons()
     /// Ce que la synchro retient (lot 8, A2013).
     public internal(set) var envoi = EtatEnvoi()
     /// Une bibliothèque jetable d'« Essayer » (A2006) : rien n'y touche à ce que le système tient pour l'utilisateur.
@@ -603,6 +605,7 @@ public final class Bibliotheque {
         if let j = lire("suivi.json") { suivi = Suivi.lire(j) }
         if let j = lire("notes.json") { notes = NotePerso.lire(j) }
         if let j = lire("synchro.json") { envoi = EtatEnvoi.lu(j) }
+        if let j = lire("brouillons.json") { brouillons = EtatBrouillons.lu(j) }
         if let j = lire("reprendre.json") { reprendre = EtatReprendre.lu(j, maintenant: Date.now.timeIntervalSince1970 * 1000) }
         if let d = try? Data(contentsOf: fichier("sessions.json")),
            let s = try? JSONDecoder().decode([String: Session].self, from: d) {
@@ -636,6 +639,8 @@ public final class Bibliotheque {
     private func enregistrerEnvoi() { ecrire(envoi.json, "synchro.json") }
     func enregistrerEnvoiRangement() { enregistrerEnvoi() }
     func enregistrerEnvoiHistorique() { enregistrerEnvoi() }
+    func enregistrerBrouillons() { ecrire(brouillons.json, "brouillons.json") }
+
     private func enregistrerReprendre() { ecrire(reprendre.json, "reprendre.json") }
 
     private func enregistrerNotes() { ecrire(NotePerso.json(notes), "notes.json") }

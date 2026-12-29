@@ -248,10 +248,13 @@ public final class EditeurAide {
         let d: Aide
         do { d = try brouillon.publiable() } catch {
             etat = .sansTitre
+            // Sans titre, l'aide n'entre pas : elle est gardée en brouillon sur l'appareil (A2020, A1544).
+            if neuve { bibliotheque.garderBrouillon(brouillon) }
             return false
         }
         if !neuve && !versionGardee { bibliotheque.garderVersion(ouverture); versionGardee = true }
         bibliotheque.enregistrer(d)
+        bibliotheque.noterEcrit(.aide, d.id)
         dernierEcrit = brouillon
         etat = .enregistre
         return true
@@ -270,6 +273,7 @@ public final class EditeurAide {
         lignesEnAttente.removeAll()
         attente?.cancel(); attente = nil
         clos = true
+        bibliotheque.oterBrouillon(brouillon.id)
     }
 
     private func planifier(maintenant: Bool) {

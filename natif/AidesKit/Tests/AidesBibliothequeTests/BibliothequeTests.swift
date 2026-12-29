@@ -426,3 +426,82 @@ struct EditeurAideTests {
         #expect(c != nil && c!.id != b.aides[0].id && c!.commun.statut == .brouillon && c!.commun.titre.hasSuffix("(copie)"))
     }
 }
+
+@Suite("Brouillons (A2020)")
+@MainActor
+struct BrouillonsTests {
+    func biblio(_ d: URL = FileManager.default.temporaryDirectory.appendingPathComponent("bro-" + UUID().uuidString)) -> Bibliotheque {
+        Bibliotheque(dossier: d)
+    }
+
+    @Test func uneAideSansTitreEstGardeeEtSeRelit() {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent("bro-" + UUID().uuidString)
+        let b = biblio(d), n = b.aides.count
+        var a = Aide.vierge()
+        a.items[0].faire = "Poser une voie"
+        let e = EditeurAide(a, bibliotheque: b)
+        e.modifier(nil) { $0.items[0].faire = "Poser une voie veineuse" }
+        #expect(e.etat == .sansTitre && b.aides.count == n)
+        let c = b.brouillonCourant
+        #expect(c?.neuf == true && c?.titre == "Aide sans titre" && c?.extrait == "Poser une voie veineuse")
+        // Relu au lancement suivant, données entières.
+        let b2 = biblio(d)
+        #expect(b2.aideGardee(a.id)?.items.first?.faire == "Poser une voie veineuse")
+        #expect(b2.tousLesBrouillons.first?.elementId == a.id)
+    }
+
+    @Test func uneAideViergeNEstPasGardee() {
+        let b = biblio()
+        let e = EditeurAide(Aide.vierge(), bibliotheque: b)
+        e.modifier(nil) { $0.commun.code = "X" }
+        #expect(b.brouillons.gardes.isEmpty)
+    }
+
+    @Test func leTitreFaitEntrerEtLeBrouillonPart() {
+        let b = biblio()
+        var a = Aide.vierge(); a.commun.statut = .brouillon; a.items[0].faire = "Intuber"
+        let e = EditeurAide(a, bibliotheque: b)
+        e.modifier(nil) { $0.items[0].faire = "Intuber vite" }
+        #expect(b.brouillons.gardes.count == 1)
+        e.modifier(nil) { $0.commun.titre = "Intubation" }
+        #expect(b.brouillons.gardes.isEmpty && b.aide(a.id) != nil)
+        let c = b.brouillonCourant
+        #expect(c?.neuf == false && c?.titre == "Intubation" && c?.elementId == a.id)
+    }
+
+    @Test func supprimerOuQuitterSansGarderLeRetire() {
+        let b = biblio()
+        var a = Aide.vierge(); a.items[0].faire = "x"
+        let e = EditeurAide(a, bibliotheque: b)
+        e.modifier(nil) { $0.items[0].faire = "xy" }
+        #expect(b.brouillonCourant != nil)
+        e.abandonner()
+        #expect(b.brouillonCourant == nil && b.brouillons.gardes.isEmpty)
+    }
+
+    @Test func laCroixTaitJusquALaProchaineEcriture() async throws {
+        let b = biblio()
+        var p = Protocole.vierge(); p.texte = "## Contexte\n\n- **Douleur** thoracique"
+        b.garderBrouillon(p)
+        #expect(b.brouillonCourant?.extrait == "Contexte")
+        b.taireBrouillons()
+        #expect(b.brouillonCourant == nil && b.tousLesBrouillons.count == 1)
+        try await Task.sleep(for: .milliseconds(5))
+        b.garderBrouillon(p)
+        #expect(b.brouillonCourant?.titre == "Protocole sans titre")
+    }
+
+    @Test func premiersMotsDUnProtocole() {
+        var p = Protocole.vierge()
+        p.texte = "![](img:a)\n\n---\n\n1. [Voir](https://x.fr) *la suite*"
+        #expect(EtatBrouillons.premiersMots(p) == "Voir la suite")
+    }
+
+    @Test func lEtatEstBorne() {
+        let j: JSON = ["x": 5, "L": [["k": "f", "id": "__proto__", "at": 3], ["k": "z", "id": "a1", "at": 3], ["k": "p", "id": "a2", "at": 4]],
+                       "P": [["k": "f", "id": "a3", "at": 2, "d": "texte"]]]
+        let e = EtatBrouillons.lu(j)
+        #expect(e.tait == 5 && e.ecrits.map(\.id) == ["a2"] && e.gardes.isEmpty)
+    }
+}
+

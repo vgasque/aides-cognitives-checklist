@@ -50,7 +50,7 @@ final class EditeurProtocole {
         planifier()
     }
     /// Le protocole part à la corbeille : plus rien ne s'écrit.
-    func abandonner() { ecriture?.cancel(); ecriture = nil; abandonne = true }
+    func abandonner() { ecriture?.cancel(); ecriture = nil; abandonne = true; bibliotheque.oterBrouillon(brouillon.id) }
     private var abandonne = false
     func annuler() { guard let p = avant.popLast() else { return }; apres.append(brouillon); brouillon = p; planifier() }
     func refaire() { guard let p = apres.popLast() else { return }; avant.append(brouillon); brouillon = p; planifier() }
@@ -67,8 +67,12 @@ final class EditeurProtocole {
     /// Écrire maintenant, si le protocole a un titre (rien sans titre, comme la PWA).
     func enregistrer() {
         ecriture?.cancel(); ecriture = nil
-        guard !abandonne, aUnTitre, brouillon != enregistre else { return }
+        guard !abandonne else { return }
+        // Sans titre, un protocole neuf n'entre pas : il est gardé en brouillon sur l'appareil (A2020, A1544).
+        guard aUnTitre else { if bibliotheque.protocole(brouillon.id) == nil { bibliotheque.garderBrouillon(brouillon) }; return }
+        guard brouillon != enregistre else { return }
         bibliotheque.enregistrer(brouillon)
+        bibliotheque.noterEcrit(.protocole, brouillon.id)
         enregistre = bibliotheque.protocole(brouillon.id) ?? brouillon
     }
 }
@@ -140,9 +144,13 @@ struct EditeurProtocoleView: View {
         .tint(Color.Contrat.act)
         .interactiveDismissDisabled()
         .alert("Ce protocole n’a pas de titre", isPresented: $quitterSansTitre) {
-            Button("Quitter sans le garder", role: .destructive) { fermer() }
+            if gardee { Button("Garder en brouillon") { fermer() } }
+            Button("Quitter sans le garder", role: .destructive) { ed.abandonner(); fermer() }
             Button("Lui donner un titre", role: .cancel) {}
-        } message: { Text("Sans titre, rien n’est enregistré.") }
+        } message: {
+            Text(gardee ? "Sans titre, il n’entre pas dans la bibliothèque. Gardé en brouillon, vous le retrouvez sur l’accueil."
+                 : "Sans titre, rien n’est enregistré.")
+        }
         .modifier(ConfirmationSuppression(ids: [ed.brouillon.id], presente: $aSupprimer, apres: { ed.abandonner(); fermer() }))
         .sheet(isPresented: $relecture) {
             FeuilleRelectureProtocole(texte: ed.brouillon.texte, documents: ed.brouillon.commun.documents.map(\.id), conv: $conv) { r in
@@ -389,9 +397,13 @@ struct EditeurProtocoleView: View {
         }
     }
 
+    /// Le protocole sans titre est gardé en brouillon sur l'appareil.
+    private var gardee: Bool { bibliotheque.brouillons.gardes.contains { $0.id == ed.brouillon.id } }
+
     private func terminer() {
         if !ed.aUnTitre {
-            if bibliotheque.protocole(ed.brouillon.id) == nil && ed.peutAnnuler { quitterSansTitre = true; return }
+            ed.enregistrer()   // garde le brouillon avant de poser la question
+            if bibliotheque.protocole(ed.brouillon.id) == nil && (ed.peutAnnuler || gardee) { quitterSansTitre = true; return }
         }
         ed.enregistrer()
         fermer()

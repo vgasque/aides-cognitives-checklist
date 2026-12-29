@@ -14,6 +14,8 @@ struct AccueilView: View {
     @State private var neuve: Aide?
     @State private var repriseOuverte = false
     @State private var pdfRepris: DocOuvert?
+    @State private var protoEdite: ProtocoleAEditer?
+    @State private var listeBrouillons = false
     @Environment(\.horizontalSizeClass) private var largeur
     @Environment(Aiguillage.self) private var aig: Aiguillage?
     @State private var chemin = NavigationPath()
@@ -56,7 +58,8 @@ struct AccueilView: View {
                             groupe("Sessions en cours", enCours.count) { grille(enCours.map { Element.aide($0) }) }
                         }
                         let repr = bibliotheque.aReprendre
-                        if !repr.isEmpty { reprendre(repr) }
+                        let bro = bibliotheque.brouillonCourant
+                        if !repr.isEmpty || bro != nil { reprendre(repr, bro) }
                         groupe("Accès direct · épinglés", direct.count) {
                             if direct.isEmpty {
                                 Text("Épinglez une aide ou un protocole pour le retrouver ici d’un toucher : maintenez sa rangée, puis « Mettre en accès direct ».")
@@ -114,12 +117,71 @@ struct AccueilView: View {
             .toolbar(.hidden, for: .navigationBar)
             #endif
             .modifier(PresenterEditeur(aide: $neuve))
+            .modifier(PresenterEditeurProtocole(cible: $protoEdite))
+            .sheet(isPresented: $listeBrouillons) {
+                ListeBrouillons { b in listeBrouillons = false; ouvrirBrouillon(b) }
+            }
+        }
+    }
+
+    /// Un brouillon rouvre son éditeur : sans titre, depuis ce qui a été gardé (une aide ou un protocole neuf).
+    private func ouvrirBrouillon(_ b: Brouillon) {
+        switch b.k {
+        case .aide:
+            neuve = b.neuf ? bibliotheque.aideGardee(b.elementId) : bibliotheque.aide(b.elementId)
+        case .protocole:
+            if let p = b.neuf ? bibliotheque.protocoleGarde(b.elementId) : bibliotheque.protocole(b.elementId) {
+                protoEdite = ProtocoleAEditer(protocole: p, neuf: b.neuf)
+            }
+        }
+    }
+
+    /// Le dernier brouillon qu'on écrivait (A1546) : une rangée de la carte « Reprendre », les autres sur une ligne.
+    @ViewBuilder private func rangeeBrouillon(_ b: Brouillon, _ now: Double) -> some View {
+        let n = bibliotheque.tousLesBrouillons.count - 1
+        HStack(spacing: 0) {
+            Button { ouvrirBrouillon(b) } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(b.neuf ? (b.extrait.isEmpty ? "encore vide" : "«\u{a0}\(b.extrait)\u{a0}»") : b.titre)
+                        .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink).lineLimit(2)
+                    Text("Continuer à écrire").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
+                    Text(ListeBrouillons.sous(b, now)).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, minHeight: Mesure.rowH, alignment: .leading)
+                .padding(.leading, Mesure.cardPad).padding(.vertical, 12)
+                .contentShape(.rect)
+                .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("brouillonLigne")
+            Button {
+                withAnimation { bibliotheque.taireBrouillons() }
+            } label: {
+                Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.Contrat.ink2)
+                    .frame(width: 44, height: 44).contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Ne plus montrer ce brouillon ici")
+        }
+        if n > 0 {
+            Rectangle().fill(Color.Contrat.line).frame(height: 1)
+            Button { listeBrouillons = true } label: {
+                HStack {
+                    Text(n > 1 ? "\(n) autres brouillons" : "1 autre brouillon").font(.ui(Mesure.tBody, .semibold))
+                        .foregroundStyle(Color.Contrat.act)
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.Contrat.ink3)
+                }
+                .padding(.horizontal, Mesure.cardPad).frame(minHeight: 44).contentShape(.rect)
+            }
+            .buttonStyle(.plain)
         }
     }
 
     /// « Reprendre » (A1539), avant l'Accès direct : les lectures arrêtées au milieu, la plus récente d'abord. Au téléphone
     /// une seule, les autres derrière « n autres » ; en large, trois côte à côte. Chacune se retire d'une croix.
-    private func reprendre(_ L: [AReprendre]) -> some View {
+    private func reprendre(_ L: [AReprendre], _ bro: Brouillon?) -> some View {
         let large = largeur != .compact
         let vus = repriseOuverte ? L.count : (large ? 3 : 1)
         let reste = L.count - (large ? 3 : 1)
@@ -163,6 +225,10 @@ struct AccueilView: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel("Retirer «\u{a0}\(x.titre)\u{a0}» de Reprendre")
                     }
+                }
+                if let bro {
+                    if !L.isEmpty { Rectangle().fill(Color.Contrat.line).frame(height: 1) }
+                    rangeeBrouillon(bro, now)
                 }
             }
             .carte()
@@ -631,5 +697,59 @@ struct TemoinsEssai: ViewModifier {
                 .font(.system(size: 2)).opacity(0.02).frame(width: 2, height: 2).allowsHitTesting(false)
             }
         } else { content }
+    }
+}
+
+/// Tous les brouillons (`broListe`, A1546) : sans titre d'abord, puis ceux de la bibliothèque ; un toucher rouvre l'éditeur.
+struct ListeBrouillons: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(\.dismiss) private var fermer
+    let ouvrir: (Brouillon) -> Void
+
+    static func sous(_ b: Brouillon, _ now: Double) -> String {
+        let nat = b.k == .protocole ? "Protocole" : "Aide"
+        let base = b.neuf ? b.titre : nat + " · Brouillon"
+        return b.at > 0 ? base + " · " + EtatReprendre.quand(b.at, maintenant: now) : base
+    }
+
+    var body: some View {
+        let L = bibliotheque.tousLesBrouillons
+        let now = Date.now.timeIntervalSince1970 * 1000
+        NavigationStack {
+            List {
+                ForEach([(true, "Sans titre"), (false, "Dans la bibliothèque")], id: \.1) { neuf, titre in
+                    let T = L.filter { $0.neuf == neuf }
+                    if !T.isEmpty {
+                        Section {
+                            ForEach(T) { b in
+                                Button { ouvrir(b) } label: {
+                                    HStack(spacing: 12) {
+                                        Image(systemName: b.k == .protocole ? "doc.text" : "list.bullet")
+                                            .font(.system(size: 16, weight: .semibold)).foregroundStyle(Color.Contrat.act).frame(width: 22)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(b.neuf ? (b.extrait.isEmpty ? "encore vide" : b.extrait) : b.titre)
+                                                .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink).lineLimit(2)
+                                            Text(Self.sous(b, now)).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                                        }
+                                    }
+                                    .frame(minHeight: 44, alignment: .leading)
+                                    .contentShape(.rect)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        } header: {
+                            Text("\(titre) · \(T.count)").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                                .textCase(nil)
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Brouillons")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { fermer() } } }
+        }
+        .presentationDetents([.medium, .large])
     }
 }

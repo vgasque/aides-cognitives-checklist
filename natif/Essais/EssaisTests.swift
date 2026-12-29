@@ -1231,7 +1231,8 @@ final class EssaisTests: XCTestCase {
         try constater("l'aide supprimée n'est plus là") { !self.present(nom) }
     }
 
-    /// Fermer une aide neuve sans titre demande d'abord ; « Lui donner un titre » y ramène.
+    /// Fermer une aide neuve sans titre demande d'abord ; « Lui donner un titre » y ramène ; « Garder en brouillon » la
+    /// met sur l'accueil, d'où elle se rouvre ; « Quitter sans la garder » l'efface.
     func testQuitterUneAideSansTitre() throws {
         try lancer()
         try toucher("Créer une aide")
@@ -1246,9 +1247,23 @@ final class EssaisTests: XCTestCase {
         // Sur iPad, la question est une bulle sans bouton d'annulation : toucher à côté la referme.
         if visible("Lui donner un titre") != nil { try toucher("Lui donner un titre") } else { fermerFeuille() }
         try constater("on reste dans l'éditeur") { self.present("Minuteurs et compteurs") }
+        // « Garder en brouillon » (A2020) : l'aide sans titre revient sur l'accueil, par ses premiers mots.
+        try toucher("Terminé", exact: true)
+        try toucher("Garder en brouillon")
+        try constater("l'éditeur se ferme") { !self.present("Minuteurs et compteurs") }
+        let ligne = app.buttons.matching(identifier: "brouillonLigne").firstMatch
+        try constater("l'accueil montre le brouillon") { ligne.exists && ligne.label.contains("Sans nom") }
+        ligne.tap()
+        try constater("l'éditeur se rouvre sur ce qu'on avait écrit") { self.present("Minuteurs et compteurs") }
+        try toucher("Parcours")
+        try toucher("Prise en charge")
+        try constater("l'étape est là") { self.tousLesChamps().contains("Sans nom") }
+        try retour(a: "Parcours")
+        try retour(a: "Nouvelle aide")
         try toucher("Terminé", exact: true)
         try toucher("Quitter sans la garder")
         try constater("l'éditeur se ferme") { !self.present("Minuteurs et compteurs") }
+        try constater("le brouillon n'est plus sur l'accueil") { !self.app.buttons.matching(identifier: "brouillonLigne").firstMatch.exists }
     }
 
     /// Une copie de l'anaphylaxie : critères en groupes, minuteur, annuler, versions. L'original n'est pas touché.

@@ -104,9 +104,14 @@ struct EditeurAideView: View {
         .tint(Color.Contrat.act)
         .interactiveDismissDisabled()
         .alert("Cette aide n’a pas de titre", isPresented: $quitterSansTitre) {
-            Button("Quitter sans la garder", role: .destructive) { fermer() }
+            // Sans titre, l'aide n'entre pas dans la bibliothèque ; ce qu'on a écrit est gardé en brouillon (A2020).
+            if gardee { Button("Garder en brouillon") { fermer() } }
+            Button("Quitter sans la garder", role: .destructive) { ed.abandonner(); fermer() }
             Button("Lui donner un titre", role: .cancel) {}
-        } message: { Text("Sans titre, rien n’est enregistré.") }
+        } message: {
+            Text(gardee ? "Sans titre, elle n’entre pas dans la bibliothèque. Gardée en brouillon, vous la retrouvez sur l’accueil."
+                 : "Sans titre, rien n’est enregistré.")
+        }
         .alert("Le titre est vide", isPresented: $titrePerdu) {
             Button("OK", role: .cancel) {}
         } message: { Text("La dernière version enregistrée garde son titre. Donnez-en un pour enregistrer vos changements.") }
@@ -175,9 +180,12 @@ struct EditeurAideView: View {
         }
     }
 
+    /// L'aide sans titre est gardée en brouillon sur l'appareil.
+    private var gardee: Bool { bibliotheque.brouillons.gardes.contains { $0.id == ed.brouillon.id } }
+
     private func terminer() {
         if ed.fermer() {
-            if ed.neuve && bibliotheque.aide(ed.brouillon.id) == nil && ed.peutAnnuler { quitterSansTitre = true; return }
+            if ed.neuve && bibliotheque.aide(ed.brouillon.id) == nil && (ed.peutAnnuler || gardee) { quitterSansTitre = true; return }
             fermer()
         } else {
             titrePerdu = true
