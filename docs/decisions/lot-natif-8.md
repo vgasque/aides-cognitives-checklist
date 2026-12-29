@@ -183,13 +183,16 @@ toucher au document de rangement du Perso. Les fichiers qu'elle seule citait par
 **Une liste qui passe pour complète sans l'être ne retire rien** (relecture du 29/12/2026) :
 - un 200 qui n'est pas un tableau (page d'un portail Wi-Fi, d'un proxy d'hôpital, `{}`) arrête la lecture, incomplète ;
   la lecture du profil échoue de même, au lieu de poser « aucune bibliothèque » et d'en retirer les catégories ;
-- le compte est retenu au début du passage : si un autre s'est connecté pendant la lecture, rien ne part ;
+- le compte est retenu au DÉBUT DU PASSAGE (`compteDuPassage`) ; toute lecture qui peut retirer quelque chose (le profil,
+  avant `poserBibliotheques` ; la liste entière d'une table) passe par `memeCompte()`, qui arrête le passage si un autre
+  compte s'est connecté depuis ;
 - une liste vide alors que je suis encore membre d'une bibliothèque (`envoi.rangs`) ne retire rien : ses suppressions
   y laissent des tombes, le vide total n'est pas crédible ;
 - la page suivante part de la dernière ligne BRUTE (comme la PWA), pas de la dernière gardée ;
 - l'élément à l'écran (`Bibliotheque.aLEcran`, posé par la vue) attend la synchro suivante, comme dans la PWA : une aide
   ne se vide pas sous les yeux de qui la lit.
 Essais : `uneListeIllisibleNeRetireRien` (HTML, `{}`), `uneListeVideAlorsQuOnEstMembreNeRetireRien`,
-`uneListeLuePendantUnChangementDeCompteNeRetireRien`, `lElementALEcranAttendLaSynchroSuivante` — tous rouges sans leur
+`uneListeLuePendantUnChangementDeCompteNeRetireRien`, `unChangementDeCompteEnCoursDePassageNeRetireRien` (pendant le
+profil, pendant la réception des aides), `lElementALEcranAttendLaSynchroSuivante` — tous rouges sans leur
 garde (vérifié).
 **Pas fait** : la copie dans Perso quand on perd ses droits.

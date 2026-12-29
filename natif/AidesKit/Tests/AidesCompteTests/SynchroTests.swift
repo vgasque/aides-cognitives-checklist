@@ -25,8 +25,10 @@ final class FauxServeur: Transport, @unchecked Sendable {
     var rejointes: [String] = []
     /// La liste légère (`order=id.asc`) des aides remplacée par ce corps (un portail Wi-Fi, un proxy).
     var listeAides: Data?
-    /// Joué après la lecture de la liste légère des aides, avant que la réponse n'arrive (un autre compte se connecte).
+    /// Joué après la lecture de la liste légère des aides (ou d'une requête dont le chemin contient `apresMotif`), avant
+    /// que la réponse n'arrive : un autre compte se connecte pendant la lecture.
     var apresListe: (@Sendable () async -> Void)?
+    var apresMotif = ""
     var uid = "u1"
     var membres: [String] = []
 
@@ -35,10 +37,10 @@ final class FauxServeur: Transport, @unchecked Sendable {
     func envoyer(_ r: Requete, a serveur: Serveur) async throws -> Reponse {
         if sous({ horsLigne }) { throw ErreurServeur(statut: nil, message: "hors ligne") }
         if r.chemin.hasPrefix("/auth/v1/token") { try await Task.sleep(for: .milliseconds(20)) }
-        let (estListe, forcee, apres) = sous { (r.chemin.hasPrefix("/rest/v1/cognitive_aids?") && r.chemin.contains("order=id.asc"), listeAides, apresListe) }
+        let (estListe, forcee, apres, motif) = sous { (r.chemin.hasPrefix("/rest/v1/cognitive_aids?") && r.chemin.contains("order=id.asc"), listeAides, apresListe, apresMotif) }
         if estListe, let forcee { return Reponse(statut: 200, corps: forcee) }
         let rep = sous { traiter(r) }
-        if estListe, let apres { await apres() }
+        if motif.isEmpty ? estListe : r.chemin.contains(motif), let apres { await apres() }
         return rep
     }
 
@@ -441,6 +443,25 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         await sy.passer()
         #expect(k.session?.utilisateur == "u9", "un autre compte s'est connecté pendant la lecture")
         #expect(b.aide(id) != nil, "la liste lue n'était plus celle du compte connecté")
+    }
+
+    /// Relecture de 557b7eb : le compte qui fait foi est celui du DÉBUT du passage, pas celui du début de la liste.
+    @Test(arguments: ["/rest/v1/memberships", "updated_at=gt."])
+    func unChangementDeCompteEnCoursDePassageNeRetireRien(_ motif: String) async throws {
+        let s = FauxServeur()
+        s.sous { s.membres = ["L1"] }
+        let (b, sy, k, id) = try await avecUneBibliotheque(s)
+        #expect(b.envoi.partagees.contains { $0.id == "L1" })
+        s.tables["cognitive_aids"]![id] = nil
+        s.sous {
+            s.apresMotif = motif
+            // le nouveau compte n'est membre de rien
+            s.apresListe = { s.sous { s.uid = "u9"; s.membres = []; s.apresListe = nil }; try? await k.verifierCode("w@exemple.fr", "12345678") }
+        }
+        await sy.passer()
+        #expect(k.session?.utilisateur == "u9", "un autre compte s'est connecté pendant le passage")
+        #expect(b.aide(id) != nil, "rien ne part de l'ancien espace")
+        #expect(b.envoi.partagees.contains { $0.id == "L1" }, "ses bibliothèques (et donc leurs catégories) restent")
     }
 
     @Test func lElementALEcranAttendLaSynchroSuivante() async throws {

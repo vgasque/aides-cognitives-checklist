@@ -70,10 +70,23 @@ public final class Synchronisation {
     public func oublierConflits() { conflits = [] }
 
     /// `full` : une demande pendant un passage n'est pas perdue, elle est rejouée à la fin (A661).
+    /// Le compte au DÉBUT du passage : toute lecture qui peut retirer quelque chose de l'appareil (profil, liste entière
+    /// d'une table) se vérifie contre lui (`memeCompte`) — lue avec le jeton d'un autre compte connecté entre-temps, elle
+    /// décrit un autre espace (relecture de 557b7eb).
+    @ObservationIgnored private var compteDuPassage: String?
+
+    /// Arrête le passage si un autre compte s'est connecté depuis son début.
+    func memeCompte() throws {
+        guard let d = compteDuPassage, compte.session?.utilisateur == d else {
+            throw ErreurServeur(statut: nil, message: "Le compte a changé pendant la synchro")
+        }
+    }
+
     public func passer() async {
         guard let s = compte.session else { etat = .repos; return }
         if enVol { encore = true; return }
         enVol = true
+        compteDuPassage = s.utilisateur
         reprise?.cancel()
         defer {
             enVol = false
@@ -176,6 +189,7 @@ public final class Synchronisation {
             par[id] = BibliothequePartagee(id: id, nom: String((r["libraries"]["name"].chaine ?? "").prefix(120)), role: role,
                                            sansIA: r["libraries"]["ai_ok"] == .bool(false))
         }
+        try memeCompte()
         bibliotheque.poserBibliotheques(Array(par.values))
         administrateur = (try? await compte.rpc("is_app_admin")) == .bool(true)
     }
@@ -254,8 +268,6 @@ public final class Synchronisation {
             since = next
         }
         if cur != nil {
-            // Le compte au début de la lecture : une liste lue pendant qu'un autre compte se connectait n'est pas la mienne.
-            let moi = compte.session?.utilisateur
             var manquees: [String] = [], apres = "", presents = Set<String>(), complet = false
             for _ in 0..<50 {
                 // Un 200 qui n'est pas un tableau (page d'un portail Wi-Fi, d'un proxy) n'est PAS une liste vide : la
@@ -274,8 +286,8 @@ public final class Synchronisation {
             // dont l'accès a été retiré ne restait pas (essai de V, 29/12/2026). Une lecture coupée n'efface rien ; ni
             // une liste d'un autre compte ; ni une liste vide tant que je suis membre d'une bibliothèque (ses
             // suppressions y laissent des tombes : le vide total n'est pas crédible).
-            if complet, let moi, compte.session?.utilisateur == moi,
-               !(presents.isEmpty && !bibliotheque.envoi.rangs.isEmpty) {
+            if complet, !(presents.isEmpty && !bibliotheque.envoi.rangs.isEmpty) {
+                try memeCompte()   // une liste lue avec le jeton d'un autre compte n'est pas la mienne : le passage s'arrête
                 bibliotheque.retirerAbsents(table: table, presents: presents)
             }
         }
