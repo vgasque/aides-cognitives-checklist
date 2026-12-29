@@ -10,6 +10,8 @@ from pathlib import Path
 NATIF = Path(__file__).resolve().parent.parent
 # Ce que l'essai ne touche pas, et pourquoi.
 EXEMPTS = {
+    'Inviter': "Gérer la bibliothèque (A2028) : administrateur d'une bibliothèque réelle, compte connecté ; l'invitation et ses refus sont essayés par le noyau (GestionBibliothequeTests)",
+    'L’IA peut lire cette bibliothèque': "même condition que « Inviter » ; essayé par GestionBibliothequeTests.fermerALIA",
     'Se connecter': "après un code reçu par e-mail : un vrai compte ; la connexion est essayée par le noyau (CompteTests)",
     'Changer d’adresse': "après l'envoi d'un code, qui part vers un vrai serveur ; l'essai n'envoie rien",
     'Synchroniser maintenant': "compte connecté seulement ; la synchro est essayée par le noyau, deux appareils (SynchroTests)",

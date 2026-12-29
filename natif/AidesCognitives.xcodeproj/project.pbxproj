@@ -68,6 +68,7 @@
 		B74EEDE54045970AC0943F21 /* AccesDirectWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 795CE13A2F8C17BD0BB80697 /* AccesDirectWidget.swift */; };
 		B9116A7EFF2A206C3FEFA399 /* InstantaneAccesDirect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E6A57580321C8471D8D3889 /* InstantaneAccesDirect.swift */; };
 		BCC3E86A737481D52414F276 /* MoiView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C886DF7364B6B42B34347FE9 /* MoiView.swift */; };
+		C148BBD4489FBF06822D3FDC /* GererBibliothequeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B87F36E6FFDA954EC49FB3AC /* GererBibliothequeView.swift */; };
 		C1B1DDCE135D8C98EB282DF7 /* EchangeVues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19756E390DEE4BD0699A576F /* EchangeVues.swift */; };
 		C6E792AD9FD864BDCC28E9D2 /* AidesMontreApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B86FFB2C27502D79862E7A2 /* AidesMontreApp.swift */; };
 		D12EAB2705230017B3127968 /* ActiviteSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A9232B442333950694EFE80 /* ActiviteSession.swift */; };
@@ -188,6 +189,7 @@
 		A51F3688D1BB06B598148745 /* ActiviteEnDirect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiviteEnDirect.swift; sourceTree = "<group>"; };
 		ADC7FCC24245C200A33519AA /* RacineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RacineView.swift; sourceTree = "<group>"; };
 		B0D8D18B900B415673F8BC7F /* AccueilView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccueilView.swift; sourceTree = "<group>"; };
+		B87F36E6FFDA954EC49FB3AC /* GererBibliothequeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GererBibliothequeView.swift; sourceTree = "<group>"; };
 		BBE1BD211850D13CF5014F33 /* Alarme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Alarme.swift; sourceTree = "<group>"; };
 		BDC85E6EC2BA899E03213ED0 /* Commandes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Commandes.swift; sourceTree = "<group>"; };
 		BF6EF7845F37DC20F7AA3B7E /* AnnotationsPDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationsPDF.swift; sourceTree = "<group>"; };
@@ -384,6 +386,7 @@
 				86211306AF8B9D96007C6414 /* EditeurProtocoleView.swift */,
 				E0DA3788C5F7369F5B2BCF44 /* EditeurSections.swift */,
 				C2883E8040BC9A1414C83E68 /* EssaiAide.swift */,
+				B87F36E6FFDA954EC49FB3AC /* GererBibliothequeView.swift */,
 				11B7AC7DAEC3ED3AAF48DB88 /* Horloge.swift */,
 				4A51E2DED9FDFE94EECF2216 /* ImagesVues.swift */,
 				EFEF715386942C37CF05C70B /* Info.plist */,
@@ -666,6 +669,7 @@
 				E49BA60ADA71DDD4F1D57A3D /* EditeurProtocoleView.swift in Sources */,
 				7D264A860E104AA886306F3C /* EditeurSections.swift in Sources */,
 				43C9DFDD7B32BB7F38243E48 /* EssaiAide.swift in Sources */,
+				C148BBD4489FBF06822D3FDC /* GererBibliothequeView.swift in Sources */,
 				7529A0114635277E00C592D8 /* Horloge.swift in Sources */,
 				3AFBB0334152AA27D477B513 /* ImagesVues.swift in Sources */,
 				03189CC48ACE0CAD6C568280 /* InstantaneAccesDirect.swift in Sources */,

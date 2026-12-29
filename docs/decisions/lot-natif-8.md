@@ -196,3 +196,39 @@ Essais : `uneListeIllisibleNeRetireRien` (HTML, `{}`), `uneListeVideAlorsQuOnEst
 profil, pendant la réception des aides), `lElementALEcranAttendLaSynchroSuivante` — tous rouges sans leur
 garde (vérifié).
 **Pas fait** : la copie dans Perso quand on perd ses droits.
+
+## A2028 — « Gérer la bibliothèque » dans l'app native
+
+**Ce que fait la PWA** (`renderMembers`, A1017-A1021, A718, A720, A899) : sous les catégories d'une bibliothèque partagée,
+une fenêtre dans cet ordre : le nom, enregistré sur place ; les membres, puis les invités, chacun avec son rôle ;
+l'invitation ; l'IA ; « Quitter » ; la zone sensible.
+
+**Porté tel quel** (`AidesCompte/GestionBibliotheque.swift`, `GererBibliothequeView`), par les mêmes appels :
+- `list_members`, `invite_member`, `leave_library` ;
+- `PATCH`/`DELETE` sur `libraries` et `memberships`.
+
+Le serveur reste l'autorité :
+- un refus `last_admin` ou `last_member` se dit en clair ;
+- un nom vide n'est pas enregistré, le nom en vigueur est gardé et dit ;
+- « pas de compte » et « compte non validé » ont une seule réponse (A685) ;
+- une suppression écartée par la RLS (200 sans ligne) n'est pas annoncée (A720) ;
+- un serveur sans la colonne `ai_ok` ne montre pas l'interrupteur de l'IA.
+
+Le seul membre ne quitte pas : on lui dit de supprimer, ou d'inviter d'abord (A718).
+
+**Où on l'ouvre** : la rangée « Gérer la bibliothèque » se trouve sous « Gérer les catégories », sur la page d'une bibliothèque partagée (parcours) et dans la colonne des volets quand elle est ouverte.
+
+**Ce qu'on voit selon le rôle** :
+- un lecteur ou un éditeur ne voit que le nom, sans pouvoir le changer, et « Quitter » ;
+- les membres ne sont listés qu'à un administrateur, par le serveur.
+
+Quittée ou supprimée, la bibliothèque disparaît : une synchro est lancée (A2026), la page se referme.
+
+**Pas fait** :
+- « Convertir en collection » (A477) ;
+- la vue d'un administrateur de l'instance qui n'est pas membre (A484) ;
+- l'interdiction sur un poste partagé (A643), que l'app native n'a pas encore.
+
+**Essais** :
+- `GestionBibliothequeTests`, neuf tests du noyau ;
+- `testGererLaBibliotheque` : un éditeur voit « Quitter » et pas la zone sensible.

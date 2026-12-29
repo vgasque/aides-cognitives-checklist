@@ -1,6 +1,7 @@
 import SwiftUI
 import AidesModele
 import AidesBibliotheque
+import AidesCompte
 
 /// LA BIBLIOTHÈQUE PAR BIBLIOTHÈQUE (A2027, au dessin de la PWA : `renderCatalogue`, `renderCatalogueVolets`).
 /// Une seule bibliothèque : sa liste, titrée « Bibliothèque » (A935, A1121). Plusieurs : au téléphone et sous 900 pt de
@@ -21,6 +22,8 @@ struct BibliothequeView: View {
     @State private var largeur: CGFloat = 0
     @State private var lieu: LieuBib = .tout(collection: nil)   // en volets
     @State private var gererCategories: String?
+    @State private var gererBib: GroupeBibliotheque?
+    @Environment(Compte.self) private var compte
     /// Les lieux du parcours ouverts, dans l'ordre (au téléphone) : le chemin les porte en tête, les éléments ouverts
     /// par-dessus. Tenus à part pour qu'un iPad tourné (sous ou au-dessus de 900 pt) garde l'endroit où l'on était.
     @State private var pile: [LieuBib] = []
@@ -141,7 +144,7 @@ struct BibliothequeView: View {
                         }
                         .carte()
                     }
-                    gestion(ouverte)
+                    gestion(ouverte, groupes)
                 }
                 .padding(18)
             }
@@ -153,6 +156,9 @@ struct BibliothequeView: View {
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
         #endif
+        .sheet(item: $gererBib) { g in
+            GererBibliothequeView(compte: compte, groupe: g) { lieu = .tout(collection: nil) }.couvreLaFenetre()
+        }
     }
 
     private var estTout: Bool { if case .tout = lieu { true } else { false } }
@@ -190,8 +196,12 @@ struct BibliothequeView: View {
     }
 
     /// Les portes de gestion (A606, A730) : les catégories de la bibliothèque ouverte (si on peut y écrire), les collections.
-    @ViewBuilder private func gestion(_ ouverte: String?) -> some View {
+    @ViewBuilder private func gestion(_ ouverte: String?, _ groupes: [GroupeBibliotheque]) -> some View {
         VStack(spacing: 12) {
+            if let g = groupes.first(where: { $0.cle == ouverte }), g.partagee {
+                Button { gererBib = g } label: { RangeeListe(titre: "Gérer la bibliothèque", icone: "person.2") }
+                    .buttonStyle(.plain).carte()
+            }
             if bibliotheque.peutModifier(ouverte.flatMap { $0.isEmpty ? nil : $0 }) {
                 Button { gererCategories = ouverte ?? "*" } label: { RangeeListe(titre: "Gérer les catégories", icone: "tag") }
                     .buttonStyle(.plain).carte()
@@ -340,8 +350,11 @@ struct RacineBibliotheques: View {
 struct PageBibliotheque: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.allerLieu) private var allerLieu
+    @Environment(Compte.self) private var compte
+    @Environment(\.dismiss) private var retour
     let groupe: GroupeBibliotheque
     @State private var gererCategories = false
+    @State private var gererBib = false
     @State private var neuve: Aide?
 
     var body: some View {
@@ -377,6 +390,11 @@ struct PageBibliotheque: View {
                     Button { gererCategories = true } label: { RangeeListe(titre: "Gérer les catégories", icone: "tag") }
                         .buttonStyle(.plain).carte()
                 }
+                // A2028 (A730, A1017) : sous ses catégories, la bibliothèque partagée se gère.
+                if groupe.partagee {
+                    Button { gererBib = true } label: { RangeeListe(titre: "Gérer la bibliothèque", icone: "person.2") }
+                        .buttonStyle(.plain).carte()
+                }
             }
             .padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 24)
             .frame(maxWidth: 820).frame(maxWidth: .infinity)
@@ -393,6 +411,7 @@ struct PageBibliotheque: View {
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .sheet(isPresented: $gererCategories) { CategoriesView(espace: groupe.cle).couvreLaFenetre() }
+        .sheet(isPresented: $gererBib) { GererBibliothequeView(compte: compte, groupe: groupe) { retour() }.couvreLaFenetre() }
         .modifier(PresenterEditeur(aide: $neuve))
     }
 }

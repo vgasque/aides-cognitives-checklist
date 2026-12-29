@@ -1458,6 +1458,19 @@ final class EssaisTests: XCTestCase {
         try constater("« Tout » réunit les bibliothèques") { self.present(Aide.acr) && self.present("Intubation difficile") }
     }
 
+    /// A2028 : une bibliothèque partagée se gère sous ses catégories ; un éditeur y voit son nom (sans le changer) et
+    /// « Quitter » — les membres ne sont listés qu'à un administrateur, par le serveur.
+    func testGererLaBibliotheque() throws {
+        try lancer(enPlus: ["-essaiPartagee"])
+        try aller("Bibliothèque")
+        try toucher("SMUR", exact: true)
+        try constater("la bibliothèque montre ses catégories") { self.present("Voies aériennes") }
+        try toucher("Gérer la bibliothèque")
+        try constater("la fenêtre dit qu'on peut la quitter") { self.present("Quitter cette bibliothèque") }
+        try constater("un éditeur ne voit pas la zone sensible") { !self.present("Supprimer la bibliothèque") }
+        try toucher("Terminé", exact: true)
+    }
+
     /// A2003 : « Vital » se marque sur un compte à rebours (section « Sons ») ; iOS demande l'autorisation des alarmes, qui
     /// est acceptée ; le marquage reste après la fermeture de la feuille et une relance de l'app.
     func testMarquerUnMinuteurVital() throws {
