@@ -191,6 +191,7 @@ final class EssaisTests: XCTestCase {
     /// Le partage de session (A2015), sans compte et sans serveur : rejoindre dit ce qui est enregistré avant tout envoi ;
     /// partager demande d'abord un compte. Ce qui parle au serveur est essayé par le noyau (RelaisTests).
     func testPartageSansCompte() throws {
+        try lancer()
         try aller("Moi")
         try toucher("Rejoindre une session")
         try constater("l'écran d'entrée dit ce qui est enregistré, avant tout envoi") {
@@ -965,8 +966,8 @@ final class EssaisTests: XCTestCase {
             try aller("Bibliothèque")
             try toucher(nom)
             for _ in 0..<5 { app.swipeUp() }
-            // Sur iPhone, l'onglet se rouvrirait sur ce protocole : on revient à la liste, comme à la main.
-            if !grandEcran { try retour(a: "Bibliothèque") }
+            // L'onglet se rouvrirait sur ce protocole (sur iPad aussi, essai) : on revient à la liste, comme à la main.
+            try retour(a: "Bibliothèque")
             try aller("Accueil")
         }
         try constater("la carte « Reprendre » dit la dernière lecture") { self.present("Reprendre") && self.present(noms[1]) }
@@ -1024,10 +1025,18 @@ final class EssaisTests: XCTestCase {
         try toucher("Liste des annotations")
         try constater("la liste a le trait") { self.present("Page 1 · trait") }
         try toucher("Terminé", exact: true)
+        // Des états qui durent, pas l'accusé de 3 s (essai iPad : « Rétabli : trait » passé avant d'être lu).
+        let retablir = app.buttons["Rétablir"].firstMatch
         try toucher("Annuler", exact: true)
-        try constater("↶ retire le trait") { self.present("Annulé : trait") }
+        try constater("↶ retire le trait : ↷ devient possible") { retablir.exists && retablir.isEnabled }
+        try toucher("Liste des annotations")
+        try constater("la liste n'a plus le trait") { !self.present("Page 1 · trait") }
+        try toucher("Terminé", exact: true)
         try toucher("Rétablir", exact: true)
-        try constater("↷ le rend") { self.present("Rétabli : trait") }
+        try constater("↷ le rend : plus rien à rétablir") { retablir.exists && !retablir.isEnabled }
+        try toucher("Liste des annotations")
+        try constater("la liste a de nouveau le trait") { self.present("Page 1 · trait") }
+        try toucher("Terminé", exact: true)
 
         try toucher("Formes", exact: true)
         glisserSurLaPage(CGVector(dx: 0.3, dy: 0.65), CGVector(dx: 0.6, dy: 0.72))
