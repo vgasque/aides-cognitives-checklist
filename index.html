@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-HwNaTHpiUIcxuRksY5bW2AxyMt6yagN9DN+1i04P3wI='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-/mMK7cRO1jihU5fiK7Z8JtHI9gYWoCxuR4gUYXlxLEo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -9507,6 +9507,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                  
   .ai-card p.conf-msg{white-space:pre-line;font-size:var(--t-item);color:var(--ink)}
   .ai-card p.conf-msg:empty{display:none}
+  .ai-card #expSt{margin-top:var(--gap-lie)}
   .win-foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
   #confirmModal .btn.danger{background:var(--crit-line);border-color:var(--crit-line);color:var(--on-primary)}
   #confirmModal .btn.danger:hover{background:var(--crit-line);border-color:var(--crit-line);filter:brightness(1.06)}
@@ -13764,6 +13765,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   <p class="dlg-consequences">Tout s’arrête ; le compte rendu horodaté reste dans l’historique. Maintenez «&nbsp;Terminer&nbsp;» pour confirmer.</p>
   <div class="endsess-actions"><button class="btn-continue-sess" id="endSessNo" data-aix>Poursuivre</button><button class="btn-end-sess" id="endSessYes"><span class="tmr-lab">Terminer</span><span class="es-hold">maintenir 1,2 s</span></button></div>
 </div></div>
+<!-- A1554 : l'export en plusieurs fichiers — un toucher par fichier, l'avancement et les échecs dits ici. -->
+<div class="ai-modal dlg-confirm" id="expModal" role="dialog" aria-modal="true" aria-labelledby="expTitle"><div class="ai-card">
+  <div class="ai-top"><h3 id="expTitle">Exporter</h3><button class="ai-x" aria-label="Fermer : l’export s’arrête"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p id="expMsg" class="conf-msg"></p>
+  <div class="crt-prog" id="expBar" role="progressbar" aria-label="Avancement de l’export" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+  <p id="expSt" class="conf-msg" role="status"></p>
+  <div class="win-foot"><button class="btn primary" id="expGo" data-dlgfocus>Enregistrer</button></div>
+</div></div>
 <!-- Confirmation NON bloquante (remplace confirm() natif) : mêmes garanties d'accessibilité que
      les autres fenêtres (role=dialog, focus piégé, Échap). DERNIÈRE dans le DOM -> _topModal() la
      considère bien « au-dessus » quand elle s'ouvre par-dessus une autre fenêtre.
@@ -13787,7 +13796,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.69.0';
+const APP_VERSION='6.69.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -46396,6 +46405,11 @@ function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=_crcT[(c^u8[i]
 // entries = [{name, data:Uint8Array}] -> Uint8Array de l'archive. Noms en UTF-8 (drapeau posé),
 // horodatage DOS fixe (1980-01-01 : un export au contenu identique produit des octets identiques).
 function zipBuild(entries){
+  const L=zipParts(entries),out=new Uint8Array(L.reduce((n,b)=>n+b.length,0));let p=0;
+  for(const b of L){out.set(b,p);p+=b.length;}
+  return out;}
+/* A1554 : les morceaux de l'archive, sans recopie — un `Blob` les prend tels quels (la recopie doublait la mémoire). */
+function zipParts(entries){
   const enc=new TextEncoder(),u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
   const parts=[],cd=[];let off=0;
   for(const e of entries){const name=enc.encode(e.name),data=e.data,crc=crc32(data);
@@ -46405,9 +46419,7 @@ function zipBuild(entries){
   for(const c of cd){const h=new Uint8Array([0x50,0x4B,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c.crc),...u32(c.size),...u32(c.size),...u16(c.name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(c.off)]);
     cdp.push(h,c.name);cdLen+=h.length+c.name.length;}
   const eocd=new Uint8Array([0x50,0x4B,5,6,...u16(0),...u16(0),...u16(cd.length),...u16(cd.length),...u32(cdLen),...u32(off),...u16(0)]);
-  const out=new Uint8Array(off+cdLen+eocd.length);let p=0;
-  for(const b of parts.concat(cdp,[eocd])){out.set(b,p);p+=b.length;}
-  return out;}
+  return parts.concat(cdp,[eocd]);}
 // Uint8Array -> Promise<[{name, data:Uint8Array}]>. Lit depuis le répertoire central. BORNES
 // ANTI-« ZIP BOMB », toutes nécessaires (le .zip circule sans contrôle) : 1000 entrées max ;
 // 64 Mo par entrée, déclaré ET réel ; 256 Mo CUMULÉS ; un en-tête local consommé UNE seule fois
@@ -46462,19 +46474,102 @@ async function zipParse(u8,bud){
 // donc par la FEUILLE DE PARTAGE native (Enregistrer dans Fichiers, AirDrop, Imprimer…) ;
 // l'ancre reste le chemin des navigateurs classiques. Annulation du partage (AbortError) =
 // silencieuse ; toute autre erreur retombe sur l'ancre (mieux qu'aucune issue).
-function dlAnchor(blob,filename){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
-async function dlBlob(blob,filename){
+/* A1554 — ⚠ « AbortError » N'EST PAS TOUJOURS UNE ANNULATION : WebKit relit le fichier EN ENTIER en mémoire avant d'ouvrir
+   la feuille de partage, et rend la même erreur quand cette lecture échoue (fichier trop lourd). Avalée, elle laissait un
+   bouton qui ne fait rien. Elle se reconnaît à son message, et se dit. Rend : 'ok' (feuille refermée après un choix),
+   'lien' (téléchargement lancé), 'annule', 'echec', 'refus'. `strict` : l'appelant dit lui-même l'échec, pas de repli sur
+   l'ancre (en app installée, elle remplacerait l'application par le fichier).
+   L'adresse du fichier vit 2 min, plus 2 s : Safari demande d'abord « Voulez-vous télécharger ? ». */
+function dlAnchor(blob,filename){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),120000);}
+async function dlBlob(blob,filename,strict){
   // A643 : sur un poste partagé, le fichier reste dans les Téléchargements après l'effacement du poste.
-  if(linkShared()&&linkRules().exp==='non'){linkDeny('Exporter ou télécharger');return;}   // A654
+  if(linkShared()&&linkRules().exp==='non'){linkDeny('Exporter ou télécharger');return 'refus';}   // A654
   if(linkShared())toast('⚠ Fichier enregistré sur cet appareil : il y restera après la fin de la connexion temporaire.',8000);
   const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   if(standalone&&navigator.canShare&&navigator.share){
     try{
       const file=new File([blob],filename,{type:blob.type||'application/octet-stream'});
-      if(navigator.canShare({files:[file]})){await navigator.share({files:[file]});return;}
-    }catch(e){if(e&&e.name==='AbortError')return;}
+      if(navigator.canShare({files:[file]})){await navigator.share({files:[file]});return 'ok';}
+    }catch(e){
+      if(e&&e.name==='AbortError'){if(!/read/i.test(e.message||''))return 'annule';
+        if(!strict)toast('⚠ L’appareil n’a pas pu lire ce fichier ('+moTxt(blob.size)+') : rien n’a été enregistré.',9000,true);
+        return 'echec';}
+      if(strict)return 'echec';}
   }
-  dlAnchor(blob,filename);}
+  dlAnchor(blob,filename);return 'lien';}
+const moTxt=o=>{const m=o/1048576;return (m<1?'moins de 1':m<10?m.toFixed(1).replace('.',','):String(Math.round(m)))+'\u00a0Mo';};
+/* ═══ A1554 — UN GROS EXPORT PART EN PLUSIEURS FICHIERS ═══ Une archive unique de plusieurs centaines de Mo ne passait pas la
+   feuille de partage d'un iPhone, et l'app ne l'aurait pas relue (`MAX_IMPORT_BYTES`, `ZIP_MAX_ENTRY`). Au-delà d'EXP_MAX,
+   l'export se découpe PAR ÉLÉMENT : chaque fichier est une archive complète (ses éléments, leurs catégories, leurs
+   documents), réimportable seule ou avec les autres (A1007). Un seul est en mémoire à la fois. */
+const EXP_MAX=80*1024*1024,EXP_JSON=48*1024*1024;
+/* Le poids d'un élément dans le JSON, sans le sérialiser (des Mo d'images recopiés pour rien). Approché. PUR. */
+function expPoids(o){if(typeof o==='string')return o.length+8;if(!o||typeof o!=='object')return 8;
+  let n=8;if(Array.isArray(o))for(const x of o)n+=expPoids(x)+8;else for(const k in o)n+=k.length+16+expPoids(o[k]);return n;}
+/* Répartir `L` = [{o, k:'f'|'p', j: poids JSON, fics:[{id,n: nom dans l'archive,t: octets}]}] : le premier fichier où
+   l'élément tient, sinon un nouveau. Un document cité deux fois dans un fichier n'y est qu'une fois. Un élément plus lourd
+   que le plafond est seul dans le sien. PUR (testé). */
+function expPlan(L,max,maxJ){max=max||EXP_MAX;maxJ=maxJ||EXP_JSON;const P=[];
+  for(const x of L){const plus=p=>x.fics.reduce((n,f)=>n+(p&&p.fics.has(f.id)?0:f.t),x.j);
+    let p=P.find(q=>q.t+plus(q)<=max&&q.j+x.j<=maxJ);
+    if(!p){p={L:[],fics:new Map(),j:0,t:0};P.push(p);}
+    p.t+=plus(p);p.j+=x.j;p.L.push(x);x.fics.forEach(f=>p.fics.set(f.id,f));}
+  return P;}
+/* Fabriquer UN fichier du plan. `vu(0..1)` : l'avancement ; `vif()` faux = abandonné. Rend {blob, manque, json} ou null. */
+async function expBuild(p,env,vu,vif){
+  const out={...env,fiches:p.L.filter(x=>x.k==='f').map(x=>x.o)},pr=p.L.filter(x=>x.k==='p').map(x=>x.o);if(pr.length)out.protocols=pr;
+  const json=new TextEncoder().encode(JSON.stringify(out,null,2)),entries=[{name:'donnees.json',data:json}];
+  let manque=0,fait=p.j;
+  for(const f of p.fics.values()){if(vif&&!vif())return null;
+    let buf=null;try{buf=await attBuf(await IDB.getAtt(f.id));}catch(e){}
+    if(buf)entries.push({name:f.n,data:new Uint8Array(buf)});else manque++;
+    fait+=f.t;if(vu)vu(Math.min(1,fait/(p.t||1)));}
+  return {blob:new Blob(zipParts(entries),{type:'application/zip'}),manque,json:json.length};}
+/* LA FENÊTRE : un fichier préparé, un toucher qui l'enregistre, le suivant se prépare. Un toucher par fichier : la feuille
+   de partage exige un geste. Tout échec s'y dit, et se retente. */
+let _exp=null;
+function expOpen(P,env,nom){_exp={P,env,nom,i:0,n:P.length,m:null,manque:0,st:''};
+  document.getElementById('expTitle').textContent=P.length>1?'Exporter en '+P.length+' fichiers':'Exporter un fichier volumineux';
+  document.getElementById('expMsg').textContent=P.length>1?'Enregistrez-les l’un après l’autre. Pour tout retrouver, importez-les ensemble.':'';
+  document.getElementById('expModal').classList.add('on');return expPrep(_exp);}
+function expNom(x){return x.nom+(x.n>1?'-'+(x.i+1)+'sur'+x.n:'')+'.zip';}
+async function expPrep(x){x.st='prep';x.m=null;expPaint(x,0);
+  await new Promise(r=>setTimeout(r,30));   // la fenêtre se peint avant le travail
+  try{const m=await expBuild(x.P[x.i],x.env,v=>expPaint(x,v),()=>_exp===x);if(!m||_exp!==x)return;
+    x.m=m;x.st='pret';}
+  catch(e){x.st='ko';x.err='Ce fichier n’a pas pu être préparé : la mémoire de l’appareil ne suffit pas, ou le stockage ne répond pas.';}
+  if(_exp===x)expPaint(x,1);}
+function expPaint(x,v){if(_exp!==x)return;
+  const qui=x.n>1?'fichier '+(x.i+1)+' sur '+x.n:'fichier',b=document.getElementById('expGo'),bar=document.getElementById('expBar'),st=document.getElementById('expSt');
+  const fini=x.st==='fini',prep=x.st==='prep';
+  const av=fini?1:(x.i+(prep?v:1))/x.n;
+  bar.setAttribute('aria-valuenow',Math.round(av*100));bar.firstElementChild.style.width=Math.round(av*100)+'%';
+  const lourd=x.m&&(x.m.blob.size>MAX_IMPORT_BYTES||x.m.json>ZIP_MAX_ENTRY);
+  const t=fini?(x.n>1?'Les '+x.n+' fichiers sont exportés.':'Fichier exporté.')+(x.manque?' △ '+nb(x.manque,'document')+' pas encore sur cet appareil : sans leur fichier. Synchronisez puis exportez de nouveau pour les inclure.':'')
+    :prep?'Préparation du '+qui+'…'
+    :x.st==='envoi'?'Envoi du '+qui+'…'
+    :x.st==='ko'?'⚠ '+x.err
+    :(x.dit?x.dit+' ':'')+(x.n>1?'Fichier '+(x.i+1)+' sur '+x.n:'Fichier')+' prêt : '+nb(x.P[x.i].L.length,'élément')+', '+moTxt(x.m.blob.size)+'.'+(lourd?' △ Un seul élément dépasse ce que l’application sait réimporter ('+moTxt(MAX_IMPORT_BYTES)+') : ce fichier s’ouvre avec un outil d’archive.':'');
+  if(st.textContent!==t)st.textContent=t;
+  b.textContent=fini?'Terminé':x.st==='ko'?'Réessayer':'Enregistrer'+(x.n>1?' le fichier '+(x.i+1)+' sur '+x.n:'');
+  const off=prep||x.st==='envoi';if(b.disabled!==off){b.disabled=off;const a=document.activeElement;if(!off&&(!a||a===document.body||document.getElementById('expModal').contains(a)))b.focus({preventScroll:true});}}
+async function expGo(){const x=_exp;if(!x)return;
+  if(x.st==='fini')return expEnd();
+  if(x.st==='ko')return x.m?(x.st='pret',expGo()):expPrep(x);
+  if(x.st!=='pret')return;
+  x.st='envoi';const p=dlBlob(x.m.blob,expNom(x),true);expPaint(x,1);   // `dlBlob` d'abord : le geste ne doit rien attendre
+  const r=await p;if(_exp!==x)return;
+  x.dit='';
+  if(r==='refus')return expEnd();
+  if(r==='annule'){x.dit='Pas enregistré.';x.st='pret';expPaint(x,1);return;}
+  if(r==='echec'){x.st='ko';x.err='L’appareil n’a pas pu enregistrer ce fichier ('+moTxt(x.m.blob.size)+'). Fermez d’autres applications et réessayez, ou exportez depuis un ordinateur.';expPaint(x,1);return;}
+  x.manque+=x.m.manque;
+  if(x.i+1<x.n){x.i++;return expPrep(x);}
+  x.st='fini';x.m=null;expPaint(x,1);}
+function expEnd(){const x=_exp;_exp=null;document.getElementById('expModal').classList.remove('on');
+  if(x&&x.st!=='fini'&&x.i>0)toast('△ Export incomplet : '+x.i+' fichier'+(x.i>1?'s':'')+' sur '+x.n+'.',9000,true);}
+bindModalDismiss(document.getElementById('expModal'),expEnd);
+document.getElementById('expGo').onclick=expGo;
 // Export réutilisable : `cats` par défaut = catégories réellement utilisées par `list`
 // (pour un export d'une seule fiche) ; l'export global passe toutes les catégories.
 // `protos` (facultatif, champ `protocols` du JSON — rétrocompatible : ignoré des anciennes
@@ -46510,27 +46605,30 @@ async function exportData(list,baseName,cats,protos){
   const vidL=[];{const seen=new Set();(protos||[]).forEach(f=>(f.videos||[]).forEach(v=>{if(v&&v.id&&!seen.has(v.id)){seen.add(v.id);vidL.push(v);}}));}
   const nVid=vidL.length;
   const nDoc=attIds.length,stamp=iaJour();   // A1105 : le jour LOCAL (AAAA-MM-JJ) — `toISOString` datait de la veille tout export fait entre minuit et 1 h (2 h l'été)
-  const json=JSON.stringify(out,null,2);
-  let zipBlob=null,missing=0;
-  if((nDoc||nVid)&&supportsAttachments()){
-    const entries=[{name:'donnees.json',data:new TextEncoder().encode(json)}];
-    for(const id of attIds){
-      let buf=null;try{buf=await attBuf(await IDB.getAtt(id));}catch(err){}
-      if(buf)entries.push({name:'documents/'+id+'.pdf',data:new Uint8Array(buf)});else missing++;}
-    for(const v of vidL){let buf=null;try{buf=await attBuf(await IDB.getAtt(v.id));}catch(err){}
-      if(buf)entries.push({name:'videos/'+v.id+'.'+VID_EXT[v.mime],data:new Uint8Array(buf)});else missing++;}
-    zipBlob=new Blob([zipBuild(entries)],{type:'application/zip'});}
+  /* A1554 : le poids est connu AVANT de lire un seul fichier (fiches `attmeta`). Léger : un fichier, prêt avant la question
+     comme en A751. Lourd : rien n'est construit ici, la question le dit et la fenêtre d'export prend la suite. */
+  const joints=(nDoc||nVid)&&supportsAttachments(),{fiches:oF,protocols:oP,...env}=out;let plan=null,zipBlob=null,missing=0;
+  {let T=null;if(joints)try{T=new Map((await IDB.getAttMetas()).map(m=>[m.id,m.size||0]));}catch(e){}
+    const fic=(a,n)=>({id:a.id,n,t:Math.max(0,(T?T.get(a.id):0)||(T&&!T.has(a.id)?0:Number(a.size))||0)});
+    const el=(o,k)=>({o,k,j:expPoids(o),fics:!joints?[]:(o.docs||[]).filter(a=>a&&a.id).map(a=>fic(a,'documents/'+a.id+'.pdf'))
+      .concat(k==='p'?(o.videos||[]).filter(v=>v&&v.id).map(v=>fic(v,'videos/'+v.id+'.'+VID_EXT[v.mime])):[])});
+    plan=expPlan(oF.map(o=>el(o,'f')).concat((oP||[]).map(o=>el(o,'p'))));}
+  const poids=plan.reduce((n,p)=>n+p.t,0),gros=plan.length>1||poids>EXP_MAX;
+  if(joints&&!gros){const m=await expBuild(plan[0],env);zipBlob=m.blob;missing=m.manque;}
   let avec=true;
   if(nImg||nDoc||nVid){
     const quoi=[nImg&&(nImg+' image'+(nImg>1?'s':'')),nDoc&&(nDoc+' document'+(nDoc>1?'s':'')+' PDF'),nVid&&nb(nVid,'vidéo')].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' et $1');
     const c=await confirmDlg('Ce contenu a '+quoi+'. Les inclure dans le fichier exporté ?'
-      +(zipBlob?' Avec les documents et les vidéos, le fichier est une archive .zip, à réimporter telle quelle.':'')
+      +(gros?' Avec eux, l’export pèse environ '+moTxt(poids)+(plan.length>1?', en '+plan.length+' fichiers .zip à enregistrer l’un après l’autre.':'.')
+        :zipBlob?' Avec les documents et les vidéos, le fichier est une archive .zip, à réimporter telle quelle.':'')
       +' Sans, le fichier ne garde que le texte.',
-      {title:'Exporter',yes:'Avec les fichiers joints'+(zipBlob?' (.zip)':''),no:'Sans les fichiers joints'});
+      {title:'Exporter',yes:'Avec les fichiers joints'+(zipBlob||gros?' (.zip)':''),no:'Sans les fichiers joints'});
     if(c===null)return;   // ✕/Échap = export abandonné
     avec=(c===true);}
   if(!avec){dlBlob(new Blob([JSON.stringify(exportLeger(out),null,2)],{type:'application/json'}),baseName+'-'+stamp+'.json');return;}
-  if(!zipBlob){dlBlob(new Blob([json],{type:'application/json'}),baseName+'-'+stamp+'.json');
+  if(gros){if(linkShared()&&linkRules().exp==='non'){linkDeny('Exporter ou télécharger');return;}
+    await expOpen(plan,env,baseName+'-'+stamp);if((nDoc||nVid)&&!joints)toast('Les PDF et les vidéos ne partent pas d’ici : ils suivent votre compte.',9000);return;}
+  if(!zipBlob){dlBlob(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}),baseName+'-'+stamp+'.json');
     // Navigateur sans stockage de documents : seules leurs références voyagent, on le dit.
     if(nDoc||nVid)toast('Les PDF et les vidéos ne partent pas d’ici : ils suivent votre compte.',9000);
     return;}
@@ -55350,7 +55448,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,reviewNotes,stepNote,stepShortcut,carryParts,stepsDone,stepsSurTxt,
     autoShort,autoShortHead,tmShort,cxShort,forgetItemHtml,catRegNear,catSafeTwin,
-    crc32,zipBuild,zipParse,isPdfBytes,mdTask,bItems,bItemAdd,bItemDel,bItemMove,listOf,setList,roleItems,poolOf,stepsOf,setStepStr,newStepItem,memItemsOf,forgetAll,v4SanItem,v4MakeItem,v4ItemToStr,v4Level,V4_ROLES,latestPass,offPathSet,minimapData,passInfo,instComplete,flowPlan,stepCR,stepGuardTxt,optAbbr,ovPresList,
+    crc32,zipBuild,zipParts,expPoids,expPlan,zipParse,isPdfBytes,mdTask,bItems,bItemAdd,bItemDel,bItemMove,listOf,setList,roleItems,poolOf,stepsOf,setStepStr,newStepItem,memItemsOf,forgetAll,v4SanItem,v4MakeItem,v4ItemToStr,v4Level,V4_ROLES,latestPass,offPathSet,minimapData,passInfo,instComplete,flowPlan,stepCR,stepGuardTxt,optAbbr,ovPresList,
     svTreePlan,svValidWarn,svSources,protoSrcTexte,svCountsTxt,posoParts,SV_COL,
     posoTokens,posoName,posoScore,posoRank,posoSplit,revBlocks,revState,posBandModel,REV_SEQ,revKeysLift,
     qrTotalCw,qrGen,qrRs,qrEncode,qrSvg,qrMul,

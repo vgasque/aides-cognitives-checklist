@@ -18552,6 +18552,49 @@ await sec('Données · A1105-A1106 nom de l’export, import vers une bibliothè
     !q.conf&&q.n===2,JSON.stringify(q));
   await page.close();
 });
+await sec('Données · A1554 un gros export part en plusieurs fichiers, et tout échec se dit', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  // App installée sur iPhone : la feuille de partage, dont on choisit l'issue.
+  await page.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{get:()=>true});window.__env=[];window.__issue='ok';
+    Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
+    Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{const act=navigator.userActivation?navigator.userActivation.isActive:true;
+      if(window.__issue==='annule')throw new DOMException('Abort due to cancellation of share.','AbortError');
+      if(window.__issue==='lecture')throw new DOMException('Abort due to error while reading files.','AbortError');
+      window.__env.push({f:d.files[0],n:d.files[0].name,t:d.files[0].size,act});}});});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{for(let i=0;i<8;i++){const u=new Uint8Array(14*1024*1024);u.set(new TextEncoder().encode('%PDF-1.4 '+i));
+      await IDB.putAtt({id:'a1554_'+i,buf:u.buffer,size:u.length,type:'application/pdf',createdAt:1,dirty:0,remotePath:null});
+      const q=migrateProtocol({id:'p1554_'+i,title:'A1554 lourd '+i,body:'Texte '+i,docs:[{id:'a1554_'+i,name:'d'+i+'.pdf',size:u.length}]});await Data.putProtocol(q);protocols.push(q);}
+    window.__fin=exportAll();});
+  await page.waitForFunction(()=>document.getElementById('confirmModal').classList.contains('on'),null,{timeout:8000}).catch(()=>{});
+  const q=await page.evaluate(()=>document.getElementById('confirmMsg').textContent);
+  t('A1554 · la question dit le poids et le nombre de fichiers',/environ 11\d\u00a0Mo, en 2 fichiers/.test(q),q);
+  const etat=()=>page.evaluate(()=>({on:document.getElementById('expModal').classList.contains('on'),st:document.getElementById('expSt').textContent,b:document.getElementById('expGo').textContent,off:document.getElementById('expGo').disabled,env:window.__env.length}));
+  const pret=()=>page.waitForFunction(()=>!document.getElementById('expGo').disabled,null,{timeout:15000}).catch(()=>{});
+  await page.click('#confirmYes');await page.waitForFunction(()=>document.getElementById('expModal').classList.contains('on'),null,{timeout:3000}).catch(()=>{});
+  const e0=await etat();t('A1554 · le toucher ouvre aussitôt une fenêtre qui dit ce qui se prépare',e0.on&&/fichier 1 sur 2/i.test(e0.st),JSON.stringify(e0));
+  await pret();if(process.env.AC_VUES)await page.screenshot({path:process.env.AC_VUES+'/export-1.png'});
+  await page.evaluate(()=>{window.__issue='lecture';});await page.click('#expGo');await calme(page,400);
+  const e1=await etat();t('A1554 · l’appareil n’arrive pas à lire le fichier : c’est dit, et l’on peut réessayer',/n’a pas pu enregistrer/.test(e1.st)&&e1.b==='Réessayer'&&!e1.off,JSON.stringify(e1));
+  if(process.env.AC_VUES)await page.screenshot({path:process.env.AC_VUES+'/export-ko.png'});
+  await page.evaluate(()=>{window.__issue='annule';});await page.click('#expGo');await calme(page,400);
+  const e2=await etat();t('A1554 · feuille de partage refermée : « Pas enregistré », le même fichier reste prêt',/^Pas enregistré\. Fichier 1 sur 2/.test(e2.st)&&!e2.off&&e2.env===0,JSON.stringify(e2));
+  await page.evaluate(()=>{window.__issue='ok';});await page.click('#expGo');await page.waitForFunction(()=>/2 sur 2 prêt/.test(document.getElementById('expSt').textContent),null,{timeout:15000}).catch(()=>{});
+  await page.click('#expGo');await calme(page,400);const e3=await etat();
+  const env=await page.evaluate(()=>window.__env.map(x=>[x.n.replace(/-\d{4}-\d\d-\d\d-/,'-J-'),x.t<=MAX_IMPORT_BYTES,x.act]));
+  t('A1554 · deux fichiers, nommés 1sur2 et 2sur2, sous la borne d’import, chacun sur un vrai toucher',JSON.stringify(env)==='[["aides-cognitives-J-1sur2.zip",true,true],["aides-cognitives-J-2sur2.zip",true,true]]'&&/Les 2 fichiers sont exportés/.test(e3.st),JSON.stringify({env,e3}));
+  await page.click('#expGo');
+  // Tout revient : l'appareil vidé, les deux fichiers importés ensemble.
+  const n0=await page.evaluate(async()=>{const n=[fiches.length,protocols.length];for(let i=0;i<8;i++)await IDB.delAtt('a1554_'+i);fiches=[];protocols=[];readImportFiles(window.__env.map(x=>x.f));return n;});
+  await page.waitForFunction(()=>document.getElementById('impModal').classList.contains('on'),null,{timeout:15000}).catch(()=>{});
+  await page.click('#impGo');await page.waitForFunction(n=>fiches.length+protocols.length>=n,n0[0]+n0[1],{timeout:15000}).catch(()=>{});await calme(page,600);
+  const r=await page.evaluate(async()=>({n:[fiches.length,protocols.length],d:(await IDB.getAttIds()).filter(x=>/^a1554_/.test(x)).length}));
+  t('A1554 · les fichiers importés ensemble rendent toutes les aides, tous les protocoles et leurs documents',JSON.stringify(r.n)===JSON.stringify(n0)&&r.d===8,JSON.stringify({n0,r}));
+  // Hors de la fenêtre, un petit export : la même panne se dit aussi.
+  const m=await page.evaluate(async()=>{window.__issue='lecture';let x='';const o=toast;toast=(a)=>{x=a;};const r=await dlBlob(new Blob(['x']),'x.zip');toast=o;return {x,r};});
+  t('A1554 · un fichier seul que l’appareil n’arrive pas à lire le dit, au lieu de se taire',m.r==='echec'&&/rien n’a été enregistré/.test(m.x),JSON.stringify(m));
+  await page.close();
+});
 await sec('Veille · A1131 un seul état vide, qui porte la raison', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   await page.route(/^https?:\/\/(?!localhost)/,r=>r.abort());

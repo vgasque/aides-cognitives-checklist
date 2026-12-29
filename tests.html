@@ -3051,6 +3051,19 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   // Un .zip est le format de PARTAGE d'une bibliothèque : il arrive par mail ou clé USB, sans
   // aucun contrôle. Ces fonctions n'étaient pas couvertes alors qu'elles lisent des octets
   // étrangers — et les bornes qu'annonçait leur commentaire n'existaient qu'à moitié.
+  group('A1554 : un gros export se découpe par élément');
+  {const el=(id,j,...f)=>({o:{id},k:'p',j,fics:f.map(([i,t])=>({id:i,n:i,t}))}),ids=P=>P.map(p=>p.L.map(x=>x.o.id).join('')).join('|');
+   eq('tout tient : un seul fichier', ids(A.expPlan([el('a',10,['x',20]),el('b',10)],100,50)), 'ab');
+   const P=A.expPlan([el('a',10,['x',60]),el('b',10,['y',60]),el('c',10)],100,50);
+   eq('le premier fichier où l’élément tient', ids(P), 'ac|b');
+   eq('le poids compte le texte et les fichiers', P.map(p=>p.t).join(), '80,70');
+   eq('un document cité deux fois n’est compté qu’une fois', ids(A.expPlan([el('a',10,['x',60]),el('b',10,['x',60])],100,50)), 'ab');
+   eq('le texte a sa propre borne', ids(A.expPlan([el('a',40),el('b',40)],100,50)), 'a|b');
+   eq('un élément plus lourd que le plafond part seul', ids(A.expPlan([el('a',10),el('b',10,['x',500]),el('c',10)],100,50)), 'ac|b');
+   const o={t:'é'.repeat(1000),images:[{data:'x'.repeat(50000)}],n:1,z:null},l=JSON.stringify(o,null,2).length;
+   ok('expPoids : proche du JSON réel, jamais en dessous', A.expPoids(o)>=l&&A.expPoids(o)<l*1.1, A.expPoids(o)+' / '+l);
+   const E=[{name:'a',data:new Uint8Array([1,2])}],B=new Uint8Array(await new Blob(A.zipParts(E)).arrayBuffer());
+   eq('zipParts : les mêmes octets que zipBuild', Array.from(B).join(), Array.from(A.zipBuild(E)).join());}
   group('zipBuild / zipParse — aller-retour et bornes anti-« zip bomb »');
   {const enc=new TextEncoder(),dec=new TextDecoder();
    const files=[{name:'donnees.json',data:enc.encode('{"version":3}')},
