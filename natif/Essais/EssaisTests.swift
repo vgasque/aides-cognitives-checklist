@@ -1252,6 +1252,46 @@ final class EssaisTests: XCTestCase {
     }
 
     /// Une copie de l'anaphylaxie : critères en groupes, minuteur, annuler, versions. L'original n'est pas touché.
+    /// « Essayer » depuis l'éditeur : une session d'essai entière (Conduite comprise) ne laisse rien — ni session, ni
+    /// historique, ni métronome — et le brouillon n'a pas bougé.
+    func testEssayerNeLaisseRien() throws {
+        func temoin() -> String { (app.descendants(matching: .any)["temoinSession"].firstMatch.value as? String) ?? "" }
+        try ouvrirHorsSession(Aide.acr)
+        try toucher("Plus d'actions")
+        try entree("Dupliquer")
+        try constater("la copie s'ouvre dans l'éditeur") { self.present("Minuteurs et compteurs") }
+        let avant = tousLesChamps()
+        try toucher("Essayer", exact: true)
+        try constater("l'essai s'ouvre") { self.present("Essai · rien n’est enregistré") }
+        try toucher("Démarrer", exact: true)
+        autoriser(attente: 1)
+        try cocherPremierBloc()
+        try ouvrirConduite()
+        try fermerConduite()
+        try toucher("Plus", exact: true)
+        try entree("Terminer la session")
+        try terminerSiDemande()
+        // Le compte rendu, puis l'essai : chaque « Fermer » jusqu'à l'éditeur.
+        for _ in 0..<3 where !present("Minuteurs et compteurs") {
+            if let f = app.buttons.matching(egal("Fermer")).allElementsBoundByIndex.last(where: \.isHittable) { f.tap() }
+            Thread.sleep(forTimeInterval: 1)
+        }
+        try constater("retour à l'éditeur") { self.present("Minuteurs et compteurs") }
+        try constater("le brouillon est intact") { self.tousLesChamps() == avant }
+        try toucher("Plus d’actions")
+        try entree("Supprimer…")
+        try toucher("Supprimer", exact: true)
+        try constater("plus de session, métronome arrêté") { temoin() == "métronome arrêté · sessions 0" }
+        try constater("aucune session dans l'accueil") {
+            !self.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Session en cours, ' OR label BEGINSWITH 'Alarme — '")).firstMatch.exists
+        }
+        try aller("Accueil")
+        if present("Sessions") {
+            try toucher("Sessions")
+            try constater("l'historique n'a pas l'essai") { !self.present("(copie)") }
+        }
+    }
+
     func testModifierUneCopie() throws {
         try ouvrirHorsSession(Aide.ana)
         try toucher("Plus d'actions")
