@@ -1579,6 +1579,26 @@ final class EssaisTests: XCTestCase {
 
     // MARK: - Suivi
 
+    /// A1545 : une tâche commencée survit à l'app fermée ; rouverte, elle le dit ; « Repartir de zéro » la vide.
+    func testUneTacheCommenceeEstGardee() throws {
+        let texte = "Tâche gardée"
+        try lancer()
+        try toucher(Aide.ana)
+        try constater("l'aide s'ouvre") { self.aideOuverte }
+        try toucher("Plus d'actions")
+        try entree("Ajouter une tâche…")
+        try ecrire("Ce qu’il faut faire", texte)
+        try lancer(garde: true)   // l'app quittée en pleine frappe
+        try toucher(Aide.ana)
+        try constater("l'aide s'ouvre") { self.aideOuverte }
+        try toucher("Plus d'actions")
+        try entree("Ajouter une tâche…")
+        try constater("la tâche commencée revient et le dit") { self.present("Tâche commencée à") && self.tousLesChamps().contains(texte) }
+        try toucher("Repartir de zéro")
+        try constater("repartie de zéro") { !self.tousLesChamps().contains(texte) && !self.present("Tâche commencée à") }
+        try toucher("Annuler", exact: true)
+    }
+
     /// Une tâche naît d'une aide, se retrouve dans « Suivi », se modifie, se coche, se rouvre, se supprime.
     func testSuivi() throws {
         let texte = "Essai tâche \(Int(Date.now.timeIntervalSince1970) % 100_000)", suite = " relue"   // un nom par passage

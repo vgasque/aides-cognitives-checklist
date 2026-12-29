@@ -615,6 +615,7 @@ public final class Bibliotheque {
             enregistrerPreferences()
         }
         if let j = lire("suivi.json") { suivi = Suivi.lire(j) }
+        if let j = lire("ebauches.json") { ebauches = Self.ebauchesLues(j) }
         if let j = lire("notes.json") { notes = NotePerso.lire(j) }
         if let j = lire("synchro.json") { envoi = EtatEnvoi.lu(j) }
         if let j = lire("brouillons.json") { brouillons = EtatBrouillons.lu(j) }
@@ -658,6 +659,53 @@ public final class Bibliotheque {
     private func enregistrerNotes() { ecrire(NotePerso.json(notes), "notes.json") }
 
     private func enregistrerSuivi() { ecrire(.array(suivi.map(\.json)), "suivi.json") }
+
+    // MARK: - Textes commencés (A1545)
+
+    /// Une tâche ou une note commencée (`ac-eb`) : gardée à chaque frappe, sur l'appareil seulement, jusqu'à « Ajouter » ou
+    /// « Annuler » — le seul geste qui jette. La clé dit l'endroit : `s:<id>` pour un élément modifié, `s:<ent>.task` pour
+    /// une tâche neuve.
+    public struct Ebauche: Sendable, Equatable {
+        public var tache: ElementSuivi
+        public var a: Double      // ms, la dernière frappe
+        public var debut: Double  // ms, la première
+    }
+    public private(set) var ebauches: [String: Ebauche] = [:]
+    public static let ebauchesMax = 20
+
+    public func ebauche(_ cle: String) -> Ebauche? { ebauches[cle] }
+
+    public func garderEbauche(_ cle: String, _ t: ElementSuivi, maintenant: Double = Date.now.timeIntervalSince1970 * 1000) {
+        guard !cle.isEmpty, cle.count <= 200 else { return }
+        ebauches[cle] = Ebauche(tache: t, a: maintenant, debut: ebauches[cle]?.debut ?? maintenant)
+        if ebauches.count > Self.ebauchesMax {
+            for k in ebauches.sorted(by: { $0.value.a > $1.value.a }).dropFirst(Self.ebauchesMax).map(\.key) { ebauches[k] = nil }
+        }
+        enregistrerEbauches()
+    }
+
+    public func oterEbauche(_ cle: String) {
+        guard ebauches[cle] != nil else { return }
+        ebauches[cle] = nil; enregistrerEbauches()
+    }
+
+    private func enregistrerEbauches() {
+        ecrire(.array(ebauches.map { k, e in ["cle": .string(k), "at": .number(e.a), "t0": .number(e.debut), "t": e.tache.json] }), "ebauches.json")
+    }
+
+    /// `ebSan` : jeu fermé, bornes ; une entrée illisible est ignorée.
+    static func ebauchesLues(_ j: JSON) -> [String: Ebauche] {
+        var out: [String: Ebauche] = [:]
+        for x in (j.tableau ?? []) {
+            guard let k = x["cle"].chaine, k.count <= 200, let t = ElementSuivi(json: x["t"]), let a = x["at"].nombre, a.isFinite, a > 0 else { continue }
+            let d = x["t0"].nombre.flatMap { $0.isFinite && $0 > 0 ? $0 : nil } ?? a
+            out[k] = Ebauche(tache: t, a: a, debut: d)
+        }
+        if out.count > ebauchesMax {
+            for k in out.sorted(by: { $0.value.a > $1.value.a }).dropFirst(ebauchesMax).map(\.key) { out[k] = nil }
+        }
+        return out
+    }
 
     func enregistrerHistorique() {
         guard let d = try? JSONEncoder().encode(historique) else { return }

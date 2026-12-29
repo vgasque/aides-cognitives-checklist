@@ -193,10 +193,33 @@ struct FeuilleTache: View {
     let neuve: Bool
     @State private var avecEcheance = false
     @State private var echeance = Date.now
+    /// A1545 : la tâche telle qu'à l'ouverture (neuve, ou enregistrée), et l'heure d'une tâche commencée reprise.
+    @State private var base: ElementSuivi?
+    @State private var reprise: Double?
+
+    /// L'endroit de la tâche commencée : l'élément modifié, ou la tâche neuve de son aide.
+    private var cle: String { neuve ? "s:\(tache.ent).task" : "s:" + tache.id }
+
+    private var brouillon: ElementSuivi {
+        var t = tache; t.echeance = avecEcheance ? Suivi.aujourdhui(echeance) : ""; return t
+    }
 
     var body: some View {
         NavigationStack {
             Form {
+                if let reprise, let base {
+                    Section {
+                        HStack {
+                            Text("Tâche commencée à " + Date(timeIntervalSince1970: reprise / 1000).formatted(date: .omitted, time: .shortened))
+                                .foregroundStyle(Color.Contrat.ink2)
+                            Spacer()
+                            Button(neuve ? "Repartir de zéro" : "Revenir au texte enregistré") {
+                                bibliotheque.oterEbauche(cle); self.reprise = nil; tache = base; poserEcheance(base.echeance)
+                            }
+                        }
+                        .font(.ui(Mesure.tMeta, .medium))
+                    }
+                }
                 Section {
                     Picker("Type", selection: $tache.type) {
                         ForEach(ElementSuivi.TypeTache.allCases, id: \.self) { Text($0.mot).tag($0) }
@@ -230,7 +253,8 @@ struct FeuilleTache: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Annuler") { fermer() } }
+                // « Annuler » est le seul geste qui jette (A1545) ; tirer la feuille vers le bas garde la tâche commencée.
+                ToolbarItem(placement: .cancellationAction) { Button("Annuler") { bibliotheque.oterEbauche(cle); fermer() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(neuve ? "Ajouter" : "Enregistrer") {
                         var t = tache
@@ -238,19 +262,29 @@ struct FeuilleTache: View {
                         t.refTexte = String(t.refTexte.prefix(200))
                         t.echeance = avecEcheance ? Suivi.aujourdhui(echeance) : ""
                         if neuve { bibliotheque.ajouterTache(t) } else { bibliotheque.modifierTache(t) }
+                        bibliotheque.oterEbauche(cle)
                         fermer()
                     }
                     .disabled(tache.type == .autre && tache.corps.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
             .onAppear {
-                if !tache.echeance.isEmpty {
-                    avecEcheance = true
-                    let p = tache.echeance.split(separator: "-").compactMap { Int($0) }
-                    if p.count == 3, let d = Calendar.current.date(from: DateComponents(year: p[0], month: p[1], day: p[2])) { echeance = d }
-                }
+                guard base == nil else { return }
+                base = tache
+                if let e = bibliotheque.ebauche(cle) { tache = e.tache; reprise = e.debut }
+                poserEcheance(tache.echeance)
+            }
+            .onChange(of: brouillon) { _, b in
+                guard let base, b != base || reprise != nil else { return }
+                if b == base { bibliotheque.oterEbauche(cle) } else { bibliotheque.garderEbauche(cle, b) }
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private func poserEcheance(_ s: String) {
+        avecEcheance = !s.isEmpty
+        let p = s.split(separator: "-").compactMap { Int($0) }
+        if p.count == 3, let d = Calendar.current.date(from: DateComponents(year: p[0], month: p[1], day: p[2])) { echeance = d }
     }
 }

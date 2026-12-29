@@ -28,3 +28,16 @@
 - Les PDF joints à une aide sans titre restent sur le disque tant que le brouillon existe ; l'app native n'a pas
   encore de ménage des fichiers non cités, donc rien ne les efface par erreur.
 - L'essai de l'interface (`testQuitterUneAideSansTitre`, étendu) ne tourne que sur un Mac : non joué à l'écriture.
+
+## A2029 — Une tâche commencée est gardée (A1545, dans l'app native)
+
+La feuille d'une tâche garde ce qu'on écrit à chaque changement (`Bibliotheque.garderEbauche`, `ebauches.json`, sur
+l'appareil seulement, vingt au plus, relues par un jeu fermé comme `ebSan`). La clé dit l'endroit, comme `ebCle` :
+l'élément modifié, ou la tâche neuve de son aide. Rouverte, la feuille dit « Tâche commencée à 6 h 31 » et
+« Repartir de zéro » (neuve) ou « Revenir au texte enregistré » (modifiée). **« Annuler » est le seul geste qui jette** ;
+tirer la feuille vers le bas, ou l'app quittée, garde. « Ajouter » ou « Enregistrer » la retire.
+
+**Pas encore** : la note de suivi (l'app native n'a pas encore d'éditeur de note de suivi), la réponse commencée dans un
+fil de PDF (`_ntEb`), et la ligne des textes commencés dans « Reprendre » (A1546).
+
+**Essais** : `EbauchesTests` (trois), `testUneTacheCommenceeEstGardee` (l'app relancée en pleine frappe).
