@@ -383,10 +383,13 @@ struct BoutonCreer: View {
             Label("Créer", systemImage: "plus")
                 .labelStyle(tailleTexte.isAccessibilitySize ? AnyLabelStyle(.iconOnly) : AnyLabelStyle(.titleAndIcon))
                 .lineLimit(1)
-                .font(.ui(Mesure.tBody, .bold))
-                .foregroundStyle(Color.Contrat.onPrimary)
-                .padding(.horizontal, 14).frame(minHeight: 40)
-                .background(Color.Contrat.act, in: .capsule)
+                // P2-13 : comme la PWA, une pilule blanche bordée de 40 pt en 15/600 (`.pg-top .btn`), pas un bouton plein.
+                .font(.ui(Mesure.tItem, .semibold))
+                .foregroundStyle(Color.Contrat.ink)
+                .padding(.horizontal, 14).frame(minHeight: Mesure.btnHS)
+                .background(Color.Contrat.work, in: .capsule)
+                .overlay(Capsule().strokeBorder(Color.Contrat.btnBd, lineWidth: 1))
+                .contentShape(.capsule)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Créer une aide")
@@ -412,6 +415,7 @@ struct FeuilleRelecture: View {
         let R = Relecture.remarques(ed.brouillon)
         NavigationStack {
             List {
+                Group {
                 Section {
                     ForEach(Array(R.enumerated()), id: \.offset) { _, r in
                         Button { aller(r.ancre) } label: {
@@ -426,6 +430,9 @@ struct FeuilleRelecture: View {
                     }
                 } footer: { Text("Aucune de ces remarques n’empêche d’enregistrer — vous gardez le contrôle.") }
             }
+                .rangeePWA()
+            }
+            .listePWA()
             .navigationTitle(R.count > 1 ? "\(R.count) remarques" : "1 remarque")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
         }

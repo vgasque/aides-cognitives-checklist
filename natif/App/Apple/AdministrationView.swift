@@ -15,15 +15,20 @@ struct AdministrationView: View {
 
     var body: some View {
         List {
+            Group {
             if let a = adm, a.charge {
                 contenu(a)
             } else {
                 HStack(spacing: 10) { ProgressView(); Text("Chargement…") }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.Contrat.amb)
+            .rangeePWA()
+        }
+        .listePWA()
         .navigationTitle("Administration")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
         .toolbar { Button("Actualiser", systemImage: "arrow.clockwise") { Task { await adm?.charger() } } }
         .refreshable { await adm?.charger() }
         .task {
@@ -76,8 +81,8 @@ struct AdministrationView: View {
                     Text("Demande de compte").font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
                     Text(c.email).font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
                     HStack {
-                        Button("Refuser") { aRefuser = c }.buttonStyle(.bordered)
-                        Button("Approuver") { agir { await $0.poserStatut(c, "approved") } }.buttonStyle(.borderedProminent)
+                        Button("Refuser") { aRefuser = c }.buttonStyle(.pwaContour).controlSize(.small)
+                        Button("Approuver") { agir { await $0.poserStatut(c, "approved") } }.buttonStyle(.pwaPlein).controlSize(.small)
                     }
                 }
             }
@@ -88,8 +93,8 @@ struct AdministrationView: View {
                     Text(["par " + d.email, "\(d.invites) invité\(d.invites > 1 ? "s" : "")", BibliothequePartagee.Role(rawValue: d.role)?.mot ?? "Éditeur"].joined(separator: " · "))
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                     HStack {
-                        Button("Refuser") { agir { await $0.decider(d, creer: false) } }.buttonStyle(.bordered)
-                        Button("Créer") { agir { await $0.decider(d, creer: true) } }.buttonStyle(.borderedProminent)
+                        Button("Refuser") { agir { await $0.decider(d, creer: false) } }.buttonStyle(.pwaContour).controlSize(.small)
+                        Button("Créer") { agir { await $0.decider(d, creer: true) } }.buttonStyle(.pwaPlein).controlSize(.small)
                     }
                 }
             }
@@ -147,6 +152,7 @@ private struct ComptesAdminView: View {
     var body: some View {
         let tous = (adm.comptes ?? []).filter { q.isEmpty || $0.email.localizedCaseInsensitiveContains(q) }
         List {
+            Group {
             ForEach([CompteAdmin.Categorie.aExaminer, .approuve, .administrateur, .refuse], id: \.self) { k in
                 let l = tous.filter { $0.categorie(validationExigee: adm.validationExigee) == k }
                 if !l.isEmpty {
@@ -156,10 +162,14 @@ private struct ComptesAdminView: View {
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.Contrat.amb)
+            .rangeePWA()
+        }
+        .listePWA()
         .searchable(text: $q, prompt: "Rechercher un e-mail")
         .navigationTitle("Comptes")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
     }
 
     static func titre(_ k: CompteAdmin.Categorie) -> String {
@@ -198,7 +208,8 @@ private struct BibliothequesAdminView: View {
     let libs: [BibliothequeAdmin]
 
     var body: some View {
-        List(libs) { l in
+        List(libs) {
+            Group { l in
             VStack(alignment: .leading, spacing: 2) {
                 Text(l.nom.isEmpty ? "Bibliothèque partagée" : l.nom).font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
                 Text(["\(l.membres) membre\(l.membres > 1 ? "s" : "")", l.admins == 0 ? "△ sans administrateur" : "",
@@ -210,10 +221,14 @@ private struct BibliothequesAdminView: View {
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.Contrat.amb)
+            .rangeePWA()
+        }
+        .listePWA()
         .overlay { if libs.isEmpty { ContentUnavailableView("Aucune bibliothèque partagée", systemImage: "books.vertical") } }
         .navigationTitle("Bibliothèques")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
     }
 }
 
@@ -226,6 +241,7 @@ private struct CreationAdminView: View {
 
     var body: some View {
         List {
+            Group {
             if adm.modeCreation == nil {
                 Text("Ce réglage n’est pas disponible : le serveur est d’une version antérieure, ou il ne répond pas.")
                     .foregroundStyle(Color.Contrat.ink2)
@@ -251,9 +267,13 @@ private struct CreationAdminView: View {
                 Text("« Personnes autorisées » : le droit se donne compte par compte, dans Comptes (maintenir la rangée).")
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.Contrat.amb)
+            .rangeePWA()
+        }
+        .listePWA()
         .navigationTitle("Création de bibliothèques")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
         .issueAdmin($issue)
         .alert("Passer à « \(demande?.nom ?? "") » ?", isPresented: Binding(get: { demande != nil }, set: { if !$0 { demande = nil } }), presenting: demande) { m in
             Button("Confirmer") { adm.faire({ await $0.poserModeCreation(m) }) { issue = $0 } }
@@ -278,6 +298,7 @@ private struct QuotasAdminView: View {
 
     var body: some View {
         List {
+            Group {
             if let q = adm.quotas {
                 Section {
                     ForEach(Quotas.Cle.allCases, id: \.self) { k in rangee(k, q) }
@@ -309,9 +330,13 @@ private struct QuotasAdminView: View {
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.Contrat.amb)
+            .rangeePWA()
+        }
+        .listePWA()
         .navigationTitle("Quotas et corbeille")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
         .issueAdmin($issue)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
@@ -405,6 +430,7 @@ private struct OrphelinsAdminView: View {
         let mur = L.filter { $0.mur() }
         let o = { (n: Int) in ByteCountFormatter.string(fromByteCount: Int64(n), countStyle: .file) }
         List {
+            Group {
             Section {
                 Text("Un fichier est « sans élément » quand plus aucune aide ni aucun protocole ne le cite, ni dans ses pièces ni dans son texte. Le supprimer libère de la place ; rien d’autre ne change. Un fichier de moins de 7 jours ne se supprime pas encore : un appareil peut être en train d’envoyer l’élément qui le cite.")
                     .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
@@ -434,9 +460,13 @@ private struct OrphelinsAdminView: View {
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.Contrat.amb)
+            .rangeePWA()
+        }
+        .listePWA()
         .navigationTitle("Fichiers sans élément")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
         .issueAdmin($issue)
         .toolbar {
             if !mur.isEmpty {

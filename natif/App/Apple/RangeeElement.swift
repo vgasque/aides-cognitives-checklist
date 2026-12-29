@@ -281,7 +281,7 @@ struct RangeeListe: View {
             .padding(.vertical, resume.isEmpty ? 0 : 8)
             Spacer(minLength: 8)
             if !valeur.isEmpty {
-                Text(valeur).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2).lineLimit(1)
+                Text(valeur).font(.ui(Mesure.tBody, .semibold, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2).lineLimit(1)
             }
             Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.Contrat.rowChevC)
                 .accessibilityHidden(true)

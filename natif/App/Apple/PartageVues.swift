@@ -125,6 +125,7 @@ struct PartageFeuille: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Section { Text(aide.titre).font(.ui(Mesure.tItem, .bold)) }
                 if !compte.connecte {
                     Section {
@@ -154,6 +155,9 @@ struct PartageFeuille: View {
                 }
                 if let erreur { Section { Text(erreur).foregroundStyle(Color.Contrat.warn) } }
             }
+                .rangeePWA()
+            }
+            .listePWA()
             .navigationTitle("Partager cette session")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -266,6 +270,7 @@ struct RejoindreFeuille: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Section {
                     Text("Vous allez suivre **en direct** la session ouverte par le soignant qui vous a montré ce code. **Rien n’est gardé sur cet appareil**, et l’accès s’arrête avec la session.")
                 }
@@ -304,6 +309,9 @@ struct RejoindreFeuille: View {
                     .font(.ui(Mesure.tBody, .medium))
                 }
             }
+                .rangeePWA()
+            }
+            .listePWA()
             .navigationTitle("Rejoindre une session")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -348,7 +356,7 @@ struct SessionInviteeView: View {
                             Text(partage.relais.statut == "revoked" ? "L’hôte vous a retiré l’accès." : "Le partage est terminé.")
                                 .font(.ui(Mesure.tItem, .bold))
                             Button("Fermer", systemImage: "xmark") { Task { await partage.quitter() } }
-                                .buttonStyle(.borderedProminent)
+                                .buttonStyle(.pwaPlein)
                         }
                         .padding(16)
                         .carte()

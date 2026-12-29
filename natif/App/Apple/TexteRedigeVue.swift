@@ -682,10 +682,11 @@ struct VisionneusePDF: View {
             Button("Souligner") { marquer("ul", annot) }
             Button("Barrer") { marquer("st", annot) }
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.pwaContour).controlSize(.small)
         .padding(8)
         .frame(maxWidth: .infinity)
-        .background(.bar)
+        .background(Color.Contrat.work)
+        .overlay(alignment: .top) { Rectangle().fill(Color.Contrat.line).frame(height: 1) }
         .disabled(enSession)
     }
     private func marquer(_ t: String, _ annot: AnnotateurPDF) {

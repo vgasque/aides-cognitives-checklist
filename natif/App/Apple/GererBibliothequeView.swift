@@ -42,6 +42,7 @@ struct GererBibliothequeView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Section {
                     TextField("Nom de la bibliothèque", text: $champNom, prompt: Text("ex. Équipe déchocage"))
                         .focused($nomFocalise)
@@ -63,6 +64,8 @@ struct GererBibliothequeView: View {
                 }
                 quitterSection
                 if estAdmin { zoneSensible }
+            }
+                .rangeePWA()
             }
             .formStyle(.grouped)
             .scrollContentBackground(.hidden)

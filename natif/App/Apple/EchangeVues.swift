@@ -142,6 +142,7 @@ struct AtelierImport: View {
     var body: some View {
         NavigationStack {
             List {
+                Group {
                 Section {
                     ForEach(rangees) { r in ligne(r) }
                 } header: {
@@ -168,6 +169,9 @@ struct AtelierImport: View {
                     }
                 }
             }
+                .rangeePWA()
+            }
+            .listePWA()
             .navigationTitle("Importer")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)

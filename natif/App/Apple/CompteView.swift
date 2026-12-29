@@ -63,12 +63,17 @@ struct CompteView: View {
 
     var body: some View {
         Form {
+            Group {
             if let s = compte.session { connecte(s) } else { connexion }
         }
+            .rangeePWA()
+        }
         .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
-        .background(Color.Contrat.amb)
+        .listePWA()
         .navigationTitle("Compte")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
         .alert("Supprimer votre compte ?", isPresented: $supprimer) {
             Button("Supprimer le compte", role: .destructive) {
                 Task {

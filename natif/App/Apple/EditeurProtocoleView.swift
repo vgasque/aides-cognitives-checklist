@@ -649,7 +649,7 @@ struct FeuilleTableau: View {
                         GridRow {
                             ForEach(0..<colonnes, id: \.self) { c in
                                 TextField("En-tête \(c + 1)", text: Binding(get: { c < t.tete.count ? t.tete[c] : "" }, set: { if c < t.tete.count { t.tete[c] = $0 } }), axis: .vertical)
-                                    .font(.ui(Mesure.tBody, .bold)).frame(width: 150).textFieldStyle(.roundedBorder)
+                                    .font(.ui(Mesure.tBody, .bold)).frame(width: 150).champPWA()
                             }
                         }
                     }
@@ -658,7 +658,7 @@ struct FeuilleTableau: View {
                             ForEach(0..<colonnes, id: \.self) { c in
                                 TextField("", text: Binding(get: { r < t.rangees.count && c < t.rangees[r].count ? t.rangees[r][c] : "" },
                                                             set: { if r < t.rangees.count && c < t.rangees[r].count { t.rangees[r][c] = $0 } }), axis: .vertical)
-                                    .font(.ui(Mesure.tBody, c == 0 && t.colonneTete ? .bold : .regular)).frame(width: 150).textFieldStyle(.roundedBorder)
+                                    .font(.ui(Mesure.tBody, c == 0 && t.colonneTete ? .bold : .regular)).frame(width: 150).champPWA()
                                     .accessibilityLabel("Case \(r + 1), \(c + 1)")
                             }
                         }
@@ -698,7 +698,7 @@ struct FeuilleTableau: View {
                             .accessibilityLabel("Plus d’outils du tableau")
                         }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.pwaContour).controlSize(.small)
                 }
                 .font(.ui(Mesure.tBody, .semibold))
                 .padding()
@@ -758,6 +758,7 @@ struct FeuilleDocumentsProtocole: View {
     var body: some View {
         NavigationStack {
             List {
+                Group {
                 if ed.brouillon.commun.documents.isEmpty {
                     Text("Aucun document joint. « Insérer › Lien vers un document › Joindre un PDF… » en ajoute un.")
                         .foregroundStyle(Color.Contrat.ink2)
@@ -775,6 +776,9 @@ struct FeuilleDocumentsProtocole: View {
                     }
                 }
             }
+                .rangeePWA()
+            }
+            .listePWA()
             .navigationTitle("Documents joints")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -804,6 +808,7 @@ struct FeuilleGrille: View {
         let essai = EditionMarkdown.grille(passage, colonnes: 2)
         NavigationStack {
             Form {
+                Group {
                 if let essai {
                     Section {
                         Picker("Colonnes", selection: $colonnes) { ForEach(2...4, id: \.self) { Text("\($0) colonnes").tag($0) } }
@@ -814,6 +819,9 @@ struct FeuilleGrille: View {
                         .foregroundStyle(Color.Contrat.ink2)
                 }
             }
+                .rangeePWA()
+            }
+            .listePWA()
             .navigationTitle("Mettre en grille")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -850,6 +858,7 @@ struct FeuilleRelectureProtocole: View {
         let nDose = P.filter { $0.genre == "dose" && $0.correctif != nil }.count, nTitre = P.filter { $0.genre == "titre" }.count
         NavigationStack {
             List {
+                Group {
                 if nTitre > 1 || nDose > 1 {
                     Section {
                         if nTitre > 1 { Button("Tout convertir en titres (\(nTitre))") { tout("titre") } }
@@ -864,7 +873,7 @@ struct FeuilleRelectureProtocole: View {
                             Text("Ligne \(p.ln + 1)").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink3)
                             if let fx = p.correctif {
                                 Button(p.genre == "titre" ? "En faire un titre" : "Corriger") { corriger(p, fx) }
-                                    .buttonStyle(.bordered).font(.ui(Mesure.tBody, .semibold))
+                                    .buttonStyle(.pwaContour).controlSize(.small)
                                     .accessibilityHint("Écrit « \(fx) »")
                             }
                         }
@@ -872,6 +881,9 @@ struct FeuilleRelectureProtocole: View {
                     }
                 } footer: { Text("Jamais le contenu clinique : aucune valeur n’est jugée ni calculée.") }
             }
+                .rangeePWA()
+            }
+            .listePWA()
             .overlay { if P.isEmpty { ContentUnavailableView("Rien à signaler", systemImage: "checkmark.circle") } }
             .navigationTitle(P.count > 1 ? "\(P.count) remarques" : "Relecture")
             #if os(iOS)

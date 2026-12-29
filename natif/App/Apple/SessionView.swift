@@ -624,9 +624,18 @@ struct Quai: View {
         // Deux lignes à une COUPURE ÉCRITE, l'espace qui équilibre le mieux les deux lignes : jamais au milieu d'un mot.
         let t = Text(deux ? Self.deuxLignes(mot) : mot).font(.ui(corps, .heavy, relativeTo: .caption))
             .foregroundStyle(encre).multilineTextAlignment(.center).fixedSize()
-        return Group { if h { HStack(spacing: 8) { icon; t } } else { VStack(spacing: 1) { icon; t } } }
+        // Une touche qui s'étire n'a pas de minimum écrit : son minimum est la largeur de son mot, qui ne déborde donc
+        // jamais de son fond (des parts égales de 128 sous « Bronchospasme » à 138, iPad debout). Les autres ont une
+        // largeur ferme, celle de leur mot.
+        let pile = Group { if h { HStack(spacing: 8) { icon; t } } else { VStack(spacing: 1) { icon; t } } }
             .padding(.horizontal, marge)
-            .frame(minWidth: 44, maxWidth: h || large ? .infinity : nil, minHeight: h ? 48 : 50)
+        return Group {
+            if h || large {
+                pile.frame(maxWidth: .infinity, minHeight: h ? 48 : 50)
+            } else {
+                pile.frame(minWidth: 44, minHeight: 50).fixedSize(horizontal: true, vertical: false)
+            }
+        }
             .background(fond, in: .capsule)
             .contentShape(.capsule)
             .accessibilityShowsLargeContentViewer { Label(mot, systemImage: symbole) }

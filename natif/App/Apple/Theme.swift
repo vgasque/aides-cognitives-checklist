@@ -139,6 +139,20 @@ struct BoutonPWA: ButtonStyle {
     }
 }
 
+extension View {
+    /// Un champ de la PWA (`--field-bg`, `--field-bd`, `--field-r`) à la place du `.roundedBorder` d'iOS (P2-11).
+    func champPWA() -> some View {
+        textFieldStyle(.plain)
+            .padding(10)
+            .background(Color.Contrat.fieldBg, in: .rect(cornerRadius: Mesure.fieldR))
+            .overlay(RoundedRectangle(cornerRadius: Mesure.fieldR).strokeBorder(Color.Contrat.fieldBd, lineWidth: 1))
+    }
+    /// Une liste ou un formulaire sur le fond de la PWA (`--amb`) au lieu du gris d'iOS (P2-15) ; les rangées posent
+    /// `rangeePWA()` pour la matière de travail.
+    func listePWA() -> some View { scrollContentBackground(.hidden).background(Color.Contrat.amb) }
+    func rangeePWA() -> some View { listRowBackground(Color.Contrat.work) }
+}
+
 /// L'échelle du mouvement de la PWA (A1087 : `--dur-1/2/3`, `--ease-out`, `--ease-pop`). Règle 11 : rien ne bouge en
 /// session sans un geste ; « Réduire les animations » ramène tout déplacement ou agrandissement à un fondu de 120 ms.
 enum Mouvement {

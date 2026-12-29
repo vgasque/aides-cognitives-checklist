@@ -15,6 +15,11 @@ struct MoiView: View {
     @Environment(Synchronisation.self) private var synchro
     @State private var rejoindre = false
 
+    /// « auto », « clair », « sombre » : la valeur de la rangée « Affichage et alarmes », comme la PWA (« auto · 100 % »).
+    private var motTheme: String {
+        switch bibliotheque.theme { case "light": "clair"; case "dark": "sombre"; default: "auto" }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -28,26 +33,29 @@ struct MoiView: View {
                     }
                     .buttonStyle(.plain)
                     .carte()
-                    NavigationLink { DonneesView() } label: {
-                        let n = bibliotheque.catalogue.visibles.filter(\.estAide).count
-                        RangeeListe(titre: "Données", valeur: "\(n) aide\(n > 1 ? "s" : "")")
-                    }
-                    .buttonStyle(.plain)
-                    .carte()
-                    NavigationLink { AffichageView() } label: {
-                        RangeeListe(titre: "Affichage et alarmes", icone: "textformat.size")
-                    }
-                    .buttonStyle(.plain)
-                    .carte()
-                    NavigationLink { LiensView() } label: { RangeeListe(titre: "Liens et raccourcis", icone: "link") }
+                    // P2-14 : comme la PWA, les pages de Moi dans UNE carte à filets, sans icône, chacune avec sa valeur.
+                    VStack(spacing: 0) {
+                        NavigationLink { DonneesView() } label: {
+                            let n = bibliotheque.catalogue.visibles.filter(\.estAide).count
+                            RangeeListe(titre: "Données", valeur: "\(n) aide\(n > 1 ? "s" : "")")
+                        }
                         .buttonStyle(.plain)
-                        .carte()
-                    // A2019 : l'administrateur de l'instance seul (le serveur le redit à chaque geste).
-                    if compte.connecte && synchro.administrateur {
-                        NavigationLink { AdministrationView() } label: { RangeeListe(titre: "Administration", icone: "checkmark.shield") }
+                        FiletRangee(retrait: Mesure.cardPad)
+                        NavigationLink { AffichageView() } label: {
+                            RangeeListe(titre: "Affichage et alarmes", valeur: "\(motTheme) · \(bibliotheque.zoom) %")
+                        }
+                        .buttonStyle(.plain)
+                        FiletRangee(retrait: Mesure.cardPad)
+                        NavigationLink { LiensView() } label: { RangeeListe(titre: "Liens et raccourcis") }
                             .buttonStyle(.plain)
-                            .carte()
+                        // A2019 : l'administrateur de l'instance seul (le serveur le redit à chaque geste).
+                        if compte.connecte && synchro.administrateur {
+                            FiletRangee(retrait: Mesure.cardPad)
+                            NavigationLink { AdministrationView() } label: { RangeeListe(titre: "Administration") }
+                                .buttonStyle(.plain)
+                        }
                     }
+                    .carte()
                     // Le partage de session (A2015) : suivre la session d'un collègue avec le code qu'il montre.
                     Button { rejoindre = true } label: {
                         RangeeListe(titre: "Rejoindre une session", icone: "person.2")
@@ -284,6 +292,7 @@ struct CollectionsView: View {
 
     var body: some View {
         List {
+            Group {
             ForEach(bibliotheque.collections) { c in
                 NavigationLink { CollectionView(id: c.id) } label: {
                     LabeledContent {
@@ -300,8 +309,9 @@ struct CollectionsView: View {
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.Contrat.amb)
+            .rangeePWA()
+        }
+        .listePWA()
         .overlay {
             if bibliotheque.collections.isEmpty {
                 ContentUnavailableView("Aucune collection", systemImage: "folder",
@@ -309,6 +319,9 @@ struct CollectionsView: View {
             }
         }
         .navigationTitle("Collections")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
         .toolbar {
             Button("Nouvelle collection", systemImage: "plus") { nouvelle = true }
                 .disabled(bibliotheque.collections.count >= Rangement.collectionsMax)
@@ -330,6 +343,7 @@ struct CollectionView: View {
     var body: some View {
         if let c = bibliotheque.collection(id) {
             List {
+                Group {
                 let els = bibliotheque.catalogue.elements(de: c)
                 ForEach(els) { e in
                     NavigationLink { DetailElement(id: e.id) } label: { RangeeElement(element: e) }
@@ -343,8 +357,9 @@ struct CollectionView: View {
                         .font(.ui(Mesure.tMeta, .medium, relativeTo: .footnote)).foregroundStyle(Color.Contrat.ink2)
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(Color.Contrat.amb)
+                .rangeePWA()
+            }
+            .listePWA()
             .overlay {
                 if c.ids.isEmpty {
                     ContentUnavailableView("Collection vide", systemImage: "folder",
@@ -352,6 +367,9 @@ struct CollectionView: View {
                 }
             }
             .navigationTitle(c.nom)
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
                 Menu("Collection", systemImage: "ellipsis.circle") {
                     Button(c.enTete ? "Retirer de l'accueil" : "Garder en tête de l'accueil", systemImage: "pin") { bibliotheque.basculerEnTete(c.id) }
@@ -380,6 +398,7 @@ struct CorbeilleView: View {
     var body: some View {
         let els = bibliotheque.corbeille
         List {
+            Group {
             Section {
                 ForEach(els) { e in
                     VStack(alignment: .leading, spacing: 2) {
@@ -401,12 +420,16 @@ struct CorbeilleView: View {
                 Text("Gardé \(bibliotheque.joursCorbeille) jours, puis effacé")
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.Contrat.amb)
+            .rangeePWA()
+        }
+        .listePWA()
         .overlay {
             if els.isEmpty { ContentUnavailableView("La corbeille est vide", systemImage: "trash") }
         }
         .navigationTitle("Corbeille")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
         .toolbar {
             if !els.isEmpty {
                 Button("Vider", role: .destructive) { aEffacer = els.map(\.id); confirmer = true }
@@ -438,6 +461,7 @@ struct SessionsView: View {
     var body: some View {
         let jours = Dictionary(grouping: bibliotheque.historique) { Calendar.current.startOfDay(for: $0.debut) }
         List {
+            Group {
             if bibliotheque.historique.isEmpty {
                 ContentUnavailableView("Aucune session terminée", systemImage: "clock.arrow.circlepath",
                                        description: Text("Le compte rendu d’une session reste lisible ici après « Terminer »."))
@@ -461,8 +485,12 @@ struct SessionsView: View {
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.Contrat.amb)
+            .rangeePWA()
+        }
+        .listePWA()
         .navigationTitle("Sessions")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
     }
 }

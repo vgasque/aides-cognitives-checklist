@@ -207,6 +207,7 @@ struct FeuilleTache: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 if let reprise, let base {
                     Section {
                         HStack {
@@ -245,8 +246,9 @@ struct FeuilleTache: View {
                     }
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(Color.Contrat.amb)
+                .rangeePWA()
+            }
+            .listePWA()
             .font(.ui(Mesure.tItem, .medium))
             .navigationTitle(neuve ? "Nouvelle tâche" : "Tâche")
             #if os(iOS)

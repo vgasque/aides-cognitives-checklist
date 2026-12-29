@@ -524,15 +524,16 @@ struct ListeBibliotheque: View {
                 Spacer()
                 // Une bibliothèque en lecture seule : pas de « Créer » (comme sa page) ; ailleurs, la catégorie du lieu
                 // n'est passée que si elle est de l'espace où l'on crée (`Bibliotheque.categoriePourCreer`).
+                Button { withAnimation(.snappy) { enSelection.toggle(); selection = [] } } label: {
+                    Text(enSelection ? "OK" : "Sélectionner").lineLimit(1)
+                }
+                .buttonStyle(.pwaPage)
+                // P2-13 : « ＋ Créer » à DROITE de « Sélectionner », comme la PWA.
                 if !enSelection && creerPermis {
                     let catNeuve = bibliotheque.categoriePourCreer(applique.categorie, dans: espaceCreer)
                     BoutonCreer(creer: { neuve = .neuve(categorie: catNeuve, bibliotheque: espaceCreer) },
                                 categorie: catNeuve, bibliotheque: espaceCreer)
                 }
-                Button { withAnimation(.snappy) { enSelection.toggle(); selection = [] } } label: {
-                    Text(enSelection ? "OK" : "Sélectionner").lineLimit(1)
-                }
-                .buttonStyle(.pwaPage)
             }
             .padding(.horizontal, 18).padding(.top, 4)
             .background(Color.Contrat.amb)

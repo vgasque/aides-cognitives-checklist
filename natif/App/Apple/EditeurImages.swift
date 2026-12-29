@@ -158,6 +158,7 @@ struct FeuilleCompression: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 if let plan {
                     Section {
                         LabeledContent("Avant", value: Images.mo(plan.avant))
@@ -182,6 +183,9 @@ struct FeuilleCompression: View {
                     Section { Label("Calcul de la compression…", systemImage: "hourglass") }
                 }
             }
+                .rangeePWA()
+            }
+            .listePWA()
             .navigationTitle("Compresser les images")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -226,6 +230,7 @@ struct FeuilleImage: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 if let im {
                     Section {
                         VueImage(donnees: im.donnees, l: im.l, h: im.h)
@@ -262,6 +267,9 @@ struct FeuilleImage: View {
                     }
                 }
             }
+                .rangeePWA()
+            }
+            .listePWA()
             .navigationTitle("Image")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
         }

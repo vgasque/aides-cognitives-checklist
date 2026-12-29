@@ -791,6 +791,7 @@ struct ListeBrouillons: View {
         let now = Date.now.timeIntervalSince1970 * 1000
         NavigationStack {
             List {
+                Group {
                 ForEach([(true, "Sans titre"), (false, "Dans la bibliothèque")], id: \.1) { neuf, titre in
                     let T = L.filter { $0.neuf == neuf }
                     if !T.isEmpty {
@@ -818,6 +819,9 @@ struct ListeBrouillons: View {
                     }
                 }
             }
+                .rangeePWA()
+            }
+            .listePWA()
             .navigationTitle("Brouillons")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)

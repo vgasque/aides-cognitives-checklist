@@ -971,6 +971,7 @@ struct ListeAnnotations: View {
         NavigationStack {
             let L = annot.liste(filtre)
             List {
+                Group {
                 if annot.etat.a.values.contains(where: { $0.s != nil }) {
                     Picker("Filtre", selection: $filtre) {
                         Text("Toutes").tag(EtatAnnotations.Filtre.tout)
@@ -1003,6 +1004,9 @@ struct ListeAnnotations: View {
                         .font(.footnote).foregroundStyle(Color.Contrat.ink2)
                 }
             }
+                .rangeePWA()
+            }
+            .listePWA()
             .navigationTitle("Annotations")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
         }
@@ -1039,6 +1043,7 @@ struct FeuilleNote: View {
     var body: some View {
         NavigationStack {
             List {
+                Group {
                 if !neuve {
                     ForEach(annot.fil(id), id: \.id) { m in
                         VStack(alignment: .leading, spacing: 4) {
@@ -1072,6 +1077,9 @@ struct FeuilleNote: View {
                     .disabled(vide)
                 }
             }
+                .rangeePWA()
+            }
+            .listePWA()
             .navigationTitle(neuve ? "Nouvelle note" : "Note")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -1105,8 +1113,12 @@ struct FeuilleTexteAnnotation: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 TextField("Texte", text: $texte, axis: .vertical).lineLimit(3...12)
             }
+                .rangeePWA()
+            }
+            .listePWA()
             .navigationTitle(ancienne == nil ? "Ajouter un texte" : "Modifier le texte")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)

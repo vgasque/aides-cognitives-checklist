@@ -158,3 +158,15 @@ plus quatre points de la relecture du lot 3.
   rayon 12 (`btnR`), 44 pt (`btnH`), 15/700, marge 16 (`btnPx`), bord `--btn-bd` ; petit, 40 pt (`btnHS`) à 13,5.
   Les pilules ne restent qu'en haut d'une page : `.pwaPage` (`.pg-btn`, 40 pt, 15/600), d'abord « Sélectionner » de
   la Bibliothèque.
+- **P2-11** : plus de boutons du système à côté de ceux de la PWA pour le même rôle — « Refuser · Approuver »,
+  « Refuser · Créer » d'Administration en `.pwaContour` / `.pwaPlein` petits, « Fermer » d'un partage retiré, les outils
+  du tableau, « Corriger » de la relecture, la barre du texte sélectionné d'un PDF (sur `work`, un filet) ; les cases
+  de la grille d'un tableau en champs de la PWA (`champPWA` : `fieldBg`, `fieldBd`, `fieldR`).
+- **P2-13** : « ＋ Créer » en pilule blanche bordée de 40 pt, 15/600, à droite de « Sélectionner ».
+- **P2-14** : Moi range ses pages dans une carte à filets, sans icône (« Données » n'est plus décalée) ; « Affichage
+  et alarmes » dit sa valeur (« auto · 100 % ») ; la valeur d'une rangée de liste en 13,5/600.
+- **P2-15** : une matière pour toutes les listes et tous les formulaires — `listePWA()` (fond `amb`) et
+  `rangeePWA()` (rangées sur `work`) ; les éditeurs gardent leur forme de liste, voulue, et prennent la matière.
+- **P2-17** : toutes les pages sous Moi titrées en petit (`.inline`), comme leur page mère.
+- **Rectificatif du quai** : une touche qui s'étire n'a pas de largeur minimale écrite, son minimum est son mot (sur
+  iPad debout, des parts égales de 128 laissaient déborder « Bronchospasme ») ; les autres ont la largeur ferme de leur mot.
