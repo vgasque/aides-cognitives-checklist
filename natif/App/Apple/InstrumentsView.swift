@@ -89,7 +89,7 @@ struct InstrumentsView: View {
             .background(Color.Contrat.ink.opacity(0.06), in: .rect(cornerRadius: Mesure.r1))
         let dit = n == 1 ? "1 instrument de plus, dans la Conduite" : "\(n) instruments de plus, dans la Conduite"
         if let conduite {
-            Button(action: conduite) { t }.buttonStyle(.plain).accessibilityLabel(dit)
+            Button(action: conduite) { t }.buttonStyle(.appui(0.98)).accessibilityLabel(dit)
         } else {
             t.accessibilityLabel(dit)
         }
@@ -146,13 +146,14 @@ struct SegmentSession: View {
     let debut: Date
     /// Dans la capsule du téléphone : un toucher ouvre la Conduite (A916).
     var ouvrir: (() -> Void)? = nil
+    @State private var appui = false
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
                 Circle().fill(Color.Contrat.ok).frame(width: 6, height: 6)
                 etiquetteSeg("Session", Color.Contrat.ok)
             }
-            TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            TimelineView(.periodic(from: debut, by: 1)) { ctx in
                 Text(mmss(ctx.date.timeIntervalSince(debut))).temps()
                     .font(.mono(Mesure.tVal, .bold, relativeTo: .title2))
                     .foregroundStyle(Color.Contrat.ink)
@@ -163,6 +164,8 @@ struct SegmentSession: View {
         .overlay(alignment: .trailing) { Rectangle().fill(Color.Contrat.line).frame(width: 1).padding(.vertical, 6) }
         .contentShape(.rect)
         .onTapGesture { ouvrir?() }
+        .onLongPressGesture(minimumDuration: 0.5, perform: {}, onPressingChanged: { appui = $0 })
+        .modifier(EtatAppui(appui: appui, echelle: 0.98))
         .modifier(PorteConduite(ouvrir: ouvrir, debut: debut))
     }
 }
@@ -193,6 +196,7 @@ struct TuileMinuteur: View {
     /// Dans la capsule (A916) : un minuteur prêt se lance, tout le reste ouvre la Conduite, et « RACS » n'y est pas.
     var ouvrir: (() -> Void)? = nil
     @State private var menu = false
+    @State private var appui = false
 
     var body: some View {
         let etat = session.minuteurs[minuteur.id] ?? EtatMinuteur()
@@ -219,7 +223,7 @@ struct TuileMinuteur: View {
                 // Le minuteur prêt rétrécit avant qu'un compteur parte (A970, `rdy` 1) : son nom tient sur deux lignes de 96 pt.
                 etiquetteSeg("▸ " + nom, Color.Contrat.ink, max: 96)
             }
-            TimelineView(.periodic(from: .now, by: 0.25)) { ctx in
+            TimelineView(.periodic(from: session.debut, by: 0.25)) { ctx in
                 VStack(alignment: .leading, spacing: 3) {
                     Text(affichage(ctx.date))
                         .font(.mono(Mesure.tStepL, etat.enMarche || echu ? .bold : .semibold, relativeTo: .title3))
@@ -229,14 +233,8 @@ struct TuileMinuteur: View {
                     if etat.enMarche, minuteur.nature == .cycle, minuteur.secondes > 0,
                        let r = session.restant(minuteur.id, aide: aide, t: ctx.date) {
                         // La jauge du cycle : ce qui reste, à la largeur du segment.
-                        GeometryReader { g in
-                            Capsule().fill(Color.Contrat.ink2.opacity(0.25))
-                                .overlay(alignment: .leading) {
-                                    Capsule().fill(Color.Contrat.ink2)
-                                        .frame(width: g.size.width * max(0, min(1, r / Double(minuteur.secondes))))
-                                }
-                        }
-                        .frame(height: 3)
+                        Jauge(part: r / Double(minuteur.secondes), pas: 0.25, fond: Color.Contrat.ink2.opacity(0.25),
+                              encre: Color.Contrat.ink2, hauteur: 3)
                     }
                 }
             }
@@ -246,7 +244,8 @@ struct TuileMinuteur: View {
         .background(fond(etat, echu), in: .rect(cornerRadius: Mesure.r1))
         .overlay {
             if alarme {
-                RoundedRectangle(cornerRadius: Mesure.r1).strokeBorder(Color.Contrat.critLine, lineWidth: 2)
+                // `alarmPulse` : le bord bat (opacité 1 → 0,55) jusqu'à « Vu » ; fixe sous « Réduire les animations » (F11).
+                BordAlarme(rayon: Mesure.r1)
             } else if !etat.enMarche && !echu {
                 RoundedRectangle(cornerRadius: Mesure.r1).strokeBorder(Color.Contrat.lineStrong, lineWidth: 1)
             }
@@ -258,7 +257,8 @@ struct TuileMinuteur: View {
         .onTapGesture {
             if let ouvrir, etat.enMarche || echu { ouvrir() } else { basculer(etat) }
         }
-        .onLongPressGesture(minimumDuration: 0.5) { menu = true }
+        .onLongPressGesture(minimumDuration: 0.5, perform: { menu = true }, onPressingChanged: { appui = $0 })
+        .modifier(EtatAppui(appui: appui))
         .confirmationDialog(minuteur.libelle, isPresented: $menu, titleVisibility: .visible) {
             Button("Remettre à zéro", systemImage: "arrow.counterclockwise") {
                 bibliotheque.modifier(aide) { $0.remettre(minuteur.id) }
@@ -290,7 +290,7 @@ struct TuileMinuteur: View {
                     .frame(minWidth: 64, minHeight: 52)
                     .background(Color.Contrat.critLine, in: .rect(cornerRadius: Mesure.r1))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.appui(0.98))
             .accessibilityHint("L’échéance est vue : l’alarme se tait")
         }
         if let arret = minuteur.arret, etat.enMarche, ouvrir == nil {
@@ -321,30 +321,68 @@ struct TuileMinuteur: View {
     }
 }
 
-/// Un bouton qui ne part qu'après 0,8 s d'appui, et le dit.
+/// Un bouton qui ne part qu'après 0,8 s d'appui, et le dit : il se remplit de gauche à droite pendant l'appui (`holdfill`),
+/// se vide en 120 ms au relâcher, et un toucher trop bref fait dire « maintenir » deux secondes (A1182, audit F10).
 struct BoutonMaintenu: View {
     let titre: String
     /// Dans la carte du cycle : un bouton blanc bordé de 56 pt (« RACS » de la PWA) ; dans la capsule, la tuile verte.
     var plein = false
     let action: () -> Void
-    @State private var appui = false
+    @State private var rempli: CGFloat = 0
+    @State private var debutAppui: Date?
+    @State private var bref = false
+    @State private var brefJeton = 0
+    @State private var faits = 0
 
     var body: some View {
-        Text(titre)
-            .font(.ui(plein ? Mesure.tStep : Mesure.tBody, .heavy, relativeTo: .headline))
-            .foregroundStyle(plein ? Color.Contrat.ink : Color.Contrat.ok)
-            .frame(minWidth: plein ? 96 : 72, minHeight: plein ? 56 : 52)
-            .padding(.horizontal, 10)
-            .background(appui ? Color.Contrat.doneLine : (plein ? Color.Contrat.work : Color.Contrat.okSoft),
-                        in: .rect(cornerRadius: plein ? Mesure.r3 : Mesure.r1))
-            .overlay(RoundedRectangle(cornerRadius: plein ? Mesure.r3 : Mesure.r1)
-                .strokeBorder(plein ? Color.Contrat.ctlLine : Color.Contrat.doneLine, lineWidth: 1))
-            .onLongPressGesture(minimumDuration: 0.8) {
-                action()
-            } onPressingChanged: { appui = $0 }
-            .accessibilityAddTraits(.isButton)
-            .accessibilityHint("Maintenez pour confirmer")
-            .accessibilityAction { action() }
+        let rayon = plein ? Mesure.r3 : Mesure.r1
+        VStack(spacing: 0) {
+            Text(titre)
+                .font(.ui(plein ? Mesure.tStep : Mesure.tBody, .heavy, relativeTo: .headline))
+            if bref {
+                Text("maintenir").font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                    .transition(.opacity)
+            }
+        }
+        .foregroundStyle(plein ? Color.Contrat.ink : Color.Contrat.ok)
+        .frame(minWidth: plein ? 96 : 72, minHeight: plein ? 56 : 52)
+        .padding(.horizontal, 10)
+        .background {
+            ZStack(alignment: .leading) {
+                plein ? Color.Contrat.work : Color.Contrat.okSoft
+                GeometryReader { g in Color.Contrat.doneLine.frame(width: g.size.width * rempli) }
+            }
+            .clipShape(.rect(cornerRadius: rayon))
+        }
+        .overlay(RoundedRectangle(cornerRadius: rayon)
+            .strokeBorder(plein ? Color.Contrat.ctlLine : Color.Contrat.doneLine, lineWidth: 1))
+        .onLongPressGesture(minimumDuration: 0.8) {
+            faits += 1
+            action()
+        } onPressingChanged: { p in
+            if p {
+                debutAppui = .now
+                withAnimation(.linear(duration: 0.8)) { rempli = 1 }
+            } else {
+                if let d = debutAppui, Date.now.timeIntervalSince(d) < 0.75 { dire() }
+                debutAppui = nil
+                withAnimation(Mouvement.court) { rempli = 0 }
+            }
+        }
+        .sensoryFeedback(.success, trigger: faits)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Maintenez pour confirmer")
+        .accessibilityAction { action() }
+    }
+
+    private func dire() {
+        brefJeton += 1
+        let j = brefJeton
+        withAnimation(Mouvement.moyen) { bref = true }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(2))
+            if brefJeton == j { withAnimation(Mouvement.moyen) { bref = false } }
+        }
     }
 }
 
@@ -357,6 +395,7 @@ struct TuileCompteur: View {
     /// Dans la capsule (A916) : un toucher ouvre la Conduite, où le geste se compte — jamais un « +1 » d'effleurement.
     var ouvrir: (() -> Void)? = nil
     @State private var menu = false
+    @State private var appui = false
 
     var body: some View {
             HStack(spacing: 8) {
@@ -364,6 +403,7 @@ struct TuileCompteur: View {
                     .font(.mono(Mesure.tStepL, .bold, relativeTo: .title3))
                     .foregroundStyle(Color.Contrat.ink)
                     .contentTransition(.numericText())
+                    .animation(Mouvement.moyen, value: session.compteurs[compteur.id])
                 // 12/600 sur deux lignes au plus, 72 pt : « Adrénaline IM » passe sur deux lignes comme dans la PWA
                 // (116 px la tuile entière à 402 pt) au lieu de rester sur une et de faire partir le compteur.
                 Text(compteur.court ?? Libelle.parties(compteur.libelle).nom)
@@ -381,7 +421,8 @@ struct TuileCompteur: View {
         .onTapGesture {
             if let ouvrir { ouvrir() } else { bibliotheque.modifier(aide) { $0.incrementer(compteur.id, aide: aide, t: .now) } }
         }
-        .onLongPressGesture(minimumDuration: 0.5) { menu = true }
+        .onLongPressGesture(minimumDuration: 0.5, perform: { menu = true }, onPressingChanged: { appui = $0 })
+        .modifier(EtatAppui(appui: appui))
         .confirmationDialog(compteur.libelle, isPresented: $menu, titleVisibility: .visible) {
             Button("Retirer \(compteur.pas)", systemImage: "minus") {
                 bibliotheque.modifier(aide) { $0.decrementer(compteur.id, aide: aide) }
@@ -402,5 +443,66 @@ struct TuileCompteur: View {
         .accessibilityAction(named: "Retirer \(compteur.pas)") { bibliotheque.modifier(aide) { $0.decrementer(compteur.id, aide: aide) } }
         .accessibilityLabel("\(compteur.libelle) : \(session.compteurs[compteur.id] ?? compteur.depart)")
         .accessibilityHint(ouvrir == nil ? "Touchez pour ajouter \(compteur.pas)" : "Touchez pour ouvrir la Conduite")
+    }
+}
+
+
+/// L'état d'appui d'une tuile de la capsule (`:active`, .98) : elle n'est pas un bouton (un toucher et un appui long),
+/// l'appui est donc lu sur son appui long (audit F3) ; sans enfoncement sous « Réduire les animations ».
+struct EtatAppui: ViewModifier {
+    let appui: Bool
+    var echelle: CGFloat = 0.98
+    @Environment(\.accessibilityReduceMotion) private var calme
+    func body(content: Content) -> some View {
+        content
+            .brightness(appui ? -0.07 : 0)
+            .scaleEffect(appui && !calme ? echelle : 1)
+            .animation(Mouvement.court, value: appui)
+    }
+}
+
+
+/// Le bord d'une tuile échue qui bat (`alarmPulse`, 1 → 0,55), tant qu'elle n'est pas vue ; fixe sous « Réduire les
+/// animations ».
+struct BordAlarme: View {
+    let rayon: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var calme
+    var body: some View {
+        let bord = RoundedRectangle(cornerRadius: rayon).strokeBorder(Color.Contrat.critLine, lineWidth: 2)
+        if calme { bord } else {
+            bord.phaseAnimator([1.0, 0.55]) { v, o in v.opacity(o) } animation: { _ in .easeInOut(duration: 0.6) }
+        }
+    }
+}
+
+
+/// La jauge d'un cycle, interpolée entre deux battements d'horloge (audit F8) : elle descend d'un trait continu, et la
+/// remise à zéro d'un cycle neuf se fait d'un coup, sans remonter en glissant.
+struct Jauge: View {
+    let part: Double
+    let pas: Double
+    let fond: Color
+    let encre: Color
+    let hauteur: CGFloat
+    @State private var montre: Double = -1
+
+    var body: some View {
+        let p = max(0, min(1, part))
+        GeometryReader { g in
+            Capsule().fill(fond)
+                .overlay(alignment: .leading) {
+                    Capsule().fill(encre).frame(width: g.size.width * (montre < 0 ? p : montre))
+                }
+        }
+        .frame(height: hauteur)
+        .onAppear { montre = p }
+        .onChange(of: p) { avant, apres in
+            if apres > avant + 0.02 {
+                var t = Transaction(); t.disablesAnimations = true
+                withTransaction(t) { montre = apres }
+            } else {
+                withAnimation(.linear(duration: pas)) { montre = apres }
+            }
+        }
     }
 }

@@ -26,7 +26,7 @@ struct ConduiteView: View {
     var body: some View {
         if let aide = bibliotheque.aideEnSession(aideId), let s = bibliotheque.session(pour: aide) {
             NavigationStack {
-                TimelineView(.periodic(from: .now, by: 0.5)) { ctx in
+                TimelineView(.periodic(from: s.debut, by: 0.5)) { ctx in
                     ScrollView {
                         VStack(alignment: .leading, spacing: 12) {
                             if vue == .frise {
@@ -123,13 +123,13 @@ struct ConduiteView: View {
                 .background(Color.Contrat.work, in: .capsule)
                 .overlay(Capsule().strokeBorder(Color.Contrat.workLine, lineWidth: 1))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.appui(0.96))
             Text(aide.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline)).foregroundStyle(Color.Contrat.ink)
                 .lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 0) {
                 Text("Durée").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
                     .foregroundStyle(Color.Contrat.ink2)
-                TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                TimelineView(.periodic(from: s.debut, by: 1)) { ctx in
                     Text(mmss(ctx.date.timeIntervalSince(s.debut))).temps().font(.mono(Mesure.tVal, .bold, relativeTo: .title2))
                         .foregroundStyle(Color.Contrat.ink)
                 }
@@ -184,7 +184,7 @@ struct CarteCycle: View {
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.appui(0.96))
             } else {
                 HStack(alignment: .center) {
                     Text(mmss(reste.rounded(.up))).temps()
@@ -204,18 +204,12 @@ struct CarteCycle: View {
                             .background(Color.Contrat.work, in: .circle)
                             .overlay(Circle().strokeBorder(Color.Contrat.ctlLine, lineWidth: 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.appui(0.96))
                     .accessibilityLabel("Pause") }
                 }
                 // La jauge du cycle : ce qui reste.
-                GeometryReader { g in
-                    Capsule().fill(Color.Contrat.amb2)
-                        .overlay(alignment: .leading) {
-                            Capsule().fill(Color.Contrat.act)
-                                .frame(width: g.size.width * (minuteur.secondes > 0 ? max(0, min(1, reste / Double(minuteur.secondes))) : 0))
-                        }
-                }
-                .frame(height: 4)
+                Jauge(part: minuteur.secondes > 0 ? reste / Double(minuteur.secondes) : 0, pas: 0.5,
+                      fond: Color.Contrat.amb2, encre: Color.Contrat.act, hauteur: 4)
                 HStack(spacing: 10) {
                     if !etat.enMarche {
                         Button {
@@ -227,7 +221,7 @@ struct CarteCycle: View {
                                 .frame(maxWidth: .infinity, minHeight: 56)
                                 .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.appui(0.96))
                     } else {
                         Button {
                             bibliotheque.modifier(aide) { $0.cycleSuivant(minuteur.id, t: .now) }
@@ -240,7 +234,7 @@ struct CarteCycle: View {
                                 .frame(maxWidth: .infinity, minHeight: 56)
                                 .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.appui(0.96))
                         .accessibilityHint("Le cycle repart de zéro, un cycle de plus")
                         if let arret = minuteur.arret {
                             BoutonMaintenu(titre: arret, plein: true) {
@@ -264,17 +258,30 @@ struct BoutonMetronome: View {
     /// Dans la tête de la colonne de l'iPad : « ○ 110 » seul, comme la PWA (A1221) ; le mot partait sur deux lignes.
     var compact = false
     @State private var marche = false
+    @State private var depart = Date.now
+    @Environment(\.accessibilityReduceMotion) private var calme
 
     var body: some View {
         Button {
             marche.toggle()
+            depart = .now
             if marche && actif { Son.partage.battre(minuteur, bpm: bpm) } else { Son.partage.arreterMetronome() }
         } label: {
             HStack(spacing: 8) {
-                Circle().strokeBorder(Color.Contrat.ink, lineWidth: 2)
+                // F11 : le point bat au rythme choisi (`cdBeat`, 1,5 puis 1) — `.symbolEffect` n'agit pas sur un cercle.
+                let point = Circle().strokeBorder(Color.Contrat.ink, lineWidth: 2)
                     .background(Circle().fill(marche ? Color.Contrat.ok : Color.clear))
                     .frame(width: 12, height: 12)
-                    .symbolEffect(.pulse, isActive: marche && actif)
+                if marche && actif && !calme && bpm > 0 {
+                    TimelineView(.periodic(from: depart, by: 60 / Double(bpm))) { ctx in
+                        point.phaseAnimator([1.0, 1.5], trigger: ctx.date) { v, k in v.scaleEffect(k) } animation: { k in
+                            k == 1.5 ? .easeOut(duration: 0.06) : .easeIn(duration: 0.14)
+                        }
+                    }
+                    .frame(width: 12, height: 12)
+                } else {
+                    point
+                }
                 if compact {
                     Text("\(bpm)").font(.mono(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
                 } else {
@@ -289,7 +296,7 @@ struct BoutonMetronome: View {
             .frame(minHeight: 44)
             .carte(rayon: Mesure.r3)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.appui(0.96))
         .accessibilityLabel("Métronome \(bpm)")
         .accessibilityValue(marche ? "en marche" : "arrêté")
         .onChange(of: actif) { _, a in
@@ -310,6 +317,9 @@ struct RangeeGeste: View {
     /// Dans la colonne de l'iPad (`.rt-dock`) : un geste par ligne, pleine largeur — le compte, le nom, le bouton.
     var enLigne = false
     @State private var menu = false
+    /// Les « + n » touchés ici : le compte fait le `cnPop` de la PWA (1 → 1,09 → 1) et la main sent le pas (audit F9) —
+    /// jamais quand le compte change par une étape cochée ou un partage.
+    @State private var notes = 0
 
     private var adHoc: Bool { session.adHoc.compteurs.contains { $0.id == compteur.id } }
 
@@ -324,6 +334,8 @@ struct RangeeGeste: View {
             Text("\(session.compteurs[compteur.id] ?? compteur.depart)")
                 .font(.mono(Mesure.tVal, .bold, relativeTo: .title))
                 .foregroundStyle(Color.Contrat.ink).contentTransition(.numericText())
+                .animation(Mouvement.moyen, value: session.compteurs[compteur.id])
+                .modifier(PopCompte(coups: notes))
                 .frame(minWidth: 34, alignment: .leading)
             VStack(alignment: .leading, spacing: 3) {
                 nomGeste(parts)
@@ -349,6 +361,8 @@ struct RangeeGeste: View {
                 .font(.mono(Mesure.tD1, .bold, relativeTo: .largeTitle))
                 .foregroundStyle(Color.Contrat.ink)
                 .contentTransition(.numericText())
+                .animation(Mouvement.moyen, value: session.compteurs[compteur.id])
+                .modifier(PopCompte(coups: notes))
             if let e = etat {
                 PastilleMoment(etiquette: Etiquette(mot: e.mot, registre: e.pret ? .moment : .neutre, enAttente: !e.pret)).fixedSize()
             }
@@ -362,6 +376,7 @@ struct RangeeGeste: View {
 
     private func boutonNoter(_ parts: (nom: String, precision: String), compact: Bool) -> some View {
         Button {
+            notes += 1
             bibliotheque.modifier(aide) { $0.noterGeste(compteur.id, aide: aide, t: .now) }
         } label: {
             Text("+ \(compteur.pas)\(parts.precision.isEmpty || parts.precision.count > 6 ? "" : " " + parts.precision)")
@@ -373,7 +388,8 @@ struct RangeeGeste: View {
                 .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
                 .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.act, lineWidth: 2))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.appui(0.96))
+        .sensoryFeedback(.increase, trigger: notes)
         .accessibilityLabel("Noter — \(compteur.libelle)")
     }
 
@@ -459,7 +475,7 @@ struct JournalConduite: View {
                                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                                     .contentShape(.rect)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.appui())
                             .accessibilityHint("Touchez pour nommer ce repère")
                             Button {
                                 bibliotheque.modifier(aide) { $0.annuler(e.id, aide: aide, t: .now) }
@@ -473,7 +489,7 @@ struct JournalConduite: View {
                                     .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
                                     .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.ctlLine, lineWidth: 1))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.appui())
                             .accessibilityLabel("Retirer — \(Quai.heure(e.t))")
                         }
                         .padding(.horizontal, compact ? 10 : 14).padding(.vertical, 6)
@@ -544,6 +560,21 @@ struct FriseConduite: View {
         .carte()
         if let cy = Conduite.cycle(aide) {
             CarteCycle(aide: aide, session: session, minuteur: cy, maintenant: maintenant)
+        }
+    }
+}
+
+
+/// `cnPop` : le compte grossit à 1,09 puis revient, 200 ms, au geste seulement ; rien sous « Réduire les animations ».
+struct PopCompte: ViewModifier {
+    let coups: Int
+    @Environment(\.accessibilityReduceMotion) private var calme
+    func body(content: Content) -> some View {
+        content.keyframeAnimator(initialValue: 1.0, trigger: calme ? 0 : coups) { v, k in v.scaleEffect(k) } keyframes: { _ in
+            KeyframeTrack {
+                CubicKeyframe(1.09, duration: 0.08)
+                CubicKeyframe(1.0, duration: 0.12)
+            }
         }
     }
 }

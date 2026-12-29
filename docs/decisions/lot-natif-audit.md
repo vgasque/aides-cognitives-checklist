@@ -35,3 +35,30 @@ rapports (`ux.md`, `design.md`, `fluidite.md`).
 - **F4** : « Voir la suivante » entoure l'étape d'un anneau bleu de 3 pt, 1,4 s (`.ck-voir`).
 - **F5** : de la Conduite à « Fin » ou à « Tout voir », la suite s'ouvre quand la Conduite a fini de se fermer
   (`onDismiss`), plus après un délai fixe de 450 ms.
+
+## A2032 — Lot 2 : la fluidité de la session
+
+- **Le socle** (`Theme.swift`) : `Mouvement` porte l'échelle de la PWA (120, 200, 300 ms, sortie
+  `cubic-bezier(.2,.8,.2,1)`, le rebond `pop`) ; `AppuiPWA` (`.appui(échelle)`) est l'état d'appui des boutons de la
+  session : un léger assombrissement et un enfoncement (quai .96, cartes .98) ; `EtatAppui` fait de même pour les
+  tuiles de la capsule, qui ne sont pas des boutons (lu sur leur appui long, sans le changer). « Réduire les
+  animations » est lu : plus d'enfoncement ni de glissement, un fondu de 120 ms.
+- **F1** : un bloc neuf entre en glissant de 14 pt (depuis la gauche au retour d'une complication, `cxReturn`), 300 ms ;
+  l'ancien part d'un coup — jamais deux blocs l'un sur l'autre ; le haut de page sans animation.
+- **F2** : la coche fait le `pop` de la PWA (0,6 → 1,15 → 1, 280 ms), au geste seulement — ni à l'apparition du bloc,
+  ni au décochage.
+- **F3** : tout ce qui se touche en session s'enfonce sous le doigt (étapes, réponses, « Continuer », quai, Conduite,
+  capsule) ; les boutons de la PWA (`BoutonPWA`) animent leur appui.
+- **F6** : les horloges battent ensemble : ancrées sur le début de la session, plus sur l'instant où la vue a été faite.
+- **F8** : la jauge du cycle descend d'un trait continu (`Jauge`), sa remise à zéro se fait d'un coup.
+- **F9** : le compte d'un geste fait le `cnPop` (1 → 1,09 → 1) et un retour haptique au « + n » touché (jamais quand
+  le compte change par une étape ou un partage) ; « Horodater » aussi.
+- **F10** : « RACS » maintenu se remplit pendant 0,8 s, se vide au relâcher ; un toucher trop bref fait dire
+  « maintenir » deux secondes ; un retour haptique de succès.
+- **F11** : le point du métronome bat au rythme choisi ; le bord d'une tuile échue bat jusqu'à « Vu » (fixes sous
+  « Réduire les animations »).
+- **F12** : « Relire à voix haute », « Constaté », « Quitter », le détail d'un repère et l'aperçu « ✓ heure » du quai
+  s'ouvrent en 200 ms.
+- **Reporté : F7** (la Conduite refaite deux fois par seconde) — il faut sortir le défilement de la `TimelineView` et
+  en poser une par carte ; c'est une restructuration de l'écran, à mesurer sur l'appareil avant et après : elle se fera
+  quand la série d'essais du Mac pourra la vérifier.

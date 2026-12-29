@@ -104,7 +104,7 @@ struct RevueContenu: View {
                         .background(on ? Color.Contrat.okSoft : Color.Contrat.amb2, in: .rect(cornerRadius: Mesure.r1))
                         .contentShape(.rect)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.appui())
                     .sensoryFeedback(.selection, trigger: on)
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
@@ -115,7 +115,7 @@ struct RevueContenu: View {
                 }
                 .font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.act)
                 .frame(minHeight: 44)
-                .buttonStyle(.plain)
+                .buttonStyle(.appui())
             }
         }
         .padding(.vertical, 4)

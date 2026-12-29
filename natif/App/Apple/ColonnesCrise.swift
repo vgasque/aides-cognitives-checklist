@@ -43,7 +43,7 @@ struct ColonneConduite: View {
     let pleinEcran: () -> Void
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.5)) { ctx in
+        TimelineView(.periodic(from: session.debut, by: 0.5)) { ctx in
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     // La tête de la colonne porte le métronome (A1221) et « Plein écran » (A1204).

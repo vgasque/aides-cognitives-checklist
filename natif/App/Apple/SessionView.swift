@@ -307,7 +307,7 @@ struct SessionView: View {
                     .frame(width: 40, height: 40)
                     .carte(rayon: Mesure.r3)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.appui(0.98))
             .accessibilityLabel("Accueil")
             VStack(alignment: .leading, spacing: 2) {
                 (Text(aide.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline)).foregroundStyle(Color.Contrat.ink)
@@ -363,7 +363,7 @@ struct SessionView: View {
                 .frame(width: 40, height: 40)
                 .carte(rayon: Mesure.r3)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.appui(0.98))
         .accessibilityLabel("Plus")
     }
 
@@ -382,7 +382,7 @@ struct SessionView: View {
                 .frame(minHeight: 44)
                 .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.appui(0.98))
         // En très grand texte, « Complication » et « Reprendre » ne tenaient plus côte à côte : l'écran devenait plus
         // large que le téléphone et glissait à gauche (essai iPhone). Alors ils passent l'un sous l'autre.
         return ViewThatFits(in: .horizontal) {
@@ -484,19 +484,19 @@ struct Quai: View {
                 Button(role: .destructive) { confirmerFin = true } label: {
                     touche("Fin", "stop.fill", icone: Color.Contrat.crit)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.appui(0.96))
             }
             if let retour {
                 Button(action: retour) {
                     touche(numero.map { "Bloc \($0)" } ?? "Aide", "arrow.uturn.backward",
                            encre: Color.Contrat.onPrimary, fond: Color.Contrat.ok)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.appui(0.96))
                 .accessibilityLabel("Revenir au bloc en cours")
             } else {
                 // Dans le bloc, la touche dit « Tout voir » (`allBtnSync`) ; « Bloc n » n'est que le RETOUR, en vert, quand on est loin.
                 Button { toutVoir = true } label: { touche("Tout voir", "doc.text") }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.appui(0.96))
                     .accessibilityLabel("Tout voir — l’aide entière, puis retour au bloc")
             }
             if aide.excursions.count == 1, let cx = aide.excursions.first, session.passageCourant?.bloc == cx.cible {
@@ -507,7 +507,7 @@ struct Quai: View {
                 } label: {
                     touche(cx.court ?? Libelle.courtTete(nomCourt(cx.libelle)), "bolt.fill", icone: Color.Contrat.bolt, encre: Color.Contrat.warn, large: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.appui(0.96))
                 .accessibilityLabel("Complication — \(cx.libelle), vous y êtes")
             } else if aide.excursions.count == 1, let cx = aide.excursions.first {
                 // Une seule complication : la touche l'ouvre d'un toucher, sans menu à traverser.
@@ -517,7 +517,7 @@ struct Quai: View {
                     // A1103, A1259 : le nom de la complication garde son mot ; les autres touches cèdent leur largeur.
                     touche(cx.court ?? Libelle.courtTete(nomCourt(cx.libelle)), "bolt.fill", icone: Color.Contrat.bolt, encre: Color.Contrat.warn, large: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.appui(0.96))
                 .accessibilityLabel("Complication — \(cx.libelle)")
             } else if !aide.excursions.isEmpty {
                 Menu {
@@ -535,19 +535,20 @@ struct Quai: View {
                 } label: {
                     touche("Complication", "bolt.fill", icone: Color.Contrat.bolt, encre: Color.Contrat.warn, large: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.appui(0.96))
             }
             // Pas de touche « Conduite » : comme la PWA (A916), un toucher sur la capsule l’ouvre ; le mot ne tenait pas sur iPhone.
             Button {
                 bibliotheque.modifier(aide) { $0.horodater(t: .now) }
-                note = .now
+                withAnimation(Mouvement.moyen) { note = .now }
             } label: {
                 let n = session.horodatages
                 touche(note.map { "✓ " + Self.heure($0) } ?? (n > 0 ? "Horodater · \(n)" : "Horodater"), "stopwatch",
                        encre: Color.Contrat.ink, fond: Color.Contrat.ink.opacity(0.16))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.appui(0.96))
             .accessibilityLabel("Horodater — noter l’heure")
+            .sensoryFeedback(.impact(weight: .light), trigger: note)
         }
         .padding(6)
         .background(Color.Contrat.work, in: .capsule)
@@ -641,7 +642,7 @@ struct BlocView: View {
                                 .background(Color.Contrat.work, in: .capsule)
                                 .overlay(Capsule().strokeBorder(Color.Contrat.warnLine, lineWidth: 1))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.appui(0.98))
                     }
                 }
                 .padding(12)
@@ -667,10 +668,10 @@ struct BlocView: View {
                 Text("Vérification — lisez chaque étape à voix haute, l’autre confirme")
                     .font(.ui(Mesure.tBody, .bold, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
                 Spacer(minLength: 8)
-                Button("Quitter") { relue = nil }
+                Button("Quitter") { withAnimation(Mouvement.moyen) { relue = nil } }
                     .font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.act)
                     .frame(minHeight: 44)
-                    .buttonStyle(.plain)
+                    .buttonStyle(.appui(0.98))
             }
             .padding(.horizontal, 6)
             ForEach(Array(items.enumerated()), id: \.element.id) { i, it in
@@ -705,19 +706,19 @@ struct BlocView: View {
                 HStack(spacing: 10) {
                     Button {
                         bibliotheque.modifier(aide) { $0.constater(vi, aide: aide, t: .now) }
-                        relue = vi + 1
+                        withAnimation(Mouvement.moyen) { relue = vi + 1 }
                     } label: { boutonPlein("Constaté ✓", symbole: nil, fond: Color.Contrat.act) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.appui(0.98))
                     Button {
                         bibliotheque.modifier(aide) { $0.signalerEcart(vi, aide: aide, t: .now) }
-                        relue = vi + 1
+                        withAnimation(Mouvement.moyen) { relue = vi + 1 }
                     } label: {
                         Text("△ Écart").font(.ui(Mesure.tItem, .heavy, relativeTo: .headline)).foregroundStyle(Color.Contrat.warn)
                             .frame(maxWidth: .infinity, minHeight: 56)
                             .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
                             .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.warnLine, lineWidth: 1.5))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.appui(0.98))
                 }
                 .sensoryFeedback(.selection, trigger: vi)
             } else {
@@ -728,8 +729,8 @@ struct BlocView: View {
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(g.isEmpty ? Color.Contrat.okSoft : Color.Contrat.warnSoft, in: .rect(cornerRadius: Mesure.r3))
-                Button { relue = nil } label: { boutonPlein("Revenir au bloc", symbole: nil, fond: Color.Contrat.act) }
-                    .buttonStyle(.plain)
+                Button { withAnimation(Mouvement.moyen) { relue = nil } } label: { boutonPlein("Revenir au bloc", symbole: nil, fond: Color.Contrat.act) }
+                    .buttonStyle(.appui(0.98))
             }
         }
     }
@@ -771,7 +772,7 @@ struct BlocView: View {
                     .overlay(RoundedRectangle(cornerRadius: Mesure.r4).strokeBorder(Color.Contrat.workLine, lineWidth: 1))
                     .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.appui(0.98))
             }
             // A1174 : où en est chaque geste « un passage sur N » dont c'est le prochain passage.
             let prochains = session.auProchainPassage(aide)
@@ -829,7 +830,7 @@ struct BlocView: View {
             }
             // A973 : la seconde passe, à côté de ce qui fait avancer (`.blk-ver`). En taille d'accessibilité, au-dessus,
             // pleine largeur : le bouton de 140 pt coupait « Relire à voix haute » (essai iPhone).
-            let relire = Button { relue = 0 } label: {
+            let relire = Button { withAnimation(Mouvement.moyen) { relue = 0 } } label: {
                 Text("Relire à voix haute").font(.ui(Mesure.tBody, .heavy, relativeTo: .subheadline))
                     .foregroundStyle(Color.Contrat.ink).multilineTextAlignment(.center)
                     .padding(.horizontal, 14)
@@ -837,7 +838,7 @@ struct BlocView: View {
                     .background(Color.Contrat.amb2, in: .capsule)
                     .contentShape(.capsule)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.appui(0.98))
             .fixedSize(horizontal: false, vertical: true)
             Group {
                 if tailleTexte.isAccessibilitySize {
@@ -895,7 +896,7 @@ struct BlocView: View {
             } label: {
                 boutonPlein("Reprendre", symbole: "arrow.uturn.backward", fond: Color.Contrat.act)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.appui(0.98))
         } else if bloc.suivant != nil || !session.algorithmeTermine {
             if reste > 0 {
                 // A1236 : tant qu'une étape nécessaire reste, « Continuer » n'existe pas (`contCtlHtml`) ; le bouton
@@ -914,7 +915,7 @@ struct BlocView: View {
                     .overlay(Capsule().strokeBorder(Color.Contrat.lineStrong, lineWidth: 1))
                     .contentShape(.capsule)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.appui(0.98))
                 .accessibilityLabel("\(reste) étape\(reste > 1 ? "s" : "") restante\(reste > 1 ? "s" : "") · Voir la suivante")
             } else if let suite = bloc.suivant {
                 // « Continuer — X → » : X est la destination écrite par l'auteur, sinon le titre du bloc suivant.
@@ -925,14 +926,14 @@ struct BlocView: View {
                 } label: {
                     boutonPlein("Continuer — \(x) →", symbole: nil, fond: Color.Contrat.act)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.appui(0.98))
             } else {
                 Button {
                     bibliotheque.modifier(aide) { _ = $0.terminerAlgorithme(aide: aide, t: .now) }
                 } label: {
                     boutonPlein("Terminer l’algorithme ✓", symbole: nil, fond: Color.Contrat.ok)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.appui(0.98))
             }
         }
     }
@@ -999,7 +1000,7 @@ struct EtapeRangee: View {
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.appui())
         .opacity(attente ? 0.6 : 1)
         .accessibilityAddTraits(cochee ? .isSelected : [])
         .sensoryFeedback(.selection, trigger: cochee)
@@ -1043,6 +1044,10 @@ struct CaseRonde: View {
     var niveau: Niveau = .ordinaire
     var attente = false
     var taille: CGFloat = 36
+    @Environment(\.accessibilityReduceMotion) private var calme
+    /// Une coche posée par le geste : la case fait le `pop` de la PWA (0,6 → 1,15 → 1 en 280 ms) — jamais à l'apparition
+    /// du bloc, jamais au décochage, jamais sous « Réduire les animations » (audit F2).
+    @State private var coups = 0
 
     var body: some View {
         ZStack {
@@ -1057,7 +1062,14 @@ struct CaseRonde: View {
             }
         }
         .frame(width: taille, height: taille)
-        .contentTransition(.symbolEffect(.replace))
+        .keyframeAnimator(initialValue: 1.0, trigger: coups) { v, k in v.scaleEffect(k) } keyframes: { _ in
+            KeyframeTrack {
+                CubicKeyframe(0.6, duration: 0.01)
+                CubicKeyframe(1.15, duration: 0.15)
+                CubicKeyframe(1.0, duration: 0.12)
+            }
+        }
+        .onChange(of: cochee) { avant, apres in if apres && !avant && !calme { coups += 1 } }
         .accessibilityHidden(true)
     }
 
@@ -1118,7 +1130,7 @@ struct EtapeRevue: View {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.appui())
             if ouverte { RevueContenu(aide: aide, session: session, revue: revue) }
         }
         .padding(12)
@@ -1198,7 +1210,7 @@ struct BandeReperes: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.appui())
     }
 }
 
@@ -1303,7 +1315,7 @@ struct FinSession: View {
                 .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
                 .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.act, lineWidth: 2))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.appui())
     }
 
     private var terminerBouton: some View {
