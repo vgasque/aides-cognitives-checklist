@@ -21,8 +21,30 @@ struct BibliothequeView: View {
     @State private var largeur: CGFloat = 0
     @State private var lieu: LieuBib = .tout(collection: nil)   // en volets
     @State private var gererCategories: String?
+    /// Les lieux du parcours ouverts, dans l'ordre (au téléphone) : le chemin les porte en tête, les éléments ouverts
+    /// par-dessus. Tenus à part pour qu'un iPad tourné (sous ou au-dessus de 900 pt) garde l'endroit où l'on était.
+    @State private var pile: [LieuBib] = []
 
     private var volets: Bool { largeur >= 900 }
+
+    private func aller(_ l: LieuBib) { pile.append(l); chemin.append(l) }
+
+    /// Passer des volets au parcours, ou l'inverse : le lieu suit. Un élément ouvert par-dessus reste ouvert, tel quel.
+    private func basculer(versVolets: Bool) {
+        if versVolets {
+            lieu = pile.last ?? .tout(collection: nil)
+            if chemin.count == pile.count { chemin = NavigationPath(); pile = [] }
+        } else {
+            guard chemin.isEmpty else { return }
+            switch lieu {
+            case .tout(.none): pile = []
+            case .tout: pile = [lieu]
+            case .biblio: pile = [lieu]
+            case .elements(let k), .categorie(let k, _): pile = [.biblio(k), lieu]
+            }
+            pile.forEach { chemin.append($0) }
+        }
+    }
 
     var body: some View {
         let groupes = bibliotheque.catalogue.groupes(partagees: bibliotheque.envoi.partagees)
@@ -36,12 +58,16 @@ struct BibliothequeView: View {
             .navigationDestination(for: String.self) { DetailElement(id: $0) }
             .navigationDestination(for: LieuBib.self) { page($0, groupes) }
         }
+        .environment(\.allerLieu, aller)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
+        .onChange(of: volets) { _, v in if largeur > 0 { basculer(versVolets: v) } }
+        // Un retour du système : les lieux refermés quittent la pile (les éléments sont toujours par-dessus).
+        .onChange(of: chemin.count) { _, n in if n < pile.count { pile.removeLast(pile.count - n) } }
         // `#collection=<id>` : la liste de « Tout », filtrée sur la collection.
         .onChange(of: aig?.collection, initial: true) { _, c in
             guard let c, groupes.count > 1 else { return }
             aig?.collection = nil
-            if volets { lieu = .tout(collection: c) } else { chemin = NavigationPath(); chemin.append(LieuBib.tout(collection: c)) }
+            if volets { lieu = .tout(collection: c) } else { chemin = NavigationPath(); pile = []; aller(.tout(collection: c)) }
         }
         // Une bibliothèque quittée pendant qu'on y est : retour à la racine (`renderCatalogue` : « bibliothèque disparue »).
         .onChange(of: groupes.map(\.cle)) { _, cles in
@@ -179,6 +205,11 @@ struct BibliothequeView: View {
     }
 }
 
+extension EnvironmentValues {
+    /// Ouvrir un lieu du parcours (la pile de `BibliothequeView`).
+    @Entry var allerLieu: (LieuBib) -> Void = { _ in }
+}
+
 /// `libWho` : « vous seul » pour Perso ; pour une bibliothèque partagée, le rôle qu'on y a.
 func sousLigne(_ g: GroupeBibliotheque) -> String {
     guard let r = g.role else { return "vous seul" }
@@ -248,6 +279,7 @@ struct RangeeBib: View {
 /// La racine du parcours (plusieurs bibliothèques, téléphone) : « Tout », puis « Vos bibliothèques » (A1147).
 struct RacineBibliotheques: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(\.allerLieu) private var allerLieu
     let groupes: [GroupeBibliotheque]
     @State private var gererCategories = false
     @State private var neuve: Aide?
@@ -262,14 +294,14 @@ struct RacineBibliotheques: View {
                     Text("\(groupes.count) bibliothèques · \(total) élément\(total > 1 ? "s" : "")")
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                 }
-                NavigationLink(value: LieuBib.tout(collection: nil)) { RangeeBib(titre: "Tout", icone: "list.bullet", n: total) }
+                Button { allerLieu(LieuBib.tout(collection: nil)) } label: { RangeeBib(titre: "Tout", icone: "list.bullet", n: total) }
                     .buttonStyle(.plain).carte()
                 VStack(alignment: .leading, spacing: 8) {
                     IntertitreGroupe(titre: "Vos bibliothèques", n: groupes.count)
                     VStack(spacing: 0) {
                         ForEach(Array(groupes.enumerated()), id: \.element.id) { i, g in
                             if i > 0 { FiletRangee(retrait: Mesure.cardPad + 36) }
-                            NavigationLink(value: LieuBib.biblio(g.cle)) {
+                            Button { allerLieu(LieuBib.biblio(g.cle)) } label: {
                                 RangeeBib(titre: g.nom, icone: g.partagee ? "person.2" : "person",
                                           sous: sousLigne(g) + (g.aTraiter > 0 ? " · \(g.aTraiter) à traiter" : ""), n: g.nombre)
                             }
@@ -307,6 +339,7 @@ struct RacineBibliotheques: View {
 /// Une bibliothèque ouverte (parcours) : ses catégories, puis « Gérer les catégories » (A730).
 struct PageBibliotheque: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(\.allerLieu) private var allerLieu
     let groupe: GroupeBibliotheque
     @State private var gererCategories = false
     @State private var neuve: Aide?
@@ -328,11 +361,11 @@ struct PageBibliotheque: View {
                         .padding(Mesure.cardPad).frame(maxWidth: .infinity, alignment: .leading).carte()
                 } else {
                     VStack(spacing: 0) {
-                        NavigationLink(value: LieuBib.elements(groupe.cle)) { RangeeBib(titre: "Tous ses éléments", icone: "list.bullet", n: groupe.nombre) }
+                        Button { allerLieu(LieuBib.elements(groupe.cle)) } label: { RangeeBib(titre: "Tous ses éléments", icone: "list.bullet", n: groupe.nombre) }
                             .buttonStyle(.plain)
                         ForEach(cats) { c in
                             FiletRangee(retrait: Mesure.cardPad + 36)
-                            NavigationLink(value: LieuBib.categorie(groupe.cle, c.id)) {
+                            Button { allerLieu(LieuBib.categorie(groupe.cle, c.id)) } label: {
                                 RangeeBib(titre: c.nom, pastille: c.couleur, n: c.nombre)
                             }
                             .buttonStyle(.plain)
@@ -404,6 +437,11 @@ struct ListeBibliotheque: View {
         if let k = contexte.collection, f.collection == nil { f.collection = k }
         return f
     }
+    /// « Créer » : partout, sauf dans une bibliothèque où l'on ne peut pas écrire.
+    private var creerPermis: Bool {
+        guard let l = applique.bibliotheque, !l.isEmpty else { return true }
+        return bibliotheque.peutModifier(l)
+    }
     /// L'espace où « Créer » range : la bibliothèque du lieu ou de la puce, si l'on peut y écrire ; sinon Perso.
     private var espaceCreer: String? {
         guard let l = applique.bibliotheque, !l.isEmpty, bibliotheque.peutModifier(l) else { return nil }
@@ -465,8 +503,10 @@ struct ListeBibliotheque: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             HStack {
                 Spacer()
-                if !enSelection {
-                    let catNeuve = applique.categorie.flatMap { $0.isEmpty ? nil : $0 }
+                // Une bibliothèque en lecture seule : pas de « Créer » (comme sa page) ; ailleurs, la catégorie du lieu
+                // n'est passée que si elle est de l'espace où l'on crée (`Bibliotheque.categoriePourCreer`).
+                if !enSelection && creerPermis {
+                    let catNeuve = bibliotheque.categoriePourCreer(applique.categorie, dans: espaceCreer)
                     BoutonCreer(creer: { neuve = .neuve(categorie: catNeuve, bibliotheque: espaceCreer) },
                                 categorie: catNeuve, bibliotheque: espaceCreer)
                 }

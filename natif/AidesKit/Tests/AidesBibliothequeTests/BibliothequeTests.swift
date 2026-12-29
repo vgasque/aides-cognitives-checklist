@@ -211,6 +211,21 @@ struct CatalogueTests {
         #expect(c.liste(Filtre(categorie: "c-urg")).count == 2, "hors bibliothèque, le filtre de catégorie ne change pas")
     }
 
+    /// Relecture de faf0387 : « Créer » ne passe jamais une catégorie d'un autre espace que celui où l'on crée.
+    @MainActor @Test func laCategorieDUnElementCreeEstDeSonEspace() {
+        let b = Bibliotheque(dossier: FileManager.default.temporaryDirectory.appendingPathComponent("cc-" + UUID().uuidString))
+        b.poserBibliotheques([BibliothequePartagee(id: "L1", nom: "SMUR", role: .lecteur),
+                              BibliothequePartagee(id: "L2", nom: "SAMU", role: .editeur)])
+        let perso = b.creerCategorie("Urgences")!
+        #expect(b.creerCategorie("Voies aériennes", bibliotheque: "L1") == nil, "un lecteur ne crée pas de catégorie")
+        let l2 = b.creerCategorie("Régulation", bibliotheque: "L2")!
+        #expect(b.categoriePourCreer(l2.id, dans: "L2") == l2.id)
+        #expect(b.categoriePourCreer(l2.id, dans: nil) == nil, "créé dans Perso : pas de catégorie d'une bibliothèque")
+        #expect(b.categoriePourCreer(perso.id, dans: "L2") == nil)
+        #expect(b.categoriePourCreer(perso.id, dans: nil) == perso.id)
+        #expect(b.categoriePourCreer("", dans: nil) == nil && b.categoriePourCreer(nil, dans: "L2") == nil)
+    }
+
     @Test func correctionSurZeroResultat() {
         let c = catalogue
         #expect(c.liste(requete: "anafilaxie").isEmpty)

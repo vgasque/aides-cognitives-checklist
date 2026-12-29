@@ -68,4 +68,13 @@ Signalé par V sur iPhone (TestFlight) : l'onglet montrait une seule liste à pl
 
 **Essais** : `parBibliotheque` (noyau) ; `testLaBibliothequeParBibliotheque` (interface, bibliothèque partagée posée sans
 serveur par `-essaiPartagee`, simulateur seulement). **Pas fait** : « Gérer la bibliothèque » (membres, invitations,
-lot 11) ; la file des éléments d'une bibliothèque qu'on ne connaît plus (elle part de l'appareil, A2026).
+lot 11) ; la file des éléments d'une bibliothèque qu'on ne connaît plus (`bibGroups`, « Bibliothèque partagée »). Elle
+part de l'appareil (A2026), sauf une modification jamais envoyée ou une session vive : celle-là reste, et ne paraît que
+dans « Tout », sans groupe ni mot sur ce qu'elle est — à dire sur sa rangée dans un lot suivant.
+
+**Relecture de faf0387** : « Créer » est caché dans une bibliothèque en lecture seule (comme sa page), et la catégorie du
+lieu n'est passée que si elle est de l'espace où l'on crée (`Bibliotheque.categoriePourCreer`, essai
+`laCategorieDUnElementCreeEstDeSonEspace`) — un lecteur créait dans Perso avec une catégorie de la bibliothèque. Un iPad
+tourné sous ou au-dessus de 900 pt garde l'endroit où l'on était : les lieux du parcours sont tenus dans une pile
+(`pile`, ouverte par `allerLieu`), recopiée dans le lieu des volets et inversement ; un élément ouvert par-dessus reste
+ouvert tel quel.

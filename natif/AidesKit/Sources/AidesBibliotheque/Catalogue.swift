@@ -113,7 +113,8 @@ public struct Catalogue: Sendable {
     public var visibles: [Element] { elements.filter { $0.commun.supprimeLe == nil } }
 
     /// `bibGroups(vis, true)` : Perso puis les bibliothèques partagées par nom, VIDES comprises (on doit pouvoir y créer).
-    /// Le contenu d'une bibliothèque qu'on ne connaît plus part de l'appareil à la synchro (A2026) : pas de file orpheline.
+    /// Le contenu d'une bibliothèque qu'on ne connaît plus part de l'appareil à la synchro (A2026), SAUF une modification
+    /// jamais envoyée (ou une session vive) : elle reste, et ne paraît que dans « Tout » — pas de file orpheline (A2027).
     public func groupes(partagees: [BibliothequePartagee], maintenant: Date = .now) -> [GroupeBibliotheque] {
         var par: [String: [Element]] = [:]
         for e in visibles { par[e.commun.bibliotheque ?? "", default: []].append(e) }

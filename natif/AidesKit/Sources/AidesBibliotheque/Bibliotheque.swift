@@ -220,6 +220,13 @@ public final class Bibliotheque {
         return c
     }
 
+    /// La catégorie d'un élément qu'on crée depuis un lieu (A725) : seulement si elle est de l'espace où il est créé — un
+    /// lecteur d'une bibliothèque crée dans Perso, jamais avec une catégorie de cette bibliothèque.
+    public func categoriePourCreer(_ cat: String?, dans lib: String?) -> String? {
+        guard let cat, !cat.isEmpty, let c = categorie(cat), c.bibliotheque == lib else { return nil }
+        return cat
+    }
+
     public func modifierCategorie(_ id: String, nom: String? = nil, couleur: String? = nil) {
         guard let i = categories.firstIndex(where: { $0.id == id }) else { return }
         if let nom {
