@@ -87,8 +87,9 @@ struct AideView: View {
                 }
                 .padding(.horizontal, 8).padding(.bottom, 4)
 
-                // La dernière session, avec son compte rendu.
-                if let derniere = bibliotheque.historique.first(where: { $0.aideId == aide.id }) {
+                // La dernière session, avec son compte rendu. Jamais en essai : le bandeau dit « rien n'est enregistré »,
+                // et la session jetable qu'on vient de finir l'aurait contredit (essai iPad, 29/12/2026).
+                if !essai, let derniere = bibliotheque.historique.first(where: { $0.aideId == aide.id }) {
                     NavigationLink {
                         CompteRenduView(session: derniere, aide: aide)
                     } label: {

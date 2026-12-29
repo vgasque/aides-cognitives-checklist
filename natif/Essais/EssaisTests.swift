@@ -1330,12 +1330,14 @@ final class EssaisTests: XCTestCase {
         // En essai, pas de compte rendu : la fin ramène à l'entrée du brouillon, d'où l'on rejoue (SessionView `terminer`).
         try commande("maintenir 1,2 s").press(forDuration: 2)
         try constater("la fin ramène à l'entrée de l'essai") { self.present("Démarrer l’essai") && !self.present("Compte rendu") }
-        // Puis « Fermer » (celui de l'essai) jusqu'à l'éditeur.
-        for _ in 0..<3 where !present("Minuteurs et compteurs") {
+        try constater("l'entrée de l'essai ne montre aucune « Dernière session »") { !self.present("Dernière session") }
+        // Puis « Fermer » (celui de l'essai) jusqu'à l'éditeur. Sur l'iPad, l'éditeur reste dans l'arbre derrière
+        // l'essai : on attend la disparition du bandeau, pas l'apparition de l'éditeur.
+        for _ in 0..<3 where present("Essai · rien n’est enregistré") {
             if let f = app.buttons.matching(egal("Fermer")).allElementsBoundByIndex.last(where: \.isHittable) { f.tap() }
             Thread.sleep(forTimeInterval: 1)
         }
-        try constater("retour à l'éditeur") { self.present("Minuteurs et compteurs") }
+        try constater("retour à l'éditeur") { !self.present("Essai · rien n’est enregistré") && self.present("Minuteurs et compteurs") }
         try constater("le brouillon est intact") { self.tousLesChamps() == avant }
         try toucher("Plus d’actions")
         try entree("Supprimer…")
