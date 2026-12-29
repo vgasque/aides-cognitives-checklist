@@ -27,8 +27,10 @@
    « plusieurs fenêtres » ; c'est écarté tant qu'une session ne sait pas appartenir à une seule fenêtre. Réversible :
    rendre le groupe `.newItem`.
 
-**Essai** : `testLesRaccourcisDuClavier` (⌘4 mène à Moi ; ⌘F met le champ au clavier ; en session, ⌘2 et ⌘F ne font
-rien) ; `testLesRaccourcisNeFermentPasLEditeur` (éditeur ouvert, une étape écrite : ⌘2, ⌘F, ⌘N ne le ferment pas).
+**Essai** : `testLesRaccourcisDuClavier` (depuis Moi, ⌘F met le champ de l'accueil au clavier ; en session, ⌘J et ⌘F ne
+font rien) ; `testLesRaccourcisNeFermentPasLEditeur` (éditeur ouvert, une étape écrite : ⌘J, ⌘F, ⌘N ne le ferment pas).
+Aucun chiffre dans les essais : le simulateur est en AZERTY, où `typeKey("4", .command)` part en ⌘⇧4 (la capture d'écran
+d'iPadOS). ⌘1 à ⌘5 sur un vrai clavier français restent à essayer à la main.
 
 ## A2024 — Spotlight, Raccourcis, glisser entre apps : une aide se trouve et s'ouvre par le système, par le chemin d'un lien
 
