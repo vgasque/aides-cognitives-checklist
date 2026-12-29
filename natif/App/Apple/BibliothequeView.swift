@@ -532,7 +532,7 @@ struct ListeBibliotheque: View {
                 Button { withAnimation(.snappy) { enSelection.toggle(); selection = [] } } label: {
                     Text(enSelection ? "OK" : "Sélectionner").lineLimit(1)
                 }
-                .buttonStyle(.pwaContour)
+                .buttonStyle(.pwaPage)
             }
             .padding(.horizontal, 18).padding(.top, 4)
             .background(Color.Contrat.amb)

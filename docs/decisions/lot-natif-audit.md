@@ -143,3 +143,10 @@ plus quatre points de la relecture du lot 3.
 - **Relecture du lot 3** : une aide d'une bibliothèque en lecture seule qui porte des documents ne se duplique plus
   dans Perso (`peutDupliquer`, comme le protocole) ; un message de note qu'on modifiait est gardé si la feuille se ferme ;
   un commentaire remis au-dessus de la fonction qu'il décrit.
+
+## A2035 — Lot 5 : l'accueil, la Bibliothèque, Moi et les communs
+
+- **P2-12** (seul dans son commit, il touche tous les boutons) : `BoutonPWA` prend la forme du `.btn` du contrat —
+  rayon 12 (`btnR`), 44 pt (`btnH`), 15/700, marge 16 (`btnPx`), bord `--btn-bd` ; petit, 40 pt (`btnHS`) à 13,5.
+  Les pilules ne restent qu'en haut d'une page : `.pwaPage` (`.pg-btn`, 40 pt, 15/600), d'abord « Sélectionner » de
+  la Bibliothèque.

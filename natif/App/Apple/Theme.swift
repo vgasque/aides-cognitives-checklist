@@ -114,23 +114,27 @@ extension Color.Contrat {
 }
 
 /// Les boutons de la PWA, en styles : PLEIN (`.btn.primary`, bleu d'action, texte blanc) et CONTOUR (`.btn`, matière de
-/// travail, filet de contrôle) — à la place du verre d'iOS (`.glass`, `.glassProminent`) dans les vues de l'app.
+/// travail, bord `--btn-bd`) — à la place du verre d'iOS (`.glass`, `.glassProminent`) dans les vues de l'app.
+/// Le `.btn` du contrat (P2-12) : rayon 12, 44 pt, 15/700, marge 16 ; petit, 40 pt à 13,5. Seuls les boutons du HAUT
+/// d'une page (`.pg-btn`) sont des pilules : `page` (40 pt, 15/600).
 struct BoutonPWA: ButtonStyle {
     var plein: Bool
+    var page = false
     @Environment(\.controlSize) private var taille
     @Environment(\.isEnabled) private var actif
 
     func makeBody(configuration: Configuration) -> some View {
         let petit = taille == .small || taille == .mini
+        let forme = page ? AnyShape(Capsule()) : AnyShape(RoundedRectangle(cornerRadius: Mesure.btnR))
         configuration.label
-            .font(.ui(petit ? Mesure.tMeta : Mesure.tBody, .bold, relativeTo: .subheadline))
+            .font(.ui(petit && !page ? Mesure.tBody : Mesure.tItem, page ? .semibold : .bold, relativeTo: .subheadline))
             .foregroundStyle(plein ? Color.Contrat.onPrimary : Color.Contrat.ink)
-            .padding(.horizontal, petit ? 10 : 14)
-            .frame(minHeight: petit ? 32 : 40)
-            .background(plein ? Color.Contrat.act : Color.Contrat.work, in: .capsule)
-            .overlay { if !plein { Capsule().strokeBorder(Color.Contrat.ctlLine, lineWidth: 1) } }
+            .padding(.horizontal, petit ? 12 : Mesure.btnPx)
+            .frame(minHeight: page || petit ? Mesure.btnHS : Mesure.btnH)
+            .background(plein ? Color.Contrat.act : Color.Contrat.work, in: forme)
+            .overlay { if !plein { forme.stroke(Color.Contrat.btnBd, lineWidth: 1) } }
             .opacity(actif ? (configuration.isPressed ? 0.75 : 1) : 0.45)
-            .contentShape(.capsule)
+            .contentShape(forme)
             .animation(Mouvement.court, value: configuration.isPressed)
     }
 }
@@ -167,6 +171,8 @@ extension ButtonStyle where Self == AppuiPWA {
 extension ButtonStyle where Self == BoutonPWA {
     static var pwaPlein: BoutonPWA { BoutonPWA(plein: true) }
     static var pwaContour: BoutonPWA { BoutonPWA(plein: false) }
+    /// Un bouton du haut de page (`.pg-btn`) : pilule blanche bordée, 40 pt, 15/600.
+    static var pwaPage: BoutonPWA { BoutonPWA(plein: false, page: true) }
 }
 
 
