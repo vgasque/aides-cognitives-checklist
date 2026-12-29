@@ -1251,8 +1251,18 @@ final class EssaisTests: XCTestCase {
         let critere = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND value CONTAINS 'Hypotension'",
             [XCUIElement.ElementType.textField, .textView].map(\.rawValue))).firstMatch
         // Clavier refermé d'abord, puis dans les deux sens (essai iPhone : hors champ sous le clavier, on ne cherchait qu'en haut).
-        if app.keyboards.firstMatch.exists { app.swipeDown() }
-        for i in 0..<12 where !critere.exists || !critere.isHittable { if i < 6 { app.swipeDown() } else { app.swipeUp() } }
+        // (essai iPhone : swipeDown ne referme pas le clavier, et un swipeUp saute un écran entier, donc le critère).
+        let masquer = app.keyboards.buttons.matching(NSPredicate(format: "label IN %@",
+            ["Masquer le clavier", "Hide keyboard", "Terminé", "OK", "Done"])).firstMatch
+        if masquer.exists { masquer.tap(); Thread.sleep(forTimeInterval: 0.5) }
+        func demiEcran(versLeHaut: Bool) {
+            let w = app.windows.firstMatch
+            let (a, b) = versLeHaut ? (0.35, 0.65) : (0.65, 0.35)
+            w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: a))
+                .press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: b)))
+            Thread.sleep(forTimeInterval: 0.4)
+        }
+        for i in 0..<20 where !critere.exists || !critere.isHittable { demiEcran(versLeHaut: i < 8) }
         guard critere.exists, critere.isHittable else { throw echec("critère introuvable : « Hypotension »") }
         critere.press(forDuration: 1.2)
         try entree("Déplacer vers")
