@@ -60,7 +60,8 @@ Il faut : un abonnement Apple Developer Program actif, Xcode 27, être administr
    Apple demande de déclarer celui de la montre à la main, sinon le build peut échouer ; l'extension suit la même règle par
    prudence. L'activité en direct ne demande pas de capacité : elle se déclare dans l'app (`NSSupportsLiveActivities`) et
    rien ne lui est envoyé par un serveur. Une case oubliée se coche après coup, sur la page de l'App ID. Le groupe d'apps `group.fr.aidescognitives.app` se crée une
-   fois (*Identifiers › App Groups*) puis se coche sur les deux App ID ; sans lui, le widget reste vide, rien d'autre ne change.
+   fois (*Identifiers › App Groups*) puis se coche sur les deux App ID ; c'est un PRÉALABLE à la prochaine build signée : déclaré dans les droits de l'app et de l'extension,
+   un groupe absent du profil fait échouer la signature de toute l'archive (alarmes comprises).
 2. **Équipe.** Fait : l'identifiant d'équipe est dans `DEVELOPMENT_TEAM` de `project.yml`, rien à choisir dans Xcode. Il n'est
    pas secret : il est lisible dans toute app signée.
 3. **Xcode.** Ouvrir `natif/AidesCognitives.xcodeproj`, puis *Integrate › Create Workflow*, choisir **AidesCognitives**.

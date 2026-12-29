@@ -75,7 +75,8 @@ widget et l'écran verrouillé n'ont qu'une zone de toucher : l'élément seul, 
    instantané.
 
 **À faire une fois** (XCODE-CLOUD.md) : créer le groupe d'apps et le cocher sur les App ID de l'app et de l'extension ;
-sans lui le widget reste vide, rien d'autre ne change.
+c'est un préalable à la prochaine build signée — déclaré dans les droits, un groupe absent du profil fait échouer la
+signature de toute l'archive, pas seulement le widget.
 
 **Essai** : à la main (XCUITest n'atteint pas l'écran d'accueil) — épingler une aide, ajouter le widget, toucher le titre :
 l'aide s'ouvre ; en session, rien ne change ; retirer l'épingle : le widget suit.
