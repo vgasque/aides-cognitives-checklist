@@ -97,7 +97,7 @@ struct BibliothequeView: View {
             // elle la recouvrait et la rendait inatteignable.
             .toolbar(enSelection ? .hidden : .automatic, for: .tabBar)
             #endif
-            .sheet(isPresented: $gererCategories) { CategoriesView() }
+            .sheet(isPresented: $gererCategories) { CategoriesView().couvreLaFenetre() }
             .modifier(PresenterEditeur(aide: $neuve))
             .modifier(ConfirmationSuppression(ids: Array(selection), presente: $aSupprimer) { selection = [] })
             // A392 : l’export d’une sélection (aides et protocoles cochés).

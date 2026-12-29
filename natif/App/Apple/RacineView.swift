@@ -43,7 +43,7 @@ struct RacineView: View {
             Button("OK", role: .cancel) {}
         } message: { Text(aig.refus ?? "") }
         .sheet(isPresented: Binding(get: { aig.rejoindre != nil }, set: { if !$0 { aig.rejoindre = nil } })) {
-            RejoindreFeuille(codeInitial: aig.rejoindre ?? "").environment(aig)
+            RejoindreFeuille(codeInitial: aig.rejoindre ?? "").couvreLaFenetre().environment(aig)
         }
         .modifier(TemoinsEssai())
         // L'invité d'un partage (A2015) : la session suivie prend l'écran, dans sa bibliothèque jetable.
@@ -92,7 +92,7 @@ extension RacineView {
     /// Les ordres des menus : les mêmes chemins que les liens d'application, jamais par-dessus une session (règle 11).
     var ordres: OrdresFenetre {
         OrdresFenetre(
-            enSession: reprendre != nil || partage.invitee != nil || aig.enSession > 0,
+            enSession: reprendre != nil || partage.invitee != nil || aig.enSession > 0 || aig.couvert > 0,
             aller: { l in
                 switch l {
                 case .accueil: onglet = .accueil

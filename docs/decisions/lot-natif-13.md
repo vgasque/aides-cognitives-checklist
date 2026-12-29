@@ -14,7 +14,11 @@
    Une commande ne fait qu'aiguiller, par les mêmes chemins qu'un lien (`RacineView.ordres`) : elle n'écrit rien.
 2. **Jamais pendant une session à l'écran (règle 11).** La fenêtre publie ses ordres (`focusedSceneValue`) avec
    `enSession` (session reprise, invité d'un partage, écran de session ouvert) : toutes les commandes se grisent. Un
-   ⌘2 n'emporte pas le mode crise. Les raccourcis propres à un écran (⌘Z des éditeurs, ⌘⌥1 des titres, ⌘D d'une
+   ⌘2 n'emporte pas le mode crise. **Ni quand une présentation couvre la fenêtre** (relecture de d94f9e6) : éditeur
+   d'aide ou de protocole, PDF, « Tout voir », feuille (tâche, brouillons, catégories, atelier d'import, rejoindre).
+   Chacune se compte à sa racine (`couvreLaFenetre()`, `Aiguillage.couvert`) : « Rechercher », « Créer » et
+   « Sessions » vident le chemin de l'accueil, ce qui aurait fermé l'éditeur en pleine frappe. Une feuille ouverte
+   depuis une présentation déjà comptée n'a pas besoin de l'être. ⌘F dans un PDF reste au champ du document. Les raccourcis propres à un écran (⌘Z des éditeurs, ⌘⌥1 des titres, ⌘D d'une
    annotation) restent à leur écran.
 3. **Une seule fenêtre sur le Mac.** « Nouvelle fenêtre » est remplacé par « Créer… » : deux fenêtres pouvaient montrer
    la même session vive et doubler ses gestes, et l'horloge qui fait sonner les minuteurs est unique. Le PLAN prévoyait
@@ -22,4 +26,4 @@
    rendre le groupe `.newItem`.
 
 **Essai** : `testLesRaccourcisDuClavier` (⌘, mène à Moi ; ⌘F met le champ au clavier ; en session, ⌘2 et ⌘F ne font
-rien).
+rien) ; `testLesRaccourcisNeFermentPasLEditeur` (éditeur ouvert, une étape écrite : ⌘2, ⌘F, ⌘N ne le ferment pas).

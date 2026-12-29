@@ -294,7 +294,7 @@ struct AideView: View {
             } }
         }
         .modifier(ConfirmationSuppression(ids: [aide.id], presente: $aSupprimer, apres: { fermer() }))
-        .sheet(item: $nouvelleTache) { t in FeuilleTache(tache: t, neuve: true) }
+        .sheet(item: $nouvelleTache) { t in FeuilleTache(tache: t, neuve: true).couvreLaFenetre() }
         .modifier(PresenterEditeur(aide: $aEditer))
         .modifier(ExportAides(ids: [aide.id], base: Echange.nomDeFichier(aide.titre), presente: $exporter))
         .alert("Accès direct", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
@@ -308,10 +308,10 @@ struct AideView: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(isPresented: $enSession) { SessionView(aideId: aide.id, guide: guide) }
-        .fullScreenCover(isPresented: $toutVoir) { ToutVoirView(aideId: aide.id) }
+        .fullScreenCover(isPresented: $toutVoir) { ToutVoirView(aideId: aide.id).couvreLaFenetre() }
         #else
         .sheet(isPresented: $enSession) { SessionView(aideId: aide.id, guide: guide).frame(minWidth: 720, minHeight: 640) }
-        .sheet(isPresented: $toutVoir) { ToutVoirView(aideId: aide.id).frame(minWidth: 760, minHeight: 680) }
+        .sheet(isPresented: $toutVoir) { ToutVoirView(aideId: aide.id).couvreLaFenetre().frame(minWidth: 760, minHeight: 680) }
         #endif
     }
 

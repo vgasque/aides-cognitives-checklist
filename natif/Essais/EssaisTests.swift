@@ -48,6 +48,27 @@ final class EssaisTests: XCTestCase {
         try constater("pendant une session, ⌘2 et ⌘F ne quittent pas le mode crise") { self.enSession }
     }
 
+    /// Un éditeur ouvert couvre la fenêtre : ⌘2, ⌘F et ⌘N vidaient le chemin de l'accueil et pouvaient le fermer en
+    /// pleine frappe (relecture de d94f9e6). L'éditeur reste, et ce qu'on a écrit aussi.
+    func testLesRaccourcisNeFermentPasLEditeur() throws {
+        try lancer()
+        try toucher("Créer une aide")
+        try entree("Aide cognitive", exact: true)
+        try toucher("Parcours")
+        try toucher("Prise en charge")
+        try ecrire("Étape", "Raccourci tenu")
+        app.typeKey("2", modifierFlags: .command)
+        app.typeKey("f", modifierFlags: .command)
+        app.typeKey("n", modifierFlags: .command)
+        Thread.sleep(forTimeInterval: 1)   // horloge : un témoin négatif, rien ne doit se passer
+        try constater("l'éditeur est toujours là, l'étape aussi") { self.tousLesChamps().contains("Raccourci tenu") }
+        try retour(a: "Parcours")
+        try retour(a: "Nouvelle aide")
+        try toucher("Terminé", exact: true)
+        try toucher("Quitter sans la garder")
+        try constater("l'éditeur se ferme") { !self.present("Minuteurs et compteurs") }
+    }
+
     // MARK: - Session
 
     func testUneEtapeSeCocheEtSeDecoche() throws {

@@ -62,7 +62,7 @@ struct SuiviView: View {
             }
             .background(Color.Contrat.amb)
             .navigationDestination(for: String.self) { DetailElement(id: $0) }
-            .sheet(item: $aModifier) { t in FeuilleTache(tache: t, neuve: false) }
+            .sheet(item: $aModifier) { t in FeuilleTache(tache: t, neuve: false).couvreLaFenetre() }
             #if os(iOS)
             .toolbar(.hidden, for: .navigationBar)
             #endif

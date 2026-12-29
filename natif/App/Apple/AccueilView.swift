@@ -119,7 +119,7 @@ struct AccueilView: View {
             .modifier(PresenterEditeur(aide: $neuve))
             .modifier(PresenterEditeurProtocole(cible: $protoEdite))
             .sheet(isPresented: $listeBrouillons) {
-                ListeBrouillons { b in listeBrouillons = false; ouvrirBrouillon(b) }
+                ListeBrouillons { b in listeBrouillons = false; ouvrirBrouillon(b) }.couvreLaFenetre()
             }
         }
     }
@@ -532,7 +532,7 @@ struct ProtocoleView: View {
                 }
             }
         }
-        .sheet(item: $nouvelleTache) { t in FeuilleTache(tache: t, neuve: true) }
+        .sheet(item: $nouvelleTache) { t in FeuilleTache(tache: t, neuve: true).couvreLaFenetre() }
         .modifier(ExportAides(ids: [protocole.id], base: Echange.nomDeFichier(protocole.titre), presente: $exporter))
         .modifier(PresenterEditeurProtocole(cible: $aEditer))
         .modifier(ConfirmationSuppression(ids: [protocole.id], presente: $aSupprimer, apres: { fermer() }))

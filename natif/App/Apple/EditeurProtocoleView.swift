@@ -799,9 +799,9 @@ struct PresenterEditeurProtocole: ViewModifier {
 
     func body(content: Content) -> some View {
         #if os(iOS)
-        content.fullScreenCover(item: $cible) { c in editeur(c) }
+        content.fullScreenCover(item: $cible) { c in editeur(c).couvreLaFenetre() }
         #else
-        content.sheet(item: $cible) { c in editeur(c).frame(minWidth: 900, minHeight: 680) }
+        content.sheet(item: $cible) { c in editeur(c).couvreLaFenetre().frame(minWidth: 900, minHeight: 680) }
         #endif
     }
 

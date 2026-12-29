@@ -636,9 +636,9 @@ extension View {
     /// prenait le doigt — un trait arrêté à 30 points sur 160, la feuille qui glissait). Sa fermeture : « Terminé ».
     @ViewBuilder func pleinEcranPDF(item: Binding<DocOuvert?>) -> some View {
         #if os(iOS)
-        fullScreenCover(item: item) { d in VisionneusePDF(doc: d) }
+        fullScreenCover(item: item) { d in VisionneusePDF(doc: d).couvreLaFenetre() }
         #else
-        sheet(item: item) { d in VisionneusePDF(doc: d) }
+        sheet(item: item) { d in VisionneusePDF(doc: d).couvreLaFenetre() }
         #endif
     }
 }

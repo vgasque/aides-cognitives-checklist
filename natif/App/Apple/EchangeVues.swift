@@ -99,7 +99,7 @@ struct PorteImport: ViewModifier {
                 presente = false
                 lire(d, nom: "essai.json")
             }
-            .sheet(item: $lot) { l in AtelierImport(lot: l) }
+            .sheet(item: $lot) { l in AtelierImport(lot: l).couvreLaFenetre() }
             .alert("Importer", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(refus ?? "") }

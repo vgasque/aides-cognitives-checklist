@@ -67,7 +67,7 @@ struct MoiView: View {
             #if os(iOS)
             .toolbar(.hidden, for: .navigationBar)
             #endif
-            .sheet(isPresented: $rejoindre) { RejoindreFeuille() }
+            .sheet(isPresented: $rejoindre) { RejoindreFeuille().couvreLaFenetre() }
         }
     }
 }

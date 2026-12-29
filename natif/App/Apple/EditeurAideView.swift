@@ -356,9 +356,9 @@ struct PresenterEditeur: ViewModifier {
 
     func body(content: Content) -> some View {
         #if os(iOS)
-        content.fullScreenCover(item: $aide) { a in EditeurAideView(aide: a, bibliotheque: bibliotheque) }
+        content.fullScreenCover(item: $aide) { a in EditeurAideView(aide: a, bibliotheque: bibliotheque).couvreLaFenetre() }
         #else
-        content.sheet(item: $aide) { a in EditeurAideView(aide: a, bibliotheque: bibliotheque).frame(minWidth: 720, minHeight: 640) }
+        content.sheet(item: $aide) { a in EditeurAideView(aide: a, bibliotheque: bibliotheque).couvreLaFenetre().frame(minWidth: 720, minHeight: 640) }
         #endif
     }
 }
