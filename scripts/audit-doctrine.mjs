@@ -18595,6 +18595,42 @@ await sec('Données · A1554 un gros export part en plusieurs fichiers, et tout 
   t('A1554 · un fichier seul que l’appareil n’arrive pas à lire le dit, au lieu de se taire',m.r==='echec'&&/rien n’a été enregistré/.test(m.x),JSON.stringify(m));
   await page.close();
 });
+await sec('Données · A1555 un protocole de plus de 120 Mo s’exporte en plusieurs fichiers et se réimporte entier', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  await page.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{get:()=>true});window.__env=[];
+    Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
+    Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{window.__env.push(d.files[0]);}});});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{const docs=[],videos=[];const tete=[0,0,0,24,0x66,0x74,0x79,0x70,0x6D,0x70,0x34,0x32];
+    const pose=async(id,u,type)=>IDB.putAtt({id,buf:u.buffer,size:u.length,type,createdAt:1,dirty:0,remotePath:null});
+    for(let i=0;i<4;i++){const u=new Uint8Array(10*1024*1024);u.set(new TextEncoder().encode('%PDF-1.4 '+i));await pose('a1555_'+i,u,'application/pdf');docs.push({id:'a1555_'+i,name:'d'+i+'.pdf',size:u.length});}
+    for(let i=0;i<4;i++){const u=new Uint8Array(25*1024*1024);u.set(tete);u[100]=i+1;await pose('v1555_'+i,u,'video/mp4');videos.push({id:'v1555_'+i,name:'v'+i+'.mp4',size:u.length,mime:'video/mp4'});}
+    const q=migrateProtocol({id:'p1555',title:'A1555 très lourd',body:videos.map(v=>'![V]('+'vid:'+v.id+')').join('\n\n'),docs,videos});await Data.putProtocol(q);protocols=[q];
+    exportData([],'a1555',null,[q]);});
+  await page.waitForFunction(()=>document.getElementById('confirmModal').classList.contains('on'),null,{timeout:8000}).catch(()=>{});
+  await page.click('#confirmYes');const dits=[];
+  for(let i=0;i<4;i++){await page.waitForFunction(i=>!document.getElementById('expGo').disabled&&window.__env.length===i,i,{timeout:20000}).catch(()=>{});
+    const s=await page.evaluate(()=>document.getElementById('expSt').textContent);dits.push(s);if(/sont exportés/.test(s))break;await page.click('#expGo');await page.waitForFunction(i=>window.__env.length>i,i,{timeout:8000}).catch(()=>{});}
+  await page.evaluate(()=>{if(_exp)expEnd();});
+  const T=await page.evaluate(()=>window.__env.map(f=>f.size));
+  t('A1555 · 140 Mo dans un seul protocole : plusieurs fichiers, tous sous 81 Mo, les suivants annoncés comme la suite',T.length>=2&&T.every(x=>x<81*1048576)&&/suite des documents/.test(dits[1]||''),JSON.stringify({T,dits}));
+  // Le premier seul : l'app dit lequel manque ; la suite seule : elle le dit aussi. Rien n'est écrit.
+  await page.evaluate(async()=>{for(const id of await IDB.getAttIds())if(/1555_/.test(id))await IDB.delAtt(id);protocols=[];fiches=[];readImportFiles([window.__env[0]]);});
+  await page.waitForFunction(()=>document.getElementById('confirmModal').classList.contains('on'),null,{timeout:15000}).catch(()=>{});
+  const m=await page.evaluate(()=>document.getElementById('confirmMsg').textContent);if(process.env.AC_VUES)await page.screenshot({path:process.env.AC_VUES+'/import-manque.png'});await page.click('#confirmNo');await calme(page,300);
+  const s=await page.evaluate(async()=>{let x='';const o=toast;toast=a=>{x=a;};await readImportFiles([window.__env[1]]);toast=o;return {x,n:protocols.length,on:document.getElementById('impModal').classList.contains('on')};});
+  t('A1555 · un fichier manquant est nommé, une suite seule dit ce qu’elle est, rien n’est écrit',/Il manque le fichier 2 sur 2/.test(m)&&/suite d’un export/.test(s.x)&&s.n===0&&!s.on,JSON.stringify({m,s}));
+  await page.evaluate(()=>{readImportFiles(window.__env.slice().reverse());});   // dans n'importe quel ordre
+  await page.waitForFunction(()=>document.getElementById('impModal').classList.contains('on'),null,{timeout:20000}).catch(()=>{});
+  await page.click('#impGo');await page.waitForFunction(()=>protocols.length===1,null,{timeout:20000}).catch(()=>{});await calme(page,500);
+  const r=await page.evaluate(async()=>{const p=protocols[0]||{docs:[],videos:[]},g=[];for(const x of p.docs.concat(p.videos)){const a=await IDB.getAtt(x.id),b=a&&await attBuf(a);g.push(b?b.byteLength/1048576:0);}return {g,absentes:/absente/.test(p.body||''),reste:document.querySelectorAll('.toast[data-imp]').length};});
+  t('A1555 · choisis ensemble, les fichiers rendent le protocole entier : 4 documents et 4 vidéos à leur poids, aucune vidéo « absente »',JSON.stringify(r)===JSON.stringify({g:[10,10,10,10,25,25,25,25],absentes:false,reste:0}),JSON.stringify(r));
+  // Une seule archive au-delà de 120 Mo : lue pièce par pièce.
+  const gd=await page.evaluate(async()=>{const x=protocols[0],p=expPlan([{o:x,k:'p',j:expPoids(x),fics:x.docs.map(a=>({id:a.id,n:'documents/'+a.id+'.pdf',t:1})).concat(x.videos.map(v=>({id:v.id,n:'videos/'+v.id+'.mp4',t:1})))}])[0];
+    const b=(await expBuild(p,{version:3,categories:[]})).blob,f=new File([b],'gros.zip'),ok=await acceptFile('data',f),L=await _importParse(f);return {mo:Math.round(b.size/1048576),ok:ok.ok,err:L.err||'',n:L.zipAtts?L.zipAtts.size+L.zipVids.size:0};});
+  t('A1555 · une archive de l’application de 140 Mo passe la porte et se lit',gd.mo===140&&gd.ok&&!gd.err&&gd.n===8,JSON.stringify(gd));
+  await page.close();
+});
 await sec('Veille · A1131 un seul état vide, qui porte la raison', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   await page.route(/^https?:\/\/(?!localhost)/,r=>r.abort());

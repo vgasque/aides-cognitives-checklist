@@ -3059,11 +3059,29 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('le poids compte le texte et les fichiers', P.map(p=>p.t).join(), '80,70');
    eq('un document cité deux fois n’est compté qu’une fois', ids(A.expPlan([el('a',10,['x',60]),el('b',10,['x',60])],100,50)), 'ab');
    eq('le texte a sa propre borne', ids(A.expPlan([el('a',40),el('b',40)],100,50)), 'a|b');
-   eq('un élément plus lourd que le plafond part seul', ids(A.expPlan([el('a',10),el('b',10,['x',500]),el('c',10)],100,50)), 'ac|b');
+   eq('une pièce plus lourde que le plafond a son fichier', ids(A.expPlan([el('a',10),el('b',10,['x',500]),el('c',10)],100,50)), 'ac|b|');
    const o={t:'é'.repeat(1000),images:[{data:'x'.repeat(50000)}],n:1,z:null},l=JSON.stringify(o,null,2).length;
    ok('expPoids : proche du JSON réel, jamais en dessous', A.expPoids(o)>=l&&A.expPoids(o)<l*1.1, A.expPoids(o)+' / '+l);
    const E=[{name:'a',data:new Uint8Array([1,2])}],B=new Uint8Array(await new Blob(A.zipParts(E)).arrayBuffer());
    eq('zipParts : les mêmes octets que zipBuild', Array.from(B).join(), Array.from(A.zipBuild(E)).join());}
+  group('A1555 : un élément trop lourd se partage entre plusieurs fichiers, et se réunit');
+  {const x={o:{id:'b'},k:'p',j:10,fics:['u','v','w'].map(i=>({id:i,n:i,t:50}))},P=A.expPlan([x],100,50);
+   eq('chaque fichier tient sous le plafond', P.map(p=>p.t).join(), '60,100');
+   eq('le premier dit où sont ses autres pièces', JSON.stringify(P.map(p=>p.ou)), '[{"v":2,"w":2},{}]');
+   const enc=new TextEncoder(),E=[{name:'donnees.json',data:enc.encode('{}')},{name:'documents/a.pdf',data:enc.encode('%PDF-1')}],z=A.zipBuild(E);
+   const L=await A.zipLire(new Blob([z]));
+   eq('zipLire : mêmes noms, mêmes poids, mêmes octets que zipParse', JSON.stringify([L.map(e=>[e.name,e.t]),Array.from(await L[1].lire())]), JSON.stringify([[['donnees.json',2],['documents/a.pdf',6]],Array.from(E[1].data)]));
+   const ko=async b=>{try{for(const e of await A.zipLire(new Blob([b])))await e.lire();return '';}catch(e){return e.message;}};
+   const b1=z.slice();b1[z.findIndex((v,i)=>v===0x25&&z[i+1]===0x50&&z[i+2]===0x44)]^=1;eq('zipLire : pièce abîmée refusée', await ko(b1), 'zip: contenu endommagé');
+   ok('zipLire : fichier tronqué refusé', !!(await ko(z.slice(0,z.length-30))));
+   const cd=[];for(let i=0;i<z.length-3;i++)if(z[i]===0x50&&z[i+1]===0x4B&&z[i+2]===1&&z[i+3]===2)cd.push(i);
+   const b2=z.slice();for(let k=0;k<4;k++)b2[cd[1]+42+k]=b2[cd[0]+42+k];eq('zipLire : en-tête consommé deux fois refusé', await ko(b2), 'zip: entrée dupliquée');
+   const b3=z.slice();[20,24].forEach(o=>{b3[cd[1]+o+3]=0x10;});eq('zipLire : pièce trop grande refusée', await ko(b3), 'zip: entrée trop volumineuse');
+   const lot=(n,id,ou,pieces)=>({n,imp:{fiches:n?[{}]:[],protocols:[]},serie:A.impSerie({id,i:1,n:3,ou}),zipAtts:new Map(pieces.map(p=>[p,p+id])),zipVids:new Map()});
+   const a=lot(1,'s1',{v:2,w:3},['u']),R=A.impReunir([a,lot(0,'s1',{},['v']),lot(0,'s2',{},['w'])]);
+   eq('les pièces d’une même série se réunissent', R.lots.length+' '+[...R.lots[0].zipAtts.keys()].join(), '1 u,v');
+   eq('le fichier manquant est nommé, celui d’un autre export n’en prête rien', JSON.stringify([R.manque,R.seules.length]), '[[{"i":3,"n":3}],1]');
+   eq('impSerie : une marque malformée est ignorée', JSON.stringify([A.impSerie(null),A.impSerie({id:'a b',n:2}),A.impSerie({id:'a',n:1}),A.impSerie({id:'a',n:2,ou:{x:9,'<b>':1}}).ou.size]), '[null,null,null,0]');}
   group('zipBuild / zipParse — aller-retour et bornes anti-« zip bomb »');
   {const enc=new TextEncoder(),dec=new TextDecoder();
    const files=[{name:'donnees.json',data:enc.encode('{"version":3}')},
