@@ -1059,9 +1059,9 @@ final class EssaisTests: XCTestCase {
         let retablir = app.buttons["Rétablir"].firstMatch
         try toucher("Annuler", exact: true)
         try constater("↶ retire le trait : ↷ devient possible") { retablir.exists && retablir.isEnabled }
-        try toucher("Liste des annotations")
-        try constater("la liste n'a plus le trait") { !self.present("Page 1 · trait") }
-        try toucher("Terminé", exact: true)
+        // Plus aucune annotation : la liste quitte la barre, comme dans la PWA (`annLstSync`). On le constate sans la
+        // chercher — jamais de défilement pendant qu'un outil dessine, il tracerait un trait.
+        try constater("plus rien : la liste quitte la barre") { !self.app.buttons["Liste des annotations"].firstMatch.exists }
         try toucher("Rétablir", exact: true)
         try constater("↷ le rend : plus rien à rétablir") { retablir.exists && !retablir.isEnabled }
         try toucher("Liste des annotations")
