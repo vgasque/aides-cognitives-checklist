@@ -146,8 +146,10 @@ plus quatre points de la relecture du lot 3.
 - **Rectificatif, relecture du lot 4** : à 13,5/800 le quai coupait des mots (« Bronchospasme » sur 393 pt,
   « Horodater · 3 » sur iPad). Des crans comme `lbl-fit` : la complication garde son mot le plus long entier (13,5,
   puis 12, puis deux lignes à 12, puis 11, le plancher) ; au téléphone elle passe la première et les autres touches
-  cèdent en passant sur deux lignes à leur premier espace (« Tout / voir »), jamais au milieu d'un mot ; sur iPad les
-  autres gardent leur mot et c'est elle qui cède. Sur la Page, les deux colonnes jugées sur une largeur idéale de 300 ;
+  cèdent en passant sur deux lignes, jamais au milieu d'un mot. **Seconde passe** : le cran se choisit pour la
+  rangée entière (`ViewThatFits` sur cinq rangées, `Quai.Cran`), sans `layoutPriority` — avec `maxWidth: .infinity`,
+  la priorité donnait le minimum de 44 pt aux autres touches (complication illisible sur iPad, « Tout voir » toujours
+  sur deux lignes au téléphone). Coupure à l'espace qui équilibre les deux lignes (`deuxLignes`). Sur la Page, les deux colonnes jugées sur une largeur idéale de 300 ;
   un critère qui porte une valeur garde son registre et son double contrôle.
 
 ## A2035 — Lot 5 : l'accueil, la Bibliothèque, Moi et les communs

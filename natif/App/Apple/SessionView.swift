@@ -489,23 +489,54 @@ struct Quai: View {
     @Environment(\.horizontalSizeClass) private var classe
 
     var body: some View {
+        // Relecture du lot 4 (2ᵉ passe) : le cran se choisit pour la RANGÉE ENTIÈRE, sans aucune priorité de mise en page.
+        // `layoutPriority` avec `maxWidth: .infinity` donnait toute la place au groupe prioritaire et le minimum (44 pt)
+        // aux autres : la complication illisible sur iPad, « Tout voir » toujours sur deux lignes au téléphone.
+        // Chaque texte est en `fixedSize` : la largeur idéale de la rangée est celle de ses mots, `ViewThatFits` juge juste,
+        // et la place en trop se répartit ensuite par les `maxWidth: .infinity`. La tâche, le retour haptique et `note`
+        // restent hors des crans, sinon ils existeraient en plusieurs exemplaires.
+        ViewThatFits(in: .horizontal) {
+            rangee(.c0)
+            rangee(.c1)
+            rangee(.c2)
+            rangee(.c3)
+            rangee(.c4)
+        }
+        .padding(6)
+        .background(Color.Contrat.work, in: .capsule)
+        .overlay(Capsule().strokeBorder(Color.Contrat.workLine, lineWidth: 1))
+        .shadow(color: Color.Contrat.ombre, radius: 8, y: 6)
+        // Au toucher seulement : `note` repasse à nil après 4 s, ce qui ne doit rien faire sentir.
+        .sensoryFeedback(.impact(weight: .light), trigger: note) { _, n in n != nil }
+        .task(id: note) {
+            guard note != nil else { return }
+            try? await Task.sleep(for: .seconds(4))
+            note = nil
+        }
+    }
+
+    /// Les crans du quai, du plus large au plus serré (`lbl-fit`, A1103, A1259) : c0 tout à 13,5 sur une ligne ;
+    /// c1 la complication sur deux lignes ; c2 les autres aussi, marges de 6 ; c3 tout à 12 ; c4 tout à 11, le plancher.
+    enum Cran: Int { case c0, c1, c2, c3, c4 }
+
+    private func rangee(_ c: Cran) -> some View {
         HStack(spacing: 2) {
             if !invite {
                 Button(role: .destructive) { confirmerFin = true } label: {
-                    touche("Fin", "stop.fill", icone: Color.Contrat.crit)
+                    touche(c, "Fin", "stop.fill", icone: Color.Contrat.crit)
                 }
                 .buttonStyle(.appui(0.96))
             }
             if let retour {
                 Button(action: retour) {
-                    touche(numero.map { "Bloc \($0)" } ?? "Aide", "arrow.uturn.backward",
+                    touche(c, numero.map { "Bloc \($0)" } ?? "Aide", "arrow.uturn.backward",
                            encre: Color.Contrat.onPrimary, fond: Color.Contrat.ok)
                 }
                 .buttonStyle(.appui(0.96))
                 .accessibilityLabel("Revenir au bloc en cours")
             } else {
                 // Dans le bloc, la touche dit « Tout voir » (`allBtnSync`) ; « Bloc n » n'est que le RETOUR, en vert, quand on est loin.
-                Button { toutVoir = true } label: { touche("Tout voir", "doc.text") }
+                Button { toutVoir = true } label: { touche(c, "Tout voir", "doc.text") }
                     .buttonStyle(.appui(0.96))
                     .accessibilityLabel("Tout voir — l’aide entière, puis retour au bloc")
             }
@@ -515,7 +546,7 @@ struct Quai: View {
                     Button("\(cx.libelle) — vous y êtes", systemImage: "mappin") {}.disabled(true)
                     reprendreBouton
                 } label: {
-                    touche(cx.court ?? Libelle.courtTete(nomCourt(cx.libelle)), "bolt.fill", icone: Color.Contrat.bolt, encre: Color.Contrat.warn, large: true)
+                    touche(c, cx.court ?? Libelle.courtTete(nomCourt(cx.libelle)), "bolt.fill", icone: Color.Contrat.bolt, encre: Color.Contrat.warn, large: true)
                 }
                 .buttonStyle(.appui(0.96))
                 .accessibilityLabel("Complication — \(cx.libelle), vous y êtes")
@@ -525,7 +556,7 @@ struct Quai: View {
                     bibliotheque.modifier(aide) { _ = $0.ouvrirComplication(cx.cible, aide: aide, t: .now) }
                 } label: {
                     // A1103, A1259 : le nom de la complication garde son mot ; les autres touches cèdent leur largeur.
-                    touche(cx.court ?? Libelle.courtTete(nomCourt(cx.libelle)), "bolt.fill", icone: Color.Contrat.bolt, encre: Color.Contrat.warn, large: true)
+                    touche(c, cx.court ?? Libelle.courtTete(nomCourt(cx.libelle)), "bolt.fill", icone: Color.Contrat.bolt, encre: Color.Contrat.warn, large: true)
                 }
                 .buttonStyle(.appui(0.96))
                 .accessibilityLabel("Complication — \(cx.libelle)")
@@ -543,7 +574,7 @@ struct Quai: View {
                         }
                     }
                 } label: {
-                    touche("Complication", "bolt.fill", icone: Color.Contrat.bolt, encre: Color.Contrat.warn, large: true)
+                    touche(c, "Complication", "bolt.fill", icone: Color.Contrat.bolt, encre: Color.Contrat.warn, large: true)
                 }
                 .buttonStyle(.appui(0.96))
             }
@@ -553,22 +584,11 @@ struct Quai: View {
                 withAnimation(Mouvement.moyen) { note = .now }
             } label: {
                 let n = session.horodatages
-                touche(note.map { "✓ " + Self.heure($0) } ?? (n > 0 ? "Horodater · \(n)" : "Horodater"), "stopwatch",
+                touche(c, note.map { "✓ " + Self.heure($0) } ?? (n > 0 ? "Horodater · \(n)" : "Horodater"), "stopwatch",
                        encre: Color.Contrat.ink, fond: Color.Contrat.ink.opacity(0.16))
             }
             .buttonStyle(.appui(0.96))
             .accessibilityLabel("Horodater — noter l’heure")
-            // Au toucher seulement : `note` repasse à nil après 4 s, ce qui ne doit rien faire sentir.
-            .sensoryFeedback(.impact(weight: .light), trigger: note) { _, n in n != nil }
-        }
-        .padding(6)
-        .background(Color.Contrat.work, in: .capsule)
-        .overlay(Capsule().strokeBorder(Color.Contrat.workLine, lineWidth: 1))
-        .shadow(color: Color.Contrat.ombre, radius: 8, y: 6)
-        .task(id: note) {
-            guard note != nil else { return }
-            try? await Task.sleep(for: .seconds(4))
-            note = nil
         }
     }
 
@@ -590,56 +610,40 @@ struct Quai: View {
         }
     }
 
-    private func touche(_ mot: String, _ symbole: String, icone: Color? = nil, encre: Color = Color.Contrat.ink2,
+    private func touche(_ c: Cran, _ mot: String, _ symbole: String, icone: Color? = nil, encre: Color = Color.Contrat.ink2,
                         fond: Color = .clear, large: Bool = false) -> some View {
-        // A1103, A1259 : aucune touche ne coupe son mot. « Fin », « Tout voir », « Bloc n » et « Horodater » prennent la
-        // largeur de leur mot (`fixedSize`), jamais plus ; la complication prend tout le reste et passe au besoin sur
-        // deux lignes. Avant, « Horodater » s'étirait comme elle et « Tout voir » devenait « Tout… » (captures iPhone).
-        // P2-2 : le mot à 13,5/800 et l'icône à 17 (`.sd-key .dp-lbl`), une touche de 50 pt ; sur iPad, côte à côte, 48 pt.
-        // Relecture du lot 4 : à 13,5 le quai coupait des mots (« Bronchospasme » sur 393 pt, « Horodater · 3 » sur iPad).
-        // Des crans, comme la PWA (`lbl-fit`) : la complication garde son mot le plus long entier — 13,5, puis 12, puis
-        // deux lignes à 12, puis 11 (le plancher) ; au téléphone elle passe la première (`layoutPriority`) et les autres
-        // touches cèdent en passant sur deux lignes (« Tout / voir ») ; sur iPad les autres gardent leur mot, elle cède.
+        // A1103, A1259 : aucune touche ne coupe son mot ; le cran de la rangée (`Cran`) dit le corps et les lignes.
+        // P2-2 : le mot à 13,5/800 et l'icône à 17 (`.sd-key .dp-lbl`), une touche de 50 pt ; sur iPad, côte à côte, 48 pt
+        // et des parts égales. Au téléphone seule la complication s'étire ; les autres touches ont la largeur de leur mot.
         let h = classe == .regular
+        let corps: CGFloat = c == .c4 ? 11 : c == .c3 ? Mesure.tMeta : Mesure.tBody
+        let deux = large ? c.rawValue >= Cran.c1.rawValue : c.rawValue >= Cran.c2.rawValue
+        let marge: CGFloat = large || c.rawValue >= Cran.c2.rawValue ? 6 : 12
         let icon = Image(systemName: symbole).font(.system(size: 17, weight: .semibold)).foregroundStyle(icone ?? encre)
             .accessibilityHidden(true)
-        func txt(_ corps: CGFloat, _ lignes: Int) -> some View {
-            Text(mot).font(.ui(corps, .heavy, relativeTo: .caption))
-                .foregroundStyle(encre)
-                .lineLimit(lignes).multilineTextAlignment(.center)
+        // Deux lignes à une COUPURE ÉCRITE, l'espace qui équilibre le mieux les deux lignes : jamais au milieu d'un mot.
+        let t = Text(deux ? Self.deuxLignes(mot) : mot).font(.ui(corps, .heavy, relativeTo: .caption))
+            .foregroundStyle(encre).multilineTextAlignment(.center).fixedSize()
+        return Group { if h { HStack(spacing: 8) { icon; t } } else { VStack(spacing: 1) { icon; t } } }
+            .padding(.horizontal, marge)
+            .frame(minWidth: 44, maxWidth: h || large ? .infinity : nil, minHeight: h ? 48 : 50)
+            .background(fond, in: .capsule)
+            .contentShape(.capsule)
+            .accessibilityShowsLargeContentViewer { Label(mot, systemImage: symbole) }
+    }
+
+    /// « Horodater · 3 » → « Horodater / · 3 » ; « FV réfractaire » → « FV / réfractaire » : l'espace qui rend la plus
+    /// longue des deux lignes la plus courte possible. Un mot seul reste tel quel.
+    static func deuxLignes(_ mot: String) -> String {
+        let car = Array(mot)
+        var mieux: Int?
+        var pire = Int.max
+        for (i, ch) in car.enumerated() where ch == " " {
+            let m = max(i, car.count - i - 1)
+            if m < pire { pire = m; mieux = i }
         }
-        func pile<T: View>(_ t: T) -> some View {
-            Group { if h { HStack(spacing: 8) { icon; t } } else { VStack(spacing: 1) { icon; t } } }
-        }
-        return Group {
-            if large {
-                ViewThatFits(in: .horizontal) {
-                    pile(txt(Mesure.tBody, 1).fixedSize())
-                    pile(txt(Mesure.tMeta, 1).fixedSize())
-                    pile(txt(Mesure.tMeta, 2).fixedSize(horizontal: false, vertical: true))
-                    pile(txt(11, 2).fixedSize(horizontal: false, vertical: true))
-                }
-                .padding(.horizontal, 6)
-                .frame(minWidth: 44, maxWidth: .infinity, minHeight: h ? 48 : 50)
-                .layoutPriority(h ? 0 : 1)
-            } else if h {
-                pile(txt(Mesure.tBody, 1)).padding(.horizontal, 12)
-                    .fixedSize().frame(minWidth: 44, maxWidth: .infinity, minHeight: 48)
-                    .layoutPriority(1)
-            } else {
-                // Deux lignes à la COUPURE ÉCRITE (premier espace) : jamais au milieu d'un mot.
-                let deux = mot.contains(" ") ? mot.replacingOccurrences(of: " ", with: "\n", options: [], range: mot.range(of: " ")) : mot
-                ViewThatFits(in: .horizontal) {
-                    pile(txt(Mesure.tBody, 1).fixedSize()).padding(.horizontal, 12)
-                    pile(Text(deux).font(.ui(Mesure.tBody, .heavy, relativeTo: .caption)).foregroundStyle(encre)
-                            .multilineTextAlignment(.center).fixedSize()).padding(.horizontal, 6)
-                }
-                .frame(minWidth: 44, minHeight: 50)
-            }
-        }
-        .background(fond, in: .capsule)
-        .contentShape(.capsule)
-        .accessibilityShowsLargeContentViewer { Label(mot, systemImage: symbole) }
+        guard let i = mieux else { return mot }
+        return String(car[..<i]) + "\n" + String(car[(i + 1)...])
     }
 
     static func heure(_ d: Date) -> String { d.formatted(.dateTime.hour().minute().second()) }
