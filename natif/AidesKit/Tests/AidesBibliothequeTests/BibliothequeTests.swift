@@ -575,25 +575,70 @@ struct MontreTests {
         _ = p
     }
 
+    /// Le geste d'un minuteur, avec l'empreinte vue sur la session à cet instant.
+    func g(_ b: Bibliotheque, _ a: Aide, _ s: Session, _ f: (String, String) -> GesteMontre, _ m: String, _ t: Date) -> GesteDate {
+        var x = b.session(pour: a)!
+        x.avancer(aide: b.aideEnSession(a.id)!, t: t)
+        return GesteDate(session: s.id, aide: a.id, geste: f(m, x.empreinte(minuteur: m, aide: b.aideEnSession(a.id)!)), t: t)
+    }
+
     @Test func minuteurLancePuisPause() throws {
         let b = biblio()
         let (a, s) = acr(b)
         let m = try #require(a.minuteurs.first)
         let t0 = Date.now
-        #expect(b.rejouer(GesteDate(session: s.id, aide: a.id, geste: .lancer(minuteur: m.id), t: t0)))
-        #expect(!b.rejouer(GesteDate(session: s.id, aide: a.id, geste: .lancer(minuteur: m.id), t: t0)))
-        #expect(b.rejouer(GesteDate(session: s.id, aide: a.id, geste: .pause(minuteur: m.id), t: t0.addingTimeInterval(5))))
+        let lancer = g(b, a, s, { .lancer(minuteur: $0, vu: $1) }, m.id, t0)
+        #expect(b.rejouer(lancer))
+        #expect(!b.rejouer(lancer))
+        let pause = g(b, a, s, { .pause(minuteur: $0, vu: $1) }, m.id, t0.addingTimeInterval(5))
+        #expect(b.rejouer(pause))
         #expect(abs((b.session(pour: a)?.ecoule(m.id, t: .now) ?? 0) - 5) < 0.01)
+        // Le « lancer » reçu une seconde fois, après l'arrêt : il ne relance pas un minuteur arrêté depuis.
+        #expect(!b.rejouer(lancer))
+        #expect(b.session(pour: a)?.minuteurs[m.id]?.enMarche == false)
+        // Un « pause » en retard, vu avant une relance faite sur l'iPhone : ignoré.
+        let vieux = g(b, a, s, { .pause(minuteur: $0, vu: $1) }, m.id, t0.addingTimeInterval(6))
+        b.modifier(b.aideEnSession(a.id)!) { $0.relancer(m.id, t: t0.addingTimeInterval(7)) }
+        #expect(!b.rejouer(vieux))
+        #expect(b.session(pour: a)?.minuteurs[m.id]?.enMarche == true)
         // Le poignet applique le geste à sa copie sans attendre l'iPhone.
         var miroir = b.miroirMontre
-        miroir.appliquer(GesteDate(session: s.id, aide: a.id, geste: .remettre(minuteur: m.id), t: .now))
+        let e = miroir.empreinte(session: s.id, minuteur: m.id, t: t0.addingTimeInterval(8))
+        miroir.appliquer(GesteDate(session: s.id, aide: a.id, geste: .remettre(minuteur: m.id, vu: e), t: t0.addingTimeInterval(8)))
         #expect(miroir.entrees[0].session.ecoule(m.id, t: .now) == 0)
-        // Le poignet compte l'échéance d'un cycle lancé, à son heure.
-        if m.nature == .cycle && m.secondes > 0 {
-            miroir.appliquer(GesteDate(session: s.id, aide: a.id, geste: .lancer(minuteur: m.id), t: t0))
-            #expect(miroir.avancer(t0.addingTimeInterval(1)).isEmpty)
-            let e = miroir.avancer(t0.addingTimeInterval(Double(m.secondes) + 1))
-            #expect(e.contains(m.id) || miroir.entrees[0].session.minuteurs[m.id]?.cycles ?? 0 > 0)
-        }
+    }
+
+    @Test func lEmpreinteNeBougePasQuandUnCycleBoucle() throws {
+        let b = biblio()
+        let (a, _) = acr(b)
+        let ap = b.aideEnSession(a.id)!
+        guard let m = ap.minuteurs.first(where: { $0.nature == .cycle && $0.boucle && $0.secondes > 0 }) else { return }
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        var x = b.session(pour: a)!
+        x.demarrer(m.id, t: t0)
+        let e0 = x.empreinte(minuteur: m.id, aide: ap)
+        x.avancer(aide: ap, t: t0.addingTimeInterval(Double(m.secondes) * 2 + 3))
+        #expect(x.minuteurs[m.id]!.cycles >= 2 && x.empreinte(minuteur: m.id, aide: ap) == e0)
+    }
+
+    @Test func continuerAttendLesEtapesNecessaires() throws {
+        let b = biblio()
+        let (a, s) = acr(b)
+        let ap = b.aideEnSession(a.id)!
+        let p = try #require(s.passageCourant)
+        guard s.restantes(ap) > 0 else { return }
+        #expect(!b.rejouer(GesteDate(session: s.id, aide: a.id, geste: .continuer(passage: p), t: .now)))
+        #expect(b.session(pour: a)?.passageCourant == p)
+    }
+
+    @Test func aucunTexteLibreNeVaAuPoignet() throws {
+        let b = biblio()
+        let (a, _) = acr(b)
+        let ap = b.aideEnSession(a.id)!
+        b.modifier(ap) { $0.horodater("Patient M. Dupont", t: .now) }
+        let d = try #require(b.miroirMontre.donnees())
+        #expect(String(decoding: d, as: UTF8.self).contains("Dupont") == false)
+        // Deux miroirs égaux font les mêmes octets (clés triées).
+        #expect(b.miroirMontre.donnees() == d)
     }
 }

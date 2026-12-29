@@ -508,6 +508,34 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         return echus
     }
 
+    /// L'empreinte de l'état d'un minuteur, telle qu'un geste distant l'a vue (A2021). Elle ne bouge pas quand l'horloge
+    /// fait seulement avancer un cycle qui boucle (le départ recule d'une période, le compte de cycles monte d'un) : elle
+    /// change quand quelqu'un a lancé, arrêté, remis, relancé ou acquitté. Arrondie au centième de seconde.
+    public func empreinte(minuteur id: String, aide: Aide) -> String {
+        guard let m = minuteurs[id] else { return "-" }
+        let per = Double(aide.minuteurs.first { $0.id == id }.map { $0.nature == .cycle && $0.boucle ? $0.secondes : 0 } ?? 0) * 1000
+        func c(_ x: Double) -> Int64 { Int64((x / 10).rounded()) }
+        let vu = m.vu ? "v" : ""
+        if m.enMarche, let d = m.depuis {
+            return "m\(c(d.timeIntervalSince1970 * 1000 - m.ecouleMs - Double(m.cycles) * per))" + vu
+        }
+        return "a\(c(m.ecouleMs)):\(m.cycles):\(c((m.arreteDepuis?.timeIntervalSince1970 ?? 0) * 1000))" + vu
+    }
+
+    /// La copie pour le poignet (A2021) : sans aucun texte libre (libellé d'un repère nommé à la main, repère libre),
+    /// sans les textes archivés des étapes, le journal borné aux derniers repères. La montre n'affiche rien de plus.
+    public func pourLePoignet(journalMax: Int = 200) -> Session {
+        var s = self
+        s.textesEtapes = [:]
+        s.journal = journal.suffix(journalMax).map { e in
+            var e = e
+            e.libelle = nil
+            if case .libre = e.ref { e.ref = .libre(nil) }
+            return e
+        }
+        return s
+    }
+
     /// Le temps écoulé d'un minuteur à `t` (dans le cycle courant pour un cycle).
     public func ecoule(_ id: String, t: Date) -> TimeInterval {
         guard let m = minuteurs[id] else { return 0 }

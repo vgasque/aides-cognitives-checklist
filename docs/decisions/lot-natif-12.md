@@ -24,9 +24,19 @@
 6. **La Smart Stack** : l'activité en direct de la session (lot 2) déclare aussi les familles `.small` et `.medium` ;
    l'Apple Watch la montre d'elle-même, en petit (titre, échéance qui compte, sinon cycle et bloc).
 
-**Hors de la règle 15, et pourquoi.** Le partage de session est ADDITIF et ne transporte aucun texte libre parce qu'il
-va vers les écrans d'autres personnes. Le miroir va vers la montre de la même personne, appairée à son iPhone : il
-porte donc l'aide entière, comme l'iPhone l'affiche. Les libellés libres d'un repère ne sont pas montrés au poignet.
+**Ce qui va au poignet, et seulement cela** (relecture de d100e2e) : l'aide sans images ni documents, et la session
+sans aucun texte libre (`Session.pourLePoignet` : libellé d'un repère nommé à la main, repère libre, textes archivés des
+étapes retirés ; journal borné aux 200 derniers repères). Dit au registre, `deploiement-et-conformite.md` § 3.14. Le
+miroir part clés triées (deux miroirs égaux font les mêmes octets), n'est retenu comme envoyé qu'une fois accepté par
+le système, et perd ses sessions les plus anciennes au-delà de 60 000 octets. L'aide n'est relue qu'une fois, à la
+réception.
+
+**Les gestes d'un minuteur portent l'empreinte de l'état vu** (`Session.empreinte`, relecture de d100e2e) : en marche
+et depuis quand, écoulé, cycles, acquitté. Elle ne bouge pas quand l'horloge fait seulement boucler un cycle ; elle
+change quand quelqu'un lance, arrête, remet, relance ou acquitte. Les deux côtés la calculent à l'heure du geste,
+horloge avancée. Un « lancer » reçu deux fois, ou un « pause » vu avant une relance faite sur l'iPhone, ne fait rien.
+« Continuer » suit la règle de l'iPhone : il attend les étapes nécessaires (le poignet dit « n étapes restantes »),
+et l'iPhone le refuse aussi.
 
 **Pas encore (dit ici pour ne pas le croire fait).**
 

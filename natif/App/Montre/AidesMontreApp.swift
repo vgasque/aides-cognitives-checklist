@@ -67,8 +67,9 @@ struct MontreMiroirView: View {
     var body: some View {
         if let e = pont.miroir.entrees.first(where: { $0.session.id == sessionId }) {
             let aide = e.aideLue
-            MontreDeroule(aide: aide, session: e.session, alarme: alarme) { g in
-                pont.envoyer(GesteDate(session: e.session.id, aide: e.session.aideId, geste: g, t: .now))
+            MontreDeroule(aide: aide, session: e.session, alarme: alarme,
+                          empreinte: { m, t in pont.empreinte(session: e.session.id, minuteur: m, t: t) }) { g, t in
+                pont.envoyer(GesteDate(session: e.session.id, aide: e.session.aideId, geste: g, t: t))
             }
             .overlay(alignment: .top) {
                 if !pont.joignable {
@@ -97,8 +98,13 @@ struct MontreSessionView: View {
 
     var body: some View {
         if let aide = bibliotheque.aideEnSession(aideId), let s = bibliotheque.session(pour: aide) {
-            MontreDeroule(aide: aide, session: s, alarme: alarme) { g in
-                bibliotheque.modifier(aide) { _ = $0.appliquer(g, aide: aide, t: .now) }
+            MontreDeroule(aide: aide, session: s, alarme: alarme,
+                          empreinte: { m, t in
+                              var x = bibliotheque.session(pour: aide) ?? s
+                              x.avancer(aide: aide, t: t)
+                              return x.empreinte(minuteur: m, aide: aide)
+                          }) { g, t in
+                bibliotheque.modifier(aide) { _ = $0.appliquer(g, aide: aide, t: t) }
             }
             .task {
                 while !Task.isCancelled {
@@ -120,7 +126,9 @@ struct MontreDeroule: View {
     let aide: Aide
     let session: Session
     let alarme: Int
-    let faire: (GesteMontre) -> Void
+    /// L'empreinte d'un minuteur à l'heure du geste (ce que le geste a vu).
+    let empreinte: (String, Date) -> String
+    let faire: (GesteMontre, Date) -> Void
     @State private var touche = 0
 
     var body: some View {
@@ -134,7 +142,12 @@ struct MontreDeroule: View {
         .sensoryFeedback(.selection, trigger: touche)
     }
 
-    private func geste(_ g: GesteMontre) { touche += 1; faire(g) }
+    private func geste(_ g: GesteMontre) { touche += 1; faire(g, .now) }
+    private func minuteur(_ id: String, _ f: (String, String) -> GesteMontre) {
+        let t = Date.now
+        touche += 1
+        faire(f(id, empreinte(id, t)), t)
+    }
 
     @ViewBuilder private var bloc: some View {
         if let b = session.blocCourant(aide), let p = session.passageCourant {
@@ -163,8 +176,15 @@ struct MontreDeroule: View {
                             .accessibilityValue(fait ? "faite" : "à faire")
                         }
                         if b.suivant != nil || session.dansUneComplication {
-                            Button("Continuer") { geste(.continuer(passage: p)) }
-                                .buttonStyle(.glassProminent)
+                            // La règle de l'iPhone : « Continuer » attend les étapes nécessaires (A972, A1534).
+                            let reste = session.restantes(aide)
+                            if reste > 0 {
+                                Text(reste > 1 ? "\(reste) étapes restantes" : "1 étape restante")
+                                    .font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                            } else {
+                                Button("Continuer") { geste(.continuer(passage: p)) }
+                                    .buttonStyle(.glassProminent)
+                            }
                         }
                     }
                 }
@@ -178,9 +198,9 @@ struct MontreDeroule: View {
                 TimelineView(.periodic(from: .now, by: 1)) { ctx in
                     let echu = session.estEchu(m.id, aide: aide)
                     Button {
-                        if echu, session.minuteurs[m.id]?.vu == false { geste(.acquitter(minuteur: m.id)) }
-                        else if session.minuteurs[m.id]?.enMarche == true { geste(.pause(minuteur: m.id)) }
-                        else { geste(.lancer(minuteur: m.id)) }
+                        if echu, session.minuteurs[m.id]?.vu == false { minuteur(m.id) { .acquitter(minuteur: $0, vu: $1) } }
+                        else if session.minuteurs[m.id]?.enMarche == true { minuteur(m.id) { .pause(minuteur: $0, vu: $1) } }
+                        else { minuteur(m.id) { .lancer(minuteur: $0, vu: $1) } }
                     } label: {
                         VStack(alignment: .leading) {
                             Text(m.court ?? m.libelle).font(.caption)

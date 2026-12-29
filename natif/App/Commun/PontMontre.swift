@@ -48,6 +48,9 @@ final class PontMontre: NSObject {
     @discardableResult
     func avancer(_ t: Date) -> [String] { miroir.avancer(t) }
 
+    /// L'empreinte d'un minuteur de la copie à l'heure du geste, que le geste emporte.
+    func empreinte(session: String, minuteur: String, t: Date) -> String { miroir.empreinte(session: session, minuteur: minuteur, t: t) }
+
     fileprivate func recu(miroir d: Data) { miroir = MiroirMontre.lu(d) }
     fileprivate func etat(joignable j: Bool) { joignable = j }
     #else
@@ -60,8 +63,9 @@ final class PontMontre: NSObject {
         let s = WCSession.default
         guard s.activationState == .activated, s.isPaired, s.isWatchAppInstalled,
               let d = b.miroirMontre.donnees(), d != dernier else { return }
+        // Retenu seulement s'il est parti : un contexte refusé sera renvoyé au prochain changement ou au retour de la montre.
+        do { try s.updateApplicationContext(["m": d]) } catch { return }
         dernier = d
-        try? s.updateApplicationContext(["m": d])
         if s.isReachable { s.sendMessage(["m": d], replyHandler: nil, errorHandler: nil) }
     }
 

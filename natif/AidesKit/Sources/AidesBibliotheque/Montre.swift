@@ -13,10 +13,12 @@ public enum GesteMontre: Codable, Sendable, Hashable {
     case cocher(passage: Session.Passage, index: Int, coche: Bool)
     case continuer(passage: Session.Passage)
     case choisir(passage: Session.Passage, option: Int)
-    case lancer(minuteur: String)
-    case pause(minuteur: String)
-    case remettre(minuteur: String)
-    case acquitter(minuteur: String)
+    /// Les gestes d'un minuteur portent l'empreinte de l'état vu au poignet (`Session.empreinte`) : un « lancer » resté en
+    /// file, ou reçu deux fois, ne relance pas un minuteur arrêté depuis sur l'iPhone.
+    case lancer(minuteur: String, vu: String)
+    case pause(minuteur: String, vu: String)
+    case remettre(minuteur: String, vu: String)
+    case acquitter(minuteur: String, vu: String)
     /// Le « ＋ » d'un compteur qui valait `avant`.
     case compter(compteur: String, avant: Int)
 }
@@ -43,27 +45,31 @@ extension Session {
             basculer(i, aide: aide, t: t)
             return estCochee(i) == v
         case .continuer(let p):
-            guard passageCourant == p else { return false }
+            // La règle de l'iPhone : « Continuer » attend les étapes nécessaires (A972, A1534).
+            guard passageCourant == p, restantes(aide) == 0 else { return false }
             return continuer(aide: aide, t: t)
         case .choisir(let p, let o):
             guard passageCourant == p else { return false }
             return choisir(o, aide: aide, t: t)
-        case .lancer(let id):
-            guard let m = minuteurs[id], !m.enMarche else { return false }
-            if estEchu(id, aide: aide) { remettre(id) }
-            demarrer(id, t: t)
-            return true
-        case .pause(let id):
-            guard minuteurs[id]?.enMarche == true else { return false }
-            pause(id, t: t)
-            return true
-        case .remettre(let id):
-            guard let m = minuteurs[id], m.ecouleMs > 0 || m.enMarche else { return false }
-            remettre(id)
-            return true
-        case .acquitter(let id):
-            guard let m = minuteurs[id], !m.vu else { return false }
-            acquitter(id)
+        case .lancer(let id, let vu), .pause(let id, let vu), .remettre(let id, let vu), .acquitter(let id, let vu):
+            // Les deux côtés jugent l'état à l'heure du geste : l'horloge d'abord, l'empreinte ensuite.
+            avancer(aide: aide, t: t)
+            guard let m = minuteurs[id], empreinte(minuteur: id, aide: aide) == vu else { return false }
+            switch g {
+            case .lancer:
+                guard !m.enMarche else { return false }
+                if estEchu(id, aide: aide) { remettre(id) }
+                demarrer(id, t: t)
+            case .pause:
+                guard m.enMarche else { return false }
+                pause(id, t: t)
+            case .remettre:
+                guard m.ecouleMs > 0 || m.enMarche else { return false }
+                remettre(id)
+            default:
+                guard !m.vu else { return false }
+                acquitter(id)
+            }
             return true
         case .compter(let id, let avant):
             guard let c = aide.compteurs.first(where: { $0.id == id }), (compteurs[id] ?? c.depart) == avant else { return false }
@@ -78,11 +84,25 @@ extension Session {
 public struct MiroirMontre: Codable, Sendable, Equatable {
     public struct Entree: Codable, Sendable, Equatable, Identifiable {
         public var session: Session
-        public var aide: JSON
+        public let aide: JSON
+        /// L'aide relue UNE fois, à la réception, par la migration (règle 5) : le miroir est une donnée entrante.
+        public let aideLue: Aide
         public var id: String { session.aideId }
-        /// L'aide relue par la migration (règle 5) : le miroir est une donnée entrante comme une autre.
-        public var aideLue: Aide { Migration.aide(aide) }
+
+        public init(session: Session, aide: JSON) { self.session = session; self.aide = aide; aideLue = Migration.aide(aide) }
+        enum CodingKeys: String, CodingKey { case session, aide }
+        public init(from d: Decoder) throws {
+            let c = try d.container(keyedBy: CodingKeys.self)
+            self.init(session: try c.decode(Session.self, forKey: .session), aide: try c.decode(JSON.self, forKey: .aide))
+        }
+        public func encode(to e: Encoder) throws {
+            var c = e.container(keyedBy: CodingKeys.self)
+            try c.encode(session, forKey: .session); try c.encode(aide, forKey: .aide)
+        }
+        public static func == (a: Entree, b: Entree) -> Bool { a.session == b.session && a.aide == b.aide }
     }
+    /// Ce que WatchConnectivity porte sans peine : au-delà, les sessions les plus anciennes ne partent pas.
+    public static let tailleMax = 60_000
     public static let version = 1
     public var v = MiroirMontre.version
     public var entrees: [Entree]
@@ -95,11 +115,22 @@ public struct MiroirMontre: Codable, Sendable, Equatable {
             .sorted { $0.0.debut > $1.0.debut }
             .map { s, a in
                 let j = Echange.leger(["fiches": [a.avec(s).json]])["fiches"].tableau?.first ?? a.avec(s).json
-                return Entree(session: s, aide: j)
+                return Entree(session: s.pourLePoignet(), aide: j)
             })
     }
 
-    public func donnees() -> Data? { try? JSONEncoder().encode(self) }
+    /// Les octets à envoyer, clés triées (deux miroirs égaux font les mêmes octets) ; nil si même une seule session
+    /// dépasse `tailleMax`. Trop gros, le miroir perd ses sessions les plus anciennes (la plus récente part toujours).
+    public func donnees() -> Data? {
+        let enc = JSONEncoder(); enc.outputFormatting = .sortedKeys
+        var m = self
+        while true {
+            guard let d = try? enc.encode(m) else { return nil }
+            if d.count <= Self.tailleMax { return d }
+            guard m.entrees.count > 1 else { return nil }
+            m.entrees.removeLast()
+        }
+    }
 
     /// Relu, borné : une version inconnue ou un fichier illisible donnent un miroir vide.
     public static func lu(_ d: Data?) -> MiroirMontre {
@@ -124,6 +155,14 @@ public struct MiroirMontre: Codable, Sendable, Equatable {
         guard let i = entrees.firstIndex(where: { $0.session.id == g.session }) else { return }
         let a = entrees[i].aideLue
         entrees[i].session.appliquer(g.geste, aide: a, t: g.t)
+    }
+
+    /// L'empreinte d'un minuteur de la copie, à l'heure du geste (l'horloge du poignet d'abord).
+    public mutating func empreinte(session: String, minuteur id: String, t: Date) -> String {
+        guard let i = entrees.firstIndex(where: { $0.session.id == session }) else { return "-" }
+        let a = entrees[i].aideLue
+        entrees[i].session.avancer(aide: a, t: t)
+        return entrees[i].session.empreinte(minuteur: id, aide: a)
     }
 }
 

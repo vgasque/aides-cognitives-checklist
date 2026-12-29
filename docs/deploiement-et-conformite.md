@@ -1551,6 +1551,17 @@ exercices (ou les questions et le cas fictif écrits par une IA), les réponses 
 effacée quand la séance se termine ou qu'on l'abandonne, écartée après sept jours, et n'est pas écrite sur un appareil connecté
 temporairement.
 
+### 3.14 L'app native et l'Apple Watch appairée (lot natif 12, A2021) — ce qui passe de l'iPhone à la montre
+
+L'app native pour iPhone envoie à **l'Apple Watch appairée à cet iPhone**, et à elle seule, par WatchConnectivity (le lien chiffré
+du système entre la montre et son iPhone ; **aucun serveur de l'application**) : pour chaque session en cours qui n'est pas un
+exercice, l'aide telle qu'elle s'affiche **sans ses images ni ses documents**, et l'état de la session (bloc courant, étapes
+cochées, réponses, minuteurs, compteurs, heures des repères). **Aucun texte libre** : le libellé donné à la main à un repère et le
+texte d'un repère libre sont retirés avant l'envoi, comme les textes archivés des étapes. La montre garde la dernière copie reçue
+jusqu'à la suivante ; elle n'en fait rien d'autre que l'afficher. En retour, la montre n'envoie à l'iPhone que des gestes (cocher,
+continuer, répondre, lancer ou arrêter un minuteur, compter), sans texte. Ce n'est pas un partage avec une autre personne :
+la montre est celle de l'utilisateur, appairée à son iPhone.
+
 ## 4. Modèle — conditions d'utilisation
 
 > Modèle court à adapter et faire valider (référent qualité / juridique).
