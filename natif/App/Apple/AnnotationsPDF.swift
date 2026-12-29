@@ -351,6 +351,8 @@ final class AnnotateurPDF {
     }
 
     var brouillonNote: Annotation?
+    /// Les réponses commencées, par fil : un « Terminé » ou un balayage ne les perd pas (`_ntEb`, A1520 — U11).
+    var ebauches: [String: String] = [:]
     /// La feuille de la note se ferme : le brouillon d'une note jamais écrite part avec elle (jamais à l'ouverture).
     func fermerNote() {
         if let b = brouillonNote, b.id == noteOuverte { brouillonNote = nil }
@@ -820,21 +822,29 @@ struct BarreAnnotations: View {
     }
 
     @ViewBuilder private func choisie(_ x: Annotation) -> some View {
+        // U12 : seulement ce que `annDroit` permet ; l'annotation d'un autre ne montre plus de commandes muettes.
+        let d = annot.droit(x)
         HStack(spacing: 12) {
             Text(Annotation.mot[x.t].map { $0.prefix(1).uppercased() + $0.dropFirst() } ?? "Annotation").font(.subheadline.weight(.semibold))
             Spacer()
-            menuCouleur(x.c) { annot.recolorer(x.id, $0) }
-            if x.ps != nil || x.g != nil { menuEpaisseur(x.w) { annot.changerEpaisseur(x.id, $0) } }
-            if x.t == "txt" {
-                menuCorps(x.corps) { annot.changerCorps(x.id, $0) }
-                Button("Modifier le texte") { annot.aEcrire = (x.p, CGPoint(x: x.r?[0] ?? 0, y: x.r?[3] ?? 0), x) }
+            if d.modifier {
+                menuCouleur(x.c) { annot.recolorer(x.id, $0) }
+                if x.ps != nil || x.g != nil { menuEpaisseur(x.w) { annot.changerEpaisseur(x.id, $0) } }
+                if x.t == "txt" {
+                    menuCorps(x.corps) { annot.changerCorps(x.id, $0) }
+                    Button("Modifier le texte") { annot.aEcrire = (x.p, CGPoint(x: x.r?[0] ?? 0, y: x.r?[3] ?? 0), x) }
+                }
+            } else {
+                Text("D’une autre personne").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
             }
             if x.t == "note" { Button("Ouvrir la note") { annot.noteOuverte = x.id } }
-            if annot.peutLib, x.t != "rep", annot.droit(x).modifier { menuPorteeDe(x) }
+            if annot.peutLib, x.t != "rep", d.modifier { menuPorteeDe(x) }
             Button("Dupliquer", systemImage: "plus.square.on.square") { annot.dupliquer(x.id, page: pageDe(x)) }
                 .labelStyle(.iconOnly).keyboardShortcut("d", modifiers: .command)
-            Button("Supprimer l’annotation", systemImage: "trash", role: .destructive) { annot.supprimer(x.id) }
-                .labelStyle(.iconOnly).keyboardShortcut(.delete, modifiers: .command)
+            if d.supprimer {
+                Button("Supprimer l’annotation", systemImage: "trash", role: .destructive) { annot.supprimer(x.id) }
+                    .labelStyle(.iconOnly).keyboardShortcut(.delete, modifiers: .command)
+            }
         }
         .padding(.horizontal, 16)
     }
@@ -1024,6 +1034,7 @@ struct FeuilleNote: View {
     @State private var saisie = ""
     @State private var modif: String?
     @State private var texteModif = ""
+    @State private var quitter = false
 
     var body: some View {
         NavigationStack {
@@ -1045,8 +1056,9 @@ struct FeuilleNote: View {
                             }
                         }
                         .contextMenu {
-                            Button("Modifier") { texteModif = m.tx ?? ""; modif = m.id }
-                            Button("Supprimer", role: .destructive) { annot.supprimer(m.id); if m.t == "note" { fermer() } }
+                            let d = annot.droit(m)
+                            if d.modifier { Button("Modifier") { texteModif = m.tx ?? ""; modif = m.id } }
+                            if d.supprimer { Button("Supprimer", role: .destructive) { annot.supprimer(m.id); if m.t == "note" { fermer() } } }
                         }
                     }
                 }
@@ -1054,19 +1066,29 @@ struct FeuilleNote: View {
                     TextField(neuve ? "Écrire la note…" : "Répondre…", text: $saisie, axis: .vertical)
                         .lineLimit(2...8)
                     Button(neuve ? "Poser la note" : "Répondre") {
-                        annot.ecrireNote(id, texte: saisie); saisie = ""
+                        annot.ecrireNote(id, texte: saisie); saisie = ""; annot.ebauches[id] = nil
                         if neuve { fermer() }
                     }
-                    .disabled(saisie.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(vide)
                 }
             }
             .navigationTitle(neuve ? "Nouvelle note" : "Note")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { if neuve && !vide { quitter = true } else { fermer() } } } }
+            // U11 : une réponse commencée reste pour ce fil ; une note neuve n'existe pas encore, on demande.
+            .interactiveDismissDisabled(neuve && !vide)
+            .onAppear { if !neuve, saisie.isEmpty { saisie = annot.ebauches[id] ?? "" } }
+            .onChange(of: saisie) { _, v in if !neuve { annot.ebauches[id] = v.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : v } }
+            .alert("Poser cette note ?", isPresented: $quitter) {
+                Button("Poser la note") { annot.ecrireNote(id, texte: saisie); fermer() }
+                Button("Ne pas la poser", role: .destructive) { fermer() }
+                Button("Continuer d’écrire", role: .cancel) {}
+            }
         }
     }
+    private var vide: Bool { saisie.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 }
 
 /// Le texte posé sur la page (outil « Texte ») : écrit, modifié ; vidé, il est retiré.

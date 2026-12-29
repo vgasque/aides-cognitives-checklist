@@ -490,6 +490,29 @@ public final class Bibliotheque {
         return a
     }
 
+    /// Un protocole a-t-il des fichiers (PDF, vidéos) qui ne peuvent pas changer d'espace par une simple copie ?
+    public func peutDupliquerProtocole(_ id: String) -> Bool {
+        guard let p = protocole(id) else { return false }
+        return ecritDans(p.commun.bibliotheque) || (p.commun.documents.isEmpty && p.videos.isEmpty)
+    }
+    /// Dupliquer un protocole (audit U16, `dupToPerso`) : la copie en brouillon, dans le même espace quand on y écrit,
+    /// sinon dans Perso. Un fichier appartient à un seul espace (A689) : un protocole d'une bibliothèque en lecture seule
+    /// qui porte des PDF ou des vidéos n'est pas copié (rien, plutôt qu'une copie aux liens morts).
+    @discardableResult
+    public func dupliquerProtocole(_ id: String) -> Protocole? {
+        guard let src = protocole(id), peutDupliquerProtocole(id), var o = src.json.objet else { return nil }
+        o["id"] = .string(Identifiant.nouveau("p"))
+        o["title"] = .string(src.commun.titre + " (copie)")
+        o["status"] = .string(Statut.brouillon.rawValue)
+        o["order"] = .number(Self.maintenant)
+        o["updatedAt"] = .number(Self.maintenant)
+        o["deletedAt"] = .null
+        if !ecritDans(src.commun.bibliotheque) { o["library"] = .null; o["category"] = .string("") }
+        let p = Migration.protocole(.object(o))
+        enregistrer(p)
+        return protocole(p.id) ?? p
+    }
+
     private func enregistrerVersions() {
         ecrire(.array(versions.map { v in
             var o: [String: JSON] = ["bid": .string(v.id), "ficheId": .string(v.aide), "at": .number(v.date), "data": v.donnees]

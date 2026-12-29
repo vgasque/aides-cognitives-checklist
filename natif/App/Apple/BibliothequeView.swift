@@ -855,7 +855,11 @@ struct CategoriesView: View {
             .scrollContentBackground(.hidden)
             .background(Color.Contrat.amb)
             .navigationTitle(espace.map { "Catégories · " + bibliotheque.nomBibliotheque($0.isEmpty ? nil : $0) } ?? "Catégories")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
+            // U18 : une catégorie tapée sans « Ajouter » n'est pas perdue.
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") {
+                if !lecture && !nouvelle.trimmingCharacters(in: .whitespaces).isEmpty { ajouter() }
+                fermer()
+            } } }
             .alert("Supprimer « \(aSupprimer?.nom ?? "") » ?",
                                 isPresented: Binding(get: { aSupprimer != nil }, set: { if !$0 { aSupprimer = nil } })) {
                 Button("Supprimer la catégorie", role: .destructive) { if let c = aSupprimer { bibliotheque.supprimerCategorie(c.id) } }
@@ -873,6 +877,7 @@ struct RangeeCategorie: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let categorie: Categorie
     @State private var nom = ""
+    @FocusState private var focus: Bool
 
     var body: some View {
         HStack {
@@ -887,9 +892,19 @@ struct RangeeCategorie: View {
                 Circle().fill(Color(hex: categorie.couleur)).frame(width: 22, height: 22)
             }
             .accessibilityLabel("Teinte de la catégorie")
+            // U18 : le nom s'enregistre quand le champ est quitté ou la fenêtre fermée, pas seulement à Entrée.
             TextField("Nom", text: $nom)
-                .onSubmit { bibliotheque.modifierCategorie(categorie.id, nom: nom) }
+                .focused($focus)
+                .onSubmit(enregistrer)
+                .onChange(of: focus) { _, f in if !f { enregistrer() } }
                 .onAppear { nom = categorie.nom }
+                .onDisappear(perform: enregistrer)
         }
+    }
+
+    private func enregistrer() {
+        let n = nom.trimmingCharacters(in: .whitespaces)
+        guard !n.isEmpty, n != categorie.nom else { return }
+        bibliotheque.modifierCategorie(categorie.id, nom: n)
     }
 }

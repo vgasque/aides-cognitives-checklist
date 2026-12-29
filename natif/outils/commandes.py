@@ -10,6 +10,8 @@ from pathlib import Path
 NATIF = Path(__file__).resolve().parent.parent
 # Ce que l'essai ne touche pas, et pourquoi.
 EXEMPTS = {
+    'Ne pas la poser': "l'autre réponse de « Poser cette note ? » (audit U11) ; l'essai prend « Continuer d’écrire » puis pose la note",
+    'Abandonner': "l'autre réponse de « Abandonner les modifications du tableau ? » (audit U10) ; l'essai prend « Revenir au tableau » puis pose le tableau",
     'Inviter': "Gérer la bibliothèque (A2028) : administrateur d'une bibliothèque réelle, compte connecté ; l'invitation et ses refus sont essayés par le noyau (GestionBibliothequeTests)",
     'L’IA peut lire cette bibliothèque': "même condition que « Inviter » ; essayé par GestionBibliothequeTests.fermerALIA",
     'Se connecter': "après un code reçu par e-mail : un vrai compte ; la connexion est essayée par le noyau (CompteTests)",

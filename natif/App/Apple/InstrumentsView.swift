@@ -164,7 +164,8 @@ struct SegmentSession: View {
         .overlay(alignment: .trailing) { Rectangle().fill(Color.Contrat.line).frame(width: 1).padding(.vertical, 6) }
         .contentShape(.rect)
         .onTapGesture { ouvrir?() }
-        .onLongPressGesture(minimumDuration: 0.5, perform: {}, onPressingChanged: { appui = $0 })
+        // Un toucher lent ouvre aussi la Conduite ; sans porte (iPad en trois colonnes), rien ne s'enfonce.
+        .onLongPressGesture(minimumDuration: 0.5, perform: { ouvrir?() }, onPressingChanged: { appui = $0 && ouvrir != nil })
         .modifier(EtatAppui(appui: appui, echelle: 0.98))
         .modifier(PorteConduite(ouvrir: ouvrir, debut: debut))
     }
@@ -370,6 +371,9 @@ struct BoutonMaintenu: View {
             }
         }
         .sensoryFeedback(.success, trigger: faits)
+        // Un seul bouton « RACS » pour VoiceOver et les essais, même quand « maintenir » s'affiche.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(titre)
         .accessibilityAddTraits(.isButton)
         .accessibilityHint("Maintenez pour confirmer")
         .accessibilityAction { action() }

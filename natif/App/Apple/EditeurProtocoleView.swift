@@ -32,19 +32,25 @@ final class EditeurProtocole {
     var peutAnnuler: Bool { !avant.isEmpty }
     var peutRefaire: Bool { !apres.isEmpty }
 
-    /// Un geste : un point de reprise, puis l'écriture à la pause.
-    func modifier(_ geste: (inout Protocole) -> Void) {
+    private var derniereCle: String?
+    private var derniereT = Date.distantPast
+    /// Un geste : un point de reprise, puis l'écriture à la pause. `cle` regroupe la frappe d'un même champ (titre, code,
+    /// date) en un seul point, comme l'éditeur d'aide (U31) — sinon chaque lettre était un pas de ↶.
+    func modifier(_ cle: String? = nil, t: Date = .now, _ geste: (inout Protocole) -> Void) {
         let a = brouillon
         geste(&brouillon)
         guard brouillon != a else { return }
-        avant.append(a); if avant.count > 100 { avant.removeFirst() }
+        let regroupe = cle != nil && cle == derniereCle && t.timeIntervalSince(derniereT) < EditeurAide.regroupement
+        if !regroupe { avant.append(a); if avant.count > 100 { avant.removeFirst() } }
+        derniereCle = cle; derniereT = t
         apres = []
         planifier()
     }
     /// La frappe : un point de reprise par pause, pas par lettre.
     func frappe(_ texte: String, depuis ancien: Protocole) {
         guard texte != brouillon.texte else { return }
-        if ecriture == nil { avant.append(ancien); if avant.count > 100 { avant.removeFirst() } }
+        if ecriture == nil || derniereCle != nil { avant.append(ancien); if avant.count > 100 { avant.removeFirst() } }
+        derniereCle = nil
         brouillon.texte = texte
         apres = []
         planifier()
@@ -52,8 +58,8 @@ final class EditeurProtocole {
     /// Le protocole part à la corbeille : plus rien ne s'écrit.
     func abandonner() { ecriture?.cancel(); ecriture = nil; abandonne = true; bibliotheque.oterBrouillon(brouillon.id) }
     private var abandonne = false
-    func annuler() { guard let p = avant.popLast() else { return }; apres.append(brouillon); brouillon = p; planifier() }
-    func refaire() { guard let p = apres.popLast() else { return }; avant.append(brouillon); brouillon = p; planifier() }
+    func annuler() { guard let p = avant.popLast() else { return }; derniereCle = nil; apres.append(brouillon); brouillon = p; planifier() }
+    func refaire() { guard let p = apres.popLast() else { return }; derniereCle = nil; avant.append(brouillon); brouillon = p; planifier() }
 
     private func planifier() {
         ecriture?.cancel()
@@ -99,6 +105,7 @@ struct EditeurProtocoleView: View {
     @State private var quitterSansTitre = false
     @State private var titrePerdu = false
     @State private var aSupprimer = false
+    @State private var documents = false
     @State private var conv: Set<String> = []
 
     enum VueEdition: String, CaseIterable { case texte = "Texte", apercu = "Aperçu" }
@@ -159,6 +166,7 @@ struct EditeurProtocoleView: View {
                  : "Sans titre, rien n’est enregistré.")
         }
         .modifier(ConfirmationSuppression(ids: [ed.brouillon.id], presente: $aSupprimer, apres: { ed.abandonner(); fermer() }))
+        .sheet(isPresented: $documents) { FeuilleDocumentsProtocole(ed: ed) }
         .sheet(isPresented: $relecture) {
             FeuilleRelectureProtocole(texte: ed.brouillon.texte, documents: ed.brouillon.commun.documents.map(\.id), conv: $conv) { r in
                 ecrire(r.texte, a: r.a, b: r.b)
@@ -199,7 +207,7 @@ struct EditeurProtocoleView: View {
         VStack(alignment: .leading, spacing: 8) {
             ChampUneLigne(invite: "Nom du protocole", texte: Binding(
                 get: { ed.brouillon.commun.titre },
-                set: { v in ed.modifier { $0.commun.titre = String(uneLigne(v).prefix(200)) } }), focusAuDebut: ed.neuf)
+                set: { v in ed.modifier("titre") { $0.commun.titre = String(uneLigne(v).prefix(200)) } }), focusAuDebut: ed.neuf)
                 .font(.ui(Mesure.tStep, .bold))
             // Sur une ligne quand elle tient ; sinon en deux rangées, à taille normale (essai iPhone : « Sans caté-gorie »,
             // « Brouil lon » coupés, « Validé le » rétréci à 60 % par la règle commune).
@@ -218,7 +226,7 @@ struct EditeurProtocoleView: View {
     }
 
     private var champCode: some View {
-        TextField("Code", text: Binding(get: { ed.brouillon.commun.code }, set: { v in ed.modifier { $0.commun.code = String(v.prefix(24)) } }))
+        TextField("Code", text: Binding(get: { ed.brouillon.commun.code }, set: { v in ed.modifier("code") { $0.commun.code = String(v.prefix(24)) } }))
             .frame(minWidth: 80, maxWidth: 120)
             #if os(iOS)
             .textInputAutocapitalization(.characters)
@@ -238,7 +246,7 @@ struct EditeurProtocoleView: View {
         .fixedSize()
     }
     private var champValide: some View {
-        TextField("Validé le (AAAA-MM)", text: Binding(get: { ed.brouillon.commun.valideLe }, set: { v in ed.modifier { $0.commun.valideLe = String(v.prefix(10)) } }))
+        TextField("Validé le (AAAA-MM)", text: Binding(get: { ed.brouillon.commun.valideLe }, set: { v in ed.modifier("valide") { $0.commun.valideLe = String(v.prefix(10)) } }))
             .frame(minWidth: 150, maxWidth: 170)
             #if os(iOS)
             .keyboardType(.numbersAndPunctuation)
@@ -388,8 +396,16 @@ struct EditeurProtocoleView: View {
             Button { ed.refaire() } label: { Image(systemName: "arrow.uturn.forward") }
                 .disabled(!ed.peutRefaire).keyboardShortcut("z", modifiers: [.command, .shift])
                 .accessibilityLabel("Rétablir")
-            if !ed.neuf || bibliotheque.protocole(ed.brouillon.id) != nil {
-                Menu {
+            Menu {
+                // U24 : ce que l'éditeur de la PWA règle aussi (`reviewEvery`, `attFieldsetHtml`).
+                Picker("Revérifier tous les", selection: Binding(get: { ed.brouillon.commun.revoirTousLes },
+                                                                 set: { v in ed.modifier { $0.commun.revoirTousLes = v } })) {
+                    ForEach(EditeurOutils.avec([12, 24, 36], ed.brouillon.commun.revoirTousLes), id: \.self) { Text("\($0) mois").tag($0) }
+                }
+                .pickerStyle(.menu)
+                Button(ed.brouillon.commun.documents.isEmpty ? "Documents joints" : "Documents joints · \(ed.brouillon.commun.documents.count)",
+                       systemImage: "doc.on.doc") { documents = true }
+                if !ed.neuf || bibliotheque.protocole(ed.brouillon.id) != nil {
                     let nc = ed.brouillon.imagesNonCitees.count
                     if nc > 0 {
                         Button(nc > 1 ? "Retirer \(nc) images que le texte ne cite plus" : "Retirer l’image que le texte ne cite plus", systemImage: "photo.badge.minus") {
@@ -397,10 +413,11 @@ struct EditeurProtocoleView: View {
                             ed.modifier { $0.commun.images.removeAll { ids.contains($0.id) } }
                         }
                     }
+                    Divider()
                     Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
-                } label: { Image(systemName: "ellipsis") }
-                .accessibilityLabel("Plus d’actions")
-            }
+                }
+            } label: { Image(systemName: "ellipsis") }
+            .accessibilityLabel("Plus d’actions")
         }
     }
 
@@ -612,12 +629,15 @@ struct FeuilleTableauCible: Identifiable {
 struct FeuilleTableau: View {
     @Environment(\.dismiss) private var fermer
     @State var t: EditionMarkdown.Tableau
+    @State private var abandon = false
+    let depart: EditionMarkdown.Tableau
     let neuf: Bool
     let poser: (EditionMarkdown.Tableau) -> Void
 
     init(depart: EditionMarkdown.Tableau, neuf: Bool, poser: @escaping (EditionMarkdown.Tableau) -> Void) {
-        _t = State(initialValue: depart); self.neuf = neuf; self.poser = poser
+        _t = State(initialValue: depart); self.depart = depart; self.neuf = neuf; self.poser = poser
     }
+    private var change: Bool { t != depart }
 
     private var colonnes: Int { max(1, t.tete.count) }
 
@@ -651,33 +671,64 @@ struct FeuilleTableau: View {
                     if colonnes > MiniMarkdown.maxColonnes {
                         Text(EditionMarkdown.texteLarges([(0, colonnes)])).foregroundStyle(Color.Contrat.warn)
                     }
-                    HStack {
-                        Toggle("Ligne d’en-tête", isOn: $t.avecTete)
-                        Toggle("Colonne d’en-tête", isOn: $t.colonneTete)
-                    }
-                    HStack(spacing: 12) {
-                        Button("＋ Rangée") { t.rangees.append(Array(repeating: "", count: colonnes)) }
-                        Button("＋ Colonne") { ajouterColonne() }
-                        Button("Retirer la dernière rangée", role: .destructive) { if t.rangees.count > 1 { t.rangees.removeLast() } }
-                            .disabled(t.rangees.count <= 1)
-                        Button("Retirer la dernière colonne", role: .destructive) { retirerColonne() }
-                            .disabled(colonnes <= 1)
+                    // P2-16 : une ligne qui tient au téléphone — deux ajouts et « ⋯ » pour les retraits et les en-têtes ;
+                    // la grille entière quand la place le permet (A792).
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) {
+                            Toggle("Ligne d’en-tête", isOn: $t.avecTete).fixedSize()
+                            Toggle("Colonne d’en-tête", isOn: $t.colonneTete).fixedSize()
+                            ajouts
+                            Button("Retirer la dernière rangée", role: .destructive) { retirerRangee() }
+                                .disabled(t.rangees.count <= 1).fixedSize()
+                            Button("Retirer la dernière colonne", role: .destructive) { retirerColonne() }
+                                .disabled(colonnes <= 1).fixedSize()
+                        }
+                        HStack(spacing: 12) {
+                            ajouts
+                            Spacer(minLength: 0)
+                            Menu {
+                                Toggle("Ligne d’en-tête", isOn: $t.avecTete)
+                                Toggle("Colonne d’en-tête", isOn: $t.colonneTete)
+                                Divider()
+                                Button("Retirer la dernière rangée", role: .destructive) { retirerRangee() }.disabled(t.rangees.count <= 1)
+                                Button("Retirer la dernière colonne", role: .destructive) { retirerColonne() }.disabled(colonnes <= 1)
+                            } label: {
+                                Image(systemName: "ellipsis").frame(minWidth: 44, minHeight: 32)
+                            }
+                            .accessibilityLabel("Plus d’outils du tableau")
+                        }
                     }
                     .buttonStyle(.bordered)
                 }
                 .font(.ui(Mesure.tBody, .semibold))
-                .padding().background(.bar)
+                .padding()
+                .background(Color.Contrat.work)
+                .overlay(alignment: .top) { Rectangle().fill(Color.Contrat.line).frame(height: 1) }
             }
             .navigationTitle(neuf ? "Nouveau tableau" : "Tableau")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Annuler") { fermer() } }
+                // U10 : comme `mdToolQuit`, on ne jette pas un tableau modifié sans demander.
+                ToolbarItem(placement: .cancellationAction) { Button("Annuler") { if change { abandon = true } else { fermer() } } }
                 ToolbarItem(placement: .confirmationAction) { Button("Poser") { poser(t); fermer() }.font(.ui(Mesure.tBody, .bold)) }
+            }
+            .interactiveDismissDisabled(change)
+            .alert("Abandonner les modifications du tableau ?", isPresented: $abandon) {
+                Button("Abandonner", role: .destructive) { fermer() }
+                Button("Revenir au tableau", role: .cancel) {}
             }
         }
     }
+
+    private var ajouts: some View {
+        Group {
+            Button("＋ Rangée") { t.rangees.append(Array(repeating: "", count: colonnes)) }.fixedSize()
+            Button("＋ Colonne") { ajouterColonne() }.fixedSize()
+        }
+    }
+    private func retirerRangee() { if t.rangees.count > 1 { t.rangees.removeLast() } }
 
     private func ajouterColonne() {
         t.tete.append(""); t.alignements.append("")
@@ -690,6 +741,54 @@ struct FeuilleTableau: View {
         if !t.alignements.isEmpty { t.alignements.removeLast() }
         for i in t.rangees.indices where !t.rangees[i].isEmpty { t.rangees[i].removeLast() }
         t.largeurs = nil
+    }
+}
+
+// MARK: - Les documents joints (U24, `attFieldsetHtml`)
+
+/// Renommer ou retirer un PDF joint. Retirer ne touche pas au fichier d'un autre élément ; un lien du texte qui y menait
+/// est dit avant (il ne mènera plus nulle part), jamais réécrit en silence.
+struct FeuilleDocumentsProtocole: View {
+    @Environment(\.dismiss) private var fermer
+    let ed: EditeurProtocole
+    @State private var aRetirer: AidesModele.Document?
+
+    private func cite(_ d: AidesModele.Document) -> Bool { ed.brouillon.texte.contains("(att:" + d.id) }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if ed.brouillon.commun.documents.isEmpty {
+                    Text("Aucun document joint. « Insérer › Lien vers un document › Joindre un PDF… » en ajoute un.")
+                        .foregroundStyle(Color.Contrat.ink2)
+                }
+                ForEach(ed.brouillon.commun.documents) { d in
+                    HStack {
+                        Image(systemName: "doc.richtext").foregroundStyle(Color.Contrat.ink3).accessibilityHidden(true)
+                        TextField("Nom du document", text: Binding(
+                            get: { ed.brouillon.commun.documents.first { $0.id == d.id }?.nom ?? "" },
+                            set: { v in ed.modifier("doc-" + d.id) { p in
+                                if let i = p.commun.documents.firstIndex(where: { $0.id == d.id }) { p.commun.documents[i].nom = String(uneLigne(v).prefix(120)) }
+                            } }))
+                        Button("Retirer", role: .destructive) { aRetirer = d }
+                            .buttonStyle(.borderless)
+                    }
+                }
+            }
+            .navigationTitle("Documents joints")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
+            .alert(aRetirer.map { "Retirer « \($0.nom) » ?" } ?? "", isPresented: Binding(get: { aRetirer != nil }, set: { if !$0 { aRetirer = nil } }),
+                   presenting: aRetirer) { d in
+                Button("Retirer", role: .destructive) { ed.modifier { $0.commun.documents.removeAll { $0.id == d.id } } }
+                Button("Garder", role: .cancel) {}
+            } message: { d in
+                Text(cite(d) ? "Le texte y renvoie : ce lien ne mènera plus nulle part. La relecture le signalera."
+                     : "Il ne sera plus joint à ce protocole.")
+            }
+        }
     }
 }
 

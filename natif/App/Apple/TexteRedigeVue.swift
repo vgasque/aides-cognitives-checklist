@@ -231,26 +231,24 @@ struct TexteRedigeVue: View {
     @ViewBuilder private func media(_ m: MiniMarkdown.Media, dansListe: Bool) -> some View {
         let part = m.largeur > 0 ? CGFloat(m.largeur) / 100 : (dansListe ? 1 : CGFloat(echelle(m)) / 100)
         let align: Alignment = m.alignement == "center" ? .center : m.alignement == "right" ? .trailing : .leading
-        GeometryReader { g in
-            figure(m).frame(width: max(80, g.size.width * part)).frame(maxWidth: .infinity, alignment: align)
-        }
-        .frame(height: hauteur(m, part: part))
-        .frame(maxWidth: .infinity)
+        // U15 : la place suit la largeur réelle (la hauteur réservée pour 700 pt laissait 270 pt de vide au téléphone) ;
+        // l'image garde sa proportion et plafonne à 520 pt (A727), la légende passe à la ligne.
+        CadreMedia(part: part, align: align) { figure(m) }
     }
 
     private func echelle(_ m: MiniMarkdown.Media) -> Int {
         m.video ? (videos.first { $0.id == m.id }?.echelle ?? 100) : (images.first { $0.id == m.id }?.echelle ?? 100)
     }
-    /// La hauteur réservée, à la proportion connue (anti-saut) ; plafonnée aux deux tiers d'un écran (A727).
-    private func hauteur(_ m: MiniMarkdown.Media, part: CGFloat) -> CGFloat {
+    /// La proportion connue d'un média (anti-saut : la place est réservée avant que l'image arrive).
+    private func proportion(_ m: MiniMarkdown.Media) -> CGFloat {
         let (w, h): (Int, Int) = m.video ? (videos.first { $0.id == m.id }.map { ($0.l ?? 16, $0.h ?? 9) } ?? (16, 9))
                                         : (images.first { $0.id == m.id }.map { ($0.l, $0.h) } ?? (4, 3))
-        let r = w > 0 && h > 0 ? CGFloat(h) / CGFloat(w) : 0.75
-        return min(520, 700 * part * r) + (m.legende.isEmpty ? 0 : 22)
+        return w > 0 && h > 0 ? CGFloat(w) / CGFloat(h) : 4 / 3
     }
 
     @ViewBuilder private func figure(_ m: MiniMarkdown.Media) -> some View {
         VStack(alignment: .leading, spacing: 4) {
+            Group {
             if m.video {
                 if let v = videos.first(where: { $0.id == m.id }) { LecteurVideo(video: v) } else { Receptacle(mots: "△ Vidéo absente") }
             } else if let im = images.first(where: { $0.id == m.id }) {
@@ -262,8 +260,12 @@ struct TexteRedigeVue: View {
             } else {
                 Receptacle(mots: "△ Pas sur cet appareil")
             }
+            }
+            .aspectRatio(proportion(m), contentMode: .fit)
+            .frame(maxHeight: 520)
             if !m.legende.isEmpty {
-                Text(m.legende).font(.ui(Mesure.tCap, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2).lineLimit(1)
+                Text(m.legende).font(.ui(Mesure.tCap, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -464,7 +466,9 @@ struct VisionneusePDF: View {
     @State private var cherche = ""
     @FocusState private var chercheAuClavier: Bool
     @State private var listeOuverte = false
-    @State private var allerA: Int?
+    @State private var allerA: SautPDF?
+    /// La n-ième occurrence montrée (‹ ›), remise à la première quand le terme change (U14).
+    @State private var rang = 0
     @State private var charge: (pdf: PDFDocument, donnees: Data)?
     @State private var annot: AnnotateurPDF?
     @State private var lien = LienPDF()
@@ -478,20 +482,21 @@ struct VisionneusePDF: View {
         NavigationStack {
             Group {
                 if let charge, let annot {
-                    VuePDF(pdf: charge.pdf, page: doc.page, cherche: cherche, allerA: allerA, annot: annot, lien: lien)
+                    VuePDF(pdf: charge.pdf, page: doc.page, cherche: cherche, rang: rang, allerA: allerA, annot: annot, lien: lien)
                         .ignoresSafeArea(edges: .bottom)
                         .safeAreaInset(edge: .bottom, spacing: 0) {
                             VStack(spacing: 0) {
+                                if let n = lien.trouves { barreRecherche(n) }
                                 if lien.texteChoisi { barreTexte(annot) }
                                 if annot.actif {
                                     BarreAnnotations(annot: annot, pageDe: { x in charge.pdf.page(at: x.p)?.bounds(for: .mediaBox) },
-                                                     aller: { allerA = $0.p })
+                                                     aller: { allerA = SautPDF(page: $0.p) })
                                 }
                             }
                         }
                         .toolbar { outils(charge.pdf, annot) }
                         .sheet(isPresented: $listeOuverte) {
-                            ListeAnnotations(annot: annot, aller: { allerA = $0.p },
+                            ListeAnnotations(annot: annot, aller: { allerA = SautPDF(page: $0.p) },
                                              pageDe: { x in charge.pdf.page(at: x.p)?.bounds(for: .mediaBox) })
                         }
                         // Par l'élément, et le brouillon vidé à la fermeture réelle (essai iPhone : vidé par `onDisappear`
@@ -506,7 +511,7 @@ struct VisionneusePDF: View {
                         .overlay(alignment: .top) {
                             if let e = proposee {
                                 Button {
-                                    proposee = nil; repris = true; allerA = e.p - 1
+                                    proposee = nil; repris = true; allerA = SautPDF(page: e.p - 1)
                                 } label: {
                                     Label("Reprendre " + EtatReprendre.ou(e), systemImage: "arrow.down")
                                         .font(.ui(Mesure.tBody, .semibold)).padding(.horizontal, 14).frame(minHeight: 44)
@@ -554,6 +559,7 @@ struct VisionneusePDF: View {
             // Ouvert à son début alors qu'une page attend : la même proposition que pour un protocole (`reprPdfLigne`).
             if !doc.reprise, doc.page == nil, doc.element != nil { proposee = bib.lectureAReprendre(.pdf, doc.id) }
         }
+        .onChange(of: cherche) { _, _ in rang = 0 }
         .onDisappear { relever(); envoyerCeQuiAttend() }
         .onChange(of: phase) { _, p in if p != .active { relever(); envoyerCeQuiAttend() } }
         // A1504 : relevé à l'ouverture puis toutes les 45 s, app au premier plan seulement.
@@ -617,7 +623,7 @@ struct VisionneusePDF: View {
             if !som.isEmpty {
                 Menu("Sommaire", systemImage: "list.bullet.indent") {
                     ForEach(Array(som.enumerated()), id: \.offset) { _, e in
-                        Button(String(repeating: "    ", count: e.niveau) + e.titre) { allerA = e.page }
+                        Button(String(repeating: "    ", count: e.niveau) + e.titre) { allerA = SautPDF(page: e.page) }
                     }
                 }
             }
@@ -647,6 +653,29 @@ struct VisionneusePDF: View {
     }
 
     /// Le texte sélectionné dans le document : le surligner, le souligner, le barrer (A1500).
+    /// Le compte de la recherche et le passage d'une occurrence à l'autre (`#pdfHlCount`, `#pdfHlPrev`) : une recherche
+    /// sans résultat le dit, au lieu de laisser l'écran muet (U14).
+    @ViewBuilder private func barreRecherche(_ n: Int) -> some View {
+        HStack(spacing: 8) {
+            if n == 0 {
+                Text("Aucun résultat").foregroundStyle(Color.Contrat.ink2)
+            } else {
+                Text(n == 1 ? "1 occurrence" : "\(rang % n + 1) sur \(n) occurrences").monospacedDigit()
+            }
+            Spacer(minLength: 0)
+            if n > 1 {
+                Button { rang = (rang + n - 1) % n } label: { Image(systemName: "chevron.left").frame(minWidth: 44, minHeight: 40) }
+                    .accessibilityLabel("Occurrence précédente")
+                Button { rang = (rang + 1) % n } label: { Image(systemName: "chevron.right").frame(minWidth: 44, minHeight: 40) }
+                    .accessibilityLabel("Occurrence suivante")
+            }
+        }
+        .font(.ui(Mesure.tBody, .semibold))
+        .padding(.horizontal)
+        .background(Color.Contrat.work)
+        .overlay(alignment: .top) { Rectangle().fill(Color.Contrat.line).frame(height: 1) }
+    }
+
     private func barreTexte(_ annot: AnnotateurPDF) -> some View {
         HStack(spacing: 16) {
             Button("Surligner") { marquer("hl", annot) }
@@ -690,6 +719,15 @@ struct VisionneusePDF: View {
     /// La page à l'écran (0 pour la première) et le nombre de pages, suivis au défilement : relevés au départ (A1541).
     @ObservationIgnored var page: Int?
     @ObservationIgnored var pages = 0
+    /// Le nombre d'occurrences de la recherche en cours ; nil sans recherche (U14).
+    var trouves: Int?
+}
+
+/// Un saut demandé (sommaire, annotation, reprise) : chaque demande est neuve, même vers la même page (U13 — avec un
+/// simple numéro, retoucher la même entrée après avoir défilé ne faisait rien).
+struct SautPDF: Equatable {
+    let page: Int
+    let id = UUID()
 }
 
 struct IdNote: Identifiable { let id: String }
@@ -720,12 +758,13 @@ struct VuePDF: UIViewRepresentable {
     let pdf: PDFDocument
     let page: Int?
     let cherche: String
-    let allerA: Int?
+    var rang = 0
+    let allerA: SautPDF?
     var annot: AnnotateurPDF? = nil
     var lien: LienPDF? = nil
     func makeUIView(context: Context) -> PDFView { let v = PDFView(); regler(v, context.coordinator); return v }
     func updateUIView(_ v: PDFView, context: Context) {
-        surligner(v, cherche); aller(v, context.coordinator)
+        surligner(v, cherche, context.coordinator); aller(v, context.coordinator)
         // Un outil qui dessine prend un doigt ; deux doigts défilent et zooment (A1489).
         let deux = annot?.actif == true && annot?.outil.dessine == true
         for g in Self.defileurs(v) { g.panGestureRecognizer.minimumNumberOfTouches = deux ? 2 : 1 }
@@ -740,11 +779,12 @@ struct VuePDF: NSViewRepresentable {
     let pdf: PDFDocument
     let page: Int?
     let cherche: String
-    let allerA: Int?
+    var rang = 0
+    let allerA: SautPDF?
     var annot: AnnotateurPDF? = nil
     var lien: LienPDF? = nil
     func makeNSView(context: Context) -> PDFView { let v = PDFView(); regler(v, context.coordinator); return v }
-    func updateNSView(_ v: PDFView, context: Context) { surligner(v, cherche); aller(v, context.coordinator) }
+    func updateNSView(_ v: PDFView, context: Context) { surligner(v, cherche, context.coordinator); aller(v, context.coordinator) }
     func makeCoordinator() -> Suivi { Suivi() }
 }
 #endif
@@ -768,7 +808,12 @@ extension VuePDF {
     }
     /// Le sommaire mène à sa page une fois par choix ; on défile ensuite librement.
     @MainActor final class Suivi: NSObject {
-        var fait: Int?
+        var fait: UUID?
+        /// Le terme déjà cherché (tel que tapé : « arret » trouve « arrêt », les deux chaînes ne sont jamais égales) et
+        /// ses occurrences ; la recherche n'est refaite que si le terme change (U14).
+        var terme: String?
+        var trouves: [PDFSelection] = []
+        var montre: Int?
         let calques = FournisseurCalques()
         weak var lien: LienPDF?
         @objc func selection(_ n: Notification) {
@@ -781,17 +826,50 @@ extension VuePDF {
         }
     }
     func aller(_ v: PDFView, _ s: Suivi) {
-        guard let allerA, allerA != s.fait, let p = pdf.page(at: allerA) else { return }
-        s.fait = allerA
+        guard let allerA, allerA.id != s.fait, let p = pdf.page(at: allerA.page) else { return }
+        s.fait = allerA.id
         v.go(to: p)
     }
-    /// La recherche plein texte : les occurrences surlignées, la première montrée.
-    func surligner(_ v: PDFView, _ q: String) {
+    /// La recherche plein texte : les occurrences surlignées, celle du rang montrée (la première au départ).
+    func surligner(_ v: PDFView, _ q: String, _ s: Suivi) {
         let t = q.trimmingCharacters(in: .whitespaces)
-        guard t.count >= 2 else { v.highlightedSelections = nil; return }
-        if v.highlightedSelections?.first?.string?.lowercased() == t.lowercased() { return }   // déjà cherché
-        let r = pdf.findString(t, withOptions: [.caseInsensitive, .diacriticInsensitive])
-        v.highlightedSelections = r
-        if let p = r.first { v.go(to: p) }
+        guard t.count >= 2 else {
+            if s.terme != nil { s.terme = nil; s.trouves = []; s.montre = nil; v.highlightedSelections = nil; publier(nil) }
+            return
+        }
+        if s.terme != t {
+            s.terme = t
+            s.trouves = pdf.findString(t, withOptions: [.caseInsensitive, .diacriticInsensitive])
+            s.montre = nil
+            v.highlightedSelections = s.trouves
+            publier(s.trouves.count)
+        }
+        guard !s.trouves.isEmpty else { return }
+        let i = rang % s.trouves.count
+        guard i != s.montre else { return }
+        s.montre = i
+        v.go(to: s.trouves[i])   // sans la sélectionner : la barre « texte choisi » ne doit pas s'ouvrir
+    }
+    /// Hors de la mise à jour de la vue : SwiftUI n'admet pas qu'un état change pendant qu'il dessine.
+    private func publier(_ n: Int?) {
+        guard let lien else { return }
+        Task { @MainActor in if lien.trouves != n { lien.trouves = n } }
+    }
+}
+
+
+/// Le cadre d'un média : sa largeur est une part de la place réelle (mesurée), jamais d'une largeur supposée ; la
+/// hauteur suit la proportion du média (U15).
+struct CadreMedia<Contenu: View>: View {
+    let part: CGFloat
+    let align: Alignment
+    @ViewBuilder let contenu: Contenu
+    @State private var largeur: CGFloat = 0
+
+    var body: some View {
+        contenu
+            .frame(width: largeur > 0 ? max(80, largeur * part) : nil)
+            .frame(maxWidth: .infinity, alignment: align)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
     }
 }

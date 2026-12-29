@@ -1000,8 +1000,21 @@ final class EssaisTests: XCTestCase {
         try constater("la fenêtre du tableau s'ouvre") { self.present("Nouveau tableau") }
         try toucher("＋ Rangée")
         try toucher("＋ Colonne")
-        try basculer("Ligne d’en-tête")
-        try basculer("Colonne d’en-tête")
+        // Audit P2-16 : au téléphone (et dans la feuille de l'iPad), les en-têtes et les retraits sont sous « ⋯ ».
+        if app.switches["Ligne d’en-tête"].firstMatch.exists {
+            try basculer("Ligne d’en-tête")
+            try basculer("Colonne d’en-tête")
+            try toucher("Retirer la dernière colonne")
+        } else {
+            for m in ["Ligne d’en-tête", "Colonne d’en-tête", "Retirer la dernière colonne"] {
+                try toucher("Plus d’outils du tableau")
+                try entree(m)
+            }
+        }
+        // Audit U10 : un tableau modifié ne se jette pas sans demander (`mdToolQuit`).
+        try toucher("Annuler", exact: true)
+        try constater("« Annuler » demande avant d'abandonner") { self.present("Abandonner les modifications du tableau") }
+        try toucher("Revenir au tableau")
         try toucher("Poser", exact: true)
         try constater("le tableau est écrit") { self.texteDuProtocole().contains("| --") || self.texteDuProtocole().contains("|----") }
         try toucherLaBarre("Insérer")
@@ -1127,6 +1140,11 @@ final class EssaisTests: XCTestCase {
         try entree("Lien vers un document")
         try entree("Joindre un PDF…")
         try constater("le document est joint et lié") { self.texteDuProtocole().contains("](att:") }
+        // Audit U24 : les documents joints se renomment et se retirent depuis l'éditeur.
+        try toucher("Plus d’actions")
+        try entree("Documents joints")
+        try constater("la fenêtre liste le document") { !self.champs("Nom du document").isEmpty }
+        try toucher("Terminé", exact: true)
         try toucher("Terminé", exact: true)
         try aller("Bibliothèque")
         try toucher(nom)
@@ -1178,6 +1196,10 @@ final class EssaisTests: XCTestCase {
         try toucher("Note", exact: true)
         toucherLaPage(CGVector(dx: 0.75, dy: 0.4))
         try ecrire("Écrire la note…", "À revoir")
+        // Audit U11 : « Terminé » sur une note commencée demande, au lieu de la perdre.
+        try toucher("Terminé", exact: true)
+        try constater("la note commencée n'est pas jetée") { self.present("Poser cette note") }
+        try toucher("Continuer d’écrire")
         try toucher("Poser la note")
         try toucher("Image ou tampon", exact: true)
         try toucher("Tampon", exact: true)
@@ -1198,6 +1220,12 @@ final class EssaisTests: XCTestCase {
         try ecrire("Répondre…", "Fait")
         try toucher("Répondre", exact: true)
         try constater("la réponse rejoint le fil") { self.present("Fait") }
+        // Audit U11 : une réponse commencée reste pour ce fil quand la feuille se ferme.
+        try ecrire("Répondre…", "Plus tard")
+        try toucher("Terminé", exact: true)
+        toucherLaPage(CGVector(dx: 0.75, dy: 0.4))
+        if champs("Répondre…").isEmpty && valeurs("Répondre…").isEmpty { try toucher("Ouvrir la note") }
+        try constater("la réponse commencée est rendue") { self.valeurs("Répondre…").contains { $0.contains("Plus tard") } }
         try toucher("Terminé", exact: true)
 
         try toucher("Gomme", exact: true)
@@ -1438,6 +1466,10 @@ final class EssaisTests: XCTestCase {
         try entree("Minuteur (compte à rebours)")
         try ecrire("Nom (« Cycle RCP »)", "Essai cycle")
         try basculer("Se relance à l’échéance (cycle)")
+        // Audit U33 : des durées toutes faites, comme la PWA.
+        try toucher("Durées courantes")
+        try entree("15 min", exact: true)
+        try constater("la durée choisie est écrite") { self.present("Durée : 15 min") }
         try toucher("Terminé", exact: true)
         try constater("le minuteur dit ses réglages") { self.present("Essai cycle") && self.present("se relance") }
         try toucher("Ajouter un minuteur")

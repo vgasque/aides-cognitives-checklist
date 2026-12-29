@@ -62,3 +62,42 @@ rapports (`ux.md`, `design.md`, `fluidite.md`).
 - **Reporté : F7** (la Conduite refaite deux fois par seconde) — il faut sortir le défilement de la `TimelineView` et
   en poser une par carte ; c'est une restructuration de l'écran, à mesurer sur l'appareil avant et après : elle se fera
   quand la série d'essais du Mac pourra la vérifier.
+
+## A2033 — Lot 3 : les protocoles, les PDF, les éditeurs
+
+- **U15, P2-10, P3-4** : une image ou une vidéo d'un protocole prend la largeur réelle de sa colonne (mesurée,
+  `CadreMedia`), plus une hauteur calculée pour 700 pt — au téléphone, une image 4:3 réservait 520 pt pour 255
+  d'image. La proportion connue réserve toujours la place avant l'arrivée du fichier (anti-saut, A781), plafond de
+  520 pt (A727) ; la légende passe à la ligne.
+- **U10** : « Annuler » dans la fenêtre « Tableau » demande « Abandonner les modifications du tableau ? » dès qu'elle
+  a changé (`mdToolQuit`) ; le balayage est retenu dans ce cas.
+- **P2-16** : les outils du tableau sur une ligne qui tient au téléphone : « ＋ Rangée », « ＋ Colonne » et « ⋯ »
+  (en-têtes, retraits) ; la ligne entière quand la place le permet (A792). Fond de la page, un filet.
+- **U11** : une réponse commencée dans le fil d'une note de PDF reste pour ce fil quand la feuille se ferme (`_ntEb`,
+  A1520) ; une note neuve commencée ne se jette pas : « Poser cette note ? » (Poser · Ne pas la poser · Continuer
+  d'écrire), balayage retenu.
+- **U12** : l'annotation d'un autre ne montre que ce que `annDroit` permet (A1492) : ni couleur, ni épaisseur, ni
+  corps, ni texte, ni suppression quand on ne peut pas ; « D'une autre personne » le dit. Pareil dans le fil d'une note.
+- **U13** : un saut du sommaire, de la liste des annotations ou de « Reprendre » est une demande neuve (`SautPDF`) :
+  la même entrée remène à sa page autant de fois qu'on la touche.
+- **U14** : la recherche dans un PDF n'est refaite que si le terme change (« arret » trouvait « arrêt », les chaînes
+  n'étant jamais égales, la page sautait à chaque mise à jour) ; elle dit « n sur m occurrences » ou « Aucun résultat »,
+  avec ‹ › (`#pdfHlCount`, `#pdfHlPrev`).
+- **U16** : le menu ⋯ d'un protocole a ce que celui d'une aide a : Dupliquer, Accès direct, Collection, Ranger dans,
+  Lien direct. `dupliquerProtocole` suit `dupToPerso` : la copie en brouillon, dans Perso quand on n'écrit pas dans la
+  bibliothèque d'origine — sauf un protocole qui y porte des PDF ou des vidéos, qui n'est pas copié : un fichier
+  appartient à un seul espace (A689) et l'app native ne sait pas encore copier un fichier d'un espace à l'autre ;
+  une copie aux liens morts serait pire que pas de copie.
+- **U24** : le menu ⋯ de l'éditeur de protocole règle « Revérifier tous les » (`reviewEvery`) et ouvre « Documents
+  joints » : renommer, retirer (`attFieldsetHtml`) ; retirer un document que le texte cite le dit avant (le lien ne
+  mènera plus nulle part, la relecture le signale), sans réécrire le texte.
+- **U18** : dans le gestionnaire de catégories, un nom modifié s'enregistre quand le champ est quitté ou la fenêtre
+  fermée, plus seulement à Entrée ; une catégorie tapée sans « Ajouter » est créée par « Terminé ».
+- **U31** : dans l'éditeur de protocole, la frappe du titre, du code ou de la date fait un seul pas de ↶ par champ et
+  par pause (comme l'éditeur d'aide), plus un par lettre.
+- **U33** : le métronome et « Revérifier tous les » gardent une valeur venue d'ailleurs (105 / min, 6 mois) au lieu
+  d'un choix vide ; la durée d'un minuteur a ses « Durées courantes », à côté du pas à pas.
+- **P3-26** : les numéros de décision ne s'affichent plus sous deux réglages.
+- **Relecture des lots 1-2** : « Horodater » ne vibre plus une seconde fois quand l'heure notée s'efface ; un toucher
+  lent sur « SESSION » ouvre la Conduite, et la tuile ne s'enfonce pas sans porte (iPad en trois colonnes) ; « RACS »
+  reste un seul bouton pour VoiceOver, même quand « maintenir » s'affiche.

@@ -446,6 +446,9 @@ struct ProtocoleView: View {
     @State private var exporter = false
     @State private var aEditer: ProtocoleAEditer?
     @State private var aSupprimer = false
+    @State private var nouvelleCollection = false
+    @State private var nomCollection = ""
+    @State private var refusEpingle: String?
     @State private var reperes: [Int: CGFloat] = [:]
     @State private var geo: GeoLecture?
     @State private var proposee: LectureAReprendre?
@@ -565,10 +568,26 @@ struct ProtocoleView: View {
                     } else {
                         Text("Lecture seule dans « \(bibliotheque.nomBibliotheque(protocole.commun.bibliotheque)) »")
                     }
-                    Button("Ajouter une tâche…", systemImage: "checklist") { nouvelleTache = ElementSuivi(ent: protocole.id, corps: "") }
+                    // U16 : ce que le menu d'une aide offre aussi (PWA : collection, dupliquer dans Perso, lien direct).
+                    if bibliotheque.peutDupliquerProtocole(protocole.id) {
+                        Button("Dupliquer", systemImage: "plus.square.on.square") {
+                            if let c = bibliotheque.dupliquerProtocole(protocole.id) { aEditer = ProtocoleAEditer(protocole: c, neuf: false) }
+                        }
+                    }
+                    Divider()
+                    Button(bibliotheque.estEpingle(protocole.id) ? "Retirer de l’accès direct" : "Mettre en accès direct",
+                           systemImage: bibliotheque.estEpingle(protocole.id) ? "star.slash" : "star") {
+                        refusEpingle = bibliotheque.basculerEpingle(protocole.id)
+                    }
+                    MenuCollections(ids: [protocole.id], nouvelle: $nouvelleCollection)
+                    if ecrit { MenuCategories(ids: [protocole.id]) }
                     Button("Exporter…", systemImage: "square.and.arrow.up") { exporter = true }
+                    if let u = URL(string: LienApp.ouvrir(protocole.id).adresse) {
+                        ShareLink(item: u, subject: Text(protocole.titre)) { Label("Lien direct…", systemImage: "link") }
+                    }
+                    Divider()
+                    Button("Ajouter une tâche…", systemImage: "checklist") { nouvelleTache = ElementSuivi(ent: protocole.id, corps: "") }
                     if ecrit {
-                        Divider()
                         Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
                     }
                 }
@@ -578,6 +597,14 @@ struct ProtocoleView: View {
         .modifier(ExportAides(ids: [protocole.id], base: Echange.nomDeFichier(protocole.titre), presente: $exporter))
         .modifier(PresenterEditeurProtocole(cible: $aEditer))
         .modifier(ConfirmationSuppression(ids: [protocole.id], presente: $aSupprimer, apres: { fermer() }))
+        .alert("Accès direct", isPresented: Binding(get: { refusEpingle != nil }, set: { if !$0 { refusEpingle = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(refusEpingle ?? "") }
+        .alert("Nouvelle collection", isPresented: $nouvelleCollection) {
+            TextField("Nom", text: $nomCollection)
+            Button("Annuler", role: .cancel) { nomCollection = "" }
+            Button("Créer") { bibliotheque.creerCollection(nomCollection, ids: [protocole.id]); nomCollection = "" }
+        }
         .onChange(of: protocole.commun.supprimeLe) { _, v in if v != nil { fermer() } }
     }
 

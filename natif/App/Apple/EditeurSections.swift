@@ -82,10 +82,10 @@ struct EditeurIdentite: View {
                     .keyboardType(.numbersAndPunctuation)
                     #endif
                 Picker("Revérifier tous les", selection: ed.valeur({ $0.commun.revoirTousLes }, { $0.commun.revoirTousLes = $1 })) {
-                    ForEach([12, 24, 36], id: \.self) { Text("\($0) mois").tag($0) }
+                    ForEach(EditeurOutils.avec([12, 24, 36], ed.brouillon.commun.revoirTousLes), id: \.self) { Text("\($0) mois").tag($0) }
                 }
             } header: { Text("État") } footer: {
-                Text("Une aide « à relire » ou en brouillon le dit à l’entrée. La date de validation fixe la prochaine revérification (A698).")
+                Text("Une aide « à relire » ou en brouillon le dit à l’entrée. La date de validation fixe la prochaine revérification.")
             }
         }
     }
@@ -518,6 +518,11 @@ struct EditeurOutils: View {
     static func resume(_ m: Minuteur) -> String {
         guard m.nature == .cycle else { return "Chronomètre" }
         return ["Compte à rebours", Self.duree(m.secondes), m.boucle ? "se relance" : ""].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+    /// Une liste de choix qui garde la valeur courante quand elle n'en fait pas partie (venue de la PWA ou d'un import).
+    static func avec(_ choix: [Int], _ courant: Int?) -> [Int] {
+        guard let c = courant, c > 0, !choix.contains(c) else { return choix }
+        return (choix + [c]).sorted()
     }
     static func duree(_ s: Int) -> String {
         if s <= 0 { return "" }

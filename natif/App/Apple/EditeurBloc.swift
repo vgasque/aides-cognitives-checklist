@@ -533,6 +533,12 @@ struct FeuilleMinuteur: View {
                         Section {
                             Stepper("Durée : \(EditeurOutils.duree(m.secondes))", value: ed.minuteur(id, { $0.secondes }, defaut: 120, { $0.secondes = Swift.max(5, Swift.min(86400, $1)) }),
                                     in: 5...86400, step: m.secondes < 60 ? 5 : (m.secondes < 600 ? 30 : 60))
+                            // U33 : des durées toutes faites, comme la PWA (le pas à pas reste pour le reste).
+                            Menu("Durées courantes") {
+                                ForEach([30, 60, 120, 180, 240, 300, 600, 900], id: \.self) { sec in
+                                    Button(EditeurOutils.duree(sec)) { ed.minuteur(id, { $0.secondes }, defaut: 120, { $0.secondes = $1 }).wrappedValue = sec }
+                                }
+                            }
                             Toggle("Se relance à l’échéance (cycle)", isOn: ed.minuteur(id, { $0.boucle }, defaut: false, { $0.boucle = $1 }))
                             TextField("À l’échéance, l’action annoncée (« Analyser le rythme »)", text: ed.minuteur(id, { $0.aEcheance }, defaut: "", { $0.aEcheance = String($1.prefix(80)) }, cle: "td:" + id))
                         } header: { Text("Échéance") }
@@ -543,7 +549,8 @@ struct FeuilleMinuteur: View {
                             }
                             Picker("Métronome", selection: ed.minuteur(id, { $0.metronome ?? 0 }, defaut: 0, { $0.metronome = $1 == 0 ? nil : $1 })) {
                                 Text("aucun").tag(0)
-                                ForEach([60, 80, 100, 110, 120, 140, 160], id: \.self) { Text("\($0) / min").tag($0) }
+                                // U33 : une valeur venue d'ailleurs (105) reste choisie au lieu d'un choix vide.
+                                ForEach(EditeurOutils.avec([60, 80, 100, 110, 120, 140, 160], m.metronome), id: \.self) { Text("\($0) / min").tag($0) }
                             }
                             // A2003 : l'auteur marque un minuteur « vital » ; il sonne alors même en silencieux, app pas au
                             // premier plan (alarme du système). Montré depuis que la PWA garde le champ (A1543).
@@ -580,7 +587,7 @@ struct FeuilleMinuteur: View {
                                     ForEach(a.blocs.filter { $0.nature != .revue }) { b in Text(nomDeBloc(b)).tag(b.id) }
                                 }
                             }
-                        } header: { Text("Arrêt du cycle") } footer: { Text("Réservé à l’urgence vitale : le bouton se maintient pour arrêter le cycle et note l’heure (A1180, A1186).") }
+                        } header: { Text("Arrêt du cycle") } footer: { Text("Réservé à l’urgence vitale : le bouton se maintient pour arrêter le cycle et note l’heure.") }
                     }
                     Section {
                         TextField("Nom court pour la capsule (facultatif)", text: ed.minuteur(id, { $0.court ?? "" }, defaut: "", { $0.court = $1.isEmpty ? nil : String($1.prefix(14)) }, cle: "ts:" + id))

@@ -548,7 +548,8 @@ struct Quai: View {
             }
             .buttonStyle(.appui(0.96))
             .accessibilityLabel("Horodater — noter l’heure")
-            .sensoryFeedback(.impact(weight: .light), trigger: note)
+            // Au toucher seulement : `note` repasse à nil après 4 s, ce qui ne doit rien faire sentir.
+            .sensoryFeedback(.impact(weight: .light), trigger: note) { _, n in n != nil }
         }
         .padding(6)
         .background(Color.Contrat.work, in: .capsule)

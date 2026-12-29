@@ -42,6 +42,21 @@ import AidesModele
         #expect(b.aide(ec.id)?.commun.bibliotheque == nil && b.aide(ec.id)?.commun.supprimeLe == nil)
     }
 
+    /// Audit U16 : « Dupliquer » un protocole, comme une aide ; un PDF ne change pas d'espace par une simple copie (A689).
+    @Test func dupliquerUnProtocole() {
+        let (b, _, _) = biblio()
+        var p = Protocole.vierge(); p.commun.id = "p_lu"; p.commun.titre = "Brûlures"; p.commun.bibliotheque = "L1"; p.texte = "# Brûlures"
+        b.enregistrer(p)
+        let c = b.dupliquerProtocole("p_lu")
+        #expect(c?.titre == "Brûlures (copie)" && c?.commun.bibliotheque == nil && c?.commun.statut == .brouillon)
+        #expect(c?.texte == "# Brûlures" && c?.id != "p_lu")
+        var d = b.protocole("p_lu")!; d.commun.documents = [Document(id: "att1", nom: "Reco.pdf", taille: 10)]
+        b.enregistrer(d)
+        #expect(!b.peutDupliquerProtocole("p_lu") && b.dupliquerProtocole("p_lu") == nil, "lecteur : pas de copie aux liens morts")
+        var e = d; e.commun.id = "p_ec"; e.commun.bibliotheque = "L2"; b.enregistrer(e)
+        #expect(b.dupliquerProtocole("p_ec")?.commun.documents.map(\.id) == ["att1"], "même espace : le PDF reste cité")
+    }
+
     @Test func sansCompteToutEstASoi() {
         let b = Bibliotheque(dossier: FileManager.default.temporaryDirectory.appendingPathComponent("ls-" + UUID().uuidString))
         #expect(b.ecritDans(nil) && b.ecritDans("L-importee"))
