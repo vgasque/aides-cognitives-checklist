@@ -102,3 +102,57 @@ struct AdministrationTests {
         #expect(a.demandes?.isEmpty == true)
     }
 }
+
+/// Règles et stockage d'Administration (A2022) : les lectures de `quotaClamp`, `trashDaysNorm`, `admOrphNorm`.
+@Suite struct ReglesAdministrationTests {
+    @Test func lesQuotasSontBornesEtArrondis() {
+        #expect(Quotas.borne(4) == Quotas.min)
+        #expect(Quotas.borne(5_000_000) == Quotas.max)
+        #expect(Quotas.borne(149.6) == 150)
+        #expect(Quotas.borne(.nan) == nil)
+        #expect(Quotas.borne(nil) == nil)
+        let q = Quotas.lus(["aids": 300, "protocols": "x", "docs": 2])
+        #expect(q[.aides] == 300)
+        #expect(q[.protocoles] == 2000)   // pas un nombre : le défaut
+        #expect(q[.documents] == Quotas.min)
+        #expect(q[.sessions] == 5000)
+        let u = Quotas.usage(["aids": 12, "sessions": -3])
+        #expect(u[.aides] == 12)
+        #expect(u[.sessions] == 0)
+        #expect(u[.protocoles] == 0)      // l'usage absent vaut 0, jamais le défaut d'un quota
+    }
+
+    @Test func laCorbeilleVaDe1A365Jours() {
+        #expect(DureeCorbeille.lue(14) == 14)
+        #expect(DureeCorbeille.lue("90") == 90)
+        #expect(DureeCorbeille.lue(0) == DureeCorbeille.defaut)
+        #expect(DureeCorbeille.lue(400) == DureeCorbeille.defaut)
+        #expect(DureeCorbeille.lue(2.5) == DureeCorbeille.defaut)
+        #expect(DureeCorbeille.lue(.null) == nil)
+    }
+
+    @Test func unFichierSansElementSeLitEtSeDitSansIdentifiant() {
+        let L = FichierOrphelin.lus([
+            ["name": "l/lib1/doc.pdf", "size_bytes": 2048, "created_at": "2026-12-01T10:00:00Z"],
+            ["name": "u/moi/v.mp4", "size_bytes": 10, "created_at": "2026-12-28T10:00:00.000Z"],
+            ["name": "u/autre/i.webp", "size_bytes": -1],
+            ["name": "../etc/passwd", "size_bytes": 1],
+            ["name": "u/x/fichier.exe"],
+        ])
+        #expect(L.map(\.chemin) == ["l/lib1/doc.pdf", "u/moi/v.mp4", "u/autre/i.webp"])
+        #expect(L[2].taille == 0)
+        let now = ISO8601DateFormatter().date(from: "2026-12-29T10:00:00Z")!
+        #expect(L[0].mur(now))
+        #expect(!L[1].mur(now))           // moins de 7 jours : un appareil peut encore envoyer son élément
+        #expect(!L[2].mur(now))           // date inconnue : jamais supprimable
+        let bibs = [BibliothequeAdmin(id: "lib1", nom: "SMUR", createur: "", membres: 3, admins: 1, aides: 0, protocoles: 0)]
+        #expect(L[0].dit(bibliotheques: bibs, comptes: [], moi: "moi") == ("Document PDF", "Bibliothèque « SMUR »"))
+        #expect(L[1].dit(bibliotheques: [], comptes: [], moi: "moi") == ("Vidéo", "Votre espace Perso"))
+        #expect(L[2].dit(bibliotheques: [], comptes: [], moi: "moi") == ("Image", "Compte supprimé"))
+    }
+
+    @Test func chaqueModeDitSonEffet() {
+        #expect(ModeCreation(rawValue: "creators") == .createurs)
+        #expect(Set(ModeCreation.allCases.map(\.effet)).count == 3)
+    }
+}

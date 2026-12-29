@@ -64,3 +64,28 @@ la suppression d'un compte refusé et le droit de créer des bibliothèques ; «
 **Pas encore.** Les membres d'un compte et d'une bibliothèque (`list_user_memberships`, ajouter, retirer), le choix
 de qui crée les bibliothèques (`set_library_creation`), la connexion temporaire, les quotas et la corbeille, les
 fichiers sans élément ; l'IA et la veille de l'établissement attendent le lot 10.
+
+## A2022 — Administration, deuxième passe : qui crée, quotas, corbeille, fichiers sans élément
+
+**La règle.** Quatre réglages de la PWA rejoignent l'app, mêmes RPC, mêmes bornes, mêmes mots, et chacun est
+DEMANDÉ avant d'être appliqué (A661, A688) ; l'écran relit tout après le geste et dit l'issue dans la page où on l'a
+fait (une page poussée ne voit pas l'alerte de la liste).
+
+- **Règles › Création de bibliothèques** (`LIB_MODES`, `get_library_creation`, `set_library_creation`) : trois
+  choix (Administrateurs seulement · Personnes autorisées · Tout compte approuvé), leur phrase sous chacun, la
+  question dit l'effet (`LIB_EFFET`). Les « personnes autorisées » se nomment dans Comptes, comme avant.
+- **Règles › Quotas et corbeille** (`get_quotas`, `quota_usage`, `set_quotas`, `trash_days` ; A688, A1170) : une
+  rangée par limite avec l'usage de l'espace le plus rempli et le défaut ; la saisie se borne comme `quotaClamp`
+  (10 à 1 000 000, arrondie ; une clé absente vaut son défaut). Sous l'usage, la rangée le dit en ambre et la
+  question précise que rien n'est effacé. La corbeille va de 1 à 365 jours ; la RACCOURCIR est le seul sens qui
+  efface, et la question le dit (« effacé pour de bon dès la prochaine synchronisation, sans retour possible »).
+- **Stockage › Fichiers sans élément** (`list_orphan_attachments`, A771) : nature et espace, jamais l'identifiant
+  brut (`admOrphDit`) ; un fichier de moins de 7 jours se montre mais ne se supprime pas (un appareil peut encore
+  envoyer l'élément qui le cite) ; « Supprimer » par rangée ou « Tout supprimer », chacun confirmé avec la taille ;
+  seuls les chemins au format de l'app (`ATT_PATH_RX`) sont lus, et le serveur revérifie chacun.
+
+Un serveur d'une version antérieure (RPC absente) donne « indisponible » à la rangée, sans geste. Essayé par le
+noyau (`ReglesAdministrationTests`) ; les écrans demandent un compte administrateur, que l'essai n'a pas.
+
+**Toujours pas.** Les membres d'un compte et d'une bibliothèque, la connexion temporaire ; l'IA et la veille de
+l'établissement attendent le lot 10.

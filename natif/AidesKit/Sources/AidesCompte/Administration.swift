@@ -50,6 +50,116 @@ public struct EtatServeur: Sendable, Hashable {
     public var total: Int { donnees + pdf + images + videos }
 }
 
+/// Les quotas de l'instance (A687-A688, `quotasNorm`) : quatre entiers bornés comme le serveur, défauts du serveur pour
+/// une clé absente ou illisible. `quota_usage` rend la même forme (l'espace le plus rempli), entiers ≥ 0.
+public struct Quotas: Sendable, Hashable {
+    public enum Cle: String, Sendable, CaseIterable { case aides = "aids", protocoles = "protocols", sessions, documents = "docs" }
+    public static let defauts: [Cle: Int] = [.aides: 2000, .protocoles: 2000, .sessions: 5000, .documents: 1000]
+    public static let min = 10, max = 1_000_000
+    public var valeurs: [Cle: Int]
+    public subscript(_ k: Cle) -> Int { valeurs[k] ?? Self.defauts[k]! }
+
+    /// `quotaClamp` : arrondi, borné ; nil si ce n'est pas un nombre.
+    public static func borne(_ v: Double?) -> Int? {
+        guard let v, v.isFinite else { return nil }
+        return Swift.max(min, Swift.min(max, Int(v.rounded())))
+    }
+    public static func lus(_ j: JSON) -> Quotas {
+        // Une clé absente vaut son défaut (`hasOwnProperty`), une clé nulle se lit comme 0, donc le minimum (`+null`).
+        Quotas(valeurs: Dictionary(uniqueKeysWithValues: Cle.allCases.map { k in
+            (k, j.objet?[k.rawValue].flatMap { borne($0.nombreJS) } ?? defauts[k]!)
+        }))
+    }
+    public static func usage(_ j: JSON) -> Quotas {
+        Quotas(valeurs: Dictionary(uniqueKeysWithValues: Cle.allCases.map { k in
+            let n = j[k.rawValue].nombreJS.map { $0.rounded() } ?? 0
+            return (k, n.isFinite && n > 0 ? Int(n) : 0)
+        }))
+    }
+
+    /// `ADM_QUOTA_ROWS` : libellé, ce qui est compté, la portée.
+    public static func libelle(_ k: Cle) -> (nom: String, quoi: String, portee: String) {
+        switch k {
+        case .aides: ("Aides", "Les aides non supprimées d’un même espace.", "par espace")
+        case .protocoles: ("Protocoles", "Les protocoles non supprimés d’un même espace.", "par espace")
+        case .sessions: ("Sessions enregistrées", "Les sessions enregistrées et non supprimées d’un même compte.", "par compte")
+        case .documents: ("Documents PDF et vidéos", "Les documents PDF joints aux aides et aux protocoles d’un même espace, et les vidéos des protocoles.", "par espace")
+        }
+    }
+}
+
+/// `trashDaysNorm` (A1170) : la durée de la corbeille, de 1 à 365 jours, 30 par défaut.
+public enum DureeCorbeille {
+    public static let defaut = 30, min = 1, max = 365
+    public static func lue(_ v: JSON) -> Int? {
+        let n: Double? = v.nombre ?? v.chaine.flatMap { $0.range(of: #"^\d{1,3}$"#, options: .regularExpression) != nil ? Double($0) : nil }
+        guard let n, n == n.rounded(), Int(n) >= min, Int(n) <= max else { return v.estNul ? nil : defaut }
+        return Int(n)
+    }
+}
+
+/// `LIB_MODES` : qui crée une bibliothèque.
+public enum ModeCreation: String, Sendable, CaseIterable {
+    case admins, createurs = "creators", approuves = "approved"
+    public var nom: String {
+        switch self { case .admins: "Administrateurs seulement"; case .createurs: "Personnes autorisées"; case .approuves: "Tout compte approuvé" }
+    }
+    /// `LIB_MODE_DESC`.
+    public var description: String {
+        switch self {
+        case .admins: "Seuls les administrateurs de l’établissement créent ; tous les autres font une demande."
+        case .createurs: "Les personnes de la liste créent et administrent ce qu’elles créent ; les autres demandent."
+        case .approuves: "Chacun crée librement et devient administrateur de ce qu’il crée. Aucune demande."
+        }
+    }
+    /// `LIB_EFFET`.
+    public var effet: String {
+        switch self {
+        case .admins: "seuls les administrateurs créeront ; les autres demanderont."
+        case .createurs: "seules les personnes autorisées créeront ; les autres demanderont."
+        case .approuves: "tout compte approuvé pourra créer des bibliothèques et en deviendra administrateur."
+        }
+    }
+}
+
+/// Un fichier du serveur qu'aucune aide ni aucun protocole ne cite plus (A771, `admOrphNorm`).
+public struct FichierOrphelin: Sendable, Hashable, Identifiable {
+    public static let delai: TimeInterval = 7 * 24 * 3600
+    /// `ATT_PATH_RX` : le chemin au format de l'app, rien d'autre ne se supprime.
+    static let cheminRx = #"^[ul]/[A-Za-z0-9_-]{1,64}/[A-Za-z0-9_-]{1,64}\.(pdf|mp4|webm|mov|webp|jpg|png|gif)$"#
+    public var chemin: String
+    public var taille: Int
+    public var depose: Date?
+    public var id: String { chemin }
+
+    /// `admOrphMur` : plus de 7 jours — un appareil peut encore envoyer l'élément qui cite un fichier plus récent.
+    public func mur(_ now: Date = .now) -> Bool { depose.map { now.timeIntervalSince($0) > Self.delai } ?? false }
+
+    /// `admOrphDit` : la nature et l'espace, sans jamais montrer l'identifiant brut.
+    public func dit(bibliotheques: [BibliothequeAdmin], comptes: [CompteAdmin], moi: String?) -> (nature: String, ou: String) {
+        let e = (chemin as NSString).pathExtension.lowercased()
+        let nature = e == "pdf" ? "Document PDF" : ["mp4", "webm", "mov"].contains(e) ? "Vidéo" : ["webp", "jpg", "png", "gif"].contains(e) ? "Image" : "Fichier"
+        let p = chemin.split(separator: "/").map(String.init)
+        guard p.count == 3 else { return (nature, "—") }
+        if p[0] == "l" {
+            return (nature, bibliotheques.first { $0.id == p[1] }.map { "Bibliothèque « " + ($0.nom.isEmpty ? "sans nom" : $0.nom) + " »" } ?? "Bibliothèque supprimée")
+        }
+        if p[1] == moi { return (nature, "Votre espace Perso") }
+        return (nature, comptes.first { $0.id == p[1] }.map { $0.email.isEmpty ? "Compte supprimé" : "Perso de " + $0.email } ?? "Compte supprimé")
+    }
+
+    static func lus(_ j: JSON) -> [FichierOrphelin] {
+        let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let iso2 = ISO8601DateFormatter()
+        return (j.tableau ?? []).compactMap { x in
+            guard let n = x["name"].chaine, n.range(of: cheminRx, options: .regularExpression) != nil else { return nil }
+            let t = x["size_bytes"].nombreJS ?? 0
+            let d = x["created_at"].chaine.flatMap { iso.date(from: $0) ?? iso2.date(from: $0) }
+            return FichierOrphelin(chemin: n, taille: t.isFinite && t > 0 ? Int(t.rounded()) : 0, depose: d)
+        }
+    }
+}
+
 @MainActor
 @Observable
 public final class Administration {
@@ -60,6 +170,12 @@ public final class Administration {
     public private(set) var bibliotheques: [BibliothequeAdmin]?
     public private(set) var etat: EtatServeur?
     public private(set) var validationExigee = true
+    /// `get_library_creation` ; nil : serveur ancien ou refus (l'écran le dit).
+    public private(set) var modeCreation: ModeCreation?
+    public private(set) var quotas: Quotas?
+    public private(set) var usage: Quotas?
+    public private(set) var corbeille: Int?
+    public private(set) var orphelins: [FichierOrphelin]?
     @ObservationIgnored let compte: Compte
 
     public init(compte: Compte) { self.compte = compte }
@@ -72,8 +188,15 @@ public final class Administration {
 
     public func charger() async {
         async let a = lire("list_accounts"), l = lire("list_all_libraries"), d = lire("list_library_requests"),
-                    s = lire("get_instance_stats"), v = lire("get_approval_required")
+                    s = lire("get_instance_stats"), v = lire("get_approval_required"), m = lire("get_library_creation"),
+                    q = lire("get_quotas"), u = lire("quota_usage"), o = lire("list_orphan_attachments")
         let (acc, libs, reqs, st, ap) = await (a, l, d, s, v)
+        let (mo, qt, us, orph) = await (m, q, u, o)
+        modeCreation = mo?.chaine.flatMap(ModeCreation.init(rawValue:))
+        quotas = qt.flatMap { $0.objet != nil ? Quotas.lus($0) : nil }
+        corbeille = qt.flatMap { $0.objet != nil ? DureeCorbeille.lue($0["trash"]) : nil }
+        usage = us.flatMap { $0.objet != nil ? Quotas.usage($0) : nil }
+        orphelins = orph.map(FichierOrphelin.lus)
         comptes = acc?.tableau.map { $0.compactMap(Self.compteDe) }
         bibliotheques = libs?.tableau.map { $0.compactMap(Self.bibDe) }
         demandes = reqs?.tableau.map { $0.compactMap(Self.demandeDe) }
@@ -129,6 +252,46 @@ public final class Administration {
         catch { return .refus("Enregistrement de la règle impossible : " + ProblemeSynchro.de(error, etape: "administration").titre) }
         await charger()
         return .fait(oui ? "Les nouveaux comptes attendent votre validation." : "Les nouveaux comptes sont acceptés sans validation.")
+    }
+
+    /// `set_library_creation`.
+    public func poserModeCreation(_ m: ModeCreation) async -> Issue {
+        do { _ = try await compte.rpc("set_library_creation", ["p_mode": .string(m.rawValue)]) }
+        catch { return .refus("Enregistrement de la règle impossible : " + ProblemeSynchro.de(error, etape: "administration").titre) }
+        await charger()
+        return .fait("Création de bibliothèques : " + m.nom.lowercased() + ".")
+    }
+
+    /// `set_quotas` : une limite, bornée comme le serveur (10 à 1 000 000).
+    public func poserQuota(_ k: Quotas.Cle, _ v: Int) async -> Issue {
+        guard let n = Quotas.borne(Double(v)) else { return .refus("Valeur illisible.") }
+        do { _ = try await compte.rpc("set_quotas", ["p": .object([k.rawValue: .number(Double(n))])]) }
+        catch { return .refus("Enregistrement du quota impossible : " + ProblemeSynchro.de(error, etape: "administration").titre) }
+        await charger()
+        return .fait("« \(Quotas.libelle(k).nom) » : \(n.formatted()) \(Quotas.libelle(k).portee).")
+    }
+
+    /// `set_quotas` `{trash}` : la durée de la corbeille, de 1 à 365 jours.
+    public func poserCorbeille(_ j: Int) async -> Issue {
+        guard (DureeCorbeille.min...DureeCorbeille.max).contains(j) else { return .refus("Entre 1 et 365 jours.") }
+        do { _ = try await compte.rpc("set_quotas", ["p": ["trash": .number(Double(j))]]) }
+        catch { return .refus("Enregistrement de la durée impossible : " + ProblemeSynchro.de(error, etape: "administration").titre) }
+        await charger()
+        return .fait("Corbeille : \(j) jour\(j > 1 ? "s" : "").")
+    }
+
+    /// `admOrphDel` : seuls les fichiers de plus de 7 jours de la liste ; le serveur revérifie chacun (`att_orphan_del`).
+    public func supprimerOrphelins(_ chemins: [String]) async -> Issue {
+        let L = (orphelins ?? []).filter { chemins.contains($0.chemin) && $0.mur() }
+        guard !L.isEmpty else { return .refus("Aucun fichier à supprimer.") }
+        var ok = 0, ko = 0
+        for f in L {
+            do { _ = try await compte.stockage("DELETE", f.chemin); ok += 1 } catch { ko += 1 }
+        }
+        await charger()
+        let a = ok > 0 ? "\(ok) fichier\(ok > 1 ? "s" : "") supprimé\(ok > 1 ? "s" : "")" : ""
+        let b = ko > 0 ? "\(ko) fichier\(ko > 1 ? "s" : "") gardé\(ko > 1 ? "s" : "") : de nouveau cité, ou serveur à mettre à jour" : ""
+        return .fait([a, b].filter { !$0.isEmpty }.joined(separator: " · ") + ".")
     }
 
     // MARK: Lecture bornée (règle 5 : rien d'entrant sans garde)
