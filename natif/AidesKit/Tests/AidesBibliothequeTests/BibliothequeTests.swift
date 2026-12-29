@@ -360,6 +360,26 @@ struct EditeurAideTests {
         #expect(!e.coupeEnAttente && e.brouillon.item(vide!)?.faire == "X")
     }
 
+    /// Après la coupe, le curseur de la ligne neuve est là où il était (essai iPhone : « P|oser une voie »).
+    @Test func laCoupeDitOuPoserLeCurseur() {
+        let b = biblio()
+        let e = EditeurAide(Aide.vierge(), bibliotheque: b)
+        var bloc = ""
+        e.modifier(nil) { bloc = $0.ajouterBloc() }
+        let premier = e.brouillon.blocs.first { $0.id == bloc }!.items!.first!
+        let creer: (inout Aide, [String]) -> String? = { a, l in a.ajouterEtape(bloc, 1, l[0]) }
+        let brut = "Appeler le renfort\nPoser une voie"
+        e.ecrireLigne(premier, brut, cle: "e", differer: true, creer: creer)
+        let n = e.couperEnAttente(premier, curseur: brut.count)!
+        #expect(e.prendreCurseur(n) == "Poser une voie".count)
+        #expect(e.prendreCurseur(n) == nil)
+        // Entrée au milieu : « Appeler| le renfort », puis « X » tapé : le curseur après « X »
+        let brut2 = "Poser une voie\nX le renfort"
+        e.ecrireLigne(n, brut2, cle: "e2", t: Date().addingTimeInterval(5), differer: true, creer: { a, l in a.ajouterEtape(bloc, 2, l[0]) })
+        let m = e.couperEnAttente(n, curseur: "Poser une voie\nX".count, t: Date().addingTimeInterval(5.3))!
+        #expect(e.brouillon.item(m)?.faire == "X le renfort" && e.prendreCurseur(m) == 1)
+    }
+
     /// Hors d'un retard, un champ neuf s'écrit et s'efface comme les autres.
     @Test func leChampNeufSansRetard() {
         let b = biblio()

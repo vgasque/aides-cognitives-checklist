@@ -983,9 +983,16 @@ final class EssaisTests: XCTestCase {
         let ligne = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'repriseLigne' AND label CONTAINS %@", noms[1])).firstMatch
         guard ligne.waitForExistence(timeout: 5) else { throw echec("la rangée « Reprendre » de « \(noms[1]) » manque") }
         ligne.tap()
-        try constater("le protocole revient à la ligne lue") { self.present("Vous étiez ici") && !self.present("Paragraphe 1 du") }
+        // À l'écran ou non, par le cadre : la page n'est pas paresseuse, le système voit le 1ᵉʳ paragraphe hors champ.
+        func aLEcran(_ mot: String) -> Bool {
+            app.staticTexts.matching(contient(mot)).allElementsBoundByIndex.contains { e in
+                e.exists && !e.frame.isEmpty && app.frame.intersects(e.frame)
+                    && e.frame.minY >= app.frame.minY && e.frame.maxY <= app.frame.maxY
+            }
+        }
+        try constater("le protocole revient à la ligne lue") { self.present("Vous étiez ici") && !aLEcran("Paragraphe 1 du") }
         try toucher("Revenir au début")
-        try constater("au début") { self.present("Paragraphe 1 du") }
+        try constater("au début") { aLEcran("Paragraphe 1 du") }
         try aller("Accueil")
         try constater("la lecture est retirée") { !self.present(noms[1]) || !self.present("Reprendre") }
         try toucher("Retirer «\u{a0}\(noms[0])\u{a0}» de Reprendre")
@@ -1134,6 +1141,11 @@ final class EssaisTests: XCTestCase {
             return self.app.buttons.matching(self.egal("Réglages de l’étape")).count == 2
                 && lus.filter { $0 == "Appeler le renfort" }.count == 1 && lus.filter { $0 == "Poser une voie" }.count == 1
         }
+        // Le curseur de l'étape neuve est en fin de ligne (essai iPhone : posé après la 1ʳᵉ lettre).
+        app.typeText("x")
+        try constater("la suite s'écrit en fin de ligne") { self.tousLesChamps().contains("Poser une voiex") }
+        app.typeText(XCUIKeyboardKey.delete.rawValue)
+        try constater("l'effacement rend « Poser une voie »") { self.tousLesChamps().contains("Poser une voie") }
 
         // Le registre et la feuille de l'étape.
         for (entreeRegistre, dit) in [("Critique —", "critique"), ("Vigilance —", "vigilance"), ("Ordinaire", "ordinaire")] {

@@ -348,6 +348,8 @@ struct ProtocoleView: View {
     @State private var bandeY: CGFloat?
     @State private var perdu: String?
     @State private var revenuParCarte = false
+    /// La transition de navigation est finie (`FinDeTransition`).
+    @State private var apparue = false
 
     struct GeoLecture: Equatable { var haut: CGFloat; var visible: CGFloat; var contenu: CGFloat }
 
@@ -423,6 +425,7 @@ struct ProtocoleView: View {
                     .accessibilityElement(children: .contain)
                 }
             }
+            .background { FinDeTransition { apparue = true }.frame(width: 0, height: 0) }
             .task(id: protocole.id) { await arriver(defile) }
             .toolbar {
                 if som.count > 1 {
@@ -501,7 +504,12 @@ struct ProtocoleView: View {
             perdu = modifTxt + " : " + (e.h.isEmpty ? "l’endroit ne se retrouve plus" : "la section «\u{a0}\(e.h)\u{a0}» n’y est plus") + ". Vous êtes au début."
             return
         }
-        try? await Task.sleep(for: .milliseconds(150))   // la page posée avant d'y aller
+        // UNE FOIS LA TRANSITION FINIE, PAS APRÈS UNE DURÉE DEVINÉE (essai iPhone : un défilement lancé 150 ms après
+        // l'ouverture, en pleine animation de navigation, laissait la page à ses coins arrondis, le titre sur le texte).
+        // `FinDeTransition` dit quand la page est apparue ; une seconde et demie au plus, pour le Mac et le cas sans retour.
+        let fin = Date.now.addingTimeInterval(1.5)
+        while !apparue && Date.now < fin { try? await Task.sleep(for: .milliseconds(40)) }
+        guard !Task.isCancelled else { return }
         aller(e, defile)
         bande = e
         try? await Task.sleep(for: .milliseconds(400))
@@ -532,3 +540,29 @@ struct ProtocoleView: View {
 
 /// La carte « Reprendre » ouvre un protocole à la ligne lue (et non en haut, comme une ouverture ordinaire).
 struct CibleReprise: Hashable { let id: String }
+
+/// L'instant où la page a fini d'apparaître : `viewDidAppear` vient APRÈS l'animation de navigation (iOS). Sur le Mac,
+/// pas de transition à attendre : dès l'apparition.
+#if os(iOS)
+struct FinDeTransition: UIViewControllerRepresentable {
+    let action: () -> Void
+    func makeUIViewController(context: Context) -> Temoin { Temoin(action: action) }
+    func updateUIViewController(_ vc: Temoin, context: Context) { vc.action = action }
+    final class Temoin: UIViewController {
+        var action: () -> Void
+        init(action: @escaping () -> Void) { self.action = action; super.init(nibName: nil, bundle: nil) }
+        required init?(coder: NSCoder) { fatalError() }
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            if let c = transitionCoordinator ?? parent?.transitionCoordinator {
+                c.animate(alongsideTransition: nil) { [weak self] _ in self?.action() }
+            } else { action() }
+        }
+    }
+}
+#else
+struct FinDeTransition: View {
+    let action: () -> Void
+    var body: some View { Color.clear.onAppear(perform: action) }
+}
+#endif

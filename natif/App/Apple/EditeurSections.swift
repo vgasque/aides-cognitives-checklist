@@ -101,14 +101,22 @@ struct LigneListe: View {
     var focus: FocusState<String?>.Binding
     var avecValeur = false
     @State private var coupe: Task<Void, Never>?
+    @State private var selection: TextSelection?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            TextField(invite, text: texte, axis: .vertical)
+            TextField(invite, text: texte, selection: $selection, axis: .vertical)
                 .focused(focus, equals: id)
                 .accessibilityLabel(invite)
                 .onChange(of: focus.wrappedValue) { old, new in
                     if old == id, new != id { coupe?.cancel(); ed.couperEnAttente(id) }
+                    if new == id, let p = ed.prendreCurseur(id) {
+                        selection = curseurA(p, dans: ed.texteDe(id))
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .milliseconds(60))
+                            selection = curseurA(p, dans: ed.texteDe(id))
+                        }
+                    }
                 }
                 .font(.ui(Mesure.tItem, .medium))
             if avecValeur {
@@ -142,7 +150,8 @@ struct LigneListe: View {
             if ed.texteDe(id).contains(where: \.isNewline) {
                 coupe = Task { @MainActor in
                     try? await Task.sleep(for: EditeurAide.pauseCoupe)
-                    guard !Task.isCancelled, let n = ed.couperEnAttente(id) else { return }
+                    guard !Task.isCancelled, let n = ed.couperEnAttente(id, curseur: positionCurseur(selection, dans: ed.texteDe(id)))
+                    else { return }
                     focus.wrappedValue = n
                 }
             }

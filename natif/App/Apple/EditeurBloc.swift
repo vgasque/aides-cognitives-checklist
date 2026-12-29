@@ -250,6 +250,8 @@ struct LigneEtape: View {
                     // Quitter le champ coupe ce qui attend, sans voler le focus au champ choisi.
                     .onChange(of: focus.wrappedValue) { old, new in
                         if old == item.id, new != item.id { coupe?.cancel(); ed.couperEnAttente(item.id) }
+                        // Ligne neuve d'une coupe : le curseur là où il était, pas après la première lettre.
+                        if new == item.id, let p = ed.prendreCurseur(item.id) { poserCurseur(p) }
                     }
                     .font(.ui(Mesure.tItem, item.niveau == .ordinaire ? .medium : .bold))
                 let marques = self.marques
@@ -305,6 +307,15 @@ struct LigneEtape: View {
         return .handled
     }
 
+    /// Poser le curseur maintenant, puis une fois encore après le système (qui place le sien au focus).
+    private func poserCurseur(_ p: Int) {
+        selection = curseurA(p, dans: ed.texteDe(item.id))
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(60))
+            selection = curseurA(p, dans: ed.texteDe(item.id))
+        }
+    }
+
     private func niveau(_ n: Niveau) { ed.modifier(nil) { $0.modifierItem(item.id) { $0.niveau = n } } }
 
     /// Le texte de l'étape. Entrée à la fin ouvre une étape vide dessous ; au milieu, la suite part dans l'étape neuve
@@ -324,7 +335,8 @@ struct LigneEtape: View {
             if ed.texteDe(id).contains(where: \.isNewline) {
                 coupe = Task { @MainActor in
                     try? await Task.sleep(for: EditeurAide.pauseCoupe)
-                    guard !Task.isCancelled, let n = ed.couperEnAttente(id) else { return }
+                    guard !Task.isCancelled, let n = ed.couperEnAttente(id, curseur: positionCurseur(selection, dans: ed.texteDe(id)))
+                    else { return }
                     focus.wrappedValue = n
                 }
             }
@@ -714,4 +726,16 @@ struct ComparaisonVersion: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r1))
     }
+}
+
+/// La position du curseur d'un champ, en caractères (`nil` : aucune sélection connue).
+func positionCurseur(_ sel: TextSelection?, dans t: String) -> Int? {
+    guard case .selection(let r)? = sel?.indices else { return nil }
+    let u = min(max(0, r.lowerBound.utf16Offset(in: t)), t.utf16.count)
+    return t[..<String.Index(utf16Offset: u, in: t)].count
+}
+
+/// Le curseur posé à `position` caractères dans `t`.
+func curseurA(_ position: Int, dans t: String) -> TextSelection {
+    TextSelection(insertionPoint: t.index(t.startIndex, offsetBy: min(max(0, position), t.count)))
 }

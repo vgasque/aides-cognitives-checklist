@@ -50,6 +50,30 @@ public final class EditeurAide {
     private var lignesEnAttente: [String: LigneEnAttente] = [:]
     public static let pauseCoupe: Duration = .milliseconds(300)
 
+    /// Où poser le curseur dans la ligne neuve d'une coupe (en caractères depuis son début) : là où il était dans la
+    /// dernière ligne du brut (essai iPhone : posé après la 1ʳᵉ lettre, la suite s'écrivait au milieu du mot).
+    @ObservationIgnored private var curseurs: [String: Int] = [:]
+    public func poserCurseur(_ id: String, _ position: Int) { curseurs[id] = position }
+    public func prendreCurseur(_ id: String) -> Int? { curseurs.removeValue(forKey: id) }
+
+    /// Couper le champ en attente, et retenir pour la ligne neuve la place du curseur (`curseur` : sa position dans le
+    /// brut, en caractères ; `nil` = en fin de ligne).
+    @discardableResult
+    public func couperEnAttente(_ id: String, curseur: Int?, t: Date = .now) -> String? {
+        let brut = texteDe(id)
+        guard let n = couperEnAttente(id, t: t) else { return nil }
+        let ligne = brouillon.item(n)?.faire ?? ""
+        var pos = ligne.count
+        if let c = curseur, c <= brut.count {
+            let i = brut.index(brut.startIndex, offsetBy: c)
+            if let nl = brut[..<i].lastIndex(where: \.isNewline) {
+                pos = min(ligne.count, brut.distance(from: brut.index(after: nl), to: i))
+            }
+        }
+        curseurs[n] = pos
+        return n
+    }
+
     /// Le texte d'un champ de ligne : le brut en attente de coupe, sinon celui de l'élément.
     public func texteDe(_ id: String) -> String { lignesEnAttente[id]?.v ?? brouillon.item(id)?.faire ?? "" }
     public var coupeEnAttente: Bool { !lignesEnAttente.isEmpty }
