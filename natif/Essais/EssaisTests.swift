@@ -257,7 +257,8 @@ final class EssaisTests: XCTestCase {
         try toucher("Accueil", exact: true)
         Thread.sleep(forTimeInterval: 1)
         app.terminate()
-        app.launchArguments.removeAll { $0 == "-essaiNeuf" }   // la relance garde ce qui a été écrit : c'est le témoin
+        // La relance garde ce qui a été écrit (c'est le témoin) : la même racine d'essai, sans la vider.
+        app.launchArguments = app.launchArguments.map { $0 == "-essaiNeuf" ? "-essaiGarde" : $0 }
         app.launch()
         try toucher(Aide.acr)
         try toucher("Reprendre la session")

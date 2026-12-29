@@ -8,9 +8,14 @@ import AidesModele
 /// du compte restent sur l'appareil et reviennent à la reconnexion (lot 8, A2013).
 public enum Espaces {
     public static var racine: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        if let e = racineEssai { return e }
+        return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("AidesCognitives", isDirectory: true)
     }
+
+    /// Les essais de l'interface, dans le simulateur seulement : une racine à part (le dossier temporaire), posée avant
+    /// tout accès — jamais le dossier réel des aides.
+    nonisolated(unsafe) public static var racineEssai: URL?
 
     static let sousDossier = "comptes"
 
