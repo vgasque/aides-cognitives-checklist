@@ -79,8 +79,9 @@ struct CompteView: View {
         } message: {
             Text("Vos données du serveur sont effacées, ainsi que votre accès aux bibliothèques partagées. Ce qui est sur cet appareil reste.")
         }
-        .confirmationDialog("Synchroniser l’historique ?", isPresented: $historiqueAConfirmer, titleVisibility: .visible) {
+        .alert("Synchroniser l’historique ?", isPresented: $historiqueAConfirmer) {
             Button("Synchroniser") { bibliotheque.suivreHistorique(true); Task { await synchro.passer() } }
+            Button("Annuler", role: .cancel) {}
         } message: {
             Text("Vos comptes rendus de sessions terminées seront enregistrés sur le serveur de synchronisation et disponibles sur vos autres appareils. Les sessions en cours ne partent jamais, et la trace de vérification reste sur l’appareil qui l’a produite.")
         }

@@ -26,7 +26,7 @@ struct ExportAides: ViewModifier {
                 presente = false
                 if joints.total > 0 { question = true } else { preparer(avec: true) }
             }
-            .confirmationDialog("Exporter", isPresented: $question, titleVisibility: .visible) {
+            .alert("Exporter", isPresented: $question) {
                 Button(avecMots) { preparer(avec: true) }
                 Button("Sans les fichiers joints") { preparer(avec: false) }
                 Button("Annuler", role: .cancel) {}
@@ -181,7 +181,7 @@ struct AtelierImport: View {
                 }
             }
             // A1106 : « Fusionner · Remplacer » seulement pour plusieurs éléments, vers une bibliothèque qui n'est pas vide.
-            .confirmationDialog("Import de \(coches.count) éléments.", isPresented: $fusionOuRemplacer, titleVisibility: .visible) {
+            .alert("Import de \(coches.count) éléments.", isPresented: $fusionOuRemplacer) {
                 Button("Fusionner avec votre bibliothèque") { ecrire(toutRemplacer: false) }
                 Button("Remplacer votre bibliothèque", role: .destructive) { confirmerRemplacer = true }
                 Button("Annuler", role: .cancel) {}

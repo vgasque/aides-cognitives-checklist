@@ -652,8 +652,11 @@ final class EssaisTests: XCTestCase {
             for m in ["Ranger dans une catégorie", "Supprimer…"] { _ = try entreeDeMenu(m) }
             // Referme le menu sans toucher la liste : un toucher sur la liste cocherait une rangée.
             // Pas sur « 1 coché » : le menu, ouvert vers le haut, le couvre (essai iPhone : le toucher ouvrait « Ranger dans
-            // une catégorie »). En haut de la fenêtre, sous la barre d'état, rien ne répond : le toucher ne fait que refermer.
-            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).tap()
+            // une catégorie »). Ni dans la barre d'état, qui ne referme rien. Au milieu de la barre de navigation, sur son
+            // titre : rien n'y répond, le toucher ne fait que refermer le menu.
+            let barre = app.navigationBars.firstMatch
+            (barre.exists ? barre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                          : app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))).tap()
             Thread.sleep(forTimeInterval: 0.6)
             try constater("le menu se referme, la sélection reste") { self.present("1 coché") && self.visible("Ranger dans une catégorie") == nil }
         }

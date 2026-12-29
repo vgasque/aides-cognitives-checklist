@@ -881,12 +881,12 @@ struct BarreAnnotations: View {
             Image(systemName: x.s == nil ? "lock" : "person.2").frame(width: 40, height: 40)
         }
         .accessibilityLabel("À qui va l’annotation : " + (x.s == nil ? "pour moi" : "la bibliothèque"))
-        .confirmationDialog(porteeAConfirmer?.pourMoi == true ? "Garder cette note pour vous ?" : "Partager cette note avec la bibliothèque ?",
-                            isPresented: Binding(get: { porteeAConfirmer != nil }, set: { if !$0 { porteeAConfirmer = nil } }),
-                            titleVisibility: .visible) {
+        .alert(porteeAConfirmer?.pourMoi == true ? "Garder cette note pour vous ?" : "Partager cette note avec la bibliothèque ?",
+                            isPresented: Binding(get: { porteeAConfirmer != nil }, set: { if !$0 { porteeAConfirmer = nil } })) {
             Button(porteeAConfirmer?.pourMoi == true ? "Garder pour moi" : "Partager", role: .destructive) {
                 if let c = porteeAConfirmer { annot.changerPortee(c.id, pourMoi: c.pourMoi) }
             }
+            Button("Annuler", role: .cancel) {}
         } message: {
             let n = porteeAConfirmer?.n ?? 0
             Text(n > 1 ? "Ses \(n) réponses seront détachées : elles ne s’afficheront plus sur ce document."

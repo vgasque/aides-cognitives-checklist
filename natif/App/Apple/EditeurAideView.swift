@@ -103,7 +103,7 @@ struct EditeurAideView: View {
         }
         .tint(Color.Contrat.act)
         .interactiveDismissDisabled()
-        .confirmationDialog("Cette aide n’a pas de titre", isPresented: $quitterSansTitre, titleVisibility: .visible) {
+        .alert("Cette aide n’a pas de titre", isPresented: $quitterSansTitre) {
             Button("Quitter sans la garder", role: .destructive) { fermer() }
             Button("Lui donner un titre", role: .cancel) {}
         } message: { Text("Sans titre, rien n’est enregistré.") }

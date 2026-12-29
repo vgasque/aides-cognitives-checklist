@@ -139,7 +139,7 @@ struct EditeurProtocoleView: View {
         }
         .tint(Color.Contrat.act)
         .interactiveDismissDisabled()
-        .confirmationDialog("Ce protocole n’a pas de titre", isPresented: $quitterSansTitre, titleVisibility: .visible) {
+        .alert("Ce protocole n’a pas de titre", isPresented: $quitterSansTitre) {
             Button("Quitter sans le garder", role: .destructive) { fermer() }
             Button("Lui donner un titre", role: .cancel) {}
         } message: { Text("Sans titre, rien n’est enregistré.") }

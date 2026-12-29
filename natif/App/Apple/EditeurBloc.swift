@@ -667,8 +667,7 @@ struct VersionsAide: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
-            .confirmationDialog("Restaurer cette version ?", isPresented: Binding(get: { aRestaurer != nil }, set: { if !$0 { aRestaurer = nil } }),
-                                titleVisibility: .visible) {
+            .alert("Restaurer cette version ?", isPresented: Binding(get: { aRestaurer != nil }, set: { if !$0 { aRestaurer = nil } })) {
                 Button("Restaurer") {
                     ed.enregistrer()
                     if let v = aRestaurer, let a = bibliotheque.restaurer(version: v) { ed.remplacer(a) }
