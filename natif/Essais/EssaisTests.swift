@@ -907,7 +907,7 @@ final class EssaisTests: XCTestCase {
         if annuler.waitForExistence(timeout: 6) { annuler.tap() }
 
         // L'aide et le protocole importés repartent (à la corbeille).
-        try lancer()
+        try lancer(garde: true)   // relancée sur ce qui a été écrit : c'est le témoin
         try aller("Bibliothèque")
         try toucher(aide)
         try toucher("Plus d'actions")
@@ -1271,7 +1271,7 @@ final class EssaisTests: XCTestCase {
         try entree("Supprimer…")
         try toucher("Supprimer", exact: true)
         try constater("l'éditeur se ferme") { !self.present("Plus d’actions") || !self.present("Quand l’utiliser") }
-        try lancer()
+        try lancer(garde: true)   // relancée sur ce qui a été écrit : c'est le témoin
         try aller("Bibliothèque")
         try constater("l'aide supprimée n'est plus là") { !self.present(nom) }
     }
@@ -1433,7 +1433,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Plus d’actions")
         try entree("Supprimer…")
         try toucher("Supprimer", exact: true)
-        try lancer()
+        try lancer(garde: true)   // relancée sur ce qui a été écrit : c'est le témoin
         try aller("Bibliothèque")
         try constater("l'original est toujours là") { self.present(Aide.ana) }
     }
@@ -1748,10 +1748,11 @@ final class EssaisTests: XCTestCase {
             .max { $0.frame.height < $1.frame.height }?.label ?? ""
     }
 
-    private func lancer() throws {
+    /// `garde` : une relance sur les données déjà écrites par l'essai (`-essaiGarde`) ; sinon un appareil neuf.
+    private func lancer(garde: Bool = false) throws {
         XCUIDevice.shared.orientation = UIDevice.current.userInterfaceIdiom == .pad ? .landscapeLeft : .portrait
         // Un appareil neuf à chaque essai (`-essaiNeuf`) : rien n'hérite des essais d'avant.
-        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR", "-temoins", "-essaiNeuf"]
+        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR", "-temoins", garde ? "-essaiGarde" : "-essaiNeuf"]
         if surveillance == nil { surveillance = surveillerLaDemande() }
         app.launch()
         autoriser(attente: Self.dejaLancee ? 0 : 5)
