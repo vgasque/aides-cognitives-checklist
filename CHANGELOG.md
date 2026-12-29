@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.70.0] — 2026-12-29
+Tout ce qui s'exporte se réimporte, même un protocole très lourd. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Un protocole de plus de 80 Mo se partage entre plusieurs fichiers**, que l'application réunit à l'import. Il partait seul dans un
+  fichier que l'application ne savait pas relire au-delà de 120 Mo.
+- **À l'import, choisissez tous les fichiers d'un même geste**, dans n'importe quel ordre. S'il en manque un, l'application dit lequel,
+  avant d'écrire quoi que ce soit.
+- **Une archive de l'application se lit pièce par pièce**, sans être chargée en entier : jusqu'à 2 Go au lieu de 120 Mo. Un export Notion
+  garde la limite de 120 Mo.
+- **L'avancement se dit** pendant un gros import.
+- **À savoir** : l'appareil qui importe doit avoir cette version ou une plus récente.
+- **Décision** : A1555 (`docs/decisions/lot-v6-70.md`).
+- **Vérifié** : 2 649 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI. Non essayé sur un iPhone.
+
 ## [6.69.1] — 2026-12-29
 L'export de toutes les données marche aussi avec beaucoup de contenu. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -288,15 +302,3 @@ Redimensionner une annotation d'un PDF. Rien à rejouer sur le serveur, rien ne 
 - **Décision** : A1512 (`docs/decisions/lot-v6-64.md`).
 - **Vérifié** : 2 543 tests (Chromium), 36 garde-fous, audit complet ; un geste au toucher simulé (Chromium) en lecture.
   **Non vérifié** : WebKit (la CI le joue), un iPhone ou un iPad réel.
-
-## [6.63.2] — 2026-12-21
-« Ma signature » au téléphone. Rien à rejouer sur le serveur.
-
-- **Tracer sa signature de haut en bas ne déplace plus la fenêtre** : le cadre de signature garde le doigt, seule la tête
-  de la feuille la tire vers le bas.
-- **La croix ferme « Ma signature »**, comme Échap et le retour système, sans rien enregistrer : c'était la seule fenêtre
-  de l'application dont la croix n'était reliée à rien. Un contrôle de l'audit vérifie désormais que toute croix de
-  fenêtre l'est.
-- **Décision** : A1511 (`docs/decisions/lot-v6-63-2.md`).
-- **Vérifié** : 2 527 tests (Chromium), 36 garde-fous, audit complet ; simulation iPhone 390 px au toucher.
-  **Non vérifié** : WebKit (la CI le joue), un iPhone réel.
