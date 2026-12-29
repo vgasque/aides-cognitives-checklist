@@ -1056,7 +1056,8 @@ final class EssaisTests: XCTestCase {
         try toucher("Terminé", exact: true)
 
         try toucher("Formes", exact: true)
-        glisserSurLaPage(CGVector(dx: 0.3, dy: 0.65), CGVector(dx: 0.6, dy: 0.72))
+        // Au-dessus de la barre à deux rangées du téléphone (essai iPhone : 80 % tombait sur la barre), loin du trait de la gomme.
+        glisserSurLaPage(CGVector(dx: 0.6, dy: 0.5), CGVector(dx: 0.85, dy: 0.57))
         try toucher("Texte", exact: true)
         toucherLaPage(CGVector(dx: 0.3, dy: 0.45))
         try ecrire("Texte", "Vu ce jour")
@@ -1068,7 +1069,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Image ou tampon", exact: true)
         try toucher("Tampon", exact: true)
         try entree("Validé le (date du jour)")
-        toucherLaPage(CGVector(dx: 0.4, dy: 0.8))
+        toucherLaPage(CGVector(dx: 0.2, dy: 0.62))
         try toucher("Liste des annotations")
         try constater("la liste a la forme, le texte, la note et le tampon") {
             self.present("rectangle") && self.present("Vu ce jour") && self.present("À revoir") && self.present("tampon")
@@ -1078,7 +1079,7 @@ final class EssaisTests: XCTestCase {
         // La note s'ouvre d'un toucher, et l'on se répond (A1509).
         try toucher("Sélectionner", exact: true)
         toucherLaPage(CGVector(dx: 0.75, dy: 0.4))
-        if !present("Répondre…") {
+        if champs("Répondre…").isEmpty {   // une invite de champ, pas un libellé
             try toucher("Ouvrir la note")
         }
         try ecrire("Répondre…", "Fait")
