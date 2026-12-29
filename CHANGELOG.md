@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.70.1] — 2026-12-29
+Un compte supprimé perd tout accès, sur tous ses appareils. **À rejouer sur le serveur : `supabase/schema.sql`** (sans cela, rien ne
+change). L'application elle-même ne change pas.
+
+- **Un appareil resté connecté à un compte supprimé n'écrit plus rien en ligne.** Il était encore tenu pour « approuvé » le temps que sa
+  connexion expire (15 minutes), et pouvait écrire dans l'espace Perso du compte disparu.
+- **Une suppression de compte qui n'aboutit pas le dit** : « Le compte n'a pas été supprimé. » Elle s'annonçait réussie.
+- **Vérifié aussi** : un compte recréé avec la même adresse repart en attente de validation, sans aucune bibliothèque.
+- **Décision** : A1556 (`docs/decisions/lot-v6-70-1.md`).
+- **Vérifié** : `supabase/rls-tests.sql` (§ 30 nouveau) sur une base PostgreSQL de test, 36 garde-fous, 2 649 tests (Chromium).
+  **Non vérifié** : l'instance de production ; l'audit complet est joué par la CI.
+
 ## [6.70.0] — 2026-12-29
 Tout ce qui s'exporte se réimporte, même un protocole très lourd. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -286,19 +298,3 @@ dans le modèle.
 - **Décision** : A1513 (`docs/decisions/lot-v6-64-1.md`).
 - **Vérifié** : 2 545 tests (Chromium), 36 garde-fous, audit complet ; sept témoins nouveaux, chacun vu rouge sans son
   correctif ; toucher simulé (Chromium). **Non vérifié** : WebKit (la CI le joue), un iPhone ou un iPad réel.
-
-## [6.64.0] — 2026-12-21
-Redimensionner une annotation d'un PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Chaque annotation choisie a ses poignées**, avec l'outil « Sélectionner » ou d'un toucher en lecture :
-  rectangle et ellipse par leurs 4 coins et leurs 4 côtés (Maj tient la proportion) ; ligne et flèche par leurs deux
-  bouts (Maj aligne à 45°) ; trait, marqueur, signature, image et tampon par leurs 4 coins, à proportion ; un texte par
-  ses coins, qui changent sa taille en points ; un surlignage, un souligné ou un barré par son début et sa fin, comme une
-  sélection de texte, mot par mot. Une note garde sa taille.
-- **Pendant le geste**, une étiquette dit la taille du texte (« 22 pt »), la mesure d'une forme en millimètres ou la
-  proportion d'un dessin (« 125 % »).
-- **Au doigt**, les poignées se touchent sur 44 px et se tirent même en lecture, sans faire défiler la page ni
-  sélectionner le texte dessous. Un geste s'annule en une fois et se synchronise.
-- **Décision** : A1512 (`docs/decisions/lot-v6-64.md`).
-- **Vérifié** : 2 543 tests (Chromium), 36 garde-fous, audit complet ; un geste au toucher simulé (Chromium) en lecture.
-  **Non vérifié** : WebKit (la CI le joue), un iPhone ou un iPad réel.
