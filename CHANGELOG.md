@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.69.1] — 2026-12-29
+L'export de toutes les données marche aussi avec beaucoup de contenu. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Un export de plus de 80 Mo part en plusieurs fichiers .zip.** « Avec les fichiers joints » ne faisait rien quand l'archive était trop
+  lourde pour l'appareil. Une fenêtre prépare maintenant les fichiers l'un après l'autre ; un toucher enregistre chacun.
+- **Pour tout retrouver, importez-les ensemble**, en les choisissant d'un seul geste. Chacun se réimporte aussi seul.
+- **La question arrive tout de suite** et dit le poids et le nombre de fichiers.
+- **Un enregistrement qui échoue le dit**, avec « Réessayer ». Il passait pour une annulation, sans un mot.
+- **Limite** : un élément qui dépasse à lui seul 120 Mo s'exporte, mais l'application ne sait pas le réimporter ; la fenêtre le dit.
+- **Décision** : A1554 (`docs/decisions/lot-v6-69-1.md`).
+- **Vérifié** : 2 639 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI. Non essayé sur un iPhone.
+
 ## [6.69.0] — 2026-12-28
 « Reprendre » suit votre compte. **À rejouer sur le serveur : `supabase/schema.sql`** (une seule ligne change ; sans cela, tout marche
 comme avant, chaque appareil gardant ses reprises pour lui).
@@ -288,11 +300,3 @@ Redimensionner une annotation d'un PDF. Rien à rejouer sur le serveur, rien ne 
 - **Décision** : A1511 (`docs/decisions/lot-v6-63-2.md`).
 - **Vérifié** : 2 527 tests (Chromium), 36 garde-fous, audit complet ; simulation iPhone 390 px au toucher.
   **Non vérifié** : WebKit (la CI le joue), un iPhone réel.
-
-## [6.63.1] — 2026-12-21
-L'étiquette « IA » d'« Apprendre » porte l'étoile de l'IA, celle des portes « Créer avec votre IA » et « Faire relire
-par l'IA » (A1510, `docs/decisions/lot-v6-63-1.md`). Rien à faire sur le serveur, rien ne change dans le modèle.
-
-- **L'étoile** (`sparkles`, 12 px) devant « IA » sur la rangée « Questions de votre IA », chaque cas de la semaine et
-  « Un autre cas clinique ». L'étiquette reste grise.
-- **Témoin** (`audit-doctrine`) : l'étiquette porte son étoile.
