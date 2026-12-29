@@ -590,6 +590,8 @@ struct FeuilleMinuteur: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            // Clavier ouvert (le nom), la feuille défile encore et un glisser le ferme : « Vital » est plus bas.
+            .scrollDismissesKeyboard(.interactively)
             .background(Color.Contrat.amb)
             .font(.ui(Mesure.tItem, .medium))
             .navigationTitle(a.minuteurs.first { $0.id == id }?.nature == .chronometre ? "Chronomètre" : "Minuteur")

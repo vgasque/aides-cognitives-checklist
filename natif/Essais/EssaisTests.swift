@@ -1497,6 +1497,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Ajouter un minuteur")
         try entree("Minuteur (compte à rebours)")
         try ecrire("Nom (« Cycle RCP »)", "Essai vital")
+        try fermerLeClavier()
         _ = try amener("Vital : sonne même en silencieux")
         try basculer("Vital : sonne même en silencieux")
     }
@@ -1738,7 +1739,9 @@ final class EssaisTests: XCTestCase {
             // Sous la tête de la session (la capsule et le fil descendent au quart de l'écran), sinon la page ne défile pas.
             // Au-dessus du clavier s'il est ouvert : parti de 0,72, le glisser tombait sur ses touches et écrivait « îîîî ».
             let clavier = app.keyboards.firstMatch
-            let haut = clavier.exists && clavier.frame.height > 0 && app.frame.height > 0 ? clavier.frame.minY / app.frame.height - 0.04 : 0.76
+            // La barre de suggestions, au-dessus des touches, n'est pas toujours dans le cadre lu du clavier : parti à 4 %
+            // au-dessus, le glisser tombait dessus et la page ne bougeait pas (« Vital », vu sur le Mac). Marge de 10 %.
+            let haut = clavier.exists && clavier.frame.height > 0 && app.frame.height > 0 ? clavier.frame.minY / app.frame.height - 0.10 : 0.76
             let bas = max(0.2, min(0.72, haut)), sommet = max(0.12, bas - 0.38)
             for (de, a) in Array(repeating: (bas, sommet), count: 8) + Array(repeating: (sommet, bas), count: 10) {
                 app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: de))
@@ -1957,6 +1960,14 @@ final class EssaisTests: XCTestCase {
         c.tap()
         c.typeText(texte)
         Thread.sleep(forTimeInterval: 0.6)
+    }
+
+    /// Valider le champ (Entrée) ferme le clavier ; on attend qu'il soit parti, sinon le glisser qui suit tombe sur ses touches.
+    private func fermerLeClavier() throws {
+        let clavier = app.keyboards.firstMatch
+        guard clavier.exists else { return }
+        app.typeText("\n")
+        try constater("le clavier se ferme") { !clavier.exists || clavier.frame.isEmpty || clavier.frame.minY >= self.app.frame.maxY - 1 }
     }
 
     /// L'interrupteur, à droite de sa rangée : toucher le mot ne le change pas.
