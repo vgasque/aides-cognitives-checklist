@@ -106,15 +106,35 @@ struct IndexSpotlight: ViewModifier {
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }
             let ents = bibliotheque.estEssai ? [] : bibliotheque.catalogue.visibles.map(ElementEntite.init)
-            await Self.indexer(ents)
+            await FileSpotlight.partage.passer(ents)
         }
     }
+}
 
-    nonisolated static func indexer(_ ents: [ElementEntite]) async {
-        let idx = CSSearchableIndex.default()
-        try? await idx.deleteAllSearchableItems()
-        if !ents.isEmpty { try? await idx.indexAppEntities(ents) }
+/// Les passages de l'index EN FILE : un passage attend le précédent, et ne s'exécute que s'il est toujours le dernier
+/// demandé — relu avant d'effacer et avant d'écrire. Sans cela, l'indexation du compte A partie avant la bascule
+/// pouvait finir après l'effacement du compte B, et ses titres restaient dans Spotlight.
+actor FileSpotlight {
+    static let partage = FileSpotlight()
+    private var dernier: Task<Void, Never>?
+    private var tour = 0
+
+    func passer(_ ents: [ElementEntite]) async {
+        tour += 1
+        let t = tour, avant = dernier
+        let tache = Task {
+            await avant?.value
+            let idx = CSSearchableIndex.default()
+            guard await self.estDernier(t) else { return }
+            try? await idx.deleteAllSearchableItems()
+            guard !ents.isEmpty, await self.estDernier(t) else { return }
+            try? await idx.indexAppEntities(ents)
+        }
+        dernier = tache
+        await tache.value
     }
+
+    private func estDernier(_ t: Int) -> Bool { t == tour }
 }
 
 extension View {

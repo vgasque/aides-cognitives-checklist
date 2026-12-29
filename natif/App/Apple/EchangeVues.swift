@@ -277,7 +277,8 @@ struct AtelierImport: View {
 
 /// Glisser un fichier de l'app (.json, .zip, PWA comprise) sur la fenêtre, depuis Fichiers ou le Finder (iPad, Mac ;
 /// A2024) : la même lecture que « Importer un fichier… », puis l'atelier — rien n'est écrit avant. Jamais pendant une
-/// session ni par-dessus une feuille (`libre`) ; un lien de l'app glissé sur elle-même n'est pas un fichier : rien.
+/// session ni par-dessus une feuille (`libre`). Seul un FICHIER est reçu : une tuile de l'app reposée sur sa propre
+/// fenêtre (son lien) n'est pas un fichier et n'est pas acceptée — jamais lue comme un export « illisible ».
 struct DepotImport: ViewModifier {
     var libre: Bool
     @State private var lot: LotImport?
@@ -285,11 +286,13 @@ struct DepotImport: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .dropDestination(for: Data.self) { items, _ in
-                guard libre, let d = items.first else { return false }
-                if let s = String(data: d.prefix(64), encoding: .utf8), s.lowercased().hasPrefix(LienApp.schema + ":") { return false }
+            .dropDestination(for: URL.self) { items, _ in
+                guard libre, let url = items.first, url.isFileURL else { return false }
+                let ok = url.startAccessingSecurityScopedResource()
+                defer { if ok { url.stopAccessingSecurityScopedResource() } }
+                guard let d = try? Data(contentsOf: url) else { refus = Echange.Refus.illisible.phrase; return true }
                 switch Echange.lire(d) {
-                case .success(let l): lot = LotImport(lot: l, nom: "fichier déposé")
+                case .success(let l): lot = LotImport(lot: l, nom: url.lastPathComponent)
                 case .failure(let e): refus = e.phrase
                 }
                 return true
