@@ -68,6 +68,11 @@ struct AidesCognitivesApp: App {
                 // Le partage de session (A2015) : sa boucle vit tant que le partage vit, hors de tout écran.
                 .task(id: partage.relais.partage) { await partage.boucle(bibliotheque) { phase != .active } }
                 .onChange(of: compte.session?.utilisateur) { _, _ in basculer() }
+                #if os(iOS)
+                // L'Apple Watch en miroir (A2021) : chaque changement des sessions vives part au poignet.
+                .task(id: ObjectIdentifier(bibliotheque)) { PontMontre.partage.activer(); PontMontre.partage.brancher(bibliotheque) }
+                .onChange(of: bibliotheque.sessions) { _, _ in PontMontre.partage.publier() }
+                #endif
                 .onChange(of: bibliotheque.sessions.isEmpty) { _, vide in
                     guard vide else { return }
                     basculer()

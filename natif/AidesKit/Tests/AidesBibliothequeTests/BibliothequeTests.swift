@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import AidesModele
+import AidesMoteur
 @testable import AidesBibliotheque
 
 /// Les vecteurs ont été produits par la PWA elle-même (`index.html?__actest`, fonctions de
@@ -491,6 +492,16 @@ struct BrouillonsTests {
         #expect(b.brouillonCourant?.titre == "Protocole sans titre")
     }
 
+    @Test func unProtocoleQuiNePorteQuUnPDFEstGardeEtRienNEstPlafonne() {
+        let b = biblio()
+        var p = Protocole.vierge()
+        p.commun.documents = [Document(id: "d1", nom: "fiche.pdf", taille: 10)]
+        b.garderBrouillon(p)
+        #expect(b.brouillons.gardes.count == 1)
+        for _ in 0..<25 { var a = Aide.vierge(); a.items[0].faire = "x"; b.garderBrouillon(a) }
+        #expect(b.brouillons.gardes.count == 26)
+    }
+
     @Test func premiersMotsDUnProtocole() {
         var p = Protocole.vierge()
         p.texte = "![](img:a)\n\n---\n\n1. [Voir](https://x.fr) *la suite*"
@@ -505,3 +516,84 @@ struct BrouillonsTests {
     }
 }
 
+
+@Suite("Apple Watch en miroir (A2021)")
+@MainActor
+struct MontreTests {
+    func biblio() -> Bibliotheque {
+        Bibliotheque(dossier: FileManager.default.temporaryDirectory.appendingPathComponent("mo-" + UUID().uuidString))
+    }
+    /// L'ACR d'exemple, démarrée.
+    func acr(_ b: Bibliotheque) -> (Aide, Session) {
+        let a = b.aides.first { !$0.minuteurs.isEmpty && !$0.compteurs.isEmpty }!
+        let s = b.demarrer(a)
+        return (a, s)
+    }
+
+    @Test func leMiroirFaitLAllerRetourSansImages() throws {
+        let b = biblio()
+        let (a, s) = acr(b)
+        let m = b.miroirMontre
+        #expect(m.entrees.count == 1 && m.entrees[0].session == s)
+        let relu = MiroirMontre.lu(m.donnees())
+        #expect(relu == m)
+        #expect(relu.entrees[0].aideLue.titre == a.titre && relu.entrees[0].aideLue.commun.images.isEmpty)
+        #expect(MiroirMontre.lu(Data("{}".utf8)).entrees.isEmpty)
+    }
+
+    @Test func unExerciceNeVaPasAuPoignet() {
+        let b = biblio()
+        let a = b.aides[0]
+        _ = b.demarrer(a, exercice: true)
+        #expect(b.miroirMontre.entrees.isEmpty)
+    }
+
+    @Test func uneCocheRejoueeDeuxFoisNeDecochePas() throws {
+        let b = biblio()
+        let (a, s) = acr(b)
+        let p = try #require(s.passageCourant)
+        let g = GesteDate(session: s.id, aide: a.id, geste: .cocher(passage: p, index: 0, coche: true), t: .now)
+        #expect(b.rejouer(g))
+        #expect(!b.rejouer(g))
+        #expect(b.session(pour: a)?.estCochee(0) == true)
+        // Une autre session (terminée puis relancée) : le geste ne la touche pas.
+        #expect(!b.rejouer(GesteDate(session: "s-autre", aide: a.id, geste: .cocher(passage: p, index: 1, coche: true), t: .now)))
+    }
+
+    @Test func unGestePerimeNeFaitRien() throws {
+        let b = biblio()
+        let (a, s) = acr(b)
+        let p = try #require(s.passageCourant)
+        let c = try #require(a.compteurs.first)
+        let avant = s.compteurs[c.id] ?? c.depart
+        #expect(b.rejouer(GesteDate(session: s.id, aide: a.id, geste: .compter(compteur: c.id, avant: avant), t: .now)))
+        // Le même « ＋ » arrivé deux fois ne compte qu'une fois.
+        #expect(!b.rejouer(GesteDate(session: s.id, aide: a.id, geste: .compter(compteur: c.id, avant: avant), t: .now)))
+        #expect(b.session(pour: a)?.compteurs[c.id] == avant + c.pas)
+        // « Continuer » d'un passage qui n'est pas le courant.
+        #expect(!b.rejouer(GesteDate(session: s.id, aide: a.id, geste: .continuer(passage: Session.Passage(bloc: "nulle-part", visite: 99)), t: .now)))
+        _ = p
+    }
+
+    @Test func minuteurLancePuisPause() throws {
+        let b = biblio()
+        let (a, s) = acr(b)
+        let m = try #require(a.minuteurs.first)
+        let t0 = Date.now
+        #expect(b.rejouer(GesteDate(session: s.id, aide: a.id, geste: .lancer(minuteur: m.id), t: t0)))
+        #expect(!b.rejouer(GesteDate(session: s.id, aide: a.id, geste: .lancer(minuteur: m.id), t: t0)))
+        #expect(b.rejouer(GesteDate(session: s.id, aide: a.id, geste: .pause(minuteur: m.id), t: t0.addingTimeInterval(5))))
+        #expect(abs((b.session(pour: a)?.ecoule(m.id, t: .now) ?? 0) - 5) < 0.01)
+        // Le poignet applique le geste à sa copie sans attendre l'iPhone.
+        var miroir = b.miroirMontre
+        miroir.appliquer(GesteDate(session: s.id, aide: a.id, geste: .remettre(minuteur: m.id), t: .now))
+        #expect(miroir.entrees[0].session.ecoule(m.id, t: .now) == 0)
+        // Le poignet compte l'échéance d'un cycle lancé, à son heure.
+        if m.nature == .cycle && m.secondes > 0 {
+            miroir.appliquer(GesteDate(session: s.id, aide: a.id, geste: .lancer(minuteur: m.id), t: t0))
+            #expect(miroir.avancer(t0.addingTimeInterval(1)).isEmpty)
+            let e = miroir.avancer(t0.addingTimeInterval(Double(m.secondes) + 1))
+            #expect(e.contains(m.id) || miroir.entrees[0].session.minuteurs[m.id]?.cycles ?? 0 > 0)
+        }
+    }
+}

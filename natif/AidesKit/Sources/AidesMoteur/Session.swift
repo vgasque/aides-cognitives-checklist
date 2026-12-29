@@ -74,6 +74,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     public struct Passage: Sendable, Hashable, Codable {
         public var bloc: String
         public var visite: Int
+        public init(bloc: String, visite: Int) { self.bloc = bloc; self.visite = visite }
     }
 
     public init(aide: Aide, nom: String = "", exercice: Bool = false, debut t: Date) {

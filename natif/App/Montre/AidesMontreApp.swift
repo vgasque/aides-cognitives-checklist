@@ -1,36 +1,95 @@
 import SwiftUI
+import WatchKit
 import AidesBibliotheque
 import AidesModele
 import AidesMoteur
 
-/// L'Apple Watch : la session au poignet — le bloc courant, ses étapes, les minuteurs.
-/// Lot 0 : la montre a sa propre bibliothèque (les exemples). Le miroir de la session de l'iPhone
-/// (WatchConnectivity) est le lot 12.
+/// L'Apple Watch (lot 12, A2021) : d'abord le MIROIR des sessions de l'iPhone — le bloc courant, ses étapes, ses
+/// réponses, les minuteurs et les compteurs, au poignet ; chaque geste est rejoué par l'iPhone sur sa session. Ensuite,
+/// pour s'exercer sans iPhone, les aides d'exemple de la montre (sa propre bibliothèque, lot 0).
 @main
 struct AidesMontreApp: App {
     @State private var bibliotheque = Bibliotheque()
+    @State private var pont = PontMontre.partage
 
     var body: some Scene {
         WindowGroup {
             NavigationStack {
-                List(bibliotheque.visibles) { aide in
-                    NavigationLink(value: aide.id) {
-                        VStack(alignment: .leading) {
-                            Text(aide.titre).font(.headline).lineLimit(3)
-                            if bibliotheque.session(pour: aide) != nil {
-                                Label("En cours", systemImage: "circle.fill").font(.caption2).foregroundStyle(.green)
+                List {
+                    if !pont.miroir.entrees.isEmpty {
+                        Section("Sur l’iPhone") {
+                            ForEach(pont.miroir.entrees) { e in
+                                NavigationLink(value: CibleMontre.iphone(e.session.id)) {
+                                    VStack(alignment: .leading) {
+                                        Text(e.aideLue.titre).font(.headline).lineLimit(3)
+                                        Label("En cours", systemImage: "circle.fill").font(.caption2).foregroundStyle(.green)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Section(pont.miroir.entrees.isEmpty ? "Aides" : "Sur la montre") {
+                        ForEach(bibliotheque.visibles) { aide in
+                            NavigationLink(value: CibleMontre.montre(aide.id)) {
+                                VStack(alignment: .leading) {
+                                    Text(aide.titre).font(.headline).lineLimit(3)
+                                    if bibliotheque.session(pour: aide) != nil {
+                                        Label("En cours", systemImage: "circle.fill").font(.caption2).foregroundStyle(.green)
+                                    }
+                                }
                             }
                         }
                     }
                 }
                 .navigationTitle("Aides")
-                .navigationDestination(for: String.self) { id in MontreSessionView(aideId: id) }
+                .navigationDestination(for: CibleMontre.self) { c in
+                    switch c {
+                    case .iphone(let id): MontreMiroirView(sessionId: id)
+                    case .montre(let id): MontreSessionView(aideId: id)
+                    }
+                }
             }
             .environment(bibliotheque)
+            .environment(pont)
+            .task { pont.activer() }
         }
     }
 }
 
+enum CibleMontre: Hashable { case iphone(String), montre(String) }
+
+/// Une session de l'iPhone, au poignet. L'horloge du poignet avance la copie ; l'échéance d'un minuteur se sent.
+struct MontreMiroirView: View {
+    @Environment(PontMontre.self) private var pont
+    let sessionId: String
+    @State private var alarme = 0
+
+    var body: some View {
+        if let e = pont.miroir.entrees.first(where: { $0.session.id == sessionId }) {
+            let aide = e.aideLue
+            MontreDeroule(aide: aide, session: e.session, alarme: alarme) { g in
+                pont.envoyer(GesteDate(session: e.session.id, aide: e.session.aideId, geste: g, t: .now))
+            }
+            .overlay(alignment: .top) {
+                if !pont.joignable {
+                    Text("iPhone hors de portée · les gestes partiront au retour").font(.caption2).foregroundStyle(.orange)
+                        .multilineTextAlignment(.center).padding(4).background(.black.opacity(0.7), in: .capsule)
+                }
+            }
+            .task {
+                while !Task.isCancelled {
+                    if !pont.avancer(.now).isEmpty { alarme += 1; Alarme.sonner() }
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
+            }
+        } else {
+            ContentUnavailableView("Session terminée", systemImage: "checkmark.circle",
+                                   description: Text("Elle n’est plus en cours sur l’iPhone."))
+        }
+    }
+}
+
+/// Une aide déroulée sur la montre seule (sans iPhone).
 struct MontreSessionView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aideId: String
@@ -38,13 +97,9 @@ struct MontreSessionView: View {
 
     var body: some View {
         if let aide = bibliotheque.aideEnSession(aideId), let s = bibliotheque.session(pour: aide) {
-            TabView {
-                bloc(aide, s)
-                instruments(aide, s)
+            MontreDeroule(aide: aide, session: s, alarme: alarme) { g in
+                bibliotheque.modifier(aide) { _ = $0.appliquer(g, aide: aide, t: .now) }
             }
-            .tabViewStyle(.verticalPage)
-            .navigationTitle(aide.commun.code.isEmpty ? aide.titre : aide.commun.code)
-            .sensoryFeedback(.warning, trigger: alarme)
             .task {
                 while !Task.isCancelled {
                     var echus: [String] = []
@@ -57,34 +112,58 @@ struct MontreSessionView: View {
             ProgressView().onAppear { _ = bibliotheque.demarrer(aide) }
         }
     }
+}
 
-    @ViewBuilder
-    private func bloc(_ aide: Aide, _ s: Session) -> some View {
-        if let b = s.blocCourant(aide) {
+/// Le bloc courant et les instruments, en pages verticales. Chaque toucher est un geste (`GesteMontre`) ; le même écran
+/// sert la session de l'iPhone et celle de la montre.
+struct MontreDeroule: View {
+    let aide: Aide
+    let session: Session
+    let alarme: Int
+    let faire: (GesteMontre) -> Void
+    @State private var touche = 0
+
+    var body: some View {
+        TabView {
+            bloc
+            instruments
+        }
+        .tabViewStyle(.verticalPage)
+        .navigationTitle(aide.commun.code.isEmpty ? aide.titre : aide.commun.code)
+        .sensoryFeedback(.warning, trigger: alarme)
+        .sensoryFeedback(.selection, trigger: touche)
+    }
+
+    private func geste(_ g: GesteMontre) { touche += 1; faire(g) }
+
+    @ViewBuilder private var bloc: some View {
+        if let b = session.blocCourant(aide), let p = session.passageCourant {
             List {
                 Section(b.titre) {
                     if b.nature == .decision {
                         Text(b.question ?? "").font(.headline)
                         ForEach(Array((b.options ?? []).enumerated()), id: \.offset) { i, o in
-                            Button(o.libelle) { bibliotheque.modifier(aide) { _ = $0.choisir(i, aide: aide, t: .now) } }
+                            Button(o.libelle) { geste(.choisir(passage: p, option: i)) }
                         }
                     } else {
                         ForEach(Array(aide.items(du: b).enumerated()), id: \.element.id) { i, it in
+                            let fait = session.estCochee(i)
                             Button {
-                                bibliotheque.modifier(aide) { $0.basculer(i, aide: aide, t: .now) }
+                                geste(.cocher(passage: p, index: i, coche: !fait))
                             } label: {
                                 HStack(alignment: .top) {
-                                    Image(systemName: s.estCochee(i) ? "checkmark.circle.fill" : "circle")
-                                        .foregroundStyle(s.estCochee(i) ? .green : .secondary)
+                                    Image(systemName: fait ? "checkmark.circle.fill" : "circle")
+                                        .foregroundStyle(fait ? .green : .secondary)
                                     VStack(alignment: .leading) {
                                         PastilleNiveau(it.niveau)
                                         Text(Markdown.attribue(it.faire))
                                     }
                                 }
                             }
+                            .accessibilityValue(fait ? "faite" : "à faire")
                         }
-                        if b.suivant != nil || s.dansUneComplication {
-                            Button("Continuer") { bibliotheque.modifier(aide) { _ = $0.continuer(aide: aide, t: .now) } }
+                        if b.suivant != nil || session.dansUneComplication {
+                            Button("Continuer") { geste(.continuer(passage: p)) }
                                 .buttonStyle(.glassProminent)
                         }
                     }
@@ -93,33 +172,35 @@ struct MontreSessionView: View {
         }
     }
 
-    private func instruments(_ aide: Aide, _ s: Session) -> some View {
+    private var instruments: some View {
         List {
             ForEach(aide.minuteurs) { m in
                 TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                    let echu = session.estEchu(m.id, aide: aide)
                     Button {
-                        bibliotheque.modifier(aide) { x in
-                            if x.minuteurs[m.id]?.enMarche == true { x.pause(m.id, t: .now) }
-                            else { if x.estEchu(m.id, aide: aide) { x.remettre(m.id) }; x.demarrer(m.id, t: .now) }
-                        }
+                        if echu, session.minuteurs[m.id]?.vu == false { geste(.acquitter(minuteur: m.id)) }
+                        else if session.minuteurs[m.id]?.enMarche == true { geste(.pause(minuteur: m.id)) }
+                        else { geste(.lancer(minuteur: m.id)) }
                     } label: {
                         VStack(alignment: .leading) {
                             Text(m.court ?? m.libelle).font(.caption)
-                            Text(duree(m.nature == .cycle ? (s.restant(m.id, aide: aide, t: ctx.date) ?? 0).rounded(.up) : s.ecoule(m.id, t: ctx.date)))
+                            Text(duree(m.nature == .cycle ? (session.restant(m.id, aide: aide, t: ctx.date) ?? 0).rounded(.up)
+                                       : session.ecoule(m.id, t: ctx.date)))
                                 .font(.title2.monospacedDigit().bold())
                         }
-                        .foregroundStyle(s.estEchu(m.id, aide: aide) ? .red : .primary)
+                        .foregroundStyle(echu ? .red : .primary)
                     }
                 }
             }
             ForEach(aide.compteurs) { c in
+                let n = session.compteurs[c.id] ?? c.depart
                 Button {
-                    bibliotheque.modifier(aide) { $0.incrementer(c.id, aide: aide, t: .now) }
+                    geste(.compter(compteur: c.id, avant: n))
                 } label: {
                     HStack {
                         Text(c.court ?? c.libelle).font(.caption)
                         Spacer()
-                        Text("\(s.compteurs[c.id] ?? c.depart)").font(.title2.monospacedDigit().bold())
+                        Text("\(n)").font(.title2.monospacedDigit().bold())
                         Image(systemName: "plus.circle.fill")
                     }
                 }
