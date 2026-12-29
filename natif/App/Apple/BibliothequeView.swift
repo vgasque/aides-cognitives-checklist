@@ -735,10 +735,17 @@ struct ListeBibliotheque: View {
     }
 
     /// La barre de sélection, en bas (A540, A619) : Ranger, Collection, le compte, Supprimer.
-    @ViewBuilder private func menuRanger(_ ids: [String]) -> some View {
-        ForEach(bibliotheque.catalogue.categories) { c in Button(c.nom) { bibliotheque.ranger(ids, dans: c.id); selection = [] } }
-        Divider()
-        Button("Sans catégorie") { bibliotheque.ranger(ids, dans: ""); selection = [] }
+    @ViewBuilder private func menuRanger(_ tous: [String]) -> some View {
+        // Les seuls éléments modifiables se rangent ; ceux d'une bibliothèque en lecture seule sont dits écartés (U1).
+        let ids = bibliotheque.modifiables(tous)
+        if ids.count < tous.count {
+            Text("\(tous.count - ids.count) en lecture seule, laissé\(tous.count - ids.count > 1 ? "s" : "") à sa place")
+        }
+        if !ids.isEmpty {
+            ForEach(bibliotheque.catalogue.categories) { c in Button(c.nom) { bibliotheque.ranger(ids, dans: c.id); selection = [] } }
+            Divider()
+            Button("Sans catégorie") { bibliotheque.ranger(ids, dans: ""); selection = [] }
+        }
     }
 
     @ViewBuilder private func menuCollection(_ ids: [String]) -> some View {

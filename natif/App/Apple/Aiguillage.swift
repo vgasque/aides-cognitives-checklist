@@ -22,6 +22,9 @@ final class Aiguillage {
     var couvert = 0
     /// Le nombre d'écrans de session ouverts (un lien attend qu'on en sorte : il n'est pas suivi).
     var enSession = 0
+    /// « Reprendre » d'une rangée de session de l'accueil : la session s'ouvre depuis la racine, par le chemin de la bande
+    /// des alarmes — une présentation posée sur la rangée partait avec elle quand la session se terminait.
+    var reprendreSession: String?
 }
 
 /// La destination « Sessions » de l'accueil (`#sessions`).

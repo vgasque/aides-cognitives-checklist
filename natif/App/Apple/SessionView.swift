@@ -30,6 +30,9 @@ struct SessionView: View {
     /// une demi-seconde et échouait sur un appareil chargé.
     enum ApresConduite { case fin, toutVoir }
     @State private var apresConduite: ApresConduite?
+    @Environment(\.accessibilityReduceMotion) private var calme
+    /// Le nombre de retours vus au dernier bloc : moins, c'est un « Reprendre » — la carte glisse depuis la gauche.
+    @State private var retoursVus = 0
     @State private var conduite = false
     @State private var compteRendu: Session?
     @State private var toutVoir = false
@@ -64,6 +67,7 @@ struct SessionView: View {
                             if s.exercice { BandeauExercice() }
                             if s.dansUneComplication { bandeauComplication(aide) }
                             if let bloc = s.blocCourant(aide) {
+                                let retour = s.retours.count < retoursVus
                                 CarteBloc(numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) },
                                           titre: bloc.titre.isEmpty ? (bloc.nature == .decision ? "Décision" : "Étapes") : bloc.titre,
                                           phase: bloc.phase, decision: bloc.nature == .decision) {
@@ -71,11 +75,17 @@ struct SessionView: View {
                                         withAnimation { defiler.scrollTo(i, anchor: .center) }
                                     }
                                 }
+                                // F1 : le bloc neuf entre en glissant de 14 pt (depuis la gauche au retour d'une
+                                // complication, `cxReturn`), l'ancien part d'un coup — jamais deux blocs l'un sur l'autre.
+                                .id(cleBloc(s))
+                                .transition(calme ? .opacity : .asymmetric(insertion: .opacity.combined(with: .offset(x: retour ? -14 : 14)),
+                                                                         removal: .identity))
                             } else {
                                 ContentUnavailableView("Fin du parcours", systemImage: "flag.checkered")
                             }
                             SousBloc(aide: aide, session: s)
                         }
+                        .animation(calme ? Mouvement.calme : Mouvement.long, value: cleBloc(s))
                         // Une étape, une dose ne deviennent JAMAIS plus petites : elles passent à la ligne. La règle commune
                         // de rétrécissement (RacineView) ne vaut pas pour le contenu clinique.
                         .minimumScaleFactor(1)
@@ -98,9 +108,11 @@ struct SessionView: View {
                     // Un bloc neuf (« Continuer », une complication ouverte, « Reprendre ») s'affiche par son haut : le
                     // défilement du bloc d'avant restait, et « EN COURS · Bloc 2 » ou le bandeau « Complication » passait
                     // sous le fil (captures iPhone). Ce n'est pas un défilement pendant le bloc (règle 11) : c'est l'arrivée.
-                    .onChange(of: "\(s.chemin.count)|\(s.passageCourant?.bloc ?? "")|\(s.retours.count)") { _, _ in
+                    .onChange(of: cleBloc(s)) { _, _ in
+                        retoursVus = s.retours.count
                         defiler.scrollTo("haut", anchor: .top)
                     }
+                    .onAppear { retoursVus = s.retours.count }
                 }
                 if troisColonnes && Conduite.disponible(aide) {
                     ColonneConduite(aide: aide, session: s, pleinEcran: { conduite = true })
@@ -251,6 +263,9 @@ struct SessionView: View {
             // recouvrait et la tête et le fil prenaient plus de la moitié de la hauteur (essai iPhone).
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
+
+    /// Ce qui change quand on arrive sur un autre bloc : « Continuer », une réponse, une complication, « Reprendre ».
+    private func cleBloc(_ s: Session) -> String { "\(s.chemin.count)|\(s.passageCourant?.bloc ?? "")|\(s.retours.count)" }
 
     private func suiteConduite() {
         guard let x = apresConduite else { return }

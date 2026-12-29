@@ -124,7 +124,37 @@ struct BoutonPWA: ButtonStyle {
             .overlay { if !plein { Capsule().strokeBorder(Color.Contrat.ctlLine, lineWidth: 1) } }
             .opacity(actif ? (configuration.isPressed ? 0.75 : 1) : 0.45)
             .contentShape(.capsule)
+            .animation(Mouvement.court, value: configuration.isPressed)
     }
+}
+
+/// L'échelle du mouvement de la PWA (A1087 : `--dur-1/2/3`, `--ease-out`, `--ease-pop`). Règle 11 : rien ne bouge en
+/// session sans un geste ; « Réduire les animations » ramène tout déplacement ou agrandissement à un fondu de 120 ms.
+enum Mouvement {
+    static let court = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.12)
+    static let moyen = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.20)
+    static let long = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.30)
+    static let pop = Animation.spring(duration: 0.28, bounce: 0.35)
+    /// Le fondu qui remplace tout mouvement sous « Réduire les animations ».
+    static let calme = Animation.easeOut(duration: 0.12)
+    static func ou(_ a: Animation, calme reduit: Bool) -> Animation { reduit ? calme : a }
+}
+
+/// L'état d'appui de la PWA (`:active`) sur ce qui se touche : un léger assombrissement, et un enfoncement à l'échelle
+/// donnée (quai .96, capsule .98, fil .86, case .92) — sans enfoncement sous « Réduire les animations ».
+struct AppuiPWA: ButtonStyle {
+    var echelle: CGFloat = 1
+    @Environment(\.accessibilityReduceMotion) private var calme
+    func makeBody(configuration c: Configuration) -> some View {
+        c.label
+            .brightness(c.isPressed ? -0.07 : 0)
+            .scaleEffect(c.isPressed && !calme ? echelle : 1)
+            .animation(Mouvement.court, value: c.isPressed)
+    }
+}
+
+extension ButtonStyle where Self == AppuiPWA {
+    static func appui(_ echelle: CGFloat = 1) -> AppuiPWA { AppuiPWA(echelle: echelle) }
 }
 
 extension ButtonStyle where Self == BoutonPWA {

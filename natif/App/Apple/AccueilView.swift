@@ -10,12 +10,15 @@ import AidesMoteur
 struct AccueilView: View {
     @Environment(\.dynamicTypeSize) private var tailleTexte
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(Horloge.self) private var horloge
     @State private var requete = ""
     @State private var neuve: Aide?
     @State private var repriseOuverte = false
     @State private var pdfRepris: DocOuvert?
     @State private var protoEdite: ProtocoleAEditer?
     @State private var listeBrouillons = false
+    @State private var sessionATerminer: String?
+    @State private var hauteurFin: CGFloat = 0
     @Environment(\.horizontalSizeClass) private var largeur
     @Environment(Aiguillage.self) private var aig: Aiguillage?
     @State private var chemin = NavigationPath()
@@ -56,7 +59,7 @@ struct AccueilView: View {
                         resultats(cat)
                     } else {
                         if !enCours.isEmpty {
-                            groupe("Sessions en cours", enCours.count) { RangeesSessions(aides: enCours) }
+                            groupe("Sessions en cours", enCours.count) { RangeesSessions(aides: enCours, aTerminer: $sessionATerminer) }
                         }
                         let repr = bibliotheque.aReprendre
                         let bro = bibliotheque.brouillonCourant
@@ -121,6 +124,20 @@ struct AccueilView: View {
             .modifier(PresenterEditeurProtocole(cible: $protoEdite))
             .sheet(isPresented: $listeBrouillons) {
                 ListeBrouillons { b in listeBrouillons = false; ouvrirBrouillon(b) }.couvreLaFenetre()
+            }
+            .sheet(item: Binding(get: { sessionATerminer.map(IdSession.init) }, set: { sessionATerminer = $0?.id })) { x in
+                // L'aide telle que sa session la voit (minuteurs et compteurs ajoutés en session compris), comme SessionView.
+                if let a = bibliotheque.aideEnSession(x.id), let s = bibliotheque.session(pour: a) {
+                    FinSession(aide: a, session: s, hauteur: { hauteurFin = $0 }) {
+                        sessionATerminer = nil
+                        horloge.retirer(a.id)
+                        bibliotheque.terminer(a)
+                        Alarmes.reconcilier(bibliotheque)
+                        ActiviteEnDirect.finir()
+                    }
+                    .presentationDetents([.height(max(240, hauteurFin)), .large])
+                    .presentationDragIndicator(.hidden)
+                }
             }
         }
     }
@@ -787,35 +804,18 @@ struct ListeBrouillons: View {
 
 /// La bande de session de l'accueil (A590, `homeSessRowHtml`) : une rangée par session vive, « Reprendre » qui rouvre
 /// la session d'un toucher et « Terminer… » qui pose la question de fin — plus l'écran d'entrée de l'aide (audit U5).
+/// Rien n'est présenté d'ici : la session s'ouvre depuis la racine, la question de fin depuis l'accueil, deux vues qui
+/// restent quand la dernière rangée part.
 private struct RangeesSessions: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(Horloge.self) private var horloge
+    @Environment(Aiguillage.self) private var aig: Aiguillage?
     let aides: [Aide]
-    @State private var ouverte: String?
-    @State private var aTerminer: String?
-    @State private var hauteurFin: CGFloat = 0
+    @Binding var aTerminer: String?
 
     var body: some View {
         VStack(spacing: 8) {
             ForEach(aides) { a in rangee(a) }
-        }
-        #if os(iOS)
-        .fullScreenCover(item: Binding(get: { ouverte.map(IdSession.init) }, set: { ouverte = $0?.id })) { SessionView(aideId: $0.id).minimumScaleFactor(0.6) }
-        #else
-        .sheet(item: Binding(get: { ouverte.map(IdSession.init) }, set: { ouverte = $0?.id })) { SessionView(aideId: $0.id).frame(minWidth: 720, minHeight: 640).minimumScaleFactor(0.6) }
-        #endif
-        .sheet(item: Binding(get: { aTerminer.map(IdSession.init) }, set: { aTerminer = $0?.id })) { x in
-            if let a = bibliotheque.aide(x.id), let s = bibliotheque.session(pour: a) {
-                FinSession(aide: a, session: s, hauteur: { hauteurFin = $0 }) {
-                    aTerminer = nil
-                    horloge.retirer(a.id)
-                    bibliotheque.terminer(a)
-                    Alarmes.reconcilier(bibliotheque)
-                    ActiviteEnDirect.finir()
-                }
-                .presentationDetents([.height(max(240, hauteurFin)), .large])
-                .presentationDragIndicator(.hidden)
-            }
         }
     }
 
@@ -842,7 +842,7 @@ private struct RangeesSessions: View {
                 }
             }
             HStack(spacing: 8) {
-                Button("Reprendre") { ouverte = a.id }.buttonStyle(.pwaPlein)
+                Button("Reprendre") { horloge.retirer(a.id); aig?.reprendreSession = a.id }.buttonStyle(.pwaPlein)
                 Button("Terminer…") { aTerminer = a.id }.buttonStyle(.pwaContour)
             }
         }

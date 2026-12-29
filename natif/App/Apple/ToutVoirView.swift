@@ -165,6 +165,7 @@ struct ListeAide: View {
         var l: [String] = []
         if it.doubleControle { l.append("double contrôle") }
         if it.repetition == .unPassageSurN, let n = it.tousLes { l.append("un passage sur \(n)") }
+        if it.repetition == .aEcheance { l.append("à l’échéance") }
         if let c = it.compte, let cn = aide.compteurs.first(where: { $0.id == c }) {
             l.append("+\(cn.pas) " + (cn.court ?? Libelle.parties(cn.libelle).nom))
         }
@@ -172,6 +173,11 @@ struct ListeAide: View {
             l.append("lance " + (m.court ?? Libelle.parties(m.libelle).nom))
         }
         return l.joined(separator: " · ")
+    }
+
+    private func seuil(_ s: Seuil) -> String {
+        let nom = aide.compteurs.first { $0.id == s.compteur }.map { Libelle.parties($0.libelle).nom } ?? ""
+        return (nom.isEmpty ? "compteur" : nom) + " ≥ \(s.n)"
     }
 
     private func blocRangee(_ b: Bloc, numero: Int?, profondeur: Int) -> some View {
@@ -197,7 +203,14 @@ struct ListeAide: View {
                     } else {
                         // P1-1 : la ligne entière, comme la PWA (`.pf-lb`, `.pf-r`, `.pf-q`) — le geste, sa précision (la
                         // dose), le mot du registre au bout, puis ce qu'elle fait et quand ; une revue a sa rangée.
-                        ForEach(aide.items(du: b)) { it in
+                        let its = aide.items(du: b)
+                        ForEach(Array(its.enumerated()), id: \.element.id) { k, it in
+                            // La condition d'un groupe d'étapes (`.pf-gh`, « Si Chocs délivrés ≥ 3 : ») : une dose ne se lit
+                            // jamais sans elle (relecture du lot 1).
+                            if let se = it.aPartirDe, k == 0 || its[k - 1].aPartirDe != se {
+                                Text("Si " + seuil(se) + " :").font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
+                                    .foregroundStyle(Color.Contrat.ink2).padding(.top, 2)
+                            }
                             if let rv = it.revue {
                                 Text("Revue · " + (aide.bloc(rv)?.titre ?? "à tout moment"))
                                     .font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).foregroundStyle(Color.Contrat.ink2)
@@ -217,7 +230,15 @@ struct ListeAide: View {
                                         Text(q).font(.ui(Mesure.tMeta, .regular, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                                     }
                                 }
+                                .padding(.leading, it.aPartirDe == nil ? 0 : 10)
                             }
+                        }
+                        // Les jalons du bloc (`.pf-jl`), chacun avec sa condition.
+                        ForEach(Array(b.jalons.enumerated()), id: \.offset) { _, j in
+                            let cond = aide.conditionJalon(j)
+                            Text(Markdown.attribue((j.mesure == .compte ? "Si " + cond : cond.prefix(1).uppercased() + cond.dropFirst())
+                                                   + (j.texte.isEmpty ? "" : " : " + j.texte)))
+                                .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
                         }
                     }
                 }

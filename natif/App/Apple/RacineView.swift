@@ -69,6 +69,11 @@ struct RacineView: View {
         // hasard (« Accuei / l », « Sélecti / onner »). `minimumScaleFactor` descend par l'environnement : il vaut pour
         // tout texte de l'app, et ne joue que quand un mot ne tient pas — un texte qui passe à la ligne ne change pas.
         .minimumScaleFactor(0.6)
+        .onChange(of: aig.reprendreSession) { _, id in
+            guard let id else { return }
+            aig.reprendreSession = nil
+            reprendre = id
+        }
         #if os(iOS)
         .fullScreenCover(item: Binding(get: { reprendre.map(IdAide.init) }, set: { reprendre = $0?.id })) { SessionView(aideId: $0.id).minimumScaleFactor(0.6) }
         #else

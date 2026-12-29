@@ -305,6 +305,16 @@ final class EssaisTests: XCTestCase {
         try toucher("Accueil", exact: true)
         try toucher("Terminer…", exact: true)
         try constater("« Terminer… » pose la question de fin") { self.present("Terminer la session ?") }
+        try toucher("Poursuivre", exact: true)
+        // Relecture du lot 1 : terminée depuis la session rouverte par l'accueil, son compte rendu reste à l'écran — la
+        // rangée qui l'avait ouverte part, la présentation ne part pas avec elle.
+        try toucher("Reprendre", exact: true)
+        try toucher("Plus", exact: true)
+        try entree("Terminer la session")
+        try terminerSiDemande()
+        try constater("le compte rendu s'affiche") { self.present("Compte rendu") }
+        Thread.sleep(forTimeInterval: 1.5)   // horloge : le compte rendu ne doit pas se refermer seul
+        try constater("le compte rendu reste à l'écran") { self.present("Compte rendu") }
     }
 
     func testLAlarmeSAnnonceHorsDeLaSession() throws {
