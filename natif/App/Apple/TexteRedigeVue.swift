@@ -181,14 +181,49 @@ struct TexteRedigeVue: View {
                 if let lbl = MiniMarkdown.libellesRegistre[k] {
                     Label(lbl, systemImage: glyphe).font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).foregroundStyle(encre)
                 }
-                Text(Self.attribue(lignes.joined(separator: "\n"), couleur: k.isEmpty ? Color.Contrat.ink2 : Color.Contrat.ink))
-                    .lineSpacing(3).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                let couleur = k.isEmpty ? Color.Contrat.ink2 : Color.Contrat.ink
+                if let b = MiniMarkdown.corpsListe(lignes) { corpsSerre(b, taille: Mesure.tItem, graisse: .medium, couleur: couleur) }
+                else {
+                    Text(Self.attribue(lignes.joined(separator: "\n"), couleur: couleur))
+                        .lineSpacing(3).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                }
             }
             .padding(.vertical, 6).padding(.leading, 12).padding(.trailing, k.isEmpty ? 0 : 12)
             Spacer(minLength: 0)
         }
         .background(fond, in: .rect(cornerRadius: k.isEmpty ? 0 : Mesure.r1))
         .accessibilityElement(children: .combine)
+    }
+
+    /// `qBody` (A726, A788) : paragraphes et listes serrés — ni marge haute ni basse, 4 entre un libellé et sa liste.
+    private func corpsSerre(_ b: [MiniMarkdown.Bloc], taille: CGFloat, graisse: Font.Weight, couleur: Color) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(Array(b.enumerated()), id: \.offset) { _, x in
+                switch x {
+                case .paragraphe(let l, _):
+                    Text(Self.attribue(l.joined(separator: "\n"), taille: taille, graisse: graisse, couleur: couleur))
+                        .lineSpacing(3).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                case .liste(let l): listeSerree(l, taille: taille, graisse: graisse, couleur: couleur)
+                default: EmptyView()
+                }
+            }
+        }
+    }
+
+    private func listeSerree(_ l: MiniMarkdown.Liste, taille: CGFloat, graisse: Font.Weight, couleur: Color) -> AnyView {
+        AnyView(VStack(alignment: .leading, spacing: 2) {
+            ForEach(Array(l.items.enumerated()), id: \.offset) { i, it in
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(l.ordonnee ? "\((l.debut ?? 1) + i)." : "•").font(.ui(taille, .bold, relativeTo: .body))
+                        .foregroundStyle(Color.Contrat.ink2).monospacedDigit().frame(minWidth: l.ordonnee ? 18 : 10, alignment: .trailing)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(Self.attribue(it.texte, taille: taille, graisse: graisse, couleur: couleur))
+                            .lineSpacing(3).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                        if let sl = it.sous { listeSerree(sl, taille: taille, graisse: graisse, couleur: couleur) }
+                    }
+                }
+            }
+        })
     }
 
     // MARK: Médias
@@ -268,13 +303,14 @@ struct TexteRedigeVue: View {
         let segs = s.components(separatedBy: "<br>")
         let al = t.alignements.indices.contains(c) ? t.alignements[c] : ""
         VStack(alignment: al == "c" ? .center : al == "r" ? .trailing : .leading, spacing: 4) {
-            ForEach(Array(segs.enumerated()), id: \.offset) { _, seg in
-                if let x = Self.caseImage.firstMatch(in: seg, range: NSRange(location: 0, length: (seg as NSString).length)),
+            ForEach(Array(Self.morceaux(segs).enumerated()), id: \.offset) { _, m in
+                if case .liste(let b) = m { corpsSerre(b, taille: Mesure.tBody, graisse: entete ? .heavy : .medium, couleur: Color.Contrat.ink) }
+                else if case .seg(let seg) = m, let x = Self.caseImage.firstMatch(in: seg, range: NSRange(location: 0, length: (seg as NSString).length)),
                    let id = Range(x.range(at: 3), in: seg).map({ String(seg[$0]) }) {
                     let video = Range(x.range(at: 2), in: seg).map { seg[$0] == "vid" } ?? false
                     figure(MiniMarkdown.Media(legende: Range(x.range(at: 1), in: seg).map { String(seg[$0]) } ?? "", id: id, ln: 0, video: video, largeur: 0, alignement: ""))
                         .frame(maxWidth: 200)
-                } else {
+                } else if case .seg(let seg) = m {
                     Text(Self.attribue(seg, taille: Mesure.tBody, graisse: entete ? .heavy : .medium))
                         .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                 }
@@ -283,6 +319,24 @@ struct TexteRedigeVue: View {
         .padding(.vertical, 8).padding(.horizontal, 10)
         .frame(width: largeur, alignment: al == "c" ? .center : al == "r" ? .trailing : .leading)
         .frame(minWidth: 64, alignment: .leading)
+    }
+
+    enum Morceau { case seg(String), liste([MiniMarkdown.Bloc]) }
+
+    /// A788 : les segments de texte d'une case entre deux médias, lus ensemble — une liste s'y rend en liste ; sinon
+    /// chaque segment reste une ligne.
+    static func morceaux(_ segs: [String]) -> [Morceau] {
+        var out: [Morceau] = [], run: [String] = []
+        func vide() {
+            if let b = MiniMarkdown.corpsListe(run) { out.append(.liste(b)) } else { out += run.map { .seg($0) } }
+            run = []
+        }
+        for seg in segs {
+            if caseImage.firstMatch(in: seg, range: NSRange(location: 0, length: (seg as NSString).length)) != nil { vide(); out.append(.seg(seg)) }
+            else { run.append(seg) }
+        }
+        vide()
+        return out
     }
 
     // MARK: En ligne

@@ -65,6 +65,14 @@ public final class GestionBibliotheque {
 
     public enum Issue: Sendable, Equatable { case fait(String), refus(String) }
 
+    /// Écrire et relire ce qui a changé : une ligne que la RLS écarte (un administrateur rétrogradé entre-temps) répond 200
+    /// sans erreur et sans ligne — on ne l'annonce pas comme faite (comme A720).
+    private func ecrire(_ methode: String, _ chemin: String, _ corps: JSON? = nil) async throws -> Bool {
+        let r = try await compte.rest(methode, chemin, corps, entetes: ["Prefer": "return=representation"]).json
+        return !(r?.tableau ?? []).isEmpty
+    }
+    static let ecarte = "vous n’en avez peut-être plus le droit. Rien n’a changé."
+
     /// `memErr` : les deux refus du serveur dits en clair.
     static func dit(_ e: Error) -> String {
         let m = (e as? ErreurServeur)?.message ?? String(describing: e)
@@ -78,7 +86,7 @@ public final class GestionBibliotheque {
         let n = String(brut.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
         if n == nom { return nil }
         if n.isEmpty { return .refus("Le nom ne peut pas être vide : « \(nom) » est gardé.") }
-        do { _ = try await compte.rest("PATCH", "/rest/v1/libraries?id=eq." + cle, ["name": .string(n)], entetes: ["Prefer": "return=minimal"]) }
+        do { guard try await ecrire("PATCH", "/rest/v1/libraries?id=eq." + cle, ["name": .string(n)]) else { return .refus("Renommage non fait : " + Self.ecarte) } }
         catch { return .refus("Renommage impossible : " + Self.dit(error)) }
         nom = n
         return .fait("✓ Nom enregistré.")
@@ -87,8 +95,11 @@ public final class GestionBibliotheque {
     public func poserRole(_ m: MembreBibliotheque, _ role: String) async -> Issue {
         guard Self.roles.contains(role) else { return .refus("Rôle inconnu.") }
         let u = m.id.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? m.id
-        do { _ = try await compte.rest("PATCH", "/rest/v1/memberships?library_id=eq.\(cle)&user_id=eq.\(u)", ["role": .string(role)],
-                                       entetes: ["Prefer": "return=minimal"]) }
+        do {
+            guard try await ecrire("PATCH", "/rest/v1/memberships?library_id=eq.\(cle)&user_id=eq.\(u)", ["role": .string(role)]) else {
+                await charger(); return .refus("Rôle non changé : " + Self.ecarte)
+            }
+        }
         catch { await charger(); return .refus("Modification du rôle impossible : " + Self.dit(error)) }
         await charger()
         return .fait("Rôle changé.")
@@ -96,7 +107,7 @@ public final class GestionBibliotheque {
 
     public func retirer(_ m: MembreBibliotheque) async -> Issue {
         let u = m.id.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? m.id
-        do { _ = try await compte.rest("DELETE", "/rest/v1/memberships?library_id=eq.\(cle)&user_id=eq.\(u)", entetes: ["Prefer": "return=minimal"]) }
+        do { guard try await ecrire("DELETE", "/rest/v1/memberships?library_id=eq.\(cle)&user_id=eq.\(u)") else { await charger(); return .refus("Retrait non fait : " + Self.ecarte) } }
         catch { return .refus("Retrait impossible : " + Self.dit(error)) }
         await charger()
         return .fait(m.enAttente ? "Invitation retirée." : "Membre retiré.")
@@ -119,7 +130,7 @@ public final class GestionBibliotheque {
 
     /// A899 : « L'IA peut lire cette bibliothèque », écrit par son administrateur pour tous ses membres.
     public func poserIA(_ oui: Bool) async -> Issue {
-        do { _ = try await compte.rest("PATCH", "/rest/v1/libraries?id=eq." + cle, ["ai_ok": .bool(oui)], entetes: ["Prefer": "return=minimal"]) }
+        do { guard try await ecrire("PATCH", "/rest/v1/libraries?id=eq." + cle, ["ai_ok": .bool(oui)]) else { return .refus("⚠ Le réglage n’a pas été enregistré : " + Self.ecarte) } }
         catch { return .refus("⚠ Le réglage n’a pas été enregistré. Vérifiez la connexion.") }
         iaPermise = oui
         return .fait(oui ? "✓ L’IA peut de nouveau lire cette bibliothèque." : "✓ Bibliothèque fermée à l’IA, pour tous ses membres.")

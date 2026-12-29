@@ -18,6 +18,8 @@ final class ServeurBib: Transport, @unchecked Sendable {
     var supprimeLignes = 1
     var dernierAdmin = false
     var comptes: Set<String> = ["d@exemple.fr"]
+    /// La RLS écarte toute écriture : 200, aucune ligne.
+    var ecarte = false
 
     func envoyer(_ r: Requete, a serveur: Serveur) async throws -> Reponse { verrou.withLock { traiter(r) } }
 
@@ -37,20 +39,22 @@ final class ServeurBib: Transport, @unchecked Sendable {
             return rep("ok", 200)
         case ("POST", "/rest/v1/rpc/leave_library"): return rep(reponseQuitter, 200)
         case ("GET", "/rest/v1/libraries"): return rep(aiOk == .null ? .array([[:]]) : .array([["ai_ok": aiOk]]), 200)
+        case ("PATCH", "/rest/v1/libraries") where ecarte, ("PATCH", "/rest/v1/memberships") where ecarte, ("DELETE", "/rest/v1/memberships") where ecarte:
+            return rep(.array([]), 200)
         case ("PATCH", "/rest/v1/libraries"):
             if let n = corps["name"].chaine { nom = n }
             if case .bool = corps["ai_ok"] { aiOk = corps["ai_ok"] }
-            return rep(.null, 204)
+            return rep(.array([["id": "lib1"]]), 200)
         case ("DELETE", "/rest/v1/libraries"): return rep(.array(Array(repeating: ["id": "lib1"], count: supprimeLignes)), 200)
         case ("PATCH", "/rest/v1/memberships"):
             if dernierAdmin { return rep(["message": "last_admin"], 400) }
             let u = String((q["user_id"] ?? "").dropFirst(3))
             membres = membres.map { $0["user_id"].chaine == u ? JSON.object(($0.objet ?? [:]).merging(["role": corps["role"]]) { $1 }) : $0 }
-            return rep(.null, 204)
+            return rep(.array([["user_id": .string(u)]]), 200)
         case ("DELETE", "/rest/v1/memberships"):
             let u = String((q["user_id"] ?? "").dropFirst(3))
             membres.removeAll { $0["user_id"].chaine == u }
-            return rep(.null, 204)
+            return rep(.array([["user_id": .string(u)]]), 200)
         default: return rep(["message": "?"], 404)
         }
     }
@@ -127,6 +131,17 @@ final class ServeurBib: Transport, @unchecked Sendable {
         #expect(await g.supprimer() == .refus("⚠ Suppression non faite : la bibliothèque et son contenu sont intacts."))
         s.supprimeLignes = 1
         #expect(await g.supprimer() == .fait("Bibliothèque supprimée."))
+    }
+
+    /// Relecture 813f41b : une écriture écartée par la RLS (200 sans ligne) n'est jamais annoncée faite.
+    @Test func uneEcritureEcarteeNEstPasAnnoncee() async throws {
+        let s = ServeurBib(); let g = try await gestion(s); s.ecarte = true
+        guard case .refus = await g.poserIA(false) else { Issue.record("l'IA annoncée fermée à tort"); return }
+        #expect(g.iaPermise == true)
+        guard case .refus = await g.renommer("Autre") else { Issue.record("renommage annoncé à tort"); return }
+        #expect(g.nom == "SMUR")
+        guard case .refus = await g.poserRole(g.acceptes[1], "admin") else { Issue.record("rôle annoncé à tort"); return }
+        guard case .refus = await g.retirer(g.invites[0]) else { Issue.record("retrait annoncé à tort"); return }
     }
 
     @Test func fermerALIA() async throws {

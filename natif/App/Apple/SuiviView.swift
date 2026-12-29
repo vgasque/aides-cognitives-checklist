@@ -271,7 +271,13 @@ struct FeuilleTache: View {
             .onAppear {
                 guard base == nil else { return }
                 base = tache
-                if let e = bibliotheque.ebauche(cle) { tache = e.tache; reprise = e.debut }
+                // De l'ébauche, les seuls champs du formulaire : le reste (fait, auteur, date) reste celui de la tâche
+                // actuelle, qu'un autre appareil a pu cocher ou modifier entre-temps.
+                if let e = bibliotheque.ebauche(cle) {
+                    tache.type = e.tache.type; tache.refTexte = e.tache.refTexte; tache.corps = e.tache.corps
+                    tache.prio = e.tache.prio; tache.echeance = e.tache.echeance
+                    reprise = e.debut
+                }
                 poserEcheance(tache.echeance)
             }
             .onChange(of: brouillon) { _, b in

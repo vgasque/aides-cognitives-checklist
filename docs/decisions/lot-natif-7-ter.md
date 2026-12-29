@@ -41,3 +41,7 @@ tirer la feuille vers le bas, ou l'app quittée, garde. « Ajouter » ou « Enre
 fil de PDF (`_ntEb`), et la ligne des textes commencés dans « Reprendre » (A1546).
 
 **Essais** : `EbauchesTests` (trois), `testUneTacheCommenceeEstGardee` (l'app relancée en pleine frappe).
+
+**Relecture de 813f41b (A2029, rectifié).** Reprendre une ébauche ne prend que les champs du formulaire (type,
+« avec quoi », texte, priorité, échéance) ; l'état fait, l'auteur et la date viennent de la tâche actuelle, qu'un autre
+appareil a pu cocher entre-temps.

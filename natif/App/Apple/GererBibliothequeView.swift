@@ -21,6 +21,10 @@ struct GererBibliothequeView: View {
     @State private var roleNeuf = "editor"
     @State private var msg: String?
     @State private var msgRefus = false
+    /// La section du dernier geste : son retour s'y affiche, au contact du bouton touché.
+    enum Ou { case membres, inviter, ia, quitter, suppr }
+    @State private var msgOu: Ou = .inviter
+    @State private var nomEnCours = false
     @State private var occupe = false
     @State private var aRetirer: MembreBibliotheque?
     @State private var confirmerQuitter = false
@@ -73,7 +77,7 @@ struct GererBibliothequeView: View {
             .task { if estAdmin { await g.charger() } }
             .onChange(of: nomFocalise) { _, f in if !f { Task { await enregistrerNom() } } }
             .confirmationDialog("Retirer \(aRetirer?.email ?? "ce membre") de « \(g.nom) » ?", isPresented: Binding(get: { aRetirer != nil }, set: { if !$0 { aRetirer = nil } }), titleVisibility: .visible) {
-                Button("Retirer", role: .destructive) { if let m = aRetirer { geste { await g.retirer(m) } } }
+                Button("Retirer", role: .destructive) { if let m = aRetirer { geste(.membres) { await g.retirer(m) } } }
             }
             .confirmationDialog("Quitter « \(g.nom) » ?", isPresented: $confirmerQuitter, titleVisibility: .visible) {
                 Button("Quitter", role: .destructive) { Task { await quitter() } }
@@ -82,7 +86,7 @@ struct GererBibliothequeView: View {
                 Button("Supprimer définitivement", role: .destructive) { Task { await supprimer() } }
             } message: { Text("Supprimer DÉFINITIVEMENT la bibliothèque « \(g.nom) » et TOUT son contenu partagé ? Action irréversible.") }
             .confirmationDialog("Fermer « \(g.nom) » à l’IA ?", isPresented: $confirmerIA, titleVisibility: .visible) {
-                Button("Fermer à l’IA") { geste { await g.poserIA(false) } }
+                Button("Fermer à l’IA") { geste(.ia) { await g.poserIA(false) } }
             } message: { Text("Plus aucun de ses éléments ne sera envoyé à une IA, pour aucun de ses membres.") }
         }
     }
@@ -95,6 +99,7 @@ struct GererBibliothequeView: View {
             else if g.membres == nil { HStack(spacing: 8) { ProgressView(); Text("Chargement des membres…") }.foregroundStyle(Color.Contrat.ink2) }
             else if g.acceptes.isEmpty { Text("Aucun membre pour le moment.").foregroundStyle(Color.Contrat.ink2) }
             else { ForEach(g.acceptes) { rangee($0) } }
+            retour(.membres)
         } header: { Text("Membres · \(g.acceptes.count)") }
         if !g.invites.isEmpty {
             Section { ForEach(g.invites) { rangee($0) } } header: { Text("Invités · \(g.invites.count) · en attente de leur réponse") }
@@ -116,7 +121,7 @@ struct GererBibliothequeView: View {
                 Text(GestionBibliotheque.nomDuRole(m.role)).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
             } else {
                 Menu {
-                    Picker("Rôle", selection: Binding(get: { m.role }, set: { r in geste { await g.poserRole(m, r) } })) {
+                    Picker("Rôle", selection: Binding(get: { m.role }, set: { r in geste(.membres) { await g.poserRole(m, r) } })) {
                         ForEach(GestionBibliotheque.roles, id: \.self) { Text(GestionBibliotheque.nomDuRole($0)).tag($0) }
                     }
                     Divider()
@@ -148,7 +153,7 @@ struct GererBibliothequeView: View {
                 ForEach(GestionBibliotheque.roles, id: \.self) { Text(GestionBibliotheque.nomDuRole($0)).tag($0) }
             }
             Button("Inviter", action: envoyerInvitation).disabled(occupe || email.trimmingCharacters(in: .whitespaces).isEmpty)
-            if let msg { Text(msg).foregroundStyle(msgRefus ? Color.Contrat.crit : Color.Contrat.ok) }
+            retour(.inviter)
         } header: { Text("Inviter") } footer: {
             Text("Rôles : Lecteur (consulte) · Éditeur (rédige) · Admin (gère les membres). La personne doit s’être connectée une fois à l’application ; elle rejoint la bibliothèque en acceptant l’invitation, sur son accueil.")
         }
@@ -157,8 +162,9 @@ struct GererBibliothequeView: View {
     private func iaSection(_ ia: Bool) -> some View {
         Section {
             Toggle("L’IA peut lire cette bibliothèque", isOn: Binding(get: { ia }, set: { v in
-                if v { geste { await g.poserIA(true) } } else { confirmerIA = true }
+                if v { geste(.ia) { await g.poserIA(true) } } else { confirmerIA = true }
             }))
+            retour(.ia)
         } header: { Text("IA") } footer: {
             // A1021 : la phrase décrit la position où l'interrupteur EST.
             Text(ia ? "Allumé : ses éléments peuvent partir vers l’IA de chaque membre, selon ses propres réglages."
@@ -175,7 +181,7 @@ struct GererBibliothequeView: View {
             } else {
                 Button("Quitter cette bibliothèque…", role: .destructive) { confirmerQuitter = true }.disabled(occupe)
             }
-            if !estAdmin, let msg { Text(msg).foregroundStyle(msgRefus ? Color.Contrat.crit : Color.Contrat.ok) }
+            retour(.quitter)
         }
     }
 
@@ -184,19 +190,25 @@ struct GererBibliothequeView: View {
         let nP = bibliotheque.protocoles.filter { $0.commun.bibliotheque == g.id }.count
         return Section {
             Button("Supprimer la bibliothèque…", role: .destructive) { confirmerSuppr = true }.disabled(occupe)
+            retour(.suppr)
         } header: { Text("Zone sensible") } footer: {
             Text(((nA + nP) > 0 ? "Supprime \(nA) aide\(nA > 1 ? "s" : "") et \(nP) protocole\(nP > 1 ? "s" : "") pour tous les membres. " : "")
                  + "Action irréversible — confirmation demandée.")
         }
     }
 
+    @ViewBuilder private func retour(_ ou: Ou) -> some View {
+        if msgOu == ou, let msg { Text(msg).foregroundStyle(msgRefus ? Color.Contrat.crit : Color.Contrat.ok) }
+    }
+
     // MARK: Gestes
 
-    private func geste(_ f: @escaping () async -> GestionBibliotheque.Issue) {
+    private func geste(_ ou: Ou, _ f: @escaping () async -> GestionBibliotheque.Issue) {
         Task {
             occupe = true
             let r = await f()
             occupe = false
+            msgOu = ou
             switch r { case .fait(let t): msg = t; msgRefus = false; case .refus(let t): msg = t; msgRefus = true }
             await synchro.passer()
         }
@@ -204,15 +216,20 @@ struct GererBibliothequeView: View {
 
     private func envoyerInvitation() {
         let e = email
-        geste {
+        geste(.inviter) {
             let r = await g.inviter(e, role: roleNeuf)
             if case .fait = r { email = "" }
             return r
         }
     }
 
+    /// Une seule écriture à la fois : « Terminé » avec le champ focalisé l'appelait deux fois (le bouton, puis la perte
+    /// du focus).
     private func enregistrerNom() async {
-        guard estAdmin, let r = await g.renommer(champNom) else { return }
+        guard estAdmin, !nomEnCours else { return }
+        nomEnCours = true
+        defer { nomEnCours = false }
+        guard let r = await g.renommer(champNom) else { return }
         switch r {
         case .fait(let t): msgNom = t; nomRefuse = false; await synchro.passer()
         case .refus(let t): msgNom = t; nomRefuse = true; champNom = g.nom
@@ -225,7 +242,7 @@ struct GererBibliothequeView: View {
         occupe = false
         switch r {
         case .fait: await synchro.passer(); fermer(); partie()
-        case .refus(let t): msg = t; msgRefus = true
+        case .refus(let t): msgOu = .quitter; msg = t; msgRefus = true
         }
     }
 
@@ -235,7 +252,7 @@ struct GererBibliothequeView: View {
         occupe = false
         switch r {
         case .fait: await synchro.passer(); fermer(); partie()
-        case .refus(let t): msg = t; msgRefus = true
+        case .refus(let t): msgOu = .suppr; msg = t; msgRefus = true
         }
     }
 }

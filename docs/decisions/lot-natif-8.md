@@ -232,3 +232,10 @@ Quittée ou supprimée, la bibliothèque disparaît : une synchro est lancée (A
 **Essais** :
 - `GestionBibliothequeTests`, neuf tests du noyau ;
 - `testGererLaBibliotheque` : un éditeur voit « Quitter » et pas la zone sensible.
+
+**Relecture de 813f41b (A2028, rectifié).** Renommer, changer un rôle, retirer un membre et l'interrupteur de l'IA
+écrivent en `return=representation` et refusent quand aucune ligne ne revient : une écriture que la RLS écarte (un
+administrateur rétrogradé entre-temps) répond 200 sans erreur, et l'app annonçait « ✓ » — pour l'IA, « fermée à l'IA,
+pour tous ses membres » alors qu'elle ne l'était pas. Le retour d'un geste s'affiche dans la section du geste ; le nom
+ne s'écrit qu'une fois quand « Terminé » ferme un champ focalisé. **La PWA a le même défaut pour l'IA** (`#libIaSw`,
+PATCH `ai_ok` en `return=minimal`) : noté, non corrigé ici.

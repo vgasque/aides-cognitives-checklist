@@ -199,6 +199,29 @@ public enum MiniMarkdown {
         var gele: Item { Item(texte: texte, sous: sous?.gele, tache: tache, medias: medias) }
     }
 
+    /// `MD_QLI_RX` : une ligne qui ouvre un élément de liste (« - », « * », « 1. », « 1) », un espace, un texte).
+    static let qliRx = Rx(#"^\s*(?:[-*]|[0-9]{1,3}[.)])\s+\S"#)
+
+    /// `qBody` (A726 encadré, A788 case) : des lignes dont l'une ouvre un élément de liste se rendent en paragraphes et
+    /// listes ; nil si aucune ne le fait, ou si un autre bloc paraît — le texte se rend alors ligne à ligne, comme avant.
+    /// Le retrait d'une case s'écrit en espaces insécables ou `&nbsp;` (A732) : il fait le sous-niveau, comme des espaces.
+    public static func corpsListe(_ lignes: [String]) -> [Bloc]? {
+        let L = lignes.map { l -> String in
+            var t = Substring(l), pre = ""
+            while true {
+                if t.hasPrefix("&nbsp;") { pre += " "; t = t.dropFirst(6) }
+                else if t.hasPrefix("\u{00A0}") { pre += " "; t = t.dropFirst() }
+                else if t.hasPrefix(" ") { pre += " "; t = t.dropFirst() }
+                else { break }
+            }
+            return pre + t
+        }
+        guard L.contains(where: { qliRx.t($0) }) else { return nil }
+        let b = blocs(L.joined(separator: "\n"))
+        guard !b.isEmpty, b.allSatisfy({ if case .paragraphe = $0 { true } else if case .liste = $0 { true } else { false } }) else { return nil }
+        return b
+    }
+
     /// `mdBlocks` : la découpe ligne à ligne.
     public static func blocs(_ src: String) -> [Bloc] {
         let lignes = Array((coupe(src, maxCaracteres) as NSString).components(separatedBy: "\n").prefix(maxLignes))   // NSString : « \r\n » se coupe aussi (un `Character` Swift le tient en un)
