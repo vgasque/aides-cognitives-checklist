@@ -23,7 +23,12 @@
    pages reste plus claire qu'une page de plusieurs écrans, et c'est le geste d'iOS (amende A1535 pour l'éditeur seul).
 4. **Les gestes d'iOS pour les listes.** Glisser pour réordonner, balayer pour supprimer, maintenir pour « Déplacer
    vers » un groupe de critères ou « Commencer ici » ; ↶ défait chacun. Entrée en fin de ligne ouvre la ligne suivante,
-   au milieu coupe la ligne, une liste collée devient une ligne par élément (`stepLignes`).
+   au milieu coupe la ligne, une liste collée devient une ligne par élément (`stepLignes`). **La coupe est différée**
+   (essais iPhone et iPad : « Posie », « Posne voie », « Posvoie ») : changer de champ pendant une frappe rapide perd
+   des lettres que rien ne permet de deviner. Le champ garde son retour à la ligne le temps de la frappe ; la coupe et
+   le focus se font d'un coup à la première pause (0,3 s), à la perte du focus, ou avant tout autre geste,
+   l'enregistrement, ↶ ↷ et la sortie (`EditeurAide.lignesEnAttente`, `couperEnAttente`, `couperTout`). Étapes,
+   critères et listes du chapeau. L'heuristique d'avant (`coupes`, `versees`, `recale`) reste comme filet.
 5. **Une étape** : le registre à gauche en glyphe et en mot (« ⚠ », « △ », règle 8), le texte sur place, ses marques en
    mots dessous (réponse attendue, ★, ×2, la coche qui lance ou compte, son retour), ses réglages dans la feuille de
    l'étape (A1199) : importance, « Quand la proposer » (`sstPuisTxt` : à chaque passage, une seule fois, au besoin, à

@@ -220,6 +220,8 @@ struct LigneEtape: View {
     var focus: FocusState<String?>.Binding
     let ouvrirReglages: () -> Void
     @State private var selection: TextSelection?
+    /// La coupe différée d'Entrée (`EditeurAide.lignesEnAttente`) : faite à la première pause de la frappe.
+    @State private var coupe: Task<Void, Never>?
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -245,6 +247,10 @@ struct LigneEtape: View {
                     .onKeyPress(.delete) { auDebut ? recoller() : .ignored }
                     // Rempli, le champ ne dit plus son invite : VoiceOver lirait le texte sans dire ce qu'il est.
                     .accessibilityLabel("Étape \(rang + 1)")
+                    // Quitter le champ coupe ce qui attend, sans voler le focus au champ choisi.
+                    .onChange(of: focus.wrappedValue) { old, new in
+                        if old == item.id, new != item.id { coupe?.cancel(); ed.couperEnAttente(item.id) }
+                    }
                     .font(.ui(Mesure.tItem, item.niveau == .ordinaire ? .medium : .bold))
                 let marques = self.marques
                 if !marques.isEmpty {
@@ -305,14 +311,23 @@ struct LigneEtape: View {
     /// (`couperEtape`) ; un collage de plusieurs lignes en fait une étape par ligne (`stepLignes`).
     private var texte: Binding<String> {
         let id = item.id, bloc = blocId, i = rang
-        return Binding(get: { ed.brouillon.item(id)?.faire ?? "" }, set: { v in
-            // `ecrireLigne` : un retour ne coupe qu'une fois, la frappe arrivée en retard dans ce champ suit la coupe.
-            let neuf = ed.ecrireLigne(id, v, cle: "e:" + id) { a, lignes in
+        return Binding(get: { ed.texteDe(id) }, set: { v in
+            // Entrée ne change pas de champ pendant la frappe : la coupe et le focus d'un coup, à la première pause
+            // (`differer`, essai iPad « Posvoie »). Le filet de `ecrireLigne` reste pour la touche qui tombe sur la coupe.
+            let neuf = ed.ecrireLigne(id, v, cle: "e:" + id, differer: true) { a, lignes in
                 var r = i, dernier: String?
                 for l in lignes { r += 1; if let n = a.ajouterEtape(bloc, r, l) { dernier = n } }
                 return dernier
             }
             if let neuf, focus.wrappedValue != neuf { focus.wrappedValue = neuf }
+            coupe?.cancel()
+            if ed.texteDe(id).contains(where: \.isNewline) {
+                coupe = Task { @MainActor in
+                    try? await Task.sleep(for: EditeurAide.pauseCoupe)
+                    guard !Task.isCancelled, let n = ed.couperEnAttente(id) else { return }
+                    focus.wrappedValue = n
+                }
+            }
         })
     }
 }

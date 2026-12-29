@@ -871,7 +871,7 @@ final class EssaisTests: XCTestCase {
         let nom = "Essai protocole \(Int(Date.now.timeIntervalSince1970) % 100_000)"
         try lancer()
         try toucher("Créer une aide")
-        try entree("Protocole")
+        try entree("Protocole", exact: true)
         try ecrire("Nom du protocole", nom)
         try ecrire("Texte du protocole, en Markdown", "**Un**\n\n**Deux**\n\nAdré .5 mg puis 5,0 mg\n\nDernière")
         try constater("le texte est écrit") { self.texteDuProtocole().hasSuffix("Dernière") }
@@ -956,7 +956,7 @@ final class EssaisTests: XCTestCase {
         try lancer()
         for nom in noms {
             try toucher("Créer une aide")
-            try entree("Protocole")
+            try entree("Protocole", exact: true)
             try ecrire("Nom du protocole", nom)
             try ecrire("Texte du protocole, en Markdown", texte)
             try toucher("Terminé", exact: true)
@@ -1003,7 +1003,7 @@ final class EssaisTests: XCTestCase {
         app.launchEnvironment["AIDES_ESSAI_PDF"] = "1"
         try lancer()
         try toucher("Créer une aide")
-        try entree("Protocole")
+        try entree("Protocole", exact: true)
         try ecrire("Nom du protocole", nom)
         try ecrire("Texte du protocole, en Markdown", "Voir ")
         // Comme testCreerUnProtocole, où « Insérer » répond : le texte écrit, et le clavier posé, avant la barre.
@@ -1102,7 +1102,7 @@ final class EssaisTests: XCTestCase {
         let nom = "Essai éditeur \(Int(Date.now.timeIntervalSince1970) % 100_000)"
         try lancer()
         try toucher("Créer une aide")
-        try entree("Aide cognitive")
+        try entree("Aide cognitive", exact: true)
         try constater("l'éditeur s'ouvre et dit qu'il faut un titre") { self.present("donnez-lui un titre") }
         try ecrire("Nom de l’aide", nom)
         try constater("la frappe est enregistrée", delai: 10) { self.present("Enregistré sur cet appareil") }
@@ -1157,7 +1157,7 @@ final class EssaisTests: XCTestCase {
     func testQuitterUneAideSansTitre() throws {
         try lancer()
         try toucher("Créer une aide")
-        try entree("Aide cognitive")
+        try entree("Aide cognitive", exact: true)
         try toucher("Parcours")
         try toucher("Prise en charge")
         try ecrire("Étape", "Sans nom")
@@ -1504,18 +1504,19 @@ final class EssaisTests: XCTestCase {
 
     /// Une entrée du menu ouvert. Dans une session, le système la dit « non touchable » bien qu'elle soit devant : on
     /// vise son milieu, et c'est l'effet, constaté ensuite, qui prouve qu'elle répond.
-    private func entreeDeMenu(_ mot: String) throws -> XCUIElement {
+    /// `exact` : un bouton de ce nom exact (la tuile « Récents » d'un protocole dit aussi « Protocole, … », essai iPad).
+    private func entreeDeMenu(_ mot: String, exact: Bool = false) throws -> XCUIElement {
         let fin = Date.now.addingTimeInterval(6)
         repeat {
-            let e = app.descendants(matching: .any).matching(contient(mot)).allElementsBoundByIndex.last { $0.exists && !$0.frame.isEmpty && $0.frame.height < 120 }
+            let e = app.descendants(matching: .any).matching(exact ? NSPredicate(format: "label == %@ AND elementType == %d", mot, XCUIElement.ElementType.button.rawValue) : contient(mot)).allElementsBoundByIndex.last { $0.exists && !$0.frame.isEmpty && $0.frame.height < 120 }
             if let e { return e }
             Thread.sleep(forTimeInterval: 0.3)
         } while Date.now < fin
         throw echec("entrée de menu introuvable : « \(mot) »")
     }
 
-    private func entree(_ mot: String) throws {
-        try entreeDeMenu(mot).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    private func entree(_ mot: String, exact: Bool = false) throws {
+        try entreeDeMenu(mot, exact: exact).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         Thread.sleep(forTimeInterval: 1)
     }
 

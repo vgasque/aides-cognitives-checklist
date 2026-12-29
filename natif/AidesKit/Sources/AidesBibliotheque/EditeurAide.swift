@@ -40,6 +40,33 @@ public final class EditeurAide {
     /// Un champ neuf resté sur une valeur passée (`vue`) alors que la ligne a reçu plus (`base`) : id → (vue, base, heure).
     @ObservationIgnored private var decalages: [String: (vue: String, base: String, t: Date)] = [:]
 
+    /// LA COUPE DIFFÉRÉE (essai iPad : « Poser une voie » devenu « Posvoie », troisième forme du même défaut). Changer de
+    /// champ à Entrée pendant une frappe rapide perd des lettres que rien ne permet de deviner (elles n'arrivent dans
+    /// aucun des deux champs, le temps que SwiftUI change le focus). Le champ garde donc son retour à la ligne le temps
+    /// de la frappe : id → (texte brut, ce qu'il faut pour couper). La coupe et le focus se font d'un coup à la première
+    /// pause (`pauseCoupe`), à la perte du focus, ou avant tout autre geste, l'enregistrement, ↶ ↷ et la sortie.
+    /// Toute la frappe rapide reste dans un seul champ. `coupes`, `versees`, `decalages` restent le filet.
+    private struct LigneEnAttente { let v: String; let cle: String; let max: Int; let creer: (inout Aide, [String]) -> String? }
+    private var lignesEnAttente: [String: LigneEnAttente] = [:]
+    public static let pauseCoupe: Duration = .milliseconds(300)
+
+    /// Le texte d'un champ de ligne : le brut en attente de coupe, sinon celui de l'élément.
+    public func texteDe(_ id: String) -> String { lignesEnAttente[id]?.v ?? brouillon.item(id)?.faire ?? "" }
+    public var coupeEnAttente: Bool { !lignesEnAttente.isEmpty }
+
+    /// Couper maintenant le champ en attente : rend l'id de la ligne neuve à focaliser.
+    @discardableResult
+    public func couperEnAttente(_ id: String, t: Date = .now) -> String? {
+        guard let l = lignesEnAttente.removeValue(forKey: id) else { return nil }
+        guard brouillon.item(id) != nil else { return nil }
+        return ecrireLigne(id, l.v, cle: l.cle, t: t, max: l.max, creer: l.creer)
+    }
+
+    /// Couper tout ce qui attend (avant un autre geste, l'enregistrement, ↶ ↷), sauf le champ qu'on écrit (`sauf`).
+    public func couperTout(sauf cle: String? = nil, t: Date = .now) {
+        while let k = lignesEnAttente.first(where: { $0.value.cle != cle })?.key { couperEnAttente(k, t: t) }
+    }
+
     public static let pauseFrappe: Duration = .milliseconds(420)
     public static let regroupement: TimeInterval = 1.5
     public static let anneauMax = 100
@@ -62,6 +89,7 @@ public final class EditeurAide {
     /// Un geste sur le brouillon. `cle` regroupe la frappe d'un même champ en un seul point de reprise ; `nil` = un geste
     /// de structure (ajout, suppression, déplacement, réglage), qui fait son propre point et s'enregistre sans attendre.
     public func modifier(_ cle: String? = nil, t: Date = .now, _ geste: (inout Aide) -> Void) {
+        if !lignesEnAttente.isEmpty { couperTout(sauf: cle, t: t) }
         var d = brouillon
         geste(&d)
         guard d != brouillon else { return }
@@ -86,8 +114,18 @@ public final class EditeurAide {
     /// une ligne vide, constaté sur simulateur). Pendant `regroupement` après une coupe, le même champ qui revient avec un
     /// retour ne crée donc rien : ce qui suit le retour va dans la ligne neuve, si elle n'a pas déjà reçu plus.
     @discardableResult
-    public func ecrireLigne(_ id: String, _ v: String, cle: String, t: Date = .now, max: Int = 2000,
-                            creer: (inout Aide, [String]) -> String?) -> String? {
+    public func ecrireLigne(_ id: String, _ v: String, cle: String, t: Date = .now, max: Int = 2000, differer: Bool = false,
+                            creer: @escaping (inout Aide, [String]) -> String?) -> String? {
+        if differer {
+            if v.contains(where: \.isNewline) {
+                if !lignesEnAttente.isEmpty { couperTout(sauf: cle, t: t) }
+                lignesEnAttente[id] = LigneEnAttente(v: String(v.prefix(max * 4)), cle: cle, max: max, creer: creer)
+                etat = .aEnregistrer
+                attente?.cancel(); attente = nil   // l'enregistrement d'avant couperait au milieu de la rafale
+                return nil
+            }
+            lignesEnAttente[id] = nil   // le retour effacé avant la pause : rien à couper
+        }
         guard v.contains(where: \.isNewline) else {
             let ecrit = String(recale(id, v, t: t).prefix(max))
             modifier(cle, t: t) { $0.modifierItem(id) { $0.faire = ecrit } }
@@ -145,6 +183,7 @@ public final class EditeurAide {
 
     /// ↶ : le brouillon revient d'un geste ; ↷ le refait.
     public func annuler() {
+        couperTout()
         guard let a = annulables.popLast() else { return }
         refaisables.append(brouillon)
         brouillon = a
@@ -153,6 +192,7 @@ public final class EditeurAide {
     }
 
     public func refaire() {
+        couperTout()
         guard let r = refaisables.popLast() else { return }
         annulables.append(brouillon)
         brouillon = r
@@ -162,6 +202,7 @@ public final class EditeurAide {
 
     /// Remplacer tout le brouillon (une version restaurée depuis l'éditeur, A707) : l'anneau repart de zéro.
     public func remplacer(_ aide: Aide) {
+        lignesEnAttente.removeAll()
         attente?.cancel()
         brouillon = aide
         dernierEcrit = aide
@@ -173,6 +214,7 @@ public final class EditeurAide {
     /// `edCommit` : écrire maintenant ce qui a changé. Rend faux quand rien n'a pu entrer (sans titre).
     @discardableResult
     public func enregistrer() -> Bool {
+        couperTout()
         attente?.cancel(); attente = nil
         guard !clos else { return true }
         guard brouillon != dernierEcrit else {
@@ -201,6 +243,7 @@ public final class EditeurAide {
 
     /// Supprimée depuis l'éditeur : ce qui attend n'est jamais écrit.
     public func abandonner() {
+        lignesEnAttente.removeAll()
         attente?.cancel(); attente = nil
         clos = true
     }

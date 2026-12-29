@@ -316,6 +316,50 @@ struct EditeurAideTests {
         #expect(e.brouillon.item(premier)?.faire == "Appeler le renfort")
     }
 
+    /// La coupe différée (essai iPad, « Posvoie ») : toute la rafale reste dans le champ, la coupe se fait d'un coup.
+    @Test func laCoupeDiffereeGardeToutLaRafale() {
+        let b = biblio()
+        let e = EditeurAide(Aide.vierge(), bibliotheque: b)
+        var bloc = ""
+        e.modifier(nil) { bloc = $0.ajouterBloc() }
+        let premier = e.brouillon.blocs.first { $0.id == bloc }!.items!.first!
+        let creer: (inout Aide, [String]) -> String? = { a, l in
+            var r = 0, d: String?
+            for x in l { r += 1; if let n = a.ajouterEtape(bloc, r, x) { d = n } }
+            return d
+        }
+        var t = Date()
+        func pas() -> Date { t = t.addingTimeInterval(0.05); return t }
+        let txt = "Appeler le renfort\nPoser une voie"
+        for k in 1...txt.count {
+            #expect(e.ecrireLigne(premier, String(txt.prefix(k)), cle: "e", t: pas(), differer: true, creer: creer) == nil)
+        }
+        #expect(e.texteDe(premier) == txt)
+        #expect(e.brouillon.blocs.first { $0.id == bloc }!.items!.count == 1, "rien n'est coupé pendant la rafale")
+        let n = e.couperEnAttente(premier, t: pas())
+        #expect(n != nil && e.brouillon.item(n!)?.faire == "Poser une voie")
+        #expect(e.brouillon.item(premier)?.faire == "Appeler le renfort")
+        #expect(e.texteDe(premier) == "Appeler le renfort")
+        // Entrée puis pause : l'étape vide dessous ; deux Entrée dans la rafale : une ligne de plus
+        let m = e.ecrireLigne(n!, "Poser une voie\n", cle: "e2", t: t.addingTimeInterval(5), differer: true, creer: creer)
+        #expect(m == nil)
+        let vide = e.couperEnAttente(n!, t: t.addingTimeInterval(5.3))
+        #expect(vide != nil && e.brouillon.item(vide!)?.faire == "")
+        // le retour effacé avant la pause : rien à couper ; un enregistrement coupe ce qui attend
+        e.ecrireLigne(premier, "Appeler le renfort\n", cle: "e3", t: t.addingTimeInterval(9), differer: true, creer: creer)
+        e.ecrireLigne(premier, "Appeler le renfort", cle: "e3", t: t.addingTimeInterval(9.1), differer: true, creer: creer)
+        #expect(!e.coupeEnAttente)
+        e.ecrireLigne(premier, "Appeler le renfort\nA\nB", cle: "e3", t: t.addingTimeInterval(12), differer: true, creer: creer)
+        let avant = e.brouillon.blocs.first { $0.id == bloc }!.items!.count
+        e.couperTout(t: t.addingTimeInterval(12.3))
+        let apres = e.brouillon.blocs.first { $0.id == bloc }!.items!.map { e.brouillon.item($0)?.faire ?? "?" }
+        #expect(!e.coupeEnAttente && apres.count == avant + 2, "\(apres)")
+        // l'enregistrement coupe aussi ce qui attend (un champ sans coupe récente)
+        e.ecrireLigne(vide!, "X\nY", cle: "e4", differer: true, creer: creer)
+        e.enregistrer()
+        #expect(!e.coupeEnAttente && e.brouillon.item(vide!)?.faire == "X")
+    }
+
     /// Hors d'un retard, un champ neuf s'écrit et s'efface comme les autres.
     @Test func leChampNeufSansRetard() {
         let b = biblio()

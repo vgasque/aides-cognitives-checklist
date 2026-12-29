@@ -100,12 +100,16 @@ struct LigneListe: View {
     let id: String
     var focus: FocusState<String?>.Binding
     var avecValeur = false
+    @State private var coupe: Task<Void, Never>?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             TextField(invite, text: texte, axis: .vertical)
                 .focused(focus, equals: id)
                 .accessibilityLabel(invite)
+                .onChange(of: focus.wrappedValue) { old, new in
+                    if old == id, new != id { coupe?.cancel(); ed.couperEnAttente(id) }
+                }
                 .font(.ui(Mesure.tItem, .medium))
             if avecValeur {
                 TextField("Valeur (seuil, points, tranche)", text: ed.item(id, { $0.attendu }, defaut: "", { $0.attendu = String($1.prefix(200)) }, cle: "v:" + id))
@@ -127,13 +131,21 @@ struct LigneListe: View {
     }
 
     private var texte: Binding<String> {
-        Binding(get: { ed.brouillon.item(id)?.faire ?? "" }, set: { v in
-            // `ecrireLigne` : un retour ne coupe qu'une fois, la frappe arrivée en retard dans ce champ suit la coupe.
-            let neuf = ed.ecrireLigne(id, v, cle: "l:" + id) { a, lignes in
+        Binding(get: { ed.texteDe(id) }, set: { [liste, id] v in
+            // Comme une étape : Entrée coupe à la première pause de la frappe (`differer`), jamais au milieu.
+            let neuf = ed.ecrireLigne(id, v, cle: "l:" + id, differer: true) { a, lignes in
                 guard let k = a.items(de: liste).firstIndex(where: { $0.id == id }) else { return nil }
                 return a.inserer(liste, apres: k, lignes).last
             }
             if let neuf, focus.wrappedValue != neuf { focus.wrappedValue = neuf }
+            coupe?.cancel()
+            if ed.texteDe(id).contains(where: \.isNewline) {
+                coupe = Task { @MainActor in
+                    try? await Task.sleep(for: EditeurAide.pauseCoupe)
+                    guard !Task.isCancelled, let n = ed.couperEnAttente(id) else { return }
+                    focus.wrappedValue = n
+                }
+            }
         })
     }
 }
