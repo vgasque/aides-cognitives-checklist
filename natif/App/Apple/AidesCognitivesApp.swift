@@ -93,6 +93,8 @@ struct AidesCognitivesApp: App {
             horloge.phase(p, bibliotheque)
             if p != .inactive { Task { await synchroniser() } }   // au retour, et en partant : ce qui vient d'être écrit
         }
+        // Les menus (barre des menus du Mac, ⌘ maintenu sur un clavier d'iPad) : `CommandesApp`.
+        .commands { CommandesApp() }
         #if os(macOS)
         .defaultSize(width: 1100, height: 760)
         #endif

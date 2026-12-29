@@ -37,6 +37,8 @@ struct RacineView: View {
         .tabViewStyle(.sidebarAdaptable)
         }
         .onOpenURL { suivre($0) }
+        // Les menus du Mac et de l'iPad (`CommandesApp`) : la fenêtre publie ses ordres, grisés pendant une session.
+        .focusedSceneValue(\.ordresFenetre, ordres)
         .alert("Lien", isPresented: Binding(get: { aig.refus != nil }, set: { if !$0 { aig.refus = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(aig.refus ?? "") }
@@ -87,6 +89,25 @@ private struct PlancherTexte: ViewModifier {
 }
 
 extension RacineView {
+    /// Les ordres des menus : les mêmes chemins que les liens d'application, jamais par-dessus une session (règle 11).
+    var ordres: OrdresFenetre {
+        OrdresFenetre(
+            enSession: reprendre != nil || partage.invitee != nil || aig.enSession > 0,
+            aller: { l in
+                switch l {
+                case .accueil: onglet = .accueil
+                case .bibliotheque: onglet = .bibliotheque
+                case .suivi: onglet = .suivi
+                case .moi: onglet = .moi
+                }
+            },
+            chercher: { onglet = .accueil; aig.accueil = NavigationPath(); aig.chercher += 1 },
+            creer: { onglet = .accueil; aig.accueil = NavigationPath(); aig.creer = true },
+            sessions: { onglet = .accueil; var p = NavigationPath(); p.append(CibleSessions()); aig.accueil = p },
+            rejoindre: { aig.rejoindre = "" }
+        )
+    }
+
     /// `applyDeepLink` : un lien ouvre, il n'écrit rien ; ce qu'il vise et qui manque ici se dit en une phrase.
     func suivre(_ url: URL) {
         guard let l = LienApp.lire(url.absoluteString) else { return }

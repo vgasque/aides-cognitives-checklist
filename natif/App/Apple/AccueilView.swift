@@ -38,7 +38,7 @@ struct AccueilView: View {
                         BoutonCreer { neuve = .neuve() }
                     }
                     .padding(.top, 8)
-                    ChampRecherche(texte: $requete)
+                    ChampRecherche(texte: $requete, auClavier: aig?.chercher)
                     if !bibliotheque.illisibles.isEmpty {
                         // Un fichier n'a pas pu être relu : il est gardé à part, jamais remplacé — l'app le dit (seule
                         // exception au « aucun bandeau » d'A908 : c'est un état du système, pas une annonce).
@@ -308,6 +308,9 @@ struct AccueilView: View {
 struct ChampRecherche: View {
     @Binding var texte: String
     var invite = "Rechercher une aide, un protocole…"
+    /// Un compteur de demandes (⌘F) : chaque changement met le champ au clavier. `nil` : le champ ne le reçoit jamais.
+    var auClavier: Int? = nil
+    @FocusState private var focus: Bool
     @Environment(\.dynamicTypeSize) private var tailleTexte
     var body: some View {
         HStack(spacing: 10) {
@@ -324,6 +327,8 @@ struct ChampRecherche: View {
                 .textInputAutocapitalization(.never)
                 #endif
                 .autocorrectionDisabled()
+                .focused($focus)
+                .onChange(of: auClavier) { _, n in if n != nil { focus = true } }
             if !texte.isEmpty {
                 Button { texte = "" } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(Color.Contrat.ink3)

@@ -28,6 +28,26 @@ final class EssaisTests: XCTestCase {
         try constater("toucher une aide dans la bibliothèque l'ouvre") { self.aideOuverte }
     }
 
+    // MARK: - Menus et raccourcis (clavier d'iPad, barre des menus du Mac)
+
+    /// Les commandes des menus (`CommandesApp`) au clavier : « Réglages… » (⌘,) mène à Moi, « Rechercher » (⌘F) met le
+    /// champ de l'accueil au clavier ; pendant une session, aucune n'emporte le mode crise (règle 11).
+    func testLesRaccourcisDuClavier() throws {
+        _ = ["Réglages…": ",", "Rechercher": "f", "Bibliothèque": "2"]   // les commandes et leurs touches
+        try lancer()
+        app.typeKey(",", modifierFlags: .command)   // « Réglages… »
+        try constater("⌘, (« Réglages… ») mène à Moi") { self.present("Rejoindre une session") }
+        app.typeKey("f", modifierFlags: .command)   // « Rechercher »
+        app.typeText("Anaph")
+        try constater("⌘F (« Rechercher ») revient à l'accueil, le champ au clavier") { self.present("Recherche") && self.present(Aide.ana) }
+        try toucher("Effacer", exact: true)
+        try demarrer(Aide.acr)
+        app.typeKey("2", modifierFlags: .command)   // « Bibliothèque »
+        app.typeKey("f", modifierFlags: .command)
+        Thread.sleep(forTimeInterval: 1)   // horloge : un témoin négatif, rien ne doit se passer
+        try constater("pendant une session, ⌘2 et ⌘F ne quittent pas le mode crise") { self.enSession }
+    }
+
     // MARK: - Session
 
     func testUneEtapeSeCocheEtSeDecoche() throws {

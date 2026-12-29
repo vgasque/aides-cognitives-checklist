@@ -1,0 +1,63 @@
+import SwiftUI
+
+/// Les menus du Mac et de l'iPad (barre des menus, et la liste des raccourcis qu'affiche ⌘ maintenu sur un clavier
+/// d'iPad) : les gestes de la PWA qui ont une adresse (`LienApp`, A586) prennent une commande et un raccourci.
+/// Une commande ne fait qu'aiguiller, comme un lien : elle n'écrit rien. JAMAIS PENDANT UNE SESSION À L'ÉCRAN
+/// (règle 11) : la fenêtre publie `enSession`, et toutes les commandes se grisent — un ⌘2 ne doit pas emporter le mode
+/// crise. La fenêtre au premier plan publie ses ordres (`focusedSceneValue`) ; sans fenêtre, tout est grisé.
+struct OrdresFenetre {
+    enum Lieu { case accueil, bibliotheque, suivi, moi }
+    var enSession: Bool
+    var aller: (Lieu) -> Void
+    var chercher: () -> Void
+    var creer: () -> Void
+    var sessions: () -> Void
+    var rejoindre: () -> Void
+}
+
+private struct CleOrdres: FocusedValueKey { typealias Value = OrdresFenetre }
+
+extension FocusedValues {
+    var ordresFenetre: OrdresFenetre? {
+        get { self[CleOrdres.self] }
+        set { self[CleOrdres.self] = newValue }
+    }
+}
+
+struct CommandesApp: Commands {
+    @FocusedValue(\.ordresFenetre) private var ordres
+
+    private var libre: Bool { ordres.map { !$0.enSession } ?? false }
+
+    var body: some Commands {
+        // « Nouvelle fenêtre » remplacé : une seule fenêtre, donc un seul écran de session par aide et une seule
+        // horloge qui sonne (deux fenêtres auraient pu montrer la même session et doubler ses gestes).
+        CommandGroup(replacing: .newItem) {
+            Button("Créer une aide ou un protocole…") { ordres?.creer() }
+                .keyboardShortcut("n", modifiers: .command)
+                .disabled(!libre)
+            Button("Rejoindre une session…") { ordres?.rejoindre() }
+                .keyboardShortcut("j", modifiers: .command)
+                .disabled(!libre)
+        }
+        // « Réglages… » (⌘,) mène à Moi, où vivent l'affichage, les alarmes et le compte : pas de seconde fenêtre.
+        CommandGroup(replacing: .appSettings) {
+            Button("Réglages…") { ordres?.aller(.moi) }
+                .keyboardShortcut(",", modifiers: .command)
+                .disabled(!libre)
+        }
+        CommandGroup(after: .textEditing) {
+            Button("Rechercher") { ordres?.chercher() }
+                .keyboardShortcut("f", modifiers: .command)
+                .disabled(!libre)
+        }
+        CommandMenu("Aller") {
+            Button("Accueil") { ordres?.aller(.accueil) }.keyboardShortcut("1", modifiers: .command).disabled(!libre)
+            Button("Bibliothèque") { ordres?.aller(.bibliotheque) }.keyboardShortcut("2", modifiers: .command).disabled(!libre)
+            Button("Suivi") { ordres?.aller(.suivi) }.keyboardShortcut("3", modifiers: .command).disabled(!libre)
+            Button("Moi") { ordres?.aller(.moi) }.keyboardShortcut("4", modifiers: .command).disabled(!libre)
+            Divider()
+            Button("Sessions") { ordres?.sessions() }.keyboardShortcut("5", modifiers: .command).disabled(!libre)
+        }
+    }
+}

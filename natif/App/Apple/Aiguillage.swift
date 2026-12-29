@@ -12,6 +12,8 @@ final class Aiguillage {
     var collection: String?
     var rejoindre: String?
     var refus: String?
+    /// ⌘F (menus du Mac et de l'iPad) : chaque demande met le champ de recherche de l'accueil au clavier.
+    var chercher = 0
     /// Le nombre d'écrans de session ouverts (un lien attend qu'on en sorte : il n'est pas suivi).
     var enSession = 0
 }
