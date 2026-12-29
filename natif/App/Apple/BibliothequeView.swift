@@ -820,20 +820,29 @@ struct CategoriesView: View {
 
     var body: some View {
         NavigationStack {
+            // Lecture seule dans cette bibliothèque : ses catégories se lisent, rien ne s'y change (audit U1).
+            let lecture = espace.map { !$0.isEmpty && !bibliotheque.ecritDans($0) } ?? false
             List {
-                Section {
-                    HStack {
-                        TextField("Nouvelle catégorie", text: $nouvelle).onSubmit(ajouter)
-                        Button("Ajouter", action: ajouter).disabled(nouvelle.trimmingCharacters(in: .whitespaces).isEmpty)
+                if lecture {
+                    Text("Lecture seule dans « \(bibliotheque.nomBibliotheque(espace)) »").foregroundStyle(Color.Contrat.ink2)
+                } else {
+                    Section {
+                        HStack {
+                            TextField("Nouvelle catégorie", text: $nouvelle).onSubmit(ajouter)
+                            Button("Ajouter", action: ajouter).disabled(nouvelle.trimmingCharacters(in: .whitespaces).isEmpty)
+                        }
                     }
                 }
                 Section {
-                    ForEach(bibliotheque.catalogue.categories.filter { c in espace.map { (c.bibliotheque ?? "") == $0 } ?? true }) { c in
+                    ForEach(bibliotheque.catalogue.categories.filter { c in
+                        (espace.map { (c.bibliotheque ?? "") == $0 } ?? true) && (espace != nil || bibliotheque.ecritDans(c.bibliotheque))
+                    }) { c in
                         RangeeCategorie(categorie: c)
-                            .swipeActions { Button("Supprimer", systemImage: "trash", role: .destructive) { aSupprimer = c } }
+                            .disabled(lecture)
+                            .swipeActions { if !lecture { Button("Supprimer", systemImage: "trash", role: .destructive) { aSupprimer = c } } }
                     }
                 } footer: {
-                    Text("Supprimer une catégorie ne supprime aucun élément : ils passent « Sans catégorie ».")
+                    if !lecture { Text("Supprimer une catégorie ne supprime aucun élément : ils passent « Sans catégorie ».") }
                 }
             }
             .scrollContentBackground(.hidden)

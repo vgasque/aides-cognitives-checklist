@@ -269,8 +269,15 @@ struct AideView: View {
                 // Le menu ⋯ d'avant la session (A964, A1120) : ce qu'on fait de l'aide. « Modifier » en tête ; « Exporter… »
                 // (A2007) ; « Partager » ne vaut qu'en session.
                 Menu {
-                    Button("Modifier", systemImage: "pencil") { aEditer = aide }
-                        .disabled(vive != nil)
+                    // `canEditFiche` : une bibliothèque en lecture seule ne se modifie, ne se range ni ne se supprime
+                    // ici (audit U1) ; « Dupliquer » en fait une copie dans Perso.
+                    let ecrit = bibliotheque.ecrit(aide.id)
+                    if ecrit {
+                        Button("Modifier", systemImage: "pencil") { aEditer = aide }
+                            .disabled(vive != nil)
+                    } else {
+                        Text("Lecture seule dans « \(bibliotheque.nomBibliotheque(aide.commun.bibliotheque)) »")
+                    }
                     Button("Dupliquer", systemImage: "plus.square.on.square") { aEditer = bibliotheque.dupliquer(aide.id) }
                     Divider()
                     Button(bibliotheque.estEpingle(aide.id) ? "Retirer de l'accès direct" : "Mettre en accès direct",
@@ -278,7 +285,7 @@ struct AideView: View {
                         refus = bibliotheque.basculerEpingle(aide.id)
                     }
                     MenuCollections(ids: [aide.id], nouvelle: $nouvelleCollection)
-                    MenuCategories(ids: [aide.id])
+                    if ecrit { MenuCategories(ids: [aide.id]) }
                     Button("Exporter…", systemImage: "square.and.arrow.up") { exporter = true }
                     // `copyDirectLink` (A464) : un lien qui ouvre cette aide sur tout appareil qui la possède.
                     if let u = URL(string: LienApp.ouvrir(aide.id).adresse) {
@@ -286,7 +293,7 @@ struct AideView: View {
                     }
                     Divider()
                     Button("Ajouter une tâche…", systemImage: "checklist") { nouvelleTache = ElementSuivi(ent: aide.id, corps: "") }
-                    Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
+                    if ecrit { Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true } }
                 } label: {
                     Image(systemName: "ellipsis").font(.system(size: 15, weight: .bold)).foregroundStyle(Color.Contrat.ink)
                         .frame(minWidth: 36, minHeight: 36)

@@ -82,8 +82,8 @@ struct Etat: View {
     let element: Element
     var body: some View {
         let c = element.commun
-        if case .aide(let a) = element, bibliotheque.session(pour: a) != nil {
-            Label("Session en cours", systemImage: "circle.fill").labelStyle(.titleAndIcon).foregroundStyle(Color.Contrat.ok)
+        if case .aide(let a) = element, let s = bibliotheque.session(pour: a) {
+            Label(s.exercice ? "Exercice en cours" : "Session en cours", systemImage: "circle.fill").labelStyle(.titleAndIcon).foregroundStyle(Color.Contrat.ok)
         } else if c.statut == .validee, Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes) {
             Label("À revérifier", systemImage: "exclamationmark.triangle").foregroundStyle(Color.Contrat.warn)
         } else if c.statut != .validee {
@@ -117,7 +117,9 @@ struct ActionsElement: ViewModifier {
         content
             .contextMenu { menu }
             .swipeActions(edge: .trailing) {
-                Button("Supprimer", systemImage: "trash", role: .destructive) { aSupprimer = true }
+                if !bibliotheque.modifiables(ids).isEmpty {
+                    Button("Supprimer", systemImage: "trash", role: .destructive) { aSupprimer = true }
+                }
             }
             .swipeActions(edge: .leading) {
                 if ids.count == 1 {
@@ -147,9 +149,16 @@ struct ActionsElement: ViewModifier {
             }
         }
         MenuCollections(ids: ids, nouvelle: $nouvelleCollection)
-        MenuCategories(ids: ids)
-        Divider()
-        Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
+        let ecr = bibliotheque.modifiables(ids)
+        if ecr.isEmpty {
+            if ids.count == 1, let e = bibliotheque.element(ids[0]) {
+                Text("Lecture seule dans « \(bibliotheque.nomBibliotheque(e.commun.bibliotheque)) »")
+            }
+        } else {
+            MenuCategories(ids: ecr)
+            Divider()
+            Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
+        }
     }
 }
 
@@ -198,22 +207,50 @@ struct MenuCategories: View {
 /// « Supprimer « ACR » ? » — la question nomme ce qu'on supprime et dit où le reprendre.
 struct ConfirmationSuppression: ViewModifier {
     @Environment(Bibliotheque.self) private var bibliotheque
+    /// Ce qu'on a désigné ; seuls les éléments modifiables partent (audit U1), les autres sont dits écartés.
     let ids: [String]
     @Binding var presente: Bool
     var apres: () -> Void = {}
 
     func body(content: Content) -> some View {
-        content.alert(titre, isPresented: $presente) {
-            Button("Supprimer", role: .destructive) { bibliotheque.supprimer(ids); apres() }
+        let ok = bibliotheque.modifiables(ids)
+        return content.alert(titre(ok), isPresented: $presente) {
+            Button("Supprimer", role: .destructive) { bibliotheque.supprimer(ok); apres() }.disabled(ok.isEmpty)
             Button("Annuler", role: .cancel) {}
         } message: {
-            Text("Vous pourrez \(ids.count > 1 ? "les" : "le") reprendre pendant \(bibliotheque.joursCorbeille) jours dans la corbeille (Moi › Corbeille).")
+            Text(message(ok))
         }
     }
 
-    private var titre: String {
-        if ids.count == 1, let e = bibliotheque.element(ids[0]) { return "Supprimer « \(e.titre.isEmpty ? "Sans titre" : e.titre) » ?" }
-        return "Supprimer \(ids.count) éléments ?"
+    private func titre(_ ok: [String]) -> String {
+        if ok.count == 1, let e = bibliotheque.element(ok[0]) { return "Supprimer « \(e.titre.isEmpty ? "Sans titre" : e.titre) » ?" }
+        return "Supprimer \(ok.count) éléments ?"
+    }
+
+    /// Ce que la suppression emporte, dit avant (audit U9, U20) : le partage avec l'équipe, la session en cours, et pour
+    /// plusieurs éléments leurs noms. Les comptes rendus restent (la PWA les efface : sa phrase n'est pas reprise).
+    private func message(_ ok: [String]) -> String {
+        let els = ok.compactMap { bibliotheque.element($0) }
+        var l: [String] = []
+        if els.count > 1 {
+            let noms = els.prefix(10).map { "« \($0.titre.isEmpty ? "Sans titre" : $0.titre) »" }
+            l.append(noms.joined(separator: ", ") + (els.count > 10 ? " et \(els.count - 10) autres." : "."))
+        }
+        let partages = els.filter { $0.commun.bibliotheque != nil && !bibliotheque.nomBibliotheque($0.commun.bibliotheque).isEmpty }
+        if els.count == 1, let e = partages.first {
+            l.append("Il disparaîtra aussi pour tous les membres de « \(bibliotheque.nomBibliotheque(e.commun.bibliotheque)) ».")
+        } else if !partages.isEmpty {
+            l.append("\(partages.count) sont partagés : ils disparaîtront aussi pour les membres de leur bibliothèque.")
+        }
+        let vives = els.filter { if case .aide(let a) = $0 { bibliotheque.session(pour: a) != nil } else { false } }.count
+        if vives == 1 && els.count == 1 { l.append("Sa session en cours sera terminée.") }
+        else if vives > 0 { l.append("\(vives) session\(vives > 1 ? "s" : "") en cours ser\(vives > 1 ? "ont terminées" : "a terminée").") }
+        let ecartes = ids.count - ok.count
+        if ecartes > 0 { l.append("\(ecartes) en lecture seule ne ser\(ecartes > 1 ? "ont" : "a") pas supprimé\(ecartes > 1 ? "s" : "").") }
+        if !ok.isEmpty {
+            l.append("Vous pourrez \(ok.count > 1 ? "les" : "le") reprendre pendant \(bibliotheque.joursCorbeille) jours dans la corbeille (Moi › Données › Corbeille).")
+        }
+        return l.joined(separator: " ")
     }
 }
 

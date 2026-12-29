@@ -62,7 +62,7 @@ struct ConduiteView: View {
                             FilView(fil: Fil(session: s, aide: aide), regarde: nil,
                                     apercu: { _ in fermer() }, ici: { fermer() },
                                     reprendre: { bibliotheque.modifier(aide) { _ = $0.reprendre(aide: aide, t: .now) } },
-                                    toutVoir: { fermer(); toutVoir() })
+                                    toutVoir: { toutVoir(); fermer() })
                             if let cy = Conduite.cycle(aide), let bpm = cy.metronome {
                                 BoutonMetronome(minuteur: cy.id, bpm: bpm, actif: s.minuteurs[cy.id]?.enMarche == true)
                             }
@@ -85,7 +85,7 @@ struct ConduiteView: View {
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     // Le quai reste là (A1216) : « Bloc n », en vert, ramène au bloc ; « Fin » demande la fin de session.
                     Quai(aide: aide, session: s, conduite: .constant(false),
-                         confirmerFin: Binding(get: { false }, set: { if $0 { fermer(); fin() } }),
+                         confirmerFin: Binding(get: { false }, set: { if $0 { fin(); fermer() } }),
                          toutVoir: .constant(false),
                          numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) },
                          retour: { fermer() })

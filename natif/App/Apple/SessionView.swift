@@ -26,6 +26,10 @@ struct SessionView: View {
     /// L'exercice guidé (A467) : lancé depuis l'écran d'entrée.
     var guide = false
     @State private var confirmerFin = false
+    /// Ce qui s'ouvre quand la Conduite a fini de se fermer (audit F5) : plus de délai fixe, qui laissait voir le bloc
+    /// une demi-seconde et échouait sur un appareil chargé.
+    enum ApresConduite { case fin, toutVoir }
+    @State private var apresConduite: ApresConduite?
     @State private var conduite = false
     @State private var compteRendu: Session?
     @State private var toutVoir = false
@@ -62,7 +66,7 @@ struct SessionView: View {
                             if let bloc = s.blocCourant(aide) {
                                 CarteBloc(numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) },
                                           titre: bloc.titre.isEmpty ? (bloc.nature == .decision ? "Décision" : "Étapes") : bloc.titre,
-                                          phase: bloc.phase) {
+                                          phase: bloc.phase, decision: bloc.nature == .decision) {
                                     BlocView(aide: aide, session: s, bloc: bloc) { i in
                                         withAnimation { defiler.scrollTo(i, anchor: .center) }
                                     }
@@ -220,11 +224,11 @@ struct SessionView: View {
             // « Partager la session… » sur toutes les plateformes (essai iPhone : la feuille n'était posée que sur le Mac).
             .sheet(isPresented: $partager) { PartageFeuille(aide: aide, session: s) }
             #if os(iOS)
-            .fullScreenCover(isPresented: $conduite) { conduiteVue }
+            .fullScreenCover(isPresented: $conduite, onDismiss: suiteConduite) { conduiteVue }
             .fullScreenCover(isPresented: $toutVoir) { ToutVoirView(aideId: aideId) }
             #else
             .sheet(isPresented: $toutVoir) { ToutVoirView(aideId: aideId).frame(minWidth: 760, minHeight: 680) }
-            .sheet(isPresented: $conduite) { conduiteVue.frame(minWidth: 760, minHeight: 680) }
+            .sheet(isPresented: $conduite, onDismiss: suiteConduite) { conduiteVue.frame(minWidth: 760, minHeight: 680) }
             #endif
         } else if let s = compteRendu {
             NavigationStack {
@@ -241,11 +245,17 @@ struct SessionView: View {
     /// session ? ») et « Tout voir » depuis son fil.
     private var conduiteVue: some View {
         ConduiteView(aideId: aideId,
-                     fin: { Task { try? await Task.sleep(for: .milliseconds(450)); confirmerFin = true } },
-                     toutVoir: { Task { try? await Task.sleep(for: .milliseconds(450)); toutVoir = true } })
+                     fin: { apresConduite = .fin },
+                     toutVoir: { apresConduite = .toutVoir })
             // Bornée comme la tête et le quai du bloc (la PWA borne son zoom à 130 %) : en très grand texte, son quai se
             // recouvrait et la tête et le fil prenaient plus de la moitié de la hauteur (essai iPhone).
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    private func suiteConduite() {
+        guard let x = apresConduite else { return }
+        apresConduite = nil
+        switch x { case .fin: confirmerFin = true; case .toutVoir: toutVoir = true }
     }
 
     private func terminer(_ aide: Aide) {
@@ -389,6 +399,8 @@ struct CarteBloc<Contenu: View>: View {
     let numero: Int?
     let titre: String
     let phase: String
+    /// Une décision : « Décision · bloc n » en ambre, son titre sous la question en taille (`.ov-curn.dec`, P2-1).
+    var decision = false
     @ViewBuilder let contenu: Contenu
 
     var body: some View {
@@ -396,20 +408,27 @@ struct CarteBloc<Contenu: View>: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     Text("En cours").etiquette(fond: Color.Contrat.act, encre: Color.Contrat.onPrimary)
-                    Text(numero.map { "Bloc \($0)" } ?? "Complication")
-                        .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
-                        .lineLimit(1).minimumScaleFactor(0.5)
+                    if decision {
+                        Text(numero.map { "Décision · bloc \($0)" } ?? "Décision")
+                            .font(.ui(Mesure.tMeta, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
+                            .foregroundStyle(Color.Contrat.warn).lineLimit(1).minimumScaleFactor(0.5)
+                    } else {
+                        Text(numero.map { "Bloc \($0)" } ?? "Complication")
+                            .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                            .lineLimit(1).minimumScaleFactor(0.5)
+                    }
                     if !phase.isEmpty {
                         Text("· " + phase).font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                             .lineLimit(1).minimumScaleFactor(0.5)
                     }
                 }
+                let pTitre = decision ? Font.ui(Mesure.tStep, .bold, relativeTo: .title3) : Font.ui(Mesure.tStepL, .heavy, relativeTo: .title2)
                 Text(titre)
-                    .font(.ui(Mesure.tStepL, .heavy, relativeTo: .title2))
-                    .tracking(-0.21)
+                    .font(pTitre)
+                    .tracking(decision ? 0 : -0.21)
                     .foregroundStyle(Color.Contrat.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                    .motsEntiers(titre, .ui(Mesure.tStepL, .heavy, relativeTo: .title2))
+                    .motsEntiers(titre, pTitre)
             }
             .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 4)
             // L'intitulé du bloc se repère, il ne se lit pas comme une consigne : en très grand texte il plafonne à
@@ -431,6 +450,8 @@ struct CarteBloc<Contenu: View>: View {
 /// Fin · Tout voir · la complication (l'éclair ambre) · Horodater. « Fin » demande confirmation.
 struct Quai: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    /// L'invité d'un partage n'a pas « Fin » : il sort par « Quitter le partage… » (audit U3, PWA l. 23245).
+    @Environment(\.partageInvite) private var invite
     let aide: Aide
     let session: Session
     @Binding var conduite: Bool
@@ -444,10 +465,12 @@ struct Quai: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            Button(role: .destructive) { confirmerFin = true } label: {
-                touche("Fin", "stop.fill", icone: Color.Contrat.crit)
+            if !invite {
+                Button(role: .destructive) { confirmerFin = true } label: {
+                    touche("Fin", "stop.fill", icone: Color.Contrat.crit)
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
             if let retour {
                 Button(action: retour) {
                     touche(numero.map { "Bloc \($0)" } ?? "Aide", "arrow.uturn.backward",
@@ -579,6 +602,9 @@ struct BlocView: View {
     let montrer: (Int) -> Void
     /// « Relire à voix haute » : l'étape lue dans la passe, nil hors de la passe (`state.ovVerify`, local à l'écran).
     @State private var relue: Int?
+    /// « Voir la suivante » désigne l'étape d'un anneau bleu de 3 pt, 1,4 s (`.ck-voir`, audit F4).
+    @State private var vue: Int?
+    @State private var vueJeton = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -693,30 +719,44 @@ struct BlocView: View {
         }
     }
 
+    /// `.opt-go` : « → bloc 3 · Choquable », ou « ■ fin » pour une réponse sans suite.
+    private func destination(_ cible: String?) -> String {
+        guard let c = cible, let b = aide.bloc(c) else { return "■ fin" }
+        let n = Plan(aide).numero(c).map { "bloc \($0)" } ?? "complication"
+        return "→ " + n + (b.titre.isEmpty ? "" : " · " + b.titre)
+    }
+
     private var decision: some View {
         VStack(alignment: .leading, spacing: 10) {
+            // La question est le plus grand texte de la carte (`.question` 21/800), le titre du bloc passe dessous (P2-1).
             Text(bloc.question ?? "")
-                .font(.ui(Mesure.tStep, .bold, relativeTo: .title3)).foregroundStyle(Color.Contrat.ink)
+                .font(.ui(Mesure.tStepL, .heavy, relativeTo: .title2)).tracking(-0.21).foregroundStyle(Color.Contrat.ink)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 6).padding(.top, 6)
             ForEach(Array((bloc.options ?? []).enumerated()), id: \.offset) { i, o in
                 Button {
-                    bibliotheque.modifier(aide) { _ = $0.choisir(i, aide: aide, t: .now) }
+                    // Une réponse sans suite ne mène nulle part (`ovAnswer`) ; elle reste nette et dit « ■ fin » (U25).
+                    if o.cible != nil { bibliotheque.modifier(aide) { _ = $0.choisir(i, aide: aide, t: .now) } }
                 } label: {
                     HStack {
-                        Text(o.libelle).font(.ui(Mesure.tStep, .bold, relativeTo: .title3))
-                            .foregroundStyle(Color.Contrat.ink).multilineTextAlignment(.leading)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(o.libelle).font(.ui(Mesure.tStep, .bold, relativeTo: .title3))
+                                .foregroundStyle(Color.Contrat.ink).multilineTextAlignment(.leading)
+                            Text(destination(o.cible)).font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
+                                .foregroundStyle(Color.Contrat.ink2).multilineTextAlignment(.leading)
+                        }
                         Spacer()
-                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.Contrat.ink3)
+                        if o.cible != nil {
+                            Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.Contrat.ink3)
+                        }
                     }
-                    .padding(.horizontal, 16)
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
-                    .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.ctlLine, lineWidth: 1))
+                    .padding(.horizontal, 14).padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, minHeight: 62)
+                    .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r4))
+                    .overlay(RoundedRectangle(cornerRadius: Mesure.r4).strokeBorder(Color.Contrat.workLine, lineWidth: 1))
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .disabled(o.cible == nil)
-                .opacity(o.cible == nil ? 0.45 : 1)
             }
             // A1174 : où en est chaque geste « un passage sur N » dont c'est le prochain passage.
             let prochains = session.auProchainPassage(aide)
@@ -732,6 +772,16 @@ struct BlocView: View {
                 }
                 .padding(.horizontal, 6).padding(.top, 4)
             }
+        }
+    }
+
+    private func designer(_ i: Int) {
+        vueJeton += 1
+        let j = vueJeton
+        vue = i
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(1400))
+            if vueJeton == j { withAnimation(.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.2)) { vue = nil } }
         }
     }
 
@@ -752,6 +802,9 @@ struct BlocView: View {
                             bibliotheque.modifier(aide) { $0.basculer(i, aide: aide, t: .now) }
                         }
                     }
+                }
+                .overlay {
+                    if vue == i { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.Contrat.act, lineWidth: 3).allowsHitTesting(false) }
                 }
                 .id(i)
                 if i < items.count - 1 {
@@ -833,7 +886,7 @@ struct BlocView: View {
                 // A1236 : tant qu'une étape nécessaire reste, « Continuer » n'existe pas (`contCtlHtml`) ; le bouton
                 // gris montre la première étape à faire, sans rien cocher.
                 Button {
-                    if let i = session.suivanteARetenir(aide) { montrer(i) }
+                    if let i = session.suivanteARetenir(aide) { montrer(i); designer(i) }
                 } label: {
                     VStack(spacing: 1) {
                         Text("\(reste) étape\(reste > 1 ? "s" : "") restante\(reste > 1 ? "s" : "")")
@@ -956,7 +1009,8 @@ struct EtapeRangee: View {
     @ViewBuilder private func marquesContenu(_ reg: String?) -> some View {
                 if let reg {
                     Text(reg).font(.ui(Mesure.tBody, .heavy, relativeTo: .subheadline)).textCase(.uppercase).tracking(0.945)
-                        .foregroundStyle(item.niveau == .critique ? Color.Contrat.crit : Color.Contrat.warn)
+                        // Fait, le mot passe en gris (`li.done .stp-mk`) : le rouge ne reste pas sur ce qui est fait (P1-2).
+                        .foregroundStyle(cochee ? Color.Contrat.ink2 : item.niveau == .critique ? Color.Contrat.crit : Color.Contrat.warn)
                 }
                 if item.doubleControle {
                     Text((reg != nil ? "· " : "") + "Double contrôle")
@@ -1066,51 +1120,70 @@ struct BandeReperes: View {
     @State private var ouverte = true
     @State private var detail: String?
 
+    /// La bande des repères au dessin de la PWA (P1-3) : pas de boîte, un filet haut ; l'AMBRE sur le nom de la dose
+    /// (« △ Adrénaline », là où l'on se trompe), l'état en pastille (« à faire » en bleu, « fait » en vert, « à préparer »
+    /// en gris), la posologie en mono 13,5/600.
     var body: some View {
         if !reperes.isEmpty {
-            DisclosureGroup(isExpanded: $ouverte) {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(reperes) { r in
-                        Button { detail = detail == r.id ? nil : r.id } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                // En taille d'accessibilité, le nom AU-DESSUS de l'état plutôt qu'en colonnes : « Amiodaron/e »,
-                                // « ADRÉ/NALIN/E » se coupaient (essai iPhone).
-                                let nom = Text(r.nom.isEmpty ? "Repère" : r.nom.uppercased()).font(.ui(Mesure.tBody, .bold, relativeTo: .subheadline))
-                                let etat = HStack(spacing: 6) {
-                                    Text(r.etat.rawValue).font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
-                                        .foregroundStyle(r.etat == .fait ? Color.Contrat.ok : (r.etat == .aFaire ? Color.Contrat.warn : Color.Contrat.ink2))
-                                    if !r.note.isEmpty { Image(systemName: "chevron.down").rotationEffect(.degrees(detail == r.id ? 180 : 0)) }
-                                }
-                                if tailleTexte.isAccessibilitySize {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        HStack(alignment: .firstTextBaseline) { Image(systemName: "pills"); nom.clinique() }
-                                        etat
-                                    }
-                                } else {
-                                    HStack { Image(systemName: "pills"); nom; Spacer(); etat }
-                                }
-                                Text(Markdown.attribue(r.corps)).font(.mono(Mesure.tItem, .semibold, relativeTo: .callout)).clinique()
-                                if detail == r.id, !r.note.isEmpty {
-                                    Text(Markdown.attribue(r.note)).font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).foregroundStyle(Color.Contrat.ink2).clinique().padding(.top, 4)
-                                }
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(.rect)
+            VStack(alignment: .leading, spacing: 0) {
+                Rectangle().fill(Color.Contrat.workLine).frame(height: 1)
+                DisclosureGroup(isExpanded: Binding(get: { ouverte }, set: { v in withAnimation(.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.2)) { ouverte = v } })) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(reperes.enumerated()), id: \.element.id) { i, r in
+                            if i > 0 { Rectangle().fill(Color.Contrat.workLine).frame(height: 1) }
+                            rangee(r).padding(.vertical, 8)
                         }
-                        .buttonStyle(.plain)
+                    }
+                    .padding(.top, 4)
+                } label: {
+                    let fait = reperes.filter { $0.etat == .fait }.count, aFaire = reperes.filter { $0.etat == .aFaire }.count
+                    HStack(spacing: 6) {
+                        Text("Repères de ce bloc").font(.ui(Mesure.tBody, .semibold, relativeTo: .headline)).foregroundStyle(Color.Contrat.ink2)
+                        Text(ouverte ? "\(reperes.count)" : "· \(fait) fait · \(aFaire) à faire")
+                            .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2).monospacedDigit()
                     }
                 }
-                .padding(.top, 6)
-            } label: {
-                let fait = reperes.filter { $0.etat == .fait }.count, aFaire = reperes.filter { $0.etat == .aFaire }.count
-                HStack {
-                    Text("Repères de ce bloc").font(.ui(Mesure.tItem, .bold, relativeTo: .headline))
-                    if !ouverte { Text("· \(fait) fait · \(aFaire) à faire").font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2) }
+                .padding(.top, 8)
+            }
+        }
+    }
+
+    private func rangee(_ r: Repere) -> some View {
+        Button {
+            withAnimation(.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.2)) { detail = detail == r.id ? nil : r.id }
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                // En taille d'accessibilité, le nom AU-DESSUS de l'état plutôt qu'en colonnes : « Amiodaron/e »,
+                // « ADRÉ/NALIN/E » se coupaient (essai iPhone).
+                let nom = Text("△ " + (r.nom.isEmpty ? "Repère" : r.nom)).font(.ui(Mesure.tBody, .heavy, relativeTo: .subheadline))
+                    .foregroundStyle(Color.Contrat.warn)
+                let etat = HStack(spacing: 6) {
+                    Text(r.etat.rawValue).font(.ui(Mesure.tMeta, .heavy, relativeTo: .caption))
+                        .foregroundStyle(r.etat == .fait ? Color.Contrat.ok : r.etat == .aFaire ? Color.Contrat.act : Color.Contrat.ink2)
+                        .padding(.horizontal, 8).padding(.vertical, 4)
+                        .background(r.etat == .fait ? Color.Contrat.okSoft : r.etat == .aFaire ? Color.Contrat.primarySoft : Color.Contrat.amb2, in: .capsule)
+                    if !r.note.isEmpty {
+                        Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold)).foregroundStyle(Color.Contrat.ink3)
+                            .rotationEffect(.degrees(detail == r.id ? 180 : 0))
+                    }
+                }
+                if tailleTexte.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 4) { nom.clinique(); etat }
+                } else {
+                    HStack(alignment: .firstTextBaseline) { nom; Spacer(); etat }
+                }
+                Text(Markdown.attribue(r.corps)).font(.mono(Mesure.tBody, .semibold, relativeTo: .callout))
+                    .foregroundStyle(Color.Contrat.ink).clinique()
+                if detail == r.id, !r.note.isEmpty {
+                    Text(Markdown.attribue(r.note)).font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).foregroundStyle(Color.Contrat.ink2)
+                        .clinique().padding(.top, 4)
+                        .transition(.opacity)
                 }
             }
-            .padding(14)
-            .background(Color.Contrat.amb2, in: .rect(cornerRadius: Mesure.r3))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
         }
+        .buttonStyle(.plain)
     }
 }
 
@@ -1126,6 +1199,7 @@ extension EnvironmentValues {
 /// le quai, zone de toucher fréquente. Fermer la feuille vaut « Poursuivre », jamais « Terminer ».
 struct FinSession: View {
     @Environment(\.dismiss) private var fermer
+    @Environment(\.essai) private var essai
     let aide: Aide
     let session: Session
     var hauteur: (CGFloat) -> Void = { _ in }
@@ -1167,7 +1241,8 @@ struct FinSession: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.Contrat.amb2, in: .rect(cornerRadius: Mesure.r3))
                 }
-                Text("Tout s’arrête ; le compte rendu horodaté reste dans l’historique. Maintenez « Terminer » pour confirmer.")
+                Text(essai ? "Rien n’est enregistré : c’est un essai. Maintenez « Terminer » pour confirmer."
+                     : "Tout s’arrête ; le compte rendu horodaté reste dans l’historique. Maintenez « Terminer » pour confirmer.")
                     .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
                     .fixedSize(horizontal: false, vertical: true)
             }

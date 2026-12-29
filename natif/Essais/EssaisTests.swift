@@ -295,6 +295,18 @@ final class EssaisTests: XCTestCase {
         try constater("le minuteur est revenu au départ") { temps() == depart }
     }
 
+    /// Audit U5 : une session en cours a, sur l'accueil, « Reprendre » (la session d'un toucher) et « Terminer… ».
+    func testLaSessionSeReprendDeLAccueil() throws {
+        try demarrer(Aide.acr)
+        try toucher("Accueil", exact: true)
+        try amener("Terminer…")
+        try toucher("Reprendre", exact: true)
+        try constater("« Reprendre » rouvre la session, pas l'écran d'entrée") { self.present("Fin") && !self.present("Démarrer") }
+        try toucher("Accueil", exact: true)
+        try toucher("Terminer…", exact: true)
+        try constater("« Terminer… » pose la question de fin") { self.present("Terminer la session ?") }
+    }
+
     func testLAlarmeSAnnonceHorsDeLaSession() throws {
         try lancerLeCycle()
         try toucher("Accueil", exact: true)

@@ -254,6 +254,7 @@ public final class Bibliotheque {
 
     /// Supprimer = mettre à la corbeille ; l'élément sort de l'Accès direct.
     public func supprimer(_ ids: [String]) {
+        let ids = modifiables(ids)
         let s = Set(ids), t = Self.maintenant
         modifierCommun(s) { $0.supprimeLe = t }
         for id in ids { terminerSiEnCours(id) }
@@ -270,17 +271,24 @@ public final class Bibliotheque {
         Corbeille.quand(supprimeLe: e.commun.supprimeLe ?? 0, maintenant: Self.maintenant, jours: joursCorbeille)
     }
 
-    /// Restaurer : la tombe repasse par la migration (règle 5) et perd sa date de suppression.
-    public func restaurer(_ id: String) {
+    /// Restaurer : la tombe repasse par la migration (règle 5) et perd sa date de suppression. Si l'on n'écrit plus
+    /// dans sa bibliothèque (rôle changé), elle revient dans Perso, sans catégorie (`trashRestore`) ; rend vrai alors.
+    @discardableResult
+    public func restaurer(_ id: String) -> Bool {
+        var perso = false
+        func repli(_ c: inout Commun) { if !ecritDans(c.bibliotheque) { c.bibliotheque = nil; c.categorie = ""; perso = true } }
         if let i = aides.firstIndex(where: { $0.id == id }) {
             var a = Migration.aide(aides[i].json)
+            repli(&a.commun)
             a.commun.supprimeLe = nil; a.commun.modifieLe = max(Self.maintenant, aides[i].commun.modifieLe + 1)
             aides[i] = a; enregistrerAides()
         } else if let i = protocoles.firstIndex(where: { $0.id == id }) {
             var p = Migration.protocole(protocoles[i].json)
+            repli(&p.commun)
             p.commun.supprimeLe = nil; p.commun.modifieLe = max(Self.maintenant, protocoles[i].commun.modifieLe + 1)
             protocoles[i] = p; enregistrerProtocoles()
         }
+        return perso
     }
 
     /// Supprimer définitivement. Sans compte (lot 1), la copie de cet appareil part ; avec la
@@ -476,6 +484,7 @@ public final class Bibliotheque {
         o["order"] = .number(Self.maintenant)
         o["updatedAt"] = .number(Self.maintenant)
         o["deletedAt"] = .null
+        if !ecritDans(src.commun.bibliotheque) { o["library"] = .null; o["category"] = .string("") }   // `dupToPerso`
         let a = Migration.aide(.object(o))
         enregistrer(a)
         return a
@@ -502,8 +511,9 @@ public final class Bibliotheque {
         // La date ne recule jamais : une copie reçue d'un appareil en avance doit perdre contre ce geste (LWW, A2013).
         let t = Self.maintenant
         var ta = false, tp = false
-        for i in aides.indices where ids.contains(aides[i].id) { geste(&aides[i].commun); aides[i].commun.modifieLe = max(t, aides[i].commun.modifieLe + 1); ta = true }
-        for i in protocoles.indices where ids.contains(protocoles[i].id) { geste(&protocoles[i].commun); protocoles[i].commun.modifieLe = max(t, protocoles[i].commun.modifieLe + 1); tp = true }
+        // Filet : un geste local ne change jamais un élément d'une bibliothèque en lecture seule (la synchro n'y passe pas).
+        for i in aides.indices where ids.contains(aides[i].id) && ecritDans(aides[i].commun.bibliotheque) { geste(&aides[i].commun); aides[i].commun.modifieLe = max(t, aides[i].commun.modifieLe + 1); ta = true }
+        for i in protocoles.indices where ids.contains(protocoles[i].id) && ecritDans(protocoles[i].commun.bibliotheque) { geste(&protocoles[i].commun); protocoles[i].commun.modifieLe = max(t, protocoles[i].commun.modifieLe + 1); tp = true }
         if ta { enregistrerAides() }
         if tp { enregistrerProtocoles() }
     }
@@ -1098,6 +1108,19 @@ extension Bibliotheque {
         guard let b = bibliotheque else { return true }
         return envoi.partagees.first { $0.id == b }?.peutModifier ?? false
     }
+
+    /// Ce qu'un geste local peut changer (`canEditFiche`) : Perso, une bibliothèque où l'on est éditeur ; sans compte
+    /// (aucune bibliothèque connue), ce qui est sur l'appareil reste à soi. Une bibliothèque en lecture seule ne se
+    /// modifie pas ici : rien n'en partirait, et la copie divergerait en silence de celle de l'équipe (audit U1).
+    public func ecritDans(_ bibliotheque: String?) -> Bool {
+        guard let b = bibliotheque else { return true }
+        return envoi.partagees.first { $0.id == b }?.peutModifier ?? envoi.partagees.isEmpty
+    }
+
+    public func ecrit(_ id: String) -> Bool { element(id).map { ecritDans($0.commun.bibliotheque) } ?? false }
+
+    /// Parmi des éléments, ceux qu'un geste peut changer (sélection : agir sur ceux-là, dire combien sont écartés).
+    public func modifiables(_ ids: [String]) -> [String] { ids.filter(ecrit) }
 
     public func nomBibliotheque(_ id: String?) -> String {
         guard let id else { return "Perso" }

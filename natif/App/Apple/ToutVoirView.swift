@@ -160,6 +160,20 @@ struct ListeAide: View {
 
     private func retrait(_ p: Int) -> CGFloat { CGFloat(max(0, p)) * 18 }
 
+    /// `.pf-q` : double contrôle, moment, et ce que la coche fait (« +1 Adrénaline », « lance Cycle RCP »).
+    private func quand(_ it: Item) -> String {
+        var l: [String] = []
+        if it.doubleControle { l.append("double contrôle") }
+        if it.repetition == .unPassageSurN, let n = it.tousLes { l.append("un passage sur \(n)") }
+        if let c = it.compte, let cn = aide.compteurs.first(where: { $0.id == c }) {
+            l.append("+\(cn.pas) " + (cn.court ?? Libelle.parties(cn.libelle).nom))
+        }
+        if let t = it.lance, let m = aide.minuteurs.first(where: { $0.id == t }) {
+            l.append("lance " + (m.court ?? Libelle.parties(m.libelle).nom))
+        }
+        return l.joined(separator: " · ")
+    }
+
     private func blocRangee(_ b: Bloc, numero: Int?, profondeur: Int) -> some View {
         let ici = session?.passageCourant?.bloc == b.id
         let dernier = session.flatMap { s in s.chemin.lastIndex { $0.bloc == b.id } }
@@ -181,10 +195,28 @@ struct ListeAide: View {
                     } else if b.nature == .decision {
                         if let q = b.question, !q.isEmpty { Text(Markdown.attribue(q)).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2) }
                     } else {
-                        ForEach(aide.items(du: b).filter { $0.revue == nil }) { it in
-                            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                if it.niveau != .ordinaire { Text(it.niveau == .critique ? "CRITIQUE" : "VIGILANCE").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption2)).foregroundStyle(it.niveau.teinte) }
-                                Text(Markdown.attribue(it.faire)).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).clinique()
+                        // P1-1 : la ligne entière, comme la PWA (`.pf-lb`, `.pf-r`, `.pf-q`) — le geste, sa précision (la
+                        // dose), le mot du registre au bout, puis ce qu'elle fait et quand ; une revue a sa rangée.
+                        ForEach(aide.items(du: b)) { it in
+                            if let rv = it.revue {
+                                Text("Revue · " + (aide.bloc(rv)?.titre ?? "à tout moment"))
+                                    .font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).foregroundStyle(Color.Contrat.ink2)
+                            } else {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                        Text("\(Text(Markdown.attribue(it.faire)).foregroundStyle(Color.Contrat.ink))\(Text(it.attendu.isEmpty ? "" : " — \(it.attendu)").foregroundStyle(Color.Contrat.ink2))")
+                                            .font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).clinique()
+                                        Spacer(minLength: 4)
+                                        if it.niveau != .ordinaire {
+                                            Text(it.niveau == .critique ? "CRITIQUE" : "VIGILANCE").font(.ui(Mesure.tMeta, .heavy, relativeTo: .caption2))
+                                                .foregroundStyle(it.niveau.teinte).fixedSize()
+                                        }
+                                    }
+                                    let q = quand(it)
+                                    if !q.isEmpty {
+                                        Text(q).font(.ui(Mesure.tMeta, .regular, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                                    }
+                                }
                             }
                         }
                     }

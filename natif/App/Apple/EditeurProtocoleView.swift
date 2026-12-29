@@ -97,6 +97,7 @@ struct EditeurProtocoleView: View {
     @State private var fichier: SorteFichier?
     @State private var refus: String?
     @State private var quitterSansTitre = false
+    @State private var titrePerdu = false
     @State private var aSupprimer = false
     @State private var conv: Set<String> = []
 
@@ -143,6 +144,12 @@ struct EditeurProtocoleView: View {
         }
         .tint(Color.Contrat.act)
         .interactiveDismissDisabled()
+        .alert("Le titre est vide", isPresented: $titrePerdu) {
+            if let t = bibliotheque.protocole(ed.brouillon.id)?.titre, !t.isEmpty {
+                Button("Reprendre « \(t) »") { ed.modifier { $0.commun.titre = t }; ed.enregistrer(); fermer() }
+            }
+            Button("Revenir", role: .cancel) {}
+        } message: { Text("Sans titre, vos derniers changements ne sont pas enregistrés. Donnez-lui un titre, ou reprenez l’ancien.") }
         .alert("Ce protocole n’a pas de titre", isPresented: $quitterSansTitre) {
             if gardee { Button("Garder en brouillon") { fermer() } }
             Button("Quitter sans le garder", role: .destructive) { ed.abandonner(); fermer() }
@@ -404,6 +411,8 @@ struct EditeurProtocoleView: View {
         if !ed.aUnTitre {
             ed.enregistrer()   // garde le brouillon avant de poser la question
             if bibliotheque.protocole(ed.brouillon.id) == nil && (ed.peutAnnuler || gardee) { quitterSansTitre = true; return }
+            // Audit U2 : un protocole existant dont on a vidé le titre perdait en silence tout ce qui suivait.
+            if bibliotheque.protocole(ed.brouillon.id) != nil { titrePerdu = true; return }
         }
         ed.enregistrer()
         fermer()

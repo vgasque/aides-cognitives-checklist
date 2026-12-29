@@ -56,7 +56,7 @@ struct AccueilView: View {
                         resultats(cat)
                     } else {
                         if !enCours.isEmpty {
-                            groupe("Sessions en cours", enCours.count) { grille(enCours.map { Element.aide($0) }) }
+                            groupe("Sessions en cours", enCours.count) { RangeesSessions(aides: enCours) }
                         }
                         let repr = bibliotheque.aReprendre
                         let bro = bibliotheque.brouillonCourant
@@ -362,6 +362,11 @@ struct TuileElement: View {
     @Environment(Horloge.self) private var horloge
     let element: Element
 
+    private var enSession: Bool {
+        if case .aide(let a) = element { return bibliotheque.session(pour: a) != nil }
+        return false
+    }
+
     var body: some View {
         let c = element.commun
         VStack(alignment: .leading, spacing: 6) {
@@ -394,7 +399,8 @@ struct TuileElement: View {
                 if let cat = bibliotheque.categorie(c.categorie) {
                     PastilleCategorie(categorie: cat)
                 }
-                Etat(element: element)
+                // Un état par tuile (A1123) : une session vive est déjà dite plus haut, avec son mot d'exercice (U6).
+                if !enSession { Etat(element: element) }
             }
             .font(.ui(Mesure.tMeta, .medium, relativeTo: .caption))
             .foregroundStyle(Color.Contrat.ink2)
@@ -534,12 +540,20 @@ struct ProtocoleView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu("Plus", systemImage: "ellipsis") {
-                    // « Modifier » en tête (A1001, A1120) ; la suppression va à la corbeille (A1170).
-                    Button("Modifier", systemImage: "pencil") { aEditer = ProtocoleAEditer(protocole: protocole, neuf: false) }
+                    // « Modifier » en tête (A1001, A1120) ; la suppression va à la corbeille (A1170). Lecture seule : ni l'un
+                    // ni l'autre, et on le dit (`canEditFiche`, audit U1).
+                    let ecrit = bibliotheque.ecrit(protocole.id)
+                    if ecrit {
+                        Button("Modifier", systemImage: "pencil") { aEditer = ProtocoleAEditer(protocole: protocole, neuf: false) }
+                    } else {
+                        Text("Lecture seule dans « \(bibliotheque.nomBibliotheque(protocole.commun.bibliotheque)) »")
+                    }
                     Button("Ajouter une tâche…", systemImage: "checklist") { nouvelleTache = ElementSuivi(ent: protocole.id, corps: "") }
                     Button("Exporter…", systemImage: "square.and.arrow.up") { exporter = true }
-                    Divider()
-                    Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
+                    if ecrit {
+                        Divider()
+                        Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
+                    }
                 }
             }
         }
@@ -769,3 +783,74 @@ struct ListeBrouillons: View {
         .presentationDetents([.medium, .large])
     }
 }
+
+
+/// La bande de session de l'accueil (A590, `homeSessRowHtml`) : une rangée par session vive, « Reprendre » qui rouvre
+/// la session d'un toucher et « Terminer… » qui pose la question de fin — plus l'écran d'entrée de l'aide (audit U5).
+private struct RangeesSessions: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(Horloge.self) private var horloge
+    let aides: [Aide]
+    @State private var ouverte: String?
+    @State private var aTerminer: String?
+    @State private var hauteurFin: CGFloat = 0
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ForEach(aides) { a in rangee(a) }
+        }
+        #if os(iOS)
+        .fullScreenCover(item: Binding(get: { ouverte.map(IdSession.init) }, set: { ouverte = $0?.id })) { SessionView(aideId: $0.id).minimumScaleFactor(0.6) }
+        #else
+        .sheet(item: Binding(get: { ouverte.map(IdSession.init) }, set: { ouverte = $0?.id })) { SessionView(aideId: $0.id).frame(minWidth: 720, minHeight: 640).minimumScaleFactor(0.6) }
+        #endif
+        .sheet(item: Binding(get: { aTerminer.map(IdSession.init) }, set: { aTerminer = $0?.id })) { x in
+            if let a = bibliotheque.aide(x.id), let s = bibliotheque.session(pour: a) {
+                FinSession(aide: a, session: s, hauteur: { hauteurFin = $0 }) {
+                    aTerminer = nil
+                    horloge.retirer(a.id)
+                    bibliotheque.terminer(a)
+                    Alarmes.reconcilier(bibliotheque)
+                    ActiviteEnDirect.finir()
+                }
+                .presentationDetents([.height(max(240, hauteurFin)), .large])
+                .presentationDragIndicator(.hidden)
+            }
+        }
+    }
+
+    private func rangee(_ a: Aide) -> some View {
+        let s = bibliotheque.session(pour: a)
+        return VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(a.titre.isEmpty ? "Sans titre" : a.titre)
+                    .font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
+                    .lineLimit(3).multilineTextAlignment(.leading)
+                HStack(spacing: 4) {
+                    Circle().fill(Color.Contrat.ok).frame(width: 6, height: 6).accessibilityHidden(true)
+                    Text(s?.exercice == true ? "Exercice en cours" : "Session en cours")
+                        .font(.ui(Mesure.tMeta, .bold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ok)
+                    if let s {
+                        TimelineView(.periodic(from: s.debut, by: 1)) { c in
+                            Text("· " + mmss(c.date.timeIntervalSince(s.debut))).font(.mono(Mesure.tMeta, .semibold))
+                                .foregroundStyle(Color.Contrat.ink2)
+                        }
+                    }
+                }
+                ForEach(AlarmesHorsSession.lignes(bibliotheque, horloge, aide: a.id), id: \.id) { l in
+                    Text(l.mot).font(.ui(Mesure.tBody, .heavy, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.crit)
+                }
+            }
+            HStack(spacing: 8) {
+                Button("Reprendre") { ouverte = a.id }.buttonStyle(.pwaPlein)
+                Button("Terminer…") { aTerminer = a.id }.buttonStyle(.pwaContour)
+            }
+        }
+        .padding(Mesure.cardPad)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .carte(bord: Color.Contrat.doneLine)
+        .accessibilityElement(children: .contain)
+    }
+}
+
+private struct IdSession: Identifiable { let id: String }

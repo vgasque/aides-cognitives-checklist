@@ -375,6 +375,7 @@ struct CorbeilleView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @State private var aEffacer: [String] = []
     @State private var confirmer = false
+    @State private var remisPerso: String?
 
     var body: some View {
         let els = bibliotheque.corbeille
@@ -386,13 +387,13 @@ struct CorbeilleView: View {
                         Text(bibliotheque.quand(e)).font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                     }
                     .swipeActions(edge: .leading) {
-                        Button("Restaurer", systemImage: "arrow.uturn.backward") { bibliotheque.restaurer(e.id) }.tint(.accentColor)
+                        Button("Restaurer", systemImage: "arrow.uturn.backward") { restaurer(e) }.tint(.accentColor)
                     }
                     .swipeActions(edge: .trailing) {
                         Button("Supprimer définitivement", systemImage: "trash", role: .destructive) { aEffacer = [e.id]; confirmer = true }
                     }
                     .contextMenu {
-                        Button("Restaurer", systemImage: "arrow.uturn.backward") { bibliotheque.restaurer(e.id) }
+                        Button("Restaurer", systemImage: "arrow.uturn.backward") { restaurer(e) }
                         Button("Supprimer définitivement", systemImage: "trash", role: .destructive) { aEffacer = [e.id]; confirmer = true }
                     }
                 }
@@ -416,6 +417,17 @@ struct CorbeilleView: View {
             Button("Supprimer définitivement", role: .destructive) { bibliotheque.effacer(aEffacer); aEffacer = [] }
             Button("Annuler", role: .cancel) {}
         } message: { Text("Il ne pourra plus être repris.") }
+        .alert("Remis dans Perso", isPresented: Binding(get: { remisPerso != nil }, set: { if !$0 { remisPerso = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(remisPerso ?? "") }
+    }
+
+    /// `trashRestore` : un élément d'une bibliothèque où l'on n'écrit plus revient dans Perso, et on le dit (audit U4).
+    private func restaurer(_ e: Element) {
+        let nom = bibliotheque.nomBibliotheque(e.commun.bibliotheque)
+        if bibliotheque.restaurer(e.id) {
+            remisPerso = "« \(e.titre.isEmpty ? "Sans titre" : e.titre) » est revenu dans Perso : vous ne modifiez plus « \(nom) »."
+        }
     }
 }
 
