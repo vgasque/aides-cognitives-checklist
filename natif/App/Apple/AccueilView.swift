@@ -109,7 +109,7 @@ struct AccueilView: View {
                     ProtocoleView(protocole: p, parCarte: true).id(p.id).onAppear { bibliotheque.ouvert(p.id) }
                 }
             }
-            .sheet(item: $pdfRepris) { d in VisionneusePDF(doc: d) }
+            .pleinEcranPDF(item: $pdfRepris)
             #if os(iOS)
             .toolbar(.hidden, for: .navigationBar)
             #endif

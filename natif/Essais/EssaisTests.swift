@@ -1035,8 +1035,9 @@ final class EssaisTests: XCTestCase {
 
         try toucher("Annoter", exact: true)
         // ↶, ↷ et la liste visibles d'emblée, sans faire glisser la barre (essai iPhone : hors de l'écran, à droite).
-        try constater("↶, ↷ et la liste sont à l'écran") {
-            ["Annuler", "Rétablir", "Liste des annotations"].allSatisfy { m in
+        // La liste n'est dans la barre du document qu'une fois une annotation posée (`annLstSync`).
+        try constater("↶ et ↷ sont à l'écran") {
+            ["Annuler", "Rétablir"].allSatisfy { m in
                 let b = self.app.buttons[m].firstMatch
                 return b.exists && self.app.frame.contains(CGPoint(x: b.frame.midX, y: b.frame.midY)) && b.frame.maxX <= self.app.frame.maxX
             }
@@ -1045,6 +1046,14 @@ final class EssaisTests: XCTestCase {
         glisserSurLaPage(CGVector(dx: 0.3, dy: 0.55), CGVector(dx: 0.7, dy: 0.6))
         try toucher("Liste des annotations")
         try constater("la liste a le trait") { self.present("Page 1 · trait") }
+        // Le trait tiré sur 40 % de la largeur en fait au moins 30 % (essai iPhone : 30 points sur 160, la feuille
+        // prenait le doigt).
+        try constater("le trait a toute sa longueur") {
+            let r = self.app.buttons.matching(self.contient("Page 1 · trait")).firstMatch
+            let v = (r.value as? String) ?? ""
+            let pc = Int(v.filter(\.isNumber)) ?? 0
+            return pc >= 30
+        }
         try toucher("Terminé", exact: true)
         // Des états qui durent, pas l'accusé de 3 s (essai iPad : « Rétabli : trait » passé avant d'être lu).
         let retablir = app.buttons["Rétablir"].firstMatch

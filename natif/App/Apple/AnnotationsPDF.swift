@@ -296,6 +296,11 @@ final class AnnotateurPDF {
     }
     /// Ce que la gomme a déjà pris, effacé du dessin pendant le geste.
     func gommee(_ id: String) -> Bool { gommees.contains { $0.id == id } }
+    /// Le geste interrompu par le système (`annCancel` de la PWA, sur `pointercancel`) : rien n'est créé, rien n'est gommé.
+    func abandonner() {
+        depart = nil; provisoire = nil; gommees = []; origine = nil; poignee = nil
+        rafraichir()
+    }
     func enCours(_ id: String) -> Bool { provisoire?.x.id == id }
     func enCoursSur(page: Int) -> Annotation? { provisoire?.page == page ? provisoire?.x : nil }
 
@@ -671,8 +676,9 @@ final class CalquePage: VuePlateforme {
         fin(t.location(in: self), maj: event?.modifierFlags.contains(.shift) ?? false)
     }
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let t = touches.first else { return }
-        fin(t.location(in: self), maj: false)
+        // Comme la PWA (`annCancel`) : un geste interrompu est abandonné, jamais posé à moitié (essai iPhone : un trait
+        // arrêté à 30 points sur 160 quand la feuille du document prenait le doigt).
+        annot?.abandonner()
     }
     #else
     override func hitTest(_ point: NSPoint) -> NSView? {
@@ -718,7 +724,6 @@ struct BarreAnnotations: View {
     @Bindable var annot: AnnotateurPDF
     var pageDe: (Annotation) -> CGRect?
     var aller: (Annotation) -> Void = { _ in }
-    @State private var liste = false
 
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var classe
@@ -762,7 +767,6 @@ struct BarreAnnotations: View {
         }
         .padding(.vertical, 8)
         .background(.bar)
-        .sheet(isPresented: $liste) { ListeAnnotations(annot: annot, aller: aller) }
     }
 
     @ViewBuilder private func outils(_ cote: CGFloat) -> some View {
@@ -798,8 +802,6 @@ struct BarreAnnotations: View {
         Button("Rétablir", systemImage: "arrow.uturn.forward") { annot.annuler(true) }
             .labelStyle(.iconOnly).frame(minWidth: 40, minHeight: 40)
             .disabled(!annot.peutRetablir).keyboardShortcut("z", modifiers: [.command, .shift])
-        Button("Liste des annotations", systemImage: "list.bullet.rectangle") { liste = true }
-            .labelStyle(.iconOnly).frame(minWidth: 40, minHeight: 40)
     }
 
     private var consigne: String {
@@ -944,6 +946,8 @@ enum ImageAnnotation {
 struct ListeAnnotations: View {
     let annot: AnnotateurPDF
     var aller: (Annotation) -> Void = { _ in }
+    /// La boîte de la page d'une annotation : l'étendue de chaque rangée se dit en part de la largeur de sa page.
+    var pageDe: (Annotation) -> CGRect? = { _ in nil }
     @Environment(\.dismiss) private var fermer
     @State private var filtre: EtatAnnotations.Filtre = .tout
 
@@ -976,6 +980,7 @@ struct ListeAnnotations: View {
                         }
                     }
                     .buttonStyle(.plain)
+                    .accessibilityValue(etendue(r.x))
                 }
                 if annot.ailleurs > 0 {
                     Text("△ \(annot.ailleurs) annotation\(annot.ailleurs > 1 ? "s ont été posées" : " a été posée") sur une autre version de ce fichier : gardée\(annot.ailleurs > 1 ? "s" : ""), pas montrée\(annot.ailleurs > 1 ? "s" : "").")
@@ -985,6 +990,16 @@ struct ListeAnnotations: View {
             .navigationTitle("Annotations")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
         }
+    }
+}
+
+extension ListeAnnotations {
+    /// « étendue 42 % » : la largeur de l'annotation sur celle de sa page (ce que mesure l'essai d'un trait).
+    func etendue(_ x: Annotation) -> String {
+        guard let r = pageDe(x), r.width > 0 else { return "" }
+        let b = Annotations.boiteNue(x)
+        guard b[2].isFinite, b[0].isFinite else { return "" }
+        return "étendue \(Int((100 * (b[2] - b[0]) / Double(r.width)).rounded())) %"
     }
 }
 

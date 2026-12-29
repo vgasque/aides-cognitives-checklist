@@ -50,7 +50,7 @@ struct TexteRedigeVue: View {
             return .handled
         })
         .agrandissement($agrandie)
-        .sheet(item: $ouvert) { d in VisionneusePDF(doc: d) }
+        .pleinEcranPDF(item: $ouvert)
         .onChange(of: texte) { coches = [:] }   // le texte a changé : les coches repartent de l'état écrit
     }
 
@@ -408,6 +408,7 @@ struct VisionneusePDF: View {
     @Environment(\.dismiss) private var fermer
     @State private var envoyes = 0
     @State private var cherche = ""
+    @State private var listeOuverte = false
     @State private var allerA: Int?
     @State private var charge: (pdf: PDFDocument, donnees: Data)?
     @State private var annot: AnnotateurPDF?
@@ -434,6 +435,10 @@ struct VisionneusePDF: View {
                             }
                         }
                         .toolbar { outils(charge.pdf, annot) }
+                        .sheet(isPresented: $listeOuverte) {
+                            ListeAnnotations(annot: annot, aller: { allerA = $0.p },
+                                             pageDe: { x in charge.pdf.page(at: x.p)?.bounds(for: .mediaBox) })
+                        }
                         .sheet(isPresented: Binding(get: { annot.noteOuverte != nil }, set: { if !$0 { annot.noteOuverte = nil } })) {
                             if let id = annot.noteOuverte { FeuilleNote(annot: annot, id: id) }
                         }
@@ -555,6 +560,15 @@ struct VisionneusePDF: View {
                     annot.actif.toggle()
                 }
             }
+            // La liste dans la barre du document, en lecture aussi, avec son compte, dès qu'il y a une annotation
+            // (`#pdfLstB`, `annLstSync`) — elle ne part plus avec « Terminer d’annoter ».
+            let n = annot.liste(.tout).count
+            if n > 0 {
+                Button { listeOuverte = true } label: {
+                    HStack(spacing: 4) { Image(systemName: "list.bullet.rectangle"); Text("\(n)").monospacedDigit() }
+                }
+                .accessibilityLabel("Liste des annotations").accessibilityValue("\(n)")
+            }
             Menu("Enregistrer une copie", systemImage: "square.and.arrow.up") {
                 Button("Sans les annotations") { copie = FichierPDF(donnees: charge?.donnees ?? Data(), nom: doc.nom) }
                 Button("Avec les annotations") {
@@ -610,6 +624,18 @@ struct VisionneusePDF: View {
     /// La page à l'écran (0 pour la première) et le nombre de pages, suivis au défilement : relevés au départ (A1541).
     @ObservationIgnored var page: Int?
     @ObservationIgnored var pages = 0
+}
+
+extension View {
+    /// Le document en plein écran sur iPhone et iPad, comme la PWA (essai iPhone : en feuille, le geste qui la ferme
+    /// prenait le doigt — un trait arrêté à 30 points sur 160, la feuille qui glissait). Sa fermeture : « Terminé ».
+    @ViewBuilder func pleinEcranPDF(item: Binding<DocOuvert?>) -> some View {
+        #if os(iOS)
+        fullScreenCover(item: item) { d in VisionneusePDF(doc: d) }
+        #else
+        sheet(item: item) { d in VisionneusePDF(doc: d) }
+        #endif
+    }
 }
 
 struct FichierPDF: FileDocument {
