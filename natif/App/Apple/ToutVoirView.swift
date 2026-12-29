@@ -359,8 +359,8 @@ struct DocumentAide: View {
             if !criteres.isEmpty || !ddx.isEmpty {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .top, spacing: 18) {
-                        if !criteres.isEmpty { section("Quand l’utiliser") { Criteres(items: criteres) }.frame(minWidth: 300, maxWidth: .infinity, alignment: .leading) }
-                        if !ddx.isEmpty { section("Diagnostics différentiels") { ForEach(ddx) { LigneItem(item: $0) } }.frame(minWidth: 300, maxWidth: .infinity, alignment: .leading) }
+                        if !criteres.isEmpty { section("Quand l’utiliser") { Criteres(items: criteres) }.frame(minWidth: 300, idealWidth: 300, maxWidth: .infinity, alignment: .leading) }
+                        if !ddx.isEmpty { section("Diagnostics différentiels") { ForEach(ddx) { LigneItem(item: $0) } }.frame(minWidth: 300, idealWidth: 300, maxWidth: .infinity, alignment: .leading) }
                     }
                     VStack(alignment: .leading, spacing: 18) {
                         if !criteres.isEmpty { section("Quand l’utiliser") { Criteres(items: criteres) } }

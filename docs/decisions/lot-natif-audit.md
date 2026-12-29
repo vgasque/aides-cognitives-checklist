@@ -143,6 +143,12 @@ plus quatre points de la relecture du lot 3.
 - **Relecture du lot 3** : une aide d'une bibliothèque en lecture seule qui porte des documents ne se duplique plus
   dans Perso (`peutDupliquer`, comme le protocole) ; un message de note qu'on modifiait est gardé si la feuille se ferme ;
   un commentaire remis au-dessus de la fonction qu'il décrit.
+- **Rectificatif, relecture du lot 4** : à 13,5/800 le quai coupait des mots (« Bronchospasme » sur 393 pt,
+  « Horodater · 3 » sur iPad). Des crans comme `lbl-fit` : la complication garde son mot le plus long entier (13,5,
+  puis 12, puis deux lignes à 12, puis 11, le plancher) ; au téléphone elle passe la première et les autres touches
+  cèdent en passant sur deux lignes à leur premier espace (« Tout / voir »), jamais au milieu d'un mot ; sur iPad les
+  autres gardent leur mot et c'est elle qui cède. Sur la Page, les deux colonnes jugées sur une largeur idéale de 300 ;
+  un critère qui porte une valeur garde son registre et son double contrôle.
 
 ## A2035 — Lot 5 : l'accueil, la Bibliothèque, Moi et les communs
 

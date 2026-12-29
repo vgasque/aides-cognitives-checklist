@@ -472,15 +472,15 @@ public final class Bibliotheque {
         return a
     }
 
-    /// « Dupliquer » (`dupToPerso`) : une copie sous un identifiant neuf, titrée « (copie) », en brouillon, dans Perso
-    /// quand on n'est pas éditeur de sa bibliothèque — sans compte, la bibliothèque est gardée. Rend la copie.
-    @discardableResult
     /// Une aide se duplique quand on écrit dans son espace, ou qu'elle ne porte aucun document : un PDF appartient à un
     /// seul espace (A689), sa copie dans Perso pointerait vers un fichier d'une autre bibliothèque (relecture du lot 3).
     public func peutDupliquer(_ id: String) -> Bool {
         guard let a = aide(id) else { return false }
         return ecritDans(a.commun.bibliotheque) || a.commun.documents.isEmpty
     }
+    /// « Dupliquer » (`dupToPerso`) : une copie sous un identifiant neuf, titrée « (copie) », en brouillon, dans Perso
+    /// quand on n'est pas éditeur de sa bibliothèque — sans compte, la bibliothèque est gardée. Rend la copie.
+    @discardableResult
     public func dupliquer(_ id: String) -> Aide? {
         guard let src = aide(id), peutDupliquer(id) else { return nil }
         guard var o = src.json.objet else { return nil }

@@ -513,9 +513,23 @@ struct LigneCritere: View {
         } else {
             let t = Text(Markdown.attribue(item.faire)).font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink).clinique()
             let v = Text(item.attendu).font(.ui(Mesure.tItem, .bold)).monospacedDigit().foregroundStyle(Color.Contrat.ink).clinique()
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) { t.fixedSize(); Spacer(minLength: 8); v.fixedSize() }
-                VStack(alignment: .leading, spacing: 2) { t; v.frame(maxWidth: .infinity, alignment: .trailing).multilineTextAlignment(.trailing) }
+            VStack(alignment: .leading, spacing: 2) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) { t.fixedSize(); Spacer(minLength: 8); v.fixedSize() }
+                    VStack(alignment: .leading, spacing: 2) { t; v.frame(maxWidth: .infinity, alignment: .trailing).multilineTextAlignment(.trailing) }
+                }
+                // Le registre et le double contrôle, comme `LigneItem` (relecture du lot 4) : jamais perdus à cause d'une valeur.
+                if item.niveau.mot != nil || item.doubleControle {
+                    HStack(spacing: 8) {
+                        if let mot = item.niveau.mot {
+                            Text(mot).font(.ui(Mesure.tMeta, .heavy)).textCase(.uppercase).tracking(0.84)
+                                .foregroundStyle(item.niveau == .critique ? Color.Contrat.crit : Color.Contrat.warn)
+                        }
+                        if item.doubleControle {
+                            Label("Double contrôle", systemImage: "person.2.fill").font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                        }
+                    }
+                }
             }
             .accessibilityElement(children: .combine)
         }

@@ -596,23 +596,45 @@ struct Quai: View {
         // largeur de leur mot (`fixedSize`), jamais plus ; la complication prend tout le reste et passe au besoin sur
         // deux lignes. Avant, « Horodater » s'étirait comme elle et « Tout voir » devenait « Tout… » (captures iPhone).
         // P2-2 : le mot à 13,5/800 et l'icône à 17 (`.sd-key .dp-lbl`), une touche de 50 pt ; sur iPad, côte à côte, 48 pt.
+        // Relecture du lot 4 : à 13,5 le quai coupait des mots (« Bronchospasme » sur 393 pt, « Horodater · 3 » sur iPad).
+        // Des crans, comme la PWA (`lbl-fit`) : la complication garde son mot le plus long entier — 13,5, puis 12, puis
+        // deux lignes à 12, puis 11 (le plancher) ; au téléphone elle passe la première (`layoutPriority`) et les autres
+        // touches cèdent en passant sur deux lignes (« Tout / voir ») ; sur iPad les autres gardent leur mot, elle cède.
         let h = classe == .regular
         let icon = Image(systemName: symbole).font(.system(size: 17, weight: .semibold)).foregroundStyle(icone ?? encre)
             .accessibilityHidden(true)
-        let txt = Text(mot).font(.ui(Mesure.tBody, .heavy, relativeTo: .caption))
-            .foregroundStyle(encre)
-            .lineLimit(large ? 2 : 1).multilineTextAlignment(.center)
-        let t = Group {
-            if h { HStack(spacing: 8) { icon; txt } } else { VStack(spacing: 1) { icon; txt } }
+        func txt(_ corps: CGFloat, _ lignes: Int) -> some View {
+            Text(mot).font(.ui(corps, .heavy, relativeTo: .caption))
+                .foregroundStyle(encre)
+                .lineLimit(lignes).multilineTextAlignment(.center)
         }
-        .padding(.horizontal, large ? 6 : 12)
+        func pile<T: View>(_ t: T) -> some View {
+            Group { if h { HStack(spacing: 8) { icon; t } } else { VStack(spacing: 1) { icon; t } } }
+        }
         return Group {
-            if h {
-                t.frame(minWidth: 44, maxWidth: .infinity, minHeight: 48)
-            } else if large {
-                t.frame(minWidth: 44, maxWidth: .infinity, minHeight: 50)
+            if large {
+                ViewThatFits(in: .horizontal) {
+                    pile(txt(Mesure.tBody, 1).fixedSize())
+                    pile(txt(Mesure.tMeta, 1).fixedSize())
+                    pile(txt(Mesure.tMeta, 2).fixedSize(horizontal: false, vertical: true))
+                    pile(txt(11, 2).fixedSize(horizontal: false, vertical: true))
+                }
+                .padding(.horizontal, 6)
+                .frame(minWidth: 44, maxWidth: .infinity, minHeight: h ? 48 : 50)
+                .layoutPriority(h ? 0 : 1)
+            } else if h {
+                pile(txt(Mesure.tBody, 1)).padding(.horizontal, 12)
+                    .fixedSize().frame(minWidth: 44, maxWidth: .infinity, minHeight: 48)
+                    .layoutPriority(1)
             } else {
-                t.fixedSize().frame(minWidth: 44, minHeight: 50)
+                // Deux lignes à la COUPURE ÉCRITE (premier espace) : jamais au milieu d'un mot.
+                let deux = mot.contains(" ") ? mot.replacingOccurrences(of: " ", with: "\n", options: [], range: mot.range(of: " ")) : mot
+                ViewThatFits(in: .horizontal) {
+                    pile(txt(Mesure.tBody, 1).fixedSize()).padding(.horizontal, 12)
+                    pile(Text(deux).font(.ui(Mesure.tBody, .heavy, relativeTo: .caption)).foregroundStyle(encre)
+                            .multilineTextAlignment(.center).fixedSize()).padding(.horizontal, 6)
+                }
+                .frame(minWidth: 44, minHeight: 50)
             }
         }
         .background(fond, in: .capsule)
