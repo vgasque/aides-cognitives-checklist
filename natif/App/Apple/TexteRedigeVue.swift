@@ -652,7 +652,6 @@ struct VisionneusePDF: View {
         }
     }
 
-    /// Le texte sélectionné dans le document : le surligner, le souligner, le barrer (A1500).
     /// Le compte de la recherche et le passage d'une occurrence à l'autre (`#pdfHlCount`, `#pdfHlPrev`) : une recherche
     /// sans résultat le dit, au lieu de laisser l'écran muet (U14).
     @ViewBuilder private func barreRecherche(_ n: Int) -> some View {
@@ -676,6 +675,7 @@ struct VisionneusePDF: View {
         .overlay(alignment: .top) { Rectangle().fill(Color.Contrat.line).frame(height: 1) }
     }
 
+    /// Le texte sélectionné dans le document : le surligner, le souligner, le barrer (A1500).
     private func barreTexte(_ annot: AnnotateurPDF) -> some View {
         HStack(spacing: 16) {
             Button("Surligner") { marquer("hl", annot) }

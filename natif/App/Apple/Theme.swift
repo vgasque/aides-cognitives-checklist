@@ -71,6 +71,11 @@ extension Font {
     static func ui(_ taille: CGFloat, _ graisse: Font.Weight = .semibold, relativeTo style: Font.TextStyle = .body) -> Font {
         .custom(Police.manrope(graisse), size: taille, relativeTo: style)
     }
+    /// Manrope à corps FIXE : le Schéma, dont la géométrie est calculée par le noyau à la taille écrite (P2-9) —
+    /// une police système ou qui suit la taille du texte débordait des boîtes mesurées.
+    static func uiFixe(_ taille: CGFloat, _ graisse: Font.Weight = .semibold) -> Font {
+        .custom(Police.manrope(graisse), fixedSize: taille)
+    }
     /// IBM Plex Mono — les valeurs : temps, comptes, codes (600 ou 700).
     static func mono(_ taille: CGFloat, _ graisse: Font.Weight = .semibold, relativeTo style: Font.TextStyle = .body) -> Font {
         .custom(Police.plex(graisse), size: taille, relativeTo: style)
@@ -104,6 +109,8 @@ extension View {
 extension Color.Contrat {
     /// L'ombre posée de la PWA (`0 1px 2px rgba(20,24,29,.05)`), éteinte la nuit (la nuit ne projette pas : elle borde).
     static let ombre = Color.contrat(clair: RVB(20 / 255, 24 / 255, 29 / 255, 0.08), sombre: RVB(0, 0, 0, 0))
+    /// Le fond de la Conduite (`--cd-bg`) : `--amb-2` le jour, `--amb` la nuit — des cartes blanches sur un gris (A1179).
+    static let cdBg = Color.contrat(clair: RVB(0.925, 0.933, 0.945, 1), sombre: RVB(0.051, 0.059, 0.075, 1))
 }
 
 /// Les boutons de la PWA, en styles : PLEIN (`.btn.primary`, bleu d'action, texte blanc) et CONTOUR (`.btn`, matière de

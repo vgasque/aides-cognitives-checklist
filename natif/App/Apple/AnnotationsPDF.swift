@@ -1046,9 +1046,9 @@ struct FeuilleNote: View {
                             if modif == m.id {
                                 TextField("Texte", text: $texteModif, axis: .vertical)
                                 HStack {
-                                    Button("Annuler") { modif = nil }
+                                    Button("Annuler") { annot.ebauches["m:" + m.id] = nil; modif = nil }
                                     Spacer()
-                                    Button("Enregistrer") { annot.modifierTexte(m.id, texteModif); modif = nil }
+                                    Button("Enregistrer") { annot.modifierTexte(m.id, texteModif); annot.ebauches["m:" + m.id] = nil; modif = nil }
                                 }
                                 .buttonStyle(.borderless)
                             } else {
@@ -1057,7 +1057,7 @@ struct FeuilleNote: View {
                         }
                         .contextMenu {
                             let d = annot.droit(m)
-                            if d.modifier { Button("Modifier") { texteModif = m.tx ?? ""; modif = m.id } }
+                            if d.modifier { Button("Modifier") { texteModif = annot.ebauches["m:" + m.id] ?? m.tx ?? ""; modif = m.id } }
                             if d.supprimer { Button("Supprimer", role: .destructive) { annot.supprimer(m.id); if m.t == "note" { fermer() } } }
                         }
                     }
@@ -1081,6 +1081,8 @@ struct FeuilleNote: View {
             .interactiveDismissDisabled(neuve && !vide)
             .onAppear { if !neuve, saisie.isEmpty { saisie = annot.ebauches[id] ?? "" } }
             .onChange(of: saisie) { _, v in if !neuve { annot.ebauches[id] = v.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : v } }
+            // Un message qu'on modifiait est gardé aussi (relecture du lot 3) : rouvrir « Modifier » le retrouve.
+            .onChange(of: texteModif) { _, v in if let m = modif { annot.ebauches["m:" + m] = v } }
             .alert("Poser cette note ?", isPresented: $quitter) {
                 Button("Poser la note") { annot.ecrireNote(id, texte: saisie); fermer() }
                 Button("Ne pas la poser", role: .destructive) { fermer() }

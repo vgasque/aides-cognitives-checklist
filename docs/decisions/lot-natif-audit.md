@@ -101,3 +101,45 @@ rapports (`ux.md`, `design.md`, `fluidite.md`).
 - **Relecture des lots 1-2** : « Horodater » ne vibre plus une seconde fois quand l'heure notée s'efface ; un toucher
   lent sur « SESSION » ouvre la Conduite, et la tuile ne s'enfonce pas sans porte (iPad en trois colonnes) ; « RACS »
   reste un seul bouton pour VoiceOver, même quand « maintenir » s'affiche.
+
+## A2034 — Lot 4 : la session, la Conduite et « Tout voir » au dessin de la PWA
+
+Les constats de dessin de la session (design.md P2-2 à P2-9, P3-9, P3-10) et d'usage (ux.md U27, U29, U30, U41),
+plus quatre points de la relecture du lot 3.
+
+- **P2-2** : les touches du quai à 13,5/800, icône 17, 50 pt de haut ; sur iPad et Mac une rangée de touches à parts
+  égales, 48 pt (`#sessionDock .sd-key`).
+- **P2-3** : en largeur régulière, la consigne d'une étape à 21/700, sa réponse attendue à 17,5, l'intitulé du bloc à
+  24, la case à 40 pt — comme la PWA à partir de 900 px.
+- **P3-9** : la carte du bloc a un filet de 1 pt, bleu tant que le bloc demande, vert du fait (`doneLine`) quand ses
+  étapes nécessaires sont cochées.
+- **P2-4** : la Conduite sur son fond (`--cd-bg` : `--amb-2` le jour, `--amb` la nuit — `Color.Contrat.cdBg`, une
+  valeur composée de deux rôles du contrat, pas une couleur neuve), marges de 14, durée en Plex 17,5/600, « Aide »
+  13,5/800, temps du cycle 600 serré (−1,2), piste de la jauge `lineStrong`, bouton d'un geste au rayon 14 et à 13,5,
+  heure du journal en gris, « ＋ Minuteur » et « ＋ Compteur » en portes tiretées (`.cd-add`).
+- **P2-5** : à l'entrée d'une aide, la ligne d'information à 15/500, le code en Plex 15/600, titre serré à −0,48 ;
+  « Exercice » à 13,5/800, rayon 14, tireté d'un point. Le mot « exemple » (`readStateHtml`) n'est pas écrit : le noyau
+  ne sait pas qu'une aide installée vient des exemples (elle reçoit une identité neuve) — reste ouvert.
+- **P2-6** : « Quand l'utiliser » est rangé par la fonction du noyau (`entryGroupes`) comme `entryHtml` : le hors-groupe
+  d'abord, titré « Sans groupe » à côté d'un groupe, puis les groupes séparés par « ou », leurs critères en retrait
+  derrière un trait de 2 pt, la règle dans une pastille bordée `lineStrong` et dite avec son « parmi m » ; la valeur
+  d'un critère à droite en 15/700 (`.ev`), sous le texte quand elle ne tient pas.
+- **P2-7** : dans la Liste, le numéro d'un bloc est un carré arrondi gris foncé à chiffre clair (`.pf-n`), bleu pour le
+  bloc où l'on est ; l'éclair d'une complication en encre du système, plus en rouge (rien de permanent n'est rouge) ;
+  titre 17,5/800 ; le bloc où l'on est sur le bleu doux, une décision sur l'ambre doux.
+- **P2-8** : la Page porte « Ne pas oublier » (★) en tête, titrée en rouge ; titre en Source Serif 21 ; sur-titre en
+  capitales 12/700 avec la catégorie (A1109) ; chaque bloc dans un cadre ; « Quand l'utiliser » et les diagnostics
+  différentiels côte à côte quand la largeur le permet ; filets du contrat, fond de travail. La catégorie est passée à
+  la vue : le PDF se rend hors de l'environnement de l'app.
+- **P2-9** : le Schéma écrit en Manrope à corps fixe (`Font.uiFixe`) — sa géométrie est calculée à la taille écrite ;
+  boîtes et étiquettes sur le fond de travail.
+- **P3-10** : sur le fil, une décision est un losange de 26 pt ; le badge « ×n » à 11.
+- **U27** : la Frise montre de l'avenir — au moins 4 min (ou 20 % du temps écoulé) après maintenant, 30 s après la
+  prochaine fois projetée.
+- **U29** : en lecture seule, le fil et le métronome de la Conduite ne répondent plus.
+- **U30** : une pastille du fil, dans la Conduite, ouvre « Tout voir » au lieu de seulement fermer.
+- **U41** : 44 pt touchables pour ‹ et ⋯ de la session, « Tout voir » à l'entrée, « Quitter le guide » et « Plein
+  écran » de la colonne de crise (le dessin garde sa taille).
+- **Relecture du lot 3** : une aide d'une bibliothèque en lecture seule qui porte des documents ne se duplique plus
+  dans Perso (`peutDupliquer`, comme le protocole) ; un message de note qu'on modifiait est gardé si la feuille se ferme ;
+  un commentaire remis au-dessus de la fonction qu'il décrit.

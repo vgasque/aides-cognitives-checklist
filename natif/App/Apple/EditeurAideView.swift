@@ -167,11 +167,11 @@ struct EditeurAideView: View {
                 Button("Versions précédentes…", systemImage: "clock.arrow.circlepath") { versions = true }
                     .disabled(ed.neuve)
                 if !ed.neuve {
-                    Button("Dupliquer", systemImage: "plus.square.on.square") {
+                    if bibliotheque.peutDupliquer(ed.brouillon.id) { Button("Dupliquer", systemImage: "plus.square.on.square") {
                         // `dupToPerso` depuis un éditeur : la frappe écrite, puis la copie ouverte dans l'éditeur.
                         ed.enregistrer()
                         if let c = bibliotheque.dupliquer(ed.brouillon.id) { ed = EditeurAide(c, bibliotheque: bibliotheque) }
-                    }
+                    } }
                     Divider()
                     Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
                 }

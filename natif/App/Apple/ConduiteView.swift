@@ -47,27 +47,29 @@ struct ConduiteView: View {
                                 .font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                                 .padding(.horizontal, 4)
                         }
-                        .padding(.horizontal, 18)
+                        .padding(.horizontal, 14)
                         .padding(.vertical, 6)
                         .frame(maxWidth: 820)
                         .frame(maxWidth: .infinity)
                         .disabled(lectureSeule)
                     }
-                    .background(Color.Contrat.amb)
+                    .background(Color.Contrat.cdBg)
                 }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     VStack(spacing: 8) {
                         tete(aide, s)
                         HStack(spacing: 8) {
                             FilView(fil: Fil(session: s, aide: aide), regarde: nil,
-                                    apercu: { _ in fermer() }, ici: { fermer() },
+                                    apercu: { _ in toutVoir(); fermer() }, ici: { fermer() },   // U30 : une pastille du fil montre « Tout voir »
                                     reprendre: { bibliotheque.modifier(aide) { _ = $0.reprendre(aide: aide, t: .now) } },
                                     toutVoir: { toutVoir(); fermer() })
+                                .disabled(lectureSeule)
                             if let cy = Conduite.cycle(aide), let bpm = cy.metronome {
                                 BoutonMetronome(minuteur: cy.id, bpm: bpm, actif: s.minuteurs[cy.id]?.enMarche == true)
+                                    .disabled(lectureSeule)   // U29 : en lecture seule, ni le fil ni le métronome ne répondent
                             }
                         }
-                        .padding(.horizontal, 18)
+                        .padding(.horizontal, 14)
                         if largeur == .regular {
                             HStack {
                                 Picker("Vue", selection: $vue) { ForEach(Vue.allCases, id: \.self) { Text($0.rawValue) } }
@@ -80,7 +82,7 @@ struct ConduiteView: View {
                         }
                     }
                     .padding(.bottom, 4)
-                    .background(Color.Contrat.amb)
+                    .background(Color.Contrat.cdBg)
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     // Le quai reste là (A1216) : « Bloc n », en vert, ramène au bloc ; « Fin » demande la fin de session.
@@ -94,7 +96,7 @@ struct ConduiteView: View {
                         .frame(maxWidth: 560)
                         .frame(maxWidth: .infinity)
                         .background {
-                            LinearGradient(colors: [Color.Contrat.amb.opacity(0), Color.Contrat.amb], startPoint: .top, endPoint: .center)
+                            LinearGradient(colors: [Color.Contrat.cdBg.opacity(0), Color.Contrat.cdBg], startPoint: .top, endPoint: .center)
                                 .ignoresSafeArea(edges: .bottom)
                         }
                         .disabled(lectureSeule)
@@ -115,7 +117,7 @@ struct ConduiteView: View {
             Button { fermer() } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "chevron.left").font(.system(size: 14, weight: .bold)).accessibilityHidden(true)
-                    Text("Aide").font(.ui(Mesure.tItem, .bold))
+                    Text("Aide").font(.ui(Mesure.tBody, .heavy))
                 }
                 .foregroundStyle(Color.Contrat.act)
                 .padding(.horizontal, 14)
@@ -130,7 +132,7 @@ struct ConduiteView: View {
                 Text("Durée").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
                     .foregroundStyle(Color.Contrat.ink2)
                 TimelineView(.periodic(from: s.debut, by: 1)) { ctx in
-                    Text(mmss(ctx.date.timeIntervalSince(s.debut))).temps().font(.mono(Mesure.tVal, .bold, relativeTo: .title2))
+                    Text(mmss(ctx.date.timeIntervalSince(s.debut))).temps().font(.mono(Mesure.tStep, .semibold, relativeTo: .title3))
                         .foregroundStyle(Color.Contrat.ink)
                 }
             }
@@ -188,7 +190,7 @@ struct CarteCycle: View {
             } else {
                 HStack(alignment: .center) {
                     Text(mmss(reste.rounded(.up))).temps()
-                        .font(.mono(Mesure.tD2, .bold, relativeTo: .largeTitle))
+                        .font(.mono(Mesure.tD2, .semibold, relativeTo: .largeTitle)).tracking(-1.2)
                         .foregroundStyle(Color.Contrat.ink)
                         .contentTransition(.numericText())
                         .minimumScaleFactor(0.6).lineLimit(1)
@@ -209,7 +211,7 @@ struct CarteCycle: View {
                 }
                 // La jauge du cycle : ce qui reste.
                 Jauge(part: minuteur.secondes > 0 ? reste / Double(minuteur.secondes) : 0, pas: 0.5,
-                      fond: Color.Contrat.amb2, encre: Color.Contrat.act, hauteur: 4)
+                      fond: Color.Contrat.lineStrong, encre: Color.Contrat.act, hauteur: 4)
                 HStack(spacing: 10) {
                     if !etat.enMarche {
                         Button {
@@ -380,13 +382,13 @@ struct RangeeGeste: View {
             bibliotheque.modifier(aide) { $0.noterGeste(compteur.id, aide: aide, t: .now) }
         } label: {
             Text("+ \(compteur.pas)\(parts.precision.isEmpty || parts.precision.count > 6 ? "" : " " + parts.precision)")
-                .font(.ui(compact ? Mesure.tBody : Mesure.tItem, .heavy, relativeTo: .headline))
+                .font(.ui(Mesure.tBody, .heavy, relativeTo: .headline))
                 .foregroundStyle(Color.Contrat.act)
                 .lineLimit(1).fixedSize()
                 .padding(.horizontal, compact ? 14 : 0)
                 .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 44 : 56)
-                .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
-                .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.act, lineWidth: 2))
+                .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r4))
+                .overlay(RoundedRectangle(cornerRadius: Mesure.r4).strokeBorder(Color.Contrat.act, lineWidth: 2))
         }
         .buttonStyle(.appui(0.96))
         .sensoryFeedback(.increase, trigger: notes)
@@ -459,7 +461,7 @@ struct JournalConduite: View {
                         if k > 0 { Rectangle().fill(Color.Contrat.line).frame(height: 1) }
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 0) {
-                                Text(Quai.heure(e.t)).font(.mono(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
+                                Text(Quai.heure(e.t)).font(.mono(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
                                 Text("T+" + mmss(e.t.timeIntervalSince(session.debut))).temps().font(.mono(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
                             }
                             .lineLimit(1).minimumScaleFactor(0.8)
@@ -520,7 +522,11 @@ struct FriseConduite: View {
 
     var body: some View {
         let debut = session.debut
-        let fin = Swift.max(maintenant, debut.addingTimeInterval(60))
+        // U27 : l'axe montre de l'avenir — au moins 4 min (ou 20 % du temps écoulé) après maintenant, et 30 s après la
+        // prochaine fois projetée : un cercle tireté ne tombe plus hors de l'axe, le présent n'est plus collé au bord.
+        let ecoule = maintenant.timeIntervalSince(debut)
+        let prochaine = aide.compteurs.compactMap { c in session.prochain(c.id, aide: aide, t: maintenant)?.dans }.max() ?? 0
+        let fin = maintenant.addingTimeInterval(Swift.max(Swift.max(240, 0.2 * ecoule), prochaine + 30))
         VStack(alignment: .leading, spacing: 10) {
             ForEach(aide.compteurs) { c in
                 let points = session.journal.filter { $0.annuleLe == nil && $0.ref == .compteur(c.id) }.map(\.t)

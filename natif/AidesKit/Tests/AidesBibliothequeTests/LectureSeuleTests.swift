@@ -57,6 +57,16 @@ import AidesModele
         #expect(b.dupliquerProtocole("p_ec")?.commun.documents.map(\.id) == ["att1"], "même espace : le PDF reste cité")
     }
 
+    @Test func dupliquerUneAideQuiPorteDesDocuments() {
+        let (b, _, _) = biblio()
+        var a = Aide.vierge(); a.commun.id = "f_lu"; a.commun.titre = "ACR"; a.commun.bibliotheque = "L1"
+        a.commun.documents = [Document(id: "att2", nom: "Reco.pdf", taille: 10)]
+        b.enregistrer(a)
+        #expect(!b.peutDupliquer("f_lu") && b.dupliquer("f_lu") == nil, "lecteur : le PDF d'une autre bibliothèque n'est pas cité dans Perso")
+        var c = a; c.commun.id = "f_ec"; c.commun.bibliotheque = "L2"; b.enregistrer(c)
+        #expect(b.dupliquer("f_ec")?.commun.documents.map(\.id) == ["att2"])
+    }
+
     @Test func sansCompteToutEstASoi() {
         let b = Bibliotheque(dossier: FileManager.default.temporaryDirectory.appendingPathComponent("ls-" + UUID().uuidString))
         #expect(b.ecritDans(nil) && b.ecritDans("L-importee"))

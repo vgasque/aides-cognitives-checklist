@@ -77,6 +77,8 @@ struct ConduiteSuite: View {
         }
         .foregroundStyle(Color.Contrat.act)
         .frame(maxWidth: .infinity, minHeight: 44)
+        // Une porte d'ajout, pas une carte : un filet tireté (`.cd-add`, P2-4).
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.Contrat.ctlLine, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
         .contentShape(.rect)
     }
 

@@ -61,6 +61,7 @@ struct ColonneConduite: View {
                                 Label("Plein écran", systemImage: "arrow.up.left.and.arrow.down.right")
                                     .labelStyle(.iconOnly).padding(.horizontal, 4)
                             }
+                            .frame(minHeight: 44).contentShape(.rect)   // U41 : 44 pt en mode crise
                         }
                         .buttonStyle(.pwaContour).controlSize(.small)
                     }

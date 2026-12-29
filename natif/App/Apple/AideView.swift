@@ -44,13 +44,13 @@ struct AideView: View {
         } label: {
             VStack(spacing: 2) {
                 Image(systemName: "triangle.fill").font(.system(size: 13)).accessibilityHidden(true)
-                Text("Exercice").font(.ui(Mesure.tCap, .heavy)).lineLimit(1).fixedSize()
+                Text("Exercice").font(.ui(Mesure.tBody, .heavy)).lineLimit(1).fixedSize()
             }
             .foregroundStyle(Color.Contrat.act)
             .padding(.horizontal, 8)
             .frame(minWidth: 76, minHeight: 56)
-            .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
-            .overlay(RoundedRectangle(cornerRadius: Mesure.r3).strokeBorder(Color.Contrat.ctlLine, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
+            .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.r4))
+            .overlay(RoundedRectangle(cornerRadius: Mesure.r4).strokeBorder(Color.Contrat.ctlLine, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
         }
         .buttonStyle(.plain)
     }
@@ -80,10 +80,11 @@ struct AideView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(aide.titre).font(.ui(Mesure.tVal, .heavy, relativeTo: .largeTitle)).tracking(-0.24)
+                    Text(aide.titre).font(.ui(Mesure.tVal, .heavy, relativeTo: .largeTitle)).tracking(-0.48)
                         .foregroundStyle(Color.Contrat.ink)
-                    Text(ligne1).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
-                    if !ligne2.isEmpty { Text(ligne2).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2) }
+                    // La ligne d'information à 15/500 (`.read-meta`, P2-5), le code en chiffres de la PWA.
+                    ligneInfo.font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink2)
+                    if !ligne2.isEmpty { Text(ligne2).font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink2) }
                 }
                 .padding(.horizontal, 8).padding(.bottom, 4)
 
@@ -261,7 +262,7 @@ struct AideView: View {
                         Text("Tout voir").font(.ui(Mesure.tBody, .bold))
                     }
                     .foregroundStyle(Color.Contrat.ink)
-                    .padding(.horizontal, 12).frame(minHeight: 36)
+                    .padding(.horizontal, 12).frame(minHeight: 44).contentShape(.rect)
                 }
                 .accessibilityLabel("Tout voir — Liste, Page, Schéma")
             }
@@ -278,7 +279,9 @@ struct AideView: View {
                     } else {
                         Text("Lecture seule dans « \(bibliotheque.nomBibliotheque(aide.commun.bibliotheque)) »")
                     }
-                    Button("Dupliquer", systemImage: "plus.square.on.square") { aEditer = bibliotheque.dupliquer(aide.id) }
+                    if bibliotheque.peutDupliquer(aide.id) {
+                        Button("Dupliquer", systemImage: "plus.square.on.square") { aEditer = bibliotheque.dupliquer(aide.id) }
+                    }
                     Divider()
                     Button(bibliotheque.estEpingle(aide.id) ? "Retirer de l'accès direct" : "Mettre en accès direct",
                            systemImage: bibliotheque.estEpingle(aide.id) ? "star.slash" : "star") {
@@ -330,10 +333,13 @@ struct AideView: View {
         enSession = true
     }
 
-    /// « Urgences · adulte · ANA » (`.read-meta`, première ligne).
-    private var ligne1: String {
+    /// La première ligne, le code en Plex Mono 15/600 comme `.read-meta code` (P2-5).
+    private var ligneInfo: Text {
         let c = aide.commun
-        return [bibliotheque.categorie(c.categorie)?.nom ?? "", c.discriminant, c.code].filter { !$0.isEmpty }.joined(separator: " · ")
+        let avant = [bibliotheque.categorie(c.categorie)?.nom ?? "", c.discriminant].filter { !$0.isEmpty }.joined(separator: " · ")
+        guard !c.code.isEmpty else { return Text(avant) }
+        let code = Text(c.code).font(.mono(Mesure.tItem, .semibold))
+        return avant.isEmpty ? code : Text("\(avant) · \(code)")
     }
     /// « Validation : 01/2025 · à relire ».
     private var ligne2: String {
@@ -449,39 +455,69 @@ struct Lignes: View {
 struct Criteres: View {
     let items: [Item]
     var body: some View {
+        // `entryHtml` (A1305, A1309) : les critères rangés par la fonction du noyau — le hors-groupe d'abord (titré
+        // « Sans groupe » à côté d'un groupe), puis chaque groupe, « ou » entre deux.
+        let E = Aide.groupes(items)
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(items.enumerated()), id: \.element.id) { k, it in
-                if let g = it.groupe {
-                    if k > 0 {
-                        HStack(spacing: 8) {
-                            Filet(); Text("ou").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2); Filet()
-                        }
-                        .padding(.vertical, 8)
+            if !E.hors.isEmpty {
+                if E.groupes.isEmpty { rangees(E.hors) }
+                else { groupe(titre: "Sans groupe", regle: nil, E.hors) }
+            }
+            ForEach(Array(E.groupes.enumerated()), id: \.element.tete.id) { k, g in
+                if k > 0 || !E.hors.isEmpty {
+                    HStack(spacing: 8) {
+                        Filet(); Text("ou").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2); Filet()
                     }
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(it.faire).font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink).clinique()
-                        Text(regle(g)).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
-                            .padding(.horizontal, 8).padding(.vertical, 3)
-                            .overlay(Capsule().strokeBorder(Color.Contrat.ctlLine, lineWidth: 1))
-                    }
-                    .padding(.vertical, 6)
-                } else {
-                    if k > 0, items[k - 1].groupe == nil { Filet() }
-                    // Un critère simple est une rangée nue, comme `.crg-*` de la PWA : pas de trait à gauche (captures).
-                    LigneItem(item: it)
-                        .padding(.vertical, 10)
+                    .padding(.vertical, 8)
                 }
+                groupe(titre: g.tete.faire, regle: g.tete.groupe.map { Aide.regleEnMots($0, g.criteres.count) }, g.criteres)
             }
         }
     }
 
-    private func regle(_ g: RegleGroupe) -> String {
-        switch g {
-        case .tous: "Tous"
-        case .unSeul: "Un seul suffit"
-        case .auMoins(let n): "Au moins \(n)"
-        case .selonTranche: "Selon la tranche"
-        case .score(let s): s.map { "Score · seuil \($0)" } ?? "Score"
+    private func groupe(titre: String, regle: String?, _ L: [Item]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                if !titre.isEmpty { Text(titre).font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink).clinique() }
+                if let regle {
+                    Text(regle).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .overlay(Capsule().strokeBorder(Color.Contrat.lineStrong, lineWidth: 1))
+                        .fixedSize()
+                }
+            }
+            // Les critères d'un groupe, en retrait derrière un trait de 2 pt (`.crg-l`, P2-6).
+            rangees(L)
+                .padding(.leading, 10)
+                .overlay(alignment: .leading) { Rectangle().fill(Color.Contrat.lineStrong).frame(width: 2) }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private func rangees(_ L: [Item]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(L.enumerated()), id: \.element.id) { k, it in
+                if k > 0 { Filet() }
+                LigneCritere(item: it).padding(.vertical, 10)
+            }
+        }
+    }
+}
+
+/// Un critère : le texte, et sa valeur À DROITE en gras (`.ev-li` / `.ev`, A1305) ; sous le texte quand elle ne tient pas.
+struct LigneCritere: View {
+    let item: Item
+    var body: some View {
+        if item.attendu.isEmpty {
+            LigneItem(item: item)
+        } else {
+            let t = Text(Markdown.attribue(item.faire)).font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink).clinique()
+            let v = Text(item.attendu).font(.ui(Mesure.tItem, .bold)).monospacedDigit().foregroundStyle(Color.Contrat.ink).clinique()
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) { t.fixedSize(); Spacer(minLength: 8); v.fixedSize() }
+                VStack(alignment: .leading, spacing: 2) { t; v.frame(maxWidth: .infinity, alignment: .trailing).multilineTextAlignment(.trailing) }
+            }
+            .accessibilityElement(children: .combine)
         }
     }
 }

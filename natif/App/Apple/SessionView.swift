@@ -70,7 +70,8 @@ struct SessionView: View {
                                 let retour = s.retours.count < retoursVus
                                 CarteBloc(numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) },
                                           titre: bloc.titre.isEmpty ? (bloc.nature == .decision ? "Décision" : "Étapes") : bloc.titre,
-                                          phase: bloc.phase, decision: bloc.nature == .decision) {
+                                          phase: bloc.phase, decision: bloc.nature == .decision,
+                                          complet: { let a = s.attendu(aide: aide); return a.total > 0 && a.faites == a.total }()) {
                                     BlocView(aide: aide, session: s, bloc: bloc) { i in
                                         withAnimation { defiler.scrollTo(i, anchor: .center) }
                                     }
@@ -306,6 +307,7 @@ struct SessionView: View {
                 Image(systemName: "chevron.left").font(.system(size: 17, weight: .bold))
                     .frame(width: 40, height: 40)
                     .carte(rayon: Mesure.r3)
+                    .frame(width: 44, height: 44).contentShape(.rect)   // U41 : 44 pt touchables en mode crise
             }
             .buttonStyle(.appui(0.98))
             .accessibilityLabel("Accueil")
@@ -362,6 +364,7 @@ struct SessionView: View {
             Image(systemName: "ellipsis").font(.system(size: 17, weight: .bold))
                 .frame(width: 40, height: 40)
                 .carte(rayon: Mesure.r3)
+                .frame(width: 44, height: 44).contentShape(.rect)   // U41
         }
         .buttonStyle(.appui(0.98))
         .accessibilityLabel("Plus")
@@ -416,7 +419,10 @@ struct CarteBloc<Contenu: View>: View {
     let phase: String
     /// Une décision : « Décision · bloc n » en ambre, son titre sous la question en taille (`.ov-curn.dec`, P2-1).
     var decision = false
+    /// Bloc fait : le filet passe au vert du fait (`doneLine`), le bleu reste au bloc qui demande encore (P3-9).
+    var complet = false
     @ViewBuilder let contenu: Contenu
+    @Environment(\.horizontalSizeClass) private var classe
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -437,7 +443,9 @@ struct CarteBloc<Contenu: View>: View {
                             .lineLimit(1).minimumScaleFactor(0.5)
                     }
                 }
-                let pTitre = decision ? Font.ui(Mesure.tStep, .bold, relativeTo: .title3) : Font.ui(Mesure.tStepL, .heavy, relativeTo: .title2)
+                // En largeur régulière (iPad, Mac), l'intitulé monte d'un cran (`tVal`), comme la PWA à ≥ 900 px (P2-3).
+                let grand = classe == .regular
+                let pTitre = decision ? Font.ui(grand ? Mesure.tStepL : Mesure.tStep, .bold, relativeTo: .title3) : Font.ui(grand ? Mesure.tVal : Mesure.tStepL, .heavy, relativeTo: .title2)
                 Text(titre)
                     .font(pTitre)
                     .tracking(decision ? 0 : -0.21)
@@ -456,7 +464,7 @@ struct CarteBloc<Contenu: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.cardR))
-        .overlay(RoundedRectangle(cornerRadius: Mesure.cardR).strokeBorder(Color.Contrat.act, lineWidth: 1.5))
+        .overlay(RoundedRectangle(cornerRadius: Mesure.cardR).strokeBorder(complet ? Color.Contrat.doneLine : Color.Contrat.act, lineWidth: 1))
         .shadow(color: Color.Contrat.ombre, radius: 16, y: 12)
     }
 }
@@ -477,6 +485,8 @@ struct Quai: View {
     /// Dans la Conduite : la touche verte « Bloc n » ramène au bloc (A1216), à la place de « Tout voir » et « Conduite ».
     var retour: (() -> Void)? = nil
     @State private var note: Date?
+    /// iPad : l'icône à côté du mot et les touches qui se partagent la largeur (`#sessionDock.sd-h`, audit P2-2).
+    @Environment(\.horizontalSizeClass) private var classe
 
     var body: some View {
         HStack(spacing: 2) {
@@ -568,7 +578,7 @@ struct Quai: View {
         return n.isEmpty ? s : n
     }
 
-    /// Une touche du quai : l'icône au-dessus du mot (12/700), 44 pt de haut au moins (règle 9).
+    /// Une touche du quai : l'icône au-dessus du mot (13,5/800), 50 pt de haut (règle 9) ; à côté sur iPad.
     /// `cxbRow` (A918) : « Reprendre · bloc n, titre » — le bloc quitté, coches gardées (A333). Seulement quand le passage
     /// courant est celui d'une complication qui a un bloc où revenir.
     @ViewBuilder private var reprendreBouton: some View {
@@ -585,19 +595,24 @@ struct Quai: View {
         // A1103, A1259 : aucune touche ne coupe son mot. « Fin », « Tout voir », « Bloc n » et « Horodater » prennent la
         // largeur de leur mot (`fixedSize`), jamais plus ; la complication prend tout le reste et passe au besoin sur
         // deux lignes. Avant, « Horodater » s'étirait comme elle et « Tout voir » devenait « Tout… » (captures iPhone).
-        let t = VStack(spacing: 1) {
-            Image(systemName: symbole).font(.system(size: 15, weight: .semibold)).foregroundStyle(icone ?? encre)
-                .accessibilityHidden(true)
-            Text(mot).font(.ui(Mesure.tCap, .bold, relativeTo: .caption))
-                .foregroundStyle(encre)
-                .lineLimit(large ? 2 : 1).multilineTextAlignment(.center)
+        // P2-2 : le mot à 13,5/800 et l'icône à 17 (`.sd-key .dp-lbl`), une touche de 50 pt ; sur iPad, côte à côte, 48 pt.
+        let h = classe == .regular
+        let icon = Image(systemName: symbole).font(.system(size: 17, weight: .semibold)).foregroundStyle(icone ?? encre)
+            .accessibilityHidden(true)
+        let txt = Text(mot).font(.ui(Mesure.tBody, .heavy, relativeTo: .caption))
+            .foregroundStyle(encre)
+            .lineLimit(large ? 2 : 1).multilineTextAlignment(.center)
+        let t = Group {
+            if h { HStack(spacing: 8) { icon; txt } } else { VStack(spacing: 1) { icon; txt } }
         }
         .padding(.horizontal, large ? 6 : 12)
         return Group {
-            if large {
-                t.frame(minWidth: 44, maxWidth: .infinity, minHeight: 44)
+            if h {
+                t.frame(minWidth: 44, maxWidth: .infinity, minHeight: 48)
+            } else if large {
+                t.frame(minWidth: 44, maxWidth: .infinity, minHeight: 50)
             } else {
-                t.fixedSize().frame(minWidth: 44, minHeight: 44)
+                t.fixedSize().frame(minWidth: 44, minHeight: 50)
             }
         }
         .background(fond, in: .capsule)
@@ -963,16 +978,18 @@ struct EtapeRangee: View {
     var etiquette: Etiquette? = nil
     var liens: [Lien] = []
     let basculer: () -> Void
+    @Environment(\.horizontalSizeClass) private var classe
 
     var body: some View {
+        let grand = classe == .regular   // iPad, Mac : la consigne à 21/700, la case à 40 (P2-3)
         let attente = !cochee && (etiquette?.enAttente ?? false)
         Button(action: basculer) {
             HStack(alignment: .top, spacing: 12) {
-                CaseRonde(cochee: cochee, niveau: item.niveau, attente: attente)
+                CaseRonde(cochee: cochee, niveau: item.niveau, attente: attente, taille: grand ? 40 : 36)
                     .padding(.top, item.niveau != .ordinaire && !attente ? 22 : 0)
                 VStack(alignment: .leading, spacing: 4) {
                     marques(attente)
-                    let pFaire = Font.ui(Mesure.tStep, cochee ? .semibold : .bold, relativeTo: .title3)
+                    let pFaire = Font.ui(grand ? Mesure.tStepL : Mesure.tStep, cochee ? .semibold : .bold, relativeTo: .title3)
                     Text(Markdown.attribue(item.faire))
                         .font(pFaire)
                         .foregroundStyle(cochee || attente ? Color.Contrat.ink2 : Color.Contrat.ink)
@@ -980,9 +997,10 @@ struct EtapeRangee: View {
                         .clinique()
                         .motsEntiers(item.faire, pFaire)
                     if !item.attendu.isEmpty {
-                        Text(item.attendu).font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).foregroundStyle(Color.Contrat.ink2)
+                        let pAtt = Font.ui(grand ? Mesure.tStep : Mesure.tItem, .medium, relativeTo: .callout)
+                        Text(item.attendu).font(pAtt).foregroundStyle(Color.Contrat.ink2)
                             .clinique()
-                            .motsEntiers(item.attendu, .ui(Mesure.tItem, .medium, relativeTo: .callout))
+                            .motsEntiers(item.attendu, pAtt)
                     }
                     ForEach(liens, id: \.self) { l in
                         HStack(spacing: 6) {
