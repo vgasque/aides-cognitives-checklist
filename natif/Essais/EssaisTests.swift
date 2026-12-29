@@ -381,6 +381,39 @@ final class EssaisTests: XCTestCase {
         try constater("« Nouvel arrêt » relance le cycle") { self.app.buttons["Pause"].exists }
     }
 
+    /// Ce qui vit avec la session survit à la Conduite en plein écran, et s'arrête avec la session — chaque fois.
+    func testMetronomeEtSessionALaFermeture() throws {
+        func temoin() -> String { (app.descendants(matching: .any)["temoinSession"].firstMatch.value as? String) ?? "" }
+        try demarrer(Aide.acr)
+        try constater("une session à l'écran") { temoin().hasSuffix("sessions 1") }
+        try ouvrirConduite()
+        try toucher("Démarrer", exact: true)
+        let metro = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Métronome'")).firstMatch
+        guard metro.waitForExistence(timeout: 5) else { throw echec("le métronome manque") }
+        metro.tap()
+        try constater("le métronome bat") { temoin().hasPrefix("métronome en marche") }
+        try fermerConduite()
+        try constater("il bat encore, la Conduite fermée") { temoin().hasPrefix("métronome en marche") && temoin().hasSuffix("sessions 1") }
+        try ouvrirConduite()
+        try fermerConduite()
+        try constater("encore après un aller-retour") { temoin().hasPrefix("métronome en marche") && temoin().hasSuffix("sessions 1") }
+        for tour in 1...2 {
+            try toucher("Plus", exact: true)
+            try entree("Terminer la session")
+            try terminerSiDemande()
+            try constater("tour \(tour) : sur le compte rendu, le métronome est arrêté, plus de session") {
+                temoin().hasPrefix("métronome arrêté") && temoin().hasSuffix("sessions 0")
+            }
+            try toucher("Fermer", exact: true)
+            try constater("tour \(tour) : l'accueil compte zéro session") { temoin().hasSuffix("sessions 0") }
+            if tour == 1 {
+                try toucher("Démarrer", exact: true)
+                autoriser(attente: 1)
+                try constater("une session rouverte repart de zéro") { temoin().hasSuffix("sessions 1") }
+            }
+        }
+    }
+
     func testConduiteGesteEtJournal() throws {
         try demarrer(Aide.acr)
         try ouvrirConduite()
@@ -1610,7 +1643,7 @@ final class EssaisTests: XCTestCase {
 
     private func lancer() throws {
         XCUIDevice.shared.orientation = UIDevice.current.userInterfaceIdiom == .pad ? .landscapeLeft : .portrait
-        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
+        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR", "-temoins"]
         if surveillance == nil { surveillance = surveillerLaDemande() }
         app.launch()
         autoriser(attente: Self.dejaLancee ? 0 : 5)

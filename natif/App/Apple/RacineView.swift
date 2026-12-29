@@ -43,6 +43,7 @@ struct RacineView: View {
         .sheet(isPresented: Binding(get: { aig.rejoindre != nil }, set: { if !$0 { aig.rejoindre = nil } })) {
             RejoindreFeuille(codeInitial: aig.rejoindre ?? "").environment(aig)
         }
+        .modifier(TemoinsEssai())
         // L'invité d'un partage (A2015) : la session suivie prend l'écran, dans sa bibliothèque jetable.
         #if os(iOS)
         .fullScreenCover(isPresented: Binding(get: { partage.invitee != nil }, set: { if !$0 { Task { await partage.quitter() } } })) {

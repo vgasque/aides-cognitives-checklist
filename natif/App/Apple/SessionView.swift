@@ -43,7 +43,9 @@ struct SessionView: View {
     /// le chevron de la capsule.
     private var troisColonnes: Bool { largeurEcran >= 1000 }
 
-    var body: some View {
+    var body: some View { corps.modifier(TemoinsEssai()) }
+
+    @ViewBuilder private var corps: some View {
         if let aide = bibliotheque.aideEnSession(aideId), let s = bibliotheque.session(pour: aide) {
             NavigationStack {
                 HStack(alignment: .top, spacing: 0) {
