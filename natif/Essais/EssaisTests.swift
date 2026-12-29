@@ -1445,9 +1445,9 @@ final class EssaisTests: XCTestCase {
         try lancer(enPlus: ["-essaiPartagee"])
         try aller("Bibliothèque")
         try constater("l'onglet liste les bibliothèques") { self.present("Vos bibliothèques") && self.present("Perso") }
-        try toucher("SMUR")
+        try toucher("SMUR", exact: true)   // la rangée de la bibliothèque, pas une aide qui porte sa puce (iPad)
         try constater("la bibliothèque montre ses catégories") { self.present("Voies aériennes") }
-        try toucher("Voies aériennes")
+        try toucher("Voies aériennes", exact: true)
         try constater("la catégorie montre ses éléments") { self.present("Intubation difficile") }
         try constater("un élément de Perso n'y est pas") { !self.present(Aide.acr) }
         if !grandEcran {   // le parcours : on remonte à la racine par le retour du système
