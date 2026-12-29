@@ -87,8 +87,11 @@ silencieux ? ») : « Oui, pour les minuteurs marqués vitaux ».**
 - **Autorisation** demandée au lancement si une aide porte un minuteur vital, ou quand l'auteur en marque un — jamais
   au démarrage d'une session (règle 11). Refusée : les notifications habituelles restent, et l'écran de session le dit
   (« △ Alarmes refusées… »).
-- **L'interrupteur reste caché** (`AlarmesVitales.marquageVisible = false`) tant que la version web qui garde le champ
-  n'est pas en ligne : une synchro passée par une PWA plus ancienne l'effacerait sans un mot.
+- **L'interrupteur restait caché** (`AlarmesVitales.marquageVisible = false`) tant que la version web qui garde le champ
+  n'était pas en ligne : une synchro passée par une PWA plus ancienne l'aurait effacé sans un mot. **Montré depuis le
+  29/12/2026** : la PWA le garde depuis la v6.66.2 (A1543, en ligne en v6.70.1), et V l'a cherché sur son iPhone pour
+  l'éprouver. Il est dans la feuille du minuteur (compte à rebours seulement), section « Échéance » ; la PWA ne
+  l'affiche pas (A1543), elle le garde.
 
 ## A2004 — Les défauts de la PWA v6.67.1, vérifiés dans l'app native
 Chaque correction de la chasse aux bugs du 28/12/2026 (A1548-A1551) cherchée dans l'app native avant tout autre travail.

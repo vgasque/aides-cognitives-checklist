@@ -264,9 +264,9 @@ struct DetailElement: View {
     var body: some View {
         switch bibliotheque.element(id) {
         case .aide(let a)?:
-            AideView(aide: a).id(a.id).onAppear { bibliotheque.ouvert(a.id) }
+            AideView(aide: a).id(a.id).onAppear { bibliotheque.ouvert(a.id); bibliotheque.aLEcran.insert(a.id) }.onDisappear { bibliotheque.aLEcran.remove(a.id) }
         case .protocole(let p)?:
-            ProtocoleView(protocole: p).id(p.id).onAppear { bibliotheque.ouvert(p.id) }
+            ProtocoleView(protocole: p).id(p.id).onAppear { bibliotheque.ouvert(p.id); bibliotheque.aLEcran.insert(p.id) }.onDisappear { bibliotheque.aLEcran.remove(p.id) }
         case nil:
             ContentUnavailableView("Choisissez une aide ou un protocole", systemImage: "cross.case",
                                    description: Text("Il s'ouvre ici."))

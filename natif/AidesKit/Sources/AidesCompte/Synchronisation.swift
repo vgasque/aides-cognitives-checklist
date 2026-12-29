@@ -156,8 +156,18 @@ public final class Synchronisation {
         let attente = Set(invitations.map(\.id))
         let q = "/rest/v1/memberships?select=role,library_id,libraries(id,name,ai_ok)&user_id=eq." + Self.enc(moi)
         let rows: [JSON]
-        do { rows = try await compte.rest("GET", q).json?.tableau ?? [] }
-        catch { rows = try await compte.rest("GET", q.replacingOccurrences(of: ",ai_ok", with: "")).json?.tableau ?? [] }
+        // Un 200 illisible n'est pas « aucune bibliothèque » : sans tableau, la lecture échoue et la dernière liste reste
+        // (sinon `poserBibliotheques([])` retirait les catégories de toutes les bibliothèques — relecture de 15d597e).
+        let illisible = ErreurServeur(statut: nil, message: "Réponse illisible du serveur")
+        do {
+            guard let t = try await compte.rest("GET", q).json?.tableau else { throw illisible }
+            rows = t
+        } catch let e as ErreurServeur where e.message == illisible.message {
+            throw e
+        } catch {
+            guard let t = try await compte.rest("GET", q.replacingOccurrences(of: ",ai_ok", with: "")).json?.tableau else { throw illisible }
+            rows = t
+        }
         var par: [String: BibliothequePartagee] = [:]
         for r in rows {
             guard let id = r["library_id"].chaine, GardeFous.idSur(id), !GardeFous.cleInterdite(id), !attente.contains(id), r["libraries"].objet != nil else { continue }
@@ -244,20 +254,30 @@ public final class Synchronisation {
             since = next
         }
         if cur != nil {
+            // Le compte au début de la lecture : une liste lue pendant qu'un autre compte se connectait n'est pas la mienne.
+            let moi = compte.session?.utilisateur
             var manquees: [String] = [], apres = "", presents = Set<String>(), complet = false
             for _ in 0..<50 {
-                let rows = try await compte.rest("GET", "/rest/v1/\(table)?select=\(leger)&order=id.asc" + (apres.isEmpty ? "" : "&id=gt." + Self.enc(apres)) + "&limit=1000").json?.tableau ?? []
+                // Un 200 qui n'est pas un tableau (page d'un portail Wi-Fi, d'un proxy) n'est PAS une liste vide : la
+                // lecture s'arrête, incomplète, et rien ne part (relecture de 15d597e).
+                guard let rows = try await compte.rest("GET", "/rest/v1/\(table)?select=\(leger)&order=id.asc" + (apres.isEmpty ? "" : "&id=gt." + Self.enc(apres)) + "&limit=1000").json?.tableau else { break }
                 let L = rows.compactMap(legere)
                 for j in rows { if let id = j["id"].chaine { presents.insert(id) } }
                 let brut = Dictionary(rows.compactMap { j in j["id"].chaine.map { ($0, j) } }, uniquingKeysWith: { a, _ in a })
                 manquees += Synchro.manquees(L, locales: bibliotheque.locales(table)) { r in self.corbeille(r, ligne: brut[r.id] ?? .null) }
                 if rows.count < 1000 { complet = true; break }
-                apres = L.last?.id ?? ""
+                apres = rows.last?["id"].chaine ?? ""   // la dernière ligne BRUTE (comme la PWA) : `L` est filtrée
+                if apres.isEmpty { break }
             }
             try await rapatrier(manquees)
             // `_reconcileTable` (A796) : la liste lue en ENTIER, ce qui n'y est plus part de l'appareil — une bibliothèque
-            // dont l'accès a été retiré ne restait pas (essai de V, 29/12/2026). Une lecture coupée n'efface rien.
-            if complet, compte.connecte { bibliotheque.retirerAbsents(table: table, presents: presents) }
+            // dont l'accès a été retiré ne restait pas (essai de V, 29/12/2026). Une lecture coupée n'efface rien ; ni
+            // une liste d'un autre compte ; ni une liste vide tant que je suis membre d'une bibliothèque (ses
+            // suppressions y laissent des tombes : le vide total n'est pas crédible).
+            if complet, let moi, compte.session?.utilisateur == moi,
+               !(presents.isEmpty && !bibliotheque.envoi.rangs.isEmpty) {
+                bibliotheque.retirerAbsents(table: table, presents: presents)
+            }
         }
         return conflits
     }

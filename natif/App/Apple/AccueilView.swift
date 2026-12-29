@@ -110,7 +110,7 @@ struct AccueilView: View {
             .onChange(of: aig?.creer ?? false, initial: true) { _, v in if v { aig?.creer = false; neuve = .neuve() } }
             .navigationDestination(for: CibleReprise.self) { c in
                 if let p = bibliotheque.protocole(c.id) {
-                    ProtocoleView(protocole: p, parCarte: true).id(p.id).onAppear { bibliotheque.ouvert(p.id) }
+                    ProtocoleView(protocole: p, parCarte: true).id(p.id).onAppear { bibliotheque.ouvert(p.id); bibliotheque.aLEcran.insert(p.id) }.onDisappear { bibliotheque.aLEcran.remove(p.id) }
                 }
             }
             .pleinEcranPDF(item: $pdfRepris)

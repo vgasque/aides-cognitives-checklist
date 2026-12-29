@@ -309,9 +309,9 @@ enum Alarmes {
 /// sont reposées d'après le nouvel état. Autorisation refusée : les notifications habituelles restent, l'app le dit.
 @MainActor
 enum AlarmesVitales {
-    /// Montrer l'interrupteur « Vital » dans l'éditeur : FAUX tant que la PWA en ligne ne garde pas le champ (A1543) —
+    /// Montrer l'interrupteur « Vital » dans l'éditeur : il était caché tant que la PWA en ligne ne gardait pas le champ (A1543) —
     /// une synchro passée par une PWA plus ancienne effacerait le marquage sans un mot.
-    static let marquageVisible = false
+    static let marquageVisible = true   // la PWA garde le champ depuis la v6.66.2 (A1543)
 
     /// Les minuteurs (« session|minuteur ») dont l'échéance est confiée à une alarme du système.
     private(set) static var posees: Set<String> = []

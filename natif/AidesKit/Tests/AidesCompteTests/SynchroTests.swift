@@ -23,20 +23,30 @@ final class FauxServeur: Transport, @unchecked Sendable {
     var stockage: [String: Data] = [:]
     var invitationsEnAttente: [String] = []
     var rejointes: [String] = []
+    /// La liste légère (`order=id.asc`) des aides remplacée par ce corps (un portail Wi-Fi, un proxy).
+    var listeAides: Data?
+    /// Joué après la lecture de la liste légère des aides, avant que la réponse n'arrive (un autre compte se connecte).
+    var apresListe: (@Sendable () async -> Void)?
+    var uid = "u1"
+    var membres: [String] = []
 
     func sous<T>(_ f: () -> T) -> T { verrou.lock(); defer { verrou.unlock() }; return f() }
 
     func envoyer(_ r: Requete, a serveur: Serveur) async throws -> Reponse {
         if sous({ horsLigne }) { throw ErreurServeur(statut: nil, message: "hors ligne") }
         if r.chemin.hasPrefix("/auth/v1/token") { try await Task.sleep(for: .milliseconds(20)) }
-        return sous { traiter(r) }
+        let (estListe, forcee, apres) = sous { (r.chemin.hasPrefix("/rest/v1/cognitive_aids?") && r.chemin.contains("order=id.asc"), listeAides, apresListe) }
+        if estListe, let forcee { return Reponse(statut: 200, corps: forcee) }
+        let rep = sous { traiter(r) }
+        if estListe, let apres { await apres() }
+        return rep
     }
 
     private func rep(_ j: JSON, _ s: Int = 200) -> Reponse { Reponse(statut: s, corps: j.ecrire()) }
 
     private func session(_ jeton: String) -> JSON {
         ["access_token": .string(jeton), "refresh_token": .string("R-" + jeton), "expires_in": 3600,
-         "user": ["id": "u1", "email": "v@exemple.fr"]]
+         "user": ["id": .string(uid), "email": "v@exemple.fr"]]
     }
 
     private func traiter(_ r: Requete) -> Reponse {
@@ -86,7 +96,7 @@ final class FauxServeur: Transport, @unchecked Sendable {
             return stockage[p].map { Reponse(statut: 200, corps: $0) } ?? rep(["message": "not found"], 400)
         }
         let table = String(chemin.dropFirst(9))
-        if table == "memberships" { return rep([]) }
+        if table == "memberships" { return rep(.array(membres.map { ["role": "editor", "library_id": .string($0), "libraries": ["id": .string($0), "name": "Équipe", "ai_ok": true]] })) }
         guard tables[table] != nil else { return rep(["message": "table"], 404) }
         if r.methode == "POST" {
             for l in corps.tableau ?? [] {
@@ -386,6 +396,63 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(b.aide(y.id)?.commun.titre == "Modifiée ici", "une modification pas encore envoyée reste")
         #expect(b.aide(p.id) != nil && s.tables["cognitive_aids"]![p.id] != nil, "le Perso ne bouge pas")
         #expect(b.envoi.tombes[x.id] == nil, "rien ne part vers le serveur")
+    }
+
+    /// Relecture de 15d597e : une liste qui passe pour complète mais ne l'est pas ne retire rien.
+    func avecUneBibliotheque(_ s: FauxServeur) async throws -> (Bibliotheque, Synchronisation, Compte, String) {
+        let b = Bibliotheque(dossier: dossierNeuf())
+        let k = Compte(transport: s, coffre: CoffreMemoire())
+        try await k.verifierCode("v@exemple.fr", "12345678")
+        let sy = Synchronisation(compte: k, bibliotheque: b)
+        var x = Aide.vierge(); x.commun.titre = "Partagée"; x.commun.bibliotheque = "L1"; x.commun.modifieLe = 1_000
+        var o = Synchro.ligne(.aide(x), proprietaire: "u2").objet!
+        o["updated_at"] = .string(Horodatage.iso(s.horloge)); o["library_id"] = "L1"
+        s.tables["cognitive_aids"]![x.id] = .object(o)
+        await sy.passer()
+        #expect(b.aide(x.id) != nil, "reçue")
+        return (b, sy, k, x.id)
+    }
+
+    @Test(arguments: ["<html><body>Portail Wi-Fi</body></html>", "{}"])
+    func uneListeIllisibleNeRetireRien(_ corps: String) async throws {
+        let s = FauxServeur()
+        let (b, sy, _, id) = try await avecUneBibliotheque(s)
+        s.sous { s.listeAides = Data(corps.utf8) }
+        await sy.passer()
+        #expect(b.aide(id) != nil, "une réponse qui n'est pas un tableau n'est pas une liste vide")
+    }
+
+    @Test func uneListeVideAlorsQuOnEstMembreNeRetireRien() async throws {
+        let s = FauxServeur()
+        let (b, sy, _, id) = try await avecUneBibliotheque(s)
+        s.sous { s.membres = ["L1"] }
+        s.sous { s.listeAides = Data("[]".utf8) }
+        await sy.passer()
+        #expect(b.aide(id) != nil, "membre d'une bibliothèque, le vide total n'est pas crédible")
+    }
+
+    @Test func uneListeLuePendantUnChangementDeCompteNeRetireRien() async throws {
+        let s = FauxServeur()
+        let (b, sy, k, id) = try await avecUneBibliotheque(s)
+        s.tables["cognitive_aids"]![id] = nil
+        s.sous {
+            s.apresListe = { s.sous { s.uid = "u9"; s.apresListe = nil }; try? await k.verifierCode("w@exemple.fr", "12345678") }
+        }
+        await sy.passer()
+        #expect(k.session?.utilisateur == "u9", "un autre compte s'est connecté pendant la lecture")
+        #expect(b.aide(id) != nil, "la liste lue n'était plus celle du compte connecté")
+    }
+
+    @Test func lElementALEcranAttendLaSynchroSuivante() async throws {
+        let s = FauxServeur()
+        let (b, sy, _, id) = try await avecUneBibliotheque(s)
+        s.tables["cognitive_aids"]![id] = nil
+        b.aLEcran.insert(id)
+        await sy.passer()
+        #expect(b.aide(id) != nil, "ouverte : elle reste")
+        b.aLEcran.remove(id)
+        await sy.passer()
+        #expect(b.aide(id) == nil, "refermée : elle part")
     }
 
     @Test func lesCategoriesEtLAccesDirectSuivent() async throws {

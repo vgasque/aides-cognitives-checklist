@@ -178,6 +178,18 @@ Les catégories de la bibliothèque quittée partent avec elle quand le profil e
 toucher au document de rangement du Perso. Les fichiers qu'elle seule citait partent au ménage habituel
 (`oublierFichiersSansElement`).
 
-**Essai** : `SynchroDeuxAppareilsTests.uneBibliothequeRetireePartDeLAppareil` (rouge sans le correctif, vérifié).
-**Pas fait** : la PWA garde aussi l'élément qu'on a sous les yeux jusqu'à la synchro suivante ; ici il part au passage
-(aucune vue ne le force à exister : la page se vide). La copie dans Perso quand on perd ses droits reste à faire.
+**Essai** : `SynchroTests.uneBibliothequeRetireePartDeLAppareil` (rouge sans le correctif, vérifié).
+
+**Une liste qui passe pour complète sans l'être ne retire rien** (relecture du 29/12/2026) :
+- un 200 qui n'est pas un tableau (page d'un portail Wi-Fi, d'un proxy d'hôpital, `{}`) arrête la lecture, incomplète ;
+  la lecture du profil échoue de même, au lieu de poser « aucune bibliothèque » et d'en retirer les catégories ;
+- le compte est retenu au début du passage : si un autre s'est connecté pendant la lecture, rien ne part ;
+- une liste vide alors que je suis encore membre d'une bibliothèque (`envoi.rangs`) ne retire rien : ses suppressions
+  y laissent des tombes, le vide total n'est pas crédible ;
+- la page suivante part de la dernière ligne BRUTE (comme la PWA), pas de la dernière gardée ;
+- l'élément à l'écran (`Bibliotheque.aLEcran`, posé par la vue) attend la synchro suivante, comme dans la PWA : une aide
+  ne se vide pas sous les yeux de qui la lit.
+Essais : `uneListeIllisibleNeRetireRien` (HTML, `{}`), `uneListeVideAlorsQuOnEstMembreNeRetireRien`,
+`uneListeLuePendantUnChangementDeCompteNeRetireRien`, `lElementALEcranAttendLaSynchroSuivante` — tous rouges sans leur
+garde (vérifié).
+**Pas fait** : la copie dans Perso quand on perd ses droits.

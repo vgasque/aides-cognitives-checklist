@@ -134,6 +134,10 @@ public final class Bibliotheque {
 
     // MARK: - Usage
 
+    /// Les éléments à l'écran (posés par l'app, jamais enregistrés) : une bibliothèque quittée ne les retire qu'une fois
+    /// refermés (A2026).
+    public var aLEcran: Set<String> = []
+
     /// Une ouverture compte pour le tri de RECHERCHE et la rangée « Récents » (`bumpUsage`).
     public func ouvert(_ id: String) {
         Rangement.ouvrir(id, dans: &usages, maintenant: Self.maintenant)
@@ -1141,8 +1145,10 @@ extension Bibliotheque {
     /// session vive (règle 11). Rien ne part vers le serveur : ni tombe, ni corbeille — l'élément n'est plus à moi.
     @discardableResult
     public func retirerAbsents(table: String, presents: Set<String>) -> Int {
+        // L'élément à l'écran attend la synchro suivante (la PWA aussi) : une aide ne se vide pas sous les yeux de qui la lit.
         func part(_ c: Commun) -> Bool {
             c.bibliotheque != nil && !presents.contains(c.id) && envoi.envoye[c.id] == c.modifieLe && sessions[c.id] == nil
+                && !aLEcran.contains(c.id)
         }
         var n = 0
         if table == "protocols" {
