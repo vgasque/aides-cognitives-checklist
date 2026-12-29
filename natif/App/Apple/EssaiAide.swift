@@ -45,7 +45,7 @@ struct EssaiAide: View {
         .environment(\.essai, true)
         .tint(Color.Contrat.act)
         .task { horloge.lancer(bib) }
-        .onDisappear {
+        .aLaFermeture {   // pas sous la session en plein écran de l'essai : à sa vraie fermeture
             horloge.arreter()
             Son.partage.arreterMetronome()
             bib.effacerEssai()

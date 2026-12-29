@@ -351,6 +351,11 @@ final class AnnotateurPDF {
     }
 
     var brouillonNote: Annotation?
+    /// La feuille de la note se ferme : le brouillon d'une note jamais écrite part avec elle (jamais à l'ouverture).
+    func fermerNote() {
+        if let b = brouillonNote, b.id == noteOuverte { brouillonNote = nil }
+        noteOuverte = nil
+    }
     func note(_ id: String) -> Annotation? { brouillonNote?.id == id ? brouillonNote : etat.a[id] }
     func fil(_ id: String) -> [Annotation] { etat.fil(id) }
     /// Écrire une note (la première fois, elle naît) ou une réponse (A1497 ; « pour moi », on se répond à soi-même, A1509).
@@ -1008,6 +1013,12 @@ extension ListeAnnotations {
 struct FeuilleNote: View {
     let annot: AnnotateurPDF
     let id: String
+    /// Figée à l'ouverture : une note neuve le reste jusqu'à ce que la feuille se ferme.
+    @State private var neuve: Bool
+    init(annot: AnnotateurPDF, id: String) {
+        self.annot = annot; self.id = id
+        _neuve = State(initialValue: annot.brouillonNote?.id == id)
+    }
     @Environment(\.dismiss) private var fermer
     @State private var saisie = ""
     @State private var modif: String?
@@ -1015,7 +1026,6 @@ struct FeuilleNote: View {
 
     var body: some View {
         NavigationStack {
-            let neuve = annot.brouillonNote?.id == id
             List {
                 if !neuve {
                     ForEach(annot.fil(id), id: \.id) { m in
@@ -1055,7 +1065,6 @@ struct FeuilleNote: View {
             #endif
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
         }
-        .onDisappear { if annot.brouillonNote?.id == id { annot.brouillonNote = nil } }
     }
 }
 

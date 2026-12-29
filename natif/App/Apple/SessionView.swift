@@ -21,6 +21,7 @@ struct SessionView: View {
     @Environment(PartageApp.self) private var partage
     @Environment(Aiguillage.self) private var aig: Aiguillage?
     @State private var partager = false
+    @State private var montee = false
     let aideId: String
     /// L'exercice guidé (A467) : lancé depuis l'écran d'entrée.
     var guide = false
@@ -196,12 +197,20 @@ struct SessionView: View {
             .sensoryFeedback(.warning, trigger: horloge.alarmes)
             .task { if !essai { ActiviteEnDirect.demarrer(aideId: aide.id, titre: aide.titre) } }
             .onAppear {
-                garderEcran(true); horloge.montrer(aideId); aig?.enSession += 1
+                // Une fois par ouverture : la Conduite et « Tout voir », en plein écran, font disparaître puis réapparaître
+                // la session sans la fermer.
+                if !montee { montee = true; garderEcran(true); horloge.montrer(aideId); aig?.enSession += 1 }
                 // « Ouvrir les aides en : Tout voir » (`readMode`, Moi › Affichage) : une excursion qui ramène au bloc,
                 // jamais le réglage changé ; seulement à l'ouverture, ni en essai ni pour l'exercice guidé.
                 if !ouvertUneFois { ouvertUneFois = true; if bibliotheque.modeLecture == "static" && !essai && !guide { toutVoir = true } }
             }
-            .onDisappear { garderEcran(false); horloge.cacher(aideId); Son.partage.arreterMetronome(); aig.map { $0.enSession = max(0, $0.enSession - 1) } }
+            // À la vraie fermeture seulement (essai iPhone : sous un plein écran, `onDisappear` coupait le métronome et
+            // rendait la veille de l'écran en ouvrant la Conduite).
+            .aLaFermeture {
+                guard montee else { return }
+                montee = false
+                garderEcran(false); horloge.cacher(aideId); Son.partage.arreterMetronome(); aig.map { $0.enSession = max(0, $0.enSession - 1) }
+            }
             .onChange(of: phase) { _, _ in
                 // Les notifications d'arrière-plan sont posées par l'horloge de l'app, pour toutes les sessions vives.
                 if !essai { ActiviteEnDirect.mettreAJour(s, aide: aide) }

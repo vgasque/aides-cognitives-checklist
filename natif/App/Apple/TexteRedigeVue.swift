@@ -439,8 +439,11 @@ struct VisionneusePDF: View {
                             ListeAnnotations(annot: annot, aller: { allerA = $0.p },
                                              pageDe: { x in charge.pdf.page(at: x.p)?.bounds(for: .mediaBox) })
                         }
-                        .sheet(isPresented: Binding(get: { annot.noteOuverte != nil }, set: { if !$0 { annot.noteOuverte = nil } })) {
-                            if let id = annot.noteOuverte { FeuilleNote(annot: annot, id: id) }
+                        // Par l'élément, et le brouillon vidé à la fermeture réelle (essai iPhone : vidé par `onDisappear`
+                        // dès l'ouverture, la note neuve s'ouvrait en « Répondre… »).
+                        .sheet(item: Binding(get: { annot.noteOuverte.map(IdNote.init) }, set: { if $0 == nil { annot.fermerNote() } }),
+                               onDismiss: { annot.fermerNote() }) { n in
+                            FeuilleNote(annot: annot, id: n.id)
                         }
                         .sheet(isPresented: Binding(get: { annot.aEcrire != nil }, set: { if !$0 { annot.aEcrire = nil } })) {
                             if let e = annot.aEcrire { FeuilleTexteAnnotation(annot: annot, page: e.page, point: e.point, ancienne: e.ancienne) }
@@ -625,6 +628,8 @@ struct VisionneusePDF: View {
     @ObservationIgnored var page: Int?
     @ObservationIgnored var pages = 0
 }
+
+struct IdNote: Identifiable { let id: String }
 
 extension View {
     /// Le document en plein écran sur iPhone et iPad, comme la PWA (essai iPhone : en feuille, le geste qui la ferme

@@ -571,3 +571,38 @@ struct FinDeTransition: View {
     var body: some View { Color.clear.onAppear(perform: action) }
 }
 #endif
+
+/// `onDisappear` à la vraie fermeture seulement. Sur iOS, une vue recouverte par un `fullScreenCover` reçoit
+/// `onDisappear` — ce qui coupait, en ouvrant la Conduite ou un document, ce qui devait vivre jusqu'à la fin (le
+/// métronome, l'écran allumé, une note en cours). Ici : seulement quand un contrôleur ancêtre est réellement fermé ou
+/// retiré de sa pile (`isBeingDismissed`, `isMovingFromParent`). Sur le Mac, `onDisappear`.
+extension View {
+    func aLaFermeture(_ action: @escaping () -> Void) -> some View {
+        #if os(iOS)
+        background { FinDeVie(action: action).frame(width: 0, height: 0) }
+        #else
+        onDisappear(perform: action)
+        #endif
+    }
+}
+
+#if os(iOS)
+struct FinDeVie: UIViewControllerRepresentable {
+    let action: () -> Void
+    func makeUIViewController(context: Context) -> Temoin { Temoin(action: action) }
+    func updateUIViewController(_ vc: Temoin, context: Context) { vc.action = action }
+    final class Temoin: UIViewController {
+        var action: () -> Void
+        init(action: @escaping () -> Void) { self.action = action; super.init(nibName: nil, bundle: nil) }
+        required init?(coder: NSCoder) { fatalError() }
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            var c: UIViewController? = self
+            while let v = c {
+                if v.isBeingDismissed || v.isMovingFromParent { action(); return }
+                c = v.parent
+            }
+        }
+    }
+}
+#endif
