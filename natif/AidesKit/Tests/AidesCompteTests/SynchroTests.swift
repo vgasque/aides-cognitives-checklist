@@ -349,6 +349,30 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         return (b, Synchronisation(compte: k, bibliotheque: b))
     }
 
+    /// A2003 : le marquage « vital » d'un minuteur survit à l'enregistrement, à la réouverture du même dossier, puis à un
+    /// passage de synchro vers un autre appareil (le serveur porte `vital: true`).
+    @Test func leMinuteurVitalEstGardeRelluEtSynchronise() async throws {
+        let s = FauxServeur()
+        let d = dossierNeuf()
+        var a = Aide.vierge(); a.commun.titre = "Essai vital"
+        a.minuteurs = Migration.aide(["timers": [["id": "v1", "type": "interval", "label": "Cycle", "seconds": 120, "vital": true]]]).minuteurs
+        #expect(a.minuteurs.first?.vital == true)
+        let b1 = Bibliotheque(dossier: d); b1.enregistrer(a)
+        #expect(Bibliotheque(dossier: d).aide(a.id)?.minuteurs.first?.vital == true, "relu du même dossier")
+
+        let k = Compte(transport: s, coffre: CoffreMemoire())
+        try await k.verifierCode("v@exemple.fr", "12345678")
+        let s1 = Synchronisation(compte: k, bibliotheque: b1)
+        await s1.passer()
+        #expect(s1.etat == .ok)
+        #expect(s.tables["cognitive_aids"]?[a.id]?["data"]["timers"].tableau?.first?["vital"] == .bool(true))
+
+        let (b2, s2) = try await appareil(s)
+        await s2.passer()
+        #expect(b2.aide(a.id)?.minuteurs.first?.vital == true, "reçu par un autre appareil")
+        #expect(Bibliotheque(dossier: d).aide(a.id)?.minuteurs.first?.vital == true, "toujours vrai après le passage")
+    }
+
     @Test func uneAideVaDUnAppareilALAutre() async throws {
         let s = FauxServeur()
         let (b1, s1) = try await appareil(s)

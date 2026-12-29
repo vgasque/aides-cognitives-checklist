@@ -1468,7 +1468,7 @@ final class EssaisTests: XCTestCase {
         try retour(a: Aide.acr)
         try lancer(garde: true, enPlus: ["-alarmesAcceptees"])   // relancée sur ce qui a été écrit
         try aller("Bibliothèque")
-        try toucher(Aide.acr + " (copie)")
+        try toucher("algorithme (copie)")   // « Arrêt cardiaque (ACR) — algorithme (copie) »
         try toucher("Plus d'actions")
         try entree("Modifier")
         try toucher("Minuteurs et compteurs")
