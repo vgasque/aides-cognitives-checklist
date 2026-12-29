@@ -481,15 +481,15 @@ struct JournalConduite: View {
                 }
                 .carte()
             }
-            .alert("Nommer ce repère", isPresented: Binding(get: { aNommer != nil }, set: { if !$0 { aNommer = nil } })) {
+            .alert("Nommer ce repère", isPresented: Binding(get: { aNommer != nil }, set: { if !$0 { aNommer = nil } }), presenting: aNommer) { e in
                 TextField("Nom", text: $nom)
                 Button("Enregistrer") {
-                    if let e = aNommer { bibliotheque.modifier(aide) { $0.renommer(e.id, nom) } }
+                    bibliotheque.modifier(aide) { $0.renommer(e.id, nom) }
                     aNommer = nil
                 }
                 Button("Annuler", role: .cancel) { aNommer = nil }
-            } message: {
-                if let e = aNommer { Text("Noté à \(Quai.heure(e.t)). Laissez vide pour reprendre le libellé d’origine.") }
+            } message: { e in
+                Text("Noté à \(Quai.heure(e.t)). Laissez vide pour reprendre le libellé d’origine.")
             }
         }
     }

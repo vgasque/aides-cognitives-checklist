@@ -889,13 +889,14 @@ struct BarreAnnotations: View {
         }
         .accessibilityLabel("À qui va l’annotation : " + (x.s == nil ? "pour moi" : "la bibliothèque"))
         .alert(porteeAConfirmer?.pourMoi == true ? "Garder cette note pour vous ?" : "Partager cette note avec la bibliothèque ?",
-                            isPresented: Binding(get: { porteeAConfirmer != nil }, set: { if !$0 { porteeAConfirmer = nil } })) {
-            Button(porteeAConfirmer?.pourMoi == true ? "Garder pour moi" : "Partager", role: .destructive) {
-                if let c = porteeAConfirmer { annot.changerPortee(c.id, pourMoi: c.pourMoi) }
+                            isPresented: Binding(get: { porteeAConfirmer != nil }, set: { if !$0 { porteeAConfirmer = nil } }),
+                            presenting: porteeAConfirmer) { c in
+            Button(c.pourMoi ? "Garder pour moi" : "Partager", role: .destructive) {
+                annot.changerPortee(c.id, pourMoi: c.pourMoi)
             }
             Button("Annuler", role: .cancel) {}
-        } message: {
-            let n = porteeAConfirmer?.n ?? 0
+        } message: { c in
+            let n = c.n
             Text(n > 1 ? "Ses \(n) réponses seront détachées : elles ne s’afficheront plus sur ce document."
                        : "Sa réponse sera détachée : elle ne s’affichera plus sur ce document.")
         }

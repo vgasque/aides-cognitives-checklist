@@ -682,14 +682,14 @@ struct VersionsAide: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
-            .alert("Restaurer cette version ?", isPresented: Binding(get: { aRestaurer != nil }, set: { if !$0 { aRestaurer = nil } })) {
+            .alert("Restaurer cette version ?", isPresented: Binding(get: { aRestaurer != nil }, set: { if !$0 { aRestaurer = nil } }), presenting: aRestaurer) { v in
                 Button("Restaurer") {
                     ed.enregistrer()
-                    if let v = aRestaurer, let a = bibliotheque.restaurer(version: v) { ed.remplacer(a) }
+                    if let a = bibliotheque.restaurer(version: v) { ed.remplacer(a) }
                     fermer()
                 }
                 Button("Annuler", role: .cancel) {}
-            } message: { Text("La version actuelle sera remplacée, et gardée à son tour.") }
+            } message: { _ in Text("La version actuelle sera remplacée, et gardée à son tour.") }
         }
     }
 }
