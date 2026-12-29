@@ -30,13 +30,14 @@ final class EssaisTests: XCTestCase {
 
     // MARK: - Menus et raccourcis (clavier d'iPad, barre des menus du Mac)
 
-    /// Les commandes des menus (`CommandesApp`) au clavier : « Réglages… » (⌘,) mène à Moi, « Rechercher » (⌘F) met le
-    /// champ de l'accueil au clavier ; pendant une session, aucune n'emporte le mode crise (règle 11).
+    /// Les commandes des menus (`CommandesApp`) au clavier : « Moi » (⌘4 ; « Réglages… », ⌘,, sur le Mac seulement)
+    /// mène à Moi, « Rechercher » (⌘F) met le champ de l'accueil au clavier ; pendant une session, aucune n'emporte le
+    /// mode crise (règle 11).
     func testLesRaccourcisDuClavier() throws {
-        _ = ["Réglages…": ",", "Rechercher": "f", "Bibliothèque": "2"]   // les commandes et leurs touches
+        _ = ["Réglages…": ",", "Moi": "4", "Rechercher": "f", "Bibliothèque": "2"]   // les commandes et leurs touches
         try lancer()
-        app.typeKey(",", modifierFlags: .command)   // « Réglages… »
-        try constater("⌘, (« Réglages… ») mène à Moi") { self.present("Rejoindre une session") }
+        app.typeKey("4", modifierFlags: .command)   // « Moi » (⌘, est au système sur l'iPad)
+        try constater("⌘4 (« Moi ») mène à Moi") { self.present("Rejoindre une session") }
         app.typeKey("f", modifierFlags: .command)   // « Rechercher »
         app.typeText("Anaph")
         try constater("⌘F (« Rechercher ») revient à l'accueil, le champ au clavier") { self.present("Recherche") && self.present(Aide.ana) }

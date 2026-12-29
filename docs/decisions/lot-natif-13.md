@@ -8,7 +8,9 @@
    (`App/Apple/Commandes.swift`, `CommandesApp`). Barre des menus du Mac, et liste des raccourcis qu'un clavier d'iPad
    montre quand on maintient ⌘ :
    - Fichier : « Créer une aide ou un protocole… » (⌘N), « Rejoindre une session… » (⌘J) ;
-   - « Réglages… » (⌘,) mène à Moi, où vivent affichage, alarmes et compte — pas de seconde fenêtre de réglages ;
+   - « Réglages… » (⌘,) mène à Moi, où vivent affichage, alarmes et compte — pas de seconde fenêtre de réglages ; sur le
+     Mac seulement : sur l'iPad, ⌘, appartient au système, qui ouvrait parfois l'app Réglages (essai sur iPad Pro), et ⌘4
+     y mène à Moi ; ⌘F met le champ au clavier même quand l'accueil naît de la bascule d'onglet (`chercherPris`) ;
    - Édition : « Rechercher » (⌘F) revient à l'accueil et met son champ au clavier ;
    - Aller : Accueil, Bibliothèque, Suivi, Moi (⌘1 à ⌘4), Sessions (⌘5).
    Une commande ne fait qu'aiguiller, par les mêmes chemins qu'un lien (`RacineView.ordres`) : elle n'écrit rien.
@@ -25,7 +27,7 @@
    « plusieurs fenêtres » ; c'est écarté tant qu'une session ne sait pas appartenir à une seule fenêtre. Réversible :
    rendre le groupe `.newItem`.
 
-**Essai** : `testLesRaccourcisDuClavier` (⌘, mène à Moi ; ⌘F met le champ au clavier ; en session, ⌘2 et ⌘F ne font
+**Essai** : `testLesRaccourcisDuClavier` (⌘4 mène à Moi ; ⌘F met le champ au clavier ; en session, ⌘2 et ⌘F ne font
 rien) ; `testLesRaccourcisNeFermentPasLEditeur` (éditeur ouvert, une étape écrite : ⌘2, ⌘F, ⌘N ne le ferment pas).
 
 ## A2024 — Spotlight, Raccourcis, glisser entre apps : une aide se trouve et s'ouvre par le système, par le chemin d'un lien

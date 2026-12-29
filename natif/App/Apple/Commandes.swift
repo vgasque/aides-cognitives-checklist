@@ -41,11 +41,15 @@ struct CommandesApp: Commands {
                 .disabled(!libre)
         }
         // « Réglages… » (⌘,) mène à Moi, où vivent l'affichage, les alarmes et le compte : pas de seconde fenêtre.
+        // Sur le Mac seulement : sur l'iPad, ⌘, appartient au système, qui ouvre parfois l'app Réglages à la place
+        // (essai sur iPad Pro, rouge une fois sur deux) — ⌘4 y mène à Moi.
+        #if os(macOS)
         CommandGroup(replacing: .appSettings) {
             Button("Réglages…") { ordres?.aller(.moi) }
                 .keyboardShortcut(",", modifiers: .command)
                 .disabled(!libre)
         }
+        #endif
         CommandGroup(after: .textEditing) {
             Button("Rechercher") { ordres?.chercher() }
                 .keyboardShortcut("f", modifiers: .command)
