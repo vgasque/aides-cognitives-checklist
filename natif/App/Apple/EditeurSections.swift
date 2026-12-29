@@ -108,13 +108,15 @@ struct LigneListe: View {
             TextField(invite, text: texte, selection: $selection, axis: .vertical)
                 .focused(focus, equals: id)
                 .accessibilityLabel(invite)
-                .onChange(of: focus.wrappedValue) { old, new in
+                .onChange(of: focus.wrappedValue, initial: true) { old, new in
                     if old == id, new != id { coupe?.cancel(); ed.couperEnAttente(id) }
                     if new == id, let p = ed.prendreCurseur(id) {
-                        selection = curseurA(p, dans: ed.texteDe(id))
+                        let t0 = ed.texteDe(id)
+                        selection = curseurA(p, dans: t0)
                         Task { @MainActor in
                             try? await Task.sleep(for: .milliseconds(60))
-                            selection = curseurA(p, dans: ed.texteDe(id))
+                            guard ed.texteDe(id) == t0 else { return }   // une lettre tapée entre-temps reste devant
+                            selection = curseurA(p, dans: t0)
                         }
                     }
                 }

@@ -248,9 +248,9 @@ struct LigneEtape: View {
                     // Rempli, le champ ne dit plus son invite : VoiceOver lirait le texte sans dire ce qu'il est.
                     .accessibilityLabel("Étape \(rang + 1)")
                     // Quitter le champ coupe ce qui attend, sans voler le focus au champ choisi.
-                    .onChange(of: focus.wrappedValue) { old, new in
+                    .onChange(of: focus.wrappedValue, initial: true) { old, new in
                         if old == item.id, new != item.id { coupe?.cancel(); ed.couperEnAttente(item.id) }
-                        // Ligne neuve d'une coupe : le curseur là où il était, pas après la première lettre.
+                        // Ligne neuve (`initial` : la rangée peut naître avec le focus déjà posé) d'une coupe : le curseur là où il était, pas après la première lettre.
                         if new == item.id, let p = ed.prendreCurseur(item.id) { poserCurseur(p) }
                     }
                     .font(.ui(Mesure.tItem, item.niveau == .ordinaire ? .medium : .bold))
@@ -309,10 +309,13 @@ struct LigneEtape: View {
 
     /// Poser le curseur maintenant, puis une fois encore après le système (qui place le sien au focus).
     private func poserCurseur(_ p: Int) {
-        selection = curseurA(p, dans: ed.texteDe(item.id))
+        let t0 = ed.texteDe(item.id)
+        selection = curseurA(p, dans: t0)
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(60))
-            selection = curseurA(p, dans: ed.texteDe(item.id))
+            // Seulement si rien n'a été tapé entre-temps : sinon la lettre passerait derrière le curseur.
+            guard ed.texteDe(item.id) == t0 else { return }
+            selection = curseurA(p, dans: t0)
         }
     }
 
