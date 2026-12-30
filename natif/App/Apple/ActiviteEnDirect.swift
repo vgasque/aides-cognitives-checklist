@@ -47,6 +47,17 @@ enum ActiviteEnDirect {
         #endif
     }
 
+    /// App relancée en arrière-plan par un geste (écran verrouillé, poignet) : l'activité affichée d'une session encore
+    /// vive est reprise, sinon le compte monterait dans la session sans se voir ici.
+    static func reprendre(_ b: Bibliotheque) {
+        #if canImport(ActivityKit) && os(iOS)
+        guard courante == nil else { return }
+        courante = Activity<ActiviteSession>.activities
+            .first { a in (a.activityState == .active || a.activityState == .stale) && b.sessions[a.attributes.aideId]?.id == a.attributes.sessionId }
+            .map { Tenue(id: $0.id, aide: $0.attributes.aideId, session: $0.attributes.sessionId) }
+        #endif
+    }
+
     static func mettreAJour(_ s: Session, aide: Aide) {
         #if canImport(ActivityKit) && os(iOS)
         guard let c = courante, c.session == s.id else { return }
@@ -122,10 +133,12 @@ enum ActiviteEnDirect {
     }
 
     /// Le « ＋ » de l'écran verrouillé : rejoué comme un geste du poignet, sur cette session et ce compte-là seulement.
+    /// Le compte affiché se relit toujours dans la session : un geste qu'elle n'a pas reçu ne le fait pas monter.
     static func brancherGestes() {
         GesteActivite.compter = { aide, session, geste, avant in
             guard !bloque, let b = Raccourcis.partage.bibliotheque else { return }
             b.rejouer(GesteDate(session: session, aide: aide, geste: .compter(compteur: geste, avant: avant), t: .now))
+            reprendre(b)
             suivre(b)
             PontMontre.partage.publier()
         }

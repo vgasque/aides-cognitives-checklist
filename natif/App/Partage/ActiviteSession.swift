@@ -44,6 +44,6 @@ struct CompterGeste: LiveActivityIntent {
 
 /// Ce que l'app branche au lancement ; nil dans l'extension.
 @MainActor enum GesteActivite {
-    static var compter: ((_ aide: String, _ session: String, _ geste: String, _ avant: Int) -> Void)?
+    static var compter: (@MainActor (_ aide: String, _ session: String, _ geste: String, _ avant: Int) -> Void)?
 }
 #endif

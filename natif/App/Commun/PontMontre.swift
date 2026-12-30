@@ -74,7 +74,7 @@ final class PontMontre: NSObject {
         bibliotheque?.rejouer(g)
         publier()
         // iPhone verrouillé, aucune vue ne redessine : l'activité en direct suit d'ici (A2060).
-        if let bibliotheque { ActiviteEnDirect.suivre(bibliotheque) }
+        if let bibliotheque { ActiviteEnDirect.reprendre(bibliotheque); ActiviteEnDirect.suivre(bibliotheque) }
     }
     fileprivate func etatChange() { dernier = nil; publier() }
     #endif
