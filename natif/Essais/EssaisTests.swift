@@ -1747,7 +1747,7 @@ final class EssaisTests: XCTestCase {
     /// sonnerie en silencieux ne se prouvent que sur un vrai iPhone.
     func testVitalAlarmesAcceptees() throws {
         try marquerVital(lancement: ["-alarmesAcceptees"])
-        try constater("acceptée, aucun avertissement") { !self.app.staticTexts["alarmes-refusees"].exists }
+        try constater("acceptée, aucun avertissement") { !self.present("Alarmes refusées par iOS") }
         try toucher("Terminé", exact: true)
     }
 
@@ -1755,7 +1755,8 @@ final class EssaisTests: XCTestCase {
     /// l'interrupteur ne laisse pas croire que le minuteur sonnera en silencieux.
     func testVitalAlarmesRefusees() throws {
         try marquerVital(lancement: ["-alarmesRefusees"])
-        try constater("le refus est dit sous l'interrupteur") { self.app.staticTexts["alarmes-refusees"].exists }
+        // Visible sans défiler : né hors de l'écran, personne ne le lisait.
+        try constater("le refus est dit sur l'interrupteur, à l'écran") { self.visible("Alarmes refusées par iOS") != nil }
         try toucher("Terminé", exact: true)
     }
 
@@ -2162,6 +2163,9 @@ final class EssaisTests: XCTestCase {
         if e.isHittable { e.tap() } else { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
     }
 
+    /// Les rangées du sommaire de l'éditeur d'aide (`ZoneEditeur`, puis ses commandes).
+    private static let duSommaire = ["Identité", "Quand l’utiliser", "À ne pas oublier", "À tout moment", "Minuteurs et compteurs", "Repères", "Images et références",
+                                     "Ajouter un bloc", "Essayer", "Relecture", "Versions précédentes", "Dupliquer", "Mettre à la corbeille"]
     private static let natures: [XCUIElement.ElementType] = [.button, .switch, .menuItem, .cell, .staticText, .other]
 
     /// La commande, visible et touchable ; on fait défiler la page pour l'atteindre, dans les deux sens. Sinon : échec.
@@ -2188,6 +2192,8 @@ final class EssaisTests: XCTestCase {
         // Lecture rapide : avant de faire défiler, la voie d'avant tranche (une absence sur la photographie n'est pas crue seule).
         if rapide, let e = visible(mot, exact: exact, quai: quai, dansLaPage: dansLaPage, voieLente: true) { return e }
         var x = colonne ? 0.9 : 0.6
+        // iPad, éditeur d'aide : le sommaire est la colonne de gauche. Glisser à droite ne l'aurait jamais fait défiler.
+        if grandEcran, app.frame.width >= 980, editeurOuvert, Self.duSommaire.contains(where: { mot.hasPrefix($0) }) { x = 200 / app.frame.width }
         // iPad : une feuille (« Terminé » dans sa barre) n'occupe que le milieu de la fenêtre ; glisser hors d'elle la
         // fermait (testMarquerUnMinuteurVital). On glisse au milieu de sa barre, sous elle.
         var dansFeuille: (haut: Double, bas: Double)? = nil
