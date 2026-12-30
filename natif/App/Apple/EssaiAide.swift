@@ -31,7 +31,7 @@ struct EssaiAide: View {
                     // craindre, rien n'est enregistré).
                     HStack(spacing: 6) {
                         Image(systemName: "play.circle").accessibilityHidden(true)
-                        Text("Essai · rien n’est enregistré")
+                        Text("Essai\u{00A0}· rien n’est enregistré")
                     }
                     .font(.ui(Mesure.tMeta, .semibold, relativeTo: .footnote))
                     .foregroundStyle(Color.Contrat.ink2)

@@ -157,7 +157,7 @@ struct SuiviView: View {
                     .foregroundStyle(Color.Contrat.warn).frame(width: 44, height: 44).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text((c.titre.isEmpty ? "Sans titre" : c.titre) + " ›").font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
-                    Text("À revalider · \(aide ? "Aide" : "Protocole") · \(aide ? "validée" : "validé") \(AideView.moisAnnee(c.valideLe))")
+                    Text("À revalider\u{00A0}· \(aide ? "Aide" : "Protocole")\u{00A0}· \(aide ? "validée" : "validé") \(AideView.moisAnnee(c.valideLe))")
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                 }
                 Spacer(minLength: 0)

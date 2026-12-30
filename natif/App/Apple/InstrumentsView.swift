@@ -219,7 +219,7 @@ struct TuileMinuteur: View {
                 // restent dans la Conduite.
                 etiquetteSeg(nom, Color.Contrat.ink, max: classe == .regular ? 150 : 96)
             } else if etat.enMarche {
-                Text((etat.cycles > 0 ? "\(etat.cycles + 1) · " : "") + nom + (minuteur.nature == .cycle ? " dans" : ""))
+                Text((etat.cycles > 0 ? "\(etat.cycles + 1)\u{00A0}· " : "") + nom + (minuteur.nature == .cycle ? " dans" : ""))
                     .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink)
                     .lineLimit(2).multilineTextAlignment(.leading).modifier(BorneLargeur(max: 140))
             } else {

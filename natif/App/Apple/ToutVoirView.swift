@@ -151,7 +151,7 @@ struct ListeAide: View {
                 eclaire = vers
             } label: {
                 let n = plan.numero(vers).map(String.init) ?? "⚡\u{FE0E}"
-                Label("\(r ? "Reprendre à" : "Aller à") \(n) · \(aide.bloc(vers)?.titre ?? "")",
+                Label("\(r ? "Reprendre à" : "Aller à") \(n)\u{00A0}· \(aide.bloc(vers)?.titre ?? "")",
                       systemImage: r ? "arrow.counterclockwise" : "arrow.right")
                     .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline))
             }
@@ -221,7 +221,7 @@ struct ListeAide: View {
                                     .foregroundStyle(Color.Contrat.ink2).padding(.top, 2)
                             }
                             if let rv = it.revue {
-                                Text("Revue · " + (aide.bloc(rv)?.titre ?? "à tout moment"))
+                                Text("Revue\u{00A0}· " + (aide.bloc(rv)?.titre ?? "à tout moment"))
                                     .font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).foregroundStyle(Color.Contrat.ink2)
                             } else {
                                 VStack(alignment: .leading, spacing: 2) {
@@ -453,7 +453,7 @@ struct DocumentAide: View {
 
     private func suite(_ cible: String?) -> String {
         guard let c = cible, let b = aide.bloc(c) else { return "■ fin" }
-        return "→ " + (plan.numero(c).map { "bloc \($0) · " } ?? "") + b.titre
+        return "→ " + (plan.numero(c).map { "bloc \($0)\u{00A0}· " } ?? "") + b.titre
     }
 }
 
@@ -490,20 +490,28 @@ struct SchemaAide: View {
                     .onChanged { pince = $0.magnification }
                     .onEnded { v in zoom = min(4, max(0.25, (zoom ?? ajuste) * v.magnification)); pince = 1 }
             )
-            .safeAreaInset(edge: .bottom) {
-                HStack(spacing: 4) {
-                    Button("Réduire", systemImage: "minus") { zoom = max(0.25, (zoom ?? ajuste) / 1.25) }
-                    Text("\(Int((z * 100).rounded())) %").monospacedDigit().frame(minWidth: 56)
-                    Button("Agrandir", systemImage: "plus") { zoom = min(4, (zoom ?? ajuste) * 1.25) }
-                    Button("Largeur", systemImage: "arrow.left.and.right") { zoom = nil }
-                }
-                .labelStyle(.iconOnly)
-                .buttonStyle(.pwaContour)
-                .padding(8)
-                .background { Capsule().fill(Color.Contrat.work).shadow(color: Color.Contrat.ombre, radius: 8, y: 6) }
-                .overlay(Capsule().strokeBorder(Color.Contrat.workLine, lineWidth: 1))
-            }
+            // Couché, la barre de zoom passe en colonne à droite : en bas, elle couvrait les réponses à l'ouverture
+            // (essai iPhone, peu de hauteur).
+            .safeAreaInset(edge: .bottom) { if !couche(geo.size) { barreZoom(z, ajuste, colonne: false) } }
+            .safeAreaInset(edge: .trailing) { if couche(geo.size) { barreZoom(z, ajuste, colonne: true).padding(.trailing, 4) } }
         }
+    }
+
+    private func couche(_ t: CGSize) -> Bool { t.width > t.height && t.height < 500 }
+
+    private func barreZoom(_ z: CGFloat, _ ajuste: CGFloat, colonne: Bool) -> some View {
+        let pile = colonne ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 4))
+        return pile {
+            Button("Réduire", systemImage: "minus") { zoom = max(0.25, (zoom ?? ajuste) / 1.25) }
+            Text("\(Int((z * 100).rounded())) %").monospacedDigit().frame(minWidth: 56)
+            Button("Agrandir", systemImage: "plus") { zoom = min(4, (zoom ?? ajuste) * 1.25) }
+            Button("Largeur", systemImage: "arrow.left.and.right") { zoom = nil }
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.pwaContour)
+        .padding(8)
+        .background { RoundedRectangle(cornerRadius: 26).fill(Color.Contrat.work).shadow(color: Color.Contrat.ombre, radius: 8, y: 6) }
+        .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(Color.Contrat.workLine, lineWidth: 1))
     }
 
     private func dessin(_ s: Schema, _ c: [String: Schema.Contenu]) -> some View {
@@ -734,7 +742,7 @@ struct FilView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 4) {
                         ForEach(Array(fil.unites.enumerated()), id: \.offset) { k, u in
-                            if !estReprise(u) {
+                            if !estReprise(u) && !estChoixFixe(u) {
                                 if k > 0 { Rectangle().fill(Color.Contrat.lineStrong).frame(width: 8, height: 2) }
                                 if case .ici = u {
                                     unite(u).id(k)
@@ -772,6 +780,15 @@ struct FilView: View {
             }
             // « Reprendre » hors du défilement, toujours entier : au bout du fil il était coupé net (« Repre ») contre
             // « 5/12 étapes » (capture iPhone, complication de l'Anaphylaxie).
+            // Les réponses d'une décision, HORS du défilement et serrées : dans le fil, la 3ᵉ restait rognée ou sous le
+            // fondu, sans rien qui dise qu'elle existait (essai iPhone, debout et couché). Toujours entières, au bout.
+            ForEach(Array(fil.unites.enumerated()).filter { estChoixFixe($0.element) }, id: \.offset) { _, u in
+                HStack(spacing: 4) {
+                    Rectangle().fill(Color.Contrat.lineStrong).frame(width: 6, height: 2)
+                    unite(u)
+                }
+                .fixedSize()
+            }
             ForEach(Array(fil.unites.enumerated()).filter { estReprise($0.element) }, id: \.offset) { _, u in
                 unite(u).fixedSize()
             }
@@ -805,6 +822,8 @@ struct FilView: View {
     }
 
     private func estReprise(_ u: Fil.Unite) -> Bool { if case .reprise = u { return true } else { return false } }
+    /// Deux ou trois réponses : posées au bout, hors du défilement (au-delà, « n suites › » tient déjà dans le fil).
+    private func estChoixFixe(_ u: Fil.Unite) -> Bool { if case .choix(let o) = u { return o.count >= 2 && o.count <= 3 } else { return false } }
 
 
     @ViewBuilder
@@ -840,10 +859,10 @@ struct FilView: View {
             if opts.count > 3 {
                 Button("\(opts.count) suites ›", action: toutVoir).font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).buttonStyle(.pwaContour).controlSize(.small)
             } else {
-                HStack(spacing: 4) {
+                HStack(spacing: opts.count > 2 ? 2 : 4) {
                     ForEach(Array(opts.enumerated()), id: \.offset) { k, o in
                         if k > 0 { Text("ou").font(.ui(Mesure.tCap, .medium, relativeTo: .caption2)).foregroundStyle(Color.Contrat.ink2) }
-                        pastille(o, etat: .suite, badge: nil) { apercu(Apercu(bloc: o.bloc, index: nil)) }
+                        pastille(o, etat: .suite, badge: nil, serre: opts.count > 2) { apercu(Apercu(bloc: o.bloc, index: nil)) }
                             .accessibilityLabel("Suite possible : \(nom(o))\(o.deja ? ", déjà parcouru" : "") — voir l’aperçu")
                     }
                 }
@@ -857,7 +876,7 @@ struct FilView: View {
 
     /// Une pastille du fil (`.fil-p`) : ICI pleine de bleu (32 pt, rayon 10), une suite en pointillé (36 pt), un bloc
     /// fait en creux gris avec sa coche ; une décision est ronde, une complication porte l'éclair.
-    private func pastille(_ p: Fil.Pas, etat: Etat, badge: String?, action: @escaping () -> Void) -> some View {
+    private func pastille(_ p: Fil.Pas, etat: Etat, badge: String?, serre: Bool = false, action: @escaping () -> Void) -> some View {
         let regardee = regarde?.bloc == p.bloc && regarde?.index == p.index
         let rayon: CGFloat = p.decision ? Mesure.r1 : (etat == .ici ? Mesure.r2 : Mesure.r1)
         return Button(action: action) {
@@ -868,8 +887,8 @@ struct FilView: View {
                 else { Image(systemName: "bolt.fill").font(.system(size: 13, weight: .bold)).foregroundStyle(etat == .ici ? Color.Contrat.onPrimary : Color.Contrat.boltEdge) }
             }
             .foregroundStyle(etat == .ici ? Color.Contrat.onPrimary : (etat == .suite || etat == .aFaire ? Color.Contrat.ink2 : Color.Contrat.ink))
-            .frame(minWidth: etat == .ici ? 32 : 36, minHeight: etat == .ici ? 32 : 36)
-            .padding(.horizontal, 2)
+            .frame(minWidth: etat == .ici ? 32 : (serre ? 30 : 36), minHeight: etat == .ici ? 32 : (serre ? 30 : 36))
+            .padding(.horizontal, serre ? 1 : 2)
             .background {
                 // Une décision est un LOSANGE de 26 pt (`.fil-p.dec`, P3-10), comme sur la Page et le Schéma.
                 if p.decision {
@@ -971,7 +990,7 @@ struct ApercuView: View {
     }
 
     private func pourquoi(_ s: Session?, _ aide: Aide, _ n: Int?) -> String {
-        var t = n.map { "Bloc \($0) · " } ?? ""
+        var t = n.map { "Bloc \($0)\u{00A0}· " } ?? ""
         guard let s else { return t + "pas encore atteint" }
         if let i = apercu.index, s.chemin.indices.contains(i) {
             let id = s.chemin[i].bloc
@@ -1016,7 +1035,7 @@ struct ApercuView: View {
 
     private func cible(_ c: String?, _ aide: Aide, _ plan: Plan) -> String {
         guard let c, let b = aide.bloc(c) else { return "■ fin" }
-        return "→ " + (plan.numero(c).map { "bloc \($0) · " } ?? "") + b.titre
+        return "→ " + (plan.numero(c).map { "bloc \($0)\u{00A0}· " } ?? "") + b.titre
     }
 
     private func etapes(_ b: Bloc, _ aide: Aide, _ s: Session?) -> some View {
@@ -1049,7 +1068,7 @@ struct CarteGuide: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Label("Exercice guidé · \(guide.rang)/\(guide.etapes.count) · \(etape.nom)", systemImage: "graduationcap.fill")
+                Label("Exercice guidé\u{00A0}· \(guide.rang)/\(guide.etapes.count)\u{00A0}· \(etape.nom)", systemImage: "graduationcap.fill")
                     .font(.ui(Mesure.tMeta, .bold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                 Spacer()
                 Button(action: quitter) {

@@ -385,7 +385,7 @@ final class AnnotateurPDF {
         if x.t == "note" { c += etat.fil(x.id).dropFirst().map { .init(id: $0.id, b: $0, x: nil) } }
         if selection == id { selection = nil }
         faire(c)
-        annonce = "Annotation supprimée · ↶ pour la rendre"
+        annonce = "Annotation supprimée\u{00A0}· ↶ pour la rendre"
     }
     /// Dupliquer (A1509, ⌘D) : décalée de 12 points, dans la page.
     func dupliquer(_ id: String, page boite: CGRect?) {
@@ -992,7 +992,7 @@ struct ListeAnnotations: View {
                         fermer()
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Page \(r.p + 1) · " + (Annotation.mot[r.x.t] ?? "annotation") + (r.n > 0 ? "\u{00A0}· \(r.n) réponse\(r.n > 1 ? "s" : "")" : ""))
+                            Text("Page \(r.p + 1)\u{00A0}· " + (Annotation.mot[r.x.t] ?? "annotation") + (r.n > 0 ? "\u{00A0}· \(r.n) réponse\(r.n > 1 ? "s" : "")" : ""))
                                 .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                             if let t = r.x.qt ?? r.x.tx { Text(t).lineLimit(3) }
                         }

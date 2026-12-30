@@ -101,10 +101,10 @@ struct EtatPartage: View {
         if r.perime { return ("Connexion perdue", Color.Contrat.warn) }
         if r.mode == .invite {
             if r.mainOfferte { return ("Main offerte", Color.Contrat.act) }
-            return (r.role == "lead" ? "En direct · vous conduisez" : "En direct", Color.Contrat.ok)
+            return (r.role == "lead" ? "En direct\u{00A0}· vous conduisez" : "En direct", Color.Contrat.ok)
         }
         let n = r.participants.filter { !$0.hote && !$0.retire && !$0.detache }.count
-        return (n > 0 ? "Partagé · \(n)" : "Partagé", Color.Contrat.ok)
+        return (n > 0 ? "Partagé\u{00A0}· \(n)" : "Partagé", Color.Contrat.ok)
     }
 }
 
@@ -182,7 +182,7 @@ struct PartageFeuille: View {
                         .accessibilityLabel("Code : " + code.map(String.init).joined(separator: " "))
                     TimelineView(.periodic(from: .now, by: 1)) { t in
                         let reste = Int(ceil((r.codeJusqua - t.date.timeIntervalSince1970 * 1000) / 1000))
-                        Text(reste > 0 ? "encore \(reste) s · un code ne sert qu’à une personne"
+                        Text(reste > 0 ? "encore \(reste) s\u{00A0}· un code ne sert qu’à une personne"
                              : "code expiré — « Inviter quelqu’un d’autre » en donne un nouveau")
                             .font(.ui(Mesure.tMeta, .semibold))
                             .foregroundStyle(reste > 0 && reste <= 30 ? Color.Contrat.warn : Color.Contrat.ink2)
@@ -207,7 +207,7 @@ struct PartageFeuille: View {
 
     @ViewBuilder private var sectionParticipants: some View {
         let ps = partage.relais.participants.filter { !$0.hote }
-        Section("Participants · \(ps.filter { !$0.retire && !$0.detache }.count)") {
+        Section("Participants\u{00A0}· \(ps.filter { !$0.retire && !$0.detache }.count)") {
             if ps.isEmpty { Text("Personne pour l’instant.").foregroundStyle(Color.Contrat.ink2) }
             ForEach(ps) { p in
                 // U22 : « Donner la main » et « Couper » visibles sous le nom, comme la PWA — un balayage complet

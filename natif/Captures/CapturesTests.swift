@@ -125,12 +125,29 @@ final class CapturesTests: XCTestCase {
             toucher("Fermer", exact: true)
         }
 
+        // Couché, une page ne tient pas dans l'écran : son bas a sa propre image.
+        func etBas(_ nom: String) {
+            guard app.frame.width > app.frame.height else { return }
+            for _ in 0..<4 { defiler() }
+            image(nom + "-bas")
+        }
+        // Le clavier fermé avant l'image : il couvrait la moitié de l'éditeur. Un toucher sur le titre de la barre, inerte.
+        func sansClavier() {
+            guard app.keyboards.firstMatch.exists else { return }
+            let barre = app.navigationBars.firstMatch
+            if barre.exists { barre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+            Thread.sleep(forTimeInterval: 0.8)
+        }
+
         autoriser()   // demandée par le système au premier lancement
         image("accueil")
+        etBas("accueil")
         toucher("Bibliothèque", exact: true)
         image("bibliotheque")
+        etBas("bibliotheque")
         toucher("Moi", exact: true)
         image("moi")
+        etBas("moi")
         toucher("Suivi", exact: true)
         image("suivi")
         toucher("Accueil", exact: true)
@@ -176,11 +193,14 @@ final class CapturesTests: XCTestCase {
         toucher("Aide cognitive")
         image("editeur-neuve")
         ecrire("Nom de l’aide", "Essai de l’éditeur")
+        sansClavier()
         image("editeur-sommaire")
         toucher("Parcours")
+        sansClavier()
         image("editeur-parcours")
         toucher("Prise en charge")
         ecrire("Étape", "Appeler le renfort\nPoser une voie veineuse")
+        sansClavier()
         image("editeur-bloc")
         toucher("Réglages de l’étape", exact: true)
         image("editeur-etape")

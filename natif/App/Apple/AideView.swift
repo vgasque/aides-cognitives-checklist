@@ -96,8 +96,13 @@ struct AideView: View {
                     Text(aide.titre).font(.ui(Mesure.tVal, .heavy, relativeTo: .largeTitle)).tracking(-0.48)
                         .foregroundStyle(Color.Contrat.ink)
                     // La ligne d'information à 15/500 (`.read-meta`, P2-5), le code en chiffres de la PWA.
+                    // Bornées comme des étiquettes : en très grand texte, « Urgences · adulte » passait plus gros que le nom.
                     ligneInfo.font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink2)
-                    if !ligne2.isEmpty { Text(ligne2).font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink2) }
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    if !ligne2.isEmpty {
+                        Text(ligne2).font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink2)
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    }
                 }
                 .padding(.horizontal, 8).padding(.bottom, 4)
 
@@ -112,7 +117,7 @@ struct AideView: View {
                             IconeCarte(symbole: "clock.arrow.circlepath")
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(derniere.exercice ? "Dernier exercice" : "Dernière session").font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
-                                Text("\(derniere.debut.formatted(date: .abbreviated, time: .shortened)) · \(f.faites) étape\(f.faites > 1 ? "s" : "") cochée\(f.faites > 1 ? "s" : "") sur \(f.total)")
+                                Text("\(derniere.debut.formatted(date: .abbreviated, time: .shortened))\u{00A0}· \(f.faites) étape\(f.faites > 1 ? "s" : "") cochée\(f.faites > 1 ? "s" : "") sur \(f.total)")
                                     .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                             }
                             Spacer()
@@ -150,6 +155,9 @@ struct AideView: View {
                             }
                         }
                     }
+                    // Le titre et les critères au même cran (très grand texte) : les critères, réglés sur leur mot le plus
+                    // long, devenaient plus petits que « Quand l'utiliser » (essai iPhone).
+                    .environment(\.motsEntiersReference, (criteres.map(\.faire) + ["Quand l’utiliser"]).joined(separator: " "))
                 }
                 let memoire = aide.items.filter(\.memoire)
                 if !memoire.isEmpty {
@@ -175,7 +183,7 @@ struct AideView: View {
                             .padding(.vertical, 10)
                         }
                         Button { toutVoir = true } label: {
-                            Label("Tout voir : Liste · Page · Schéma", systemImage: "doc.text")
+                            Label("Tout voir : Liste\u{00A0}· Page\u{00A0}· Schéma", systemImage: "doc.text")
                                 .font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.act)
                                 .frame(minHeight: 44)
                         }

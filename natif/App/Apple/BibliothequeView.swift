@@ -231,7 +231,7 @@ extension EnvironmentValues {
 /// `libWho` : « vous seul » pour Perso ; pour une bibliothèque partagée, le rôle qu'on y a.
 func sousLigne(_ g: GroupeBibliotheque) -> String {
     guard let r = g.role else { return "vous seul" }
-    return "partagée · " + r.mot.lowercased()
+    return "partagée\u{00A0}· " + r.mot.lowercased()
 }
 
 /// La feuille « Gérer les catégories » d'un espace ("*" = toutes, "" = Perso).
@@ -315,7 +315,7 @@ struct RacineBibliotheques: View {
                         Spacer(minLength: 8)
                         BoutonCreer { neuve = .neuve() }
                     }
-                    Text("\(groupes.count) bibliothèques · \(total) élément\(total > 1 ? "s" : "")")
+                    Text("\(groupes.count) bibliothèques\u{00A0}· \(total) élément\(total > 1 ? "s" : "")")
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                 }
                 Button { allerLieu(LieuBib.tout(collection: nil)) } label: { RangeeBib(titre: "Tout", icone: "list.bullet", n: total) }
@@ -373,7 +373,7 @@ struct PageBibliotheque: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Bibliothèque · " + sousLigne(groupe)).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                    Text("Bibliothèque\u{00A0}· " + sousLigne(groupe)).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
                     HStack(alignment: .center) {
                         Text(groupe.nom).font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
                             .foregroundStyle(Color.Contrat.ink).accessibilityAddTraits(.isHeader)
@@ -869,7 +869,7 @@ struct CategoriesView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Color.Contrat.amb)
-            .navigationTitle(espace.map { "Catégories · " + bibliotheque.nomBibliotheque($0.isEmpty ? nil : $0) } ?? "Catégories")
+            .navigationTitle(espace.map { "Catégories\u{00A0}· " + bibliotheque.nomBibliotheque($0.isEmpty ? nil : $0) } ?? "Catégories")
             // U18 : une catégorie tapée sans « Ajouter » n'est pas perdue.
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") {
                 if !lecture && !nouvelle.trimmingCharacters(in: .whitespaces).isEmpty { ajouter() }

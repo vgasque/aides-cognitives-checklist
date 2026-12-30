@@ -42,7 +42,7 @@ struct MoiView: View {
                         .buttonStyle(.plain)
                         FiletRangee(retrait: Mesure.cardPad)
                         NavigationLink { AffichageView() } label: {
-                            RangeeListe(titre: "Affichage et alarmes", valeur: "\(motTheme) · \(bibliotheque.zoom) %")
+                            RangeeListe(titre: "Affichage et alarmes", valeur: "\(motTheme)\u{00A0}· \(bibliotheque.zoom) %")
                         }
                         .buttonStyle(.plain)
                         FiletRangee(retrait: Mesure.cardPad)

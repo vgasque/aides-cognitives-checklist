@@ -103,9 +103,9 @@ struct GererBibliothequeView: View {
             else if g.acceptes.isEmpty { Text("Aucun membre pour le moment.").foregroundStyle(Color.Contrat.ink2) }
             else { ForEach(g.acceptes) { rangee($0) } }
             retour(.membres)
-        } header: { Text("Membres · \(g.acceptes.count)") }
+        } header: { Text("Membres\u{00A0}· \(g.acceptes.count)") }
         if !g.invites.isEmpty {
-            Section { ForEach(g.invites) { rangee($0) } } header: { Text("Invités · \(g.invites.count) · en attente de leur réponse") }
+            Section { ForEach(g.invites) { rangee($0) } } header: { Text("Invités\u{00A0}· \(g.invites.count)\u{00A0}· en attente de leur réponse") }
         }
     }
 
@@ -158,7 +158,7 @@ struct GererBibliothequeView: View {
             Button("Inviter", action: envoyerInvitation).disabled(occupe || email.trimmingCharacters(in: .whitespaces).isEmpty)
             retour(.inviter)
         } header: { Text("Inviter") } footer: {
-            Text("Rôles : Lecteur (consulte) · Éditeur (rédige) · Admin (gère les membres). La personne doit s’être connectée une fois à l’application ; elle rejoint la bibliothèque en acceptant l’invitation, sur son accueil.")
+            Text("Rôles : Lecteur (consulte)\u{00A0}· Éditeur (rédige)\u{00A0}· Admin (gère les membres). La personne doit s’être connectée une fois à l’application ; elle rejoint la bibliothèque en acceptant l’invitation, sur son accueil.")
         }
     }
 

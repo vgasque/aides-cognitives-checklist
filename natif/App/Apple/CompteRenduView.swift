@@ -91,7 +91,7 @@ struct PageCompteRendu: View {
             Divider().overlay(Color.Contrat.ink).frame(height: 2)
             if r.exercice { Text("Exercice — répétition sans patient, aucune trace clinique").font(.ui(Mesure.tBody, .semibold, relativeTo: .subheadline)) }
             if r.partiel { Text("△ Compte rendu partiel — la session est encore en cours.").font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)) }
-            Text("\(r.exercice ? "Exercice" : "Session") « \(r.nom.isEmpty ? "sans nom" : r.nom) » · début \(r.debut.formatted(date: .numeric, time: .standard))")
+            Text("\(r.exercice ? "Exercice" : "Session") « \(r.nom.isEmpty ? "sans nom" : r.nom) »\u{00A0}· début \(r.debut.formatted(date: .numeric, time: .standard))")
                 .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
             Text(r.revision.map { "Révision de l’aide lue pendant le soin : \($0.formatted(date: .numeric, time: .shortened))" }
                  ?? "Révision de l’aide lue pendant le soin : non enregistrée")
@@ -164,7 +164,7 @@ struct PageCompteRendu: View {
                         // Le préfixe v3 (« ⚠ », « △ ») devient le mot du registre : pas d'emoji de couleur, comme la PWA.
                         let niv = Etape.niveau(e.texte)
                         let cr = Etape.challengeReponse(Etape.sansPrefixe(e.texte))
-                        let mot = niv == .critique ? "Critique · " : (niv == .vigilance ? "Vigilance · " : "")
+                        let mot = niv == .critique ? "Critique\u{00A0}· " : (niv == .vigilance ? "Vigilance\u{00A0}· " : "")
                         Text("\(Text(e.bloc + " — ").foregroundStyle(Color.Contrat.ink2))\(Text(mot).fontWeight(.heavy).foregroundStyle(papier ? Color.black : niv.teinte))\(Text(Markdown.attribue(CompteRenduView.insecable(cr.challenge))))\(Text(cr.reponse.map { " → " + CompteRenduView.insecable($0) } ?? "").foregroundStyle(Color.Contrat.ink2))").font(.ui(Mesure.tItem, .medium, relativeTo: .callout))
                     }
                 }

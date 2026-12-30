@@ -105,7 +105,7 @@ struct ColonnePrets: View {
                     ForEach(aide.minuteurs) { m in
                         Filet()
                         let nom = Libelle.parties(m.libelle).nom
-                        ligne(m.nature == .cycle && m.boucle ? "\(nom.isEmpty ? m.libelle : nom) · cyclique" : (nom.isEmpty ? m.libelle : nom),
+                        ligne(m.nature == .cycle && m.boucle ? "\(nom.isEmpty ? m.libelle : nom)\u{00A0}· cyclique" : (nom.isEmpty ? m.libelle : nom),
                               "à lancer", m.secondes > 0 ? mmss(Double(m.secondes)) : "00:00")
                     }
                 }

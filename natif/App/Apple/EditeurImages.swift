@@ -250,7 +250,7 @@ struct FeuilleImage: View {
                             let plan = Plan(ed.brouillon)
                             ForEach(ed.brouillon.blocs) { b in
                                 let n = plan.numero(b.id)
-                                Text((n.map { "Bloc \($0) · " } ?? "") + (b.titre.isEmpty ? "Sans titre" : b.titre)).tag(b.id)
+                                Text((n.map { "Bloc \($0)\u{00A0}· " } ?? "") + (b.titre.isEmpty ? "Sans titre" : b.titre)).tag(b.id)
                             }
                         }
                         .pickerStyle(.inline)

@@ -67,7 +67,7 @@ struct AccueilView: View {
                         let repr = bibliotheque.aReprendre
                         let bro = bibliotheque.brouillonCourant
                         if !repr.isEmpty || bro != nil { reprendre(repr, bro) }
-                        groupe("Accès direct · épinglés", direct.count) {
+                        groupe("Accès direct\u{00A0}· épinglés", direct.count) {
                             if direct.isEmpty {
                                 Text("Épinglez une aide ou un protocole pour le retrouver ici d’un toucher : maintenez sa rangée, puis « Mettre en accès direct ».")
                                     .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
@@ -212,7 +212,7 @@ struct AccueilView: View {
                 Text("Reprendre").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
                 Spacer()
                 if reste > 0 {
-                    Button(repriseOuverte ? "Replier" : (large ? "tout voir · \(L.count)" : reste > 1 ? "\(reste) autres" : "1 autre")) {
+                    Button(repriseOuverte ? "Replier" : (large ? "tout voir\u{00A0}· \(L.count)" : reste > 1 ? "\(reste) autres" : "1 autre")) {
                         withAnimation { repriseOuverte.toggle() }
                     }
                     .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
@@ -306,7 +306,7 @@ struct AccueilView: View {
         let res = correction.map { cat.liste(Filtre(type: .tout), requete: $0) } ?? directs
         return VStack(alignment: .leading, spacing: 8) {
             if let correction, !res.isEmpty {
-                Text("Aucun résultat pour « \(requete) » · affiché : « \(correction) »")
+                Text("Aucun résultat pour « \(requete) »\u{00A0}· affiché : « \(correction) »")
                     .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
             }
             Text(res.isEmpty ? "Aucun résultat" : "\(res.count) résultat\(res.count > 1 ? "s" : "")")
@@ -769,7 +769,7 @@ struct TemoinsEssai: ViewModifier {
                 TimelineView(.periodic(from: .now, by: 0.5)) { _ in
                     Text("témoin")
                         .accessibilityIdentifier("temoinSession")
-                        .accessibilityValue("métronome \(Son.partage.metronome == nil ? "arrêté" : "en marche") · sessions \(aig?.enSession ?? -1)")
+                        .accessibilityValue("métronome \(Son.partage.metronome == nil ? "arrêté" : "en marche")\u{00A0}· sessions \(aig?.enSession ?? -1)")
                 }
                 .font(.system(size: 2)).opacity(0.02).frame(width: 2, height: 2).allowsHitTesting(false)
             }
@@ -816,7 +816,7 @@ struct ListeBrouillons: View {
                                 .buttonStyle(.plain)
                             }
                         } header: {
-                            Text("\(titre) · \(T.count)").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                            Text("\(titre)\u{00A0}· \(T.count)").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
                                 .textCase(nil)
                         }
                     }

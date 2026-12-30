@@ -216,7 +216,7 @@ struct EtatEnregistrement: View {
     let ed: EditeurAide
     var body: some View {
         let (mot, couleur): (String, Color) = switch ed.etat {
-        case .aJour: (ed.neuve ? "Nouvelle aide · donnez-lui un titre" : "À jour sur cet appareil", Color.Contrat.ink2)
+        case .aJour: (ed.neuve ? "Nouvelle aide\u{00A0}· donnez-lui un titre" : "À jour sur cet appareil", Color.Contrat.ink2)
         case .aEnregistrer: ("Enregistrement…", Color.Contrat.ink2)
         case .enregistre: ("✓ Enregistré sur cet appareil", Color.Contrat.ok)
         case .sansTitre: ("△ Sans titre : rien n’est enregistré", Color.Contrat.warn)

@@ -416,7 +416,7 @@ struct EditeurProtocoleView: View {
                     ForEach(EditeurOutils.avec([12, 24, 36], ed.brouillon.commun.revoirTousLes), id: \.self) { Text("\($0) mois").tag($0) }
                 }
                 .pickerStyle(.menu)
-                Button(ed.brouillon.commun.documents.isEmpty ? "Documents joints" : "Documents joints · \(ed.brouillon.commun.documents.count)",
+                Button(ed.brouillon.commun.documents.isEmpty ? "Documents joints" : "Documents joints\u{00A0}· \(ed.brouillon.commun.documents.count)",
                        systemImage: "doc.on.doc") { documents = true }
                 if !ed.neuf || bibliotheque.protocole(ed.brouillon.id) != nil {
                     let nc = ed.brouillon.imagesNonCitees.count

@@ -74,7 +74,7 @@ struct AdministrationView: View {
         let file = a.aExaminer, dem = a.demandes ?? []
         Section {
             if file.isEmpty && dem.isEmpty {
-                Label("Rien à traiter · aucune demande en attente", systemImage: "checkmark").foregroundStyle(Color.Contrat.ink2)
+                Label("Rien à traiter\u{00A0}· aucune demande en attente", systemImage: "checkmark").foregroundStyle(Color.Contrat.ink2)
             }
             ForEach(file) { c in
                 VStack(alignment: .leading, spacing: 6) {
@@ -130,7 +130,7 @@ struct AdministrationView: View {
                 LabeledContent("Images", value: o(e.images))
                 LabeledContent("Vidéos", value: o(e.videos))
                 LabeledContent("Total", value: o(e.total))
-                LabeledContent("Aides · protocoles", value: "\(e.aides) · \(e.protocoles)")
+                LabeledContent("Aides\u{00A0}· protocoles", value: "\(e.aides)\u{00A0}· \(e.protocoles)")
                 LabeledContent("Partages en cours", value: "\(e.partagesVivants)")
             } else {
                 Text("État indisponible pour le moment.").foregroundStyle(Color.Contrat.ink2)
@@ -314,7 +314,7 @@ private struct QuotasAdminView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Durée de la corbeille").font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
-                            Text("en jours · défaut \(DureeCorbeille.defaut)").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                            Text("en jours\u{00A0}· défaut \(DureeCorbeille.defaut)").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                         }
                         Spacer()
                         TextField("\(c)", text: $jours)
@@ -361,7 +361,7 @@ private struct QuotasAdminView: View {
         return HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(l.nom).font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
-                Text((u.map { "le plus rempli : \($0.formatted()) · " } ?? "") + "défaut \(Quotas.defauts[k]!.formatted()) · " + l.portee)
+                Text((u.map { "le plus rempli : \($0.formatted())\u{00A0}· " } ?? "") + "défaut \(Quotas.defauts[k]!.formatted())\u{00A0}· " + l.portee)
                     .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                 if let u, q[k] < u {
                     Text("△ En dessous de l’usage actuel : plus aucun ajout. Rien n’est effacé.")

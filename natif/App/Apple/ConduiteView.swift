@@ -192,7 +192,7 @@ struct CarteCycle: View {
         Text("Cycle \(etat.cycles + 1)").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
             .foregroundStyle(Color.Contrat.ink2)
         if arrete {
-            Text("· \(minuteur.arret ?? "Arrêt") · arrêté depuis \(mmss(maintenant.timeIntervalSince(etat.arreteDepuis ?? maintenant)))")
+            Text("· \(minuteur.arret ?? "Arrêt")\u{00A0}· arrêté depuis \(mmss(maintenant.timeIntervalSince(etat.arreteDepuis ?? maintenant)))")
                 .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
         } else {
             Text("· " + (mot.isEmpty ? "Fin du cycle dans" : "\(mot) dans")).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)

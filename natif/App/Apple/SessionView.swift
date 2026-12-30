@@ -74,7 +74,8 @@ struct SessionView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             Color.clear.frame(height: 0).id("haut")
                             if s.exercice { BandeauExercice() }
-                            if s.dansUneComplication { bandeauComplication(aide) }
+                            // Couché, le fil porte déjà « Reprendre n » : la bande prenait 70 pt de plus (essai iPhone).
+                            if s.dansUneComplication && !lateral { bandeauComplication(aide) }
                             if let bloc = s.blocCourant(aide) {
                                 let retour = s.retours.count < retoursVus
                                 CarteBloc(numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) },
@@ -380,7 +381,7 @@ struct SessionView: View {
         Menu {
             ForEach(Session.revues(aide)) { rv in
                 let e = s.etatRevue(rv.id, aide: aide)
-                Button("Nouvelle revue · \(rv.titre)", systemImage: "square.grid.3x3") {
+                Button("Nouvelle revue\u{00A0}· \(rv.titre)", systemImage: "square.grid.3x3") {
                     bibliotheque.modifier(aide) { $0.nouvelleRevue(rv.id, t: .now) }
                 }
                 .disabled(e.cochees == 0)
@@ -480,7 +481,7 @@ struct CarteBloc<Contenu: View>: View {
                 HStack(spacing: 8) {
                     Text("En cours").etiquette(fond: Color.Contrat.act, encre: Color.Contrat.onPrimary)
                     if decision {
-                        Text(numero.map { "Décision · bloc \($0)" } ?? "Décision")
+                        Text(numero.map { "Décision\u{00A0}· bloc \($0)" } ?? "Décision")
                             .font(.ui(Mesure.tMeta, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
                             .foregroundStyle(Color.Contrat.warn).ligneAuPlancher(Mesure.tMeta, .caption)
                     } else {
@@ -630,14 +631,14 @@ struct Quai: View {
     private var mots: [(mot: String, large: Bool)] {
         var m: [(String, Bool)] = []
         if !invite { m.append(("Fin", false)) }
-        m.append((retour != nil ? (numero.map { "Bloc \($0)" } ?? "Aide") : "Tout voir", false))
+        m.append((retour != nil ? (numero.map { "Bloc\u{00A0}\($0)" } ?? "Aide") : "Tout voir", false))
         if aide.excursions.count == 1, let cx = aide.excursions.first {
             m.append((cx.court ?? Libelle.courtTete(nomCourt(cx.libelle)), true))
         } else if !aide.excursions.isEmpty {
             m.append(("Complication", true))
         }
         let n = session.horodatages
-        m.append((note.map { "✓ " + Self.heure($0) } ?? (n > 0 ? "Horodater · \(n)" : "Horodater"), false))
+        m.append((note.map { "✓ " + Self.heure($0) } ?? (n > 0 ? "Horodater\u{00A0}· \(n)" : "Horodater"), false))
         return m
     }
 
@@ -653,7 +654,7 @@ struct Quai: View {
             var total: CGFloat = 12 + CGFloat(max(0, mots.count - 1)) * 2   // .padding(6) et l'espacement de 2
             for (mot, large) in mots {
                 let deux = large ? c.rawValue >= Cran.c1.rawValue : c.rawValue >= Cran.c2.rawValue
-                let marge: CGFloat = large || c.rawValue >= Cran.c2.rawValue ? 6 : 12
+                let marge: CGFloat = large || c.rawValue >= Cran.c2.rawValue ? 8 : 12
                 let lignes = deux ? deuxLignes(mot).split(separator: "\n").map(String.init) : [mot]
                 let texte = lignes.map { Mesureur.largeur($0, police: Police.manrope(.heavy), corps: corps) }.max() ?? 0
                 let icone: CGFloat = 22
@@ -679,7 +680,7 @@ struct Quai: View {
             }
             if let retour {
                 Button(action: retour) {
-                    touche(c, numero.map { "Bloc \($0)" } ?? "Aide", "arrow.uturn.backward",
+                    touche(c, numero.map { "Bloc\u{00A0}\($0)" } ?? "Aide", "arrow.uturn.backward",
                            encre: Color.Contrat.onPrimary, fond: Color.Contrat.ok)
                 }
                 .buttonStyle(.appui(0.96))
@@ -734,7 +735,7 @@ struct Quai: View {
                 withAnimation(Mouvement.moyen) { note = .now }
             } label: {
                 let n = session.horodatages
-                touche(c, note.map { "✓ " + Self.heure($0) } ?? (n > 0 ? "Horodater · \(n)" : "Horodater"), "stopwatch",
+                touche(c, note.map { "✓ " + Self.heure($0) } ?? (n > 0 ? "Horodater\u{00A0}· \(n)" : "Horodater"), "stopwatch",
                        encre: Color.Contrat.ink, fond: Color.Contrat.ink.opacity(0.16))
             }
             .buttonStyle(.appui(0.96))
@@ -753,7 +754,7 @@ struct Quai: View {
     @ViewBuilder private var reprendreBouton: some View {
         if session.dansUneComplication, let v = session.passageCourant?.visite, let id = session.ancres[v], let b = aide.bloc(id) {
             let no = Plan(aide).numero(id).map { "bloc \($0), " } ?? ""
-            Button("Reprendre · \(no)\(b.titre.isEmpty ? "le parcours" : b.titre)", systemImage: "arrow.uturn.backward") {
+            Button("Reprendre\u{00A0}· \(no)\(b.titre.isEmpty ? "le parcours" : b.titre)", systemImage: "arrow.uturn.backward") {
                 bibliotheque.modifier(aide) { _ = $0.reprendre(aide: aide, t: .now) }
             }
         }
@@ -767,7 +768,7 @@ struct Quai: View {
         let h = classe == .regular
         let corps: CGFloat = c == .c4 ? 11 : c == .c3 ? Mesure.tMeta : Mesure.tBody
         let deux = large ? c.rawValue >= Cran.c1.rawValue : c.rawValue >= Cran.c2.rawValue
-        let marge: CGFloat = large || c.rawValue >= Cran.c2.rawValue ? 6 : 12
+        let marge: CGFloat = large || c.rawValue >= Cran.c2.rawValue ? 8 : 12
         let icon = Image(systemName: symbole).font(.system(size: 17, weight: .semibold)).foregroundStyle(icone ?? encre)
             .accessibilityHidden(true)
         // Deux lignes à une COUPURE ÉCRITE, l'espace qui équilibre le mieux les deux lignes : jamais au milieu d'un mot.
@@ -796,7 +797,9 @@ struct Quai: View {
         let car = Array(mot)
         var mieux: Int?
         var pire = Int.max
-        for (i, ch) in car.enumerated() where ch == " " {
+        // L'espace insécable devant « · » (A621) reste une coupure du quai (« Horodater / · 3 ») ; ailleurs l'insécable ne
+        // se coupe jamais (« Bloc 3 » restait « Bloc / 3 », essai iPhone).
+        for (i, ch) in car.enumerated() where ch == " " || (ch == "\u{00A0}" && i + 1 < car.count && car[i + 1] == "·") {
             let m = max(i, car.count - i - 1)
             if m < pire { pire = m; mieux = i }
         }
@@ -924,7 +927,7 @@ struct BlocView: View {
             } else {
                 let g = items.indices.filter { !session.estCochee($0) }
                 Text(g.isEmpty ? "\(n)/\(n) vérifiées — bloc confirmé ✓"
-                     : "\(n - g.count)/\(n) vérifiées · \(g.count) écart\(g.count > 1 ? "s" : "") — étape\(g.count > 1 ? "s" : "") \(g.map { String($0 + 1) }.joined(separator: ", ")) non cochée\(g.count > 1 ? "s" : "") (elles restent visibles dans le parcours)")
+                     : "\(n - g.count)/\(n) vérifiées\u{00A0}· \(g.count) écart\(g.count > 1 ? "s" : "") — étape\(g.count > 1 ? "s" : "") \(g.map { String($0 + 1) }.joined(separator: ", ")) non cochée\(g.count > 1 ? "s" : "") (elles restent visibles dans le parcours)")
                     .font(.ui(Mesure.tBody, .bold)).foregroundStyle(g.isEmpty ? Color.Contrat.ok : Color.Contrat.warn)
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -1128,7 +1131,7 @@ struct BlocView: View {
                     .contentShape(.capsule)
                 }
                 .buttonStyle(.appui(0.98))
-                .accessibilityLabel("\(reste) étape\(reste > 1 ? "s" : "") restante\(reste > 1 ? "s" : "") · Voir la suivante")
+                .accessibilityLabel("\(reste) étape\(reste > 1 ? "s" : "") restante\(reste > 1 ? "s" : "")\u{00A0}· Voir la suivante")
             } else if let suite = bloc.suivant {
                 // « Continuer — X → » : X est la destination écrite par l'auteur, sinon le titre du bloc suivant.
                 let x = bloc.libelleSuivant.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
@@ -1336,7 +1339,7 @@ struct EtapeRevue: View {
                             .font(.ui(Mesure.tStep, .bold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
                             .multilineTextAlignment(.leading).clinique()
                             .motsEntiers(revue.titre.isEmpty ? item.faire : revue.titre, .ui(Mesure.tStep, .bold, relativeTo: .body))
-                        Text(e.faite ? "Revue faite · \(e.cochees)/\(e.total)" : (e.cochees > 0 ? "En cours · \(e.cochees)/\(e.total)" : "À faire · \(e.total)"))
+                        Text(e.faite ? "Revue faite\u{00A0}· \(e.cochees)/\(e.total)" : (e.cochees > 0 ? "En cours\u{00A0}· \(e.cochees)/\(e.total)" : "À faire\u{00A0}· \(e.total)"))
                             .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
                     }
                     Spacer(minLength: 0)
@@ -1382,7 +1385,7 @@ struct BandeReperes: View {
                     let fait = reperes.filter { $0.etat == .fait }.count, aFaire = reperes.filter { $0.etat == .aFaire }.count
                     HStack(spacing: 6) {
                         Text("Repères de ce bloc").font(.ui(Mesure.tBody, .semibold, relativeTo: .headline)).foregroundStyle(Color.Contrat.ink2)
-                        Text(ouverte ? "\(reperes.count)" : "· \(fait) fait · \(aFaire) à faire")
+                        Text(ouverte ? "\(reperes.count)" : "· \(fait) fait\u{00A0}· \(aFaire) à faire")
                             .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2).monospacedDigit()
                     }
                 }
@@ -1463,9 +1466,9 @@ struct FinSession: View {
                 Text(session.exercice ? "Terminer l’exercice ?" : "Terminer la session ?")
                     .font(.ui(Mesure.tStep, .heavy, relativeTo: .title2)).foregroundStyle(Color.Contrat.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("\(aide.titre) — durée \(Text(mmss(Date.now.timeIntervalSince(session.debut))).font(.mono(Mesure.tBody, .bold)))")
-                    .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
+                // En très grand texte, ce qui reste ouvert (l'étape vitale) passe AVANT le nom et la durée, et ceux-ci
+                // comme la phrase d'explication sont bornés : l'étape était coupée au-dessus des boutons, sans signe
+                // de défilement (essai iPhone). Elle se voit sans défiler.
                 if !r.vide {
                     VStack(alignment: .leading, spacing: 8) {
                         if r.critiques > 0 {
@@ -1486,10 +1489,15 @@ struct FinSession: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.Contrat.amb2, in: .rect(cornerRadius: Mesure.r3))
                 }
+                Text("\(aide.titre) — durée \(Text(mmss(Date.now.timeIntervalSince(session.debut))).font(.mono(Mesure.tBody, .bold)))")
+                    .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 Text(essai ? "Rien n’est enregistré : c’est un essai. Maintenez « Terminer » pour confirmer."
                      : "Tout s’arrête ; le compte rendu horodaté reste dans l’historique. Maintenez « Terminer » pour confirmer.")
                     .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
                     .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
             .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, 8)
             .frame(maxWidth: 420, alignment: .leading)
@@ -1503,6 +1511,8 @@ struct FinSession: View {
                 VStack(spacing: 10) { terminerBouton; poursuivre }
             }
             .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 16)
+            // Les boutons bornés comme le quai : en taille d'accessibilité ils prenaient la moitié de la feuille.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .frame(maxWidth: 420)
             .frame(maxWidth: .infinity)
             .background(Color.Contrat.work)
