@@ -350,7 +350,7 @@ private struct DefileurPlanche<Contenu: View>: NSViewRepresentable {
         m.mesurer()
     }
 
-    final class Hote: NSHostingView<AnyView> { override var isFlipped: Bool { true } }
+    typealias Hote = NSHostingView<AnyView>
 
     final class Defileur: NSScrollView {
         var apresPose: (() -> Void)?

@@ -365,7 +365,7 @@ struct SchemaAide: View {
         let s = Schema.dessin(aide).schema
         return CGSize(width: max(CGFloat(s.largeur), bordDroit(s)), height: CGFloat(s.hauteur))
     }
-    var planche: some View { let d = Schema.dessin(aide); return dessin(d.schema, d.contenus) }
+    var dessinSeul: some View { let d = Schema.dessin(aide); return dessin(d.schema, d.contenus) }
 
     private func dessin(_ s: Schema, _ c: [String: Schema.Contenu]) -> some View {
         ZStack(alignment: .topLeading) {
@@ -498,7 +498,7 @@ struct SchemaReduit: View {
         Color.clear
             .frame(maxWidth: .infinity).frame(height: t.height * z)
             .overlay(alignment: .top) {
-                v.planche.frame(width: t.width, height: t.height).scaleEffect(z, anchor: .topLeading)
+                v.dessinSeul.frame(width: t.width, height: t.height).scaleEffect(z, anchor: .topLeading)
                     .frame(width: t.width * z, height: t.height * z, alignment: .topLeading)
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { place = $0 }

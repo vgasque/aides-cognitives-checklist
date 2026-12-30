@@ -409,7 +409,7 @@ private struct LignePage<C: View>: View {
 private struct FiletPage: View { var body: some View { Rectangle().fill(Color.Contrat.line).frame(height: 1) } }
 
 private func texte(_ s: String, _ taille: CGFloat = 13, _ g: Font.Weight = .regular, _ c: Color = Color.Contrat.ink) -> Text {
-    Text(Markdown.attribue(Markdown.insecable(s), taille: taille, graisse: g, couleur: c, fixe: true))
+    Text(TexteRedigeVue.attribue(Markdown.insecable(s), taille: taille, graisse: g, couleur: c, fixe: true))
 }
 
 private struct LignesPage: View {
