@@ -2,6 +2,8 @@
 
 ## A1535 — Mêmes écrans, couleurs et polices que la PWA ; iOS seulement pour les menus, les gestes et les réglages
 
+> **Amendé par A2037** (`lot-natif-ios.md`) : la forme est celle d'iOS (police du système, matières, composants) ; `theme-swift.mjs` et `polices.py` sont retirés.
+
 **Contexte.** Après TestFlight, l'auteur a jugé l'interface native « immonde » et « très différente de l'app
 actuelle PWA » : le mode crise, l'accueil, « rien » n'avait l'affichage attendu. L'audit a proposé des directions
 visuelles sur planches (`/mnt/project-files/natif-audit/`) ; l'auteur a choisi **A. « La PWA telle quelle »** :

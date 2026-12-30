@@ -86,11 +86,11 @@ final class EssaisTests: XCTestCase {
     func testContinuerNeLaissePasserAucuneEtape() throws {
         try demarrer(Aide.acr)
         try toucher("Vérifier conscience")
-        if let c = visible("Continuer — "), c.isEnabled {
+        if let c = visible("Continuer : "), c.isEnabled {
             throw echec("« Continuer » est proposé alors qu'il reste des étapes critiques")
         }
         try cocherPremierBloc()
-        try toucher("Continuer — ", pause: false)
+        try toucher("Continuer : ", pause: false)
         try constater("la décision s'affiche") { self.present("Rythme choquable") }
         try constater("le bloc neuf s'affiche par son haut") { self.hautDuBlocVisible }
     }
@@ -107,17 +107,17 @@ final class EssaisTests: XCTestCase {
                                    ("RACS — pouls repris", "Confirmer le pouls")] {
             try demarrer(Aide.acr)
             try cocherPremierBloc()
-            try toucher("Continuer — ")
+            try toucher("Continuer : ")
             try toucher(reponse, pause: false)
             try constater("« \(reponse) » mène à « \(arrivee) »") { self.present(arrivee) }
         }
     }
 
-    /// Le dernier bloc a une issue écrite dans la page, pas seulement la touche « Fin ».
+    /// Le dernier bloc a une issue écrite dans la page, pas seulement le menu ⋯.
     func testLeDernierBlocATerminer() throws {
         try demarrer(Aide.acr)
         try cocherPremierBloc()
-        try toucher("Continuer — ")
+        try toucher("Continuer : ")
         try toucher("RACS — pouls repris")
         for e in ["Confirmer le pouls", "Ventilation", "Pression artérielle", "ECG 12"] { try toucher(e) }
         try commande("Terminer l", dansLaPage: true).tap()
@@ -139,14 +139,12 @@ final class EssaisTests: XCTestCase {
         // Le MÊME passage, pas un second passage vide (A333) : ce qui était fait reste fait.
         try constater("l'étape cochée avant la complication l'est encore") { self.coche(etape) }
 
-        // Une fois dedans, la touche ⚡ ne la rouvre pas : elle dit « vous y êtes » et porte le retour (A918). Un seul
-        // « Reprendre » suffit ; rouverte, elle en demandait deux, sur des cases vides.
         try toucher("FV réfractaire", quai: true, pause: false)
         try constater("la complication s'ouvre de nouveau") { self.present("Changer la position des pads") }
-        try toucher("FV réfractaire", quai: true, pause: false)
-        try constater("la touche dit où l'on est") { self.present("— vous y êtes") }
-        try entree("Reprendre ·")
-        try constater("un seul « Reprendre » ramène au bloc, coches comprises") { self.present(etape) && self.coche(etape) }
+        // Dedans, la touche devient le retour, en vert : elle ne rouvre jamais la complication.
+        try constater("la touche porte le retour") { self.visible("Retour bloc 1", quai: true) != nil }
+        try toucher("Retour bloc 1", quai: true, pause: false)
+        try constater("un seul « Retour » ramène au bloc, coches comprises") { self.present(etape) && self.coche(etape) }
     }
 
     func testHorodater() throws {
@@ -158,25 +156,25 @@ final class EssaisTests: XCTestCase {
         try constater("on revient au bloc") { self.present("Vérifier conscience") }
     }
 
-    func testRepereEtRevueSeDeplient() throws {
+    func testRevueEtReperes() throws {
         try demarrer(Aide.acr)
         try cocherPremierBloc()
-        try toucher("Continuer — ")
+        try toucher("Continuer : ")
         try toucher("Oui — choquable")
         try toucher("causes réversibles")
         try toucher("Hypoxie", pause: false)
         try constater("l'hypothèse compte dans la revue") { self.present("1/8") }
+        try toucher("Fermer", exact: true)
         try toucher("Plus", exact: true)
         try entree("Nouvelle revue · ")
         try constater("la revue repart de zéro") { !self.present("1/8") }
+        try toucher("causes réversibles")
         try toucher("Hypoxie", pause: false)
         try constater("l'hypothèse se coche de nouveau") { self.present("1/8") }
         try toucher("Nouvelle revue", exact: true)
         try constater("« Nouvelle revue », sous la grille, remet aussi à zéro") { !self.present("1/8") }
+        try toucher("Fermer", exact: true)
         try amener("Repères de ce bloc")
-        let avant = app.staticTexts.count
-        try toucher("Repères de ce bloc", pause: false)
-        try constater("la bande des repères se replie") { self.app.staticTexts.count < avant }
     }
 
     /// Une étape constatée se coche, un écart ne coche rien ; « Quitter » sort sans rien changer.
@@ -199,7 +197,8 @@ final class EssaisTests: XCTestCase {
         try demarrer(Aide.acr)
         try toucher("Ne pas oublier", pause: false)
         try constater("« Ne pas oublier » s'ouvre") { self.present("Minimiser les interruptions") }
-        try toucher("À vérifier · ", pause: false)
+        try toucher("Fermer", exact: true)
+        try toucher("À vérifier", pause: false)
         try constater("« À vérifier » s'ouvre") { self.present("Plan dur sous le thorax") }
     }
 
@@ -207,7 +206,8 @@ final class EssaisTests: XCTestCase {
 
     func testFinDemandePuisTermine() throws {
         try demarrer(Aide.acr)
-        try toucher("Fin", exact: true, quai: true)
+        try toucher("Plus", exact: true)
+        try entree("Terminer la session")
         _ = try commande("maintenir 1,2 s")
         try toucher("Poursuivre", exact: true, pause: false)
         try constater("la session continue") { self.present("Vérifier conscience") }
@@ -254,7 +254,7 @@ final class EssaisTests: XCTestCase {
         try demarrer(Aide.acr)
         try toucher("Vérifier conscience", pause: false)
         try constater("l'étape est cochée") { self.coche("Vérifier conscience") }
-        try toucher("Accueil", exact: true)
+        try toucher("Ranger la session", exact: true)
         Thread.sleep(forTimeInterval: 1)
         app.terminate()
         // La relance garde ce qui a été écrit (c'est le témoin) : la même racine d'essai, sans la vider.
@@ -269,43 +269,33 @@ final class EssaisTests: XCTestCase {
 
     func testMinuteurSeLanceSePauseSeRemet() throws {
         try demarrer(Aide.ana)
-        if grandEcran { try ouvrirConduite(); _ = try amener("Rééval. adrén.") }
-        // La tuile combinée dit le nom court ET le temps ; en marche, elle ajoute « dans ». Sur iPhone, la capsule lance
-        // un minuteur prêt ; la pause et la remise à zéro se font dans la Conduite, qu'un second toucher ouvre (A916).
-        let tuiles = app.descendants(matching: .any).matching(NSPredicate(
-            format: "label MATCHES[c] %@", "(▸ )?Rééval\\. adrén\\.( dans)?, [0-9:]+"))
-        func tuile() -> XCUIElement? { tuiles.allElementsBoundByIndex.last { $0.exists && $0.isHittable } }
-        func temps() -> String { tuile().map { String($0.label.suffix(5)) } ?? "" }
-        try constater("la tuile du minuteur est à l'écran") { tuile() != nil }
+        // Son seul minuteur mène le panneau : le grand temps est le sien, « Démarrer » est là d'emblée ou une étape le lance.
+        try ouvrirConduite()
         let depart = temps()
-        tuile()?.tap()
-        try constater("un toucher lance le minuteur") { temps() != depart && temps() != "" }
-        if !grandEcran {
-            tuile()?.tap()
-            try constater("un second toucher ouvre la Conduite") { self.present("Noter — Adrénaline IM") }
-            _ = try amener("Rééval. adrén.")
-        }
-        tuile()?.tap()
-        Thread.sleep(forTimeInterval: 1)
+        try toucher("Démarrer", exact: true, pause: false)
+        try constater("« Démarrer » lance le minuteur") { self.temps() != depart && self.temps() != "" }
+        try toucher("Pause", exact: true)
         let pause = temps()
         Thread.sleep(forTimeInterval: 3)
-        if temps() != pause || pause.isEmpty { throw echec("un toucher ne met pas le minuteur en pause") }
-        tuile()?.press(forDuration: 1.2)
+        if temps() != pause || pause.isEmpty { throw echec("« Pause » n'arrête pas le minuteur") }
+        // Maintenir le grand temps : « Remettre à zéro ».
+        guard let grand = grandTemps() else { throw echec("le temps n'est pas à l'écran") }
+        grand.press(forDuration: 1.2)
         try entree("Remettre à zéro")
-        try constater("le minuteur est revenu au départ") { temps() == depart }
+        try constater("le minuteur est revenu au départ") { self.temps() == depart }
     }
 
     /// Audit U5 : une session en cours a, sur l'accueil, « Reprendre » (la session d'un toucher) et « Terminer… ».
     func testLaSessionSeReprendDeLAccueil() throws {
         try demarrer(Aide.acr)
-        try toucher("Accueil", exact: true)
+        try toucher("Ranger la session", exact: true)
         try amener("Terminer…")
         try toucher("Reprendre", exact: true)
         // Le bouton d'entrée de l'aide, par son identifiant : la colonne Conduite de l'iPad a son propre « Démarrer » (cycle).
         try constater("« Reprendre » rouvre la session, pas l'écran d'entrée") {
-            self.present("Fin") && !self.app.buttons.matching(identifier: "entreeAide").allElementsBoundByIndex.contains { $0.exists && $0.isHittable }
+            self.enSession && !self.app.buttons.matching(identifier: "entreeAide").allElementsBoundByIndex.contains { $0.exists && $0.isHittable }
         }
-        try toucher("Accueil", exact: true)
+        try toucher("Ranger la session", exact: true)
         try toucher("Terminer…", exact: true, pause: false)
         try constater("« Terminer… » pose la question de fin") { self.present("Terminer la session ?") }
         try toucher("Poursuivre", exact: true)
@@ -323,7 +313,7 @@ final class EssaisTests: XCTestCase {
     func testLAlarmeSAnnonceHorsDeLaSession() throws {
         minuteursCourts = true   // cycle de 20 s : l'échéance arrive en 20 s au lieu de 2 min
         try lancerLeCycle()
-        try toucher("Accueil", exact: true)
+        try toucher("Ranger la session", exact: true)
         // La bande des alarmes est devant tout écran hors session, et ramène à la session d'un toucher. On l'attend elle :
         // « Analyse du rythme » seul est aussi un bloc, écrit dans la page de l'aide sur iPad.
         // La place est réservée dès que le cycle tourne : l'alarme prend la ligne sans rien déplacer (vidéo iPad : la page
@@ -358,7 +348,7 @@ final class EssaisTests: XCTestCase {
         if !Self.autorisee { autoriser(attente: 90) }
         try lancerLeCycle()
         let depart = Date.now
-        try toucher("Accueil", exact: true)
+        try toucher("Ranger la session", exact: true)
         XCUIDevice.shared.press(.home)
         let alerte = accueilSysteme.descendants(matching: .any).matching(contient("Analyse du rythme")).firstMatch
         guard alerte.waitForExistence(timeout: 60) else { throw echec("aucune notification à l'échéance du cycle") }
@@ -383,48 +373,50 @@ final class EssaisTests: XCTestCase {
         try constater("« Vu » acquitte l'alarme") { !self.app.buttons.matching(self.egal("Vu")).firstMatch.exists }
     }
 
-    /// En trois colonnes, le compteur est dans la Conduite (`testConduiteGesteEtJournal`), comme dans la PWA.
-    func testCompteurDeLaCapsule() throws {
-        try XCTSkipIf(grandEcran, "la capsule ne porte pas de compteur en trois colonnes")
+    /// Replié, le panneau dit le compte sans rien compter : le toucher l'ouvre, un effleurement ne note jamais une dose.
+    func testLePanneauReplieNeCompteRien() throws {
+        try XCTSkipIf(grandEcran, "en trois colonnes, la Conduite est toujours dépliée")
         try demarrer(Aide.ana)
-        // Le système dit la tuile « non touchable » même à l'écran : on vise son milieu, et l'effet constaté fait foi.
-        let tuile = app.buttons.matching(contient("Adrénaline IM (dose) : ")).firstMatch
-        guard tuile.waitForExistence(timeout: 5), app.frame.contains(CGPoint(x: tuile.frame.midX, y: tuile.frame.midY)) else {
-            throw echec("le compteur n'est pas visible dans la capsule")
-        }
-        let milieu = tuile.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        milieu.tap()
-        // Comme dans la PWA (A916) : la capsule ouvre la Conduite, un effleurement ne compte jamais une dose.
-        try constater("un toucher ouvre la Conduite") { self.present("Noter — Adrénaline IM") }
+        try ouvrirConduite()
+        try constater("la Conduite est dépliée") { self.present("Noter — Adrénaline IM") }
         try constater("rien n'est compté") { !self.present("n° 1") }
         try toucher("Noter — Adrénaline IM", pause: false)
         try constater("la dose est au journal") { self.present("n° 1") }
         try fermerConduite()
-        try constater("la capsule dit la dose") { tuile.label.hasSuffix(": 1") }
-        milieu.press(forDuration: 1.2)
-        try entree("Retirer 1")
-        try constater("la dose est retirée") { tuile.label.hasSuffix(": 0") }
+        try constater("replié, les boutons des gestes n'y sont plus") { !self.present("Noter — Adrénaline IM") }
+        try constater("les trois touches n'ont pas bougé") { self.enSession }
     }
 
-    /// Le cycle qui tourne ne se replie jamais dans le « +n » : c'est le temps de la réanimation.
-    func testLeCycleResteDansLaCapsule() throws {
-        try XCTSkipIf(grandEcran, "la capsule ne porte pas de minuteur en trois colonnes")
+    /// Tirer le panneau vers le haut l'ouvre, vers le bas le replie ; le cycle reste sous les yeux dans les deux cas.
+    func testTirerLePanneau() throws {
+        try XCTSkipIf(grandEcran, "en trois colonnes, il n'y a pas de panneau à tirer")
         try lancerLeCycle()
-        try constater("le cycle qui tourne est dans la capsule") {
-            self.dansLaCapsule("Cycle RCP")
-        }
-        try constater("« Chocs délivrés » tient à côté du cycle, comme dans la PWA") { self.dansLaCapsule("Chocs délivrés") }
+        try constater("replié, le temps du cycle est là") { self.temps() != "" }
+        try commande("Ouvrir la Conduite").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)))
+        try constater("tiré vers le haut, il s'ouvre") { self.present("Noter — Chocs") }
+        try commande("Replier la Conduite").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)))
+        try constater("tiré vers le bas, il se replie, le cycle tourne") { !self.present("Noter — Chocs") && self.temps() != "" }
     }
 
-    private func dansLaCapsule(_ mot: String) -> Bool {
-        app.descendants(matching: .any).matching(contient(mot)).allElementsBoundByIndex
-            .contains { $0.exists && $0.frame.midY < 230 && app.frame.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) }
+    /// Bloqués, les appuis ne cochent rien ; maintenir rend la main.
+    func testBloquerLesAppuis() throws {
+        try demarrer(Aide.acr)
+        try toucher("Plus", exact: true)
+        try entree("Bloquer les appuis")
+        try constater("l'écran le dit") { self.present("Appuis bloqués") }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap()
+        for e in Self.premierBloc where coche(e) { throw echec("un appui a coché « \(e) » malgré le blocage") }
+        try commande("Débloquer").press(forDuration: 2)
+        try constater("maintenir rend la main") { !self.present("Appuis bloqués") }
     }
 
-    /// « EN COURS » ouvre la carte : caché sous le fil, on lisait le bloc sans son début.
+    /// Le bloc neuf s'ouvre par son titre, sous la tête : caché sous le fil, on lisait le bloc sans son début.
     private var hautDuBlocVisible: Bool {
         let haut = cadreDeLaPage().minY
-        return app.staticTexts.matching(contient("En cours")).allElementsBoundByIndex.contains { $0.exists && !$0.frame.isEmpty && $0.frame.minY >= haut }
+        return app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Bloc 2, '")).allElementsBoundByIndex
+            .contains { $0.exists && !$0.frame.isEmpty && $0.frame.minY >= haut - 4 && $0.frame.minY < haut + 80 }
     }
 
     // MARK: - Conduite
@@ -468,9 +460,7 @@ final class EssaisTests: XCTestCase {
         try constater("une session à l'écran") { temoin().hasSuffix("sessions 1") }
         try ouvrirConduite()
         try toucher("Démarrer", exact: true)
-        let metro = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Métronome'")).firstMatch
-        guard metro.waitForExistence(timeout: 5) else { throw echec("le métronome manque") }
-        metro.tap()
+        try basculer("Métronome 110")
         try constater("le métronome bat") { temoin().hasPrefix("métronome en marche") }
         try fermerConduite()
         try constater("il bat encore, la Conduite fermée") { temoin().hasPrefix("métronome en marche") && temoin().hasSuffix("sessions 1") }
@@ -549,11 +539,11 @@ final class EssaisTests: XCTestCase {
         try demarrer(Aide.acr)
         try ouvrirConduite()
         try toucher("Démarrer", exact: true)
-        let m = try commande("Métronome 110")
-        m.tap()
-        try constater("le métronome est en marche") { (m.value as? String) == "en marche" }
-        m.tap()
-        try constater("le métronome est arrêté") { (m.value as? String) == "arrêté" }
+        let m = app.switches.matching(contient("Métronome 110")).firstMatch
+        try basculer("Métronome 110")
+        try constater("le métronome est en marche") { (m.value as? String) == "1" }
+        try basculer("Métronome 110")
+        try constater("le métronome est arrêté") { (m.value as? String) == "0" }
     }
 
     func testConduiteFriseEtLectureSeule() throws {
@@ -563,22 +553,22 @@ final class EssaisTests: XCTestCase {
         try toucher("Plein écran")
         colonne = false
         try toucher("Frise", exact: true, pause: false)
-        try constater("la frise s'affiche") { self.present("Chaque point est un repère") }
+        try constater("la frise s'affiche") { self.present("Cycles") || self.present("Cycle 1 en cours") }
         try toucher("Cartes", exact: true, pause: false)
         try constater("les cartes reviennent") { self.present("Noter — Chocs") }
         try toucher("Lecture seule")
-        // La colonne reste dans l'arbre derrière le plein écran : le bouton de devant est le dernier.
-        let noter = { self.app.buttons.matching(self.contient("Noter — Chocs")).allElementsBoundByIndex.last }
-        try constater("les gestes sont inertes") { noter()?.isEnabled == false }
-        try toucher("Lecture seule", pause: false)
-        try constater("les gestes répondent de nouveau") { noter()?.isEnabled == true }
+        try constater("aucun geste ne se touche") { self.present("aucun geste ne se touche") && self.visible("Noter — Chocs") == nil }
+        try toucher("Rendre la main", pause: false)
+        try constater("les gestes répondent de nouveau") { self.visible("Noter — Chocs") != nil }
+        try toucher("Côte à côte")
+        try constater("les colonnes reviennent") { self.present("Vérifier conscience") }
     }
 
-    // MARK: - Tout voir
+    // MARK: - Vue d'ensemble
 
     func testToutVoirSesTroisVues() throws {
         try demarrer(Aide.acr)
-        try toucher("Tout voir —", quai: true)
+        try toucher("Vue d’ensemble —", quai: true)
         try toucher("Page", exact: true)
         _ = try commande("Imprimer ou enregistrer…")
         try toucher("Schéma", exact: true, pause: false)
@@ -597,10 +587,10 @@ final class EssaisTests: XCTestCase {
         try toucher("Reconnaissance & alerte", pause: false)
         try constater("toucher un bloc en montre l'aperçu") { self.app.sheets.count > 0 || self.app.buttons.matching(self.contient("Revenir")).count > 1 }
         try toucher("Revenir au bloc 1")   // celui de l'aperçu : il ferme l'aperçu et « Tout voir » d'un seul toucher
-        try constater("l'aperçu se ferme") { !self.present("APERÇU") }
+        try constater("l'aperçu se ferme") { !self.present("Regarder ne coche rien") }
         try constater("on revient au bloc") { self.app.buttons.matching(self.contient("Horodater")).firstMatch.isHittable }
-        // La porte du fil sur iPhone ; en trois colonnes, sans fil, c'est la touche du quai.
-        if grandEcran { try toucher("Tout voir —", quai: true) } else { try toucher("Tout voir", exact: true) }
+        try toucher("Plus", exact: true)
+        try entree("Vue d’ensemble")
         _ = try commande("Schéma", exact: true)
     }
 
@@ -662,11 +652,11 @@ final class EssaisTests: XCTestCase {
     func testExerciceGuide() throws {
         try demarrer(Aide.ana, par: "Exercice guidé")
         // La carte traverse les trois colonnes de l'iPad : son titre est à gauche, là où `present` ne regarde pas.
-        let carte = app.descendants(matching: .any).matching(contient("Exercice guidé ·")).firstMatch
+        let carte = app.descendants(matching: .any).matching(contient("Exercice guidé, ")).firstMatch
         try constater("la carte du guide s'affiche") { carte.exists }
-        let avant = try commande("Exercice guidé ·").label
+        let avant = try commande("Exercice guidé, ").label
         if visible("Suivant", exact: true) != nil { try toucher("Suivant", exact: true) } else { try toucher("Passer", exact: true) }
-        try constater("le guide avance") { self.app.staticTexts.matching(self.contient("Exercice guidé ·")).firstMatch.label != avant }
+        try constater("le guide avance") { self.app.staticTexts.matching(self.contient("Exercice guidé, ")).firstMatch.label != avant }
         try toucher("Quitter le guide")
         try constater("le guide se ferme, l'exercice continue") { !carte.exists && self.present("répétition sans patient") }
     }
@@ -1806,12 +1796,12 @@ final class EssaisTests: XCTestCase {
 
     /// Un iPad couché montre trois colonnes : le parcours, le bloc, la Conduite.
     private var grandEcran: Bool { UIDevice.current.userInterfaceIdiom == .pad }
-    private static let largeurParcours: CGFloat = 280, largeurConduite: CGFloat = 330
+    private static let largeurParcours: CGFloat = 290, largeurConduite: CGFloat = 350
     /// Les gestes suivants visent la colonne de la Conduite.
     private var colonne = false
     private var enSession: Bool { app.buttons.matching(contient("Horodater")).firstMatch.isHittable }
 
-    /// Sur iPhone, le chevron de la capsule ; en trois colonnes, la Conduite est déjà là.
+    /// Sur iPhone, la ligne du panneau ; en trois colonnes, la Conduite est déjà là.
     private func ouvrirConduite() throws {
         if grandEcran {
             guard present("Conduite") else { throw echec("la colonne « Conduite » manque") }
@@ -1822,7 +1812,7 @@ final class EssaisTests: XCTestCase {
     }
 
     private func fermerConduite() throws {
-        if colonne { colonne = false } else { try toucher("Aide", exact: true) }
+        if colonne { colonne = false } else { try toucher("Replier la Conduite") }
     }
 
     /// La colonne du parcours cite tous les blocs : elle ne prouve pas que l'un d'eux est ouvert.
@@ -1841,11 +1831,8 @@ final class EssaisTests: XCTestCase {
     /// ce qui est caché dessous.
     private func cadreDeLaPage() -> CGRect {
         let touches = app.buttons.matching(contient("Horodater")).firstMatch
-        // Sans fil (trois colonnes), le compte « n/16 étapes » ferme la tête.
-        // La Conduite recouvre la session sans l'ôter de l'arbre : le fil de devant est le dernier.
-        let portes = app.buttons.matching(egal("Tout voir")).allElementsBoundByIndex
-        let porte = portes.last { $0.exists && $0.isHittable } ?? app.buttons.matching(egal("Tout voir")).firstMatch
-        let fil = porte.exists ? porte : app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+/[0-9]+ étapes?")).firstMatch
+        // Le compte des étapes ferme le fil ; en trois colonnes, il est en tête du parcours.
+        let fil = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+ étapes faites sur [0-9]+")).firstMatch
         let haut = fil.exists && !fil.frame.isEmpty ? fil.frame.maxY : 0
         let bas = touches.exists && !touches.frame.isEmpty ? touches.frame.minY - 12 : 10_000
         guard grandEcran, touches.isHittable, app.frame.width >= 1000 else { return CGRect(x: 0, y: haut, width: 10_000, height: bas - haut) }
@@ -2044,7 +2031,8 @@ final class EssaisTests: XCTestCase {
             // La barre de suggestions, au-dessus des touches, n'est pas toujours dans le cadre lu du clavier : parti à 4 %
             // au-dessus, le glisser tombait dessus et la page ne bougeait pas (« Vital », vu sur le Mac). Marge de 10 %.
             let haut = clavier.exists && clavier.frame.height > 0 && app.frame.height > 0 ? clavier.frame.minY / app.frame.height - 0.10 : 0.76
-            var bas = max(0.2, min(0.72, haut)), sommet = max(0.12, bas - 0.38)
+            // En session, au-dessus du panneau : un glisser parti de lui l'ouvrirait au lieu de faire défiler le bloc.
+            var bas = max(0.2, min(!grandEcran && enSession ? 0.6 : 0.72, haut)), sommet = max(0.12, bas - 0.38)
             if let f = dansFeuille { sommet = f.haut; bas = max(sommet + 0.1, min(bas, f.bas)) }
             // Au-dessus de la page (on avait défilé plus bas) : remonter d'abord, au lieu de huit glissers dans le mauvais sens.
             let auDessus = horsDeVue.map { app.frame.height > 0 && $0.maxY < app.frame.height * sommet } ?? false
@@ -2078,7 +2066,7 @@ final class EssaisTests: XCTestCase {
 
     /// Les commandes de la tête, de la capsule et des feuilles ne sont pas « dans la page ».
     private static func estDansLaPage(_ mot: String) -> Bool {
-        !["Accueil", "Aide", "Ouvrir la Conduite", "Suite", "Tout voir", "Exercice guidé", "Suivant", "Passer", "Quitter", "Vu", "Terminer", "Poursuivre", "Remettre", "Retirer", "Plus", "Garder"].contains { mot.hasPrefix($0) }
+        !["Accueil", "Ranger", "Aide", "Ouvrir la Conduite", "Replier", "Fermer", "Suite", "Tout voir", "Exercice guidé", "Suivant", "Passer", "Quitter", "Vu", "Terminer", "Poursuivre", "Remettre", "Retirer", "Plus", "Garder"].contains { mot.hasPrefix($0) }
     }
 
     /// Une entrée du menu ouvert. Dans une session, le système la dit « non touchable » bien qu'elle soit devant : on
@@ -2129,9 +2117,10 @@ final class EssaisTests: XCTestCase {
     }
 
     /// Le grand temps de la Conduite : le texte « mm:ss » le plus haut.
-    private func temps() -> String {
+    private func temps() -> String { grandTemps()?.label ?? "" }
+    private func grandTemps() -> XCUIElement? {
         app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+:[0-9]{2}")).allElementsBoundByIndex
-            .max { $0.frame.height < $1.frame.height }?.label ?? ""
+            .max { $0.frame.height < $1.frame.height }
     }
 
     /// `garde` : une relance sur les données déjà écrites par l'essai (`-essaiGarde`) ; sinon un appareil neuf.
@@ -2186,7 +2175,8 @@ final class EssaisTests: XCTestCase {
         try ouvrir(aide)
         if visible("Reprendre la session") != nil || visible("Reprendre l’exercice") != nil {
             try toucher("Reprendre l")
-            try toucher("Fin", exact: true, quai: true)
+            try toucher("Plus", exact: true)
+            try entree("Terminer l")
             try terminerSiDemande()
             try toucher("Fermer", exact: true)
         }
@@ -2217,7 +2207,8 @@ final class EssaisTests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.7)   // horloge : la ligne n'agit qu'après 600 ms de présence
             l.tap()
             try constater("la bande rouvre la session") { self.enSession }
-            try toucher("Fin", exact: true, quai: true)
+            try toucher("Plus", exact: true)
+            try entree("Terminer l")
             try terminerSiDemande()
             try toucher("Fermer", exact: true)
             try aller("Accueil")
