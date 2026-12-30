@@ -50,27 +50,30 @@ final class EtatAlarmes {
 struct NoticeAlarmes: View {
     let session: Session
     var aide: Aide? = nil
-    var body: some View {
+    /// Un seul bandeau (essai du 30/12 : deux bandeaux empilés prenaient 120 points) : le refus des alarmes
+    /// d'abord, puis le problème des notifications ou l'heure jusqu'à laquelle tout sonnera app fermée.
+    private var mots: [String] {
+        let enMarche = session.minuteurs.values.contains(where: { $0.enMarche })
+        guard enMarche else { return [] }
+        var m: [String] = []
         if EtatAlarmes.partage.vitalesRefusees, let aide,
            aide.minuteurs.contains(where: { $0.vital && session.minuteurs[$0.id]?.enMarche == true }) {
-            Text("△ Alarmes refusées : en silencieux, un minuteur vital ne sonnera pas, app fermée. Réglages › Aides cognitives › Alarmes.")
-                .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
-                .foregroundStyle(Color.Contrat.warn)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(Color.Contrat.warnSoft, in: .rect(cornerRadius: Mesure.r1))
+            m.append("△ Alarmes refusées (Réglages › Aides cognitives) : en silencieux, le minuteur vital ne sonnera pas app fermée.")
         }
-        if EtatAlarmes.partage.probleme == nil, let fin = EtatAlarmes.partage.assureJusqua,
-           session.minuteurs.values.contains(where: { $0.enMarche }) {
-            Text("△ App fermée, les alarmes sont programmées jusqu’à \(fin.formatted(date: .omitted, time: .shortened)) : rouvrez l’app avant.")
-                .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
-                .foregroundStyle(Color.Contrat.warn)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(Color.Contrat.warnSoft, in: .rect(cornerRadius: Mesure.r1))
+        if let p = EtatAlarmes.partage.probleme {
+            let t = Self.mot(p)
+            m.append(m.isEmpty ? t : String(t.dropFirst(2)))
+        } else if let fin = EtatAlarmes.partage.assureJusqua {
+            let h = fin.formatted(date: .omitted, time: .shortened)
+            m.append(m.isEmpty ? "△ App fermée, les alarmes sont programmées jusqu’à \(h) : rouvrez l’app avant."
+                               : "Rien n’est programmé après \(h) : rouvrez l’app avant.")
         }
-        if let p = EtatAlarmes.partage.probleme, session.minuteurs.values.contains(where: { $0.enMarche }) {
-            Text(Self.mot(p))
+        return m
+    }
+    var body: some View {
+        let m = mots
+        if !m.isEmpty {
+            Text(m.joined(separator: " "))
                 .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
                 .foregroundStyle(Color.Contrat.warn)
                 .frame(maxWidth: .infinity, alignment: .leading)
