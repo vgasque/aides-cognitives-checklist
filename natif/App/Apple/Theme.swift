@@ -16,31 +16,6 @@ enum Police {
     static func chiffres(_ g: Font.Weight) -> String { "chiffres-" + (g == .semibold ? "600" : "700") }
 }
 
-/// Une couleur en composantes (0…1), alpha compris.
-struct RVB: Sendable {
-    let r, g, b, a: Double
-    init(_ r: Double, _ g: Double, _ b: Double, _ a: Double) { self.r = r; self.g = g; self.b = b; self.a = a }
-}
-
-extension Color {
-    /// Une couleur qui suit le thème du système : `clair` le jour, `sombre` la nuit (`html[data-theme="dark"]`).
-    static func contrat(clair: RVB, sombre: RVB) -> Color {
-        #if canImport(UIKit)
-        return Color(uiColor: UIColor { t in
-            let c = t.userInterfaceStyle == .dark ? sombre : clair
-            return UIColor(red: c.r, green: c.g, blue: c.b, alpha: c.a)
-        })
-        #elseif canImport(AppKit)
-        return Color(nsColor: NSColor(name: nil) { ap in
-            let c = ap.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? sombre : clair
-            return NSColor(srgbRed: c.r, green: c.g, blue: c.b, alpha: c.a)
-        })
-        #else
-        return Color(red: clair.r, green: clair.g, blue: clair.b, opacity: clair.a)
-        #endif
-    }
-}
-
 /// SF, la police du système, en trois graisses : 400 pour ce qui se lit, 600 pour ce qui se choisit, 700 à partir de
 /// 22 pt. Sur iPhone et iPad, un corps EST un style de texte d’iOS : il suit la taille du texte choisie (Dynamic Type) et
 /// les plafonds posés sur une vue (`dynamicTypeSize`). Au-delà de 34 pt, le corps est fixe : c’est déjà un affichage.
@@ -362,99 +337,6 @@ enum FenetreConnue {
 }
 
 // MARK: - La signature
-
-/// LA MARQUE (A2037) : un chronomètre ouvert, traversé par une coche. Elle ne décore rien : l'anneau SE VIDE avec le temps
-/// d'un cycle dans le bandeau de session, la coche est celle d'une étape faite. Bouts droits, jointures en biseau.
-/// Les points sont ceux du logo (cadre 1024, vue utile 276-780).
-enum Marque {
-    static func pt(_ x: CGFloat, _ y: CGFloat, _ r: CGRect) -> CGPoint {
-        let k = Swift.min(r.width, r.height) / 504
-        return CGPoint(x: r.midX + (x - 528) * k, y: r.midY + (y - 488) * k)
-    }
-}
-
-/// L'anneau ouvert de 300°, de trois heures à une heure dans le sens des aiguilles ; `part` : ce qu'il en reste.
-struct AnneauMarque: Shape {
-    var part: Double = 1
-    var animatableData: Double { get { part } set { part = newValue } }
-    func path(in r: CGRect) -> Path {
-        Path { p in
-            p.addArc(center: Marque.pt(512, 512, r), radius: 208 * Swift.min(r.width, r.height) / 504,
-                     startAngle: .degrees(0), endAngle: .degrees(300 * Swift.max(0, Swift.min(1, part))), clockwise: false)
-        }
-    }
-}
-
-/// Le poussoir du chronomètre, en haut à gauche.
-struct PoussoirMarque: Shape {
-    func path(in r: CGRect) -> Path {
-        Path { p in
-            p.move(to: Marque.pt(368, 236, r))
-            p.addLine(to: Marque.pt(490, 236, r))
-            p.addLine(to: Marque.pt(517.49, 304.07, r))
-            p.addArc(center: Marque.pt(512, 512, r), radius: 208 * Swift.min(r.width, r.height) / 504,
-                     startAngle: .degrees(-88.5), endAngle: .degrees(-133.8), clockwise: true)
-            p.closeSubpath()
-        }
-    }
-}
-
-/// La coche du logo.
-struct CocheMarque: Shape {
-    func path(in r: CGRect) -> Path {
-        Path { p in
-            p.move(to: Marque.pt(372, 528, r)); p.addLine(to: Marque.pt(482, 608, r)); p.addLine(to: Marque.pt(752, 322, r))
-        }
-    }
-}
-
-/// Le logo entier, à l'encre du texte. `trace` : il se dessine une fois (compte rendu) — l'anneau, puis la coche.
-struct LogoMarque: View {
-    var taille: CGFloat = 32
-    var trace = false
-    @Environment(\.accessibilityReduceMotion) private var calme
-    @State private var anneau = 1.0
-    @State private var coche = 1.0
-
-    var body: some View {
-        let trait = StrokeStyle(lineWidth: 42 * taille / 504, lineCap: .butt, lineJoin: .bevel)
-        ZStack {
-            AnneauMarque(part: anneau).stroke(style: trait)
-            CocheMarque().trim(from: 0, to: coche).stroke(style: trait)
-            PoussoirMarque()
-        }
-        .frame(width: taille, height: taille)
-        .accessibilityHidden(true)
-        .onAppear {
-            guard trace && !calme else { return }
-            var t = Transaction(); t.disablesAnimations = true
-            withTransaction(t) { anneau = 0; coche = 0 }
-            withAnimation(.timingCurve(0.3, 0, 0.2, 1, duration: 0.5)) { anneau = 1 }
-            withAnimation(.timingCurve(0.3, 0, 0.2, 1, duration: 0.3).delay(0.42)) { coche = 1 }
-        }
-    }
-}
-
-/// L'anneau d'une session, dans son bandeau : plein sans minuteur, il se vide avec le temps qui reste, et redevient plein
-/// et ambre à l'échéance (le mot, à côté, le dit aussi).
-struct AnneauSession: View {
-    /// nil : aucun minuteur ne tourne.
-    var part: Double?
-    var echu = false
-    var taille: CGFloat = 28
-
-    var body: some View {
-        let trait = StrokeStyle(lineWidth: taille * 0.1, lineCap: .butt)
-        let encre = echu ? Color.Contrat.warnLine : Color.Contrat.ok
-        ZStack {
-            AnneauMarque().stroke(encre.opacity(0.22), style: trait)
-            AnneauMarque(part: echu ? 1 : Swift.max(0.03, part ?? 1)).stroke(encre, style: trait)
-            PoussoirMarque().fill(encre)
-        }
-        .frame(width: taille, height: taille)
-        .accessibilityHidden(true)
-    }
-}
 
 /// La coche d'une étape faite (bouts droits, 24 × 24) : elle se trace en 240 ms quand le geste vient d'être fait.
 struct CocheEtape: Shape {

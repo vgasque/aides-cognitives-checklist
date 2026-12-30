@@ -19,8 +19,17 @@ public enum GesteMontre: Codable, Sendable, Hashable {
     case pause(minuteur: String, vu: String)
     case remettre(minuteur: String, vu: String)
     case acquitter(minuteur: String, vu: String)
-    /// Le « ＋ » d'un compteur qui valait `avant`.
+    /// Le « ＋ » d'un compteur qui valait `avant` : il coche l'étape du bloc qui compte ce geste, comme sur l'iPhone.
     case compter(compteur: String, avant: Int)
+    /// Le cycle repart (« ✓ Analyse du rythme »), s'arrête (« RACS »), reprend (« Nouvel arrêt ») — A2061.
+    case cycleSuivant(minuteur: String, vu: String)
+    case arreterCycle(minuteur: String, vu: String)
+    case reprendreCycle(minuteur: String, vu: String)
+    /// Une complication s'ouvre depuis le passage `passage` ; « Reprendre » en revient.
+    case complication(cible: String, passage: Session.Passage)
+    case reprendre(passage: Session.Passage)
+    /// Une heure notée, sans mot.
+    case horodater
 }
 
 /// Un geste, pour quelle session, et quand il a été fait (l'heure du poignet : c'est elle que le journal retient).
@@ -51,7 +60,8 @@ extension Session {
         case .choisir(let p, let o):
             guard passageCourant == p else { return false }
             return choisir(o, aide: aide, t: t)
-        case .lancer(let id, let vu), .pause(let id, let vu), .remettre(let id, let vu), .acquitter(let id, let vu):
+        case .lancer(let id, let vu), .pause(let id, let vu), .remettre(let id, let vu), .acquitter(let id, let vu),
+             .cycleSuivant(let id, let vu), .arreterCycle(let id, let vu), .reprendreCycle(let id, let vu):
             // Les deux côtés jugent l'état à l'heure du geste : l'horloge d'abord, l'empreinte ensuite.
             avancer(aide: aide, t: t)
             guard let m = minuteurs[id], empreinte(minuteur: id, aide: aide) == vu else { return false }
@@ -66,6 +76,15 @@ extension Session {
             case .remettre:
                 guard m.ecouleMs > 0 || m.enMarche else { return false }
                 remettre(id)
+            case .cycleSuivant, .arreterCycle:
+                guard m.enMarche, let def = aide.minuteurs.first(where: { $0.id == id }), def.nature == .cycle, def.boucle else { return false }
+                if case .cycleSuivant = g { cycleSuivant(id, t: t) } else {
+                    guard def.arret != nil else { return false }
+                    arreterCycle(id, aide: aide, t: t)
+                }
+            case .reprendreCycle:
+                guard cycleArrete(id, aide: aide) else { return false }
+                reprendreCycle(id, aide: aide, t: t)
             default:
                 guard !m.vu else { return false }
                 acquitter(id)
@@ -73,7 +92,20 @@ extension Session {
             return true
         case .compter(let id, let avant):
             guard let c = aide.compteurs.first(where: { $0.id == id }), (compteurs[id] ?? c.depart) == avant else { return false }
-            incrementer(id, aide: aide, t: t)
+            // Un doigt ganté ou qui tremble touche deux fois : dans la même seconde, un seul geste (A2062).
+            if let d = dernierGeste(id), abs(t.timeIntervalSince(d)) < 1 { return false }
+            noterGeste(id, aide: aide, t: t)
+            return true
+        case .complication(let cible, let p):
+            guard passageCourant == p else { return false }
+            return ouvrirComplication(cible, aide: aide, t: t)
+        case .reprendre(let p):
+            guard passageCourant == p else { return false }
+            return reprendre(aide: aide, t: t)
+        case .horodater:
+            // Le même geste reçu deux fois (message, puis file) porte la même heure.
+            guard !journal.contains(where: { e in if case .libre = e.ref { return e.t == t } else { return false } }) else { return false }
+            horodater(t: t)
             return true
         }
     }

@@ -1,0 +1,54 @@
+# L'app native : la session sur l'écran verrouillé et au poignet (A2060-A2062)
+
+Demande de l'auteur (30/12/2026) : l'activité en direct et l'app Apple Watch « plus belles, plus informatives, plus intuitives ».
+Maquette interactive d'abord ; il a retenu les boutons ＋ sur l'écran verrouillé, le logo qui sert de minuteur (à redessiner
+fidèlement), et rappelé l'usage sous stress, avec des gants et un écran mouillé. Amende A2021 (dessin de la montre, gestes).
+
+## A2060 — L'activité en direct : le temps, ce qui arrive au bout, les gestes
+
+- **Une seule lecture, `CoupDOeil`** (noyau) : le minuteur qui mène (la règle du panneau, A2038), ce qui arrive au bout, les gestes
+  comptés. L'écran verrouillé, la Dynamic Island, la Smart Stack et la montre la peignent ; aucun ne décide. Elle ne porte que des
+  HEURES : le système compte à rebours seul, app endormie.
+- **À l'échéance, la carte passe à l'ambre et dit depuis quand**, même app endormie : `staleDate` est l'heure de l'échéance. Un
+  cycle qui repart seul le dit encore 15 s. Avant, le temps disparaissait.
+- **Un « ＋ » par geste** (deux au plus, l'ordre de l'aide, qui ne change jamais) : `CompterGeste`, un `LiveActivityIntent` exécuté dans l'app, rejoué par
+  le chemin de la montre. iPhone verrouillé sans Face ID, le système n'exécute rien.
+- **Compter coche l'étape du bloc courant qui compte ce geste** (`noterGeste`, comme la Conduite, A1176), au poignet aussi.
+- **Le logo est le minuteur** (`AnneauSession(logo:)`, `AnneauTemps`) : l'arc ouvert de 300° se vide dans le sens du logo ; le
+  poussoir et la coche ont leur forme exacte, à l'encre du texte ; le trait épaissit en petit. **Pas de coche à l'échéance** : elle
+  dirait « fait ». Dans une activité, seules les jauges du système avancent : la jauge ronde est tournée d'un quart de tour,
+  compte 1,2 fois la durée (300° sur 360°), et se découpe à la forme de l'arc.
+- 160 pt de haut au plus, sinon le système coupe : avec des gestes, le nom du bloc n'y est pas.
+
+**Forme refusée par l'auteur** : l'anneau fermé surmonté d'un poussoir grossi (« pas très bien fait »).
+
+## A2061 — L'Apple Watch : trois pages, Temps · Étapes · Gestes
+
+- La montre s'ouvre sur la session de l'iPhone. **Le temps qui mène reste en haut de chaque page.** Temps : l'arc en grand et le bouton du
+  moment (« Analyse », « RACS » maintenu 0,8 s, « Nouvel arrêt »). Étapes : le bloc, ou la question et ses réponses. Gestes : compter,
+  autres minuteurs, complications, « Noter l'heure ».
+- **À l'échéance** : une vibration, la page à l'ambre, « Vu » d'un toucher ou de deux pincements des doigts. Le signal d'avant se
+  sent une fois par passage.
+- Gestes ajoutés au miroir (`GesteMontre`) : cycle suivant, arrêt et reprise du cycle, complication, retour, heure notée. Chacun porte
+  ce qu'il attend ; reçu deux fois, il ne fait rien de plus. Registre § 3.14.
+
+## A2062 — Gants, véhicule, eau : mesuré, puis ajusté
+
+Simulation sur la maquette (4 000 appuis par cas, écart type de 3 mm avec des gants, 4,5 mm en véhicule, comme pour l'écran de
+session). C'est un calcul de géométrie, pas un essai avec de vrais gants.
+
+| Viser « Adrénaline » | tuiles de 48-54 pt | tuiles de 84 pt | mauvais geste, avant → après |
+|---|---|---|---|
+| iPhone, gants | 82 % justes | 98 % | 0 → 0 |
+| iPhone, véhicule | 62 % | 87 % | < 1 % → < 1 % |
+| Montre, gants | 91 % | 97 % | 3 % → < 1 % |
+| Montre, véhicule | 73 % | 85 % | 9 % → 2 % |
+
+- **Toute la tuile compte**, 84 pt de haut ; 10 pt (iPhone) et 16 pt (montre) entre deux, où rien ne se compte. « Vu » : 64 pt ; réponses : 64 pt.
+- **Deux appuis dans la même seconde n'en font qu'un** (`appliquer`, `unDoubleAppuiNeCompteQuUneFois`). Le compte d'avant ne
+  suffisait pas : l'écran s'est redessiné entre les deux.
+- **Eau, sang, gel : la taille n'aide pas**, 49 % (iPhone) et 61 % (montre) des contacts au hasard comptent un geste. « Bloquer les
+  appuis » : dans l'app de l'iPhone, il ferme aussi l'écran verrouillé (`ContentState.bloque`, un cadenas à la place du ＋) ; sur la
+  montre, en bas de Gestes, il se lève **en tournant la couronne**. Le temps et les alarmes continuent.
+
+**À vérifier sur appareil** : la jauge découpée à la forme de l'arc, la course de la couronne, « Vu » pincé appuis bloqués.

@@ -1559,7 +1559,8 @@ exercice, l'aide telle qu'elle s'affiche **sans ses images ni ses documents**, e
 cochées, réponses, minuteurs, compteurs, heures des repères). **Aucun texte libre** : le libellé donné à la main à un repère et le
 texte d'un repère libre sont retirés avant l'envoi, comme les textes archivés des étapes. La montre garde la dernière copie reçue
 jusqu'à la suivante ; elle n'en fait rien d'autre que l'afficher. En retour, la montre n'envoie à l'iPhone que des gestes (cocher,
-continuer, répondre, lancer ou arrêter un minuteur, compter), sans texte. Ce n'est pas un partage avec une autre personne :
+continuer, répondre, lancer ou arrêter un minuteur, faire repartir ou arrêter un cycle, compter, ouvrir une complication ou en revenir,
+noter l'heure), sans texte. Ce n'est pas un partage avec une autre personne :
 la montre est celle de l'utilisateur, appairée à son iPhone.
 
 ## 4. Modèle — conditions d'utilisation

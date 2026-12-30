@@ -715,4 +715,91 @@ struct MontreTests {
         // Deux miroirs égaux font les mêmes octets (clés triées).
         #expect(b.miroirMontre.donnees() == d)
     }
+
+    /// L'arrêt cardiaque d'exemple : le cycle, « RACS », les gestes (A2060, A2061).
+    func arret(_ b: Bibliotheque) throws -> (Aide, Session, Minuteur) {
+        let a = try #require(b.aides.first { $0.minuteurs.contains { $0.arret != nil } })
+        let s = b.demarrer(a)
+        let ap = try #require(b.aideEnSession(a.id))
+        return (ap, s, try #require(Conduite.cycle(ap)))
+    }
+
+    @Test func leCycleSeConduitAuPoignet() throws {
+        let b = biblio()
+        let (a, s, m) = try arret(b)
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        #expect(CoupDOeil(b.session(pour: a)!, aide: a, t: t0).phase == .pret)
+        #expect(b.rejouer(g(b, a, s, { .lancer(minuteur: $0, vu: $1) }, m.id, t0)))
+        let o = CoupDOeil(b.session(pour: a)!, aide: a, t: t0.addingTimeInterval(30))
+        #expect(o.phase == .marche && o.tete == "Cycle 1" && o.mot == "Analyse du rythme" && o.suite == "relais du masseur")
+        #expect(o.fin == t0.addingTimeInterval(Double(m.secondes)))
+        // « ✓ Analyse du rythme » reçu deux fois : un seul cycle de plus.
+        let suivant = g(b, a, s, { .cycleSuivant(minuteur: $0, vu: $1) }, m.id, t0.addingTimeInterval(100))
+        #expect(b.rejouer(suivant) && !b.rejouer(suivant))
+        #expect(b.session(pour: a)?.minuteurs[m.id]?.cycles == 1)
+        // « RACS », puis « Nouvel arrêt ».
+        let racs = g(b, a, s, { .arreterCycle(minuteur: $0, vu: $1) }, m.id, t0.addingTimeInterval(130))
+        #expect(b.rejouer(racs) && !b.rejouer(racs) && !b.rejouer(suivant))
+        let r = CoupDOeil(b.session(pour: a)!, aide: a, t: t0.addingTimeInterval(140))
+        #expect(r.phase == .arrete && r.arret == "RACS" && r.depuis == t0.addingTimeInterval(130) && r.reprise == "Nouvel arrêt")
+        #expect(r.bloc.hasPrefix("RACS"))
+        let repart = g(b, a, s, { .reprendreCycle(minuteur: $0, vu: $1) }, m.id, t0.addingTimeInterval(200))
+        #expect(b.rejouer(repart) && !b.rejouer(repart))
+        #expect(CoupDOeil(b.session(pour: a)!, aide: a, t: t0.addingTimeInterval(200)).phase == .marche)
+    }
+
+    @Test func compterAuPoignetCocheLEtape() throws {
+        let b = biblio()
+        let (a, s, _) = try arret(b)
+        let choc = try #require(a.compteurs.first { $0.libelle.hasPrefix("Choc") })
+        let bloc = try #require(a.blocs.first { b in b.nature == .faire && a.items(du: b).contains { $0.compte == choc.id } })
+        b.modifier(a) { $0.allerA(bloc.id, aide: a, t: .now) }
+        let i = try #require(a.items(du: bloc).firstIndex { $0.compte == choc.id })
+        #expect(b.rejouer(GesteDate(session: s.id, aide: a.id, geste: .compter(compteur: choc.id, avant: 0), t: .now)))
+        #expect(b.session(pour: a)?.estCochee(i) == true && b.session(pour: a)?.compteurs[choc.id] == 1)
+        let o = CoupDOeil(b.session(pour: a)!, aide: a, t: .now)
+        #expect(o.gestes.first { $0.id == choc.id }.map { $0.compte == 1 && $0.dernier != nil } == true)
+    }
+
+    @Test func unDoubleAppuiNeCompteQuUneFois() throws {
+        let b = biblio()
+        let (a, s, _) = try arret(b)
+        let choc = try #require(a.compteurs.first { $0.libelle.hasPrefix("Choc") })
+        let t0 = Date.now
+        func compter(_ avant: Int, _ t: TimeInterval) -> Bool {
+            b.rejouer(GesteDate(session: s.id, aide: a.id, geste: .compter(compteur: choc.id, avant: avant), t: t0.addingTimeInterval(t)))
+        }
+        // Le second appui porte déjà le nouveau compte : l'écran s'est redessiné entre les deux.
+        #expect(compter(0, 0) && !compter(1, 0.6))
+        #expect(compter(1, 2) && b.session(pour: a)?.compteurs[choc.id] == 2)
+    }
+
+    @Test func uneComplicationEtUneHeureAuPoignet() throws {
+        let b = biblio()
+        let (a, s, _) = try arret(b)
+        let x = try #require(a.excursions.first)
+        let p = try #require(b.session(pour: a)?.passageCourant)
+        let ouvrir = GesteDate(session: s.id, aide: a.id, geste: .complication(cible: x.cible, passage: p), t: .now)
+        #expect(b.rejouer(ouvrir) && !b.rejouer(ouvrir))
+        let ici = try #require(b.session(pour: a)?.passageCourant)
+        let retour = GesteDate(session: s.id, aide: a.id, geste: .reprendre(passage: ici), t: .now)
+        #expect(b.rejouer(retour) && !b.rejouer(retour))
+        #expect(b.session(pour: a)?.passageCourant == p)
+        let n = b.session(pour: a)!.journal.count
+        let h = GesteDate(session: s.id, aide: a.id, geste: .horodater, t: .now)
+        #expect(b.rejouer(h) && !b.rejouer(h))
+        #expect(b.session(pour: a)?.journal.count == n + 1)
+    }
+
+    @Test func unMinuteurSimpleEchuSeDitDepuisSonHeure() throws {
+        let b = biblio()
+        let a = try #require(b.aides.first { a in Conduite.cycle(a) == nil && a.minuteurs.contains { $0.nature == .cycle } })
+        _ = b.demarrer(a)
+        let ap = b.aideEnSession(a.id)!
+        let m = try #require(ap.minuteurs.first { $0.nature == .cycle })
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        b.modifier(ap) { $0.demarrer(m.id, t: t0); $0.avancer(aide: ap, t: t0.addingTimeInterval(Double(m.secondes) + 40)) }
+        let o = CoupDOeil(b.session(pour: ap)!, aide: ap, t: t0.addingTimeInterval(Double(m.secondes) + 40))
+        #expect(o.phase == .echu && !o.vu && o.depuis == t0.addingTimeInterval(Double(m.secondes)))
+    }
 }

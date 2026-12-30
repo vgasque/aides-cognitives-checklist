@@ -1,6 +1,8 @@
 import SwiftUI
 import WidgetKit
 import ActivityKit
+import AppIntents
+import AidesMoteur
 
 /// L'extension de widgets : l'activité en direct d'une session (écran verrouillé, Dynamic Island).
 @main
@@ -11,79 +13,237 @@ struct AidesActiviteBundle: WidgetBundle {
     }
 }
 
+/// L'activité en direct (A2060). Dans l'ordre : le temps et ce qui arrive au bout ; les gestes, avec ce qui est à faire
+/// maintenant ; le bloc. À l'échéance, elle passe à l'ambre et dit depuis quand — même app endormie : `staleDate` est
+/// l'heure de l'échéance, et le système redessine quand elle passe (`isStale`).
 struct ActiviteSessionWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ActiviteSession.self) { ctx in
             VueActivite(ctx: ctx)
         } dynamicIsland: { ctx in
-            DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) {
-                    Text(ctx.attributes.titre).font(.headline).lineLimit(1)
-                }
+            let v = Lu(ctx)
+            return DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) { AnneauTemps(v: v, taille: 44).padding(.leading, 4) }
                 DynamicIslandExpandedRegion(.trailing) {
-                    if let fin = ctx.state.fin, fin > .now {
-                        Text(timerInterval: Date.now...fin, countsDown: true).monospacedDigit().font(.title2.weight(.bold))
-                    }
+                    TempsActivite(v: v, corps: 38).frame(maxWidth: 112, alignment: .trailing).padding(.trailing, 4)
                 }
-                DynamicIslandExpandedRegion(.bottom) {
-                    Text(ctx.state.mot.isEmpty ? ctx.state.bloc : "\(ctx.state.mot) · \(ctx.state.bloc)").font(.subheadline).lineLimit(1)
-                }
+                DynamicIslandExpandedRegion(.center) { MotsActivite(v: v).frame(maxWidth: .infinity, alignment: .leading) }
+                DynamicIslandExpandedRegion(.bottom) { GestesActivite(v: v, haut: 72).padding(.top, 4) }
             } compactLeading: {
-                Image(systemName: "waveform.path.ecg")
+                AnneauTemps(v: v, taille: 26)
             } compactTrailing: {
-                if let fin = ctx.state.fin, fin > .now {
-                    Text(timerInterval: Date.now...fin, countsDown: true).monospacedDigit().frame(maxWidth: 52)
-                } else if ctx.state.cycle > 0 {
-                    Text("C\(ctx.state.cycle)")
-                }
+                TempsActivite(v: v, corps: 15, signe: true).frame(maxWidth: v.du == nil ? 46 : 58)
             } minimal: {
-                Image(systemName: "waveform.path.ecg")
+                AnneauTemps(v: v, taille: 26)
             }
+            .keylineTint(v.du == nil ? Color.Contrat.ok : Color.Contrat.warnLine)
         }
         // L'Apple Watch (lot 12, A2021) : la même activité dans la Smart Stack du poignet, en petit.
         .supplementalActivityFamilies([.small, .medium])
     }
 }
 
-/// L'écran verrouillé (`.medium`), et la Smart Stack de l'Apple Watch (`.small`) : le titre, puis l'échéance qui compte.
+/// Ce que l'activité lit : l'état envoyé par l'app, et l'échéance passée depuis.
+struct Lu {
+    let o: CoupDOeil
+    let attributs: ActiviteSession
+    /// L'échéance à dire, nil sinon.
+    let du: Date?
+    let bloque: Bool
+
+    init(_ c: ActivityViewContext<ActiviteSession>) {
+        o = c.state.oeil; attributs = c.attributes; bloque = c.state.bloque
+        du = o.echeance ?? c.state.annonce ?? (c.isStale && o.phase == .marche ? o.fin : nil)
+    }
+}
+
+/// L'écran verrouillé (`.medium`) et la Smart Stack de l'Apple Watch (`.small`). Moins de 160 pt de haut, la limite du
+/// système : au-delà, il coupe.
 struct VueActivite: View {
     @Environment(\.activityFamily) private var famille
     let ctx: ActivityViewContext<ActiviteSession>
 
     var body: some View {
-        if famille == .small {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(ctx.attributes.titre).font(.headline).lineLimit(1)
-                if let fin = ctx.state.fin, fin > .now {
-                    Text(ctx.state.mot.isEmpty ? (ctx.state.minuteur ?? "Minuteur") : ctx.state.mot).font(.caption2).lineLimit(1)
-                    Text(timerInterval: Date.now...fin, countsDown: true)
-                        .font(.system(size: 26, weight: .bold, design: .rounded).monospacedDigit())
-                } else {
-                    Text(ctx.state.cycle > 0 ? "Cycle \(ctx.state.cycle) · \(ctx.state.bloc)" : ctx.state.bloc).font(.caption2).lineLimit(2)
+        let v = Lu(ctx)
+        if famille == .small { petite(v) } else { grande(v) }
+    }
+
+    private func grande(_ v: Lu) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 11) {
+                AnneauTemps(v: v, taille: 50)
+                MotsActivite(v: v).frame(maxWidth: .infinity, alignment: .leading)
+                TempsActivite(v: v, corps: 42).frame(maxWidth: 124, alignment: .trailing)
+            }
+            .padding(.horizontal, 7)
+            if v.o.gestes.isEmpty {
+                Text((v.o.exercice ? "Exercice · " : "") + v.attributs.titre + (v.o.bloc.isEmpty ? "" : " · " + v.o.bloc))
+                    .font(.system(size: 13)).foregroundStyle(Color.Contrat.ink2).lineLimit(1).padding(.horizontal, 7)
+            } else {
+                GestesActivite(v: v, haut: 84)
+            }
+        }
+        .padding(.horizontal, 6).padding(.top, 10).padding(.bottom, v.o.gestes.isEmpty ? 12 : 6)
+        .dynamicTypeSize(...DynamicTypeSize.large)
+        .activityBackgroundTint(v.du == nil ? Color.Contrat.work : Color.Contrat.warnSoft)
+        .activitySystemActionForegroundColor(Color.Contrat.ink)
+    }
+
+    private func petite(_ v: Lu) -> some View {
+        let pret = v.o.gestes.first(where: \.pret)
+        let l = v.o.lignes(du: v.du)
+        return VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 8) {
+                AnneauTemps(v: v, taille: 32)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(l.haut).font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(v.du == nil ? Color.Contrat.ink2 : Color.Contrat.warnLine).lineLimit(1).minimumScaleFactor(0.85)
+                    TempsActivite(v: v, corps: 30, aligne: .leading)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text(ctx.attributes.titre).font(.headline).lineLimit(1)
-                    if ctx.state.exercice { Text("· exercice").font(.subheadline).foregroundStyle(.secondary) }
-                    Spacer()
-                    if ctx.state.cycle > 0 { Text("Cycle \(ctx.state.cycle)").font(.subheadline.weight(.semibold)) }
-                }
-                if !ctx.state.bloc.isEmpty { Text(ctx.state.bloc).font(.subheadline).foregroundStyle(.secondary).lineLimit(1) }
-                if let fin = ctx.state.fin, fin > .now {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(ctx.state.mot.isEmpty ? (ctx.state.minuteur ?? "Minuteur") : "\(ctx.state.mot) dans")
-                            .font(.subheadline)
-                        Spacer()
-                        Text(timerInterval: Date.now...fin, countsDown: true)
-                            .font(.system(size: 34, weight: .bold, design: .rounded).monospacedDigit())
-                            .multilineTextAlignment(.trailing)
+            // Une échéance passe avant un geste : c'est elle qu'il faut lire.
+            Text(v.du == nil ? pret.map { $0.nom + "\u{00A0}: maintenant" } ?? l.bas : l.bas)
+                .font(.system(size: 14, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                .foregroundStyle(v.du != nil ? Color.Contrat.warnLine : pret != nil ? Color.Contrat.act : Color.Contrat.ink)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 4)
+        .environment(\.colorScheme, .dark)
+    }
+}
+
+private struct MotsActivite: View {
+    let v: Lu
+    var body: some View {
+        let l = v.o.lignes(du: v.du)
+        VStack(alignment: .leading, spacing: 1) {
+            Text(aide + l.haut).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.85)
+                .foregroundStyle(v.du != nil ? Color.Contrat.warnLine : v.o.phase == .marche || v.o.phase == .arrete ? Color.Contrat.ok : Color.Contrat.ink2)
+            Text(l.bas).font(.system(size: 16, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
+                .foregroundStyle(v.du != nil ? Color.Contrat.warnLine : Color.Contrat.ink)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// « ACR · » : le code de l'aide, s'il est court ; un titre entier prendrait la place du cycle.
+    private var aide: String {
+        (v.o.exercice ? "Exercice · " : "") + (v.du == nil && v.attributs.titre.count <= 8 ? v.attributs.titre + " · " : "")
+    }
+}
+
+/// Le temps qui mène. À l'échéance, il monte : « △ 0:12 » en compact, sous « depuis » en grand.
+private struct TempsActivite: View {
+    let v: Lu
+    let corps: CGFloat
+    var signe = false
+    var aligne: TextAlignment = .trailing
+
+    var body: some View {
+        let encre = v.du != nil ? Color.Contrat.warnLine : v.o.phase == .pause || v.o.phase == .pret ? Color.Contrat.ink2 : Color.Contrat.ink
+        VStack(alignment: aligne == .leading ? .leading : .trailing, spacing: 0) {
+            if v.du != nil && !signe && corps > 34 { Text("depuis").font(.system(size: 13, weight: .semibold)) }
+            HStack(spacing: 2) {
+                if v.du != nil && signe { Text("△") }
+                TempsOeil(o: v.o, du: v.du).monospacedDigit().multilineTextAlignment(aligne)
+            }
+            .font(.system(size: v.du != nil && corps > 34 ? corps - 8 : corps, weight: .bold))
+        }
+        .lineLimit(1).minimumScaleFactor(0.6)
+        .foregroundStyle(encre)
+    }
+}
+
+/// Les deux premiers gestes comptés ; au-delà, l'app. Pour un pouce ganté, un véhicule qui roule (A2062) : TOUTE la tuile
+/// compte, elle prend la moitié basse de la carte, et la bande entre les deux ne fait rien. Appuis bloqués dans l'app : un
+/// cadenas à la place du « ＋ », et plus de bouton.
+private struct GestesActivite: View {
+    let v: Lu
+    let haut: CGFloat
+    var body: some View {
+        if !v.o.gestes.isEmpty {
+            // L'ordre de l'aide, toujours le même : une tuile qui changerait de place se toucherait par erreur.
+            let g = Array(v.o.gestes.prefix(2))
+            HStack(spacing: 10) {
+                ForEach(g) { x in
+                    if v.bloque {
+                        tuile(x).accessibilityElement(children: .combine).accessibilityHint("Appuis bloqués dans l’app")
+                    } else {
+                        Button(intent: CompterGeste(aide: v.attributs.aideId, session: v.attributs.sessionId, geste: x.id, avant: x.compte)) { tuile(x) }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Compter : \(x.nom), \(x.compte)\(x.pret ? ", maintenant" : "")")
                     }
                 }
             }
-            .padding()
+        }
+    }
+
+    private func tuile(_ x: CoupDOeil.Geste) -> some View {
+        HStack(spacing: 4) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(x.nom).font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.Contrat.ink)
+                Text("\(x.compte)").font(.system(size: haut > 80 ? 27 : 24, weight: .bold)).monospacedDigit().foregroundStyle(Color.Contrat.ink)
+                EtatGeste(g: x)
+            }
+            .lineLimit(1).minimumScaleFactor(0.75)
+            Spacer(minLength: 0)
+            if v.bloque {
+                Image(systemName: "lock.fill").font(.system(size: 17)).foregroundStyle(Color.Contrat.ink2).padding(.trailing, 6)
+            } else {
+                Image(systemName: "plus").font(.system(size: 21, weight: .bold)).foregroundStyle(Color.Contrat.onPrimary)
+                    .frame(width: 44, height: 44).background(Color.Contrat.act, in: .circle)
+            }
+        }
+        .padding(.leading, 12).padding(.trailing, 9)
+        .frame(maxWidth: .infinity, minHeight: haut, maxHeight: haut)
+        .background(x.pret ? Color.Contrat.primarySoft : Color.Contrat.amb2, in: .rect(cornerRadius: 20))
+        .contentShape(.rect(cornerRadius: 20))
+    }
+}
+
+/// « maintenant », « il y a 0:35 », « dans 2:10 ».
+private struct EtatGeste: View {
+    let g: CoupDOeil.Geste
+    var body: some View {
+        Group {
+            if g.pret {
+                Text("maintenant").fontWeight(.semibold).foregroundStyle(Color.Contrat.act)
+            } else if let a = g.attendu, a > .now {
+                Text("dans \(Text(timerInterval: Date.now...a, countsDown: true))").foregroundStyle(Color.Contrat.ink2)
+            } else if let d = g.dernier {
+                Text("il y a \(Text(d, style: .timer))").foregroundStyle(Color.Contrat.ink2)
+            } else {
+                Text("pas encore").foregroundStyle(Color.Contrat.ink2)
+            }
+        }
+        .font(.system(size: 13)).monospacedDigit()
+    }
+}
+
+/// Le logo de l'app, dont l'arc se vide tout seul. Le système n'anime dans une activité que ses propres jauges : celle-ci
+/// est tournée d'un quart de tour (l'arc du logo part de trois heures), compte sur 360° un temps qui n'en occupe que 300,
+/// et se découpe à la forme exacte de l'arc. À l'échéance, tout est plein et ambre, sans coche.
+struct AnneauTemps: View {
+    let v: Lu
+    let taille: CGFloat
+
+    var body: some View {
+        if v.du == nil, v.o.phase == .marche, let fin = v.o.fin {
+            let w = AnneauSession.trait(taille), k = taille / 504
+            ZStack {
+                ProgressView(timerInterval: fin.addingTimeInterval(-max(1, v.o.duree) * 1.2)...fin, countsDown: true) { EmptyView() } currentValueLabel: { EmptyView() }
+                    .progressViewStyle(.circular).tint(Color.Contrat.ok)
+                    .frame(width: (416 + w) * k, height: (416 + w) * k)
+                    .rotationEffect(.degrees(90))
+                    .offset(x: -16 * k, y: 24 * k)
+                    .frame(width: taille, height: taille)
+                    .mask { AnneauMarque().stroke(.black, lineWidth: w * k) }
+                PoussoirMarque(trait: w).fill(Color.Contrat.ink)
+                CocheMarque().stroke(Color.Contrat.ink, style: StrokeStyle(lineWidth: (w - 4) * k, lineJoin: .bevel))
+            }
+            .frame(width: taille, height: taille)
+            .accessibilityHidden(true)
+        } else {
+            AnneauSession(part: v.o.phase == .pause && v.o.duree > 0 ? v.o.fige / v.o.duree : nil, echu: v.du != nil, taille: taille, logo: true)
         }
     }
 }
