@@ -28,7 +28,9 @@ struct ActiviteSessionWidget: Widget {
                     TempsActivite(v: v, corps: 38).frame(maxWidth: 112, alignment: .trailing).padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.center) { MotsActivite(v: v).frame(maxWidth: .infinity, alignment: .leading) }
-                DynamicIslandExpandedRegion(.bottom) { GestesActivite(v: v, haut: 72).padding(.top, 4) }
+                DynamicIslandExpandedRegion(.bottom) {
+                    if v.o.gestes.isEmpty { FilActivite(v: v).padding(.horizontal, 4) } else { GestesActivite(v: v, haut: 72).padding(.top, 4) }
+                }
             } compactLeading: {
                 AnneauTemps(v: v, taille: 26)
             } compactTrailing: {
@@ -77,8 +79,7 @@ struct VueActivite: View {
             }
             .padding(.horizontal, 7)
             if v.o.gestes.isEmpty {
-                Text((v.o.exercice ? "Exercice · " : "") + v.attributs.titre + (v.o.bloc.isEmpty ? "" : " · " + v.o.bloc))
-                    .font(.system(size: 13)).foregroundStyle(Color.Contrat.ink2).lineLimit(1).padding(.horizontal, 7)
+                FilActivite(v: v).padding(.horizontal, 7)
             } else {
                 GestesActivite(v: v, haut: 84)
             }
@@ -115,7 +116,7 @@ struct VueActivite: View {
 private struct MotsActivite: View {
     let v: Lu
     var body: some View {
-        let l = v.o.lignes(du: v.du)
+        let l = v.o.gestes.isEmpty && v.du == nil ? sansGeste : v.o.lignes(du: v.du)
         VStack(alignment: .leading, spacing: 1) {
             Text(aide + l.haut).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.85)
                 .foregroundStyle(v.du != nil ? Color.Contrat.warnLine : v.o.phase == .marche || v.o.phase == .arrete ? Color.Contrat.ok : Color.Contrat.ink2)
@@ -125,9 +126,19 @@ private struct MotsActivite: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Le bloc est sur le fil, dessous : ici, le titre de l'aide prend sa place.
+    private var sansGeste: (haut: String, bas: String) {
+        let l = v.o.lignes(du: nil), t = v.attributs.titre
+        switch v.o.phase {
+        case .sans: return (l.haut, t)
+        case .marche where !v.o.boucle, .chrono, .pret: return (t, l.bas)
+        default: return (l.haut + " · " + t, l.bas)
+        }
+    }
+
     /// « ACR · » : le code de l'aide, s'il est court ; un titre entier prendrait la place du cycle.
     private var aide: String {
-        (v.o.exercice ? "Exercice · " : "") + (v.du == nil && v.attributs.titre.count <= 8 ? v.attributs.titre + " · " : "")
+        (v.o.exercice ? "Exercice · " : "") + (v.du == nil && !v.o.gestes.isEmpty && v.attributs.titre.count <= 8 ? v.attributs.titre + " · " : "")
     }
 }
 
@@ -197,6 +208,36 @@ private struct GestesActivite: View {
         .frame(maxWidth: .infinity, minHeight: haut, maxHeight: haut)
         .background(x.pret ? Color.Contrat.primarySoft : Color.Contrat.amb2, in: .rect(cornerRadius: 20))
         .contentShape(.rect(cornerRadius: 20))
+    }
+}
+
+/// Une aide qui ne compte aucun geste laisse libre la place des « ＋ » : le parcours s'y met (A2063). Un point par passage
+/// fait, le bloc où l'on est, et la suite. Il se lit ; toucher la carte ouvre l'app, comme partout ailleurs.
+private struct FilActivite: View {
+    let v: Lu
+    var body: some View {
+        if !v.o.bloc.isEmpty {
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 5) {
+                    // Quatre points au plus : au-delà, ils prendraient la place du titre.
+                    ForEach(0..<min(4, v.o.passes), id: \.self) { _ in
+                        Circle().fill(Color.Contrat.ink2).frame(width: 9, height: 9)
+                        Capsule().fill(Color.Contrat.ink2.opacity(0.45)).frame(width: 9, height: 2)
+                    }
+                    Text(v.o.bloc).font(.system(size: 16, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
+                        .foregroundStyle(Color.Contrat.onPrimary)
+                        .padding(.horizontal, 14).padding(.vertical, 6).frame(minHeight: 36)
+                        .background(Color.Contrat.act, in: .rect(cornerRadius: 18))
+                }
+                if !v.o.ensuite.isEmpty {
+                    Text("Ensuite\u{00A0}: \(Text(v.o.ensuite).fontWeight(.semibold))").font(.system(size: 14))
+                        .foregroundStyle(Color.Contrat.ink2).lineLimit(1).minimumScaleFactor(0.8)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Vous êtes à : \(v.o.bloc)" + (v.o.ensuite.isEmpty ? "" : ". Ensuite : \(v.o.ensuite)"))
+        }
     }
 }
 

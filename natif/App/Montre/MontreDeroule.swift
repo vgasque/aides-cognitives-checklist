@@ -4,7 +4,7 @@ import AidesModele
 import AidesMoteur
 import AidesBibliotheque
 
-/// Une session au poignet (A2061), en trois pages verticales : le TEMPS, les ÉTAPES, les GESTES. Le temps qui mène reste
+/// Une session au poignet (A2061), en quatre pages verticales : le TEMPS, les ÉTAPES, les GESTES, le PARCOURS. Le temps qui mène reste
 /// en haut de chacune. Chaque toucher est un geste (`GesteMontre`) ; le même écran sert la session de l'iPhone et celle
 /// de la montre.
 struct MontreDeroule: View {
@@ -17,7 +17,7 @@ struct MontreDeroule: View {
     let empreinte: (String, Date) -> String
     let faire: (GesteMontre, Date) -> Void
 
-    enum Page: Hashable { case temps, etapes, gestes }
+    enum Page: Hashable { case temps, etapes, gestes, parcours }
     @State private var page: Page = .etapes
     @State private var posee = false
     /// Un cycle qui repart seul n'est jamais « échu » : son échéance se dit ici, jusqu'à « Vu » ou 20 s.
@@ -37,6 +37,8 @@ struct MontreDeroule: View {
             }
             PageEtapes(aide: aide, session: session, o: o, du: du, geste: geste).tag(Page.etapes)
             PageGestes(aide: aide, session: session, o: o, du: du, geste: geste, minuteur: minuteur, bloquer: { Poignet.jouer(.click); bloque = true }).tag(Page.gestes)
+            // Un bloc seul n'a pas de parcours ; la page ne va et ne vient jamais pendant une session.
+            if aide.blocs.count > 1 { PageParcours(p: Parcours(session, aide: aide), o: o, du: du).tag(Page.parcours) }
         }
         .tabViewStyle(.verticalPage)
         .allowsHitTesting(!bloque)
@@ -547,5 +549,100 @@ private struct PageGestes: View {
                 .buttonStyle(.plain).disabled(ici)
             }
         }
+    }
+}
+
+// MARK: - Le parcours
+
+/// Le petit schéma (A2063) : le bloc d'avant, celui où l'on est, et chaque suite avec la réponse qui y mène. Il se lit et
+/// ne se touche pas : répondre reste à la page des étapes. Les titres passent à la ligne, jamais coupés.
+private struct PageParcours: View {
+    let p: Parcours
+    let o: CoupDOeil
+    let du: Date?
+    private let trait = Color.Contrat.ink2.opacity(0.7)
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                if let a = p.avant {
+                    Text((a.fait ? "✓ " : "○ ") + a.titre).font(.footnote.weight(.semibold))
+                        .foregroundStyle(a.fait ? Color.Contrat.ok : Color.Contrat.ink2)
+                        .boite(bord: a.fait ? Color.Contrat.ok : trait)
+                        .accessibilityLabel("Avant : \(a.titre)\(a.fait ? "" : ", incomplet")")
+                    fleche
+                }
+                VStack(spacing: 0) {
+                    Text(p.ici).font(.body.weight(.bold))
+                    if p.passage > 1 { Text("\(p.passage)e passage").font(.caption2.weight(.semibold)) }
+                }
+                .foregroundStyle(Color.Contrat.onPrimary)
+                .boite(fond: Color.Contrat.act)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Vous êtes ici : \(p.ici)")
+                let L = p.suites + (p.retour.map { [Parcours.Suite(reponse: "Reprendre", titre: $0, deja: true)] } ?? [])
+                if L.count == 1, let x = L.first {
+                    fleche
+                    suite(x.reponse, x.titre, retour: x.deja)
+                } else {
+                    branches(L)
+                }
+            }
+            .padding(.horizontal, 2).padding(.bottom, 8)
+        }
+        .safeAreaInset(edge: .top, spacing: 4) { BandeauTemps(o: o, du: du) }
+    }
+
+    /// Une décision : un tronc à gauche, une branche par réponse, toutes pareilles.
+    private func branches(_ L: [Parcours.Suite]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(L.enumerated()), id: \.offset) { i, x in
+                HStack(spacing: 0) {
+                    Branche(derniere: i == L.count - 1).stroke(trait, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                        .frame(width: 18).accessibilityHidden(true)
+                    suite(x.reponse, x.titre, retour: x.deja).padding(.top, 8)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var fleche: some View {
+        Image(systemName: "arrow.down").font(.system(size: 12, weight: .bold)).foregroundStyle(trait)
+            .frame(height: 18).accessibilityHidden(true)
+    }
+
+    private func suite(_ reponse: String, _ titre: String, retour: Bool) -> some View {
+        VStack(spacing: 1) {
+            if !reponse.isEmpty { Text(reponse).font(.footnote.weight(.bold)).foregroundStyle(Color.Contrat.ink) }
+            Text((retour ? "↻ " : "") + titre).font(reponse.isEmpty ? .footnote.weight(.semibold) : .caption2)
+                .foregroundStyle(reponse.isEmpty ? Color.Contrat.ink : Color.Contrat.ink2)
+        }
+        .boite(bord: trait)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel((reponse.isEmpty ? "Ensuite : " : reponse + " : ") + titre + (retour ? ", retour" : ""))
+    }
+}
+
+/// Le coude d'une branche : le tronc descend jusqu'à la suivante, s'arrête à la dernière.
+private struct Branche: Shape {
+    let derniere: Bool
+    func path(in r: CGRect) -> Path {
+        let x = r.minX + 6, y = r.midY + 4   // la boîte commence 8 pt plus bas que sa rangée
+        var p = Path()
+        p.move(to: CGPoint(x: x, y: r.minY)); p.addLine(to: CGPoint(x: x, y: derniere ? y : r.maxY))
+        p.move(to: CGPoint(x: x, y: y)); p.addLine(to: CGPoint(x: r.maxX, y: y))
+        return p
+    }
+}
+
+private extension View {
+    func boite(fond: Color = Color.Contrat.work, bord: Color = .clear) -> some View {
+        multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 8).padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 32)
+            .background(fond, in: .rect(cornerRadius: 13))
+            .overlay { RoundedRectangle(cornerRadius: 13).strokeBorder(bord, lineWidth: 1.5) }
     }
 }

@@ -1,4 +1,4 @@
-# L'app native : la session sur l'écran verrouillé et au poignet (A2060-A2062)
+# L'app native : la session sur l'écran verrouillé et au poignet (A2060-A2063)
 
 Demande de l'auteur (30/12/2026) : l'activité en direct et l'app Apple Watch « plus belles, plus informatives, plus intuitives ».
 Maquette interactive d'abord ; il a retenu les boutons ＋ sur l'écran verrouillé, le logo qui sert de minuteur (à redessiner
@@ -50,5 +50,22 @@ session). C'est un calcul de géométrie, pas un essai avec de vrais gants.
 - **Eau, sang, gel : la taille n'aide pas**, 49 % (iPhone) et 61 % (montre) des contacts au hasard comptent un geste. « Bloquer les
   appuis » : dans l'app de l'iPhone, il ferme aussi l'écran verrouillé (`ContentState.bloque`, un cadenas à la place du ＋) ; sur la
   montre, en bas de Gestes, il se lève **en tournant la couronne**. Le temps et les alarmes continuent.
+
+## A2063 — Un petit schéma du parcours, là où il y a la place
+
+Demande de l'auteur : « ce que ça donnerait avec un petit schéma ». Quatre essais sur la maquette ; il a retenu A et D.
+
+- **La montre a une quatrième page, « Parcours »** (`PageParcours`) : le bloc d'avant (✓ s'il est complet, ○ sinon), celui où l'on
+  est en bleu, puis chaque suite avec la réponse qui y mène, « ↻ » si l'on y est déjà passé. Un pas de chaque côté, pas l'aide
+  entière. Elle vient en dernier : les trois pages qui servent aux gestes ne bougent pas. Elle se lit, elle ne se touche pas. Les titres
+  passent à la ligne, jamais coupés. Une aide d'un seul bloc n'a pas cette page.
+- **Sur l'écran verrouillé, seulement pour une aide sans geste compté** (`FilActivite`) : la place des « ＋ » est libre. Un point par
+  passage fait, le bloc en cours, « Ensuite : … » (« 3 réponses possibles » devant une question). Le titre de l'aide monte à côté du
+  temps.
+- **Une seule lecture, `Parcours`** (noyau) : le chemin de la session et les suites écrites par l'auteur, dans son ordre. Aucune suite
+  n'est mise en avant ni conseillée. « Reprendre » n'y paraît que là où le bouton existe.
+
+**Formes écartées** (sur maquette) : une ligne de parcours, ou une frise des cinq dernières minutes, au-dessus des « ＋ » de l'iPhone.
+Les tuiles passeraient de 84 à 52 pt : 85 % d'appuis justes avec des gants au lieu de 98 %, 65 % en véhicule au lieu de 87 %.
 
 **À vérifier sur appareil** : la jauge découpée à la forme de l'arc, la course de la couronne, « Vu » pincé appuis bloqués.

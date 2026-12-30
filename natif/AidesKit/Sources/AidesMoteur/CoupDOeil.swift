@@ -61,6 +61,10 @@ public struct CoupDOeil: Codable, Hashable, Sendable {
     public var bloc = ""
     public var gestes: [Geste] = []
     public var exercice = false
+    /// Le parcours en une ligne, seulement pour une aide qui ne compte aucun geste : ailleurs, la place est aux « ＋ »
+    /// (A2063). Deux nombres et un mot, pas le détail : une activité en direct ne porte que 4 Ko.
+    public var passes = 0
+    public var ensuite = ""
 
     public init() {}
 
@@ -106,6 +110,7 @@ public struct CoupDOeil: Codable, Hashable, Sendable {
                 fige = s.restant(m.id, aide: aide, t: t) ?? s.ecoule(m.id, t: t)
             }
         }
+        if aide.compteurs.isEmpty { let p = Parcours(s, aide: aide); passes = p.faits; ensuite = p.ensuite }
         gestes = aide.compteurs.map { c in
             var attendu: Date?
             if case .apresUnDelai(let d) = Conduite.rythme(c, aide: aide), d.id != m?.id, s.minuteurs[d.id]?.enMarche == true,
