@@ -29,6 +29,8 @@ struct SessionView: View {
     /// l'écran d'entrée qui a lancé la session se ferme aussi. Sans lui (session reprise de l'accueil), fermer suffit.
     var versAccueil: (() -> Void)? = nil
     @State private var confirmerFin = false
+    /// « Terminer » touché dans la feuille : la session se termine quand la feuille a fini de descendre.
+    @State private var finDemandee = false
     /// Ce qui s'ouvre quand la Conduite a fini de se fermer (audit F5) : plus de délai fixe, qui laissait voir le bloc
     /// une demi-seconde et échouait sur un appareil chargé.
     enum ApresConduite { case fin, toutVoir }
@@ -290,10 +292,12 @@ struct SessionView: View {
             } message: {
                 Text("Le nom se lit dans l’historique et le compte rendu. Aucune donnée patient.")
             }
-            .sheet(isPresented: $confirmerFin) {
+            // La feuille DESCEND d'abord, puis le compte rendu arrive : terminée dans son bouton, la session laissait
+            // le compte rendu couvrir la feuille une image, puis la feuille disparaître d'un coup (relevé filmé, iPhone).
+            .sheet(isPresented: $confirmerFin, onDismiss: { if finDemandee { finDemandee = false; terminer(aide) } }) {
                 // Hauteur CALÉE SUR LE CONTENU, et `.large` en plus : à hauteur fixe (360), en très grand texte, « Poursuivre »
                 // et « Terminer » passaient sous le bas de l'écran — on ne pouvait plus terminer une session (essai iPhone).
-                FinSession(aide: aide, session: s, hauteur: { hauteurFin = $0 }) { confirmerFin = false; terminer(aide) }
+                FinSession(aide: aide, session: s, hauteur: { hauteurFin = $0 }) { finDemandee = true; confirmerFin = false }
                     .presentationDetents([.height(max(240, hauteurFin)), .large])
                     .presentationDragIndicator(.hidden)
             }
