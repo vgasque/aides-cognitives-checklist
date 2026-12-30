@@ -204,6 +204,10 @@ touchables bien après ; le geste est maintenant ignoré, le bouton reste vu.
 Formes écartées : la barre d'outils qui défile de côté (essai iPhone : ↶, ↷ et la liste hors de l'écran) ; la recherche dans la barre du
 système, loin du pouce. Témoins : `testAnnoterUnPDF`, `testAnnoterUneImage`, `AnnotationsTests`.
 
+**L'échange avec la PWA est prouvé dans les deux sens** (30/12, `vecteurs-annotations-croisees.mjs`, PWA 6.72) : toutes les natures, sur un
+PDF et sur une image, posées par l'une et lues par l'autre, à la même place, avec texte, couleur, réponses, suppressions et histoire ;
+un aller-retour ne change rien. Témoin : `AnnotationsCroiseesTests`. Le trajet par un vrai serveur reste à essayer à la main.
+
 ## A2046 — L'éditeur d'aide : un sommaire, une page par section, une étape écrite en phrases
 
 Suite de la maquette validée le 30/12. Amende le dessin du lot natif 4 (A2001, A2002) ; le modèle, les gestes d'édition et la feuille d'une étape de la

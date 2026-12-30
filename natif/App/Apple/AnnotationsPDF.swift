@@ -141,7 +141,7 @@ final class AnnotateurPDF {
     func rafraichir() { version &+= 1; NotificationCenter.default.post(name: .annotationsChangees, object: self) }
 
     /// `annIci` : sur une image, ce qui est à une autre bibliothèque ne se montre pas ici.
-    private func ici(_ x: Annotation) -> Bool { !surImage || x.s == nil || x.s == lib }
+    private func ici(_ x: Annotation) -> Bool { !surImage || EtatAnnotations.ici(x, image: lib) }
     var vues: [Annotation] { etat.vuesIci(empreinte).filter(ici) }
     func vues(page: Int) -> [Annotation] { vues.filter { $0.p == page && $0.t != "rep" } }
     var ailleurs: Int { etat.ailleurs(empreinte) }
@@ -705,7 +705,7 @@ struct CalqueImage: View {
         .onReceive(NotificationCenter.default.publisher(for: .annotationsFermees)) { n in if n.object as? String == id { lire() } }
     }
     private func lire() {
-        let v = bib.annotations(de: id).vuesIci(nil).filter { $0.t != "rep" && ($0.s == nil || $0.s == lib) }.sorted { $0.at < $1.at }
+        let v = bib.annotations(de: id).vues(image: lib).filter { $0.t != "rep" }.sorted { $0.at < $1.at }
         if v != vues { vues = v }
     }
 }

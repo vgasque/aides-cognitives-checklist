@@ -359,6 +359,9 @@ public struct EtatAnnotations: Sendable, Hashable {
     /// `annIci` : posée sur ce fichier (ou avant l'empreinte).
     public static func ici(_ x: Annotation, _ fp: String?) -> Bool { x.f == nil || fp == nil || x.f == fp }
     public func vuesIci(_ fp: String?) -> [Annotation] { vives.filter { Self.ici($0, fp) } }
+    /// `annIci` sur une IMAGE de protocole (A1563) : ce qui est pour l'équipe ne se montre que dans la bibliothèque de l'élément ouvert.
+    public static func ici(_ x: Annotation, image lib: String?) -> Bool { x.s == nil || x.s == lib }
+    public func vues(image lib: String?) -> [Annotation] { vives.filter { Self.ici($0, image: lib) } }
     /// `annAilleurs` : combien ont été posées sur un autre fichier.
     public func ailleurs(_ fp: String?) -> Int {
         guard let fp, !fp.isEmpty else { return 0 }
