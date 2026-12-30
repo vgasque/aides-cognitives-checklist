@@ -49,6 +49,12 @@ struct SessionView: View {
     /// le bloc au centre, la Conduite à droite (`railOn`, le cockpit). En dessous, une colonne et la Conduite derrière
     /// le chevron de la capsule.
     private var troisColonnes: Bool { largeurEcran >= 1000 }
+    /// La fenêtre entière (hors insets de session), pour le téléphone couché.
+    @State private var fenetre: CGSize = .zero
+    /// A1135 (`zlat`, `quaiLateral`) : téléphone couché, moins de 420 pt de haut — le quai passe en colonne à droite, la
+    /// capsule et le fil partagent une rangée. Couché, en-tête, capsule, fil et quai ne laissaient voir qu'une étape, à
+    /// moitié sous le quai, et rien dans une complication (essai iPhone, fd3cdfa).
+    private var lateral: Bool { !troisColonnes && fenetre.height > 0 && fenetre.height < 420 && fenetre.width > fenetre.height }
 
     var body: some View { corps.modifier(TemoinsEssai()) }
 
@@ -138,6 +144,18 @@ struct SessionView: View {
                                     .foregroundStyle(Color.Contrat.ink2)
                             }
                             .padding(.horizontal, 14)
+                        } else if lateral {
+                            HStack(alignment: .center, spacing: 12) {
+                                InstrumentsView(aide: aide, session: s, conduite: Conduite.disponible(aide) ? { conduite = true } : nil)
+                                    .frame(maxWidth: 340)
+                                FilView(fil: Fil(session: s, aide: aide), regarde: apercu,
+                                        compte: compteEtapes(aide, s),
+                                        apercu: { apercu = $0 },
+                                        ici: { apercu = nil },
+                                        reprendre: { bibliotheque.modifier(aide) { _ = $0.reprendre(aide: aide, t: .now) } },
+                                        toutVoir: { toutVoir = true })
+                            }
+                            .padding(.horizontal, 14)
                         } else {
                         InstrumentsView(aide: aide, session: s, conduite: Conduite.disponible(aide) ? { conduite = true } : nil)
                             .padding(.horizontal, 14)
@@ -165,7 +183,19 @@ struct SessionView: View {
                     // (large) : la première étape doit se voir dès l'ouverture du bloc (essai iPad, 170 pt manquaient).
                     .dynamicTypeSize(...(tailleTexte.isAccessibilitySize ? DynamicTypeSize.large : .xLarge))
                 }
+                .safeAreaInset(edge: .trailing, spacing: 0) {
+                    if lateral {
+                        // A1135 : couché, le quai est une colonne à droite ; mêmes touches, même ordre.
+                        Quai(aide: aide, session: s, conduite: $conduite, confirmerFin: $confirmerFin, toutVoir: $toutVoir,
+                             numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) }, lateral: true)
+                            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                            .padding(.vertical, 6)
+                            .padding(.trailing, 6)
+                            .background(Color.Contrat.amb.ignoresSafeArea())
+                    }
+                }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if !lateral {
                     // Le quai de session (`#sessionDock`) : une barre blanche, en pilule, sous le pouce.
                     Quai(aide: aide, session: s, conduite: $conduite, confirmerFin: $confirmerFin, toutVoir: $toutVoir,
                          numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) })
@@ -183,12 +213,14 @@ struct SessionView: View {
                             LinearGradient(colors: [Color.Contrat.amb.opacity(0), Color.Contrat.amb], startPoint: .top, endPoint: .center)
                                 .ignoresSafeArea(edges: .bottom)
                         }
+                    }
                 }
                 .navigationTitle(aide.titre)
                 #if os(iOS)
                 .toolbar(.hidden, for: .navigationBar)
                 #endif
             }
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { fenetre = $0 }
             .alert("Nommer la session", isPresented: $nommer) {
                 TextField("Nom", text: $nomSession)
                 Button("Enregistrer") {
@@ -492,6 +524,8 @@ struct Quai: View {
     let numero: Int?
     /// Dans la Conduite : la touche verte « Bloc n » ramène au bloc (A1216), à la place de « Tout voir » et « Conduite ».
     var retour: (() -> Void)? = nil
+    /// A1135 : téléphone couché, le quai en colonne à droite (`zlat`).
+    var lateral = false
     @State private var note: Date?
     /// La largeur offerte au quai (nil avant la première mise en page : le cran le plus serré, jamais un débord).
     @State private var dispo: CGFloat?
@@ -509,8 +543,48 @@ struct Quai: View {
         // Profil de « Démarrer » (essai iPhone) : construire les cinq rangées dans `ViewThatFits` coûtait 120 à 145 ms au
         // premier écran. Le cran se CALCULE désormais d'après la largeur offerte et la largeur mesurée des mots (`Quai.cran`),
         // et une seule rangée est construite. Même règle qu'avant : le premier cran dont la rangée entière tient.
+        if lateral {
+            let c = Self.cranLateral(mots: mots, taille: taille)
+            colonne(c)
+                .padding(6)
+                .frame(width: Self.largeurLaterale)
+                .background { RoundedRectangle(cornerRadius: 26).fill(Color.Contrat.work).shadow(color: Color.Contrat.ombre, radius: 8, y: 6) }
+                .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(Color.Contrat.workLine, lineWidth: 1))
+                .sensoryFeedback(.impact(weight: .light), trigger: note) { _, n in n != nil }
+                .task(id: note) {
+                    guard note != nil else { return }
+                    try? await Task.sleep(for: .seconds(4))
+                    note = nil
+                }
+        } else {
+            enRangee
+        }
+    }
+
+    /// La largeur de la colonne du quai couché (`--lat-w`).
+    static let largeurLaterale: CGFloat = 104
+
+    /// Couché : le premier cran (à partir de c2, mots sur deux lignes) dont chaque mot tient dans la colonne.
+    static func cranLateral(mots: [(mot: String, large: Bool)], taille: DynamicTypeSize) -> Cran {
+        let place = largeurLaterale - 12 - 2 * 6 - 2
+        for c in [Cran.c2, .c3, .c4] {
+            let corps = Mesureur.echelle(corps(c), style: .caption, taille: taille)
+            let ok = mots.allSatisfy { m in
+                deuxLignes(m.mot).split(separator: "\n").allSatisfy { Mesureur.largeur(String($0), police: Police.manrope(.heavy), corps: corps) <= place }
+            }
+            if ok { return c }
+        }
+        return .c4
+    }
+
+    /// Couché : les touches l'une sous l'autre, chacune à la largeur de la colonne.
+    private func colonne(_ c: Cran) -> some View {
+        VStack(spacing: 2) { touches(c, colonne: true) }
+    }
+
+    private var enRangee: some View {
         let c = Self.cran(mots: mots, disponible: dispo, ipad: classe == .regular, taille: taille)
-        ZStack {
+        return ZStack {
             // La largeur offerte au quai, sans changer la sienne : la pilule reste à la largeur de ses touches, centrée.
             Color.clear.frame(maxWidth: .infinity).frame(height: 0)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { dispo = $0 }
@@ -573,7 +647,10 @@ struct Quai: View {
     }
 
     private func rangee(_ c: Cran) -> some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 2) { touches(c, colonne: false) }
+    }
+
+    @ViewBuilder private func touches(_ c: Cran, colonne: Bool) -> some View {
             if !invite {
                 Button(role: .destructive) { confirmerFin = true } label: {
                     touche(c, "Fin", "stop.fill", icone: Color.Contrat.crit)
@@ -642,7 +719,6 @@ struct Quai: View {
             }
             .buttonStyle(.appui(0.96))
             .accessibilityLabel("Horodater — noter l’heure")
-        }
     }
 
     /// Le nom sans sa précision entre parenthèses (comme `cnTile`, A1225) : « FV réfractaire », pas « FV réfractaire (… ».
@@ -680,11 +756,11 @@ struct Quai: View {
         // Une touche qui s'étire n'a pas de minimum écrit : son minimum est la largeur de son mot, qui ne déborde donc
         // jamais de son fond (des parts égales de 128 sous « Bronchospasme » à 138, iPad debout). Les autres ont une
         // largeur ferme, celle de leur mot.
-        let pile = Group { if h { HStack(spacing: 8) { icon; t } } else { VStack(spacing: 1) { icon; t } } }
+        let pile = Group { if h && !lateral { HStack(spacing: 8) { icon; t } } else { VStack(spacing: 1) { icon; t } } }
             .padding(.horizontal, marge)
         return Group {
-            if h || large {
-                pile.frame(maxWidth: .infinity, minHeight: h ? 48 : 50)
+            if h || large || lateral {
+                pile.frame(maxWidth: .infinity, minHeight: h && !lateral ? 48 : 50)
             } else {
                 pile.frame(minWidth: 44, minHeight: 50).fixedSize(horizontal: true, vertical: false)
             }
