@@ -24,20 +24,15 @@ struct AdHocTests {
         #expect(acr.avec(s).minuteurs.count == acr.minuteurs.count)
     }
 
-    /// A2039 : un chronomètre ajouté compte sans jamais sonner ; il se nomme et survit à l'enregistrement de la PWA.
-    @Test func chronometreAdHocNeSonnePas() throws {
+    /// A2039 : un minuteur ajouté se nomme ; un nom vide ne change rien.
+    @Test func nommerUnMinuteurAjoute() throws {
         var s = Session(aide: acr, debut: t0)
-        let nouveau = s.ajouterChronometre(t: t0)
+        let nouveau = s.ajouterMinuteur(secondes: 300, t: t0)
         let id = try #require(nouveau)
-        #expect(acr.avec(s).minuteurs.last?.nature == .chronometre)
-        #expect(!s.avancer(aide: acr.avec(s), t: t0.addingTimeInterval(4000)).contains(id))
-        #expect(s.ecoule(id, t: t0.addingTimeInterval(90)) == 90)
         s.nommerAdHoc(id, "  Garrot  ", t: t0)
         #expect(acr.avec(s).minuteurs.last?.libelle == "Garrot")
         s.nommerAdHoc(id, "  ", t: t0)
         #expect(acr.avec(s).minuteurs.last?.libelle == "Garrot")
-        let relue = try #require(Session(enregistrementPWA: s.enregistrementPWA()))
-        #expect(acr.avec(relue).minuteurs.last?.nature == .chronometre)
     }
 
     /// J118 : l'heure d'un repère se corrige, le journal se range, l'heure d'origine reste et revient.

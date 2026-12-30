@@ -45,7 +45,7 @@
 il est en haut à droite de l'aide ; une aide ouverte d'office quand on choisit une collection sur iPad ; les bibliothèques dans
 la barre latérale de l'iPad (ce sont les collections).
 
-## A2039 — En session : corriger une heure notée, ajouter un chronomètre, nommer ce qu'on ajoute
+## A2039 — En session : corriger une heure notée, nommer ce qu'on ajoute
 
 Demande de l'auteur (30/12) : pouvoir modifier les heures notées, ajouter des minuteurs et des chronomètres pendant la session.
 Les minuteurs et les compteurs ajoutés existaient déjà ; la correction d'une heure (J118 de la PWA) n'avait pas été portée, et
@@ -57,12 +57,13 @@ la PWA n'ajoute pas de chronomètre.
 - Autour de minuit, l'heure va au jour le plus proche (A661). **Une heure pas encore passée se refuse** (la PWA l'accepte).
 - **Corriger une heure ne bouge aucun minuteur**, comme dans la PWA : le journal se range, « il y a … » suit.
 - « Tout le journal · n » : le journal n'en montrait que quatre, un repère plus ancien n'était pas corrigeable.
-- **« Ajouter pour cette session »** : Minuteur (la durée ensuite), Chronomètre (il démarre aussitôt, ne sonne jamais), Compteur.
+- **« Ajouter pour cette session »** : Minuteur (la durée ensuite), Compteur.
   Maintenir l'un d'eux : « Nommer… », « Retirer ». Le nom reste sur l'appareil (règle 15).
-- **Connu** : le chronomètre s'enregistre comme un minuteur de durée nulle ; la PWA, qui n'en connaît pas, affiche une session
-  reprise de l'iPhone avec un minuteur de 5 min à sa place. À corriger dans la PWA à sa prochaine version.
+- **Mis de côté par l'auteur (30/12)** : ajouter un CHRONOMÈTRE pendant la session. Écrit, puis retiré le soir même : la PWA
+  n'ajoute que des minuteurs en session et relirait celui de l'iPhone comme un minuteur de 5 min. À reprendre dans les deux
+  apps ensemble. Les chronomètres ÉCRITS dans une aide ne changent pas.
 
-Témoins : `chronometreAdHocNeSonnePas`, `heureCorrigee`, `heureAutourDeMinuit` (noyau, sous Linux) ; `testNommerUnRepere`,
+Témoins : `nommerUnMinuteurAjoute`, `heureCorrigee`, `heureAutourDeMinuit` (noyau, sous Linux) ; `testNommerUnRepere`,
 `testMinuteurEtCompteurDeSession` (iPhone).
 
 ## A2040 — La navigation, l'accueil, la recherche et les bibliothèques

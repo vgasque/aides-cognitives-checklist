@@ -514,16 +514,12 @@ final class EssaisTests: XCTestCase {
         let tuile = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", "2[ \\u00A0]min( dans)?, 0[0-9:]+")).firstMatch
         try constater("le minuteur de 2 minutes tourne") { tuile.exists && !tuile.label.hasSuffix("02:00") }
         try amener("2 min dans").press(forDuration: 1.2)
-        try entree("Retirer ce minuteur")
-        try constater("le minuteur ajouté est retiré") { !tuile.exists }
-        try toucher("Chronomètre", exact: true)
-        try amener("Chronomètre,").press(forDuration: 1.2)
         try entree("Nommer…")
         try nommer("Garrot", puis: "Enregistrer")
-        try constater("le chronomètre porte son nom") { self.present("Garrot,") }
-        try amener("Garrot,").press(forDuration: 1.2)
-        try entree("Retirer ce chronomètre")
-        try constater("le chronomètre ajouté est retiré") { !self.present("Garrot,") }
+        try constater("le minuteur porte son nom") { self.present("Garrot dans") }
+        try amener("Garrot dans").press(forDuration: 1.2)
+        try entree("Retirer ce minuteur")
+        try constater("le minuteur ajouté est retiré") { !self.present("Garrot dans") }
         try toucher("Compteur", exact: true, pause: false)
         try constater("le compteur naît à 1, noté au journal") { self.present("Noter — Compteur 1") && self.present("n° 1") }
         try amener("Compteur 1", exact: true).press(forDuration: 1.2)

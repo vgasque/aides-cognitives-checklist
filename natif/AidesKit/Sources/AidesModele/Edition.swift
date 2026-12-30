@@ -596,8 +596,7 @@ extension Aide {
 extension Minuteur {
     /// Un minuteur AD HOC de la session (« ＋ Minuteur », SPEC § 7) : un compte à rebours nommé par sa durée.
     public init(adHoc id: String, libelle: String, secondes: Int) {
-        // Sans durée, c'est un chronomètre : il compte depuis son départ et ne sonne jamais.
-        self.init(id: id, libelle: libelle, nature: secondes > 0 ? .cycle : .chronometre, secondes: secondes, boucle: false, aEcheance: "")
+        self.init(id: id, libelle: libelle, nature: .cycle, secondes: secondes, boucle: false, aEcheance: "")
     }
 }
 

@@ -100,7 +100,7 @@ struct RepereFeuille: View {
     }
 }
 
-/// « Nommer… » un minuteur, un chronomètre ou un compteur ajouté pendant la session.
+/// « Nommer… » un minuteur ou un compteur ajouté pendant la session.
 struct NommerInstrument: ViewModifier {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide

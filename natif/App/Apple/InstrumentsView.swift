@@ -71,7 +71,7 @@ struct TuileMinuteur: View {
             }
             if session.adHoc.minuteurs.contains(where: { $0.id == minuteur.id }) {
                 Button("Nommer…", systemImage: "pencil") { nommer = true }
-                Button(minuteur.nature == .chronometre ? "Retirer ce chronomètre" : "Retirer ce minuteur", systemImage: "xmark", role: .destructive) {
+                Button("Retirer ce minuteur", systemImage: "xmark", role: .destructive) {
                     bibliotheque.modifier(aide) { $0.retirerAdHoc(minuteur.id, t: .now) }
                 }
             }

@@ -1131,7 +1131,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2035 | `lot-natif-audit.md` | L'app native, audits du 29/12, lot 5 : accueil, Bibliothèque, Moi et communs — le bouton à la forme du `.btn` du contrat, la pilule réservée au haut de page |
 | A2037 | `lot-natif-ios.md` | L'app native au dessin d'iOS (amende A1535, A1536) : police du système, échelle d'iOS, cartes sans bord, boutons en pilule, signature tirée du logo ; plus de projection du contrat de la PWA |
 | A2038 | `lot-natif-ios.md` | L'app native, écran de session : le panneau du bas (cycle, ce qui presse, trois touches) qui devient la Conduite sur place, revues et rappels en feuilles, « Terminer » au menu ⋯, « Bloquer les appuis » |
-| A2039 | `lot-natif-ios.md` | L'app native, en session : corriger l'heure d'un repère (« −1, −2, −5 min », heure exacte, retour à l'origine), ajouter un chronomètre, nommer ce qu'on ajoute, tout le journal |
+| A2039 | `lot-natif-ios.md` | L'app native, en session : corriger l'heure d'un repère (« −1, −2, −5 min », heure exacte, retour à l'origine), nommer ce qu'on ajoute, tout le journal |
 | A2040 | `lot-natif-ios.md` | L'app native : quatre lieux et la recherche du système, bandeau de session en bas, accueil, bibliothèque aux catégories qui se replient, « Filtrer et trier », iPad liste d'abord (amende A1537, A2027) |
 | A2041 | `lot-natif-ios.md` | L'app native, l'entrée d'une aide : « Démarrer » en bas, « S'exercer » en haut à droite, documents et « Voir aussi », schéma réduit sur iPad |
 | A2042 | `lot-natif-ios.md` | L'app native, la Page A4 (branches côte à côte, tracés, deux feuilles, PDF) et le Schéma sur une même planche : zoom autour des doigts, double toucher, « Mon bloc » |

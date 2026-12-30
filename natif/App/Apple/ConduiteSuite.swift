@@ -4,7 +4,7 @@ import AidesModele
 import AidesMoteur
 
 /// Le bas de la Conduite : les autres minuteurs (ceux qui ne sont pas le cycle, et
-/// ceux ajoutés pendant la session), « Ajouter pour cette session » : minuteur (la durée se choisit ensuite), chronomètre, compteur (créé à 1), puis
+/// ceux ajoutés pendant la session), « Ajouter pour cette session » : minuteur (la durée se choisit ensuite), compteur (créé à 1), puis
 /// les jalons de l'aide et où l'on en est (« ○○● 1/3 »). Ce qu'on ajoute vit dans la SESSION, jamais dans l'aide.
 struct ConduiteSuite: View {
     @Environment(Bibliotheque.self) private var bibliotheque
@@ -35,8 +35,6 @@ struct ConduiteSuite: View {
                 rang {
                     Button { withAnimation(.snappy) { durees.toggle() } } label: { ajout("Minuteur", "timer") }
                         .accessibilityHint("La durée se choisit ensuite")
-                    Button { bibliotheque.modifier(aide) { _ = $0.ajouterChronometre(t: .now) } } label: { ajout("Chronomètre", "stopwatch") }
-                        .accessibilityHint("Il démarre aussitôt")
                     Button { bibliotheque.modifier(aide) { _ = $0.ajouterCompteur(aide: aide, t: .now) } } label: { ajout("Compteur", "plus.forwardslash.minus") }
                         .accessibilityHint("Créé à 1 : le premier geste est déjà compté")
                 }
