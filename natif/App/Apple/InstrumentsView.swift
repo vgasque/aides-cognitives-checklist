@@ -231,3 +231,10 @@ enum Retour {
         #endif
     }
 }
+
+/// « 02:00 », « 1:02:00 » au-delà de l'heure.
+func mmss(_ s: TimeInterval) -> String {
+    let t = max(0, Int(s.rounded(.down)))
+    let h = t / 3600, m = (t % 3600) / 60, sec = t % 60
+    return h > 0 ? String(format: "%d:%02d:%02d", h, m, sec) : String(format: "%02d:%02d", m, sec)
+}
