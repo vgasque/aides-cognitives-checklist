@@ -42,6 +42,7 @@ struct ToutVoirView: View {
             if let aide = bibliotheque.aideEnSession(aideId) {
                 let session = bibliotheque.session(pour: aide)
                 let plan = Plan(aide)
+                ZStack {
                 Group {
                     switch vue {
                     case .liste:
@@ -59,10 +60,13 @@ struct ToutVoirView: View {
                         }
                     }
                 }
-                // A1217 : d'une vue d'ensemble à l'autre, un fondu (`.zm-fd`), pas une coupe sèche.
+                // A1217 : d'une vue d'ensemble à l'autre, un fondu (`.zm-fd`), pas une coupe sèche. L'animation est sur le
+                // conteneur : posée sur la vue que `.id(vue)` remplace, elle ne voyait jamais la valeur changer (films du
+                // 30/12, coupe sèche). Le mouvement réduit garde un fondu court.
                 .id(vue)
-                .transition(calme ? .identity : .opacity)
-                .animation(calme ? nil : Mouvement.long, value: vue)
+                .transition(.opacity)
+                }
+                .animation(calme ? Mouvement.calme : Mouvement.long, value: vue)
                 .navigationTitle(aide.titre)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
