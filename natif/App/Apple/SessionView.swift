@@ -360,11 +360,16 @@ struct SessionView: View {
             .sheet(isPresented: $conduite, onDismiss: suiteConduite) { conduiteVue(surPlace: false).frame(minWidth: 760, minHeight: 680) }
             #endif
         } else if let s = compteRendu {
-            NavigationStack {
-                CompteRenduView(session: s, aide: bibliotheque.aide(s.aideId)?.avec(s), rouvrable: false)
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fermer") { fermer() } } }
+            // Le fond de page du contrat dessous, hors du fondu : sans lui, un éclair blanc précédait le compte rendu encore
+            // transparent (essai du 30/12).
+            ZStack {
+                Color.Contrat.amb.ignoresSafeArea()
+                NavigationStack {
+                    CompteRenduView(session: s, aide: bibliotheque.aide(s.aideId)?.avec(s), rouvrable: false)
+                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fermer") { fermer() } } }
+                }
+                .modifier(FonduEntree())
             }
-            .modifier(FonduEntree())
         } else {
             ContentUnavailableView("Session terminée", systemImage: "checkmark.circle")
                 .onAppear { fermer() }
