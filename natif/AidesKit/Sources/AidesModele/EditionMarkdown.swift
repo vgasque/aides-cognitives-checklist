@@ -87,6 +87,21 @@ public enum EditionMarkdown {
         return splice(v, a, b, mark + sel + mark, a + L, b + L)
     }
 
+    /// ⌘K (`mdTool('link')`, A1250) pose ET retire, comme ⌘B : le curseur dans un lien encore sans adresse
+    /// (« [texte](https://) », le gabarit abandonné en route) rend le texte nu ; sinon la sélection devient
+    /// « [sélection](https://) », l'adresse « https:// » sélectionnée pour être remplacée.
+    public static func lien(_ v: String, _ a0: Int, _ b0: Int) -> Saisie {
+        let (a, b) = bornes(v, a0, b0)
+        for m in tous(Rx(#"\[([^\]\n]{0,200})\]\(https://\)"#), v) {
+            let w = m.g[0] ?? ""
+            guard a >= m.index && b <= m.index + n(w) else { continue }
+            let t = m.g[1] == "texte" ? "" : (m.g[1] ?? "")
+            return splice(v, m.index, m.index + n(w), t, m.index, m.index + n(t))
+        }
+        let t = a < b ? sl(v, a, b) : "texte"
+        return splice(v, a, b, "[" + t + "](https://)", a + n(t) + 3, a + n(t) + 11)
+    }
+
     /// Les types qu'on pose sur les lignes du curseur (`mdBlkType`).
     public enum TypeBloc: String, Sendable, CaseIterable { case p, h1, h2, h3, ul, ol }
 

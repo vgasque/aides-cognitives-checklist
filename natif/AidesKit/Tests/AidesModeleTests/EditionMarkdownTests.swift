@@ -149,4 +149,16 @@ import Testing
         let relu = EditionMarkdown.tableau(md, a: 0)!
         #expect(relu.tete.first == "Sepsis" && relu.rangees.first?.count == 2)
     }
+
+    @Test func cmdKPoseEtRetireLeLien() {
+        let p = EditionMarkdown.lien("Voir la SFAR ici", 8, 12)
+        #expect(p.texte == "Voir la [SFAR](https://) ici" && p.a == 15 && p.b == 23)
+        let r = EditionMarkdown.lien(p.texte, p.a, p.b)
+        #expect(r.texte == "Voir la SFAR ici" && r.a == 8 && r.b == 12)
+        let vide = EditionMarkdown.lien("ab", 1, 1)
+        #expect(vide.texte == "a[texte](https://)b")
+        #expect(EditionMarkdown.lien(vide.texte, 3, 3).texte == "ab")
+        // Un lien qui a une adresse n'est pas retiré : la sélection devient un lien de plus, comme dans la PWA.
+        #expect(EditionMarkdown.lien("[a](https://x.fr)", 1, 2).texte == "[[a](https://)](https://x.fr)")
+    }
 }
