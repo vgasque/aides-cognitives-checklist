@@ -58,26 +58,25 @@ struct RacineView: View {
         // L'invité d'un partage (A2015) : la session suivie prend l'écran, dans sa bibliothèque jetable.
         #if os(iOS)
         .fullScreenCover(isPresented: Binding(get: { partage.invitee != nil }, set: { if !$0 { Task { await partage.quitter() } } })) {
-            if let b = partage.invitee { SessionInviteeView(bibliotheque: b).minimumScaleFactor(0.6) }
+            if let b = partage.invitee { SessionInviteeView(bibliotheque: b) }
         }
         #else
         .sheet(isPresented: Binding(get: { partage.invitee != nil }, set: { if !$0 { Task { await partage.quitter() } } })) {
-            if let b = partage.invitee { SessionInviteeView(bibliotheque: b).frame(minWidth: 720, minHeight: 640).minimumScaleFactor(0.6) }
+            if let b = partage.invitee { SessionInviteeView(bibliotheque: b).frame(minWidth: 720, minHeight: 640) }
         }
         #endif
-        // RÈGLE COMMUNE, en grand texte : un mot plus large que sa place RÉTRÉCIT (jusqu'à 60 %) au lieu de se couper au
-        // hasard (« Accuei / l », « Sélecti / onner »). `minimumScaleFactor` descend par l'environnement : il vaut pour
-        // tout texte de l'app, et ne joue que quand un mot ne tient pas — un texte qui passe à la ligne ne change pas.
-        .minimumScaleFactor(0.6)
+        // Plus de réduction commune à 0,6 posée ici (essai iPhone) : descendue par l'environnement, elle faisait tomber
+        // tout texte à l'étroit sous le plancher de 11 pt (15 → 9, 12 → 7) sans que rien ne le dise. Seules les lignes
+        // uniques voulues (quai, capsule, en-têtes, temps) posent leur propre facteur, à leur place.
         .onChange(of: aig.reprendreSession) { _, id in
             guard let id else { return }
             aig.reprendreSession = nil
             reprendre = id
         }
         #if os(iOS)
-        .fullScreenCover(item: Binding(get: { reprendre.map(IdAide.init) }, set: { reprendre = $0?.id })) { SessionView(aideId: $0.id).minimumScaleFactor(0.6) }
+        .fullScreenCover(item: Binding(get: { reprendre.map(IdAide.init) }, set: { reprendre = $0?.id })) { SessionView(aideId: $0.id) }
         #else
-        .sheet(item: Binding(get: { reprendre.map(IdAide.init) }, set: { reprendre = $0?.id })) { SessionView(aideId: $0.id).frame(minWidth: 720, minHeight: 640).minimumScaleFactor(0.6) }
+        .sheet(item: Binding(get: { reprendre.map(IdAide.init) }, set: { reprendre = $0?.id })) { SessionView(aideId: $0.id).frame(minWidth: 720, minHeight: 640) }
         #endif
         // Le thème et la taille du texte du compte (Moi › Affichage, `data.prefs`) : la taille du système reste la plus
         // petite (L et XL ne font que relever le plancher, comme le zoom de la PWA s'ajoute à celle du navigateur).
