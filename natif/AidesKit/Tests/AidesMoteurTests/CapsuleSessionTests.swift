@@ -49,4 +49,14 @@ import Testing
         // Trois mots : la ligne la plus longue après coupe gloutonne.
         #expect(CapsuleSession.largeurCoupee("Adré IM ici", borne: 45, largeur: l) == 42)
     }
+
+    /// L'ACR au départ sur iPhone (402 pt, rangée de 362) : session, « Cycle RCP », « 0 Chocs délivrés », « +2 » —
+    /// pas « Adrén. dose » avec « +2 » à la place du compteur (essai iPhone, 193dbb7).
+    @Test func lACRAuDepart() {
+        let v = CapsuleSession.choisir(session: 84, minuteurs: [104, 112], compteurs: [96, 96], plus: plus, espace: 6, dispo: 362)
+        #expect(v == .init(m: 1, c: 1, s: true))
+        // Une rangée juste égale à la place tient : la session reste à côté d'une alarme qui laisse 143 pt.
+        #expect(CapsuleSession.choisir(session: 93, minuteurs: [], compteurs: [96, 96, 96], plus: { _ in 44 }, espace: 6, dispo: 143)
+                == .init(m: 0, c: 0, s: true))
+    }
 }

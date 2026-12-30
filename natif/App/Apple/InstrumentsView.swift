@@ -97,7 +97,9 @@ struct InstrumentsView: View {
         let ms = minuteursRangés
         return CapsuleSession.choisir(session: Double(largeurSession), minuteurs: ms.map { Double(largeur($0)) },
                                compteurs: aide.compteurs.map { Double(largeur($0)) },
-                               plus: { Double(largeurPlus($0)) }, espace: 6, dispo: Double(place) - 2)
+                               plus: { Double(largeurPlus($0)) }, espace: 6,
+                               // Chaque mesure est arrondie au point supérieur : une rangée juste égale tient, à 0,5 pt près.
+                               dispo: Double(place) + 0.5)
     }
 
     private func corps(_ c: CGFloat, _ style: Font.TextStyle) -> CGFloat { Mesureur.echelle(c, style: style, taille: taille) }
@@ -127,7 +129,7 @@ struct InstrumentsView: View {
         let borne: CGFloat = classe == .regular ? 150 : 96
         let tete: CGFloat
         if session.estEchu(m.id, aide: aide) {
-            tete = etiquette("△ " + (m.aEcheance.isEmpty ? nom : m.aEcheance), max: 140)
+            tete = etiquette("△ " + nom, max: 140)
         } else if etat.enMarche, conduite != nil {
             tete = etiquette(nom, max: borne)
         } else if etat.enMarche {
@@ -142,7 +144,8 @@ struct InstrumentsView: View {
 
     private func largeur(_ c: Compteur) -> CGFloat {
         let n = "\(session.compteurs[c.id] ?? c.depart)"
-        let chiffres = texte(String(repeating: "8", count: max(2, n.count)), Police.plex(.bold), Mesure.tStepL, .title3)
+        // Les chiffres réellement affichés (Plex Mono : même chasse) ; la rangée est recalculée quand la valeur change.
+        let chiffres = texte(String(repeating: "8", count: n.count), Police.plex(.bold), Mesure.tStepL, .title3)
         let nom = CGFloat(CapsuleSession.largeurCoupee(c.court ?? Libelle.parties(c.libelle).nom, borne: classe == .regular ? 120 : 72) {
             Double(texte($0, Police.manrope(.semibold), Mesure.tMeta, .caption))
         })
@@ -271,7 +274,10 @@ struct TuileMinuteur: View {
         // `TimelineView`, n'est plus refait quatre fois par seconde — il se fermait aussitôt ouvert (essai sur iPad).
         VStack(alignment: .leading, spacing: 2) {
             if echu {
-                etiquetteSeg("△ " + (minuteur.aEcheance.isEmpty ? nom : minuteur.aEcheance), Color.Contrat.crit)
+                // Comme `#cbTimers` (`segOf`, A1152) : « △ » et le NOM COURT du minuteur, qui dit quel geste est échu.
+                // L'action d'échéance (« Adrénaline 1 mg IV — relancer… ») se coupait en « … » ; elle reste dans la
+                // Conduite et l'annonce.
+                etiquetteSeg("△ " + nom, Color.Contrat.crit)
             } else if etat.enMarche, ouvrir != nil {
                 // Dans la capsule, le nom seul (`#cbTimers` : « CYCLE RCP 01:58 », 96 px) : « 2 · Cycle RCP dans »
                 // chassait le compteur « Chocs délivrés » dans le « +n » (essai iPhone, ACR). Le n° de cycle et « dans »
