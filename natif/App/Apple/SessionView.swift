@@ -258,7 +258,9 @@ struct SessionView: View {
                     }
                     .onEnded { _ in pinceFait = false })
                 // Sous l'aperçu posé sur place, le bloc ouvert n'est pas lu.
-                .accessibilityHidden(apercu != nil)
+                // Une seule ligne pour les deux masquages : un `false` posé ici annule celui d'une vue plus haut (essai, 30/12).
+                // Panneau ouvert, la page dessous faisait dire « non touchables » les boutons du panneau.
+                .accessibilityHidden(apercu != nil || (deplie && !lateral && !troisColonnes))
             }
             .background(Color.Contrat.amb)
             .safeAreaInset(edge: .bottom, spacing: 0) {
