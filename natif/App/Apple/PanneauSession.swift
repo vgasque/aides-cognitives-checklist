@@ -333,13 +333,17 @@ struct ControlesCycle: View {
         s.minuteurs[m.id]?.enMarche != true || m.boucle
     }
 
+    /// Sourd par le geste, jamais par `allowsHitTesting` : l'accessibilité gardait le bouton « non touchable » après les
+    /// 0,6 s (fil Xcode, 12ff55a), et VoiceOver l'aurait manqué.
+    private func agir(_ f: (inout Session) -> Void) { if !sourd { bibliotheque.modifier(aide, f) } }
+
     var body: some View {
         let e = session.minuteurs[minuteur.id] ?? EtatMinuteur()
         let arrete = session.cycleArrete(minuteur.id, aide: aide)
         HStack(spacing: 10) {
             if arrete {
                 let r = Conduite.mots(minuteur.reprise)
-                Button { bibliotheque.modifier(aide) { $0.reprendreCycle(minuteur.id, aide: aide, t: .now) } } label: {
+                Button { agir { $0.reprendreCycle(minuteur.id, aide: aide, t: .now) } } label: {
                     HStack(spacing: 6) {
                         Text(r.premier.isEmpty ? "Reprise" : r.premier)
                         if !r.reste.isEmpty { Text(r.reste).font(.ui(Mesure.tBody, .regular)) }
@@ -348,14 +352,14 @@ struct ControlesCycle: View {
                 }
                 .buttonStyle(.pwaPlein)
             } else if Meneur.enAlarme(minuteur, session, aide) {
-                Button { bibliotheque.modifier(aide) { $0.acquitter(minuteur.id) } } label: {
+                Button { agir { $0.acquitter(minuteur.id) } } label: {
                     Label("Vu", systemImage: "checkmark").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.pwaPlein)
                 .accessibilityHint("L’échéance est vue : l’alarme se tait")
             } else if !e.enMarche {
                 Button {
-                    bibliotheque.modifier(aide) { s in
+                    agir { s in
                         if s.estEchu(minuteur.id, aide: aide) { s.remettre(minuteur.id) }
                         s.demarrer(minuteur.id, t: .now)
                     }
@@ -365,7 +369,7 @@ struct ControlesCycle: View {
                 .buttonStyle(.pwaContour)
             } else if minuteur.boucle {
                 let mot = Conduite.motEcheance(minuteur)
-                Button { bibliotheque.modifier(aide) { $0.cycleSuivant(minuteur.id, t: .now) } } label: {
+                Button { agir { $0.cycleSuivant(minuteur.id, t: .now) } } label: {
                     Label(mot.isEmpty ? "Cycle suivant" : mot, systemImage: "checkmark")
                         .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.75)
                         .frame(maxWidth: .infinity)
@@ -374,13 +378,12 @@ struct ControlesCycle: View {
                 .accessibilityHint("Le cycle repart de zéro, un cycle de plus")
                 if let arret = minuteur.arret {
                     BoutonMaintenu(titre: arret, plein: true) {
-                        bibliotheque.modifier(aide) { $0.arreterCycle(minuteur.id, aide: aide, t: .now) }
+                        agir { $0.arreterCycle(minuteur.id, aide: aide, t: .now) }
                     }
                     .fixedSize(horizontal: true, vertical: false)
                 }
             }
         }
-        .allowsHitTesting(!sourd)
         .task { try? await Task.sleep(for: .milliseconds(600)); sourd = false }
     }
 }

@@ -213,4 +213,15 @@ fileprivate extension JSON {
         #expect(Annotations.empreinte(identifiant: [1, 2], debut: d) == attendu)
         #expect(Annotation.empreinte(attendu))
     }
+
+    @Test("La signature : lue, bornée, posée au coin demandé, l'axe des y retourné")
+    func signature() throws {
+        let s = try #require(SignatureTracee(["ps": [[10, 20, 110, 70]], "w": 200, "h": 100]))
+        #expect(SignatureTracee(s.json) == s)
+        #expect(SignatureTracee(["ps": [[1, 2, 3]], "w": 200, "h": 100]) == nil)
+        #expect(SignatureTracee(["ps": [], "w": 200, "h": 100]) == nil)
+        let r = s.rognee
+        #expect(r.w == 100 && r.h == 50)
+        #expect(r.traits(x: 50, y: 300, largeur: 200) == [[50, 300, 250, 200]])
+    }
 }

@@ -254,7 +254,7 @@ final class ZoneBloc: UITextView {
         return abs(c.midY - b.midY) < max(4, c.height / 2)
     }
     override var keyCommands: [UIKeyCommand]? {
-        var k = [("\t", UIKeyModifierFlags()), ("\t", .shift), ("\r", .shift), (UIKeyCommand.inputEscape, []),
+        var k: [(String, UIKeyModifierFlags)] = [("\t", UIKeyModifierFlags()), ("\t", .shift), ("\r", .shift), (UIKeyCommand.inputEscape, []),
                  (UIKeyCommand.inputUpArrow, .alternate), (UIKeyCommand.inputDownArrow, .alternate)]
         if ligneDuCurseur(premiere: true) { k.append((UIKeyCommand.inputUpArrow, [])) }
         if ligneDuCurseur(premiere: false) { k.append((UIKeyCommand.inputDownArrow, [])) }

@@ -1049,6 +1049,15 @@ extension Bibliotheque {
         try? FileManager.default.createDirectory(at: dossierAnnotations, withIntermediateDirectories: true)
         try? st.json.ecrire().write(to: dossierAnnotations.appendingPathComponent(id + ".json"), options: [.atomic, .completeFileProtection])
     }
+    /// « Ma signature » (`ac-ann-sig`) : sur cet appareil seulement, jamais envoyée tant qu'elle n'est pas posée.
+    public var signature: SignatureTracee? {
+        get { (try? Data(contentsOf: dossier.appendingPathComponent("signature.json"))).flatMap(JSON.lire).flatMap { SignatureTracee($0) } }
+        set {
+            let u = dossier.appendingPathComponent("signature.json")
+            if let v = newValue { try? v.json.ecrire().write(to: u, options: [.atomic, .completeFileProtection]) }
+            else { try? FileManager.default.removeItem(at: u) }
+        }
+    }
     private var dossierVideos: URL { dossier.appendingPathComponent("videos", isDirectory: true) }
     public func videoPresente(_ id: String) -> Bool {
         GardeFous.idSur(id) && FileManager.default.fileExists(atPath: dossierVideos.appendingPathComponent(id).path)

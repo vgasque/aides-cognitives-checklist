@@ -173,3 +173,33 @@ Les règles sont dans le noyau, testées sous Linux : `EcritureBloc.swift` (habi
 
 Forme écartée : l'appui long qui prend toute la liste (« Toute la liste » se demande dans le bandeau, A1257). Témoins :
 `SeanceBlocsTests`, `EcritureBlocTests`, `testCreerUnProtocole`, `testAnnoterUnPDF`.
+
+## A2045 — Lire et annoter : un seul écran pour les PDF et les images
+
+Demande de V (30/12) : « ni l'affichage et l'annotation des PDF et images », « ajoute l'annotation aux images », « annulable même si
+on ferme puis rouvre l'image ». Amende le dessin d'A2011 ; le calque, ses droits et sa synchro ne changent pas.
+
+- **Lire d'abord.** La page occupe l'écran. Au pied, sous le pouce : « Annoter », puis en verre Sommaire et pages, Chercher et la
+  liste des annotations avec leur nombre. En tête : fermer, partager une copie, « ⋯ ». « Page 2 sur 14 » suit le défilement.
+- **Annoter.** La tête ne garde que « Pour l'équipe / Pour moi », ↶, ↷ et « Terminé ». La palette tient sur deux rangées qui ne
+  défilent pas : les réglages en haut (ou l'annotation choisie, ou ce qu'il faut faire), les outils en bas (Choisir, Marquer le
+  texte, Dessiner, Écrire, Note, Ajouter, Gomme). Sa hauteur ne change pas d'un outil à l'autre.
+- **Marquer le texte se cale sur les mots**, jamais sur le trait du doigt. Hors du mode, un passage choisi au doigt long se
+  surligne, se souligne ou se barre d'un toucher (A1500).
+- **Ajouter** : forme, photo, signature (tracée une fois, gardée sur l'appareil seulement), tampon. Ce qui ne se tire pas se pose au
+  milieu de ce qu'on regarde, choisi, prêt à déplacer.
+- **Un doigt annote, deux doigts déplacent la page** ; sur iPad, « Annoter au doigt » s'éteint pour ne garder que l'Apple Pencil.
+- **Une image est une page de 600 points de large**, le repère de la PWA (A1563) : ce qu'on annote ici se lit là-bas, et l'inverse.
+  Seules les images d'un protocole s'annotent, celles d'une aide se regardent. Les annotations se voient sur l'image dans le
+  protocole. L'équipe ne voit les siennes que dans la bibliothèque de l'élément. Pas de « Marquer le texte », pas de page, pas de
+  « Reprendre ». La copie annotée est un JPEG où chaque note est écrite à côté de sa pastille (A1564).
+- **↶ et ↷ survivent à la fermeture** : l'histoire est gardée avec le calque, pour une image comme pour un PDF.
+- **En session, on lit seulement** (A1491), et le temps qui mène reste au pied du document et de ses feuilles (A2038).
+- **iPad et Mac** : le sommaire et les pages sont une colonne à gauche, qui se replie ; « − » et « + » s'ajoutent au pied.
+- Une feuille de travail se ferme par ✕ à gauche ; une note neuve commencée demande avant de se perdre (U11).
+
+Même lot : les boutons du cycle, sourds 0,6 s à leur apparition, l'étaient par `allowsHitTesting`. L'accessibilité les disait non
+touchables bien après ; le geste est maintenant ignoré, le bouton reste vu.
+
+Formes écartées : la barre d'outils qui défile de côté (essai iPhone : ↶, ↷ et la liste hors de l'écran) ; la recherche dans la barre du
+système, loin du pouce. Témoins : `testAnnoterUnPDF`, `testAnnoterUneImage`, `AnnotationsTests`.

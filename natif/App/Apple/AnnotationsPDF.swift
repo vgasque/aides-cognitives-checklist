@@ -25,37 +25,41 @@ typealias CouleurPlateforme = NSColor
 @MainActor @Observable
 final class AnnotateurPDF {
     enum Outil: String, CaseIterable, Identifiable {
-        case sel, pen, mk, shp, txt, note, img, gom
+        case sel, hl, pen, txt, note, shp, gom
         var id: String { rawValue }
-        var nom: String {
-            switch self {
-            case .sel: "Sélectionner"; case .pen: "Stylo"; case .mk: "Marqueur"; case .shp: "Formes"
-            case .txt: "Texte"; case .note: "Note"; case .img: "Image ou tampon"; case .gom: "Gomme"
-            }
-        }
-        var symbole: String {
-            switch self {
-            case .sel: "cursorarrow"; case .pen: "pencil.tip"; case .mk: "highlighter"; case .shp: "square.on.circle"
-            case .txt: "textformat"; case .note: "note.text"; case .img: "seal"; case .gom: "eraser"
-            }
-        }
         /// Les outils qui prennent le doigt (un doigt dessine, deux défilent).
         var dessine: Bool { self != .sel }
     }
+    /// Les réglages de chaque outil, gardés d'un document à l'autre le temps de l'app (`ANN_PREF` de la PWA).
+    struct Reglages {
+        var marque = "hl", trait = "pen", forme = "rect"
+        var couleurs = ["hl": "jaune", "ul": "rouge", "st": "rouge", "pen": "bleu", "mk": "jaune", "txt": "noir", "note": "jaune", "forme": "rouge"]
+        var epaisseurs = ["pen": 1, "mk": 1, "forme": 1]
+        var corps = 14
+        /// Le doigt annote ; sinon il fait défiler, et seul l'Apple Pencil annote (A1489).
+        var auDoigt = true
+    }
+    private static var gardes = Reglages()
+    var reglages = AnnotateurPDF.gardes { didSet { Self.gardes = reglages; rafraichir() } }
 
     let attId: String
     let empreinte: String?
     private let bib: Bibliotheque
     private(set) var etat: EtatAnnotations
-    var actif = false { didSet { if !actif { selection = nil }; rafraichir() } }
+    var actif = false { didSet { if actif { visibles = true } else { selection = nil }; rafraichir() } }
     var outil: Outil = .pen { didSet { if outil != .sel { selection = nil }; rafraichir() } }
-    var forme = "rect"
-    var couleur = "rouge"
-    var epaisseur = 1
-    var corps = 14
-    /// Ce que pose l'outil « Image ou tampon » au prochain toucher : un mot de la liste fermée, ou une image réduite.
-    var tampon: String = "Vu"
-    var image: String?
+    /// « Montrer les annotations » : la page nue, le temps de la lire. Annoter les remontre.
+    var visibles = true { didSet { rafraichir() } }
+    /// La nature que pose l'outil choisi, et ses réglages.
+    var nature: String {
+        switch outil {
+        case .hl: reglages.marque; case .pen: reglages.trait; case .shp: reglages.forme
+        case .txt: "txt"; default: "note"
+        }
+    }
+    private var cle: String { outil == .shp ? "forme" : nature }
+    var couleur: String { get { reglages.couleurs[cle] ?? "jaune" } set { reglages.couleurs[cle] = newValue } }
+    var epaisseur: Int { get { reglages.epaisseurs[cle] ?? 1 } set { reglages.epaisseurs[cle] = newValue } }
     var selection: String? { didSet { rafraichir() } }
     /// Le geste en cours, dessiné par-dessus (page, annotation provisoire).
     private(set) var provisoire: (page: Int, x: Annotation)?
@@ -70,9 +74,15 @@ final class AnnotateurPDF {
     let moi: String?
     let lib: String?
 
-    init(attId: String, empreinte: String?, bib: Bibliotheque, moi: String? = nil) {
-        self.attId = attId; self.empreinte = empreinte; self.bib = bib; self.moi = moi
-        lib = bib.fichiersCites.first { $0.id == attId }?.espaces.compactMap { $0 }.first
+    /// Une image de protocole (A2045) : le même calque, sans empreinte ni marquage de texte. Ce qui est « pour l'équipe »
+    /// ne se montre que dans la bibliothèque de l'élément ouvert — une image dupliquée garde son identifiant (A1563).
+    let surImage: Bool
+    /// Le document affiché : « Marquer le texte » y cherche les mots.
+    @ObservationIgnored weak var pdf: PDFDocument?
+
+    init(attId: String, empreinte: String?, bib: Bibliotheque, moi: String? = nil, image element: Element? = nil, surImage: Bool = false) {
+        self.attId = attId; self.empreinte = empreinte; self.bib = bib; self.moi = moi; self.surImage = surImage
+        lib = surImage ? element?.commun.bibliotheque : bib.fichiersCites.first { $0.id == attId }?.espaces.compactMap { $0 }.first
         etat = bib.annotations(de: attId)
         vuRecu = bib.calquesRecus[attId] ?? 0
     }
@@ -130,7 +140,9 @@ final class AnnotateurPDF {
 
     func rafraichir() { version &+= 1; NotificationCenter.default.post(name: .annotationsChangees, object: self) }
 
-    var vues: [Annotation] { etat.vuesIci(empreinte) }
+    /// `annIci` : sur une image, ce qui est à une autre bibliothèque ne se montre pas ici.
+    private func ici(_ x: Annotation) -> Bool { !surImage || x.s == nil || x.s == lib }
+    var vues: [Annotation] { etat.vuesIci(empreinte).filter(ici) }
     func vues(page: Int) -> [Annotation] { vues.filter { $0.p == page && $0.t != "rep" } }
     var ailleurs: Int { etat.ailleurs(empreinte) }
     var peutAnnuler: Bool { !etat.h.isEmpty }
@@ -211,15 +223,17 @@ final class AnnotateurPDF {
             etaitChoisie = x != nil && x?.id == selection
             selection = x?.id
             origine = x
-        case .pen, .mk:
-            var x = nouvelle(outil.rawValue, page: page); x.ps = [[pt[0], pt[1]]]
+        case .hl:
+            provisoire = passage(page, pt, pt).map { (page, $0) }
+        case .pen:
+            var x = nouvelle(nature, page: page); x.ps = [[pt[0], pt[1]]]
             provisoire = (page, x)
         case .shp:
-            var x = nouvelle(forme, page: page); x.g = [pt[0], pt[1], pt[0], pt[1]]
+            var x = nouvelle(nature, page: page); x.g = [pt[0], pt[1], pt[0], pt[1]]
             provisoire = (page, x)
         case .gom:
             gommer(page: page, pt, tol: tol)
-        case .txt, .note, .img:
+        case .txt, .note:
             break
         }
         rafraichir()
@@ -231,7 +245,9 @@ final class AnnotateurPDF {
             guard let o = origine, o.p == page, droit(o).modifier else { return }
             let y = poignee.map { Annotations.redimensionner(o, $0, pt, maj: maj) } ?? Annotations.deplacer(o, pt[0] - p0[0], pt[1] - p0[1])
             provisoire = (page, y)
-        case .pen, .mk:
+        case .hl:
+            if hypot(pt[0] - p0[0], pt[1] - p0[1]) > tol / 3 { provisoire = passage(page, p0, pt).map { (page, $0) } }
+        case .pen:
             guard var x = provisoire?.x else { return }
             let n = trace.count
             if hypot(pt[0] - trace[n - 2], pt[1] - trace[n - 1]) >= tol / 6 { trace += [pt[0], pt[1]] }
@@ -239,7 +255,7 @@ final class AnnotateurPDF {
             provisoire = (page, x)
         case .shp:
             guard var x = provisoire?.x else { return }
-            x.g = maj ? Annotations.contrainte(forme, p0, pt) : [p0[0], p0[1], pt[0], pt[1]]
+            x.g = maj ? Annotations.contrainte(nature, p0, pt) : [p0[0], p0[1], pt[0], pt[1]]
             provisoire = (page, x)
         case .gom:
             gommer(page: page, pt, tol: tol)
@@ -256,10 +272,13 @@ final class AnnotateurPDF {
             if let o = origine, let y = provisoire?.x, bouge, y != o { faire([.init(id: o.id, b: o, x: y)]) }
             else if let o = origine, !bouge, o.t == "note" { noteOuverte = o.id }
             else if let o = origine, !bouge, o.t == "txt", etaitChoisie, poignee == nil { aEcrire = (page, CGPoint(x: pt[0], y: pt[1]), o) }
-        case .pen, .mk:
+        case .hl:
+            if let x = provisoire?.x { faire([.init(id: x.id, b: nil, x: x)]) }
+            else { annonce = "Passez le doigt sur le texte à marquer." }
+        case .pen:
             guard var x = provisoire?.x else { return }
             var l = Annotations.simplifier(trace, tol / 8).map { ($0 * 100).rounded() / 100 }
-            if outil == .mk, let d = Annotations.droite(l, tol: tol / 2) { l = d }   // le marqueur redressé au lever (A1496)
+            if x.t == "mk", let d = Annotations.droite(l, tol: tol / 2) { l = d }   // le marqueur redressé au lever (A1496)
             x.ps = [l]
             faire([.init(id: x.id, b: nil, x: x)])
         case .shp:
@@ -284,9 +303,22 @@ final class AnnotateurPDF {
                     brouillonNote = x; noteOuverte = x.id
                 }
             }
-        case .img:
-            if !bouge { poserTampon(page: page, pt) }
         }
+    }
+    /// Les mots entre deux points de la page, un quadrilatère par ligne (`annRunAt`, `annQuads`) : le marquage se cale sur
+    /// les mots entiers, jamais sur le trait du doigt.
+    private func passage(_ page: Int, _ a: [Double], _ b: [Double]) -> Annotation? {
+        guard let p = pdf?.page(at: page) else { return nil }
+        let A = CGPoint(x: a[0], y: a[1]), B = CGPoint(x: b[0], y: b[1])
+        let sel = PDFSelection(document: p.document ?? PDFDocument())
+        for s in [A == B ? nil : p.selection(from: A, to: B), p.selectionForWord(at: A), p.selectionForWord(at: B)] { if let s { sel.add(s) } }
+        let lignes = sel.selectionsByLine().map { $0.bounds(for: p) }.filter { $0.width > 0.5 && $0.height > 0.5 }
+        guard !lignes.isEmpty else { return nil }
+        var x = provisoire?.x ?? nouvelle(nature, page: page)
+        x.q = lignes.flatMap { r in [r.minX, r.maxY, r.maxX, r.maxY, r.minX, r.minY, r.maxX, r.minY].map { (Double($0) * 100).rounded() / 100 } }
+        let qt = (sel.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        x.qt = qt.isEmpty ? nil : String(qt.prefix(300))
+        return x
     }
     private func gommer(page: Int, _ pt: [Double], tol: Double) {
         for x in vues(page: page) where !gommees.contains(where: { $0.id == x.id }) && x.t != "note"
@@ -304,25 +336,30 @@ final class AnnotateurPDF {
     func enCours(_ id: String) -> Bool { provisoire?.x.id == id }
     func enCoursSur(page: Int) -> Annotation? { provisoire?.page == page ? provisoire?.x : nil }
 
-    private func poserTampon(page: Int, _ pt: [Double]) {
-        if let im = image, let cg = DessinAnnotation.imageCG(im), cg.width > 0, cg.height > 0 {
-            let w = Double(cg.width), h = Double(cg.height)
-            var x = nouvelle("img", page: page)
-            let L = 160.0, k = L / max(w, h)
-            x.r = [pt[0], pt[1] - h * k, pt[0] + w * k, pt[1]].map { ($0 * 100).rounded() / 100 }
-            x.im = im
-            faire([.init(id: x.id, b: nil, x: x)])
-            image = nil
-            selection = x.id; outil = .sel
-            return
+    /// Ce que l'on ajoute sans le dessiner : posé au milieu de ce qu'on regarde, puis choisi, prêt à déplacer.
+    enum Ajout { case image(String), tampon(String), signature(SignatureTracee) }
+    func poser(_ a: Ajout, page: Int, centre c: CGPoint, boite: CGRect) {
+        var x: Annotation, w: Double, h: Double
+        switch a {
+        case .image(let im):
+            guard let cg = DessinAnnotation.imageCG(im), cg.width > 0, cg.height > 0 else { return }
+            let k = 160 / Double(max(cg.width, cg.height))
+            w = Double(cg.width) * k; h = Double(cg.height) * k
+            x = nouvelle("img", page: page); x.im = im
+        case .tampon(let t):
+            guard Annotation.tamponValide(t) else { return }
+            h = 28; w = max(60, Double(t.count) * h * 0.42 + 20)
+            x = nouvelle("stp", page: page); x.tx = t; x.c = t == "À revoir" ? "rouge" : "noir"
+        case .signature(let s):
+            w = 160; h = s.h * w / s.w
+            x = nouvelle("pen", page: page); x.c = "noir"; x.w = 1; x.sg = true
         }
-        var x = nouvelle("stp", page: page)
-        let mot = tampon == "date" ? Annotation.tamponDuJour(.now) : tampon
-        guard Annotation.tamponValide(mot) else { return }
-        x.tx = mot
-        let hauteur = 28.0, largeur = max(60, Double(mot.count) * hauteur * 0.42 + 20)
-        x.r = [pt[0], pt[1] - hauteur, pt[0] + largeur, pt[1]].map { ($0 * 100).rounded() / 100 }
+        let gx = min(max(Double(c.x) - w / 2, boite.minX + 4), max(boite.minX + 4, boite.maxX - w - 4))
+        let gy = min(max(Double(c.y) - h / 2, boite.minY + 4), max(boite.minY + 4, boite.maxY - h - 4))
+        if case .signature(let s) = a { x.ps = s.traits(x: gx, y: gy + h, largeur: w) }
+        else { x.r = [gx, gy, gx + w, gy + h].map { ($0 * 100).rounded() / 100 } }
         faire([.init(id: x.id, b: nil, x: x)])
+        outil = .sel; selection = x.id
     }
 
     // MARK: texte, note, sélection
@@ -338,8 +375,8 @@ final class AnnotateurPDF {
         }
         guard !vide else { return }
         var x = nouvelle("txt", page: page)
-        x.tx = t; x.pt = corps; x.w = Annotation.cran(corps)
-        x.r = Self.boiteTexte(t, x: Double(point.x), haut: Double(point.y), corps: corps)
+        x.tx = t; x.pt = reglages.corps; x.w = Annotation.cran(reglages.corps)
+        x.r = Self.boiteTexte(t, x: Double(point.x), haut: Double(point.y), corps: reglages.corps)
         faire([.init(id: x.id, b: nil, x: x)])
     }
     /// La boîte d'un texte, en points de page : une largeur estimée au corps, une ligne par ligne écrite.
@@ -416,11 +453,19 @@ final class AnnotateurPDF {
         var y = x; y.pt = pt; y.w = Annotation.cran(pt); y.r = Self.boiteTexte(tx, x: r[0], haut: r[3], corps: pt)
         faire([.init(id: x.id, b: x, x: y)])
     }
-    func liste(_ f: EtatAnnotations.Filtre) -> [EtatAnnotations.Rangee] { etat.liste(f, moi: moi, fp: empreinte) }
+    func liste(_ f: EtatAnnotations.Filtre) -> [EtatAnnotations.Rangee] { etat.liste(f, moi: moi, fp: empreinte).filter { ici($0.x) } }
+    /// « vous », ce qui précède l'arobase, ou « un membre » (`annQui`).
+    func qui(_ x: Annotation) -> String {
+        if x.by == nil || x.by == "" || x.by == moi { return "vous" }
+        let a = (x.au ?? "").split(separator: "@", omittingEmptySubsequences: false).first.map(String.init) ?? ""
+        return a.isEmpty ? "un membre" : a
+    }
 }
 
 extension Notification.Name {
     static let annotationsChangees = Notification.Name("ac.annotationsChangees")
+    /// La visionneuse d'une image se ferme : la page qui la porte relit son calque (`object` : l'identifiant de l'image).
+    static let annotationsFermees = Notification.Name("ac.annotationsFermees")
 }
 
 // MARK: - Le dessin (vue de page et PDF téléchargé : un seul code)
@@ -556,7 +601,7 @@ enum DessinAnnotation {
 
     /// Le PDF téléchargé « avec les annotations » (A1490) : chaque page redessinée, ses annotations par-dessus. Le
     /// fichier d'origine n'est pas touché ; la copie garde le texte et les liens de la page dessinée par PDFKit.
-    static func pdfAvecAnnotations(_ pdf: PDFDocument, _ vues: [Annotation]) -> Data? {
+    static func pdfAvecAnnotations(_ pdf: PDFDocument, _ vues: [Annotation], fil: (String) -> [Annotation]) -> Data? {
         let sortie = NSMutableData()
         guard let conso = CGDataConsumer(data: sortie as CFMutableData), let premiere = pdf.page(at: 0) else { return nil }
         var boite = premiere.bounds(for: .mediaBox)
@@ -569,10 +614,99 @@ enum DessinAnnotation {
             page.draw(with: .mediaBox, to: ctx)
             let T = CGAffineTransform(translationX: -mb.minX, y: -mb.minY)
             for x in vues where x.p == i && x.t != "rep" { dessiner(x, ctx: ctx, vers: T, basEnBas: false) }
+            for x in vues where x.p == i && x.t == "note" { noteEcrite(fil(x.id), ctx: ctx, vers: T, largeur: mb.width) }
             ctx.endPDFPage()
         }
         ctx.closePDF()
         return sortie as Data
+    }
+
+    /// Dans une copie, une pastille ne s'ouvre pas : la note et ses réponses s'écrivent à côté d'elle (A1564).
+    private static func noteEcrite(_ fil: [Annotation], ctx: CGContext, vers T: CGAffineTransform, largeur: CGFloat) {
+        guard let r = fil.first?.r else { return }
+        let s = fil.enumerated().map { ($0.offset == 0 ? "" : "↳ ") + ($0.element.tx ?? "") }.joined(separator: "\n")
+        guard !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        let k = hypot(T.a, T.b), corps: CGFloat = 9, max: CGFloat = 170
+        let police = CTFontCreateWithName("Helvetica" as CFString, corps, nil)
+        let f = CTFramesetterCreateWithAttributedString(NSAttributedString(string: s, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): police]))
+        let t = CTFramesetterSuggestFrameSizeWithConstraints(f, CFRange(location: 0, length: 0), nil, CGSize(width: max, height: 2000), nil)
+        let w = ceil(t.width) + 2, h = ceil(t.height) + 2
+        let droite = CGFloat(r[2]) + 6 + w + 8 <= largeur
+        let x = droite ? CGFloat(r[2]) + 6 : Swift.max(2, CGFloat(r[0]) - 6 - w - 8)
+        ctx.saveGState(); defer { ctx.restoreGState() }
+        ctx.concatenate(CGAffineTransform(a: k, b: 0, c: 0, d: k, tx: T.tx, ty: T.ty))
+        let b = CGRect(x: x, y: CGFloat(r[3]) - h - 4, width: w + 8, height: h + 4)
+        ctx.setFillColor(CGColor(gray: 1, alpha: 0.94)); ctx.fill(b)
+        ctx.setStrokeColor(CGColor(gray: 0.6, alpha: 1)); ctx.setLineWidth(0.5); ctx.stroke(b)
+        texte(s, dans: b.insetBy(dx: 4, dy: 2), corps: corps, couleur: CGColor(gray: 0, alpha: 1), gras: false, centre: false, ctx: ctx, basEnBas: false)
+    }
+
+    // MARK: les images (A2045)
+
+    /// L'image droite (orientation de l'appareil photo comprise), à sa pleine définition.
+    static func imageDroite(_ donnees: Data) -> CGImage? {
+        guard let src = CGImageSourceCreateWithData(donnees as CFData, nil), let cg = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return nil }
+        let o: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
+                                  kCGImageSourceThumbnailMaxPixelSize: max(cg.width, cg.height)]
+        return CGImageSourceCreateThumbnailAtIndex(src, 0, o as CFDictionary) ?? cg
+    }
+    /// Une image ouverte comme un document d'une page : 600 points de large, la hauteur à sa proportion, jamais arrondie.
+    /// C'est le repère partagé avec la PWA (`imgVp`, A1563) : compresser l'image ne déplace aucune annotation.
+    static let largeurImage: CGFloat = 600
+    static func pageDImage(_ donnees: Data) -> PDFDocument? {
+        guard let cg = imageDroite(donnees), cg.width > 0, cg.height > 0 else { return nil }
+        let sortie = NSMutableData()
+        var boite = CGRect(x: 0, y: 0, width: largeurImage, height: largeurImage * CGFloat(cg.height) / CGFloat(cg.width))
+        guard let conso = CGDataConsumer(data: sortie as CFMutableData), let ctx = CGContext(consumer: conso, mediaBox: &boite, nil) else { return nil }
+        ctx.beginPDFPage(nil)
+        ctx.interpolationQuality = .high
+        ctx.draw(cg, in: boite)
+        ctx.endPDFPage(); ctx.closePDF()
+        return PDFDocument(data: sortie as Data)
+    }
+    /// La copie d'une image « avec les annotations » (`annImgExporter`) : un JPEG de 1 200 points de large au moins.
+    static func imageAvecAnnotations(_ donnees: Data, _ vues: [Annotation], fil: (String) -> [Annotation]) -> Data? {
+        guard let cg = imageDroite(donnees), cg.width > 0 else { return nil }
+        let W = max(cg.width, 1200), H = Int((Double(W) * Double(cg.height) / Double(cg.width)).rounded())
+        guard H < 20_000, let ctx = CGContext(data: nil, width: W, height: H, bitsPerComponent: 8, bytesPerRow: 0,
+                                              space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        let cadre = CGRect(x: 0, y: 0, width: W, height: H), k = CGFloat(W) / largeurImage, T = CGAffineTransform(scaleX: k, y: k)
+        ctx.setFillColor(CGColor(gray: 1, alpha: 1)); ctx.fill(cadre)
+        ctx.interpolationQuality = .high
+        ctx.draw(cg, in: cadre)
+        for x in vues.sorted(by: { $0.at < $1.at }) where x.t != "rep" { dessiner(x, ctx: ctx, vers: T, basEnBas: false) }
+        for x in vues where x.t == "note" { noteEcrite(fil(x.id), ctx: ctx, vers: T, largeur: largeurImage) }
+        guard let fini = ctx.makeImage() else { return nil }
+        let sortie = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(sortie as CFMutableData, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(dest, fini, [kCGImageDestinationLossyCompressionQuality: 0.9] as CFDictionary)
+        return CGImageDestinationFinalize(dest) ? sortie as Data : nil
+    }
+}
+
+/// Les annotations d'une image, sur l'image dans la page (`annImgsPose`, A1564) : qui lit le protocole sait qu'elles
+/// existent. Le calque ne prend jamais le toucher ; relu quand la visionneuse se ferme et quand la synchro en apporte.
+struct CalqueImage: View {
+    let id: String
+    let lib: String?
+    @Environment(Bibliotheque.self) private var bib
+    @State private var vues: [Annotation] = []
+    var body: some View {
+        Canvas { c, t in
+            let k = t.width / DessinAnnotation.largeurImage
+            let T = CGAffineTransform(a: k, b: 0, c: 0, d: -k, tx: 0, ty: t.height)
+            c.withCGContext { ctx in for x in vues { DessinAnnotation.dessiner(x, ctx: ctx, vers: T, basEnBas: true) } }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(vues.isEmpty)
+        .accessibilityLabel("\(vues.count) annotation\(vues.count > 1 ? "s" : "")")
+        .onAppear(perform: lire)
+        .onChange(of: bib.calquesRecus[id]) { _, _ in lire() }
+        .onReceive(NotificationCenter.default.publisher(for: .annotationsFermees)) { n in if n.object as? String == id { lire() } }
+    }
+    private func lire() {
+        let v = bib.annotations(de: id).vuesIci(nil).filter { $0.t != "rep" && ($0.s == nil || $0.s == lib) }.sorted { $0.at < $1.at }
+        if v != vues { vues = v }
     }
 }
 
@@ -630,7 +764,7 @@ final class CalquePage: VuePlateforme {
     #endif
 
     private func peindre(_ ctx: CGContext, basEnBas: Bool) {
-        guard let annot, let n = numero else { return }
+        guard let annot, annot.visibles, let n = numero else { return }
         let T = versVue
         for x in annot.vues(page: n).sorted(by: { $0.at < $1.at }) where !annot.gommee(x.id) && !annot.enCours(x.id) {
             DessinAnnotation.dessiner(x, ctx: ctx, vers: T, basEnBas: basEnBas, choisie: annot.actif && x.id == annot.selection)
@@ -643,7 +777,7 @@ final class CalquePage: VuePlateforme {
     /// Le calque prend le geste en mode « Annoter » avec un outil qui dessine, ou sur une annotation à sélectionner ;
     /// hors du mode, seulement une note (qui s'ouvre). Sinon le geste passe à PDFKit (défiler, sélectionner le texte).
     func prend(_ q: CGPoint) -> Bool {
-        guard let annot, let n = numero else { return false }
+        guard let annot, annot.visibles, let n = numero else { return false }
         let pt = versPage(q), tol = tolerance
         if annot.actif {
             if annot.outil.dessine { return true }
@@ -668,18 +802,22 @@ final class CalquePage: VuePlateforme {
     private func fin(_ q: CGPoint, maj: Bool) { if let annot, annot.actif, let n = numero { annot.fin(page: n, versPage(q), tol: tolerance, maj: maj) } }
 
     #if canImport(UIKit)
+    private var ignore = false
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { prend(point) }
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard touches.count == 1, let t = touches.first else { return }
+        // « Annoter au doigt » éteint : le doigt fait défiler, l'Apple Pencil annote (A1489).
+        ignore = annot?.actif == true && annot?.outil.dessine == true && annot?.reglages.auDoigt == false && t.type != .pencil
+        guard !ignore else { return }
         debut(t.location(in: self))
     }
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let t = touches.first else { return }
+        guard !ignore, let t = touches.first else { return }
         let pts = (event?.coalescedTouches(for: t) ?? [t]).map { $0.location(in: self) }
         for q in pts { glisse(q, maj: event?.modifierFlags.contains(.shift) ?? false) }
     }
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let t = touches.first else { return }
+        guard !ignore, let t = touches.first else { return }
         fin(t.location(in: self), maj: event?.modifierFlags.contains(.shift) ?? false)
     }
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -724,219 +862,7 @@ extension PDFDocument {
     }
 }
 
-// MARK: - La barre d'outils et les feuilles
-
-/// La barre du mode « Annoter » : les outils, la couleur, l'épaisseur ou le corps, ↶ ↷, la liste.
-struct BarreAnnotations: View {
-    @Bindable var annot: AnnotateurPDF
-    var pageDe: (Annotation) -> CGRect?
-    var aller: (Annotation) -> Void = { _ in }
-
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var classe
-    private var compacte: Bool { classe == .compact }
-    #else
-    private var compacte: Bool { false }
-    #endif
-
-    var body: some View {
-        VStack(spacing: 8) {
-            if let x = annot.choisie { choisie(x) }
-            if compacte {
-                // AU TÉLÉPHONE, RIEN D'ESSENTIEL DERRIÈRE UN DÉFILEMENT DE CÔTÉ (essai iPhone : ↶, ↷ et la liste hors de
-                // l'écran, à droite, sans rien qui le dise). Comme la PWA (`html.zw700 .pdf-anb`) : une rangée d'actions
-                // — les réglages de l'outil, puis ↶ ↷ et la liste, fixes à droite — et les outils sur une rangée entière.
-                HStack(spacing: 4) {
-                    ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 4) { options } }
-                    Divider().frame(height: 28)
-                    actions
-                }
-                .padding(.horizontal, 12)
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 2) { outils(36) }.padding(.horizontal, 12)
-                    ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 2) { outils(36) }.padding(.horizontal, 12) }
-                }
-            } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 4) {
-                        outils(40)
-                        Divider().frame(height: 28)
-                        options
-                        Divider().frame(height: 28)
-                        actions
-                    }
-                    .padding(.horizontal, 12)
-                }
-            }
-            if annot.outil.dessine && annot.outil != .gom {
-                Text(consigne).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-            }
-        }
-        .padding(.vertical, 8)
-        .background(Color.Contrat.work)
-        .overlay(alignment: .bottom) { Rectangle().fill(Color.Contrat.line).frame(height: 1) }
-    }
-
-    @ViewBuilder private func outils(_ cote: CGFloat) -> some View {
-        ForEach(AnnotateurPDF.Outil.allCases) { o in
-            Button { annot.outil = o } label: {
-                Image(systemName: o.symbole).frame(width: cote, height: 40)
-                    .background(annot.outil == o ? Color.Contrat.act.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: Mesure.r2))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(o.nom)
-            .accessibilityAddTraits(annot.outil == o ? .isSelected : [])
-        }
-    }
-
-    @ViewBuilder private var options: some View {
-        if annot.outil == .shp {
-            Picker("Forme", selection: $annot.forme) {
-                ForEach(Annotation.formes, id: \.self) { Text(Annotation.nomForme[$0] ?? $0).tag($0) }
-            }
-            .fixedSize()
-        }
-        if annot.peutLib { menuPortee }
-        if annot.outil == .img { menuTampon }
-        menuCouleur(annot.couleur) { annot.couleur = $0 }
-        if [.pen, .mk, .shp].contains(annot.outil) { menuEpaisseur(annot.epaisseur) { annot.epaisseur = $0 } }
-        if annot.outil == .txt { menuCorps(annot.corps) { annot.corps = $0 } }
-    }
-
-    @ViewBuilder private var actions: some View {
-        Button("Annuler", systemImage: "arrow.uturn.backward") { annot.annuler() }
-            .labelStyle(.iconOnly).frame(minWidth: 40, minHeight: 40)
-            .disabled(!annot.peutAnnuler).keyboardShortcut("z", modifiers: .command)
-        Button("Rétablir", systemImage: "arrow.uturn.forward") { annot.annuler(true) }
-            .labelStyle(.iconOnly).frame(minWidth: 40, minHeight: 40)
-            .disabled(!annot.peutRetablir).keyboardShortcut("z", modifiers: [.command, .shift])
-    }
-
-    private var consigne: String {
-        switch annot.outil {
-        case .txt: "Touchez la page là où le texte commence."
-        case .note: "Touchez la page pour y poser une note."
-        case .img: "Touchez la page pour poser « \(annot.image == nil ? annot.tampon == "date" ? "Validé le …" : annot.tampon : "l’image") »."
-        case .shp: "Tirez la forme ; Maj : carré, cercle, 45°."
-        default: "Un doigt ou le stylet dessine, deux doigts défilent."
-        }
-    }
-
-    @ViewBuilder private func choisie(_ x: Annotation) -> some View {
-        // U12 : seulement ce que `annDroit` permet ; l'annotation d'un autre ne montre plus de commandes muettes.
-        let d = annot.droit(x)
-        HStack(spacing: 12) {
-            Text(Annotation.mot[x.t].map { $0.prefix(1).uppercased() + $0.dropFirst() } ?? "Annotation").font(.ui(Mesure.tBody, .semibold))
-            Spacer()
-            if d.modifier {
-                menuCouleur(x.c) { annot.recolorer(x.id, $0) }
-                if x.ps != nil || x.g != nil { menuEpaisseur(x.w) { annot.changerEpaisseur(x.id, $0) } }
-                if x.t == "txt" {
-                    menuCorps(x.corps) { annot.changerCorps(x.id, $0) }
-                    Button("Modifier le texte") { annot.aEcrire = (x.p, CGPoint(x: x.r?[0] ?? 0, y: x.r?[3] ?? 0), x) }
-                }
-            } else {
-                Text("D’une autre personne").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-            }
-            if x.t == "note" { Button("Ouvrir la note") { annot.noteOuverte = x.id } }
-            if annot.peutLib, x.t != "rep", d.modifier { menuPorteeDe(x) }
-            Button("Dupliquer", systemImage: "plus.square.on.square") { annot.dupliquer(x.id, page: pageDe(x)) }
-                .labelStyle(.iconOnly).keyboardShortcut("d", modifiers: .command)
-            if d.supprimer {
-                Button("Supprimer l’annotation", systemImage: "trash", role: .destructive) { annot.supprimer(x.id) }
-                    .labelStyle(.iconOnly).keyboardShortcut(.delete, modifiers: .command)
-            }
-        }
-        .padding(.horizontal, 16)
-    }
-
-    private func menuCouleur(_ c: String, _ choisir: @escaping @MainActor (String) -> Void) -> some View {
-        Menu {
-            ForEach(Annotation.couleurs, id: \.cle) { e in
-                Button { choisir(e.cle) } label: { Label(e.nom, systemImage: e.cle == c ? "checkmark.circle.fill" : "circle.fill") }
-            }
-        } label: {
-            Circle().fill(Color(cgColor: DessinAnnotation.couleur(c))).frame(width: 22, height: 22)
-                .overlay(Circle().stroke(Color.Contrat.ink3, lineWidth: 1))
-                .frame(width: 40, height: 40)
-        }
-        .accessibilityLabel("Couleur : " + (Annotation.couleurs.first { $0.cle == c }?.nom ?? c))
-    }
-    private func menuEpaisseur(_ w: Int, _ choisir: @escaping @MainActor (Int) -> Void) -> some View {
-        Picker("Épaisseur", selection: Binding(get: { w }, set: choisir)) {
-            Text("Fin").tag(0); Text("Moyen").tag(1); Text("Épais").tag(2)
-        }
-        .fixedSize()
-    }
-    private func menuCorps(_ pt: Int, _ choisir: @escaping @MainActor (Int) -> Void) -> some View {
-        Picker("Taille du texte", selection: Binding(get: { pt }, set: choisir)) {
-            ForEach(Annotation.corps, id: \.self) { Text("\($0)\u{a0}pt").tag($0) }
-        }
-        .fixedSize()
-    }
-    /// « Ce que vous posez va » : Pour la bibliothèque · Pour moi (`annScMenu`).
-    private var menuPortee: some View {
-        let moi = annot.portee == nil
-        return Menu {
-            Button { annot.choisirPortee(pourMoi: false) } label: {
-                Label("Pour la bibliothèque", systemImage: moi ? "person.2" : "checkmark")
-            }
-            Button { annot.choisirPortee(pourMoi: true) } label: {
-                Label("Pour moi", systemImage: moi ? "checkmark" : "lock")
-            }
-        } label: {
-            Label(moi ? "Pour moi" : "Bibliothèque", systemImage: moi ? "lock" : "person.2").font(.ui(Mesure.tBody, .semibold))
-        }
-        .fixedSize()
-        .accessibilityLabel("Ce que vous posez va : " + (moi ? "pour moi" : "pour « \(annot.nomBibliotheque) »"))
-    }
-    @State private var porteeAConfirmer: (id: String, pourMoi: Bool, n: Int)?
-    private func menuPorteeDe(_ x: Annotation) -> some View {
-        Menu {
-            Button("Pour la bibliothèque") { changer(x, pourMoi: false) }.disabled(x.s != nil)
-            Button("Pour moi") { changer(x, pourMoi: true) }.disabled(x.s == nil)
-        } label: {
-            Image(systemName: x.s == nil ? "lock" : "person.2").frame(width: 40, height: 40)
-        }
-        .accessibilityLabel("À qui va l’annotation : " + (x.s == nil ? "pour moi" : "la bibliothèque"))
-        .alert(porteeAConfirmer?.pourMoi == true ? "Garder cette note pour vous ?" : "Partager cette note avec la bibliothèque ?",
-                            isPresented: Binding(get: { porteeAConfirmer != nil }, set: { if !$0 { porteeAConfirmer = nil } }),
-                            presenting: porteeAConfirmer) { c in
-            Button(c.pourMoi ? "Garder pour moi" : "Partager", role: .destructive) {
-                annot.changerPortee(c.id, pourMoi: c.pourMoi)
-            }
-            Button("Annuler", role: .cancel) {}
-        } message: { c in
-            let n = c.n
-            Text(n > 1 ? "Ses \(n) réponses seront détachées : elles ne s’afficheront plus sur ce document."
-                       : "Sa réponse sera détachée : elle ne s’affichera plus sur ce document.")
-        }
-    }
-    /// A1522 : une note qui a des réponses prévient d'abord.
-    private func changer(_ x: Annotation, pourMoi: Bool) {
-        let n = annot.reponsesDetachees(x.id)
-        if n > 0 { porteeAConfirmer = (x.id, pourMoi, n) } else { annot.changerPortee(x.id, pourMoi: pourMoi) }
-    }
-
-    @State private var choixImage = false
-    private var menuTampon: some View {
-        Menu("Tampon") {
-            ForEach(Annotation.tampons, id: \.self) { t in Button(t) { annot.tampon = t; annot.image = nil } }
-            Button("Validé le (date du jour)") { annot.tampon = "date"; annot.image = nil }
-            Divider()
-            Button("Une image…") { choixImage = true }
-        }
-        .fileImporter(isPresented: $choixImage, allowedContentTypes: [.image]) { r in
-            guard case .success(let url) = r else { return }
-            let acces = url.startAccessingSecurityScopedResource()
-            defer { if acces { url.stopAccessingSecurityScopedResource() } }
-            guard let d = try? Data(contentsOf: url), let im = ImageAnnotation.reduite(d) else {
-                annot.annonce = "△ Image illisible ou trop lourde."; return
-            }
-            annot.image = im
-        }
-    }
-}
+// MARK: - Une image à poser
 
 /// Une image posée sur un PDF : réduite sur l'appareil (A1499) jusqu'à tenir dans une ligne du serveur (180 000 caractères).
 enum ImageAnnotation {
@@ -959,187 +885,22 @@ enum ImageAnnotation {
     }
 }
 
-/// La liste des annotations du document (A1498) : Toutes · Les miennes · Équipe, par page ; une rangée y mène.
-struct ListeAnnotations: View {
-    let annot: AnnotateurPDF
-    var aller: (Annotation) -> Void = { _ in }
-    /// La boîte de la page d'une annotation : l'étendue de chaque rangée se dit en part de la largeur de sa page.
-    var pageDe: (Annotation) -> CGRect? = { _ in nil }
-    @Environment(\.dismiss) private var fermer
-    @State private var filtre: EtatAnnotations.Filtre = .tout
-
-    var body: some View {
-        NavigationStack {
-            let L = annot.liste(filtre)
-            List {
-                Group {
-                if annot.etat.a.values.contains(where: { $0.s != nil }) {
-                    Picker("Filtre", selection: $filtre) {
-                        Text("Toutes").tag(EtatAnnotations.Filtre.tout)
-                        Text("Les miennes").tag(EtatAnnotations.Filtre.moi)
-                        Text("Équipe").tag(EtatAnnotations.Filtre.lib)
-                    }
-                    .pickerStyle(.segmented)
-                }
-                if L.isEmpty {
-                    Text("Aucune annotation sur ce document.").foregroundStyle(Color.Contrat.ink2)
-                }
-                ForEach(L, id: \.x.id) { r in
-                    Button {
-                        annot.actif = true; annot.outil = .sel; annot.selection = r.x.id
-                        if r.x.t == "note" { annot.noteOuverte = r.x.id }
-                        aller(r.x)
-                        fermer()
-                    } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Page \(r.p + 1)\u{00A0}· " + (Annotation.mot[r.x.t] ?? "annotation") + (r.n > 0 ? "\u{00A0}· \(r.n) réponse\(r.n > 1 ? "s" : "")" : ""))
-                                .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                            if let t = r.x.qt ?? r.x.tx { Text(t).lineLimit(3) }
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityValue(etendue(r.x))
-                }
-                if annot.ailleurs > 0 {
-                    Text("△ \(annot.ailleurs) annotation\(annot.ailleurs > 1 ? "s ont été posées" : " a été posée") sur une autre version de ce fichier : gardée\(annot.ailleurs > 1 ? "s" : ""), pas montrée\(annot.ailleurs > 1 ? "s" : "").")
-                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                }
-            }
-                .rangeePWA()
-            }
-            .listePWA()
-            .navigationTitle("Annotations")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
-        }
-    }
-}
-
-extension ListeAnnotations {
-    /// « étendue 42 % » : la largeur de l'annotation sur celle de sa page (ce que mesure l'essai d'un trait).
-    func etendue(_ x: Annotation) -> String {
-        guard let r = pageDe(x), r.width > 0 else { return "" }
-        let b = Annotations.boiteNue(x)
-        guard b[2].isFinite, b[0].isFinite else { return "" }
-        return "étendue \(Int((100 * (b[2] - b[0]) / Double(r.width)).rounded())) %"
-    }
-}
-
-/// Une note et son fil (A1497) : la note, ses réponses, « Répondre… » — une réponse commencée est gardée tant que la
-/// feuille reste ouverte ; une note vide n'est pas posée.
-struct FeuilleNote: View {
-    let annot: AnnotateurPDF
-    let id: String
-    /// Figée à l'ouverture : une note neuve le reste jusqu'à ce que la feuille se ferme.
-    @State private var neuve: Bool
-    init(annot: AnnotateurPDF, id: String) {
-        self.annot = annot; self.id = id
-        _neuve = State(initialValue: annot.brouillonNote?.id == id)
-    }
-    @Environment(\.dismiss) private var fermer
-    @State private var saisie = ""
-    @State private var modif: String?
-    @State private var texteModif = ""
-    @State private var quitter = false
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Group {
-                if !neuve {
-                    ForEach(annot.fil(id), id: \.id) { m in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(m.t == "note" ? "Note" : "Réponse").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                            if modif == m.id {
-                                TextField("Texte", text: $texteModif, axis: .vertical)
-                                HStack {
-                                    Button("Annuler") { annot.ebauches["m:" + m.id] = nil; modif = nil }
-                                    Spacer()
-                                    Button("Enregistrer") { annot.modifierTexte(m.id, texteModif); annot.ebauches["m:" + m.id] = nil; modif = nil }
-                                }
-                                .buttonStyle(.borderless)
-                            } else {
-                                Text(m.tx ?? "").textSelection(.enabled)
-                            }
-                        }
-                        .contextMenu {
-                            let d = annot.droit(m)
-                            if d.modifier { Button("Modifier") { texteModif = annot.ebauches["m:" + m.id] ?? m.tx ?? ""; modif = m.id } }
-                            if d.supprimer { Button("Supprimer", role: .destructive) { annot.supprimer(m.id); if m.t == "note" { fermer() } } }
-                        }
-                    }
-                }
-                Section {
-                    TextField(neuve ? "Écrire la note…" : "Répondre…", text: $saisie, axis: .vertical)
-                        .lineLimit(2...8)
-                    Button(neuve ? "Poser la note" : "Répondre") {
-                        annot.ecrireNote(id, texte: saisie); saisie = ""; annot.ebauches[id] = nil
-                        if neuve { fermer() }
-                    }
-                    .disabled(vide)
-                }
-            }
-                .rangeePWA()
-            }
-            .listePWA()
-            .navigationTitle(neuve ? "Nouvelle note" : "Note")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { if neuve && !vide { quitter = true } else { fermer() } } } }
-            // U11 : une réponse commencée reste pour ce fil ; une note neuve n'existe pas encore, on demande.
-            .interactiveDismissDisabled(neuve && !vide)
-            .onAppear { if !neuve, saisie.isEmpty { saisie = annot.ebauches[id] ?? "" } }
-            .onChange(of: saisie) { _, v in if !neuve { annot.ebauches[id] = v.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : v } }
-            // Un message qu'on modifiait est gardé aussi (relecture du lot 3) : rouvrir « Modifier » le retrouve.
-            .onChange(of: texteModif) { _, v in if let m = modif { annot.ebauches["m:" + m] = v } }
-            .alert("Poser cette note ?", isPresented: $quitter) {
-                Button("Poser la note") { annot.ecrireNote(id, texte: saisie); fermer() }
-                Button("Ne pas la poser", role: .destructive) { fermer() }
-                Button("Continuer d’écrire", role: .cancel) {}
-            }
-        }
-    }
-    private var vide: Bool { saisie.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-}
-
-/// Le texte posé sur la page (outil « Texte ») : écrit, modifié ; vidé, il est retiré.
-struct FeuilleTexteAnnotation: View {
-    let annot: AnnotateurPDF
-    let page: Int
-    let point: CGPoint
-    let ancienne: Annotation?
-    @Environment(\.dismiss) private var fermer
-    @State private var texte = ""
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Group {
-                TextField("Texte", text: $texte, axis: .vertical).lineLimit(3...12)
-            }
-                .rangeePWA()
-            }
-            .listePWA()
-            .navigationTitle(ancienne == nil ? "Ajouter un texte" : "Modifier le texte")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Annuler") { fermer() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Poser") { annot.ecrire(texte, page: page, point: point, ancienne: ancienne); fermer() }
-                }
-            }
-        }
-        .onAppear { texte = ancienne?.tx ?? "" }
-        .presentationDetents([.medium])
-    }
-}
-
 /// Le document des essais de l'interface (`AIDES_ESSAI_PDF`) : deux pages de texte, à sélectionner et à annoter — le
 /// panneau de fichiers du système, hors de l'app, ne se pilote pas.
 enum DocumentEssai {
     static let pdf: Data? = ProcessInfo.processInfo.environment["AIDES_ESSAI_PDF"] == nil ? nil : fabriquer()
+    /// L'image des mêmes essais (`AIDES_ESSAI_IMAGE`), à la place de la photothèque.
+    static let image: Data? = {
+        guard ProcessInfo.processInfo.environment["AIDES_ESSAI_IMAGE"] != nil,
+              let c = CGContext(data: nil, width: 900, height: 600, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        c.setFillColor(CGColor(srgbRed: 0.85, green: 0.92, blue: 0.98, alpha: 1)); c.fill(CGRect(x: 0, y: 0, width: 900, height: 600))
+        c.setFillColor(CGColor(srgbRed: 0.1, green: 0.3, blue: 0.5, alpha: 1)); c.fillEllipse(in: CGRect(x: 300, y: 150, width: 300, height: 300))
+        let sortie = NSMutableData()
+        guard let cg = c.makeImage(), let d = CGImageDestinationCreateWithData(sortie as CFMutableData, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(d, cg, nil)
+        return CGImageDestinationFinalize(d) ? sortie as Data : nil
+    }()
     static func fabriquer() -> Data? {
         let sortie = NSMutableData()
         var boite = CGRect(x: 0, y: 0, width: 595, height: 842)

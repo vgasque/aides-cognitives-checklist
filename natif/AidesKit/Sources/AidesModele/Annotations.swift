@@ -453,6 +453,36 @@ public struct EtatAnnotations: Sendable, Hashable {
     }
 }
 
+/// La signature tracée une fois et gardée sur cet appareil seulement (`ac-ann-sig`) : des tracés en points du cadre, sa
+/// largeur et sa hauteur. Posée, c'est un trait comme un autre (`pen`, `sg`).
+public struct SignatureTracee: Sendable, Equatable {
+    public var ps: [[Double]], w: Double, h: Double
+    public init?(ps: [[Double]], w: Double, h: Double) {
+        guard w.isFinite, h.isFinite, w > 0, h > 0, !ps.isEmpty, ps.count <= 60,
+              ps.allSatisfy({ $0.count >= 2 && $0.count <= 6000 && $0.count % 2 == 0 && $0.allSatisfy { $0.isFinite && abs($0) < 1e6 } }) else { return nil }
+        self.ps = ps; self.w = w; self.h = h
+    }
+    /// `annSigNorm`.
+    public init?(_ j: JSON) {
+        guard let L = j["ps"].tableau, let w = Annotation.num(j["w"]), let h = Annotation.num(j["h"]) else { return nil }
+        let ps = L.compactMap { Annotation.nums($0, 6000) }
+        guard ps.count == L.count else { return nil }
+        self.init(ps: ps, w: w, h: h)
+    }
+    public var json: JSON { ["ps": .array(ps.map { .array($0.map(JSON.number)) }), "w": .number(w), "h": .number(h)] }
+    /// Le cadre ramené au tracé : la signature se pose à sa taille, sans le vide autour.
+    public var rognee: SignatureTracee {
+        let X = ps.flatMap { l in stride(from: 0, to: l.count, by: 2).map { l[$0] } }, Y = ps.flatMap { l in stride(from: 1, to: l.count, by: 2).map { l[$0] } }
+        guard let x0 = X.min(), let x1 = X.max(), let y0 = Y.min(), let y1 = Y.max() else { return self }
+        return SignatureTracee(ps: ps.map { l in l.indices.map { l[$0] - ($0 % 2 == 0 ? x0 : y0) } }, w: max(20, x1 - x0), h: max(8, y1 - y0)) ?? self
+    }
+    /// `annSigPs` : ramenée à `largeur` points, le coin haut-gauche en (x, y), l'axe des y retourné.
+    public func traits(x: Double, y: Double, largeur: Double) -> [[Double]] {
+        let k = largeur / w
+        return ps.map { l in l.indices.map { (($0 % 2 == 0 ? x + l[$0] * k : y - l[$0] * k) * 100).rounded() / 100 } }
+    }
+}
+
 /// Un morceau de texte d'une page : ligne de base `y`, hauteur `h`, `n` caractères (UTF-16).
 public struct MorceauTexte: Sendable, Hashable {
     public var x, y, w, h: Double

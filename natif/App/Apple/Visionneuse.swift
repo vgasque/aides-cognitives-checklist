@@ -1,0 +1,824 @@
+import SwiftUI
+import PDFKit
+import PhotosUI
+import ImageIO
+import UniformTypeIdentifiers
+import AidesModele
+import AidesBibliotheque
+import AidesMoteur
+import AidesCompte
+
+// LIRE ET ANNOTER UN DOCUMENT OU UNE IMAGE (A2045) — un seul écran, comme dans la PWA (`openPdfViewer`, `openImgViewer`).
+// Lire d'abord : la page occupe l'écran, « Annoter » et trois commandes flottent en bas, sous le pouce. En annotant, la
+// tête ne garde que « à qui », ↶ ↷ et « Terminé » ; les outils tiennent dans une palette qui ne défile pas. En session,
+// on lit seulement (A1491) et le temps qui mène reste au pied. Une image est une page de 600 points de large.
+
+struct DocOuvert: Identifiable {
+    let id: String
+    let nom: String
+    let page: Int?
+    /// L'élément qui porte le document ; sans lui (éditeur), la lecture n'est pas retenue.
+    var element: String? = nil
+    /// Ouvert par la carte « Reprendre » : revenu à la première page, il n'a plus rien à reprendre (`_pvAtt.rep`).
+    var reprise = false
+    /// Une image (sa data-URL) au lieu d'un PDF.
+    var image: String? = nil
+    /// Un PDF, ou l'image d'un protocole qu'on lit ; celle d'une aide se regarde seulement (A1563).
+    var annotable: Bool { image == nil || (!id.isEmpty && element != nil) }
+}
+
+/// Un document PDF, ouvert à sa page (PDFKit), ou une image ; absent de l'appareil, il le dit. « Annoter » : le calque de la
+/// PWA (A2011), jamais pendant une session ; une copie avec ou sans les annotations (A1490).
+struct VisionneusePDF: View {
+    let doc: DocOuvert
+    @Environment(Bibliotheque.self) private var bib
+    @Environment(Compte.self) private var compte
+    @Environment(Synchronisation.self) private var synchro
+    @Environment(\.dismiss) private var fermer
+    @Environment(\.accessibilityReduceMotion) private var calme
+    @Environment(\.scenePhase) private var phase
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var classe
+    private var large: Bool { classe == .regular }
+    #else
+    private var large: Bool { true }
+    #endif
+
+    enum Feuille: String, Identifiable { case liste, pages, signature; var id: String { rawValue } }
+
+    @State private var envoyes = 0
+    @State private var cherchant = false
+    @State private var cherche = ""
+    @FocusState private var chercheAuClavier: Bool
+    /// La n-ième occurrence montrée (‹ ›), remise à la première quand le terme change (U14).
+    @State private var rang = 0
+    @State private var feuille: Feuille?
+    /// Sur un grand écran, le sommaire et les pages sont une colonne à gauche, qui se replie.
+    @State private var colonne = false
+    @State private var allerA: SautPDF?
+    @State private var charge: (pdf: PDFDocument, donnees: Data)?
+    @State private var illisible = false
+    @State private var annot: AnnotateurPDF?
+    @State private var lien = LienPDF()
+    @State private var copie: CopieDocument?
+    @State private var photos = false
+    @State private var photo: PhotosPickerItem?
+    /// Ouvert par la carte, ou repris depuis la proposition : revenir en haut retire la lecture (`_pvAtt.rep`).
+    @State private var repris = false
+    @State private var proposee: LectureAReprendre?
+
+    private var surImage: Bool { doc.image != nil }
+    /// Pendant une session, on lit le document et ses annotations, on n'annote pas (A1491).
+    private var enSession: Bool { !bib.sessions.isEmpty }
+    private var actif: Bool { annot?.actif == true }
+
+    var body: some View {
+        NavigationStack {
+            HStack(spacing: 0) {
+                if large, colonne, let charge {
+                    SommaireEtPages(pdf: charge.pdf, page: lien.page ?? 0) { allerA = SautPDF(page: $0) }
+                        .frame(width: 280).background(Color.Contrat.amb)
+                        .transition(.move(edge: .leading).combined(with: .opacity))
+                    Rectangle().fill(Color.Contrat.line).frame(width: 1).ignoresSafeArea()
+                }
+                contenu.frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .background(Color.Contrat.amb2)
+            .navigationTitle(actif ? "" : titre)
+            .navigationSubtitle(actif ? "" : sousTitre)
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar { barre }
+        }
+        // La touche de « Rechercher » (⌘F au Mac, ⇧⌘F à l'iPhone et à l'iPad) met le champ au clavier : les menus sont
+        // grisés sous le lecteur, qui couvre la fenêtre (`couvert`), donc ce raccourci est le sien. Un bouton invisible.
+        .background {
+            if !surImage {
+                Button("Chercher dans le document") { ouvrirRecherche() }
+                    .keyboardShortcut("f", modifiers: CommandesApp.toucheChercher)
+                    .opacity(0).frame(width: 0, height: 0).accessibilityHidden(true)
+            }
+        }
+        .task(id: doc.id) { charger() }
+        .onChange(of: cherche) { _, _ in rang = 0 }
+        .onDisappear {
+            relever(); envoyerCeQuiAttend()
+            if surImage { NotificationCenter.default.post(name: .annotationsFermees, object: doc.id) }
+        }
+        .onChange(of: phase) { _, p in if p != .active { relever(); envoyerCeQuiAttend() } }
+        // A1504 : relevé à l'ouverture puis toutes les 45 s, app au premier plan seulement.
+        .task(id: phase == .active && annot != nil && doc.annotable ? doc.id : nil) {
+            guard phase == .active, annot != nil, doc.annotable else { return }
+            while !Task.isCancelled {
+                await releverAnnotations(envoyer: annot?.gestes != envoyes)
+                try? await Task.sleep(for: .seconds(45))
+            }
+        }
+        // Nos gestes partent 3 s après le dernier (`annPartSoon`) : trente traits, un envoi.
+        .task(id: annot?.gestes ?? 0) {
+            guard let annot, annot.gestes != envoyes else { return }
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            await releverAnnotations(envoyer: true)
+        }
+        .onChange(of: bib.calquesRecus[doc.id]) { _, _ in annot?.relire() }
+        .onChange(of: synchro.annotationsNeuves) { _, n in
+            guard let n, n.att == doc.id, !enSession else { return }
+            annot?.annonce = Annotations.neuvesTexte(n.a, n.r)
+        }
+        #if os(macOS)
+        .frame(minWidth: 720, minHeight: 720)
+        #endif
+    }
+
+    // MARK: la page
+
+    @ViewBuilder private var contenu: some View {
+        if let charge, let annot {
+            VuePDF(pdf: charge.pdf, page: doc.page, cherche: cherchant ? cherche : "", rang: rang, allerA: allerA, annot: annot, lien: lien, entiere: surImage)
+                .ignoresSafeArea(edges: .bottom)
+                .safeAreaInset(edge: .bottom, spacing: 0) { pied(charge.pdf, annot) }
+                .overlay(alignment: .top) { messages(annot) }
+                .sheet(item: $feuille) { f in
+                    switch f {
+                    case .liste:
+                        ListeAnnotations(annot: annot, nombreDePages: charge.pdf.pageCount, ouvrir: { r in
+                            if !enSession { annot.actif = true; annot.outil = .sel; annot.selection = r.x.id }
+                            annot.visibles = true
+                            if r.x.t == "note" { annot.noteOuverte = r.x.id }
+                            allerA = SautPDF(page: r.x.p)
+                        }, pageDe: { charge.pdf.page(at: $0.p)?.bounds(for: .mediaBox) })
+                        .modifier(AvecLeTemps())
+                    case .pages:
+                        NavigationStack {
+                            SommaireEtPages(pdf: charge.pdf, page: lien.page ?? 0) { allerA = SautPDF(page: $0); feuille = nil }
+                                .background(Color.Contrat.amb)
+                                .navigationTitle("Document")
+                                #if os(iOS)
+                                .navigationBarTitleDisplayMode(.inline)
+                                #endif
+                                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { feuille = nil } } }
+                        }
+                        .presentationDetents([.medium, .large])
+                        .modifier(AvecLeTemps())
+                    case .signature:
+                        FeuilleSignature { s in bib.signature = s; poser(.signature(s)) }
+                    }
+                }
+                // Par l'élément, et le brouillon vidé à la fermeture réelle (essai iPhone : vidé par `onDisappear`
+                // dès l'ouverture, la note neuve s'ouvrait en « Répondre… »).
+                .sheet(item: Binding(get: { feuille == nil ? annot.noteOuverte.map(IdNote.init) : nil }, set: { if $0 == nil { annot.fermerNote() } }),
+                       onDismiss: { annot.fermerNote() }) { n in
+                    FeuilleNote(annot: annot, id: n.id, lecture: enSession).modifier(AvecLeTemps())
+                }
+                .sheet(isPresented: Binding(get: { annot.aEcrire != nil }, set: { if !$0 { annot.aEcrire = nil } })) {
+                    if let e = annot.aEcrire { FeuilleTexteAnnotation(annot: annot, page: e.page, point: e.point, ancienne: e.ancienne) }
+                }
+                .photosPicker(isPresented: $photos, selection: $photo, matching: .images)
+                .onChange(of: photo) { _, item in
+                    guard let item else { return }
+                    Task {
+                        if let d = try? await item.loadTransferable(type: Data.self), let im = ImageAnnotation.reduite(d) { poser(.image(im)) }
+                        else { annot.annonce = "△ Image illisible ou trop lourde." }
+                        photo = nil
+                    }
+                }
+                #if os(iOS)
+                .sheet(item: $copie) { FeuilleDePartage(url: $0.url).presentationDetents([.medium, .large]) }
+                #else
+                .fileExporter(isPresented: Binding(get: { copie != nil }, set: { if !$0 { copie = nil } }),
+                              document: copie, contentType: copie?.type ?? .pdf, defaultFilename: copie?.nom) { _ in }
+                #endif
+        } else if illisible || (!surImage && !bib.documentPresent(doc.id)) {
+            CarteVide(titre: illisible ? "△ Ce fichier ne peut pas être lu" : "△ Document pas sur cet appareil",
+                      phrase: illisible ? "Il est gardé tel quel." : "Il arrivera avec la synchronisation.") {}
+                .padding(20)
+        } else {
+            ProgressView()
+        }
+    }
+
+    private func charger() {
+        guard charge == nil else { return }
+        if let im = doc.image {
+            guard let d = Images.octets(im), let pdf = DessinAnnotation.pageDImage(d) else { illisible = true; return }
+            let a = AnnotateurPDF(attId: doc.id, empreinte: nil, bib: bib, moi: compte.session?.utilisateur, image: bib.element(doc.element), surImage: true)
+            a.pdf = pdf
+            charge = (pdf, d); annot = a
+            return
+        }
+        guard let d = bib.document(doc.id) else { return }
+        guard let pdf = PDFDocument(data: d) else { illisible = true; return }
+        let a = AnnotateurPDF(attId: doc.id, empreinte: pdf.empreinteAnnotations(d), bib: bib, moi: compte.session?.utilisateur)
+        a.pdf = pdf
+        charge = (pdf, d); annot = a
+        repris = doc.reprise
+        // Ouvert à son début alors qu'une page attend : la même proposition que pour un protocole (`reprPdfLigne`).
+        if !doc.reprise, doc.page == nil, doc.element != nil { proposee = bib.lectureAReprendre(.pdf, doc.id) }
+    }
+
+    // MARK: la tête
+
+    /// Une légende longue ne se coupe pas dans la tête : elle se lit en entier au pied.
+    private var legendeLongue: Bool { surImage && doc.nom.count > 34 }
+    private var titre: String { legendeLongue ? "Image" : doc.nom }
+    private var sousTitre: String {
+        if surImage { return legendeLongue || doc.nom == "Image" ? "" : "Image" }
+        guard let n = charge?.pdf.pageCount, n > 0 else { return "" }
+        return "Page \((lien.page ?? 0) + 1) sur \(n)"
+    }
+
+    @ToolbarContentBuilder private var barre: some ToolbarContent {
+        if let annot, annot.actif {
+            if annot.peutLib { ToolbarItem(placement: .cancellationAction) { MenuPortee(annot: annot) } }
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button("Annuler", systemImage: "arrow.uturn.backward") { annot.annuler() }
+                    .disabled(!annot.peutAnnuler).keyboardShortcut("z", modifiers: .command)
+                Button("Rétablir", systemImage: "arrow.uturn.forward") { annot.annuler(true) }
+                    .disabled(!annot.peutRetablir).keyboardShortcut("z", modifiers: [.command, .shift])
+            }
+            ToolbarItem(placement: .confirmationAction) { Button("Terminé") { bouger { annot.actif = false } } }
+        } else {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Fermer", systemImage: enSession ? "xmark" : "chevron.backward") { fermer() }
+            }
+            if let annot, let charge, !enSession {
+                ToolbarItemGroup(placement: .primaryAction) {
+                    Menu("Partager une copie", systemImage: "square.and.arrow.up") {
+                        if !annot.vues.isEmpty { Button("Avec les annotations", systemImage: "pencil.and.scribble") { partager(charge, avec: annot) } }
+                        Button(annot.vues.isEmpty ? (surImage ? "L’image" : "Le document") : "Sans les annotations", systemImage: surImage ? "photo" : "doc") { partager(charge, avec: nil) }
+                    }
+                    if doc.annotable { menuPlus(annot) }
+                }
+            }
+        }
+    }
+
+    private func menuPlus(_ annot: AnnotateurPDF) -> some View {
+        @Bindable var a = annot
+        return Menu("Plus", systemImage: "ellipsis") {
+            Toggle("Montrer les annotations", systemImage: "eye", isOn: $a.visibles)
+            #if os(iOS)
+            // Seul un iPad a un Apple Pencil : ailleurs, le doigt annote toujours.
+            if UIDevice.current.userInterfaceIdiom == .pad { Toggle("Annoter au doigt", systemImage: "hand.draw", isOn: $a.reglages.auDoigt) }
+            #endif
+        }
+    }
+
+    // MARK: le pied
+
+    @ViewBuilder private func pied(_ pdf: PDFDocument, _ annot: AnnotateurPDF) -> some View {
+        VStack(spacing: 8) {
+            if legendeLongue, !annot.actif {
+                Text(doc.nom).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .frame(maxWidth: 580, alignment: .leading)
+                    .verreDeLecture(RoundedRectangle(cornerRadius: 22))
+                    .padding(.horizontal, 12)
+            }
+            if annot.actif {
+                PaletteAnnotations(annot: annot, pageDe: { x in pdf.page(at: x.p)?.bounds(for: .mediaBox) }, ajouter: ajouter)
+                    .transition(calme ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+            } else if cherchant {
+                barreRecherche
+            } else if lien.texteChoisi, !surImage, !enSession {
+                barreTexte(annot)
+            } else {
+                commandes(pdf, annot)
+            }
+            if enSession { TempsDeSession() }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func commandes(_ pdf: PDFDocument, _ annot: AnnotateurPDF) -> some View {
+        HStack(spacing: 12) {
+            if doc.annotable, !enSession {
+                Button { bouger { if surImage, annot.outil == .hl { annot.outil = .pen }; cherchant = false; annot.actif = true }; premiereFois(annot) } label: {
+                    Label("Annoter", systemImage: "pencil.tip")
+                }
+                .buttonStyle(.pwaPlein).controlSize(.small)
+            }
+            Spacer(minLength: 0)
+            let n = doc.annotable ? annot.liste(.tout).count : 0
+            let pages = pdf.pageCount > 1
+            if pages || !surImage || n > 0 || large {
+                HStack(spacing: 2) {
+                    if pages { bouton("Sommaire et pages", "list.bullet") { if large { bouger { colonne.toggle() } } else { feuille = .pages } } }
+                    if !surImage { bouton("Chercher", "magnifyingglass") { ouvrirRecherche() } }
+                    if n > 0 {
+                        bouton("Liste des annotations", "text.bubble") { feuille = .liste }
+                            .overlay(alignment: .topTrailing) {
+                                Text("\(n)").font(.system(size: 11, weight: .bold)).monospacedDigit().foregroundStyle(Color.Contrat.onPrimary)
+                                    .padding(.horizontal, 5).frame(minWidth: 18, minHeight: 18).background(Color.Contrat.act, in: .capsule)
+                                    .offset(x: -1, y: 1).allowsHitTesting(false).accessibilityHidden(true)
+                            }
+                            .accessibilityValue("\(n)")
+                    }
+                    if large {
+                        bouton("Réduire", "minus.magnifyingglass") { lien.zoomer(1 / 1.4) }
+                        bouton("Agrandir", "plus.magnifyingglass") { lien.zoomer(1.4) }
+                    }
+                }
+                .padding(.horizontal, 6).padding(.vertical, 2)
+                .verreDeLecture(Capsule())
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .padding(.horizontal, 16).padding(.bottom, 8)
+    }
+    private func bouton(_ nom: String, _ symbole: String, _ agir: @escaping () -> Void) -> some View {
+        Button(action: agir) {
+            Image(systemName: symbole).font(.system(size: 19, weight: .medium)).foregroundStyle(Color.Contrat.ink)
+                .frame(width: 46, height: 46).contentShape(.rect)
+        }
+        .buttonStyle(.appui()).accessibilityLabel(nom)
+    }
+
+    /// Dite une fois par lancement : ce que font un doigt et deux doigts ne se devine pas.
+    private static var dit = false
+    private func premiereFois(_ annot: AnnotateurPDF) {
+        #if os(iOS)
+        guard !Self.dit else { return }
+        Self.dit = true
+        annot.annonce = annot.reglages.auDoigt ? "Un doigt annote, deux doigts déplacent la page" : "L’Apple Pencil annote, le doigt déplace la page"
+        #endif
+    }
+
+    // MARK: chercher
+
+    private func ouvrirRecherche() {
+        guard !actif else { return }
+        bouger { cherchant = true }
+        chercheAuClavier = true
+    }
+    /// La recherche tient au pied, au-dessus du clavier : le champ, le compte, l'occurrence suivante (`#pdfHlCount`,
+    /// `#pdfHlPrev`). Une recherche sans résultat le dit (U14).
+    private var barreRecherche: some View {
+        let n = lien.trouves
+        return HStack(spacing: 4) {
+            Image(systemName: "magnifyingglass").foregroundStyle(Color.Contrat.ink2).accessibilityHidden(true)
+            TextField("Chercher dans le document", text: $cherche)
+                .textFieldStyle(.plain).focused($chercheAuClavier).submitLabel(.search).autocorrectionDisabled()
+                .onSubmit { if let n, n > 1 { rang = (rang + 1) % n } }
+                .frame(minHeight: 46)
+            if let n {
+                Text(n == 0 ? "aucun" : "\(rang % n + 1) sur \(n)").font(.ui(Mesure.tMeta, .medium)).monospacedDigit()
+                    .foregroundStyle(Color.Contrat.ink2).fixedSize()
+                    .accessibilityLabel(n == 0 ? "Aucun résultat" : "Occurrence \(rang % n + 1) sur \(n)")
+                if n > 1 {
+                    bouton("Occurrence précédente", "chevron.up") { rang = (rang + n - 1) % n }
+                    bouton("Occurrence suivante", "chevron.down") { rang = (rang + 1) % n }
+                }
+            }
+            bouton("Fermer la recherche", "xmark") { bouger { cherchant = false }; cherche = ""; chercheAuClavier = false }
+        }
+        .font(.ui(Mesure.tItem, .regular))
+        .padding(.leading, 16).padding(.trailing, 6)
+        .frame(maxWidth: 580)
+        .verreDeLecture(RoundedRectangle(cornerRadius: 26))
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .padding(.horizontal, 12).padding(.bottom, 8)
+    }
+
+    // MARK: le texte sélectionné
+
+    /// Le texte sélectionné dans le document : le surligner, le souligner, le barrer (A1500).
+    private func barreTexte(_ annot: AnnotateurPDF) -> some View {
+        HStack(spacing: 4) {
+            ForEach([("hl", "Surligner"), ("ul", "Souligner"), ("st", "Barrer")], id: \.0) { t, nom in
+                Button(nom) { marquer(t, annot) }
+                    .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
+                    .padding(.horizontal, 12).frame(minHeight: 46).contentShape(.rect)
+                    .buttonStyle(.appui())
+            }
+        }
+        .padding(.horizontal, 8)
+        .verreDeLecture(Capsule())
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .padding(.bottom, 8)
+    }
+    private func marquer(_ t: String, _ annot: AnnotateurPDF) {
+        guard let v = lien.vue, let sel = v.currentSelection, let d = v.document else { return }
+        var lignes: [(page: Int, rect: CGRect)] = []
+        for l in sel.selectionsByLine() { for p in l.pages { lignes.append((d.index(for: p), l.bounds(for: p))) } }
+        annot.marquer(t, lignes: lignes, passage: sel.string ?? "")
+        v.clearSelection()
+        lien.texteChoisi = false
+    }
+
+    // MARK: ajouter, partager
+
+    private func ajouter(_ a: PaletteAnnotations.Ajout) {
+        switch a {
+        case .photo: photos = true
+        case .tampon(let t): poser(.tampon(t))
+        case .signature: if let s = bib.signature { poser(.signature(s)) } else { feuille = .signature }
+        case .nouvelleSignature: feuille = .signature
+        }
+    }
+    private func poser(_ a: AnnotateurPDF.Ajout) {
+        guard let annot, let c = lien.centre(), let b = charge?.pdf.page(at: c.page)?.bounds(for: .mediaBox) else { return }
+        annot.poser(a, page: c.page, centre: c.point, boite: b)
+        Retour.jouer(.selection)
+    }
+
+    private func partager(_ c: (pdf: PDFDocument, donnees: Data), avec annot: AnnotateurPDF?) {
+        let vues = annot?.vues ?? []
+        let fil: (String) -> [Annotation] = { annot?.fil($0) ?? [] }
+        let nom = GardeFous.texte(doc.nom, max: 80).replacingOccurrences(of: "/", with: "-") + (annot == nil ? "" : " (annoté)")
+        var d: Data? = c.donnees, type = UTType.pdf
+        if surImage {
+            type = annot == nil ? CGImageSourceCreateWithData(c.donnees as CFData, nil).flatMap(CGImageSourceGetType).flatMap { UTType($0 as String) } ?? .jpeg : .jpeg
+            if annot != nil { d = DessinAnnotation.imageAvecAnnotations(c.donnees, vues, fil: fil) }
+        } else if annot != nil {
+            d = DessinAnnotation.pdfAvecAnnotations(c.pdf, vues, fil: fil)
+        }
+        guard let d, let k = CopieDocument(donnees: d, nom: nom, type: type) else {
+            self.annot?.annonce = "△ La copie n’a pas pu être écrite."; return
+        }
+        copie = k
+    }
+
+    // MARK: messages, relève
+
+    @ViewBuilder private func messages(_ annot: AnnotateurPDF) -> some View {
+        VStack(spacing: 8) {
+            if let e = proposee, !annot.actif, !enSession {
+                Button { proposee = nil; repris = true; allerA = SautPDF(page: e.p - 1) } label: {
+                    Label("Reprendre " + EtatReprendre.ou(e), systemImage: "arrow.down")
+                        .font(.ui(Mesure.tBody, .semibold)).padding(.horizontal, 16).frame(minHeight: 44)
+                        .verreDeLecture(Capsule())
+                }
+                .buttonStyle(.appui()).foregroundStyle(Color.Contrat.act)
+            }
+            if let a = annot.annonce {
+                Text(a).font(.ui(Mesure.tBody, .medium)).multilineTextAlignment(.center)
+                    .padding(.horizontal, 18).padding(.vertical, 10)
+                    .verreDeLecture(RoundedRectangle(cornerRadius: 22)).padding(.horizontal, 16)
+                    .transition(.opacity).allowsHitTesting(false)
+                    .task(id: a) {
+                        AccessibilityNotification.Announcement(a).post()
+                        try? await Task.sleep(for: .seconds(3)); if annot.annonce == a { annot.annonce = nil }
+                    }
+            }
+        }
+        .padding(.top, 8)
+        .animation(Mouvement.calme, value: annot.annonce)
+    }
+
+    private func bouger(_ f: () -> Void) { withAnimation(calme ? Mouvement.calme : Mouvement.long, f) }
+
+    /// `annReleve` : ce document seul ; ce qui arrive d'un autre compte se dit en une ligne (jamais pendant un soin).
+    private func releverAnnotations(envoyer: Bool) async {
+        guard compte.session != nil, let annot, doc.annotable else { return }
+        let g = annot.gestes
+        guard let n = await synchro.releverDocument(doc.id, envoyer: envoyer) else { return }
+        if envoyer { envoyes = g }
+        annot.relire()
+        if n.a + n.r > 0, !enSession { annot.annonce = Annotations.neuvesTexte(n.a, n.r) }
+    }
+    /// Fermé (ou l'app quittée) avant le départ : ce qui attend part.
+    private func envoyerCeQuiAttend() {
+        guard compte.session != nil, let annot, annot.gestes != envoyes else { return }
+        envoyes = annot.gestes
+        let id = doc.id, s = synchro
+        Task { _ = await s.releverDocument(id, envoyer: true) }
+    }
+
+    /// `reprPdf` : la page à l'écran, relevée au départ. À la dernière page, rien à reprendre ; à la première, rien (et la
+    /// lecture reprise est retirée) ; ouvert à une page par un lien et refermé sans l'avoir quittée, il a été consulté, pas
+    /// lu. Une image n'a rien à reprendre (A1563).
+    private func relever() {
+        guard !surImage, let el = doc.element, !bib.reprendreTait, let i = lien.page, lien.pages > 0 else { return }
+        let n = lien.pages
+        if i == n - 1 { bib.reprendreRetirer(.pdf, doc.id) }
+        else if i == 0 { if repris { bib.reprendreRetirer(.pdf, doc.id) } }
+        else if repris || i + 1 != doc.page { bib.reprendrePoser(LectureAReprendre(pdf: doc.id, page: i + 1, pages: n, element: el)) }
+    }
+}
+
+// MARK: - Le temps d'une session
+
+/// Le temps qui mène la session la plus récente, sous un document ouvert pendant un soin.
+struct TempsDeSession: View {
+    @Environment(Bibliotheque.self) private var bib
+    var body: some View {
+        if let (id, s) = bib.sessions.max(by: { $0.value.debut < $1.value.debut }), let a = bib.aideEnSession(id) { BandeTemps(aide: a, session: s) }
+    }
+}
+/// Toute feuille ouverte en session garde le temps à son pied (A2038).
+struct AvecLeTemps: ViewModifier {
+    func body(content: Content) -> some View { content.safeAreaInset(edge: .bottom, spacing: 0) { TempsDeSession() } }
+}
+
+extension View {
+    /// Le verre posé sur une page : assez teinté pour qu'une commande se lise quoi qu'il passe dessous.
+    func verreDeLecture<S: Shape>(_ forme: S) -> some View {
+        glassEffect(.regular.tint(Color.Contrat.work.opacity(0.72)), in: forme)
+    }
+}
+
+// MARK: - Le sommaire et les pages
+
+/// Le sommaire du document (A418 : seulement s'il a des signets, deux niveaux), où la page qu'on lit est marquée ; et ses
+/// pages en vignettes.
+struct SommaireEtPages: View {
+    let pdf: PDFDocument
+    let page: Int
+    let aller: (Int) -> Void
+    @State private var pages = false
+    @State private var sommaire: [(niveau: Int, titre: String, page: Int)] = []
+
+    var body: some View {
+        ScrollViewReader { defile in
+            ScrollView {
+                VStack(spacing: 16) {
+                    if !sommaire.isEmpty {
+                        Picker("Voir", selection: $pages) { Text("Sommaire").tag(false); Text("Pages").tag(true) }
+                            .pickerStyle(.segmented).labelsHidden()
+                    }
+                    if !pages, !sommaire.isEmpty { entrees } else { vignettes }
+                }
+                .padding(16)
+            }
+            .onAppear {
+                sommaire = Self.lire(pdf)
+                defile.scrollTo("p\(page)", anchor: .center)
+            }
+        }
+    }
+
+    /// La dernière entrée dont la page est passée.
+    private var courante: Int? { sommaire.lastIndex { $0.page <= page } }
+
+    private var entrees: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(sommaire.enumerated()), id: \.offset) { i, e in
+                let ici = i == courante
+                Button { aller(e.page) } label: {
+                    HStack(spacing: 12) {
+                        Text(e.titre).font(.ui(Mesure.tItem, ici ? .semibold : .regular)).multilineTextAlignment(.leading)
+                            .foregroundStyle(ici ? Color.Contrat.act : Color.Contrat.ink)
+                            .padding(.leading, CGFloat(e.niveau) * 16)
+                        Spacer(minLength: 0)
+                        Text("\(e.page + 1)").font(.ui(Mesure.tBody, .regular)).monospacedDigit().foregroundStyle(Color.Contrat.ink2)
+                    }
+                    .padding(.horizontal, Mesure.cardPad).padding(.vertical, 10).frame(minHeight: 48)
+                    .background(ici ? Color.Contrat.primarySoft : .clear)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.appui(0.98))
+                .accessibilityLabel("\(e.titre), page \(e.page + 1)")
+                .accessibilityAddTraits(ici ? .isSelected : [])
+                if i < sommaire.count - 1 { FiletRangee() }
+            }
+        }
+        .clipShape(.rect(cornerRadius: Mesure.cardR))
+        .carte()
+    }
+
+    private var vignettes: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 14, alignment: .top)], spacing: 14) {
+            ForEach(0..<pdf.pageCount, id: \.self) { i in
+                Button { aller(i) } label: {
+                    VStack(spacing: 6) {
+                        VignettePage(pdf: pdf, i: i)
+                            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(i == page ? Color.Contrat.act : Color.Contrat.line, lineWidth: i == page ? 3 : 1))
+                        Text("Page \(i + 1)").font(.ui(Mesure.tMeta, i == page ? .semibold : .regular))
+                            .foregroundStyle(i == page ? Color.Contrat.act : Color.Contrat.ink2)
+                    }
+                }
+                .buttonStyle(.appui()).id("p\(i)")
+                .accessibilityLabel("Page \(i + 1)").accessibilityAddTraits(i == page ? .isSelected : [])
+            }
+        }
+    }
+
+    static func lire(_ pdf: PDFDocument) -> [(niveau: Int, titre: String, page: Int)] {
+        var o: [(Int, String, Int)] = []
+        func marche(_ n: PDFOutline, _ niv: Int) {
+            for i in 0..<n.numberOfChildren {
+                guard let c = n.child(at: i) else { continue }
+                if let t = c.label, !t.isEmpty, let p = c.destination?.page { o.append((niv, t, pdf.index(for: p))) }
+                if niv < 1 { marche(c, niv + 1) }
+            }
+        }
+        if let r = pdf.outlineRoot { marche(r, 0) }
+        return o
+    }
+}
+
+struct VignettePage: View {
+    let pdf: PDFDocument
+    let i: Int
+    @State private var image: ImagePlateforme?
+    var body: some View {
+        let b = pdf.page(at: i)?.bounds(for: .cropBox).size ?? CGSize(width: 3, height: 4)
+        ZStack {
+            Color.white
+            if let image { Image(plateforme: image).resizable().scaledToFit() }
+        }
+        .aspectRatio(b.width > 0 && b.height > 0 ? b.width / b.height : 0.75, contentMode: .fit)
+        .clipShape(.rect(cornerRadius: 8))
+        .task { if image == nil { image = pdf.page(at: i)?.thumbnail(of: CGSize(width: 240, height: 340), for: .cropBox) } }
+    }
+}
+
+// MARK: - La vue PDFKit
+
+/// Ce que la visionneuse sait de la vue PDFKit : elle-même, sa page, et s'il y a du texte sélectionné.
+@MainActor @Observable final class LienPDF {
+    @ObservationIgnored weak var vue: PDFView?
+    var texteChoisi = false
+    /// La page à l'écran (0 pour la première), suivie au défilement : le titre la dit, « Reprendre » la relève (A1541).
+    var page: Int?
+    @ObservationIgnored var pages = 0
+    /// Le nombre d'occurrences de la recherche en cours ; nil sans recherche (U14).
+    var trouves: Int?
+
+    func zoomer(_ k: CGFloat) {
+        guard let v = vue else { return }
+        v.autoScales = false
+        v.scaleFactor = min(max(v.scaleFactor * k, v.scaleFactorForSizeToFit), max(v.maxScaleFactor, 5))
+    }
+    /// Le milieu de ce qu'on regarde, au-dessus de la palette, en points de sa page.
+    func centre() -> (page: Int, point: CGPoint)? {
+        guard let v = vue, let d = v.document else { return nil }
+        #if canImport(UIKit)
+        let q = CGPoint(x: v.bounds.midX, y: v.bounds.height * 0.42)
+        #else
+        let q = CGPoint(x: v.bounds.midX, y: v.isFlipped ? v.bounds.height * 0.42 : v.bounds.height * 0.58)
+        #endif
+        guard let p = v.page(for: q, nearest: true) else { return nil }
+        return (d.index(for: p), v.convert(q, to: p))
+    }
+}
+
+/// Un saut demandé (sommaire, annotation, reprise) : chaque demande est neuve, même vers la même page (U13 — avec un
+/// simple numéro, retoucher la même entrée après avoir défilé ne faisait rien).
+struct SautPDF: Equatable {
+    let page: Int
+    let id = UUID()
+}
+
+struct IdNote: Identifiable { let id: String }
+
+extension View {
+    /// Le document en plein écran sur iPhone et iPad, comme la PWA (essai iPhone : en feuille, le geste qui la ferme
+    /// prenait le doigt — un trait arrêté à 30 points sur 160, la feuille qui glissait).
+    @ViewBuilder func pleinEcranPDF(item: Binding<DocOuvert?>) -> some View {
+        #if os(iOS)
+        fullScreenCover(item: item) { d in VisionneusePDF(doc: d).couvreLaFenetre() }
+        #else
+        sheet(item: item) { d in VisionneusePDF(doc: d).couvreLaFenetre() }
+        #endif
+    }
+}
+
+/// Une copie à partager : écrite dans un dossier à elle, sous son vrai nom.
+struct CopieDocument: FileDocument, Identifiable {
+    static let readableContentTypes: [UTType] = [.pdf, .jpeg, .png, .webP]
+    let id = UUID()
+    let donnees: Data
+    let nom: String
+    let type: UTType
+    let url: URL
+    init?(donnees: Data, nom: String, type: UTType) {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent("copie-" + UUID().uuidString, isDirectory: true)
+        let u = d.appendingPathComponent(nom).appendingPathExtension(type.preferredFilenameExtension ?? "pdf")
+        guard (try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)) != nil,
+              (try? donnees.write(to: u, options: .atomic)) != nil else { return nil }
+        self.donnees = donnees; self.nom = nom; self.type = type; url = u
+    }
+    init(configuration: ReadConfiguration) throws { throw CocoaError(.featureUnsupported) }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: donnees) }
+}
+
+#if canImport(UIKit)
+/// La feuille de partage du système : AirDrop, Fichiers, Imprimer.
+struct FeuilleDePartage: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> UIActivityViewController { UIActivityViewController(activityItems: [url], applicationActivities: nil) }
+    func updateUIViewController(_ v: UIActivityViewController, context: Context) {}
+}
+
+struct VuePDF: UIViewRepresentable {
+    let pdf: PDFDocument
+    let page: Int?
+    let cherche: String
+    var rang = 0
+    let allerA: SautPDF?
+    var annot: AnnotateurPDF? = nil
+    var lien: LienPDF? = nil
+    /// Une image tient entière dans l'écran, centrée ; un document remplit la largeur.
+    var entiere = false
+    func makeUIView(context: Context) -> PDFView { let v = PDFView(); regler(v, context.coordinator); return v }
+    func updateUIView(_ v: PDFView, context: Context) {
+        surligner(v, cherche, context.coordinator); aller(v, context.coordinator)
+        // Un outil qui dessine prend un doigt ; deux doigts défilent et zooment (A1489).
+        // « Annoter au doigt » éteint : un doigt défile, l'Apple Pencil annote, jamais pris par le défilement.
+        let dessine = annot?.actif == true && annot?.outil.dessine == true, doigt = annot?.reglages.auDoigt != false
+        for g in Self.defileurs(v) {
+            g.panGestureRecognizer.minimumNumberOfTouches = dessine && doigt ? 2 : 1
+            g.panGestureRecognizer.allowedTouchTypes = (dessine && !doigt ? [UITouch.TouchType.direct, .indirectPointer] : [.direct, .indirectPointer, .pencil]).map { NSNumber(value: $0.rawValue) }
+        }
+    }
+    static func defileurs(_ v: UIView) -> [UIScrollView] {
+        (v as? UIScrollView).map { [$0] } ?? v.subviews.flatMap(defileurs)
+    }
+    func makeCoordinator() -> Suivi { Suivi() }
+}
+#else
+struct VuePDF: NSViewRepresentable {
+    let pdf: PDFDocument
+    let page: Int?
+    let cherche: String
+    var rang = 0
+    let allerA: SautPDF?
+    var annot: AnnotateurPDF? = nil
+    var lien: LienPDF? = nil
+    /// Une image tient entière dans l'écran, centrée ; un document remplit la largeur.
+    var entiere = false
+    func makeNSView(context: Context) -> PDFView { let v = PDFView(); regler(v, context.coordinator); return v }
+    func updateNSView(_ v: PDFView, context: Context) { surligner(v, cherche, context.coordinator); aller(v, context.coordinator) }
+    func makeCoordinator() -> Suivi { Suivi() }
+}
+#endif
+
+extension VuePDF {
+    func regler(_ v: PDFView, _ s: Suivi) {
+        if let annot {   // le fournisseur des calques, posé AVANT le document
+            s.calques.annot = annot
+            v.pageOverlayViewProvider = s.calques
+        }
+        v.document = pdf
+        v.displayMode = entiere ? .singlePage : .singlePageContinuous
+        v.autoScales = true
+        v.backgroundColor = CouleurPlateforme(Color.Contrat.amb2)
+        if let page, page >= 1, let p = pdf.page(at: min(page, pdf.pageCount) - 1) { v.go(to: p) }
+        if let lien {
+            lien.vue = v
+            s.lien = lien
+            let n = pdf.pageCount, i = page.map { min(max($0, 1), max(n, 1)) - 1 } ?? 0
+            Task { @MainActor in if lien.page == nil { lien.page = i; lien.pages = n } }
+            NotificationCenter.default.addObserver(s, selector: #selector(Suivi.selection(_:)), name: .PDFViewSelectionChanged, object: v)
+            NotificationCenter.default.addObserver(s, selector: #selector(Suivi.pageChangee(_:)), name: .PDFViewPageChanged, object: v)
+        }
+    }
+    /// Le sommaire mène à sa page une fois par choix ; on défile ensuite librement.
+    @MainActor final class Suivi: NSObject {
+        var fait: UUID?
+        /// Le terme déjà cherché (tel que tapé : « arret » trouve « arrêt », les deux chaînes ne sont jamais égales) et
+        /// ses occurrences ; la recherche n'est refaite que si le terme change (U14).
+        var terme: String?
+        var trouves: [PDFSelection] = []
+        var montre: Int?
+        let calques = FournisseurCalques()
+        weak var lien: LienPDF?
+        @objc func selection(_ n: Notification) {
+            let t = (n.object as? PDFView)?.currentSelection?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            lien?.texteChoisi = !t.isEmpty
+        }
+        @objc func pageChangee(_ n: Notification) {
+            guard let v = n.object as? PDFView, let d = v.document, let p = v.currentPage else { return }
+            let i = d.index(for: p)
+            if lien?.page != i { lien?.page = i }
+            lien?.pages = d.pageCount
+        }
+    }
+    func aller(_ v: PDFView, _ s: Suivi) {
+        guard let allerA, allerA.id != s.fait, let p = pdf.page(at: allerA.page) else { return }
+        s.fait = allerA.id
+        v.go(to: p)
+    }
+    /// La recherche plein texte : les occurrences surlignées, celle du rang montrée (la première au départ).
+    func surligner(_ v: PDFView, _ q: String, _ s: Suivi) {
+        let t = q.trimmingCharacters(in: .whitespaces)
+        guard t.count >= 2 else {
+            if s.terme != nil { s.terme = nil; s.trouves = []; s.montre = nil; v.highlightedSelections = nil; publier(nil) }
+            return
+        }
+        if s.terme != t {
+            s.terme = t
+            s.trouves = pdf.findString(t, withOptions: [.caseInsensitive, .diacriticInsensitive])
+            s.montre = nil
+            v.highlightedSelections = s.trouves
+            publier(s.trouves.count)
+        }
+        guard !s.trouves.isEmpty else { return }
+        let i = rang % s.trouves.count
+        guard i != s.montre else { return }
+        s.montre = i
+        v.go(to: s.trouves[i])   // sans la sélectionner : la barre « texte choisi » ne doit pas s'ouvrir
+    }
+    /// Hors de la mise à jour de la vue : SwiftUI n'admet pas qu'un état change pendant qu'il dessine.
+    private func publier(_ n: Int?) {
+        guard let lien else { return }
+        Task { @MainActor in if lien.trouves != n { lien.trouves = n } }
+    }
+}
+
+

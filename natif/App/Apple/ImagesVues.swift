@@ -132,57 +132,27 @@ struct Galerie: View {
     }
 }
 
+/// Une image ouverte en grand. Celle d'un protocole (`imageId`) s'annote ; celle d'une aide se regarde, comme dans la PWA
+/// (A1563).
 struct Agrandie: Identifiable {
     let id = UUID()
     let donnees: String
     let legende: String
-}
+    var imageId: String? = nil
+    var element: String? = nil
 
-extension View {
-    /// `openLightbox` : l'image entière, pinçable, sa légende, « Fermer ».
-    func agrandissement(_ a: Binding<Agrandie?>) -> some View {
-        #if os(macOS)
-        sheet(item: a) { VueAgrandie(a: $0).frame(minWidth: 640, minHeight: 480) }
-        #else
-        fullScreenCover(item: a) { VueAgrandie(a: $0) }
-        #endif
+    var doc: DocOuvert {
+        DocOuvert(id: imageId ?? "", nom: legende.isEmpty ? "Image" : legende, page: nil, element: element, image: donnees)
     }
 }
 
-struct VueAgrandie: View {
-    let a: Agrandie
-    @Environment(\.dismiss) private var fermer
-    @State private var echelle: CGFloat = 1
-    @State private var base: CGFloat = 1
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                Button { fermer() } label: {
-                    Image(systemName: "xmark").font(.system(size: 17, weight: .bold)).foregroundStyle(Color.Contrat.lbInk)
-                        .frame(width: 46, height: 46).background(.white.opacity(0.15), in: .circle)
-                }
-                .buttonStyle(.plain).padding(.trailing, 16).padding(.top, 14)
-                .keyboardShortcut(.cancelAction).accessibilityLabel("Fermer")
-            }
-            GeometryReader { g in
-                ScrollView([.horizontal, .vertical], showsIndicators: false) {
-                    VueImage(donnees: a.donnees)
-                        .frame(width: g.size.width * echelle, height: g.size.height * echelle)
-                }
-                .defaultScrollAnchor(.center)
-                .gesture(MagnifyGesture()
-                    .onChanged { echelle = min(6, max(1, base * $0.magnification)) }
-                    .onEnded { _ in base = echelle })
-                .onTapGesture(count: 2) { withAnimation(.snappy) { echelle = echelle > 1 ? 1 : 2.5; base = echelle } }
-            }
-            if !a.legende.isEmpty {
-                Text(a.legende).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.lbCap)
-                    .multilineTextAlignment(.center).frame(maxWidth: 600).padding(16)
-            }
-        }
-        .background(Color.Contrat.scrimFull)
-        .accessibilityAction(.escape) { fermer() }
+extension View {
+    /// L'image entière dans la visionneuse des documents (A2045) : mêmes gestes, mêmes outils.
+    func agrandissement(_ a: Binding<Agrandie?>) -> some View {
+        #if os(macOS)
+        sheet(item: a) { VisionneusePDF(doc: $0.doc).couvreLaFenetre() }
+        #else
+        fullScreenCover(item: a) { VisionneusePDF(doc: $0.doc).couvreLaFenetre() }
+        #endif
     }
 }
