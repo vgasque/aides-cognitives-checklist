@@ -61,8 +61,8 @@ struct EditeurIdentite: View {
             Group {
             Section {
                 ChampUneLigne(invite: "Nom de l’aide", texte: ed.texte("titre", { $0.commun.titre }, { $0.commun.titre = String(uneLigne($1).prefix(200)) }))
-                TextField("Précision (adulte, enfant…)", text: ed.texte("disc", { $0.commun.discriminant }, { $0.commun.discriminant = String($1.prefix(80)) }))
-                TextField("Code", text: ed.texte("code", { $0.commun.code }, { $0.commun.code = String($1.prefix(24)) }))
+                TextField("Précision (adulte, enfant…)", text: ed.texte("disc", { $0.commun.discriminant }, { $0.commun.discriminant = String($1.prefix(80)) }), prompt: Text("Précision (adulte, enfant…)").foregroundStyle(Color.Contrat.ink2))
+                TextField("Code", text: ed.texte("code", { $0.commun.code }, { $0.commun.code = String($1.prefix(24)) }), prompt: Text("Code").foregroundStyle(Color.Contrat.ink2))
                     #if os(iOS)
                     .textInputAutocapitalization(.characters)
                     #endif
@@ -78,7 +78,7 @@ struct EditeurIdentite: View {
                     ForEach([Statut.brouillon, .aRelire, .validee], id: \.self) { Text($0.mot).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                TextField("Validée le (AAAA-MM)", text: ed.texte("val", { $0.commun.valideLe }, { $0.commun.valideLe = String($1.prefix(10)) }))
+                TextField("Validée le (AAAA-MM)", text: ed.texte("val", { $0.commun.valideLe }, { $0.commun.valideLe = String($1.prefix(10)) }), prompt: Text("Validée le (AAAA-MM)").foregroundStyle(Color.Contrat.ink2))
                     #if os(iOS)
                     .keyboardType(.numbersAndPunctuation)
                     #endif
@@ -125,7 +125,7 @@ struct LigneListe: View {
                 }
                 .font(.ui(Mesure.tItem, .medium))
             if avecValeur {
-                TextField("Valeur (seuil, points, tranche)", text: ed.item(id, { $0.attendu }, defaut: "", { $0.attendu = String($1.prefix(200)) }, cle: "v:" + id))
+                TextField("Valeur (seuil, points, tranche)", text: ed.item(id, { $0.attendu }, defaut: "", { $0.attendu = String($1.prefix(200)) }, cle: "v:" + id), prompt: Text("Valeur (seuil, points, tranche)").foregroundStyle(Color.Contrat.ink2))
                     .font(.ui(Mesure.tBody, .medium))
                     .foregroundStyle(Color.Contrat.ink2)
             }
@@ -214,7 +214,7 @@ struct PageListes: View {
                         .foregroundStyle(Color.Contrat.act)
                 } header: { Text("Références") }
                 Section {
-                    TextField("Téléphones, matériel, organisation du service", text: ed.texte("local", { $0.local }, { $0.local = String($1.prefix(4000)) }), axis: .vertical)
+                    TextField("Téléphones, matériel, organisation du service", text: ed.texte("local", { $0.local }, { $0.local = String($1.prefix(4000)) }), prompt: Text("Téléphones, matériel, organisation du service").foregroundStyle(Color.Contrat.ink2), axis: .vertical)
                         .lineLimit(3...12)
                 } header: { Text("Contexte local") } footer: { Text("Ce qui ne vaut qu’ici : il se lit en pied de l’aide.") }
             }
@@ -341,7 +341,7 @@ struct TeteGroupe: View {
                 TextField("Seuil (« ≥ 4 »)", text: Binding(get: { s ?? "" }, set: { v in
                     let t = String(v.prefix(60))
                     ed.modifier("s:" + tete.id) { $0.modifierItem(tete.id) { $0.groupe = .score(seuil: t.isEmpty ? nil : t) } }
-                }))
+                }), prompt: Text("Seuil (« ≥ 4 »)").foregroundStyle(Color.Contrat.ink2))
                 .font(.ui(Mesure.tBody, .medium))
             }
         }
@@ -433,7 +433,7 @@ struct EditeurAToutMoment: View {
                 ForEach(Array(a.excursions.enumerated()), id: \.offset) { i, x in
                     VStack(alignment: .leading, spacing: 6) {
                         TextField("Nom de la complication", text: ed.texte("cx\(i)", { $0.excursions.indices.contains(i) ? $0.excursions[i].libelle : "" },
-                                                                          { a, v in if a.excursions.indices.contains(i) { a.excursions[i].libelle = String(v.prefix(120)) } }))
+                                                                          { a, v in if a.excursions.indices.contains(i) { a.excursions[i].libelle = String(v.prefix(120)) } }), prompt: Text("Nom de la complication").foregroundStyle(Color.Contrat.ink2))
                             .font(.ui(Mesure.tItem, .semibold))
                         Picker("Ouvre", selection: ed.valeur({ $0.excursions.indices.contains(i) ? $0.excursions[i].cible : "" },
                                                              { a, v in if a.excursions.indices.contains(i) { a.excursions[i].cible = v } })) {

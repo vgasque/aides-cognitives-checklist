@@ -96,7 +96,7 @@ struct EditeurBloc: View {
             ForEach(Array((b.options ?? []).enumerated()), id: \.offset) { i, o in
                 VStack(alignment: .leading, spacing: 6) {
                     TextField("Réponse", text: ed.bloc(blocId, { ($0.options ?? []).indices.contains(i) ? $0.options![i].libelle : "" }, defaut: "",
-                                                      { bl, v in if (bl.options ?? []).indices.contains(i) { bl.options![i].libelle = String(v.prefix(120)) } }, cle: "o\(i):" + blocId))
+                                                      { bl, v in if (bl.options ?? []).indices.contains(i) { bl.options![i].libelle = String(v.prefix(120)) } }, cle: "o\(i):" + blocId), prompt: Text("Réponse").foregroundStyle(Color.Contrat.ink2))
                         .font(.ui(Mesure.tItem, .semibold))
                     Picker("Mène à", selection: Binding(get: { o.cible ?? "" }, set: { v in
                         ed.modifier(nil) { x in
@@ -207,7 +207,7 @@ struct EditeurBloc: View {
                 ForEach(cibles) { c in Text(nomDeBloc(c)).tag(c.id) }
             }
             if b.suivant != nil {
-                TextField("Mot du bouton (« Continuer »)", text: ed.bloc(blocId, { $0.libelleSuivant ?? "" }, defaut: "", { $0.libelleSuivant = String($1.prefix(60)) }, cle: "nl:" + blocId))
+                TextField("Mot du bouton (« Continuer »)", text: ed.bloc(blocId, { $0.libelleSuivant ?? "" }, defaut: "", { $0.libelleSuivant = String($1.prefix(60)) }, cle: "nl:" + blocId), prompt: Text("Mot du bouton (« Continuer »)").foregroundStyle(Color.Contrat.ink2))
             }
         } header: { Text("Suite") }
     }
@@ -374,9 +374,9 @@ struct FeuilleEtape: View {
                 Group {
                 if let it = a.item(id) {
                     Section {
-                        TextField("Étape", text: ed.item(id, { $0.faire }, defaut: "", { $0.faire = String($1.prefix(2000)) }, cle: "e:" + id), axis: .vertical)
+                        TextField("Étape", text: ed.item(id, { $0.faire }, defaut: "", { $0.faire = String($1.prefix(2000)) }, cle: "e:" + id), prompt: Text("Étape").foregroundStyle(Color.Contrat.ink2), axis: .vertical)
                             .font(.ui(Mesure.tItem, .semibold))
-                        TextField("Réponse attendue (facultative)", text: ed.item(id, { $0.attendu }, defaut: "", { $0.attendu = String($1.prefix(500)) }, cle: "ea:" + id), axis: .vertical)
+                        TextField("Réponse attendue (facultative)", text: ed.item(id, { $0.attendu }, defaut: "", { $0.attendu = String($1.prefix(500)) }, cle: "ea:" + id), prompt: Text("Réponse attendue (facultative)").foregroundStyle(Color.Contrat.ink2), axis: .vertical)
                     } footer: { Text("Avec une réponse attendue, l’étape se lit à deux : l’un annonce, l’autre répond.") }
                     // « Régler comme… » (A1199) : une étape du même nom ailleurs, réglée autrement, prête ses réglages.
                     if let ou = a.blocs.lazy.compactMap({ b in b.items?.firstIndex(of: id).map { (b.id, $0) } }).first,
@@ -466,7 +466,7 @@ struct FeuilleEtape: View {
                         }
                     }
                     Section("Note") {
-                        TextField("Une précision lue sous l’étape", text: ed.item(id, { $0.note }, defaut: "", { $0.note = String($1.prefix(1000)) }, cle: "en:" + id), axis: .vertical)
+                        TextField("Une précision lue sous l’étape", text: ed.item(id, { $0.note }, defaut: "", { $0.note = String($1.prefix(1000)) }, cle: "en:" + id), prompt: Text("Une précision lue sous l’étape").foregroundStyle(Color.Contrat.ink2), axis: .vertical)
                     }
                 } else {
                     Text("Cette étape n’existe plus.")
@@ -524,7 +524,7 @@ struct FeuilleMinuteur: View {
                 Group {
                 if let m = a.minuteurs.first(where: { $0.id == id }) {
                     Section {
-                        TextField("Nom (« Cycle RCP »)", text: ed.minuteur(id, { $0.libelle }, defaut: "", { $0.libelle = String($1.prefix(80)) }, cle: "tl:" + id))
+                        TextField("Nom (« Cycle RCP »)", text: ed.minuteur(id, { $0.libelle }, defaut: "", { $0.libelle = String($1.prefix(80)) }, cle: "tl:" + id), prompt: Text("Nom (« Cycle RCP »)").foregroundStyle(Color.Contrat.ink2))
                             .font(.ui(Mesure.tItem, .semibold))
                         Picker("Sorte", selection: ed.minuteur(id, { $0.nature }, defaut: .cycle, { m, v in
                             m.nature = v
@@ -547,7 +547,7 @@ struct FeuilleMinuteur: View {
                                 }
                             }
                             Toggle("Se relance à l’échéance (cycle)", isOn: ed.minuteur(id, { $0.boucle }, defaut: false, { $0.boucle = $1 }))
-                            TextField("À l’échéance, l’action annoncée (« Analyser le rythme »)", text: ed.minuteur(id, { $0.aEcheance }, defaut: "", { $0.aEcheance = String($1.prefix(80)) }, cle: "td:" + id))
+                            TextField("À l’échéance, l’action annoncée (« Analyser le rythme »)", text: ed.minuteur(id, { $0.aEcheance }, defaut: "", { $0.aEcheance = String($1.prefix(80)) }, cle: "td:" + id), prompt: Text("À l’échéance, l’action annoncée (« Analyser le rythme »)").foregroundStyle(Color.Contrat.ink2))
                         } header: { Text("Échéance") }
                         Section {
                             Picker("Signal avant la fin", selection: ed.minuteur(id, { $0.signalAvant ?? 0 }, defaut: 0, { $0.signalAvant = $1 == 0 ? nil : $1 })) {
@@ -582,9 +582,9 @@ struct FeuilleMinuteur: View {
                             }
                         } header: { Text("Sons") }
                         Section {
-                            TextField("Bouton d’arrêt (« RACS »)", text: ed.minuteur(id, { $0.arret ?? "" }, defaut: "", { $0.arret = $1.isEmpty ? nil : String($1.prefix(24)) }, cle: "th:" + id))
+                            TextField("Bouton d’arrêt (« RACS »)", text: ed.minuteur(id, { $0.arret ?? "" }, defaut: "", { $0.arret = $1.isEmpty ? nil : String($1.prefix(24)) }, cle: "th:" + id), prompt: Text("Bouton d’arrêt (« RACS »)").foregroundStyle(Color.Contrat.ink2))
                             if m.arret != nil {
-                                TextField("Reprise (« Nouvel arrêt »)", text: ed.minuteur(id, { $0.reprise ?? "" }, defaut: "", { $0.reprise = $1.isEmpty ? nil : String($1.prefix(24)) }, cle: "tr:" + id))
+                                TextField("Reprise (« Nouvel arrêt »)", text: ed.minuteur(id, { $0.reprise ?? "" }, defaut: "", { $0.reprise = $1.isEmpty ? nil : String($1.prefix(24)) }, cle: "tr:" + id), prompt: Text("Reprise (« Nouvel arrêt »)").foregroundStyle(Color.Contrat.ink2))
                                 Picker("L’arrêt mène à", selection: ed.minuteur(id, { $0.arretVers ?? "" }, defaut: "", { $0.arretVers = $1.isEmpty ? nil : $1 })) {
                                     Text("rester sur le bloc").tag("")
                                     ForEach(a.blocs.filter { $0.nature != .revue }) { b in Text(nomDeBloc(b)).tag(b.id) }
@@ -597,7 +597,7 @@ struct FeuilleMinuteur: View {
                         } header: { Text("Arrêt du cycle") } footer: { Text("Réservé à l’urgence vitale : le bouton se maintient pour arrêter le cycle et note l’heure.") }
                     }
                     Section {
-                        TextField("Nom court pour la capsule (facultatif)", text: ed.minuteur(id, { $0.court ?? "" }, defaut: "", { $0.court = $1.isEmpty ? nil : String($1.prefix(14)) }, cle: "ts:" + id))
+                        TextField("Nom court pour la capsule (facultatif)", text: ed.minuteur(id, { $0.court ?? "" }, defaut: "", { $0.court = $1.isEmpty ? nil : String($1.prefix(14)) }, cle: "ts:" + id), prompt: Text("Nom court pour la capsule (facultatif)").foregroundStyle(Color.Contrat.ink2))
                     } footer: { Text("Sans nom court, l’app abrège le nom quand la place manque.") }
                 } else {
                     Text("Ce minuteur n’existe plus.")
@@ -631,7 +631,7 @@ struct FeuilleCompteur: View {
                 Group {
                 if let c = a.compteurs.first(where: { $0.id == id }) {
                     Section {
-                        TextField("Nom (« Adrénaline »)", text: ed.compteur(id, { $0.libelle }, defaut: "", { $0.libelle = String($1.prefix(80)) }, cle: "cl:" + id))
+                        TextField("Nom (« Adrénaline »)", text: ed.compteur(id, { $0.libelle }, defaut: "", { $0.libelle = String($1.prefix(80)) }, cle: "cl:" + id), prompt: Text("Nom (« Adrénaline »)").foregroundStyle(Color.Contrat.ink2))
                             .font(.ui(Mesure.tItem, .semibold))
                         Stepper("Chaque ＋ ajoute \(Swift.max(1, c.pas))", value: ed.compteur(id, { $0.pas }, defaut: 1, { $0.pas = Swift.max(1, Swift.min(99, $1)) }), in: 1...99)
                         Stepper("Départ à \(c.depart)", value: ed.compteur(id, { $0.depart }, defaut: 0, { $0.depart = Swift.max(0, Swift.min(999, $1)) }), in: 0...999)
@@ -645,7 +645,7 @@ struct FeuilleCompteur: View {
                         } footer: { Text("Le minuteur relancé donne le délai avant le geste suivant.") }
                     }
                     Section {
-                        TextField("Nom court pour la capsule (facultatif)", text: ed.compteur(id, { $0.court ?? "" }, defaut: "", { $0.court = $1.isEmpty ? nil : String($1.prefix(14)) }, cle: "cs:" + id))
+                        TextField("Nom court pour la capsule (facultatif)", text: ed.compteur(id, { $0.court ?? "" }, defaut: "", { $0.court = $1.isEmpty ? nil : String($1.prefix(14)) }, cle: "cs:" + id), prompt: Text("Nom court pour la capsule (facultatif)").foregroundStyle(Color.Contrat.ink2))
                     }
                 } else {
                     Text("Ce compteur n’existe plus.")

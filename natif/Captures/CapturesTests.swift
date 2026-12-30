@@ -35,9 +35,19 @@ final class CapturesTests: XCTestCase {
 
         // En session, le bas de l'écran (instruments et touches) couvre la page : ce qui est dessous se dit pourtant
         // « touchable », et le toucher se perd. Dans la page, un élément ne compte que s'il est au-dessus.
+        /// La colonne du quai couché : la page s'arrête à sa gauche.
+        func lateral() -> Bool {
+            let h = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Horodater'")).firstMatch
+            return !tablette && h.exists && h.frame.minX > app.frame.width * 0.6
+        }
         func basDeLaPage() -> CGFloat {
             let h = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Horodater'")).firstMatch
-            return h.exists ? h.frame.minY - 12 : .infinity
+            // Téléphone couché (A1135) : le quai est une colonne à droite, il ne borne pas le bas de la page.
+            return h.exists && !lateral() ? h.frame.minY - 12 : .infinity
+        }
+        func droiteDeLaPage() -> CGFloat {
+            let h = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Horodater'")).firstMatch
+            return lateral() ? h.frame.minX - 12 : .infinity
         }
 
         @discardableResult
@@ -46,11 +56,12 @@ final class CapturesTests: XCTestCase {
             let fin = Date.now.addingTimeInterval(page ? max(attente, 15) : attente)   // une étape au bas du bloc demande plusieurs glissés
             var glisses = 0
             let bas = page ? basDeLaPage() : .infinity
+            let droite = page ? droiteDeLaPage() : .infinity
             // En trois colonnes, le parcours (280 pt à gauche) cite les mêmes étapes : y toucher ouvre un aperçu.
             let gauche: CGFloat = page && tablette ? 280 : 0
             repeat {
                 for q in [app.buttons, app.cells, app.staticTexts] {
-                    if let e = q.matching(p).allElementsBoundByIndex.last(where: { $0.exists && $0.isHittable && $0.frame.midY < bas && $0.frame.midX > gauche }) {
+                    if let e = q.matching(p).allElementsBoundByIndex.last(where: { $0.exists && $0.isHittable && $0.frame.midY < bas && $0.frame.midX > gauche && $0.frame.midX < droite }) {
                         e.tap()
                         return true
                     }

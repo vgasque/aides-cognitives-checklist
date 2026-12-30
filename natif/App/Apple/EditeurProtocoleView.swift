@@ -230,7 +230,7 @@ struct EditeurProtocoleView: View {
     }
 
     private var champCode: some View {
-        TextField("Code", text: Binding(get: { ed.brouillon.commun.code }, set: { v in ed.modifier("code") { $0.commun.code = String(v.prefix(24)) } }))
+        TextField("Code", text: Binding(get: { ed.brouillon.commun.code }, set: { v in ed.modifier("code") { $0.commun.code = String(v.prefix(24)) } }), prompt: Text("Code").foregroundStyle(Color.Contrat.ink2))
             .frame(minWidth: 80, maxWidth: 120)
             #if os(iOS)
             .textInputAutocapitalization(.characters)
@@ -250,7 +250,7 @@ struct EditeurProtocoleView: View {
         .fixedSize()
     }
     private var champValide: some View {
-        TextField("Validé le (AAAA-MM)", text: Binding(get: { ed.brouillon.commun.valideLe }, set: { v in ed.modifier("valide") { $0.commun.valideLe = String(v.prefix(10)) } }))
+        TextField("Validé le (AAAA-MM)", text: Binding(get: { ed.brouillon.commun.valideLe }, set: { v in ed.modifier("valide") { $0.commun.valideLe = String(v.prefix(10)) } }), prompt: Text("Validé le (AAAA-MM)").foregroundStyle(Color.Contrat.ink2))
             .frame(minWidth: 150, maxWidth: 170)
             #if os(iOS)
             .keyboardType(.numbersAndPunctuation)
@@ -621,7 +621,7 @@ private struct ChampLien: View {
     let poser: (String) -> Void
     @State private var url = "https://"
     var body: some View {
-        TextField("Adresse", text: $url)
+        TextField("Adresse", text: $url, prompt: Text("Adresse").foregroundStyle(Color.Contrat.ink2))
             #if os(iOS)
             .keyboardType(.URL).textInputAutocapitalization(.never)
             #endif
@@ -665,7 +665,7 @@ struct FeuilleTableau: View {
                     if t.avecTete {
                         GridRow {
                             ForEach(0..<colonnes, id: \.self) { c in
-                                TextField("En-tête \(c + 1)", text: Binding(get: { c < t.tete.count ? t.tete[c] : "" }, set: { if c < t.tete.count { t.tete[c] = $0 } }), axis: .vertical)
+                                TextField("En-tête \(c + 1)", text: Binding(get: { c < t.tete.count ? t.tete[c] : "" }, set: { if c < t.tete.count { t.tete[c] = $0 } }), prompt: Text("En-tête \(c + 1)").foregroundStyle(Color.Contrat.ink2), axis: .vertical)
                                     .font(.ui(Mesure.tBody, .bold)).frame(width: 150).champPWA()
                                     .focused($caseFocus)
                             }
@@ -790,7 +790,7 @@ struct FeuilleDocumentsProtocole: View {
                             get: { ed.brouillon.commun.documents.first { $0.id == d.id }?.nom ?? "" },
                             set: { v in ed.modifier("doc-" + d.id) { p in
                                 if let i = p.commun.documents.firstIndex(where: { $0.id == d.id }) { p.commun.documents[i].nom = String(uneLigne(v).prefix(120)) }
-                            } }))
+                            } }), prompt: Text("Nom du document").foregroundStyle(Color.Contrat.ink2))
                         Button("Retirer", role: .destructive) { aRetirer = d }
                             .buttonStyle(.borderless)
                     }

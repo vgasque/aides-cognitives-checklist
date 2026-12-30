@@ -239,7 +239,7 @@ struct FeuilleImage: View {
                     }
                     Section("Légende") {
                         TextField("Ce que montre l’image", text: ed.texte("img-\(id)", { a in a.commun.images.first { $0.id == id }?.legende ?? "" },
-                                                                          { a, v in a.legender(id, v) }), axis: .vertical)
+                                                                          { a, v in a.legender(id, v) }), prompt: Text("Ce que montre l’image").foregroundStyle(Color.Contrat.ink2), axis: .vertical)
                             .lineLimit(1...4)
                     }
                     Section {
