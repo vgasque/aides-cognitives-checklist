@@ -930,9 +930,9 @@ final class EssaisTests: XCTestCase {
         try constater("le protocole s'ouvre, son texte rendu") { self.present("Premier titre") && self.present("Alerte") }
         try toucher("Non cochée", pause: false)
         try constater("la case se coche") { self.present("Cochée") }
-        try toucher("Sommaire", exact: true)
-        try entree("Deuxième titre")
-        try constater("le sommaire mène au titre") { self.visible("Deuxième titre") != nil }
+        // A2043 : les sections en puces sous le nom ; la page défilée, le titre de la barre ouvre le même sommaire.
+        try toucher("Deuxième titre", exact: true)
+        try constater("la puce mène au titre") { self.visible("Deuxième titre") != nil }
         try toucher("Plus", exact: true)
         try entree("Exporter…")
         try constater("l'export demande avec ou sans l'image") { self.present("Sans les fichiers joints") }
@@ -1063,8 +1063,7 @@ final class EssaisTests: XCTestCase {
         try aller("Bibliothèque")
         try toucher(nom, pause: false)
         try constater("le protocole s'ouvre, son texte rendu") { self.present("Dernière") }
-        try toucher("Plus", exact: true)
-        try entree("Modifier")
+        try toucher("Modifier", exact: true)
         try constater("l'éditeur rouvre le protocole") { self.texteDuProtocole().contains("Dernière") }
         try toucher("Terminé", exact: true)
         try toucher("Plus", exact: true)
@@ -1092,7 +1091,7 @@ final class EssaisTests: XCTestCase {
         let n = Int(Date.now.timeIntervalSince1970) % 100_000
         let noms = ["Essai lecture A \(n)", "Essai lecture B \(n)"]
         // Court à taper (124 s pour deux textes longs, série du 30/12) ; 60 paragraphes font toujours plusieurs écrans.
-        let texte = (1...60).map { "Paragraphe \($0) du texte." }.joined(separator: "\n\n")
+        let texte = (1...60).map { ($0 == 20 ? "## Milieu\n\n" : $0 == 40 ? "## Suite\n\n" : "") + "Paragraphe \($0) du texte." }.joined(separator: "\n\n")
         try lancer()
         for nom in noms {
             try creer("Protocole")
@@ -1126,6 +1125,7 @@ final class EssaisTests: XCTestCase {
             }
         }
         try constater("le protocole revient à la ligne lue") { self.present("Vous étiez ici") && !aLEcran("Paragraphe 1 du") }
+        try constater("défilée, la barre ouvre le sommaire (A2043)") { self.app.buttons["Sommaire"].firstMatch.exists }
         try toucher("Revenir au début", pause: false)
         try constater("au début") { aLEcran("Paragraphe 1 du") }
         try aller("Accueil")

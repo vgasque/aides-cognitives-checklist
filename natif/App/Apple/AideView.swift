@@ -415,8 +415,9 @@ struct AideView: View {
     }
 
     /// « validée le 12/03/2025 », ou « validée en 03/2025 » quand la date n'a pas de jour (U21).
-    static func valideeTxt(_ v: String) -> String {
-        (v.split(separator: "-").count >= 3 ? "validée le " : "validée en ") + moisAnnee(v)
+    /// Un protocole est « validé », une aide « validée ».
+    static func valideeTxt(_ v: String, masculin: Bool = false) -> String {
+        (masculin ? "validé " : "validée ") + (v.split(separator: "-").count >= 3 ? "le " : "en ") + moisAnnee(v)
     }
 
     /// « 2025-01 » → « 01/2025 », comme la PWA ; une autre forme est rendue telle quelle.

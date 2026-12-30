@@ -128,3 +128,20 @@ la PWA (A344, A391, A395, A1230), « pareil schéma ». La Page native était un
   parti : il dit une dose ou un seuil (règle 8).
 
 Limites : les images d'un bloc ne sont pas sur la Page ; la netteté au-delà de 200 % est à vérifier sur appareil.
+
+## A2043 — Un protocole en lecture
+
+- **La tête** : le nom en grand, puis une ligne grise (catégorie, bibliothèque, code, « validé en … », accordé au masculin).
+  L'état ne se dit que s'il change la confiance : « △ À relire » ou « △ À revérifier » en ambre, « ○ Brouillon » en gris
+  (A933), avec « Pourquoi ? » qui l'explique et mène à l'éditeur. « Modifier » passe du menu à la barre (A1001).
+- **Les sections en puces** sous la tête : on voit de quoi parle le protocole, on y va d'un toucher. La page défilée, **le
+  titre de la barre dit la section lue et ouvre le sommaire** (A728) ; l'icône « Sommaire » part de la barre (elle reste sur Mac).
+- **Le texte** : corps 17 normal, le gras seul est gras ; titres 24, 20 et 17, séparés par de l'air, sans filet ; puces
+  grises, creuses dans une sous-liste ; cases rondes ; encadré en carte teintée, glyphe et mot, sans trait à gauche ;
+  tableau et code en cartes. L'aperçu de l'éditeur a le même rendu.
+- **Ce qui manquait** : les documents joints qui ne sont pas liés dans le texte, « Voir aussi », « Références », et
+  « Protocole vide ». Un protocole fait d'un seul PDF s'ouvrait sur une page blanche.
+- **Fluidité** : la place de la page n'est plus un état. Chaque image du défilement relisait tout le Markdown.
+
+« Reprendre » ne change pas (A1539-A1540). Témoins : `testImporterPuisLireUnProtocole` (puce), `testReprendreUneLecture` (barre défilée) ;
+captures `protocole`, `protocole-suite` (`-essaiProtocole`).

@@ -2,8 +2,9 @@ import SwiftUI
 import AidesModele
 import AidesBibliotheque
 
-/// Un protocole en lecture (lot 5, A2009) : sa tête, puis son texte rendu par `TexteRedigeVue` — titres, listes,
-/// encadrés, tableaux, images, vidéos, liens vers ses documents ; le sommaire dans la barre quand il a des titres.
+/// Un protocole en lecture (lot 5, A2009 ; au dessin d'iOS, A2043) : son nom, ce qu'il faut en savoir avant de s'y fier,
+/// ses sections en puces, puis son texte rendu par `TexteRedigeVue`. La page défilée, le titre de la barre dit la section
+/// lue et ouvre le sommaire (A728).
 /// « Reprendre » (A1539-A1540) : la lecture arrêtée au milieu est relevée au départ et quand l'app passe en arrière-plan ;
 /// ouvert par la carte de l'accueil, il revient à la ligne lue (« Vous étiez ici … · Revenir au début ») ; ouvert autrement,
 /// il reste en haut et propose « Reprendre à … » — aucun saut non demandé.
@@ -21,8 +22,13 @@ struct ProtocoleView: View {
     @State private var nouvelleCollection = false
     @State private var nomCollection = ""
     @State private var refusEpingle: String?
-    @State private var reperes: [Int: CGFloat] = [:]
-    @State private var geo: GeoLecture?
+    /// La place de la page et des blocs : tenue hors de l'état, sinon chaque image du défilement relisait tout le texte.
+    @State private var lu = EtatLecture()
+    /// Le nom est passé sous la barre ; la section lue, par sa ligne.
+    @State private var passe = false
+    @State private var section: Int?
+    @State private var pdf: DocOuvert?
+    @State private var pourquoi = false
     @State private var proposee: LectureAReprendre?
     @State private var bande: LectureAReprendre?
     @State private var bandeY: CGFloat?
@@ -35,20 +41,28 @@ struct ProtocoleView: View {
     @State private var apparue = false
 
     struct GeoLecture: Equatable { var haut: CGFloat; var visible: CGFloat; var contenu: CGFloat }
+    @MainActor final class EtatLecture {
+        var geo: GeoLecture?
+        let reperes = ReperesLecture()
+    }
 
     var body: some View {
         let som = TexteRedigeVue.sommaire(protocole.texte)
         ScrollViewReader { defile in
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(protocole.titre.isEmpty ? "Sans titre" : protocole.titre).font(.ui(Mesure.tVal, .bold, relativeTo: .largeTitle))
-                        .id("haut")
-                    HStack(spacing: 8) {
-                        if !protocole.commun.code.isEmpty { Text(protocole.commun.code).font(.mono(Mesure.tMeta, .semibold)) }
-                        Text(protocole.commun.statut.mot)
-                        if !protocole.commun.valideLe.isEmpty { Text("· \(AideView.valideeTxt(protocole.commun.valideLe))") }
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(nom).font(.ui(Mesure.tLieu, .bold)).foregroundStyle(Color.Contrat.ink)
+                            .motsEntiers(nom, .ui(Mesure.tLieu, .bold))
+                            .accessibilityAddTraits(.isHeader)
+                        if !info.isEmpty {
+                            Text(info).font(.ui(Mesure.tItem, .regular)).monospacedDigit().foregroundStyle(Color.Contrat.ink2)
+                                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        }
                     }
-                    .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
+                    .padding(.horizontal, 4)
+                    .id("haut")
+                    etat
                     if let perdu {
                         Label(perdu, systemImage: "exclamationmark.triangle.fill")
                             .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.warn)
@@ -65,16 +79,18 @@ struct ProtocoleView: View {
                                 Spacer(minLength: 0)
                                 Image(systemName: "arrow.down").font(.system(size: 15, weight: .bold)).foregroundStyle(Color.Contrat.act)
                             }
-                            .padding(.horizontal, Mesure.cardPad).frame(minHeight: 44)
+                            .padding(.horizontal, Mesure.cardPad).padding(.vertical, 8).frame(minHeight: Mesure.rowH)
                             .carte()
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.appui())
                     }
+                    if som.count > 1 { puces(som, defile) }
                     TexteRedigeVue(texte: protocole.texte, images: protocole.commun.images, videos: protocole.videos,
-                                   documents: protocole.commun.documents, element: protocole.id, reperes: $reperes)
-                        .padding(.top, 8)
+                                   documents: protocole.commun.documents, element: protocole.id, reperes: lu.reperes)
+                        .padding(.horizontal, 4)
+                    annexes
                 }
-                .padding()
+                .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 24)
                 .frame(maxWidth: 738, alignment: .leading)   // la largeur de lecture de la PWA (A1524)
                 .frame(maxWidth: .infinity)
                 .coordinateSpace(.named("lecture"))
@@ -84,7 +100,10 @@ struct ProtocoleView: View {
                            visible: g.containerSize.height - g.contentInsets.top - g.contentInsets.bottom,
                            contenu: g.contentSize.height)
             } action: { _, n in
-                geo = n
+                lu.geo = n
+                if passe != (n.haut > 44) { withAnimation(Mouvement.court) { passe = n.haut > 44 } }
+                let s = som.last { (lu.reperes.hauts[$0.ln] ?? .infinity) <= n.haut + 24 }?.ln
+                if section != s { section = s }
                 // La bande s'en va dès qu'on reprend la lecture (160 points).
                 if bande != nil, let y0 = bandeY, abs(n.haut - y0) > 160 { bande = nil }
             }
@@ -112,17 +131,32 @@ struct ProtocoleView: View {
             .background { FinDeTransition { apparue = true }.frame(width: 0, height: 0) }
             .task(id: protocole.id) { await arriver(defile) }
             .toolbar {
-                if som.count > 1 {
-                    ToolbarItem(placement: .primaryAction) {
-                        Menu("Sommaire", systemImage: "list.bullet.indent") {
-                            ForEach(som, id: \.ln) { t in
-                                Button((t.niveau == 2 ? "    " : "") + t.texte) { withAnimation { defile.scrollTo("md-\(t.ln)", anchor: .top) } }
+                #if os(iOS)
+                ToolbarItem(placement: .principal) {
+                    if som.count > 1 {
+                        Menu { sommaire(som, defile) } label: {
+                            HStack(spacing: 5) {
+                                Text(som.first { $0.ln == section }?.texte ?? nom).font(.headline).lineLimit(1)
+                                Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold)).foregroundStyle(Color.Contrat.ink2)
                             }
+                            .foregroundStyle(Color.Contrat.ink).frame(minHeight: 44).contentShape(.rect)
                         }
+                        .accessibilityLabel("Sommaire")
+                        .accessibilityValue(som.first { $0.ln == section }?.texte ?? "")
+                        .opacity(passe ? 1 : 0).disabled(!passe).accessibilityHidden(!passe)
+                    } else {
+                        Text(nom).font(.headline).lineLimit(1).opacity(passe ? 1 : 0).accessibilityHidden(true)
                     }
                 }
+                #else
+                ToolbarItem(placement: .primaryAction) {
+                    if som.count > 1 { Menu("Sommaire", systemImage: "list.bullet.indent") { sommaire(som, defile) } }
+                }
+                #endif
             }
         }
+        .background(Color.Contrat.amb.ignoresSafeArea())
+        .pleinEcranPDF(item: $pdf)
         .pageSansOnglets()
         .onDisappear { relever() }
         .onChange(of: phase) { _, p in if p != .active { relever() } }
@@ -131,14 +165,18 @@ struct ProtocoleView: View {
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {
+            // « Modifier » dans l'en-tête (A1001) ; la suppression, au menu, va à la corbeille (A1170). Lecture seule : ni
+            // l'un ni l'autre, et on le dit (`canEditFiche`, audit U1).
+            let ecrit = bibliotheque.ecrit(protocole.id)
+            if ecrit {
+                ToolbarItem(placement: .primaryAction) { Button("Modifier") { modifier() } }
+                #if os(iOS)
+                ToolbarSpacer(.fixed, placement: .primaryAction)
+                #endif
+            }
             ToolbarItem(placement: .primaryAction) {
                 Menu("Plus", systemImage: "ellipsis") {
-                    // « Modifier » en tête (A1001, A1120) ; la suppression va à la corbeille (A1170). Lecture seule : ni l'un
-                    // ni l'autre, et on le dit (`canEditFiche`, audit U1).
-                    let ecrit = bibliotheque.ecrit(protocole.id)
-                    if ecrit {
-                        Button("Modifier", systemImage: "pencil") { aEditer = ProtocoleAEditer(protocole: protocole, neuf: false) }
-                    } else {
+                    if !ecrit {
                         Text("Lecture seule dans « \(bibliotheque.nomBibliotheque(protocole.commun.bibliotheque)) »")
                     }
                     // U16 : ce que le menu d'une aide offre aussi (PWA : collection, dupliquer dans Perso, lien direct).
@@ -179,6 +217,151 @@ struct ProtocoleView: View {
             Button("Créer") { bibliotheque.creerCollection(nomCollection, ids: [protocole.id]); nomCollection = "" }
         }
         .onChange(of: protocole.commun.supprimeLe) { _, v in if v != nil { fermer() } }
+    }
+
+    // MARK: Tête, sommaire, annexes
+
+    private var nom: String { protocole.titre.isEmpty ? "Sans titre" : protocole.titre }
+
+    /// « Urgences · Réanimation, garde · validé en 01/2025 ».
+    private var info: String {
+        let c = protocole.commun
+        var m = [bibliotheque.categorie(c.categorie)?.nom ?? "", c.bibliotheque == nil ? "" : bibliotheque.nomBibliotheque(c.bibliotheque), c.code]
+        if c.statut == .validee, !c.valideLe.isEmpty { m.append(AideView.valideeTxt(c.valideLe, masculin: true)) }
+        return m.filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ")
+    }
+
+    private var aReverifier: Bool {
+        protocole.commun.statut == .validee && Revision.aReverifier(valideLe: protocole.commun.valideLe, tousLes: protocole.commun.revoirTousLes)
+    }
+
+    /// L'état, dit une fois et seulement s'il change la confiance (`protoEtatHtml`, A1000) : l'ambre pour ce qu'il faut
+    /// relire, le gris pour un brouillon (A933). « Pourquoi ? » l'explique et mène à l'éditeur.
+    @ViewBuilder private var etat: some View {
+        let s = protocole.commun.statut
+        if s != .validee || aReverifier {
+            let brouillon = s == .brouillon
+            Button { pourquoi = true } label: {
+                HStack(spacing: 8) {
+                    Text(brouillon ? "○" : "△").accessibilityHidden(true)
+                    Text(brouillon ? "Brouillon, pas encore validé" : s == .aRelire ? "À relire" : "À revérifier")
+                        .frame(maxWidth: .infinity, alignment: .leading).multilineTextAlignment(.leading)
+                    Text("Pourquoi\u{00A0}?").font(.ui(Mesure.tBody, .regular))
+                }
+                .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(brouillon ? Color.Contrat.ink2 : Color.Contrat.warn)
+                .padding(.horizontal, Mesure.cardPad).padding(.vertical, 10).frame(minHeight: 48)
+                .background(brouillon ? Color.Contrat.amb2 : Color.Contrat.warnSoft, in: .rect(cornerRadius: Mesure.r3))
+            }
+            .buttonStyle(.appui())
+            .alert(brouillon ? "Brouillon" : s == .aRelire ? "À relire" : "À revérifier", isPresented: $pourquoi) {
+                if bibliotheque.ecrit(protocole.id) { Button("Modifier…") { modifier() } }
+                Button("OK", role: .cancel) {}
+            } message: { Text(raison) }
+        }
+    }
+
+    private var raison: String {
+        let c = protocole.commun
+        let ia = c.parIA && c.statut != .validee ? " Il a été mis en forme par une IA." : ""
+        switch c.statut {
+        case .brouillon: return "Ce protocole n’est pas encore validé pour l’usage clinique." + ia
+        case .aRelire: return "Il a été signalé à relire avant validation." + ia
+        case .validee: return "Il a été " + AideView.valideeTxt(c.valideLe, masculin: true) + ", et devait être revérifié à partir de " + Revision.aPartirDe(valideLe: c.valideLe, tousLes: c.revoirTousLes) + "."
+        }
+    }
+
+    private func modifier() { aEditer = ProtocoleAEditer(protocole: protocole, neuf: false) }
+
+    typealias Titres = [(niveau: Int, texte: String, ln: Int)]
+
+    private func versSection(_ ln: Int, _ defile: ScrollViewProxy) { withAnimation { defile.scrollTo("md-\(ln)", anchor: .top) } }
+
+    /// Les sections en puces, d'un bord à l'autre : on voit de quoi parle le protocole, et on y va d'un toucher.
+    private func puces(_ som: Titres, _ defile: ScrollViewProxy) -> some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(som, id: \.ln) { t in
+                    Button { versSection(t.ln, defile) } label: {
+                        Text(t.texte).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act).lineLimit(1)
+                            .padding(.horizontal, 16).frame(minHeight: 44).background(Color.Contrat.work, in: .capsule).contentShape(.capsule)
+                    }
+                    .buttonStyle(.appui())
+                    .accessibilityHint("Aller à cette section")
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+        .scrollIndicators(.hidden)
+        .padding(.horizontal, -16)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Sections")
+    }
+
+    private func sommaire(_ som: Titres, _ defile: ScrollViewProxy) -> some View {
+        ForEach(som, id: \.ln) { t in
+            Button { versSection(t.ln, defile) } label: {
+                let mot = (t.niveau == 2 ? "    " : "") + t.texte
+                if t.ln == section { Label(mot, systemImage: "checkmark") } else { Text(mot) }
+            }
+        }
+    }
+
+    /// Ce que le texte ne porte pas forcément : les documents joints (un protocole peut n'être qu'un PDF), les liens
+    /// croisés, les références ; et le protocole vide, qui le dit.
+    @ViewBuilder private var annexes: some View {
+        let c = protocole.commun
+        let liens = c.liens.compactMap { bibliotheque.element($0) }.filter { $0.commun.supprimeLe == nil }
+        let sources = c.sources.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        if !c.documents.isEmpty {
+            groupe("Documents") {
+                ForEach(Array(c.documents.enumerated()), id: \.element.id) { k, d in
+                    if k > 0 { FiletRangee(retrait: Mesure.cardPad + 36) }
+                    Button { pdf = DocOuvert(id: d.id, nom: Bibliotheque.nomPDF(d.nom), page: nil, element: protocole.id) } label: {
+                        RangeeListe(titre: Bibliotheque.nomPDF(d.nom), icone: "doc.richtext")
+                    }
+                    .buttonStyle(.appui())
+                }
+            }
+        }
+        if !liens.isEmpty {
+            groupe("Voir aussi") {
+                ForEach(Array(liens.enumerated()), id: \.element.id) { k, e in
+                    if k > 0 { FiletRangee() }
+                    NavigationLink(value: e.id) { RangeeLien { RangeeElement(element: e) } }.buttonStyle(.appui())
+                }
+            }
+        }
+        if !sources.isEmpty {
+            groupe("Références") {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(Array(sources.enumerated()), id: \.offset) { k, t in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text("\(k + 1).").monospacedDigit().foregroundStyle(Color.Contrat.ink2)
+                            Text(Markdown.attribue(t)).foregroundStyle(Color.Contrat.ink).textSelection(.enabled)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .font(.ui(Mesure.tBody, .regular))
+                    }
+                }
+                .padding(Mesure.cardPad).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        if c.documents.isEmpty && protocole.texte.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            VStack(spacing: 6) {
+                Text("Protocole vide").font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                Text("Ajoutez un PDF ou un texte avec «\u{00A0}Modifier\u{00A0}».").font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity).padding(.vertical, 40)
+        }
+    }
+
+    private func groupe<C: View>(_ titre: String, @ViewBuilder _ contenu: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Intertitre(titre)
+            VStack(spacing: 0) { contenu() }.carte()
+        }
+        .padding(.top, 12)
     }
 
     // MARK: Reprendre
@@ -231,17 +414,18 @@ struct ProtocoleView: View {
         aller(e, defile)
         bande = e
         try? await Task.sleep(for: .milliseconds(400))
-        bandeY = geo?.haut
+        bandeY = lu.geo?.haut
     }
 
     /// `reprRelever` : allé au bout, rien à reprendre ; resté en haut, rien ; au milieu, la ligne lue, la section, la part.
     private func relever() {
-        guard !bibliotheque.reprendreTait, let g = geo, !reperes.isEmpty, bibliotheque.protocole(protocole.id) != nil else { return }
+        guard !bibliotheque.reprendreTait, let g = lu.geo, !lu.reperes.hauts.isEmpty, bibliotheque.protocole(protocole.id) != nil else { return }
         if g.haut + g.visible >= g.contenu - 8 { bibliotheque.reprendreRetirer(.protocole, protocole.id); return }
         if g.haut < g.visible / 2 {
             if revenuParCarte { bibliotheque.reprendreRetirer(.protocole, protocole.id) }
             return
         }
+        let reperes = lu.reperes.hauts
         let blocs = reperes.sorted { $0.value < $1.value }
         guard let an = blocs.last(where: { $0.value <= g.haut + 1 }) else { return }
         let seuil = g.haut + g.visible / 4

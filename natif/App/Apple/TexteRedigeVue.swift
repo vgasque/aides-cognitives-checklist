@@ -13,6 +13,11 @@ import AidesCompte
 // tableaux (alignement, en-tête vide = pas d'en-tête, colonne d'en-tête en gras, `<br>`, images en vignettes, parts
 // des colonnes) et liens vers un document à sa page (`att:ID#p12`). Le texte n'est jamais coupé.
 
+/// Où est chaque bloc du texte, dans la page : relevé par le rendu, lu par « Reprendre » et par le titre de la barre.
+@MainActor final class ReperesLecture {
+    var hauts: [Int: CGFloat] = [:]
+}
+
 /// Le texte d'un protocole, rendu.
 struct TexteRedigeVue: View {
     let texte: String
@@ -22,7 +27,8 @@ struct TexteRedigeVue: View {
     /// L'élément qui porte les documents : un PDF lu au milieu se retrouve dans « Reprendre » (A1541).
     var element: String? = nil
     /// Le haut de chaque bloc dans la page (`named("lecture")`), par sa ligne de source : la lecture relevée (A1539).
-    var reperes: Binding<[Int: CGFloat]>? = nil
+    /// Une classe que rien n'observe : une page de cent blocs ne se redessine pas cent fois à l'ouverture.
+    var reperes: ReperesLecture? = nil
     @State private var coches: [Int: Bool] = [:]
     @State private var agrandie: Agrandie?
     @State private var ouvert: DocOuvert?
@@ -37,7 +43,7 @@ struct TexteRedigeVue: View {
                 vue(bloc, premier: i == 0, taches: taches)
                     .id("md-\(bloc.ligne)")   // le sommaire et « Reprendre » y mènent
                     .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("lecture")).minY } action: { y in
-                        reperes?.wrappedValue[bloc.ligne] = y
+                        reperes?.hauts[bloc.ligne] = y
                     }
             }
         }
@@ -62,18 +68,18 @@ struct TexteRedigeVue: View {
             titre(n, t, premier: premier)
         case .paragraphe(let l, _):
             Text(Self.attribue(l.joined(separator: "\n")))
-                .lineSpacing(4).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
-                .padding(.bottom, 8)
+                .lineSpacing(5).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                .padding(.bottom, 10)
         case .liste(let l):
-            liste(l, chemin: "\(l.ln ?? 0)", taches: taches).padding(.bottom, 8)
+            liste(l, chemin: "\(l.ln ?? 0)", taches: taches).padding(.bottom, 12)
         case .citation(let k, let l, _):
-            encadre(k, l).padding(.bottom, 10)
+            encadre(k, l).padding(.top, 4).padding(.bottom, 14)
         case .code(let l, _):
             ScrollView(.horizontal) {
                 Text(l.joined(separator: "\n")).font(.mono(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
-                    .textSelection(.enabled).padding(10)
+                    .textSelection(.enabled).padding(Mesure.cardPad)
             }
-            .background(Color.Contrat.amb2, in: .rect(cornerRadius: Mesure.r2))
+            .carte()
             .padding(.bottom, 10)
         case .filet:
             Rectangle().fill(Color.Contrat.line).frame(height: 1).padding(.vertical, 12)
@@ -84,23 +90,13 @@ struct TexteRedigeVue: View {
         }
     }
 
-    @ViewBuilder private func titre(_ n: Int, _ t: String, premier: Bool) -> some View {
-        let a = Self.attribue(t, taille: n == 1 ? Mesure.tStepL : n == 2 ? Mesure.tStep : Mesure.tBody, graisse: .heavy)
-        switch n {
-        case 1:
-            VStack(alignment: .leading, spacing: 0) {
-                if !premier { Rectangle().fill(Color.Contrat.lineStrong).frame(height: 2).padding(.bottom, 16) }
-                Text(a).accessibilityAddTraits(.isHeader)
-            }
-            .padding(.top, premier ? 0 : 32).padding(.bottom, 6)
-        case 2:
-            Text(a).padding(.top, premier ? 0 : 24).padding(.bottom, 6).accessibilityAddTraits(.isHeader)
-        default:
-            Text(MiniMarkdown.brut(MiniMarkdown.enLigne(t)))
-                .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
-                .frame(minHeight: 32, alignment: .leading)
-                .padding(.top, premier ? 0 : 20).padding(.bottom, 6).accessibilityAddTraits(.isHeader)
-        }
+    /// Trois crans (A723, A828) : l'air au-dessus fait la section, plus de filet (le langage d'iOS, A2043).
+    private func titre(_ n: Int, _ t: String, premier: Bool) -> some View {
+        Text(Self.attribue(t, taille: n == 1 ? 24 : n == 2 ? Mesure.tStep : Mesure.tItem, graisse: n == 3 ? .semibold : .bold))
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, premier ? 0 : n == 1 ? 30 : n == 2 ? 24 : 14)
+            .padding(.bottom, n == 3 ? 4 : 8)
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// Le sommaire : les titres `#` et `##`, leur ligne pour y aller.
@@ -128,12 +124,12 @@ struct TexteRedigeVue: View {
     }
 
     private func liste(_ l: MiniMarkdown.Liste, chemin: String, taches: [String: Int]) -> AnyView {
-        AnyView(VStack(alignment: .leading, spacing: 4) {
+        AnyView(VStack(alignment: .leading, spacing: 7) {
             ForEach(Array(l.items.enumerated()), id: \.offset) { i, it in
                 let c = chemin + "/\(i)"
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    marqueur(l, i, it, taches[c])
-                    VStack(alignment: .leading, spacing: 4) {
+                    marqueur(l, i, it, taches[c], chemin)
+                    VStack(alignment: .leading, spacing: 7) {
                         Text(Self.attribue(it.texte, barre: it.tache == true && coche(taches[c], it)))
                             .lineSpacing(3).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                         ForEach(Array(it.medias.enumerated()), id: \.offset) { _, m in media(m, dansListe: true) }
@@ -146,13 +142,14 @@ struct TexteRedigeVue: View {
 
     private func coche(_ n: Int?, _ it: MiniMarkdown.Item) -> Bool { n.flatMap { coches[$0] } ?? (it.tache ?? false) }
 
-    @ViewBuilder private func marqueur(_ l: MiniMarkdown.Liste, _ i: Int, _ it: MiniMarkdown.Item, _ n: Int?) -> some View {
+    @ViewBuilder private func marqueur(_ l: MiniMarkdown.Liste, _ i: Int, _ it: MiniMarkdown.Item, _ n: Int?, _ chemin: String) -> some View {
         if it.tache != nil, let n {
             let on = coche(n, it)
             Button { coches[n] = !on } label: {
-                Image(systemName: on ? "checkmark.square.fill" : "square").font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(on ? Color.Contrat.ok : Color.Contrat.ink3)
-                    .frame(minWidth: 32, minHeight: 24)
+                Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.system(size: 22, weight: .regular))
+                    .foregroundStyle(on ? Color.Contrat.ok : Color.Contrat.ctlLine)
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle().inset(by: -8))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(on ? "Cochée" : "Non cochée")
@@ -161,37 +158,36 @@ struct TexteRedigeVue: View {
             Text("\((l.debut ?? 1) + i).").font(.ui(Mesure.tItem, .bold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink2)
                 .monospacedDigit().frame(minWidth: 22, alignment: .trailing)
         } else {
-            Text("•").font(.ui(Mesure.tItem, .heavy, relativeTo: .body)).foregroundStyle(Color.Contrat.ink2).frame(minWidth: 12)
+            // La puce suit la hauteur du texte ; creuse dans une sous-liste, pour lire le niveau sans compter les retraits.
+            Text(chemin.contains("/") ? "◦" : "•").font(.ui(Mesure.tItem, .bold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink3).frame(minWidth: 14)
         }
     }
 
     // MARK: Encadrés
 
-    @ViewBuilder private func encadre(_ k: String, _ lignes: [String]) -> some View {
-        let (fond, bord, encre, glyphe): (Color, Color, Color, String) = switch k {
-        case "crit": (Color.Contrat.critSoft, Color.Contrat.critLine, Color.Contrat.crit, "exclamationmark.triangle.fill")
-        case "vig": (Color.Contrat.warnSoft, Color.Contrat.warnLine, Color.Contrat.warn, "exclamationmark.triangle")
-        case "info": (Color.Contrat.primarySoft, Color.Contrat.act, Color.Contrat.act, "info.circle")
-        case "ok": (Color.Contrat.okSoft, Color.Contrat.doneLine, Color.Contrat.ok, "checkmark")
-        default: (Color.clear, Color.Contrat.lineStrong, Color.Contrat.ink2, "")
+    /// Une carte teintée, son glyphe et son mot (règle 8) ; une citation sans registre reste en carte blanche.
+    private func encadre(_ k: String, _ lignes: [String]) -> some View {
+        let (fond, encre, glyphe): (Color, Color, String) = switch k {
+        case "crit": (Color.Contrat.critSoft, Color.Contrat.crit, "exclamationmark.triangle.fill")
+        case "vig": (Color.Contrat.warnSoft, Color.Contrat.warn, "exclamationmark.triangle")
+        case "info": (Color.Contrat.primarySoft, Color.Contrat.act, "info.circle")
+        case "ok": (Color.Contrat.okSoft, Color.Contrat.ok, "checkmark")
+        default: (Color.Contrat.work, Color.Contrat.ink2, "")
         }
-        HStack(alignment: .top, spacing: 0) {
-            Rectangle().fill(bord).frame(width: k.isEmpty ? 3 : 4)
-            VStack(alignment: .leading, spacing: 4) {
-                if let lbl = MiniMarkdown.libellesRegistre[k] {
-                    Label(lbl, systemImage: glyphe).font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).foregroundStyle(encre)
-                }
-                let couleur = k.isEmpty ? Color.Contrat.ink2 : Color.Contrat.ink
-                if let b = MiniMarkdown.corpsListe(lignes) { corpsSerre(b, taille: Mesure.tItem, graisse: .medium, couleur: couleur) }
-                else {
-                    Text(Self.attribue(lignes.joined(separator: "\n"), couleur: couleur))
-                        .lineSpacing(3).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
-                }
+        return VStack(alignment: .leading, spacing: 5) {
+            if let lbl = MiniMarkdown.libellesRegistre[k] {
+                Label(lbl, systemImage: glyphe).font(.ui(Mesure.tBody, .bold)).foregroundStyle(encre)
             }
-            .padding(.vertical, 6).padding(.leading, 12).padding(.trailing, k.isEmpty ? 0 : 12)
-            Spacer(minLength: 0)
+            let couleur = k.isEmpty ? Color.Contrat.ink2 : Color.Contrat.ink
+            if let b = MiniMarkdown.corpsListe(lignes) { corpsSerre(b, taille: Mesure.tItem, graisse: .regular, couleur: couleur) }
+            else {
+                Text(Self.attribue(lignes.joined(separator: "\n"), couleur: couleur))
+                    .lineSpacing(4).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+            }
         }
-        .background(fond, in: .rect(cornerRadius: k.isEmpty ? 0 : Mesure.r1))
+        .padding(Mesure.cardPad)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(fond, in: .rect(cornerRadius: Mesure.r3))
         .accessibilityElement(children: .combine)
     }
 
@@ -253,7 +249,7 @@ struct TexteRedigeVue: View {
                 if let v = videos.first(where: { $0.id == m.id }) { LecteurVideo(video: v) } else { Receptacle(mots: "△ Vidéo absente") }
             } else if let im = images.first(where: { $0.id == m.id }) {
                 Button { agrandie = Agrandie(donnees: im.donnees, legende: m.legende.isEmpty ? im.legende : m.legende) } label: {
-                    VueImage(donnees: im.donnees, l: im.l, h: im.h).clipShape(.rect(cornerRadius: Mesure.r2))
+                    VueImage(donnees: im.donnees, l: im.l, h: im.h).clipShape(.rect(cornerRadius: 14))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(m.legende.isEmpty ? "Image" : m.legende).accessibilityHint("Agrandir")
@@ -283,14 +279,15 @@ struct TexteRedigeVue: View {
                     GridRow { ForEach(0..<n, id: \.self) { c in cellule(t.tete[c], t, c, entete: true, largeur: largeur(parts, total, c)) } }
                     Rectangle().fill(Color.Contrat.lineStrong).frame(height: 1).gridCellUnsizedAxes(.horizontal)
                 }
-                ForEach(Array(t.rangees.enumerated()), id: \.offset) { _, r in
+                ForEach(Array(t.rangees.enumerated()), id: \.offset) { i, r in
                     GridRow { ForEach(0..<n, id: \.self) { c in cellule(c < r.count ? r[c] : "", t, c, entete: false, largeur: largeur(parts, total, c)) } }
-                    Rectangle().fill(Color.Contrat.line).frame(height: 1).gridCellUnsizedAxes(.horizontal)
+                    if i < t.rangees.count - 1 { Rectangle().fill(Color.Contrat.line).frame(height: 1).gridCellUnsizedAxes(.horizontal) }
                 }
             }
             .frame(minWidth: 440, alignment: .leading)
         }
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        .carte().clipShape(.rect(cornerRadius: Mesure.r3))
     }
 
     private func largeur(_ parts: [Int]?, _ total: CGFloat, _ c: Int) -> CGFloat? {
@@ -306,19 +303,19 @@ struct TexteRedigeVue: View {
         let al = t.alignements.indices.contains(c) ? t.alignements[c] : ""
         VStack(alignment: al == "c" ? .center : al == "r" ? .trailing : .leading, spacing: 4) {
             ForEach(Array(Self.morceaux(segs).enumerated()), id: \.offset) { _, m in
-                if case .liste(let b) = m { corpsSerre(b, taille: Mesure.tBody, graisse: entete ? .heavy : .medium, couleur: Color.Contrat.ink) }
+                if case .liste(let b) = m { corpsSerre(b, taille: Mesure.tBody, graisse: entete ? .semibold : .regular, couleur: entete ? Color.Contrat.ink2 : Color.Contrat.ink) }
                 else if case .seg(let seg) = m, let x = Self.caseImage.firstMatch(in: seg, range: NSRange(location: 0, length: (seg as NSString).length)),
                    let id = Range(x.range(at: 3), in: seg).map({ String(seg[$0]) }) {
                     let video = Range(x.range(at: 2), in: seg).map { seg[$0] == "vid" } ?? false
                     figure(MiniMarkdown.Media(legende: Range(x.range(at: 1), in: seg).map { String(seg[$0]) } ?? "", id: id, ln: 0, video: video, largeur: 0, alignement: ""))
                         .frame(maxWidth: 200)
                 } else if case .seg(let seg) = m {
-                    Text(Self.attribue(seg, taille: Mesure.tBody, graisse: entete ? .heavy : .medium))
+                    Text(Self.attribue(seg, taille: Mesure.tBody, graisse: entete ? .semibold : .regular, couleur: entete ? Color.Contrat.ink2 : Color.Contrat.ink))
                         .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                 }
             }
         }
-        .padding(.vertical, 8).padding(.horizontal, 10)
+        .padding(.vertical, 10).padding(.horizontal, 14)
         .frame(width: largeur, alignment: al == "c" ? .center : al == "r" ? .trailing : .leading)
         .frame(minWidth: 64, alignment: .leading)
     }
@@ -344,7 +341,7 @@ struct TexteRedigeVue: View {
     // MARK: En ligne
 
     /// L'arbre en ligne du noyau en texte attribué : gras, italique, barré, surligné (achromatique), code, liens.
-    static func attribue(_ s: String, taille: CGFloat = Mesure.tItem, graisse: Font.Weight = .medium,
+    static func attribue(_ s: String, taille: CGFloat = Mesure.tItem, graisse: Font.Weight = .regular,
                          couleur: Color = Color.Contrat.ink, barre: Bool = false,
                          fixe: Bool = false) -> AttributedString {
         var out = AttributedString()
@@ -367,7 +364,7 @@ struct TexteRedigeVue: View {
                     a.foregroundColor = couleur
                     a.backgroundColor = Color.Contrat.amb2
                     out += a
-                case .gras(let c): ajoute(c, g: .heavy, it: it, ba: ba, su: su, lien: lien)
+                case .gras(let c): ajoute(c, g: .bold, it: it, ba: ba, su: su, lien: lien)
                 case .italique(let c): ajoute(c, g: g, it: true, ba: ba, su: su, lien: lien)
                 case .barre(let c): ajoute(c, g: g, it: it, ba: true, su: su, lien: lien)
                 case .surligne(let c): ajoute(c, g: g, it: it, ba: ba, su: true, lien: lien)

@@ -183,6 +183,17 @@ final class CapturesTests: XCTestCase {
         image("anaphylaxie-complication")
         finirSession("anaphylaxie")
 
+        // Un protocole en lecture (A2043) : le haut, puis la page défilée.
+        app.terminate()
+        app.launchArguments += ["-essaiProtocole"]
+        app.launch()
+        toucher("Bibliothèque", exact: true)
+        toucher("Ranger le chariot")
+        image("protocole")
+        defiler()
+        image("protocole-suite")
+        app.launchArguments.removeAll { $0 == "-essaiProtocole" }
+
         // L'éditeur d'aide : créer, écrire deux étapes, régler l'une ; puis les critères de l'anaphylaxie.
         app.terminate()
         app.launch()
