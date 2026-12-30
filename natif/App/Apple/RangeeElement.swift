@@ -65,11 +65,22 @@ struct RangeeElement: View {
 }
 
 /// La catégorie : sa teinte ET son nom.
+/// Le point de couleur d'une catégorie. La nuit, mêlé à l'encre (55 % de la couleur, comme la PWA :
+/// `html[data-theme="dark"] .cat-dot`) : le point d'« Urgences » tombait à un contraste de 1,8 sur le fond sombre.
+struct PointCategorie: View {
+    let couleur: String
+    @Environment(\.colorScheme) private var schema
+    var body: some View {
+        let c = Color(hex: couleur)
+        Circle().fill(schema == .dark ? c.mix(with: Color.Contrat.ink, by: 0.45, in: .perceptual) : c)
+    }
+}
+
 struct PastilleCategorie: View {
     let categorie: Categorie
     var body: some View {
         HStack(spacing: 4) {
-            Circle().fill(Color(hex: categorie.couleur)).frame(width: 8, height: 8).accessibilityHidden(true)
+            PointCategorie(couleur: categorie.couleur).frame(width: 8, height: 8).accessibilityHidden(true)
             Text(categorie.nom).lineLimit(1)
         }
     }

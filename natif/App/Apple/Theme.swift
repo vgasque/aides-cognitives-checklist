@@ -231,6 +231,11 @@ extension View {
     func motsEntiers(_ texte: String, _ police: Font) -> some View { modifier(MotsEntiersVue(texte: texte, police: police)) }
 }
 
+extension EnvironmentValues {
+    /// Les mots d'une liste entière, pour que `motsEntiers` y donne une même taille à toutes les rangées.
+    @Entry var motsEntiersReference: String? = nil
+}
+
 struct MotsEntiersVue: ViewModifier {
     let texte: String
     let police: Font
@@ -241,8 +246,11 @@ struct MotsEntiersVue: ViewModifier {
     @State private var place: CGFloat = 0
     @State private var mot: CGFloat = 0
 
+    /// Une liste qui pose `motsEntiersReference` (tous ses titres) : chaque rangée prend le cran du mot le plus long
+    /// de la LISTE, une même taille pour tous les noms (« Anaphylaxie » plus petite qu'« Arrêt cardiaque », essai iPhone).
+    @Environment(\.motsEntiersReference) private var reference
     private var plusLong: String {
-        let propre = texte.filter { !"*_`=#>".contains($0) }
+        let propre = ((reference.map { $0 + " " } ?? "") + texte).filter { !"*_`=#>".contains($0) }
         let mots: [Substring] = propre.split(whereSeparator: { (c: Character) -> Bool in c.isWhitespace || c == "/" })
         return mots.max(by: { $0.count < $1.count }).map { String($0) } ?? ""
     }

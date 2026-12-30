@@ -1725,10 +1725,16 @@ final class EssaisTests: XCTestCase {
     private func contient(_ mot: String) -> NSPredicate {
         // Le nom d'une aide désigne l'original : une copie laissée par un essai interrompu porte le même, suivi de « (copie) ».
         if mot == Aide.ana || mot == Aide.acr { return NSPredicate(format: "label CONTAINS %@ AND NOT label CONTAINS '(copie)'", mot) }
-        return NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", mot, mot.uppercased())
+        // A621 : l'app colle le « · » au morceau d'avant par une espace insécable ; l'essai l'écrit avec une espace simple.
+        let n = Self.insecable(mot)
+        return NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@ OR label CONTAINS %@ OR label CONTAINS %@", mot, mot.uppercased(), n, n.uppercased())
     }
+    private static func insecable(_ mot: String) -> String { mot.replacingOccurrences(of: " · ", with: "\u{00A0}· ") }
     /// Une touche faite d'une icône et d'un mot se dit parfois « icône, mot ».
-    private func egal(_ mot: String) -> NSPredicate { NSPredicate(format: "label == %@ OR label == %@ OR label ENDSWITH %@", mot, mot.uppercased(), ", " + mot) }
+    private func egal(_ mot: String) -> NSPredicate {
+        let n = Self.insecable(mot)
+        return NSPredicate(format: "label == %@ OR label == %@ OR label ENDSWITH %@ OR label == %@ OR label ENDSWITH %@", mot, mot.uppercased(), ", " + mot, n, ", " + n)
+    }
 
     /// Un iPad couché montre trois colonnes : le parcours, le bloc, la Conduite.
     private var grandEcran: Bool { UIDevice.current.userInterfaceIdiom == .pad }

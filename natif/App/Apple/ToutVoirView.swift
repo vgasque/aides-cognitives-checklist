@@ -723,6 +723,10 @@ struct FilView: View {
     let ici: () -> Void
     let reprendre: () -> Void
     let toutVoir: () -> Void
+    /// La place d'ICI dans le fil, la largeur du fil et celle de sa vue (`caler`).
+    @State private var iciX: CGFloat = 0
+    @State private var contenu: CGFloat = 0
+    @State private var vue: CGFloat = 0
 
     var body: some View {
         HStack(spacing: 8) {
@@ -732,14 +736,22 @@ struct FilView: View {
                         ForEach(Array(fil.unites.enumerated()), id: \.offset) { k, u in
                             if !estReprise(u) {
                                 if k > 0 { Rectangle().fill(Color.Contrat.lineStrong).frame(width: 8, height: 2) }
-                                unite(u).id(k)
+                                if case .ici = u {
+                                    unite(u).id(k)
+                                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("fil")).minX } action: { iciX = $0 }
+                                } else {
+                                    unite(u).id(k)
+                                }
                             }
                         }
                         // La fin du fil, hors du fondu : on cale le fil sur elle (`filIciVoir`, A1222).
                         Color.clear.frame(width: 12, height: 1).id("fin")
                     }
                     .padding(.leading, 12)
+                    .coordinateSpace(.named("fil"))
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contenu = $0 }
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { vue = $0 }
                 // Un fondu aux deux bords (`.fil-r.fd-l`, A1222) : ce qui dépasse se devine au lieu d'être coupé net (une
                 // troisième réponse, la première puce d'une complication).
                 .mask {
@@ -752,8 +764,11 @@ struct FilView: View {
                 // Calé sur sa FIN, plus centré sur ICI : centré, une 3ᵉ réponse d'une décision restait hors de l'écran, un
                 // « o » estompé après la 2ᵉ (essai iPhone, fd3cdfa). Ce qui suit ICI (une suite, un choix) est toujours la
                 // dernière unité ; caler la fin garde ICI et ses suites, le passé glisse sous le fondu de gauche.
-                .onAppear { defiler.scrollTo("fin", anchor: .trailing) }
-                .onChange(of: fil) { _, _ in withAnimation { defiler.scrollTo("fin", anchor: .trailing) } }
+                // ICI passe d'abord (A1222) : si ICI et ce qui le suit ne tiennent pas ensemble, ICI au bord gauche.
+                .onAppear { caler(defiler) }
+                .onChange(of: fil) { _, _ in withAnimation { caler(defiler) } }
+                .onChange(of: vue) { _, _ in caler(defiler) }
+                .onChange(of: contenu) { _, _ in caler(defiler) }
             }
             // « Reprendre » hors du défilement, toujours entier : au bout du fil il était coupé net (« Repre ») contre
             // « 5/12 étapes » (capture iPhone, complication de l'Anaphylaxie).
@@ -776,6 +791,17 @@ struct FilView: View {
         .frame(minHeight: 44)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Parcours")
+    }
+
+    /// `filIciVoir` : la fin du fil si ICI et ses suites tiennent dans la vue (le passé sous le fondu de gauche) ;
+    /// sinon ICI, à 12 pt du bord gauche — ICI ne sort jamais de l'écran.
+    private func caler(_ defiler: ScrollViewProxy) {
+        let k = fil.unites.firstIndex { if case .ici = $0 { return true } else { return false } }
+        if let k, vue > 0, contenu - iciX + 12 > vue {
+            defiler.scrollTo(k, anchor: UnitPoint(x: min(0.5, 12 / vue), y: 0.5))
+        } else {
+            defiler.scrollTo("fin", anchor: .trailing)
+        }
     }
 
     private func estReprise(_ u: Fil.Unite) -> Bool { if case .reprise = u { return true } else { return false } }

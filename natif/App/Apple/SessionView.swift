@@ -454,6 +454,7 @@ struct BandeauExercice: View {
 
 /// LA CARTE DU BLOC EN COURS (`.ov-block.cur`) : bord bleu, « EN COURS · Bloc n », le titre, puis le contenu.
 struct CarteBloc<Contenu: View>: View {
+    @Environment(\.dynamicTypeSize) private var tailleTexte
     let numero: Int?
     let titre: String
     let phase: String
@@ -485,7 +486,11 @@ struct CarteBloc<Contenu: View>: View {
                 }
                 // En largeur régulière (iPad, Mac), l'intitulé monte d'un cran (`tVal`), comme la PWA à ≥ 900 px (P2-3).
                 let grand = classe == .regular
-                let pTitre = decision ? Font.ui(grand ? Mesure.tStepL : Mesure.tStep, .bold, relativeTo: .title3) : Font.ui(grand ? Mesure.tVal : Mesure.tStepL, .heavy, relativeTo: .title2)
+                // Très grand texte : l'intitulé prend le corps des étapes, en plus gras — plafonné, il devenait plus petit
+                // qu'elles (essai iPhone, fd3cdfa).
+                let ax = tailleTexte.isAccessibilitySize
+                let pTitre = ax ? Font.ui(grand ? Mesure.tStepL : Mesure.tStep, .heavy, relativeTo: .title3)
+                    : decision ? Font.ui(grand ? Mesure.tStepL : Mesure.tStep, .bold, relativeTo: .title3) : Font.ui(grand ? Mesure.tVal : Mesure.tStepL, .heavy, relativeTo: .title2)
                 Text(titre)
                     .font(pTitre)
                     .tracking(decision ? 0 : -0.21)
@@ -496,8 +501,9 @@ struct CarteBloc<Contenu: View>: View {
             .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 4)
             // L'intitulé du bloc se repère, il ne se lit pas comme une consigne : en très grand texte il plafonne à
             // xxxLarge (le plus grand cran hors accessibilité), pour que la première étape (souvent critique) se voie dès l'ouverture (essai iPad :
-            // « RCP immédiate » arrivait sous le quai). Les étapes, elles, gardent la taille choisie.
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            // « RCP immédiate » arrivait sous le quai). Les étapes, elles, gardent la taille choisie. En taille
+            // d'accessibilité, plus de plafond : l'intitulé suit alors le corps des étapes (jamais plus petit qu'elles).
+            .dynamicTypeSize(...(tailleTexte.isAccessibilitySize ? DynamicTypeSize.accessibility5 : .xxxLarge))
             contenu
                 .padding(.horizontal, 10)
                 .padding(.bottom, 12)

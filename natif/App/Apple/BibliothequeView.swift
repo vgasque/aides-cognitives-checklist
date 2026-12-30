@@ -502,6 +502,8 @@ struct ListeBibliotheque: View {
                             rangee(r)
                         }
                     }
+                    // Une même taille pour tous les noms de la liste (motsEntiers lit le mot le plus long de la LISTE).
+                    .environment(\.motsEntiersReference, res.map(\.element.titre).joined(separator: " "))
                     .carte()
                 }
                 if !enSelection && gestion {
@@ -655,7 +657,9 @@ struct ListeBibliotheque: View {
                     .font(.system(size: 22)).foregroundStyle(choisi ? Color.Contrat.act : Color.Contrat.ctlLine)
                     .frame(width: 32).accessibilityHidden(true)
             }
-            Circle().fill(bibliotheque.categorie(c.categorie).map { Color(hex: $0.couleur) } ?? .clear)
+            Group {
+                if let cat = bibliotheque.categorie(c.categorie) { PointCategorie(couleur: cat.couleur) } else { Color.clear }
+            }
                 .frame(width: 8, height: 8).accessibilityHidden(true)
             Group {
                 if enSelection {
