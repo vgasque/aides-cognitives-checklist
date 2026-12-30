@@ -631,23 +631,37 @@ struct MasqueBarreLaterale: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> Controleur { Controleur() }
     func updateUIViewController(_ c: Controleur, context: Context) { c.masquer = masquer; c.appliquer() }
 
+    /// UN SEUL MOUVEMENT (relevé filmé, iPad Pro couché) : la barre se repliait APRÈS l'entrée de la page
+    /// (`viewDidAppear`), et toute la page repartait à gauche en s'élargissant, boutons effacés puis rendus — trois
+    /// mouvements, 0,94 s. Elle se replie maintenant dès `viewWillAppear`, dans l'animation même de l'entrée (le
+    /// coordinateur de la transition), et revient de même à la sortie.
     final class Controleur: UIViewController {
         var masquer = false
         private var avant: Bool?
+        override func viewWillAppear(_ animated: Bool) { super.viewWillAppear(animated); appliquer(enTransition: true) }
         override func viewDidAppear(_ animated: Bool) { super.viewDidAppear(animated); appliquer() }
         override func viewWillDisappear(_ animated: Bool) {
             super.viewWillDisappear(animated)
-            if let avant, let t = tabBarController { t.sidebar.isHidden = avant }
+            if let avant, let t = tabBarController { poser(t, cache: avant) }
             avant = nil
         }
-        func appliquer() {
-            guard viewIfLoaded?.window != nil, let t = tabBarController else { return }
+        func appliquer(enTransition: Bool = false) {
+            guard enTransition || viewIfLoaded?.window != nil, let t = tabBarController else { return }
             if masquer {
                 if avant == nil { avant = t.sidebar.isHidden }
-                t.sidebar.isHidden = true
+                if !t.sidebar.isHidden { poser(t, cache: true) }
             } else if let avant {
-                t.sidebar.isHidden = avant
+                poser(t, cache: avant)
                 self.avant = nil
+            }
+        }
+        /// Dans l'animation de la transition en cours s'il y en a une (entrée ou sortie de la page), sinon tout de suite.
+        private func poser(_ t: UITabBarController, cache: Bool) {
+            guard t.sidebar.isHidden != cache else { return }
+            if let c = transitionCoordinator, c.isAnimated {
+                c.animate(alongsideTransition: { _ in t.sidebar.isHidden = cache })
+            } else {
+                t.sidebar.isHidden = cache
             }
         }
     }
