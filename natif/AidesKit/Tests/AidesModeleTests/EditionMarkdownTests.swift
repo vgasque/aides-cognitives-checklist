@@ -124,4 +124,17 @@ import Testing
             #expect(r == att, "\(c["entree"]!)")
         }
     }
+
+    /// Décocher « Ligne d'en-tête » puis « Poser » ne perd aucun texte ; recocher rend la tête (comme `w.hh` de la PWA).
+    @Test func laLigneDEnTeteSeDecocheSansPerte() {
+        var t = EditionMarkdown.Tableau(tete: ["Médicament", "Dose"], alignements: ["", ""], rangees: [["Adrénaline", "1 mg"]])
+        t.basculerTete(false)
+        #expect(!t.avecTete && t.rangees.first == ["Médicament", "Dose"] && t.rangees.count == 2)
+        let md = EditionMarkdown.markdown(t)
+        #expect(md.contains("Médicament") && md.contains("Adrénaline"))
+        let relu = EditionMarkdown.tableau(md, a: 0)!
+        #expect(!relu.avecTete && relu.rangees.contains(["Médicament", "Dose"]))
+        t.basculerTete(true)
+        #expect(t.avecTete && t.tete == ["Médicament", "Dose"] && t.rangees == [["Adrénaline", "1 mg"]])
+    }
 }

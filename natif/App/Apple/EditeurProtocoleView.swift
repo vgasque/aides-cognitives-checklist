@@ -694,7 +694,7 @@ struct FeuilleTableau: View {
                     // la grille entière quand la place le permet (A792).
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 12) {
-                            Toggle("Ligne d’en-tête", isOn: $t.avecTete).fixedSize()
+                            Toggle("Ligne d’en-tête", isOn: Binding(get: { t.avecTete }, set: { t.basculerTete($0) })).fixedSize()
                             Toggle("Colonne d’en-tête", isOn: $t.colonneTete).fixedSize()
                             ajouts
                             Button("Retirer la dernière rangée", role: .destructive) { retirerRangee() }
@@ -706,7 +706,7 @@ struct FeuilleTableau: View {
                             ajouts
                             Spacer(minLength: 0)
                             Menu {
-                                Toggle("Ligne d’en-tête", isOn: $t.avecTete)
+                                Toggle("Ligne d’en-tête", isOn: Binding(get: { t.avecTete }, set: { t.basculerTete($0) }))
                                 Toggle("Colonne d’en-tête", isOn: $t.colonneTete)
                                 Divider()
                                 Button("Retirer la dernière rangée", role: .destructive) { retirerRangee() }.disabled(t.rangees.count <= 1)

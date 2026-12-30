@@ -945,6 +945,7 @@ struct BlocView: View {
                     .contentShape(.capsule)
             }
             .buttonStyle(.appui(0.98))
+            .lineLimit(2)
             .fixedSize(horizontal: false, vertical: true)
             Group {
                 if tailleTexte.isAccessibilitySize {
@@ -954,7 +955,7 @@ struct BlocView: View {
                     }
                 } else {
                     HStack(spacing: 8) {
-                        if !items.isEmpty { relire.frame(maxWidth: 140).layoutPriority(1) }
+                        if !items.isEmpty { relire.frame(width: Self.largeurRelire(tailleTexte)) }
                         pied(reste)
                     }
                 }
@@ -993,6 +994,15 @@ struct BlocView: View {
     /// Le pied du bloc (`.flow-ctrl`) : « n étapes restantes · Voir la suivante ↓ » tant qu'une étape nécessaire reste,
     /// puis « Continuer — X → », ou « Terminer l'algorithme ✓ » au dernier bloc ; « Reprendre » au bout d'une complication.
     @ViewBuilder
+    /// La largeur de « Relire à voix haute », mesurée : une ligne si elle tient en 150 pt, sinon deux lignes entières
+    /// (« Relire à voix » / « haute ») — jamais trois, et le bouton grandit avec son texte (essai iPhone, fd3cdfa).
+    static func largeurRelire(_ taille: DynamicTypeSize) -> CGFloat {
+        let corps = Mesureur.echelle(Mesure.tBody, style: .subheadline, taille: taille)
+        func l(_ t: String) -> CGFloat { Mesureur.largeur(t, police: Police.manrope(.heavy), corps: corps).rounded(.up) + 30 }
+        let une = l("Relire à voix haute")
+        return une <= 150 ? une : max(l("Relire à voix"), l("haute"))
+    }
+
     private func pied(_ reste: Int) -> some View {
         if session.dansUneComplication && bloc.suivant == nil {
             // Fin d'une complication : le retour est toujours actif — on reprend quand l'évènement est maîtrisé,

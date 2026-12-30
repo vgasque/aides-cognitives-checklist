@@ -394,6 +394,21 @@ public enum EditionMarkdown {
             self.de = de; self.a = a; self.tete = tete; self.alignements = alignements; self.rangees = rangees
             self.avecTete = avecTete; self.colonneTete = colonneTete; self.largeurs = largeurs
         }
+        /// Cocher ou décocher « Ligne d'en-tête » (la grille de la PWA, `w.hh`) : la rangée de tête devient une rangée
+        /// ordinaire, en premier, et l'inverse — jamais de texte perdu. Avant, décocher puis « Poser » vidait la tête.
+        public mutating func basculerTete(_ avec: Bool) {
+            guard avec != avecTete else { return }
+            let k = max(1, tete.count)
+            if avec {
+                if rangees.isEmpty { tete = Array(repeating: "", count: k) }
+                else { let r = rangees.removeFirst(); tete = (r + Array(repeating: "", count: max(0, k - r.count))).prefix(k).map { $0 } }
+                if rangees.isEmpty { rangees = [Array(repeating: "", count: k)] }
+            } else {
+                if !tete.allSatisfy({ $0.trimmingCharacters(in: .whitespaces).isEmpty }) { rangees.insert(tete, at: 0) }
+                tete = Array(repeating: "", count: k)
+            }
+            avecTete = avec
+        }
         /// Un tableau neuf, vide : `col` colonnes, `rang` rangées.
         public static func vide(colonnes col: Int, rangees rang: Int) -> Tableau {
             Tableau(tete: Array(repeating: "", count: col), alignements: Array(repeating: "", count: col),

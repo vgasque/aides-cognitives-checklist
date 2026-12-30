@@ -33,7 +33,7 @@ struct ConduiteView: View {
                                 FriseConduite(aide: aide, session: s, maintenant: ctx.date)
                             } else {
                                 if let cy = Conduite.cycle(aide) {
-                                    CarteCycle(aide: aide, session: s, minuteur: cy, maintenant: ctx.date)
+                                    CarteCycle(aide: aide, session: s, minuteur: cy, maintenant: ctx.date, avecReprise: false)
                                 }
                                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
                                     ForEach(aide.compteurs) { c in
@@ -126,8 +126,20 @@ struct ConduiteView: View {
                 .overlay(Capsule().strokeBorder(Color.Contrat.workLine, lineWidth: 1))
             }
             .buttonStyle(.appui(0.96))
-            Text(aide.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline)).foregroundStyle(Color.Contrat.ink)
-                .lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(aide.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline)).foregroundStyle(Color.Contrat.ink)
+                    .lineLimit(2)
+                // `cdSubTxt` : la tête dit la dernière reprise du cycle (« Nouvel arrêt à 10:19:58 »). Sa ligne est
+                // réservée dès que l'aide a une reprise : la noter ne fait plus descendre la carte du cycle ni ses
+                // boutons (essai iPhone, fd3cdfa — la carte grandissait de 21 pt).
+                if let cy = Conduite.cycle(aide), cy.reprise != nil {
+                    let r = s.derniereReprise(cy.id)
+                    Text(r.map { "\(Conduite.mots(cy.reprise).premier) à \(Quai.heure($0))" } ?? " ")
+                        .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2).lineLimit(1)
+                        .accessibilityHidden(r == nil)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 0) {
                 Text("Durée").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
                     .foregroundStyle(Color.Contrat.ink2)
@@ -151,6 +163,8 @@ struct CarteCycle: View {
     let session: Session
     let minuteur: Minuteur
     let maintenant: Date
+    /// Faux dans la Conduite plein écran : la reprise y est dite dans la tête.
+    var avecReprise = true
 
     @ViewBuilder private func tete(_ etat: EtatMinuteur, arrete: Bool, mot: String) -> some View {
         Text("Cycle \(etat.cycles + 1)").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
@@ -163,9 +177,13 @@ struct CarteCycle: View {
         }
     }
 
+    /// La dernière reprise, sur sa ligne, réservée dès que le minuteur a une reprise (Conduite compacte : sans tête).
     @ViewBuilder private var reprise: some View {
-        if let r = session.derniereReprise(minuteur.id) {
-            Text("· \(Conduite.mots(minuteur.reprise).premier) à \(Quai.heure(r))").font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
+        if minuteur.reprise != nil {
+            let r = session.derniereReprise(minuteur.id)
+            Text(r.map { "\(Conduite.mots(minuteur.reprise).premier) à \(Quai.heure($0))" } ?? " ")
+                .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
+                .accessibilityHidden(r == nil)
         }
     }
 
@@ -175,21 +193,11 @@ struct CarteCycle: View {
         let mot = Conduite.motEcheance(minuteur)
         let reste = session.restant(minuteur.id, aide: aide, t: maintenant) ?? Double(minuteur.secondes)
         VStack(alignment: .leading, spacing: 10) {
-            // La ligne du cycle sur une ligne si elle tient, sinon « · Nouvel arrêt à … » passe dessous : elle ne rétrécit
-            // plus pour le loger (essai iPhone).
-            // `ViewThatFits` seulement quand il y a une reprise à loger (profil de « Démarrer » : il coûte au premier écran).
-            Group {
-                if session.derniereReprise(minuteur.id) == nil {
-                    HStack(spacing: 6) { tete(etat, arrete: arrete, mot: mot) }
-                } else {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 6) { tete(etat, arrete: arrete, mot: mot); reprise }
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack(spacing: 6) { tete(etat, arrete: arrete, mot: mot) }
-                            HStack(spacing: 6) { reprise }
-                        }
-                    }
-                }
+            // La ligne du cycle, seule sur sa ligne ; la dernière reprise dessous, à place réservée, sans « · » en tête —
+            // ou dans la tête de la Conduite plein écran (`cdSubTxt`), où `avecReprise` est faux (essai iPhone, fd3cdfa).
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) { tete(etat, arrete: arrete, mot: mot) }
+                if avecReprise { reprise }
             }
             .lineLimit(1)
             // Relevé de fluidité : « RACS » et « Nouvel arrêt » changeaient la carte d'environ 62 pt d'un coup, et les

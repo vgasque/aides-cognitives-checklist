@@ -65,7 +65,7 @@ struct AideView: View {
         return Button { lancer(exercice: false, guide: false) } label: {
             HStack(spacing: 8) {
                 if ouverture { ProgressView().tint(Color.Contrat.onPrimary).accessibilityHidden(true) }
-                Text(ouverture ? "Ouverture…" : mot)
+                Text(ouverture ? "Ouverture…" : mot).contentTransition(.identity)
             }
                 .font(.ui(Mesure.tStep, .heavy, relativeTo: .title3))
                 .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 12)
@@ -73,6 +73,8 @@ struct AideView: View {
                 .frame(maxWidth: .infinity, minHeight: 56)
                 .background(Color.Contrat.act.opacity(ouverture ? 0.8 : 1), in: .rect(cornerRadius: Mesure.r3))
                 .scaleEffect(ouverture ? 0.97 : 1)
+                // Le signe se pose d'un coup : un fondu le laissait figé à « Démarrer » 0,40 s (essai iPhone).
+                .transaction { $0.animation = nil }
         }
         .buttonStyle(.plain)
         .disabled(ouverture)
@@ -339,10 +341,13 @@ struct AideView: View {
     /// « Démarrer », « Exercice », « Exercice guidé » : la session part, l'écran de crise s'ouvre.
     private func lancer(exercice: Bool, guide g: Bool) {
         guard !ouverture else { return }
-        // D'abord le signe, peint ; ensuite la session et son écran (une image plus tard, 16 ms).
-        ouverture = true
+        // D'abord le signe, peint sans animation ; ensuite la session et son écran.
+        var sans = Transaction(); sans.disablesAnimations = true
+        withTransaction(sans) { ouverture = true }
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(16))
+            // Au moins une image rendue avec « Ouverture… » avant de construire l'écran de session (16 ms ne suffisaient pas).
+            try? await Task.sleep(for: .milliseconds(50))
+            await Task.yield()
             if bibliotheque.session(pour: aide) == nil { _ = bibliotheque.demarrer(aide, exercice: exercice) }
             guide = g
             enSession = true
