@@ -22543,22 +22543,35 @@ await sec('Données · v6.70.2 liens à l’import, PDF d’un versement, images
       const y=document.querySelector('#confirmModal.on #confirmYes');if(y)y.click();}   // « Fusionner »
     await lu;const f=fiches.find(x=>x.title==='Aide envoyée'),p=protocols.find(x=>x.title==='Transfusion massive'),nom=id=>(relTarget(id)||{}).title||'—';
     const liens={neuf:f.id!==F.id,aide:f.links.map(nom),absent:f.links[2],proto:p.links.map(nom),cx:nom(f.excursions[0].target),bloc:f.excursions[1].target===bloc,src:f.srcP.id===p.id};
-    // A1558 : verser dans un protocole un protocole qui porte un PDF.
+    // A1562 (amende A1558) : verser dans un protocole un protocole qui porte des PDF — l'un dans le fichier, l'autre absent.
     T.length=0;const C=migrateProtocol(Object.assign(blankProtocol(),{title:'Cible',body:'# C'}));await persistProtocol(C);protocols.push(C);
-    const S=migrateProtocol(Object.assign(blankProtocol(),{title:'Source',body:'Voir [la notice](att:adoc1#p2).',docs:[{id:'adoc1',name:'N.pdf',size:14}]}));
-    await _importLots([{imp:{version:3,origin:'x',categories:[],fiches:[],protocols:[S]},nom:'f',sameSpace:false,zipAtts:new Map([['adoc1',new TextEncoder().encode('%PDF-1.4\n%%EOF')]])}],'f',null,
-      {sel:new Set(['p:0']),dest:{'p:0':{lib:null,cat:IMP_KEEP,into:C.id}}});
-    const c=protocols.find(x=>x.id===C.id),verse={corps:c.body,dit:T.join(' ')};
+    const pdf=t=>new TextEncoder().encode('%PDF-1.4\n%'+t+'\n%%EOF'),doc=(id,name)=>({id,name,size:14});
+    const verser=async(src,into,lot)=>{T.length=0;const S=migrateProtocol(Object.assign(blankProtocol(),src));
+      await _importLots([Object.assign({imp:{version:3,origin:'x',categories:[],fiches:[],protocols:[S]},nom:'f',sameSpace:false,remap:new Map()},lot)],'f',null,{sel:new Set(['p:0']),dest:{'p:0':{lib:null,cat:IMP_KEEP,into}}});
+      const c=protocols.find(x=>x.id===into);const bufs=[];for(const a of c.docs){const z=await attBuf(await IDB.getAtt(a.id));bufs.push(z?new TextDecoder().decode(z).split('\n')[1]:null);}
+      return {corps:c.body,docs:c.docs.map(a=>a.id),noms:c.docs.map(a=>a.name),bufs,dit:T.join(' ')};};
+    const zip=new Map([['adoc1',pdf('un')]]);
+    const verse=await verser({title:'Source',body:'Voir [la notice](att:adoc1#p2) et [l’annexe](att:adoc2).',docs:[doc('adoc1','N.pdf'),doc('adoc2','A.pdf')]},C.id,{zipAtts:zip});
+    // Même espace : l'id est gardé ; versé deux fois, un seul exemplaire.
+    const E=migrateProtocol(Object.assign(blankProtocol(),{title:'Même espace',body:''}));await persistProtocol(E);protocols.push(E);
+    const src={title:'S2',body:'[n](att:amemea)',docs:[doc('amemea','M.pdf')]},lotM={sameSpace:true,zipAtts:new Map([['amemea',pdf('meme')]])};
+    await verser(src,E.id,lotM);const meme=await verser(src,E.id,lotM);
+    // Plafond : 9 documents déjà là, 2 versés.
+    const G=migrateProtocol(Object.assign(blankProtocol(),{title:'Pleine',body:'',docs:Array.from({length:9},(_,k)=>doc('aplein'+k,k+'.pdf'))}));await persistProtocol(G);protocols.push(G);
+    const plein=await verser({title:'S3',body:'[a](att:ax1) [b](att:ax2)',docs:[doc('ax1','a.pdf'),doc('ax2','b.pdf')]},G.id,{zipAtts:new Map([['ax1',pdf('a')],['ax2',pdf('b')]])});
     // A1559 : exporter pendant qu'une image attend encore son fichier.
     T.length=0;const Q=migrateProtocol(Object.assign(blankProtocol(),{title:'Q',body:'![](img:i1)',images:[{id:'i1',data:px,w:1,h:1}],imgAttente:[{id:'i2',w:9,h:9,mime:'image/png',size:3000,fp:'a.b'}]}));
     const d0=dlBlob;dlBlob=async()=>'ok';const ex=exportData([],'q',null,[Q]);
     for(let i=0;i<40&&!document.querySelector('#confirmModal.on');i++)await __acCalme(50);
     document.querySelector('#confirmYes').click();await ex;dlBlob=d0;
-    return {liens,verse,exp:T.join(' ')};});
+    return {liens,verse,meme,plein,exp:T.join(' ')};});
   t('A1557 · importés ensemble d’un autre espace, les éléments gardent leurs liens : « Voir aussi », complication, protocole source',
     r.liens.neuf&&r.liens.aide.join()==='Choc hémorragique,Transfusion massive,—'&&r.liens.proto.join()==='Aide envoyée'&&r.liens.cx==='Choc hémorragique'&&r.liens.src,JSON.stringify(r.liens));
   t('A1557 · un lien vers un élément non importé et la cible d’un bloc de l’aide ne bougent pas',r.liens.absent==='fabsente1'&&r.liens.bloc,JSON.stringify(r.liens));
-  t('A1558 · verser un protocole qui porte un PDF le dit, et son lien devient du texte',/1 document PDF non repris/.test(r.verse.dit)&&/Voir la notice\./.test(r.verse.corps)&&!/att:/.test(r.verse.corps),JSON.stringify(r.verse));
+  t('A1562 · verser un protocole joint son PDF au protocole complété, et le lien du texte y mène, page comprise',r.verse.noms.join()==='N.pdf'&&r.verse.bufs[0]==='%un'&&r.verse.docs[0]!=='adoc1'&&r.verse.corps.includes('[la notice](att:'+r.verse.docs[0]+'#p2)'),JSON.stringify(r.verse));
+  t('A1562 · un PDF absent du fichier est dit, et son lien devient du texte',/1 document PDF non importé/.test(r.verse.dit)&&/ et l’annexe\./.test(r.verse.corps),JSON.stringify(r.verse));
+  t('A1562 · même espace, versé deux fois : un seul exemplaire',r.meme.docs.join()==='amemea'&&r.meme.bufs[0]==='%meme',JSON.stringify(r.meme));
+  t('A1562 · au-delà de 10 documents : le surplus est dit, son lien devient du texte',r.plein.docs.length===10&&/1 document PDF non repris : 10 documents au plus/.test(r.plein.dit)&&/\(att:a[^)]+\) b$/.test(r.plein.corps),JSON.stringify(r.plein));
   t('A1559 · un export fait avant qu’une image soit reçue le dit',/1 image pas encore reçue/.test(r.exp),JSON.stringify(r.exp));
   await page.close();
 });

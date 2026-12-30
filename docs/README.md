@@ -1104,6 +1104,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1559 | `lot-v6-70-2.md` | Un export fait avant qu'une image soit reçue le dit (complète A751, A766) |
 | A1560 | `lot-v6-70-2.md` | Un élément déplacé ou copié avant d'avoir reçu ses images les reçoit quand même (complète A766) |
 | A1561 | `lot-v6-70-2.md` | Le menu « À qui va » d'une annotation ne se ferme plus tout seul quand la page se redessine (étend A1507) |
+| A1562 | `lot-v6-71.md` | Un protocole versé dans un autre apporte ses PDF, liens compris ; au-delà de 10 ou sans son fichier, c'est dit (amende A1558, A611) |
 | A1231 | `lot-v6-30-1.md` | Le fondu d'entrée du minuteur armé dans la capsule tient à une réécriture de la capsule : `_capFresh` tombe à `animationstart` (mouvement réduit : à la pose) ; le témoin joue la course à chaque passe |
 | A1230 | `lot-v6-29-2.md` | « RACS — pouls repris », réponse de l'analyse du rythme de l'ACR d'exemple, et `haltTo` vers ce bloc ; Page : « Sur RACS · Cycle RCP » au lieu d'« Autre entrée » ; `.options` à trois réponses en une colonne ; `.pf-brief` à trois réponses espacé ; `.gd-tip.serre` |
 | A1229 | `lot-v6-30.md` | « Éléments suivis » : la liste de la veille devient une page de « Veille et IA », rangée par état (À régler en tête, Pas de veille repliée), avec une recherche et « Sélectionner » qui passe plusieurs éléments en Automatique ou en Pas de veille (amende A945) |

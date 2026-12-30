@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-lGhF9xzZRBCWXlo4SCgICTfyv9GFPgdrsRghIRbPYZM='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-oYpv6fZ+b0kNMa8666XjiUybN3KavicckFV0UO53fdc='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -13796,7 +13796,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.70.2';
+const APP_VERSION='6.71.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -46965,6 +46965,22 @@ async function importAtts(d,zipAtts,sameSpace,remap){
         a.size=buf.byteLength;have=buf;}catch(err){}}
     if(have||sameSpace)kept.push(a);}
   d.docs=kept;}
+/* A1562 (amende A1558) — LES PDF D'UN PROTOCOLE VERSÉ `d` REJOIGNENT LA CIBLE `n`, un par un par `importAtts` (mêmes contrôles,
+   mêmes ids neufs hors du même espace), jusqu'à MAX_ATT_PER_ENTITY ; `attClaim` range ensuite chacun dans l'espace de la
+   cible. Déjà joint : pas de second exemplaire. Sans son fichier ICI : non repris, même venu du même espace — la cible
+   peut vivre dans une bibliothèque où ce fichier n'arrivera jamais. Les liens du texte versé suivent, ou deviennent leur
+   texte (`attDelie`). Rend ce qui n'a pas suivi : `abs` (absent, illisible), `hors` (au-delà du plafond). */
+async function docsVerser(n,d,L){const chg=[],sans=[];let abs=0,hors=0;n.docs=(n.docs||[]).slice();
+  const joint=id=>n.docs.some(x=>x.id===id);
+  for(const a of (d.docs||[])){if(!a||!a.id)continue;
+    const vu=L.sameSpace?a:L.remap&&L.remap.get(a.id);
+    if(vu&&joint(vu.id)){if(vu.id!==a.id)chg.push([a.id,vu.id]);continue;}
+    if(n.docs.length>=MAX_ATT_PER_ENTITY){hors++;sans.push(a.id);continue;}
+    const x={docs:[Object.assign({},a)]};await importAtts(x,L.zipAtts,L.sameSpace,L.remap);
+    const b=x.docs[0];let buf=null;if(b){try{buf=await attBuf(await IDB.getAtt(b.id));}catch(e){}}
+    if(!buf){abs++;sans.push(a.id);continue;}
+    n.docs.push(b);if(b.id!==a.id)chg.push([a.id,b.id]);}
+  d.body=attRelink(attDelie(d.body,sans),chg);return {abs,hors};}
 /* ═══ A562 — IMPORTER UNE PAGE NOTION (export « Markdown & CSV ») ═════════════════════════════════════════════
    Notion exporte une page en `Titre <hash>.md` + un dossier `Titre/` d'images, liées en chemins RELATIFS encodés
    (`![Untitled](Titre%20de%20page/Untitled%201.png)`), le tout dans un .zip. L'import le lit tel quel : chaque .md
@@ -48131,15 +48147,15 @@ async function _importLots(lots,lbl,multi,pre){   // A1278 : `pre` — la revue 
     // PROTOCOLES du fichier (champ facultatif `protocols`, absent des anciens exports) : mêmes
     // règles que les fiches (assainissement migrateProtocol, ids conservés si même espace,
     // documents PDF restaurés/filtrés par importAtts).
-    let addedP=0,dernierP=null,imgsHors=0,txtCoupes=0,docsVerse=0;const versees=[];   // A754 : ce qu'un versement n'a pas pu garder se DIT
+    let addedP=0,dernierP=null,imgsHors=0,txtCoupes=0,docsHors=0;const versees=[];   // A754 : ce qu'un versement n'a pas pu garder se DIT
     if(hasProtos){const existingP=new Set(protocols.map(x=>x.id));
       for(let i=0;i<imp.protocols.length;i++){avance();const d=migrateProtocol(imp.protocols[i]),L=P.lot[i];d.deletedAt=null;   // A669
         // A611 : versée dans une référence existante — son contenu (et ses images) s'y ajoute ; rien d'autre ne change.
         {const tg=P.dst[i].into&&protocols.find(x=>x.id===P.dst[i].into);
-          if(tg&&canEditFiche(tg)){const n=migrateProtocol(JSON.parse(JSON.stringify(tg))),b0=String(n.body||'').replace(/\s+$/,''),b1=String(d.body||'').trim();
+          if(tg&&canEditFiche(tg)){const n=migrateProtocol(JSON.parse(JSON.stringify(tg))),b0=String(n.body||'').replace(/\s+$/,'');
+            {const D=await docsVerser(n,d,L);docsEc+=D.abs;docsHors+=D.hors;}   // A1562 : ses PDF suivent, comme ses images
+            const b1=String(d.body||'').trim();
             n.body=b0?(b1?b0+'\n\n'+b1:b0):b1;if(n.body.length>MD_MAX_CHARS)txtCoupes++;
-            // A1558 : les PDF ne suivent pas un versement (lot v5.116.1) — comptés et dits ; leurs liens deviennent du texte.
-            {const sans=(d.docs||[]).filter(a=>a&&a.id&&!(n.docs||[]).some(x=>x.id===a.id));docsVerse+=sans.length;n.body=attDelie(n.body,sans.map(a=>a.id));}
             const ims=(n.images||[]).slice();(d.images||[]).forEach(im=>{if(!im||!im.id||ims.some(x=>x.id===im.id))return;if(ims.length<MAX_IMG_PER_ENTITY)ims.push(im);else imgsHors++;});n.images=ims;
             await imgz(n,P.dst[i]);   // A759 : le poids de ce qui sera écrit (la cible et ce qu'on y verse)
             await vids(d,L);const vs=(n.videos||[]).slice();(d.videos||[]).forEach(v=>{if(!v||vs.some(x=>x.id===v.id))return;if(vs.length<MAX_VID_PER_ENTITY)vs.push(v);else vidsEc++;});n.videos=vs;   // A757
@@ -48169,7 +48185,7 @@ async function _importLots(lots,lbl,multi,pre){   // A1278 : `pre` — la revue 
     state.cat='';
     const manques=(ratees?' '+nb(ratees,'élément')+' non enregistré'+(ratees>1?'s':'')+' (stockage).':'')
       +(docsEc?' '+nb(docsEc,'document')+' PDF non importé'+(docsEc>1?'s':'')+' (absent'+(docsEc>1?'s':'')+' du fichier ou illisible'+(docsEc>1?'s':'')+').':'')   // A660
-      +(docsVerse?' △ '+nb(docsVerse,'document')+' PDF non repris : compléter un protocole n’ajoute que son contenu. Joignez-le'+(docsVerse>1?'s':'')+' depuis l’éditeur.':'')   // A1558
+      +(docsHors?' △ '+nb(docsHors,'document')+' PDF non repris : '+MAX_ATT_PER_ENTITY+' documents au plus par protocole.':'')   // A1562
       +(txtCoupes?' △ Texte coupé à '+mdNb(MD_MAX_CHARS)+' caractères dans '+nb(txtCoupes,'protocole')+' complété'+(txtCoupes>1?'s':'')+'.':'')
       +(imgsHors?' △ '+nb(imgsHors,'image')+' non reprise'+(imgsHors>1?'s':'')+' : '+MAX_IMG_PER_ENTITY+' images maximum par protocole.':'')   // A754
       +(imgComp?' '+nb(imgComp,'image')+' compressée'+(imgComp>1?'s':'')+' (au-delà du plafond : '+imgMaxMo(true)+'\u00a0Mo par aide, '+imgMaxMo(false)+' par protocole).':'')   // A759
