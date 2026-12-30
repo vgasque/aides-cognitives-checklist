@@ -153,7 +153,7 @@ enum SessionsVives {
         if let y = reste(x) {
             let e = Conduite.motEcheance(y.m)
             return Ligne(aide: x.aide, part: y.m.secondes > 0 ? y.r / Double(y.m.secondes) : nil,
-                         sous: (e.isEmpty ? Meneur.nom(y.m) : e) + " dans " + mmss(y.r.rounded(.up)) + autres, alarme: nil)
+                         sous: (e.isEmpty ? Meneur.nom(y.m) : e) + (e.isEmpty && y.m.nommeParSaDuree ? "\u{00A0}· " : " dans ") + mmss(y.r.rounded(.up)) + autres, alarme: nil)
         }
         return Ligne(aide: x.aide, part: nil, sous: (x.session.exercice ? "Exercice" : "Session en cours") + "\u{00A0}· "
                      + mmss(t.timeIntervalSince(x.session.debut)) + autres, alarme: nil)

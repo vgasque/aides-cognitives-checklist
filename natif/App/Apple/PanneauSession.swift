@@ -13,6 +13,8 @@ struct PanneauSession: View {
     let session: Session
     /// La hauteur de la fenêtre : déplié, le panneau s'arrête à 90 %.
     let hauteur: CGFloat
+    /// Très grand texte : le panneau replié rend quelques points au bloc.
+    var serre = false
     @Binding var deplie: Bool
     let toutVoir: () -> Void
     /// La hauteur du panneau replié, à chaque mesure.
@@ -31,7 +33,7 @@ struct PanneauSession: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(spacing: 0) {
-                Capsule().fill(Color.Contrat.lineStrong).frame(width: 38, height: 5).padding(.vertical, 8)
+                Capsule().fill(Color.Contrat.lineStrong).frame(width: 38, height: 5).padding(.vertical, serre && !ouvert ? 4 : 8)
                     .accessibilityHidden(true)
                 TimelineView(.periodic(from: session.debut, by: 0.5)) { ctx in
                     TeteConduite(aide: aide, session: session, t: ctx.date, ouverte: deplie, basculer: basculer)
@@ -48,13 +50,13 @@ struct PanneauSession: View {
                 BandeControles(aide: aide, session: session, t: ctx.date, ouverte: deplie)
             }
             .padding(.horizontal, 14)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hTete = 170 + $0 }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hTete = 180 + $0 }
             if ouvert {
                 ScrollView {
                     TimelineView(.periodic(from: session.debut, by: 0.5)) { ctx in
                         ConduiteGestes(aide: aide, session: session, t: ctx.date)
                     }
-                    .padding(.horizontal, 14).padding(.top, 6).padding(.bottom, 12)
+                    .padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 12)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hContenu = $0 }
                 }
                 .scrollBounceBehavior(.basedOnSize)
@@ -62,10 +64,16 @@ struct PanneauSession: View {
                 .clipped()
                 // Son propre groupe. Jamais de `contentShape(.accessibility)` ici : il rend « Démarrer » et « RACS » non touchables (essai).
                 .accessibilityElement(children: .contain)
+                // Ce qui défile s'efface avant les boutons du minuteur : « Journal » passait collé sous « RACS ».
+                .overlay(alignment: .top) {
+                    LinearGradient(colors: [Color.Contrat.amb, Color.Contrat.amb.opacity(0)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: min(12, hSuite)).allowsHitTesting(false).accessibilityHidden(true)
+                }
+                .padding(.top, min(10, hSuite))
                 .transition(.opacity)
             }
             TouchesSession(aide: aide, session: session, toutVoir: toutVoir)
-                .padding(.horizontal, 14).padding(.top, 8).padding(.bottom, 14)
+                .padding(.horizontal, 14).padding(.top, serre && !ouvert ? 4 : 8).padding(.bottom, serre && !ouvert ? 10 : 14)
                 .accessibilityElement(children: .contain)
                 .zIndex(1)
         }
@@ -249,7 +257,7 @@ struct LigneMeneur: View {
         let tete = boucle ? "Cycle \(e.cycles + 1)" : nom
         if e.enMarche {
             if m.nature != .cycle { return fort(nom) }
-            if !boucle { return Text("\(fort(nom)) dans") }
+            if !boucle { return m.nommeParSaDuree ? fort(nom) : Text("\(fort(nom)) dans") }
             return Text("\(fort(tete))\u{00A0}· \(ech.isEmpty ? "fin dans" : ech + " dans")")
         }
         if e.premierLancement != nil { return Text("\(fort(tete))\u{00A0}· en pause") }

@@ -12,6 +12,7 @@ import UIKit
 struct SessionView: View {
     @State private var hauteurFin: CGFloat = 360
     @Environment(\.dynamicTypeSize) private var tailleTexte
+    private var serre: Bool { tailleTexte.isAccessibilitySize && !troisColonnes }
     private var plafondTete: DynamicTypeSize { tailleTexte.isAccessibilitySize ? .large : .xLarge }
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.dismiss) private var fermer
@@ -199,7 +200,7 @@ struct SessionView: View {
                     .transition(.opacity)
                     .accessibilityHidden(true)
             }
-            PanneauSession(aide: aide, session: s, hauteur: fenetre.height, deplie: $deplie, toutVoir: { toutVoir = true }, replie: { h in
+            PanneauSession(aide: aide, session: s, hauteur: fenetre.height, serre: serre, deplie: $deplie, toutVoir: { toutVoir = true }, replie: { h in
                 let n = h + 8
                 SessionView.derniereReserve = n
                 if abs(n - reserve) > 0.5 { reserve = n }
@@ -220,7 +221,7 @@ struct SessionView: View {
                         Color.clear.frame(height: 0).id("haut")
                         if let bloc = s.blocCourant(aide) {
                             let retour = s.retours.count < retoursVus
-                            VStack(alignment: .leading, spacing: 12) {
+                            VStack(alignment: .leading, spacing: serre ? 6 : 12) {
                                 TitreBloc(aide: aide, session: s, bloc: bloc)
                                 BlocView(aide: aide, session: s, bloc: bloc, montrer: { i in
                                     withAnimation { defiler.scrollTo(i, anchor: .center) }
@@ -241,7 +242,7 @@ struct SessionView: View {
                 // Une étape, une dose ne deviennent JAMAIS plus petites : elles passent à la ligne.
                 .minimumScaleFactor(1)
                 .padding(.horizontal, 16)
-                .padding(.top, troisColonnes ? 14 : 8)
+                .padding(.top, troisColonnes ? 14 : serre ? 2 : 8)
                 .padding(.bottom, 20)
                 .frame(maxWidth: 760)
                 .frame(maxWidth: .infinity)
@@ -870,12 +871,15 @@ struct EtapeRangee: View {
     var liens: [Lien] = []
     let basculer: () -> Void
     @Environment(\.horizontalSizeClass) private var classe
+    @Environment(\.dynamicTypeSize) private var tailleTexte
+    /// Très grand texte sur téléphone : les marges cèdent, jamais la consigne — deux étapes se voient pendant un cycle.
+    private var serre: Bool { classe != .regular && tailleTexte.isAccessibilitySize }
 
     var body: some View {
         let grand = classe == .regular   // iPad, Mac : la consigne à 22, la case à 40
         let attente = !cochee && (etiquette?.enAttente ?? false)
         Button { Retour.jouer(.selection); basculer() } label: {
-            HStack(alignment: .top, spacing: 14) {
+            HStack(alignment: .top, spacing: serre ? 10 : 14) {
                 CaseRonde(cochee: cochee, niveau: item.niveau, attente: attente, taille: grand ? 40 : 36)
                 VStack(alignment: .leading, spacing: 3) {
                     marques(attente)
@@ -905,7 +909,7 @@ struct EtapeRangee: View {
                 .frame(minHeight: grand ? 40 : 36, alignment: .center)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 16).padding(.vertical, 12)
+            .padding(.horizontal, serre ? 12 : 16).padding(.vertical, serre ? 8 : 12)
             .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
             .contentShape(.rect)
         }

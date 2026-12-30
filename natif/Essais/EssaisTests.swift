@@ -54,6 +54,7 @@ final class EssaisTests: XCTestCase {
     func testLesRaccourcisNeFermentPasLEditeur() throws {
         try lancer()
         try creer("Aide cognitive")
+        try constater("l'éditeur s'ouvre") { self.present("donnez-lui un titre") }   // le clavier monte sur le titre
         try toucher("Prise en charge")
         try ecrire("Étape", "Raccourci tenu")
         app.typeKey("j", modifierFlags: .command)   // pas de chiffre : en AZERTY, ⌘2 partirait en ⌘⇧2
@@ -520,9 +521,9 @@ final class EssaisTests: XCTestCase {
         try ouvrirConduite()
         try toucher("Minuteur", exact: true)
         try toucher("02:00", exact: true)
-        let tuile = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", "2[ \\u00A0]min( dans)?, 0[0-9:]+")).firstMatch
+        let tuile = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", "Minuteur de 2[ \\u00A0]min, 0[0-9:]+")).firstMatch
         try constater("le minuteur de 2 minutes tourne") { tuile.exists && !tuile.label.hasSuffix("02:00") }
-        try amener("2 min dans").press(forDuration: 1.2)
+        try amener("Minuteur de 2 min").press(forDuration: 1.2)
         try entree("Nommer…")
         try nommer("Garrot", puis: "Enregistrer")
         try constater("le minuteur porte son nom") { self.present("Garrot dans") }
@@ -2475,7 +2476,8 @@ final class EssaisTests: XCTestCase {
 
     private func ecrire(_ attente: String, _ texte: String) throws {
         let fin = Date.now.addingTimeInterval(6)
-        while champs(attente).isEmpty, Date.now < fin { Thread.sleep(forTimeInterval: 0.3) }
+        // Touchable, pas seulement dans l'arbre : la page peut encore glisser en place.
+        while !champs(attente).contains(where: \.isHittable), Date.now < fin { Thread.sleep(forTimeInterval: 0.3) }
         guard let c = champs(attente).last(where: \.isHittable) else { throw echec("champ introuvable : « \(attente) »") }
         c.tap()
         c.typeText(texte)

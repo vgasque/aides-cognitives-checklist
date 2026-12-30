@@ -14,6 +14,7 @@ struct AdHocTests {
         let id = try #require(nouveau)
         let a = acr.avec(s)
         #expect(a.minuteurs.last?.libelle == "3 min")
+        #expect(a.minuteurs.last?.court == "Minuteur de 3\u{00A0}min" && a.minuteurs.last?.nommeParSaDuree == true)
         #expect(s.minuteurs[id]?.enMarche == true)
         #expect(s.avancer(aide: a, t: t0.addingTimeInterval(181)).contains(id))
         #expect(s.estEchu(id, aide: a))
@@ -31,6 +32,7 @@ struct AdHocTests {
         let id = try #require(nouveau)
         s.nommerAdHoc(id, "  Garrot  ", t: t0)
         #expect(acr.avec(s).minuteurs.last?.libelle == "Garrot")
+        #expect(acr.avec(s).minuteurs.last?.court == nil && acr.avec(s).minuteurs.last?.nommeParSaDuree == false)
         s.nommerAdHoc(id, "  ", t: t0)
         #expect(acr.avec(s).minuteurs.last?.libelle == "Garrot")
     }

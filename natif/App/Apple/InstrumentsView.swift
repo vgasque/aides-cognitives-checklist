@@ -28,7 +28,7 @@ struct TuileMinuteur: View {
             // `TimelineView`, n'est plus refaite deux fois par seconde — elle se fermait aussitôt ouverte (essai sur iPad).
             // Le nom entier d'abord, sur toute la largeur de la tuile : à côté du bouton il se coupait (« Adrén. dose da… », iPad).
             VStack(alignment: .leading, spacing: 2) {
-                Text((echu ? "△ " : "") + (etat.cycles > 0 ? "\(etat.cycles + 1)\u{00A0}· " : "") + nom + (etat.enMarche && minuteur.nature == .cycle ? " dans" : ""))
+                Text((echu ? "△ " : "") + (etat.cycles > 0 ? "\(etat.cycles + 1)\u{00A0}· " : "") + nom + (etat.enMarche && minuteur.nature == .cycle && !minuteur.nommeParSaDuree ? " dans" : ""))
                     .font(.ui(Mesure.tBody, echu ? .semibold : .regular)).foregroundStyle(echu ? Color.Contrat.warnLine : Color.Contrat.ink2)
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .center, spacing: 8) {

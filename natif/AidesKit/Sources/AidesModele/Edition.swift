@@ -597,7 +597,12 @@ extension Minuteur {
     /// Un minuteur AD HOC de la session (« ＋ Minuteur », SPEC § 7) : un compte à rebours nommé par sa durée.
     public init(adHoc id: String, libelle: String, secondes: Int) {
         self.init(id: id, libelle: libelle, nature: .cycle, secondes: secondes, boucle: false, aEcheance: "")
+        // Pas encore nommé, il ne porte que sa durée : « 2 min dans 01:58 » se lisait mal. Rien ne change dans ce qui est gardé.
+        if libelle.wholeMatch(of: /\d+ (min|s)/) != nil { court = "Minuteur de " + libelle.replacing(" ", with: "\u{00A0}") }
     }
+
+    /// Un minuteur ajouté pendant la session, encore nommé par sa seule durée (« Minuteur de 2 min »).
+    public var nommeParSaDuree: Bool { court == "Minuteur de " + libelle.replacing(" ", with: "\u{00A0}") }
 }
 
 extension Compteur {
