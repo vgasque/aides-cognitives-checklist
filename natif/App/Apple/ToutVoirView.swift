@@ -840,6 +840,7 @@ struct ApercuView: View {
     /// La hauteur du contenu : la feuille s'y cale (essai iPad : à `.medium`, un bloc de deux étapes laissait la moitié
     /// de la feuille vide ; un long bloc s'ouvre à `.large`).
     @State private var hContenu: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var taille
 
     var body: some View {
         if let aide = bibliotheque.aideEnSession(aideId), let b = aide.bloc(apercu.bloc) {
@@ -848,7 +849,8 @@ struct ApercuView: View {
             let n = plan.numero(b.id)
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 8) {
+                    let pose = taille.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 8))
+                    pose {
                         Text("Aperçu").etiquette(fond: Color.Contrat.amb2, encre: Color.Contrat.ink)
                         Text(pourquoi(s, aide, n)).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
                     }

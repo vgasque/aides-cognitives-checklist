@@ -431,7 +431,8 @@ struct FriseConduite: View {
             Text(nom).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink).lineLimit(2).minimumScaleFactor(0.8)
                 .frame(width: 118, alignment: .leading).padding(.trailing, 8)
             Canvas { ctx, taille in
-                let x: (Double) -> CGFloat = { CGFloat($0 / duree) * taille.width }
+                // Une heure corrigée avant le début se pose au bord gauche, jamais hors du dessin.
+                let x: (Double) -> CGFloat = { CGFloat(max(0, $0) / duree) * taille.width }
                 dessin(ctx, x, taille.height)
                 let n = x(ecoule)
                 ctx.fill(Path(CGRect(x: n - 1, y: 0, width: 2, height: taille.height)), with: .color(Color.Contrat.ink))
@@ -444,12 +445,21 @@ struct FriseConduite: View {
 
     /// Le cycle en cours, depuis son départ daté, puis ce qu'il en reste et le suivant, en tireté.
     private func cycles(_ m: Minuteur, _ ctx: GraphicsContext, _ x: (Double) -> CGFloat, _ h: CGFloat, _ duree: Double) {
-        guard let e = session.minuteurs[m.id], e.premierLancement != nil, !session.cycleArrete(m.id, aide: aide) else { return }
+        guard let e = session.minuteurs[m.id], e.premierLancement != nil else { return }
         let ici = maintenant.timeIntervalSince(session.debut)
         let depart = max(0, ici - session.ecoule(m.id, t: maintenant))
         func barre(_ a: Double, _ b: Double) -> Path {
             Path(roundedRect: CGRect(x: x(a), y: h / 2 - 13, width: max(3, x(min(b, duree)) - x(a) - 2), height: 26), cornerRadius: 8)
         }
+        // A1234 : les cycles passés restent, à leur heure, et « RACS » ne les efface pas.
+        for c in e.cyclesPasses(periode: Double(m.secondes), t: maintenant) {
+            let a = c.de.timeIntervalSince(session.debut), z = c.a.timeIntervalSince(session.debut)
+            ctx.fill(barre(a, z), with: .color(Color.Contrat.act.opacity(0.35)))
+            if x(z) - x(a) > (c.n > 9 ? 22 : 14) {
+                ctx.draw(Text("\(c.n)").font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2), at: CGPoint(x: x(a) + 6, y: h / 2 + 24))
+            }
+        }
+        guard !session.cycleArrete(m.id, aide: aide), e.enMarche || e.debuts?.isEmpty != false else { return }
         ctx.fill(barre(depart, ici), with: .color(Color.Contrat.act))
         ctx.draw(Text("\(e.cycles + 1)").font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2), at: CGPoint(x: x(depart) + 6, y: h / 2 + 24))
         guard e.enMarche, let r = session.restant(m.id, aide: aide, t: maintenant), r > 0 else { return }

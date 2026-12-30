@@ -119,7 +119,7 @@ struct PageCompteRendu: View {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(Array(r.chronologie.enumerated()), id: \.offset) { _, l in
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("\(l.heure.formatted(.dateTime.hour().minute().second()))\u{00A0}· +\(Duree.chrono(l.ecoule))")
+                                Text("\(l.heure.formatted(.dateTime.hour().minute().second()))\u{00A0}· \(Duree.signee(l.ecoule))")
                                     .monospacedDigit().font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                                 if let x = l.retireLe {
                                     Text("\(Text(l.libelle).strikethrough())\(Text(" — annulé à \(x.formatted(.dateTime.hour().minute().second()))").foregroundStyle(Color.Contrat.ink2))")
@@ -140,7 +140,7 @@ struct PageCompteRendu: View {
                     ForEach(Array(r.chronologie.enumerated()), id: \.offset) { _, l in
                         GridRow {
                             Text(l.heure.formatted(.dateTime.hour().minute().second())).monospacedDigit()
-                            Text("+" + Duree.chrono(l.ecoule)).monospacedDigit()
+                            Text(Duree.signee(l.ecoule)).monospacedDigit()
                             Text(l.ecart.map { "+" + Duree.chrono($0) } ?? "—").monospacedDigit()
                             if let x = l.retireLe {
                                 Text("\(Text(l.libelle).strikethrough())\(Text(" — annulé à \(x.formatted(.dateTime.hour().minute().second()))").foregroundStyle(Color.Contrat.ink2))")

@@ -141,7 +141,7 @@ private struct ComptesAdminView: View {
         let cle = Texte.replie(q)
         let tous = (adm.comptes ?? []).filter { cle.isEmpty || Texte.replie($0.email).contains(cle) }
         let groupes = [CompteAdmin.Categorie.aExaminer, .administrateur, .approuve, .refuse].filter(filtre.garde)
-            .map { k in (k, tous.filter { $0.categorie(validationExigee: adm.validationExigee) == k }.sorted { Texte.compare($0.email, $1.email) }) }
+            .map { k in (k, tous.filter { $0.categorie(validationExigee: adm.validationExigee) == k }.sorted { Texte.compare($0.email, $1.email) == .orderedAscending }) }
             .filter { !$0.1.isEmpty }
         List {
             Section {

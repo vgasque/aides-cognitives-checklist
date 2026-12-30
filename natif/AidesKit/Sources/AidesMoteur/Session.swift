@@ -489,13 +489,17 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
             guard var m = minuteurs[def.id], m.enMarche, let d = m.depuis else { continue }
             let periode = Double(def.secondes) * 1000
             var e = m.ecouleMs + t.timeIntervalSince(d) * 1000
-            guard e >= periode else { continue }
+            guard e >= periode else {
+                if def.boucle, m.noterDebut(periode: Double(def.secondes)) { minuteurs[def.id] = m }
+                continue
+            }
             echus.append(def.id)
             if def.boucle {
                 let n = Int(e / periode)
                 m.cycles += n
                 e -= Double(n) * periode
                 m.ecouleMs = e; m.depuis = t
+                m.noterDebut(periode: Double(def.secondes))
             } else {
                 // A1549 (PWA v6.67.1) : l'arrêt se date de l'ÉCHÉANCE, pas du pas qui la constate — une app suspendue
                 // qui revient plus tard raccourcissait « arrêté depuis ».
@@ -660,7 +664,49 @@ public struct EtatMinuteur: Sendable, Hashable, Codable {
     public var arreteDepuis: Date?
     /// L'échéance a été vue (`ack`) : l'alarme se tait.
     public var vu: Bool = false
+    /// L'heure de début de chaque cycle d'un minuteur qui boucle (`deb`, A1234) : la Frise y lit le passé. Locale, comme
+    /// `premierLancement` : le partage ne la transmet pas (règle 15). Facultative : une session d'avant n'en a pas.
+    public var debuts: [DebutCycle]?
     public init() {}
+
+    static let maxDebuts = 500
+    /// `tmDebNote` : notée au pas de l'horloge, une fois par numéro (une pause ne la déplace pas) ; les cycles passés app
+    /// suspendue sont rattrapés à leur durée. Rend vrai quand elle a écrit.
+    @discardableResult mutating func noterDebut(periode: Double) -> Bool {
+        guard enMarche, let depuis else { return false }
+        var d = debuts ?? []
+        let n = cycles + 1, a = depuis.addingTimeInterval(-ecouleMs / 1000)
+        if d.last?.n == n { return false }
+        if let der = d.last, n < der.n { d = [] }
+        if let der = d.last, periode > 0, n - der.n <= Self.maxDebuts {
+            for k in stride(from: der.n + 1, to: n, by: 1) {
+                let tk = a.addingTimeInterval(-Double(n - k) * periode)
+                if tk > d[d.count - 1].t { d.append(DebutCycle(n: k, t: tk)) }
+            }
+        }
+        d.append(DebutCycle(n: n, t: Swift.max(a, d.last.map { $0.t.addingTimeInterval(0.001) } ?? a)))
+        debuts = Array(d.suffix(Self.maxDebuts))
+        return true
+    }
+
+    /// Les cycles PASSÉS, du plus ancien au plus récent : chacun jusqu'au début du suivant, borné à sa durée si une pause ou un
+    /// arrêt les sépare. Le cycle arrêté (« RACS ») est passé lui aussi, jusqu'à son arrêt.
+    public func cyclesPasses(periode: Double, t: Date) -> [(n: Int, de: Date, a: Date)] {
+        let n0 = cycles + 1
+        let enCours = depuis?.addingTimeInterval(-ecouleMs / 1000)
+        let d = (debuts ?? []).filter { $0.t < t && ($0.n < n0 || !enMarche) }
+        return d.enumerated().map { i, x in
+            var z = i + 1 < d.count ? d[i + 1].t : (enMarche ? enCours ?? t : arreteDepuis ?? t)
+            if periode > 0, z.timeIntervalSince(x.t) > 1.5 * periode { z = x.t.addingTimeInterval(periode) }
+            return (x.n, x.t, Swift.max(z, x.t))
+        }
+    }
+}
+
+public struct DebutCycle: Sendable, Hashable, Codable {
+    public var n: Int
+    public var t: Date
+    public init(n: Int, t: Date) { self.n = n; self.t = t }
 }
 
 /// Un repère du journal. La RÉFÉRENCE voyage (partage de session) ; le libellé libre jamais

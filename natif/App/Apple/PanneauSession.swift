@@ -35,6 +35,9 @@ struct PanneauSession: View {
                     .accessibilityHidden(true)
                 TimelineView(.periodic(from: session.debut, by: 0.5)) { ctx in
                     TeteConduite(aide: aide, session: session, t: ctx.date, ouverte: deplie, basculer: basculer)
+                        // Le temps est déjà grand : ses mots plafonnent, sans quoi le panneau replié prenait la place de l'étape
+                        // suivante en très grand texte (iPhone, 30/12). L'étape, elle, suit la taille choisie.
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 }
             }
             .padding(.horizontal, 20)
@@ -106,7 +109,6 @@ enum Meneur {
 
 /// La tête du panneau : le mot qui dit ce que compte le temps, le temps en grand, ce qui presse à droite, la jauge.
 struct TeteConduite: View {
-    @Environment(\.dynamicTypeSize) private var taille
     let aide: Aide
     let session: Session
     let t: Date
@@ -128,12 +130,10 @@ struct TeteConduite: View {
             .buttonStyle(.plain)
             .accessibilityLabel(ouverte ? "Replier la Conduite" : "Ouvrir la Conduite")
             if let m {
-                let pile = taille.isAccessibilitySize && !ouverte
-                let pose = pile ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 8))
-                pose {
+                HStack(alignment: .bottom, spacing: 8) {
                     TempsMeneur(aide: aide, session: session, minuteur: m, t: t, corps: ouverte ? Mesure.tD2 : Mesure.tD1)
-                    if !pile { Spacer(minLength: 0) }
-                    if ouverte { BoutonPause(aide: aide, session: session, minuteur: m) } else { mini(aligne: pile ? .leading : .trailing) }
+                    Spacer(minLength: 0)
+                    if ouverte { BoutonPause(aide: aide, session: session, minuteur: m) } else { mini(aligne: .trailing) }
                 }
                 .contentShape(.rect)
                 .onTapGesture(perform: basculer)

@@ -26,23 +26,24 @@ struct TuileMinuteur: View {
         VStack(alignment: .leading, spacing: 8) {
             // Seul le temps se redessine au rythme de l'horloge : la feuille de choix de la tuile, posée hors de la
             // `TimelineView`, n'est plus refaite deux fois par seconde — elle se fermait aussitôt ouverte (essai sur iPad).
-            HStack(alignment: .center, spacing: 8) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text((echu ? "△ " : "") + (etat.cycles > 0 ? "\(etat.cycles + 1)\u{00A0}· " : "") + nom + (etat.enMarche && minuteur.nature == .cycle ? " dans" : ""))
-                        .font(.ui(Mesure.tBody, echu ? .semibold : .regular)).foregroundStyle(echu ? Color.Contrat.warnLine : Color.Contrat.ink2)
-                        .lineLimit(2)
+            // Le nom entier d'abord, sur toute la largeur de la tuile : à côté du bouton il se coupait (« Adrén. dose da… », iPad).
+            VStack(alignment: .leading, spacing: 2) {
+                Text((echu ? "△ " : "") + (etat.cycles > 0 ? "\(etat.cycles + 1)\u{00A0}· " : "") + nom + (etat.enMarche && minuteur.nature == .cycle ? " dans" : ""))
+                    .font(.ui(Mesure.tBody, echu ? .semibold : .regular)).foregroundStyle(echu ? Color.Contrat.warnLine : Color.Contrat.ink2)
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .center, spacing: 8) {
                     TimelineView(.periodic(from: session.debut, by: 0.5)) { ctx in
                         Text(affichage(ctx.date))
                             .font(.mono(Mesure.tVal, .bold)).temps()
                             .foregroundStyle(echu ? Color.Contrat.warnLine : etat.enMarche ? Color.Contrat.ink : Color.Contrat.ink2)
                             .contentTransition(.numericText())
                     }
+                    Spacer(minLength: 0)
+                    Image(systemName: etat.enMarche ? "pause.fill" : "play.fill").font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(etat.enMarche ? Color.Contrat.ink : Color.Contrat.act)
+                        .frame(width: 44, height: 44).background(Color.Contrat.amb2, in: .circle)
+                        .accessibilityHidden(true)
                 }
-                Spacer(minLength: 0)
-                Image(systemName: etat.enMarche ? "pause.fill" : "play.fill").font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(etat.enMarche ? Color.Contrat.ink : Color.Contrat.act)
-                    .frame(width: 44, height: 44).background(Color.Contrat.amb2, in: .circle)
-                    .accessibilityHidden(true)
             }
             .contentShape(.rect)
             .onTapGesture { if !lecture { basculer(etat) } }

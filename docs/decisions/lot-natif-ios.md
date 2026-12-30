@@ -248,6 +248,11 @@ Même lot, l'écran de session d'après les captures : la feuille d'une heure no
 tient en une ligne, la phrase entière au toucher (un refus des alarmes garde sa phrase) ; « 1 fois sur 2 » sans point orphelin ;
 « Ici » en encre claire sur bleu plein. Témoins : `testSuivi`, `testNommerUnRepere`, `suiviTeteCible`.
 
+Captures du 30/12 au soir : une heure corrigée avant le début s'écrit « −04:45 » au compte rendu (elle disait « +00:00 ») ; la Frise garde
+les cycles passés, même après « RACS » (l'heure de début de chaque cycle est notée, comme A1234 : `EtatMinuteur.debuts`) ; le nom d'un
+minuteur prend toute la largeur de sa tuile. En très grand texte, les mots du temps qui mène et le titre du bloc plafonnent, l'étape
+suit la taille choisie, et toutes les étapes d'un bloc ont la même. Témoins : `lesCyclesPasses`, `avantLeDebut`.
+
 ## A2048 — Moi, le compte et les bibliothèques : le dessin des Réglages d'iOS
 
 Suite de la maquette. Amende le dessin d'A1537, A2013, A2018, A2028.

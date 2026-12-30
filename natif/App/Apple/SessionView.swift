@@ -510,7 +510,7 @@ struct TitreBloc: View {
         }
         // Le titre se repère, il ne se lit pas comme une consigne : en très grand texte il plafonne, pour que la première étape
         // (souvent critique) se voie dès l'ouverture ; jamais plus petit que les étapes.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, 4)
     }
 }
@@ -730,6 +730,9 @@ struct BlocView: View {
                             .id(i)
                     }
                 }
+                // Une même taille pour TOUTES les étapes du bloc : chacune prenait le cran de son propre mot le plus long, et
+                // « appeler du renfort » s'écrivait plus petit que l'étape au-dessus (très grand texte, 30/12).
+                .environment(\.motsEntiersReference, items.flatMap { [$0.faire, $0.attendu] }.joined(separator: " "))
                 .carte()
             }
             pied(items)

@@ -74,6 +74,33 @@ struct HistoriqueTests {
         #expect(Session(enregistrementPWA: ["id": "__proto__"]) == nil)
     }
 
+    @Test("Les cycles passés restent après « RACS », et suivent l'enregistrement de la PWA (A1234)") func lesCyclesPasses() throws {
+        var s = Session(aide: acr, nom: "", debut: t0)
+        let cy = try #require(acr.minuteurs.first { $0.boucle && $0.arret != nil }), per = Double(cy.secondes)
+        s.demarrer(cy.id, t: t(10))
+        s.avancer(aide: acr, t: t(10.5))
+        s.cycleSuivant(cy.id, t: t(100)); s.avancer(aide: acr, t: t(100.5))
+        // App suspendue deux cycles entiers : rattrapés à leur durée.
+        s.avancer(aide: acr, t: t(100 + 2 * per + 5))
+        #expect(s.minuteurs[cy.id]?.debuts == [DebutCycle(n: 1, t: t(10)), .init(n: 2, t: t(100)), .init(n: 3, t: t(100 + per)), .init(n: 4, t: t(100 + 2 * per))])
+        #expect(s.minuteurs[cy.id]?.cyclesPasses(periode: per, t: t(100 + 2 * per + 5)).map(\.n) == [1, 2, 3])
+        s.arreterCycle(cy.id, aide: acr, t: t(100 + 2 * per + 30))
+        let p = try #require(s.minuteurs[cy.id]?.cyclesPasses(periode: per, t: t(2000)))
+        #expect(p.map(\.n) == [1, 2, 3, 4])
+        #expect(p.map(\.a) == [t(100), t(100 + per), t(100 + 2 * per), t(100 + 2 * per + 30)])
+        // Une session gardée avant ce champ se relit ; l'enregistrement l'emporte et le rend.
+        let r = try #require(Session(enregistrementPWA: s.enregistrementPWA(t: t(2000))))
+        #expect(r.minuteurs[cy.id]?.debuts?.map(\.n) == [1, 2, 3, 4])
+        let vieux = try JSONDecoder().decode(EtatMinuteur.self, from: Data(#"{"ecouleMs":5,"cycles":2,"enMarche":false,"vu":false}"#.utf8))
+        #expect(vieux.cycles == 2 && vieux.debuts == nil)
+    }
+
+    @Test("Une heure corrigée avant le début se dit avant, jamais « +00:00 »") func avantLeDebut() {
+        #expect(Duree.signee(-285) == "−04:45")
+        #expect(Duree.signee(0) == "+00:00")
+        #expect(Duree.signee(252) == "+04:12")
+    }
+
     @Test func allerRetourDUneSessionJouee() throws {
         var s = Session(aide: acr, nom: "Box 3", debut: t0)
         let items = acr.items(du: try #require(s.blocCourant(acr)))

@@ -69,6 +69,11 @@ public enum Duree {
         return "\(s / 60)\u{00A0}min \(s % 60)\u{00A0}s"
     }
 
+    /// L'écart au début de la session : « +04:12 », « −04:45 » pour une heure corrigée AVANT lui (jamais « +00:00 »).
+    public static func signee(_ intervalle: TimeInterval) -> String {
+        intervalle <= -1 ? "−" + chrono(-intervalle) : "+" + chrono(intervalle)
+    }
+
     /// `fmtMs` : « mm:ss », « h:mm:ss » au-delà d'une heure ; borné à zéro.
     public static func chrono(_ intervalle: TimeInterval) -> String {
         let t = Swift.max(0, GardeFous.entierSur(intervalle.rounded(.down)))

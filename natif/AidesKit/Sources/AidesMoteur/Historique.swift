@@ -45,6 +45,7 @@ public extension Session {
             var x: [String: JSON] = ["elapsedMs": .number(m.ecouleMs + enCours), "cycles": .number(Double(m.cycles)),
                                      "running": .bool(m.enMarche), "stoppedAt": .number(m.arreteDepuis?.ms ?? 0)]
             if let f = m.premierLancement { x["firstAt"] = .number(f.ms) }
+            if let d = m.debuts, !d.isEmpty { x["deb"] = .array(d.map { .array([.number(Double($0.n)), .number($0.t.ms)]) }) }
             return .object(x)
         })
         o["extraTimers"] = .array(adHoc.minuteurs.map {
@@ -115,6 +116,16 @@ public extension Session {
             e.arreteDepuis = arret > 0 ? Date(ms: arret) : nil
             let premier = Partage.nombre(w["firstAt"], 0)
             e.premierLancement = premier > 0 ? Date(ms: premier) : nil
+            // `tmDebFrom` : des numéros et des heures qui montent, sinon écartés.
+            var deb: [DebutCycle] = []
+            for x in (w["deb"]?.tableau ?? []).suffix(EtatMinuteur.maxDebuts) {
+                guard let y = x.tableau, y.count >= 2, let n0 = y[0].nombre, let t0 = y[1].nombre,
+                      n0.isFinite, t0.isFinite, n0 >= 1, n0 <= 1e6, t0 > 0, t0 < 1e14 else { continue }
+                let d = DebutCycle(n: Int(n0), t: Date(ms: t0))
+                if let p = deb.last, d.n <= p.n || d.t <= p.t { continue }
+                deb.append(d)
+            }
+            e.debuts = deb.isEmpty ? nil : deb
             minuteurs[k] = e
         }
         adHoc.minuteurs = (o["extraTimers"]?.tableau ?? []).prefix(HistoriquePWA.maxAdHoc).compactMap { x in
