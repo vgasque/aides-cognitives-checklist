@@ -10,6 +10,8 @@ final class Aiguillage {
     var accueil = NavigationPath()
     var creer = false
     var collection: String?
+    /// `#bibliotheque=<id>` (U19) : la Bibliothèque s'ouvre sur cette bibliothèque, comme la collection ci-dessus.
+    var bibliothequeOuverte: String?
     var rejoindre: String?
     var refus: String?
     /// « Rechercher » (⌘F au Mac, ⇧⌘F à l'iPhone et à l'iPad) : chaque demande met le champ de recherche de l'accueil au clavier.

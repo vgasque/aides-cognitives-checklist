@@ -118,7 +118,7 @@ struct ActionsElement: ViewModifier {
             .contextMenu { menu }
             .swipeActions(edge: .trailing) {
                 if !bibliotheque.modifiables(ids).isEmpty {
-                    Button("Supprimer", systemImage: "trash", role: .destructive) { aSupprimer = true }
+                    Button("Supprimer", systemImage: "trash") { aSupprimer = true }.tint(Color.Contrat.crit)
                 }
             }
             .swipeActions(edge: .leading) {

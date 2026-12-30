@@ -101,6 +101,9 @@ extension Bibliotheque {
         var n = 0
         for r in rows {
             guard let id = r["id"].chaine, GardeFous.idSur(id), !GardeFous.cleInterdite(id), envoi.sessTombes[id] == nil else { continue }
+            // Une session ROUVERTE (`rouvrir`) a gardé son identifiant : sa ligne d'avant, rendue par le serveur, ne la
+            // remet pas dans l'historique — elle serait à la fois en cours et terminée (relecture du lot 5).
+            if sessions.values.contains(where: { $0.id == id }) { continue }
             let ici = historique.firstIndex { $0.id == id }
             if let i = ici, envoi.sessEnvoye[id] != historique[i].enregistreeLe.ms { continue }
             if r["deleted_at"].chaine != nil {

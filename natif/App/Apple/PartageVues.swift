@@ -210,22 +210,32 @@ struct PartageFeuille: View {
         Section("Participants · \(ps.filter { !$0.retire && !$0.detache }.count)") {
             if ps.isEmpty { Text("Personne pour l’instant.").foregroundStyle(Color.Contrat.ink2) }
             ForEach(ps) { p in
-                HStack {
-                    Text(p.libelle)
-                    Spacer()
-                    Text(p.retire ? "retiré" : p.detache ? "parti" : p.role == "lead" ? "conduit"
-                         : partage.relais.mainProposeeA == p.id ? "main proposée" : "suit la session")
-                        .foregroundStyle(Color.Contrat.ink2)
-                }
-                .swipeActions {
+                // U22 : « Donner la main » et « Couper » visibles sous le nom, comme la PWA — un balayage complet
+                // coupait l'accès sans qu'on le sache possible, ni qu'on le veuille, en soin.
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text(p.libelle)
+                        Spacer()
+                        Text(p.retire ? "retiré" : p.detache ? "parti" : p.role == "lead" ? "conduit"
+                             : partage.relais.mainProposeeA == p.id ? "main proposée" : "suit la session")
+                            .foregroundStyle(Color.Contrat.ink2)
+                    }
                     if !p.retire && !p.detache {
-                        Button("Retirer l’accès", role: .destructive) { Task { await partage.relais.retirer(p.id) } }
-                        // Proposer, jamais décider : le rôle change quand l'autre a pris la main (trois temps).
-                        if p.role != "lead" && partage.relais.mainProposeeA != p.id {
-                            Button("Passer la main") { partage.relais.proposerMain(p.id) }.tint(Color.Contrat.act)
+                        HStack(spacing: 8) {
+                            // Proposer, jamais décider : le rôle change quand l'autre a pris la main (trois temps).
+                            if p.role != "lead" && partage.relais.mainProposeeA != p.id {
+                                Button("Donner la main") { partage.relais.proposerMain(p.id) }
+                                    .buttonStyle(.pwaContour).controlSize(.small)
+                            }
+                            Button("Couper") { Task { await partage.relais.retirer(p.id) } }
+                                .buttonStyle(.pwaContour).controlSize(.small).tint(Color.Contrat.crit)
                         }
                     }
                 }
+            }
+            if ps.contains(where: { !$0.retire && !$0.detache }) {
+                Text("« Donner la main » propose de conduire la session ; elle change de main quand la personne accepte. « Couper » retire son accès.")
+                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
             }
         }
     }

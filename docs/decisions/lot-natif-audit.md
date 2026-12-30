@@ -185,3 +185,13 @@ plus quatre points de la relecture du lot 3.
   accordé, « Versions précédentes », apostrophes courbes.
 - **U40** : un export qui échoue le dit, un PDF (compte rendu, Page) qui ne s'écrit pas le dit au lieu d'un sablier ;
   le nom de fichier de la Page passe par `Echange.nomDeFichier` (un « / » dans le code faisait échouer l'écriture).
+- **U17** : dans la sélection, une collection où tous les éléments cochés sont déjà se lit « Retirer de « … » », coche
+  devant ; le sous-menu s'appelle « Collection ».
+- **U19** : le lien « Rechercher » met le curseur dans le champ ; `#bibliotheque=<id>` ouvre cette bibliothèque sur
+  ses catégories (`Aiguillage.bibliothequeOuverte`).
+- **U22** : « Donner la main » et « Couper » visibles sous chaque participant, avec la phrase qui les explique ; plus
+  de balayage qui coupe un accès sans le dire.
+- **Relecture de la 3ᵉ partie** : une ligne du serveur ne remet jamais dans l'historique une session rouverte
+  (`historiqueRecu` passe l'identifiant d'une session vive — elle aurait été à la fois en cours et terminée) ;
+  « Rouvrir » reste actif et dit pourquoi il refuse ; un balayage qui demande confirmation n'a plus le rôle
+  destructeur (iOS faisait partir la rangée avant la réponse), la teinte `crit` le marque.

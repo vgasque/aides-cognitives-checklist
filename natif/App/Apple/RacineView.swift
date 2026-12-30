@@ -138,7 +138,9 @@ extension RacineView {
             var p = NavigationPath(); p.append(id); aig.accueil = p
         case .aller(let d):
             switch d {
-            case .chercher, .accesDirect: onglet = .accueil; aig.accueil = NavigationPath()
+            // U19 : « Rechercher » met le curseur dans le champ, comme `applyDeepLink`.
+            case .chercher: onglet = .accueil; aig.accueil = NavigationPath(); aig.chercher += 1
+            case .accesDirect: onglet = .accueil; aig.accueil = NavigationPath()
             case .sessions: onglet = .accueil; var p = NavigationPath(); p.append(CibleSessions()); aig.accueil = p
             case .creer: onglet = .accueil; aig.accueil = NavigationPath(); aig.creer = true
             case .bibliotheques: onglet = .bibliotheque
@@ -148,6 +150,7 @@ extension RacineView {
                 aig.refus = "Ce lien vise une bibliothèque dont vous n’êtes pas membre sur cet appareil (connectez-vous, ou demandez l’accès)."; return
             }
             onglet = .bibliotheque
+            if let id { aig.bibliothequeOuverte = id }
         case .collection(let id):
             guard bibliotheque.collections.contains(where: { $0.id == id }) else {
                 aig.refus = "Ce lien vise une collection absente de cet appareil (créée ailleurs, ou supprimée)."; return

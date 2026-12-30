@@ -38,4 +38,20 @@ import AidesModele
         #expect(b.session(pour: a)?.id == vive.id)
         #expect(b.historique.map(\.id) == [s.id])
     }
+
+    @Test func laLigneDuServeurNeRemetPasLaSessionRouverteDansLHistorique() throws {
+        var a = Aide.vierge()
+        a.commun.titre = "ACR"
+        let b = Bibliotheque.essai(a, categories: [])
+        defer { b.effacerEssai() }
+        let s0 = b.demarrer(a)
+        b.terminer(a)
+        let s = b.historique[0]
+        let ligne = Bibliotheque.ligneHistorique(s, proprietaire: "u", maintenant: 0)
+        b.historiqueEnvoye([s.id: s.enregistreeLe.ms], tombes: [])
+        #expect(b.rouvrir(s0.id))
+        _ = b.historiqueRecu([ligne])
+        #expect(b.historique.isEmpty)
+        #expect(b.session(pour: a)?.estVive == true)
+    }
 }

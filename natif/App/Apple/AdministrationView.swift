@@ -184,9 +184,9 @@ private struct ComptesAdminView: View {
         }
         .swipeActions(edge: .trailing) {
             if k == .refuse {
-                Button("Supprimer le compte", systemImage: "trash", role: .destructive) { aSupprimer = c }
+                Button("Supprimer le compte", systemImage: "trash") { aSupprimer = c }.tint(Color.Contrat.crit)
             } else if k != .administrateur {
-                Button("Refuser", systemImage: "xmark", role: .destructive) { aRefuser = c }
+                Button("Refuser", systemImage: "xmark") { aRefuser = c }.tint(Color.Contrat.crit)
             }
         }
         .swipeActions(edge: .leading) {
@@ -452,7 +452,7 @@ private struct OrphelinsAdminView: View {
                                 .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                         }
                         .swipeActions(edge: .trailing) {
-                            if f.mur() { Button("Supprimer", systemImage: "trash", role: .destructive) { aSupprimer = [f] } }
+                            if f.mur() { Button("Supprimer", systemImage: "trash") { aSupprimer = [f] }.tint(Color.Contrat.crit) }
                         }
                     }
                 } header: {

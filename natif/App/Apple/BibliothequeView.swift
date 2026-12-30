@@ -72,6 +72,12 @@ struct BibliothequeView: View {
             aig?.collection = nil
             if volets { lieu = .tout(collection: c) } else { chemin = NavigationPath(); pile = []; aller(.tout(collection: c)) }
         }
+        // `#bibliotheque=<id>` (U19) : la bibliothèque ouverte, sur ses catégories.
+        .onChange(of: aig?.bibliothequeOuverte, initial: true) { _, k in
+            guard let k, groupes.contains(where: { $0.cle == k }) else { return }
+            aig?.bibliothequeOuverte = nil
+            if volets { lieu = .biblio(k) } else { chemin = NavigationPath(); pile = []; aller(.biblio(k)) }
+        }
         // Une bibliothèque quittée pendant qu'on y est : retour à la racine (`renderCatalogue` : « bibliothèque disparue »).
         .onChange(of: groupes.map(\.cle)) { _, cles in
             if case .biblio(let k) = lieu, !cles.contains(k) { lieu = .tout(collection: nil) }
@@ -750,7 +756,13 @@ struct ListeBibliotheque: View {
     }
 
     @ViewBuilder private func menuCollection(_ ids: [String]) -> some View {
-        ForEach(bibliotheque.collections) { c in Button(c.nom) { bibliotheque.basculer(ids, dans: c.id); selection = [] } }
+        // U17 : quand tous les éléments cochés y sont déjà, le geste RETIRE — le menu le dit, une coche devant le nom.
+        ForEach(bibliotheque.collections) { c in
+            let tous = !ids.isEmpty && ids.allSatisfy(c.ids.contains)
+            Button(tous ? "Retirer de « \(c.nom) »" : c.nom, systemImage: tous ? "checkmark" : "folder") {
+                bibliotheque.basculer(ids, dans: c.id); selection = []
+            }
+        }
         Divider()
         Button("Nouvelle collection…", systemImage: "plus") { nouvelleCollection = true }
     }
@@ -785,7 +797,7 @@ struct ListeBibliotheque: View {
                     Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
                     Divider()
                     Menu("Ranger dans une catégorie") { menuRanger(ids) }
-                    Menu("Ajouter à une collection") { menuCollection(ids) }
+                    Menu("Collection") { menuCollection(ids) }
                     Button("Exporter…", systemImage: "square.and.arrow.up") { exporter = true }
                 } label: {
                     HStack(spacing: 4) { Text("Actions"); Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold)) }
@@ -848,7 +860,7 @@ struct CategoriesView: View {
                     }) { c in
                         RangeeCategorie(categorie: c)
                             .disabled(lecture)
-                            .swipeActions { if !lecture { Button("Supprimer", systemImage: "trash", role: .destructive) { aSupprimer = c } } }
+                            .swipeActions { if !lecture { Button("Supprimer", systemImage: "trash") { aSupprimer = c }.tint(Color.Contrat.crit) } }
                     }
                 } footer: {
                     if !lecture { Text("Supprimer une catégorie ne supprime aucun élément : ils passent « Sans catégorie ».") }

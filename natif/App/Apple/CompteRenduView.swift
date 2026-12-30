@@ -16,6 +16,8 @@ struct CompteRenduView: View {
     @State private var pdf: URL?
     /// U40 : une écriture du PDF qui échoue le dit, au lieu d'un sablier sans fin.
     @State private var echec = false
+    /// Pourquoi « Rouvrir » n'a pas pu (`resumeSession` le dit aussi).
+    @State private var refusRouvrir: String?
 
     var body: some View {
         let r = CompteRendu(session: session, aide: aide, maintenant: .now)
@@ -34,12 +36,15 @@ struct CompteRenduView: View {
             if rouvrable, !session.estVive, bibliotheque.historique.contains(where: { $0.id == session.id }) {
                 ToolbarItem(placement: .secondaryAction) {
                     Button("Rouvrir la session", systemImage: "arrow.uturn.backward") {
-                        if bibliotheque.rouvrir(session.id) {
+                        if bibliotheque.aide(session.aideId) == nil {
+                            refusRouvrir = "Aide introuvable sur cet appareil."
+                        } else if bibliotheque.rouvrir(session.id) {
                             fermer()
                             aig?.reprendreSession = session.aideId
+                        } else {
+                            refusRouvrir = "Une session est déjà en cours sur cette aide : terminez-la d’abord."
                         }
                     }
-                    .disabled(!bibliotheque.peutRouvrir(session))
                 }
             }
             ToolbarItem(placement: .primaryAction) {
@@ -54,6 +59,9 @@ struct CompteRenduView: View {
             }
         }
         .task { pdf = PDFCompteRendu.ecrire(r); echec = pdf == nil }
+        .alert("Impossible de rouvrir", isPresented: Binding(get: { refusRouvrir != nil }, set: { if !$0 { refusRouvrir = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(refusRouvrir ?? "") }
     }
 }
 
