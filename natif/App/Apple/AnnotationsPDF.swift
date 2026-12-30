@@ -850,7 +850,7 @@ struct BarreAnnotations: View {
         .padding(.horizontal, 16)
     }
 
-    private func menuCouleur(_ c: String, _ choisir: @escaping (String) -> Void) -> some View {
+    private func menuCouleur(_ c: String, _ choisir: @escaping @MainActor (String) -> Void) -> some View {
         Menu {
             ForEach(Annotation.couleurs, id: \.cle) { e in
                 Button { choisir(e.cle) } label: { Label(e.nom, systemImage: e.cle == c ? "checkmark.circle.fill" : "circle.fill") }
@@ -862,13 +862,13 @@ struct BarreAnnotations: View {
         }
         .accessibilityLabel("Couleur : " + (Annotation.couleurs.first { $0.cle == c }?.nom ?? c))
     }
-    private func menuEpaisseur(_ w: Int, _ choisir: @escaping (Int) -> Void) -> some View {
+    private func menuEpaisseur(_ w: Int, _ choisir: @escaping @MainActor (Int) -> Void) -> some View {
         Picker("Épaisseur", selection: Binding(get: { w }, set: choisir)) {
             Text("Fin").tag(0); Text("Moyen").tag(1); Text("Épais").tag(2)
         }
         .fixedSize()
     }
-    private func menuCorps(_ pt: Int, _ choisir: @escaping (Int) -> Void) -> some View {
+    private func menuCorps(_ pt: Int, _ choisir: @escaping @MainActor (Int) -> Void) -> some View {
         Picker("Taille du texte", selection: Binding(get: { pt }, set: choisir)) {
             ForEach(Annotation.corps, id: \.self) { Text("\($0)\u{a0}pt").tag($0) }
         }

@@ -223,7 +223,7 @@ struct BibliothequeView: View {
 
 extension EnvironmentValues {
     /// Ouvrir un lieu du parcours (la pile de `BibliothequeView`).
-    @Entry var allerLieu: (LieuBib) -> Void = { _ in }
+    @Entry var allerLieu: @MainActor (LieuBib) -> Void = { _ in }
 }
 
 /// `libWho` : « vous seul » pour Perso ; pour une bibliothèque partagée, le rôle qu'on y a.
