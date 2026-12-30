@@ -209,11 +209,6 @@ struct SessionView: View {
                     .padding(.bottom, 4)
                     // Jusque sous l'heure : couché, le bloc qui défilait passait sous la barre d'état (essai iPad).
                     .background(Color.Contrat.amb.ignoresSafeArea(edges: .top))
-                    // Devant le bloc pour l'accessibilité : page défilée, une étape passée sous la tête l'emportait au toucher
-                    // (la case « 2 » du fil dite « non touchable », essai du 30/12) et VoiceOver risquait d'annoncer
-                    // l'étape cachée. La priorité met la tête en premier, ce qu'elle est déjà dans l'ordre de lecture.
-                    .accessibilityElement(children: .contain)
-                    .accessibilitySortPriority(1)
                     // La tête, la capsule et le fil sont BORNÉS en taille de texte (comme la PWA borne son zoom à 130 %) :
                     // en très grand texte ils ne laissaient qu'un quart de l'écran au bloc (essai iPhone). Les étapes et
                     // les doses, elles, suivent le réglage en entier. En taille d'accessibilité, bornés plus bas encore
