@@ -71,13 +71,14 @@ struct AideView: View {
                 .ligneAuPlancher(Mesure.tStep, .title3).padding(.horizontal, 12)
                 .foregroundStyle(Color.Contrat.onPrimary)
                 .frame(maxWidth: .infinity, minHeight: 56)
-                .background(Color.Contrat.act.opacity(ouverture ? 0.8 : 1), in: .rect(cornerRadius: Mesure.r3))
+                // Bleu plein et texte blanc pendant « Ouverture… » : `.disabled` pâlissait le texte (contraste 1,2, essai
+                // iPhone). Le second toucher est refusé par le `guard` de `lancer`.
+                .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
                 .scaleEffect(ouverture ? 0.97 : 1)
                 // Le signe se pose d'un coup : un fondu le laissait figé à « Démarrer » 0,40 s (essai iPhone).
                 .transaction { $0.animation = nil }
         }
         .buttonStyle(.plain)
-        .disabled(ouverture)
         .accessibilityLabel(mot)
     }
 
@@ -345,9 +346,9 @@ struct AideView: View {
         var sans = Transaction(); sans.disablesAnimations = true
         withTransaction(sans) { ouverture = true }
         Task { @MainActor in
-            // Au moins une image rendue avec « Ouverture… » avant de construire l'écran de session (16 ms ne suffisaient pas).
-            try? await Task.sleep(for: .milliseconds(50))
-            await Task.yield()
+            // Une image rendue avec « Ouverture… », puis l'écran de session. Retour aux 16 ms de fd3cdfa : 50 ms et un
+            // `yield` n'ont rien montré de plus tôt et « Démarrer » a ralenti (essai iPhone, eb8e597).
+            try? await Task.sleep(for: .milliseconds(16))
             if bibliotheque.session(pour: aide) == nil { _ = bibliotheque.demarrer(aide, exercice: exercice) }
             guide = g
             enSession = true

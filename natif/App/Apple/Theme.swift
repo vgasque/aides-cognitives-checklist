@@ -358,3 +358,9 @@ struct LargeurBornee: ViewModifier {
 extension View {
     func largeurBornee(_ max: CGFloat = 820) -> some View { modifier(LargeurBornee(max: max)) }
 }
+
+/// La taille de la fenêtre, mesurée par la racine (`RacineView`) : un écran qui s'ouvre en plein écran (la session, la
+/// Conduite) en part au lieu de 0 — sa première mesure ne change plus rien, aucune passe de mise en page de plus.
+@MainActor enum FenetreConnue {
+    static var taille: CGSize = .zero
+}

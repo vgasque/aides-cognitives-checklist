@@ -14,7 +14,7 @@ struct ConduiteView: View {
     @Environment(\.dismiss) private var fermer
     @Environment(\.horizontalSizeClass) private var largeur
     /// La fenêtre entière, pour le téléphone couché (A1135 : le quai en colonne à droite, comme en session).
-    @State private var fenetre: CGSize = .zero
+    @State private var fenetre: CGSize = FenetreConnue.taille
     private var lateral: Bool { fenetre.width < 1000 && fenetre.height > 0 && fenetre.height < 420 && fenetre.width > fenetre.height }
     let aideId: String
     /// « Fin » du quai : la Conduite se ferme et l'écran de session demande « Terminer la session ? ».
@@ -125,7 +125,9 @@ struct ConduiteView: View {
                 .toolbar(.hidden, for: .navigationBar)
                 #endif
             }
-            .onGeometryChange(for: CGSize.self) { $0.size } action: { fenetre = $0 }
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { n in
+                if abs(fenetre.width - n.width) > 0.5 || abs(fenetre.height - n.height) > 0.5 { fenetre = n }
+            }
         } else {
             ContentUnavailableView("Session terminée", systemImage: "checkmark.circle").onAppear { fermer() }
         }

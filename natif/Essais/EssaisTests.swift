@@ -998,6 +998,10 @@ final class EssaisTests: XCTestCase {
         try constater("la fenêtre du tableau s'ouvre") { self.present("Nouveau tableau") }
         try toucher("＋ Rangée")
         try toucher("＋ Colonne")
+        // Un mot dans l'en-tête : décocher la ligne d'en-tête le garde, en première rangée ordinaire (`basculerTete`).
+        // Avec un en-tête vide, l'essai ne prouvait rien.
+        try ecrire("En-tête 1", "Sepsis")
+        try fermerLeClavier()
         // Audit P2-16 : au téléphone (et dans la feuille de l'iPad), les en-têtes et les retraits sont sous « ⋯ ».
         if app.switches["Ligne d’en-tête"].firstMatch.exists {
             try basculer("Ligne d’en-tête")
@@ -1008,6 +1012,9 @@ final class EssaisTests: XCTestCase {
                 try toucher("Plus d’outils du tableau")
                 try entree(m)
             }
+        }
+        try constater("le mot de l'en-tête reste, en première rangée") {
+            self.app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND value == %@", "Case 1, 1", "Sepsis")).firstMatch.exists
         }
         // Audit U10 : un tableau modifié ne se jette pas sans demander (`mdToolQuit`).
         try toucher("Annuler", exact: true)

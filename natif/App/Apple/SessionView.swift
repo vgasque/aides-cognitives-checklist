@@ -43,14 +43,17 @@ struct SessionView: View {
     @State private var nommer = false
     @State private var nomSession = ""
     @AppStorage("ecranAllume") private var ecranAllume = true
-    @State private var largeurEcran: CGFloat = 0
+    /// Valeurs de départ JUSTES (la fenêtre déjà mesurée par la racine) : parties de 0, la première mesure changeait la
+    /// disposition (trois colonnes, couché, largeur du quai) et refaisait tout l'écran — « Démarrer » passait de 0,6 à
+    /// 1,1 s (essai iPhone, eb8e597).
+    @State private var largeurEcran: CGFloat = FenetreConnue.taille.width
 
     /// Le mode crise d'une tablette couchée ou d'un ordinateur, comme la PWA : trois colonnes — le parcours à gauche,
     /// le bloc au centre, la Conduite à droite (`railOn`, le cockpit). En dessous, une colonne et la Conduite derrière
     /// le chevron de la capsule.
     private var troisColonnes: Bool { largeurEcran >= 1000 }
     /// La fenêtre entière (hors insets de session), pour le téléphone couché.
-    @State private var fenetre: CGSize = .zero
+    @State private var fenetre: CGSize = FenetreConnue.taille
     /// A1135 (`zlat`, `quaiLateral`) : téléphone couché, moins de 420 pt de haut — le quai passe en colonne à droite, la
     /// capsule et le fil partagent une rangée. Couché, en-tête, capsule, fil et quai ne laissaient voir qu'une étape, à
     /// moitié sous le quai, et rien dans une complication (essai iPhone, fd3cdfa).
@@ -128,7 +131,7 @@ struct SessionView: View {
                 }
                 }
                 .background(Color.Contrat.amb)
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeurEcran = $0 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { if abs(largeurEcran - $0) > 0.5 { largeurEcran = $0 } }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     // Direction A (A1535) : la tête de la PWA — ‹ · titre · ⋯, puis la capsule (durée, minuteurs, compteurs),
                     // puis le fil du parcours et le compte des étapes.
@@ -218,7 +221,9 @@ struct SessionView: View {
                 .toolbar(.hidden, for: .navigationBar)
                 #endif
             }
-            .onGeometryChange(for: CGSize.self) { $0.size } action: { fenetre = $0 }
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { n in
+                if abs(fenetre.width - n.width) > 0.5 || abs(fenetre.height - n.height) > 0.5 { fenetre = n }
+            }
             .alert("Nommer la session", isPresented: $nommer) {
                 TextField("Nom", text: $nomSession)
                 Button("Enregistrer") {
@@ -538,7 +543,9 @@ struct Quai: View {
     var lateral = false
     @State private var note: Date?
     /// La largeur offerte au quai (nil avant la première mise en page : le cran le plus serré, jamais un débord).
-    @State private var dispo: CGFloat?
+    @State private var dispo: CGFloat? = Quai.derniereDispo
+    /// La dernière largeur mesurée : le quai suivant part du bon cran, sans une passe de mise en page de plus.
+    @MainActor static var derniereDispo: CGFloat?
     @Environment(\.dynamicTypeSize) private var taille
     /// iPad : l'icône à côté du mot et les touches qui se partagent la largeur (`#sessionDock.sd-h`, audit P2-2).
     @Environment(\.horizontalSizeClass) private var classe
@@ -597,7 +604,10 @@ struct Quai: View {
         return ZStack {
             // La largeur offerte au quai, sans changer la sienne : la pilule reste à la largeur de ses touches, centrée.
             Color.clear.frame(maxWidth: .infinity).frame(height: 0)
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { dispo = $0 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { w in
+                    Quai.derniereDispo = w
+                    if dispo.map({ abs($0 - w) > 0.5 }) ?? true { dispo = w }
+                }
             rangee(c)
             .padding(6)
             .background { Capsule().fill(Color.Contrat.work).shadow(color: Color.Contrat.ombre, radius: 8, y: 6) }

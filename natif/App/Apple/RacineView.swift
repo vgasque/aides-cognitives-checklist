@@ -36,6 +36,8 @@ struct RacineView: View {
         }
         .tabViewStyle(.sidebarAdaptable)
         }
+        // Lue par les écrans plein écran à leur ouverture ; non observée, elle ne redessine rien.
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { FenetreConnue.taille = $0 }
         .onOpenURL { suivre($0) }
         // Spotlight, Siri, un raccourci (A2024) : le même chemin qu'un lien.
         .onChange(of: Raccourcis.partage.lien, initial: true) { _, u in
