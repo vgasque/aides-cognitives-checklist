@@ -154,7 +154,9 @@ struct SessionView: View {
                     ColonneParcours(aide: aide, session: s) { id in apercu = Apercu(bloc: id, index: nil) }
                         .frame(width: 290)
                 }
-                centre(aide, s)
+                // Panneau ouvert, la page qui défile dessous est masquée à l'accessibilité : elle faisait dire « non touchables » les
+                // boutons du panneau posés au-dessus d'elle (iPhone, 30/12). Replié, elle se lit comme avant.
+                centre(aide, s).accessibilityHidden(deplie && !lateral && !troisColonnes)
                 if troisColonnes {
                     ColonneConduite(aide: aide, session: s, pleinEcran: { conduite = true })
                         .frame(width: 350)
