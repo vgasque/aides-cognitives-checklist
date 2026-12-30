@@ -89,6 +89,7 @@ def libelles(source):
         arg = source[m.end():i]
         if not re.match(r'\s*(?:"|[\w.\[\]()?! =]+\?\s*")', arg): continue
         for s in re.findall(r'"((?:[^"\\]|\\\((?:[^()]|\([^()]*\))*\)|\\.)*)"', arg):
+            s = s.replace('\\u{00A0}', ' ')   # A621 : l'insécable devant « · » se lit comme une espace
             morceaux = [x.strip() for x in re.split(r'\\\((?:[^()]|\([^()]*\))*\)', s)]
             long = max(morceaux, key=len)
             if len(long) > 1: yield long
