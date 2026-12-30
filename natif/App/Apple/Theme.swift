@@ -361,6 +361,7 @@ extension View {
 
 /// La taille de la fenêtre, mesurée par la racine (`RacineView`) : un écran qui s'ouvre en plein écran (la session, la
 /// Conduite) en part au lieu de 0 — sa première mesure ne change plus rien, aucune passe de mise en page de plus.
-@MainActor enum FenetreConnue {
-    static var taille: CGSize = .zero
+enum FenetreConnue {
+    /// Écrite et lue sur le fil principal seulement (mesures et initialisations de vues).
+    nonisolated(unsafe) static var taille: CGSize = .zero
 }

@@ -546,7 +546,7 @@ struct Quai: View {
     /// La largeur offerte au quai (nil avant la première mise en page : le cran le plus serré, jamais un débord).
     @State private var dispo: CGFloat? = Quai.derniereDispo
     /// La dernière largeur mesurée : le quai suivant part du bon cran, sans une passe de mise en page de plus.
-    @MainActor static var derniereDispo: CGFloat?
+    nonisolated(unsafe) static var derniereDispo: CGFloat?
     @Environment(\.dynamicTypeSize) private var taille
     /// iPad : l'icône à côté du mot et les touches qui se partagent la largeur (`#sessionDock.sd-h`, audit P2-2).
     @Environment(\.horizontalSizeClass) private var classe

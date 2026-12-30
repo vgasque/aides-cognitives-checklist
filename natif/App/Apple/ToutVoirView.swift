@@ -985,7 +985,7 @@ struct ApercuView: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hContenu = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            .presentationDetents(hContenu > 0 ? [.height(max(220, hContenu)), .large] : [.medium, .large])
+            .presentationDetents(hContenu > 0 ? Set([PresentationDetent.height(max(220, hContenu)), .large]) : Set([PresentationDetent.medium, .large]))
         }
     }
 
