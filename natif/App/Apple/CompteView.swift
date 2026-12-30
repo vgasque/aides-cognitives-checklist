@@ -223,17 +223,21 @@ struct CompteView: View {
         if !synchro.invitations.isEmpty {
             Section("Invitations") {
                 ForEach(synchro.invitations) { i in
-                    HStack(spacing: 8) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(i.nom.isEmpty ? "Bibliothèque partagée" : i.nom).font(.ui(Mesure.tItem, .semibold))
-                            Text("invitation" + (i.par.isEmpty ? "" : " de " + i.par) + " · " + i.role.mot)
-                                .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                        }
-                        Spacer(minLength: 8)
+                    // P3-12 (`.inv-row`, A1080) : à l'étroit, les boutons passent sous le nom au lieu de le serrer.
+                    let texte = VStack(alignment: .leading, spacing: 2) {
+                        Text(i.nom.isEmpty ? "Bibliothèque partagée" : i.nom).font(.ui(Mesure.tItem, .semibold))
+                        Text("invitation" + (i.par.isEmpty ? "" : " de " + i.par) + " · " + i.role.mot)
+                            .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                    }
+                    let boutons = HStack(spacing: 8) {
                         Button("Refuser") { aRefuser = i }.buttonStyle(.pwaContour)
                             .accessibilityLabel("Refuser l’invitation à « \(i.nom) »")
                         Button("Rejoindre") { repondre(i, true) }.buttonStyle(.pwaPlein)
                             .accessibilityLabel("Rejoindre « \(i.nom) »")
+                    }
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { texte.fixedSize(); Spacer(minLength: 8); boutons.fixedSize() }
+                        VStack(alignment: .leading, spacing: 8) { texte; boutons }
                     }
                 }
             }

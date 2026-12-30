@@ -195,3 +195,18 @@ plus quatre points de la relecture du lot 3.
   (`historiqueRecu` passe l'identifiant d'une session vive — elle aurait été à la fois en cours et terminée) ;
   « Rouvrir » reste actif et dit pourquoi il refuse ; un balayage qui demande confirmation n'a plus le rôle
   destructeur (iOS faisait partir la rangée avant la réponse), la teinte `crit` le marque.
+- **P3-1, P3-2** : plus de polices du système — le compte rendu (et son PDF) en Source Serif et Plex Mono, le code du
+  texte rédigé et le code court d'un élément en Plex Mono 600, les annotations en Manrope.
+- **P3-5** : les matières translucides d'iOS deviennent la matière de travail (`flottantPWA` : `work`, bord, ombre) ;
+  le viseur de la caméra garde la sienne.
+- **P3-6, P3-7, P3-8** : l'accent `act` à la place d'un `accentColor` non défini ; ⚠ et ⚡ avec leur sélecteur de texte ;
+  une collection est un signet partout ; les erreurs de partage disent « △ », « Version illisible » passe à l'ambre.
+- **P3-11** : rayons et corps ramenés à l'échelle. **P3-12** : une invitation et une rangée à segmenté passent sous leur
+  titre quand elles ne tiennent pas (la barre de l'éditeur d'aide reste à faire). **P3-13** : un seul état vide,
+  `CarteVide` (filet tireté `lineStrong`), à la place des `ContentUnavailableView`.
+- **F14** : le journal de la Conduite et ses minuteurs glissent quand une ligne part ou arrive.
+- **Relevé de fluidité (vidéos de 2a09309)** : `Activity.request` part après la montée de l'écran de session
+  (« Démarrer » figeait 0,6 à 0,8 s — cause supposée, à mesurer) ; la carte du cycle garde sa hauteur à « RACS » et
+  « Nouvel arrêt » (les deux états superposés, « Reprise » à la place du bouton du cycle) ; « Revenir au bloc n » d'un
+  aperçu ouvert depuis « Tout voir » referme aussi « Tout voir » ; « Terminer » maintenu se remplit sous le doigt ;
+  le PDF du compte rendu nommé au jour local (A1105), plus en temps universel.

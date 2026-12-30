@@ -122,7 +122,7 @@ struct BibliothequeView: View {
                         // A1009 : une seule bibliothèque, la colonne des bibliothèques disparaît ; celle des catégories
                         // porte son nom, « Tout » en tête.
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(une.partagee ? une.nom : "Bibliothèque").font(.ui(22, .heavy, relativeTo: .title2)).foregroundStyle(Color.Contrat.ink)
+                            Text(une.partagee ? une.nom : "Bibliothèque").font(.ui(Mesure.tStepL, .heavy, relativeTo: .title2)).foregroundStyle(Color.Contrat.ink)
                             Text(sousLigne(une) + " · \(une.nombre)").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                         }
                         VStack(spacing: 0) {
@@ -726,19 +726,12 @@ struct ListeBibliotheque: View {
 
     /// Deux états vides séparés (A1107, A1149) : rien ne correspond, ou la bibliothèque est vide.
     private func vide(total: Int) -> some View {
-        VStack(spacing: 6) {
-            Text(total == 0 ? "La bibliothèque est vide" : "Rien ne correspond")
-                .font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
-            Text(total == 0 ? "Les aides et les protocoles que vous créez ou importez arrivent ici." : (filtre != Filtre() ? "Aucun élément ne passe les filtres choisis." : "Aucun élément ne correspond à cette recherche."))
-                .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2).multilineTextAlignment(.center)
+        CarteVide(titre: total == 0 ? "La bibliothèque est vide" : "Rien ne correspond",
+                  phrase: total == 0 ? "Les aides et les protocoles que vous créez ou importez arrivent ici." : (filtre != Filtre() ? "Aucun élément ne passe les filtres choisis." : "Aucun élément ne correspond à cette recherche.")) {
             if filtreActif {
                 Button(filtre != Filtre() ? "Retirer les filtres" : "Effacer la recherche") { filtre = Filtre(); requete = "" }.buttonStyle(.pwaContour).padding(.top, 6)
             }
         }
-        .padding(24)
-        .frame(maxWidth: .infinity)
-        .background(Color.Contrat.work.opacity(0.5), in: .rect(cornerRadius: Mesure.cardR))
-        .overlay(RoundedRectangle(cornerRadius: Mesure.cardR).strokeBorder(Color.Contrat.ctlLine, style: StrokeStyle(lineWidth: 1, dash: [4, 4])))
     }
 
     /// La barre de sélection, en bas (A540, A619) : Ranger, Collection, le compte, Supprimer.
@@ -759,7 +752,7 @@ struct ListeBibliotheque: View {
         // U17 : quand tous les éléments cochés y sont déjà, le geste RETIRE — le menu le dit, une coche devant le nom.
         ForEach(bibliotheque.collections) { c in
             let tous = !ids.isEmpty && ids.allSatisfy(c.ids.contains)
-            Button(tous ? "Retirer de « \(c.nom) »" : c.nom, systemImage: tous ? "checkmark" : "folder") {
+            Button(tous ? "Retirer de « \(c.nom) »" : c.nom, systemImage: tous ? "checkmark" : "bookmark") {
                 bibliotheque.basculer(ids, dans: c.id); selection = []
             }
         }

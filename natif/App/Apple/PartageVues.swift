@@ -153,7 +153,7 @@ struct PartageFeuille: View {
                         Button("Arrêter le partage…", systemImage: "stop.circle", role: .destructive) { confirmerFin = true }
                     }
                 }
-                if let erreur { Section { Text(erreur).foregroundStyle(Color.Contrat.warn) } }
+                if let erreur { Section { Text("△ \(erreur)").foregroundStyle(Color.Contrat.warn) } }
             }
                 .rangeePWA()
             }
@@ -303,7 +303,7 @@ struct RejoindreFeuille: View {
                 Section("Votre rôle, tel qu’il apparaîtra à l’équipe") {
                     Picker("Rôle", selection: $role) { ForEach(Relais.roles, id: \.self) { Text($0) } }
                 }
-                if let e = partage.erreur { Section { Text(e).foregroundStyle(Color.Contrat.warn) } }
+                if let e = partage.erreur { Section { Text("△ \(e)").foregroundStyle(Color.Contrat.warn) } }
                 Section {
                     Button(enCours ? "Connexion…" : "Rejoindre la session", systemImage: "person.2") { Task { await go() } }
                         .disabled(enCours || !Partage.codeValide(code))

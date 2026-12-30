@@ -78,7 +78,7 @@ struct PageCompteRendu: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(r.exercice ? "COMPTE RENDU D’EXERCICE" : "COMPTE RENDU DE SESSION").font(.ui(Mesure.tMeta, .bold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
-                Text(r.titre).font(.system(.largeTitle, design: .serif).weight(.semibold))
+                Text(r.titre).font(.titre(Mesure.tStepL, relativeTo: .largeTitle))
                 if !r.valideLe.isEmpty { Text("Validation : \(AideView.moisAnnee(r.valideLe))").font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2) }
             }
             Divider().overlay(Color.Contrat.ink).frame(height: 2)
@@ -92,12 +92,12 @@ struct PageCompteRendu: View {
 
             chiffresDispo {
                 VStack(alignment: .leading) {
-                    Text(Duree.chrono(r.duree)).temps().font(.system(.title, design: .monospaced).weight(.bold))
+                    Text(Duree.chrono(r.duree)).temps().font(.mono(Mesure.tVal, .bold, relativeTo: .title))
                     Text("Durée totale").font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                 }
                 ForEach(r.chiffres, id: \.libelle) { c in
                     VStack(alignment: .leading) {
-                        Text("\(c.valeur)").font(.system(.title, design: .monospaced).weight(.bold))
+                        Text("\(c.valeur)").font(.mono(Mesure.tVal, .bold, relativeTo: .title))
                         Text(c.libelle).font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -171,6 +171,6 @@ struct PageCompteRendu: View {
 enum PDFCompteRendu {
     @MainActor
     static func ecrire(_ r: CompteRendu) -> URL? {
-        PDFPapier.ecrire(PageCompteRendu(r: r, papier: true), nom: (r.exercice ? "exercice" : "compte-rendu") + "-" + r.debut.formatted(.iso8601.year().month().day()))
+        PDFPapier.ecrire(PageCompteRendu(r: r, papier: true), nom: (r.exercice ? "exercice" : "compte-rendu") + "-" + Echange.jour(r.debut))
     }
 }

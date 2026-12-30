@@ -214,7 +214,14 @@ struct SessionView: View {
             .onAppear { if guide && s.exercice && leGuide == nil { leGuide = Guide(aide); leGuide?.suivre(s, aide: aide) } }
             .onChange(of: s) { _, n in leGuide?.suivre(n, aide: aide); if apercu != nil && apercu?.index == nil && n.passageCourant?.bloc == apercu?.bloc { apercu = nil } }
             .sensoryFeedback(.warning, trigger: horloge.alarmes)
-            .task { if !essai { ActiviteEnDirect.demarrer(aideId: aide.id, titre: aide.titre) } }
+            // Relevé de fluidité : « Démarrer » figeait l'écran 0,6 à 0,8 s. `Activity.request` est synchrone et tient le fil
+            // principal : il part après la montée de l'écran (0,45 s), qui n'attend plus rien pour s'animer.
+            .task {
+                guard !essai else { return }
+                try? await Task.sleep(for: .milliseconds(450))
+                ActiviteEnDirect.demarrer(aideId: aide.id, titre: aide.titre)
+                if let v = bibliotheque.session(pour: aide) { ActiviteEnDirect.mettreAJour(v, aide: aide) }
+            }
             .onAppear {
                 // Une fois par ouverture : la Conduite et « Tout voir », en plein écran, font disparaître puis réapparaître
                 // la session sans la fermer.
@@ -312,9 +319,10 @@ struct SessionView: View {
             .buttonStyle(.appui(0.98))
             .accessibilityLabel("Accueil")
             VStack(alignment: .leading, spacing: 2) {
-                (Text(aide.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline)).foregroundStyle(Color.Contrat.ink)
-                 + Text(aide.commun.discriminant.isEmpty ? "" : " · " + aide.commun.discriminant)
-                    .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2))
+                let titre = Text(aide.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline)).foregroundStyle(Color.Contrat.ink)
+                let disc = Text(aide.commun.discriminant.isEmpty ? "" : " · " + aide.commun.discriminant)
+                    .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
+                Text("\(titre)\(disc)")
                     .lineLimit(2)
                 // Règle 15 : le réseau ne change, chez l'hôte, qu'un mot ici.
                 EtatPartage(aideId: aide.id)
@@ -1286,6 +1294,8 @@ struct FinSession: View {
     var hauteur: (CGFloat) -> Void = { _ in }
     let terminer: () -> Void
     @State private var appui = false
+    /// La jauge de « Terminer » maintenu : elle se remplit en 1,2 s sous le doigt (relevé de fluidité, 3).
+    @State private var rempli: CGFloat = 0
     @State private var hContenu: CGFloat = 0
     @State private var hBoutons: CGFloat = 0
 
@@ -1351,7 +1361,7 @@ struct FinSession: View {
         Text("Critique").font(.ui(Mesure.tCap, .heavy)).textCase(.uppercase).tracking(0.84)
             .foregroundStyle(Color.Contrat.crit)
             .padding(.horizontal, 8).padding(.vertical, 3)
-            .background(Color.Contrat.critSoft, in: .rect(cornerRadius: 6))
+            .background(Color.Contrat.critSoft, in: .rect(cornerRadius: Mesure.r1))
             .fixedSize()
     }
 
@@ -1380,8 +1390,17 @@ struct FinSession: View {
         .foregroundStyle(Color.Contrat.onPrimary)
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, minHeight: 48)
-        .background(appui ? Color.Contrat.critLine.opacity(0.7) : Color.Contrat.critLine, in: .rect(cornerRadius: Mesure.r3))
-        .onLongPressGesture(minimumDuration: 1.2) { terminer() } onPressingChanged: { appui = $0 }
+        .background {
+            ZStack(alignment: .leading) {
+                Color.Contrat.critLine
+                GeometryReader { g in Color.Contrat.ink.opacity(0.28).frame(width: g.size.width * rempli) }
+            }
+            .clipShape(.rect(cornerRadius: Mesure.r3))
+        }
+        .onLongPressGesture(minimumDuration: 1.2) { terminer() } onPressingChanged: { p in
+            appui = p
+            if p { withAnimation(.linear(duration: 1.2)) { rempli = 1 } } else { withAnimation(Mouvement.court) { rempli = 0 } }
+        }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityHint("Maintenez pour terminer")

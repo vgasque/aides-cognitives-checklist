@@ -753,7 +753,7 @@ struct ComparaisonVersion: View {
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                 }
             } else {
-                Text("Version illisible.").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.crit)
+                Text("△ Version illisible.").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.warn)
             }
         }
         .padding(10)

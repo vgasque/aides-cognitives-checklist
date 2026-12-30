@@ -72,7 +72,7 @@ struct ToutVoirView: View {
                     }
                 }
                 .sheet(item: $apercu) { a in
-                    ApercuView(aideId: aideId, apercu: a) { fermer() }
+                    ApercuView(aideId: aideId, apercu: a, apresAller: { fermer() }, apresRetour: { fermer() })
                         .presentationDetents([.medium, .large])
                 }
             }
@@ -144,7 +144,7 @@ struct ListeAide: View {
                 withAnimation { defiler.scrollTo("b-" + vers, anchor: .center) }
                 eclaire = vers
             } label: {
-                let n = plan.numero(vers).map(String.init) ?? "⚡"
+                let n = plan.numero(vers).map(String.init) ?? "⚡\u{FE0E}"
                 Label("\(r ? "Reprendre à" : "Aller à") \(n) · \(aide.bloc(vers)?.titre ?? "")",
                       systemImage: r ? "arrow.counterclockwise" : "arrow.right")
                     .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline))
@@ -754,7 +754,7 @@ struct FilView: View {
             pastille(p, etat: p.fait ? .fait : .aFaire, badge: nil) { apercu(Apercu(bloc: p.bloc, index: p.index)) }
                 .accessibilityLabel("\(nom(p)), \(p.fait ? "fait" : "pas terminé") — voir l’aperçu")
         case .boucle(let de, let a, let fois, _, _):
-            Label("\(de.map(String.init) ?? "⚡")→\(a.map(String.init) ?? "⚡") ×\(fois)", systemImage: "arrow.triangle.2.circlepath")
+            Label("\(de.map(String.init) ?? "⚡\u{FE0E}")→\(a.map(String.init) ?? "⚡\u{FE0E}") ×\(fois)", systemImage: "arrow.triangle.2.circlepath")
                 .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                 .accessibilityLabel("Boucle des blocs \(de.map(String.init) ?? "") à \(a.map(String.init) ?? ""), \(fois) fois")
         case .points(let n, _):
@@ -860,6 +860,9 @@ struct ApercuView: View {
     let apercu: Apercu
     /// Appelé après « Aller à ce bloc » (pour refermer aussi « Tout voir »).
     var apresAller: () -> Void = {}
+    /// Appelé après « Revenir au bloc n » : ouvert depuis « Tout voir », le retour referme aussi « Tout voir » — il
+    /// fallait toucher deux fois (relevé de fluidité, 7).
+    var apresRetour: () -> Void = {}
 
     var body: some View {
         if let aide = bibliotheque.aideEnSession(aideId), let b = aide.bloc(apercu.bloc) {
@@ -876,7 +879,7 @@ struct ApercuView: View {
                     Text(b.titre.isEmpty ? (b.nature == .decision ? "Décision" : "Étapes") : b.titre).font(.ui(Mesure.tStepL, .bold, relativeTo: .title2))
                     if b.nature == .decision { decision(b, aide, plan, s) } else { etapes(b, aide, s) }
                     VStack(spacing: 10) {
-                        Button { fermer() } label: {
+                        Button { fermer(); apresRetour() } label: {
                             Label(retour(s, aide, plan), systemImage: "arrow.uturn.backward").frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.pwaPlein)
@@ -995,8 +998,8 @@ struct CarteGuide: View {
             }
         }
         .padding(14)
-        .background(Color.Contrat.primarySoft, in: .rect(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Color.Contrat.act.opacity(0.35), lineWidth: 1))
+        .background(Color.Contrat.primarySoft, in: .rect(cornerRadius: Mesure.r4))
+        .overlay(RoundedRectangle(cornerRadius: Mesure.r4).strokeBorder(Color.Contrat.act.opacity(0.35), lineWidth: 1))
     }
 }
 

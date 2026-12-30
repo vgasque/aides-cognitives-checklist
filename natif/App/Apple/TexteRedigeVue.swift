@@ -70,7 +70,7 @@ struct TexteRedigeVue: View {
             encadre(k, l).padding(.bottom, 10)
         case .code(let l, _):
             ScrollView(.horizontal) {
-                Text(l.joined(separator: "\n")).font(.system(size: Mesure.tBody, design: .monospaced)).foregroundStyle(Color.Contrat.ink)
+                Text(l.joined(separator: "\n")).font(.mono(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
                     .textSelection(.enabled).padding(10)
             }
             .background(Color.Contrat.amb2, in: .rect(cornerRadius: Mesure.r2))
@@ -362,7 +362,7 @@ struct TexteRedigeVue: View {
                     out += a
                 case .code(let t):
                     var a = AttributedString(t)
-                    a.font = .system(size: taille * 0.92, design: .monospaced)
+                    a.font = .mono(taille * 0.92, .semibold)
                     a.foregroundColor = couleur
                     a.backgroundColor = Color.Contrat.amb2
                     out += a
@@ -406,7 +406,7 @@ struct LecteurVideo: View {
                     ZStack {
                         if let p = video.vignette, !p.isEmpty { VueImage(donnees: p, remplir: true) } else { Color.Contrat.amb2 }
                         Label("Lire la vidéo", systemImage: "play.fill").font(.ui(Mesure.tBody, .bold, relativeTo: .body))
-                            .padding(.horizontal, 14).frame(minHeight: 44).background(.thinMaterial, in: .capsule)
+                            .padding(.horizontal, 14).frame(minHeight: 44).flottantPWA(Capsule())
                     }
                 }
                 .buttonStyle(.plain)
@@ -515,15 +515,15 @@ struct VisionneusePDF: View {
                                 } label: {
                                     Label("Reprendre " + EtatReprendre.ou(e), systemImage: "arrow.down")
                                         .font(.ui(Mesure.tBody, .semibold)).padding(.horizontal, 14).frame(minHeight: 44)
-                                        .background(.regularMaterial, in: Capsule())
+                                        .flottantPWA(Capsule())
                                 }
                                 .buttonStyle(.plain).foregroundStyle(Color.Contrat.act).padding(.top, 8)
                             }
                         }
                         .overlay(alignment: .top) {
                             if let a = annot.annonce {
-                                Text(a).font(.footnote.weight(.medium)).padding(.horizontal, 14).padding(.vertical, 8)
-                                    .background(.regularMaterial, in: Capsule()).padding(.top, 8)
+                                Text(a).font(.ui(Mesure.tMeta, .medium)).padding(.horizontal, 14).padding(.vertical, 8)
+                                    .flottantPWA(Capsule()).padding(.top, 8)
                                     .task(id: a) { try? await Task.sleep(for: .seconds(3)); if annot.annonce == a { annot.annonce = nil } }
                             }
                         }

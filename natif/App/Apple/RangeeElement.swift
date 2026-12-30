@@ -47,7 +47,7 @@ struct RangeeElement: View {
     @ViewBuilder private func ligne(_ c: Commun, categorie: Bool) -> some View {
         HStack(spacing: 6) {
             if !c.discriminant.isEmpty { Text(c.discriminant).lineLimit(1) }
-            if !c.code.isEmpty { Text(c.code).monospaced() }
+            if !c.code.isEmpty { Text(c.code).font(.mono(Mesure.tMeta, .semibold)) }
             if categorie, let cat = bibliotheque.categorie(c.categorie) { PastilleCategorie(categorie: cat) }
             Etat(element: element).fixedSize()
         }
@@ -127,7 +127,7 @@ struct ActionsElement: ViewModifier {
                            systemImage: bibliotheque.estEpingle(ids[0]) ? "star.slash" : "star") {
                         refus = bibliotheque.basculerEpingle(ids[0])
                     }
-                    .tint(.accentColor)
+                    .tint(Color.Contrat.act)
                 }
             }
             .modifier(ConfirmationSuppression(ids: ids, presente: $aSupprimer))
@@ -171,7 +171,7 @@ struct MenuCollections: View {
     let ids: [String]
     @Binding var nouvelle: Bool
     var body: some View {
-        Menu("Collection", systemImage: "folder") {
+        Menu("Collection", systemImage: "bookmark") {
             ForEach(bibliotheque.collections) { c in
                 Button {
                     bibliotheque.basculer(ids, dans: c.id)
@@ -297,4 +297,37 @@ struct RangeeListe: View {
 struct FiletRangee: View {
     var retrait: CGFloat = Mesure.cardPad
     var body: some View { Rectangle().fill(Color.Contrat.line).frame(height: 1).padding(.leading, retrait) }
+}
+
+/// L'état vide de la PWA, un seul dessin (P3-13) : une carte au filet tireté clair (`lineStrong`), le titre et sa phrase
+/// centrés, un geste au besoin. Remplace `ContentUnavailableView` (dessin d'iOS) dans les pages de l'app.
+struct CarteVide<Geste: View>: View {
+    let titre: String
+    var phrase: String = ""
+    @ViewBuilder var geste: () -> Geste
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Text(titre).font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
+            if !phrase.isEmpty {
+                Text(phrase).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2).multilineTextAlignment(.center)
+            }
+            geste()
+        }
+        .padding(.vertical, 32).padding(.horizontal, 24)
+        .frame(maxWidth: .infinity)
+        .background(Color.Contrat.work.opacity(0.5), in: .rect(cornerRadius: Mesure.cardR))
+        .overlay(RoundedRectangle(cornerRadius: Mesure.cardR)
+            .strokeBorder(Color.Contrat.lineStrong, style: StrokeStyle(lineWidth: 1, dash: [4, 4])))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension CarteVide where Geste == EmptyView {
+    init(titre: String, phrase: String = "") { self.init(titre: titre, phrase: phrase) { EmptyView() } }
+}
+
+extension View {
+    /// Une carte vide posée en haut d'une liste vide, aux marges de la page.
+    func carteVidePosee() -> some View { padding(18).frame(maxHeight: .infinity, alignment: .top) }
 }

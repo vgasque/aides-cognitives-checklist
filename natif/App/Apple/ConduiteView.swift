@@ -172,78 +172,87 @@ struct CarteCycle: View {
                 }
             }
             .lineLimit(1).minimumScaleFactor(0.8)
-            if arrete {
-                Button {
-                    bibliotheque.modifier(aide) { $0.reprendreCycle(minuteur.id, aide: aide, t: .now) }
-                } label: {
-                    VStack(spacing: 2) {
-                        Text(Conduite.mots(minuteur.reprise).premier.isEmpty ? "Reprise" : Conduite.mots(minuteur.reprise).premier)
-                            .font(.ui(Mesure.tStep, .heavy))
-                        let suite = Conduite.mots(minuteur.reprise).reste
-                        if !suite.isEmpty { Text(suite).font(.ui(Mesure.tMeta, .semibold)) }
-                    }
-                    .foregroundStyle(Color.Contrat.onPrimary)
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
-                }
-                .buttonStyle(.appui(0.96))
-            } else {
-                HStack(alignment: .center) {
-                    Text(mmss(reste.rounded(.up))).temps()
-                        .font(.mono(Mesure.tD2, .semibold, relativeTo: .largeTitle)).tracking(-1.2)
-                        .foregroundStyle(Color.Contrat.ink)
-                        .contentTransition(.numericText())
-                        .minimumScaleFactor(0.6).lineLimit(1)
-                    Spacer()
-                    // La pause n'existe que pendant que le cycle tourne ; prêt ou en pause, c'est « Démarrer » plein, en
-                    // bas de la carte (`.tm-big` de la PWA) — un petit rond ▶ se manquait.
-                    if etat.enMarche { Button {
-                        bibliotheque.modifier(aide) { $0.pause(minuteur.id, t: .now) }
-                    } label: {
-                        Image(systemName: etat.enMarche ? "pause.fill" : "play.fill").font(.system(size: 15, weight: .bold))
-                            .foregroundStyle(Color.Contrat.ink)
-                            .frame(width: 48, height: 48)
-                            .background(Color.Contrat.work, in: .circle)
-                            .overlay(Circle().strokeBorder(Color.Contrat.ctlLine, lineWidth: 1))
-                    }
-                    .buttonStyle(.appui(0.96))
-                    .accessibilityLabel("Pause") }
-                }
-                // La jauge du cycle : ce qui reste.
-                Jauge(part: minuteur.secondes > 0 ? reste / Double(minuteur.secondes) : 0, pas: 0.5,
-                      fond: Color.Contrat.lineStrong, encre: Color.Contrat.act, hauteur: 4)
-                HStack(spacing: 10) {
-                    if !etat.enMarche {
-                        Button {
-                            bibliotheque.modifier(aide) { $0.demarrer(minuteur.id, t: .now) }
-                        } label: {
-                            Label(etat.premierLancement == nil ? "Démarrer" : "Relancer", systemImage: "play.fill")
-                                .font(.ui(Mesure.tStep, .heavy, relativeTo: .title3))
-                                .foregroundStyle(Color.Contrat.onPrimary)
-                                .frame(maxWidth: .infinity, minHeight: 56)
-                                .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
+            // Relevé de fluidité : « RACS » et « Nouvel arrêt » changeaient la carte d'environ 62 pt d'un coup, et les
+            // gestes de dessous bougeaient sous le doigt. Les deux états se superposent : la carte garde la hauteur du plus
+            // haut, et « Reprise » tombe à la place du bouton du cycle.
+            ZStack(alignment: .bottom) {
+                VStack(alignment: .leading, spacing: 10) {
+                        HStack(alignment: .center) {
+                            Text(mmss(reste.rounded(.up))).temps()
+                                .font(.mono(Mesure.tD2, .semibold, relativeTo: .largeTitle)).tracking(-1.2)
+                                .foregroundStyle(Color.Contrat.ink)
+                                .contentTransition(.numericText())
+                                .minimumScaleFactor(0.6).lineLimit(1)
+                            Spacer()
+                            // La pause n'existe que pendant que le cycle tourne ; prêt ou en pause, c'est « Démarrer » plein, en
+                            // bas de la carte (`.tm-big` de la PWA) — un petit rond ▶ se manquait.
+                            if etat.enMarche { Button {
+                                bibliotheque.modifier(aide) { $0.pause(minuteur.id, t: .now) }
+                            } label: {
+                                Image(systemName: etat.enMarche ? "pause.fill" : "play.fill").font(.system(size: 15, weight: .bold))
+                                    .foregroundStyle(Color.Contrat.ink)
+                                    .frame(width: 48, height: 48)
+                                    .background(Color.Contrat.work, in: .circle)
+                                    .overlay(Circle().strokeBorder(Color.Contrat.ctlLine, lineWidth: 1))
+                            }
+                            .buttonStyle(.appui(0.96))
+                            .accessibilityLabel("Pause") }
                         }
-                        .buttonStyle(.appui(0.96))
-                    } else {
-                        Button {
-                            bibliotheque.modifier(aide) { $0.cycleSuivant(minuteur.id, t: .now) }
-                        } label: {
-                            Label(mot.isEmpty ? "Cycle suivant" : mot, systemImage: "checkmark")
-                                .font(.ui(Mesure.tStep, .heavy, relativeTo: .title3))
-                                .foregroundStyle(Color.Contrat.onPrimary)
-                                .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.85)
-                                .padding(.horizontal, 8)
-                                .frame(maxWidth: .infinity, minHeight: 56)
-                                .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
-                        }
-                        .buttonStyle(.appui(0.96))
-                        .accessibilityHint("Le cycle repart de zéro, un cycle de plus")
-                        if let arret = minuteur.arret {
-                            BoutonMaintenu(titre: arret, plein: true) {
-                                bibliotheque.modifier(aide) { $0.arreterCycle(minuteur.id, aide: aide, t: .now) }
+                        // La jauge du cycle : ce qui reste.
+                        Jauge(part: minuteur.secondes > 0 ? reste / Double(minuteur.secondes) : 0, pas: 0.5,
+                              fond: Color.Contrat.lineStrong, encre: Color.Contrat.act, hauteur: 4)
+                        HStack(spacing: 10) {
+                            if !etat.enMarche {
+                                Button {
+                                    bibliotheque.modifier(aide) { $0.demarrer(minuteur.id, t: .now) }
+                                } label: {
+                                    Label(etat.premierLancement == nil ? "Démarrer" : "Relancer", systemImage: "play.fill")
+                                        .font(.ui(Mesure.tStep, .heavy, relativeTo: .title3))
+                                        .foregroundStyle(Color.Contrat.onPrimary)
+                                        .frame(maxWidth: .infinity, minHeight: 56)
+                                        .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
+                                }
+                                .buttonStyle(.appui(0.96))
+                            } else {
+                                Button {
+                                    bibliotheque.modifier(aide) { $0.cycleSuivant(minuteur.id, t: .now) }
+                                } label: {
+                                    Label(mot.isEmpty ? "Cycle suivant" : mot, systemImage: "checkmark")
+                                        .font(.ui(Mesure.tStep, .heavy, relativeTo: .title3))
+                                        .foregroundStyle(Color.Contrat.onPrimary)
+                                        .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.85)
+                                        .padding(.horizontal, 8)
+                                        .frame(maxWidth: .infinity, minHeight: 56)
+                                        .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
+                                }
+                                .buttonStyle(.appui(0.96))
+                                .accessibilityHint("Le cycle repart de zéro, un cycle de plus")
+                                if let arret = minuteur.arret {
+                                    BoutonMaintenu(titre: arret, plein: true) {
+                                        bibliotheque.modifier(aide) { $0.arreterCycle(minuteur.id, aide: aide, t: .now) }
+                                    }
+                                }
                             }
                         }
+                }
+                .opacity(arrete ? 0 : 1)
+                .allowsHitTesting(!arrete)
+                .accessibilityHidden(arrete)
+                if arrete {
+                    Button {
+                        bibliotheque.modifier(aide) { $0.reprendreCycle(minuteur.id, aide: aide, t: .now) }
+                    } label: {
+                        VStack(spacing: 2) {
+                            Text(Conduite.mots(minuteur.reprise).premier.isEmpty ? "Reprise" : Conduite.mots(minuteur.reprise).premier)
+                                .font(.ui(Mesure.tStep, .heavy))
+                            let suite = Conduite.mots(minuteur.reprise).reste
+                            if !suite.isEmpty { Text(suite).font(.ui(Mesure.tMeta, .semibold)) }
+                        }
+                        .foregroundStyle(Color.Contrat.onPrimary)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
                     }
+                    .buttonStyle(.appui(0.96))
                 }
             }
         }
@@ -497,6 +506,8 @@ struct JournalConduite: View {
                         .padding(.horizontal, compact ? 10 : 14).padding(.vertical, 6)
                     }
                 }
+                // F14 : une ligne retirée ou ajoutée glisse au lieu de recomposer la liste d'un coup.
+                .animation(Mouvement.moyen, value: reperes.map(\.id))
                 .carte()
             }
             .alert("Nommer ce repère", isPresented: Binding(get: { aNommer != nil }, set: { if !$0 { aNommer = nil } }), presenting: aNommer) { e in

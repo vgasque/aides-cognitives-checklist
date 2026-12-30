@@ -54,7 +54,7 @@ final class EssaisTests: XCTestCase {
     /// pleine frappe (relecture de d94f9e6). L'éditeur reste, et ce qu'on a écrit aussi.
     func testLesRaccourcisNeFermentPasLEditeur() throws {
         try lancer()
-        try toucher("Créer une aide")
+        try toucher("Créer", exact: true)
         try entree("Aide cognitive", exact: true)
         try toucher("Parcours")
         try toucher("Prise en charge")
@@ -624,13 +624,13 @@ final class EssaisTests: XCTestCase {
     /// Le menu ⋯ d'avant la session : une aide quitte l'accès direct et y revient sans passer par la bibliothèque.
     func testMenuDeLAide() throws {
         try ouvrirHorsSession(Aide.ana)
-        try toucher("Plus d'actions")
-        try entree("Retirer de l'accès direct")
-        try toucher("Plus d'actions")
+        try toucher("Plus d’actions")
+        try entree("Retirer de l’accès direct")
+        try toucher("Plus d’actions")
         try constater("l'aide n'est plus en accès direct") { self.present("Mettre en accès direct") }
         try entree("Mettre en accès direct")
-        try toucher("Plus d'actions")
-        try constater("l'aide est de nouveau en accès direct") { self.present("Retirer de l'accès direct") }
+        try toucher("Plus d’actions")
+        try constater("l'aide est de nouveau en accès direct") { self.present("Retirer de l’accès direct") }
         try constater("le menu porte « Supprimer… »") { self.present("Supprimer…") }
     }
 
@@ -676,7 +676,7 @@ final class EssaisTests: XCTestCase {
     func testAccesDirect() throws {
         try lancer()
         try aller("Bibliothèque")
-        try menu(Aide.ana, "Retirer de l'accès direct")
+        try menu(Aide.ana, "Retirer de l’accès direct")
         try menu(Aide.ana, "Mettre en accès direct")
         try aller("Accueil")
         try constater("l'aide est en accès direct") { self.present(Aide.ana) }
@@ -790,10 +790,9 @@ final class EssaisTests: XCTestCase {
         try aller("Moi")
         try toucher("Données")
         try toucher("Corbeille")
-        let e = try commande(Aide.ana)
+        _ = try commande(Aide.ana)
         _ = try commande("Vider", exact: true)
-        e.press(forDuration: 1.2)
-        _ = try commande("Supprimer définitivement")
+        // U34 : « Restaurer » est sur la rangée, un toucher suffit (avant : appui long, puis le menu).
         try toucher("Restaurer", exact: true)
         try constater("elle quitte la corbeille") { !self.present(Aide.ana) }
         try aller("Bibliothèque")
@@ -888,7 +887,7 @@ final class EssaisTests: XCTestCase {
         let aide = "Aide importée \(n)", proto = "Protocole importé \(n)"
         app.launchEnvironment["AIDES_ESSAI_IMPORT"] = Self.fichierEssai(aide: aide, protocole: proto)
         try lancer()
-        try toucher("Créer une aide")
+        try toucher("Créer", exact: true)
         try entree("Importer un fichier…")
         try constater("l'atelier s'ouvre sur le fichier") { self.present("dans « essai.json »") }
         try toucher("Tout décocher")
@@ -932,7 +931,7 @@ final class EssaisTests: XCTestCase {
         try lancer(garde: true)   // relancée sur ce qui a été écrit : c'est le témoin
         try aller("Bibliothèque")
         try toucher(aide)
-        try toucher("Plus d'actions")
+        try toucher("Plus d’actions")
         try entree("Supprimer…")
         try toucher("Supprimer", exact: true)
         try aller("Bibliothèque")
@@ -974,7 +973,7 @@ final class EssaisTests: XCTestCase {
     func testCreerUnProtocole() throws {
         let nom = "Essai protocole \(Int(Date.now.timeIntervalSince1970) % 100_000)"
         try lancer()
-        try toucher("Créer une aide")
+        try toucher("Créer", exact: true)
         try entree("Protocole", exact: true)
         try ecrire("Nom du protocole", nom)
         try ecrire("Texte du protocole, en Markdown", "**Un**\n\n**Deux**\n\nAdré .5 mg puis 5,0 mg\n\nDernière")
@@ -1072,7 +1071,7 @@ final class EssaisTests: XCTestCase {
         let texte = (1...60).map { "Paragraphe \($0) du protocole d’essai, assez long pour défiler." }.joined(separator: "\n\n")
         try lancer()
         for nom in noms {
-            try toucher("Créer une aide")
+            try toucher("Créer", exact: true)
             try entree("Protocole", exact: true)
             try ecrire("Nom du protocole", nom)
             try ecrire("Texte du protocole, en Markdown", texte)
@@ -1130,7 +1129,7 @@ final class EssaisTests: XCTestCase {
         let nom = "Essai annoter \(Int(Date.now.timeIntervalSince1970) % 100_000)"
         app.launchEnvironment["AIDES_ESSAI_PDF"] = "1"
         try lancer()
-        try toucher("Créer une aide")
+        try toucher("Créer", exact: true)
         try entree("Protocole", exact: true)
         try ecrire("Nom du protocole", nom)
         try ecrire("Texte du protocole, en Markdown", "Voir ")
@@ -1269,7 +1268,7 @@ final class EssaisTests: XCTestCase {
         // Un nom par passage : une aide laissée par un essai interrompu ne se confond pas avec celle-ci.
         let nom = "Essai éditeur \(Int(Date.now.timeIntervalSince1970) % 100_000)"
         try lancer()
-        try toucher("Créer une aide")
+        try toucher("Créer", exact: true)
         try entree("Aide cognitive", exact: true)
         try constater("l'éditeur s'ouvre et dit qu'il faut un titre") { self.present("donnez-lui un titre") }
         try ecrire("Nom de l’aide", nom)
@@ -1315,7 +1314,7 @@ final class EssaisTests: XCTestCase {
         try constater("l'aide créée est dans la bibliothèque") { self.present(nom) }
         try toucher(nom)
         try constater("elle porte ce qu'on a écrit") { self.present("Démarrer") }
-        try toucher("Plus d'actions")
+        try toucher("Plus d’actions")
         try entree("Modifier")
         try toucher("Plus d’actions")
         try entree("Supprimer…")
@@ -1330,7 +1329,7 @@ final class EssaisTests: XCTestCase {
     /// met sur l'accueil, d'où elle se rouvre ; « Quitter sans la garder » l'efface.
     func testQuitterUneAideSansTitre() throws {
         try lancer()
-        try toucher("Créer une aide")
+        try toucher("Créer", exact: true)
         try entree("Aide cognitive", exact: true)
         try toucher("Parcours")
         try toucher("Prise en charge")
@@ -1367,7 +1366,7 @@ final class EssaisTests: XCTestCase {
     func testEssayerNeLaisseRien() throws {
         func temoin() -> String { (app.descendants(matching: .any)["temoinSession"].firstMatch.value as? String) ?? "" }
         try ouvrirHorsSession(Aide.acr)
-        try toucher("Plus d'actions")
+        try toucher("Plus d’actions")
         try entree("Dupliquer")
         try constater("la copie s'ouvre dans l'éditeur") { self.present("Minuteurs et compteurs") }
         let avant = tousLesChamps()
@@ -1411,7 +1410,7 @@ final class EssaisTests: XCTestCase {
 
     func testModifierUneCopie() throws {
         try ouvrirHorsSession(Aide.ana)
-        try toucher("Plus d'actions")
+        try toucher("Plus d’actions")
         try entree("Dupliquer")
         try constater("la copie s'ouvre dans l'éditeur") { self.present("Minuteurs et compteurs") }
 
@@ -1536,7 +1535,7 @@ final class EssaisTests: XCTestCase {
         try lancer(garde: true, enPlus: ["-alarmesAcceptees"])   // relancée sur ce qui a été écrit
         try aller("Bibliothèque")
         try toucher("algorithme (copie)")   // « Arrêt cardiaque (ACR) — algorithme (copie) »
-        try toucher("Plus d'actions")
+        try toucher("Plus d’actions")
         try entree("Modifier")
         try toucher("Minuteurs et compteurs")
         try toucher("Essai vital")
@@ -1564,7 +1563,7 @@ final class EssaisTests: XCTestCase {
         try lancer(enPlus: lancement)
         try toucher(Aide.acr)
         try constater("l'aide s'ouvre") { self.aideOuverte }
-        try toucher("Plus d'actions")
+        try toucher("Plus d’actions")
         try entree("Dupliquer")
         try constater("la copie s'ouvre dans l'éditeur") { self.present("Minuteurs et compteurs") }
         try toucher("Minuteurs et compteurs")
@@ -1580,7 +1579,7 @@ final class EssaisTests: XCTestCase {
     /// dit ce que restaurer changerait.
     func testJalonsEtComparerUneVersion() throws {
         try ouvrirHorsSession(Aide.acr)
-        try toucher("Plus d'actions")
+        try toucher("Plus d’actions")
         try entree("Dupliquer")
         try constater("la copie s'ouvre dans l'éditeur") { self.present("Minuteurs et compteurs") }
         try toucher("Parcours")
@@ -1639,13 +1638,13 @@ final class EssaisTests: XCTestCase {
         try lancer()
         try toucher(Aide.ana)
         try constater("l'aide s'ouvre") { self.aideOuverte }
-        try toucher("Plus d'actions")
+        try toucher("Plus d’actions")
         try entree("Ajouter une tâche…")
         try ecrire("Ce qu’il faut faire", texte)
         try lancer(garde: true)   // l'app quittée en pleine frappe
         try toucher(Aide.ana)
         try constater("l'aide s'ouvre") { self.aideOuverte }
-        try toucher("Plus d'actions")
+        try toucher("Plus d’actions")
         try entree("Ajouter une tâche…")
         try constater("la tâche commencée revient et le dit") { self.present("Tâche commencée à") && self.tousLesChamps().contains(texte) }
         try toucher("Repartir de zéro")
@@ -1657,7 +1656,7 @@ final class EssaisTests: XCTestCase {
     func testSuivi() throws {
         let texte = "Essai tâche \(Int(Date.now.timeIntervalSince1970) % 100_000)", suite = " relue"   // un nom par passage
         try ouvrirHorsSession(Aide.ana)
-        try toucher("Plus d'actions")
+        try toucher("Plus d’actions")
         try entree("Ajouter une tâche…")
         let corps = app.descendants(matching: .any).matching(NSPredicate(
             format: "elementType IN %@ AND placeholderValue BEGINSWITH 'Ce qu'",

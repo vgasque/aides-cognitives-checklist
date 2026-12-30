@@ -472,7 +472,7 @@ struct ProtocoleView: View {
                     Text(protocole.titre.isEmpty ? "Sans titre" : protocole.titre).font(.ui(Mesure.tVal, .bold, relativeTo: .largeTitle))
                         .id("haut")
                     HStack(spacing: 8) {
-                        if !protocole.commun.code.isEmpty { Text(protocole.commun.code).monospaced() }
+                        if !protocole.commun.code.isEmpty { Text(protocole.commun.code).font(.mono(Mesure.tMeta, .semibold)) }
                         Text(protocole.commun.statut.mot)
                         if !protocole.commun.valideLe.isEmpty { Text("· \(AideView.valideeTxt(protocole.commun.valideLe))") }
                     }
@@ -532,7 +532,7 @@ struct ProtocoleView: View {
                         .font(.ui(Mesure.tBody, .semibold))
                     }
                     .padding(.horizontal, Mesure.cardPad).frame(minHeight: 44)
-                    .background(.regularMaterial, in: .rect(cornerRadius: Mesure.r2))
+                    .flottantPWA(RoundedRectangle(cornerRadius: Mesure.r2))
                     .padding(.horizontal).padding(.top, 4)
                     .accessibilityElement(children: .contain)
                 }

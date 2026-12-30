@@ -769,18 +769,19 @@ struct BarreAnnotations: View {
                 }
             }
             if annot.outil.dessine && annot.outil != .gom {
-                Text(consigne).font(.footnote).foregroundStyle(Color.Contrat.ink2)
+                Text(consigne).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
             }
         }
         .padding(.vertical, 8)
-        .background(.bar)
+        .background(Color.Contrat.work)
+        .overlay(alignment: .bottom) { Rectangle().fill(Color.Contrat.line).frame(height: 1) }
     }
 
     @ViewBuilder private func outils(_ cote: CGFloat) -> some View {
         ForEach(AnnotateurPDF.Outil.allCases) { o in
             Button { annot.outil = o } label: {
                 Image(systemName: o.symbole).frame(width: cote, height: 40)
-                    .background(annot.outil == o ? Color.Contrat.act.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 10))
+                    .background(annot.outil == o ? Color.Contrat.act.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: Mesure.r2))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(o.nom)
@@ -825,7 +826,7 @@ struct BarreAnnotations: View {
         // U12 : seulement ce que `annDroit` permet ; l'annotation d'un autre ne montre plus de commandes muettes.
         let d = annot.droit(x)
         HStack(spacing: 12) {
-            Text(Annotation.mot[x.t].map { $0.prefix(1).uppercased() + $0.dropFirst() } ?? "Annotation").font(.subheadline.weight(.semibold))
+            Text(Annotation.mot[x.t].map { $0.prefix(1).uppercased() + $0.dropFirst() } ?? "Annotation").font(.ui(Mesure.tBody, .semibold))
             Spacer()
             if d.modifier {
                 menuCouleur(x.c) { annot.recolorer(x.id, $0) }
@@ -884,7 +885,7 @@ struct BarreAnnotations: View {
                 Label("Pour moi", systemImage: moi ? "checkmark" : "lock")
             }
         } label: {
-            Label(moi ? "Pour moi" : "Bibliothèque", systemImage: moi ? "lock" : "person.2").font(.subheadline.weight(.semibold))
+            Label(moi ? "Pour moi" : "Bibliothèque", systemImage: moi ? "lock" : "person.2").font(.ui(Mesure.tBody, .semibold))
         }
         .fixedSize()
         .accessibilityLabel("Ce que vous posez va : " + (moi ? "pour moi" : "pour « \(annot.nomBibliotheque) »"))
@@ -992,7 +993,7 @@ struct ListeAnnotations: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Page \(r.p + 1) · " + (Annotation.mot[r.x.t] ?? "annotation") + (r.n > 0 ? " · \(r.n) réponse\(r.n > 1 ? "s" : "")" : ""))
-                                .font(.caption).foregroundStyle(Color.Contrat.ink2)
+                                .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                             if let t = r.x.qt ?? r.x.tx { Text(t).lineLimit(3) }
                         }
                     }
@@ -1001,7 +1002,7 @@ struct ListeAnnotations: View {
                 }
                 if annot.ailleurs > 0 {
                     Text("△ \(annot.ailleurs) annotation\(annot.ailleurs > 1 ? "s ont été posées" : " a été posée") sur une autre version de ce fichier : gardée\(annot.ailleurs > 1 ? "s" : ""), pas montrée\(annot.ailleurs > 1 ? "s" : "").")
-                        .font(.footnote).foregroundStyle(Color.Contrat.ink2)
+                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                 }
             }
                 .rangeePWA()
@@ -1047,7 +1048,7 @@ struct FeuilleNote: View {
                 if !neuve {
                     ForEach(annot.fil(id), id: \.id) { m in
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(m.t == "note" ? "Note" : "Réponse").font(.caption).foregroundStyle(Color.Contrat.ink2)
+                            Text(m.t == "note" ? "Note" : "Réponse").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                             if modif == m.id {
                                 TextField("Texte", text: $texteModif, axis: .vertical)
                                 HStack {

@@ -167,11 +167,13 @@ struct AffichageView: View {
         }
     }
     private func relire() async { autorisation = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus }
-    private func ligne(_ titre: String, @ViewBuilder _ controle: () -> some View) -> some View {
-        HStack(spacing: 12) {
-            Text(titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
-            Spacer(minLength: 8)
-            controle().pickerStyle(.segmented).fixedSize()
+    /// P3-12 : à 320 pt ou en grand texte, le segmenté passe sous son titre au lieu de le serrer.
+    private func ligne<C: View>(_ titre: String, @ViewBuilder _ controle: () -> C) -> some View {
+        let t = Text(titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+        let c = controle().pickerStyle(.segmented).fixedSize()
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) { t.fixedSize(); Spacer(minLength: 8); c }
+            VStack(alignment: .leading, spacing: 8) { t; c }.padding(.vertical, 10)
         }
         .padding(.horizontal, Mesure.cardPad).frame(minHeight: Mesure.rowH)
     }
@@ -300,7 +302,7 @@ struct CollectionsView: View {
                     LabeledContent {
                         Text("\(bibliotheque.catalogue.elements(de: c).count)").monospacedDigit()
                     } label: {
-                        Label(c.nom, systemImage: c.enTete ? "pin.fill" : "folder")
+                        Label(c.nom, systemImage: c.enTete ? "pin.fill" : "bookmark")
                     }
                 }
                 .swipeActions {
@@ -321,8 +323,8 @@ struct CollectionsView: View {
         } message: { Text("Les aides et les protocoles qu’elle range restent dans leur bibliothèque.") }
         .overlay {
             if bibliotheque.collections.isEmpty {
-                ContentUnavailableView("Aucune collection", systemImage: "folder",
-                                       description: Text("Rangez vos aides et vos protocoles à votre façon. Vos collections ne changent rien pour les autres."))
+                CarteVide(titre: "Aucune collection",
+                          phrase: "Rangez vos aides et vos protocoles à votre façon. Vos collections ne changent rien pour les autres.").carteVidePosee()
             }
         }
         .navigationTitle("Collections")
@@ -369,8 +371,7 @@ struct CollectionView: View {
             .listePWA()
             .overlay {
                 if c.ids.isEmpty {
-                    ContentUnavailableView("Collection vide", systemImage: "folder",
-                                           description: Text("Maintenez une aide ou un protocole, puis « Collection »."))
+                    CarteVide(titre: "Collection vide", phrase: "Maintenez une aide ou un protocole, puis « Collection ».").carteVidePosee()
                 }
             }
             .navigationTitle(c.nom)
@@ -389,7 +390,7 @@ struct CollectionView: View {
                 Button("Renommer") { bibliotheque.renommerCollection(c.id, nom) }
             }
         } else {
-            ContentUnavailableView("Collection supprimée", systemImage: "folder")
+            CarteVide(titre: "Collection supprimée").carteVidePosee()
         }
     }
 }
@@ -419,7 +420,7 @@ struct CorbeilleView: View {
                             .buttonStyle(.pwaContour).controlSize(.small)
                     }
                     .swipeActions(edge: .leading) {
-                        Button("Restaurer", systemImage: "arrow.uturn.backward") { restaurer(e) }.tint(.accentColor)
+                        Button("Restaurer", systemImage: "arrow.uturn.backward") { restaurer(e) }.tint(Color.Contrat.act)
                     }
                     .swipeActions(edge: .trailing) {
                         Button("Supprimer définitivement", systemImage: "trash") { aEffacer = [e.id]; confirmer = true }.tint(Color.Contrat.crit)
@@ -437,7 +438,7 @@ struct CorbeilleView: View {
         }
         .listePWA()
         .overlay {
-            if els.isEmpty { ContentUnavailableView("La corbeille est vide", systemImage: "trash") }
+            if els.isEmpty { CarteVide(titre: "La corbeille est vide").carteVidePosee() }
         }
         .navigationTitle("Corbeille")
         #if os(iOS)
@@ -478,8 +479,8 @@ struct SessionsView: View {
         List {
             Group {
             if bibliotheque.historique.isEmpty {
-                ContentUnavailableView("Aucune session terminée", systemImage: "clock.arrow.circlepath",
-                                       description: Text("Le compte rendu d’une session reste lisible ici après « Terminer »."))
+                CarteVide(titre: "Aucune session terminée", phrase: "Le compte rendu d’une session reste lisible ici après « Terminer ».")
+                    .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
             }
             ForEach(jours.keys.sorted(by: >), id: \.self) { j in
                 Section(j.formatted(date: .complete, time: .omitted)) {

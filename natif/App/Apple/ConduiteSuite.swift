@@ -23,6 +23,7 @@ struct ConduiteSuite: View {
                         TuileMinuteur(aide: aide, session: session, minuteur: m)
                     }
                 }
+                .animation(Mouvement.moyen, value: autres.map(\.id))   // F14
             }
             HStack(spacing: 8) {
                 Button { withAnimation(.snappy) { durees.toggle() } } label: { ligneAjout("Minuteur") }

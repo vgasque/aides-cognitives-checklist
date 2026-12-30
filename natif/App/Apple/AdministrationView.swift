@@ -65,7 +65,7 @@ struct AdministrationView: View {
         Task {
             switch await f(a) {
             case .fait(let m): message = m
-            case .refus(let m): message = "⚠ " + m
+            case .refus(let m): message = "⚠\u{FE0E} " + m
             }
         }
     }
@@ -191,7 +191,7 @@ private struct ComptesAdminView: View {
         }
         .swipeActions(edge: .leading) {
             if k == .aExaminer || k == .refuse {
-                Button("Approuver", systemImage: "checkmark") { agir { await $0.poserStatut(c, "approved") } }.tint(.accentColor)
+                Button("Approuver", systemImage: "checkmark") { agir { await $0.poserStatut(c, "approved") } }.tint(Color.Contrat.act)
             }
         }
         .contextMenu {
@@ -224,7 +224,7 @@ private struct BibliothequesAdminView: View {
             .rangeePWA()
         }
         .listePWA()
-        .overlay { if libs.isEmpty { ContentUnavailableView("Aucune bibliothèque partagée", systemImage: "books.vertical") } }
+        .overlay { if libs.isEmpty { CarteVide(titre: "Aucune bibliothèque partagée").carteVidePosee() } }
         .navigationTitle("Bibliothèques")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -502,7 +502,7 @@ extension Administration {
         Task {
             switch await f(self) {
             case .fait(let m): dire(m)
-            case .refus(let m): dire("⚠ " + m)
+            case .refus(let m): dire("⚠\u{FE0E} " + m)
             }
         }
     }

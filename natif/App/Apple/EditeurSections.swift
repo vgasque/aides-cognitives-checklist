@@ -367,7 +367,7 @@ struct RangeeBloc: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(nomDeBloc(bloc)).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink).lineLimit(2)
                 HStack(spacing: 6) {
-                    if aide.ciblesDesComplications.contains(bloc.id) { Text("⚡ complication") }
+                    if aide.ciblesDesComplications.contains(bloc.id) { Text("⚡\u{FE0E} complication") }
                     Text("\(n) \(mot)\(n > 1 ? "s" : "")")
                 }
                 .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
@@ -455,7 +455,7 @@ struct EditeurAToutMoment: View {
                 } label: { Label("Ajouter une complication", systemImage: "bolt") }
                     .foregroundStyle(Color.Contrat.act)
             } header: { Text("Complications") } footer: {
-                Text("Une complication s’ouvre à tout moment de la session par la touche ⚡ ; « Reprendre » ramène là où l’on était.")
+                Text("Une complication s’ouvre à tout moment de la session par la touche ⚡\u{FE0E} ; « Reprendre » ramène là où l’on était.")
             }
             let revues = a.blocs.filter { $0.nature == .revue }
             Section {
