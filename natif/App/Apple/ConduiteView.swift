@@ -251,7 +251,7 @@ struct RangeeGeste: View {
                 .animation(Mouvement.moyen, value: session.compteurs[compteur.id])
                 .modifier(PopCompte(coups: notes))
             VStack(alignment: .leading, spacing: 1) {
-                Text("\(Text(etat?.mot ?? " ").fontWeight(.semibold).foregroundStyle(pret ? Color.Contrat.act : Color.Contrat.ink))\(rappel(pret))")
+                Text("\(Text(etat?.mot ?? "").fontWeight(.semibold).foregroundStyle(pret ? Color.Contrat.act : Color.Contrat.ink))\(rappel(pret, seul: etat == nil))")
                     .lineLimit(2)
                 Text(session.dernierGeste(compteur.id).map { "il y a " + mmss(maintenant.timeIntervalSince($0)) } ?? " ").monospacedDigit()
             }
@@ -283,9 +283,9 @@ struct RangeeGeste: View {
     }
 
     /// « · 1 fois sur 2 » : le rythme écrit par l'auteur, dit quand ce n'est pas encore le moment.
-    private func rappel(_ pret: Bool) -> String {
-        guard !pret, case .unPassageSur(let n) = Conduite.rythme(compteur, aide: aide) else { return "" }
-        return "\u{00A0}· 1 fois sur \(n)"
+    private func rappel(_ pret: Bool, seul: Bool) -> String {
+        guard !pret, case .unPassageSur(let n) = Conduite.rythme(compteur, aide: aide) else { return seul ? " " : "" }   // une ligne gardée : la carte ne change pas de hauteur
+        return (seul ? "" : "\u{00A0}· ") + "1 fois sur \(n)"
     }
 
     private func bouton(_ unite: String) -> some View {

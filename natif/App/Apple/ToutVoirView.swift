@@ -246,6 +246,7 @@ struct ListeAide: View {
                                     if !q.isEmpty {
                                         // « puis 3–5 min » : jamais coupé entre « 3– » et « 5 » (essai iPhone, bloc 4).
                                         Text(CompteRenduView.insecable(q)).font(.ui(Mesure.tMeta, .regular, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                                            .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
                                     }
                                 }
                                 .padding(.leading, it.aPartirDe == nil ? 0 : 10)
@@ -299,8 +300,8 @@ struct NumeroBloc: View {
             } else {
                 RoundedRectangle(cornerRadius: Mesure.r1).fill(fond).frame(width: 28, height: 28)
             }
-            if let n = numero { Text("\(n)").font(.ui(Mesure.tBody, .heavy, relativeTo: .subheadline)).monospacedDigit().foregroundStyle(encre) }
-            else { Image(systemName: "bolt.fill").font(.ui(Mesure.tMeta, .bold, relativeTo: .caption)).foregroundStyle(encre) }
+            if let n = numero { Text("\(n)").font(.uiFixe(n > 99 ? 12 : 15, .heavy)).monospacedDigit().foregroundStyle(encre) }
+            else { Image(systemName: "bolt.fill").font(.uiFixe(13, .bold)).foregroundStyle(encre) }
         }
         .frame(width: 30, height: 30)
         .accessibilityLabel(numero.map { "Bloc \($0)" } ?? "Complication")

@@ -128,7 +128,7 @@ struct TeteConduite: View {
             .buttonStyle(.plain)
             .accessibilityLabel(ouverte ? "Replier la Conduite" : "Ouvrir la Conduite")
             if let m {
-                let pile = taille >= .xxLarge && !ouverte
+                let pile = taille.isAccessibilitySize && !ouverte
                 let pose = pile ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 8))
                 pose {
                     TempsMeneur(aide: aide, session: session, minuteur: m, t: t, corps: ouverte ? Mesure.tD2 : Mesure.tD1)
@@ -367,7 +367,7 @@ struct ControlesCycle: View {
                 let mot = Conduite.motEcheance(minuteur)
                 Button { bibliotheque.modifier(aide) { $0.cycleSuivant(minuteur.id, t: .now) } } label: {
                     Label(mot.isEmpty ? "Cycle suivant" : mot, systemImage: "checkmark")
-                        .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.85)
+                        .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.75)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.pwaPlein)

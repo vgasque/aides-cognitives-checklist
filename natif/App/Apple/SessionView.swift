@@ -206,7 +206,7 @@ struct SessionView: View {
             })
             // Le panneau est borné comme la tête : en très grand texte, le bloc garde la place. Ses touches s'agrandissent par
             // appui long (visionneuse du système).
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .frame(maxWidth: 560)
             .padding(.horizontal, 8)
         }
@@ -289,13 +289,12 @@ struct SessionView: View {
     }
 
     /// Le haut : l'aide et la durée, puis le parcours. Bornés en taille de texte (en très grand texte ils ne laissaient qu'un
-    /// quart de l'écran au bloc) ; les étapes et les doses suivent le réglage en entier. Le plafond est posé sur chaque élément,
-    /// pas sur la pile : le bandeau d'alarmes en a un plus haut.
+    /// quart de l'écran au bloc) ; les étapes et les doses suivent le réglage en entier. Le plafond est posé sur chaque élément.
     private func haut(_ aide: Aide, _ s: Session) -> some View {
         VStack(spacing: 6) {
             enTete(aide, s).dynamicTypeSize(...plafondTete)
             if !troisColonnes && !lateral { fil(aide, s).padding(.horizontal, 16).dynamicTypeSize(...plafondTete) }
-            NoticeAlarmes(session: s, aide: aide).padding(.horizontal, 16)
+            NoticeAlarmes(session: s, aide: aide).padding(.horizontal, 16).dynamicTypeSize(...DynamicTypeSize.xLarge)
             if let g = leGuide, let e = g.courante {
                 CarteGuide(guide: g, consigne: g.consigne(e, s, aide), etape: e,
                            suivant: { leGuide?.suivant(); leGuide?.suivre(s, aide: aide, volet: deplie) },

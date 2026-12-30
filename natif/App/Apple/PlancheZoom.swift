@@ -121,7 +121,8 @@ struct BarrePlanche: View {
             Button { planche.multiplier(1 / 1.3) } label: { Image(systemName: "minus").frame(width: 48, height: 48).contentShape(.rect) }
                 .accessibilityLabel("Réduire")
             Button { planche.ajuster() } label: {
-                Text("\(Int((planche.echelle * 100).rounded())) %").font(.uiFixe(15, .semibold)).monospacedDigit()
+                Text("\(Int((planche.echelle * 100).rounded()))\u{00A0}%").font(.uiFixe(15, .semibold)).monospacedDigit()
+                    .lineLimit(1).fixedSize()
                     .frame(minWidth: 58, minHeight: 48).contentShape(.rect)
             }
             .accessibilityLabel("Largeur")
