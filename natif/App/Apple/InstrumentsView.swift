@@ -16,6 +16,7 @@ struct TuileMinuteur: View {
     @Environment(\.lectureSeule) private var lecture
     @State private var menu = false
     @State private var appui = false
+    @State private var nommer = false
 
     var body: some View {
         let etat = session.minuteurs[minuteur.id] ?? EtatMinuteur()
@@ -69,12 +70,14 @@ struct TuileMinuteur: View {
                 }
             }
             if session.adHoc.minuteurs.contains(where: { $0.id == minuteur.id }) {
-                Button("Retirer ce minuteur", systemImage: "xmark", role: .destructive) {
+                Button("Nommer…", systemImage: "pencil") { nommer = true }
+                Button(minuteur.nature == .chronometre ? "Retirer ce chronomètre" : "Retirer ce minuteur", systemImage: "xmark", role: .destructive) {
                     bibliotheque.modifier(aide) { $0.retirerAdHoc(minuteur.id, t: .now) }
                 }
             }
             Button("Annuler", role: .cancel) {}
         }
+        .modifier(NommerInstrument(aide: aide, id: minuteur.id, actuel: minuteur.libelle, ouvert: $nommer))
     }
 
     private func affichage(_ t: Date) -> String {

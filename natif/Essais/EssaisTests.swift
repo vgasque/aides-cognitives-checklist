@@ -518,6 +518,14 @@ final class EssaisTests: XCTestCase {
         try amener("2 min dans").press(forDuration: 1.2)
         try entree("Retirer ce minuteur")
         try constater("le minuteur ajouté est retiré") { !tuile.exists }
+        try toucher("Chronomètre", exact: true)
+        try amener("Chronomètre,").press(forDuration: 1.2)
+        try entree("Nommer…")
+        try nommer("Garrot", puis: "Enregistrer")
+        try constater("le chronomètre porte son nom") { self.present("Garrot,") }
+        try amener("Garrot,").press(forDuration: 1.2)
+        try entree("Retirer ce chronomètre")
+        try constater("le chronomètre ajouté est retiré") { !self.present("Garrot,") }
         try toucher("Compteur", exact: true, pause: false)
         try constater("le compteur naît à 1, noté au journal") { self.present("Noter — Compteur 1") && self.present("n° 1") }
         try amener("Compteur 1", exact: true).press(forDuration: 1.2)
@@ -530,8 +538,14 @@ final class EssaisTests: XCTestCase {
         try toucher("Horodater", quai: true)
         try ouvrirConduite()
         try toucher("Heure notée")
-        try nommer("Intubation", puis: "Enregistrer")
-        try constater("le repère porte son nom") { self.present("Intubation") }
+        try toucher("Reculer de 2 minutes", exact: true)
+        try ecrire("Nom", "Intubation")
+        try toucher("Enregistrer", exact: true)
+        try constater("le repère porte son nom et sa nouvelle heure") { self.present("Intubation") && self.present("corrigée") }
+        try toucher("Intubation")
+        try toucher("Revenir à")
+        try toucher("Enregistrer", exact: true)
+        try constater("l'heure d'origine est revenue") { self.present("Intubation") && !self.present("corrigée") }
     }
 
     /// Le son lui-même ne s'entend pas depuis un essai : seul l'état du bouton est constaté.

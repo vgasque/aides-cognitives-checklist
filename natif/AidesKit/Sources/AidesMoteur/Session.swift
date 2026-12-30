@@ -568,6 +568,41 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         journal[i].libelle = l.isEmpty ? nil : String(l.prefix(120))
     }
 
+    /// Corriger l'heure d'un repère noté en retard (J118, A2039). Rien n'est perdu : la toute première heure reste dans
+    /// `tOrigine`, on peut y revenir. La même seconde n'est pas une correction. Seul le repère change : aucun minuteur ne
+    /// bouge. Le journal reste dans l'ordre des heures.
+    public mutating func corrigerHeure(_ evenement: String, a t: Date, maintenant: Date) {
+        guard let i = journal.firstIndex(where: { $0.id == evenement }), t <= maintenant,
+              t.timeIntervalSince1970.rounded(.down) != journal[i].t.timeIntervalSince1970.rounded(.down) else { return }
+        let origine = journal[i].tOrigine ?? journal[i].t
+        journal[i].t = t
+        journal[i].tOrigine = t.timeIntervalSince1970.rounded(.down) == origine.timeIntervalSince1970.rounded(.down) ? nil : origine
+        rangerJournal(maintenant)
+    }
+
+    /// Revenir à l'heure notée au départ.
+    public mutating func retablirHeure(_ evenement: String, maintenant: Date) {
+        guard let i = journal.firstIndex(where: { $0.id == evenement }), let o = journal[i].tOrigine else { return }
+        journal[i].t = o; journal[i].tOrigine = nil
+        rangerJournal(maintenant)
+    }
+
+    private mutating func rangerJournal(_ t: Date) {
+        journal = journal.enumerated().sorted { ($0.element.t, $0.offset) < ($1.element.t, $1.offset) }.map(\.element)
+        enregistreeLe = t
+    }
+
+    /// Une heure et une minute choisies, au jour (la veille, le jour même, le lendemain) qui les met au plus près de
+    /// `origine` (`tkNearDay`, A661) : 00:03 corrigé en 23:58, c'est la veille. La minute d'origine garde ses secondes.
+    public static func heureProche(_ origine: Date, heure h: Int, minute m: Int, calendrier: Calendar = .current) -> Date {
+        let o = calendrier.dateComponents([.hour, .minute], from: origine)
+        if o.hour == h, o.minute == m { return origine }
+        let jours: [Date] = [0, -1, 1].compactMap { d in
+            calendrier.date(byAdding: .day, value: d, to: origine).flatMap { calendrier.date(bySettingHour: h, minute: m, second: 0, of: $0) }
+        }
+        return jours.min { abs($0.timeIntervalSince(origine)) < abs($1.timeIntervalSince(origine)) } ?? origine
+    }
+
     /// Retirer (ou rétablir) un repère (`evRetire`, J125, A1177, A1196) : la ligne n'est jamais effacée, elle est
     /// barrée. Celui d'un compteur rend aussi son compte, et le minuteur que ce geste avait relancé (un cycle simple)
     /// repart du geste qui reste — ou revient à l'arrêt s'il n'en reste aucun. Rétablir est l'inverse exact.
@@ -644,6 +679,8 @@ public struct Evenement: Sendable, Hashable, Codable, Identifiable {
     public var t: Date
     public var ref: Reference
     public var annuleLe: Date?
+    /// L'heure notée au départ, quand elle a été corrigée (`origT`).
+    public var tOrigine: Date?
     /// La clé de la coche qui a posé ce repère (`ck`), pour la défaire.
     public var coche: String?
     /// La valeur du compteur après ce geste (`ref.v`).

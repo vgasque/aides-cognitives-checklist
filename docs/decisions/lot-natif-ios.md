@@ -44,3 +44,23 @@
 **Formes refusées par l'auteur** : « S'exercer » dans le menu ⋯, en second bouton pleine largeur, ou en lien sous « Démarrer » —
 il est en haut à droite de l'aide ; une aide ouverte d'office quand on choisit une collection sur iPad ; les bibliothèques dans
 la barre latérale de l'iPad (ce sont les collections).
+
+## A2039 — En session : corriger une heure notée, ajouter un chronomètre, nommer ce qu'on ajoute
+
+Demande de l'auteur (30/12) : pouvoir modifier les heures notées, ajouter des minuteurs et des chronomètres pendant la session.
+Les minuteurs et les compteurs ajoutés existaient déjà ; la correction d'une heure (J118 de la PWA) n'avait pas été portée, et
+la PWA n'ajoute pas de chronomètre.
+
+- **Toucher une ligne du journal ouvre le repère** (`RepereFeuille`) : « −1, −2, −5 min » d'un toucher (le cas réel est un geste
+  noté en retard), l'heure exacte au-dessous, le nom. Une seule porte au lieu de deux. Le journal montre « corrigée » sous une
+  heure changée, garde l'heure d'origine (`Evenement.tOrigine`, écrite `origT` comme la PWA) et y revient.
+- Autour de minuit, l'heure va au jour le plus proche (A661). **Une heure pas encore passée se refuse** (la PWA l'accepte).
+- **Corriger une heure ne bouge aucun minuteur**, comme dans la PWA : le journal se range, « il y a … » suit.
+- « Tout le journal · n » : le journal n'en montrait que quatre, un repère plus ancien n'était pas corrigeable.
+- **« Ajouter pour cette session »** : Minuteur (la durée ensuite), Chronomètre (il démarre aussitôt, ne sonne jamais), Compteur.
+  Maintenir l'un d'eux : « Nommer… », « Retirer ». Le nom reste sur l'appareil (règle 15).
+- **Connu** : le chronomètre s'enregistre comme un minuteur de durée nulle ; la PWA, qui n'en connaît pas, affiche une session
+  reprise de l'iPhone avec un minuteur de 5 min à sa place. À corriger dans la PWA à sa prochaine version.
+
+Témoins : `chronometreAdHocNeSonnePas`, `heureCorrigee`, `heureAutourDeMinuit` (noyau, sous Linux) ; `testNommerUnRepere`,
+`testMinuteurEtCompteurDeSession` (iPhone).

@@ -149,6 +149,7 @@ struct ActionsMinuteur: ViewModifier {
     let minuteur: Minuteur
     var actif = true
     @State private var menu = false
+    @State private var nommer = false
 
     func body(content: Content) -> some View {
         content
@@ -159,12 +160,14 @@ struct ActionsMinuteur: ViewModifier {
                     bibliotheque.modifier(aide) { $0.remettre(minuteur.id) }
                 }
                 if session.adHoc.minuteurs.contains(where: { $0.id == minuteur.id }) {
-                    Button("Retirer ce minuteur", systemImage: "xmark", role: .destructive) {
+                    Button("Nommer…", systemImage: "pencil") { nommer = true }
+                    Button(minuteur.nature == .chronometre ? "Retirer ce chronomètre" : "Retirer ce minuteur", systemImage: "xmark", role: .destructive) {
                         bibliotheque.modifier(aide) { $0.retirerAdHoc(minuteur.id, t: .now) }
                     }
                 }
                 Button("Annuler", role: .cancel) {}
             }
+            .modifier(NommerInstrument(aide: aide, id: minuteur.id, actuel: minuteur.libelle, ouvert: $nommer))
             .accessibilityAction(named: "Remettre à zéro") { if actif { bibliotheque.modifier(aide) { $0.remettre(minuteur.id) } } }
     }
 }
@@ -228,6 +231,8 @@ struct RangeeGeste: View {
     /// compte change par une étape cochée ou un partage.
     @State private var notes = 0
 
+    @State private var nommer = false
+
     private var adHoc: Bool { session.adHoc.compteurs.contains { $0.id == compteur.id } }
 
     var body: some View {
@@ -265,12 +270,14 @@ struct RangeeGeste: View {
                 bibliotheque.modifier(aide) { $0.decrementer(compteur.id, aide: aide) }
             }
             if adHoc {
+                Button("Nommer…", systemImage: "pencil") { nommer = true }
                 Button("Retirer ce compteur", systemImage: "xmark", role: .destructive) {
                     bibliotheque.modifier(aide) { $0.retirerAdHoc(compteur.id, t: .now) }
                 }
             }
             Button("Annuler", role: .cancel) {}
         }
+        .modifier(NommerInstrument(aide: aide, id: compteur.id, actuel: compteur.libelle, ouvert: $nommer))
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: "Retirer \(compteur.pas)") { if !lecture { bibliotheque.modifier(aide) { $0.decrementer(compteur.id, aide: aide) } } }
     }
@@ -295,17 +302,19 @@ struct RangeeGeste: View {
     }
 }
 
-/// « Journal » : les quatre repères vivants les plus récents, chacun avec son heure et son T+, et « Retirer ».
+/// « Journal » : les quatre repères vivants les plus récents (« Tout afficher » donne les autres), chacun avec son heure et son
+/// T+, et « Retirer ». Toucher une ligne ouvre le repère : corriger son heure, le nommer (`RepereFeuille`).
 struct JournalConduite: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.lectureSeule) private var lecture
     let aide: Aide
     let session: Session
-    @State private var aNommer: Evenement?
-    @State private var nom = ""
+    @State private var ouvert: Evenement?
+    @State private var tout = false
 
     var body: some View {
-        let reperes = session.derniersReperes()
+        let total = session.derniersReperes(.max)
+        let reperes = tout ? total : Array(total.prefix(4))
         if !reperes.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Journal").font(.ui(Mesure.tStep, .bold)).foregroundStyle(Color.Contrat.ink).padding(.horizontal, 4).padding(.top, 6)
@@ -315,26 +324,25 @@ struct JournalConduite: View {
                         let cycle: Bool = { switch e.ref { case .arretCycle, .repriseCycle: true; default: false } }()
                         if k > 0 { Rectangle().fill(Color.Contrat.line).frame(height: 1) }
                         HStack(spacing: 10) {
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text(Quai.heure(e.t)).font(.ui(Mesure.tBody, .semibold)).monospacedDigit().foregroundStyle(Color.Contrat.ink)
-                                Text("T+" + mmss(e.t.timeIntervalSince(session.debut))).temps().font(.ui(Mesure.tMeta, .regular)).monospacedDigit().foregroundStyle(Color.Contrat.ink2)
-                            }
-                            .lineLimit(1).minimumScaleFactor(0.8)
-                            .frame(width: 74, alignment: .leading)
-                            // Toucher le libellé le nomme (le nom donné à la main reste sur l'appareil, règle 15).
-                            Button {
-                                nom = e.libelle ?? ""
-                                aNommer = e
-                            } label: {
-                                Text(e.libelle ?? CompteRendu.libelle(e, aide: aide) ?? "Heure notée")
-                                    .font(.ui(Mesure.tItem, cycle ? .semibold : .regular)).foregroundStyle(Color.Contrat.ink)
-                                    .multilineTextAlignment(.leading)
-                                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                                    .contentShape(.rect)
+                            Button { ouvert = e } label: {
+                                HStack(spacing: 10) {
+                                    VStack(alignment: .leading, spacing: 0) {
+                                        Text(Quai.heure(e.t)).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(lecture ? Color.Contrat.ink : Color.Contrat.act)
+                                        Text(e.tOrigine == nil ? "T+" + mmss(e.t.timeIntervalSince(session.debut)) : "corrigée")
+                                            .font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2)
+                                    }
+                                    .monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
+                                    .frame(width: 74, alignment: .leading)
+                                    Text(e.libelle ?? CompteRendu.libelle(e, aide: aide) ?? "Heure notée")
+                                        .font(.ui(Mesure.tItem, cycle ? .semibold : .regular)).foregroundStyle(Color.Contrat.ink)
+                                        .multilineTextAlignment(.leading)
+                                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                }
+                                .contentShape(.rect)
                             }
                             .buttonStyle(.appui())
                             .disabled(lecture)
-                            .accessibilityHint("Touchez pour nommer ce repère")
+                            .accessibilityHint("Touchez pour corriger l’heure ou nommer ce repère")
                             if !lecture { Button {
                                 bibliotheque.modifier(aide) { $0.annuler(e.id, aide: aide, t: .now) }
                             } label: {
@@ -350,17 +358,13 @@ struct JournalConduite: View {
                 // F14 : une ligne retirée ou ajoutée glisse au lieu de recomposer la liste d'un coup.
                 .animation(Mouvement.moyen, value: reperes.map(\.id))
                 .carte()
-            }
-            .alert("Nommer ce repère", isPresented: Binding(get: { aNommer != nil }, set: { if !$0 { aNommer = nil } }), presenting: aNommer) { e in
-                TextField("Nom", text: $nom)
-                Button("Enregistrer") {
-                    bibliotheque.modifier(aide) { $0.renommer(e.id, nom) }
-                    aNommer = nil
+                if total.count > 4 {
+                    Button(tout ? "Réduire le journal" : "Tout le journal\u{00A0}· \(total.count)") { withAnimation(Mouvement.moyen) { tout.toggle() } }
+                        .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
+                        .buttonStyle(.appui()).padding(.horizontal, 4).frame(minHeight: 44)
                 }
-                Button("Annuler", role: .cancel) { aNommer = nil }
-            } message: { e in
-                Text("Noté à \(Quai.heure(e.t)). Laissez vide pour reprendre le libellé d’origine.")
             }
+            .sheet(item: $ouvert) { RepereFeuille(aide: aide, repere: $0) }
         }
     }
 }

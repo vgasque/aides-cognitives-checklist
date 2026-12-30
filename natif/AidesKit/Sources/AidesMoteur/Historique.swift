@@ -153,6 +153,7 @@ extension Session {
         x["label"] = .string(lib)
         let r = PliPartage.ref(de: e)
         if !r.estNul { x["ref"] = r }
+        if let o = e.tOrigine { x["origT"] = .number(o.ms) }
         if let c = e.coche { x["ck"] = .string(c) }
         if let a = e.annuleLe { x["voidAt"] = .number(a.ms) }
         if let b = e.bloc { x["bloc"] = .string(b) }
@@ -194,6 +195,8 @@ extension Session {
         default: break
         }
         var e = Evenement(id: id, t: t, ref: ref, annuleLe: annule, coche: Partage.cle(w["ck"]), valeur: valeur, bloc: bloc)
+        let origine = Partage.nombre(w["origT"], 0)
+        if origine > 0 { e.tOrigine = Date(ms: origine) }
         if case .libre = ref {} else if !lib.isEmpty { e.libelle = lib }
         return e
     }

@@ -44,6 +44,29 @@ extension Session {
         return id
     }
 
+    /// « ＋ Chronomètre » (A2039) : il démarre aussitôt et compte, sans échéance. Gardé comme un minuteur de durée nulle.
+    @discardableResult
+    public mutating func ajouterChronometre(t: Date) -> String? {
+        guard adHoc.minuteurs.count < Self.maxAdHoc else { return nil }
+        let id = Identifiant.nouveau("t"), n = adHoc.minuteurs.filter { $0.secondes == 0 }.count
+        adHoc.minuteurs.append(.init(id: id, libelle: n == 0 ? "Chronomètre" : "Chronomètre \(n + 1)", secondes: 0))
+        minuteurs[id] = EtatMinuteur()
+        demarrer(id, t: t)
+        enregistreeLe = t
+        return id
+    }
+
+    /// Nommer un minuteur, un chronomètre ou un compteur ajouté pendant la session (« nommer », A86) : le nom reste sur
+    /// l'appareil. Vide, rien ne change.
+    public mutating func nommerAdHoc(_ id: String, _ nom: String, t: Date) {
+        let l = String(nom.trimmingCharacters(in: .whitespacesAndNewlines).prefix(120))
+        guard !l.isEmpty else { return }
+        if let i = adHoc.minuteurs.firstIndex(where: { $0.id == id }) { adHoc.minuteurs[i].libelle = l }
+        else if let i = adHoc.compteurs.firstIndex(where: { $0.id == id }) { adHoc.compteurs[i].libelle = l }
+        else { return }
+        enregistreeLe = t
+    }
+
     /// « ＋ Compteur » : créé À 1, jamais à 0 — on appuie parce que l'évènement vient d'avoir lieu ; ce premier
     /// geste pose son repère horodaté comme tout « ＋ ».
     @discardableResult

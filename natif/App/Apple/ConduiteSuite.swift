@@ -4,7 +4,7 @@ import AidesModele
 import AidesMoteur
 
 /// Le bas de la Conduite : les autres minuteurs (ceux qui ne sont pas le cycle, et
-/// ceux ajoutés pendant la session), « ＋ Minuteur » (la durée se choisit ensuite) et « ＋ Compteur » (créé à 1), puis
+/// ceux ajoutés pendant la session), « Ajouter pour cette session » : minuteur (la durée se choisit ensuite), chronomètre, compteur (créé à 1), puis
 /// les jalons de l'aide et où l'on en est (« ○○● 1/3 »). Ce qu'on ajoute vit dans la SESSION, jamais dans l'aide.
 struct ConduiteSuite: View {
     @Environment(Bibliotheque.self) private var bibliotheque
@@ -12,6 +12,8 @@ struct ConduiteSuite: View {
     let session: Session
     @State private var durees = false
     @Environment(\.lectureSeule) private var lecture
+    @Environment(\.dynamicTypeSize) private var corps
+    private var grand: Bool { corps.isAccessibilitySize }
 
     var body: some View {
         // Sans cycle et avec un seul minuteur, il est déjà en grand en tête de la Conduite : pas deux fois.
@@ -27,16 +29,19 @@ struct ConduiteSuite: View {
                 }
                 .animation(Mouvement.moyen, value: autres.map(\.id))   // F14
             }
-            if !lecture { HStack(spacing: 8) {
-                Button { withAnimation(.snappy) { durees.toggle() } } label: { ligneAjout("Minuteur") }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("La durée se choisit ensuite")
-                Button {
-                    bibliotheque.modifier(aide) { _ = $0.ajouterCompteur(aide: aide, t: .now) }
-                } label: { ligneAjout("Compteur") }
-                .buttonStyle(.plain)
-                .accessibilityHint("Créé à 1 : le premier geste est déjà compté")
-            } }
+            if !lecture {
+                let rang = grand ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+                Text("Ajouter pour cette session").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2).padding(.horizontal, 4).padding(.top, 6)
+                rang {
+                    Button { withAnimation(.snappy) { durees.toggle() } } label: { ajout("Minuteur", "timer") }
+                        .accessibilityHint("La durée se choisit ensuite")
+                    Button { bibliotheque.modifier(aide) { _ = $0.ajouterChronometre(t: .now) } } label: { ajout("Chronomètre", "stopwatch") }
+                        .accessibilityHint("Il démarre aussitôt")
+                    Button { bibliotheque.modifier(aide) { _ = $0.ajouterCompteur(aide: aide, t: .now) } } label: { ajout("Compteur", "plus.forwardslash.minus") }
+                        .accessibilityHint("Créé à 1 : le premier geste est déjà compté")
+                }
+                .buttonStyle(.appui())
+            }
             if durees {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Choisir la durée").font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
@@ -72,15 +77,16 @@ struct ConduiteSuite: View {
         }
     }
 
-    private func ligneAjout(_ mot: String) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: "plus").font(.system(size: 15, weight: .semibold)).accessibilityHidden(true)
-            Text(mot).font(.ui(Mesure.tItem, .semibold))
+    private func ajout(_ mot: String, _ signe: String) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: signe).font(.system(size: 18, weight: .semibold)).accessibilityHidden(true)
+            Text(mot).font(.ui(Mesure.tBody, .semibold)).lineLimit(1).minimumScaleFactor(0.85)
         }
         .foregroundStyle(Color.Contrat.act)
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .background(Color.Contrat.work, in: .capsule)
-        .contentShape(.capsule)
+        .padding(.vertical, 8).padding(.horizontal, 4)
+        .frame(maxWidth: .infinity, minHeight: 60)
+        .carte()
+        .contentShape(.rect)
     }
 
     private func ligneJalon(_ j: Session.JalonSuivi) -> some View {
