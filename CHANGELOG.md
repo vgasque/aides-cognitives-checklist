@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## [6.70.2] — 2026-12-30
+Ce qu'un import, un export ou un déplacement perdait sans le dire. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Des aides et des protocoles importés ensemble gardent leurs liens.** Venus d'un autre compte, « Voir aussi », la complication qui
+  ouvre une autre aide et « Écrite d'après » ne menaient plus nulle part.
+- **Un élément déplacé vers une autre bibliothèque, ou dupliqué dans « Perso », avant d'avoir reçu ses images les reçoit.** Il les
+  cherchait là où elles n'étaient pas, sans fin.
+- **Un export fait pendant que des images arrivent encore le dit** : combien manquent, et quoi faire. Elles étaient absentes du fichier
+  sans un mot.
+- **Compléter un protocole avec un autre qui porte un PDF le dit** : ce PDF n'est pas repris, et son lien devient du texte.
+- **Dans un PDF annoté, sur ordinateur, le menu « À qui va » ne se ferme plus tout seul** quelques secondes après un geste.
+- **Décisions** : A1557 à A1561 (`docs/decisions/lot-v6-70-2.md`).
+- **Vérifié** : 2 653 tests (Chromium), 36 garde-fous, audit complet ; un compte et ses fichiers sur un serveur simulé. WebKit est joué
+  par la CI. **Non vérifié** : un vrai serveur, un iPhone.
+
 ## [6.70.1] — 2026-12-29
 Un compte supprimé perd tout accès, sur tous ses appareils. **À rejouer sur le serveur : `supabase/schema.sql`** (sans cela, rien ne
 change). L'application elle-même ne change pas.
@@ -277,24 +292,3 @@ modèle.
 - **Décision** : A1514 (`docs/decisions/lot-v6-64-2.md`).
 - **Vérifié** : 2 545 tests (Chromium), 36 garde-fous, audit complet ; deux témoins nouveaux, chacun vu rouge sans
   l'une ou l'autre correction. **Non vérifié** : WebKit (la CI le joue), un iPhone ou un iPad réel.
-
-## [6.64.1] — 2026-12-21
-Le redimensionnement des annotations, éprouvé pour des mains maladroites. Rien à rejouer sur le serveur, rien ne change
-dans le modèle.
-
-- **Un toucher tremblé sur une poignée ne change plus rien** : le geste ne part qu'au-delà de 6 px au doigt (3 px à la
-  souris) ; un toucher qui n'a pas bougé n'ajoute aucune étape à « Annuler » et ne part pas en synchro.
-- **La poignée prise à côté ne saute plus sous le doigt** : le coin suit le geste, pas la place du doigt.
-- **Un petit tampon ou une petite forme se déplace de nouveau au doigt** : ses quatre coins couvraient tout son
-  intérieur, chaque toucher le rétrécissait. Une poignée ne gagne que si le doigt est plus près d'elle que du centre.
-- **Une ligne ou une flèche ne devient jamais nulle** (un bout lâché sur l'autre en laisse 12 points), et **une
-  annotation ne se tire plus hors de sa page**.
-- **Un second doigt pendant le geste**, c'est un pincer : le redimensionnement s'annule, en lecture aussi. **Échap**
-  l'annule ; Suppr et « Annuler » n'agissent pas au milieu d'un geste ; une annotation supprimée pendant le geste (par la
-  relève) ne revient pas ; un relâcher perdu ne laisse plus la page incapable de défiler.
-- **L'étiquette de taille se pose au coin opposé à la poignée** : sous le doigt, on ne la lisait pas.
-- **Prise sans être choisie, une annotation ne saute plus** quand la barre d'outils change de hauteur sous le doigt
-  (constaté sur un tampon : 48 points de décalage vertical).
-- **Décision** : A1513 (`docs/decisions/lot-v6-64-1.md`).
-- **Vérifié** : 2 545 tests (Chromium), 36 garde-fous, audit complet ; sept témoins nouveaux, chacun vu rouge sans son
-  correctif ; toucher simulé (Chromium). **Non vérifié** : WebKit (la CI le joue), un iPhone ou un iPad réel.

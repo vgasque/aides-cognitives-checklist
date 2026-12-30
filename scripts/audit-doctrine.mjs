@@ -21302,6 +21302,12 @@ await sec('A1492 · annotations synchronisées : pour moi ou pour la bibliothèq
   const etat=()=>page.evaluate(()=>{const m=document.getElementById('confirmModal'),on=m.classList.contains('on'),r=on&&document.getElementById('confirmYes').getBoundingClientRect(),h=on&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
     const n=_pa.st.a['an-nt1'];return {on,devant:!!(h&&h.closest('#confirmModal')),txt:on?m.textContent.replace(/\s+/g,' '):'',s:n.del?'':n.s||'moi',fil:annFil(_pa.st,'an-nt1').length,
       moi:annVives(_pa.st).filter(x=>x.t==='note'&&!x.s).map(x=>x.tx).join()};});
+  /* A1561 : un redessin (l'envoi 3 s après un geste, la relève) pendant que « À qui va » est ouvert dans la bulle. */
+  await page.evaluate(()=>{annOutil('sel');_pa.sel='an-nt2';annBarSync();annRepaint();});await calme(page,200);
+  await page.click('.pdf-anpop [data-ansc]');await calme(page,250);
+  const mo=await page.evaluate(()=>{const n=()=>document.querySelectorAll('.popmenu [data-pickopt]').length,a=n();annBarSync();annRepaint();const b=n(),bulles=document.querySelectorAll('.pdf-anpop').length;
+    _pa.sel=null;annRepaint();return {a,b,bulles,parti:n(),ferme:!_pickClose};});
+  t('A1561 · un redessin ne ferme pas le menu « À qui va » de la bulle ; son annotation lâchée, il se ferme avec elle',mo.a>1&&mo.b===mo.a&&mo.bulles===1&&mo.parti===0&&mo.ferme,JSON.stringify(mo));
   await versMoi('an-nt1');const p1=await etat();
   if(p1.on)await page.click('#confirmNo');await calme(page,250);const p2=await etat();
   await versMoi('an-nt1');await page.keyboard.press('Delete');await calme(page,100);const p3s=await etat();   // Suppr sous la question n'efface pas la note
@@ -22521,6 +22527,72 @@ await sec('A1553 · « Reprendre » suit le compte : du téléphone à l’ordin
   const env2=vus.slice(nv).map(b=>b.map(r=>r.k).join());
   t('A1553 · serveur pas à jour : les réglages d’IA partent quand même, les reprises attendent sans insister',env2.join('|')==='ia|repr'&&v==='{"repr":1}',JSON.stringify({env2,v}));
   await tel.context().close();await ordi.context().close();
+});
+/* ══ v6.70.2 — A1557 à A1560 : ce qu'un import, un export ou un déplacement perdait sans le dire. ══ */
+await sec('Données · v6.70.2 liens à l’import, PDF d’un versement, images en attente à l’export', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const r=await page.evaluate(async()=>{const px='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    const T=[],t0=toast;toast=function(m){T.push(m);return t0.apply(this,arguments);};
+    // A1557 : une aide, sa complication qui ouvre une autre aide, son protocole source, venus d'un autre espace.
+    const A=migrate(blankFiche());A.title='Choc hémorragique';const P=migrateProtocol(Object.assign(blankProtocol(),{title:'Transfusion massive',body:'# X\n\ntexte'}));
+    const F=migrate(JSON.parse(JSON.stringify(fiches[0])));F.id=uid();F.title='Aide envoyée';F.links=[A.id,P.id,'fabsente1'];const bloc=F.blocks[1].id;
+    F.excursions=[{id:uid('c'),label:'Hémorragie',target:A.id},{id:uid('c'),label:'Interne',target:bloc}];F.srcP=protoSrcDe(P);P.links=[F.id];
+    const n0=fiches.length,lu=_importRead(new Blob([JSON.stringify({version:3,origin:'spAUTRE',categories:[],fiches:[F,A],protocols:[P]})]));
+    for(let i=0;i<80&&fiches.length===n0;i++){await __acCalme(100);const b=document.querySelector('#impModal.on #impGo');if(b&&!b.disabled)b.click();
+      const y=document.querySelector('#confirmModal.on #confirmYes');if(y)y.click();}   // « Fusionner »
+    await lu;const f=fiches.find(x=>x.title==='Aide envoyée'),p=protocols.find(x=>x.title==='Transfusion massive'),nom=id=>(relTarget(id)||{}).title||'—';
+    const liens={neuf:f.id!==F.id,aide:f.links.map(nom),absent:f.links[2],proto:p.links.map(nom),cx:nom(f.excursions[0].target),bloc:f.excursions[1].target===bloc,src:f.srcP.id===p.id};
+    // A1558 : verser dans un protocole un protocole qui porte un PDF.
+    T.length=0;const C=migrateProtocol(Object.assign(blankProtocol(),{title:'Cible',body:'# C'}));await persistProtocol(C);protocols.push(C);
+    const S=migrateProtocol(Object.assign(blankProtocol(),{title:'Source',body:'Voir [la notice](att:adoc1#p2).',docs:[{id:'adoc1',name:'N.pdf',size:14}]}));
+    await _importLots([{imp:{version:3,origin:'x',categories:[],fiches:[],protocols:[S]},nom:'f',sameSpace:false,zipAtts:new Map([['adoc1',new TextEncoder().encode('%PDF-1.4\n%%EOF')]])}],'f',null,
+      {sel:new Set(['p:0']),dest:{'p:0':{lib:null,cat:IMP_KEEP,into:C.id}}});
+    const c=protocols.find(x=>x.id===C.id),verse={corps:c.body,dit:T.join(' ')};
+    // A1559 : exporter pendant qu'une image attend encore son fichier.
+    T.length=0;const Q=migrateProtocol(Object.assign(blankProtocol(),{title:'Q',body:'![](img:i1)',images:[{id:'i1',data:px,w:1,h:1}],imgAttente:[{id:'i2',w:9,h:9,mime:'image/png',size:3000,fp:'a.b'}]}));
+    const d0=dlBlob;dlBlob=async()=>'ok';const ex=exportData([],'q',null,[Q]);
+    for(let i=0;i<40&&!document.querySelector('#confirmModal.on');i++)await __acCalme(50);
+    document.querySelector('#confirmYes').click();await ex;dlBlob=d0;
+    return {liens,verse,exp:T.join(' ')};});
+  t('A1557 · importés ensemble d’un autre espace, les éléments gardent leurs liens : « Voir aussi », complication, protocole source',
+    r.liens.neuf&&r.liens.aide.join()==='Choc hémorragique,Transfusion massive,—'&&r.liens.proto.join()==='Aide envoyée'&&r.liens.cx==='Choc hémorragique'&&r.liens.src,JSON.stringify(r.liens));
+  t('A1557 · un lien vers un élément non importé et la cible d’un bloc de l’aide ne bougent pas',r.liens.absent==='fabsente1'&&r.liens.bloc,JSON.stringify(r.liens));
+  t('A1558 · verser un protocole qui porte un PDF le dit, et son lien devient du texte',/1 document PDF non repris/.test(r.verse.dit)&&/Voir la notice\./.test(r.verse.corps)&&!/att:/.test(r.verse.corps),JSON.stringify(r.verse));
+  t('A1559 · un export fait avant qu’une image soit reçue le dit',/1 image pas encore reçue/.test(r.exp),JSON.stringify(r.exp));
+  await page.close();
+});
+await sec('Données · A1560 un élément déplacé ou copié avant d’avoir reçu ses images les reçoit quand même', async () => {
+  const U='00000000-0000-0000-0000-0000000000aa',L='11111111-1111-1111-1111-111111111111';
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
+  const mk=(id,lib,im)=>[id,{id,owner:lib?null:U,library_id:lib,data:{id,title:id,status:'validated',body:'![]('+'img:'+im+')',images:[{id:im,w:1,h:1,caption:'',scale:100,mime:'image/png',size:png.length,fp:''}]},updated_at:new Date(Date.now()-60000).toISOString(),deleted_at:null}];
+  const rows={protocols:new Map([mk('pLib',L,'imL'),mk('pPerso',null,'imP')]),cognitive_aids:new Map()},files=new Map([['l/'+L+'/imL.png',png],['u/'+U+'/imP.png',png]]);let panne=true;
+  const page=await br.newPage({viewport:{width:1100,height:850}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.route(/supabase\.co\//,async route=>{const q=route.request(),u=decodeURIComponent(q.url()),M=q.method(),J=(o,s)=>route.fulfill({status:s||200,contentType:'application/json',body:JSON.stringify(o)});
+    const tm=u.match(/\/rest\/v1\/(protocols|cognitive_aids)(?:\?|$)/);
+    if(tm&&M==='GET'){const all=[...rows[tm[1]].values()];
+      if(/select=id,updated_at,deleted_at/.test(u)){const g=(u.match(/updated_at=gt\.([^&]+)/)||[])[1],depuis=g?Date.parse(g):-1;return J(all.filter(x=>Date.parse(x.updated_at)>depuis).map(x=>({id:x.id,updated_at:x.updated_at,deleted_at:x.deleted_at})));}
+      const ids=((u.match(/id=in\.\(([^)]*)\)/)||[])[1]||'').split(',').filter(Boolean);return J(ids.length?all.filter(x=>ids.includes(x.id)):[]);}
+    if(tm&&M==='POST'){for(const x of JSON.parse(q.postData()))rows[tm[1]].set(x.id,x);return route.fulfill({status:201,body:''});}
+    const sm=u.match(/\/storage\/v1\/object\/attachments\/(.+)$/);
+    if(sm&&M==='POST'){files.set(sm[1],q.postDataBuffer());return J({});}
+    if(sm&&M==='GET'){const b=files.get(sm[1]);return panne?J({},503):b?route.fulfill({status:200,contentType:'application/octet-stream',body:b}):J({},404);}
+    if(/object\/list/.test(u)){const pre=(JSON.parse(q.postData()||'{}').prefix||'')+'/';return J([...files.keys()].filter(k=>k.startsWith(pre)).map(k=>({name:k.slice(pre.length)})));}
+    if(/my_status/.test(u))return J('approved');
+    if(/\/memberships/.test(u))return J([{library_id:L,role:'admin',libraries:{id:L,name:'Service'}}]);
+    return J([]);});
+  await page.addInitScript(U=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:U,email:'moi@x.fr'}}));},U);
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const etat=await page.evaluate(async L=>{window.__fin=async()=>{for(let i=0;i<120&&(Sync.running||Sync._imgDl);i++)await __acCalme(100);};
+    window.__E=()=>Object.fromEntries(protocols.map(x=>[x.title,[x.library===L?'S':x.library,(x.images||[]).length,(x.imgAttente||[]).length].join()]));
+    await __fin();await Sync.full();await __fin();
+    await entsMoveLib([{o:protocols.find(x=>x.id==='pPerso'),k:'p'}],L);await dupToPerso('p',protocols.find(x=>x.id==='pLib'));await __fin();return __E();},L);
+  panne=false;
+  const apres=await page.evaluate(async()=>{for(let i=0;i<2;i++){await __fin();_attAbsents.clear();await Sync.full();await __fin();}return __E();});
+  t('A1560 · le décor : déplacé vers la bibliothèque et copié dans « Perso », les deux attendent leur image',etat.pPerso==='S,0,1'&&etat['pLib (copie)']===',0,1',JSON.stringify(etat));
+  t('A1560 · le réseau revenu, chacun reçoit son image, prise là d’où il vient',apres.pPerso==='S,1,0'&&apres['pLib (copie)']===',1,0'&&apres.pLib==='S,1,0',JSON.stringify(apres));
+  t('A1560 · … et le fichier part au chemin du nouvel espace, pour les autres appareils',files.has('l/'+L+'/imP.png')&&files.has('u/'+U+'/imL.png'),JSON.stringify([...files.keys()]));
+  await page.close();
 });
 const bilanSec=sec.bilan();
 await br.close();srv.close();
