@@ -34,6 +34,7 @@ struct ToutVoirView: View {
     var quaiLateral = false
     private func fermer() { if let fermeture { fermeture() } else { dismiss() } }
     @AppStorage("toutVoir.vue") private var vue: VueToutVoir = .liste
+    @Environment(\.accessibilityReduceMotion) private var calme
     @State private var apercu: Apercu?
 
     var body: some View {
@@ -58,6 +59,10 @@ struct ToutVoirView: View {
                         }
                     }
                 }
+                // A1217 : d'une vue d'ensemble à l'autre, un fondu (`.zm-fd`), pas une coupe sèche.
+                .id(vue)
+                .transition(calme ? .identity : .opacity)
+                .animation(calme ? nil : Mouvement.long, value: vue)
                 .navigationTitle(aide.titre)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
