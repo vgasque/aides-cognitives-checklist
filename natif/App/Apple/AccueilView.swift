@@ -34,7 +34,8 @@ struct AccueilView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
                     // Pendant une recherche, le titre dit « Recherche » (`srchTitre`, A1132).
-                    HStack(alignment: .firstTextBaseline) {
+                    // Centré sur le titre : à la ligne de base, la pilule descendait sous lui (essai iPhone).
+                    HStack(alignment: .center) {
                         Text(cherche ? "Recherche" : "Accueil").font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
                             .foregroundStyle(Color.Contrat.ink)
                         Spacer(minLength: 8)

@@ -309,6 +309,14 @@ struct EditeurProtocoleView: View {
             }
             .padding(.horizontal).padding(.vertical, 6)
         }
+        // Fondu aux bords : la barre coupée net à droite ne disait pas qu'elle défile (essai iPhone).
+        .mask {
+            HStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: 14)
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 20)
+            }
+        }
         .font(.ui(Mesure.tBody, .semibold))
         .background(Color.Contrat.work)
     }

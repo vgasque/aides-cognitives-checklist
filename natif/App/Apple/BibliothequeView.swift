@@ -305,8 +305,13 @@ struct RacineBibliotheques: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Bibliothèques").font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
-                        .foregroundStyle(Color.Contrat.ink).accessibilityAddTraits(.isHeader)
+                    // « ＋ Créer » sur la ligne du titre, centré sur lui comme à l'Accueil (essai iPhone : il était au-dessus).
+                    HStack(alignment: .center) {
+                        Text("Bibliothèques").font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
+                            .foregroundStyle(Color.Contrat.ink).accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: 8)
+                        BoutonCreer { neuve = .neuve() }
+                    }
                     Text("\(groupes.count) bibliothèques · \(total) élément\(total > 1 ? "s" : "")")
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                 }
@@ -340,10 +345,6 @@ struct RacineBibliotheques: View {
             .frame(maxWidth: 820).frame(maxWidth: .infinity)
         }
         .background(Color.Contrat.amb)
-        .safeAreaInset(edge: .top, spacing: 0) {
-            HStack { Spacer(); BoutonCreer { neuve = .neuve() } }
-                .padding(.horizontal, 18).padding(.top, 4).background(Color.Contrat.amb)
-        }
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
         #endif
@@ -370,8 +371,12 @@ struct PageBibliotheque: View {
             VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Bibliothèque · " + sousLigne(groupe)).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
-                    Text(groupe.nom).font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
-                        .foregroundStyle(Color.Contrat.ink).accessibilityAddTraits(.isHeader)
+                    HStack(alignment: .center) {
+                        Text(groupe.nom).font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
+                            .foregroundStyle(Color.Contrat.ink).accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: 8)
+                        if bibliotheque.peutModifier(lib) { BoutonCreer(creer: { neuve = .neuve(bibliotheque: lib) }, bibliotheque: lib) }
+                    }
                     Text("\(groupe.nombre) élément\(groupe.nombre > 1 ? "s" : "")" + (groupe.aTraiter > 0 ? " · \(groupe.aTraiter) à traiter" : ""))
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                 }
@@ -406,13 +411,6 @@ struct PageBibliotheque: View {
             .frame(maxWidth: 820).frame(maxWidth: .infinity)
         }
         .background(Color.Contrat.amb)
-        .safeAreaInset(edge: .top, spacing: 0) {
-            HStack {
-                Spacer()
-                if bibliotheque.peutModifier(lib) { BoutonCreer(creer: { neuve = .neuve(bibliotheque: lib) }, bibliotheque: lib) }
-            }
-            .padding(.horizontal, 18).padding(.top, 4).background(Color.Contrat.amb)
-        }
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
