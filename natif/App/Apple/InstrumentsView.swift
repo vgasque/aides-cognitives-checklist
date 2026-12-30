@@ -15,6 +15,11 @@ struct InstrumentsView: View {
     /// Trois colonnes : minuteurs et compteurs vivent dans la colonne de la Conduite ; la capsule ne dit que la session
     /// et ce qui sonne.
     var seulementSession = false
+    @Environment(\.dynamicTypeSize) private var taille
+    @Environment(\.horizontalSizeClass) private var classe
+    /// La largeur offerte à la rangée, mémorisée d'une session à l'autre : la première rangée est la bonne dès l'ouverture.
+    @State private var dispo: CGFloat = InstrumentsView.derniereDispo
+    nonisolated(unsafe) static var derniereDispo: CGFloat = 0
 
     var body: some View {
         // Un minuteur échu et pas encore « Vu » passe en tête, toujours à l'écran : sur iPhone, l'alarme d'adrénaline
@@ -27,13 +32,15 @@ struct InstrumentsView: View {
             if seulementSession {
                 SegmentSession(debut: session.debut)
             } else {
-            ViewThatFits(in: .horizontal) {
-                // La session d'abord, avec ce qui tient ; sans elle seulement si rien d'autre ne tient.
-                ForEach(variantes(session: true) + variantes(session: false), id: \.self) { v in
-                    rangee(minuteurs: v.m, compteurs: v.c, session: v.s)
+            // La variante choisie PAR CALCUL (`CapsuleSession.choisir`, même ordre qu'avant) puis UNE seule rangée construite :
+            // `ViewThatFits` construisait chaque variante, 0,45 s du profil de « Démarrer » (essai iPhone, cef876f).
+            let v = variante(dispo: dispo)
+            rangee(minuteurs: v.m, compteurs: v.c, session: v.s)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // La place laissée par les alarmes en tête ; écrite seulement quand elle change (comme le quai).
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { w in
+                    if abs(dispo - w) > 0.5 { dispo = w; Self.derniereDispo = w }
                 }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
             }
             // Plus de chevron (38 pt) : comme `#cbTimers` (A916), la capsule entière ouvre la Conduite — seul un minuteur
             // PRÊT se lance d'un toucher. Le chevron et « RACS » chassaient le cycle RCP en marche de la capsule de l'ACR
@@ -48,24 +55,11 @@ struct InstrumentsView: View {
     /// premier compteur, le premier minuteur, le deuxième compteur, le deuxième minuteur… Ce qui ne tient pas part
     /// dans le « +n ». Avant, tous les minuteurs étaient gardés : dans l'ACR, « Adrénaline — prochaine dose » chassait la
     /// session et les deux compteurs (captures iPhone).
-    struct Variante: Hashable { let m: Int; let c: Int; let s: Bool }
 
     private var minuteursRangés: [Minuteur] {
         let autres = aide.minuteurs.filter { !enAlarme($0) }
         // Celui qui tourne d'abord, puis l'ordre de l'aide.
         return autres.filter { session.minuteurs[$0.id]?.enMarche == true } + autres.filter { session.minuteurs[$0.id]?.enMarche != true }
-    }
-
-    private func variantes(session sess: Bool) -> [Variante] {
-        let nm = minuteursRangés.count, nc = aide.compteurs.count
-        var v: [Variante] = []
-        for m in stride(from: nm, through: 0, by: -1) { for c in stride(from: nc, through: 0, by: -1) { v.append(.init(m: m, c: c, s: sess)) } }
-        func rang(_ x: Variante) -> Int {
-            // Comme `rtsFit` : la boucle extérieure garde d'abord les minuteurs (le cycle de RCP est vital), puis `krRang`
-            // départage les compteurs. Un compteur avant le minuteur faisait partir « Cycle RCP » (captures iPhone).
-            (x.m >= 1 ? 32 : 0) + (x.c >= 1 ? 16 : 0) + (x.c >= 2 ? 8 : 0) + (x.m >= 2 ? 4 : 0) + min(x.c + x.m, 3)
-        }
-        return v.sorted { rang($0) != rang($1) ? rang($0) > rang($1) : ($0.m + $0.c) > ($1.m + $1.c) }
     }
 
     private func rangee(minuteurs km: Int, compteurs kc: Int, session montrerSession: Bool) -> some View {
@@ -92,6 +86,69 @@ struct InstrumentsView: View {
         } else {
             t.accessibilityLabel(dit)
         }
+    }
+
+    // MARK: Les largeurs, sans construire de vue (`Mesureur`), aux polices, corps, bornes et marges des tuiles.
+    // Au doute, la plus large : la rangée choisie est alors la plus étroite, jamais une qui déborde.
+
+    private func variante(dispo: CGFloat) -> CapsuleSession.Variante {
+        // Pas encore mesurée (premier affichage, aucun souvenir) : la fenêtre, moins les marges de la tête et de la carte.
+        let place = dispo > 0 ? dispo : max(0, FenetreConnue.taille.width - 28 - 12)
+        let ms = minuteursRangés
+        return CapsuleSession.choisir(session: Double(largeurSession), minuteurs: ms.map { Double(largeur($0)) },
+                               compteurs: aide.compteurs.map { Double(largeur($0)) },
+                               plus: { Double(largeurPlus($0)) }, espace: 6, dispo: Double(place) - 2)
+    }
+
+    private func corps(_ c: CGFloat, _ style: Font.TextStyle) -> CGFloat { Mesureur.echelle(c, style: style, taille: taille) }
+    private func texte(_ t: String, _ police: String, _ c: CGFloat, _ style: Font.TextStyle) -> CGFloat {
+        Mesureur.largeur(t, police: police, corps: corps(c, style))
+    }
+    /// `etiquetteSeg` : capitales 12/800, interlettrage 0,84 pt, bornée (deux lignes au-delà de la borne).
+    private func etiquette(_ t: String, max borne: CGFloat) -> CGFloat {
+        let l = texte(t.uppercased(), Police.manrope(.heavy), Mesure.tCap, .caption) + 0.84 * CGFloat(t.count)
+        return min(l, borne)
+    }
+    /// Un temps en Plex Mono : chiffres de même chasse, on mesure le gabarit (« 88:88 », « 8:88:88 »).
+    private func temps(heures: Bool, _ c: CGFloat, _ style: Font.TextStyle, _ g: Font.Weight) -> CGFloat {
+        texte(heures ? "8:88:88" : "88:88", Police.plex(g), c, style)
+    }
+    private var tardive: Bool { Date.now.timeIntervalSince(session.debut) > 50 * 60 }
+
+    private var largeurSession: CGFloat {
+        let tete = 6 + 4 + etiquette("Session", max: 140)
+        return 8 + 12 + max(tete, temps(heures: tardive, Mesure.tVal, .title2, .bold))
+    }
+
+    private func largeur(_ m: Minuteur) -> CGFloat {
+        let etat = session.minuteurs[m.id] ?? EtatMinuteur()
+        let nom = m.court ?? Libelle.court(m.libelle)
+        let borne: CGFloat = classe == .regular ? 150 : 96
+        let tete: CGFloat
+        if session.estEchu(m.id, aide: aide) {
+            tete = etiquette("△ " + (m.aEcheance.isEmpty ? nom : m.aEcheance), max: 140)
+        } else if etat.enMarche, conduite != nil {
+            tete = etiquette(nom, max: borne)
+        } else if etat.enMarche {
+            let t = (etat.cycles > 0 ? "\(etat.cycles + 1)\u{00A0}· " : "") + nom + (m.nature == .cycle ? " dans" : "")
+            tete = min(texte(t, Police.manrope(.semibold), Mesure.tMeta, .caption), 140)
+        } else {
+            tete = etiquette("▸ " + nom, max: borne)
+        }
+        let heures = m.nature == .cycle ? m.secondes >= 3600 : tardive
+        return max(96, 20 + max(tete, temps(heures: heures, Mesure.tStepL, .title3, .bold)))
+    }
+
+    private func largeur(_ c: Compteur) -> CGFloat {
+        let n = "\(session.compteurs[c.id] ?? c.depart)"
+        let chiffres = texte(String(repeating: "8", count: max(2, n.count)), Police.plex(.bold), Mesure.tStepL, .title3)
+        let nom = min(texte(c.court ?? Libelle.parties(c.libelle).nom, Police.manrope(.semibold), Mesure.tMeta, .caption),
+                      classe == .regular ? 120 : 72)
+        return max(96, 20 + chiffres + 8 + nom)
+    }
+
+    private func largeurPlus(_ n: Int) -> CGFloat {
+        max(44, 20 + texte("+\(n)", Police.plex(.bold), Mesure.tStepL, .title3))
     }
 
     private func enAlarme(_ m: Minuteur) -> Bool {
