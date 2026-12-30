@@ -40,9 +40,8 @@ struct InstrumentsView: View {
             // sur iPhone (essai, 402 pt) ; « RACS » reste dans la Conduite.
         }
         .padding(6)
-        .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.cardR))
+        .background { RoundedRectangle(cornerRadius: Mesure.cardR).fill(Color.Contrat.work).shadow(color: Color.Contrat.ombre, radius: 8, y: 6) }
         .overlay(RoundedRectangle(cornerRadius: Mesure.cardR).strokeBorder(Color.Contrat.workLine, lineWidth: 1))
-        .shadow(color: Color.Contrat.ombre, radius: 8, y: 6)
     }
 
     /// Ce que la capsule montre, dans l'ordre où elle le garde (A916, A970, `krRang`) : la session toujours, puis le

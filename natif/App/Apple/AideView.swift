@@ -354,16 +354,17 @@ struct AideView: View {
     /// La première ligne, le code en Plex Mono 15/600 comme `.read-meta code` (P2-5).
     private var ligneInfo: Text {
         let c = aide.commun
-        let avant = [bibliotheque.categorie(c.categorie)?.nom ?? "", c.discriminant].filter { !$0.isEmpty }.joined(separator: " · ")
+        // A621 : le « · » collé au morceau d'avant par une espace insécable — jamais en tête de ligne (« · adulte »).
+        let avant = [bibliotheque.categorie(c.categorie)?.nom ?? "", c.discriminant].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ")
         guard !c.code.isEmpty else { return Text(avant) }
         let code = Text(c.code).font(.mono(Mesure.tItem, .semibold))
-        return avant.isEmpty ? code : Text("\(avant) · \(code)")
+        return avant.isEmpty ? code : Text("\(avant)\u{00A0}· \(code)")
     }
     /// « Validation : 01/2025 · à relire ».
     private var ligne2: String {
         let c = aide.commun
         return [c.valideLe.isEmpty ? "" : "Validation : \(Self.moisAnnee(c.valideLe))", c.statut == .validee ? "" : c.statut.mot.lowercased()]
-            .filter { !$0.isEmpty }.joined(separator: " · ")
+            .filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ")
     }
 
     /// « validée le 12/03/2025 », ou « validée en 03/2025 » quand la date n'a pas de jour (U21).

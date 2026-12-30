@@ -90,9 +90,13 @@ extension Font {
 extension View {
     /// Une CARTE de la PWA : matière de travail, filet opaque, rayon 14, ombre posée (le jour seulement).
     func carte(rayon: CGFloat = Mesure.cardR, bord: Color = Color.Contrat.workLine, epaisseur: CGFloat = 1) -> some View {
-        background(Color.Contrat.work, in: .rect(cornerRadius: rayon))
+        // L'ombre sur le FOND seul (A1464) : posée sur la carte entière, elle descendait sur tout ce qu'elle contient
+        // (cases à cocher, réponses d'une décision, cadres de la Page — essai iPhone en clair).
+        background {
+            RoundedRectangle(cornerRadius: rayon).fill(Color.Contrat.work)
+                .shadow(color: Color.Contrat.ombre, radius: 1, y: 1)
+        }
             .overlay(RoundedRectangle(cornerRadius: rayon).strokeBorder(bord, lineWidth: epaisseur))
-            .shadow(color: Color.Contrat.ombre, radius: 1, y: 1)
     }
     /// Une étiquette d'état de la PWA (`--tag-*`) : capitales, interlettrage .07 em, rayon 8.
     func etiquette(fond: Color, encre: Color) -> some View {
@@ -149,9 +153,8 @@ extension View {
     }
     /// Une matière de travail de la PWA (`work`, bord `workLine`, ombre) au lieu d'une matière translucide d'iOS (P3-5).
     func flottantPWA<S: InsettableShape>(_ forme: S) -> some View {
-        background(Color.Contrat.work, in: forme)
+        background { forme.fill(Color.Contrat.work).shadow(color: Color.Contrat.ombre, radius: 8, y: 3) }
             .overlay(forme.strokeBorder(Color.Contrat.workLine, lineWidth: 1))
-            .shadow(color: Color.Contrat.ombre, radius: 8, y: 3)
     }
     /// Une liste ou un formulaire sur le fond de la PWA (`--amb`) au lieu du gris d'iOS (P2-15) ; les rangées posent
     /// `rangeePWA()` pour la matière de travail.

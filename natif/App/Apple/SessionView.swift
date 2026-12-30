@@ -471,9 +471,9 @@ struct CarteBloc<Contenu: View>: View {
                 .padding(.bottom, 12)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.cardR))
+        // L'ombre sur le fond seul (A1464) : sur la carte entière, elle descendait sur chaque case et chaque réponse.
+        .background { RoundedRectangle(cornerRadius: Mesure.cardR).fill(Color.Contrat.work).shadow(color: Color.Contrat.ombre, radius: 16, y: 12) }
         .overlay(RoundedRectangle(cornerRadius: Mesure.cardR).strokeBorder(complet ? Color.Contrat.doneLine : Color.Contrat.act, lineWidth: 1))
-        .shadow(color: Color.Contrat.ombre, radius: 16, y: 12)
     }
 }
 
@@ -516,9 +516,8 @@ struct Quai: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { dispo = $0 }
             rangee(c)
             .padding(6)
-            .background(Color.Contrat.work, in: .capsule)
+            .background { Capsule().fill(Color.Contrat.work).shadow(color: Color.Contrat.ombre, radius: 8, y: 6) }
             .overlay(Capsule().strokeBorder(Color.Contrat.workLine, lineWidth: 1))
-            .shadow(color: Color.Contrat.ombre, radius: 8, y: 6)
         }
         // Au toucher seulement : `note` repasse à nil après 4 s, ce qui ne doit rien faire sentir.
         .sensoryFeedback(.impact(weight: .light), trigger: note) { _, n in n != nil }

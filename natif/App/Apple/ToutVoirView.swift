@@ -139,6 +139,8 @@ struct ListeAide: View {
             }
             .foregroundStyle(Color.Contrat.warn)
             .padding(.leading, retrait(p - 1))
+            // Un seul fond du contrat : ces rangées restaient au gris du système en sombre (essai iPhone).
+            .listRowBackground(Color.Contrat.work)
         case .lien(let vers, _, let p, let r):
             Button {
                 withAnimation { defiler.scrollTo("b-" + vers, anchor: .center) }
@@ -150,9 +152,11 @@ struct ListeAide: View {
                     .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline))
             }
             .padding(.leading, retrait(p))
+            .listRowBackground(Color.Contrat.work)
         case .fin(let p):
             Label("Fin", systemImage: "stop.fill").font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
                 .padding(.leading, retrait(p))
+                .listRowBackground(Color.Contrat.work)
         case .finBranche:
             EmptyView()
         }
@@ -325,8 +329,7 @@ struct PageAide: View {
             DocumentAide(aide: aide, plan: plan, categorie: bibliotheque.categorie(aide.commun.categorie)?.nom ?? "")
                 .padding(24)
                 .frame(maxWidth: 760)
-                .background(Color.Contrat.work, in: .rect(cornerRadius: 12))
-                .shadow(color: Color.Contrat.ombre, radius: 8, y: 2)
+                .background { RoundedRectangle(cornerRadius: 12).fill(Color.Contrat.work).shadow(color: Color.Contrat.ombre, radius: 8, y: 2) }
                 .padding()
                 .frame(maxWidth: .infinity)
         }
@@ -474,6 +477,8 @@ struct SchemaAide: View {
                     .frame(width: L * z, height: H * z, alignment: .topLeading)
                     .padding(8)
             }
+            // Le fond du contrat, pas le noir du système (essai iPhone en sombre).
+            .background(Color.Contrat.amb)
             .simultaneousGesture(
                 MagnifyGesture()
                     .onChanged { pince = $0.magnification }
@@ -489,9 +494,8 @@ struct SchemaAide: View {
                 .labelStyle(.iconOnly)
                 .buttonStyle(.pwaContour)
                 .padding(8)
-                .background(Color.Contrat.work, in: .capsule)
+                .background { Capsule().fill(Color.Contrat.work).shadow(color: Color.Contrat.ombre, radius: 8, y: 6) }
                 .overlay(Capsule().strokeBorder(Color.Contrat.workLine, lineWidth: 1))
-                .shadow(color: Color.Contrat.ombre, radius: 8, y: 6)
             }
         }
     }

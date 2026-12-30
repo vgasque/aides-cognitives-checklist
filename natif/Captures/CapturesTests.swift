@@ -6,11 +6,13 @@ import XCTest
 final class CapturesTests: XCTestCase {
     @MainActor func testClair() { parcourir("clair") }
     @MainActor func testSombre() { parcourir("sombre") }
+    /// L'iPhone couché (l'iPad debout) : l'orientation qu'aucune capture n'avait encore montrée.
+    @MainActor func testCouche() { parcourir("couche", tourne: true) }
 
-    @MainActor private func parcourir(_ suffixe: String) {
+    @MainActor private func parcourir(_ suffixe: String, tourne: Bool = false) {
         continueAfterFailure = true
         let tablette = UIDevice.current.userInterfaceIdiom == .pad
-        XCUIDevice.shared.orientation = tablette ? .landscapeLeft : .portrait
+        XCUIDevice.shared.orientation = tablette != tourne ? .landscapeLeft : .portrait
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
         app.launch()

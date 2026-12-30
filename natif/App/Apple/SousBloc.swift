@@ -38,7 +38,7 @@ struct SousBloc: View {
             if !presentes.isEmpty {
                 let n = presentes.reduce(0) { $0 + compte($1.2) }
                 let titre = presentes.enumerated().map { k, p in k == 0 ? p.1.prefix(1).uppercased() + p.0.dropFirst() : p.0 }
-                CarteSection(titre: presentes.count == 1 ? presentes[0].1 : titre.joined(separator: " · "),
+                CarteSection(titre: presentes.count == 1 ? presentes[0].1 : titre.joined(separator: "\u{00A0}· "),
                              symbole: "triangle", compte: "\(n)") {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(presentes, id: \.1) { p in

@@ -31,6 +31,8 @@ struct CompteRenduView: View {
                 .frame(maxWidth: 760)
                 .frame(maxWidth: .infinity)
         }
+        // Le fond du contrat à l'écran (le PDF, lui, reste blanc) : il était noir pur en sombre (essai iPhone).
+        .background(Color.Contrat.amb)
         .navigationTitle(r.exercice ? "Compte rendu d’exercice" : "Compte rendu")
         #if os(iOS)
         // Le titre au centre, comme le contenu (en grand titre il restait collé au bord gauche sur iPad).
@@ -143,7 +145,7 @@ struct PageCompteRendu: View {
                         let niv = Etape.niveau(e.texte)
                         let cr = Etape.challengeReponse(Etape.sansPrefixe(e.texte))
                         let mot = niv == .critique ? "Critique · " : (niv == .vigilance ? "Vigilance · " : "")
-                        Text("\(Text(e.bloc + " — ").foregroundStyle(Color.Contrat.ink2))\(Text(mot).fontWeight(.heavy).foregroundStyle(papier ? Color.black : niv.teinte))\(Text(Markdown.attribue(Self.insecable(cr.challenge))))\(Text(cr.reponse.map { " → " + Self.insecable($0) } ?? "").foregroundStyle(Color.Contrat.ink2))").font(.ui(Mesure.tItem, .medium, relativeTo: .callout))
+                        Text("\(Text(e.bloc + " — ").foregroundStyle(Color.Contrat.ink2))\(Text(mot).fontWeight(.heavy).foregroundStyle(papier ? Color.black : niv.teinte))\(Text(Markdown.attribue(CompteRenduView.insecable(cr.challenge))))\(Text(cr.reponse.map { " → " + CompteRenduView.insecable($0) } ?? "").foregroundStyle(Color.Contrat.ink2))").font(.ui(Mesure.tItem, .medium, relativeTo: .callout))
                     }
                 }
             }
