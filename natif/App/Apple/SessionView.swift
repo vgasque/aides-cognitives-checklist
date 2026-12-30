@@ -359,6 +359,7 @@ struct SessionView: View {
                 CompteRenduView(session: s, aide: bibliotheque.aide(s.aideId)?.avec(s), rouvrable: false)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fermer") { fermer() } } }
             }
+            .transition(.opacity)
         } else {
             ContentUnavailableView("Session terminée", systemImage: "checkmark.circle")
                 .onAppear { fermer() }
@@ -409,7 +410,12 @@ struct SessionView: View {
 
     private func terminer(_ aide: Aide) {
         let id = bibliotheque.session(pour: aide)?.id
-        bibliotheque.terminer(aide)
+        // Un fondu de la durée courte du contrat de la session au compte rendu (films du 30/12 : la session se revoyait
+        // un tiers de seconde, puis le compte rendu tombait d'un coup).
+        withAnimation(Mouvement.court) {
+            bibliotheque.terminer(aide)
+            if !essai { compteRendu = bibliotheque.historique.first { $0.id == id } }
+        }
         leGuide = nil
         Son.partage.arreterMetronome()
         // L'essai (A390) : rien n'est émis — ni notification, ni activité en direct, ni compte rendu ; « Fin » ramène à
@@ -418,7 +424,6 @@ struct SessionView: View {
         if essai { fermer(); return }
         Alarmes.reconcilier(bibliotheque)
         ActiviteEnDirect.finir()
-        compteRendu = bibliotheque.historique.first { $0.id == id }
     }
 
     private func garderEcran(_ oui: Bool) {
