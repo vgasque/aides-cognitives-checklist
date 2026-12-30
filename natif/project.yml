@@ -85,6 +85,16 @@ targets:
     sources:
       - App/Activite
       - App/Partage
+      # Ce que l'app, l'activité et la montre dessinent ensemble (A2060) : les couleurs, la marque, le temps qui mène.
+      - App/Apple/Theme+Contrat.swift
+      - App/Commun/Marque.swift
+      - App/Commun/OeilVues.swift
+      - App/Commun/Registre.swift
+    dependencies:
+      - package: AidesKit
+        product: AidesModele
+      - package: AidesKit
+        product: AidesMoteur
     entitlements:
       path: App/Activite/AidesActivite.entitlements
       properties:
@@ -109,6 +119,7 @@ targets:
     sources:
       - App/Commun
       - App/Montre
+      - App/Apple/Theme+Contrat.swift
     dependencies:
       - package: AidesKit
         product: AidesModele
@@ -125,6 +136,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         WKCompanionAppBundleIdentifier: fr.aidescognitives.app
         WKApplication: true
+        # Toucher l'activité en direct dans la Smart Stack ouvre l'app de la montre, pas l'iPhone (A2060).
+        WKSupportsLiveActivityLaunchAttributeTypes: [ActiviteSession]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app.watchkitapp

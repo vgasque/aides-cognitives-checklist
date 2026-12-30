@@ -63,6 +63,9 @@ struct AidesCognitivesApp: App {
             }
         }
         #endif
+        #if os(iOS)
+        ActiviteEnDirect.brancherGestes()   // le « ＋ » de l'écran verrouillé (A2060), même app relancée en arrière-plan
+        #endif
         Raccourcis.partage.bibliotheque = b   // Spotlight et Raccourcis (A2024) : lisible dès un lancement à froid
         _compte = State(initialValue: c)
         _synchro = State(initialValue: Synchronisation(compte: c, bibliotheque: b))
@@ -116,7 +119,7 @@ struct AidesCognitivesApp: App {
                 #if os(iOS)
                 // L'Apple Watch en miroir (A2021) : chaque changement des sessions vives part au poignet.
                 .task(id: ObjectIdentifier(bibliotheque)) { PontMontre.partage.activer(); PontMontre.partage.brancher(bibliotheque) }
-                .onChange(of: bibliotheque.sessions) { _, _ in PontMontre.partage.publier() }
+                .onChange(of: bibliotheque.sessions) { _, _ in PontMontre.partage.publier(); ActiviteEnDirect.suivre(bibliotheque) }
                 #endif
                 .onChange(of: bibliotheque.sessions.isEmpty) { _, vide in
                     guard vide else { return }

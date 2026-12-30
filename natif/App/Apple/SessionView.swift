@@ -72,6 +72,8 @@ struct SessionView: View {
             ecran(aide, s)
                 .allowsHitTesting(!bloque)
                 .overlay(alignment: .bottom) { if bloque { Deblocage { bloque = false } } }
+                .onChange(of: bloque) { _, v in if !essai { ActiviteEnDirect.bloquer(v, s, aide: aide) } }
+                .onDisappear { if bloque && !essai { ActiviteEnDirect.bloquer(false, s, aide: aide) } }
                 .onGeometryChange(for: CGSize.self) { $0.size } action: { n in
                     if abs(fenetre.width - n.width) > 0.5 || abs(fenetre.height - n.height) > 0.5 { fenetre = n }
                 }
@@ -108,8 +110,10 @@ struct SessionView: View {
                 .task {
                     guard !essai else { return }
                     try? await Task.sleep(for: .milliseconds(1200))
-                    ActiviteEnDirect.demarrer(aideId: aide.id, titre: aide.titre)
-                    if let v = bibliotheque.session(pour: aide) { ActiviteEnDirect.mettreAJour(v, aide: aide) }
+                    if let v = bibliotheque.session(pour: aide) {
+                        ActiviteEnDirect.demarrer(aideId: aide.id, titre: aide.commun.code.isEmpty ? aide.titre : aide.commun.code, session: v.id)
+                        ActiviteEnDirect.mettreAJour(v, aide: aide)
+                    }
                 }
                 .onAppear {
                     // Une fois par ouverture : un plein écran posé dessus fait disparaître puis réapparaître la session.
