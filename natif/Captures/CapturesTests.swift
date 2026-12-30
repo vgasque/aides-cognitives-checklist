@@ -52,7 +52,9 @@ final class CapturesTests: XCTestCase {
 
         @discardableResult
         func toucher(_ mot: String, exact: Bool = false, page: Bool = false, attente: TimeInterval = 4) -> Bool {
-            let p = NSPredicate(format: exact ? "label == %@ OR label ENDSWITH %@" : "label CONTAINS %@ OR label CONTAINS %@", mot, exact ? ", " + mot : mot.uppercased())
+            let m = motifCaptures(mot)
+            let p = exact ? NSPredicate(format: "label MATCHES %@ OR label MATCHES %@", "(?s)" + m, "(?s).*, " + m)
+                : NSPredicate(format: "label MATCHES %@ OR label MATCHES %@", "(?s).*" + m + ".*", "(?s).*" + motifCaptures(mot.uppercased()) + ".*")
             let fin = Date.now.addingTimeInterval(page ? max(attente, 15) : attente)   // une étape au bas du bloc demande plusieurs glissés
             var glisses = 0
             let bas = page ? basDeLaPage() : .infinity
@@ -84,7 +86,7 @@ final class CapturesTests: XCTestCase {
 
         // La touche ⚡ ouvre un menu, dont l'entrée ne se dit pas toujours « touchable » : on vise alors son milieu.
         func complication(_ mot: String) {
-            let p = NSPredicate(format: "label CONTAINS %@", mot)
+            let p = NSPredicate(format: "label MATCHES %@", "(?s).*" + motifCaptures(mot) + ".*")
             // La touche du QUAI : en trois colonnes, le Parcours cite la même complication, et la toucher ouvrait son
             // aperçu (iPad). On prend la plus proche de « Horodater ».
             let h = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Horodater'")).firstMatch
@@ -183,8 +185,9 @@ final class CapturesTests: XCTestCase {
         app.terminate()
         app.launch()
         func ecrire(_ attente: String, _ texte: String) {
-            let c = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND (placeholderValue == %@ OR label == %@ OR value == %@ OR label BEGINSWITH %@)",
-                [XCUIElement.ElementType.textField, .textView].map(\.rawValue), attente, attente, attente, attente + " ")).firstMatch
+            let c = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND (placeholderValue MATCHES %@ OR label MATCHES %@ OR value MATCHES %@ OR label MATCHES %@)",
+                [XCUIElement.ElementType.textField, .textView].map(\.rawValue), "(?s)" + motifCaptures(attente), "(?s)" + motifCaptures(attente),
+                "(?s)" + motifCaptures(attente), "(?s)" + motifCaptures(attente) + "[ \\u00A0\\u202F].*")).firstMatch
             guard c.waitForExistence(timeout: 5) else { print("CAPTURES · champ introuvable : \(attente)"); return }
             c.tap()
             c.typeText(texte)
@@ -251,4 +254,13 @@ final class CapturesTests: XCTestCase {
         toucher("Aide", exact: true)
         finirSession("acr")
     }
+}
+
+/// Comme les essais : toute insécable vaut une espace, un liant (U+2060) peut s'intercaler partout — l'app colle « · »
+/// et lie une valeur à son unité (A621, `Markdown.insecable`).
+func motifCaptures(_ s: String) -> String {
+    s.replacingOccurrences(of: "\u{00A0}", with: " ").replacingOccurrences(of: "\u{202F}", with: " ")
+        .replacingOccurrences(of: "\u{2060}", with: "")
+        .map { c in c == " " ? "[ \\u00A0\\u202F]" : NSRegularExpression.escapedPattern(for: String(c)) }
+        .joined(separator: "\\u2060?")
 }
