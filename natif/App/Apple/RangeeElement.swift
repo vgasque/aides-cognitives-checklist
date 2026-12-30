@@ -1,5 +1,6 @@
 import SwiftUI
 import AidesModele
+import AidesMoteur
 import AidesBibliotheque
 
 /// Une rangée de liste (A2040) : le nom, puis « ● catégorie · ce qui le distingue · bibliothèque · état », qui passe à la

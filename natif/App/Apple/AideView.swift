@@ -1,6 +1,7 @@
 import SwiftUI
 import AidesBibliotheque
 import AidesModele
+import AidesMoteur
 #if os(iOS)
 import UIKit
 #endif

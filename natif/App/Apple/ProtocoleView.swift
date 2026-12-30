@@ -256,9 +256,6 @@ struct ProtocoleView: View {
     }
 }
 
-/// La carte « Reprendre » ouvre un protocole à la ligne lue (et non en haut, comme une ouverture ordinaire).
-struct CibleReprise: Hashable { let id: String }
-
 /// L'instant où la page a fini d'apparaître : `viewDidAppear` vient APRÈS l'animation de navigation (iOS). Sur le Mac,
 /// pas de transition à attendre : dès l'apparition.
 #if os(iOS)
