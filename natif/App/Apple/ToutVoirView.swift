@@ -47,11 +47,9 @@ struct ToutVoirView: View {
                             if session != nil && v.magnification > 1.25 { fermer() }
                         })
                     case .page:
-                        PageAide(aide: aide, plan: plan)
+                        PageAide(aide: aide, plan: plan, session: session) { apercu = Apercu(bloc: $0, index: nil) }
                     case .schema:
-                        SchemaAide(aide: aide, session: session) { id in
-                            if session != nil { apercu = Apercu(bloc: id, index: nil) }
-                        }
+                        SchemaAide(aide: aide, session: session) { apercu = Apercu(bloc: $0, index: nil) }
                     }
                 }
                 // A1217 : d'une vue d'ensemble à l'autre, un fondu (`.zm-fd`), pas une coupe sèche. L'animation est sur le
@@ -329,199 +327,37 @@ struct EtatPastille: View {
     }
 }
 
-// MARK: - La Page
-
-/// LA PAGE (A344, A392) : l'aide entière en document, telle qu'on l'imprime — cartouche, quand l'utiliser, les blocs
-/// dans l'ordre du plan avec leurs suites écrites, les complications, les repères. Sur papier, en clair.
-struct PageAide: View {
-    let aide: Aide
-    let plan: Plan
-    @State private var pdf: URL?
-    @State private var echec = false
-    @Environment(Bibliotheque.self) private var bibliotheque
-
-    var body: some View {
-        ScrollView {
-            DocumentAide(aide: aide, plan: plan, categorie: bibliotheque.categorie(aide.commun.categorie)?.nom ?? "")
-                .padding(24)
-                .frame(maxWidth: 760)
-                .background { RoundedRectangle(cornerRadius: 12).fill(Color.Contrat.work).shadow(color: Color.Contrat.ombre, radius: 8, y: 2) }
-                .padding()
-                .frame(maxWidth: .infinity)
-        }
-        .background(Color.Contrat.amb)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                if let pdf {
-                    ShareLink(item: pdf) { Label("Imprimer ou enregistrer…", systemImage: "printer") }
-                } else if echec {
-                    // U40 : l'échec dit, jamais un sablier sans fin.
-                    Label("PDF impossible à écrire", systemImage: "exclamationmark.triangle").foregroundStyle(Color.Contrat.warn)
-                } else {
-                    ProgressView()
-                }
-            }
-        }
-        .task(id: aide.id) { pdf = PDFPapier.ecrire(DocumentAide(aide: aide, plan: plan, categorie: bibliotheque.categorie(aide.commun.categorie)?.nom ?? ""), nom: Echange.nomDeFichier(aide.commun.code.isEmpty ? "aide" : aide.commun.code)); echec = pdf == nil }
-    }
-}
-
-struct DocumentAide: View {
-    let aide: Aide
-    let plan: Plan
-    /// Le nom de la catégorie, passé par la vue (le PDF se rend hors de l'environnement de l'app).
-    var categorie = ""
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 4) {
-                // Le sur-titre de la Page (`svCartoucheHtml`, A1109) : la catégorie, le code, le statut, en capitales 12/700.
-                Text([categorie, aide.commun.code, aide.commun.statut.mot, aide.commun.valideLe.isEmpty ? "" : AideView.valideeTxt(aide.commun.valideLe)]
-                    .filter { !$0.isEmpty }.joined(separator: "\u{00A0}· "))
-                    .font(.ui(Mesure.tCap, .bold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
-                Text(aide.titre).font(.titre(Mesure.tStepL, relativeTo: .largeTitle))
-                if !aide.commun.discriminant.isEmpty { Text(aide.commun.discriminant).font(.ui(Mesure.tStep, .semibold, relativeTo: .title3)).foregroundStyle(Color.Contrat.ink2) }
-            }
-            // « Ne pas oublier » (★, `.pg-mem`) en tête, en rouge : ce qui tue si on l'oublie (P2-8).
-            let memoire = aide.items.filter(\.memoire)
-            if !memoire.isEmpty {
-                section("Ne pas oublier", couleur: Color.Contrat.crit) { ForEach(memoire) { LigneItem(item: $0) } }
-            }
-            let criteres = aide.items(role: .critere)
-            let ddx = aide.items(role: .differentiel)
-            // Quand l'utiliser et les diagnostics différentiels côte à côte quand la largeur le permet.
-            if !criteres.isEmpty || !ddx.isEmpty {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 18) {
-                        if !criteres.isEmpty { section("Quand l’utiliser") { Criteres(items: criteres) }.frame(minWidth: 300, idealWidth: 300, maxWidth: .infinity, alignment: .leading) }
-                        if !ddx.isEmpty { section("Diagnostics différentiels") { ForEach(ddx) { LigneItem(item: $0) } }.frame(minWidth: 300, idealWidth: 300, maxWidth: .infinity, alignment: .leading) }
-                    }
-                    VStack(alignment: .leading, spacing: 18) {
-                        if !criteres.isEmpty { section("Quand l’utiliser") { Criteres(items: criteres) } }
-                        if !ddx.isEmpty { section("Diagnostics différentiels") { ForEach(ddx) { LigneItem(item: $0) } } }
-                    }
-                }
-            }
-            ForEach(plan.ordre, id: \.self) { id in
-                if let b = aide.bloc(id) { blocDoc(b, numero: plan.numero(id)) }
-            }
-            let horsTronc = aide.excursions.compactMap { cx in plan.numero(cx.cible) == nil ? aide.bloc(cx.cible) : nil }
-            if !horsTronc.isEmpty {
-                section("À tout moment") { ForEach(horsTronc) { blocDoc($0, numero: nil) } }
-            }
-            let reperes = aide.items(role: .repere)
-            if !reperes.isEmpty {
-                section("Repères posologiques") { ForEach(reperes) { LigneItem(item: $0) } }
-            }
-            if !aide.local.isEmpty { section("Contexte local") { Text(aide.local) } }
-            Text("Support de contenu rédigé et validé par son auteur ; l’application ne calcule rien.")
-                .font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.Contrat.work)
-    }
-
-    private func section<C: View>(_ titre: String, couleur: Color = Color.Contrat.ink, @ViewBuilder _ c: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(titre).font(.ui(Mesure.tStep, .bold, relativeTo: .title3)).foregroundStyle(couleur)
-            Rectangle().fill(Color.Contrat.line).frame(height: 1)
-            c()
-        }
-    }
-
-    private func blocDoc(_ b: Bloc, numero: Int?) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                NumeroBloc(numero: numero, decision: b.nature == .decision)
-                Text(b.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline))
-            }
-            if b.nature == .decision {
-                if let q = b.question, !q.isEmpty { Text(Markdown.attribue(q)).italic() }
-                ForEach(Array((b.options ?? []).enumerated()), id: \.offset) { i, o in
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("\(i + 1). \(o.libelle.isEmpty ? "Option \(i + 1)" : o.libelle)").fontWeight(.semibold)
-                        Spacer()
-                        Text(suite(o.cible)).foregroundStyle(Color.Contrat.ink2)
-                    }
-                }
-            } else {
-                ForEach(Array(aide.items(du: b).enumerated()), id: \.element.id) { i, it in
-                    if it.revue == nil {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text("\(i + 1).").monospacedDigit().foregroundStyle(Color.Contrat.ink2)
-                            LigneItem(item: it)
-                        }
-                    }
-                }
-                if let s = b.suivant { Text(suite(s)).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2) }
-            }
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(RoundedRectangle(cornerRadius: Mesure.r1).strokeBorder(Color.Contrat.workLine, lineWidth: 1))
-    }
-
-    private func suite(_ cible: String?) -> String {
-        guard let c = cible, let b = aide.bloc(c) else { return "puis fin de l’algorithme" }
-        return "vers " + (plan.numero(c).map { "le bloc \($0)\u{00A0}: " } ?? "") + "« \(b.titre) »"
-    }
-}
-
 // MARK: - Le Schéma
 
 /// LE SCHÉMA : l'organigramme en couches (géométrie du noyau, `Schema.dessin`), les arêtes tracées à angle droit,
-/// pleines vers le bas, pointillées en retour (une boucle). Le pincer zoome ; « Largeur » ajuste au cadre (A1075).
+/// pleines vers le bas, pointillées en retour (une boucle). Il se déplace et s'agrandit comme la Page (`Planche`, A2042).
 /// En session, le bloc courant est entouré, un bloc fait porte ✓ — et toucher un bloc ouvre son aperçu.
 struct SchemaAide: View {
     let aide: Aide
     let session: Session?
     let toucher: (String) -> Void
-    @State private var zoom: CGFloat?
-    @State private var pince: CGFloat = 1
+    @State private var planche = Planche()
+    private struct Signature: Hashable { let aide: Aide; let bloc: String?; let chemin: [String]; let coches: Set<String> }
 
     var body: some View {
         let d = Schema.dessin(aide)
-        GeometryReader { geo in
-            // La largeur du dessin compte les couloirs des retours, à droite des blocs : sans eux, leur remontée sortait du cadre.
-            let L = max(CGFloat(d.schema.largeur), bordDroit(d.schema)), H = CGFloat(d.schema.hauteur)
-            let ajuste = min(1, max(0.25, (geo.size.width - 16) / max(1, L)))
-            let z = min(4, max(0.25, (zoom ?? ajuste) * pince))
-            ScrollView([.horizontal, .vertical]) {
-                dessin(d.schema, d.contenus)
-                    .frame(width: L, height: H)
-                    .scaleEffect(z, anchor: .topLeading)
-                    .frame(width: L * z, height: H * z, alignment: .topLeading)
-                    .padding(8)
-            }
-            // Le fond du contrat, pas le noir du système (essai iPhone en sombre).
-            .background(Color.Contrat.amb)
-            .simultaneousGesture(
-                MagnifyGesture()
-                    .onChanged { pince = $0.magnification }
-                    .onEnded { v in zoom = min(4, max(0.25, (zoom ?? ajuste) * v.magnification)); pince = 1 }
-            )
-            // Couché, la barre de zoom passe en colonne à droite : en bas, elle couvrait les réponses à l'ouverture
-            // (essai iPhone, peu de hauteur).
-            .safeAreaInset(edge: .bottom) { if !couche(geo.size) { barreZoom(z, ajuste, colonne: false) } }
-            .safeAreaInset(edge: .trailing) { if couche(geo.size) { barreZoom(z, ajuste, colonne: true).padding(.trailing, 4) } }
+        let t = mesure, ici = session?.passageCourant?.bloc
+        let _ = regler(d.schema)
+        PlancheVue(planche: planche, monBloc: ici,
+                   signature: Signature(aide: aide, bloc: ici, chemin: session?.chemin.map(\.bloc) ?? [], coches: session?.coches ?? [])) {
+            dessin(d.schema, d.contenus).frame(width: t.width, height: t.height).padding(8).dynamicTypeSize(.large)
         }
     }
 
-    private func couche(_ t: CGSize) -> Bool { t.width > t.height && t.height < 500 }
-
-    private func barreZoom(_ z: CGFloat, _ ajuste: CGFloat, colonne: Bool) -> some View {
-        let pile = colonne ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 4))
-        return pile {
-            Button("Réduire", systemImage: "minus") { zoom = max(0.25, (zoom ?? ajuste) / 1.25) }
-            Text("\(Int((z * 100).rounded())) %").monospacedDigit().frame(minWidth: 56)
-            Button("Agrandir", systemImage: "plus") { zoom = min(4, (zoom ?? ajuste) * 1.25) }
-            Button("Largeur", systemImage: "arrow.left.and.right") { zoom = nil }
-        }
-        .labelStyle(.iconOnly)
-        .buttonStyle(.pwaContour)
-        .padding(8)
-        .background { RoundedRectangle(cornerRadius: 26).fill(Color.Contrat.work).shadow(color: Color.Contrat.ombre, radius: 8, y: 6) }
-        .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(Color.Contrat.workLine, lineWidth: 1))
+    /// Posé avant que la planche existe : sa première pose en dépend.
+    private func regler(_ s: Schema) {
+        planche.ajusteMax = 1
+        planche.maximum = 4
+        planche.lecture = { l, v in min(1.5, (v.width - 40) / max(1, l)) }
+        planche.reperes = Dictionary(uniqueKeysWithValues: s.cadres.map { id, r in
+            (Planche.Cible.bloc(id), CGRect(x: r.x + 8, y: r.y + 8, width: r.l, height: r.h))
+        })
+        planche.toucher = toucher
     }
 
     /// La taille du dessin à l'échelle 1, et le dessin seul (`SchemaReduit`).
@@ -540,7 +376,7 @@ struct SchemaAide: View {
                                 ici: session?.passageCourant?.bloc == id, fait: fait(id))
                         .frame(width: r.l, height: r.h)
                         .offset(x: r.x, y: r.y)
-                        .onTapGesture { toucher(id) }
+                        .accessibilityAction { toucher(id) }
                 }
             }
             ForEach(Array(s.aretes.enumerated()), id: \.offset) { _, a in
@@ -606,7 +442,10 @@ struct SchemaAide: View {
     }
 
     private func aretes(_ ctx: GraphicsContext, _ s: Schema) {
-        let gris = Color.Contrat.ink2, ambre = Color.Contrat.warn
+        // Gris, comme un organigramme : l'ambre dit une dose ou un seuil (règle 8), pas une boucle. Le chemin déjà
+        // parcouru est à l'encre et plus épais ; une boucle est en tirets.
+        let chemin = session?.chemin.map(\.bloc) ?? []
+        let faits = Set(zip(chemin, chemin.dropFirst()).map { "\($0)>\($1)" })
         for a in s.aretes {
             guard let p = s.cadres[a.de], let q = s.cadres[a.vers] else { continue }
             var path = Path()
@@ -633,16 +472,17 @@ struct SchemaAide: View {
                 path.addLine(to: CGPoint(x: x2, y: y))
                 fin = CGPoint(x: x2, y: y); dir = CGVector(dx: versDroite ? 1 : -1, dy: 0)
             }
-            let retour = a.sorte == .retour
-            ctx.stroke(path, with: .color(retour ? ambre : gris),
-                       style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round, dash: retour ? [5, 4] : []))
+            let retour = a.sorte == .retour, parcouru = faits.contains("\(a.de)>\(a.vers)")
+            let teinte = parcouru ? Color.Contrat.ink : Color.Contrat.ink3
+            ctx.stroke(path, with: .color(teinte),
+                       style: StrokeStyle(lineWidth: parcouru ? 3 : 1.6, lineCap: .round, lineJoin: .round, dash: retour ? [5, 4] : []))
             var tete = Path()
             let px = CGVector(dx: -dir.dy, dy: dir.dx)
             tete.move(to: fin)
             tete.addLine(to: CGPoint(x: fin.x - dir.dx * 8 + px.dx * 4.5, y: fin.y - dir.dy * 8 + px.dy * 4.5))
             tete.addLine(to: CGPoint(x: fin.x - dir.dx * 8 - px.dx * 4.5, y: fin.y - dir.dy * 8 - px.dy * 4.5))
             tete.closeSubpath()
-            ctx.fill(tete, with: .color(retour ? ambre : gris))
+            ctx.fill(tete, with: .color(teinte))
         }
     }
 }
@@ -1029,8 +869,8 @@ struct ApercuView: View {
                         }
                     }
                     .padding(.top, 6)
-                    Text("Regarder ne coche rien et ne change pas le parcours.").font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2)
-                        .frame(maxWidth: .infinity)
+                    if s != nil { Text("Regarder ne coche rien et ne change pas le parcours.").font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2)
+                        .frame(maxWidth: .infinity) }
                 }
                 .padding(16)
                 .padding(.top, 4)
@@ -1044,8 +884,8 @@ struct ApercuView: View {
     }
 
     private func pourquoi(_ s: Session?, _ aide: Aide, _ n: Int?) -> String {
+        guard let s else { return n.map { "Bloc \($0)" } ?? "À tout moment" }
         var t = n.map { "Bloc \($0)\u{00A0}· " } ?? ""
-        guard let s else { return t + "pas encore atteint" }
         if let i = apercu.index, s.chemin.indices.contains(i) {
             let id = s.chemin[i].bloc
             let total = s.chemin.filter { $0.bloc == id }.count, rang = s.chemin[...i].filter { $0.bloc == id }.count

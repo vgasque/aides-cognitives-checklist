@@ -583,7 +583,17 @@ final class EssaisTests: XCTestCase {
         try toucher("Vue d’ensemble —", quai: true)
         try toucher("Page", exact: true)
         _ = try commande("Imprimer ou enregistrer…")
+        // La Page s'ouvre sur le bloc en cours, à taille de lecture ; « Largeur » rend la feuille entière.
+        try constater("l'échelle de la Page est dite") { self.echelle() != "" }
+        let lecture = echelle()
+        try toucher("Largeur", exact: true, pause: false)
+        try constater("« Largeur » montre la feuille entière") { self.grandEcran || self.echelle() != lecture }
+        let entiere = echelle()
+        app.pinch(withScale: 2, velocity: 1)
+        try constater("écarter deux doigts agrandit la Page") { self.echelle() != entiere }
+        try toucher("Mon bloc", exact: true, pause: false)
         try toucher("Schéma", exact: true, pause: false)
+        try toucher("Largeur", exact: true, pause: false)
         try constater("l'échelle est dite") { self.echelle() != "" }
         let zoom = echelle()
         try toucher("Agrandir", exact: true, pause: false)
@@ -2078,10 +2088,8 @@ final class EssaisTests: XCTestCase {
     }
 
     /// L'échelle du Schéma, « 43 % ».
-    private func echelle() -> String {
-        app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+\\s%")).firstMatch.exists
-            ? app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+\\s%")).firstMatch.label : ""
-    }
+    /// L'échelle de la Page ou du Schéma : la valeur du bouton qui ajuste à la largeur.
+    private func echelle() -> String { app.buttons["Largeur"].firstMatch.exists ? (app.buttons["Largeur"].firstMatch.value as? String ?? "") : "" }
 
     @discardableResult
     private func amener(_ mot: String, exact: Bool = false) throws -> XCUIElement { try commande(mot, exact: exact, dansLaPage: true) }

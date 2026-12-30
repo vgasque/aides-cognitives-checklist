@@ -101,3 +101,29 @@ A2022 et A2027 (la page « Bibliothèque » en volets).
 
 Témoins : `testFiltresEtTri`, `testSelection`, `testBalayerVersLAccesDirect`, `testRecherche`,
 `testLaBibliothequeParBibliotheque`, `testLAlarmeSAnnonceHorsDeLaSession`, `testMenuDeLAide`, `testExercice` (iPhone, iPad).
+
+## A2042 — La Page est une feuille A4 qu'on parcourt, le Schéma une planche qu'on agrandit
+
+Demandé par V : « Mode page doit être navigable type A4 avec zoom dezoom », en reprenant le travail fait sur la Page de
+la PWA (A344, A391, A395, A1230), « pareil schéma ». La Page native était une colonne d'encadrés qui défilait.
+
+- **La feuille** (`PageAide.swift`, `FeuillesAide`) : 820 points de large, 1 160 de haut. Cartouche ; « Quand
+  l'utiliser », « Diagnostics différentiels », « ▲ À ne pas oublier » côte à côte ; l'algorithme, deux branches en
+  colonnes, les suivantes en pleine largeur ; points de conduite entre le geste et sa valeur, qui descend entière à la
+  ligne quand elle n'y tient pas ; à vérifier, instruments, complications, revue, posologies. Si tout ne tient pas, ce
+  dernier groupe passe sur une seconde feuille (`MiseEnFeuilles`).
+- **Les tracés** (`ArbrePage`, `TracesPage`) se calculent sur les places réelles des numéros et des pastilles, jamais sur
+  des hauteurs estimées. Suites en traits pleins gris, boucles en tirets bleus par la gauche, avec leur pastille
+  « Revenir à 2 · toutes les 2 min ». La cadence n'est écrite que si un seul minuteur la porte ; sinon le nom du bloc.
+- **La planche** (`PlancheZoom.swift`, `Planche`) est commune : défileur du système, le point sous les doigts reste en
+  place, double toucher pour approcher puis rendre la feuille, barre « − · 46 % · + · Mon bloc ». Toucher l'échelle
+  ajuste à la largeur. En session, la Page s'ouvre sur le bloc en cours, à taille de lecture.
+- **Toucher regarde, sans avancer** : un renvoi mène au bloc visé, qui se signale ; un bloc ouvre son aperçu (Page en
+  session, Schéma toujours). Un toucher simple attend de savoir s'il est double : il se résout en un seul endroit.
+- **Le texte ne suit pas la taille réglée** dans ces deux vues : c'est une feuille, on l'approche. La Liste, elle, la suit.
+- **Le PDF** imprime la même feuille, sans la session. Trop longue, elle est réduite jusqu'à 85 %, puis coupée entre deux
+  blocs, jamais dans une ligne.
+- **Schéma** : traits gris, le chemin déjà parcouru à l'encre et plus épais, boucles en tirets. L'ambre des boucles est
+  parti : il dit une dose ou un seuil (règle 8).
+
+Limites : les images d'un bloc ne sont pas sur la Page ; la netteté au-delà de 200 % est à vérifier sur appareil.

@@ -345,14 +345,15 @@ struct TexteRedigeVue: View {
 
     /// L'arbre en ligne du noyau en texte attribué : gras, italique, barré, surligné (achromatique), code, liens.
     static func attribue(_ s: String, taille: CGFloat = Mesure.tItem, graisse: Font.Weight = .medium,
-                         couleur: Color = Color.Contrat.ink, barre: Bool = false) -> AttributedString {
+                         couleur: Color = Color.Contrat.ink, barre: Bool = false,
+                         fixe: Bool = false) -> AttributedString {
         var out = AttributedString()
         func ajoute(_ n: [MiniMarkdown.EnLigne], g: Font.Weight, it: Bool, ba: Bool, su: Bool, lien: URL?) {
             for e in n {
                 switch e {
                 case .texte(let t):
                     var a = AttributedString(t)
-                    var f = Font.ui(taille, g, relativeTo: .body)
+                    var f = fixe ? Font.uiFixe(taille, g) : Font.ui(taille, g, relativeTo: .body)
                     if it { f = f.italic() }
                     a.font = f
                     a.foregroundColor = lien == nil ? couleur : Color.Contrat.act
@@ -362,7 +363,7 @@ struct TexteRedigeVue: View {
                     out += a
                 case .code(let t):
                     var a = AttributedString(t)
-                    a.font = .mono(taille * 0.92, .semibold)
+                    a.font = fixe ? .uiFixe(taille * 0.92, .semibold).monospaced() : .mono(taille * 0.92, .semibold)
                     a.foregroundColor = couleur
                     a.backgroundColor = Color.Contrat.amb2
                     out += a

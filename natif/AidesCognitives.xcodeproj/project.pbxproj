@@ -37,6 +37,7 @@
 		73E72AC8843AF8EA26FAA8E4 /* EditeurBloc.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F99FC961F8F70B9C7747665 /* EditeurBloc.swift */; };
 		7529A0114635277E00C592D8 /* Horloge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11B7AC7DAEC3ED3AAF48DB88 /* Horloge.swift */; };
 		77717473DFF74B38DB47BE3E /* TexteRedigeVue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38EA08E3F515008BE24A2ED2 /* TexteRedigeVue.swift */; };
+		7785EB07405E7BEEADF90C0A /* PlancheZoom.swift in Sources */ = {isa = PBXBuildFile; fileRef = D56C183B9C4E7E974859F22A /* PlancheZoom.swift */; };
 		77A654EB90C9F6DEAA18DABF /* Alarme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE1BD211850D13CF5014F33 /* Alarme.swift */; };
 		7C02F73F8B15E11D5AF801B4 /* RepereFeuille.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D07C763664AC5BB3502838 /* RepereFeuille.swift */; };
 		7C2D3EED9446F40AD0B6A201 /* PanneauSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80AEE968800849B8E02B31D6 /* PanneauSession.swift */; };
@@ -56,6 +57,7 @@
 		9C756DA1509BC2B7190453DB /* BandeauSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB07AAE7AAA1A9CEE1239528 /* BandeauSession.swift */; };
 		9F42566D3FAB23AC71504250 /* InstrumentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 539731AD0E46C71E091B58BD /* InstrumentsView.swift */; };
 		A02CB8787457D598167F0295 /* AideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99BEF2DBE232048DBEAACFE2 /* AideView.swift */; };
+		A6AD68DF62F04979952D2FBF /* PageAide.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC1B6DB810CD379ED307EFAA /* PageAide.swift */; };
 		A833246A2C779E6A41B81C45 /* Markdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DC71C7FD019D818F943BFE5 /* Markdown.swift */; };
 		AA8DE2F31503D5C736C07850 /* Commandes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDC85E6EC2BA899E03213ED0 /* Commandes.swift */; };
 		AB1C67F0289A5793853C7192 /* Alarmes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D66B7A952516CC7B3C81D6C /* Alarmes.swift */; };
@@ -195,7 +197,9 @@
 		C9EDCA293048A9B385685521 /* CapturesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturesTests.swift; sourceTree = "<group>"; };
 		CE62295A479070F67A9512E5 /* CompteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompteView.swift; sourceTree = "<group>"; };
 		D2343A47DA02F450CFC0F4A7 /* AidesCognitives.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AidesCognitives.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D56C183B9C4E7E974859F22A /* PlancheZoom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlancheZoom.swift; sourceTree = "<group>"; };
 		D731FAADFE69EA8C73C9435B /* SousBloc.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SousBloc.swift; sourceTree = "<group>"; };
+		DC1B6DB810CD379ED307EFAA /* PageAide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageAide.swift; sourceTree = "<group>"; };
 		E0DA3788C5F7369F5B2BCF44 /* EditeurSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditeurSections.swift; sourceTree = "<group>"; };
 		E13DD27D5CD14D075DF1B498 /* AidesMontre.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AidesMontre.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E664D7F3D3B5C8A7BA71692A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -372,8 +376,10 @@
 				EFEF715386942C37CF05C70B /* Info.plist */,
 				539731AD0E46C71E091B58BD /* InstrumentsView.swift */,
 				C886DF7364B6B42B34347FE9 /* MoiView.swift */,
+				DC1B6DB810CD379ED307EFAA /* PageAide.swift */,
 				80AEE968800849B8E02B31D6 /* PanneauSession.swift */,
 				36980FEC76539C67463720F2 /* PartageVues.swift */,
+				D56C183B9C4E7E974859F22A /* PlancheZoom.swift */,
 				8A8F15587E31CEE2B2635FA9 /* ProtocoleView.swift */,
 				F25FE17229586E08BAEE2E60 /* Raccourcis.swift */,
 				ADC7FCC24245C200A33519AA /* RacineView.swift */,
@@ -652,8 +658,10 @@
 				9F42566D3FAB23AC71504250 /* InstrumentsView.swift in Sources */,
 				A833246A2C779E6A41B81C45 /* Markdown.swift in Sources */,
 				BCC3E86A737481D52414F276 /* MoiView.swift in Sources */,
+				A6AD68DF62F04979952D2FBF /* PageAide.swift in Sources */,
 				7C2D3EED9446F40AD0B6A201 /* PanneauSession.swift in Sources */,
 				18FB4EC7982A8E3C799D4CCD /* PartageVues.swift in Sources */,
+				7785EB07405E7BEEADF90C0A /* PlancheZoom.swift in Sources */,
 				0217B415D3E63770D40CA3E0 /* PontMontre.swift in Sources */,
 				DD5FB5198C2B55AE3572D914 /* ProtocoleView.swift in Sources */,
 				504A6906E78E1552AAB507C2 /* Raccourcis.swift in Sources */,
