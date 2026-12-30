@@ -64,7 +64,7 @@ final class EssaisTests: XCTestCase {
         try retourSommaire()
         try toucher("Fermer", exact: true)
         try toucher("Quitter sans la garder")
-        try constater("l'éditeur se ferme") { !self.present("Minuteurs et compteurs") }
+        try constater("l'éditeur se ferme") { !self.editeurOuvert }
     }
 
     // MARK: - Session
@@ -283,21 +283,32 @@ final class EssaisTests: XCTestCase {
 
     /// Audit U5 : une session en cours a, sur l'accueil, « Reprendre » (la session d'un toucher) et « Terminer… ».
     func testLaSessionSeReprendDeLAccueil() throws {
-        try demarrer(Aide.acr)
-        try toucher("Ranger la session", exact: true)
-        try amener("Terminer…")
-        try toucher("Reprendre", exact: true)
-        // Le bouton d'entrée de l'aide, par son identifiant : la colonne Conduite de l'iPad a son propre « Démarrer » (cycle).
-        try constater("« Reprendre » rouvre la session, pas l'écran d'entrée") {
+        func enSessionSansEntree() -> Bool {
             self.enSession && !self.app.buttons.matching(identifier: "entreeAide").allElementsBoundByIndex.contains { $0.exists && $0.isHittable }
         }
+        try demarrer(Aide.acr)
         try toucher("Ranger la session", exact: true)
+        // Une seule session : le bandeau du bas la porte, sans carte sur l'accueil (A2040). Un toucher y ramène.
+        let bandeau = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Session en cours, '")).firstMatch
+        try constater("le bandeau porte la session, seul") { bandeau.exists && bandeau.isHittable && !self.app.buttons["Terminer…"].exists }
+        bandeau.tap()
+        try constater("un toucher sur le bandeau rouvre la session, pas l'écran d'entrée") { enSessionSansEntree() }
+        try toucher("Ranger la session", exact: true)
+        // Deux sessions : l'accueil les liste, pour choisir laquelle reprendre ou terminer.
+        try aller("Accueil")
+        try toucher(Aide.ana, pause: false)
+        try constater("la seconde aide s'ouvre") { self.aideOuverte }
+        try toucher("Démarrer", exact: true)
+        try constater("la seconde session démarre") { self.enSession }
+        try toucher("Ranger la session", exact: true)
+        try aller("Accueil")
         try toucher("Terminer…", exact: true, pause: false)
         try constater("« Terminer… » pose la question de fin") { self.present("Terminer la session ?") }
         try toucher("Poursuivre", exact: true)
         // Relecture du lot 1 : terminée depuis la session rouverte par l'accueil, son compte rendu reste à l'écran — la
         // rangée qui l'avait ouverte part, la présentation ne part pas avec elle.
         try toucher("Reprendre", exact: true)
+        try constater("« Reprendre » rouvre la session, pas l'écran d'entrée") { enSessionSansEntree() }
         try toucher("Plus", exact: true)
         try entree("Terminer la session")
         try terminerSiDemande()
@@ -1497,7 +1508,7 @@ final class EssaisTests: XCTestCase {
         try ouvrirHorsSession(Aide.ana)
         try toucher("Plus d’actions")
         try entree("Modifier")
-        try constater("l'éditeur s'ouvre") { self.present("Minuteurs et compteurs") }
+        try constater("l'éditeur s'ouvre") { self.editeurOuvert }
         try toucher("Réordonner", exact: true)
         try toucher("Fini", exact: true)
         try toucher("Ajouter un bloc")
@@ -1515,7 +1526,7 @@ final class EssaisTests: XCTestCase {
         try constater("l'aide revient") { self.aideOuverte }
         try toucher("Plus d’actions")
         try entree("Modifier")
-        try constater("elle est comme avant") { self.present("Minuteurs et compteurs") && !self.present("Bloc à oublier") }
+        try constater("elle est comme avant") { self.editeurOuvert && !self.present("Bloc à oublier") }
         try toucher("Fermer", exact: true)
     }
 
@@ -1531,22 +1542,22 @@ final class EssaisTests: XCTestCase {
         try constater("l'app prévient que rien n'est enregistré") { self.present("Cette aide n’a pas de titre") }
         // Sur iPad, la question est une bulle sans bouton d'annulation : toucher à côté la referme.
         if visible("Lui donner un titre") != nil { try toucher("Lui donner un titre") } else { fermerFeuille() }
-        try constater("on reste dans l'éditeur") { self.present("Minuteurs et compteurs") }
+        try constater("on reste dans l'éditeur") { self.editeurOuvert }
         // « Garder en brouillon » (A2020) : l'aide sans titre revient sur l'accueil, par ses premiers mots.
         try toucher("Fermer", exact: true)
         try toucher("Garder en brouillon")
-        try constater("l'éditeur se ferme") { !self.present("Minuteurs et compteurs") }
+        try constater("l'éditeur se ferme") { !self.editeurOuvert }
         let ligne = app.buttons.matching(identifier: "brouillonLigne").firstMatch
         try aller("Accueil")
         try constater("l'accueil montre le brouillon") { ligne.exists && ligne.label.contains("Sans nom") }
         ligne.tap()
-        try constater("l'éditeur se rouvre sur ce qu'on avait écrit") { self.present("Minuteurs et compteurs") }
+        try constater("l'éditeur se rouvre sur ce qu'on avait écrit") { self.editeurOuvert }
         try toucher("Prise en charge", pause: false)
         try constater("l'étape est là") { self.tousLesChamps().contains("Sans nom") }
         try retourSommaire()
         try toucher("Enregistrer", exact: true)
         try toucher("Quitter sans la garder")
-        try constater("l'éditeur se ferme") { !self.present("Minuteurs et compteurs") }
+        try constater("l'éditeur se ferme") { !self.editeurOuvert }
         try constater("le brouillon n'est plus sur l'accueil") { !self.app.buttons.matching(identifier: "brouillonLigne").firstMatch.exists }
     }
 
@@ -1558,7 +1569,7 @@ final class EssaisTests: XCTestCase {
         try ouvrirHorsSession(Aide.acr)
         try toucher("Plus d’actions")
         try entree("Dupliquer")
-        try constater("la copie s'ouvre dans l'éditeur") { self.present("Minuteurs et compteurs") }
+        try constater("la copie s'ouvre dans l'éditeur") { self.editeurOuvert }
         let avant = tousLesChamps()
         try toucher("Essayer", exact: true, pause: false)
         try constater("l'essai s'ouvre") { self.present("Essai · rien n’est enregistré") }
@@ -1582,7 +1593,7 @@ final class EssaisTests: XCTestCase {
             if let f = app.buttons.matching(egal("Fermer")).allElementsBoundByIndex.last(where: \.isHittable) { f.tap() }
             Thread.sleep(forTimeInterval: 1)
         }
-        try constater("retour à l'éditeur") { !self.present("Essai · rien n’est enregistré") && self.present("Minuteurs et compteurs") }
+        try constater("retour à l'éditeur") { !self.present("Essai · rien n’est enregistré") && self.editeurOuvert }
         try constater("le brouillon est intact") { self.tousLesChamps() == avant }
         try toucher("Mettre à la corbeille…")
         try toucher("Supprimer", exact: true, pause: false)
@@ -1601,7 +1612,7 @@ final class EssaisTests: XCTestCase {
         try ouvrirHorsSession(Aide.ana)
         try toucher("Plus d’actions")
         try entree("Dupliquer")
-        try constater("la copie s'ouvre dans l'éditeur") { self.present("Minuteurs et compteurs") }
+        try constater("la copie s'ouvre dans l'éditeur") { self.editeurOuvert }
 
         try toucher("Quand l’utiliser")
         try constater("les critères écrits sont là") { !self.valeurs("Critère").isEmpty || !self.app.cells.allElementsBoundByIndex.isEmpty }
@@ -1754,7 +1765,7 @@ final class EssaisTests: XCTestCase {
         try constater("l'aide s'ouvre") { self.aideOuverte }
         try toucher("Plus d’actions")
         try entree("Dupliquer")
-        try constater("la copie s'ouvre dans l'éditeur") { self.present("Minuteurs et compteurs") }
+        try constater("la copie s'ouvre dans l'éditeur") { self.editeurOuvert }
         try toucher("Minuteurs et compteurs")
         try toucher("Ajouter un minuteur")
         try entree("Minuteur (compte à rebours)")
@@ -1777,7 +1788,7 @@ final class EssaisTests: XCTestCase {
         try ouvrirHorsSession(Aide.acr)
         try toucher("Plus d’actions")
         try entree("Dupliquer")
-        try constater("la copie s'ouvre dans l'éditeur") { self.present("Minuteurs et compteurs") }
+        try constater("la copie s'ouvre dans l'éditeur") { self.editeurOuvert }
         try toucher("Analyse du rythme")
         _ = try commande("Jalons de boucle")
         let condition = NSPredicate(format: "label BEGINSWITH 'Si ' AND label CONTAINS '≥'")
@@ -2278,6 +2289,9 @@ final class EssaisTests: XCTestCase {
     }
 
     /// Le haut de l'écran d'une aide : « Tout voir », plus bas, n'existe pas tant qu'on n'a pas défilé.
+    /// L'éditeur d'aide, à son sommaire. Par sa barre : « Minuteurs et compteurs », plus bas dans la liste, n'est dans l'arbre
+    /// qu'une fois défilé jusqu'à lui.
+    private var editeurOuvert: Bool { app.buttons.matching(egal("Enregistrer")).firstMatch.exists }
     private var aideOuverte: Bool { present("Quand l’utiliser") }
 
     private func coche(_ mot: String) -> Bool {

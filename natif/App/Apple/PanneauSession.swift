@@ -60,10 +60,15 @@ struct PanneauSession: View {
                 .scrollBounceBehavior(.basedOnSize)
                 .frame(height: hSuite)
                 .clipped()
+                // Son propre groupe, borné à sa hauteur : ce qui défile sous les touches du bas ne prend pas leur place.
+                .contentShape(.accessibility, .rect)
+                .accessibilityElement(children: .contain)
                 .transition(.opacity)
             }
             TouchesSession(aide: aide, session: session, toutVoir: toutVoir)
                 .padding(.horizontal, 14).padding(.top, 8).padding(.bottom, 14)
+                .accessibilityElement(children: .contain)
+                .zIndex(1)
         }
         .background { if ouvert { Color.Contrat.amb } }
         .clipShape(.rect(cornerRadius: 40))
@@ -72,9 +77,6 @@ struct PanneauSession: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in if !ouvert { replie(h) } }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Conduite")
-        // Ouvert, il couvre la page : une surface modale, dont l'accessibilité ignore ce qui est dessous. Les gestes d'échappement
-        // et le chevron le replient.
-        .accessibilityAddTraits(deplie ? .isModal : [])
         .accessibilityAction(.escape) { if deplie { basculer() } }
     }
 
