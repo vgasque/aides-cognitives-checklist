@@ -12,6 +12,9 @@ struct AideView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
     @State private var enSession = false
+    /// Le toucher sur « Démarrer » se voit tout de suite (bouton enfoncé, « Ouverture… ») : la construction du premier écran
+    /// de session prend environ 0,5 s (profil, essai iPhone) et l'attente sans signe passait pour un gel.
+    @State private var ouverture = false
     @State private var guide = false
     @State private var toutVoir = false
     @State private var diagOuverte = false
@@ -57,16 +60,23 @@ struct AideView: View {
 
     private var boutonDemarrer: some View {
         let vive = bibliotheque.session(pour: aide)
+        let mot = essai ? (vive == nil ? "Démarrer l’essai" : "Reprendre l’essai")
+            : vive == nil ? "Démarrer" : (vive!.exercice ? "Reprendre l’exercice" : "Reprendre la session")
         return Button { lancer(exercice: false, guide: false) } label: {
-            Text(essai ? (vive == nil ? "Démarrer l’essai" : "Reprendre l’essai")
-                 : vive == nil ? "Démarrer" : (vive!.exercice ? "Reprendre l’exercice" : "Reprendre la session"))
+            HStack(spacing: 8) {
+                if ouverture { ProgressView().tint(Color.Contrat.onPrimary).accessibilityHidden(true) }
+                Text(ouverture ? "Ouverture…" : mot)
+            }
                 .font(.ui(Mesure.tStep, .heavy, relativeTo: .title3))
                 .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 12)
                 .foregroundStyle(Color.Contrat.onPrimary)
                 .frame(maxWidth: .infinity, minHeight: 56)
-                .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
+                .background(Color.Contrat.act.opacity(ouverture ? 0.8 : 1), in: .rect(cornerRadius: Mesure.r3))
+                .scaleEffect(ouverture ? 0.97 : 1)
         }
         .buttonStyle(.plain)
+        .disabled(ouverture)
+        .accessibilityLabel(mot)
     }
 
     var body: some View {
@@ -328,9 +338,17 @@ struct AideView: View {
 
     /// « Démarrer », « Exercice », « Exercice guidé » : la session part, l'écran de crise s'ouvre.
     private func lancer(exercice: Bool, guide g: Bool) {
-        if bibliotheque.session(pour: aide) == nil { _ = bibliotheque.demarrer(aide, exercice: exercice) }
-        guide = g
-        enSession = true
+        guard !ouverture else { return }
+        // D'abord le signe, peint ; ensuite la session et son écran (une image plus tard, 16 ms).
+        ouverture = true
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(16))
+            if bibliotheque.session(pour: aide) == nil { _ = bibliotheque.demarrer(aide, exercice: exercice) }
+            guide = g
+            enSession = true
+            try? await Task.sleep(for: .milliseconds(600))
+            ouverture = false
+        }
     }
 
     /// La première ligne, le code en Plex Mono 15/600 comme `.read-meta code` (P2-5).

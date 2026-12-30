@@ -264,3 +264,54 @@ struct MotsEntiersVue: ViewModifier {
             }
     }
 }
+
+/// La largeur d'un mot à l'écran, sans construire de vue : pour choisir un cran par calcul (le quai) au lieu de faire
+/// construire chaque variante à `ViewThatFits` (profil de « Démarrer », essai iPhone). Mémorisé : les mots se répètent.
+@MainActor
+enum Mesureur {
+    private static var memo: [String: CGFloat] = [:]
+
+    /// Le corps à la taille du texte en cours, comme `Font.custom(_:size:relativeTo:)`.
+    static func echelle(_ corps: CGFloat, style: Font.TextStyle, taille: DynamicTypeSize) -> CGFloat {
+        #if os(iOS)
+        let trait = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(taille))
+        return UIFontMetrics(forTextStyle: style.uiStyle).scaledValue(for: corps, compatibleWith: trait)
+        #else
+        return corps
+        #endif
+    }
+
+    static func largeur(_ texte: String, police: String, corps: CGFloat) -> CGFloat {
+        let cle = "\(police)|\(corps)|\(texte)"
+        if let l = memo[cle] { return l }
+        #if canImport(UIKit)
+        let f = UIFont(name: police, size: corps) ?? .systemFont(ofSize: corps, weight: .heavy)
+        #else
+        let f = NSFont(name: police, size: corps) ?? .systemFont(ofSize: corps, weight: .heavy)
+        #endif
+        let l = ceil((texte as NSString).size(withAttributes: [.font: f]).width)
+        if memo.count > 500 { memo.removeAll() }
+        memo[cle] = l
+        return l
+    }
+}
+
+#if os(iOS)
+private extension Font.TextStyle {
+    var uiStyle: UIFont.TextStyle {
+        switch self {
+        case .largeTitle: .largeTitle
+        case .title: .title1
+        case .title2: .title2
+        case .title3: .title3
+        case .headline: .headline
+        case .subheadline: .subheadline
+        case .callout: .callout
+        case .footnote: .footnote
+        case .caption: .caption1
+        case .caption2: .caption2
+        default: .body
+        }
+    }
+}
+#endif

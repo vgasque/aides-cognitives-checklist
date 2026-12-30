@@ -177,11 +177,18 @@ struct CarteCycle: View {
         VStack(alignment: .leading, spacing: 10) {
             // La ligne du cycle sur une ligne si elle tient, sinon « · Nouvel arrêt à … » passe dessous : elle ne rétrécit
             // plus pour le loger (essai iPhone).
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) { tete(etat, arrete: arrete, mot: mot); reprise }
-                VStack(alignment: .leading, spacing: 2) {
+            // `ViewThatFits` seulement quand il y a une reprise à loger (profil de « Démarrer » : il coûte au premier écran).
+            Group {
+                if session.derniereReprise(minuteur.id) == nil {
                     HStack(spacing: 6) { tete(etat, arrete: arrete, mot: mot) }
-                    HStack(spacing: 6) { reprise }
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) { tete(etat, arrete: arrete, mot: mot); reprise }
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(spacing: 6) { tete(etat, arrete: arrete, mot: mot) }
+                            HStack(spacing: 6) { reprise }
+                        }
+                    }
                 }
             }
             .lineLimit(1)

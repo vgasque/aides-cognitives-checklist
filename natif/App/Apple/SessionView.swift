@@ -493,6 +493,9 @@ struct Quai: View {
     /// Dans la Conduite : la touche verte « Bloc n » ramène au bloc (A1216), à la place de « Tout voir » et « Conduite ».
     var retour: (() -> Void)? = nil
     @State private var note: Date?
+    /// La largeur offerte au quai (nil avant la première mise en page : le cran le plus serré, jamais un débord).
+    @State private var dispo: CGFloat?
+    @Environment(\.dynamicTypeSize) private var taille
     /// iPad : l'icône à côté du mot et les touches qui se partagent la largeur (`#sessionDock.sd-h`, audit P2-2).
     @Environment(\.horizontalSizeClass) private var classe
 
@@ -503,17 +506,20 @@ struct Quai: View {
         // Chaque texte est en `fixedSize` : la largeur idéale de la rangée est celle de ses mots, `ViewThatFits` juge juste,
         // et la place en trop se répartit ensuite par les `maxWidth: .infinity`. La tâche, le retour haptique et `note`
         // restent hors des crans, sinon ils existeraient en plusieurs exemplaires.
-        ViewThatFits(in: .horizontal) {
-            rangee(.c0)
-            rangee(.c1)
-            rangee(.c2)
-            rangee(.c3)
-            rangee(.c4)
+        // Profil de « Démarrer » (essai iPhone) : construire les cinq rangées dans `ViewThatFits` coûtait 120 à 145 ms au
+        // premier écran. Le cran se CALCULE désormais d'après la largeur offerte et la largeur mesurée des mots (`Quai.cran`),
+        // et une seule rangée est construite. Même règle qu'avant : le premier cran dont la rangée entière tient.
+        let c = Self.cran(mots: mots, disponible: dispo, ipad: classe == .regular, taille: taille)
+        ZStack {
+            // La largeur offerte au quai, sans changer la sienne : la pilule reste à la largeur de ses touches, centrée.
+            Color.clear.frame(maxWidth: .infinity).frame(height: 0)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { dispo = $0 }
+            rangee(c)
+            .padding(6)
+            .background(Color.Contrat.work, in: .capsule)
+            .overlay(Capsule().strokeBorder(Color.Contrat.workLine, lineWidth: 1))
+            .shadow(color: Color.Contrat.ombre, radius: 8, y: 6)
         }
-        .padding(6)
-        .background(Color.Contrat.work, in: .capsule)
-        .overlay(Capsule().strokeBorder(Color.Contrat.workLine, lineWidth: 1))
-        .shadow(color: Color.Contrat.ombre, radius: 8, y: 6)
         // Au toucher seulement : `note` repasse à nil après 4 s, ce qui ne doit rien faire sentir.
         .sensoryFeedback(.impact(weight: .light), trigger: note) { _, n in n != nil }
         .task(id: note) {
@@ -525,7 +531,47 @@ struct Quai: View {
 
     /// Les crans du quai, du plus large au plus serré (`lbl-fit`, A1103, A1259) : c0 tout à 13,5 sur une ligne ;
     /// c1 la complication sur deux lignes ; c2 les autres aussi, marges de 6 ; c3 tout à 12 ; c4 tout à 11, le plancher.
-    enum Cran: Int { case c0, c1, c2, c3, c4 }
+    enum Cran: Int, CaseIterable { case c0, c1, c2, c3, c4 }
+
+    /// Les mots des touches de la rangée, dans l'ordre de `rangee` (`large` : la touche de la complication).
+    private var mots: [(mot: String, large: Bool)] {
+        var m: [(String, Bool)] = []
+        if !invite { m.append(("Fin", false)) }
+        m.append((retour != nil ? (numero.map { "Bloc \($0)" } ?? "Aide") : "Tout voir", false))
+        if aide.excursions.count == 1, let cx = aide.excursions.first {
+            m.append((cx.court ?? Libelle.courtTete(nomCourt(cx.libelle)), true))
+        } else if !aide.excursions.isEmpty {
+            m.append(("Complication", true))
+        }
+        let n = session.horodatages
+        m.append((note.map { "✓ " + Self.heure($0) } ?? (n > 0 ? "Horodater · \(n)" : "Horodater"), false))
+        return m
+    }
+
+    /// Le corps du mot d'une touche au cran `c` (`lbl-fit`).
+    static func corps(_ c: Cran) -> CGFloat { c == .c4 ? 11 : c == .c3 ? Mesure.tMeta : Mesure.tBody }
+
+    /// Le premier cran dont la rangée entière tient dans `disponible` — la règle de l'ancien `ViewThatFits`, calculée sur la
+    /// largeur mesurée des mots (Manrope ExtraBold, à la taille du texte en cours) au lieu de construire cinq rangées.
+    static func cran(mots: [(mot: String, large: Bool)], disponible: CGFloat?, ipad: Bool, taille: DynamicTypeSize) -> Cran {
+        guard let disponible, disponible > 0 else { return .c4 }
+        for c in Cran.allCases {
+            let corps = Mesureur.echelle(corps(c), style: .caption, taille: taille)
+            var total: CGFloat = 12 + CGFloat(max(0, mots.count - 1)) * 2   // .padding(6) et l'espacement de 2
+            for (mot, large) in mots {
+                let deux = large ? c.rawValue >= Cran.c1.rawValue : c.rawValue >= Cran.c2.rawValue
+                let marge: CGFloat = large || c.rawValue >= Cran.c2.rawValue ? 6 : 12
+                let lignes = deux ? deuxLignes(mot).split(separator: "\n").map(String.init) : [mot]
+                let texte = lignes.map { Mesureur.largeur($0, police: Police.manrope(.heavy), corps: corps) }.max() ?? 0
+                let icone: CGFloat = 22
+                let contenu = ipad ? icone + 8 + texte : max(icone, texte)
+                // 2 pt de marge par touche : l'arrondi de la mesure ne doit jamais faire déborder un mot.
+                total += max(44, contenu + 2 * marge + 2)
+            }
+            if total <= disponible { return c }
+        }
+        return .c4
+    }
 
     private func rangee(_ c: Cran) -> some View {
         HStack(spacing: 2) {
