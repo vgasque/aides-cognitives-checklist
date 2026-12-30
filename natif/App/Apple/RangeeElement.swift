@@ -106,16 +106,6 @@ struct PointCategorie: View {
     }
 }
 
-struct PastilleCategorie: View {
-    let categorie: Categorie
-    var body: some View {
-        HStack(spacing: 4) {
-            PointCategorie(couleur: categorie.couleur).frame(width: 8, height: 8).accessibilityHidden(true)
-            Text(categorie.nom).lineLimit(1)
-        }
-    }
-}
-
 /// L'état d'un élément, en texte (A960, A1123 : un état par rangée). « À relire » et « Brouillon »
 /// restent gris (A933) ; l'ambre est réservé à l'échéance de revérification, avec △ et son mot.
 struct Etat: View {

@@ -87,6 +87,8 @@ struct FichierExport: FileDocument {
 /// « Importer un fichier… » (A1012) : un .json ou un .zip de l'app (PWA comprise), lu SANS rien écrire, puis l'atelier.
 struct PorteImport: ViewModifier {
     @Binding var presente: Bool
+    /// La bibliothèque d'où l'on importe : la destination proposée.
+    var espace: String? = nil
     @State private var lot: LotImport?
     @State private var refus: String?
 
@@ -106,7 +108,7 @@ struct PorteImport: ViewModifier {
                 presente = false
                 lire(d, nom: "essai.json")
             }
-            .sheet(item: $lot) { l in AtelierImport(lot: l).couvreLaFenetre() }
+            .sheet(item: $lot) { l in AtelierImport(lot: l, espace: espace).couvreLaFenetre() }
             .alert("Importer", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(refus ?? "") }
@@ -131,80 +133,79 @@ struct LotImport: Identifiable {
     let nom: String
 }
 
-/// L'ATELIER D'IMPORT (A129, A159, A753) : on voit ce qu'on écrit avant de l'écrire. Une rangée par élément du fichier,
-/// cochée d'office, son état et sa catégorie ; une aide déjà sur l'appareil le dit ; la catégorie se change par
-/// rangée. « Importer » écrit en une fois et dit ce qui n'est pas entré.
+/// L'ATELIER D'IMPORT (A129, A159, A753 ; redessiné en A2051) : on voit ce qu'on écrit avant de l'écrire. La bibliothèque
+/// de destination en tête, puis une rangée par élément du fichier ; la rangée entière ouvre son sort (Ajouter, Remplacer,
+/// Ignorer) et sa catégorie. Le bouton du pied dit combien entrent ; ce qui n'est pas entré se dit ensuite.
 struct AtelierImport: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.dismiss) private var fermer
     let lot: LotImport
+    @State private var espace: String?
     @State private var rangees: [RangeeImport] = []
-    @State private var coches: Set<String> = []
+    @State private var sorts: [String: Sort] = [:]
     @State private var destinations: [String: DestinationImport] = [:]
-    @State private var remplacerDoublons = false
-    @State private var fusionOuRemplacer = false
     @State private var confirmerRemplacer = false
     @State private var rapport: String?
+
+    enum Sort: Hashable { case ajouter, remplacer, ignorer }
+
+    init(lot: LotImport, espace: String? = nil) { self.lot = lot; _espace = State(initialValue: espace) }
+
+    private var gardees: Set<String> { Set(rangees.filter { sort($0) != .ignorer }.map(\.cle)) }
+    private func sort(_ r: RangeeImport) -> Sort { sorts[r.cle] ?? .ajouter }
+    private var ecrites: [BibliothequePartagee] { bibliotheque.envoi.partagees.filter(\.peutModifier) }
+    private var categories: [Categorie] { bibliotheque.categories.filter { ($0.bibliotheque ?? "") == (espace ?? "") } }
 
     var body: some View {
         NavigationStack {
             List {
-                Group {
-                Section {
-                    ForEach(rangees) { r in ligne(r) }
-                } header: {
-                    HStack {
-                        Text(enTete)
-                        Spacer()
-                        if rangees.count > 1 {
-                            Button(coches.count == rangees.count ? "Tout décocher" : "Tout cocher") {
-                                coches = coches.count == rangees.count ? [] : Set(rangees.map(\.cle))
-                            }
-                            .font(.ui(Mesure.tMeta, .semibold))
-                        }
-                    }
-                }
-                if nDoublons > 0 {
+                if !ecrites.isEmpty {
                     Section {
-                        Picker("Déjà sur l’appareil", selection: $remplacerDoublons) {
-                            Text("Garder les deux").tag(false)
-                            Text("Remplacer les existants").tag(true)
+                        Picker("Bibliothèque", selection: $espace) {
+                            Text("Perso").tag(String?.none)
+                            ForEach(ecrites) { Text($0.nom.isEmpty ? "Sans nom" : $0.nom).tag(String?.some($0.id)) }
                         }
-                    } footer: {
-                        Text(nDoublons > 1 ? "\(nDoublons) éléments cochés sont déjà sur l’appareil (même identifiant)."
-                                           : "1 élément coché est déjà sur l’appareil (même identifiant).")
+                    } header: { TeteReglages("Arrivent dans") }
+                    .rangeePWA()
+                }
+                Section {
+                    ForEach(rangees) { ligne($0) }
+                    if rangees.count > 1 {
+                        GesteReglage(titre: gardees.isEmpty ? "Tout reprendre" : "Tout ignorer") {
+                            let v: Sort = gardees.isEmpty ? .ajouter : .ignorer
+                            for r in rangees { sorts[r.cle] = v }
+                        }
                     }
+                } header: { TeteReglages(enTete) } footer: {
+                    if rangees.contains(where: \.doublon) { NoteReglages("Remplacer garde l’ancienne version, dans « Versions précédentes ».") }
                 }
-            }
                 .rangeePWA()
-            }
-            .listePWA()
-            .navigationTitle("Importer")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Annuler") { fermer() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(coches.count > 1 ? "Importer \(coches.count)" : "Importer") { importer() }
-                        .disabled(coches.isEmpty)
-                        .font(.ui(Mesure.tBody, .bold))
+                if rangees.count > 1 && nPresents > 0 {
+                    Section { GesteReglage(titre: "Remplacer toute la bibliothèque…", retire: true) { confirmerRemplacer = true }.disabled(gardees.isEmpty) } footer: {
+                        NoteReglages("Ce qu’elle contient aujourd’hui irait à la corbeille.")
+                    }
+                    .rangeePWA()
                 }
             }
-            // A1106 : « Fusionner · Remplacer » seulement pour plusieurs éléments, vers une bibliothèque qui n'est pas vide.
-            .alert("Import de \(coches.count) éléments.", isPresented: $fusionOuRemplacer) {
-                Button("Fusionner avec votre bibliothèque") { ecrire(toutRemplacer: false) }
-                Button("Remplacer votre bibliothèque", role: .destructive) { confirmerRemplacer = true }
-                Button("Annuler", role: .cancel) {}
+            .pageDeReglages("Importer")
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Annuler") { fermer() } } }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                let n = gardees.count
+                Button { ecrire(toutRemplacer: false) } label: {
+                    Text(n == 0 ? "Rien à importer" : "Importer \(n) élément\(n > 1 ? "s" : "")").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.pwaPlein).disabled(n == 0)
+                .largeurBornee(560)
+                .padding(.horizontal, 16).padding(.vertical, 10)
+                .background(Color.Contrat.amb)
             }
             // Une alerte, pas une feuille d'actions : sur iPhone, iOS 26+ ancre la feuille en bulle et n'y dessine plus le
-            // bouton d'annulation (essai iPhone : « Remplacer la bibliothèque » sans « Annuler »). Une question qui envoie
-            // tout à la corbeille garde son « Annuler » visible.
-            .alert("Remplacer la bibliothèque ?", isPresented: $confirmerRemplacer) {
+            // bouton d'annulation. Une question qui envoie tout à la corbeille garde son « Annuler » visible.
+            .alert("Remplacer toute la bibliothèque ?", isPresented: $confirmerRemplacer) {
                 Button("Tout remplacer", role: .destructive) { ecrire(toutRemplacer: true) }
                 Button("Annuler", role: .cancel) {}
             } message: {
-                Text("Toutes les aides" + (coches.contains { $0.hasPrefix("p:") } ? " et tous les protocoles" : "") + " de l’appareil iront à la corbeille, puis seront remplacés par les \(coches.count) éléments cochés. Ils s’y reprennent pendant \(bibliotheque.joursCorbeille) jours.")
+                Text("Toutes les aides" + (gardees.contains { $0.hasPrefix("p:") } ? " et tous les protocoles" : "") + " de « \(nomEspace) » iront à la corbeille, puis seront remplacés par ce que vous importez. Ils s’y reprennent pendant \(bibliotheque.joursCorbeille) jours.")
             }
             .alert("Import terminé", isPresented: Binding(get: { rapport != nil }, set: { if !$0 { rapport = nil; fermer() } })) {
                 Button("OK", role: .cancel) {}
@@ -212,9 +213,18 @@ struct AtelierImport: View {
         }
         .tint(Color.Contrat.act)
         .onAppear {
+            guard rangees.isEmpty else { return }
+            if !bibliotheque.ecritDans(espace) { espace = nil }
             rangees = bibliotheque.rangeesImport(lot.lot)
-            coches = Set(rangees.map(\.cle))
         }
+        // Une catégorie choisie appartient à la bibliothèque d'avant : celle du fichier reprend.
+        .onChange(of: espace) { _, _ in destinations = destinations.filter { if case .categorie = $0.value { false } else { true } } }
+    }
+
+    private var nomEspace: String { bibliotheque.nomBibliotheque(espace) }
+    private var nPresents: Int {
+        bibliotheque.aides.filter { $0.commun.supprimeLe == nil && $0.commun.bibliotheque == espace }.count
+            + bibliotheque.protocoles.filter { $0.commun.supprimeLe == nil && $0.commun.bibliotheque == espace }.count
     }
 
     private var enTete: String {
@@ -223,47 +233,42 @@ struct AtelierImport: View {
         return quoi.joined(separator: " et ") + " dans « \(lot.nom) »"
     }
 
-    private var nDoublons: Int { rangees.filter { $0.doublon && coches.contains($0.cle) }.count }
-
-    private func ligne(_ r: RangeeImport) -> some View {
-        let coche = coches.contains(r.cle)
-        return HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Button {
-                if coche { coches.remove(r.cle) } else { coches.insert(r.cle) }
-            } label: {
-                Image(systemName: coche ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 20)).foregroundStyle(coche ? Color.Contrat.act : Color.Contrat.ink3)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(coche ? "Décocher" : "Cocher")
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    if case .protocole = r.element {
-                        Image(systemName: "doc.text").font(.system(size: 13)).foregroundStyle(Color.Contrat.ink2).accessibilityLabel("Protocole")
-                    }
-                    Text(r.element.commun.titre.isEmpty ? "Sans titre" : r.element.commun.titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
-                }
-                Text(etat(r)).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                if r.doublon {
-                    Text("△ Déjà sur l’appareil").font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.warn)
-                }
-                Menu {
-                    if let c = r.categorieFichier { Button("Celle du fichier : \(c)") { destinations[r.cle] = .garder } }
-                    ForEach(bibliotheque.categories) { c in Button(c.nom) { destinations[r.cle] = .categorie(c.id) } }
-                    Button("Sans catégorie") { destinations[r.cle] = .aucune }
-                } label: {
-                    Text("Catégorie : " + categorieMots(r) + " ▾").font(.ui(Mesure.tMeta, .semibold))
-                }
-                .disabled(!coche)
-            }
-        }
-        .opacity(coche ? 1 : 0.55)
-        .padding(.vertical, 2)
+    /// Remplacer n'est offert que là où l'on écrit : l'élément déjà présent garde sa bibliothèque.
+    private func remplacable(_ r: RangeeImport) -> Bool {
+        r.doublon && (bibliotheque.element(r.element.id).map { bibliotheque.ecritDans($0.commun.bibliotheque) } ?? false)
     }
 
-    private func etat(_ r: RangeeImport) -> String {
-        let c = r.element.commun
-        return [c.statut == .aRelire ? "À relire" : c.statut.mot, c.code].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ")
+    private func ligne(_ r: RangeeImport) -> some View {
+        let s = sort(r), proto = !r.element.estAide
+        let titre = r.element.commun.titre.isEmpty ? "Sans titre" : r.element.commun.titre
+        return Menu {
+            Picker("À l’import", selection: Binding(get: { sort(r) }, set: { sorts[r.cle] = $0 })) {
+                Text(r.doublon ? "Ajouter une copie" : "Ajouter").tag(Sort.ajouter)
+                if remplacable(r) { Text("Remplacer celui de l’appareil").tag(Sort.remplacer) }
+                Text("Ignorer").tag(Sort.ignorer)
+            }
+            .pickerStyle(.inline)
+            Menu("Catégorie", systemImage: "tag") {
+                Picker("Catégorie", selection: Binding(get: { destinations[r.cle] ?? .garder }, set: { destinations[r.cle] = $0 })) {
+                    if let c = r.categorieFichier { Text("Celle du fichier : \(c)").tag(DestinationImport.garder) }
+                    ForEach(categories) { Text($0.nom).tag(DestinationImport.categorie($0.id)) }
+                    Text("Sans catégorie").tag(r.categorieFichier == nil ? DestinationImport.garder : .aucune)
+                }
+                .pickerStyle(.inline)
+            }
+        } label: {
+            HStack(spacing: 8) {
+                RangeeReglage(titre: titre, icone: proto ? "doc.text" : "list.bullet.rectangle",
+                              sous: ["Catégorie : " + categorieMots(r), r.doublon ? "△ déjà sur l’appareil" : ""].filter { !$0.isEmpty }.joined(separator: "\n"),
+                              valeur: s == .ajouter ? "Ajouter" : s == .remplacer ? "Remplacer" : "Ignorer")
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.Contrat.rowChevC).accessibilityHidden(true)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .opacity(s == .ignorer ? 0.55 : 1)
+        .accessibilityLabel((proto ? "Protocole, " : "Aide, ") + titre)
+        .accessibilityValue([s == .ajouter ? "Ajouter" : s == .remplacer ? "Remplacer" : "Ignorer", "Catégorie : " + categorieMots(r), r.doublon ? "déjà sur l’appareil" : ""].filter { !$0.isEmpty }.joined(separator: ", "))
     }
 
     private func categorieMots(_ r: RangeeImport) -> String {
@@ -274,14 +279,9 @@ struct AtelierImport: View {
         }
     }
 
-    private func importer() {
-        let pleine = bibliotheque.aides.contains { $0.commun.supprimeLe == nil } || bibliotheque.protocoles.contains { $0.commun.supprimeLe == nil }
-        if coches.count > 1 && pleine { fusionOuRemplacer = true } else { ecrire(toutRemplacer: false) }
-    }
-
     private func ecrire(toutRemplacer: Bool) {
-        let r = bibliotheque.importer(lot.lot, garder: coches, destinations: destinations,
-                                      remplacerDoublons: remplacerDoublons, remplacerTout: toutRemplacer)
+        let r = bibliotheque.importer(lot.lot, garder: gardees, destinations: destinations, remplacerTout: toutRemplacer,
+                                      remplacer: Set(rangees.filter { sort($0) == .remplacer }.map(\.cle)), espace: espace)
         rapport = r.phrase
     }
 }

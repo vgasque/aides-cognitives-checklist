@@ -151,6 +151,8 @@ final class CapturesTests: XCTestCase {
         toucher("Moi", exact: true)
         image("moi")
         etBas("moi")
+        toucher("Affichage et alarmes")
+        image("moi-affichage")
         toucher("Suivi", exact: true)
         image("suivi")
         toucher("Accueil", exact: true)
@@ -207,6 +209,7 @@ final class CapturesTests: XCTestCase {
         }
         toucher("Bibliothèque", exact: true)
         toucher("Créer", exact: true)
+        image("creer")
         toucher("Aide cognitive")
         image("editeur-neuve")
         ecrire("Nom de l’aide", "Essai de l’éditeur")

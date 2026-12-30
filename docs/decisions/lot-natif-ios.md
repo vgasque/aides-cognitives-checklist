@@ -243,3 +243,62 @@ Suite de la maquette. Amende le dessin d'A1537 ; l'ordre d'A851 et le format des
 Même lot, l'écran de session d'après les captures : la feuille d'une heure notée montre l'heure et le nom d'emblée ; l'avis « App fermée »
 tient en une ligne, la phrase entière au toucher (un refus des alarmes garde sa phrase) ; « 1 fois sur 2 » sans point orphelin ;
 « Ici » en encre claire sur bleu plein. Témoins : `testSuivi`, `testNommerUnRepere`, `suiviTeteCible`.
+
+## A2048 — Moi, le compte et les bibliothèques : le dessin des Réglages d'iOS
+
+Suite de la maquette. Amende le dessin d'A1537, A2013, A2018, A2028.
+
+- **Une page de réglages n'est pas une page de contenu** : listes groupées, intitulés en graisse normale, intertitres petits et gris,
+  une phrase sous un groupe quand elle apprend quelque chose (`Reglages.swift`). Le gras y est rare.
+- **Moi** : le compte en tête, puis Affichage et alarmes, Bibliothèques, Données, Liens et raccourcis, « Rejoindre une session »,
+  Administration pour qui l'est, Prendre en main. Une rangée dit son état à droite.
+- **Bibliothèques** a sa page : l'invitation reçue, celles qu'on partage et à quel titre, la vôtre, les demandes en attente.
+- **« Nouvelle bibliothèque »** : son nom, avec qui, à quel titre. Sans le droit de créer, la même feuille envoie une demande (A479).
+  Sans invité, une question : une collection suffit peut-être (A1081). Noyau : `CreationBibliotheque`.
+- **Gérer une bibliothèque** : un membre est une rangée entière qui ouvre son rôle ; les catégories s'y rangent ; quitter et supprimer
+  en bas, en toutes lettres. Un lecteur ne voit que le nom et « Quitter ».
+- **« Se déconnecter »** demande avant.
+
+Retirés : `BandeauExercice`, `ColonnePrets`, `PastilleCategorie`, vues que plus rien n'appelait. Témoins : `testLesPagesDeMoi`,
+`testCompteSansServeur`, `testGererLaBibliotheque`, `CreationBibliothequeTests`.
+
+## A2049 — Administration : une décision, une carte ; un geste sensible, une phrase
+
+Amende le dessin d'A2019 et d'A2022 ; aucune règle du serveur ne change.
+
+- **« À traiter » en tête**, une carte par demande, ses deux réponses dessous, aucune mise en avant.
+- **Annuaire, Règles, Serveur** : une rangée dit l'état en cours et mène à sa page.
+- **Un compte a sa page** : son état, son droit de créer, « Suspendre l'accès… », « Réapprouver », « Supprimer le compte… ». Ces gestes
+  étaient cachés sous un balayage ou un appui long. La liste se filtre (Tous, En attente, Approuvés, Refusés).
+- **Un quota se choisit** dans ses valeurs courantes, ou « Autre valeur… » ; la question dit l'effet avant de l'appliquer.
+- **Stockage** : le total, une barre par nature, chaque part nommée et chiffrée ; puis les fichiers qui ne servent plus.
+- Une réussite se lit dans la page ; seul un refus arrête sur une alerte.
+
+Les règles des appareils temporaires, de l'IA et de la veille restent dans la PWA ; la page le dit.
+
+## A2050 — Partager la session : l'état du lien, le code, qui est là
+
+Amende le dessin d'A2015 ; le relais et ce qui voyage ne changent pas (règle 15).
+
+- **Avant** : une phrase dit ce que l'autre voit, un bouton partage.
+- **Pendant** : « Partagée, en ligne » ou « Connexion perdue », avec la même assurance : votre session continue seule. Le code à viser,
+  puis à dicter, toujours noir sur blanc. Périmé, il s'efface devant « Donner un nouveau code ».
+- **Un participant** est une rangée qui ouvre « Donner la main » et « Couper » ; couper demande avant.
+- **Le temps qui mène** reste au pied de la feuille (A2038).
+- **Rejoindre** : le code d'abord, le rôle, le bouton ; ce qui est enregistré et par qui se déplie avant de rejoindre.
+
+## A2051 — Créer et importer : ce que c'est, où cela va, ce qui remplace
+
+Amende A2006, A2007.
+
+- **« Créer » ouvre une feuille** qui dit ce qu'est une aide et ce qu'est un protocole, et dans quelle bibliothèque cela se range. Le menu
+  donnait deux mots nus.
+- **L'atelier d'import** : la bibliothèque de destination en tête ; une rangée par élément, qui ouvre son sort (Ajouter, Remplacer,
+  Ignorer) et sa catégorie ; le bouton du pied dit combien entrent. Un élément déjà là s'ajoute d'office en copie.
+- **Remplacer** garde l'ancienne version dans « Versions précédentes », et l'élément reste dans SA bibliothèque.
+
+Deux défauts corrigés dans le noyau (`Bibliotheque.importer`, `remplacer`, `espace`) : remplacer une aide partagée la faisait passer dans la
+bibliothèque personnelle ; « Remplacer votre bibliothèque » mettait aussi à la corbeille les éléments des bibliothèques partagées.
+
+Forme écartée : la question « Fusionner ou Remplacer » à chaque import de plusieurs éléments ; « Remplacer toute la bibliothèque… » est un geste à
+part, en bas, qui demande. Témoins : `testImporterPuisLireUnProtocole`, `remplacerRangeeParRangeeEtImporterDansUneBibliotheque`.

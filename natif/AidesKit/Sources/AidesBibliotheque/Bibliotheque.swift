@@ -906,35 +906,46 @@ extension Bibliotheque {
 
     /// `_importLots` : les rangées gardées, chacune à sa destination ; « Remplacer » (doublons) ou « Garder les deux » ;
     /// « Remplacer tout » met d'abord les éléments de l'appareil à la corbeille (A1170 : ils s'y reprennent). L'état entrant
-    /// est préservé (A129) ; un fichier n'apporte jamais une suppression (A669).
+    /// est préservé (A129) ; un fichier n'apporte jamais une suppression (A669). A2051 : `remplacer` dit rangée par rangée
+    /// ce qui remplace (sinon `remplacerDoublons` pour toutes) ; ce qui est remplacé reste dans sa bibliothèque et laisse
+    /// une version ; le reste entre dans `espace` (nil : la vôtre).
     public func importer(_ lot: Echange.Lot, garder: Set<String>, destinations: [String: DestinationImport] = [:],
-                         remplacerDoublons: Bool = false, remplacerTout: Bool = false) -> RapportImport {
+                         remplacerDoublons: Bool = false, remplacerTout: Bool = false,
+                         remplacer: Set<String>? = nil, espace: String? = nil) -> RapportImport {
+        let espace = ecritDans(espace) ? espace : nil
+        func remplace(_ cle: String, _ dansBib: String?) -> Bool {
+            lot.memeEspace && (remplacer?.contains(cle) ?? remplacerDoublons) && ecritDans(dansBib)
+        }
         var r = RapportImport()
         guard !garder.isEmpty else { return r }
         let avecProtos = garder.contains { $0.hasPrefix("p:") }
         if remplacerTout {
-            supprimer(aides.filter { $0.commun.supprimeLe == nil }.map(\.id)
-                      + (avecProtos ? protocoles.filter { $0.commun.supprimeLe == nil }.map(\.id) : []))
+            // La bibliothèque de destination seule : jamais celles que d'autres partagent (A2051).
+            supprimer(aides.filter { $0.commun.supprimeLe == nil && $0.commun.bibliotheque == espace }.map(\.id)
+                      + (avecProtos ? protocoles.filter { $0.commun.supprimeLe == nil && $0.commun.bibliotheque == espace }.map(\.id) : []))
         }
         let catsFichier = Migration.categories(.array(lot.categories))
-        var carte: [String: String] = [:]   // id de catégorie du fichier → id ici
-        func resoudre(_ id: String) -> String {
-            if let c = carte[id] { return c }
-            guard let c = catsFichier.first(where: { $0.id == id }) else { carte[id] = ""; return "" }
+        var carte: [String: String] = [:]   // bibliothèque et id de catégorie du fichier → id ici
+        func resoudre(_ id: String, _ bib: String?) -> String {
+            let k = (bib ?? "") + "|" + id
+            if let c = carte[k] { return c }
+            guard let c = catsFichier.first(where: { $0.id == id }) else { carte[k] = ""; return "" }
             let s = Echange.slug(c.nom)
-            if !s.isEmpty, let dej = categories.first(where: { Echange.slug($0.nom) == s }) { carte[id] = dej.id; return dej.id }
+            if !s.isEmpty, let dej = categories.first(where: { Echange.slug($0.nom) == s && ($0.bibliotheque ?? "") == (bib ?? "") }) { carte[k] = dej.id; return dej.id }
             var nid = c.id
             if categories.contains(where: { $0.id == nid }) { nid = s.isEmpty ? Identifiant.nouveau("c") : "c-" + s }
             if categories.contains(where: { $0.id == nid }) { nid = Identifiant.nouveau("c") }
-            categories.append(Categorie(id: nid, nom: c.nom, couleur: c.couleur))
-            carte[id] = nid
+            categories.append(Categorie(id: nid, nom: c.nom, couleur: c.couleur, bibliotheque: bib))
+            carte[k] = nid
             return nid
         }
-        func poser(_ c: inout Commun, _ cle: String) {
-            c.supprimeLe = nil; c.bibliotheque = nil; c.proprietaire = nil
+        /// `sur` : l'élément remplacé, qui garde sa bibliothèque et son auteur.
+        func poser(_ c: inout Commun, _ cle: String, sur: Commun?) {
+            let bib = sur.map(\.bibliotheque) ?? espace
+            c.supprimeLe = nil; c.bibliotheque = bib; c.proprietaire = sur?.proprietaire
             switch destinations[cle] ?? .garder {
-            case .garder: c.categorie = c.categorie.isEmpty ? "" : resoudre(c.categorie)
-            case .categorie(let id): c.categorie = categories.contains { $0.id == id } ? id : ""
+            case .garder: c.categorie = c.categorie.isEmpty ? "" : resoudre(c.categorie, bib)
+            case .categorie(let id): c.categorie = categories.contains { $0.id == id && ($0.bibliotheque ?? "") == (bib ?? "") } ? id : ""
             case .aucune: c.categorie = ""
             }
         }
@@ -969,10 +980,12 @@ extension Bibliotheque {
         var existants = Set(aides.map(\.id))
         for (i, x) in lot.fiches.enumerated() where garder.contains("f:\(i)") {
             var a = Migration.aide(x)
-            poser(&a.commun, "f:\(i)")
+            let sur = aides.first { $0.id == a.id }.flatMap { remplace("f:\(i)", $0.commun.bibliotheque) ? $0 : nil }
+            poser(&a.commun, "f:\(i)", sur: sur?.commun)
             _ = documents(&a.commun)
-            if lot.memeEspace && existants.contains(a.id) && remplacerDoublons {
-                if let j = aides.firstIndex(where: { $0.id == a.id }) { aides[j] = a; r.remplacees += 1 } else { aides.append(a) }
+            if let sur, let j = aides.firstIndex(where: { $0.id == a.id }) {
+                if sur.commun.supprimeLe == nil { garderVersion(sur) }
+                aides[j] = a; r.remplacees += 1
             } else {
                 if existants.contains(a.id) || !lot.memeEspace { a.commun.id = Identifiant.nouveau("f") }
                 if a.commun.ordre == 0 { a.commun.ordre = t }
@@ -985,12 +998,14 @@ extension Bibliotheque {
         var existantsP = Set(protocoles.map(\.id))
         for (i, x) in lot.protocoles.enumerated() where garder.contains("p:\(i)") {
             var p = Migration.protocole(x)
-            poser(&p.commun, "p:\(i)")
+            let sur = protocoles.first { $0.id == p.id }.flatMap { remplace("p:\(i)", $0.commun.bibliotheque) ? $0 : nil }
+            poser(&p.commun, "p:\(i)", sur: sur?.commun)
             let chg = documents(&p.commun)
             if !chg.isEmpty { p.texte = Echange.relier(p.texte, chg) }
             videos(&p, lot)
-            if lot.memeEspace && existantsP.contains(p.id) && remplacerDoublons {
-                if let j = protocoles.firstIndex(where: { $0.id == p.id }) { protocoles[j] = p; r.remplacees += 1 } else { protocoles.append(p) }
+            if let sur, let j = protocoles.firstIndex(where: { $0.id == p.id }) {
+                if sur.commun.supprimeLe == nil { garderVersion(sur) }
+                protocoles[j] = p; r.remplacees += 1
             } else {
                 if existantsP.contains(p.id) || !lot.memeEspace { p.commun.id = Identifiant.nouveau("p") }
                 if p.commun.ordre == 0 { p.commun.ordre = t }

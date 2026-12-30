@@ -565,16 +565,20 @@ struct PresenterEditeur: ViewModifier {
     }
 }
 
-/// Ce qu'une création ouvre : l'éditeur d'aide, l'éditeur de protocole, ou l'import. Tenu par la PAGE et non par le bouton :
-/// une présentation posée sur un élément de barre partait avec lui.
+/// Ce qu'une création ouvre : la feuille « Créer », puis l'éditeur d'aide, l'éditeur de protocole ou l'import. Tenu par la
+/// PAGE et non par le bouton : une présentation posée sur un élément de barre partait avec lui.
 struct EtatCreation {
+    struct Demande: Identifiable { let id = UUID(); let categorie: String?; let bibliotheque: String? }
+    var demande: Demande?
     var aide: Aide?
     var protocole: ProtocoleAEditer?
     var importer = false
+    /// La bibliothèque d'où l'on a demandé l'import.
+    var espace: String?
 }
 
-/// « ＋ » (A1124, A2040) : une aide, un protocole (A2010), ou « Importer un fichier… » (A1012, A2007). Dans la barre, le
-/// signe seul, nommé « Créer » ; `mot` : le bouton d'une page vide.
+/// « ＋ » (A1124, A2040) : ouvre la feuille « Créer » (A2051). Dans la barre, le signe seul, nommé « Créer » ; `mot` : le
+/// bouton d'une page vide.
 struct BoutonCreer: View {
     @Binding var etat: EtatCreation
     var categorie: String? = nil
@@ -582,27 +586,87 @@ struct BoutonCreer: View {
     var mot = false
 
     var body: some View {
-        let m = Menu {
-            Button("Aide cognitive", systemImage: "list.bullet.rectangle") { etat.aide = .neuve(categorie: categorie, bibliotheque: bibliotheque) }
-            Button("Protocole", systemImage: "doc.text") { etat.protocole = .neuf(categorie: categorie, bibliotheque: bibliotheque) }
-            Divider()
-            Button("Importer un fichier…", systemImage: "square.and.arrow.down") { etat.importer = true }
-        } label: {
+        let b = Button { etat.demande = .init(categorie: categorie, bibliotheque: bibliotheque) } label: {
             if mot { Label("Créer", systemImage: "plus") } else { Label("Créer", systemImage: "plus").labelStyle(.iconOnly) }
         }
         .accessibilityLabel("Créer")
-        if mot { m.buttonStyle(.pwaPlein) } else { m }
+        if mot { b.buttonStyle(.pwaPlein) } else { b }
     }
 }
 
 /// À poser une fois sur la page qui porte `BoutonCreer`.
 struct PresenterCreation: ViewModifier {
     @Binding var etat: EtatCreation
+    /// Le choix attend la fermeture de la feuille : un plein écran ne se présente pas par-dessus elle.
+    @State private var choix: (FeuilleCreer.Choix, EtatCreation.Demande)?
+
     func body(content: Content) -> some View {
         content
+            .sheet(item: $etat.demande, onDismiss: suite) { d in
+                FeuilleCreer(bibliotheque: d.bibliotheque) { c in choix = (c, d); etat.demande = nil }
+            }
             .modifier(PresenterEditeur(aide: $etat.aide))
             .modifier(PresenterEditeurProtocole(cible: $etat.protocole))
-            .modifier(PorteImport(presente: $etat.importer))
+            .modifier(PorteImport(presente: $etat.importer, espace: etat.espace))
+    }
+
+    private func suite() {
+        guard let (c, d) = choix else { return }
+        choix = nil
+        switch c {
+        case .aide: etat.aide = .neuve(categorie: d.categorie, bibliotheque: d.bibliotheque)
+        case .protocole: etat.protocole = .neuf(categorie: d.categorie, bibliotheque: d.bibliotheque)
+        case .importer: etat.espace = d.bibliotheque; etat.importer = true
+        }
+    }
+}
+
+/// « Créer » : une aide ou un protocole, chacun dit ce qu'il est — c'est là qu'on se trompe la première fois —, puis
+/// « Importer un fichier… ». La bibliothèque où cela se range est écrite en tête.
+struct FeuilleCreer: View {
+    enum Choix { case aide, protocole, importer }
+    @Environment(Bibliotheque.self) private var bib
+    @Environment(\.dismiss) private var fermer
+    let bibliotheque: String?
+    let choisir: (Choix) -> Void
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    rangee("Aide cognitive", "Un parcours à cocher en situation, avec minuteurs et compteurs", "list.bullet.rectangle", .aide)
+                    rangee("Protocole", "Un texte à lire : procédures, consignes de service", "doc.text", .protocole)
+                } header: {
+                    if !bib.envoi.partagees.isEmpty {
+                        Text("Dans « \(bib.nomBibliotheque(bibliotheque)) ». Vous pourrez changer ensuite.")
+                            .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2).textCase(nil).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .rangeePWA()
+                Section { rangee("Importer un fichier…", "Un export de l’application, .json ou .zip", "square.and.arrow.down", .importer) }.rangeePWA()
+            }
+            .pageDeReglages("Créer")
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Annuler") { fermer() } } }
+        }
+        .tint(Color.Contrat.act)
+        .presentationDetents([.medium, .large])
+    }
+
+    private func rangee(_ titre: String, _ sous: String, _ icone: String, _ c: Choix) -> some View {
+        Button { choisir(c) } label: {
+            HStack(spacing: 14) {
+                Image(systemName: icone).font(.system(size: 22)).foregroundStyle(Color.Contrat.act).frame(width: 30).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                    Text(sous).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                }
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: 56).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(titre).accessibilityHint(sous)
     }
 }
 

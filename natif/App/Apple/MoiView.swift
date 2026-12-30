@@ -5,178 +5,164 @@ import AidesBibliotheque
 import AidesMoteur
 import AidesCompte
 
-/// MOI, en racine et en pages (A880, A886, A990), au dessin de la PWA : des cartes de rangées qui ouvrent leur page,
-/// la version en pied. Ce lot a « Données » (sessions terminées, corbeille) ; le rangement (catégories, collections)
-/// est dans la Bibliothèque, comme la PWA (A1147). Le compte, l'affichage et les alarmes, la veille et l'IA, « Prendre
-/// en main » viennent avec leurs lots ; le compte et sa synchro sont arrivés au lot 8 (A2013) : aucune rangée qui ne mène nulle part (A1160).
+/// MOI, en racine et en pages (A880, A886, A990 ; dessin des Réglages d'iOS, A2048) : le compte, ce qui règle l'app, ses
+/// bibliothèques, ses données, « Prendre en main », la version en pied. La veille et l'IA viendront avec le lot 10 : aucune
+/// rangée qui ne mène nulle part (A1160).
 struct MoiView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(Compte.self) private var compte
     @Environment(Synchronisation.self) private var synchro
     @State private var rejoindre = false
 
-    /// « auto », « clair », « sombre » : la valeur de la rangée « Affichage et alarmes », comme la PWA (« auto · 100 % »).
     private var motTheme: String {
-        switch bibliotheque.theme { case "light": "clair"; case "dark": "sombre"; default: "auto" }
+        switch bibliotheque.theme { case "light": "Clair"; case "dark": "Sombre"; default: "Auto" }
     }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
-                    Text("Moi").font(.ui(Mesure.tLieu, .bold))
-                        .foregroundStyle(Color.Contrat.ink)
-                        .padding(.top, 8)
-                    NavigationLink { CompteView() } label: {
-                        RangeeListe(titre: compte.session?.email ?? "Se connecter ou créer un compte", icone: "person.crop.circle",
-                                    valeur: compte.connecte ? synchro.etat.mot : "")
-                    }
-                    .buttonStyle(.plain)
-                    .carte()
-                    // P2-14 : comme la PWA, les pages de Moi dans UNE carte à filets, sans icône, chacune avec sa valeur.
-                    VStack(spacing: 0) {
-                        NavigationLink { DonneesView() } label: {
-                            let n = bibliotheque.catalogue.visibles.filter(\.estAide).count
-                            RangeeListe(titre: "Données", valeur: "\(n) aide\(n > 1 ? "s" : "")")
-                        }
-                        .buttonStyle(.plain)
-                        FiletRangee(retrait: Mesure.cardPad)
-                        NavigationLink { AffichageView() } label: {
-                            RangeeListe(titre: "Affichage et alarmes", valeur: "\(motTheme)\u{00A0}· \(bibliotheque.zoom) %")
-                        }
-                        .buttonStyle(.plain)
-                        FiletRangee(retrait: Mesure.cardPad)
-                        NavigationLink { LiensView() } label: { RangeeListe(titre: "Liens et raccourcis") }
-                            .buttonStyle(.plain)
-                        // A2019 : l'administrateur de l'instance seul (le serveur le redit à chaque geste).
-                        if compte.connecte && synchro.administrateur {
-                            FiletRangee(retrait: Mesure.cardPad)
-                            NavigationLink { AdministrationView() } label: { RangeeListe(titre: "Administration") }
-                                .buttonStyle(.plain)
-                        }
-                    }
-                    .carte()
-                    // Le partage de session (A2015) : suivre la session d'un collègue avec le code qu'il montre.
-                    Button { rejoindre = true } label: {
-                        RangeeListe(titre: "Rejoindre une session", icone: "person.2")
-                    }
-                    .buttonStyle(.plain)
-                    .carte()
-                    Text("v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
-                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                        .frame(maxWidth: .infinity)
+            List {
+                Section {
+                    NavigationLink { CompteView() } label: { rangeeCompte }
                 }
-                .padding(.horizontal, 18)
-                .padding(.bottom, 24)
-                .frame(maxWidth: 820)
-                .frame(maxWidth: .infinity)
+                .rangeePWA()
+                Section {
+                    NavigationLink { AffichageView() } label: { RangeeReglage(titre: "Affichage et alarmes", icone: "textformat.size", valeur: motTheme) }
+                    if compte.connecte {
+                        let n = synchro.invitations.count
+                        NavigationLink { MesBibliothequesView() } label: {
+                            RangeeReglage(titre: "Bibliothèques", icone: "person.2",
+                                          valeur: n > 0 ? "\(n) invitation\(n > 1 ? "s" : "")" : "\(bibliotheque.envoi.partagees.count + 1)")
+                        }
+                    }
+                    NavigationLink { DonneesView() } label: {
+                        let n = bibliotheque.catalogue.visibles.count
+                        RangeeReglage(titre: "Données", icone: "internaldrive", valeur: "\(n) élément\(n > 1 ? "s" : "")")
+                    }
+                    NavigationLink { LiensView() } label: { RangeeReglage(titre: "Liens et raccourcis", icone: "link") }
+                }
+                .rangeePWA()
+                // Le partage de session (A2015) : suivre la session d'un collègue avec le code qu'il montre.
+                Section {
+                    GesteReglage(titre: "Rejoindre une session", icone: "rectangle.on.rectangle.angled") { rejoindre = true }
+                }
+                .rangeePWA()
+                // A2019 : l'administrateur de l'établissement seul (le serveur le redit à chaque geste).
+                if compte.connecte && synchro.administrateur {
+                    Section {
+                        NavigationLink { AdministrationView() } label: {
+                            RangeeReglage(titre: "Administration", icone: "lock", sous: "Comptes, bibliothèques, règles")
+                        }
+                    }
+                    .rangeePWA()
+                }
+                Section {
+                    NavigationLink { PrendreEnMainView() } label: { RangeeReglage(titre: "Prendre en main", icone: "questionmark.circle") }
+                } footer: {
+                    NoteReglages("Aides cognitives, version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
+                }
+                .rangeePWA()
             }
-            .navigationDestination(for: String.self) { DetailElement(id: $0) }
-            .background(Color.Contrat.amb)
+            .font(.ui(Mesure.tItem, .regular))
+            .listeDeLieu()
+            .navigationTitle("Moi")
             #if os(iOS)
-            .toolbar(.hidden, for: .navigationBar)
+            .navigationBarTitleDisplayMode(.large)
             #endif
+            .navigationDestination(for: String.self) { DetailElement(id: $0) }
             .sheet(isPresented: $rejoindre) { RejoindreFeuille().couvreLaFenetre() }
         }
+    }
+
+    private var rangeeCompte: some View {
+        HStack(spacing: 14) {
+            if let e = compte.session?.email { PastilleInitiales(email: e, taille: 48) }
+            else {
+                Image(systemName: "person.crop.circle").font(.system(size: 34, weight: .light)).foregroundStyle(Color.Contrat.act)
+                    .frame(width: 48, height: 48).accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(compte.session.map { adresseSecable($0.email) } ?? "Se connecter ou créer un compte")
+                    .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                Text(compte.connecte ? synchro.phrase : "Facultatif : tout marche sans compte")
+                    .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+            }
+            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+        .accessibilityElement(children: .combine)
     }
 }
 
 /// Moi › « Affichage et alarmes » (A990, A1396) : le thème et la taille du texte, réglages de PERSONNE — ils suivent le
-/// compte (`data.prefs`, comme la PWA) ; puis l'état des notifications et « Tester l'alarme ».
+/// compte (`data.prefs`, comme la PWA) ; comment une session s'ouvre ; puis les notifications et « Tester l'alarme ».
 struct AffichageView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @State private var autorisation: UNAuthorizationStatus?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
-                VStack(alignment: .leading, spacing: 8) {
-                    VStack(spacing: 0) {
-                        ligne("Thème") {
-                            Picker("Thème", selection: Binding(get: { bibliotheque.theme },
-                                                               set: { bibliotheque.poserPreference("theme", .string($0)) })) {
-                                Text("Auto").tag("auto"); Text("Clair").tag("light"); Text("Sombre").tag("dark")
-                            }
-                        }
-                        FiletRangee(retrait: Mesure.cardPad)
-                        ligne("Taille du texte") {
-                            Picker("Taille du texte", selection: Binding(get: { bibliotheque.zoom },
-                                                                         set: { bibliotheque.poserPreference("zoom", .number(Double($0))) })) {
-                                Text("M").tag(100); Text("L").tag(115); Text("XL").tag(130)
-                            }
-                        }
+        List {
+            Section {
+                ligne("Thème") {
+                    Picker("Thème", selection: Binding(get: { bibliotheque.theme },
+                                                       set: { bibliotheque.poserPreference("theme", .string($0)) })) {
+                        Text("Auto").tag("auto"); Text("Clair").tag("light"); Text("Sombre").tag("dark")
                     }
-                    .carte()
-                    Text("La taille s’applique à toute l’application ; le thème et la taille sont enregistrés pour votre compte, vous les retrouvez sur vos autres appareils connectés. La taille choisie dans les réglages du système reste la plus petite.")
-                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                        .padding(.horizontal, Mesure.cardPad)
-                    DisclosureGroup("Plus de réglages") {
-                        ligne("Ouvrir les aides en") {
-                            Picker("Ouvrir les aides en", selection: Binding(get: { bibliotheque.modeLecture },
-                                                                             set: { bibliotheque.poserPreference("readMode", .string($0)) })) {
-                                Text("Un bloc").tag("overview"); Text("Tout voir").tag("static")
-                            }
-                        }
-                        .padding(.horizontal, -Mesure.cardPad)
-                        Text("Le format dans lequel une session s’ouvre. Pendant un soin, « Tout voir » montre l’aide entière et ramène au bloc sans changer ce réglage.")
-                            .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                    }
-                    .font(.ui(Mesure.tBody, .semibold)).tint(Color.Contrat.act)
-                    .padding(.horizontal, Mesure.cardPad)
                 }
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Alarmes").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
-                        .padding(.horizontal, Mesure.cardPad)
-                    Text(motNotifications)
-                        .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink)
-                        .padding(Mesure.cardPad).frame(maxWidth: .infinity, alignment: .leading).carte()
-                    VStack(spacing: 0) {
-                        Button { Son.partage.fin() } label: { RangeeListe(titre: "Tester l’alarme", icone: "bell") }
-                            .buttonStyle(.plain)
-                        if autorisation == .notDetermined {
-                            FiletRangee(retrait: Mesure.cardPad + 36)
-                            Button { Task { await Alarmes.demander(); await relire() } } label: {
-                                RangeeListe(titre: "Autoriser les notifications", icone: "bell.badge")
-                            }
-                            .buttonStyle(.plain)
-                        }
+                ligne("Taille du texte") {
+                    Picker("Taille du texte", selection: Binding(get: { bibliotheque.zoom },
+                                                                 set: { bibliotheque.poserPreference("zoom", .number(Double($0))) })) {
+                        Text("M").tag(100); Text("L").tag(115); Text("XL").tag(130)
                     }
-                    .carte()
-                    Text("Un minuteur échu sonne, vibre et s’annonce sur l’écran. La notification prévient quand l’application est en arrière-plan.")
-                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                        .padding(.horizontal, Mesure.cardPad)
                 }
+            } header: { TeteReglages("Affichage") } footer: {
+                NoteReglages("Ces deux réglages suivent votre compte. La taille choisie dans les réglages du système reste la plus petite.")
             }
-            .padding(18)
-            .frame(maxWidth: 820)
-            .frame(maxWidth: .infinity)
+            .rangeePWA()
+            Section {
+                ligne("Une session s’ouvre sur") {
+                    Picker("Une session s’ouvre sur", selection: Binding(get: { bibliotheque.modeLecture },
+                                                                         set: { bibliotheque.poserPreference("readMode", .string($0)) })) {
+                        Text("Un bloc").tag("overview"); Text("Tout voir").tag("static")
+                    }
+                }
+            } header: { TeteReglages("En session") }
+            .rangeePWA()
+            Section {
+                RangeeReglage(titre: "Notifications", icone: refusees ? "bell.slash" : "bell",
+                              sous: refusees ? "△ App fermée, les minuteurs ne sonneront pas. À autoriser dans les réglages du système." : "",
+                              alerte: refusees, valeur: motAutorisation)
+                if autorisation == .notDetermined {
+                    GesteReglage(titre: "Autoriser les notifications", icone: "bell.badge") { Task { await Alarmes.demander(); await relire() } }
+                }
+                GesteReglage(titre: "Tester l’alarme", icone: "speaker.wave.2") { Son.partage.fin() }
+            } header: { TeteReglages("Alarmes") } footer: {
+                NoteReglages("Un minuteur échu sonne, vibre et s’affiche en ambre. La notification prévient quand l’app est en arrière-plan.")
+            }
+            .rangeePWA()
         }
-        .background(Color.Contrat.amb)
-        .navigationTitle("Affichage et alarmes")
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
+        .pageDeReglages("Affichage et alarmes")
         .task { await relire() }
     }
 
-    private var motNotifications: String {
+    private var refusees: Bool { autorisation == .denied }
+    private var motAutorisation: String {
         switch autorisation {
-        case .authorized?, .provisional?: "Notifications autorisées : un minuteur échu prévient aussi app fermée."
-        case .denied?: "△ Notifications désactivées : app fermée, les minuteurs ne sonneront pas. Réglages › Notifications."
-        case .notDetermined?: "Notifications pas encore autorisées : app fermée, les minuteurs ne sonneront pas."
-        default: "…"
+        case .authorized?, .provisional?: "autorisées"
+        case .denied?: "refusées"
+        case .notDetermined?: "à autoriser"
+        default: ""
         }
     }
     private func relire() async { autorisation = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus }
     /// P3-12 : à 320 pt ou en grand texte, le segmenté passe sous son titre au lieu de le serrer.
     private func ligne<C: View>(_ titre: String, @ViewBuilder _ controle: () -> C) -> some View {
-        let t = Text(titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
-        let c = controle().pickerStyle(.segmented).fixedSize()
+        let t = Text(titre).font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.ink)
+        let c = controle().labelsHidden().pickerStyle(.segmented).fixedSize()
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) { t.fixedSize(); Spacer(minLength: 8); c }
-            VStack(alignment: .leading, spacing: 8) { t; c }.padding(.vertical, 10)
+            VStack(alignment: .leading, spacing: 8) { t; c }.padding(.vertical, 6)
         }
-        .padding(.horizontal, Mesure.cardPad).frame(minHeight: Mesure.rowH)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -190,99 +176,75 @@ struct LiensView: View {
         (.sessions, "Sessions", "clock.arrow.circlepath")]
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
-                groupe("Adresses de l’application", Self.lignes.map { ($0.1, $0.2, LienApp.aller($0.0)) })
-                groupe("Bibliothèques", [("Perso", "person", LienApp.bibliotheque(nil))]
-                       + bibliotheque.envoi.partagees.map { ($0.nom, "books.vertical", LienApp.bibliotheque($0.id)) })
-                if !bibliotheque.collections.isEmpty {
-                    groupe("Collections", bibliotheque.collections.map { ($0.nom, "bookmark", LienApp.collection($0.id)) })
-                }
-                Text("Touchez une rangée pour partager ou copier son lien. Dans l’application **Raccourcis** d’Apple, l’action « Ouvrir les URL » suivie du lien crée un raccourci « Créer une aide » ou « Accès direct », à lancer par Siri, depuis l’écran d’accueil ou un widget. Le lien ne transporte **aucune donnée** : il ouvre l’endroit, et ce qu’on y voit vient de l’appareil qui l’ouvre.")
-                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                    .padding(.horizontal, Mesure.cardPad)
+        List {
+            groupe("Adresses de l’application", Self.lignes.map { ($0.1, $0.2, LienApp.aller($0.0)) },
+                   note: Text("Touchez une rangée pour partager ou copier son lien. Il ne transporte **aucune donnée** : il ouvre l’endroit, et ce qu’on y voit vient de l’appareil qui l’ouvre."))
+            groupe("Bibliothèques", [("Perso", "person", LienApp.bibliotheque(nil))]
+                   + bibliotheque.envoi.partagees.map { ($0.nom, "person.2", LienApp.bibliotheque($0.id)) })
+            if !bibliotheque.collections.isEmpty {
+                groupe("Collections", bibliotheque.collections.map { ($0.nom, "folder", LienApp.collection($0.id)) })
             }
-            .padding(18)
-            .frame(maxWidth: 820)
-            .frame(maxWidth: .infinity)
+            Section {} footer: {
+                NoteReglages(Text("Dans l’app **Raccourcis** d’Apple, l’action « Ouvrir les URL » suivie d’un de ces liens se lance par Siri, depuis l’écran d’accueil ou un widget."))
+            }
         }
-        .background(Color.Contrat.amb)
-        .navigationTitle("Liens et raccourcis")
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
+        .pageDeReglages("Liens et raccourcis")
     }
 
-    private func groupe(_ titre: String, _ rangs: [(String, String, LienApp)]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(titre).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
-                .padding(.horizontal, Mesure.cardPad)
-            VStack(spacing: 0) {
-                ForEach(Array(rangs.enumerated()), id: \.offset) { i, r in
-                    if i > 0 { FiletRangee(retrait: Mesure.cardPad + 36) }
-                    if let u = URL(string: r.2.adresse) {
-                        ShareLink(item: u, subject: Text(r.0)) {
-                            RangeeListe(titre: r.0, icone: r.1, resume: r.2.adresse)
+    private func groupe(_ titre: String, _ rangs: [(String, String, LienApp)], note: Text? = nil) -> some View {
+        Section {
+            ForEach(Array(rangs.enumerated()), id: \.offset) { _, r in
+                if let u = URL(string: r.2.adresse) {
+                    ShareLink(item: u, subject: Text(r.0)) {
+                        HStack(spacing: 8) {
+                            RangeeReglage(titre: r.0, icone: r.1)
+                            Image(systemName: "square.and.arrow.up").font(.system(size: 16, weight: .regular)).foregroundStyle(Color.Contrat.ink2)
+                                .accessibilityHidden(true)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Partager le lien « \(r.0) »")
+                        .contentShape(.rect)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Partager le lien « \(r.0) »")
                 }
             }
-            .carte()
-        }
+        } header: { TeteReglages(titre) } footer: { if let note { NoteReglages(note) } }
+        .rangeePWA()
     }
 }
 
-/// Moi › Données : ce qui est gardé sur l'appareil — les sessions terminées, la corbeille (A1170).
+/// Moi › Données : ce qui est gardé sur l'appareil — les sessions terminées, la corbeille (A1170), l'export et l'import au
+/// fichier de la PWA (A2007).
 struct DonneesView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @State private var exporter = false
     @State private var importer = false
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
-                VStack(spacing: 0) {
-                    NavigationLink { SessionsView() } label: {
-                        RangeeListe(titre: "Sessions terminées", icone: "clock.arrow.circlepath", valeur: "\(bibliotheque.historique.count)")
-                    }
-                    .buttonStyle(.plain)
-                    FiletRangee(retrait: Mesure.cardPad + 36)
-                    NavigationLink { CorbeilleView() } label: {
-                        RangeeListe(titre: "Corbeille", icone: "trash", valeur: "\(bibliotheque.corbeille.count)")
-                    }
-                    .buttonStyle(.plain)
+        let v = bibliotheque.catalogue.visibles
+        let a = v.filter(\.estAide).count, p = v.count - a
+        List {
+            Section {
+                NavigationLink { SessionsView() } label: {
+                    RangeeReglage(titre: "Sessions terminées", icone: "clock.arrow.circlepath", valeur: "\(bibliotheque.historique.count)")
                 }
-                .carte()
-                // « Exporter mes données » (A990) et « Importer un fichier » : le même fichier que la PWA (A2007).
-                VStack(spacing: 0) {
-                    Button { exporter = true } label: {
-                        RangeeListe(titre: "Exporter mes données", icone: "square.and.arrow.up")
-                    }
-                    .buttonStyle(.plain)
-                    FiletRangee(retrait: Mesure.cardPad + 36)
-                    Button { importer = true } label: {
-                        RangeeListe(titre: "Importer un fichier", icone: "square.and.arrow.down")
-                    }
-                    .buttonStyle(.plain)
+                NavigationLink { CorbeilleView() } label: {
+                    RangeeReglage(titre: "Corbeille", icone: "trash", valeur: bibliotheque.corbeille.isEmpty ? "vide" : "\(bibliotheque.corbeille.count)")
                 }
-                .carte()
-                Text("Tout est gardé sur cet appareil. Un élément supprimé se reprend depuis la corbeille pendant \(bibliotheque.joursCorbeille) jours.")
-                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                    .padding(.horizontal, Mesure.cardPad)
+            } footer: {
+                NoteReglages("\(a) aide\(a > 1 ? "s" : "") et \(p) protocole\(p > 1 ? "s" : "") sont gardés sur cet appareil. Ce que vous supprimez se reprend pendant \(bibliotheque.joursCorbeille) jours.")
             }
-            .padding(18)
-            .frame(maxWidth: 820)
-            .frame(maxWidth: .infinity)
+            .rangeePWA()
+            Section {
+                GesteReglage(titre: "Exporter mes données", icone: "square.and.arrow.up") { exporter = true }
+                GesteReglage(titre: "Importer un fichier", icone: "square.and.arrow.down") { importer = true }
+            } footer: {
+                NoteReglages("Un export se relit sur l’app comme sur la version web. Rien n’est écrit à l’import avant votre accord.")
+            }
+            .rangeePWA()
         }
-        .background(Color.Contrat.amb)
-        .navigationTitle("Données")
+        .pageDeReglages("Données")
         .modifier(ExportAides(ids: nil, base: "aides-cognitives", presente: $exporter))
         .modifier(PorteImport(presente: $importer))
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
     }
 }
 
@@ -297,14 +259,16 @@ struct CollectionsView: View {
 
     var body: some View {
         List {
-            Group {
+            Section {
             ForEach(bibliotheque.collections) { c in
                 NavigationLink { ListeBibliotheque(contexte: Filtre(collection: c.id)) } label: {
-                    LabeledContent {
-                        Text("\(bibliotheque.catalogue.elements(de: c).count)").monospacedDigit()
-                    } label: {
-                        Label(c.nom, systemImage: c.enTete ? "pin.fill" : "folder")
+                    RangeeReglage(titre: c.nom, icone: c.enTete ? "pin.fill" : "folder", valeur: "\(bibliotheque.catalogue.elements(de: c).count)")
+                }
+                .contextMenu {
+                    Button(c.enTete ? "Retirer de l’accueil" : "Garder en tête", systemImage: c.enTete ? "pin.slash" : "pin") {
+                        bibliotheque.basculerEnTete(c.id)
                     }
+                    Button("Supprimer", systemImage: "trash", role: .destructive) { aSupprimer = c }
                 }
                 .swipeActions {
                     Button("Supprimer", systemImage: "trash") { aSupprimer = c }.tint(Color.Contrat.crit)
@@ -313,10 +277,14 @@ struct CollectionsView: View {
                     }
                 }
             }
-        }
+            } footer: {
+                if !bibliotheque.collections.isEmpty {
+                    NoteReglages("Pour ranger ce que vous utilisez, d’où que cela vienne. Vous seul les voyez. Une collection gardée en tête paraît la première sur l’accueil.")
+                }
+            }
             .rangeePWA()
         }
-        .listePWA()
+        .pageDeReglages("Collections")
         .alert("Supprimer la collection « \(aSupprimer?.nom ?? "") » ?",
                isPresented: Binding(get: { aSupprimer != nil }, set: { if !$0 { aSupprimer = nil } })) {
             Button("Supprimer", role: .destructive) { if let c = aSupprimer { bibliotheque.supprimerCollection(c.id) }; aSupprimer = nil }
@@ -328,10 +296,6 @@ struct CollectionsView: View {
                           phrase: "Rangez vos aides et vos protocoles à votre façon. Vos collections ne changent rien pour les autres.").carteVidePosee()
             }
         }
-        .navigationTitle("Collections")
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
         .toolbar {
             Button("Nouvelle collection", systemImage: "plus") { nouvelle = true }
                 .disabled(bibliotheque.collections.count >= Rangement.collectionsMax)
@@ -355,16 +319,13 @@ struct CorbeilleView: View {
     var body: some View {
         let els = bibliotheque.corbeille
         List {
-            Group {
             Section {
                 ForEach(els) { e in
                     // U34 : « Restaurer » visible sur la rangée, comme les boutons de la PWA ; le balayage reste un raccourci.
                     HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(e.titre.isEmpty ? "Sans titre" : e.titre).font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
-                            Text(bibliotheque.quand(e)).font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
-                        }
-                        Spacer(minLength: 8)
+                        RangeeReglage(titre: e.titre.isEmpty ? "Sans titre" : e.titre, icone: e.estAide ? "checklist" : "doc.text",
+                                      sous: e.estAide ? "Aide, " + bibliotheque.quand(e).replacingOccurrences(of: "supprimé ", with: "supprimée ").replacingOccurrences(of: "effacé ", with: "effacée ")
+                                          : "Protocole, " + bibliotheque.quand(e))
                         Button("Restaurer") { restaurer(e) }
                             .buttonStyle(.pwaContour).controlSize(.small)
                     }
@@ -379,20 +340,17 @@ struct CorbeilleView: View {
                         Button("Supprimer définitivement", systemImage: "trash", role: .destructive) { aEffacer = [e.id]; confirmer = true }
                     }
                 }
-            } header: {
-                Text("Gardé \(bibliotheque.joursCorbeille) jours, puis effacé")
+            } footer: {
+                if !els.isEmpty { NoteReglages("Ce que vous supprimez est gardé \(bibliotheque.joursCorbeille) jours, puis effacé.") }
             }
-        }
             .rangeePWA()
         }
-        .listePWA()
+        .pageDeReglages("Corbeille")
         .overlay {
-            if els.isEmpty { CarteVide(titre: "La corbeille est vide").carteVidePosee() }
+            if els.isEmpty {
+                CarteVide(titre: "La corbeille est vide", phrase: "Ce que vous supprimez reste ici \(bibliotheque.joursCorbeille) jours.").carteVidePosee()
+            }
         }
-        .navigationTitle("Corbeille")
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
         .toolbar {
             if !els.isEmpty {
                 Button("Vider", role: .destructive) { aEffacer = els.map(\.id); confirmer = true }
@@ -426,33 +384,31 @@ struct SessionsView: View {
     var body: some View {
         let jours = Dictionary(grouping: bibliotheque.historique) { Calendar.current.startOfDay(for: $0.debut) }
         List {
-            Group {
             if bibliotheque.historique.isEmpty {
                 CarteVide(titre: "Aucune session terminée", phrase: "Le compte rendu d’une session reste lisible ici après « Terminer ».")
-                    .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+                    .rangeeNue()
             }
             ForEach(jours.keys.sorted(by: >), id: \.self) { j in
-                Section(j.formatted(date: .complete, time: .omitted)) {
+                Section {
                     ForEach(jours[j] ?? []) { s in
                         NavigationLink {
                             CompteRenduView(session: s, aide: bibliotheque.aide(s.aideId)?.avec(s))
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(bibliotheque.aide(s.aideId)?.titre ?? s.aideTitre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline))
+                                Text(bibliotheque.aide(s.aideId)?.titre ?? s.aideTitre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
                                 Text("\(s.debut.formatted(date: .omitted, time: .shortened))\(s.exercice ? "\u{00A0}· exercice" : "")\(s.nom.isEmpty ? "" : "\u{00A0}· " + s.nom)")
-                                    .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
+                                    .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
                             }
                         }
                         .swipeActions {
                             Button("Supprimer", systemImage: "trash") { aSupprimer = s }.tint(Color.Contrat.crit)
                         }
                     }
-                }
+                } header: { TeteReglages(j.formatted(date: .complete, time: .omitted).capitalisePremiere) }
+                .rangeePWA()
             }
         }
-            .rangeePWA()
-        }
-        .listePWA()
+        .pageDeReglages("Sessions")
         .alert("Supprimer cette session ?", isPresented: Binding(get: { aSupprimer != nil }, set: { if !$0 { aSupprimer = nil } })) {
             Button("Supprimer", role: .destructive) { if let s = aSupprimer { bibliotheque.supprimerDeLHistorique(s.id) }; aSupprimer = nil }
             Button("Annuler", role: .cancel) { aSupprimer = nil }
@@ -461,9 +417,5 @@ struct SessionsView: View {
                 Text("« \(bibliotheque.aide(s.aideId)?.titre ?? s.aideTitre) », \(s.debut.formatted(date: .abbreviated, time: .shortened)) : le compte rendu sera effacé de l’historique, sans corbeille.")
             }
         }
-        .navigationTitle("Sessions")
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
     }
 }

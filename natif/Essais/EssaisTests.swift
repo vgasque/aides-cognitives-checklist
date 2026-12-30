@@ -816,6 +816,27 @@ final class EssaisTests: XCTestCase {
         try constater("elle est revenue") { self.present(Aide.ana) }
     }
 
+    /// Les pages de Moi (A2048), sans compte : chacune s'ouvre, dit ce qu'elle règle, et revient.
+    func testLesPagesDeMoi() throws {
+        try lancer()
+        try aller("Moi")
+        try toucher("Affichage et alarmes")
+        try constater("l'affichage, la session et les alarmes") { self.present("Taille du texte") && self.present("Une session s’ouvre sur") }
+        try toucher("Tester l’alarme")
+        try retour(a: "Moi")
+        try toucher("Données")
+        try constater("les données s'exportent, s'importent, se reprennent") {
+            self.present("Exporter mes données") && self.present("Importer un fichier") && self.present("Corbeille")
+        }
+        try retour(a: "Moi")
+        try toucher("Prendre en main")
+        try toucher("S’exercer sur une aide")
+        try constater("on choisit l'aide sur laquelle s'exercer") { self.present(Aide.acr) }
+        try retour(a: "Prendre en main")
+        try retour(a: "Moi")
+        try constater("sans compte, ni bibliothèques ni administration") { !self.present("Administration") }
+    }
+
     /// Ce qu'on montre et dans quel ordre : le segmenté, puis « Filtrer et trier » ; un filtre actif est dit en puce, et la
     /// puce le retire.
     func testFiltresEtTri() throws {
@@ -892,7 +913,7 @@ final class EssaisTests: XCTestCase {
         return (try? JSONSerialization.data(withJSONObject: o))?.base64EncodedString() ?? ""
     }
 
-    /// Importer un fichier (A2007) : l'atelier, ses coches et ses catégories, « Fusionner · Remplacer » ; puis lire le
+    /// Importer un fichier (A2007) : l'atelier, ce qui entre, ses catégories, « Remplacer toute la bibliothèque » ; puis lire le
     /// protocole importé (A2009) — sommaire, case cochée sur l'appareil, encadré à son mot — et l'exporter « Sans les
     /// fichiers joints ». Le panneau de fichiers du système, hors de l'app, est remplacé par le fichier de l'essai.
     func testImporterPuisLireUnProtocole() throws {
@@ -902,23 +923,28 @@ final class EssaisTests: XCTestCase {
         try lancer()
         try creer("Importer un fichier…")
         try constater("l'atelier s'ouvre sur le fichier") { self.present("dans « essai.json »") }
-        try toucher("Tout décocher")
-        try constater("plus rien n'est coché") { self.present("Tout cocher") && !self.present("Importer 2") }
-        try toucher("Tout cocher", pause: false)
-        try constater("tout est de nouveau coché") { self.present("Importer 2") }
-        try toucher("Catégorie :")
+        try toucher("Tout ignorer")
+        try constater("plus rien n'entre") { self.present("Rien à importer") && self.present("Tout reprendre") }
+        try toucher("Tout reprendre", pause: false)
+        try constater("tout entre de nouveau") { self.present("Importer 2 éléments") }
+        // La rangée entière ouvre son sort et sa catégorie.
+        try toucher("Aide, \(aide)")
+        try entree("Ignorer", exact: true)
+        try constater("un seul élément entre") { self.present("Importer 1 élément") }
+        try toucher("Aide, \(aide)")
+        try entree("Ajouter", exact: true)
+        try toucher("Aide, \(aide)")
+        try entree("Catégorie", exact: true)
         try entree("Celle du fichier :")
-        try constater("la rangée garde la catégorie du fichier") { self.present("Catégorie : Essai") }
+        try constater("la rangée garde la catégorie du fichier") { self.app.buttons.matching(NSPredicate(format: "value CONTAINS %@", "Catégorie : Essai")).firstMatch.exists }
 
-        // « Remplacer votre bibliothèque » demande encore ; on n'y va pas (l'aide d'exemple irait à la corbeille).
-        try toucher("Importer 2")
-        try entree("Remplacer votre bibliothèque")
-        try constater("la seconde question dit la corbeille et porte « Tout remplacer »") {
+        // « Remplacer toute la bibliothèque » demande ; on n'y va pas (l'aide d'exemple irait à la corbeille).
+        try toucher("Remplacer toute la bibliothèque…")
+        try constater("la question dit la corbeille et porte « Tout remplacer »") {
             self.present("iront à la corbeille") && self.present("Tout remplacer")
         }
         try toucher("Annuler", exact: true)
-        try toucher("Importer 2")
-        try entree("Fusionner avec votre bibliothèque")
+        try toucher("Importer 2 éléments")
         try constater("l'import se termine") { self.present("Import terminé") }
         try toucher("OK", exact: true)
 

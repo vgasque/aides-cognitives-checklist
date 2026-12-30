@@ -14,7 +14,6 @@ EXEMPTS = {
     'Abandonner': "l'autre réponse de « Abandonner les modifications du tableau ? » (audit U10) ; l'essai prend « Revenir au tableau » puis pose le tableau",
     'Inviter': "Gérer la bibliothèque (A2028) : administrateur d'une bibliothèque réelle, compte connecté ; l'invitation et ses refus sont essayés par le noyau (GestionBibliothequeTests)",
     'L’IA peut lire cette bibliothèque': "même condition que « Inviter » ; essayé par GestionBibliothequeTests.fermerALIA",
-    'Se connecter': "après un code reçu par e-mail : un vrai compte ; la connexion est essayée par le noyau (CompteTests)",
     'Changer d’adresse': "après l'envoi d'un code, qui part vers un vrai serveur ; l'essai n'envoie rien",
     'Synchroniser maintenant': "compte connecté seulement ; la synchro est essayée par le noyau, deux appareils (SynchroTests)",
     'Valider chaque nouveau compte': "Administration (A2019) : réservée à l'administrateur de l'instance, l'essai n'a pas de compte",
@@ -22,12 +21,9 @@ EXEMPTS = {
     'Confirmer': "Administration (A2019) : réservée à l'administrateur de l'instance, l'essai n'a pas de compte",
     'Approuver': "Administration (A2019) : réservée à l'administrateur de l'instance, l'essai n'a pas de compte",
     'Actualiser': "Administration (A2019) : réservée à l'administrateur de l'instance, l'essai n'a pas de compte",
-    'Appliquer': "Administration › Quotas et corbeille (A2022) : réservée à l'administrateur de l'instance ; la lecture et les bornes sont essayées par le noyau (AdministrationTests)",
-    'Tout supprimer': "Administration › Fichiers sans élément (A2022) : administrateur de l'instance et fichiers réels du serveur ; le délai de 7 jours et la nature sont essayés par le noyau",
     'Donner la main': "hôte d'une session partagée avec un invité réel ; essayé par RelaisTests.laMainSePasseEnTroisTemps",
     'Prendre la main': "invité d'une session partagée à qui l'hôte a offert la main ; les trois temps sont essayés par RelaisTests.laMainSePasseEnTroisTemps",
     'Lire le QR de son écran': "caméra d'un iPhone réel seulement (VisionKit n'existe pas dans le simulateur) ; le code lu est essayé par PartageTests.codeDuLien",
-    'Synchroniser entre vos appareils': "compte connecté seulement ; l'historique qui suit le compte est essayé par le noyau, deux appareils (SynchroTests)",
     'Synchroniser': "confirmation du réglage précédent, compte connecté seulement (SynchroTests)",
     'Rejoindre': "une invitation d'un compte réel ; la réponse est essayée par le noyau (SynchroTests)",
     'Refuser': "une invitation d'un compte réel ; la réponse est essayée par le noyau (SynchroTests)",
@@ -58,21 +54,30 @@ EXEMPTS = {
     'L’image': "« Sans les annotations » d'une image qui n'en a pas, même code",
     'Montrer les annotations': "bascule l'affichage du calque, rien d'autre",
     'Partager': "compte connecté et serveur réels ; l'ouverture d'un partage est essayée par le noyau (RelaisTests)",
-    'Préparation…': "pendant l'ouverture d'un partage, qui parle au serveur",
     'Les invités peuvent tout faire': "compte connecté seulement ; le rôle des invités est essayé par le noyau (PartageTests)",
     'Inviter quelqu’un d’autre': "partage ouvert, serveur réel ; `share_admit` est porté par le noyau (Relais)",
     'Arrêter le partage…': "partage ouvert, serveur réel ; la fin est essayée par le noyau (RelaisTests)",
     'Arrêter le partage': "confirmation de la fin d'un partage ouvert",
     'Partage en cours…': "le même menu que « Partager la session… », essayé, une fois le partage ouvert",
-    'Rejoindre la session': "envoie le code à un vrai serveur ; la jointure est essayée par le noyau (RelaisTests)",
-    'Connexion…': "pendant la jointure, qui parle au serveur",
     'Quitter le partage': "écran d'un invité, après une jointure réelle ; le départ est essayé par le noyau (RelaisTests)",
+    'Autre valeur…': "Administration (A2049) : réservée à l'administrateur de l'instance ; les règles sont essayées par le noyau (AdministrationTests)",
+    'Continuer': 'suite de « Autre valeur… » (Administration) ou de « Abandonner cette bibliothèque ? », compte connecté seulement',
+    'Réapprouver': "Administration (A2049) : réservée à l'administrateur de l'instance ; les règles sont essayées par le noyau (AdministrationTests)",
+    'Suspendre l’accès…': "Administration (A2049) : réservée à l'administrateur de l'instance ; les règles sont essayées par le noyau (AdministrationTests)",
+    'Se déconnecter…': 'compte connecté seulement ; essayé par le noyau (CompteTests)',
+    'Réessayer': 'membres illisibles, serveur réel (GestionBibliothequeTests)',
+    'Demander quand même': 'compte connecté seulement ; la demande est essayée par le noyau (CreationBibliothequeTests)',
+    'Demander une bibliothèque': 'compte connecté sans le droit de créer (CreationBibliothequeTests)',
+    'Effacer': 'demande de bibliothèque refusée, serveur réel (CreationBibliothequeTests)',
+    'Envoyer': 'demande de bibliothèque, serveur réel (CreationBibliothequeTests)',
+    'Nouvelle bibliothèque': 'compte connecté seulement (CreationBibliothequeTests)',
+    'Donner un nouveau code': 'partage ouvert dont le code a expiré, serveur réel (RelaisTests)',
     'Couper': "partage ouvert avec un invité réel ; la RLS ne permet que `revoked_at`",
 }
 
 
 def libelles(source):
-    for m in re.finditer(r'\b(?:Button|Toggle|Menu|Tab|ShareLink\([^)]*\) \{ Label)\(', source):
+    for m in re.finditer(r'\b(?:(?:Button|Toggle|Menu|Tab|ShareLink\([^)]*\) \{ Label)\(|GesteReglage\(titre:\s*|DeuxReponses\(non:\s*|\boui:\s*)', source):
         # Le premier argument, jusqu'à la virgule de même niveau.
         i, prof, chaine = m.end(), 0, False
         while i < len(source):

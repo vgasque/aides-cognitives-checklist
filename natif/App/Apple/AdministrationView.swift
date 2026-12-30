@@ -2,278 +2,360 @@ import SwiftUI
 import AidesCompte
 import AidesBibliotheque
 
-/// Moi › Administration, première passe (A2019) : ce qui attend une décision en tête (`admTodo`, les plus anciennes
-/// d'abord), la règle des nouveaux comptes, puis les comptes, les bibliothèques et l'état du serveur. Visible pour
-/// l'administrateur de l'instance seul ; le serveur le redit à chaque geste. Jamais pendant une session (Moi n'y est pas).
+/// Moi › Administration (A2019, redessinée en A2049) : ce qui attend une décision en tête (`admTodo`, les plus anciennes
+/// d'abord), l'annuaire, les règles, puis le serveur. Une rangée dit son état et mène à sa page ; un geste sensible est
+/// écrit sur la page de ce qu'il touche, plus caché sous un balayage. Visible pour l'administrateur de l'instance seul ;
+/// le serveur le redit à chaque geste. Jamais pendant une session (Moi n'y est pas).
 struct AdministrationView: View {
     @Environment(Compte.self) private var compte
     @State private var adm: Administration?
-    @State private var message: String?
+    @State private var issue: Administration.Issue?
     @State private var aRefuser: CompteAdmin?
-    @State private var aSupprimer: CompteAdmin?
-    @State private var validation: Bool?
 
     var body: some View {
         List {
-            Group {
-            if let a = adm, a.charge {
-                contenu(a)
-            } else {
-                HStack(spacing: 10) { ProgressView(); Text("Chargement…") }
+            if let a = adm, a.charge { contenu(a) } else {
+                Section { HStack(spacing: 10) { ProgressView(); Text("Chargement…").foregroundStyle(Color.Contrat.ink2) } }.rangeePWA()
             }
         }
-            .rangeePWA()
-        }
-        .listePWA()
-        .navigationTitle("Administration")
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
-        .toolbar { Button("Actualiser", systemImage: "arrow.clockwise") { Task { await adm?.charger() } } }
+        .pageDeReglages("Administration")
         .refreshable { await adm?.charger() }
         .task {
             if adm == nil { adm = Administration(compte: compte) }
             await adm?.charger()
         }
-        .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
-            Button("OK") { message = nil }
-        }
-        .alert("Refuser le compte \(aRefuser?.email ?? "") ?", isPresented: Binding(get: { aRefuser != nil }, set: { if !$0 { aRefuser = nil } }), presenting: aRefuser) { c in
-            Button("Refuser", role: .destructive) { agir { await $0.poserStatut(c, "rejected") } }
-            Button("Annuler", role: .cancel) {}
-        } message: { c in
-            if c.statut == "approved" {
-                Text("Ce compte perd l’accès à la synchronisation et à ses \(c.bibliotheques) bibliothèque\(c.bibliotheques > 1 ? "s" : "") partagée\(c.bibliotheques > 1 ? "s" : ""). S’il est réapprouvé, il faudra le réinviter.")
-            }
-        }
-        .alert("Supprimer définitivement le compte \(aSupprimer?.email ?? "") ?", isPresented: Binding(get: { aSupprimer != nil }, set: { if !$0 { aSupprimer = nil } }), presenting: aSupprimer) { c in
-            Button("Supprimer le compte", role: .destructive) { agir { await $0.supprimer(c) } }
-            Button("Annuler", role: .cancel) {}
-        } message: { _ in Text("La personne pourra recréer un compte avec cette adresse e-mail (nouvelle demande à valider).") }
-        .alert(validation == true ? "Valider chaque nouveau compte ?" : "Accepter les nouveaux comptes sans validation ?",
-                            isPresented: Binding(get: { validation != nil }, set: { if !$0 { validation = nil } }), presenting: validation) { v in
-            Button("Confirmer") { agir { await $0.poserValidation(v) } }
-            Button("Annuler", role: .cancel) {}
-        } message: { v in
-            Text(v ? "Les comptes créés à partir de maintenant attendront votre approbation."
-                                    : "Toute personne qui vérifie son adresse e-mail pourra synchroniser aussitôt.")
-        }
-    }
-
-    private func agir(_ f: @escaping (Administration) async -> Administration.Issue) {
-        guard let a = adm else { return }
-        Task {
-            switch await f(a) {
-            case .fait(let m): message = m
-            case .refus(let m): message = "⚠\u{FE0E} " + m
-            }
-        }
+        .toolbar { Button("Actualiser", systemImage: "arrow.clockwise") { Task { await adm?.charger() } } }
+        .issueAdmin($issue)
+        .refuserCompte($aRefuser, adm: adm) { issue = $0 }
     }
 
     @ViewBuilder private func contenu(_ a: Administration) -> some View {
-        let file = a.aExaminer, dem = a.demandes ?? []
+        aTraiter(a).rangeePWA()
         Section {
-            if file.isEmpty && dem.isEmpty {
-                Label("Rien à traiter\u{00A0}· aucune demande en attente", systemImage: "checkmark").foregroundStyle(Color.Contrat.ink2)
+            NavigationLink { ComptesAdminView(adm: a) } label: {
+                RangeeReglage(titre: "Comptes", icone: "person.2", valeur: a.comptes.map { "\($0.count)" } ?? "indisponible")
             }
+            NavigationLink { BibliothequesAdminView(libs: a.bibliotheques ?? []) } label: {
+                let sans = (a.bibliotheques ?? []).filter { $0.admins == 0 }.count
+                RangeeReglage(titre: "Bibliothèques", icone: "books.vertical", sous: sans > 0 ? "△ \(sans) sans administrateur" : "", alerte: true,
+                              valeur: a.bibliotheques.map { "\($0.count)" } ?? "indisponible")
+            }
+        } header: { TeteReglages("Annuaire") }
+        .rangeePWA()
+        Section {
+            NavigationLink { NouveauxComptesAdminView(adm: a) } label: {
+                RangeeReglage(titre: "Nouveaux comptes", valeur: a.validationExigee ? "validés" : "ouverts")
+            }
+            NavigationLink { CreationAdminView(adm: a) } label: {
+                RangeeReglage(titre: "Qui crée une bibliothèque", valeur: Self.court(a.modeCreation))
+            }
+            NavigationLink { QuotasAdminView(adm: a) } label: {
+                RangeeReglage(titre: "Quotas et corbeille", valeur: a.corbeille.map { "\($0) jour\($0 > 1 ? "s" : "")" } ?? (a.quotas == nil ? "indisponible" : ""))
+            }
+        } header: { TeteReglages("Règles") }
+        .rangeePWA()
+        Section {
+            NavigationLink { StockageAdminView(adm: a) } label: {
+                let n = a.orphelins?.count ?? 0
+                RangeeReglage(titre: "Stockage", icone: "internaldrive",
+                              sous: n > 0 ? "\(n) fichier\(n > 1 ? "s" : "") ne ser\(n > 1 ? "vent" : "t") plus" : "",
+                              valeur: a.etat.map { octets($0.total) } ?? "indisponible")
+            }
+        } header: { TeteReglages("Serveur") } footer: {
+            NoteReglages((a.miseAJour.map { "Mis à jour à \($0.formatted(date: .omitted, time: .shortened)). " } ?? "")
+                         + "Les règles des appareils temporaires, de l’IA et de la veille se règlent dans l’application web.")
+        }
+        .rangeePWA()
+    }
+
+    static func court(_ m: ModeCreation?) -> String {
+        switch m { case .admins?: "administrateurs"; case .createurs?: "autorisés"; case .approuves?: "tous"; case nil: "indisponible" }
+    }
+
+    private func aTraiter(_ a: Administration) -> some View {
+        let file = a.aExaminer, dem = a.demandes ?? [], n = file.count + dem.count
+        return Section {
+            if n == 0 { RangeeReglage(titre: "Rien à traiter", icone: "checkmark") }
             ForEach(file) { c in
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Demande de compte").font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
-                    Text(c.email).font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
-                    HStack {
-                        Button("Refuser") { aRefuser = c }.buttonStyle(.pwaContour).controlSize(.small)
-                        Button("Approuver") { agir { await $0.poserStatut(c, "approved") } }.buttonStyle(.pwaPlein).controlSize(.small)
+                demande("person", adresseSecable(c.email), ["Demande un compte", quand(c.cree)].filter { !$0.isEmpty }.joined(separator: ", ")) {
+                    DeuxReponses(non: "Refuser", oui: "Approuver", quoi: c.email, plein: false) { aRefuser = c } accepter: {
+                        a.faire({ await $0.poserStatut(c, "approved") }) { issue = $0 }
                     }
                 }
             }
             ForEach(dem) { d in
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Demande de bibliothèque").font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
-                    Text("« \(d.nom) »").font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
-                    Text(["par " + d.email, "\(d.invites) invité\(d.invites > 1 ? "s" : "")", BibliothequePartagee.Role(rawValue: d.role)?.mot ?? "Éditeur"].joined(separator: "\u{00A0}· "))
-                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                    HStack {
-                        Button("Refuser") { agir { await $0.decider(d, creer: false) } }.buttonStyle(.pwaContour).controlSize(.small)
-                        Button("Créer") { agir { await $0.decider(d, creer: true) } }.buttonStyle(.pwaPlein).controlSize(.small)
-                    }
+                demande("books.vertical", "« \(d.nom) »",
+                        "Bibliothèque demandée par \(adresseSecable(d.email))" + (d.invites > 0 ? ", \(d.invites) invité\(d.invites > 1 ? "s" : "") comme \(GestionBibliotheque.nomDuRole(d.role).lowercased())" : "")) {
+                    DeuxReponses(non: "Refuser", oui: "Créer", quoi: d.nom, plein: false) {
+                        a.faire({ await $0.decider(d, creer: false) }) { issue = $0 }
+                    } accepter: { a.faire({ await $0.decider(d, creer: true) }) { issue = $0 } }
                 }
             }
-        } header: {
-            Text("À traiter")
-        } footer: {
-            if let t = a.miseAJour { Text("Mise à jour à \(t.formatted(date: .omitted, time: .shortened))") }
+        } header: { TeteReglages("À traiter", n == 0 ? nil : n) } footer: { DitAdmin(issue: issue) }
+    }
+
+    private func demande<G: View>(_ signe: String, _ titre: String, _ sous: String, @ViewBuilder gestes: () -> G) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 14) {
+                Image(systemName: signe).font(.system(size: 18)).foregroundStyle(Color.Contrat.act).frame(width: 24).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                    Text(sous).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+            gestes()
         }
-        Section("Règles") {
-            Toggle("Valider chaque nouveau compte", isOn: Binding(get: { a.validationExigee }, set: { validation = $0 }))
-            NavigationLink { CreationAdminView(adm: a) } label: {
-                LabeledContent("Création de bibliothèques", value: a.modeCreation?.nom.lowercased() ?? "indisponible")
-            }
-            NavigationLink { QuotasAdminView(adm: a) } label: {
-                LabeledContent("Quotas et corbeille", value: a.quotas.map {
-                    "\($0[.aides].formatted()) aides" + (a.corbeille.map { "\u{00A0}· corbeille \($0) j" } ?? "")
-                } ?? "indisponible")
-            }
-        }
-        Section {
-            NavigationLink { ComptesAdminView(adm: a, aRefuser: $aRefuser, aSupprimer: $aSupprimer, agir: agir) } label: {
-                LabeledContent("Comptes", value: a.comptes.map { "\($0.count)" } ?? "indisponible")
-            }
-            NavigationLink { BibliothequesAdminView(libs: a.bibliotheques ?? []) } label: {
-                LabeledContent("Bibliothèques", value: a.bibliotheques.map { "\($0.count)" } ?? "indisponible")
-            }
-        }
-        Section("Stockage") {
-            if let e = a.etat {
-                let o = { (n: Int) in ByteCountFormatter.string(fromByteCount: Int64(n), countStyle: .file) }
-                LabeledContent("Données (aides, sessions)", value: o(e.donnees))
-                LabeledContent("Documents PDF", value: o(e.pdf))
-                LabeledContent("Images", value: o(e.images))
-                LabeledContent("Vidéos", value: o(e.videos))
-                LabeledContent("Total", value: o(e.total))
-                LabeledContent("Aides\u{00A0}· protocoles", value: "\(e.aides)\u{00A0}· \(e.protocoles)")
-                LabeledContent("Partages en cours", value: "\(e.partagesVivants)")
-            } else {
-                Text("État indisponible pour le moment.").foregroundStyle(Color.Contrat.ink2)
-            }
-            NavigationLink { OrphelinsAdminView(adm: a) } label: {
-                LabeledContent("Fichiers sans élément", value: a.orphelins.map { "\($0.count)" } ?? "indisponible")
-            }
-        }
+        .padding(.vertical, 6)
     }
 }
 
+/// Une date du serveur : « ce jour », « hier », « le 3 mars ».
+private func quand(_ s: String) -> String {
+    guard let ms = Horodatage.ms(s) else { return "" }
+    let d = Date(timeIntervalSince1970: ms / 1000)
+    if Calendar.current.isDateInToday(d) { return "ce jour" }
+    if Calendar.current.isDateInYesterday(d) { return "hier" }
+    let memeAn = Calendar.current.isDate(d, equalTo: .now, toGranularity: .year)
+    return "le " + (memeAn ? d.formatted(.dateTime.day().month(.wide)) : d.formatted(.dateTime.day().month(.wide).year()))
+}
+
+private func octets(_ n: Int) -> String { ByteCountFormatter.string(fromByteCount: Int64(n), countStyle: .file) }
+
+// MARK: - Annuaire
+
 private struct ComptesAdminView: View {
     let adm: Administration
-    @Binding var aRefuser: CompteAdmin?
-    @Binding var aSupprimer: CompteAdmin?
-    let agir: (@escaping (Administration) async -> Administration.Issue) -> Void
     @State private var q = ""
+    @State private var filtre = Filtre.tous
+
+    enum Filtre: String, CaseIterable {
+        case tous = "Tous", attente = "En attente", approuves = "Approuvés", refuses = "Refusés"
+        func garde(_ k: CompteAdmin.Categorie) -> Bool {
+            switch self { case .tous: true; case .attente: k == .aExaminer; case .approuves: k == .approuve || k == .administrateur; case .refuses: k == .refuse }
+        }
+    }
 
     var body: some View {
-        let tous = (adm.comptes ?? []).filter { q.isEmpty || $0.email.localizedCaseInsensitiveContains(q) }
+        let cle = Texte.replie(q)
+        let tous = (adm.comptes ?? []).filter { cle.isEmpty || Texte.replie($0.email).contains(cle) }
+        let groupes = [CompteAdmin.Categorie.aExaminer, .administrateur, .approuve, .refuse].filter(filtre.garde)
+            .map { k in (k, tous.filter { $0.categorie(validationExigee: adm.validationExigee) == k }.sorted { Texte.compare($0.email, $1.email) }) }
+            .filter { !$0.1.isEmpty }
         List {
-            Group {
-            ForEach([CompteAdmin.Categorie.aExaminer, .approuve, .administrateur, .refuse], id: \.self) { k in
-                let l = tous.filter { $0.categorie(validationExigee: adm.validationExigee) == k }
-                if !l.isEmpty {
-                    Section(Self.titre(k)) {
-                        ForEach(l) { c in rangee(c, k) }
+            Section {
+                Picker("Comptes montrés", selection: $filtre) { ForEach(Filtre.allCases, id: \.self) { Text($0.rawValue) } }
+                    .pickerStyle(.segmented).labelsHidden()
+            }
+            .rangeeNue()
+            ForEach(groupes, id: \.0) { k, l in
+                Section {
+                    ForEach(l) { c in
+                        NavigationLink { CompteAdminView(adm: adm, id: c.id) } label: {
+                            HStack(spacing: 12) {
+                                PastilleInitiales(email: c.email)
+                                RangeeReglage(titre: adresseSecable(c.email), sous: k == .aExaminer
+                                    ? (quand(c.cree).isEmpty ? "" : "Inscrit " + quand(c.cree))
+                                    : (c.bibliotheques == 0 ? "Aucune bibliothèque" : "\(c.bibliotheques) bibliothèque\(c.bibliotheques > 1 ? "s" : "")"))
+                            }
+                        }
                     }
-                }
+                } header: { TeteReglages(Self.titre(k), l.count) }
+                .rangeePWA()
             }
         }
-            .rangeePWA()
-        }
-        .listePWA()
+        .pageDeReglages("Comptes")
         .searchable(text: $q, prompt: "Rechercher un e-mail")
-        .navigationTitle("Comptes")
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
+        .overlay { if groupes.isEmpty { CarteVide(titre: "Aucun compte", phrase: adm.comptes == nil ? "La liste n’est pas disponible pour le moment." : "Rien ne correspond.").carteVidePosee() } }
     }
 
     static func titre(_ k: CompteAdmin.Categorie) -> String {
-        switch k { case .aExaminer: "À examiner"; case .approuve: "Approuvés"; case .administrateur: "Administrateurs"; case .refuse: "Refusés" }
+        switch k { case .aExaminer: "En attente"; case .approuve: "Approuvés"; case .administrateur: "Administrateurs"; case .refuse: "Refusés" }
+    }
+}
+
+/// Un compte : son état, ses droits, et ce qu'on peut en faire — en toutes lettres.
+private struct CompteAdminView: View {
+    @Environment(\.dismiss) private var fermer
+    let adm: Administration
+    let id: String
+    @State private var issue: Administration.Issue?
+    @State private var aRefuser: CompteAdmin?
+    @State private var aSupprimer: CompteAdmin?
+
+    var body: some View {
+        List {
+            if let c = adm.comptes?.first(where: { $0.id == id }) { contenu(c, c.categorie(validationExigee: adm.validationExigee)) }
+        }
+        .pageDeReglages("Compte")
+        .issueAdmin($issue)
+        .refuserCompte($aRefuser, adm: adm) { issue = $0 }
+        .alert("Supprimer définitivement le compte \(aSupprimer?.email ?? "") ?",
+               isPresented: Binding(get: { aSupprimer != nil }, set: { if !$0 { aSupprimer = nil } }), presenting: aSupprimer) { c in
+            Button("Supprimer le compte", role: .destructive) {
+                adm.faire({ await $0.supprimer(c) }) { i in if case .fait = i { fermer() } else { issue = i } }
+            }
+            Button("Annuler", role: .cancel) {}
+        } message: { _ in Text("La personne pourra recréer un compte avec cette adresse e-mail (nouvelle demande à valider).") }
     }
 
-    private func rangee(_ c: CompteAdmin, _ k: CompteAdmin.Categorie) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(c.email).font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
-            Text(["\(c.bibliotheques) bibliothèque\(c.bibliotheques > 1 ? "s" : "")", c.peutCreer ? "peut créer" : ""].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· "))
-                .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-        }
-        .swipeActions(edge: .trailing) {
-            if k == .refuse {
-                Button("Supprimer le compte", systemImage: "trash") { aSupprimer = c }.tint(Color.Contrat.crit)
-            } else if k != .administrateur {
-                Button("Refuser", systemImage: "xmark") { aRefuser = c }.tint(Color.Contrat.crit)
-            }
-        }
-        .swipeActions(edge: .leading) {
-            if k == .aExaminer || k == .refuse {
-                Button("Approuver", systemImage: "checkmark") { agir { await $0.poserStatut(c, "approved") } }.tint(Color.Contrat.act)
-            }
-        }
-        .contextMenu {
-            if k != .administrateur && k != .refuse {
-                Button(c.peutCreer ? "Retirer le droit de créer" : "Peut créer des bibliothèques", systemImage: "books.vertical") {
-                    agir { await $0.poserCreateur(c, !c.peutCreer) }
+    private func statut(_ k: CompteAdmin.Categorie) -> String {
+        switch k { case .aExaminer: "En attente"; case .approuve: "Approuvé"; case .administrateur: "Administrateur"; case .refuse: "Refusé" }
+    }
+
+    @ViewBuilder private func contenu(_ c: CompteAdmin, _ k: CompteAdmin.Categorie) -> some View {
+        Section {
+            HStack(spacing: 14) {
+                PastilleInitiales(email: c.email, taille: 48)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(adresseSecable(c.email)).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink).textSelection(.enabled)
+                    Text([statut(k), quand(c.cree).isEmpty ? "" : "inscrit " + quand(c.cree)].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· "))
+                        .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.vertical, 6).accessibilityElement(children: .combine)
+            if k == .aExaminer {
+                DeuxReponses(non: "Refuser", oui: "Approuver", quoi: c.email, plein: false) { aRefuser = c } accepter: { approuver(c) }
+                    .padding(.vertical, 6)
+            }
+        } footer: { DitAdmin(issue: issue) }
+        .rangeePWA()
+        if k == .approuve {
+            Section {
+                Toggle("Peut créer des bibliothèques", isOn: Binding(get: { c.peutCreer }, set: { v in adm.faire({ await $0.poserCreateur(c, v) }) { issue = $0 } }))
+            } header: { TeteReglages("Droits") } footer: {
+                NoteReglages(adm.modeCreation == .createurs ? "Sinon, la personne en fait la demande." : "Sans effet avec la règle actuelle, « \(adm.modeCreation?.nom ?? "indisponible") ».")
+            }
+            .rangeePWA()
+        }
+        if k == .approuve || k == .administrateur {
+            Section { RangeeReglage(titre: "Bibliothèques", icone: "books.vertical", valeur: "\(c.bibliotheques)") } footer: {
+                if k == .administrateur { NoteReglages("Un administrateur de l’établissement ne se suspend pas d’ici.") }
+            }
+            .rangeePWA()
+        }
+        if k == .approuve {
+            Section { GesteReglage(titre: "Suspendre l’accès…", retire: true) { aRefuser = c } }.rangeePWA()
+        }
+        if k == .refuse {
+            Section {
+                GesteReglage(titre: "Réapprouver") { approuver(c) }
+                GesteReglage(titre: "Supprimer le compte…", retire: true) { aSupprimer = c }
+            }
+            .rangeePWA()
         }
     }
+
+    private func approuver(_ c: CompteAdmin) { adm.faire({ await $0.poserStatut(c, "approved") }) { issue = $0 } }
 }
 
 private struct BibliothequesAdminView: View {
     let libs: [BibliothequeAdmin]
 
     var body: some View {
-        List(libs) { l in
-            Group {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(l.nom.isEmpty ? "Bibliothèque partagée" : l.nom).font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
-                Text(["\(l.membres) membre\(l.membres > 1 ? "s" : "")", l.admins == 0 ? "△ sans administrateur" : "",
-                      "\(l.aides) aide\(l.aides > 1 ? "s" : "")", "\(l.protocoles) protocole\(l.protocoles > 1 ? "s" : "")"]
-                    .filter { !$0.isEmpty }.joined(separator: "\u{00A0}· "))
-                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                if !l.createur.isEmpty {
-                    Text("créée par " + l.createur).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+        List {
+            Section {
+                ForEach(libs.sorted { ($0.admins == 0 ? 0 : 1, $0.nom.lowercased()) < ($1.admins == 0 ? 0 : 1, $1.nom.lowercased()) }) { l in
+                    let n = l.aides + l.protocoles
+                    HStack(spacing: 14) {
+                        Image(systemName: "books.vertical").font(.system(size: 18)).foregroundStyle(Color.Contrat.act).frame(width: 24).accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(l.nom.isEmpty ? "Bibliothèque partagée" : l.nom).foregroundStyle(Color.Contrat.ink)
+                            Text("\(l.membres) membre\(l.membres > 1 ? "s" : "")\u{00A0}· " + (n == 0 ? "vide" : "\(l.aides) aide\(l.aides > 1 ? "s" : ""), \(l.protocoles) protocole\(l.protocoles > 1 ? "s" : "")"))
+                                .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                            if !l.createur.isEmpty {
+                                Text("Créée par " + adresseSecable(l.createur)).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                            }
+                            if l.admins == 0 {
+                                Text("△ Personne ne l’administre").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.warn)
+                            }
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.vertical, 4).accessibilityElement(children: .combine)
                 }
-            }
-        }
+            } footer: { if !libs.isEmpty { NoteReglages("Toutes celles de l’établissement, même celles dont vous n’êtes pas membre. Vous n’en lisez pas le contenu.") } }
             .rangeePWA()
         }
-        .listePWA()
+        .pageDeReglages("Bibliothèques")
         .overlay { if libs.isEmpty { CarteVide(titre: "Aucune bibliothèque partagée").carteVidePosee() } }
-        .navigationTitle("Bibliothèques")
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
     }
 }
 
+// MARK: - Règles
 
-/// Règles › Création de bibliothèques (`LIB_MODES`) : un choix, confirmé avant d'être appliqué.
+private struct NouveauxComptesAdminView: View {
+    let adm: Administration
+    @State private var issue: Administration.Issue?
+    @State private var demande: Bool?
+
+    var body: some View {
+        List {
+            Section {
+                Toggle("Valider chaque nouveau compte", isOn: Binding(get: { adm.validationExigee }, set: { demande = $0 }))
+            } footer: {
+                NoteReglages(adm.validationExigee ? "Un compte attend votre accord, une fois son e-mail vérifié."
+                                                  : "Un compte est approuvé dès que son e-mail est vérifié.")
+            }
+            .rangeePWA()
+        }
+        .pageDeReglages("Nouveaux comptes")
+        .issueAdmin($issue)
+        .alert(demande == true ? "Valider chaque nouveau compte ?" : "Accepter les nouveaux comptes sans validation ?",
+               isPresented: Binding(get: { demande != nil }, set: { if !$0 { demande = nil } }), presenting: demande) { v in
+            Button("Confirmer") { adm.faire({ await $0.poserValidation(v) }) { issue = $0 } }
+            Button("Annuler", role: .cancel) {}
+        } message: { v in
+            Text(v ? "Les comptes créés à partir de maintenant attendront votre approbation."
+                   : "Toute personne qui vérifie son adresse e-mail pourra synchroniser aussitôt.")
+        }
+    }
+}
+
+/// Règles › Qui crée une bibliothèque (`LIB_MODES`) : un choix, confirmé avant d'être appliqué ; la liste des personnes
+/// autorisées sous le choix qui s'en sert.
 private struct CreationAdminView: View {
     let adm: Administration
-    @State private var issue: String?
+    @State private var issue: Administration.Issue?
     @State private var demande: ModeCreation?
 
     var body: some View {
         List {
-            Group {
             if adm.modeCreation == nil {
-                Text("Ce réglage n’est pas disponible : le serveur est d’une version antérieure, ou il ne répond pas.")
-                    .foregroundStyle(Color.Contrat.ink2)
-            }
-            Section {
-                ForEach(ModeCreation.allCases, id: \.self) { m in
-                    Button { if m != adm.modeCreation { demande = m } } label: {
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: m == adm.modeCreation ? "largecircle.fill.circle" : "circle")
-                                .foregroundStyle(m == adm.modeCreation ? Color.Contrat.act : Color.Contrat.ink3)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(m.nom).font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
-                                Text(m.description).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                Section { Text("Ce réglage n’est pas disponible : le serveur est d’une version antérieure, ou il ne répond pas.").foregroundStyle(Color.Contrat.ink2) }.rangeePWA()
+            } else {
+                Section {
+                    ForEach(ModeCreation.allCases, id: \.self) { m in
+                        let oui = m == adm.modeCreation
+                        Button { if !oui { demande = m } } label: {
+                            HStack(spacing: 12) {
+                                RangeeReglage(titre: m.nom, sous: m.description)
+                                Image(systemName: "checkmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color.Contrat.act).opacity(oui ? 1 : 0)
+                                    .accessibilityHidden(true)
+                            }
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain).accessibilityAddTraits(oui ? .isSelected : [])
+                    }
+                } footer: { NoteReglages("Pour ranger ses aides, personne n’a besoin de ce droit : les collections sont à tous.") }
+                .rangeePWA()
+                if adm.modeCreation == .createurs {
+                    let l = (adm.comptes ?? []).filter { $0.peutCreer && !$0.estAdmin }
+                    Section {
+                        ForEach(l) { c in
+                            NavigationLink { CompteAdminView(adm: adm, id: c.id) } label: {
+                                HStack(spacing: 12) { PastilleInitiales(email: c.email); RangeeReglage(titre: adresseSecable(c.email)) }
                             }
                         }
-                        .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(adm.modeCreation == nil)
-                    .accessibilityAddTraits(m == adm.modeCreation ? .isSelected : [])
+                        NavigationLink("Choisir dans les comptes") { ComptesAdminView(adm: adm) }.foregroundStyle(Color.Contrat.act)
+                    } header: { TeteReglages("Personnes autorisées", l.count) }
+                    .rangeePWA()
                 }
-            } footer: {
-                Text("« Personnes autorisées » : le droit se donne compte par compte, dans Comptes (maintenir la rangée).")
             }
         }
-            .rangeePWA()
-        }
-        .listePWA()
-        .navigationTitle("Création de bibliothèques")
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
+        .pageDeReglages("Qui crée une bibliothèque")
         .issueAdmin($issue)
         .alert("Passer à « \(demande?.nom ?? "") » ?", isPresented: Binding(get: { demande != nil }, set: { if !$0 { demande = nil } }), presenting: demande) { m in
             Button("Confirmer") { adm.faire({ await $0.poserModeCreation(m) }) { issue = $0 } }
@@ -282,197 +364,166 @@ private struct CreationAdminView: View {
     }
 }
 
-/// Règles › Quotas et corbeille (A688, A1170) : une rangée par limite, l'usage de l'espace le plus rempli, la saisie
-/// demande et « Confirmer » applique. Raccourcir la corbeille est le seul sens qui efface : la question le dit.
+/// Règles › Quotas et corbeille (A688, A1170) : une rangée par limite, l'usage de l'espace le plus rempli dessous ; un
+/// toucher ouvre les valeurs courantes et « Autre valeur… », « Confirmer » applique. Raccourcir la corbeille est le seul
+/// sens qui efface : la question le dit.
 private struct QuotasAdminView: View {
     let adm: Administration
-    @State private var issue: String?
-    @State private var saisies: [Quotas.Cle: String] = [:]
-    @State private var jours = ""
+    @State private var issue: Administration.Issue?
+    @State private var saisie: Limite?
+    @State private var champ = ""
     @State private var demande: Demande?
 
-    enum Demande: Identifiable {
-        case quota(Quotas.Cle, Int), corbeille(Int)
-        var id: String { switch self { case .quota(let k, let v): "\(k.rawValue)\(v)"; case .corbeille(let j): "t\(j)" } }
-    }
+    enum Limite: Hashable { case quota(Quotas.Cle), corbeille }
+    struct Demande: Hashable { let quoi: Limite, valeur: Int }
 
     var body: some View {
         List {
-            Group {
             if let q = adm.quotas {
-                Section {
-                    ForEach(Quotas.Cle.allCases, id: \.self) { k in rangee(k, q) }
-                } header: { Text("Quotas") } footer: {
-                    Text("Le serveur les applique : au-delà, plus aucun ajout dans l’espace concerné, rien n’est effacé. De \(Quotas.min.formatted()) à \(Quotas.max.formatted()).")
+                Section { ForEach([Quotas.Cle.aides, .protocoles, .documents], id: \.self) { quota($0, q) } } header: { TeteReglages("Par espace") }
+                    .rangeePWA()
+                Section { quota(.sessions, q) } header: { TeteReglages("Par compte") } footer: {
+                    NoteReglages("À la limite d’un quota, on ne peut plus ajouter, mais rien n’est effacé.")
                 }
+                .rangeePWA()
             } else {
-                Text("Les quotas ne sont pas disponibles : le serveur est d’une version antérieure, ou il ne répond pas.")
-                    .foregroundStyle(Color.Contrat.ink2)
+                Section { Text("Les quotas ne sont pas disponibles : le serveur est d’une version antérieure, ou il ne répond pas.").foregroundStyle(Color.Contrat.ink2) }.rangeePWA()
             }
             if let c = adm.corbeille {
                 Section {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Durée de la corbeille").font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
-                            Text("en jours\u{00A0}· défaut \(DureeCorbeille.defaut)").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                        }
-                        Spacer()
-                        TextField("\(c)", text: $jours)
-                            .multilineTextAlignment(.trailing).frame(maxWidth: 90)
-                            #if os(iOS)
-                            .keyboardType(.numberPad)
-                            #endif
-                            .accessibilityLabel("Durée de la corbeille, en jours")
-                            .onSubmit { valider(jours: c) }
-                    }
-                } header: { Text("Corbeille") } footer: {
-                    Text("Une aide ou un protocole supprimé reste dans la corbeille de ceux qui peuvent le modifier, puis il est effacé pour de bon, sur les appareils et sur le serveur. La durée vaut pour tous.")
+                    rangee("Garder un élément supprimé", "", jours(c), [7, 30, 90, 365], c, .corbeille)
+                } header: { TeteReglages("Corbeille") } footer: {
+                    NoteReglages("Un élément supprimé reste dans la corbeille de ceux qui peuvent le modifier, puis il est effacé pour de bon, sur les appareils et sur le serveur.")
                 }
+                .rangeePWA()
             }
+            if case .fait? = issue { Section {} footer: { DitAdmin(issue: issue) } }
         }
-            .rangeePWA()
-        }
-        .listePWA()
-        .navigationTitle("Quotas et corbeille")
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
+        .pageDeReglages("Quotas et corbeille")
         .issueAdmin($issue)
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Appliquer") { appliquer() }.disabled(!aChange)
-            }
-        }
-        .alert(titre, isPresented: Binding(get: { demande != nil }, set: { if !$0 { demande = nil } }), presenting: demande) { d in
-            Button("Confirmer") {
-                switch d {
-                case .quota(let k, let v): adm.faire({ await $0.poserQuota(k, v) }) { issue = $0 }; saisies[k] = nil
-                case .corbeille(let j): adm.faire({ await $0.poserCorbeille(j) }) { issue = $0 }; jours = ""
-                }
-            }
-            Button("Annuler", role: .cancel) {}
-        } message: { _ in Text(message) }
-    }
-
-    private var aChange: Bool { saisies.values.contains { !$0.isEmpty } || !jours.isEmpty }
-
-    private func rangee(_ k: Quotas.Cle, _ q: Quotas) -> some View {
-        let l = Quotas.libelle(k), u = adm.usage?[k]
-        return HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(l.nom).font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
-                Text((u.map { "le plus rempli : \($0.formatted())\u{00A0}· " } ?? "") + "défaut \(Quotas.defauts[k]!.formatted())\u{00A0}· " + l.portee)
-                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                if let u, q[k] < u {
-                    Text("△ En dessous de l’usage actuel : plus aucun ajout. Rien n’est effacé.")
-                        .font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.warn)
-                }
-            }
-            Spacer()
-            TextField(q[k].formatted(), text: Binding(get: { saisies[k] ?? "" }, set: { saisies[k] = $0 }))
-                .multilineTextAlignment(.trailing).frame(maxWidth: 110)
+        .alert(saisie == .corbeille ? "Durée de la corbeille" : "Autre valeur", isPresented: Binding(get: { saisie != nil }, set: { if !$0 { saisie = nil } }), presenting: saisie) { l in
+            TextField(l == .corbeille ? "En jours" : "Nombre", text: $champ)
                 #if os(iOS)
                 .keyboardType(.numberPad)
                 #endif
-                .accessibilityLabel(l.nom + ", limite " + l.portee)
-                .onSubmit { valider(k, q) }
+            Button("Continuer") { proposer(l) }
+            Button("Annuler", role: .cancel) {}
+        } message: { l in
+            Text(l == .corbeille ? "De \(DureeCorbeille.min) à \(DureeCorbeille.max) jours." : "De \(Quotas.min.formatted()) à \(Quotas.max.formatted()).")
         }
+        .alert(titre, isPresented: Binding(get: { demande != nil }, set: { if !$0 { demande = nil } }), presenting: demande) { d in
+            Button("Confirmer", role: d.quoi == .corbeille && d.valeur < (adm.corbeille ?? 0) ? .destructive : nil) {
+                switch d.quoi {
+                case .quota(let k): adm.faire({ await $0.poserQuota(k, d.valeur) }) { issue = $0 }
+                case .corbeille: adm.faire({ await $0.poserCorbeille(d.valeur) }) { issue = $0 }
+                }
+            }
+            Button("Annuler", role: .cancel) {}
+        } message: { d in Text(message(d)) }
     }
 
-    private func entier(_ t: String) -> Int? { Int(t.filter(\.isNumber)) }
+    private func jours(_ n: Int) -> String { "\(n) jour\(n > 1 ? "s" : "")" }
 
-    private func valider(_ k: Quotas.Cle, _ q: Quotas) {
-        guard let v = entier(saisies[k] ?? ""), let n = Quotas.borne(Double(v)), n != q[k] else { saisies[k] = nil; return }
-        demande = .quota(k, n)
+    private func quota(_ k: Quotas.Cle, _ q: Quotas) -> some View {
+        let u = adm.usage?[k], bas = u.map { q[k] < $0 } ?? false
+        return rangee(Quotas.libelle(k).nom, bas ? "△ En dessous de l’usage actuel : plus aucun ajout" : u.map { "Le plus rempli : \($0.formatted())" } ?? "",
+                      q[k].formatted(), k == .sessions ? [1000, 5000, 10000] : [500, 1000, 2000, 5000], q[k], .quota(k), alerte: bas)
     }
-    private func valider(jours c: Int) {
-        guard let j = entier(jours), (DureeCorbeille.min...DureeCorbeille.max).contains(j), j != c else { jours = ""; return }
-        demande = .corbeille(j)
+
+    private func rangee(_ nom: String, _ sous: String, _ valeur: String, _ choix: [Int], _ actuel: Int, _ l: Limite, alerte: Bool = false) -> some View {
+        Menu {
+            ForEach(Array(Set(choix + [actuel])).sorted(), id: \.self) { v in
+                Button { if v != actuel { demande = Demande(quoi: l, valeur: v) } } label: {
+                    let t = l == .corbeille ? jours(v) : v.formatted()
+                    if v == actuel { Label(t, systemImage: "checkmark") } else { Text(t) }
+                }
+            }
+            Divider()
+            Button("Autre valeur…") { champ = ""; saisie = l }
+        } label: {
+            HStack(spacing: 8) {
+                RangeeReglage(titre: nom, sous: sous, alerte: alerte, valeur: valeur)
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.Contrat.rowChevC).accessibilityHidden(true)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
-    private func appliquer() {
-        if let q = adm.quotas, let k = Quotas.Cle.allCases.first(where: { !(saisies[$0] ?? "").isEmpty }) { valider(k, q); return }
-        if let c = adm.corbeille, !jours.isEmpty { valider(jours: c) }
+
+    /// La question suit la saisie une fois celle-ci refermée : deux alertes ne se présentent pas ensemble.
+    private func proposer(_ l: Limite) {
+        guard let v = Int(champ.filter(\.isNumber)) else { return }
+        let n: Int?
+        switch l {
+        case .quota(let k): n = Quotas.borne(Double(v)).flatMap { $0 == adm.quotas?[k] ? nil : $0 }
+        case .corbeille:
+            guard (DureeCorbeille.min...DureeCorbeille.max).contains(v) else {
+                Task { issue = .refus("La corbeille garde entre \(DureeCorbeille.min) et \(DureeCorbeille.max) jours.") }
+                return
+            }
+            n = v == adm.corbeille ? nil : v
+        }
+        if let n { Task { demande = Demande(quoi: l, valeur: n) } }
     }
 
     private var titre: String {
-        switch demande {
-        case .quota(let k, _)?: "Changer « \(Quotas.libelle(k).nom) » ?"
+        switch demande?.quoi {
+        case .quota(let k)?: "Changer « \(Quotas.libelle(k).nom) » ?"
         case .corbeille?: "Changer la durée de la corbeille ?"
         case nil: ""
         }
     }
-    private var message: String {
-        switch demande {
-        case .quota(let k, let v)?:
+    private func message(_ d: Demande) -> String {
+        switch d.quoi {
+        case .quota(let k):
             let avant = adm.quotas?[k] ?? 0, u = adm.usage?[k]
-            return "La limite passe de \(avant.formatted()) à \(v.formatted()) \(Quotas.libelle(k).portee). Appliqué tout de suite, pour tous."
-                + (u.map { v < $0 ? " C’est en dessous de l’usage actuel (\($0.formatted())) : plus aucun ajout dans cet espace, rien n’est effacé." : "" } ?? "")
-        case .corbeille(let j)?:
+            return "La limite passe de \(avant.formatted()) à \(d.valeur.formatted()) \(Quotas.libelle(k).portee). Appliqué tout de suite, pour tous."
+                + (u.map { d.valeur < $0 ? " C’est en dessous de l’usage actuel (\($0.formatted())) : plus aucun ajout dans cet espace, rien n’est effacé." : "" } ?? "")
+        case .corbeille:
             let c = adm.corbeille ?? DureeCorbeille.defaut
-            return "La corbeille passe de \(c) à \(j) jours, pour tous. " + (j < c
-                ? "Ce qui a été supprimé depuis plus de \(j) jours sera effacé pour de bon dès la prochaine synchronisation, sans retour possible."
+            return "La corbeille passe de \(c) à \(d.valeur) jours, pour tous. " + (d.valeur < c
+                ? "Ce qui a été supprimé depuis plus de \(d.valeur) jours sera effacé pour de bon dès la prochaine synchronisation, sans retour possible."
                 : "Ce qui est déjà dans la corbeille y reste plus longtemps ; ce qui en est déjà sorti ne revient pas.")
-        case nil: return ""
         }
     }
 }
 
-/// Stockage › Fichiers sans élément (A771) : ceux du serveur qu'aucune aide ni aucun protocole ne cite plus. Un fichier
-/// de moins de 7 jours se montre mais ne se supprime pas encore ; le serveur revérifie chacun au moment de supprimer.
-private struct OrphelinsAdminView: View {
+// MARK: - Serveur
+
+/// Serveur › Stockage : la place prise, par nature, puis les fichiers qui ne servent plus (A771). Un fichier de moins de
+/// 7 jours se montre sans se supprimer ; le serveur revérifie chacun au moment de supprimer.
+private struct StockageAdminView: View {
     @Environment(Compte.self) private var compte
     let adm: Administration
-    @State private var issue: String?
+    @State private var issue: Administration.Issue?
     @State private var aSupprimer: [FichierOrphelin] = []
 
     var body: some View {
-        let L = adm.orphelins ?? []
-        let mur = L.filter { $0.mur() }
-        let o = { (n: Int) in ByteCountFormatter.string(fromByteCount: Int64(n), countStyle: .file) }
+        let L = adm.orphelins ?? [], mur = L.filter { $0.mur() }
         List {
-            Group {
             Section {
-                Text("Un fichier est « sans élément » quand plus aucune aide ni aucun protocole ne le cite, ni dans ses pièces ni dans son texte. Le supprimer libère de la place ; rien d’autre ne change. Un fichier de moins de 7 jours ne se supprime pas encore : un appareil peut être en train d’envoyer l’élément qui le cite.")
-                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                if let e = adm.etat { bilan(e) } else { Text("État indisponible pour le moment.").foregroundStyle(Color.Contrat.ink2) }
             }
-            if adm.orphelins == nil {
-                Text("La liste n’est pas disponible : le serveur est d’une version antérieure, ou il ne répond pas.").foregroundStyle(Color.Contrat.ink2)
-            } else if L.isEmpty {
-                Label("Aucun fichier sans élément : chaque fichier du serveur sert à une aide ou à un protocole.", systemImage: "checkmark")
-                    .foregroundStyle(Color.Contrat.ink2)
-            } else {
-                Section {
-                    ForEach(L) { f in
-                        let d = f.dit(bibliotheques: adm.bibliotheques ?? [], comptes: adm.comptes ?? [], moi: compte.session?.utilisateur)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(d.nature).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
-                            Text(d.ou).font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
-                            Text([o(f.taille), f.depose.map { "déposé le " + $0.formatted(date: .abbreviated, time: .omitted) } ?? "",
-                                  f.mur() ? "" : "récent : supprimable après 7 jours"].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· "))
-                                .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                        }
-                        .swipeActions(edge: .trailing) {
-                            if f.mur() { Button("Supprimer", systemImage: "trash") { aSupprimer = [f] }.tint(Color.Contrat.crit) }
-                        }
-                    }
-                } header: {
-                    Text("\(L.count) fichier\(L.count > 1 ? "s" : "")" + (mur.isEmpty ? "" : "\u{00A0}· \(mur.count) de plus de 7 jours, \(o(mur.reduce(0) { $0 + $1.taille }))"))
+            .rangeePWA()
+            Section {
+                if adm.orphelins == nil {
+                    Text("La liste n’est pas disponible : le serveur est d’une version antérieure, ou il ne répond pas.").foregroundStyle(Color.Contrat.ink2)
+                } else if L.isEmpty {
+                    RangeeReglage(titre: "Chaque fichier sert à un élément", icone: "checkmark")
+                } else {
+                    ForEach(L) { rangee($0) }
+                    if mur.count > 1 { GesteReglage(titre: "Tout supprimer (\(octets(mur.reduce(0) { $0 + $1.taille })))…", retire: true) { aSupprimer = mur } }
+                }
+            } header: { TeteReglages("Fichiers qui ne servent plus", L.isEmpty ? nil : L.count) } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    DitAdmin(issue: issue)
+                    if !L.isEmpty { NoteReglages("Aucune aide ni aucun protocole ne les cite. Un fichier se supprime après 7 jours, le temps qu’un appareil finisse d’envoyer.") }
                 }
             }
-        }
             .rangeePWA()
         }
-        .listePWA()
-        .navigationTitle("Fichiers sans élément")
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
+        .pageDeReglages("Stockage")
         .issueAdmin($issue)
-        .toolbar {
-            if !mur.isEmpty {
-                Button("Tout supprimer", role: .destructive) { aSupprimer = mur }
-            }
-        }
         .alert(aSupprimer.count == 1 ? "Supprimer ce fichier du serveur ?" : "Supprimer ces \(aSupprimer.count) fichiers du serveur ?",
                isPresented: Binding(get: { !aSupprimer.isEmpty }, set: { if !$0 { aSupprimer = [] } }),
                presenting: aSupprimer.isEmpty ? nil : aSupprimer) { L in
@@ -482,28 +533,93 @@ private struct OrphelinsAdminView: View {
             }
             Button("Annuler", role: .cancel) {}
         } message: { L in
-            Text("\(o(L.reduce(0) { $0 + $1.taille })). Aucune aide ni aucun protocole ne " + (L.count == 1 ? "le" : "les") + " cite. La suppression est définitive.")
+            Text("\(octets(L.reduce(0) { $0 + $1.taille })). Aucune aide ni aucun protocole ne " + (L.count == 1 ? "le" : "les") + " cite. La suppression est définitive.")
         }
     }
-}
 
-extension View {
-    /// Le résultat d'un geste d'administration, dit dans la page où il a été fait (une page poussée ne voit pas
-    /// l'alerte de la liste qui l'a ouverte).
-    func issueAdmin(_ m: Binding<String?>) -> some View {
-        alert(m.wrappedValue ?? "", isPresented: Binding(get: { m.wrappedValue != nil }, set: { if !$0 { m.wrappedValue = nil } })) {
-            Button("OK") { m.wrappedValue = nil }
-        }
-    }
-}
-
-extension Administration {
-    func faire(_ f: @escaping (Administration) async -> Issue, _ dire: @escaping (String) -> Void) {
-        Task {
-            switch await f(self) {
-            case .fait(let m): dire(m)
-            case .refus(let m): dire("⚠\u{FE0E} " + m)
+    /// La barre se lit aussi sans couleur : chaque part est nommée et chiffrée dessous.
+    private func bilan(_ e: EtatServeur) -> some View {
+        let parts: [(String, Int, Color)] = [("PDF", e.pdf, .Contrat.act), ("Images", e.images, .Contrat.act.opacity(0.6)), ("Vidéos", e.videos, .Contrat.act.opacity(0.32)), ("Aides et sessions", e.donnees, .Contrat.ink3)]
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(octets(e.total)).font(.ui(Mesure.tVal, .semibold)).foregroundStyle(Color.Contrat.ink).monospacedDigit()
+            GeometryReader { g in
+                HStack(spacing: 2) {
+                    ForEach(parts.filter { $0.1 > 0 }, id: \.0) { p in
+                        p.2.frame(width: max(3, (g.size.width - 6) * CGFloat(p.1) / CGFloat(max(1, e.total))))
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+            .frame(height: 12).background(Color.Contrat.amb2).clipShape(.capsule).accessibilityHidden(true)
+            ForEach(parts, id: \.0) { p in
+                HStack(spacing: 10) {
+                    Circle().fill(p.2).frame(width: 10, height: 10).accessibilityHidden(true)
+                    Text(p.0)
+                    Spacer(minLength: 8)
+                    Text(octets(p.1)).foregroundStyle(Color.Contrat.ink2).monospacedDigit()
+                }
+                .accessibilityElement(children: .combine)
             }
         }
+        .padding(.vertical, 8)
+    }
+
+    private func rangee(_ f: FichierOrphelin) -> some View {
+        let d = f.dit(bibliotheques: adm.bibliotheques ?? [], comptes: adm.comptes ?? [], moi: compte.session?.utilisateur)
+        return HStack(spacing: 8) {
+            RangeeReglage(titre: d.nature, sous: [d.ou, octets(f.taille), f.depose.map { "déposé le " + $0.formatted(.dateTime.day().month(.wide)) } ?? ""]
+                .filter { !$0.isEmpty }.joined(separator: "\u{00A0}· "))
+            if f.mur() {
+                Button("Supprimer") { aSupprimer = [f] }
+                    .buttonStyle(.plain).foregroundStyle(Color.Contrat.crit).frame(minHeight: 44).contentShape(.rect)
+                    .accessibilityLabel("Supprimer, \(d.nature), \(d.ou)")
+            }
+        }
+    }
+}
+
+// MARK: - Le résultat d'un geste
+
+/// Un geste réussi se lit dans la page (ce qui change d'abord, puis cette ligne) ; un refus s'arrête sur une alerte.
+private struct DitAdmin: View {
+    let issue: Administration.Issue?
+    var body: some View {
+        if case .fait(let m)? = issue {
+            Text(m).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ok).textCase(nil).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+private extension View {
+    func issueAdmin(_ i: Binding<Administration.Issue?>) -> some View {
+        let refus: String? = if case .refus(let m)? = i.wrappedValue { m } else { nil }
+        return alert("Rien n’a changé", isPresented: Binding(get: { refus != nil }, set: { if !$0 { i.wrappedValue = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(refus ?? "") }
+        .onChange(of: i.wrappedValue) { _, v in
+            if case .fait(let m)? = v { AccessibilityNotification.Announcement(m).post() }
+        }
+    }
+
+    /// Refuser une demande et suspendre un accès sont le même geste du serveur (« rejected ») ; la question dit ce qu'il retire.
+    func refuserCompte(_ c: Binding<CompteAdmin?>, adm: Administration?, dire: @escaping (Administration.Issue) -> Void) -> some View {
+        let ouvert = c.wrappedValue?.statut == "approved"
+        return alert(ouvert ? "Suspendre l’accès de \(c.wrappedValue?.email ?? "") ?" : "Refuser le compte \(c.wrappedValue?.email ?? "") ?",
+                     isPresented: Binding(get: { c.wrappedValue != nil }, set: { if !$0 { c.wrappedValue = nil } }), presenting: c.wrappedValue) { x in
+            Button(x.statut == "approved" ? "Suspendre" : "Refuser", role: .destructive) { adm?.faire({ await $0.poserStatut(x, "rejected") }, dire) }
+            Button("Annuler", role: .cancel) {}
+        } message: { x in
+            if x.statut == "approved" {
+                Text("Ce compte perd l’accès à la synchronisation" + (x.bibliotheques > 0 ? " et à \(x.bibliotheques > 1 ? "ses \(x.bibliotheques) bibliothèques partagées" : "sa bibliothèque partagée")" : "") + ". S’il est réapprouvé, il faudra le réinviter.")
+            } else {
+                Text("La personne ne pourra pas synchroniser. Vous pourrez la réapprouver.")
+            }
+        }
+    }
+}
+
+private extension Administration {
+    func faire(_ f: @escaping (Administration) async -> Issue, _ dire: @escaping (Issue) -> Void) {
+        Task { dire(await f(self)) }
     }
 }

@@ -60,6 +60,36 @@ import AidesModele
         #expect(r2.remplacees == 0 && a.aides.count == n0 + 1 && r2.ajoutees[0] != aide.id)
     }
 
+    /// A2051 : le choix se fait rangée par rangée ; l'élément remplacé reste dans SA bibliothèque et laisse une version ;
+    /// ce qui s'ajoute entre dans la bibliothèque choisie, sous une catégorie de cette bibliothèque.
+    @Test func remplacerRangeeParRangeeEtImporterDansUneBibliotheque() throws {
+        let (a, da) = biblio(); defer { try? FileManager.default.removeItem(at: da) }
+        a.envoi.partagees = [BibliothequePartagee(id: "l1", nom: "SMUR", role: .editeur)]
+        var x = try #require(a.aides.first)
+        x.commun.bibliotheque = "l1"; x.commun.titre = "Ancien titre"
+        a.enregistrer(x)
+        let f = a.exporter([x.id], base: "x", avecJoints: false)
+        guard case .success(let lot) = Echange.lire(f.donnees) else { Issue.record("illisible"); return }
+        x.commun.titre = "Titre du jour"; a.enregistrer(x)
+        let v0 = a.versions(de: x.id).count
+        let r1 = a.importer(lot, garder: ["f:0"], remplacer: ["f:0"])
+        #expect(r1.remplacees == 1)
+        #expect(a.aide(x.id)?.titre == "Ancien titre" && a.aide(x.id)?.commun.bibliotheque == "l1")
+        #expect(a.versions(de: x.id).count == v0 + 1)
+        let r2 = a.importer(lot, garder: ["f:0"], remplacer: [], espace: "l1")
+        let n = try #require(a.aide(r2.ajoutees[0]))
+        #expect(n.id != x.id && n.commun.bibliotheque == "l1")
+        #expect(n.commun.categorie.isEmpty || a.categorie(n.commun.categorie)?.bibliotheque == "l1")
+        // « Remplacer toute la bibliothèque » ne met à la corbeille que la destination, jamais une bibliothèque partagée.
+        a.importer(lot, garder: ["f:0"], remplacerTout: true, remplacer: [])
+        #expect(a.aide(x.id)?.commun.supprimeLe == nil && a.aide(n.id)?.commun.supprimeLe == nil)
+        #expect(a.aides.filter { $0.commun.supprimeLe == nil && $0.commun.bibliotheque == nil }.count == 1)
+        // Une bibliothèque où l'on n'écrit pas ne reçoit rien : l'élément entre dans la vôtre.
+        a.envoi.partagees = [BibliothequePartagee(id: "l1", nom: "SMUR", role: .lecteur)]
+        let r3 = a.importer(lot, garder: ["f:0"], remplacer: ["f:0"], espace: "l1")
+        #expect(r3.remplacees == 0 && a.aide(r3.ajoutees[0])?.commun.bibliotheque == nil)
+    }
+
     @Test func leZipPorteLesDocumentsEtLesRends() throws {
         let (a, da) = biblio(); defer { try? FileManager.default.removeItem(at: da) }
         var aide = try #require(a.aides.first)

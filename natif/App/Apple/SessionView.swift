@@ -513,18 +513,6 @@ struct TitreBloc: View {
     }
 }
 
-/// « Exercice » : répétition sans patient, dit en tête du compte rendu.
-struct BandeauExercice: View {
-    var body: some View {
-        Label("Exercice — répétition sans patient, aucune trace clinique", systemImage: "graduationcap.fill")
-            .font(.ui(Mesure.tBody, .semibold))
-            .foregroundStyle(Color.Contrat.act)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16).padding(.vertical, 12)
-            .background(Color.Contrat.primarySoft, in: .rect(cornerRadius: Mesure.noticeR))
-    }
-}
-
 /// L'heure d'un repère, à la seconde.
 enum Quai {
     static func heure(_ d: Date) -> String { d.formatted(.dateTime.hour().minute().second()) }

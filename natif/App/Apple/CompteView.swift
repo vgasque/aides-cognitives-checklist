@@ -44,6 +44,20 @@ extension Synchronisation.Etat {
     }
 }
 
+extension Synchronisation {
+    /// La même chose en une phrase, sous l'adresse du compte.
+    var phrase: String {
+        guard etat == .ok else { return etat.mot.capitaleApresSigne }
+        guard let d = derniere, Date.now.timeIntervalSince(d) >= 60 else { return "Synchronisé à l’instant" }
+        return "Synchronisé " + d.formatted(.relative(presentation: .numeric, unitsStyle: .wide).locale(Locale(identifier: "fr_FR")))
+    }
+}
+
+private extension String {
+    /// « pas encore synchronisé » : « Pas encore synchronisé ». Un état qui commence par son signe reste tel quel.
+    var capitaleApresSigne: String { first?.isLetter == true ? capitalisePremiere : self }
+}
+
 /// Moi › Compte : se connecter par un code reçu par e-mail (aucun mot de passe, A648), voir où en est la synchro, se
 /// déconnecter, supprimer son compte. Tout reste utilisable sans compte : la synchro est un miroir, jamais une
 /// dépendance.
@@ -55,25 +69,23 @@ struct CompteView: View {
     @State private var code = ""
     @State private var codeEnvoye = false
     @State private var occupe = false
+    @FocusState private var codeFocalise: Bool
     @State private var erreur: String?
     @State private var supprimer = false
-    @State private var aRefuser: Invitation?
-    @State private var dit: String?
+    @State private var deconnecter = false
     @State private var historiqueAConfirmer = false
 
     var body: some View {
-        Form {
-            Group {
+        List {
             if let s = compte.session { connecte(s) } else { connexion }
         }
-            .rangeePWA()
+        .pageDeReglages(compte.connecte ? "Compte" : "Se connecter")
+        .alert("Se déconnecter de cet appareil ?", isPresented: $deconnecter) {
+            Button("Se déconnecter", role: .destructive) { Task { await compte.deconnecter() } }
+            Button("Annuler", role: .cancel) {}
+        } message: {
+            Text("Vos aides restent sur l’appareil et reviennent à la reconnexion. En attendant, l’app ouvre un espace vide, sans compte.")
         }
-        .formStyle(.grouped)
-        .listePWA()
-        .navigationTitle("Compte")
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
         .alert("Supprimer votre compte ?", isPresented: $supprimer) {
             Button("Supprimer le compte", role: .destructive) {
                 Task {
@@ -90,26 +102,6 @@ struct CompteView: View {
         } message: {
             Text("Vos comptes rendus de sessions terminées seront enregistrés sur le serveur de synchronisation et disponibles sur vos autres appareils. Les sessions en cours ne partent jamais, et la trace de vérification reste sur l’appareil qui l’a produite.")
         }
-        .alert("Refuser l’invitation à « \(aRefuser?.nom ?? "cette bibliothèque") » ?",
-                            isPresented: Binding(get: { aRefuser != nil }, set: { if !$0 { aRefuser = nil } })) {
-            Button("Refuser", role: .destructive) { if let i = aRefuser { repondre(i, false) } }
-            Button("Annuler", role: .cancel) {}
-        } message: {
-            Text("Vous ne recevrez rien de cette bibliothèque. Un de ses administrateurs pourra vous réinviter.")
-        }
-    }
-
-    /// `inviteAnswer` : seul « ok » est un succès ; le reste est dit sur place (aucune fenêtre, rien en session).
-    private func repondre(_ i: Invitation, _ ok: Bool) {
-        Task {
-            switch await synchro.repondre(i, accepter: ok) {
-            case .rejointe: dit = "Vous avez rejoint « \(i.nom.isEmpty ? "la bibliothèque" : i.nom) ». Son contenu arrive."
-            case .refusee: dit = nil
-            case .introuvable: dit = "△ Cette invitation n’existe plus."
-            case .nonPrise: dit = "△ Réponse non prise en compte : réessayez sur un appareil à vous."
-            case .echec(let m): dit = "△ Réponse à l’invitation impossible : " + m
-            }
-        }
     }
 
     // MARK: Sans compte
@@ -123,34 +115,56 @@ struct CompteView: View {
                 .keyboardType(.emailAddress)
                 .textInputAutocapitalization(.never)
                 #endif
+                .submitLabel(.send)
+                .onSubmit { if pretAEnvoyer { envoyer() } }
                 .disabled(codeEnvoye)
+                .frame(minHeight: 32)
             if codeEnvoye {
                 TextField("Code reçu par e-mail", text: $code)
                     .textContentType(.oneTimeCode)
                     #if os(iOS)
                     .keyboardType(.numberPad)
                     #endif
-                Button("Se connecter") { verifier() }
-                    .disabled(occupe || code.trimmingCharacters(in: .whitespaces).count < 6)
-                Button("Changer d’adresse") { codeEnvoye = false; code = ""; erreur = nil }
-            } else {
-                Button("Recevoir un code") { envoyer() }
-                    .disabled(occupe || !email.contains("@"))
+                    .font(.ui(Mesure.tStep, .semibold)).monospacedDigit()
+                    .focused($codeFocalise)
+                    .frame(minHeight: 32)
             }
-            if let erreur { Text("△ " + erreur).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2) }
         } header: {
-            Text("Se connecter ou créer un compte")
+            // Pourquoi un compte, avant de demander quoi que ce soit.
+            Text("Un compte sert à retrouver vos aides sur vos autres appareils et à les partager avec votre équipe.")
+                .font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.ink2).textCase(nil)
+                .fixedSize(horizontal: false, vertical: true).padding(.bottom, 8)
         } footer: {
-            Text(codeEnvoye ? "Un code a été envoyé à \(email). Il vaut quelques minutes."
-                 : "Aucun mot de passe : un code à usage unique arrive par e-mail. Avec un compte, vos aides et vos protocoles se retrouvent sur vos autres appareils et dans vos bibliothèques partagées.")
+            VStack(alignment: .leading, spacing: 6) {
+                NoteReglages(codeEnvoye ? "Un code a été envoyé à \(adresseSecable(email)). Il vaut quelques minutes."
+                             : "Un code arrive par e-mail. Aucun mot de passe.")
+                if let erreur { Text("△ " + erreur).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.warn).textCase(nil) }
+            }
         }
+        .rangeePWA()
+        Section {
+            VStack(spacing: 8) {
+                if codeEnvoye {
+                    Button { verifier() } label: { Text("Se connecter").frame(maxWidth: .infinity) }
+                        .buttonStyle(.pwaPlein).disabled(occupe || code.filter(\.isNumber).count < 6)
+                    Button("Changer d’adresse") { codeEnvoye = false; code = ""; erreur = nil }
+                        .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.act).buttonStyle(.plain).frame(minHeight: 44)
+                } else {
+                    Button { envoyer() } label: { Text("Recevoir un code").frame(maxWidth: .infinity) }
+                        .buttonStyle(.pwaPlein).disabled(!pretAEnvoyer)
+                }
+            }
+        }
+        .rangeeNue()
     }
+
+    private var pretAEnvoyer: Bool { !occupe && email.contains("@") }
 
     private func envoyer() {
         occupe = true; erreur = nil
         Task {
             defer { occupe = false }
-            do { try await compte.envoyerCode(email.trimmingCharacters(in: .whitespaces).lowercased()); codeEnvoye = true }
+            do { try await compte.envoyerCode(email.trimmingCharacters(in: .whitespaces).lowercased()); codeEnvoye = true; codeFocalise = true }
             catch { erreur = Compte.message(error, code: false) }
         }
     }
@@ -170,87 +184,88 @@ struct CompteView: View {
     // MARK: Connecté
 
     @ViewBuilder private func connecte(_ s: SessionCompte) -> some View {
+        let enSoin = !bibliotheque.sessions.isEmpty
         Section {
-            LabeledContent("Adresse", value: s.email)
-            LabeledContent("Synchro", value: synchro.etat.mot)
-            if let d = synchro.derniere {
-                LabeledContent("Dernière", value: d.formatted(date: .abbreviated, time: .shortened))
+            HStack(spacing: 14) {
+                PastilleInitiales(email: s.email, taille: 48)
+                Text(adresseSecable(s.email)).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            if case .erreur(let p) = synchro.etat {
-                Text(p.detail).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-            }
-            if case .enAttente = synchro.etat {
-                Text("Un administrateur doit valider votre compte. Vos données restent sur cet appareil en attendant.")
-                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-            }
-            Button("Synchroniser maintenant") { Task { await synchro.passer() } }
-                .disabled(!bibliotheque.sessions.isEmpty || synchro.etat == .enCours("Synchro en cours"))
-        } footer: {
-            if !bibliotheque.sessions.isEmpty { Text("La synchro attend la fin de la session en cours.") }
         }
+        .rangeePWA()
+        Section {
+            RangeeReglage(titre: motSynchro, icone: signeSynchro, sous: detailSynchro, valeur: quandSynchro)
+            GesteReglage(titre: "Synchroniser maintenant", icone: "arrow.triangle.2.circlepath") { Task { await synchro.passer() } }
+                .disabled(enSoin || synchro.etat == .enCours("Synchro en cours"))
+                .opacity(enSoin ? 0.45 : 1)
+        } header: { TeteReglages("Synchronisation") } footer: {
+            if enSoin { NoteReglages("La synchro attend la fin de la session en cours.") }
+        }
+        .rangeePWA()
         if !synchro.conflits.isEmpty {
             Section {
-                ForEach(synchro.conflits, id: \.self) { Text($0) }
-                Button("Compris") { synchro.oublierConflits() }
-            } header: {
-                Text("Modifiées ailleurs")
-            } footer: {
-                Text("Une version plus récente est arrivée d’un autre appareil. Votre version est gardée sur cet appareil ; celle d’une aide se reprend dans « Versions précédentes ».")
+                ForEach(synchro.conflits, id: \.self) { Text($0).font(.ui(Mesure.tItem, .regular)) }
+                GesteReglage(titre: "Compris") { synchro.oublierConflits() }
+            } header: { TeteReglages("Modifiées ailleurs", synchro.conflits.count) } footer: {
+                NoteReglages("Une version plus récente est arrivée d’un autre appareil. Votre version est gardée sur cet appareil ; celle d’une aide se reprend dans « Versions précédentes ».")
             }
+            .rangeePWA()
         }
         Section {
-            Toggle("Synchroniser entre vos appareils", isOn: Binding(
+            Toggle(isOn: Binding(
                 get: { bibliotheque.historiqueSuitLeCompte },
                 set: { oui in
                     if oui { historiqueAConfirmer = true }
                     else { bibliotheque.suivreHistorique(false); Task { await synchro.passer() } }
-                }))
-        } header: {
-            Text("Historique des sessions")
-        } footer: {
+                })) { RangeeReglage(titre: "Sur tous vos appareils", icone: "clock.arrow.circlepath") }
+        } header: { TeteReglages("Sessions terminées") } footer: {
             let n = bibliotheque.historique.count
-            Text(bibliotheque.historiqueSuitLeCompte
-                 ? "Vos \(n) session\(n > 1 ? "s" : "") terminée\(n > 1 ? "s" : "") suivent votre compte. Les sessions en cours ne partent jamais ; la trace de vérification reste sur l’appareil qui l’a produite."
-                 : "Par défaut, un compte rendu de soin ne quitte pas l’appareil. Seules les sessions terminées sont concernées, jamais une session en cours.")
+            NoteReglages(bibliotheque.historiqueSuitLeCompte
+                 ? "Vos \(n) session\(n > 1 ? "s" : "") terminée\(n > 1 ? "s" : "") suivent votre compte. Une session en cours ne part jamais, et la trace de vérification reste sur l’appareil qui l’a produite."
+                 : "Un compte rendu de soin ne quitte pas l’appareil. Une session en cours ne part jamais, quel que soit ce réglage.")
         }
-        if !bibliotheque.envoi.partagees.isEmpty {
-            Section("Vos bibliothèques") {
-                ForEach(bibliotheque.envoi.partagees, id: \.id) { b in
-                    LabeledContent(b.nom.isEmpty ? "Sans nom" : b.nom, value: b.role.mot)
-                }
-            }
-        }
-        if !synchro.invitations.isEmpty {
-            Section("Invitations") {
-                ForEach(synchro.invitations) { i in
-                    // P3-12 (`.inv-row`, A1080) : à l'étroit, les boutons passent sous le nom au lieu de le serrer.
-                    let texte = VStack(alignment: .leading, spacing: 2) {
-                        Text(i.nom.isEmpty ? "Bibliothèque partagée" : i.nom).font(.ui(Mesure.tItem, .semibold))
-                        Text("invitation" + (i.par.isEmpty ? "" : " de " + i.par) + "\u{00A0}· " + i.role.mot)
-                            .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                    }
-                    let boutons = HStack(spacing: 8) {
-                        Button("Refuser") { aRefuser = i }.buttonStyle(.pwaContour)
-                            .accessibilityLabel("Refuser l’invitation à « \(i.nom) »")
-                        Button("Rejoindre") { repondre(i, true) }.buttonStyle(.pwaPlein)
-                            .accessibilityLabel("Rejoindre « \(i.nom) »")
-                    }
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 8) { texte.fixedSize(); Spacer(minLength: 8); boutons.fixedSize() }
-                        VStack(alignment: .leading, spacing: 8) { texte; boutons }
-                    }
-                }
-            }
-        }
-        if let dit {
-            Section { Text(dit).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2) }
-        }
+        .rangeePWA()
         Section {
-            Button("Se déconnecter") { Task { await compte.deconnecter() } }
-            Button("Supprimer mon compte…", role: .destructive) { supprimer = true }
-            if let erreur { Text("△ " + erreur).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2) }
+            GesteReglage(titre: "Se déconnecter…", retire: true) { deconnecter = true }
+        } footer: { NoteReglages("Se déconnecter ne touche qu’à cet appareil.") }
+        .rangeePWA()
+        Section {
+            GesteReglage(titre: "Supprimer mon compte…", retire: true) { supprimer = true }
         } footer: {
-            Text("Se déconnecter ne touche qu’à cet appareil : les données du compte y restent et reviennent à la reconnexion ; sans compte, l’app rouvre un espace vide.")
+            if let erreur { Text("△ " + erreur).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.warn).textCase(nil) }
+        }
+        .rangeePWA()
+    }
+
+    private var motSynchro: String {
+        switch synchro.etat {
+        case .ok: "Tout est à jour"
+        case .enCours: "Synchro en cours"
+        case .repos: "Pas encore synchronisé"
+        case .enAttente: "En attente de validation"
+        case .refuse: "Accès refusé"
+        case .erreur(let p): p.titre
+        }
+    }
+    private var signeSynchro: String {
+        switch synchro.etat {
+        case .ok: "checkmark"
+        case .enCours: "arrow.triangle.2.circlepath"
+        case .repos, .enAttente: "hourglass"
+        case .refuse: "nosign"
+        case .erreur: "exclamationmark.triangle"
+        }
+    }
+    private var quandSynchro: String {
+        guard synchro.etat == .ok, let d = synchro.derniere else { return "" }
+        return Calendar.current.isDateInToday(d) ? "à " + d.formatted(date: .omitted, time: .shortened) : d.formatted(date: .abbreviated, time: .omitted)
+    }
+    private var detailSynchro: String {
+        switch synchro.etat {
+        case .erreur(let p): p.detail
+        case .enAttente: "Un administrateur doit valider votre compte. Vos données restent sur cet appareil en attendant."
+        case .refuse: "Un administrateur a refusé ce compte. Vos données restent sur cet appareil."
+        default: ""
         }
     }
 }

@@ -12,6 +12,8 @@ struct GererBibliothequeView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @State private var g: GestionBibliotheque
     let estAdmin: Bool
+    private let role: BibliothequePartagee.Role?
+    @State private var categories = false
     /// Appelé quand la bibliothèque n'est plus la nôtre (quittée ou supprimée) : la page qui la montrait se referme.
     let partie: () -> Void
     @State private var champNom: String
@@ -36,58 +38,66 @@ struct GererBibliothequeView: View {
         _g = State(initialValue: GestionBibliotheque(compte: compte, id: groupe.cle, nom: groupe.nom))
         _champNom = State(initialValue: groupe.nom)
         estAdmin = groupe.role == .administrateur
+        role = groupe.role
         self.partie = partie
     }
 
+    private var nA: Int { bibliotheque.aides.filter { $0.commun.bibliotheque == g.id }.count }
+    private var nP: Int { bibliotheque.protocoles.filter { $0.commun.bibliotheque == g.id }.count }
+
     var body: some View {
         NavigationStack {
-            Form {
-                Group {
+            List {
                 Section {
-                    TextField("Nom de la bibliothèque", text: $champNom, prompt: Text("ex. Équipe déchocage"))
-                        .focused($nomFocalise)
-                        .submitLabel(.done)
-                        .onSubmit { Task { await enregistrerNom() } }
-                        .disabled(!estAdmin)
-                } header: { Text("Nom") } footer: {
-                    if let msgNom { Text(msgNom).foregroundStyle(nomRefuse ? Color.Contrat.crit : Color.Contrat.ink2) }
-                    else if estAdmin { Text("Enregistré en quittant le champ.") }
+                    if estAdmin {
+                        TextField("Nom de la bibliothèque", text: $champNom, prompt: Text("ex. Équipe déchocage"))
+                            .focused($nomFocalise)
+                            .submitLabel(.done)
+                            .onSubmit { Task { await enregistrerNom() } }
+                            .frame(minHeight: 32)
+                    } else {
+                        RangeeReglage(titre: g.nom)
+                    }
+                } header: { TeteReglages("Nom") } footer: {
+                    if let msgNom { Text(msgNom).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(nomRefuse ? Color.Contrat.warn : Color.Contrat.ok).textCase(nil) }
+                    else if !estAdmin { NoteReglages(MesBibliothequesView.droit(role) + ". Ses administrateurs gèrent le reste.") }
                 }
-                if estAdmin {
-                    membres
-                    inviter
-                    if let ia = g.iaPermise { iaSection(ia) }
-                }
-                Section {
-                    Text("Bibliothèque partagée : les droits d’accès sont appliqués côté serveur ; elle reste consultable hors ligne une fois synchronisée.")
-                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                }
-                quitterSection
-                if estAdmin { zoneSensible }
-            }
                 .rangeePWA()
+                if estAdmin {
+                    membres.rangeePWA()
+                    inviter.rangeePWA()
+                    if let ia = g.iaPermise { iaSection(ia).rangeePWA() }
+                    Section {
+                        Button { categories = true } label: {
+                            HStack(spacing: 8) {
+                                RangeeReglage(titre: "Catégories", icone: "tag", valeur: "\(bibliotheque.catalogue.categories.filter { ($0.bibliotheque ?? "") == g.id }.count)")
+                                Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.Contrat.rowChevC)
+                                    .accessibilityHidden(true)
+                            }
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                    } header: { TeteReglages("Rangement") }
+                    .rangeePWA()
+                }
+                quitterSection.rangeePWA()
+                if estAdmin { zoneSensible.rangeePWA() }
             }
-            .formStyle(.grouped)
-            .scrollContentBackground(.hidden)
+            .pageDeReglages("Gérer la bibliothèque")
             .scrollDismissesKeyboard(.interactively)
-            .background(Color.Contrat.amb)
-            .font(.ui(Mesure.tItem, .medium))
-            .navigationTitle("Gérer la bibliothèque")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { Task { await enregistrerNom(); fermer() } } } }
             .task { if estAdmin { await g.charger() } }
             .onChange(of: nomFocalise) { _, f in if !f { Task { await enregistrerNom() } } }
+            .sheet(isPresented: $categories) { CategoriesView(espace: g.id).couvreLaFenetre() }
             .confirmationDialog("Retirer \(aRetirer?.email ?? "ce membre") de « \(g.nom) » ?", isPresented: Binding(get: { aRetirer != nil }, set: { if !$0 { aRetirer = nil } }), titleVisibility: .visible) {
                 Button("Retirer", role: .destructive) { if let m = aRetirer { geste(.membres) { await g.retirer(m) } } }
             }
             .confirmationDialog("Quitter « \(g.nom) » ?", isPresented: $confirmerQuitter, titleVisibility: .visible) {
                 Button("Quitter", role: .destructive) { Task { await quitter() } }
             } message: { Text("Vous ne verrez plus ses aides ni ses protocoles sur vos appareils. Un administrateur pourra vous y rajouter.") }
-            .confirmationDialog("Supprimer la bibliothèque", isPresented: $confirmerSuppr, titleVisibility: .visible) {
+            .confirmationDialog("Supprimer « \(g.nom) » ?", isPresented: $confirmerSuppr, titleVisibility: .visible) {
                 Button("Supprimer définitivement", role: .destructive) { Task { await supprimer() } }
-            } message: { Text("Supprimer DÉFINITIVEMENT la bibliothèque « \(g.nom) » et TOUT son contenu partagé ? Action irréversible.") }
+            } message: { Text("« \(g.nom) » et tout son contenu disparaissent pour tous ses membres, sans corbeille.") }
             .confirmationDialog("Fermer « \(g.nom) » à l’IA ?", isPresented: $confirmerIA, titleVisibility: .visible) {
                 Button("Fermer à l’IA") { geste(.ia) { await g.poserIA(false) } }
             } message: { Text("Plus aucun de ses éléments ne sera envoyé à une IA, pour aucun de ses membres.") }
@@ -98,67 +108,63 @@ struct GererBibliothequeView: View {
 
     @ViewBuilder private var membres: some View {
         Section {
-            if let e = g.erreur { Text(e).foregroundStyle(Color.Contrat.crit) }
-            else if g.membres == nil { HStack(spacing: 8) { ProgressView(); Text("Chargement des membres…") }.foregroundStyle(Color.Contrat.ink2) }
-            else if g.acceptes.isEmpty { Text("Aucun membre pour le moment.").foregroundStyle(Color.Contrat.ink2) }
-            else { ForEach(g.acceptes) { rangee($0) } }
-            retour(.membres)
-        } header: { Text("Membres\u{00A0}· \(g.acceptes.count)") }
+            if let e = g.erreur {
+                Text("△ " + e).font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.warn)
+                GesteReglage(titre: "Réessayer", icone: "arrow.clockwise") { Task { await g.charger() } }
+            } else if g.membres == nil {
+                HStack(spacing: 10) { ProgressView(); Text("Chargement des membres…") }.foregroundStyle(Color.Contrat.ink2)
+            } else { ForEach(g.acceptes) { rangee($0) } }
+        } header: { TeteReglages("Membres", g.membres == nil ? nil : g.acceptes.count) } footer: { retour(.membres) }
         if !g.invites.isEmpty {
-            Section { ForEach(g.invites) { rangee($0) } } header: { Text("Invités\u{00A0}· \(g.invites.count)\u{00A0}· en attente de leur réponse") }
+            Section { ForEach(g.invites) { rangee($0) } } header: { TeteReglages("Invités, en attente de leur réponse", g.invites.count) }
         }
     }
 
-    private func rangee(_ m: MembreBibliotheque) -> some View {
+    /// Toute la rangée ouvre le choix du rôle ; la nôtre se lit seulement.
+    @ViewBuilder private func rangee(_ m: MembreBibliotheque) -> some View {
         let moi = m.id == g.moi
-        return HStack(spacing: 12) {
-            Text(m.initiales).font(.ui(Mesure.tMeta, .bold)).foregroundStyle(Color.Contrat.act)
-                .frame(width: 34, height: 34).background(Color.Contrat.act.opacity(0.12), in: .circle)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(m.email + (moi ? " (vous)" : "")).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
-                    .lineLimit(1).truncationMode(.middle)
-            }
-            Spacer(minLength: 8)
-            if moi {
-                Text(GestionBibliotheque.nomDuRole(m.role)).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
-            } else {
-                Menu {
-                    Picker("Rôle", selection: Binding(get: { m.role }, set: { r in geste(.membres) { await g.poserRole(m, r) } })) {
-                        ForEach(GestionBibliotheque.roles, id: \.self) { Text(GestionBibliotheque.nomDuRole($0)).tag($0) }
-                    }
-                    Divider()
-                    Button(m.enAttente ? "Retirer l’invitation" : "Retirer de la bibliothèque", systemImage: "person.badge.minus", role: .destructive) { aRetirer = m }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(GestionBibliotheque.nomDuRole(m.role))
-                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .semibold))
-                    }
-                    .font(.ui(Mesure.tMeta, .semibold))
-                }
-                .accessibilityLabel("Rôle de \(m.email)")
-                .accessibilityValue(GestionBibliotheque.nomDuRole(m.role))
+        let corps = HStack(spacing: 12) {
+            PastilleInitiales(email: m.email)
+            RangeeReglage(titre: moi ? "Vous" : adresseSecable(m.email), valeur: GestionBibliotheque.nomDuRole(m.role))
+            if !moi {
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.Contrat.rowChevC)
+                    .accessibilityHidden(true)
             }
         }
-        .accessibilityElement(children: .contain)
+        if moi { corps } else {
+            Menu {
+                Picker("Rôle", selection: Binding(get: { m.role }, set: { r in geste(.membres) { await g.poserRole(m, r) } })) {
+                    ForEach(GestionBibliotheque.roles, id: \.self) { Text(GestionBibliotheque.nomDuRole($0)).tag($0) }
+                }
+                Divider()
+                Button(m.enAttente ? "Retirer l’invitation" : "Retirer de la bibliothèque", systemImage: "person.badge.minus", role: .destructive) { aRetirer = m }
+            } label: { corps.contentShape(.rect) }
+            .buttonStyle(.plain).disabled(occupe)
+            .accessibilityLabel("Rôle de \(m.email)")
+            .accessibilityValue(GestionBibliotheque.nomDuRole(m.role))
+        }
     }
 
-    @ViewBuilder private var inviter: some View {
+    private var inviter: some View {
         Section {
-            TextField("Adresse e-mail de la personne à inviter", text: $email, prompt: Text("adresse e-mail…"))
+            TextField("Adresse e-mail de la personne à inviter", text: $email, prompt: Text("Adresse e-mail"))
                 #if os(iOS)
                 .keyboardType(.emailAddress).textInputAutocapitalization(.never)
                 #endif
                 .autocorrectionDisabled()
                 .submitLabel(.send)
                 .onSubmit { envoyerInvitation() }
+                .frame(minHeight: 32)
             Picker("Rôle proposé", selection: $roleNeuf) {
                 ForEach(GestionBibliotheque.roles, id: \.self) { Text(GestionBibliotheque.nomDuRole($0)).tag($0) }
             }
-            Button("Inviter", action: envoyerInvitation).disabled(occupe || email.trimmingCharacters(in: .whitespaces).isEmpty)
-            retour(.inviter)
-        } header: { Text("Inviter") } footer: {
-            Text("Rôles : Lecteur (consulte)\u{00A0}· Éditeur (rédige)\u{00A0}· Admin (gère les membres). La personne doit s’être connectée une fois à l’application ; elle rejoint la bibliothèque en acceptant l’invitation, sur son accueil.")
+            let vide = email.trimmingCharacters(in: .whitespaces).isEmpty
+            GesteReglage(titre: "Inviter", icone: "plus", agir: envoyerInvitation).disabled(occupe || vide).opacity(vide ? 0.45 : 1)
+        } header: { TeteReglages("Inviter quelqu’un") } footer: {
+            VStack(alignment: .leading, spacing: 6) {
+                retour(.inviter)
+                NoteReglages("Un lecteur consulte, un éditeur écrit, un administrateur gère les membres. La personne doit s’être connectée une fois à l’application ; elle entre en acceptant l’invitation.")
+            }
         }
     }
 
@@ -167,41 +173,46 @@ struct GererBibliothequeView: View {
             Toggle("L’IA peut lire cette bibliothèque", isOn: Binding(get: { ia }, set: { v in
                 if v { geste(.ia) { await g.poserIA(true) } } else { confirmerIA = true }
             }))
-            retour(.ia)
-        } header: { Text("IA") } footer: {
-            // A1021 : la phrase décrit la position où l'interrupteur EST.
-            Text(ia ? "Allumé : ses éléments peuvent partir vers l’IA de chaque membre, selon ses propres réglages."
-                    : "Éteint : aucun élément de cette bibliothèque n’est envoyé à une IA, quel que soit le réglage de ses membres.")
+        } header: { TeteReglages("IA") } footer: {
+            VStack(alignment: .leading, spacing: 6) {
+                retour(.ia)
+                // A1021 : la phrase décrit la position où l'interrupteur EST.
+                NoteReglages(ia ? "Ses éléments peuvent partir vers l’IA de chaque membre, selon ses propres réglages."
+                             : "Aucun élément de cette bibliothèque n’est envoyé à une IA, quel que soit le réglage de ses membres.")
+            }
         }
     }
 
-    @ViewBuilder private var quitterSection: some View {
-        Section {
-            if estAdmin && g.membres != nil && g.seulMembre {
+    private var quitterSection: some View {
+        let seul = estAdmin && g.membres != nil && g.seulMembre
+        return Section {
+            GesteReglage(titre: "Quitter cette bibliothèque…", retire: true) { confirmerQuitter = true }.disabled(occupe || seul).opacity(seul ? 0.45 : 1)
+        } footer: {
+            VStack(alignment: .leading, spacing: 6) {
+                retour(.quitter)
                 // A718 : le seul membre ne quitte pas — la bibliothèque resterait sans personne.
-                Text("Vous êtes le seul membre de cette bibliothèque : la quitter la laisserait sans personne. Supprimez-la plutôt (ci-dessous), ou invitez d’abord quelqu’un.")
-                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-            } else {
-                Button("Quitter cette bibliothèque…", role: .destructive) { confirmerQuitter = true }.disabled(occupe)
+                if seul { NoteReglages("Vous en êtes le seul membre : invitez d’abord quelqu’un, ou supprimez-la.") }
             }
-            retour(.quitter)
         }
     }
 
     private var zoneSensible: some View {
-        let nA = bibliotheque.aides.filter { $0.commun.bibliotheque == g.id }.count
-        let nP = bibliotheque.protocoles.filter { $0.commun.bibliotheque == g.id }.count
-        return Section {
-            Button("Supprimer la bibliothèque…", role: .destructive) { confirmerSuppr = true }.disabled(occupe)
-            retour(.suppr)
-        } header: { Text("Zone sensible") } footer: {
-            Text(((nA + nP) > 0 ? "Supprime \(nA) aide\(nA > 1 ? "s" : "") et \(nP) protocole\(nP > 1 ? "s" : "") pour tous les membres. " : "")
-                 + "Action irréversible — confirmation demandée.")
+        Section {
+            GesteReglage(titre: "Supprimer la bibliothèque…", retire: true) { confirmerSuppr = true }.disabled(occupe)
+        } footer: {
+            VStack(alignment: .leading, spacing: 6) {
+                retour(.suppr)
+                NoteReglages(((nA + nP) > 0 ? "Supprime \(nA) aide\(nA > 1 ? "s" : "") et \(nP) protocole\(nP > 1 ? "s" : ""), pour tous les membres. " : "")
+                             + "C’est définitif, sans corbeille.")
+            }
         }
     }
 
     @ViewBuilder private func retour(_ ou: Ou) -> some View {
-        if msgOu == ou, let msg { Text(msg).foregroundStyle(msgRefus ? Color.Contrat.crit : Color.Contrat.ok) }
+        if msgOu == ou, let msg {
+            Text(msg).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(msgRefus ? Color.Contrat.warn : Color.Contrat.ok).textCase(nil)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     // MARK: Gestes

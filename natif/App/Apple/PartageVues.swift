@@ -108,7 +108,8 @@ struct EtatPartage: View {
     }
 }
 
-/// « Partager cette session » : le code à dicter, ceux qui suivent, « Inviter quelqu'un d'autre », « Arrêter le partage ».
+/// « Partager la session » (A2050) : ce que voit l'autre, « Partager » ; une fois ouvert, l'état du lien, le code à viser
+/// ou à dicter, qui est avec vous, puis « Arrêter ». La bande des temps reste au pied (A2038).
 struct PartageFeuille: View {
     @Environment(PartageApp.self) private var partage
     @Environment(Compte.self) private var compte
@@ -119,135 +120,141 @@ struct PartageFeuille: View {
     @State private var erreur: String?
     @State private var conduisent = false
     @State private var confirmerFin = false
+    @State private var aCouper: Relais.Participant?
 
     private var ici: Bool { partage.relais.mode == .hote && partage.relais.aideId == aide.id }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Group {
-                Section { Text(aide.titre).font(.ui(Mesure.tItem, .bold)) }
+            List {
                 if !compte.connecte {
                     Section {
-                        Text("Le partage passe par le serveur de votre compte. Connectez-vous dans Moi › Compte, puis revenez ici.")
+                        Text("Le partage passe par le serveur de votre compte. Connectez-vous dans Moi, puis revenez ici : votre session continue pendant ce temps.")
+                            .foregroundStyle(Color.Contrat.ink)
                     }
+                    .rangeePWA()
                 } else if partage.relais.mode != .off && !ici {
-                    Section { Text("Un autre partage est déjà ouvert sur cet appareil. Arrêtez-le d’abord.") }
-                } else if !ici {
-                    Section {
-                        Toggle("Les invités peuvent tout faire", isOn: $conduisent)
-                    } footer: {
-                        Text(conduisent ? "Ils pourront aussi décocher, remettre un minuteur à zéro et terminer."
-                             : "Ils cochent, constatent, notent l’heure et comptent ; défaire et terminer restent à vous.")
-                    }
-                    Section {
-                        Button(enCours ? "Préparation…" : "Partager", systemImage: "person.2.wave.2") { Task { await ouvrir() } }
-                            .disabled(enCours)
-                    } footer: {
-                        Text("Aucun texte libre n’est transmis : les repères voyagent comme des références, jamais comme des mots.")
-                    }
-                } else {
-                    sectionCode
-                    sectionParticipants
-                    Section {
-                        Button("Arrêter le partage…", systemImage: "stop.circle", role: .destructive) { confirmerFin = true }
-                    }
-                }
-                if let erreur { Section { Text("△ \(erreur)").foregroundStyle(Color.Contrat.warn) } }
+                    Section { Text("Un autre partage est déjà ouvert sur cet appareil. Arrêtez-le d’abord.").foregroundStyle(Color.Contrat.ink) }.rangeePWA()
+                } else if ici { ouvert } else { ferme }
+                if let erreur { Section { Text("△ \(erreur)").font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.warn) }.rangeePWA() }
             }
-                .rangeePWA()
-            }
-            .listePWA()
-            .navigationTitle("Partager cette session")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
+            .pageDeReglages("Partager la session")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
             .alert("Arrêter le partage pour tous ?", isPresented: $confirmerFin) {
                 Button("Arrêter le partage", role: .destructive) { Task { await partage.relais.terminer(); fermer() } }
                 Button("Annuler", role: .cancel) {}
             } message: { Text("Votre session continue sur cet appareil ; ceux qui la suivaient ne la voient plus.") }
+            .alert("Couper l’accès de « \(aCouper?.libelle ?? "") » ?", isPresented: Binding(get: { aCouper != nil }, set: { if !$0 { aCouper = nil } }), presenting: aCouper) { p in
+                Button("Couper", role: .destructive) { Task { await partage.relais.retirer(p.id) } }
+                Button("Annuler", role: .cancel) {}
+            } message: { _ in Text("Cette personne ne suit plus la session. Ce qu’elle a déjà relevé reste dans votre journal.") }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { BandeTemps(aide: aide, session: session) }
     }
 
-    @ViewBuilder private var sectionCode: some View {
-        let r = partage.relais
+    @ViewBuilder private var ferme: some View {
         Section {
-            if let code = r.code {
-                VStack(spacing: 6) {
+            Button { Task { await ouvrir() } } label: {
+                Label(enCours ? "Préparation…" : "Partager", systemImage: "person.2.wave.2").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.pwaPlein).disabled(enCours)
+        } header: {
+            Text("Un autre appareil suit la session et peut cocher avec vous. Seules les étapes et les heures passent, jamais un texte libre.")
+                .font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.ink2).textCase(nil)
+                .fixedSize(horizontal: false, vertical: true).padding(.bottom, 10)
+        }
+        .rangeeNue()
+        Section {
+            Toggle("Les invités peuvent tout faire", isOn: $conduisent)
+        } footer: {
+            NoteReglages(conduisent ? "Ils pourront aussi décocher, remettre un minuteur à zéro et terminer."
+                         : "Ils cochent, constatent, notent l’heure et comptent ; défaire et terminer restent à vous.")
+        }
+        .rangeePWA()
+    }
+
+    @ViewBuilder private var ouvert: some View {
+        let r = partage.relais, ps = r.participants.filter { !$0.hote }, la = ps.filter { !$0.retire && !$0.detache }
+        Section {
+            TimelineView(.periodic(from: .now, by: 2)) { _ in
+                let ko = r.perime || r.statut != "active"
+                HStack(spacing: 14) {
+                    Image(systemName: ko ? "wifi.exclamationmark" : "dot.radiowaves.left.and.right")
+                        .font(.system(size: 20, weight: .semibold)).foregroundStyle(ko ? Color.Contrat.warn : Color.Contrat.ok).frame(width: 28).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(r.statut != "active" ? "Partage terminé" : r.perime ? "Connexion perdue" : "Partagée, en ligne").font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                        Text(ko ? "Votre session continue seule. Rien n’est perdu ici." : "Si le réseau coupe, votre session continue seule.")
+                            .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 4).accessibilityElement(children: .combine)
+            }
+        }
+        .rangeePWA()
+        if let code = r.code { Section { porte(code, r) }.rangeePWA() }
+        Section {
+            if la.isEmpty && r.codePrisPar == nil { RangeeReglage(titre: "Personne pour l’instant") }
+            ForEach(ps) { participant($0) }
+        } header: { TeteReglages("Avec vous", la.isEmpty ? nil : la.count) } footer: {
+            if la.contains(where: { $0.role != "lead" }) { NoteReglages("Toucher une personne pour lui donner la main ou couper son accès. La main change quand elle accepte.") }
+        }
+        .rangeePWA()
+        Section {
+            if r.code == nil { GesteReglage(titre: "Inviter quelqu’un d’autre", icone: "person.badge.plus") { Task { await admettre() } } }
+            GesteReglage(titre: "Arrêter le partage…", icone: "stop.circle", retire: true) { confirmerFin = true }
+        }
+        .rangeePWA()
+    }
+
+    /// Le code : à viser d'abord, à dicter sinon. Il se périme et ne sert qu'à une personne ; périmé, il s'efface devant
+    /// le geste qui en donne un autre.
+    private func porte(_ code: String, _ r: Relais) -> some View {
+        TimelineView(.periodic(from: .now, by: 1)) { t in
+            let reste = Int(ceil((r.codeJusqua - t.date.timeIntervalSince1970 * 1000) / 1000))
+            VStack(spacing: 12) {
+                if reste > 0 {
+                    QRPartage(code: code)
                     Text(Partage.codeAffiche(code))
-                        .font(.mono(40, .semibold, relativeTo: .largeTitle))
-                        .tracking(2).foregroundStyle(Color.Contrat.ink)
-                        .textSelection(.enabled)
+                        .font(.mono(34, .semibold, relativeTo: .largeTitle)).tracking(2).foregroundStyle(Color.Contrat.ink)
+                        .lineLimit(1).minimumScaleFactor(0.6).textSelection(.enabled)
                         .accessibilityLabel("Code : " + code.map(String.init).joined(separator: " "))
-                    TimelineView(.periodic(from: .now, by: 1)) { t in
-                        let reste = Int(ceil((r.codeJusqua - t.date.timeIntervalSince1970 * 1000) / 1000))
-                        Text(reste > 0 ? "encore \(reste) s\u{00A0}· un code ne sert qu’à une personne"
-                             : "code expiré — « Inviter quelqu’un d’autre » en donne un nouveau")
-                            .font(.ui(Mesure.tMeta, .semibold))
-                            .foregroundStyle(reste > 0 && reste <= 30 ? Color.Contrat.warn : Color.Contrat.ink2)
-                    }
+                    Text("À viser avec l’autre appareil, ou à saisir dans Moi, « Rejoindre une session ». Il ne sert qu’à une personne, encore \(reste)\u{00A0}s.")
+                        .font(.ui(Mesure.tBody, reste <= 30 ? .semibold : .regular))
+                        .foregroundStyle(reste <= 30 ? Color.Contrat.warn : Color.Contrat.ink2).multilineTextAlignment(.center).monospacedDigit()
+                    ShareLink(item: Partage.codeAffiche(code)) { Label("Envoyer le code…", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }
+                        .buttonStyle(.pwaContour).controlSize(.small)
+                } else {
+                    Text("Ce code a expiré.").font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                    Button("Donner un nouveau code") { Task { await admettre() } }.buttonStyle(.pwaTrait).controlSize(.small)
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                if let qr = Self.qr(code) {
-                    Image(decorative: qr, scale: 1).interpolation(.none).resizable().scaledToFit()
-                        .frame(maxWidth: 220).frame(maxWidth: .infinity)
-                        .accessibilityLabel("Code de session à scanner")
-                }
-                ShareLink(item: Partage.codeAffiche(code)) { Label("Envoyer le code…", systemImage: "square.and.arrow.up") }
-            } else {
-                Text(r.codePrisPar.map { "\($0) a rejoint — un code ne sert qu’une fois." } ?? "La porte est fermée.")
-                Button("Inviter quelqu’un d’autre", systemImage: "person.badge.plus") { Task { await admettre() } }
             }
-        } header: { Text("Faites saisir ce code") } footer: {
-            Text("Sur l’autre appareil : Moi › Rejoindre une session. Ce qu’il coche et note entre dans votre journal.")
+            .frame(maxWidth: .infinity).padding(.vertical, 10)
         }
     }
 
-    @ViewBuilder private var sectionParticipants: some View {
-        let ps = partage.relais.participants.filter { !$0.hote }
-        Section("Participants\u{00A0}· \(ps.filter { !$0.retire && !$0.detache }.count)") {
-            if ps.isEmpty { Text("Personne pour l’instant.").foregroundStyle(Color.Contrat.ink2) }
-            ForEach(ps) { p in
-                // U22 : « Donner la main » et « Couper » visibles sous le nom, comme la PWA — un balayage complet
-                // coupait l'accès sans qu'on le sache possible, ni qu'on le veuille, en soin.
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text(p.libelle)
-                        Spacer()
-                        Text(p.retire ? "retiré" : p.detache ? "parti" : p.role == "lead" ? "conduit"
-                             : partage.relais.mainProposeeA == p.id ? "main proposée" : "suit la session")
-                            .foregroundStyle(Color.Contrat.ink2)
-                    }
-                    if !p.retire && !p.detache {
-                        HStack(spacing: 8) {
-                            // Proposer, jamais décider : le rôle change quand l'autre a pris la main (trois temps).
-                            if p.role != "lead" && partage.relais.mainProposeeA != p.id {
-                                Button("Donner la main") { partage.relais.proposerMain(p.id) }
-                                    .buttonStyle(.pwaContour).controlSize(.small)
-                            }
-                            Button("Couper") { Task { await partage.relais.retirer(p.id) } }
-                                .buttonStyle(.pwaContour).controlSize(.small).tint(Color.Contrat.crit)
-                        }
-                    }
+    /// Toute la rangée ouvre ses gestes, écrits en mots ; « Couper » demande avant (U22 : jamais par un balayage).
+    @ViewBuilder private func participant(_ p: Relais.Participant) -> some View {
+        let parti = p.retire || p.detache
+        let etat = p.retire ? "Accès retiré" : p.detache ? "Parti" : p.role == "lead" ? "Conduit la session"
+            : partage.relais.mainProposeeA == p.id ? "La main lui est proposée" : "Suit la session, peut cocher"
+        let corps = RangeeReglage(titre: p.libelle, icone: parti ? "person.slash" : "person", sous: etat)
+        if parti { corps.opacity(0.6) } else {
+            Menu {
+                // Proposer, jamais décider : le rôle change quand l'autre a pris la main (trois temps).
+                if p.role != "lead" && partage.relais.mainProposeeA != p.id {
+                    Button("Donner la main", systemImage: "hand.raised") { partage.relais.proposerMain(p.id) }
                 }
+                Button("Couper", systemImage: "xmark", role: .destructive) { aCouper = p }
+            } label: {
+                HStack(spacing: 8) {
+                    corps
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.Contrat.rowChevC).accessibilityHidden(true)
+                }
+                .contentShape(.rect)
             }
-            if ps.contains(where: { !$0.retire && !$0.detache }) {
-                Text("« Donner la main » propose de conduire la session ; elle change de main quand la personne accepte. « Couper » retire son accès.")
-                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-            }
+            .buttonStyle(.plain)
         }
-    }
-
-    /// Le QR du code seul (comme la PWA quand elle n'a pas d'adresse partageable) : l'app ne connaît pas l'adresse de
-    /// la PWA de l'installation, elle n'en invente pas une.
-    static func qr(_ code: String) -> CGImage? {
-        let f = CIFilter.qrCodeGenerator()
-        f.message = Data(Partage.codeNorme(code).utf8)
-        f.correctionLevel = "M"
-        guard let img = f.outputImage?.transformed(by: CGAffineTransform(scaleX: 8, y: 8)) else { return nil }
-        return CIContext().createCGImage(img, from: img.extent)
     }
 
     private func ouvrir() async {
@@ -265,6 +272,31 @@ struct PartageFeuille: View {
     }
 }
 
+/// Le QR du code seul (comme la PWA quand elle n'a pas d'adresse partageable) : l'app ne connaît pas l'adresse de la PWA
+/// de l'installation, elle n'en invente pas une. Fait une fois par code, toujours noir sur blanc : un viseur le lit de nuit.
+private struct QRPartage: View {
+    let code: String
+    @State private var image: CGImage?
+
+    var body: some View {
+        Group {
+            if let image { Image(decorative: image, scale: 1).interpolation(.none).resizable().scaledToFit() } else { Color.white }
+        }
+        .frame(width: 200, height: 200).padding(12)
+        .background(.white, in: .rect(cornerRadius: 18))
+        .accessibilityElement().accessibilityAddTraits(.isImage).accessibilityLabel("Code de session à scanner")
+        .task(id: code) { image = Self.qr(code) }
+    }
+
+    private static func qr(_ code: String) -> CGImage? {
+        let f = CIFilter.qrCodeGenerator()
+        f.message = Data(Partage.codeNorme(code).utf8)
+        f.correctionLevel = "M"
+        guard let img = f.outputImage?.transformed(by: CGAffineTransform(scaleX: 8, y: 8)) else { return nil }
+        return CIContext().createCGImage(img, from: img.extent)
+    }
+}
+
 /// « Rejoindre une session » : le code dicté, le rôle (neuf intitulés, jamais un champ : règle 15), ce qui est
 /// enregistré et par qui — dit AVANT de rejoindre, comme l'écran d'entrée de la PWA.
 struct RejoindreFeuille: View {
@@ -279,35 +311,40 @@ struct RejoindreFeuille: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Group {
+            List {
                 Section {
-                    Text("Vous allez suivre **en direct** la session ouverte par le soignant qui vous a montré ce code. **Rien n’est gardé sur cet appareil**, et l’accès s’arrête avec la session.")
-                }
-                Section("Code affiché sur son écran") {
-                    TextField("XXXX-XXXX", text: $code)
-                        .font(.mono(22, .semibold, relativeTo: .title2))
-                        .autocorrectionDisabled()
-                        #if os(iOS)
-                        .textInputAutocapitalization(.characters)
-                        #endif
-                        .onSubmit { Task { await go() } }
-                        // Un lien d'invitation collé (`…#j=XXXX-XXXX`) : son code seul (`shareCodeFromHash`).
-                        .onChange(of: code) { _, v in if let c = Partage.codeDuLien(v), c != v { code = c } }
+                        TextField("Code affiché sur son écran", text: $code, prompt: Text("XXXX-XXXX"))
+                            .font(.mono(24, .semibold, relativeTo: .title2))
+                            .autocorrectionDisabled().submitLabel(.join)
+                            #if os(iOS)
+                            .textInputAutocapitalization(.characters)
+                            #endif
+                            .onSubmit { Task { await go() } }
+                            // Un lien d'invitation collé (`…#j=XXXX-XXXX`) : son code seul (`shareCodeFromHash`).
+                            .onChange(of: code) { _, v in if let c = Partage.codeDuLien(v), c != v { code = c } }
+                            .frame(minHeight: 44)
                     #if os(iOS)
                     if LecteurQR.disponible {
-                        Button("Lire le QR de son écran", systemImage: "qrcode.viewfinder") { lireQR = true }
+                        GesteReglage(titre: "Lire le QR de son écran", icone: "qrcode.viewfinder") { lireQR = true }
                     }
                     #endif
-                }
-                Section("Votre rôle, tel qu’il apparaîtra à l’équipe") {
-                    Picker("Rôle", selection: $role) { ForEach(Relais.roles, id: \.self) { Text($0) } }
-                }
-                if let e = partage.erreur { Section { Text("△ \(e)").foregroundStyle(Color.Contrat.warn) } }
+                } header: { TeteReglages("Code affiché sur son écran") }
+                .rangeePWA()
                 Section {
-                    Button(enCours ? "Connexion…" : "Rejoindre la session", systemImage: "person.2") { Task { await go() } }
-                        .disabled(enCours || !Partage.codeValide(code))
+                    Picker("Votre rôle", selection: $role) { ForEach(Relais.roles, id: \.self) { Text($0) } }
+                } footer: { NoteReglages("C’est ainsi que l’équipe vous verra.") }
+                .rangeePWA()
+                if let e = partage.erreur { Section { Text("△ \(e)").font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.warn) }.rangeePWA() }
+                Section {
+                    Button { Task { await go() } } label: {
+                        Label(enCours ? "Connexion…" : "Rejoindre la session", systemImage: "person.2").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.pwaPlein).disabled(enCours || !Partage.codeValide(code))
+                } footer: {
+                    NoteReglages(Text("Vous suivrez **en direct** la session de la personne qui vous a montré ce code. **Rien n’est gardé sur cet appareil**, et l’accès s’arrête avec la session."))
+                        .padding(.top, 6)
                 }
+                .rangeeNue()
                 Section {
                     DisclosureGroup("Ce qui est enregistré, et par qui") {
                         Text("**Qui est responsable.** La session appartient au soignant qui vous a montré le code — lui, ou son établissement. C’est à lui que s’adressent vos questions et vos droits.")
@@ -316,16 +353,11 @@ struct RejoindreFeuille: View {
                         Text("**Qui d’autre le voit.** Les autres participants voient votre rôle et vos actions — c’est le but : savoir qui a fait quoi.")
                         Text("**Vous pouvez partir à tout moment** (et l’hôte peut vous retirer l’accès). Ce que vous avez déjà relevé reste dans son compte rendu.")
                     }
-                    .font(.ui(Mesure.tBody, .medium))
                 }
-            }
                 .rangeePWA()
             }
-            .listePWA()
-            .navigationTitle("Rejoindre une session")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
+            .pageDeReglages("Rejoindre une session")
+            .scrollDismissesKeyboard(.interactively)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Annuler") { fermer() } } }
             .onAppear { partage.erreur = nil; if !Relais.roles.contains(role) { role = "Renfort" } }
             #if os(iOS)
