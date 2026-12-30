@@ -3,64 +3,143 @@ import AidesBibliotheque
 import AidesModele
 import AidesMoteur
 
-/// Ce qui suit la carte du bloc en mode crise (`.conf-block.fold-card` de la PWA), replié d'office pour ne pas pousser
-/// le bloc : « Ne pas oublier », chaque revue « à tout moment » (4H/4T…) avec son compte, puis « À vérifier ·
-/// diagnostics · repères », et le contexte local, à plat. Rien ne s'ouvre seul (règle 11).
+/// Ce qui suit le bloc : « Ne pas oublier », chaque revue « à tout moment » avec son compte (absente quand le bloc porte déjà
+/// l'étape qui l'ouvre), puis « À vérifier », diagnostics, repères et références, et le contexte local. Des rangées qui
+/// ouvrent une feuille : le bloc ne bouge pas. Rien ne s'ouvre seul (règle 11).
 struct SousBloc: View {
-    @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
     let session: Session
+    @State private var ouverte: Feuille?
+
+    enum Feuille: Identifiable, Hashable {
+        case memoire, revue(String), liste(Role), references, local
+        var id: Self { self }
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            let memoire = aide.items.filter(\.memoire)
-            if !memoire.isEmpty {
-                CarteSection(titre: "Ne pas oublier", symbole: "exclamationmark", teinte: Color.Contrat.crit, fond: Color.Contrat.critSoft,
-                             compte: "\(memoire.count)") { Lignes(items: memoire) }
-            }
-            ForEach(Session.revues(aide)) { rv in
-                let e = session.etatRevue(rv.id, aide: aide)
-                CarteSection(titre: rv.titre.isEmpty ? "Revue" : rv.titre, symbole: "number",
-                             compte: "\(e.cochees)/\(e.total)") {
-                    RevueContenu(aide: aide, session: session, revue: rv)
-                }
-            }
-            // La PWA (A354) range « Références » dans la même carte : images, sources (les documents et « Voir aussi »
-            // viendront avec les protocoles et la visionneuse PDF).
-            let sources = aide.commun.sources.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-            let nRefs = aide.commun.images.count + aide.commun.imagesEnAttente.count + sources.count
-            let parts: [(String, String, Role?)] = [("À vérifier", "À vérifier", .surveiller),
-                                                     ("diagnostics", "Diagnostics différentiels", .differentiel),
-                                                     ("repères", "Repères posologiques", .repere),
-                                                     ("références", "Références", nil)]
-            let compte: (Role?) -> Int = { r in r.map { aide.items(role: $0).count } ?? nRefs }
-            let presentes = parts.filter { compte($0.2) > 0 }
-            if !presentes.isEmpty {
-                let n = presentes.reduce(0) { $0 + compte($1.2) }
-                let titre = presentes.enumerated().map { k, p in k == 0 ? p.1.prefix(1).uppercased() + p.0.dropFirst() : p.0 }
-                CarteSection(titre: presentes.count == 1 ? presentes[0].1 : titre.joined(separator: "\u{00A0}· "),
-                             symbole: "triangle", compte: "\(n)") {
-                    VStack(alignment: .leading, spacing: 4) {
-                        ForEach(presentes, id: \.1) { p in
-                            if presentes.count > 1 {
-                                Text(p.1).font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink2).padding(.top, 8)
-                            }
-                            if let r = p.2 { Lignes(items: aide.items(role: r)) } else { References(aide: aide, sources: sources) }
-                        }
+        let memoire = aide.items.filter(\.memoire)
+        let dansLeBloc = Set(session.blocCourant(aide).map { aide.items(du: $0).compactMap(\.revue) } ?? [])
+        let revues = Session.revues(aide).filter { !dansLeBloc.contains($0.id) }
+        VStack(spacing: 12) {
+            if !memoire.isEmpty || !revues.isEmpty {
+                carte {
+                    if !memoire.isEmpty { rangee("Ne pas oublier", "exclamationmark.circle", "\(memoire.count)", .memoire, teinte: Color.Contrat.crit) }
+                    ForEach(Array(revues.enumerated()), id: \.element.id) { k, rv in
+                        if k > 0 || !memoire.isEmpty { filet }
+                        let e = session.etatRevue(rv.id, aide: aide)
+                        rangee(rv.titre.isEmpty ? "Revue" : rv.titre, "list.bullet", "\(e.cochees)/\(e.total)", .revue(rv.id))
                     }
                 }
             }
-            if !aide.local.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Contexte local").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
-                        .padding(.horizontal, Mesure.cardPad)
-                    Text(aide.local).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(Mesure.cardPad)
-                        .carte()
+            let autres = autresListes
+            if !autres.isEmpty {
+                carte {
+                    ForEach(Array(autres.enumerated()), id: \.element.feuille) { k, l in
+                        if k > 0 { filet }
+                        rangee(l.titre, l.symbole, l.n > 0 ? "\(l.n)" : "", l.feuille)
+                    }
                 }
-                .padding(.top, 4)
             }
+        }
+        .sheet(item: $ouverte) { f in feuille(f) }
+    }
+
+    private struct Autre { let titre: String; let symbole: String; let n: Int; let feuille: Feuille }
+
+    private var sources: [String] { aide.commun.sources.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty } }
+
+    private var autresListes: [Autre] {
+        var l: [Autre] = []
+        func ajoute(_ t: String, _ s: String, _ r: Role) {
+            let n = aide.items(role: r).count
+            if n > 0 { l.append(Autre(titre: t, symbole: s, n: n, feuille: .liste(r))) }
+        }
+        ajoute("À vérifier", "checklist", .surveiller)
+        ajoute("Diagnostics différentiels", "arrow.triangle.branch", .differentiel)
+        ajoute("Repères posologiques", "syringe", .repere)
+        let refs = aide.commun.images.count + aide.commun.imagesEnAttente.count + sources.count
+        if refs > 0 { l.append(Autre(titre: "Références", symbole: "photo", n: refs, feuille: .references)) }
+        if !aide.local.isEmpty { l.append(Autre(titre: "Contexte local", symbole: "mappin", n: 0, feuille: .local)) }
+        return l
+    }
+
+    private func carte<C: View>(@ViewBuilder _ c: () -> C) -> some View {
+        VStack(spacing: 0) { c() }.carte()
+    }
+
+    private var filet: some View { Rectangle().fill(Color.Contrat.line).frame(height: 1).padding(.leading, 54) }
+
+    private func rangee(_ titre: String, _ symbole: String, _ compte: String, _ f: Feuille, teinte: Color = Color.Contrat.ink2) -> some View {
+        Button { ouverte = f } label: {
+            HStack(spacing: 12) {
+                Image(systemName: symbole).font(.system(size: 19, weight: .medium)).foregroundStyle(teinte).frame(width: 26)
+                    .accessibilityHidden(true)
+                Text(titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Text(compte).font(.ui(Mesure.tItem, .regular)).monospacedDigit().foregroundStyle(Color.Contrat.ink2)
+                Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.Contrat.ink3)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: Mesure.rowH)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.appui())
+    }
+
+    @ViewBuilder private func feuille(_ f: Feuille) -> some View {
+        switch f {
+        case .memoire:
+            FeuilleSession(titre: "Ne pas oublier", aideId: aide.id) { a, _ in cadre { Lignes(items: a.items.filter(\.memoire)) } }
+        case .revue(let id):
+            FeuilleSession(titre: aide.bloc(id)?.titre ?? "Revue", aideId: aide.id) { a, s in
+                if let b = a.bloc(id) { RevueContenu(aide: a, session: s, revue: b) }
+            }
+        case .liste(let r):
+            FeuilleSession(titre: autresListes.first { $0.feuille == f }?.titre ?? "", aideId: aide.id) { a, _ in cadre { Lignes(items: a.items(role: r)) } }
+        case .references:
+            FeuilleSession(titre: "Références", aideId: aide.id) { a, _ in cadre { References(aide: a, sources: sources) } }
+        case .local:
+            FeuilleSession(titre: "Contexte local", aideId: aide.id) { a, _ in
+                cadre { Text(a.local).font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.ink).clinique().padding(.vertical, 14) }
+            }
+        }
+    }
+
+    private func cadre<C: View>(@ViewBuilder _ c: () -> C) -> some View {
+        c().frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).carte()
+    }
+}
+
+/// UNE FEUILLE OUVERTE PENDANT LA SESSION : elle relit la session (une coche posée dedans se voit), et garde sous les yeux le
+/// temps qui mène et l'alarme, avec « Vu ».
+struct FeuilleSession<Contenu: View>: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(\.dismiss) private var fermer
+    let titre: String
+    let aideId: String
+    @ViewBuilder let contenu: (Aide, Session) -> Contenu
+
+    var body: some View {
+        if let aide = bibliotheque.aideEnSession(aideId), let s = bibliotheque.session(pour: aide) {
+            NavigationStack {
+                ScrollView { contenu(aide, s).padding(16) }
+                    .background(Color.Contrat.amb)
+                    .safeAreaInset(edge: .bottom, spacing: 0) { BandeTemps(aide: aide, session: s) }
+                    .navigationTitle(titre)
+                    #if os(iOS)
+                    .navigationBarTitleDisplayMode(.inline)
+                    #endif
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { fermer() } } }
+            }
+            #if os(iOS)
+            .presentationDetents([.medium, .large])
+            #else
+            .frame(minWidth: 480, minHeight: 480)
+            #endif
+        } else {
+            Color.clear.onAppear { fermer() }
         }
     }
 }
@@ -85,24 +164,25 @@ struct RevueContenu: View {
                         bibliotheque.modifier(aide) { $0.basculer(revue: revue.id, i, aide: aide, t: .now) }
                     } label: {
                         HStack(alignment: .top, spacing: 8) {
-                            CaseRonde(cochee: on, attente: false, taille: 22)
+                            CaseRonde(cochee: on, taille: 30)
                             VStack(alignment: .leading, spacing: 2) {
                                 if let mot = h.niveau.mot {
-                                    Text(mot).font(.ui(Mesure.tCap, .heavy))
+                                    Text((h.niveau == .critique ? "▲ " : "△ ") + mot).font(.ui(Mesure.tMeta, .semibold))
                                         .foregroundStyle(h.niveau == .critique ? Color.Contrat.crit : Color.Contrat.warn)
                                 }
-                                Text(Markdown.attribue(h.faire)).font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
+                                Text(Markdown.attribue(h.faire)).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
                                     .multilineTextAlignment(.leading).clinique()
-                                    .motsEntiers(h.faire, .ui(Mesure.tBody, .bold))
+                                    .motsEntiers(h.faire, .ui(Mesure.tItem, .semibold))
                                 if !h.attendu.isEmpty {
-                                    Text(Markdown.insecable(h.attendu)).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2).clinique()
+                                    Text(Markdown.insecable(h.attendu)).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                                        .multilineTextAlignment(.leading).clinique()
                                 }
                             }
                             Spacer(minLength: 0)
                         }
-                        .padding(10)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .background(on ? Color.Contrat.okSoft : Color.Contrat.amb2, in: .rect(cornerRadius: Mesure.r1))
+                        .padding(12)
+                        .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                        .background(on ? Color.Contrat.okSoft : Color.Contrat.work, in: .rect(cornerRadius: Mesure.r3))
                         .contentShape(.rect)
                     }
                     .buttonStyle(.appui())
@@ -110,12 +190,11 @@ struct RevueContenu: View {
                 }
             }
             if e.cochees > 0 {
-                Button("Nouvelle revue") {
-                    bibliotheque.modifier(aide) { $0.nouvelleRevue(revue.id, t: .now) }
+                Button { bibliotheque.modifier(aide) { $0.nouvelleRevue(revue.id, t: .now) } } label: {
+                    Text("Nouvelle revue").frame(maxWidth: .infinity)
                 }
-                .font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.act)
-                .frame(minHeight: 44)
-                .buttonStyle(.appui())
+                .buttonStyle(.pwaContour)
+                .padding(.top, 6)
             }
         }
         .padding(.vertical, 4)

@@ -14,9 +14,16 @@ struct ColonneParcours: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Parcours").font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
+                Text("Parcours").font(.ui(Mesure.tStep, .bold)).foregroundStyle(Color.Contrat.ink)
                 Spacer()
-                Text("\(aide.blocs.filter { Plan(aide).numero($0.id) != nil }.count)").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                // En session, les étapes faites sur celles du parcours ; avant, le nombre de blocs.
+                if let session {
+                    let e = session.etapesFaites(aide)
+                    Text("\(e.faites)/\(e.total)").font(.ui(Mesure.tBody, .semibold)).monospacedDigit().foregroundStyle(Color.Contrat.ink2)
+                        .accessibilityLabel("\(e.faites) étapes faites sur \(e.total)")
+                } else {
+                    Text("\(aide.blocs.filter { Plan(aide).numero($0.id) != nil }.count)").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                }
             }
             // La tête à la hauteur de celle de la Conduite (44 pt, 14 pt du haut) : les deux colonnes commencent à la même
             // ligne (essai iPad).
@@ -29,67 +36,47 @@ struct ColonneParcours: View {
             ListeAide(aide: aide, plan: Plan(aide), session: session, toucher: toucher, compacte: true)
         }
         .background(Color.Contrat.amb)
-        .overlay(alignment: .trailing) { Rectangle().fill(Color.Contrat.line).frame(width: 1) }
         // Une colonne étroite n'a pas la largeur du très grand texte (essai iPad : « RAC/S », « Reconna/issance ») :
         // on la borne comme la Conduite du téléphone. Le bloc du milieu, lui, suit la taille choisie.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 }
 
-/// La colonne de droite (`.rt-dock`, Conduite compacte, A1204) : le cycle, un geste par carte, le journal, les autres
-/// minuteurs, « ＋ Minuteur », « ＋ Compteur » et les jalons — la même Conduite que le plein écran du téléphone.
+/// La colonne de droite : la même Conduite que le panneau du téléphone, toujours dépliée — le cycle, un geste par carte, le
+/// journal, les minuteurs et les jalons.
 struct ColonneConduite: View {
     let aide: Aide
     let session: Session
-    /// « Plein écran » (A1204) : la seule porte des vues « Cartes · Frise » et de « Lecture seule » en trois colonnes,
-    /// où la capsule n'a plus de chevron.
+    /// La porte des vues « Cartes · Frise » et de « Lecture seule ».
     let pleinEcran: () -> Void
 
     var body: some View {
         TimelineView(.periodic(from: session.debut, by: 0.5)) { ctx in
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    // La tête de la colonne porte le métronome (A1221) et « Plein écran » (A1204).
                     HStack(spacing: 8) {
-                        Text("Conduite").font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)
+                        Text("Conduite").font(.ui(Mesure.tStep, .bold)).foregroundStyle(Color.Contrat.ink)
                         Spacer(minLength: 0)
-                        if let cy = Conduite.cycle(aide), let bpm = cy.metronome {
-                            BoutonMetronome(minuteur: cy.id, bpm: bpm, actif: session.minuteurs[cy.id]?.enMarche == true, compact: true)
-                        }
                         Button(action: pleinEcran) {
-                            // Le mot s'il tient, sinon l'icône seule (le nom reste pour VoiceOver).
-                            ViewThatFits(in: .horizontal) {
-                                Label("Plein écran", systemImage: "arrow.up.left.and.arrow.down.right")
-                                    .lineLimit(1).fixedSize().padding(.horizontal, 4)
-                                Label("Plein écran", systemImage: "arrow.up.left.and.arrow.down.right")
-                                    .labelStyle(.iconOnly).padding(.horizontal, 4)
-                            }
-                            .frame(minHeight: 44).contentShape(.rect)   // U41 : 44 pt en mode crise
+                            Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(Color.Contrat.ink).frame(width: 44, height: 44).contentShape(.rect)
                         }
-                        .buttonStyle(.pwaContour).controlSize(.small)
+                        .buttonStyle(.appui(0.96))
+                        .accessibilityLabel("Plein écran")
                     }
-                    .padding(.horizontal, 4)
-                    if let cy = Conduite.cycle(aide) {
-                        CarteCycle(aide: aide, session: session, minuteur: cy, maintenant: ctx.date)
-                    }
-                    // Un geste par ligne, pleine largeur (`.gst` de la colonne) : en grille, « CHOCS DÉLIVRÉS » se coupait.
-                    ForEach(aide.compteurs) { c in
-                        RangeeGeste(aide: aide, session: session, compteur: c, maintenant: ctx.date, enLigne: true)
-                    }
-                    JournalConduite(aide: aide, session: session, compact: true)
-                    ConduiteSuite(aide: aide, session: session)
+                    .padding(.leading, 4)
+                    CarteCycle(aide: aide, session: session, maintenant: ctx.date)
+                    ConduiteGestes(aide: aide, session: session, t: ctx.date)
                 }
                 .padding(14)
             }
         }
         .background(Color.Contrat.amb)
-        .overlay(alignment: .leading) { Rectangle().fill(Color.Contrat.line).frame(width: 1) }
-        // Une colonne étroite n'a pas la largeur du très grand texte (essai iPad : « RAC/S », « Reconna/issance ») :
-        // on la borne comme la Conduite du téléphone. Le bloc du milieu, lui, suit la taille choisie.
+        // Une colonne étroite n'a pas la largeur du très grand texte (essai iPad : « RAC/S ») : bornée comme la Conduite du
+        // téléphone. Le bloc du milieu, lui, suit la taille choisie.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 }
-
 
 /// La colonne de droite de l'entrée d'une aide en trois colonnes (PWA, `.sv-rail` avant la session) : « Prêts pour la
 /// session » — le chrono de session, qui part au démarrage, puis chaque minuteur, à lancer — et les repères posologiques.
@@ -122,7 +109,6 @@ struct ColonnePrets: View {
             .padding(14)
         }
         .background(Color.Contrat.amb)
-        .overlay(alignment: .leading) { Rectangle().fill(Color.Contrat.line).frame(width: 1) }
         // Une colonne étroite n'a pas la largeur du très grand texte (essai iPad : « RAC/S », « Reconna/issance ») :
         // on la borne comme la Conduite du téléphone. Le bloc du milieu, lui, suit la taille choisie.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)

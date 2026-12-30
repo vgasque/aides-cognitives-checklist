@@ -15,7 +15,7 @@ public struct Guide: Sendable, Hashable {
             switch self {
             case .demarrer: "Démarrer"
             case .cocher: "Cocher"
-            case .capsule: "Lire la capsule"
+            case .capsule: "Lire le panneau"
             case .decision: "Répondre"
             case .moment: "Une étape à son moment"
             case .revue: "Ouvrir la revue"
@@ -96,7 +96,7 @@ public struct Guide: Sendable, Hashable {
         case .cocher:
             return Consigne(titre: "Cochez une étape", texte: "Touchez la case quand le geste est fait : l’heure part au journal. Toucher de nouveau décoche.", geste: true)
         case .capsule:
-            return Consigne(titre: "Le chrono et les minuteurs", texte: "La capsule, en bas, montre le chrono, les minuteurs et les compteurs. Touchez une tuile pour lancer un minuteur, maintenez-la pour le réarmer.", geste: false)
+            return Consigne(titre: "Le chrono et les minuteurs", texte: "Le panneau du bas montre le temps qui mène et ce qui presse. Tirez-le vers le haut, ou touchez-le : c’est la Conduite, avec les gestes à compter et le journal.", geste: false)
         case .decision:
             if let s, let aide, let b = s.blocCourant(aide), b.nature == .decision {
                 let q = (b.question ?? "").isEmpty ? b.titre : b.question!
@@ -114,14 +114,14 @@ public struct Guide: Sendable, Hashable {
             return Consigne(titre: "Une revue, à tout moment", texte: "« \(t) » se relit pendant tout le bloc : elle ne retient pas « Continuer » et se coche d’elle-même quand tout est vu. Ouvrez-la et cochez une ligne.", geste: true)
         case .complication:
             if let s, s.dansUneComplication {
-                return Consigne(titre: "Vous êtes dans une complication", texte: "Ses étapes sont ici, et le bloc que vous quittez vous attend, coches gardées. « Reprendre », en haut, vous y ramène.", geste: true)
+                return Consigne(titre: "Vous êtes dans une complication", texte: "Ses étapes sont ici, et le bloc que vous quittez vous attend, coches gardées. La touche verte « Retour », en bas, vous y ramène.", geste: true)
             }
             let l = aide?.excursions ?? []
-            return Consigne(titre: "La situation change ?", texte: (l.count == 1 ? "« \(l[0].libelle) » s’ouvre" : "Les complications s’ouvrent") + " à tout moment par sa touche, sur le quai. Essayez.", geste: true)
+            return Consigne(titre: "La situation change ?", texte: (l.count == 1 ? "« \(l[0].libelle) » s’ouvre" : "Les complications s’ouvrent") + " à tout moment par sa touche, en bas à gauche. Essayez.", geste: true)
         case .horodater:
             return Consigne(titre: "Un geste imprévu ?", texte: "« Horodater » note l’heure tout de suite ; on le nomme ensuite. Essayez.", geste: true)
         case .terminer:
-            return Consigne(titre: "Terminer", texte: "« Fin » ouvre la fenêtre de fin. Essayez.", geste: true)
+            return Consigne(titre: "Terminer", texte: "« Terminer la session » est dans le menu ⋯, en haut. Essayez.", geste: true)
         }
     }
 }

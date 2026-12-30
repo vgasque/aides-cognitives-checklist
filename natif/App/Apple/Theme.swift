@@ -86,8 +86,8 @@ extension Font {
 extension View {
     /// Une CARTE : une matière pleine sans bord ni ombre, posée sur le fond gris. Un bord ne se dessine que s'il dit
     /// quelque chose (`bord:` — le geste attendu maintenant, l'alarme).
-    func carte(rayon: CGFloat = Mesure.cardR, bord: Color = .clear, epaisseur: CGFloat = 1) -> some View {
-        background(Color.Contrat.work, in: .rect(cornerRadius: rayon))
+    func carte(rayon: CGFloat = Mesure.cardR, fond: Color = Color.Contrat.work, bord: Color = .clear, epaisseur: CGFloat = 1) -> some View {
+        background(fond, in: .rect(cornerRadius: rayon))
             .overlay(RoundedRectangle(cornerRadius: rayon).strokeBorder(bord, lineWidth: epaisseur))
     }
     /// Une étiquette d'état : un mot en bas de casse sur sa teinte.
@@ -112,6 +112,8 @@ extension Color.Contrat {
 struct BoutonPWA: ButtonStyle {
     var plein: Bool
     var page = false
+    /// Un trait bleu, sans fond : noter un geste (il se touche souvent, sans être l'action de l'écran).
+    var trait = false
     @Environment(\.controlSize) private var taille
     @Environment(\.isEnabled) private var actif
 
@@ -119,10 +121,11 @@ struct BoutonPWA: ButtonStyle {
         let petit = page || taille == .small || taille == .mini
         configuration.label
             .font(.ui(petit ? Mesure.tBody : Mesure.tItem, .semibold))
-            .foregroundStyle(plein ? Color.Contrat.onPrimary : Color.Contrat.ink)
+            .foregroundStyle(plein ? Color.Contrat.onPrimary : trait ? Color.Contrat.act : Color.Contrat.ink)
             .padding(.horizontal, petit ? 16 : Mesure.btnPx)
             .frame(minHeight: petit ? Mesure.btnHS : Mesure.btnH)
-            .background(plein ? Color.Contrat.act : Color.Contrat.amb2, in: .capsule)
+            .background(plein ? Color.Contrat.act : trait ? Color.Contrat.work : Color.Contrat.amb2, in: .capsule)
+            .overlay { if trait { Capsule().strokeBorder(Color.Contrat.act, lineWidth: 1.5) } }
             .opacity(actif ? (configuration.isPressed ? 0.75 : 1) : 0.45)
             .contentShape(.capsule)
             .animation(Mouvement.court, value: configuration.isPressed)
@@ -178,6 +181,7 @@ extension ButtonStyle where Self == BoutonPWA {
     static var pwaPlein: BoutonPWA { BoutonPWA(plein: true) }
     static var pwaContour: BoutonPWA { BoutonPWA(plein: false) }
     /// Un bouton du haut de page (`.pg-btn`) : pilule blanche bordée, 40 pt, 15/600.
+    static var pwaTrait: BoutonPWA { BoutonPWA(plein: false, trait: true) }
     static var pwaPage: BoutonPWA { BoutonPWA(plein: false, page: true) }
 }
 

@@ -20,19 +20,13 @@ struct Apercu: Identifiable, Hashable {
     var id: String { "\(bloc)#\(index ?? -1)" }
 }
 
-/// « TOUT VOIR » : l'aide entière, avant la session comme pendant. En session, rien n'y coche ni ne change le
+/// LA VUE D'ENSEMBLE (« Tout voir » de la PWA) : l'aide entière, avant la session comme pendant. En session, rien n'y coche ni ne change le
 /// parcours ; toucher un bloc ouvre son aperçu. Écarter deux doigts sur la Liste revient au bloc (A1218).
 struct ToutVoirView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.dismiss) private var dismiss
     let aideId: String
-    /// Ouverte SUR PLACE dans la session (iPhone, iPad) : ce qui la referme, au lieu de `dismiss` (qui fermerait la session).
-    var fermeture: (() -> Void)? = nil
-    /// Le quai de la session, gardé sous « Tout voir » (A1208 : sa touche verte « Bloc n » ramène au bloc).
-    var quai: AnyView? = nil
-    /// Téléphone couché (A1135) : le quai en colonne à droite.
-    var quaiLateral = false
-    private func fermer() { if let fermeture { fermeture() } else { dismiss() } }
+    private func fermer() { dismiss() }
     @AppStorage("toutVoir.vue") private var vue: VueToutVoir = .liste
     @Environment(\.accessibilityReduceMotion) private var calme
     @State private var apercu: Apercu?
@@ -80,18 +74,16 @@ struct ToutVoirView: View {
                         .frame(maxWidth: 320)
                     }
                     ToolbarItem(placement: .cancellationAction) {
-                        if let s = session {
-                            Button(retour(s, aide, plan), systemImage: "arrow.uturn.backward") { fermer() }
-                        } else {
-                            Button("Fermer", systemImage: "xmark") { fermer() }
-                        }
+                        // Une croix, comme toute feuille ; ce qu'elle fait est dit à VoiceOver.
+                        Button(session.map { retour($0, aide, plan) } ?? "Fermer", systemImage: "xmark") { fermer() }
+                            .labelStyle(.iconOnly)
                     }
                 }
                 .sheet(item: $apercu) { a in
                     ApercuView(aideId: aideId, apercu: a, apresAller: { fermer() }, apresRetour: { fermer() })
                 }
-                .safeAreaInset(edge: .bottom, spacing: 0) { if let quai, !quaiLateral { quai } }
-                .safeAreaInset(edge: .trailing, spacing: 0) { if let quai, quaiLateral { quai } }
+                // Le temps qui mène et l'alarme restent sous les yeux, avec « Vu ».
+                .safeAreaInset(edge: .bottom, spacing: 0) { if let session { BandeTemps(aide: aide, session: session) } }
             }
         }
     }
@@ -470,8 +462,8 @@ struct DocumentAide: View {
     }
 
     private func suite(_ cible: String?) -> String {
-        guard let c = cible, let b = aide.bloc(c) else { return "■ fin" }
-        return "→ " + (plan.numero(c).map { "bloc \($0)\u{00A0}· " } ?? "") + b.titre
+        guard let c = cible, let b = aide.bloc(c) else { return "puis fin de l’algorithme" }
+        return "vers " + (plan.numero(c).map { "le bloc \($0)\u{00A0}: " } ?? "") + "« \(b.titre) »"
     }
 }
 
@@ -743,8 +735,8 @@ struct NoeudSchema: View {
 struct FilView: View {
     let fil: Fil
     let regarde: Apercu?
-    /// « 3/12 étapes » (`.ovp-n`), à droite du fil.
-    var compte: String = ""
+    /// « 5/16 » : les étapes faites sur celles du parcours, à droite du fil.
+    let compte: (faites: Int, total: Int)
     let apercu: (Apercu) -> Void
     let ici: () -> Void
     let reprendre: () -> Void
@@ -763,7 +755,7 @@ struct FilView: View {
                     HStack(spacing: 4) {
                         ForEach(Array(fil.unites.enumerated()), id: \.offset) { k, u in
                             if !estReprise(u) && !estChoixFixe(u) {
-                                if k > 0 { Rectangle().fill(Color.Contrat.lineStrong).frame(width: 8, height: 2) }
+                                if k > 0 { trait }
                                 if case .ici = u {
                                     unite(u).id(k)
                                         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("fil")).minX } action: { m.iciX = $0; siBesoin(defiler) }
@@ -802,7 +794,7 @@ struct FilView: View {
             // fondu, sans rien qui dise qu'elle existait (essai iPhone, debout et couché). Toujours entières, au bout.
             ForEach(Array(fil.unites.enumerated()).filter { estChoixFixe($0.element) }, id: \.offset) { _, u in
                 HStack(spacing: 4) {
-                    Rectangle().fill(Color.Contrat.lineStrong).frame(width: 6, height: 2)
+                    trait
                     unite(u)
                 }
                 .fixedSize()
@@ -810,18 +802,11 @@ struct FilView: View {
             ForEach(Array(fil.unites.enumerated()).filter { estReprise($0.element) }, id: \.offset) { _, u in
                 unite(u).fixedSize()
             }
-            if !compte.isEmpty {
-                Text(compte).font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+            if compte.total > 0 {
+                Text("\(compte.faites)/\(compte.total)").font(.ui(Mesure.tBody, .semibold)).monospacedDigit().foregroundStyle(Color.Contrat.ink2)
                     .lineLimit(1).fixedSize()
-                Rectangle().fill(Color.Contrat.line).frame(width: 1, height: 24)
+                    .accessibilityLabel("\(compte.faites) étapes faites sur \(compte.total)")
             }
-            Button(action: toutVoir) {
-                Image(systemName: "doc.text").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.Contrat.ink)
-                    .frame(width: 40, height: 40)
-                    .background(Color.Contrat.amb2, in: .rect(cornerRadius: Mesure.r2))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Tout voir")
         }
         .frame(minHeight: 44)
         .accessibilityElement(children: .contain)
@@ -851,6 +836,8 @@ struct FilView: View {
     private func estChoixFixe(_ u: Fil.Unite) -> Bool { if case .choix(let o) = u { return o.count >= 2 && o.count <= 3 } else { return false } }
 
 
+    private var trait: some View { Capsule().fill(Color.Contrat.lineStrong).frame(width: 8, height: 2).accessibilityHidden(true) }
+
     @ViewBuilder
     private func unite(_ u: Fil.Unite) -> some View {
         switch u {
@@ -862,21 +849,36 @@ struct FilView: View {
                 .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                 .accessibilityLabel("Boucle des blocs \(de.map(String.init) ?? "") à \(a.map(String.init) ?? ""), \(fois) fois")
         case .points(let n, _):
-            HStack(spacing: 2) {
-                Text(String(repeating: "•", count: min(n, 3)))
-                if n > 3 { Text("\(n)").font(.ui(Mesure.tCap, .bold, relativeTo: .caption2)) }
+            // « 4 ✓ » : les passages anciens, repliés ; la vue d'ensemble les montre.
+            Button(action: toutVoir) {
+                HStack(spacing: 2) {
+                    Text("\(n)").font(.ui(Mesure.tBody, .semibold)).monospacedDigit()
+                    Image(systemName: "checkmark").font(.system(size: 11, weight: .bold))
+                }
+                .foregroundStyle(Color.Contrat.ok)
+                .padding(.horizontal, 8).frame(height: 32)
+                .background(Color.Contrat.okSoft, in: .rect(cornerRadius: 11))
+                .frame(minHeight: 44).contentShape(.rect)
             }
-            .foregroundStyle(Color.Contrat.ink2)
-            .accessibilityLabel("Historique : \(n) bloc\(n > 1 ? "s" : "") fait\(n > 1 ? "s" : "")")
+            .buttonStyle(.appui(0.9))
+            .accessibilityLabel("\(n) passage\(n > 1 ? "s" : "") fait\(n > 1 ? "s" : ""), voir la vue d’ensemble")
         case .ici(let p, let rang, let total):
             pastille(p, etat: .ici, badge: total > 1 ? "×\(rang)" : nil, action: ici)
                 .accessibilityLabel("Ici : \(nom(p))\(total > 1 ? ", passage \(rang) sur \(total)" : "") — revenir à sa carte")
         case .reprise(_, let n):
+            // Le retour au bloc d'où l'on vient : une suite comme une autre, en pointillé ; la touche verte du panneau fait pareil.
             Button(action: reprendre) {
-                Label("Reprendre\(n.map { " \($0)" } ?? "")", systemImage: "arrow.uturn.backward").font(.ui(Mesure.tMeta, .bold, relativeTo: .caption))
+                HStack(spacing: 2) {
+                    Image(systemName: "arrow.uturn.backward").font(.system(size: 13, weight: .semibold))
+                    if let n { Text("\(n)").font(.ui(Mesure.tItem, .semibold)).monospacedDigit() }
+                }
+                .foregroundStyle(Color.Contrat.ok)
+                .padding(.horizontal, 8).frame(minWidth: 32).frame(height: 32)
+                .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(Color.Contrat.ok, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
+                .frame(minHeight: 44).contentShape(.rect)
             }
-            .buttonStyle(.pwaPlein)
-            .controlSize(.small)
+            .buttonStyle(.appui(0.9))
+            .accessibilityLabel("Reprendre\(n.map { " au bloc \($0)" } ?? "")")
         case .suite(let p):
             pastille(p, etat: .suite, badge: nil) { apercu(Apercu(bloc: p.bloc, index: nil)) }
                 .accessibilityLabel("Suite : \(nom(p))\(p.deja ? ", déjà parcouru" : "") — voir l’aperçu")
@@ -899,57 +901,50 @@ struct FilView: View {
 
     private func nom(_ p: Fil.Pas) -> String { p.numero.map { "Bloc \($0)" } ?? "Complication" }
 
-    /// Une pastille du fil (`.fil-p`) : ICI pleine de bleu (32 pt, rayon 10), une suite en pointillé (36 pt), un bloc
-    /// fait en creux gris avec sa coche ; une décision est ronde, une complication porte l'éclair.
+    /// Une pastille du fil : ICI pleine (36 pt), un passage fait en creux avec sa coche, une suite en pointillé. Une décision a
+    /// deux coins ronds, une complication est ambre et porte l'éclair. 44 pt de haut au toucher.
     private func pastille(_ p: Fil.Pas, etat: Etat, badge: String?, serre: Bool = false, action: @escaping () -> Void) -> some View {
         let regardee = regarde?.bloc == p.bloc && regarde?.index == p.index
-        let rayon: CGFloat = p.decision ? Mesure.r1 : (etat == .ici ? Mesure.r2 : Mesure.r1)
+        let cote: CGFloat = etat == .ici ? 36 : 32
+        let forme = p.decision
+            ? UnevenRoundedRectangle(topLeadingRadius: 16, bottomLeadingRadius: 5, bottomTrailingRadius: 16, topTrailingRadius: 5)
+            : UnevenRoundedRectangle(topLeadingRadius: 11, bottomLeadingRadius: 11, bottomTrailingRadius: 11, topTrailingRadius: 11)
+        let pleine = p.complication ? Color.Contrat.warnLine : Color.Contrat.act
         return Button(action: action) {
             HStack(spacing: 2) {
-                if p.deja && etat == .suite { Image(systemName: "arrow.counterclockwise").font(.system(size: 9, weight: .bold)) }
-                if let n = p.numero { Text("\(n)").font(.ui(Mesure.tItem, .bold)).monospacedDigit() }
-                // L'éclair au bord sombre (`boltEdge`) : le jaune plein disparaissait sur le fond sombre (contraste 1,2).
-                else { Image(systemName: "bolt.fill").font(.system(size: 13, weight: .bold)).foregroundStyle(etat == .ici ? Color.Contrat.onPrimary : Color.Contrat.boltEdge) }
+                if p.deja && etat == .suite { Image(systemName: "arrow.counterclockwise").font(.system(size: 11, weight: .bold)) }
+                if let n = p.numero { Text("\(n)").font(.ui(Mesure.tItem, etat == .ici ? .bold : .semibold)).monospacedDigit() }
+                else { Image(systemName: "bolt.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(etat == .ici ? Color.Contrat.onPrimary : Color.Contrat.warn) }
             }
-            .foregroundStyle(etat == .ici ? Color.Contrat.onPrimary : (etat == .suite || etat == .aFaire ? Color.Contrat.ink2 : Color.Contrat.ink))
-            .frame(minWidth: etat == .ici ? 32 : (serre ? 30 : 36), minHeight: etat == .ici ? 32 : (serre ? 30 : 36))
-            .padding(.horizontal, serre ? 1 : 2)
+            .foregroundStyle(etat == .ici ? Color.Contrat.onPrimary : etat == .fait ? Color.Contrat.ink : Color.Contrat.ink2)
+            .padding(.horizontal, serre ? 2 : 6)
+            .frame(minWidth: cote, minHeight: cote)
             .background {
-                // Une décision est un LOSANGE de 26 pt (`.fil-p.dec`, P3-10), comme sur la Page et le Schéma.
-                if p.decision {
-                    let l = RoundedRectangle(cornerRadius: Mesure.r1 / 2)
-                    Group {
-                        switch etat {
-                        case .ici: l.fill(Color.Contrat.act)
-                        case .fait: l.fill(Color.Contrat.amb2)
-                        case .aFaire, .suite: l.strokeBorder(Color.Contrat.lineStrong, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
-                        }
-                    }
-                    .frame(width: 26, height: 26).rotationEffect(.degrees(45))
-                } else {
-                    let forme = RoundedRectangle(cornerRadius: rayon)
-                    switch etat {
-                    case .ici: forme.fill(Color.Contrat.act)
-                    case .fait: forme.fill(Color.Contrat.amb2)
-                    case .aFaire, .suite: forme.strokeBorder(Color.Contrat.lineStrong, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
-                    }
+                switch etat {
+                case .ici: forme.fill(pleine)
+                case .fait: forme.fill(Color.Contrat.work).overlay(forme.strokeBorder(Color.Contrat.lineStrong, lineWidth: 1))
+                case .aFaire, .suite: forme.strokeBorder(Color.Contrat.ctlLine, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                }
+            }
+            .overlay(alignment: .bottomTrailing) {
+                if etat == .fait {
+                    Image(systemName: "checkmark").font(.system(size: 8, weight: .heavy)).foregroundStyle(.white)
+                        .frame(width: 16, height: 16).background(Color.Contrat.ok, in: .circle)
+                        .overlay(Circle().strokeBorder(Color.Contrat.amb, lineWidth: 2))
+                        .offset(x: 5, y: 5)
                 }
             }
             .overlay(alignment: .topTrailing) {
-                if etat == .fait {
-                    Image(systemName: "checkmark.circle.fill").font(.system(size: 11))
-                        .foregroundStyle(Color.Contrat.onPrimary, Color.Contrat.ok).offset(x: 4, y: -4)
-                }
                 if let badge {
-                    Text(badge).font(.ui(11, .bold)).padding(.horizontal, 3)
+                    Text(badge).font(.ui(11, .semibold)).foregroundStyle(Color.Contrat.ink).padding(.horizontal, 3)
                         .background(Color.Contrat.work, in: .capsule).offset(x: 6, y: -6)
                 }
             }
-            .overlay { if regardee { RoundedRectangle(cornerRadius: rayon + 2).strokeBorder(Color.Contrat.act, lineWidth: 2).padding(-3) } }
+            .overlay { if regardee { RoundedRectangle(cornerRadius: 14).strokeBorder(Color.Contrat.act, lineWidth: 2).padding(-4) } }
             .frame(minHeight: 44)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.appui(0.9))
     }
 }
 
@@ -984,15 +979,15 @@ struct ApercuView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 8) {
-                        Text("APERÇU").font(.ui(Mesure.tMeta, .heavy, relativeTo: .caption)).padding(.horizontal, 7).padding(.vertical, 2)
-                            .background(Color.Contrat.ink2.opacity(0.15), in: .capsule)
-                        Text(pourquoi(s, aide, n)).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
+                        Text("Aperçu").etiquette(fond: Color.Contrat.amb2, encre: Color.Contrat.ink)
+                        Text(pourquoi(s, aide, n)).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
                     }
-                    Text(b.titre.isEmpty ? (b.nature == .decision ? "Décision" : "Étapes") : b.titre).font(.ui(Mesure.tStepL, .bold, relativeTo: .title2))
+                    Text(b.titre.isEmpty ? (b.nature == .decision ? "Décision" : "Étapes") : b.titre).font(.ui(Mesure.tStepL, .bold)).foregroundStyle(Color.Contrat.ink)
+                        .accessibilityAddTraits(.isHeader)
                     if b.nature == .decision { decision(b, aide, plan, s) } else { etapes(b, aide, s) }
                     VStack(spacing: 10) {
                         Button { fermer(); apresRetour() } label: {
-                            Label(retour(s, aide, plan), systemImage: "arrow.uturn.backward").frame(maxWidth: .infinity, minHeight: 44)
+                            Text(retour(s, aide, plan)).frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.pwaPlein)
                         if let s, s.passageCourant?.bloc != b.id, !s.chemin.contains(where: { $0.bloc == b.id }), b.nature != .revue {
@@ -1001,19 +996,22 @@ struct ApercuView: View {
                                 fermer()
                                 apresAller()
                             } label: {
-                                Text("Aller à ce bloc").frame(maxWidth: .infinity, minHeight: 44)
+                                Text("Aller à ce bloc").frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.pwaContour)
                         }
                     }
                     .padding(.top, 6)
-                    Text("Regarder ne coche rien et ne change pas le parcours.").font(.ui(Mesure.tMeta, .medium, relativeTo: .footnote)).foregroundStyle(Color.Contrat.ink2)
+                    Text("Regarder ne coche rien et ne change pas le parcours.").font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2)
+                        .frame(maxWidth: .infinity)
                 }
-                .padding()
-                .padding(.top, 8)
+                .padding(16)
+                .padding(.top, 4)
+                .frame(maxWidth: 760).frame(maxWidth: .infinity)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hContenu = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)
+            .background(Color.Contrat.amb)
             .presentationDetents(hContenu > 0 ? Set([PresentationDetent.height(max(220, hContenu)), .large]) : Set([PresentationDetent.medium, .large]))
         }
     }
@@ -1048,17 +1046,22 @@ struct ApercuView: View {
     private func decision(_ b: Bloc, _ aide: Aide, _ plan: Plan, _ s: Session?) -> some View {
         let pris = prise(b, s)
         return VStack(alignment: .leading, spacing: 8) {
-            if let q = b.question, !q.isEmpty { Text(Markdown.attribue(q)).font(.ui(Mesure.tItem, .bold, relativeTo: .headline)) }
-            ForEach(Array((b.options ?? []).enumerated()), id: \.offset) { i, o in
-                HStack(alignment: .firstTextBaseline) {
-                    if pris == i { Image(systemName: "checkmark").foregroundStyle(Color.Contrat.ok).accessibilityLabel("Réponse donnée") }
-                    Text(o.libelle.isEmpty ? "Option \(i + 1)" : o.libelle).fontWeight(pris == i ? .bold : .regular)
-                    Spacer()
-                    Text(cible(o.cible, aide, plan)).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
+            if let q = b.question, !q.isEmpty { Text(Markdown.attribue(q)).font(.ui(Mesure.tStep, .regular)).foregroundStyle(Color.Contrat.ink) }
+            VStack(spacing: 0) {
+                ForEach(Array((b.options ?? []).enumerated()), id: \.offset) { i, o in
+                    if i > 0 { Rectangle().fill(Color.Contrat.line).frame(height: 1).padding(.leading, 16) }
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        if pris == i { Image(systemName: "checkmark").foregroundStyle(Color.Contrat.ok).accessibilityLabel("Réponse donnée") }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(o.libelle.isEmpty ? "Option \(i + 1)" : o.libelle).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                            Text(cible(o.cible, aide, plan)).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 12)
                 }
-                .padding(10)
-                .background(Color.Contrat.amb, in: .rect(cornerRadius: 12))
             }
+            .carte()
         }
     }
 
@@ -1069,18 +1072,21 @@ struct ApercuView: View {
 
     private func etapes(_ b: Bloc, _ aide: Aide, _ s: Session?) -> some View {
         let p = apercu.index.flatMap { i in s.flatMap { $0.chemin.indices.contains(i) ? $0.chemin[i] : nil } }
-        return VStack(alignment: .leading, spacing: 8) {
-            ForEach(Array(aide.items(du: b).enumerated()), id: \.element.id) { i, it in
-                if it.revue == nil {
-                    let ok = p.map { s?.coches.contains(Session.cle($0, i)) ?? false } ?? false
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: ok ? "checkmark.circle.fill" : "circle").foregroundStyle(ok ? Color.Contrat.ok : Color.Contrat.ink2)
-                            .accessibilityLabel(ok ? "Cochée" : "")
-                        LigneItem(item: it)
-                    }
+        let l = Array(aide.items(du: b).enumerated()).filter { $0.element.revue == nil }
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(l, id: \.element.id) { i, it in
+                let ok = p.map { s?.coches.contains(Session.cle($0, i)) ?? false } ?? false
+                if it.id != l.first?.element.id { Rectangle().fill(Color.Contrat.line).frame(height: 1).padding(.leading, 48) }
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: ok ? "checkmark.circle.fill" : "circle").font(.system(size: 20)).foregroundStyle(ok ? Color.Contrat.ok : Color.Contrat.ink3)
+                        .accessibilityLabel(ok ? "Cochée" : "")
+                    LigneItem(item: it)
                 }
+                .padding(.horizontal, 16).padding(.vertical, 12)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .carte()
     }
 }
 
@@ -1097,25 +1103,24 @@ struct CarteGuide: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Label("Exercice guidé\u{00A0}· \(guide.rang)/\(guide.etapes.count)\u{00A0}· \(etape.nom)", systemImage: "graduationcap.fill")
-                    .font(.ui(Mesure.tMeta, .bold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                Text("Exercice guidé, \(guide.rang) sur \(guide.etapes.count)")
+                    .font(.ui(Mesure.tBody, .regular)).monospacedDigit().foregroundStyle(Color.Contrat.ink2)
                 Spacer()
                 Button(action: quitter) {
                     Image(systemName: "xmark").font(.system(size: 15, weight: .bold)).frame(width: 44, height: 44).contentShape(.rect)
                 }
                 .accessibilityLabel("Quitter le guide")
             }
-            Text(consigne.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline))
-            Text(consigne.texte).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline))
+            Text(consigne.titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+            Text(consigne.texte).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
-                if consigne.geste { Button("Passer", action: suivant).buttonStyle(.pwaContour) }
-                else { Button("Suivant", action: suivant).buttonStyle(.pwaPlein) }
+                if consigne.geste { Button("Passer", action: suivant).buttonStyle(.pwaContour).controlSize(.small) }
+                else { Button("Suivant", action: suivant).buttonStyle(.pwaPlein).controlSize(.small) }
             }
         }
-        .padding(14)
-        .background(Color.Contrat.primarySoft, in: .rect(cornerRadius: Mesure.r4))
-        .overlay(RoundedRectangle(cornerRadius: Mesure.r4).strokeBorder(Color.Contrat.act.opacity(0.35), lineWidth: 1))
+        .padding(.leading, 16).padding(.trailing, 8).padding(.bottom, 12).padding(.top, 2)
+        .carte(fond: Color.Contrat.primarySoft)
     }
 }
 
