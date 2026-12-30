@@ -261,6 +261,23 @@ struct EditeurAideTests {
         #expect(b.aides.count == n)
     }
 
+    /// « Ne pas garder les changements » (A2046) : une aide existante est rendue telle qu'à l'ouverture, une neuve part.
+    @Test func rendreLOrigine() {
+        let b = biblio(), a = b.aides[0]
+        let e = EditeurAide(a, bibliotheque: b)
+        #expect(!e.change)
+        e.modifier(nil) { $0.commun.titre = "Autre titre"; $0.ajouterBloc() }
+        #expect(e.change && b.aide(a.id)?.titre == "Autre titre")
+        e.rendreOrigine()
+        #expect(b.aide(a.id)?.titre == a.titre && b.aide(a.id)?.blocs == a.blocs)
+
+        let n = EditeurAide(Aide.vierge(), bibliotheque: b)
+        n.modifier(nil) { $0.commun.titre = "Neuve" }
+        #expect(b.aide(n.brouillon.id) != nil)
+        n.rendreOrigine()
+        #expect(b.aide(n.brouillon.id)?.commun.supprimeLe != nil)
+    }
+
     @Test func titrePuisEnregistreEtVersionGardeeUneFois() {
         let b = biblio()
         let a = b.aides[0]

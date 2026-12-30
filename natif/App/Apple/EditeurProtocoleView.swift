@@ -242,7 +242,12 @@ struct EditeurProtocoleView: View {
 
     @ToolbarContentBuilder private var outils: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button("Fermer", systemImage: "xmark") { seance.fermer(); if ed.change { quitter = true } else { ed.abandonner(); fermer() } }
+            Button("Fermer", systemImage: "xmark") {
+                seance.fermer()
+                if ed.change { quitter = true; return }
+                if !gardee { ed.abandonner() }   // un brouillon rouvert puis refermé reste gardé
+                fermer()
+            }
         }
         ToolbarItemGroup(placement: .primaryAction) {
             Button { seance.annuler() } label: { Image(systemName: "arrow.uturn.backward") }

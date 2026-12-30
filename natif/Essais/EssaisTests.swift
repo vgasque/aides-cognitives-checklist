@@ -54,7 +54,6 @@ final class EssaisTests: XCTestCase {
     func testLesRaccourcisNeFermentPasLEditeur() throws {
         try lancer()
         try creer("Aide cognitive")
-        try toucher("Parcours")
         try toucher("Prise en charge")
         try ecrire("Étape", "Raccourci tenu")
         app.typeKey("j", modifierFlags: .command)   // pas de chiffre : en AZERTY, ⌘2 partirait en ⌘⇧2
@@ -62,9 +61,8 @@ final class EssaisTests: XCTestCase {
         app.typeKey("n", modifierFlags: .command)
         Thread.sleep(forTimeInterval: 1)   // horloge : un témoin négatif, rien ne doit se passer
         try constater("l'éditeur est toujours là, l'étape aussi") { self.tousLesChamps().contains("Raccourci tenu") }
-        try retour(a: "Parcours")
-        try retour(a: "Nouvelle aide")
-        try toucher("Terminé", exact: true)
+        try retourSommaire()
+        try toucher("Fermer", exact: true)
         try toucher("Quitter sans la garder")
         try constater("l'éditeur se ferme") { !self.present("Minuteurs et compteurs") }
     }
@@ -1411,7 +1409,6 @@ final class EssaisTests: XCTestCase {
         try constater("l'éditeur s'ouvre et dit qu'il faut un titre") { self.present("donnez-lui un titre") }
         try ecrire("Nom de l’aide", nom)
         try constater("la frappe est enregistrée", delai: 10) { self.present("Enregistré sur cet appareil") }
-        try toucher("Parcours")
         try toucher("Prise en charge")
         try ecrire("Étape", "Appeler le renfort\nPoser une voie")
         try constater("Entrée ouvre l'étape suivante") {
@@ -1427,40 +1424,73 @@ final class EssaisTests: XCTestCase {
         try constater("l'effacement rend « Poser une voie »") { self.tousLesChamps().contains("Poser une voie") }
 
         // Le registre et la feuille de l'étape.
-        for (entreeRegistre, dit) in [("Critique —", "critique"), ("Vigilance —", "vigilance"), ("Ordinaire", "ordinaire")] {
-            try toucher("Registre :")
-            try entree(entreeRegistre)
-            try constater("le registre devient « \(dit) »") { self.present("Registre : " + dit) }
-        }
         try toucher("Réglages de l’étape", exact: true)
-        try basculer("×2 Double contrôle")
+        for registre in ["▲ critique", "△ une vigilance", "normale"] {
+            try toucher("Cette étape est")
+            try toucher(registre, pause: false)
+            try constater("la phrase dit « \(registre) »") { self.present("Cette étape est " + registre) }
+        }
+        try toucher("On la propose")
+        try toucher("un passage sur 2", pause: false)
+        try constater("la phrase dit le rythme") { self.present("On la propose un passage sur 2") }
+        try toucher("à chaque passage", pause: false)
+        try constater("et revient") { self.present("On la propose à chaque passage") }
+        try toucher("À vérifier à deux")
         try toucher("Terminé", exact: true, pause: false)
         try constater("la ligne dit « double contrôle »") { self.present("×2 double contrôle") }
-        try retour(a: "Parcours")
+        try retourSommaire()
 
         // Un second bloc devient le départ.
-        try toucher("Bloc d’étapes", exact: true)
+        try toucher("Ajouter un bloc")
+        try entree("Bloc d’étapes", exact: true)
+        try constater("le bloc neuf s'ouvre") { self.present("Titre du bloc") }
+        try retourSommaire()
         let blocs = app.cells.containing(contient("Sans titre"))
         try constater("un bloc s'ajoute au parcours") { blocs.firstMatch.exists }
         blocs.firstMatch.press(forDuration: 1.2)
         try entree("Commencer ici")
         try constater("le départ change") { self.app.cells.containing(self.contient("Sans titre")).containing(self.contient("Départ")).firstMatch.exists }
-        try retour(a: nom)
 
-        try toucher("Terminé", exact: true)
+        try toucher("Enregistrer", exact: true)
         try aller("Bibliothèque")
         try constater("l'aide créée est dans la bibliothèque") { self.present(nom) }
         try toucher(nom, pause: false)
         try constater("elle porte ce qu'on a écrit") { self.present("Démarrer") }
         try toucher("Plus d’actions")
         try entree("Modifier")
-        try toucher("Plus d’actions")
-        try entree("Supprimer…")
+        try toucher("Mettre à la corbeille…")
         try toucher("Supprimer", exact: true)
-        try constater("l'éditeur se ferme") { !self.present("Plus d’actions") || !self.present("Quand l’utiliser") }
+        try constater("l'éditeur se ferme") { !self.present("Versions précédentes…") }
         try lancer(garde: true)   // relancée sur ce qui a été écrit : c'est le témoin
         try aller("Bibliothèque")
         try constater("l'aide supprimée n'est plus là") { !self.present(nom) }
+    }
+
+    /// « ✕ » après un changement demande ; « Ne pas garder les changements » rend l'aide comme à l'ouverture (A2046).
+    func testNePasGarderLesChangements() throws {
+        try ouvrirHorsSession(Aide.ana)
+        try toucher("Plus d’actions")
+        try entree("Modifier")
+        try constater("l'éditeur s'ouvre") { self.present("Minuteurs et compteurs") }
+        try toucher("Réordonner", exact: true)
+        try toucher("Fini", exact: true)
+        try toucher("Ajouter un bloc")
+        try entree("Décision", exact: true)
+        try constater("le bloc neuf s'ouvre") { self.present("Titre du bloc") }
+        try ecrire("Ce qu’on décide ici", "Bloc à oublier")
+        try fermerLeClavier()
+        try toucher("Commencer l’aide par ce bloc")
+        try retourSommaire()
+        try toucher("Fermer", exact: true)
+        try toucher("Continuer d’écrire")
+        try constater("on reste dans l'éditeur, le bloc y est") { self.present("Bloc à oublier") }
+        try toucher("Fermer", exact: true)
+        try toucher("Ne pas garder les changements")
+        try constater("l'aide revient") { self.aideOuverte }
+        try toucher("Plus d’actions")
+        try entree("Modifier")
+        try constater("elle est comme avant") { self.present("Minuteurs et compteurs") && !self.present("Bloc à oublier") }
+        try toucher("Fermer", exact: true)
     }
 
     /// Fermer une aide neuve sans titre demande d'abord ; « Lui donner un titre » y ramène ; « Garder en brouillon » la
@@ -1468,18 +1498,16 @@ final class EssaisTests: XCTestCase {
     func testQuitterUneAideSansTitre() throws {
         try lancer()
         try creer("Aide cognitive")
-        try toucher("Parcours")
         try toucher("Prise en charge")
         try ecrire("Étape", "Sans nom")
-        try retour(a: "Parcours")
-        try retour(a: "Nouvelle aide")
-        try toucher("Terminé", exact: true, pause: false)
+        try retourSommaire()
+        try toucher("Fermer", exact: true, pause: false)
         try constater("l'app prévient que rien n'est enregistré") { self.present("Cette aide n’a pas de titre") }
         // Sur iPad, la question est une bulle sans bouton d'annulation : toucher à côté la referme.
         if visible("Lui donner un titre") != nil { try toucher("Lui donner un titre") } else { fermerFeuille() }
         try constater("on reste dans l'éditeur") { self.present("Minuteurs et compteurs") }
         // « Garder en brouillon » (A2020) : l'aide sans titre revient sur l'accueil, par ses premiers mots.
-        try toucher("Terminé", exact: true)
+        try toucher("Fermer", exact: true)
         try toucher("Garder en brouillon")
         try constater("l'éditeur se ferme") { !self.present("Minuteurs et compteurs") }
         let ligne = app.buttons.matching(identifier: "brouillonLigne").firstMatch
@@ -1487,12 +1515,10 @@ final class EssaisTests: XCTestCase {
         try constater("l'accueil montre le brouillon") { ligne.exists && ligne.label.contains("Sans nom") }
         ligne.tap()
         try constater("l'éditeur se rouvre sur ce qu'on avait écrit") { self.present("Minuteurs et compteurs") }
-        try toucher("Parcours")
         try toucher("Prise en charge", pause: false)
         try constater("l'étape est là") { self.tousLesChamps().contains("Sans nom") }
-        try retour(a: "Parcours")
-        try retour(a: "Nouvelle aide")
-        try toucher("Terminé", exact: true)
+        try retourSommaire()
+        try toucher("Enregistrer", exact: true)
         try toucher("Quitter sans la garder")
         try constater("l'éditeur se ferme") { !self.present("Minuteurs et compteurs") }
         try constater("le brouillon n'est plus sur l'accueil") { !self.app.buttons.matching(identifier: "brouillonLigne").firstMatch.exists }
@@ -1532,8 +1558,7 @@ final class EssaisTests: XCTestCase {
         }
         try constater("retour à l'éditeur") { !self.present("Essai · rien n’est enregistré") && self.present("Minuteurs et compteurs") }
         try constater("le brouillon est intact") { self.tousLesChamps() == avant }
-        try toucher("Plus d’actions")
-        try entree("Supprimer…")
+        try toucher("Mettre à la corbeille…")
         try toucher("Supprimer", exact: true, pause: false)
         try constater("plus de session, métronome arrêté") { Self.normaliser(temoin()) == "métronome arrêté · sessions 0" }
         try constater("aucune session dans l'accueil") {
@@ -1596,7 +1621,7 @@ final class EssaisTests: XCTestCase {
         for m in ["Sans groupe", "Nouveau groupe"] { _ = try entreeDeMenu(m) }
         try entree("Nouveau groupe")
         try toucher("Dégrouper", exact: true)
-        try retour(a: Aide.ana)
+        try retourSommaire()
 
         try toucher("Minuteurs et compteurs")
         try toucher("Ajouter un minuteur")
@@ -1614,17 +1639,15 @@ final class EssaisTests: XCTestCase {
         try toucher("Ajouter un minuteur")
         try entree("Chronomètre")
         try toucher("Terminé", exact: true)
-        try retour(a: Aide.ana)
+        try retourSommaire()
 
         try toucher("Annuler le dernier geste", exact: true, pause: false)
         try constater("↶ s'applique, ↷ devient possible") { self.app.buttons["Refaire"].firstMatch.isEnabled }
         try toucher("Refaire", exact: true)
-        try toucher("Plus d’actions")
-        try entree("Versions précédentes…")
+        try toucher("Versions précédentes…")
         try constater("les versions s'ouvrent") { self.present("Une version est gardée avant chaque séance") }
         try toucher("Terminé", exact: true)
-        try toucher("Plus d’actions")
-        try entree("Supprimer…")
+        try toucher("Mettre à la corbeille…")
         try toucher("Supprimer", exact: true)
         try lancer(garde: true)   // relancée sur ce qui a été écrit : c'est le témoin
         try aller("Bibliothèque")
@@ -1671,7 +1694,7 @@ final class EssaisTests: XCTestCase {
         // d'AlarmKit et refuse seul. Ici, seul compte que le marquage soit écrit et relu.
         try marquerVital(lancement: ["-alarmesAcceptees"])
         try toucher("Terminé", exact: true)
-        try retour(a: Aide.acr)
+        try retourSommaire()
         try lancer(garde: true, enPlus: ["-alarmesAcceptees"])   // relancée sur ce qui a été écrit
         try aller("Bibliothèque")
         try toucher("algorithme (copie)")   // « Arrêt cardiaque (ACR) — algorithme (copie) »
@@ -1729,7 +1752,6 @@ final class EssaisTests: XCTestCase {
         try toucher("Plus d’actions")
         try entree("Dupliquer")
         try constater("la copie s'ouvre dans l'éditeur") { self.present("Minuteurs et compteurs") }
-        try toucher("Parcours")
         try toucher("Analyse du rythme")
         _ = try commande("Jalons de boucle")
         let condition = NSPredicate(format: "label BEGINSWITH 'Si ' AND label CONTAINS '≥'")
@@ -1759,11 +1781,9 @@ final class EssaisTests: XCTestCase {
         let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         image.name = "editeur-jalons"; image.lifetime = .keepAlways
         add(image)
-        try retour(a: "Parcours")
-        try retour(a: Aide.acr)
+        try retourSommaire()
 
-        try toucher("Plus d’actions")
-        try entree("Versions précédentes…")
+        try toucher("Versions précédentes…")
         try toucher("Comparer", exact: true, pause: false)
         try constater("la comparaison dit le jalon ajouté") { self.present("Restaurer supprimerait") && self.present("Essai jalon") }
         let image2 = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
@@ -1772,8 +1792,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Masquer", exact: true)
         try constater("la comparaison se referme") { !self.present("Restaurer supprimerait") }
         try toucher("Terminé", exact: true)
-        try toucher("Plus d’actions")
-        try entree("Supprimer…")
+        try toucher("Mettre à la corbeille…")
         try toucher("Supprimer", exact: true)
     }
 
@@ -2429,6 +2448,17 @@ final class EssaisTests: XCTestCase {
         guard b.exists else { throw echec("aucun bouton de retour") }
         b.tap()
         Thread.sleep(forTimeInterval: 1)
+    }
+
+    /// Du bloc ou de la section d'un éditeur d'aide à son sommaire. Sur une grande fenêtre il est toujours là, à gauche :
+    /// « Enregistrer » n'est que dans sa barre.
+    private func retourSommaire() throws {
+        if visible("Enregistrer", exact: true) != nil { return }
+        let b = app.navigationBars.buttons.matching(NSPredicate(format: "identifier == 'BackButton' OR label IN {'Précédent', 'Retour'}"))
+            .allElementsBoundByIndex.last { $0.isHittable } ?? app.navigationBars.buttons.firstMatch
+        guard b.exists else { throw echec("aucun bouton de retour") }
+        b.tap()
+        try constater("le sommaire revient") { self.visible("Enregistrer", exact: true) != nil }
     }
 
     private func fermerFeuille() {

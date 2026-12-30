@@ -2,71 +2,79 @@ import SwiftUI
 import AidesModele
 import AidesBibliotheque
 
-// L'ÉDITEUR D'AIDE (lot natif 4, A2001) — au dessin de la PWA du téléphone (A997) : un SOMMAIRE de rangées qui disent
-// leur section en mots (`edSomResume`), puis une page par section. Le même sur iPad et Mac : la page longue du bureau de
-// la PWA n'a pas d'équivalent natif plus clair qu'une pile de pages (choix noté dans `lot-natif-4.md`).
+// L'ÉDITEUR D'AIDE (lot natif 4, A2001 ; dessin d'A2046) — un SOMMAIRE où le parcours se lit en entier, puis une page par
+// section ou par bloc : on ne voit que ce qu'on modifie. Sur une grande fenêtre, le sommaire reste à gauche et la page
+// s'ouvre à droite. ✕ et « Enregistrer » comme l'éditeur de protocole (A2044).
 //
 // Tout geste passe par `EditeurAide.modifier` : un point de reprise pour ↶, l'écriture à la pause de frappe, rien sans
 // titre. Les verbes (retirer par identité, couper une étape, grouper des critères…) sont ceux du noyau, comparés à la PWA.
 
-/// Les sections de l'éditeur, dans l'ordre de la lecture (A912, `ED_ZONES`).
+/// Les sections de l'éditeur, dans l'ordre de la lecture (A912, `ED_ZONES`). Le parcours n'en est pas une : ses blocs sont
+/// dans le sommaire.
 enum ZoneEditeur: String, Hashable, CaseIterable, Identifiable {
-    case identite, criteres, nePasOublier, parcours, aToutMoment, outils, references
+    case identite, criteres, nePasOublier, aToutMoment, outils, reperes, references
     var id: String { rawValue }
     var titre: String {
         switch self {
         case .identite: "Identité"
         case .criteres: "Quand l’utiliser"
-        case .nePasOublier: "Ne pas oublier"
-        case .parcours: "Parcours"
+        case .nePasOublier: "À ne pas oublier"
         case .aToutMoment: "À tout moment"
         case .outils: "Minuteurs et compteurs"
-        case .references: "Repères, références, contexte"
-        }
-    }
-    var icone: String {
-        switch self {
-        case .identite: "textformat"
-        case .criteres: "checkmark.seal"
-        case .nePasOublier: "star"
-        case .parcours: "arrow.triangle.branch"
-        case .aToutMoment: "bolt"
-        case .outils: "timer"
-        case .references: "book.closed"
+        case .reperes: "Repères"
+        case .references: "Images et références"
         }
     }
 
     /// Ce que la rangée du sommaire dit de sa section, en mots (`edSomResume`).
     func resume(_ a: Aide, categorie: String?) -> String {
-        func pl(_ n: Int, _ m: String, _ p: String? = nil) -> String { "\(n) " + (n > 1 ? (p ?? m + "s") : m) }
+        func pl(_ n: Int, _ m: String) -> String { "\(n) " + (n > 1 ? m + "s" : m) }
         switch self {
         case .identite:
-            let s = [a.commun.code, categorie ?? ""].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ")
-            return s.isEmpty ? (a.titre.trimmingCharacters(in: .whitespaces).isEmpty ? "à nommer" : "sans code ni catégorie") : s
+            return categorie ?? "à remplir"
         case .criteres:
             let nc = Aide.groupes(a.items(de: .criteres)).n, nd = a.items(de: .differentiels).filter(\.ecrit).count
-            let r = [nc > 0 ? pl(nc, "critère") : "", nd > 0 ? pl(nd, "diagnostic") : ""].filter { !$0.isEmpty }
-            return r.isEmpty ? "à remplir" : r.joined(separator: "\u{00A0}· ")
+            return nc > 0 ? pl(nc, "critère") : (nd > 0 ? pl(nd, "diagnostic") : "à remplir")
         case .nePasOublier:
             let n = a.items(de: .nePasOublier).filter(\.ecrit).count
-            return n > 0 ? pl(n, "point") : "rien"
-        case .parcours:
-            let hors = a.horsParcours
-            let n = a.blocs.filter { $0.nature != .revue && !hors.contains($0.id) }.count
-            return pl(n, "bloc")
+            return n > 0 ? "\(n)" : "aucun"
         case .aToutMoment:
             let nx = a.excursions.count, nr = a.blocs.filter { $0.nature == .revue }.count
-            let r = [nx > 0 ? pl(nx, "complication") : "", nr > 0 ? pl(nr, "revue") : ""].filter { !$0.isEmpty }
-            return r.isEmpty ? "rien" : r.joined(separator: "\u{00A0}· ")
+            return nx > 0 ? pl(nx, "complication") : (nr > 0 ? pl(nr, "revue") : "aucune")
         case .outils:
-            let r = [a.minuteurs.isEmpty ? "" : pl(a.minuteurs.count, "minuteur"), a.compteurs.isEmpty ? "" : pl(a.compteurs.count, "compteur")]
-                .filter { !$0.isEmpty }
-            return r.isEmpty ? "aucun" : r.joined(separator: "\u{00A0}· ")
+            let m = a.minuteurs.count, c = a.compteurs.count
+            return m + c == 0 ? "aucun" : "\(m) et \(c)"
+        case .reperes:
+            let n = a.items(de: .reperes).filter(\.ecrit).count + a.items(de: .surveiller).filter(\.ecrit).count
+            return n > 0 ? "\(n)" : "aucun"
         case .references:
-            let n = a.items(de: .surveiller).filter(\.ecrit).count + a.items(de: .reperes).filter(\.ecrit).count + a.commun.sources.count + a.commun.images.count
-            let loc = a.local.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0 : 1
-            return n + loc > 0 ? pl(n + loc, "élément") : "rien"
+            let n = a.commun.sources.count + a.commun.images.count
+            return n > 0 ? "\(n)" : "aucune"
         }
+    }
+}
+
+/// Une page de l'éditeur : une section, ou un bloc par son identité.
+enum CibleEditeur: Hashable {
+    case zone(ZoneEditeur), bloc(String)
+
+    /// Son titre ; un bloc du parcours porte son rang.
+    func titre(_ a: Aide) -> String {
+        switch self {
+        case .zone(let z): return z.titre
+        case .bloc(let id):
+            guard let b = a.bloc(id) else { return "Bloc" }
+            let rang = a.blocsDuParcours.firstIndex { $0.id == id }
+            return (rang.map { "\($0 + 1). " } ?? "") + nomDeBloc(b)
+        }
+    }
+}
+
+extension Aide {
+    /// Les blocs du parcours dans leur ordre d'écriture : ni revue, ni bloc de complication.
+    var blocsDuParcours: [Bloc] {
+        let hors = horsParcours
+        return blocs.filter { $0.nature != .revue && !hors.contains($0.id) }
     }
 }
 
@@ -75,32 +83,65 @@ extension Item {
     var ecrit: Bool { !faire.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !attendu.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 }
 
-/// La cible d'une page de bloc dans la pile de l'éditeur.
-struct CibleBloc: Hashable { let id: String }
-
 struct EditeurAideView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.dismiss) private var fermer
     @State private var ed: EditeurAide
     @State private var quitterSansTitre = false
     @State private var titrePerdu = false
+    @State private var quitter = false
     @State private var versions = false
     @State private var aSupprimer = false
     @State private var relecture = false
     @State private var essai: Aide?
-    @State private var chemin = NavigationPath()
+    /// Au téléphone, les pages ouvertes par-dessus le sommaire ; sur une grande fenêtre, la page de droite.
+    @State private var chemin: [CibleEditeur] = []
+    @State private var choisi: CibleEditeur = .zone(.identite)
+    @State private var largeur = FenetreConnue.taille.width
 
     init(aide: Aide, bibliotheque: Bibliotheque) {
         _ed = State(initialValue: EditeurAide(aide, bibliotheque: bibliotheque))
+        if !aide.titre.isEmpty, let b = aide.blocsDuParcours.first { _choisi = State(initialValue: .bloc(b.id)) }
     }
+
+    private var large: Bool { largeur >= 980 }
 
     var body: some View {
         NavigationStack(path: $chemin) {
-            SommaireEditeur(ed: ed)
-                .navigationDestination(for: ZoneEditeur.self) { z in SectionEditeur(ed: ed, zone: z) }
-                .navigationDestination(for: CibleBloc.self) { c in EditeurBloc(ed: ed, blocId: c.id) }
-                .toolbar { outils }
+            HStack(spacing: 0) {
+                if large {
+                    sommaire.background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.cardR))
+                        .clipShape(.rect(cornerRadius: Mesure.cardR))
+                        .frame(width: 380).padding(.leading, 12).padding(.bottom, 12)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(choisi.titre(ed.brouillon)).font(.ui(Mesure.tVal, .bold, relativeTo: .title)).foregroundStyle(Color.Contrat.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                            .frame(maxWidth: 700, alignment: .leading).padding(.horizontal, 24).padding(.top, 8)
+                            .frame(maxWidth: .infinity)
+                        page(choisi).id(choisi)
+                    }
+                } else {
+                    sommaire
+                }
+            }
+            .background(Color.Contrat.amb)
+            .navigationDestination(for: CibleEditeur.self) { c in
+                page(c)
+                    .navigationTitle(c.titre(ed.brouillon))
+                    .toolbar { BarreAnnuler(ed: ed) }
+                    #if os(iOS)
+                    .navigationBarTitleDisplayMode(.inline)
+                    #endif
+            }
+            .toolbar { outils }
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
+        // La fenêtre s'élargit : la page ouverte passe à droite, le sommaire revient à gauche.
+        .onChange(of: large) { _, l in if l, let c = chemin.last { choisi = c; chemin = [] } }
         .tint(Color.Contrat.act)
         .interactiveDismissDisabled()
         .alert("Cette aide n’a pas de titre", isPresented: $quitterSansTitre) {
@@ -113,8 +154,13 @@ struct EditeurAideView: View {
                  : "Sans titre, rien n’est enregistré.")
         }
         .alert("Le titre est vide", isPresented: $titrePerdu) {
-            Button("OK", role: .cancel) {}
-        } message: { Text("La dernière version enregistrée garde son titre. Donnez-en un pour enregistrer vos changements.") }
+            Button("Revenir", role: .cancel) {}
+        } message: { Text("Sans titre, vos derniers changements ne sont pas enregistrés. Donnez-en un pour les garder.") }
+        .alert("Quitter sans enregistrer ?", isPresented: $quitter) {
+            Button("Enregistrer et quitter") { enregistrer() }
+            Button("Ne pas garder les changements", role: .destructive) { ed.rendreOrigine(); fermer() }
+            Button("Continuer d’écrire", role: .cancel) {}
+        } message: { Text(ed.neuve ? "Cette aide ne sera pas gardée." : "L’aide redevient comme à l’ouverture.") }
         .sheet(isPresented: $versions) { VersionsAide(ed: ed) }
         #if os(iOS)
         .fullScreenCover(item: $essai) { a in EssaiAide(aide: a, categories: bibliotheque.categories) }
@@ -124,12 +170,12 @@ struct EditeurAideView: View {
         .sheet(isPresented: $relecture) {
             FeuilleRelecture(ed: ed) { ancre in
                 relecture = false
-                chemin = NavigationPath()
+                chemin = []
                 switch ancre {
-                case .nePasOublier: chemin.append(ZoneEditeur.nePasOublier)
-                case .bloc(let id): chemin.append(ZoneEditeur.parcours); chemin.append(CibleBloc(id: id))
-                case .minuteur: chemin.append(ZoneEditeur.outils)
-                case .complication: chemin.append(ZoneEditeur.aToutMoment)
+                case .nePasOublier: ouvrir(.zone(.nePasOublier))
+                case .bloc(let id): ouvrir(.bloc(id))
+                case .minuteur: ouvrir(.zone(.outils))
+                case .complication: ouvrir(.zone(.aToutMoment))
                 }
             }
         }
@@ -137,59 +183,68 @@ struct EditeurAideView: View {
         .onDisappear { ed.enregistrer() }
     }
 
+    // MARK: Les pages
+
+    private var sommaire: some View {
+        SommaireEditeur(ed: ed, choisi: large ? choisi : nil, ouvrir: ouvrir,
+                        essayer: { ed.couperTout(); essai = ed.brouillon }, relecture: { relecture = true }, versions: { versions = true },
+                        dupliquer: dupliquer, supprimer: { aSupprimer = true })
+    }
+
+    @ViewBuilder private func page(_ c: CibleEditeur) -> some View {
+        switch c {
+        case .zone(let z): SectionEditeur(ed: ed, zone: z, ouvrir: ouvrir)
+        case .bloc(let id): EditeurBloc(ed: ed, blocId: id, ouvrir: ouvrir, retour: revenir)
+        }
+    }
+
+    private func ouvrir(_ c: CibleEditeur) {
+        if large { choisi = c } else { chemin.append(c) }
+    }
+    /// Après la suppression du bloc ouvert.
+    private func revenir() {
+        if large { choisi = ed.brouillon.blocsDuParcours.first.map { .bloc($0.id) } ?? .zone(.identite) }
+        else if !chemin.isEmpty { chemin.removeLast() }
+    }
+
+    // MARK: La barre
+
     @ToolbarContentBuilder
     private var outils: some ToolbarContent {
-        ToolbarItem(placement: .confirmationAction) {
-            Button("Terminé") { terminer() }.font(.ui(Mesure.tBody, .bold))
+        ToolbarItem(placement: .cancellationAction) {
+            Button("Fermer", systemImage: "xmark") { demanderFermer() }
         }
         BarreAnnuler(ed: ed)
-        ToolbarItem(placement: .primaryAction) {
-            // « n remarques » (A933, A999) : neutre, sans △ ; absent quand il n'y a rien à dire.
-            let n = Relecture.remarques(ed.brouillon).count
-            if n > 0 {
-                Button { relecture = true } label: {
-                    Label(n > 1 ? "\(n) remarques" : "1 remarque", systemImage: "list.bullet").labelStyle(.titleAndIcon)
-                        .font(.ui(Mesure.tMeta, .semibold))
-                }
-                .accessibilityHint("La relecture de l’aide")
-            }
-        }
-        ToolbarItem(placement: .primaryAction) {
-            // « Essayer » (A390, A520) : le mot gardé (A1086), le brouillon déroulé sans rien écrire.
-            Button { essai = ed.brouillon } label: {
-                Label("Essayer", systemImage: "play").labelStyle(.titleAndIcon).font(.ui(Mesure.tMeta, .semibold))
-            }
-            .disabled(ed.brouillon.blocs.isEmpty)
-            .accessibilityHint("Dérouler l’aide comme une session, sans rien enregistrer")
-        }
-        ToolbarItemGroup(placement: .primaryAction) {
-            Menu {
-                Button("Versions précédentes…", systemImage: "clock.arrow.circlepath") { versions = true }
-                    .disabled(ed.neuve)
-                if !ed.neuve {
-                    if bibliotheque.peutDupliquer(ed.brouillon.id) { Button("Dupliquer", systemImage: "plus.square.on.square") {
-                        // `dupToPerso` depuis un éditeur : la frappe écrite, puis la copie ouverte dans l'éditeur.
-                        ed.enregistrer()
-                        if let c = bibliotheque.dupliquer(ed.brouillon.id) { ed = EditeurAide(c, bibliotheque: bibliotheque) }
-                    } }
-                    Divider()
-                    Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
-                }
-            } label: { Image(systemName: "ellipsis") }
-            .accessibilityLabel("Plus d’actions")
+        ToolbarItem(placement: .confirmationAction) {
+            Button("Enregistrer") { enregistrer() }.keyboardShortcut("s", modifiers: .command)
         }
     }
 
     /// L'aide sans titre est gardée en brouillon sur l'appareil.
     private var gardee: Bool { bibliotheque.brouillons.gardes.contains { $0.id == ed.brouillon.id } }
 
-    private func terminer() {
+    private func demanderFermer() {
+        guard ed.change else { fermer(); return }
+        // Une aide neuve sans titre a sa question à elle : la garder en brouillon, ou non.
+        if ed.neuve, ed.brouillon.titre.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { enregistrer() } else { quitter = true }
+    }
+
+    private func enregistrer() {
         if ed.fermer() {
             if ed.neuve && bibliotheque.aide(ed.brouillon.id) == nil && (ed.peutAnnuler || gardee) { quitterSansTitre = true; return }
             fermer()
         } else {
             titrePerdu = true
         }
+    }
+
+    /// `dupToPerso` depuis un éditeur : la frappe écrite, puis la copie ouverte dans l'éditeur.
+    private func dupliquer() {
+        ed.enregistrer()
+        guard let c = bibliotheque.dupliquer(ed.brouillon.id) else { return }
+        ed = EditeurAide(c, bibliotheque: bibliotheque)
+        chemin = []
+        choisi = c.blocsDuParcours.first.map { .bloc($0.id) } ?? .zone(.identite)
     }
 }
 
@@ -216,62 +271,213 @@ struct EtatEnregistrement: View {
     let ed: EditeurAide
     var body: some View {
         let (mot, couleur): (String, Color) = switch ed.etat {
-        case .aJour: (ed.neuve ? "Nouvelle aide\u{00A0}· donnez-lui un titre" : "À jour sur cet appareil", Color.Contrat.ink2)
+        case .aJour: (ed.neuve ? "Nouvelle aide\u{00A0}· donnez-lui un titre" : "", Color.Contrat.ink2)
         case .aEnregistrer: ("Enregistrement…", Color.Contrat.ink2)
-        case .enregistre: ("✓ Enregistré sur cet appareil", Color.Contrat.ok)
+        case .enregistre: ("✓ Enregistré sur cet appareil", Color.Contrat.ink2)
         case .sansTitre: ("△ Sans titre : rien n’est enregistré", Color.Contrat.warn)
         }
-        Text(mot).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(couleur)
-            .accessibilityLabel(mot.replacingOccurrences(of: "△ ", with: "").replacingOccurrences(of: "✓ ", with: ""))
+        if !mot.isEmpty { Text(mot).font(.ui(Mesure.tMeta, .regular)).foregroundStyle(couleur)
+            .accessibilityLabel(mot.replacingOccurrences(of: "△ ", with: "").replacingOccurrences(of: "✓ ", with: "")) }
     }
 }
 
-/// Le sommaire (`edSomHtml`) : le titre de l'aide, l'état de l'enregistrement, une rangée par section.
+/// Le sommaire (`edSomHtml`) : le titre de l'aide, puis une rangée par section et par bloc du parcours.
 struct SommaireEditeur: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let ed: EditeurAide
+    /// La page ouverte à droite, sur une grande fenêtre.
+    let choisi: CibleEditeur?
+    let ouvrir: (CibleEditeur) -> Void
+    let essayer: () -> Void
+    let relecture: () -> Void
+    let versions: () -> Void
+    let dupliquer: () -> Void
+    let supprimer: () -> Void
     @State private var nomSousLaBarre = false
+    @State private var reordonne = false
 
     var body: some View {
-        let a = ed.brouillon
-        ScrollView {
-            VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
-                VStack(alignment: .leading, spacing: 6) {
+        let a = ed.brouillon, P = a.blocsDuParcours
+        let existe = !ed.neuve || bibliotheque.aide(a.id) != nil
+        List {
+            Section {
+                VStack(alignment: .leading, spacing: 4) {
                     ChampUneLigne(invite: "Nom de l’aide", texte: ed.texte("titre", { $0.commun.titre }, { $0.commun.titre = String(uneLigne($1).prefix(200)) }),
                                   focusAuDebut: a.titre.isEmpty)   // A1273 : une aide neuve, le curseur dans son titre
-                        .font(.ui(Mesure.tVal, .heavy, relativeTo: .largeTitle))
+                        .font(.ui(choisi == nil ? Mesure.tLieu : Mesure.tVal, .bold, relativeTo: .largeTitle))
                         .foregroundStyle(Color.Contrat.ink)
                     EtatEnregistrement(ed: ed)
                 }
-                .padding(.horizontal, 8)
-                .padding(.top, 8)
-
-                VStack(spacing: 0) {
-                    ForEach(Array(ZoneEditeur.allCases.enumerated()), id: \.element) { i, z in
-                        if i > 0 { FiletRangee(retrait: Mesure.cardPad + 36) }
-                        NavigationLink(value: z) {
-                            RangeeListe(titre: z.titre, icone: z.icone, resume: z.resume(a, categorie: bibliotheque.categorie(a.commun.categorie)?.nom))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .carte()
-
-                Text("Chaque changement est enregistré sur cet appareil dès que vous vous arrêtez d’écrire. \(Image(systemName: "arrow.uturn.backward")) défait un geste à la fois.")
-                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                    .padding(.horizontal, Mesure.cardPad)
+                .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             }
-            .padding(.horizontal, 18)
-            .padding(.bottom, 24)
-            .frame(maxWidth: 820)
-            .frame(maxWidth: .infinity)
+            Section { zone(.identite, a) }
+            Section { zone(.criteres, a); zone(.nePasOublier, a) }
+            Section {
+                ForEach(Array(P.enumerated()), id: \.element.id) { i, b in
+                    RangeeSommaire(numero: i + 1, decision: b.nature == .decision, titre: nomDeBloc(b), valeur: Self.valeur(a, b, i),
+                                   choisie: choisi == .bloc(b.id), poignee: reordonne) { ouvrir(.bloc(b.id)) }
+                        .contextMenu {
+                            if a.depart != b.id {
+                                Button("Commencer ici", systemImage: "flag") { ed.modifier(nil) { $0.depart = b.id } }
+                            }
+                        }
+                }
+                .onMove { de, vers in
+                    guard let f = de.first, P.indices.contains(f) else { return }
+                    let id = P[f].id
+                    let cible = vers < P.count ? a.index(du: P[vers].id) ?? a.blocs.count : (a.index(du: P[P.count - 1].id) ?? a.blocs.count - 1) + 1
+                    ed.modifier(nil) { $0.deplacerBloc(id, vers: cible) }
+                }
+                .onDelete { idx in ed.modifier(nil) { x in for i in idx { x.supprimerBloc(P[i].id) } } }
+                .deleteDisabled(reordonne)
+                if !reordonne {
+                    Menu {
+                        Button("Bloc d’étapes", systemImage: "list.bullet") { ajouter(.faire) }
+                        Button("Décision", systemImage: "arrow.triangle.branch") { ajouter(.decision) }
+                    } label: {
+                        // Un Menu en rangée de List ne répond que sur son libellé : toute la largeur, comme un bouton.
+                        Label("Ajouter un bloc", systemImage: "plus").frame(maxWidth: .infinity, minHeight: 34, alignment: .leading).contentShape(.rect)
+                    }
+                    .foregroundStyle(Color.Contrat.act)
+                    .font(.ui(Mesure.tItem, .semibold))
+                }
+            } header: { TeteListe(titre: "Parcours", compte: P.count, reordonne: P.count > 1 ? $reordonne : nil) }
+            Section { zone(.aToutMoment, a); zone(.outils, a); zone(.reperes, a); zone(.references, a) }
+            Section {
+                // « Essayer » (A390, A520) : le mot gardé (A1086), le brouillon déroulé sans rien écrire.
+                Button(action: essayer) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Essayer").font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.act)
+                        Text("Comme en session, sans rien enregistrer").font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+                }
+                .disabled(a.blocs.isEmpty)
+                .accessibilityLabel("Essayer")
+                // « n remarques » (A933, A999) : neutre, sans △ ; absent quand il n'y a rien à dire.
+                let n = Relecture.remarques(a).count
+                if n > 0 { RangeeSommaire(titre: "Relecture", valeur: n > 1 ? "\(n) remarques" : "1 remarque", action: relecture) }
+            }
+            if existe {
+                Section {
+                    Button("Versions précédentes…", action: versions).foregroundStyle(Color.Contrat.ink)
+                    if bibliotheque.peutDupliquer(a.id) { Button("Dupliquer", action: dupliquer).foregroundStyle(Color.Contrat.ink) }
+                    Button("Mettre à la corbeille…", role: .destructive, action: supprimer).foregroundStyle(Color.Contrat.crit)
+                }
+            }
         }
+        .font(.ui(Mesure.tItem, .regular))
+        .listRowBackground(Color.Contrat.work)
+        .modifier(ModeReordre(actif: reordonne))
+        .scrollContentBackground(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+        .largeurBornee()
         // A826 : la barre ne relaie le nom qu'une fois passé dessous — sinon il y paraissait coupé, entier juste en dessous.
         .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 48 } action: { _, v in nomSousLaBarre = v }
-        .background(Color.Contrat.amb)
         .navigationTitle(nomSousLaBarre ? (a.titre.isEmpty ? "Nouvelle aide" : a.titre) : "")
+    }
+
+    private func zone(_ z: ZoneEditeur, _ a: Aide) -> some View {
+        RangeeSommaire(titre: z.titre, valeur: z.resume(a, categorie: bibliotheque.categorie(a.commun.categorie)?.nom), choisie: choisi == .zone(z)) { ouvrir(.zone(z)) }
+    }
+
+    /// « 4 étapes », « décision », « vide » ; « départ » quand le parcours ne commence pas par le premier bloc.
+    private static func valeur(_ a: Aide, _ b: Bloc, _ i: Int) -> String {
+        let n = a.items(du: b).filter(\.ecrit).count
+        let v = b.nature == .decision ? "décision" : (n == 0 ? "vide" : (n > 1 ? "\(n) étapes" : "1 étape"))
+        return i > 0 && a.depart == b.id ? "départ, " + v : v
+    }
+
+    private func ajouter(_ n: NatureBloc) {
+        var id = ""
+        // Après le bloc ouvert (A1271), sinon à la fin du parcours.
+        var apres: String?
+        if case .bloc(let c)? = choisi { apres = c }
+        ed.modifier(nil) { id = $0.ajouterBloc(n, apres: apres) }
+        ouvrir(.bloc(id))
+    }
+}
+
+/// Une rangée du sommaire : le rang d'un bloc, le nom, ce qu'il porte, le chevron. En très grand texte la valeur passe dessous.
+struct RangeeSommaire: View {
+    @Environment(\.dynamicTypeSize) private var tailleTexte
+    var numero: Int? = nil
+    var decision = false
+    let titre: String
+    let valeur: String
+    var choisie = false
+    /// On réordonne : la rangée ne s'ouvre plus, la poignée du système est à droite.
+    var poignee = false
+    let action: () -> Void
+
+    var body: some View {
+        if poignee { contenu } else {
+            Button(action: action) { contenu }
+                .buttonStyle(.plain)
+                .listRowBackground(choisie ? Color.Contrat.primarySoft : Color.Contrat.work)
+                .accessibilityAddTraits(choisie ? .isSelected : [])
+        }
+    }
+
+    private var contenu: some View {
+        HStack(spacing: 12) {
+            if let numero {
+                Text("\(numero)").font(.ui(Mesure.tBody, .semibold)).monospacedDigit()
+                    .foregroundStyle(decision ? Color.Contrat.warn : Color.Contrat.ink)
+                    .frame(minWidth: 32, minHeight: 32)
+                    .background(decision ? Color.Contrat.warnSoft : Color.Contrat.amb2, in: .rect(cornerRadius: Mesure.r1))
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(titre).foregroundStyle(choisie ? Color.Contrat.act : Color.Contrat.ink).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                if tailleTexte.isAccessibilitySize { mot }
+            }
+            Spacer(minLength: 8)
+            if !poignee {
+                if !tailleTexte.isAccessibilitySize { mot }
+                Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.Contrat.rowChevC)
+                    .accessibilityHidden(true)
+            }
+        }
+        .font(.ui(Mesure.tItem, .regular))
+        .frame(minHeight: 36)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+    private var mot: some View { Text(valeur).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2).multilineTextAlignment(.trailing) }
+}
+
+/// La tête d'une liste : son nom, son compte, et « Réordonner » quand il y a de quoi.
+struct TeteListe: View {
+    let titre: String
+    let compte: Int
+    var reordonne: Binding<Bool>? = nil
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(titre)
+            if compte > 0 { Text("\(compte)").monospacedDigit().fontWeight(.regular) }
+            Spacer(minLength: 8)
+            #if os(iOS)
+            if let r = reordonne {
+                Button(r.wrappedValue ? "Fini" : "Réordonner") { withAnimation(Mouvement.moyen) { r.wrappedValue.toggle() } }
+                    .buttonStyle(.plain).foregroundStyle(Color.Contrat.act).frame(minHeight: 44)
+            }
+            #endif
+        }
+        .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2).textCase(nil)
+    }
+}
+
+/// Les poignées du système au bout des rangées qu'on peut déplacer. Sur Mac, une rangée se tire sans mode.
+struct ModeReordre: ViewModifier {
+    let actif: Bool
+    func body(content: Content) -> some View {
         #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
+        content.environment(\.editMode, .constant(actif ? .active : .inactive))
+        #else
+        content
         #endif
     }
 }
@@ -280,6 +486,7 @@ struct SommaireEditeur: View {
 struct SectionEditeur: View {
     let ed: EditeurAide
     let zone: ZoneEditeur
+    let ouvrir: (CibleEditeur) -> Void
 
     var body: some View {
         Group {
@@ -287,24 +494,17 @@ struct SectionEditeur: View {
             case .identite: EditeurIdentite(ed: ed)
             case .criteres: EditeurCriteres(ed: ed)
             case .nePasOublier: PageListes(ed: ed, listes: [.nePasOublier])
-            case .parcours: EditeurParcours(ed: ed)
-            case .aToutMoment: EditeurAToutMoment(ed: ed)
+            case .aToutMoment: EditeurAToutMoment(ed: ed, ouvrir: ouvrir)
             case .outils: EditeurOutils(ed: ed)
-            case .references: PageListes(ed: ed, listes: [.surveiller, .reperes], avecReferences: true)
+            case .reperes: PageListes(ed: ed, listes: [.reperes, .surveiller])
+            case .references: PageListes(ed: ed, listes: [], avecReferences: true)
             }
         }
-        .largeurBornee()
+        .largeurBornee(700)
+        .scrollDismissesKeyboard(.interactively)
         .scrollContentBackground(.hidden)
         .background(Color.Contrat.amb)
-        .font(.ui(Mesure.tItem, .medium))
-        .toolbar { BarreAnnuler(ed: ed) }
-        .navigationTitle(zone.titre)
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
-        .safeAreaInset(edge: .bottom) {
-            EtatEnregistrement(ed: ed).frame(maxWidth: .infinity).padding(.vertical, 6).background(Color.Contrat.amb)
-        }
+        .font(.ui(Mesure.tItem, .regular))
     }
 }
 

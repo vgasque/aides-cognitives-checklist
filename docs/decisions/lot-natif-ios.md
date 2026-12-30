@@ -203,3 +203,28 @@ touchables bien après ; le geste est maintenant ignoré, le bouton reste vu.
 
 Formes écartées : la barre d'outils qui défile de côté (essai iPhone : ↶, ↷ et la liste hors de l'écran) ; la recherche dans la barre du
 système, loin du pouce. Témoins : `testAnnoterUnPDF`, `testAnnoterUneImage`, `AnnotationsTests`.
+
+## A2046 — L'éditeur d'aide : un sommaire, une page par section, une étape écrite en phrases
+
+Suite de la maquette validée le 30/12. Amende le dessin du lot natif 4 (A2001, A2002) ; le modèle, les gestes d'édition et la feuille d'une étape de la
+PWA (A1199 à A1203) ne changent pas.
+
+- **Le sommaire est l'éditeur.** Le titre s'écrit en tête ; dessous, les sections, puis le parcours, un bloc par rangée, numéroté.
+  La page « Parcours » n'existe plus : un bloc s'ouvre d'un toucher. « Ajouter un bloc » demande lequel, puis l'ouvre.
+- **« Réordonner »** montre les poignées, « Fini » les range. « Commencer ici » et la corbeille restent des gestes choisis.
+- **Plus de menu « … »** dans l'éditeur : Essayer, Relecture, Versions précédentes, Dupliquer, Mettre à la corbeille sont en
+  toutes lettres au pied du sommaire.
+- **✕ et « Enregistrer »**, comme pour un protocole (A2044) : ✕ demande dès qu'il y a un changement, et peut rendre l'aide de
+  l'ouverture (`EditeurAide.rendreOrigine`). L'écriture à la pause de frappe reste (A2001).
+- **Une étape** dit son registre en mot au-dessus d'elle (« ▲ Critique », « △ Vigilance »), son texte, sa réponse attendue, puis ce
+  qu'elle fait en une ligne. Ses réglages sont un seul bouton de 44 points.
+- **La feuille de l'étape se lit** : « Cette étape est … », « La cocher … », « On la propose … ». Une phrase ouvre ses choix sous
+  elle, choisir la referme. Le rare est en pastilles « ＋ » ; posé, il devient une rangée qui se retire.
+- **La feuille d'un minuteur** commence par ce que la session montrera.
+- **Grande fenêtre (980 points et plus)** : le sommaire à gauche, la page à droite.
+
+Défaut corrigé au passage : un brouillon sans titre rouvert puis refermé sans changement était effacé (protocole) ; il reste.
+
+Formes écartées : le registre choisi dans un menu à gauche de chaque étape (une cible de plus par ligne, touchée par erreur) ;
+l'éditeur sans « Enregistrer ». Témoins : `testCreerUneAide`, `testNePasGarderLesChangements`, `testQuitterUneAideSansTitre`,
+`rendreLOrigine`.

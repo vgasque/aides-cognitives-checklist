@@ -485,3 +485,15 @@ struct CadreMedia<Contenu: View>: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
     }
 }
+
+extension MiniMarkdown.Bloc {
+    /// La ligne de source du bloc.
+    var ligne: Int {
+        switch self {
+        case .titre(_, _, let ln), .paragraphe(_, let ln), .citation(_, _, let ln), .code(_, let ln), .filet(let ln): ln
+        case .liste(let l): l.ln ?? 0
+        case .media(let m): m.ln
+        case .tableau(let t): t.ln
+        }
+    }
+}

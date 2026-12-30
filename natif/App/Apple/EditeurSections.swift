@@ -57,40 +57,51 @@ struct EditeurIdentite: View {
     let ed: EditeurAide
 
     var body: some View {
+        let c = ed.brouillon.commun
         Form {
             Group {
-            Section {
-                ChampUneLigne(invite: "Nom de l’aide", texte: ed.texte("titre", { $0.commun.titre }, { $0.commun.titre = String(uneLigne($1).prefix(200)) }))
-                TextField("Précision (adulte, enfant…)", text: ed.texte("disc", { $0.commun.discriminant }, { $0.commun.discriminant = String($1.prefix(80)) }), prompt: Text("Précision (adulte, enfant…)").foregroundStyle(Color.Contrat.ink2))
-                TextField("Code", text: ed.texte("code", { $0.commun.code }, { $0.commun.code = String($1.prefix(24)) }), prompt: Text("Code").foregroundStyle(Color.Contrat.ink2))
-                    #if os(iOS)
-                    .textInputAutocapitalization(.characters)
-                    #endif
-            } footer: { Text("Le nom suffit pour enregistrer. Le code se lit dans les listes et sur la Page.") }
-            Section("Catégorie") {
+            Section("Titre") {
+                ChampUneLigne(invite: "Ce qu’on cherchera dans l’urgence", texte: ed.texte("titre", { $0.commun.titre }, { $0.commun.titre = String(uneLigne($1).prefix(200)) }))
+                    .accessibilityLabel("Titre")
+            }
+            Section("Pour qui") {
+                TextField("Pour qui", text: ed.texte("disc", { $0.commun.discriminant }, { $0.commun.discriminant = String($1.prefix(80)) }), prompt: Text("Adulte, enfant…").foregroundStyle(Color.Contrat.ink2))
+            }
+            Section("Rangement") {
+                if c.bibliotheque != nil { LabeledContent("Bibliothèque", value: bibliotheque.nomBibliotheque(c.bibliotheque)) }
                 Picker("Catégorie", selection: ed.valeur({ $0.commun.categorie }, { $0.commun.categorie = $1 })) {
                     Text("Sans catégorie").tag("")
                     ForEach(bibliotheque.categories) { c in Text(c.nom).tag(c.id) }
+                }
+                LabeledContent("Code") {
+                    TextField("Code", text: ed.texte("code", { $0.commun.code }, { $0.commun.code = String($1.prefix(24)) }), prompt: Text("Facultatif").foregroundStyle(Color.Contrat.ink2))
+                        .multilineTextAlignment(.trailing)
+                        #if os(iOS)
+                        .textInputAutocapitalization(.characters)
+                        #endif
                 }
             }
             Section {
                 Picker("État", selection: ed.valeur({ $0.commun.statut }, { $0.commun.statut = $1 })) {
                     ForEach([Statut.brouillon, .aRelire, .validee], id: \.self) { Text($0.mot).tag($0) }
                 }
-                .pickerStyle(.segmented)
-                TextField("Validée le (AAAA-MM)", text: ed.texte("val", { $0.commun.valideLe }, { $0.commun.valideLe = String($1.prefix(10)) }), prompt: Text("Validée le (AAAA-MM)").foregroundStyle(Color.Contrat.ink2))
-                    #if os(iOS)
-                    .keyboardType(.numbersAndPunctuation)
-                    #endif
-                Picker("Revérifier tous les", selection: ed.valeur({ $0.commun.revoirTousLes }, { $0.commun.revoirTousLes = $1 })) {
-                    ForEach(EditeurOutils.avec([12, 24, 36], ed.brouillon.commun.revoirTousLes), id: \.self) { Text("\($0) mois").tag($0) }
+                LabeledContent("Validée le") {
+                    TextField("Validée le (AAAA-MM)", text: ed.texte("val", { $0.commun.valideLe }, { $0.commun.valideLe = String($1.prefix(10)) }), prompt: Text("AAAA-MM").foregroundStyle(Color.Contrat.ink2))
+                        .multilineTextAlignment(.trailing)
+                        #if os(iOS)
+                        .keyboardType(.numbersAndPunctuation)
+                        #endif
                 }
-            } header: { Text("État") } footer: {
-                Text("Une aide « à relire » ou en brouillon le dit à l’entrée. La date de validation fixe la prochaine revérification.")
+                Picker("À revérifier", selection: ed.valeur({ $0.commun.revoirTousLes }, { $0.commun.revoirTousLes = $1 })) {
+                    ForEach(EditeurOutils.avec([12, 24, 36], c.revoirTousLes), id: \.self) { Text("tous les \($0) mois").tag($0) }
+                }
+            } header: { Text("Validation") } footer: {
+                Text("Une aide à relire ou en brouillon le dit quand on l’ouvre.")
             }
         }
             .rangeePWA()
         }
+        .formStyle(.grouped)
     }
 }
 
@@ -123,10 +134,10 @@ struct LigneListe: View {
                         }
                     }
                 }
-                .font(.ui(Mesure.tItem, .medium))
+                .font(.ui(Mesure.tItem, .regular))
             if avecValeur {
                 TextField("Valeur (seuil, points, tranche)", text: ed.item(id, { $0.attendu }, defaut: "", { $0.attendu = String($1.prefix(200)) }, cle: "v:" + id), prompt: Text("Valeur (seuil, points, tranche)").foregroundStyle(Color.Contrat.ink2))
-                    .font(.ui(Mesure.tBody, .medium))
+                    .font(.ui(Mesure.tBody, .regular))
                     .foregroundStyle(Color.Contrat.ink2)
             }
         }
@@ -170,6 +181,16 @@ struct SectionListe: View {
     let liste: Liste
     var focus: FocusState<String?>.Binding
 
+    private var ajout: String {
+        switch liste {
+        case .criteres: "Ajouter un critère"
+        case .nePasOublier: "Ajouter un rappel"
+        case .surveiller: "Ajouter un point"
+        case .reperes: "Ajouter un repère"
+        case .differentiels: "Ajouter un diagnostic"
+        }
+    }
+
     var body: some View {
         let L = ed.brouillon.items(de: liste)
         Section {
@@ -183,13 +204,16 @@ struct SectionListe: View {
                 var nid = ""
                 ed.modifier(nil) { nid = $0.ajouter(liste) }
                 focus.wrappedValue = nid
-            } label: { Label("Ajouter", systemImage: "plus") }
+            } label: { Label(ajout, systemImage: "plus").font(.ui(Mesure.tItem, .semibold)) }
                 .foregroundStyle(Color.Contrat.act)
-        } header: { Text(liste.titre) }
+        } header: { TeteListe(titre: liste == .nePasOublier ? "Rappels" : liste.titre, compte: L.count) } footer: {
+            // La règle du statut (§ 2) dite là où l'on écrit une dose.
+            if liste == .reperes { Text("Un repère se recopie tel quel en session. L’app ne calcule aucune dose.") }
+        }
     }
 }
 
-/// « Ne pas oublier », « À surveiller », « Repères » ; et, pour la dernière section, les références et le contexte local.
+/// « À ne pas oublier » ; « Repères » et « À surveiller » ; ou les images, les références et le contexte local.
 struct PageListes: View {
     let ed: EditeurAide
     let listes: [Liste]
@@ -210,7 +234,7 @@ struct PageListes: View {
                     }
                     .onMove { de, vers in ed.modifier(nil) { $0.commun.sources.move(fromOffsets: de, toOffset: vers) } }
                     .onDelete { idx in ed.modifier(nil) { $0.commun.sources.remove(atOffsets: idx) } }
-                    Button { ed.modifier(nil) { $0.commun.sources.append("") } } label: { Label("Ajouter une référence", systemImage: "plus") }
+                    Button { ed.modifier(nil) { $0.commun.sources.append("") } } label: { Label("Ajouter une référence", systemImage: "plus").font(.ui(Mesure.tItem, .semibold)) }
                         .foregroundStyle(Color.Contrat.act)
                 } header: { Text("Références") }
                 Section {
@@ -269,9 +293,9 @@ struct EditeurCriteres: View {
                     ed.modifier(nil) { a in a.ajouterGroupe(.tous); nid = a.ajouter(.criteres) }
                     focus = nid
                 } label: { Label(G.groupes.isEmpty ? "Grouper les critères" : "Ajouter un groupe « ou »", systemImage: "square.stack.3d.up") }
-            } header: { Text("Critères") } footer: {
+            } header: { TeteListe(titre: "Critères", compte: G.n) } footer: {
                 Text(G.groupes.isEmpty
-                     ? "Un critère par ligne ; sa valeur (seuil, points) à droite. Un groupe dit sa règle en mots : l’app la recopie, elle ne coche ni n’additionne rien."
+                     ? "Un critère par ligne, sa valeur dessous. L’app recopie la règle d’un groupe, elle ne coche ni n’additionne rien."
                      : "Deux groupes se lisent « ou ». Maintenez un critère pour le déplacer vers un autre groupe.")
             }
             SectionListe(ed: ed, liste: .differentiels, focus: $focus)
@@ -351,71 +375,16 @@ struct TeteGroupe: View {
     private func poser(_ r: RegleGroupe) { ed.modifier(nil) { $0.modifierItem(tete.id) { $0.groupe = r } } }
 }
 
-// MARK: - Parcours
+// MARK: - Un bloc dans une liste
 
-/// Une rangée de bloc : son nom, ce qu'il porte, « Départ » et ⚡ quand une complication l'ouvre.
+/// Une rangée de bloc hors du parcours (complication, revue) : son nom et ce qu'il porte.
 struct RangeeBloc: View {
     let aide: Aide
     let bloc: Bloc
+    let ouvrir: (CibleEditeur) -> Void
     var body: some View {
-        let n = bloc.nature == .decision ? (bloc.options ?? []).count : aide.items(du: bloc).filter(\.ecrit).count
-        let mot = bloc.nature == .decision ? "réponse" : "étape"
-        HStack(spacing: 10) {
-            Image(systemName: bloc.nature == .decision ? "arrow.triangle.branch" : (bloc.nature == .revue ? "arrow.clockwise" : "list.bullet"))
-                .font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.Contrat.act).frame(width: 22)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(nomDeBloc(bloc)).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink).lineLimit(2)
-                HStack(spacing: 6) {
-                    if aide.ciblesDesComplications.contains(bloc.id) { Text("⚡\u{FE0E} complication") }
-                    Text("\(n) \(mot)\(n > 1 ? "s" : "")")
-                }
-                .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-            }
-            Spacer(minLength: 6)
-            if aide.depart == bloc.id { Text("Départ").etiquette(fond: Color.Contrat.primarySoft, encre: Color.Contrat.act) }
-        }
-        .padding(.vertical, 4)
-    }
-}
-
-struct EditeurParcours: View {
-    let ed: EditeurAide
-
-    var body: some View {
-        let a = ed.brouillon
-        let hors = a.horsParcours
-        let P = a.blocs.filter { $0.nature != .revue && !hors.contains($0.id) }
-        List {
-            Group {
-            Section {
-                ForEach(P) { b in
-                    NavigationLink(value: CibleBloc(id: b.id)) { RangeeBloc(aide: a, bloc: b) }
-                        .contextMenu {
-                            if a.depart != b.id {
-                                Button("Commencer ici", systemImage: "flag") { ed.modifier(nil) { $0.depart = b.id } }
-                            }
-                        }
-                }
-                .onMove { de, vers in
-                    guard let f = de.first, P.indices.contains(f) else { return }
-                    let id = P[f].id
-                    let cible = vers < P.count ? a.index(du: P[vers].id) ?? a.blocs.count : (a.index(du: P[P.count - 1].id) ?? a.blocs.count - 1) + 1
-                    ed.modifier(nil) { $0.deplacerBloc(id, vers: cible) }
-                }
-                .onDelete { idx in ed.modifier(nil) { x in for i in idx { x.supprimerBloc(P[i].id) } } }
-            } header: { Text("Blocs, dans l’ordre du parcours") } footer: {
-                Text("Maintenez un bloc pour le choisir comme départ. La suite d’un bloc et les réponses d’une décision se règlent dans le bloc.")
-            }
-            Section {
-                Button { ed.modifier(nil) { $0.ajouterBloc(.faire) } } label: { Label("Bloc d’étapes", systemImage: "plus") }
-                    .foregroundStyle(Color.Contrat.act)
-                Button { ed.modifier(nil) { $0.ajouterBloc(.decision) } } label: { Label("Décision", systemImage: "arrow.triangle.branch") }
-                    .foregroundStyle(Color.Contrat.act)
-            } header: { Text("Ajouter") }
-        }
-            .rangeePWA()
-        }
+        let n = aide.items(du: bloc).filter(\.ecrit).count
+        RangeeSommaire(titre: nomDeBloc(bloc), valeur: n == 0 ? "vide" : (n > 1 ? "\(n) étapes" : "1 étape")) { ouvrir(.bloc(bloc.id)) }
     }
 }
 
@@ -423,6 +392,7 @@ struct EditeurParcours: View {
 
 struct EditeurAToutMoment: View {
     let ed: EditeurAide
+    let ouvrir: (CibleEditeur) -> Void
 
     var body: some View {
         let a = ed.brouillon
@@ -441,7 +411,7 @@ struct EditeurAToutMoment: View {
                             ForEach(cibles) { b in Text(nomDeBloc(b)).tag(b.id) }
                         }
                         if !x.cible.isEmpty, a.bloc(x.cible) != nil {
-                            NavigationLink(value: CibleBloc(id: x.cible)) { Text("Écrire ce bloc").foregroundStyle(Color.Contrat.act) }
+                            Button("Écrire ce bloc") { ouvrir(.bloc(x.cible)) }.buttonStyle(.plain).foregroundStyle(Color.Contrat.act).frame(minHeight: 44)
                         }
                     }
                     .padding(.vertical, 2)
@@ -452,22 +422,24 @@ struct EditeurAToutMoment: View {
                         let b = x.ajouterBlocDetache(titre: "")
                         x.ajouterComplication("", cible: b)
                     }
-                } label: { Label("Ajouter une complication", systemImage: "bolt") }
+                } label: { Label("Ajouter une complication", systemImage: "plus").font(.ui(Mesure.tItem, .semibold)) }
                     .foregroundStyle(Color.Contrat.act)
-            } header: { Text("Complications") } footer: {
-                Text("Une complication s’ouvre à tout moment de la session par la touche ⚡\u{FE0E} ; « Reprendre » ramène là où l’on était.")
+            } header: { TeteListe(titre: "Complications", compte: a.excursions.count) } footer: {
+                Text("Toujours à un toucher pendant la session, puis retour au bloc interrompu.")
             }
             let revues = a.blocs.filter { $0.nature == .revue }
             Section {
-                ForEach(revues) { b in NavigationLink(value: CibleBloc(id: b.id)) { RangeeBloc(aide: a, bloc: b) } }
+                ForEach(revues) { b in RangeeBloc(aide: a, bloc: b, ouvrir: ouvrir) }
                     .onDelete { idx in ed.modifier(nil) { x in for i in idx { x.supprimerBloc(revues[i].id) } } }
-                Button { ed.modifier(nil) { $0.ajouterBloc(.revue) } } label: { Label("Ajouter une revue", systemImage: "arrow.clockwise") }
+                Button { ed.modifier(nil) { $0.ajouterBloc(.revue) } } label: { Label("Ajouter une revue", systemImage: "plus").font(.ui(Mesure.tItem, .semibold)) }
                     .foregroundStyle(Color.Contrat.act)
-            } header: { Text("Revues « à tout moment »") }
+            } header: { TeteListe(titre: "Revues", compte: revues.count) } footer: {
+                Text("Une liste qu’on relit quand on veut, comme les causes réversibles.")
+            }
             let hors = a.blocs.filter { a.horsParcours.contains($0.id) }
             if !hors.isEmpty {
                 Section("Blocs des complications") {
-                    ForEach(hors) { b in NavigationLink(value: CibleBloc(id: b.id)) { RangeeBloc(aide: a, bloc: b) } }
+                    ForEach(hors) { b in RangeeBloc(aide: a, bloc: b, ouvrir: ouvrir) }
                 }
             }
         }
@@ -499,10 +471,10 @@ struct EditeurOutils: View {
                     Button("Chronomètre", systemImage: "stopwatch") { ouvrirNeuf(.chronometre) }
                 } label: {
                     // Un Menu en rangée de List ne répond que sur son libellé : toute la largeur, comme un bouton.
-                    Label("Ajouter un minuteur", systemImage: "plus").frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+                    Label("Ajouter un minuteur", systemImage: "plus").font(.ui(Mesure.tItem, .semibold)).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
                 }
                 .foregroundStyle(Color.Contrat.act)
-            } header: { Text("Minuteurs") }
+            } header: { TeteListe(titre: "Minuteurs", compte: a.minuteurs.count) }
             Section {
                 ForEach(a.compteurs) { c in
                     Button { compteur = IdFeuille(id: c.id) } label: {
@@ -514,10 +486,10 @@ struct EditeurOutils: View {
                     var nid = ""
                     ed.modifier(nil) { nid = $0.ajouterCompteur() }
                     compteur = IdFeuille(id: nid)
-                } label: { Label("Ajouter un compteur", systemImage: "plus") }
+                } label: { Label("Ajouter un compteur", systemImage: "plus").font(.ui(Mesure.tItem, .semibold)) }
                 .foregroundStyle(Color.Contrat.act)
-            } header: { Text("Compteurs") } footer: {
-                Text("Une étape lance un minuteur ou compte un geste depuis ses réglages. Supprimer un minuteur retire ce qui le lançait.")
+            } header: { TeteListe(titre: "Compteurs", compte: a.compteurs.count) } footer: {
+                Text("C’est une étape qui lance un minuteur ou qui compte, quand on la coche.")
             }
         }
             .rangeePWA()
@@ -532,10 +504,10 @@ struct EditeurOutils: View {
         minuteur = IdFeuille(id: nid)
     }
 
-    /// `tmResume` : « Compte à rebours · 2 min · se relance », « Chronomètre ».
+    /// `tmResume` : « 2 min, se relance », « Chronomètre ».
     static func resume(_ m: Minuteur) -> String {
         guard m.nature == .cycle else { return "Chronomètre" }
-        return ["Compte à rebours", Self.duree(m.secondes), m.boucle ? "se relance" : ""].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ")
+        return duree(m.secondes) + (m.boucle ? ", se relance" : ", une fois")
     }
     /// Une liste de choix qui garde la valeur courante quand elle n'en fait pas partie (venue de la PWA ou d'un import).
     static func avec(_ choix: [Int], _ courant: Int?) -> [Int] {
@@ -548,8 +520,9 @@ struct EditeurOutils: View {
         return s < 60 ? "\(s) s" : "\(s / 60) min \(s % 60) s"
     }
     private func resume(_ c: Compteur, _ a: Aide) -> String {
+        let n = a.items.filter { $0.compte == c.id }.count
         let r = a.minuteurs.first { $0.id == c.relance }
-        return ["pas de \(Swift.max(1, c.pas))", r.map { "relance « \($0.libelle) »" } ?? ""].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ")
+        return (n == 0 ? "Aucune étape ne le compte" : "Compté par " + (n > 1 ? "\(n) étapes" : "1 étape")) + (r.map { ", relance « \($0.libelle) »" } ?? "")
     }
 }
 
@@ -560,7 +533,7 @@ struct RangeeOutil: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
-                Text(resume).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                Text(resume).font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2)
             }
             Spacer(minLength: 6)
             Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.Contrat.rowChevC)

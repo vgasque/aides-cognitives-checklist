@@ -23,7 +23,7 @@ public final class EditeurAide {
     public let neuve: Bool
 
     private let bibliotheque: Bibliotheque
-    private let ouverture: Aide
+    private var ouverture: Aide
     private var dernierEcrit: Aide
     private var versionGardee = false
     private var annulables: [Aide] = []
@@ -107,6 +107,8 @@ public final class EditeurAide {
         neuve = bibliotheque.aide(aide.id) == nil
     }
 
+    /// Le brouillon n'est plus l'aide de l'ouverture (A2046) : ✕ demande avant de fermer.
+    public var change: Bool { coupeEnAttente || brouillon != ouverture }
     public var peutAnnuler: Bool { !annulables.isEmpty }
     public var peutRefaire: Bool { !refaisables.isEmpty }
 
@@ -230,6 +232,7 @@ public final class EditeurAide {
         attente?.cancel()
         brouillon = aide
         dernierEcrit = aide
+        ouverture = aide   // elle est déjà écrite : ✕ n'a plus rien à rendre d'avant elle
         annulables.removeAll(); refaisables.removeAll()
         derniereCle = nil
         etat = .aJour
@@ -274,6 +277,15 @@ public final class EditeurAide {
         attente?.cancel(); attente = nil
         clos = true
         bibliotheque.oterBrouillon(brouillon.id)
+    }
+
+    /// ✕ sans garder (A2046, comme `EditeurProtocole.rendreOrigine`) : l'aide de l'ouverture revient, même si l'écriture
+    /// automatique l'avait déjà remplacée ; une aide neuve déjà entrée dans la bibliothèque part à la corbeille.
+    public func rendreOrigine() {
+        let ecrit = bibliotheque.aide(brouillon.id) != nil && dernierEcrit != ouverture
+        abandonner()
+        guard ecrit else { return }
+        if neuve { bibliotheque.supprimer([brouillon.id]) } else { bibliotheque.enregistrer(ouverture) }
     }
 
     private func planifier(maintenant: Bool) {
