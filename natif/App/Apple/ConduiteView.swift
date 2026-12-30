@@ -394,8 +394,15 @@ struct RangeeGeste: View {
                 .contentTransition(.numericText())
                 .animation(Mouvement.moyen, value: session.compteurs[compteur.id])
                 .modifier(PopCompte(coups: notes))
-            if let e = etat {
-                PastilleMoment(etiquette: Etiquette(mot: e.mot, registre: e.pret ? .moment : .neutre, enAttente: !e.pret)).fixedSize()
+            // La place de la pastille est toujours tenue : les cartes voisines gardent la même hauteur (7 pt d'écart après une
+            // dose, essai iPhone).
+            Group {
+                if let e = etat {
+                    PastilleMoment(etiquette: Etiquette(mot: e.mot, registre: e.pret ? .moment : .neutre, enAttente: !e.pret)).fixedSize()
+                } else {
+                    PastilleMoment(etiquette: Etiquette(mot: "Pas encore", registre: .neutre, enAttente: true)).fixedSize()
+                        .hidden().accessibilityHidden(true)
+                }
             }
             ligne.font(.ui(Mesure.tBody, .medium)).monospacedDigit().foregroundStyle(Color.Contrat.ink).lineLimit(1).minimumScaleFactor(0.8)
             boutonNoter(parts, compact: false)
@@ -456,17 +463,11 @@ struct RangeeGeste: View {
         }
     }
 
+    /// La carte d'un geste dit l'état (la pastille) et « il y a mm:ss », rien d'autre (A1204, choix de l'auteur,
+    /// `gestRow`) : l'échéance chiffrée est dans la capsule et sur la Frise.
     private var ligne: Text {
         var morceaux: [String] = []
-        if let p = session.prochain(compteur.id, aide: aide, t: maintenant) {
-            // L'HEURE d'horloge, comme la PWA (`gstNext` : « cycle n · vers 14:32 », « à 14:32 ») : « vers 03:24 » se lisait
-            // comme une heure alors que c'était une durée (essai iPhone).
-            if let d = p.dans {
-                let h = maintenant.addingTimeInterval(d).formatted(.dateTime.hour().minute())
-                morceaux.append(p.approche ? (p.cycle.map { "cycle \($0) · " } ?? "") + "vers " + h : "à " + h)
-            }
-            else if let n = p.passages { morceaux.append(n == 1 ? "au prochain passage" : "dans \(n) passages") }
-        } else if let t = session.dernierGeste(compteur.id) {
+        if let t = session.dernierGeste(compteur.id) {
             morceaux.append("il y a " + mmss(maintenant.timeIntervalSince(t)))
         }
         if case .unPassageSur(let n) = Conduite.rythme(compteur, aide: aide) { morceaux.append("1 fois sur \(n)") }
