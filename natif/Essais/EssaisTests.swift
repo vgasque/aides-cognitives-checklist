@@ -1832,7 +1832,18 @@ final class EssaisTests: XCTestCase {
             if let e = visible(mot, exact: exact, quai: quai, dansLaPage: dansLaPage) { return e }
             Thread.sleep(forTimeInterval: 0.3)
         } while Date.now < fin
-        let x = colonne ? 0.9 : 0.6
+        var x = colonne ? 0.9 : 0.6
+        // iPad : une feuille (« Terminé » dans sa barre) n'occupe que le milieu de la fenêtre ; glisser hors d'elle la
+        // fermait (testMarquerUnMinuteurVital). On glisse au milieu de sa barre, sous elle.
+        var dansFeuille: (haut: Double, bas: Double)? = nil
+        if grandEcran, app.frame.height > 0,
+           let t = app.buttons.matching(egal("Terminé")).allElementsBoundByIndex.last(where: { $0.exists && $0.isHittable }),
+           let barre = app.navigationBars.allElementsBoundByIndex.last(where: { $0.exists && $0.frame.contains(CGPoint(x: t.frame.midX, y: t.frame.midY)) }),
+           barre.frame.width < app.frame.width * 0.9 {
+            x = barre.frame.midX / app.frame.width
+            let h = (barre.frame.maxY + 60) / app.frame.height
+            dansFeuille = (h, h + 0.3)
+        }
         if !quai {
             // Sous la tête de la session (la capsule et le fil descendent au quart de l'écran), sinon la page ne défile pas.
             // Au-dessus du clavier s'il est ouvert : parti de 0,72, le glisser tombait sur ses touches et écrivait « îîîî ».
@@ -1840,7 +1851,8 @@ final class EssaisTests: XCTestCase {
             // La barre de suggestions, au-dessus des touches, n'est pas toujours dans le cadre lu du clavier : parti à 4 %
             // au-dessus, le glisser tombait dessus et la page ne bougeait pas (« Vital », vu sur le Mac). Marge de 10 %.
             let haut = clavier.exists && clavier.frame.height > 0 && app.frame.height > 0 ? clavier.frame.minY / app.frame.height - 0.10 : 0.76
-            let bas = max(0.2, min(0.72, haut)), sommet = max(0.12, bas - 0.38)
+            var bas = max(0.2, min(0.72, haut)), sommet = max(0.12, bas - 0.38)
+            if let f = dansFeuille { sommet = f.haut; bas = max(sommet + 0.1, min(bas, f.bas)) }
             for (de, a) in Array(repeating: (bas, sommet), count: 8) + Array(repeating: (sommet, bas), count: 10) {
                 app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: de))
                     .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: a)))

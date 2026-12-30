@@ -62,7 +62,9 @@ final class CapturesTests: XCTestCase {
             repeat {
                 for q in [app.buttons, app.cells, app.staticTexts] {
                     if let e = q.matching(p).allElementsBoundByIndex.last(where: { $0.exists && $0.isHittable && $0.frame.midY < bas && $0.frame.midX > gauche && $0.frame.midX < droite }) {
-                        e.tap()
+                        // Par son milieu : un intitulé sans point d'activation (« Quand l'utiliser », iPad couché) faisait
+                        // échouer `tap()`.
+                        e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
                         return true
                     }
                 }
@@ -83,7 +85,13 @@ final class CapturesTests: XCTestCase {
         // La touche ⚡ ouvre un menu, dont l'entrée ne se dit pas toujours « touchable » : on vise alors son milieu.
         func complication(_ mot: String) {
             let p = NSPredicate(format: "label CONTAINS %@", mot)
-            let touche = app.buttons.matching(p).allElementsBoundByIndex.last(where: \.isHittable)
+            // La touche du QUAI : en trois colonnes, le Parcours cite la même complication, et la toucher ouvrait son
+            // aperçu (iPad). On prend la plus proche de « Horodater ».
+            let h = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Horodater'")).firstMatch
+            let candidates = app.buttons.matching(p).allElementsBoundByIndex.filter(\.isHittable)
+            let touche = h.exists
+                ? candidates.min { hypot($0.frame.midX - h.frame.midX, $0.frame.midY - h.frame.midY) < hypot($1.frame.midX - h.frame.midX, $1.frame.midY - h.frame.midY) }
+                : candidates.last
             guard let touche else { print("CAPTURES · introuvable : touche \(mot)"); return }
             let cadre = touche.frame
             touche.tap()
