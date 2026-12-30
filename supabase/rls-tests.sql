@@ -35,6 +35,8 @@ declare
   ivan  uuid := '99999999-9999-9999-9999-999999999999';
   kim   uuid := 'abababab-abab-abab-abab-abababababab';   -- §16, compte dédié (A643)
   -- §17 (A663), comptes dédiés
+  ren1  uuid := 'a1556000-0000-0000-0000-000000000001';   -- §30 (A1556), le compte supprimé
+  ren2  uuid := 'a1556000-0000-0000-0000-000000000002';   -- … puis recréé avec la même adresse
   lea   uuid := 'a6630000-0000-0000-0000-000000000001';
   max   uuid := 'a6630000-0000-0000-0000-000000000002';
   noe   uuid := 'a6630000-0000-0000-0000-000000000003';
@@ -3577,6 +3579,42 @@ begin
   update public.libraries set ai_ok = true where id = 'lib-a899';
   v_j := public.ia_take_srv(jan, 'mistral', 'mistral-large', 5, 30, 'lib-a899');
   if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 29.4 : une bibliothèque rouverte reste fermée (%)', v_j; end if;
+
+  ------------------------------------------------------------------ 30. Compte supprimé, puis recréé avec la même adresse (A1556)
+  reset role;
+  update public.app_settings set require_approval = true where id;
+  insert into auth.users(id, email) values (ren1,'ren@test.local');
+  update auth.users set email_confirmed_at = now() where id = ren1;
+  update public.user_status set status = 'approved' where user_id = ren1;
+  insert into public.memberships(user_id, library_id, role) values (ren1,'lib-a899','editor');
+  perform set_config('request.jwt.claims', json_build_object('sub',ren1,'role','authenticated',
+    'amr',json_build_array(json_build_object('method','otp','timestamp',extract(epoch from now())::bigint)))::text, true);
+  set local role authenticated;
+  if public.is_approved() is not true then raise exception 'ÉCHEC 30.0 : le compte n''est pas approuvé avant sa suppression'; end if;
+  perform public.delete_my_account();
+  -- 30.1 Le jeton d'un autre appareil survit au compte : il n'est plus approuvé, n'écrit plus rien, ne voit plus la bibliothèque.
+  if public.is_approved() then raise exception 'ÉCHEC 30.1 : un compte supprimé est encore approuvé'; end if;
+  if public.my_status() <> 'rejected' then raise exception 'ÉCHEC 30.1 : my_status() répond « % » à un compte supprimé', public.my_status(); end if;
+  begin
+    insert into public.cognitive_aids(id, owner, data) values ('f-ren', ren1, '{"t":1}');
+    raise exception 'ÉCHEC 30.1 : un compte supprimé écrit encore dans son Perso';
+  exception when insufficient_privilege then null; end;
+  if exists (select 1 from public.libraries where id = 'lib-a899') then raise exception 'ÉCHEC 30.1 : un compte supprimé voit encore sa bibliothèque'; end if;
+  -- 30.2 Une suppression sans effet lève : elle répondait « réussi ».
+  begin
+    perform public.delete_my_account();
+    raise exception 'ÉCHEC 30.2 : une suppression sans effet passe pour réussie';
+  exception when raise_exception then
+    if sqlerrm like 'ÉCHEC%' then raise; end if;
+  end;
+  -- 30.3 Recréé avec la même adresse : un compte NEUF, à valider, sans aucune bibliothèque.
+  reset role;
+  insert into auth.users(id, email) values (ren2,'ren@test.local');
+  update auth.users set email_confirmed_at = now() where id = ren2;
+  if (select status from public.user_status where user_id = ren2) is distinct from 'pending' then
+    raise exception 'ÉCHEC 30.3 : le compte recréé n''est pas à valider'; end if;
+  if exists (select 1 from public.memberships where user_id in (ren1, ren2)) then
+    raise exception 'ÉCHEC 30.3 : le compte recréé retrouve une bibliothèque'; end if;
 
   ------------------------------------------------------------------ FIN
   reset role;

@@ -1096,6 +1096,15 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1551 | `lot-v6-67-1.md` | « Comparer » deux protocoles dit un ordre ou un nombre de lignes différent (`diffSuite`) |
 | A1552 | `lot-v6-68.md` | Une séance d'« Apprendre » interrompue se reprend à l'exercice en cours, depuis l'accueil ou « Apprendre » (complète A853, A1539) |
 | A1553 | `lot-v6-69.md` | Les lectures à reprendre suivent le compte, retraits compris (amende A1539, étend A875) — serveur à rejouer |
+| A1554 | `lot-v6-69-1.md` | Un export de plus de 80 Mo part en plusieurs fichiers, un toucher par fichier ; tout échec d'enregistrement se dit (amende A751) |
+| A1555 | `lot-v6-70.md` | Un export lourd se réimporte : archive lue pièce par pièce, élément de plus de 80 Mo partagé entre plusieurs fichiers réunis à l'import, fichier manquant nommé (amende A1554, A757) |
+| A1556 | `lot-v6-70-1.md` | Un compte supprimé n'est plus approuvé (`is_approved`, `my_status`) ; une suppression de compte sans effet lève — serveur à rejouer |
+| A1557 | `lot-v6-70-2.md` | Importés ensemble d'un autre espace, les éléments gardent leurs liens entre eux : « Voir aussi », complication, protocole source (étend A669) |
+| A1558 | `lot-v6-70-2.md` | Verser un protocole qui porte un PDF le dit, son lien devient du texte (complète A611) |
+| A1559 | `lot-v6-70-2.md` | Un export fait avant qu'une image soit reçue le dit (complète A751, A766) |
+| A1560 | `lot-v6-70-2.md` | Un élément déplacé ou copié avant d'avoir reçu ses images les reçoit quand même (complète A766) |
+| A1561 | `lot-v6-70-2.md` | Le menu « À qui va » d'une annotation ne se ferme plus tout seul quand la page se redessine (étend A1507) |
+| A1562 | `lot-v6-71.md` | Un protocole versé dans un autre apporte ses PDF, liens compris ; au-delà de 10 ou sans son fichier, c'est dit (amende A1558, A611) |
 | A1529 | `lot-natif-0.md` | L'app native iPhone · iPad · Mac · Apple Watch, réécrite en SwiftUI par lots (`natif/PLAN.md`) : même format v4 que la PWA (`Migration`, porté de `migrate`), design du système, iOS 27 minimum, noyau `AidesKit` séparé de l'interface |
 | A1530 | `lot-natif-xcode-cloud.md` | Xcode Cloud ne fait qu'envoyer l'app native sur TestFlight (étiquette `natif-…`) ; la compilation de chaque modification est faite par GitHub Actions, gratuite ; budget et marche à suivre dans `natif/XCODE-CLOUD.md` |
 | A1531 | `lot-natif-1.md` | L'app native, lot 1 : la bibliothèque — règles de recherche, de rangement et de corbeille portées dans `AidesBibliotheque` et testées contre les sorties de la PWA (`vecteurs-pwa.json`), magasin local `Bibliotheque`, Accueil · Bibliothèque · Recherche · Moi dessinés par le système ; compilée par Xcode 27, pas encore lancée |

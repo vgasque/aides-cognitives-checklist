@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-HwNaTHpiUIcxuRksY5bW2AxyMt6yagN9DN+1i04P3wI='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-oYpv6fZ+b0kNMa8666XjiUybN3KavicckFV0UO53fdc='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -9507,6 +9507,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                  
   .ai-card p.conf-msg{white-space:pre-line;font-size:var(--t-item);color:var(--ink)}
   .ai-card p.conf-msg:empty{display:none}
+  .ai-card #expSt{margin-top:var(--gap-lie)}
   .win-foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
   #confirmModal .btn.danger{background:var(--crit-line);border-color:var(--crit-line);color:var(--on-primary)}
   #confirmModal .btn.danger:hover{background:var(--crit-line);border-color:var(--crit-line);filter:brightness(1.06)}
@@ -13764,6 +13765,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   <p class="dlg-consequences">Tout s’arrête ; le compte rendu horodaté reste dans l’historique. Maintenez «&nbsp;Terminer&nbsp;» pour confirmer.</p>
   <div class="endsess-actions"><button class="btn-continue-sess" id="endSessNo" data-aix>Poursuivre</button><button class="btn-end-sess" id="endSessYes"><span class="tmr-lab">Terminer</span><span class="es-hold">maintenir 1,2 s</span></button></div>
 </div></div>
+<!-- A1554 : l'export en plusieurs fichiers — un toucher par fichier, l'avancement et les échecs dits ici. -->
+<div class="ai-modal dlg-confirm" id="expModal" role="dialog" aria-modal="true" aria-labelledby="expTitle"><div class="ai-card">
+  <div class="ai-top"><h3 id="expTitle">Exporter</h3><button class="ai-x" aria-label="Fermer : l’export s’arrête"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p id="expMsg" class="conf-msg"></p>
+  <div class="crt-prog" id="expBar" role="progressbar" aria-label="Avancement de l’export" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+  <p id="expSt" class="conf-msg" role="status"></p>
+  <div class="win-foot"><button class="btn primary" id="expGo" data-dlgfocus>Enregistrer</button></div>
+</div></div>
 <!-- Confirmation NON bloquante (remplace confirm() natif) : mêmes garanties d'accessibilité que
      les autres fenêtres (role=dialog, focus piégé, Échap). DERNIÈRE dans le DOM -> _topModal() la
      considère bien « au-dessus » quand elle s'ouvre par-dessus une autre fenêtre.
@@ -13787,7 +13796,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.69.0';
+const APP_VERSION='6.71.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -15267,6 +15276,9 @@ function safeAttachment(a){if(!a||typeof a!=='object')return null;
    une cinquième s'ajoute ICI, ou nulle part. Détail : doctrine-js.md J12. */
 const MAX_IMG_BYTES=25*1024*1024;      // AVANT réduction — downscale() ramène ensuite à ≤ 1180 px
 const MAX_IMPORT_BYTES=120*1024*1024;  // l'archive est bornée ensuite par ZIP_MAX_TOTAL/ZIP_MAX_ENTRY — A757 : 40 → 120 Mo, un export Notion porte ses vidéos
+/* A1555 : la borne de la PORTE. Un .zip de l'application se lit pièce par pièce (`zipLire`), jamais en entier : son poids n'est
+   plus celui de la mémoire. Tout ce qui se lit d'un bloc (.json, .md, .html, archive Notion) garde MAX_IMPORT_BYTES. */
+const IMP_FIC_MAX=2*1024*1024*1024;
 /* A759 — LES IMAGES SE COMPTENT EN OCTETS (décision de l'auteur : « oui 10 Mo »). 10 Mo d'images enregistrées par aide OU par
    protocole, poids réel après la réduction de `downscale` (une image affichée dans un bloc d'aide est stockée deux fois :
    elle compte deux fois, c'est ce qui part au serveur). Pourquoi 10 : le serveur refuse un élément au-delà de 20 Mo, les
@@ -15373,7 +15385,7 @@ const UP_KINDS={
          sniff:u8=>!!imgKind(u8), max:MAX_IMG_BYTES,
          un:'une image', pl:'vos images', ind:'PNG · JPEG · WebP · HEIC'},
   data: {accept:'application/json,.json,application/zip,.zip,text/markdown,.md,text/html,.html', sniff:u8=>!!dataKind(u8),
-         max:MAX_IMPORT_BYTES, un:'un fichier .json, .zip, .md ou .html', pl:'vos fichiers .json, .zip, .md ou .html', ind:'.json · .zip · .md · .html (Notion)'},
+         max:IMP_FIC_MAX, un:'un fichier .json, .zip, .md ou .html', pl:'vos fichiers .json, .zip, .md ou .html', ind:'.json · .zip · .md · .html (Notion)'},
   // A757 : la quatrième nature, décidée par l'auteur.
   video:{accept:'video/mp4,video/quicktime,video/webm,.mp4,.m4v,.mov,.webm', sniff:u8=>!!vidKind(u8), max:MAX_VID_BYTES,
          un:'une vidéo', pl:'vos vidéos', ind:'MP4 · MOV · WebM'}};
@@ -21535,7 +21547,7 @@ async function trashRestore(id,k){
   if(!o||!trashIn(o)){toast('Cet élément n’est plus dans la corbeille.',4000,true);await trashRefresh();return null;}
   o=P?migrateProtocol(o):migrate(o);
   const at=o.deletedAt,perso=!!o.library&&!canEditScope(o.library);
-  if(perso){o.library=null;o.ownerId=null;}
+  if(perso){imgDeNote(o,o.library);o.library=null;o.ownerId=null;}   // A1560
   o.deletedAt=null;o.undel=at;   // drapeau LOCAL (retiré de la ligne envoyée) : voir `_pullTable`
   if(!await (P?persistProtocol(o):persist(o))){o.deletedAt=at;return null;}
   const mem=P?protocols:fiches,i=mem.findIndex(x=>x.id===o.id);if(i>=0)mem[i]=o;else mem.push(o);
@@ -25626,7 +25638,7 @@ async function entsMoveLib(ent,lib){let perdues=0;
   ent.forEach(e=>{
     if((e.o.library||null)===lib)return;
     const av=e.o.category?categories.find(c=>c.id===e.o.category&&catScope(c)===(e.o.library||null)):null;
-    e.o.library=lib||null;
+    imgDeNote(e.o,e.o.library||null);e.o.library=lib||null;   // A1560
     if(av){const eq=catNamed(lib,av.name);e.o.category=eq?eq.id:'';if(!eq)perdues++;}
     else e.o.category='';});
   await selWrite(ent);return perdues;}
@@ -31378,7 +31390,7 @@ function bindEditorMetaFields(d,prefix,o){
         into:(n,dr)=>ce+' '+est+' va être '+pub+' dans « '+n+' » : '+il+' sera visible par tous les membres'+(dr?' pouvant éditer (brouillon masqué aux lecteurs)':'')+'.',
         intoYes:'Publier '+la+est});
       if(!ok){scopeSel.value=av||'';return;}}
-    d.library=ns;
+    imgDeNote(d,av);d.library=ns;   // A1560
     const cc=d.category;if(cc){const cat=categories.find(x=>x.id===cc);if(!cat||(cat.library||null)!==(ns||null))d.category='';}
     o.rerender();};}}
 // Sortie d'éditeur : « ‹ Retour » (SPEC gestion §2.2, ex-« Annuler » — quitter ne perd rien :
@@ -41977,6 +41989,20 @@ function imgCarteNorm(o){const c=Object.create(null);
   return c;}
 function imgCarteLire(){try{return imgCarteNorm(JSON.parse(localStorage.getItem(spaceKey('ac-img-up'))||'{}'));}catch(e){return Object.create(null);}}
 function imgCarteEcrire(c){_imgCarte=c;try{localStorage.setItem(spaceKey('ac-img-up'),JSON.stringify(c));}catch(e){}}
+/* A1560 — D'OÙ VIENT UNE IMAGE QU'ON ATTEND ENCORE. `imgHydrate` cherche le fichier au chemin de l'espace ACTUEL de
+   l'élément ; déplacé ou copié avant d'avoir reçu ses images, l'élément les cherchait là où elles n'ont jamais été, pour
+   toujours. `imgDeNote` retient l'espace d'origine (id de l'image → '' = Perso, sinon la bibliothèque), sur cet appareil
+   seulement ; le premier noté fait foi (c'est là qu'est le fichier). Reçue, l'image part au nouveau chemin à la synchro
+   suivante (`_syncImages`). Une entrée dont plus personne n'attend l'image est retirée. */
+function imgDeNorm(o){const c=Object.create(null);if(o&&typeof o==='object'&&!Array.isArray(o))for(const k of Object.keys(o).slice(0,5000)){
+    if(SAFE_ID.test(k)&&!badKey(k)&&typeof o[k]==='string'&&(o[k]===''||(SAFE_ID.test(o[k])&&!badKey(o[k]))))c[k]=o[k];}
+  return c;}
+function imgDeLire(){try{return imgDeNorm(JSON.parse(localStorage.getItem(spaceKey('ac-img-de'))||'{}'));}catch(e){return Object.create(null);}}
+function imgDeNote(e,from){const L=((e&&e.imgAttente)||[]).filter(a=>a&&a.id&&!badKey(a.id));if(!L.length)return;
+  const c=imgDeLire(),att=new Set(L.map(a=>a.id));fiches.concat(protocols).forEach(x=>((x&&x.imgAttente)||[]).forEach(a=>att.add(a.id)));
+  Object.keys(c).forEach(k=>{if(!att.has(k))delete c[k];});
+  L.forEach(a=>{if(!(a.id in c))c[a.id]=from||'';});
+  try{localStorage.setItem(spaceKey('ac-img-de'),JSON.stringify(c));}catch(err){}}
 let _imgCarte=null;const imgCarte=()=>_imgCarte||(_imgCarte=imgCarteLire());
 // Les noms des fichiers d'un dossier du bucket (« u/<compte> » ou « l/<bibliothèque> »), paginés.
 async function storageList(dossier){await Auth.ensureFresh();const out=[];
@@ -43818,14 +43844,18 @@ function annPaint(s){if(!_pa||!s||!s.vp||!s.el.isConnected)return;
   let g=s.el.querySelector('.pdf-ann');
   if(!g){g=annEl('svg',{class:'pdf-ann','aria-hidden':'true',preserveAspectRatio:'none'});s.el.appendChild(g);}
   g.setAttribute('viewBox','0 0 '+s.vp.width+' '+s.vp.height);g.textContent='';
-  s.el.querySelectorAll('.pdf-anpop').forEach(e=>e.remove());
+  /* A1561 : la bulle dont un menu est ouvert (« À qui va ») RESTE — au bureau le menu vit dedans, et un redessin (l'envoi, 3 s
+     après le geste, ou la relève) l'emportait sous le doigt. Son annotation partie ou lâchée, le menu se ferme avec elle. */
+  const y=_pa.sel&&_pa.st.a[_pa.sel],men=s.el.querySelector('.pdf-anpop .popmenu'),
+    tient=!!men&&!_pa.hide&&!_pa.drag&&!!y&&!y.del&&men.closest('.pdf-anpop').dataset.id===_pa.sel;
+  if(!tient){if(men&&_pickClose)_pickClose(false);s.el.querySelectorAll('.pdf-anpop').forEach(e=>e.remove());}
   if(_pa.hide)return;
   const p=+s.el.dataset.p-1;
   for(const x of annVuesIci(_pa.st,_pa.fp))if(x.p===p&&x.t!=='rep'&&!(_pa.drag&&(_pa.drag.k==='mv'||_pa.drag.k==='rz')&&_pa.drag.x.id===x.id)){g.appendChild(annNode(x,s.vp,_pa.sel===x.id));if(_pa.sel===x.id&&!_pa.drag)annPoigneesPeins(g,s,x);}
   if(_pa.live&&_pa.live.p===p){const n=annNode(_pa.live,s.vp,_pa.drag&&(_pa.drag.k==='mv'||_pa.drag.k==='rz'));n.setAttribute('data-live','');g.appendChild(n);
     if(_pa.drag&&_pa.drag.k==='rz')annPoigneesPeins(n,s,_pa.live,_pa.drag.mot,_pa.drag.h);}
   if(_pa.nt&&_pa.nt.draft&&_pa.nt.draft.p===p)g.appendChild(annNode(_pa.nt.draft,s.vp,false));   // la pastille d'une note qu'on écrit
-  if(_pa.sel&&!_pa.drag){const x=_pa.st.a[_pa.sel];if(x&&!x.del&&x.p===p)annPopPose(s,x);}}   // A1500 : en lecture aussi (planche C2)
+  if(_pa.sel&&!_pa.drag&&!tient){const x=_pa.st.a[_pa.sel];if(x&&!x.del&&x.p===p)annPopPose(s,x);}}   // A1500 : en lecture aussi (planche C2)
 function annRepaint(){if(_pv)_pv.pages.forEach(s=>{if(s.vp)annPaint(s);});
   if(_pa&&_pa.nt&&!_pa.nt.draft){const n=_pa.st.a[_pa.nt.id];
     if(!n||n.del){const t=document.querySelector('#pdfScroll .pdf-annote [data-ntin]');   // A1505 : supprimée ailleurs pendant qu'on y répondait — le dire
@@ -44016,7 +44046,7 @@ function annScHtml(v){return uiIcon(v==='m'?'lock':'users',18)+'<span class="pan
   const btn=document.getElementById('pdfAnn');if(btn)btn.onclick=()=>{if(_pa)annMode(!_pa.on);};}
 // La bulle d'une annotation choisie : sa couleur, « Modifier » (un texte), « Supprimer ».
 function annPopPose(s,x){const b=annCadre(s.vp,annBox(x)),p=[b[0],b[1]],D=annDroitDe(x);
-  const pop=document.createElement('div');pop.className='pdf-anpop';
+  const pop=document.createElement('div');pop.className='pdf-anpop';pop.dataset.id=x.id;
   pop.style.left=pdfPct(Math.max(0,p[0]),s.vp.width);pop.style.top=pdfPct(Math.max(0,p[1]),s.vp.height);
   /* A1492 : à qui elle va, et de qui elle est. Sur un document de bibliothèque, la bulle le dit ; la mienne s'y change
      (« Bibliothèque ▾ »), celle d'un autre dit « de ‹avant l'arobase› » et ne garde que ce que j'ai le droit d'en faire. */
@@ -44032,7 +44062,7 @@ function annPopPose(s,x){const b=annCadre(s.vp,annBox(x)),p=[b[0],b[1]],D=annDro
   pop.addEventListener('pointerdown',e=>e.stopPropagation());
   pop.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
     if(t.dataset.anc)annCouleur(t.dataset.anc);else if(t.hasAttribute('data-andel'))annSuppr();else if(t.hasAttribute('data-andup'))annDupliquer();
-    else if(t.hasAttribute('data-ansc')){const y=_pa.st.a[_pa.sel];if(y)annScMenu(t,y.s?'l':'m',v2=>annScChanger(y,v2));}
+    else if(t.hasAttribute('data-ansc')){const y=_pa.st.a[_pa.sel];if(y)annScMenu(t,y.s?'l':'m',v2=>{const z=_pa&&_pa.st.a[y.id];if(z&&!z.del)annScChanger(z,v2);});}   // relue : une synchro a pu passer (A1561)
     else if(t.hasAttribute('data-anedit')){const y=_pa.st.a[_pa.sel];if(y)annEdOuvre(s,...annHautGauche(s.vp,y.r),y);}
     else if(t.hasAttribute('data-annote')){const y=_pa.st.a[_pa.sel];if(y)annNoteAcote(s,y);}});
   s.el.appendChild(pop);
@@ -45402,7 +45432,7 @@ function crtStepsBind(body,o){let copie=false;const ta=body.querySelector('[data
   body.querySelectorAll('[data-crtcons]').forEach(x=>x.addEventListener('input',()=>{if(!pr.hidden)pr.textContent=o.demande();}));
   sync();}
 // « ou importer un fichier » : le fichier rendu par l'IA, lu comme la réponse collée.
-function crtFichierBind(btn,go){if(!btn)return;btn.onclick=()=>pickFile('data',async F=>{const f=F[0];if(f)go(await f.text());},false);}
+function crtFichierBind(btn,go){if(!btn)return;btn.onclick=()=>pickFile('data',async F=>{const f=F[0];if(f&&f.size>MAX_IMPORT_BYTES)toast('⚠ Ce fichier est trop lourd pour être une réponse d’IA.',6000,true);else if(f)go(await f.text());},false);}
 
 /* ----- A1277 — Une aide d'après un protocole : la demande porte le protocole (rien à joindre). ----- */
 let _crtSrcP=null;   // {id, ch} : le protocole source et le chapitre choisi (-1 : tout le protocole)
@@ -46382,6 +46412,7 @@ bindModalDismiss(catModal,closeCatMgr);
    + documents/<attId>.pdf (les binaires). L'import accepte les deux formats — détection par
    SIGNATURE (PK), jamais par extension ; le numéro `version` du JSON ne bouge pas : le zip
    n'est qu'un emballage, un client antérieur peut l'ouvrir à la main et importer son JSON.
+   A1555 : + vidéos `videos/<id>.<ext>` (A757) ; `serie` = {id, i, n, ou} quand un élément est partagé entre plusieurs fichiers.
 
    Règles de compat : champ abandonné = accepté en import puis ignoré ; nouveau champ obligatoire =
    défaut posé dans migrate() ; changement incompatible = incrémenter `version` dans exportData() ET
@@ -46396,6 +46427,11 @@ function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=_crcT[(c^u8[i]
 // entries = [{name, data:Uint8Array}] -> Uint8Array de l'archive. Noms en UTF-8 (drapeau posé),
 // horodatage DOS fixe (1980-01-01 : un export au contenu identique produit des octets identiques).
 function zipBuild(entries){
+  const L=zipParts(entries),out=new Uint8Array(L.reduce((n,b)=>n+b.length,0));let p=0;
+  for(const b of L){out.set(b,p);p+=b.length;}
+  return out;}
+/* A1554 : les morceaux de l'archive, sans recopie — un `Blob` les prend tels quels (la recopie doublait la mémoire). */
+function zipParts(entries){
   const enc=new TextEncoder(),u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
   const parts=[],cd=[];let off=0;
   for(const e of entries){const name=enc.encode(e.name),data=e.data,crc=crc32(data);
@@ -46405,9 +46441,7 @@ function zipBuild(entries){
   for(const c of cd){const h=new Uint8Array([0x50,0x4B,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c.crc),...u32(c.size),...u32(c.size),...u16(c.name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(c.off)]);
     cdp.push(h,c.name);cdLen+=h.length+c.name.length;}
   const eocd=new Uint8Array([0x50,0x4B,5,6,...u16(0),...u16(0),...u16(cd.length),...u16(cd.length),...u32(cdLen),...u32(off),...u16(0)]);
-  const out=new Uint8Array(off+cdLen+eocd.length);let p=0;
-  for(const b of parts.concat(cdp,[eocd])){out.set(b,p);p+=b.length;}
-  return out;}
+  return parts.concat(cdp,[eocd]);}
 // Uint8Array -> Promise<[{name, data:Uint8Array}]>. Lit depuis le répertoire central. BORNES
 // ANTI-« ZIP BOMB », toutes nécessaires (le .zip circule sans contrôle) : 1000 entrées max ;
 // 64 Mo par entrée, déclaré ET réel ; 256 Mo CUMULÉS ; un en-tête local consommé UNE seule fois
@@ -46454,6 +46488,39 @@ async function zipParse(u8,bud){
     total+=data.length;if(bud)bud.left-=data.length;
     out.push({name,data});o+=46+nl+xl+cl;}
   return out;}
+/* ═══ A1555 — LIRE UNE ARCHIVE SANS LA CHARGER ═══ Le répertoire est lu à la fin du fichier, puis chaque pièce à la demande :
+   une seule en mémoire à la fois (64 Mo au plus), quel que soit le poids de l'archive. Mêmes refus que `zipParse` : pièce trop
+   grande, en-tête consommé deux fois, longueur ou empreinte fausse ; ce qui se DÉCOMPRESSE reste borné à ZIP_MAX_TOTAL, ce qui
+   est rangé tel quel ne peut pas dépasser le fichier. Rend [{name, t: octets, lire: () => Promise<Uint8Array>}]. */
+async function zipLire(file){
+  const oct=async(a,b)=>new Uint8Array(await file.slice(a,b).arrayBuffer());
+  const lit=u8=>({w:o=>u8[o]|(u8[o+1]<<8),d:o=>((u8[o]|(u8[o+1]<<8)|(u8[o+2]<<16))+u8[o+3]*0x1000000),s:(o,c,d)=>u8[o]===0x50&&u8[o+1]===0x4B&&u8[o+2]===c&&u8[o+3]===d});
+  if(file.size<22)throw new Error('zip: archive vide');
+  const q0=Math.max(0,file.size-22-65535),q=await oct(q0,file.size),Q=lit(q);
+  let e=-1;for(let i=q.length-22;i>=0;i--)if(Q.s(i,5,6)){e=i;break;}
+  if(e<0)throw new Error('zip: répertoire introuvable');
+  const n=Q.w(e+10),lg=Q.d(e+12),deb=Q.d(e+16);
+  if(deb+lg>file.size||lg>16*1024*1024)throw new Error('zip: entrée corrompue');
+  const c=await oct(deb,deb+lg),C=lit(c),dec=new TextDecoder(),out=[],vus=new Set();let o=0,range=0,gonfle=0;
+  for(let i=0;i<n;i++){
+    if(!C.s(o,1,2))throw new Error('zip: entrée corrompue');
+    const method=C.w(o+10),crc=C.d(o+16),csize=C.d(o+20),usize=C.d(o+24),nl=C.w(o+28),lo=C.d(o+42);
+    if(csize>ZIP_MAX_ENTRY||usize>ZIP_MAX_ENTRY)throw new Error('zip: entrée trop volumineuse');
+    if(method!==0&&method!==8)throw new Error('zip: méthode non prise en charge');
+    if(method===0){range+=usize;if(csize!==usize)throw new Error('zip: contenu endommagé');}else gonfle+=usize;
+    if(range>file.size||gonfle>ZIP_MAX_TOTAL)throw new Error('zip: archive trop volumineuse');
+    if(vus.has(lo))throw new Error('zip: entrée dupliquée');
+    vus.add(lo);
+    out.push({name:dec.decode(c.subarray(o+46,o+46+nl)),t:usize,lire:async()=>{
+      const H=lit(await oct(lo,lo+30));if(!H.s(0,3,4))throw new Error('zip: entrée corrompue');
+      const ds=lo+30+H.w(26)+H.w(28);let data=await oct(ds,ds+csize);
+      if(method===8)data=await inflateBounded(data,usize);
+      if(data.length!==usize||crc32(data)!==crc)throw new Error('zip: contenu endommagé');
+      return data;}});
+    o+=46+nl+C.w(o+30)+C.w(o+32);}
+  return out;}
+/* Les octets d'une pièce jointe d'un fichier d'import : déjà là (Notion, IA), ou à lire dans l'archive. Illisible : null. */
+async function zipOct(z){if(!z||typeof z.lire!=='function')return z||null;try{return await z.lire();}catch(e){return null;}}
 // Téléchargement d'un fichier généré — UNIQUE (exports JSON/ZIP, compte-rendu de session,
 // PDF joint de la visionneuse). PWA iOS (v4.19.1, bug d'usage) : en app INSTALLÉE, WebKit
 // ignore l'attribut `download` et NAVIGUE vers l'URL blob: — le fichier remplace l'app en
@@ -46462,19 +46529,111 @@ async function zipParse(u8,bud){
 // donc par la FEUILLE DE PARTAGE native (Enregistrer dans Fichiers, AirDrop, Imprimer…) ;
 // l'ancre reste le chemin des navigateurs classiques. Annulation du partage (AbortError) =
 // silencieuse ; toute autre erreur retombe sur l'ancre (mieux qu'aucune issue).
-function dlAnchor(blob,filename){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
-async function dlBlob(blob,filename){
+/* A1554 — ⚠ « AbortError » N'EST PAS TOUJOURS UNE ANNULATION : WebKit relit le fichier EN ENTIER en mémoire avant d'ouvrir
+   la feuille de partage, et rend la même erreur quand cette lecture échoue (fichier trop lourd). Avalée, elle laissait un
+   bouton qui ne fait rien. Elle se reconnaît à son message, et se dit. Rend : 'ok' (feuille refermée après un choix),
+   'lien' (téléchargement lancé), 'annule', 'echec', 'refus'. `strict` : l'appelant dit lui-même l'échec, pas de repli sur
+   l'ancre (en app installée, elle remplacerait l'application par le fichier).
+   L'adresse du fichier vit 2 min, plus 2 s : Safari demande d'abord « Voulez-vous télécharger ? ». */
+function dlAnchor(blob,filename){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),120000);}
+async function dlBlob(blob,filename,strict){
   // A643 : sur un poste partagé, le fichier reste dans les Téléchargements après l'effacement du poste.
-  if(linkShared()&&linkRules().exp==='non'){linkDeny('Exporter ou télécharger');return;}   // A654
+  if(linkShared()&&linkRules().exp==='non'){linkDeny('Exporter ou télécharger');return 'refus';}   // A654
   if(linkShared())toast('⚠ Fichier enregistré sur cet appareil : il y restera après la fin de la connexion temporaire.',8000);
   const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   if(standalone&&navigator.canShare&&navigator.share){
     try{
       const file=new File([blob],filename,{type:blob.type||'application/octet-stream'});
-      if(navigator.canShare({files:[file]})){await navigator.share({files:[file]});return;}
-    }catch(e){if(e&&e.name==='AbortError')return;}
+      if(navigator.canShare({files:[file]})){await navigator.share({files:[file]});return 'ok';}
+    }catch(e){
+      if(e&&e.name==='AbortError'){if(!/read/i.test(e.message||''))return 'annule';
+        if(!strict)toast('⚠ L’appareil n’a pas pu lire ce fichier ('+moTxt(blob.size)+') : rien n’a été enregistré.',9000,true);
+        return 'echec';}
+      if(strict)return 'echec';}
   }
-  dlAnchor(blob,filename);}
+  dlAnchor(blob,filename);return 'lien';}
+const moTxt=o=>{const m=o/1048576;return (m<1?'moins de 1':m<10?m.toFixed(1).replace('.',','):String(Math.round(m)))+'\u00a0Mo';};
+/* ═══ A1554 — UN GROS EXPORT PART EN PLUSIEURS FICHIERS ═══ Une archive unique de plusieurs centaines de Mo ne passait pas la
+   feuille de partage d'un iPhone, et l'app ne l'aurait pas relue. Au-delà d'EXP_MAX,
+   l'export se découpe PAR ÉLÉMENT : chaque fichier est une archive complète (ses éléments, leurs catégories, leurs
+   documents), réimportable seule ou avec les autres (A1007). Un seul est en mémoire à la fois. */
+const EXP_MAX=80*1024*1024,EXP_JSON=48*1024*1024;
+/* Le poids d'un élément dans le JSON, sans le sérialiser (des Mo d'images recopiés pour rien). Approché. PUR. */
+function expPoids(o){if(typeof o==='string')return o.length+8;if(!o||typeof o!=='object')return 8;
+  let n=8;if(Array.isArray(o))for(const x of o)n+=expPoids(x)+8;else for(const k in o)n+=k.length+16+expPoids(o[k]);return n;}
+/* Répartir `L` = [{o, k:'f'|'p', j: poids JSON, fics:[{id,n: nom dans l'archive,t: octets}]}] : le premier fichier où
+   l'élément tient, sinon un nouveau. Un document cité deux fois dans un fichier n'y est qu'une fois.
+   A1555 — un élément plus lourd que le plafond part avec ce qui tient de ses pièces ; les autres remplissent les fichiers
+   suivants (« suites »), et `ou` dit où : {id de la pièce: numéro du fichier}. PUR (testé). */
+function expPlan(L,max,maxJ){max=max||EXP_MAX;maxJ=maxJ||EXP_JSON;const P=[];
+  for(const x of L){
+    if(x.fics.length&&x.j+x.fics.reduce((n,f)=>n+f.t,0)>max){
+      const neuf=(l,j)=>{const q={L:l,fics:new Map(),j,t:j};P.push(q);return q;},Q=[neuf([x],x.j)];
+      for(const f of x.fics){let q=Q.find(q=>q.t+f.t<=max);if(!q){q=neuf([],0);Q.push(q);}q.fics.set(f.id,f);q.t+=f.t;}
+      continue;}
+    const plus=p=>x.fics.reduce((n,f)=>n+(p&&p.fics.has(f.id)?0:f.t),x.j);
+    let p=P.find(q=>q.t+plus(q)<=max&&q.j+x.j<=maxJ);
+    if(!p){p={L:[],fics:new Map(),j:0,t:0};P.push(p);}
+    p.t+=plus(p);p.j+=x.j;p.L.push(x);x.fics.forEach(f=>p.fics.set(f.id,f));}
+  P.forEach(p=>{p.ou={};p.L.forEach(x=>x.fics.forEach(f=>{if(!p.fics.has(f.id))p.ou[f.id]=P.findIndex(q=>q.fics.has(f.id))+1;}));});
+  return P;}
+/* Fabriquer UN fichier du plan. `vu(0..1)` : l'avancement ; `vif()` faux = abandonné. Rend {blob, manque, json} ou null. */
+async function expBuild(p,env,vu,vif){
+  const out={...env,fiches:p.L.filter(x=>x.k==='f').map(x=>x.o)},pr=p.L.filter(x=>x.k==='p').map(x=>x.o);if(pr.length)out.protocols=pr;
+  if(p.serie)out.serie=p.serie;   // A1555 : à quel export appartient ce fichier, et où sont les pièces qu'il cite sans les porter
+  const json=new TextEncoder().encode(JSON.stringify(out,null,2)),entries=[{name:'donnees.json',data:json}];
+  let manque=0,fait=p.j;
+  for(const f of p.fics.values()){if(vif&&!vif())return null;
+    let buf=null;try{buf=await attBuf(await IDB.getAtt(f.id));}catch(e){}
+    if(buf)entries.push({name:f.n,data:new Uint8Array(buf)});else manque++;
+    fait+=f.t;if(vu)vu(Math.min(1,fait/(p.t||1)));}
+  return {blob:new Blob(zipParts(entries),{type:'application/zip'}),manque,json:json.length};}
+/* LA FENÊTRE : un fichier préparé, un toucher qui l'enregistre, le suivant se prépare. Un toucher par fichier : la feuille
+   de partage exige un geste. Tout échec s'y dit, et se retente. */
+let _exp=null;
+function expOpen(P,env,nom){
+  if(P.some(p=>Object.keys(p.ou).length)){const id=uid('x');P.forEach((p,i)=>{p.serie={id,i:i+1,n:P.length,ou:p.ou};});}
+  _exp={P,env,nom,i:0,n:P.length,m:null,manque:0,st:''};
+  document.getElementById('expTitle').textContent=P.length>1?'Exporter en '+P.length+' fichiers':'Exporter un fichier volumineux';
+  document.getElementById('expMsg').textContent=P.length>1?'Enregistrez-les l’un après l’autre. Pour tout retrouver, importez-les ensemble.':'';
+  document.getElementById('expModal').classList.add('on');return expPrep(_exp);}
+function expNom(x){return x.nom+(x.n>1?'-'+(x.i+1)+'sur'+x.n:'')+'.zip';}
+async function expPrep(x){x.st='prep';x.m=null;expPaint(x,0);
+  await new Promise(r=>setTimeout(r,30));   // la fenêtre se peint avant le travail
+  try{const m=await expBuild(x.P[x.i],x.env,v=>expPaint(x,v),()=>_exp===x);if(!m||_exp!==x)return;
+    x.m=m;x.st='pret';}
+  catch(e){x.st='ko';x.err='Ce fichier n’a pas pu être préparé : la mémoire de l’appareil ne suffit pas, ou le stockage ne répond pas.';}
+  if(_exp===x)expPaint(x,1);}
+function expPaint(x,v){if(_exp!==x)return;
+  const qui=x.n>1?'fichier '+(x.i+1)+' sur '+x.n:'fichier',b=document.getElementById('expGo'),bar=document.getElementById('expBar'),st=document.getElementById('expSt');
+  const fini=x.st==='fini',prep=x.st==='prep';
+  const av=fini?1:(x.i+(prep?v:1))/x.n;
+  bar.setAttribute('aria-valuenow',Math.round(av*100));bar.firstElementChild.style.width=Math.round(av*100)+'%';
+  const t=fini?(x.n>1?'Les '+x.n+' fichiers sont exportés.':'Fichier exporté.')+(x.manque?' △ '+nb(x.manque,'document')+' pas encore sur cet appareil : sans leur fichier. Synchronisez puis exportez de nouveau pour les inclure.':'')
+    :prep?'Préparation du '+qui+'…'
+    :x.st==='envoi'?'Envoi du '+qui+'…'
+    :x.st==='ko'?'⚠ '+x.err
+    :(x.dit?x.dit+' ':'')+(x.n>1?'Fichier '+(x.i+1)+' sur '+x.n:'Fichier')+' prêt : '+(x.P[x.i].L.length?nb(x.P[x.i].L.length,'élément'):'la suite des documents et des vidéos')+', '+moTxt(x.m.blob.size)+'.';
+  if(st.textContent!==t)st.textContent=t;
+  b.textContent=fini?'Terminé':x.st==='ko'?'Réessayer':'Enregistrer'+(x.n>1?' le fichier '+(x.i+1)+' sur '+x.n:'');
+  const off=prep||x.st==='envoi';if(b.disabled!==off){b.disabled=off;const a=document.activeElement;if(!off&&(!a||a===document.body||document.getElementById('expModal').contains(a)))b.focus({preventScroll:true});}}
+async function expGo(){const x=_exp;if(!x)return;
+  if(x.st==='fini')return expEnd();
+  if(x.st==='ko')return x.m?(x.st='pret',expGo()):expPrep(x);
+  if(x.st!=='pret')return;
+  x.st='envoi';const p=dlBlob(x.m.blob,expNom(x),true);expPaint(x,1);   // `dlBlob` d'abord : le geste ne doit rien attendre
+  const r=await p;if(_exp!==x)return;
+  x.dit='';
+  if(r==='refus')return expEnd();
+  if(r==='annule'){x.dit='Pas enregistré.';x.st='pret';expPaint(x,1);return;}
+  if(r==='echec'){x.st='ko';x.err='L’appareil n’a pas pu enregistrer ce fichier ('+moTxt(x.m.blob.size)+'). Fermez d’autres applications et réessayez, ou exportez depuis un ordinateur.';expPaint(x,1);return;}
+  x.manque+=x.m.manque;
+  if(x.i+1<x.n){x.i++;return expPrep(x);}
+  x.st='fini';x.m=null;expPaint(x,1);}
+function expEnd(){const x=_exp;_exp=null;document.getElementById('expModal').classList.remove('on');
+  if(x&&x.st!=='fini'&&x.i>0)toast('△ Export incomplet : '+x.i+' fichier'+(x.i>1?'s':'')+' sur '+x.n+'.',9000,true);}
+bindModalDismiss(document.getElementById('expModal'),expEnd);
+document.getElementById('expGo').onclick=expGo;
 // Export réutilisable : `cats` par défaut = catégories réellement utilisées par `list`
 // (pour un export d'une seule fiche) ; l'export global passe toutes les catégories.
 // `protos` (facultatif, champ `protocols` du JSON — rétrocompatible : ignoré des anciennes
@@ -46509,33 +46668,44 @@ async function exportData(list,baseName,cats,protos){
   // A757 : les vidéos des protocoles voyagent dans l'archive (`videos/<id>.<ext>`), comme les PDF.
   const vidL=[];{const seen=new Set();(protos||[]).forEach(f=>(f.videos||[]).forEach(v=>{if(v&&v.id&&!seen.has(v.id)){seen.add(v.id);vidL.push(v);}}));}
   const nVid=vidL.length;
+  /* A1559 : une image dont le fichier n'est pas encore sur l'appareil ne part pas (A766) — l'export le DIT, comme il le dit
+     d'un PDF : une sauvegarde faite pendant la réception perdait ses images sans un mot. */
+  const nImgAtt=tout.reduce((n,x)=>n+((x&&x.imgAttente)||[]).length,0),manqueDit=(docs,sansBin)=>{const L=[
+      sansBin&&(attIds.length||nVid)?'Les PDF et les vidéos ne partent pas d’ici : ils suivent votre compte.':'',
+      docs?'⚠ '+docs+' document(s) pas encore téléchargé(s) sur cet appareil : référence(s) exportée(s) sans le fichier.':'',
+      nImgAtt?'⚠ '+nb(nImgAtt,'image')+' pas encore reçue'+(nImgAtt>1?'s':'')+' sur cet appareil : absente'+(nImgAtt>1?'s':'')+' du fichier exporté.':'',
+      docs||nImgAtt?'Synchronisez avec du réseau, puis exportez de nouveau pour tout inclure.':''].filter(Boolean);
+    if(L.length)toast(L.join(' '),9000);};
   const nDoc=attIds.length,stamp=iaJour();   // A1105 : le jour LOCAL (AAAA-MM-JJ) — `toISOString` datait de la veille tout export fait entre minuit et 1 h (2 h l'été)
-  const json=JSON.stringify(out,null,2);
-  let zipBlob=null,missing=0;
-  if((nDoc||nVid)&&supportsAttachments()){
-    const entries=[{name:'donnees.json',data:new TextEncoder().encode(json)}];
-    for(const id of attIds){
-      let buf=null;try{buf=await attBuf(await IDB.getAtt(id));}catch(err){}
-      if(buf)entries.push({name:'documents/'+id+'.pdf',data:new Uint8Array(buf)});else missing++;}
-    for(const v of vidL){let buf=null;try{buf=await attBuf(await IDB.getAtt(v.id));}catch(err){}
-      if(buf)entries.push({name:'videos/'+v.id+'.'+VID_EXT[v.mime],data:new Uint8Array(buf)});else missing++;}
-    zipBlob=new Blob([zipBuild(entries)],{type:'application/zip'});}
+  /* A1554 : le poids est connu AVANT de lire un seul fichier (fiches `attmeta`). Léger : un fichier, prêt avant la question
+     comme en A751. Lourd : rien n'est construit ici, la question le dit et la fenêtre d'export prend la suite. */
+  const joints=(nDoc||nVid)&&supportsAttachments(),{fiches:oF,protocols:oP,...env}=out;let plan=null,zipBlob=null,missing=0;
+  {let T=null;if(joints)try{T=new Map((await IDB.getAttMetas()).map(m=>[m.id,m.size||0]));}catch(e){}
+    const fic=(a,n)=>({id:a.id,n,t:Math.max(0,(T?T.get(a.id):0)||(T&&!T.has(a.id)?0:Number(a.size))||0)});
+    const el=(o,k)=>({o,k,j:expPoids(o),fics:!joints?[]:(o.docs||[]).filter(a=>a&&a.id).map(a=>fic(a,'documents/'+a.id+'.pdf'))
+      .concat(k==='p'?(o.videos||[]).filter(v=>v&&v.id).map(v=>fic(v,'videos/'+v.id+'.'+VID_EXT[v.mime])):[])});
+    plan=expPlan(oF.map(o=>el(o,'f')).concat((oP||[]).map(o=>el(o,'p'))));}
+  const poids=plan.reduce((n,p)=>n+p.t,0),gros=plan.length>1||poids>EXP_MAX;
+  if(joints&&!gros){const m=await expBuild(plan[0],env);zipBlob=m.blob;missing=m.manque;}
   let avec=true;
   if(nImg||nDoc||nVid){
     const quoi=[nImg&&(nImg+' image'+(nImg>1?'s':'')),nDoc&&(nDoc+' document'+(nDoc>1?'s':'')+' PDF'),nVid&&nb(nVid,'vidéo')].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' et $1');
     const c=await confirmDlg('Ce contenu a '+quoi+'. Les inclure dans le fichier exporté ?'
-      +(zipBlob?' Avec les documents et les vidéos, le fichier est une archive .zip, à réimporter telle quelle.':'')
+      +(gros?' Avec eux, l’export pèse environ '+moTxt(poids)+(plan.length>1?', en '+plan.length+' fichiers .zip à enregistrer l’un après l’autre.':'.')
+        :zipBlob?' Avec les documents et les vidéos, le fichier est une archive .zip, à réimporter telle quelle.':'')
       +' Sans, le fichier ne garde que le texte.',
-      {title:'Exporter',yes:'Avec les fichiers joints'+(zipBlob?' (.zip)':''),no:'Sans les fichiers joints'});
+      {title:'Exporter',yes:'Avec les fichiers joints'+(zipBlob||gros?' (.zip)':''),no:'Sans les fichiers joints'});
     if(c===null)return;   // ✕/Échap = export abandonné
     avec=(c===true);}
   if(!avec){dlBlob(new Blob([JSON.stringify(exportLeger(out),null,2)],{type:'application/json'}),baseName+'-'+stamp+'.json');return;}
-  if(!zipBlob){dlBlob(new Blob([json],{type:'application/json'}),baseName+'-'+stamp+'.json');
+  if(gros){if(linkShared()&&linkRules().exp==='non'){linkDeny('Exporter ou télécharger');return;}
+    await expOpen(plan,env,baseName+'-'+stamp);manqueDit(0,!joints);return;}   // les documents manquants : la fenêtre d'export les compte
+  if(!zipBlob){dlBlob(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}),baseName+'-'+stamp+'.json');
     // Navigateur sans stockage de documents : seules leurs références voyagent, on le dit.
-    if(nDoc||nVid)toast('Les PDF et les vidéos ne partent pas d’ici : ils suivent votre compte.',9000);
+    manqueDit(0,true);
     return;}
   dlBlob(zipBlob,baseName+'-'+stamp+'.zip');
-  if(missing)toast('⚠ '+missing+' document(s) pas encore téléchargé(s) sur cet appareil : référence(s) exportée(s) sans le fichier. Synchronisez avec du réseau puis ré-exportez pour les inclure.',9000);}
+  manqueDit(missing,false);}
 /* A751 — L'export « sans les fichiers joints », PUR (testé) : retire images (galerie, image d'un bloc), documents et,
    dans le texte rédigé, les lignes d'image `![…](img:ID)` et les liens `[texte](att:ID)` (le texte reste). Rien ne
    pend à l'import : ni image introuvable, ni rangée « △ à télécharger » d'un document qui n'arrivera jamais. */
@@ -46629,6 +46799,9 @@ function attMayDelete(path,me,canEdit){const sp=attPathSpace(path,me);return sp=
 // A767 : et la ligne d'une vidéo, `](vid:ID)` (les ids d'un document et d'une vidéo ne se confondent pas : `a…` / `v…`).
 function attRelink(body,chg){let b=String(body==null?'':body);
   (chg||[]).forEach(([o,n])=>{b=b.split('](att:'+o+')').join('](att:'+n+')').split('](att:'+o+'#').join('](att:'+n+'#').split('](vid:'+o+')').join('](vid:'+n+')');});return b;}
+// A1558 : les liens vers ces documents deviennent leur texte (le document n'est pas là, le lien ne mènerait nulle part) — PURE (testée).
+function attDelie(body,ids){const S=new Set(ids||[]);if(!S.size)return String(body==null?'':body);
+  return String(body==null?'':body).replace(/\[([^\]\n]{1,200})\]\(att:([A-Za-z0-9_-]{1,64})(?:#p\d{1,4})?\)/g,(m,t,id)=>S.has(id)?t:m);}
 const attMe=()=>((Auth.user()||{}).id||'');
 const attCites=(x,id)=>(x.docs||[]).concat(x.videos||[]).some(a=>a&&a.id===id);   // A767 : une vidéo est citée comme un document
 /* A768 — CE QUI EST CITÉ, POUR TOUT MÉNAGE QUI EFFACE — PURE (testée). Documents ET vidéos de chaque élément (vivant ou
@@ -46754,7 +46927,7 @@ const vidRetire=(body,ids)=>{let b=String(body==null?'':body);ids.forEach(id=>{b
 async function importVids(d,zipVids,keep){if(!(d.videos||[]).length)return 0;
   if(!supportsAttachments()){const n=d.videos.length;d.body=vidRetire(d.body,d.videos.map(v=>v.id));d.videos=[];return n;}
   const kept=[],chg=[],out=[];
-  for(const v of d.videos){const z=zipVids?zipVids.get(v.id):null,mime=z&&z.length<=MAX_VID_BYTES?vidKind(z.subarray(0,64)):null;
+  for(const v of d.videos){const z=zipVids?await zipOct(zipVids.get(v.id)):null,mime=z&&z.length<=MAX_VID_BYTES?vidKind(z.subarray(0,64)):null;
     if(!mime){let have=null;if(keep){try{have=await IDB.getAtt(v.id);}catch(e){}}
       if(have||(keep&&!z&&!zipVids))kept.push(v);else out.push(v.id);continue;}
     const id=keep?v.id:uid('v'),buf=z.buffer.slice(z.byteOffset,z.byteOffset+z.byteLength);
@@ -46771,7 +46944,7 @@ async function importAtts(d,zipAtts,sameSpace,remap){
     for(const a of d.docs){
       const old=a.id;
       if(remap.has(old)){const n=remap.get(old);if(n){kept.push(Object.assign({},a,{id:n.id,size:n.size}));chg.push([old,n.id]);}continue;}
-      const z=zipAtts?zipAtts.get(old):null;let n=null;
+      const z=zipAtts?await zipOct(zipAtts.get(old)):null;let n=null;
       if(z&&z.length<=MAX_PDF_BYTES&&isPdfBytes(z)){
         const buf=z.buffer.slice(z.byteOffset,z.byteOffset+z.byteLength),id=uid('a');
         try{await attPut({id:id,buf:buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:1,remotePath:null});
@@ -46785,13 +46958,29 @@ async function importAtts(d,zipAtts,sameSpace,remap){
   for(const a of d.docs){
     let have=null;try{have=await attBuf(await IDB.getAtt(a.id));}catch(err){}
     if(have)a.size=have.byteLength;   // taille affichée = document RÉEL, pas celle déclarée par le fichier
-    const z=!have&&zipAtts?zipAtts.get(a.id):null;
+    const z=!have&&zipAtts?await zipOct(zipAtts.get(a.id)):null;
     if(z&&z.length<=MAX_PDF_BYTES&&isPdfBytes(z)){
       const buf=z.buffer.slice(z.byteOffset,z.byteOffset+z.byteLength);
       try{await attPut({id:a.id,buf:buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:1,remotePath:null});
         a.size=buf.byteLength;have=buf;}catch(err){}}
     if(have||sameSpace)kept.push(a);}
   d.docs=kept;}
+/* A1562 (amende A1558) — LES PDF D'UN PROTOCOLE VERSÉ `d` REJOIGNENT LA CIBLE `n`, un par un par `importAtts` (mêmes contrôles,
+   mêmes ids neufs hors du même espace), jusqu'à MAX_ATT_PER_ENTITY ; `attClaim` range ensuite chacun dans l'espace de la
+   cible. Déjà joint : pas de second exemplaire. Sans son fichier ICI : non repris, même venu du même espace — la cible
+   peut vivre dans une bibliothèque où ce fichier n'arrivera jamais. Les liens du texte versé suivent, ou deviennent leur
+   texte (`attDelie`). Rend ce qui n'a pas suivi : `abs` (absent, illisible), `hors` (au-delà du plafond). */
+async function docsVerser(n,d,L){const chg=[],sans=[];let abs=0,hors=0;n.docs=(n.docs||[]).slice();
+  const joint=id=>n.docs.some(x=>x.id===id);
+  for(const a of (d.docs||[])){if(!a||!a.id)continue;
+    const vu=L.sameSpace?a:L.remap&&L.remap.get(a.id);
+    if(vu&&joint(vu.id)){if(vu.id!==a.id)chg.push([a.id,vu.id]);continue;}
+    if(n.docs.length>=MAX_ATT_PER_ENTITY){hors++;sans.push(a.id);continue;}
+    const x={docs:[Object.assign({},a)]};await importAtts(x,L.zipAtts,L.sameSpace,L.remap);
+    const b=x.docs[0];let buf=null;if(b){try{buf=await attBuf(await IDB.getAtt(b.id));}catch(e){}}
+    if(!buf){abs++;sans.push(a.id);continue;}
+    n.docs.push(b);if(b.id!==a.id)chg.push([a.id,b.id]);}
+  d.body=attRelink(attDelie(d.body,sans),chg);return {abs,hors};}
 /* ═══ A562 — IMPORTER UNE PAGE NOTION (export « Markdown & CSV ») ═════════════════════════════════════════════
    Notion exporte une page en `Titre <hash>.md` + un dossier `Titre/` d'images, liées en chemins RELATIFS encodés
    (`![Untitled](Titre%20de%20page/Untitled%201.png)`), le tout dans un .zip. L'import le lit tel quel : chaque .md
@@ -47607,7 +47796,7 @@ async function notionParse(u8){
    plafond, le titre n'est posé que s'il était vide. Plusieurs pages : chacune sous son titre (« # … »), dans l'ordre. */
 async function notionVerse(p,files,rerender){
   let n=0,img=0,trop=0,manque=0,illis=0,refus=[],vidN=0,vidOut=0,vidNon=0,comp=0,lourd=0,abandon=0;const larges=[];   // A1528
-  for(const f of files){let u8;try{u8=new Uint8Array(await f.arrayBuffer());}catch(e){refus.push(upShortName(f.name));continue;}
+  for(const f of files){let u8;try{if(f.size>MAX_IMPORT_BYTES)throw 0;u8=new Uint8Array(await f.arrayBuffer());}catch(e){refus.push(upShortName(f.name));continue;}
     let r=null;try{r=await notionParse(u8);}catch(e){r=null;}
     if(!r||!r.protocols.length){refus.push(upShortName(f.name));continue;}
     const plus=r.protocols.length>1||files.length>1;manque+=r.manque||0;illis+=r.illis||0;trop+=r.trop||0;vidNon+=r.videos||0;
@@ -47642,10 +47831,7 @@ async function notionVerse(p,files,rerender){
   if(m){toast(m+(n?' — ↶ pour annuler.':'.'),larges.length?9000:6000,true);announce(m);}}
 function readImportFile(file){
   const ia=importAiDraft;importAiDraft=false;   // A660 : lu une fois, à l'entrée — jamais hérité par l'import suivant
-  return new Promise(fin=>{const r=new FileReader();
-    r.onerror=()=>{pendingOpenImport=false;toast('⚠ Fichier illisible.');fin();};
-    r.onload=()=>_importRead(r.result,null,ia).then(fin,fin);
-    r.readAsArrayBuffer(file);});}   // ArrayBuffer : nécessaire au .zip ; le .json est décodé en UTF-8
+  return _importRead(file,null,ia).catch(()=>{});}   // A1555 : le FICHIER, plus ses octets — un .zip de l'application se lit pièce par pièce
 /* ═══ A1007 — PLUSIEURS FICHIERS D'UN GESTE = UN SEUL ATELIER (planche 15 ; RENVERSE A225 « en file, jamais en
    parallèle ») ═══ Trois fichiers choisis ensemble ouvraient trois ateliers l'un après l'autre, et trois « Importer ».
    L'argument d'A225 — la destination et les doublons se règlent PAR import — ne tient plus depuis que l'atelier porte
@@ -47657,34 +47843,71 @@ function readImportFile(file){
    · documents du .zip, vidéos, images au-delà de 10 Mo, Notion : par rangée ou par lot, inchangés ;
    · un fichier illisible n'arrête pas les autres : il est nommé dans l'atelier (ou seul, s'il ne reste rien).
    Un seul fichier suit le chemin d'avant, au mot près. */
-const IMP_ERR={illisible:'illisible',struct:'pas un export de l’application',vide:'ni aide ni protocole'};
+const IMP_ERR={illisible:'illisible',lourd:'plus de '+Math.round(MAX_IMPORT_BYTES/1048576)+'\u00a0Mo',suite:'suite d’un export, sans le fichier qu’elle complète',struct:'pas un export de l’application',vide:'ni aide ni protocole'};
 async function readImportFiles(files){files=Array.from(files||[]);
   if(files.length<2){if(files.length)await readImportFile(files[0]);return;}
-  const ia=importAiDraft;importAiDraft=false;const lots=[],refus=[];
-  for(const f of files){const nom=upShortName(f&&f.name);let L;
-    try{L=await _importParse(await f.arrayBuffer(),ia);}catch(e){L={err:'illisible'};}
+  const ia=importAiDraft;importAiDraft=false;const lots=[],refus=[],gros=files.reduce((n,f)=>n+(f&&f.size||0),0)>IMP_DIT;let k=0;
+  for(const f of files){const nom=upShortName(f&&f.name);let L;k++;if(gros)impDit('Lecture du fichier '+k+' sur '+files.length+'…');
+    try{L=await _importParse(f,ia);}catch(e){L={err:'illisible'};}
     if(L.err)refus.push([nom,IMP_ERR[L.err]]);else{L.nom=nom;lots.push(L);}}
+  impDit('');
+  const R=impReunir(lots);R.seules.forEach(L=>refus.push([L.nom,IMP_ERR.suite]));lots.length=0;lots.push(...R.lots);
   if(!lots.length){pendingOpenImport=false;toast('⚠ Rien à importer : '+refus.map(x=>'« '+x[0]+' » ('+x[1]+')').join(', ')+'.',9000,true);return;}
+  if(!await impManqueOk(R.manque)){pendingOpenImport=false;return;}
   await _importLots(lots,null,lots.length>1||refus.length?{n:files.length,refus}:null);}
 async function _importRead(buf,lbl,ia){
-  const L=await _importParse(buf,ia);
+  if(buf&&buf.size>IMP_DIT)impDit('Lecture du fichier…');
+  const L=await _importParse(buf,ia);impDit('');const R=L.err?null:impReunir([L]);if(R&&!R.lots.length)L.err='suite';
   if(L.err){pendingOpenImport=false;
     if(L.err==='illisible')toast('⚠ '+(lbl||'Fichier')+' illisible.');
     else if(L.err==='struct')toast('⚠ '+(lbl||'Ce fichier')+' n’est pas un export de l’application.',9000,true);
+    else if(L.err==='lourd')toast('⚠ '+(lbl||'Ce fichier')+' est trop lourd : '+moTxt(MAX_IMPORT_BYTES)+' au plus, sauf un export de l’application.',9000,true);
+    else if(L.err==='suite')toast('⚠ Ce fichier est la suite d’un export : choisissez tous ses fichiers d’un même geste.',9000,true);
     else toast((lbl||'Ce fichier')+' ne contient aucune aide ni aucun protocole : rien à importer.',7000,true);
     return;}
+  if(!await impManqueOk(R.manque)){pendingOpenImport=false;return;}
   await _importLots([L],lbl,null);}
+/* A1555 : un gros import se lit et s'écrit en plusieurs secondes — l'avancement se dit, un message à la fois ; '' l'efface. */
+const IMP_DIT=40*1024*1024;
+function impDit(m){document.querySelectorAll('.toast[data-imp]').forEach(x=>x.remove());if(!m)return;
+  toast(m,60000,true);const t=[...document.querySelectorAll('.toast[data-g]')].pop();if(t)t.dataset.imp='1';}
+/* A1555 — LES FICHIERS D'UN MÊME EXPORT SE COMPLÈTENT. Un élément trop lourd pour un fichier a des pièces dans les suivants :
+   les lots d'une même série partagent leurs pièces (et elles seules : un fichier d'un autre export n'en prête jamais, A669).
+   Rend {lots: ceux qui portent un élément, seules: les suites dont aucun lot n'a besoin, manque: [{i,n}] à demander}. Ne touche ni l'écran ni le stockage (testé). */
+function impReunir(lots){const S=new Map();
+  lots.forEach(L=>{if(!L.serie)return;let s=S.get(L.serie.id);if(!s)S.set(L.serie.id,s={a:new Map(),v:new Map()});
+    if(L.zipAtts){L.zipAtts.forEach((z,k)=>s.a.set(k,z));L.zipAtts=s.a;}if(L.zipVids){L.zipVids.forEach((z,k)=>s.v.set(k,z));L.zipVids=s.v;}});
+  const plein=L=>L.imp.fiches.length+L.imp.protocols.length>0,gard=lots.filter(plein),manque=new Map();
+  gard.forEach(L=>{if(L.serie)L.serie.ou.forEach((i,id)=>{const s=S.get(L.serie.id);if(!s.a.has(id)&&!s.v.has(id))manque.set(L.serie.id+' '+i,{i,n:L.serie.n});});});
+  const ids=new Set(gard.map(L=>L.serie&&L.serie.id));
+  return {lots:gard,seules:lots.filter(L=>!plein(L)&&!(L.serie&&ids.has(L.serie.id))),manque:[...manque.values()].sort((a,b)=>a.i-b.i)};}
+/* La marque de série d'un fichier, relue sans confiance. PURE. */
+function impSerie(x){if(!x||typeof x!=='object'||typeof x.id!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(x.id))return null;
+  const n=Math.round(Number(x.n)),ou=new Map();if(!(n>1&&n<1000))return null;
+  if(x.ou&&typeof x.ou==='object')Object.keys(x.ou).slice(0,1000).forEach(k=>{const i=Math.round(Number(x.ou[k]));if(/^[A-Za-z0-9_-]{1,64}$/.test(k)&&i>0&&i<=n)ou.set(k,i);});
+  return {id:x.id,n,ou};}
+async function impManqueOk(m){if(!m.length)return true;const un=m.length===1,quoi='Il manque '+(un?'le fichier ':'les fichiers ')+m.map(x=>x.i).join(', ').replace(/, ([^,]*)$/,' et $1')+' sur '+m[0].n+' de cet export. Choisissez tous ses fichiers d’un même geste.';
+  return await confirmDlg(quoi,{title:'Export incomplet',yes:'Importer sans',no:'Annuler'})===true;}
 /* LIRE un fichier d'import, sans rien écrire ni rien demander : rend un LOT {imp, zipAtts, zipVids, notion, sameSpace,
-   avis} ou {err} (`illisible` · `struct` · `vide`). */
+   avis, serie} ou {err} (`illisible` · `struct` · `vide` · `lourd`). `buf` : des octets, ou le FICHIER (A1555). */
 async function _importParse(buf,ia){
     // PARSE séparé du reste : « Fichier illisible » ne doit être dit QUE si le fichier est
     // illisible — pas quand une étape ultérieure (stockage saturé en milieu d'import…) échoue.
     // Deux formats acceptés (v4.5.0) : .json (historique) et .zip « avec documents » — détecté
     // à la SIGNATURE (PK\x03\x04), jamais à l'extension : donnees.json + documents/<id>.pdf.
     let imp,zipAtts=null,notion=null,zipVids=null;   // A757 : `zipVids` id → octets d'une vidéo du fichier
-    try{const u8=new Uint8Array(buf);let text;
-      const isZip=b=>b[0]===0x50&&b[1]===0x4B&&b[2]===3&&b[3]===4;
-      if(isZip(u8)){
+    let serie=null;
+    try{const isZip=b=>b[0]===0x50&&b[1]===0x4B&&b[2]===3&&b[3]===4;
+      let text,E=null,u8=null;const estJ=l=>l.find(x=>/(^|\/)donnees\.json$/.test(x.name))||l.find(x=>/\.json$/i.test(x.name));
+      if(typeof buf.arrayBuffer==='function'){const h=await upHead(buf);
+        if(h&&isZip(h)){E=await zipLire(buf);if(!estJ(E))E=null;}
+        if(!E){if(buf.size>MAX_IMPORT_BYTES)return {err:'lourd'};u8=new Uint8Array(await buf.arrayBuffer());}}
+      else u8=new Uint8Array(buf);
+      if(E){text=new TextDecoder().decode(await estJ(E).lire());zipAtts=new Map();zipVids=new Map();
+        /* Tout est contrôlé AVANT d'écrire quoi que ce soit, une pièce à la fois : une archive endommagée reste refusée d'un bloc. */
+        for(const x of E){const a=/^documents\/([A-Za-z0-9_-]{1,64})\.pdf$/.exec(x.name),v=a?null:/^videos\/([A-Za-z0-9_-]{1,64})\.(mp4|webm|mov)$/.exec(x.name);
+          if(!a&&!v)continue;await x.lire();(a?zipAtts:zipVids).set((a||v)[1],x);}}
+      else if(isZip(u8)){
         let entries=await zipParse(u8);
         /* A562 : Notion emballe parfois l'export dans un second .zip (« …-Part-1.zip ») — un niveau, pas plus. */
         if(!entries.some(x=>/\.(json|md|html?)$/i.test(x.name))){const inn=[],bud={left:ZIP_MAX_TOTAL};
@@ -47706,6 +47929,7 @@ async function _importParse(buf,ia){
       else if(dataKind(u8)==='html'){notion=await notionRefs([{name:'page.html',data:u8}]);notion.seul=true;zipVids=notion.vidBufs||null;}   // A756 : une page .html seule
       else text=new TextDecoder().decode(u8);
       const data=notion?{version:3,categories:[],protocols:notion.protocols}:JSON.parse(stripJsonFences(text));
+      serie=impSerie(data&&data.serie);
       imp=normalizeImport(Array.isArray(data)?{fiches:data,categories:[]}:data);}
     catch(err){return {err:'illisible'};}
     /* STRUCTURE INCONNUE ≠ FICHIER ILLISIBLE, et le dire séparément est le vrai correctif
@@ -47726,7 +47950,7 @@ async function _importParse(buf,ia){
     imp.protocols=Array.isArray(imp.protocols)?imp.protocols:[];
     // A660 : AVANT l'atelier — la rangée montre donc l'état qui sera écrit.
     if(ia)[imp.fiches,imp.protocols].forEach(l=>l.forEach(x=>{if(x&&typeof x==='object'&&typeof x.status!=='string')x.status='draft';}));
-    if(!imp.fiches.length&&!imp.protocols.length)return {err:'vide'};
+    if(!imp.fiches.length&&!imp.protocols.length&&!serie)return {err:'vide'};
     /* Fichier venu du MÊME espace local ? (empreinte d'origine, cf. commentaire de section).
        REMONTÉ AVANT L'ATELIER (A130) : c'est lui qui décide si un identifiant sera CONSERVÉ, donc
        s'il peut y avoir doublon — sans lui, la rangée annoncerait « déjà présent » sur un import
@@ -47742,8 +47966,25 @@ async function _importParse(buf,ia){
       if(notion.videos)m.push(notion.videos+' vidéo'+(notion.videos>1?'s':'')+' non importée'+(notion.videos>1?'s':'')+' (nommée'+(notion.videos>1?'s':'')+' dans le texte)');   // A756
       avis=m.join(' · ');}
     const sameSpace=(typeof imp.origin==='string')&&imp.origin===spaceTag(currentSpace());
-    return {imp,zipAtts,zipVids,notion,sameSpace,avis};}
+    return {imp,zipAtts,zipVids,notion,sameSpace,avis,serie};}
 /* ÉCRIRE un ou plusieurs lots lus : l'atelier (un seul), les questions, les écritures. `multi` (A1007) : {n, refus}. */
+/* A1557 — LES LIENS SUIVENT LES IDS NEUFS — PURES (testées). Un fichier venu d'un autre espace reçoit des ids neufs
+   (J191) ; ses documents étaient repointés (A669), pas les liens ENTRE éléments : « Voir aussi », la complication qui
+   ouvre une autre aide, le protocole source restaient sur l'id d'origine, donc introuvables. `impIds` dresse la table
+   (ancien id → neuf) des éléments cochés, par fichier d'abord, puis entre fichiers d'une même origine ; un protocole
+   versé mène à celui qu'il complète. `entRelink` repointe un élément ; un lien vers un élément non importé reste tel
+   quel, et l'id d'un bloc de l'aide n'est jamais touché. Même espace : ids gardés, rien ne change. */
+function impIds(els){const T=new Map(),cle=(L,id)=>L.k+'\u0000'+id,cleO=(L,id)=>'o\u0000'+L.imp.origin+'\u0000'+id;
+  (els||[]).forEach(({d,L,nid})=>{if(!d||!nid||L.sameSpace||typeof d.id!=='string'||!SAFE_ID.test(d.id)||badKey(d.id))return;
+    if(!T.has(cle(L,d.id)))T.set(cle(L,d.id),nid);
+    if(L.imp.origin&&!T.has(cleO(L,d.id)))T.set(cleO(L,d.id),nid);});
+  return (L,id)=>L.sameSpace?undefined:T.get(cle(L,id))||(L.imp.origin?T.get(cleO(L,id)):undefined);}
+function entRelink(d,de){const neuf=id=>de(id)||id;
+  if(Array.isArray(d.links))d.links=[...new Set(d.links.map(neuf))].filter(id=>id!==d.id);
+  const blocs=new Set((Array.isArray(d.blocks)?d.blocks:[]).map(b=>b&&b.id));
+  (Array.isArray(d.excursions)?d.excursions:[]).forEach(c=>{if(c&&c.target&&!blocs.has(c.target))c.target=neuf(c.target);});
+  if(d.srcP&&d.srcP.id)d.srcP.id=neuf(d.srcP.id);
+  return d;}
 async function _importLots(lots,lbl,multi,pre){   // A1278 : `pre` — la revue a déjà choisi ({sel, dest, edit}) : pas d'atelier
     try{
     lots.forEach((L,k)=>{L.k=k;L.remap=new Map();});   // A669 : un même document du fichier, cité par plusieurs éléments, entre UNE fois — par FICHIER
@@ -47889,7 +48130,12 @@ async function _importLots(lots,lbl,multi,pre){   // A1278 : `pre` — la revue 
     let vidsEc=0;const vids=async(d,L)=>{vidsEc+=await importVids(d,L.zipVids,L.sameSpace||!!L.notion);};
     // A759 : au-delà de 10 Mo d'images, le choix de la rangée (compresser, ou ne garder que ce qui tient) — compté, dit.
     let imgComp=0,imgHors=0;const imgz=async(d,dst)=>{const r=await impImgFit(d,dst&&dst.imgz);imgComp+=r.comp;imgHors+=r.hors;};
-    for(let i=0;i<imp.fiches.length;i++){const d=migrate(imp.fiches[i]),L=F.lot[i];
+    // A1557 : les ids neufs se décident AVANT d'écrire, pour que les liens entre éléments du fichier les suivent.
+    F.nid=F.lot.map(L=>L.sameSpace?null:uid());P.nid=P.lot.map((L,i)=>L.sameSpace?null:P.dst[i].into||uid('p'));
+    const idDe=impIds(F.out.map((d,i)=>({d,L:F.lot[i],nid:F.nid[i]})).concat(P.out.map((d,i)=>({d,L:P.lot[i],nid:P.nid[i]}))));
+    let nEc=0;const vusM=new Set(),poidsJ=lots.reduce((n,L)=>{[L.zipAtts,L.zipVids].forEach(m=>{if(m&&!vusM.has(m)){vusM.add(m);m.forEach(z=>{n+=z.t||z.length||0;});}});return n;},0);
+    const avance=()=>{nEc++;if(poidsJ>IMP_DIT)impDit('Importation… '+nEc+' sur '+nSel);};   // A1555
+    for(let i=0;i<imp.fiches.length;i++){avance();const d=migrate(imp.fiches[i]),L=F.lot[i];
       d.deletedAt=null;   // A669 : un fichier n'apporte jamais une suppression (seuls le stockage et le serveur portent des tombes)
       poserDest(d,F.dst[i],L);
       await imgz(d,F.dst[i]);   // A759
@@ -47897,16 +48143,18 @@ async function _importLots(lots,lbl,multi,pre){   // A1278 : `pre` — la revue 
       // conservées seulement en même espace (cf. importAtts — jamais d'écrasement d'un existant).
       await atts(d,L);
       if(L.sameSpace&&d.id&&existing.has(d.id)&&replace){if(await pOk(d)){const j=fiches.findIndex(x=>x.id===d.id);if(j>=0)fiches[j]=d;else fiches.push(d);if(added.indexOf(d.id)<0)added.push(d.id);}}
-      else{if(!d.id||existing.has(d.id)||!L.sameSpace)d.id=uid();existing.add(d.id);if(await pOk(d)){fiches.push(d);added.push(d.id);}}}
+      else{if(!d.id||existing.has(d.id)||!L.sameSpace)d.id=F.nid[i]||uid();existing.add(d.id);entRelink(d,id=>idDe(L,id));if(await pOk(d)){fiches.push(d);added.push(d.id);}}}
     // PROTOCOLES du fichier (champ facultatif `protocols`, absent des anciens exports) : mêmes
     // règles que les fiches (assainissement migrateProtocol, ids conservés si même espace,
     // documents PDF restaurés/filtrés par importAtts).
-    let addedP=0,dernierP=null,imgsHors=0,txtCoupes=0;const versees=[];   // A754 : ce qu'un versement n'a pas pu garder se DIT
+    let addedP=0,dernierP=null,imgsHors=0,txtCoupes=0,docsHors=0;const versees=[];   // A754 : ce qu'un versement n'a pas pu garder se DIT
     if(hasProtos){const existingP=new Set(protocols.map(x=>x.id));
-      for(let i=0;i<imp.protocols.length;i++){const d=migrateProtocol(imp.protocols[i]),L=P.lot[i];d.deletedAt=null;   // A669
+      for(let i=0;i<imp.protocols.length;i++){avance();const d=migrateProtocol(imp.protocols[i]),L=P.lot[i];d.deletedAt=null;   // A669
         // A611 : versée dans une référence existante — son contenu (et ses images) s'y ajoute ; rien d'autre ne change.
         {const tg=P.dst[i].into&&protocols.find(x=>x.id===P.dst[i].into);
-          if(tg&&canEditFiche(tg)){const n=migrateProtocol(JSON.parse(JSON.stringify(tg))),b0=String(n.body||'').replace(/\s+$/,''),b1=String(d.body||'').trim();
+          if(tg&&canEditFiche(tg)){const n=migrateProtocol(JSON.parse(JSON.stringify(tg))),b0=String(n.body||'').replace(/\s+$/,'');
+            {const D=await docsVerser(n,d,L);docsEc+=D.abs;docsHors+=D.hors;}   // A1562 : ses PDF suivent, comme ses images
+            const b1=String(d.body||'').trim();
             n.body=b0?(b1?b0+'\n\n'+b1:b0):b1;if(n.body.length>MD_MAX_CHARS)txtCoupes++;
             const ims=(n.images||[]).slice();(d.images||[]).forEach(im=>{if(!im||!im.id||ims.some(x=>x.id===im.id))return;if(ims.length<MAX_IMG_PER_ENTITY)ims.push(im);else imgsHors++;});n.images=ims;
             await imgz(n,P.dst[i]);   // A759 : le poids de ce qui sera écrit (la cible et ce qu'on y verse)
@@ -47917,12 +48165,13 @@ async function _importLots(lots,lbl,multi,pre){   // A1278 : `pre` — la revue 
         await imgz(d,P.dst[i]);   // A759
         await atts(d,L);await vids(d,L);   // A757 : et ses vidéos
         if(L.sameSpace&&d.id&&existingP.has(d.id)&&replace){if(await pPOk(d)){const j=protocols.findIndex(x=>x.id===d.id);if(j>=0)protocols[j]=d;else protocols.push(d);addedP++;}}
-        else{if(!d.id||existingP.has(d.id)||!L.sameSpace)d.id=uid('p');existingP.add(d.id);if(await pPOk(d)){protocols.push(d);addedP++;dernierP=d.id;}}}}
+        else{if(!d.id||existingP.has(d.id)||!L.sameSpace)d.id=P.nid[i]&&!P.dst[i].into?P.nid[i]:uid('p');existingP.add(d.id);entRelink(d,id=>idDe(L,id));if(await pPOk(d)){protocols.push(d);addedP++;dernierP=d.id;}}}}
     /* Les catégories s'enregistrent APRÈS les deux boucles : c'est là seulement qu'on sait
        lesquelles ont réellement été créées, la résolution étant paresseuse. Une par bibliothèque
        TOUCHÉE — `saveCats` horodate et marque « à pousser » PAR bibliothèque, et en marquer une
        où rien n'a changé enverrait une synchro pour rien. */
     for(const lib of catsTouchees)await saveCats(lib||null);
+    impDit('');
     // Depuis la fenêtre IA : on ouvre directement la fiche importée plutôt que la bibliothèque.
     const openId=pendingOpenImport&&added.length?added[added.length-1]:null,openP=pendingOpenImport&&!added.length&&dernierP?dernierP:null;pendingOpenImport=false;   // A900 : le protocole mis en forme par une IA s'ouvre, comme l'aide
     // On AFFICHE la destination (sinon des fiches importées « dans Perso » depuis une bibliothèque
@@ -47936,6 +48185,7 @@ async function _importLots(lots,lbl,multi,pre){   // A1278 : `pre` — la revue 
     state.cat='';
     const manques=(ratees?' '+nb(ratees,'élément')+' non enregistré'+(ratees>1?'s':'')+' (stockage).':'')
       +(docsEc?' '+nb(docsEc,'document')+' PDF non importé'+(docsEc>1?'s':'')+' (absent'+(docsEc>1?'s':'')+' du fichier ou illisible'+(docsEc>1?'s':'')+').':'')   // A660
+      +(docsHors?' △ '+nb(docsHors,'document')+' PDF non repris : '+MAX_ATT_PER_ENTITY+' documents au plus par protocole.':'')   // A1562
       +(txtCoupes?' △ Texte coupé à '+mdNb(MD_MAX_CHARS)+' caractères dans '+nb(txtCoupes,'protocole')+' complété'+(txtCoupes>1?'s':'')+'.':'')
       +(imgsHors?' △ '+nb(imgsHors,'image')+' non reprise'+(imgsHors>1?'s':'')+' : '+MAX_IMG_PER_ENTITY+' images maximum par protocole.':'')   // A754
       +(imgComp?' '+nb(imgComp,'image')+' compressée'+(imgComp>1?'s':'')+' (au-delà du plafond : '+imgMaxMo(true)+'\u00a0Mo par aide, '+imgMaxMo(false)+' par protocole).':'')   // A759
@@ -47947,9 +48197,9 @@ async function _importLots(lots,lbl,multi,pre){   // A1278 : `pre` — la revue 
     else if(manques)toast('⚠ Rien n’a été importé.'+manques,10000);}
     // Le fichier était lisible (parse passé plus haut) : un échec ICI est un problème de stockage
     // ou d'exécution, pas de fichier — message honnête, et ce qui a déjà été importé est conservé.
-    catch(err){pendingOpenImport=false;toast('⚠ Import interrompu ('+(sstr((err&&err.message)||'',120)||'erreur inattendue')+') — les éléments déjà importés sont conservés.',9000);}}
+    catch(err){pendingOpenImport=false;impDit('');toast('⚠ Import interrompu ('+(sstr((err&&err.message)||'',120)||'erreur inattendue')+') — les éléments déjà importés sont conservés.',9000);}}
 /* L'UNIQUE entrée d'import est le dialogue « Créer », et elle passe par la porte : la taille est
-   donc bornée AVANT lecture (`MAX_IMPORT_BYTES`). Il n'y avait aucun plafond, et
+   donc bornée AVANT lecture (`IMP_FIC_MAX`, puis `MAX_IMPORT_BYTES` pour ce qui se lit d'un bloc — A1555). Il n'y avait aucun plafond, et
    `readAsArrayBuffer` sur un fichier de plusieurs centaines de Mo tue l'onglet sur téléphone —
    en pleine édition, sans rien dire. */
 
@@ -48737,7 +48987,7 @@ let _authStep={mode:'email',email:'',msg:'',msgcls:''};let _authDelete=false;
    que wipeCurrentSpace la retirait — sa forme nue échappe aussi à la boucle générique, qui exige
    un `@`. Prouvé à la sonde deux moteurs, corrigé par construction (A290, v5.20.3). */
 const TEMP_PENDING_KEY='ac-temp-pending';   // A672
-const WIPE_SPACE_KEYS=['ac-repr','ac-repr-x','ac-appr-run','ac-eb','ac-bro','draftpark_v1','ac-pdf-ann','ac-ann-sig','ac-ann-sync','ac-ia-atraiter','ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
+const WIPE_SPACE_KEYS=['ac-repr','ac-repr-x','ac-appr-run','ac-eb','ac-bro','draftpark_v1','ac-pdf-ann','ac-ann-sig','ac-ann-sync','ac-ia-atraiter','ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-de','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
   'ac-tags','ac-sync-sessions','ac-sync-cursor-sess','ac-sync-first-pending','ac-sess-backfilled','ac-accent','ac-read-mode','ac-home-group','ac-wake','ac-fold','ac-boot-log','ac-att-split'];   // A660 : quatre clés lues par `spaceKey`, oubliées ; A671 : dix autres (dont `ac-tags`, du texte saisi)
 async function wipeLocal(){
   // SCELLÉ : la reprise automatique d'IDB (_try) ne doit surtout pas rouvrir — elle recréerait la
@@ -50768,7 +51018,7 @@ async function dupToPerso(kind,src,ed){
   if(linkGate(()=>dupToPerso(kind,src,ed)))return;   // A661 : dupliquer CRÉE — même verrou que `newFiche` sur un appareil temporaire (A643)
   const c=kind==='p'?migrateProtocol(JSON.parse(JSON.stringify(src))):migrate(JSON.parse(JSON.stringify(src)));
   c.id=kind==='p'?uid('p'):uid();c.title=(src.title||(kind==='p'?'Protocole':'Aide'))+' (copie)';
-  c.library=null;c.status='draft';c.order=Date.now();
+  c.library=null;c.status='draft';c.order=Date.now();imgDeNote(c,src.library||null);   // A1560
   /* A689 : venue d'une BIBLIOTHÈQUE, la copie emporte SON exemplaire de chaque document (id neuf) — sinon l'original
      et la copie citaient le même fichier, qui ne vit qu'à un endroit. Copie d'un élément de Perso : même espace,
      le document reste partagé (comme « joindre un PDF déjà présent »). */
@@ -51821,7 +52071,7 @@ const Sync={
       try{
         if(!o.deletedAt){
           const c=cfg.clone(o);c.id=uid(cfg.idPrefix);c.library=null;c.ownerId=null;
-          c.updatedBy='';c.updatedAt=Date.now();c.dirty=true;
+          c.updatedBy='';c.updatedAt=Date.now();c.dirty=true;imgDeNote(c,o.library);   // A1560
           try{await attCopyDocs(c,o.library);}catch(e){}   // A689 : la copie de secours a ses propres documents
           await cfg.dataPut(c);cfg.addMem(c);copies.push(c);
         }else restoredDel=true;
@@ -52101,6 +52351,7 @@ const Sync={
   imgHydrate(){if(this._imgDl||!Auth.signedIn())return;
     const taches=[];for(const e of fiches.concat(protocols))if(e&&!e.deletedAt&&!brouFerme(e))(e.imgAttente||[]).forEach(a=>{if(a&&a.id&&!attAbsentRecent(a.id))taches.push({id:e.id,a,lib:e.library||null,edit:canEditFiche(e)});});   // A781 : une image introuvable partout attend 30 min, comme un fichier (A770)
     if(!taches.length)return;this._imgDl=true;
+    const de=imgDeLire();let ailleurs=false;   // A1560 : et là d'où vient l'élément, s'il a changé d'espace avant de les recevoir
     const uidv=Auth.user().id,n=taches.length,ot=taches.reduce((t,x)=>t+(x.a.size||0),0),dit=n>1||ot>=1048576;let k=0,o=0,recus=0,aRendre=false;
     const enEdition=()=>state.view==='edit'||state.view==='protocolEdit';
     (async()=>{try{while(taches.length){
@@ -52108,7 +52359,7 @@ const Sync={
         const pr=rxPrio(),t=taches.splice(rxChoix(taches,x=>!!pr&&x.id===pr.id),1)[0];
         if(dit&&!this.running)syncProg('in',k,n,'images',o,ot);
         const ext=IMG_MIMES[t.a.mime]||'webp';let absent=true,eu=false;
-        for(const pth of attFetchPaths(t.a.id,[{lib:t.lib,del:false,edit:t.edit}],uidv,ext)){
+        for(const pth of attFetchPaths(t.a.id,[{lib:t.lib,del:false,edit:t.edit}].concat(t.a.id in de?[{lib:de[t.a.id]||null}]:[]),uidv,ext)){
           try{const r=await storageReq('GET',pth,undefined,undefined,undefined,NET_TIMEOUT_FILE_MAX);const u8=new Uint8Array(await r.arrayBuffer());
             absent=false;
             if(!imgKind(u8.subarray(0,64)))break;
@@ -52118,7 +52369,7 @@ const Sync={
             const a=cur.imgAttente.splice(i,1)[0];if(!cur.imgAttente.length)delete cur.imgAttente;
             (cur.images=cur.images||[]).push({id:a.id,data,w:a.w,h:a.h,caption:a.caption,scale:a.scale});imgResolve(cur);
             if(arr===fiches)await Data.put(cur);else await Data.putProtocol(cur);   // ni dirty ni date : rien à renvoyer
-            const c=imgCarte();c[pth]={p:pth,fp:imgFp(data)};imgCarteEcrire(c);recus++;eu=true;
+            const c=imgCarte();c[pth]={p:pth,fp:imgFp(data)};imgCarteEcrire(c);recus++;eu=true;if(pth!==attStoragePath(t.lib,uidv,t.a.id,ext))ailleurs=true;
             /* A781 — ELLE PREND SA PLACE TOUT DE SUITE, dans son réceptacle (en session aussi : rien ne bouge) ; jamais dans
                un éditeur. Un re-rendu de fin ne reste dû que là où l'image ne s'est pas posée sur place. */
             const vue=rxCible();
@@ -52130,7 +52381,7 @@ const Sync={
         if(eu)_attAbsents.delete(t.a.id);
         else if(absent){_attAbsents.set(t.a.id,Date.now());try{rxPaint();}catch(e){}}
         k++;o+=t.a.size||0;}
-    }finally{this._imgDl=false;
+    }finally{this._imgDl=false;if(ailleurs)Sync.schedule();   // A1560 : le fichier part au chemin de l'élément
       if(dit&&_syncProg.quoi==='images'&&_syncProg.sens==='in'){syncProg('',0,0,'');if(!this.running&&Auth.signedIn())setSyncChip('ok','Synchronisé');}
       if(recus&&aRendre&&!document.body.classList.contains('crisis-live')&&!enEdition())try{render();}catch(e){}}})();},
   async _syncCats(){
@@ -55342,7 +55593,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={reprSan,reprMerge,reprXSan,apprRunOut,apprRunIn,apprRunVaut,apprRunSg,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={impIds,entRelink,attDelie,imgDeNorm,reprSan,reprMerge,reprXSan,apprRunOut,apprRunIn,apprRunVaut,apprRunSg,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdTblLarges,mdTblLargeTxt,mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatLg,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,flattenAide,diffReste,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
@@ -55350,7 +55601,7 @@ if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localho
     ixTokens,ixBuild,ixOpen,ixSearch,ixPagesOf,IX_V,
     pdfTileDensity,qJoinCode,libVocabCorps,qTerms,hayMatch,qStems,qHit,qScore,hayPlus,markQTerms,searchSnippet,ficheSnipParts,protoSnipParts,frecencyScore,sanitizeUsage,mergeUsage,azLetter,azGroups,qaPick,tmLabelParts,sessStamp,reviewNotes,stepNote,stepShortcut,carryParts,stepsDone,stepsSurTxt,
     autoShort,autoShortHead,tmShort,cxShort,forgetItemHtml,catRegNear,catSafeTwin,
-    crc32,zipBuild,zipParse,isPdfBytes,mdTask,bItems,bItemAdd,bItemDel,bItemMove,listOf,setList,roleItems,poolOf,stepsOf,setStepStr,newStepItem,memItemsOf,forgetAll,v4SanItem,v4MakeItem,v4ItemToStr,v4Level,V4_ROLES,latestPass,offPathSet,minimapData,passInfo,instComplete,flowPlan,stepCR,stepGuardTxt,optAbbr,ovPresList,
+    crc32,zipBuild,zipParts,expPoids,expPlan,zipLire,impReunir,impSerie,zipParse,isPdfBytes,mdTask,bItems,bItemAdd,bItemDel,bItemMove,listOf,setList,roleItems,poolOf,stepsOf,setStepStr,newStepItem,memItemsOf,forgetAll,v4SanItem,v4MakeItem,v4ItemToStr,v4Level,V4_ROLES,latestPass,offPathSet,minimapData,passInfo,instComplete,flowPlan,stepCR,stepGuardTxt,optAbbr,ovPresList,
     svTreePlan,svValidWarn,svSources,protoSrcTexte,svCountsTxt,posoParts,SV_COL,
     posoTokens,posoName,posoScore,posoRank,posoSplit,revBlocks,revState,posBandModel,REV_SEQ,revKeysLift,
     qrTotalCw,qrGen,qrRs,qrEncode,qrSvg,qrMul,

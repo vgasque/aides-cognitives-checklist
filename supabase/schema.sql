@@ -535,9 +535,15 @@ alter table public.app_settings enable row level security;
 -- schéma. Décision volontaire et documentée : le projet n'utilise PAS les connexions anonymes
 -- (lignes dans auth.users, pollution de la liste d'attente, comptage MAU) — cf. le choix du
 -- transport par sondage, motivé au §8.
+-- A1556 — UN COMPTE SUPPRIMÉ N'EST PLUS APPROUVÉ. Le jeton d'un autre appareil resté connecté survit à la
+-- suppression jusqu'à son expiration (15 min en production, une heure par défaut) ; sa ligne user_status étant partie, le même
+-- `coalesce` le disait « approuvé » : il écrivait encore dans l'espace Perso d'un compte qui n'existe plus
+-- (des lignes que personne ne peut plus lire ni effacer). La règle « pas de ligne user_status = approuvé »
+-- ne vaut donc que pour un compte qui EXISTE.
 create or replace function public.is_approved()
 returns boolean language sql stable security definer set search_path = public, pg_temp as $$
   select auth.uid() is not null
+    and exists (select 1 from auth.users where id = auth.uid())
     and not coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false)
     and (public.is_app_admin()
       or not coalesce((select require_approval from public.app_settings limit 1), true)
@@ -775,6 +781,8 @@ returns text language sql stable security definer set search_path = public, pg_t
     -- Même raison qu'`is_approved` : un jeton anonyme n'est pas un compte, et l'interface ne doit
     -- pas lui annoncer « approuvé » — ce serait la seule chose que l'utilisateur verrait.
     when coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) then 'rejected'
+    -- A1556 : le jeton d'un compte supprimé (cf. is_approved) — l'app cesse alors de synchroniser.
+    when not exists (select 1 from auth.users where id = auth.uid()) then 'rejected'
     when public.is_app_admin() then 'approved'
     when not coalesce((select require_approval from public.app_settings limit 1), true) then 'approved'
     else coalesce((select status from public.user_status where user_id = auth.uid()), 'approved')
@@ -874,6 +882,7 @@ begin
   -- une clé étrangère) — un compte « supprimé définitivement » dont rien n'était effacé.
   perform public.purge_user_data(p_user);
   delete from auth.users where id = p_user;   -- cascade -> user_status, memberships
+  if not found then raise exception 'Le compte n''a pas été supprimé.'; end if;   -- A1556
 end;$$;
 grant execute on function public.delete_rejected_user(uuid) to authenticated;
 
@@ -1074,6 +1083,9 @@ begin
   end if;
   perform public.purge_user_data(uid);     -- AVANT la ligne `auth.users` (A663 : une seule liste)
   delete from auth.users where id = uid;   -- cascade -> memberships, app_admins, user_status…
+  -- A1556 : une suppression SANS EFFET répondait « réussi », et l'app annonçait « Votre compte a été supprimé ».
+  -- L'exception annule aussi `purge_user_data` : jamais un compte vidé mais toujours là. Le texte est lu tel quel.
+  if not found then raise exception 'Le compte n''a pas été supprimé.'; end if;
 end; $$;
 grant execute on function public.delete_my_account() to authenticated;
 
