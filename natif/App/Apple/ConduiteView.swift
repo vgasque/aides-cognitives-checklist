@@ -152,26 +152,39 @@ struct CarteCycle: View {
     let minuteur: Minuteur
     let maintenant: Date
 
+    @ViewBuilder private func tete(_ etat: EtatMinuteur, arrete: Bool, mot: String) -> some View {
+        Text("Cycle \(etat.cycles + 1)").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
+            .foregroundStyle(Color.Contrat.ink2)
+        if arrete {
+            Text("· \(minuteur.arret ?? "Arrêt") · arrêté depuis \(mmss(maintenant.timeIntervalSince(etat.arreteDepuis ?? maintenant)))")
+                .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
+        } else {
+            Text("· " + (mot.isEmpty ? "Fin du cycle dans" : "\(mot) dans")).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
+        }
+    }
+
+    @ViewBuilder private var reprise: some View {
+        if let r = session.derniereReprise(minuteur.id) {
+            Text("· \(Conduite.mots(minuteur.reprise).premier) à \(Quai.heure(r))").font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
+        }
+    }
+
     var body: some View {
         let etat = session.minuteurs[minuteur.id] ?? EtatMinuteur()
         let arrete = session.cycleArrete(minuteur.id, aide: aide)
         let mot = Conduite.motEcheance(minuteur)
         let reste = session.restant(minuteur.id, aide: aide, t: maintenant) ?? Double(minuteur.secondes)
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
-                Text("Cycle \(etat.cycles + 1)").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
-                    .foregroundStyle(Color.Contrat.ink2)
-                if arrete {
-                    Text("· \(minuteur.arret ?? "Arrêt") · arrêté depuis \(mmss(maintenant.timeIntervalSince(etat.arreteDepuis ?? maintenant)))")
-                        .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
-                } else {
-                    Text("· " + (mot.isEmpty ? "Fin du cycle dans" : "\(mot) dans")).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
-                }
-                if let r = session.derniereReprise(minuteur.id) {
-                    Text("· \(Conduite.mots(minuteur.reprise).premier) à \(Quai.heure(r))").font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
+            // La ligne du cycle sur une ligne si elle tient, sinon « · Nouvel arrêt à … » passe dessous : elle ne rétrécit
+            // plus pour le loger (essai iPhone).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) { tete(etat, arrete: arrete, mot: mot); reprise }
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) { tete(etat, arrete: arrete, mot: mot) }
+                    HStack(spacing: 6) { reprise }
                 }
             }
-            .lineLimit(1).minimumScaleFactor(0.8)
+            .lineLimit(1)
             // Relevé de fluidité : « RACS » et « Nouvel arrêt » changeaient la carte d'environ 62 pt d'un coup, et les
             // gestes de dessous bougeaient sous le doigt. Les deux états se superposent : la carte garde la hauteur du plus
             // haut, et « Reprise » tombe à la place du bouton du cycle.

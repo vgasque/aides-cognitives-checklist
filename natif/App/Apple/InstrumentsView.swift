@@ -357,13 +357,21 @@ struct BoutonMaintenu: View {
         }
         .overlay(RoundedRectangle(cornerRadius: rayon)
             .strokeBorder(plein ? Color.Contrat.ctlLine : Color.Contrat.doneLine, lineWidth: 1))
-        .onLongPressGesture(minimumDuration: 0.8) {
-            faits += 1
-            action()
-        } onPressingChanged: { p in
+        // L'action part de la même horloge que la jauge, quand elle est pleine : le geste du système comptait ses 0,8 s
+        // avant que l'appui soit signalé, et « RACS » agissait aux trois quarts de la jauge (essai iPhone).
+        .onLongPressGesture(minimumDuration: 60) {} onPressingChanged: { p in
             if p {
-                debutAppui = .now
+                let debut = Date.now
+                debutAppui = debut
                 withAnimation(.linear(duration: 0.8)) { rempli = 1 }
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(800))
+                    guard debutAppui == debut else { return }
+                    debutAppui = nil
+                    faits += 1
+                    action()
+                    withAnimation(Mouvement.court) { rempli = 0 }
+                }
             } else {
                 if let d = debutAppui, Date.now.timeIntervalSince(d) < 0.75 { dire() }
                 debutAppui = nil

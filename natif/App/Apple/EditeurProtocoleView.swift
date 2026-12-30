@@ -91,6 +91,10 @@ struct EditeurProtocoleView: View {
     #endif
     @State private var ed: EditeurProtocole
     @State private var sel: TextSelection?
+    /// Le texte lâche le clavier quand une feuille d'outil s'ouvre par-dessus, et le reprend à sa fermeture (essai iPhone :
+    /// derrière « Nouveau tableau », il reprenait le focus et son clavier couvrait le menu « ⋯ »).
+    @FocusState private var texteFocus: Bool
+    @State private var rendreFocus = false
     @State private var dernier: (a: Int, b: Int) = (0, 0)
     @State private var parLApp = false
     @State private var vue: VueEdition = .texte
@@ -172,7 +176,7 @@ struct EditeurProtocoleView: View {
                 ecrire(r.texte, a: r.a, b: r.b)
             }
         }
-        .sheet(item: $tableau) { c in
+        .sheet(item: $tableau, onDismiss: { if rendreFocus { rendreFocus = false; texteFocus = true } }) { c in
             FeuilleTableau(depart: c.tableau, neuf: c.neuf) { t in poserTableau(t, cible: c) }
         }
         .sheet(isPresented: $grille) { FeuilleGrille(passage: passage()) { md in remplacerSelection(md) } }
@@ -340,6 +344,7 @@ struct EditeurProtocoleView: View {
             .padding(.horizontal, 10)
             .background(Color.Contrat.cardBg)
             .accessibilityLabel("Texte du protocole, en Markdown")
+            .focused($texteFocus)
             .onChange(of: sel) { _, _ in dernier = bornes() }
     }
 
@@ -534,6 +539,8 @@ struct EditeurProtocoleView: View {
     // MARK: - Tableau (A609, A786, A1528)
 
     private func ouvrirTableau() {
+        rendreFocus = texteFocus
+        texteFocus = false
         let (a, _) = bornes()
         if let t = EditionMarkdown.tableau(ed.brouillon.texte, a: a) {
             tableau = FeuilleTableauCible(tableau: t, neuf: false)
@@ -630,6 +637,8 @@ struct FeuilleTableau: View {
     @Environment(\.dismiss) private var fermer
     @State var t: EditionMarkdown.Tableau
     @State private var abandon = false
+    /// Une case ne garde pas le clavier quand on ajoute une rangée ou une colonne : il recouvrait le menu « ⋯ ».
+    @FocusState private var caseFocus: Bool
     let depart: EditionMarkdown.Tableau
     let neuf: Bool
     let poser: (EditionMarkdown.Tableau) -> Void
@@ -650,6 +659,7 @@ struct FeuilleTableau: View {
                             ForEach(0..<colonnes, id: \.self) { c in
                                 TextField("En-tête \(c + 1)", text: Binding(get: { c < t.tete.count ? t.tete[c] : "" }, set: { if c < t.tete.count { t.tete[c] = $0 } }), axis: .vertical)
                                     .font(.ui(Mesure.tBody, .bold)).frame(width: 150).champPWA()
+                                    .focused($caseFocus)
                             }
                         }
                     }
@@ -660,6 +670,7 @@ struct FeuilleTableau: View {
                                                             set: { if r < t.rangees.count && c < t.rangees[r].count { t.rangees[r][c] = $0 } }), axis: .vertical)
                                     .font(.ui(Mesure.tBody, c == 0 && t.colonneTete ? .bold : .regular)).frame(width: 150).champPWA()
                                     .accessibilityLabel("Case \(r + 1), \(c + 1)")
+                                    .focused($caseFocus)
                             }
                         }
                     }
@@ -695,6 +706,7 @@ struct FeuilleTableau: View {
                             } label: {
                                 Image(systemName: "ellipsis").frame(minWidth: 44, minHeight: 32)
                             }
+                            .simultaneousGesture(TapGesture().onEnded { caseFocus = false })
                             .accessibilityLabel("Plus d’outils du tableau")
                         }
                     }
@@ -724,8 +736,8 @@ struct FeuilleTableau: View {
 
     private var ajouts: some View {
         Group {
-            Button("＋ Rangée") { t.rangees.append(Array(repeating: "", count: colonnes)) }.fixedSize()
-            Button("＋ Colonne") { ajouterColonne() }.fixedSize()
+            Button("＋ Rangée") { caseFocus = false; t.rangees.append(Array(repeating: "", count: colonnes)) }.fixedSize()
+            Button("＋ Colonne") { caseFocus = false; ajouterColonne() }.fixedSize()
         }
     }
     private func retirerRangee() { if t.rangees.count > 1 { t.rangees.removeLast() } }

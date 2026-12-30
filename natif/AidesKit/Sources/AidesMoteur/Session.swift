@@ -545,7 +545,9 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     /// Le temps restant d'un cycle à `t` (jamais négatif).
     public func restant(_ id: String, aide: Aide, t: Date) -> TimeInterval? {
         guard let def = aide.minuteurs.first(where: { $0.id == id }), def.nature == .cycle else { return nil }
-        return Swift.max(0, Double(def.secondes) - ecoule(id, t: t))
+        // Borné à la durée : une horloge de vue un peu en retard sur l'heure d'une relance donnait « 02:01 » un instant
+        // avant « 02:00 » (essai iPhone, « Nouvel arrêt »).
+        return Swift.min(Double(def.secondes), Swift.max(0, Double(def.secondes) - ecoule(id, t: t)))
     }
 
     /// `tmIsDue` : un cycle simple arrivé au bout et arrêté.
