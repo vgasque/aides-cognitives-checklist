@@ -45,7 +45,7 @@ EXEMPTS = {
     'suites ›': "n'existe qu'au-delà de trois réponses : aucune dans les aides d'exemple",
     'Épingler': "le même geste que « Mettre en accès direct », essayé par le menu",
     'Retirer': "balayage ; le même geste est essayé par le menu",
-    "Retirer de l'accueil": "l'inverse de « Garder en tête », essayé",
+    "Retirer de l’accueil": "l'inverse de « Garder en tête », essayé",
     'Compresser': "n'apparaît qu'au-delà de 10 Mo d'images ; le plan est essayé par le noyau (CompressionTests)",
     'Image…': "ouvre la photothèque du système, hors de l'app ; l'ajout est essayé par le noyau (ProtocoleEditionTests)",
     'Image d’un fichier…': "ouvre le panneau de fichiers du système, hors de l'app",
