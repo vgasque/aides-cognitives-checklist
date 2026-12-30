@@ -9010,15 +9010,16 @@ await sec('PROTOCOLE · fermer une photo garde la page où elle était', async (
     const y0=await page.evaluate(()=>Math.round(window.scrollY));
     await page.evaluate(()=>document.querySelector('img[data-full]').click());
     await calme(page, 200);
-    const ouverte=await page.evaluate(()=>document.getElementById('lightbox').classList.contains('on'));
+    const ouverte=await page.evaluate(()=>pdfModal.classList.contains('on')&&!!(_pv&&_pv.img));   // A1563 : la visionneuse, plus la loupe
     /* LE MOTEUR MODÉLISÉ : il repose SA position à la frame suivante, par-dessus la nôtre. */
     await page.evaluate((f)=>{new Function(f)();requestAnimationFrame(()=>window.scrollTo(0,0));},fermer);
     await calme(page, 450);
     const y1=await page.evaluate(()=>Math.round(window.scrollY));
     t(`${nom} : la photo s'ouvre, et la page revient où elle était (${y0} px)`,
       ouverte&&y0>100&&Math.abs(y1-y0)<=1, `ouverte=${ouverte} · ${y0} → ${y1}`);};
-  await essai('croix ✕', "document.getElementById('lbX').click()");
-  await essai('tap hors image', "document.getElementById('lightbox').dispatchEvent(new MouseEvent('click',{bubbles:true}))");
+  await essai('croix ✕', "pdfModal.querySelector('.ai-x').click()");
+  await essai('tap hors image', "for(const k of ['pointerdown','click'])document.getElementById('pdfScroll').dispatchEvent(new MouseEvent(k,{bubbles:true}))");
+  t('A1563 · la photo est bien refermée',await page.evaluate(()=>!pdfModal.classList.contains('on')));
   await page.close();
 }
 });
@@ -21904,6 +21905,79 @@ await sec('A1511 · « Ma signature » : le tracé ne tire pas la feuille, la cr
   await page.close();
 });
 /* A1506-A1507 — CHASSE AUX BUGS DU 21/12/2026 (lot-v6-56-2.md). Deux défauts du clavier, au bureau. */
+/* ══ A1563-A1565 — ANNOTER UNE IMAGE DE PROTOCOLE ══
+   Le même moteur que les PDF : l'image s'ouvre dans la visionneuse comme un document d'une page ; ce qu'on pose se voit
+   sous le texte, à sa place ; « Remplacer… » donne un identifiant neuf. */
+await sec('A1563-A1565 · annoter une image de protocole : outils, dessin sous le texte, portée, copie téléchargée, image remplacée', async () => {
+  const page=await br.newPage({viewport:{width:1100,height:850}});let pe=0;page.on('pageerror',e=>{pe++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{const mk=(w,h,c)=>{const v=document.createElement('canvas');v.width=w;v.height=h;const x=v.getContext('2d');x.fillStyle=c;x.fillRect(0,0,w,h);return v.toDataURL('image/png');};
+    window.__mk=mk;const p=migrateProtocol({id:'p1563',title:'Voies aériennes',library:'lib-1',body:'# Schéma\n\nAvant.\n\n![Le larynx](img:i1563)\n\n- point\n    ![](img:i1563)\n\nAprès.',images:[{id:'i1563',data:mk(800,400,'#9cf'),w:800,h:400,caption:''}]});
+    protocols.push(p);await persistProtocol(p);myLibraries=[{id:'lib-1',name:'SAMU 31',role:'editor'},{id:'lib-2',name:'Bloc',role:'editor'}];openProtocolRead('p1563');});
+  await calme(page,300);
+  await page.evaluate(()=>localStorage.setItem(ANN_PREF,JSON.stringify({tool:'hl'})));   // le dernier outil d'un PDF : surligner
+  await page.click('figure[data-med="i1563"]>img');await page.waitForFunction(()=>_pa&&_pa.id==='i1563'&&_pv&&_pv.pages.length===1,null,{timeout:5000});await calme(page,200);
+  const o=await page.evaluate(()=>{const v=_pv.pages[0].vp,r=_pv.pages[0].el.getBoundingClientRect();return {on:pdfModal.classList.contains('on'),lb:lightbox.classList.contains('on'),t:document.getElementById('pdfModalTitle').textContent,w:v.width,h:v.height,ar:r.width/r.height,c:document.querySelectorAll('.pdf-page canvas').length,x:document.querySelector('#pdfModal .ai-x').getAttribute('aria-label')};});
+  t('A1563 · toucher une image d’un protocole ouvre la visionneuse, pas la loupe : sa légende en titre, une page à la proportion de l’image, un repère de 600 de large',
+    o.on&&!o.lb&&o.t==='Le larynx'&&o.w===600&&o.h===300&&Math.abs(o.ar-2)<0.02&&o.c===0&&o.x==='Fermer l’image',JSON.stringify(o));
+  await page.click('#pdfAnn');await calme(page,250);
+  const ou=await page.evaluate(()=>({vus:[...document.querySelectorAll('#pdfAnb [data-ant]')].filter(b=>b.offsetWidth).map(b=>b.dataset.ant),tool:_pa.tool}));
+  t('A1563 · « Annoter » : les outils qui suivent le texte d’un PDF ne sont pas proposés, le marqueur est prêt à leur place',
+    ou.tool==='mk'&&ou.vus.includes('pen')&&ou.vus.includes('note')&&!ou.vus.some(k=>['hl','ul','st'].includes(k)),JSON.stringify(ou));
+  const bx=await page.evaluate(()=>{const r=_pv.pages[0].el.getBoundingClientRect();return [r.left,r.top,r.width,r.height];}),P=(x,y)=>[bx[0]+bx[2]*x/600,bx[1]+bx[3]*(300-y)/300];
+  await page.evaluate(()=>{annOutil('shp');_pa.fm='rect';annBarSync();});
+  await page.mouse.move(...P(100,250));await page.mouse.down();await page.mouse.move(...P(300,150),{steps:6});await page.mouse.up();await calme(page,150);
+  await page.evaluate(()=>annOutil('txt'));await page.mouse.click(...P(350,100));await calme(page,150);await page.keyboard.type('Glotte');await page.evaluate(()=>annEdFin(true));await calme(page,150);
+  const po=await page.evaluate(()=>annVives(_pa.st).map(x=>({t:x.t,p:x.p,f:x.f||null,g:x.g||null})));const rc=po.find(x=>x.t==='rect');
+  t('A1563 · un rectangle et un texte se posent en coordonnées de l’image (600 de large, origine en bas à gauche), page 0, sans empreinte',
+    po.length===2&&rc&&po.every(x=>x.p===0&&!x.f)&&Math.abs(Math.min(rc.g[0],rc.g[2])-100)<3&&Math.abs(Math.max(rc.g[1],rc.g[3])-250)<3,JSON.stringify(po));
+  const li=await page.evaluate(async()=>{document.getElementById('pdfLstB').click();await __acCalme(200);const x=document.getElementById('pdfLstP');return {h:x.textContent,v:!x.hidden};});
+  t('A1563 · la liste des annotations d’une image ne parle pas de page',li.v&&/Glotte/.test(li.h)&&!/Page/.test(li.h),JSON.stringify(li));
+  const ex=await page.evaluate(async()=>{const b=await annImgExporter(_pvAtt.img.data,annVuesIci(_pa.st,_pa.fp)),i=await createImageBitmap(b),c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);
+    const k=i.width/600,px=(a,b2)=>[...x.getImageData(Math.round(a*k),Math.round((300-b2)*k),1,1).data].slice(0,3);return {type:b.type,w:i.width,h:i.height,bord:px(200,250),dedans:px(200,200)};});
+  const loin=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]);
+  t('A1564 · la copie téléchargée porte le rectangle à sa place, sur l’image intacte autour',ex.type==='image/jpeg'&&ex.w===1200&&ex.h===600&&loin(ex.bord,ex.dedans)>120&&loin(ex.dedans,[153,204,255])<20,JSON.stringify(ex));
+  // hors du mode « Annoter » : lâcher une annotation ne ferme pas l'image, le toucher suivant à côté la ferme
+  await page.evaluate(()=>{annMode(false);document.getElementById('pdfLstB').click();});await calme(page,150);
+  await page.mouse.click(...P(200,250));await calme(page,150);const s1=await page.evaluate(()=>!!_pa.sel);
+  const co=await page.evaluate(()=>{const r=document.getElementById('pdfScroll').getBoundingClientRect();return [r.left+6,r.bottom-6];});
+  await page.mouse.click(...co);await calme(page,150);const s2=await page.evaluate(()=>pdfModal.classList.contains('on')&&!_pa.sel);
+  await page.mouse.click(...co);await calme(page,300);const s3=await page.evaluate(()=>!pdfModal.classList.contains('on'));
+  t('A1563 · à côté de l’image : le premier toucher lâche l’annotation choisie, le suivant referme',s1&&s2&&s3,JSON.stringify({s1,s2,s3}));
+  const mesure=()=>page.evaluate(()=>[...document.querySelectorAll('figure[data-med]')].map(f=>{const im=f.querySelector('img').getBoundingClientRect(),g=f.querySelector('.md-ann');if(!g)return null;const r=g.getBoundingClientRect();
+    return {n:g.querySelectorAll('[data-anid]').length,ec:Math.max(Math.abs(r.left-im.left),Math.abs(r.top-im.top),Math.abs(r.width-im.width),Math.abs(r.height-im.height)),pe:getComputedStyle(g).pointerEvents};}));
+  const m1=await mesure();await page.setViewportSize({width:390,height:800});await calme(page,400);const m2=await mesure();await page.setViewportSize({width:1100,height:850});await calme(page,300);
+  t('A1564 · visionneuse fermée, les annotations se voient sur l’image dans le protocole, à chacun de ses passages, calées sur elle à toute largeur, sans prendre le toucher',
+    [m1,m2].every(m=>m.length===2&&m.every(x=>x&&x.n===2&&x.ec<=1.5&&x.pe==='none')),JSON.stringify({m1,m2}));
+  // la portée : une annotation d'une AUTRE bibliothèque ne se montre pas, celle de la bibliothèque du protocole oui
+  const pt=await page.evaluate(async()=>{const v=await IDB.getAnn('i1563'),r=v.a[Object.keys(v.a).find(k=>v.a[k].t==='rect')];v.a.x1={...r,id:'x1',s:'lib-1'};v.a.x2={...r,id:'x2',s:'lib-2'};await IDB.setAnn('i1563',v);await annImgsPose();
+    return {n:document.querySelectorAll('.md-ann [data-anid="x1"]').length,autre:document.querySelectorAll('.md-ann [data-anid="x2"]').length};});
+  t('A1563 · une annotation posée pour une autre bibliothèque ne se montre pas sur la même image',pt.n===2&&pt.autre===0,JSON.stringify(pt));
+  // remplacer : un identifiant neuf, les références suivent, l'ancien dessin ne vient pas sur la nouvelle image ; ↶ le rend
+  const rp=await page.evaluate(async()=>{const p=migrateProtocol(JSON.parse(JSON.stringify(protocols.find(x=>x.id==='p1563'))));const nid=pImgRempl(p,p.images[0],{data:__mk(300,300,'#fc9'),w:300,h:300});p.body=pImgRef(p.body,'i1563',nid);
+    protocols[protocols.findIndex(x=>x.id===p.id)]=p;await persistProtocol(p);openProtocolRead(p.id);await __acCalme(300);
+    return {neuf:nid!=='i1563',refs:p.body.split('img:'+nid).length-1,vieux:/i1563/.test(p.body),fig:document.querySelectorAll('figure[data-med="'+nid+'"]').length,dessin:document.querySelectorAll('.md-ann').length,garde:!!(await IDB.getAnn('i1563'))};});
+  t('A1565 · une image remplacée reçoit un identifiant neuf, toutes ses références suivent, et les annotations de l’ancienne ne viennent pas sur elle',
+    rp.neuf&&rp.refs===2&&!rp.vieux&&rp.fig===2&&rp.dessin===0&&rp.garde,JSON.stringify(rp));
+  // les deux « Remplacer… » de l'éditeur qu'on touche : la barre de l'image, et la feuille « Images du texte »
+  for(const quoi of ['barre','feuille']){
+    await page.evaluate(()=>openProtocolEdit('p1563'));await calme(page,400);
+    const av=await page.evaluate(()=>state.pdraft.images[0].id),png={name:'neuve.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64')};
+    if(quoi==='barre')await page.click('#mdDoc figure.md-fig img');else await page.click('[data-mitile]');
+    await calme(page,250);
+    const [fc]=await Promise.all([page.waitForEvent('filechooser',{timeout:5000}),page.click(quoi==='barre'?'[data-mdm="repl"]':'[data-miact="repl"]')]);await fc.setFiles(png);
+    await page.waitForFunction(a=>state.pdraft.images[0].id!==a,av,{timeout:5000}).catch(()=>{});await calme(page,300);
+    const r=await page.evaluate(a=>{const d=state.pdraft,n=d.images[0].id;return {neuf:n!==a,refs:d.body.split('img:'+n+')').length-1,vieux:d.body.includes(a),nb:d.images.length,w:d.images[0].w};},av);
+    t('A1565 · « Remplacer… » ('+quoi+') : identifiant neuf, les deux passages suivent',r.neuf&&r.refs===2&&!r.vieux&&r.nb===1&&r.w===1,JSON.stringify(r));
+    await page.evaluate(()=>{edUndoSolde();edUndoDo();});await calme(page,300);
+    const u=await page.evaluate(a=>({id:state.pdraft.images[0].id===a,b:state.pdraft.body.split('img:'+a+')').length-1}),av);
+    t('A1565 · ↶ rend l’image d’avant ('+quoi+')',u.id&&u.b===2,JSON.stringify(u));
+    await page.evaluate(()=>{_miId=null;miEl().classList.remove('on');state.pdraft=null;openProtocolRead('p1563');});await calme(page,200);}
+  const lb=await page.evaluate(async()=>{const f=fiches.find(x=>x.blocks&&x.blocks.length);const c=document.createElement('canvas');c.width=c.height=20;const im=document.createElement('img');im.dataset.full=c.toDataURL();main.appendChild(im);state.view='read';imgOuvre(im);const r=lightbox.classList.contains('on')&&!pdfModal.classList.contains('on');closeLightbox();return r;}).catch(()=>false);
+  t('A1563 · hors d’un protocole, l’image garde sa loupe',lb);
+  t('A1563 · aucune erreur de page',pe===0,String(pe));
+  await page.close();});
+
 /* ══ A1514 — LE TEXTE SÉLECTIONNABLE SUR LE TEXTE DU PDF ══
    Un PDF de trois pages : portrait, paysage (MediaBox), portrait tourné (/Rotate 90). Le calque de texte de chaque
    page doit couvrir l'encre du canevas : centre du mot dans la boîte d'encre, bords à 3 px près. Sous la v6.64.1, la
