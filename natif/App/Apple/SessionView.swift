@@ -359,7 +359,7 @@ struct SessionView: View {
                 CompteRenduView(session: s, aide: bibliotheque.aide(s.aideId)?.avec(s), rouvrable: false)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fermer") { fermer() } } }
             }
-            .transition(.opacity)
+            .modifier(FonduEntree())
         } else {
             ContentUnavailableView("Session terminée", systemImage: "checkmark.circle")
                 .onAppear { fermer() }
@@ -410,12 +410,10 @@ struct SessionView: View {
 
     private func terminer(_ aide: Aide) {
         let id = bibliotheque.session(pour: aide)?.id
-        // Un fondu de la durée courte du contrat de la session au compte rendu (films du 30/12 : la session se revoyait
-        // un tiers de seconde, puis le compte rendu tombait d'un coup).
-        withAnimation(Mouvement.court) {
-            bibliotheque.terminer(aide)
-            if !essai { compteRendu = bibliotheque.historique.first { $0.id == id } }
-        }
+        // Sans `withAnimation` : il animait aussi la mise en page, et depuis « Tout voir » le compte rendu se dépliait du
+        // coin haut gauche (essai du 30/12). Le compte rendu entre à sa taille, en fondu d'opacité seul (`FonduEntree`).
+        bibliotheque.terminer(aide)
+        if !essai { compteRendu = bibliotheque.historique.first { $0.id == id } }
         leGuide = nil
         Son.partage.arreterMetronome()
         // L'essai (A390) : rien n'est émis — ni notification, ni activité en direct, ni compte rendu ; « Fin » ramène à
@@ -1664,5 +1662,16 @@ struct FinSession: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityHint("Maintenez pour terminer")
         .accessibilityAction { terminer() }
+    }
+}
+
+/// Un fondu d'opacité seul, de la durée courte du contrat, à l'arrivée d'une vue posée d'emblée à sa taille finale : la
+/// mise en page n'est jamais animée (la session qui finit depuis « Tout voir » dépliait le compte rendu de son coin).
+struct FonduEntree: ViewModifier {
+    @State private var visible = false
+    func body(content: Content) -> some View {
+        content
+            .opacity(visible ? 1 : 0)
+            .onAppear { withAnimation(Mouvement.court) { visible = true } }
     }
 }
