@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-oYpv6fZ+b0kNMa8666XjiUybN3KavicckFV0UO53fdc='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-hsSQNfjNHTWLYhDs/Pk86Wp8axEjDPIhEJkWF7Z+wKA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -11953,6 +11953,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pdf-page canvas.pdf-tile{position:absolute}                                                                                                                                                                                               
   /* A1487-A1489 — ANNOTER UN PDF. Le calque est un SVG par page, posé sur toute la page (`viewBox` à l'échelle 1 de la page) :
      il suit le zoom comme le surlignage (A744). Il ne prend jamais le pointeur : les gestes sont lus sur le calque des pages. */
+  /* A1563 : une image de protocole dans la visionneuse — la page est l'image ; sous le texte, le calque suit la boîte de l'image */
+  .pdf-page>.pdf-img{display:block;width:100%;height:100%;-webkit-user-drag:none;-webkit-touch-callout:none}
   .pdf-ann{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
   /* A1500 : le texte du PDF, sélectionnable — le calque de pdf.js, transparent, à l'échelle de la page (`--scale-factor`) ;
      sous le dessin des annotations et sous les liens, retiré en mode « Annoter » (les outils gardent leurs gestes). */
@@ -11976,6 +11978,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pdf-ann .ann-t{font-family:var(--f-ui);font-weight:500;white-space:pre}
   .pdf-ann .ann-selb{fill:none;stroke:var(--act);stroke-width:1.2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
   .pdf-ann .ann-gone{opacity:.25}
+  .md-fig.md-aim{position:relative}
+  .pdf-ann.md-ann{inset:auto;z-index:auto;overflow:hidden}
+  @media print{.md-ann{display:none}}
   .pdf-pages.ann-on .pdf-page{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .pdf-pages.ann-doigt .pdf-page{touch-action:none}
   .pdf-pages.ann-on[data-ant="pen"] .pdf-page,.pdf-pages.ann-on[data-ant="mk"] .pdf-page,.pdf-pages.ann-on[data-ant="gom"] .pdf-page{cursor:crosshair}
@@ -13796,7 +13801,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.71.0';
+const APP_VERSION='6.72.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -23854,7 +23859,7 @@ const broNat=k=>k==='p'?'Protocole':'Aide',broExtr=t=>t?'«\u00a0'+t+'\u00a0»':
 function broNeufs(){return [..._parks.values()].filter(p=>p.isNew&&!(p.k==='f'?fiches:protocols).some(x=>x.id===p.id)).sort((a,b)=>b.at-a.at)
   .map(p=>({cle:p.k+':'+p.id,at:p.at,t:p.k==='p'?'Protocole sans titre':'Aide sans titre',ou:broExtr(p.x)||'encore vide',nat:'Brouillon',g:0}));}
 function broEbauches(){return ebTous().map(o=>{const ent=fiches.concat(protocols).find(x=>x.id===o.ent&&!x.deletedAt)||null;
-    if(o.k==='a'){const a=ent&&(ent.docs||[]).find(d=>d&&d.id===o.att);return a?{cle:ebCle(o),at:o.at,t:pdfNom(a.name),ou:broExtr(broCourt(o.v.trim()||o.ev))||'réponse en cours',nat:'Réponse commencée',g:1,o,ent,a}:null;}
+    if(o.k==='a'){const a=ent&&((ent.docs||[]).find(d=>d&&d.id===o.att)||imgAtt(ent,o.att));return a?{cle:ebCle(o),at:o.at,t:pdfNom(a.name),ou:broExtr(broCourt(o.v.trim()||o.ev))||'réponse en cours',nat:'Réponse commencée',g:1,o,ent,a}:null;}
     if(!ent||(o.sid&&!suivi.some(y=>y.id===o.sid&&!y.del)))return null;
     return {cle:ebCle(o),at:o.at,t:String(ent.title||'').trim()||'Sans titre',ou:broExtr(broCourt(o.body))||(o.sk==='task'?SUIVI_TYPES[o.type]:'en cours'),nat:o.sk==='task'?'Tâche commencée':'Note commencée',g:1,o,ent};}).filter(Boolean);}
 function broTitres(){const u=(Auth.signedIn()&&Auth.user()||{}).email||'',at=new Map(broLire().L.map(e=>[e.id,e.at]));
@@ -23877,7 +23882,7 @@ async function broOuvre(cle){const b=broTous().find(x=>x.cle===cle);if(!b)return
     if(e&&e.an)_edRet={v:'protocolRead',id:b.x.id,y:0,an:e.an,entree:true};   // le protocole se rouvre là où l'on écrivait (A1093)
     return openProtocolEdit(b.x.id);}
   if(b.o.k==='s'){const x=b.o.sid?suivi.find(y=>y.id===b.o.sid):null;if(!x||suiviCanEdit(x))suiviEdOpen(x?{ent:x.ent,x}:{ent:b.o.ent,k:b.o.sk});return;}
-  await openPdfViewer(b.a,b.ent);
+  if(b.a.img)await openImgViewer(b.a.img,b.ent,b.a.name);else await openPdfViewer(b.a,b.ent);
   for(let i=0;i<40;i++){if(!_pa||_pa.id!==b.o.att)return;const n=_pa.st.a[b.o.id];if(n&&!n.del&&_pv){const sc=document.getElementById('pdfScroll');sc.scrollTop=Math.max(0,_pv.pages[n.p].el.offsetTop-8);pdfRenderNear();annNoteOuvre(b.o.id);return;}await new Promise(r=>setTimeout(r,100));}
   if(_pa&&_pa.id===b.o.att){ebOte(cle);toast('La note à laquelle vous répondiez n’est plus dans ce document.',5000);}}
 // Un brouillon sans titre, rouvert dans son éditeur.
@@ -23969,7 +23974,7 @@ function reprBande(e){let b=main.querySelector('.rpr-ici');const hote=main.query
   const z=zoomF()||1,r=hote.getBoundingClientRect();b._y=window.scrollY;b.style.top=(reprHaut()/z)+'px';b.style.left=(r.left/z)+'px';b.style.width=(r.width/z)+'px';}
 /* — Un PDF : la page au centre de l'écran, relevée à la fermeture et quand l'app passe en arrière-plan. Ouvert à une page
    par un résultat ou un lien, et refermé sans l'avoir quittée, il a été CONSULTÉ, pas lu : rien n'est retenu. */
-function reprPdf(){if(!_pv||!_pvAtt||!_pvAtt.ent||reprTait()||!_pv.pages.length)return;
+function reprPdf(){if(!_pv||!_pvAtt||_pvAtt.img||!_pvAtt.ent||reprTait()||!_pv.pages.length)return;
   const sc=document.getElementById('pdfScroll'),cy=sc.scrollTop+sc.clientHeight/2,n=_pv.pages.length;let i=0;_pv.pages.forEach((s,k)=>{if(s.el.offsetTop<=cy)i=k;});
   const id=_pvAtt.id;
   if(i===n-1)reprOte('d',id);
@@ -27305,7 +27310,8 @@ function renderProtocolRead(){
   rxApres();   // A781
   // Liens [texte](att:ID) du contenu rédigé -> même visionneuse que la section Documents.
   main.querySelectorAll('[data-mdatt]').forEach(a=>a.onclick=e=>{e.preventDefault();const at=(p.docs||[]).find(x=>x.id===a.dataset.mdatt);if(at)openPdfViewer(at,p,+a.dataset.mdpage||1);else toast('⚠ Document lié introuvable dans ce protocole.');});
-  main.querySelectorAll('img[data-full]').forEach(im=>im.onclick=()=>openLightbox(im.dataset.full,im.dataset.cap||''));
+  main.querySelectorAll('img[data-full]').forEach(im=>im.onclick=()=>imgOuvre(im));   // A1563
+  annImgsPose();
   bindProtoTasks(p);
 }
 // Listes cochables (v4.5.4) : l'INTERACTIVITÉ n'existe qu'ici, en LECTURE — mdRender n'émet rien
@@ -28420,7 +28426,7 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
         edUndoNote();push(L.slice(0,R.a).concat(v.split('\n'),L.slice(R.e)).join('\n'));msel={i:m.i,k:'vid',id:ids[0],occ:0};paint(false);},false);return;}
     const im=(p.images||[]).find(x=>x.id===m.id);if(!im)return;
     pickFile('image',async files=>{const f=files&&files[0],r=f&&await downscale(f);if(!r){if(f)toast('⚠ « '+upShortName(f.name)+' » est illisible.',6000,true);return;}
-      im.data=r.data;im.w=r.w;im.h=r.h;self=true;ta.dispatchEvent(new Event('input'));self=false;edTouch();paint(false);},false);};
+      edUndoNote();const nid=pImgRempl(p,im,r);push(pImgRef(ta.value,im.id,nid));msel={i:m.i,k:'img',id:nid,occ:m.occ|0};paint(false);},false);};
   const medAct=(k,btn)=>{const m=msel;if(!m)return;const fg=medFig(m);if(!fg)return medClear();
     if(k==='x')return medClear();
     if(k==='open'){const i=m.i;msel=null;return openBlk(i);}
@@ -28954,7 +28960,8 @@ function mdDocBind(p,ta,bindField,setAct){const doc=document.getElementById('mdD
         mdSplice(t,0,t.value.length,t.value.replace('(vid:'+old.id+')','(vid:'+ids[0]+')'));paint();},false);return;}
     const rp=e.target.closest('[data-mdbrepl]');if(rp){const im=(p.images||[]).find(x=>x.id===rp.dataset.mdbrepl);if(!im)return;
       pickFile('image',async files=>{const f=files&&files[0],r=f&&await downscale(f);if(!r){if(f)toast('⚠ « '+upShortName(f.name)+' » est illisible.',6000,true);return;}
-        im.data=r.data;im.w=r.w;im.h=r.h;self=true;ta.dispatchEvent(new Event('input'));self=false;edTouch();paint();},false);return;}
+        const t=doc.querySelector('.mdb-ta');if(!t)return;edUndoNote();const nid=pImgRempl(p,im,r);
+        mdSplice(t,0,t.value.length,pImgRef(t.value,im.id,nid));ta.value=pImgRef(ta.value,im.id,nid);self=true;ta.dispatchEvent(new Event('input'));self=false;edTouch();paint();},false);return;}
     const ad=e.target.closest('[data-mdbadd]');if(ad){addMenu(ad,+ad.dataset.mdbadd);return;}
     if(e.target.closest('[data-mdbraw]')){const sw=card.querySelector('[data-mdlive]');if(sw){sw.checked=false;sw.dispatchEvent(new Event('change'));}   // A805 : le champ brut, comme l'interrupteur coupé
       const t=document.getElementById('p-body');if(t)t.focus();return;}
@@ -29589,10 +29596,10 @@ function imgPose(id,im){const data=imgUrl(im&&im.data);if(!data)return 0;let n=0
     const bloc=h.classList.contains('node-iatt'),el=new Image(),cap=bloc?'':(h.dataset.icap||im.caption||'');
     if((im.w|0)>0&&(im.h|0)>0){el.width=im.w|0;el.height=im.h|0;}
     el.decoding='async';el.alt=cap;el.dataset.full=data;if(!bloc)el.dataset.cap=cap;el.src=data;
-    el.onclick=()=>openLightbox(el.dataset.full,el.dataset.cap||'');
+    el.onclick=()=>imgOuvre(el);   // A1563
     if(bloc){el.className='node-img';h.replaceWith(el);}
-    else{box.replaceWith(el);h.classList.remove('md-iatt');h.removeAttribute('data-iatt');h.removeAttribute('data-isz');h.removeAttribute('data-icap');}
-    n++;});return n;}
+    else{box.replaceWith(el);h.classList.remove('md-iatt');h.dataset.med=id;h.removeAttribute('data-iatt');h.removeAttribute('data-isz');h.removeAttribute('data-icap');}
+    n++;});if(n)annImgsPose();return n;}
 /* CE QUI MANQUE À UN ÉLÉMENT : images en attente, vidéos et documents sans binaire (`have` : les binaires présents ;
    null = pas encore lu, les images seules se comptent). `absent(id)` : introuvable partout. PURE. */
 function rxManque(e,have,absent){const m={i:0,v:0,d:0,xi:0,xv:0,xd:0};if(!e)return m;absent=absent||(()=>false);
@@ -30642,10 +30649,10 @@ function miRefClick(c,t,im,m){const p=c.p,bd=document.getElementById('miBody');
       mdInsertAt(f,(f.value&&!/\n$/.test(f.value.slice(0,f.selectionStart||0))?'\n':'')+'![](img:'+im.id+')\n');return;}
     if(k==='go'){const n=miUses(p.body)[im.id]||0;if(!n)return;const r=(_miGo[im.id]||0)%n;_miGo[im.id]=r+1;
       _miId=null;modalHandoffClose(m);c.goTo(im,r);return;}
-    // Même identifiant, nouvelle photo : toutes les références suivent (comme « Remplacer… » du bloc ouvert, A548).
+    // A1565 : une autre image a un AUTRE identifiant (ses annotations ne la suivent pas) ; toutes les références suivent (A548).
     if(k==='repl'){pickFile('image',async files=>{const f=files&&files[0],r=f&&await downscale(f);
         if(!r){if(f)toast('⚠ « '+upShortName(f.name)+' » est illisible.',6000,true);return;}
-        im.data=r.data;im.w=r.w;im.h=r.h;keepAnchor('.mi-card',renderProtocolEdit);miPaint();},false);return;}
+        const nid=pImgRempl(p,im,r);p.body=pImgRef(p.body,im.id,nid);_miId=nid;keepAnchor('.mi-card',renderProtocolEdit);miPaint();},false);return;}
     // Retirer = l'image ET ses lignes ; le re-rendu pose le point de reprise (↶).
     if(k==='rm'){const rx=miLineRx(im.id);p.body=String(p.body||'').split('\n').filter(l=>!rx.test(l)).map(l=>MD_TROW.test(l)?l.replace(miCellRx(im.id),''):l).join('\n');
       p.images=(p.images||[]).filter(x=>x!==im);_miId=null;modalHandoffClose(m);
@@ -42759,7 +42766,7 @@ const pdfModal=document.getElementById('pdfModal');
 let _pv=null;   // état de la visionneuse ouverte {doc, pages[], observer, z, cssW, baseW, baseH}
 let _pvAtt=null; // métadonnées {id,name} du document affiché — posées dès que le binaire est
                  // confirmé présent (AVANT pdf.js : ⤓ marche même si le rendu échoue)
-function closePdfViewer(){
+function closePdfViewer(){const im=!!(_pvAtt&&_pvAtt.img);
   reprPdf();   // A1541
   annClose();   // A1487 : un texte en cours d'écriture est gardé, le mode « Annoter » se ferme
   if(_pv){pdfTileCancel();clearTimeout(_pdfTileT);try{_pv.observer&&_pv.observer.disconnect();}catch(e){}try{_pv.doc.destroy();}catch(e){}_pv=null;}
@@ -42768,6 +42775,7 @@ function closePdfViewer(){
   const sc=document.getElementById('pdfScroll');if(sc)sc.innerHTML='';
   {const hlEl=document.getElementById('pdfHl');if(hlEl)hlEl.hidden=true;}
   pdfModal.classList.remove('on');
+  if(im)annImgsPose();   // A1564 : ce qu'on vient d'annoter se voit sous le texte
   // L'accueil sous le document : sa carte « Reprendre » suit ce qu'on vient de lire.
   if(state.view==='library'&&homeTab()==='aides'&&!state.q&&!state.selOn)setTimeout(()=>{if(state.view==='library'&&!_topModal())render();},0);}
 bindModalDismiss(pdfModal,closePdfViewer);
@@ -42801,7 +42809,7 @@ pinchBind(document.getElementById('pdfScroll'),{k:()=>_pv?_pv.z:1,min:0.25,max:4
 // fichier = attDlName (libellé nettoyé, .pdf garanti).
 /* A1490 : un document annoté demande « Avec » ou « Sans les annotations » (comme l'export, A751) ; « Avec » écrit les
    annotations affichées dans une COPIE du PDF — le fichier de l'application reste celui qui a été joint. */
-document.getElementById('pdfDl').onclick=async()=>{if(!_pvAtt)return;const att=_pvAtt;
+document.getElementById('pdfDl').onclick=async()=>{if(!_pvAtt)return;const att=_pvAtt;if(att.img)return imgTelecharge(att);
   let buf=null;try{buf=await attBuf(await IDB.getAtt(att.id));}catch(e){}
   if(!buf){toast('⚠ Document indisponible sur cet appareil.');return;}
   annEdFin(true);
@@ -43059,6 +43067,7 @@ async function pdfTocInit(){const b=document.getElementById('pdfToc');if(!b||!_p
   pdfTocSet(mqReadWide.matches&&pdfTocPref(),true);}
 const PDF_MAX_PX=5242880;
 async function renderPdfPage(s){if(!_pv||s.rendering)return;
+  if(_pv.img){pdfPaintOv(s);return;}   // A1563 : l'image est déjà dans la page
   if(s.canvas&&s.renderedW===_pv.cssW)return;   // déjà rendue à cette échelle (ses calques n'en dépendent pas, A744)
   s.rendering=true;
   try{
@@ -43198,7 +43207,7 @@ async function openPdfViewer(att,entity,page,hl,rep){   // `rep` (A1541) : ouver
   _pvAtt={id:att.id,name:att.name,ent:entity,hl,p0:page>1?page:1,rep:!!rep};
   const sc=document.getElementById('pdfScroll');
   document.getElementById('pdfModalTitle').textContent=att.name||'Document';
-  sc.innerHTML='<div class="pdf-msg">Ouverture du document…</div>';
+  sc.innerHTML='<div class="pdf-msg">Ouverture du document…</div>';pvMots(false);
   pdfTocReset();
   pdfModal.classList.add('on');
   // Deux échecs BIEN DISTINCTS : le chargement de la visionneuse (vendor/pdfjs absent du cache —
@@ -43371,9 +43380,12 @@ const annVives=st=>Object.values(st.a).filter(x=>!x.del);
    `f` ≠ celle du PDF ouvert) n'est ni dessinée, ni listée, ni écrite dans le PDF téléchargé : elle n'est pas recollée au
    hasard sur une page qui a changé. Elle reste gardée, attachée à l'ancien fichier, et une ligne le dit. Sans empreinte
    (posée avant la v6.60), elle vaut pour le fichier. (PURES, testées.) */
-const annIci=(x,fp)=>!x.f||!fp||x.f===fp;
+/* A1563 : une IMAGE de protocole n'a pas d'empreinte (la compresser la réécrit) : son identifiant suffit, un remplacement en
+   donne un neuf (A1565). `fp` y vaut « @ » + la bibliothèque du protocole ouvert : une annotation d'une AUTRE bibliothèque
+   ne se montre pas (la même image, dupliquée, garde son identifiant) ; « pour moi » suit l'image partout. */
+const annIci=(x,fp)=>fp&&fp[0]==='@'?(!x.s||x.s===fp.slice(1)):(!x.f||!fp||x.f===fp);
 const annVuesIci=(st,fp)=>annVives(st).filter(x=>annIci(x,fp));
-function annAilleurs(st,fp){return fp?annVives(st).filter(x=>x.t!=='rep'&&!annIci(x,fp)).length:0;}
+function annAilleurs(st,fp){return fp&&fp[0]!=='@'?annVives(st).filter(x=>x.t!=='rep'&&!annIci(x,fp)).length:0;}
 /* Ce qu'on enregistre : les vivantes, et les tombes qu'un geste de l'histoire cite encore (on peut les rendre) ; une tombe
    que plus rien ne cite est oubliée. (PURE, testée.) */
 function annOut(st){const cit=new Set();for(const op of st.h.concat(st.r))for(const e of op.c)cit.add(e.id);
@@ -43625,7 +43637,8 @@ function annPrefLire(){let o={};try{o=JSON.parse(localStorage.getItem(ANN_PREF)|
 function annPrefSave(){if(!_pa)return;try{localStorage.setItem(ANN_PREF,JSON.stringify({tool:_pa.tool,cs:_pa.cs,w:_pa.w,pt:_pa.pt,fm:_pa.fm,doigt:_pa.doigt,stylet:_pa.stylet}));}catch(e){}}
 const annPeut=()=>!!(_pa&&_pv&&!crisisOnScreen());
 async function annOpen(attId,lib){const fp=_pv&&_pv.doc&&_pv.doc.fingerprints?_pv.doc.fingerprints[0]:null;
-  const pa={id:attId,lib:(typeof lib==='string'&&lib)?lib:null,fp:typeof fp==='string'&&ANN_FP_RX.test(fp)?fp:null,st:annVide(),on:false,hide:false,sel:null,drag:null,live:null,ed:null,...annPrefLire()};_pa=pa;
+  const pa={id:attId,lib:(typeof lib==='string'&&lib)?lib:null,fp:_pv&&_pv.img?'@'+(lib||''):typeof fp==='string'&&ANN_FP_RX.test(fp)?fp:null,st:annVide(),on:false,hide:false,sel:null,drag:null,live:null,ed:null,...annPrefLire()};_pa=pa;
+  if(_pv&&_pv.img&&ANN_TEXTE.includes(pa.tool))pa.tool='mk';   // A1563 : pas de texte à suivre dans une image
   const b=document.getElementById('pdfAnn');if(b)b.hidden=crisisOnScreen();
   let raw=null;try{raw=await IDB.getAnn(attId);}catch(e){}
   if(_pa!==pa)return;pa.st=annNorm(raw);annBarSync();annRepaint();annAncien();annReleveOn(true);}
@@ -43642,7 +43655,7 @@ async function annAppliquer(att,fn){
     return;}
   let raw=null;try{raw=await IDB.getAnn(att);}catch(e){return;}
   if(_pa&&_pa.id===att)return annAppliquer(att,fn);   // ouvert pendant la lecture : par la mémoire
-  const st=annNorm(raw);if(fn(st))try{await IDB.setAnn(att,annOut(st));}catch(e){}}
+  const st=annNorm(raw);if(fn(st))try{await IDB.setAnn(att,annOut(st));if(document.querySelector('figure[data-med="'+CSS.escape(att)+'"]')&&!crisisOnScreen())annImgsPose();}catch(e){}}
 
 /* ——— A1504 · La relève du document ouvert ———
    Ouvert, le document est relevé tout de suite puis toutes les `ANN_RELEVE_MS`, app au premier plan seulement (une page
@@ -43657,13 +43670,14 @@ function annNeuves(st,rows,avant,me){const o={a:0,r:0};
   for(const r of rows||[]){if(!r||r.del||typeof r.id!=='string'||avant.has(r.id)||(me&&r.owner===me))continue;
     const x=st.a[r.id];if(!x||x.del)continue;if(x.t==='rep')o.r++;else o.a++;}
   return o;}
-function annNeuvesTxt(o){const a=o&&o.a|0,r=o&&o.r|0;if(!a&&!r)return '';
+function annNeuvesTxt(o,img){const a=o&&o.a|0,r=o&&o.r|0;if(!a&&!r)return '';
+  const ou=img?' sur cette image.':' sur ce document.';
   const ann=a>1?a+' nouvelles annotations':'Une nouvelle annotation',rep=r>1?r+' nouvelles réponses':'Une nouvelle réponse';
-  return a&&r?ann+' et '+(r>1?r+' réponses':'une réponse')+' sur ce document.':(a?ann:rep)+' sur ce document.';}
+  return a&&r?ann+' et '+(r>1?r+' réponses':'une réponse')+ou:(a?ann:rep)+ou;}
 function annReleve(push){const pa=_pa;if(!pa||document.visibilityState!=='visible'||!Auth.signedIn())return;
   if(pa.rel){if(push)annPartSoon();return;}
   pa.rel=true;
-  Sync._annDoc(pa.id,push).then(o=>{if(_pa===pa&&o&&(o.a||o.r))toast(annNeuvesTxt(o),5000);},()=>{}).finally(()=>{pa.rel=false;});}
+  Sync._annDoc(pa.id,push).then(o=>{if(_pa===pa&&o&&(o.a||o.r))toast(annNeuvesTxt(o,_pv&&_pv.img),5000);},()=>{}).finally(()=>{pa.rel=false;});}
 function annPartSoon(){if(!_pa||!Auth.signedIn())return;clearTimeout(_annPart);_annPart=setTimeout(()=>{_annPart=null;annReleve(true);},ANN_PART_MS);}
 function annReleveOn(on,att){clearInterval(_annRel);_annRel=null;
   if(_annPart){clearTimeout(_annPart);_annPart=null;if(!on&&att)Sync._annDoc(att,true).catch(()=>{});}   // fermé avant le départ : ce qui attend part
@@ -43690,7 +43704,7 @@ function annDeCadre(vp,x,y,w,h){const a=vp.convertToPdfPoint(x,y),b=vp.convertTo
   return [r2(Math.min(a[0],b[0])),r2(Math.min(a[1],b[1])),r2(Math.max(a[0],b[0])),r2(Math.max(a[1],b[1]))];}
 // Le coin haut-gauche À L'ÉCRAN d'une boîte PDF, en points PDF.
 function annHautGauche(vp,r){const c=annCadre(vp,r);return vp.convertToPdfPoint(c[0],c[1]);}
-function annNode(x,vp,sel){const g=annEl('g',{'data-anid':x.id}),col=ANN_COUL[x.c]||ANN_COUL.jaune;
+function annNode(x,vp,sel,st){const g=annEl('g',{'data-anid':x.id}),col=ANN_COUL[x.c]||ANN_COUL.jaune;
   if(x.q){for(let i=0;i<x.q.length;i+=8){const q=x.q,tl=annV(vp,q[i],q[i+1]),tr=annV(vp,q[i+2],q[i+3]),bl=annV(vp,q[i+4],q[i+5]),br=annV(vp,q[i+6],q[i+7]);
       if(x.t==='hl')g.appendChild(annEl('polygon',{points:[tl,tr,br,bl].map(p=>p.join(',')).join(' '),fill:col,class:'ann-hl'}));
       else{const f=x.t==='ul'?0.94:0.55,a=[tl[0]+(bl[0]-tl[0])*f,tl[1]+(bl[1]-tl[1])*f],b=[tr[0]+(br[0]-tr[0])*f,tr[1]+(br[1]-tr[1])*f];
@@ -43714,7 +43728,7 @@ function annNode(x,vp,sel){const g=annEl('g',{'data-anid':x.id}),col=ANN_COUL[x.
   else if(x.t==='note'){const tl=annCadre(vp,x.r),w=tl[2],h=tl[3];
     /* A1497 : la pastille d'une note — jaune, la mienne ; bleue, celle d'un collègue (planche A1). Plusieurs messages : leur
        nombre ; un seul : la bulle. */
-    const mien=!x.by||x.by===attMe(),n=_pa?annFil(_pa.st,x.id).length:1;
+    const mien=!x.by||x.by===attMe(),n=st||_pa?annFil(st||_pa.st,x.id).length:1;
     g.appendChild(annEl('rect',{x:tl[0],y:tl[1],width:w,height:h,rx:w*0.22,fill:ANN_COUL[mien?'jaune':'bleu'],class:'ann-pin'}));
     if(n>1){const t=annEl('text',{x:tl[0]+w/2,y:tl[1]+h*0.72,'font-size':h*0.62,'text-anchor':'middle',fill:ANN_COUL.noir,class:'ann-pn'});t.textContent=String(n);g.appendChild(t);}
     else g.appendChild(annEl('path',{d:'M'+(tl[0]+w*0.25)+' '+(tl[1]+h*0.28)+'h'+(w*0.5)+'v'+(h*0.34)+'h'+(-w*0.3)+'l'+(-w*0.12)+' '+(h*0.14)+'v'+(-h*0.14)+'h'+(-w*0.08)+'z',fill:'none',stroke:ANN_COUL.noir,'stroke-width':Math.max(0.8,w*0.07),'stroke-linejoin':'round'}));}
@@ -43878,7 +43892,7 @@ function annBarHtml(){
     +'<button type="button" class="pan-b" data-anu aria-label="Annuler" title="Annuler">'+uiIcon('undo',20)+'</button>'
     +'<button type="button" class="pan-b" data-anr aria-label="Rétablir" title="Rétablir">'+uiIcon('redo',20)+'</button></div>';}
 function annOpLbl(op){if(!op)return '';const e=op.c[0],x=e.x||e.b;
-  return (op.c.length>1?nb(op.c.length,'annotation'):(x?ANN_MOT[x.t]:'annotation'))+(x?' · p.\u00a0'+(x.p+1):'');}
+  return (op.c.length>1?nb(op.c.length,'annotation'):(x?ANN_MOT[x.t]:'annotation'))+(x&&!(_pv&&_pv.img)?' · p.\u00a0'+(x.p+1):'');}
 function annBarSync(){annLstSync();if(_pa&&_pa.lst)annLstPeins();const bar=document.getElementById('pdfAnb'),btn=document.getElementById('pdfAnn');if(!bar||!btn)return;
   const pa=_pa,on=!!(pa&&pa.on);
   btn.setAttribute('aria-pressed',String(on));
@@ -43888,7 +43902,7 @@ function annBarSync(){annLstSync();if(_pa&&_pa.lst)annLstPeins();const bar=docum
   if(L){L.classList.toggle('ann-on',on);L.classList.toggle('ann-doigt',on&&!!pa&&pa.doigt);L.dataset.ant=on?pa.tool:'';}
   if(!pa)return;
   if(!bar.firstChild)bar.innerHTML=annBarHtml();
-  bar.querySelectorAll('[data-ant]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ant===pa.tool)));
+  bar.querySelectorAll('[data-ant]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.ant===pa.tool));b.hidden=!!(_pv&&_pv.img)&&ANN_TEXTE.includes(b.dataset.ant);});
   bar.querySelector('[data-anmore]').setAttribute('aria-pressed',String(ANN_PLUS.includes(pa.tool)));   // A1502 : l'outil choisi dans « ⋯ » se dit sur « ⋯ »
   const x=pa.sel&&pa.st.a[pa.sel]&&!pa.st.a[pa.sel].del?pa.st.a[pa.sel]:null,ed=pa.ed;   // A1509 : le texte qu'on écrit se règle aussi
   const cur=ed?ed.c:x?x.c:pa.cs[pa.tool];
@@ -43922,8 +43936,9 @@ function annBarSync(){annLstSync();if(_pa&&_pa.lst)annLstPeins();const bar=docum
 /* A1502 — planche B1 : au téléphone, « ⋯ » porte l'épaisseur, Souligner, Barrer, Image et tampon, Rétablir (sous 700 px de
    mise en page, `zw700` ; la barre du bureau les garde à leur place). */
 const ANN_PLUS=['ul','st','img'];
+const ANN_TEXTE=['hl','ul','st'];   // A1563 : ils suivent le texte d'un PDF — une image n'en a pas, le marqueur les remplace
 function annPlusMenu(b){if(!_pa)return;const pa=_pa,O=[];
-  for(const k of ANN_PLUS){const t=ANN_OUTILS.find(o=>o.k===k);O.push({val:'t:'+k,name:t.l,ic:uiIcon(t.ic,18)});}
+  for(const k of ANN_PLUS){if(_pv&&_pv.img&&ANN_TEXTE.includes(k))continue;const t=ANN_OUTILS.find(o=>o.k===k);O.push({val:'t:'+k,name:t.l,ic:uiIcon(t.ic,18)});}
   const x=pa.sel&&pa.st.a[pa.sel]&&!pa.st.a[pa.sel].del?pa.st.a[pa.sel]:null;
   if(['pen','mk','shp'].concat(ANN_FORMES).includes(x?x.t:pa.tool)&&(!x||annDroitDe(x).mod))
     ['Fin','Moyen','Épais'].forEach((l,w)=>O.push({val:'w:'+w,name:'Épaisseur\u00a0: '+l.toLowerCase(),ic:'<i class="pan-ep '+['pan-ep0','pan-ep1','pan-ep2'][w]+'"></i>'}));
@@ -43941,7 +43956,7 @@ function annMode(on){if(!_pa)return;if(on&&crisisOnScreen())return;
 function annOutil(k,b){if(!_pa)return;annEdFin(true);_pa.tool=k;if(k!=='sel')_pa.sel=null;if(k!=='img')_pa.pose=null;annPrefSave();annBarSync();annRepaint();
   if(k==='img'&&b)annImgMenu(b);}
 function annCommit(c,hors){if(!_pa||!c.length)return;const ts=Date.now();
-  if(_pa.fp)for(const e of c)if(e.x&&!e.b&&!e.x.f)e.x.f=_pa.fp;   // A1501 : ce qu'on pose porte l'empreinte du fichier
+  if(_pa.fp&&_pa.fp[0]!=='@')for(const e of c)if(e.x&&!e.b&&!e.x.f)e.x.f=_pa.fp;   // A1501 : ce qu'on pose porte l'empreinte du fichier
   annDo(_pa.st,c,ts);annSale(_pa.st,{c},ts);
   if(hors)_pa.st.h.pop();   // A1492 : la suppression par l'administrateur de l'annotation d'un autre ne se défait pas (le serveur n'en garde que la marque)
   annSave();annBarSync();annRepaint();annPartSoon();}
@@ -44080,7 +44095,7 @@ function annLstSync(){const b=document.getElementById('pdfLstB'),P=document.getE
   const n=_pa&&!_pa.hide?annListe(_pa.st,'tout',attMe(),_pa.fp).length:0,on=!!(_pa&&_pa.lst);
   b.hidden=!n&&!on;b.setAttribute('aria-expanded',String(on));
   b.innerHTML=uiIcon('annNote',17)+'<span class="fz-n">'+n+'</span>';
-  b.title=n?'Annotations du document · '+n:'Aucune annotation';b.setAttribute('aria-label',b.title);
+  b.title=n?'Annotations '+(_pv&&_pv.img?'de l’image':'du document')+' · '+n:'Aucune annotation';b.setAttribute('aria-label',b.title);
   if(!on&&!P.hidden){P.hidden=true;pdfModal.querySelector('.pdf-card').classList.remove('lst-on');}}
 function annLstOuvre(on){if(!_pa)return;const P=document.getElementById('pdfLstP');_pa.lst=!!on;
   P.hidden=!on;pdfModal.querySelector('.pdf-card').classList.toggle('lst-on',!!on);
@@ -44101,7 +44116,7 @@ function annLstPeins(){const P=document.getElementById('pdfLstP');if(!P||!_pa||!
   let h='<div class="pls-h"><h3 id="pdfLstH">Annotations <span class="gh-n">'+T+'</span></h3><button type="button" class="pan-b" data-lstx aria-label="Fermer la liste" title="Fermer">'+uiIcon('x',18)+'</button></div>'
     +'<div class="pls-f">'+segHtml('lstf','pdfLstH',O,i)+'</div><div class="pls-l">';
   if(!L.length)h+='<p class="pls-v">'+(f==='moi'?'Aucune annotation de vous.':f==='lib'?'Aucune annotation pour la bibliothèque.':'Aucune annotation.')+'</p>';
-  let pg=-1;for(const r of L){if(r.p!==pg){pg=r.p;h+='<div class="pls-p">Page '+(pg+1)+'</div>';}h+=annLstRow(r);}
+  let pg=-1;for(const r of L){if(r.p!==pg&&!(_pv&&_pv.img)){pg=r.p;h+='<div class="pls-p">Page '+(pg+1)+'</div>';}h+=annLstRow(r);}
   P.innerHTML=h+'</div>';}
 {const P=document.getElementById('pdfLstP'),B=document.getElementById('pdfLstB');
   if(B)B.onclick=()=>{if(_pa)annLstOuvre(!_pa.lst);};
@@ -44148,7 +44163,7 @@ function annFr(runs){const memo=new Map();
    (surligne et ouvre une note à côté), « Copier ». En mode « Annoter », le calque ne prend pas le pointeur : les outils
    gardent leurs gestes (A1487). Jamais en session (règle 11) : la sélection et la copie restent, la bulle non. */
 const ANN_SEL_C=['jaune','vert','bleu','rose'];
-async function annTlPose(s){if(!_pv||!s.page||!s.vp||s.tl)return;s.tl=true;const pv=_pv;
+async function annTlPose(s){if(!_pv||_pv.img||!s.page||!s.vp||s.tl)return;s.tl=true;const pv=_pv;
   try{const lib=await pdfLib();if(!s.tc)s.tc=await s.page.getTextContent();if(_pv!==pv||!s.el.isConnected)return;
     if(!s.tc.items||!s.tc.items.length)return;   // une page scannée : rien à sélectionner
     const d=document.createElement('div');d.className='pdf-tl';s.el.insertBefore(d,s.el.firstChild);
@@ -44628,6 +44643,113 @@ document.addEventListener('keydown',e=>{if(!_pa||!(_pa.on||_pa.sel)||_topModal()
   else if((e.key==='Delete'||e.key==='Backspace')&&_pa.sel){e.preventDefault();annSuppr();}
   else if(m&&k==='d'&&_pa.sel){e.preventDefault();annDupliquer();}   // A1509 : ⌘D duplique
   else if(e.key==='Escape'&&_pa.sel){e.preventDefault();e.stopPropagation();_pa.sel=null;annBarSync();annRepaint();}},true);
+
+/* ===== Annoter une image de protocole (A1563-A1565) =====
+   Demande de l'auteur (30/12/2026) : « annoter les images d'un protocole, comme les PDF ». UN SEUL MOTEUR : l'image s'ouvre
+   dans la visionneuse comme un document d'UNE page, et tout ce qui vaut pour un PDF vaut pour elle (outils, histoire,
+   portée, notes, liste, stylet, synchro : `pdf_annotations`, `att_id` = l'identifiant de l'image, `p` = 0).
+   LE REPÈRE (partagé avec l'app native) : l'image affichée droite fait `IMG_ANN_W` unités de large, sa hauteur suit sa
+   proportion, origine en bas à gauche, y vers le haut — indépendant des pixels : la compresser (A759) ne déplace rien. */
+const IMG_ANN_W=600;
+function imgVp(w,h){const H=IMG_ANN_W*(h>0&&w>0?h/w:0.75),c=(x,y)=>[x,H-y];
+  return {width:IMG_ANN_W,height:H,scale:1,rotation:0,viewBox:[0,0,IMG_ANN_W,H],convertToViewportPoint:c,convertToPdfPoint:c};}
+// L'image d'un élément, dite comme un document joint : {id, name, img}, ou null (PURE).
+function imgAtt(e,id){const im=(e&&e.images||[]).find(x=>x&&x.id===id&&x.data);return im?{id,name:im.caption||'Image',img:im}:null;}
+// Une image REMPLACÉE : même place, même légende, identifiant neuf (rendu) ; `pImgRef` réécrit ses références dans le texte (PURE).
+function pImgRempl(p,im,r){const nid=uid('i');p.images=(p.images||[]).map(x=>x===im?{...im,id:nid,data:r.data,w:r.w,h:r.h}:x);return nid;}
+const pImgRef=(t,a,b)=>String(t||'').split('](img:'+a+')').join('](img:'+b+')');
+// Les mots de la visionneuse : un document, ou une image.
+function pvMots(img){const q=s=>pdfModal.querySelector(s),b=q('#pdfAnn'),x=q('.ai-x'),d=q('#pdfDl'),l=q('#pdfLstP');
+  b.title=img?'Annoter l’image':'Annoter le document';x.setAttribute('aria-label',img?'Fermer l’image':'Fermer le document');
+  d.title=img?'Télécharger l’image':'Télécharger le document';d.setAttribute('aria-label',d.title);
+  l.setAttribute('aria-label',img?'Annotations de l’image':'Annotations du document');
+  pdfModal.classList.toggle('pv-img',!!img);}
+/* Toucher une image : dans un protocole qu'on LIT, la visionneuse (annotations, zoom, « Annoter ») ; ailleurs — aide,
+   aperçu d'un éditeur, appareil sans base —, la loupe d'avant. */
+function imgOuvre(el){const p=state.view==='protocolRead'&&!state.previewFrom?state.protocol:null,fg=el.closest('figure[data-med]'),a=p&&fg&&imgAtt(p,fg.dataset.med);
+  if(a&&supportsAttachments())return openImgViewer(a.img,p,el.dataset.cap||a.name);
+  openLightbox(el.dataset.full,el.dataset.cap||'');}
+let _imgOuv=0;
+async function openImgViewer(im,p,nom){const tok=++_imgOuv,el=new Image();el.className='pdf-img';el.alt=nom||'Image';el.draggable=false;el.src=imgUrl(im.data);
+  try{await el.decode();}catch(e){}
+  if(tok!==_imgOuv||pdfModal.classList.contains('on'))return;
+  if(!el.naturalWidth){toast('⚠ Cette image ne s’ouvre pas\u00a0: le fichier semble endommagé.',6000,true);return;}
+  const vp=imgVp(el.naturalWidth,el.naturalHeight),sc=document.getElementById('pdfScroll');
+  _pvAtt={id:im.id,name:nom||'Image',ent:p,img:im,hl:null,p0:1,rep:false};
+  document.getElementById('pdfModalTitle').textContent=_pvAtt.name;pvMots(true);pdfTocReset();sc.innerHTML='';
+  pdfModal.classList.add('on');
+  _pv={img:true,doc:{numPages:1,getPermissions:async()=>null,destroy(){}},pages:[],observer:null,z:1,cssW:0,baseW:vp.width,baseH:vp.height,hl:null,hlPages:[],hlI:0};
+  _pv.z=pdfFitPageZ();
+  const L=document.createElement('div'),pg=document.createElement('div');L.className='pdf-pages';pg.className='pdf-page';pg.dataset.p=1;pg.appendChild(el);L.appendChild(pg);sc.appendChild(L);
+  annBind(L);annOpen(im.id,p&&p.library||null);
+  _pv.pages.push({el:pg,page:{getTextContent:async()=>({items:[]}),getAnnotations:async()=>[]},vp,canvas:null,renderedW:0,rendering:false,vis:true});
+  pdfApplyScale();pdfHlSync();pdfRenderNear();}
+/* Comme la loupe : hors du mode « Annoter », toucher à côté de l'image la referme. L'état se lit au POINTERDOWN, en capture :
+   le toucher qui ne fait que lâcher une annotation choisie ou fermer une note, et un glisser parti de l'image, ne ferment rien. */
+{const sc=document.getElementById('pdfScroll');let vide=false;
+ sc.addEventListener('pointerdown',e=>{vide=!!(_pv&&_pv.img&&_pa&&!_pa.on&&!_pa.sel&&!_pa.nt&&!e.target.closest('.pdf-page'));},true);
+ sc.addEventListener('click',e=>{const v=vide;vide=false;if(e.target.closest('.pdf-page')||!_pv||!_pv.img||!_pa)return;
+   if(v)closePdfViewer();else if(!_pa.on&&_pa.sel){_pa.sel=null;annBarSync();annRepaint();}});}
+/* A1564 — SOUS LE TEXTE AUSSI. Une annotation qu'il faut ouvrir l'image pour voir ne dit rien à qui lit le protocole : le même
+   dessin est posé sur l'image dans la page, à sa taille (`ResizeObserver` : chargement paresseux, largeur, zoom). Il ne prend
+   jamais le toucher ; il ne s'imprime pas. */
+let _imgsRO=null,_imgsTok=0;
+async function annImgsPose(){const tok=++_imgsTok,p=state.protocol;
+  if(Data!==IDB||!p||state.view!=='protocolRead'||state.previewFrom)return;
+  const F=new Map();main.querySelectorAll('figure[data-med]').forEach(f=>{const im=f.querySelector(':scope>img');if(im&&imgAtt(p,f.dataset.med)){const l=F.get(f.dataset.med)||[];l.push([f,im]);F.set(f.dataset.med,l);}});
+  if(_imgsRO){_imgsRO.disconnect();_imgsRO=null;}if(!F.size)return;
+  const A=await Promise.all([...F.keys()].map(async id=>{try{return [id,await IDB.getAnn(id)];}catch(e){return [id,null];}}));
+  if(tok!==_imgsTok||state.protocol!==p||state.view!=='protocolRead')return;
+  const cale=im=>{const g=im.parentNode&&im.parentNode.querySelector(':scope>.md-ann');if(!g)return;
+    g.style.left=im.offsetLeft+'px';g.style.top=im.offsetTop+'px';g.style.width=im.offsetWidth+'px';g.style.height=im.offsetHeight+'px';};
+  const ro=typeof ResizeObserver==='function'?new ResizeObserver(E=>E.forEach(e=>cale(e.target))):null;_imgsRO=ro;
+  for(const [id,raw] of A){const st=raw?annNorm(raw):null,L=st?annVuesIci(st,'@'+(p.library||'')).filter(x=>x.t!=='rep'):[],im0=imgAtt(p,id);
+    for(const [f,im] of F.get(id)){f.querySelectorAll(':scope>.md-ann').forEach(e=>e.remove());f.classList.toggle('md-aim',!!L.length);if(!L.length)continue;
+      const pose=()=>{f.querySelectorAll(':scope>.md-ann').forEach(e=>e.remove());
+        const vp=imgVp(im.naturalWidth||im0.img.w,im.naturalHeight||im0.img.h),g=annEl('svg',{class:'pdf-ann md-ann',role:'img','aria-label':nb(L.length,'annotation'),preserveAspectRatio:'none',viewBox:'0 0 '+vp.width+' '+vp.height});
+        for(const x of L)g.appendChild(annNode(x,vp,false,st));f.appendChild(g);cale(im);};
+      pose();if(!im.naturalWidth)im.addEventListener('load',()=>{if(tok===_imgsTok)pose();},{once:true});
+      if(ro)ro.observe(im);}}}
+/* Télécharger : l'image telle quelle, ou une COPIE qui porte les annotations (JPEG) — comme pour un PDF (A1490), l'image de
+   l'application ne change jamais. Peinte au canevas, trait pour trait comme `annNode`. */
+async function imgTelecharge(att){annEdFin(true);
+  const nom=attDlName(att.name).replace(/\.pdf$/i,''),L=_pa&&_pa.id===att.id&&!_pa.hide?annVuesIci(_pa.st,_pa.fp):[],nL=L.filter(x=>x.t!=='rep').length;
+  if(nL){const c=await confirmDlg('Dessiner '+(nL>1?'les '+nb(nL,'annotation'):'l’annotation')+' sur l’image téléchargée\u00a0? L’image de l’application ne change pas.',
+      {title:'Télécharger l’image',yes:'Avec les annotations',no:'Sans les annotations'});
+    if(c===null)return;
+    if(c===true){try{dlBlob(await annImgExporter(att.img.data,L),nom+' (annoté '+iaJour()+').jpg');return;}
+      catch(e){console.error('annImgExporter:',e);toast('⚠ Les annotations n’ont pas pu être dessinées\u00a0: l’image est téléchargée sans elles.',9000);}}}
+  dlBlob(annImBlob(att.img.data),nom+'.'+(IMG_MIMES[imgMimeOf(att.img.data)]||'jpg'));}
+async function annImgExporter(data,L){const lire=async d=>{const i=new Image();i.src=d;await i.decode();return i;};
+  const im=await lire(data),W=Math.max(im.naturalWidth,1200),k=W/IMG_ANN_W,vp=imgVp(im.naturalWidth,im.naturalHeight),cv=document.createElement('canvas');
+  cv.width=W;cv.height=Math.round(vp.height*k);const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(im,0,0,cv.width,cv.height);c.scale(k,k);
+  const u=attAvant((Auth.signedIn()&&Auth.user()||{}).email||'');
+  for(const x of L)if(x.t!=='rep'){c.save();await annPeinsCv(c,x,vp,L,u,lire);c.restore();}
+  const b=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.92));cv.width=cv.height=0;if(!b)throw new Error('toBlob');return b;}
+async function annPeinsCv(c,x,vp,L,u,lire){const col=ANN_COUL[x.c]||ANN_COUL.jaune,V=(a,i)=>vp.convertToViewportPoint(a[i],a[i+1]);
+  c.strokeStyle=c.fillStyle=col;c.lineCap=c.lineJoin='round';c.textBaseline='alphabetic';
+  if(x.q){for(let i=0;i<x.q.length;i+=8){const P=[0,2,6,4].map(j=>V(x.q,i+j)),f=x.t==='ul'?0.94:0.55,m=(a,b)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];c.beginPath();
+      if(x.t==='hl'){c.globalAlpha=.4;P.forEach((p,j)=>j?c.lineTo(...p):c.moveTo(...p));c.fill();}
+      else{c.lineWidth=1.5;c.moveTo(...m(P[0],P[3]));c.lineTo(...m(P[1],P[2]));c.stroke();}}return;}
+  if(x.ps){c.lineWidth=annLarg(x);if(x.t==='mk')c.globalAlpha=.35;
+    for(const l of x.ps){const P=[];for(let i=0;i<l.length;i+=2)P.push(V(l,i));c.beginPath();c.moveTo(...P[0]);
+      for(let i=1;i<P.length-1;i++)c.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2);c.lineTo(...P[P.length-1]);c.stroke();}return;}
+  if(x.g){const a=V(x.g,0),b=V(x.g,2);c.lineWidth=annLarg(x);c.beginPath();
+    if(x.t==='rect')c.rect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));
+    else if(x.t==='ell')c.ellipse((a[0]+b[0])/2,(a[1]+b[1])/2,Math.abs(b[0]-a[0])/2,Math.abs(b[1]-a[1])/2,0,0,2*Math.PI);
+    else for(const l of [x.g].concat(x.t==='arr'?annTete(x):[])){c.moveTo(...V(l,0));c.lineTo(...V(l,2));}
+    c.stroke();return;}
+  const [X,Y,w,h]=annCadre(vp,x.r);
+  if(x.t==='img'){c.drawImage(await lire(x.im),X,Y,w,h);return;}
+  if(x.t==='stp'){const lw=Math.max(1,h*0.07);c.lineWidth=lw;c.beginPath();if(c.roundRect)c.roundRect(X+lw/2,Y+lw/2,w-lw,h-lw,h*0.18);else c.rect(X+lw/2,Y+lw/2,w-lw,h-lw);c.stroke();
+    c.font='700 '+h*0.46+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(String(x.tx).toUpperCase(),X+w/2,Y+h*0.53,w-lw*4);return;}
+  if(x.t==='txt'){const fs=annFs(x);c.font='500 '+fs+'px sans-serif';String(x.tx).split('\n').forEach((l,i)=>c.fillText(l,X+2,Y+2+fs*0.9+i*fs*1.2));return;}
+  // Une note : sa pastille, et son fil écrit à côté sur fond blanc — à droite, sinon à gauche, toujours dans l'image.
+  const T=[];for(const m of [x].concat(L.filter(y=>y.t==='rep'&&y.pa===x.id).sort((a,b)=>a.at-b.at)))T.push(...annCoupe((x.s?annAuteurPdf(m,u,attMe())+' : ':'')+m.tx,40));
+  c.fillStyle=ANN_COUL[(!x.by||x.by===attMe())?'jaune':'bleu'];c.fillRect(X,Y,w,h);c.strokeStyle=ANN_COUL.noir;c.lineWidth=1;c.strokeRect(X,Y,w,h);
+  const fs=9;c.font='500 '+fs+'px sans-serif';const tw=Math.max(...T.map(l=>c.measureText(l).width))+8,th=T.length*fs*1.3+6;
+  const tx=X+w+3+tw<=vp.width?X+w+3:Math.max(0,X-3-tw),ty=Math.max(0,Math.min(Y,vp.height-th));
+  c.fillStyle='#fff';c.fillRect(tx,ty,tw,th);c.strokeRect(tx,ty,tw,th);c.fillStyle=ANN_COUL.noir;T.forEach((l,i)=>c.fillText(l,tx+4,ty+3+fs+i*fs*1.3));}
 
 /* ===== Prompt IA ===== (fenêtre d'aide pour générer une fiche importable via une IA)
    Le prompt est embarqué (l'app marche hors ligne) ; il décrit le format JSON exact
@@ -52582,7 +52704,7 @@ const Sync={
        c'est souvent ce passage qui arrive le premier, et l'annotation d'un collègue se posait sans un mot. */
     for(const att of Object.keys(par)){let neuf=null;
       await annAppliquer(att,st=>{const avant=new Set(Object.keys(st.a)),n=annFusion(st,par[att]);neuf=annNeuves(st,par[att],avant,me);return n>0;});
-      if(_pa&&_pa.id===att&&neuf&&(neuf.a||neuf.r))toast(annNeuvesTxt(neuf),5000);}
+      if(_pa&&_pa.id===att&&neuf&&(neuf.a||neuf.r))toast(annNeuvesTxt(neuf,_pv&&_pv.img),5000);}
     try{localStorage.setItem(K,JSON.stringify({cu:last,libs:sig}));}catch(e){}
     const recs=await IDB.getAnnAll().catch(()=>[]);
     for(const [k,v] of recs){const att=String(k).slice(4);if(!SAFE_ID.test(att)||badKey(att)||!v||typeof v!=='object')continue;
@@ -55593,7 +55715,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={impIds,entRelink,attDelie,imgDeNorm,reprSan,reprMerge,reprXSan,apprRunOut,apprRunIn,apprRunVaut,apprRunSg,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={imgVp,imgAtt,pImgRempl,pImgRef,impIds,entRelink,attDelie,imgDeNorm,reprSan,reprMerge,reprXSan,apprRunOut,apprRunIn,apprRunVaut,apprRunSg,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdTblLarges,mdTblLargeTxt,mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatLg,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,flattenAide,diffReste,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

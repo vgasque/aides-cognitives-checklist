@@ -11544,6 +11544,8 @@
   .pdf-page canvas.pdf-tile{position:absolute}                                                                                                                                                                                               
   /* A1487-A1489 — ANNOTER UN PDF. Le calque est un SVG par page, posé sur toute la page (`viewBox` à l'échelle 1 de la page) :
      il suit le zoom comme le surlignage (A744). Il ne prend jamais le pointeur : les gestes sont lus sur le calque des pages. */
+  /* A1563 : une image de protocole dans la visionneuse — la page est l'image ; sous le texte, le calque suit la boîte de l'image */
+  .pdf-page>.pdf-img{display:block;width:100%;height:100%;-webkit-user-drag:none;-webkit-touch-callout:none}
   .pdf-ann{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
   /* A1500 : le texte du PDF, sélectionnable — le calque de pdf.js, transparent, à l'échelle de la page (`--scale-factor`) ;
      sous le dessin des annotations et sous les liens, retiré en mode « Annoter » (les outils gardent leurs gestes). */
@@ -11567,6 +11569,9 @@
   .pdf-ann .ann-t{font-family:var(--f-ui);font-weight:500;white-space:pre}
   .pdf-ann .ann-selb{fill:none;stroke:var(--act);stroke-width:1.2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
   .pdf-ann .ann-gone{opacity:.25}
+  .md-fig.md-aim{position:relative}
+  .pdf-ann.md-ann{inset:auto;z-index:auto;overflow:hidden}
+  @media print{.md-ann{display:none}}
   .pdf-pages.ann-on .pdf-page{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .pdf-pages.ann-doigt .pdf-page{touch-action:none}
   .pdf-pages.ann-on[data-ant="pen"] .pdf-page,.pdf-pages.ann-on[data-ant="mk"] .pdf-page,.pdf-pages.ann-on[data-ant="gom"] .pdf-page{cursor:crosshair}

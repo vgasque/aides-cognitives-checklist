@@ -471,6 +471,18 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('une image d’histoire sans annotation qui la porte reste refusée', A.annNorm({a:{},h:[{t:1,c:[{id:'zz',b:null,x:{id:'zz',t:'img',p:0,r:[0,0,1,1]}}]}]}).h.length, 0);
    ok('annImSans : un geste sans image reste le même objet', (()=>{const op={t:1,c:[{id:'q',b:null,x:{id:'q',t:'pen'}}]};return A.annImSans(op,{})===op;})());
    eq('annImRend laisse un geste malformé tel quel', A.annImRend({c:'x'},{}).c, 'x');}
+  group('annoter une image de protocole (A1563-A1565)');
+  {const v=A.imgVp(800,400);
+   eq('le repère : 600 de large, la hauteur suit la proportion', v.width+' '+v.height, '600 300');
+   eq('l’origine est en bas à gauche', A.imgVp(100,100).convertToViewportPoint(10,20).join(), '10,580');
+   eq('compressée (moitié moins de pixels), l’image garde son repère', A.imgVp(400,200).height, 300);
+   ok('dimensions inconnues : un repère quand même', A.imgVp(0,0).height===450);
+   ok('image : la bibliothèque du protocole et « pour moi » se montrent, une autre non', A.annIci({s:'l1'},'@l1')&&A.annIci({s:null},'@l1')&&!A.annIci({s:'l2'},'@l1')&&!A.annIci({s:'l2'},'@'));
+   ok('PDF : l’empreinte décide, comme avant', A.annIci({f:'aa',s:'l2'},'aa')&&!A.annIci({f:'aa'},'bb'));
+   const p={images:[{id:'i1',data:'x',w:1,h:1,caption:'c'},{id:'i11',data:'y'}]},n=A.pImgRempl(p,p.images[0],{data:'z',w:2,h:3});
+   ok('remplacée : identifiant neuf, même place, même légende', n!=='i1'&&p.images[0].id===n&&p.images[0].data==='z'&&p.images[0].caption==='c'&&p.images[1].id==='i11');
+   eq('toutes les références suivent, celle d’une autre image non', A.pImgRef('![a](img:i1){width=50%}\n![](img:i11)\n![b](img:i1)','i1','N'), '![a](img:N){width=50%}\n![](img:i11)\n![b](img:N)');
+   ok('imgAtt : une image pas encore reçue ne s’ouvre pas', A.imgAtt({images:[{id:'q',data:''}]},'q')===null&&A.imgAtt({images:[{id:'q',data:'d',caption:'L'}]},'q').name==='L');}
   group('annotations des PDF : formes et redressement (A1496)');
   {const ok2=(v,w)=>JSON.stringify(v)===JSON.stringify(w);
    eq('un trait presque horizontal devient horizontal, à sa hauteur moyenne', A.annDroite([0,10,50,11,100,9,150,10],2), [0,10,150,10]);

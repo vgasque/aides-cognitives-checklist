@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.72.0] — 2026-12-30
+Les images d'un protocole s'annotent, comme les PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Toucher une image d'un protocole l'ouvre dans la visionneuse**, avec « Annoter » : crayon, marqueur, formes, texte, notes et réponses,
+  tampons, signature, gomme, pour moi ou pour la bibliothèque. Surligner, souligner et barrer suivent le texte d'un PDF : ils ne sont pas
+  proposés sur une image.
+- **Ce qu'on a dessiné se voit aussi dans le protocole**, sur l'image, sans l'ouvrir. L'impression n'en porte pas.
+- **Télécharger l'image** : avec ou sans les annotations. L'image de l'application n'est jamais modifiée ; la compresser ne déplace rien.
+- **« Remplacer… » donne une nouvelle image** : les annotations de l'ancienne ne viennent pas se poser dessus. Annuler les rend.
+- Les images d'une aide gardent leur agrandissement d'avant.
+- **Décisions** : A1563 à A1565 (`docs/decisions/lot-v6-72.md`) ; registre § 3.12.
+- **Vérifié** : 2 662 tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un
+  iPhone ou un stylet, l'échange avec l'app native.
+
 ## [6.71.0] — 2026-12-30
 Compléter un protocole avec un autre reprend aussi ses PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -264,23 +278,3 @@ Chasse aux bugs : annoter un PDF. Rien à rejouer sur le serveur, rien ne change
 - **Décisions** : A1517-A1521 (`docs/decisions/lot-v6-64-4.md`).
 - **Vérifié** : 2 557 tests (Chromium), 36 garde-fous, audit complet ; neuf témoins nouveaux vus rouges sur la v6.64.3.
   **Non vérifié** : WebKit (la CI joue les tests), un iPhone ou un iPad réel.
-
-## [6.64.3] — 2026-12-21
-Revenir dans l'app et zoomer fort sur un PDF, sans rien perdre. Rien à rejouer sur le serveur, rien ne change dans le
-modèle.
-
-- **Au retour dans l'app, plus d'accueil vide** : quand la base de l'appareil tardait à répondre (plus de 1,5 s), l'app
-  montrait une bibliothèque vide alors qu'elle était intacte ; elle attend maintenant jusqu'à 8 s.
-- **Plus de chargement sans fin** : une lecture restée sans réponse rouvre la base et recommence. Si la base ne répond
-  pas du tout, l'app le dit et propose de recharger.
-- **Un PDF ouvert ne reste plus figé après une veille** : ses pages sont redessinées au retour ; si son moteur a été
-  arrêté par l'appareil, le document se rouvre à la même page, au même zoom, toujours en mode « Annoter ». Un texte ou
-  une note en cours d'écriture sont gardés quand on quitte l'app.
-- **Pincer pour zoomer ne saute plus** : un doigt ou une paume de trop ne change plus le zoom ; réduire en bas d'un long
-  document ne déplace plus la page ; une page d'une autre taille ne pousse plus ce qu'on lit ; quitter l'app au milieu
-  du geste ne laisse plus la page agrandie.
-- **Moins de mémoire en dézoomant** : jusqu'à treize pages étaient dessinées à l'ancienne échelle, la grande, pendant le
-  geste ; plus aucune.
-- **Décisions** : A1515-A1516 (`docs/decisions/lot-v6-64-3.md`).
-- **Vérifié** : 2 546 tests (Chromium), 36 garde-fous, audit complet ; onze témoins nouveaux, tous vus rouges sur la
-  v6.64.2. **Non vérifié** : WebKit (la CI joue les tests), un iPhone ou un iPad réel.
