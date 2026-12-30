@@ -151,7 +151,7 @@ final class CapturesTests: XCTestCase {
             c.tap()
             c.typeText(texte)
         }
-        toucher("Créer une aide")
+        toucher("Créer", exact: true)
         toucher("Aide cognitive")
         image("editeur-neuve")
         ecrire("Nom de l’aide", "Essai de l’éditeur")
@@ -166,7 +166,7 @@ final class CapturesTests: XCTestCase {
         app.terminate()
         app.launch()
         toucher("Anaphylaxie")
-        toucher("Plus d'actions")
+        toucher("Plus d’actions")
         toucher("Modifier")
         image("editeur-anaphylaxie")
         toucher("Quand l’utiliser")

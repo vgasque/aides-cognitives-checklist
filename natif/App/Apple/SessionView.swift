@@ -1111,7 +1111,8 @@ struct EtapeRangee: View {
             .contentShape(.rect)
         }
         .buttonStyle(.appui())
-        .opacity(attente ? 0.6 : 1)
+        // Plus de voile à 0,6 sur une étape en attente : sa dose tombait à un contraste de 2,6 (essai iPhone). L'encre
+        // seconde et la case en pointillé disent seules qu'elle attend.
         .accessibilityAddTraits(cochee ? .isSelected : [])
         .sensoryFeedback(.selection, trigger: cochee)
     }

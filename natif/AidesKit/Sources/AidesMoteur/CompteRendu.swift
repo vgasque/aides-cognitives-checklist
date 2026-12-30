@@ -81,7 +81,9 @@ public struct CompteRendu: Sendable, Hashable {
         compteurs = cps.map { Instrument(libelle: $0.libelle.isEmpty ? "Compteur" : $0.libelle, valeur: String(s.compteurs[$0.id] ?? 0)) }
         minuteurs = (aide?.minuteurs ?? []).map { m in
             let e = s.minuteurs[m.id] ?? EtatMinuteur()
-            let v = m.nature == .cycle
+            // Le nombre de cycles seulement pour un minuteur qui boucle : « 0 cycle » sur un minuteur simple ne disait rien
+            // (essai iPhone).
+            let v = m.nature == .cycle && m.boucle
                 ? Duree.chrono(s.ecoule(m.id, t: fin)) + " · \(e.cycles) cycle" + (e.cycles > 1 ? "s" : "")
                 : Duree.chrono(s.ecoule(m.id, t: fin))
             return Instrument(libelle: m.libelle.isEmpty ? (m.nature == .cycle ? "Minuteur" : "Chronomètre") : m.libelle, valeur: v)

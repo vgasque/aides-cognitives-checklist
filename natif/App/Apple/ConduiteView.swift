@@ -459,7 +459,12 @@ struct RangeeGeste: View {
     private var ligne: Text {
         var morceaux: [String] = []
         if let p = session.prochain(compteur.id, aide: aide, t: maintenant) {
-            if let d = p.dans { morceaux.append((p.approche ? "vers " : "dans ") + mmss(d)) }
+            // L'HEURE d'horloge, comme la PWA (`gstNext` : « cycle n · vers 14:32 », « à 14:32 ») : « vers 03:24 » se lisait
+            // comme une heure alors que c'était une durée (essai iPhone).
+            if let d = p.dans {
+                let h = maintenant.addingTimeInterval(d).formatted(.dateTime.hour().minute())
+                morceaux.append(p.approche ? (p.cycle.map { "cycle \($0) · " } ?? "") + "vers " + h : "à " + h)
+            }
             else if let n = p.passages { morceaux.append(n == 1 ? "au prochain passage" : "dans \(n) passages") }
         } else if let t = session.dernierGeste(compteur.id) {
             morceaux.append("il y a " + mmss(maintenant.timeIntervalSince(t)))

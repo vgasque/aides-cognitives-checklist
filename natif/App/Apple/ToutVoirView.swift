@@ -726,7 +726,16 @@ struct FilView: View {
                             }
                         }
                     }
-                    .padding(.horizontal, 2)
+                    .padding(.horizontal, 12)
+                }
+                // Un fondu aux deux bords (`.fil-r.fd-l`, A1222) : ce qui dépasse se devine au lieu d'être coupé net (une
+                // troisième réponse, la première puce d'une complication).
+                .mask {
+                    HStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: 12)
+                        Color.black
+                        LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 12)
+                    }
                 }
                 .onAppear { defiler.scrollTo(icite, anchor: .center) }
                 .onChange(of: fil) { _, _ in withAnimation { defiler.scrollTo(icite, anchor: .center) } }
@@ -815,7 +824,8 @@ struct FilView: View {
             HStack(spacing: 2) {
                 if p.deja && etat == .suite { Image(systemName: "arrow.counterclockwise").font(.system(size: 9, weight: .bold)) }
                 if let n = p.numero { Text("\(n)").font(.ui(Mesure.tItem, .bold)).monospacedDigit() }
-                else { Image(systemName: "bolt.fill").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.Contrat.bolt) }
+                // L'éclair au bord sombre (`boltEdge`) : le jaune plein disparaissait sur le fond sombre (contraste 1,2).
+                else { Image(systemName: "bolt.fill").font(.system(size: 13, weight: .bold)).foregroundStyle(etat == .ici ? Color.Contrat.onPrimary : Color.Contrat.boltEdge) }
             }
             .foregroundStyle(etat == .ici ? Color.Contrat.onPrimary : (etat == .suite || etat == .aFaire ? Color.Contrat.ink2 : Color.Contrat.ink))
             .frame(minWidth: etat == .ici ? 32 : 36, minHeight: etat == .ici ? 32 : 36)

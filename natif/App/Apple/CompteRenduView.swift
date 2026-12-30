@@ -6,6 +6,11 @@ import AidesMoteur
 /// Le compte rendu d'une session (support du débriefing) : affiché dans l'app, puis « Enregistrer en PDF » à la demande
 /// (A1029) — jamais d'impression d'office. Aucune donnée patient.
 struct CompteRenduView: View {
+    /// « 3–5 min » ne se coupe pas après le tiret (essai iPhone) : un tiret entre deux chiffres est collé à eux.
+    static func insecable(_ t: String) -> String {
+        t.replacingOccurrences(of: #"(\d)([–-])(\d)"#, with: "$1\u{2060}$2\u{2060}$3", options: .regularExpression)
+    }
+
     let session: Session
     let aide: Aide?
     /// Faux à la fin d'une session, dans son propre écran : la rouvrir de là doublerait l'écran de session.
@@ -138,7 +143,7 @@ struct PageCompteRendu: View {
                         let niv = Etape.niveau(e.texte)
                         let cr = Etape.challengeReponse(Etape.sansPrefixe(e.texte))
                         let mot = niv == .critique ? "Critique · " : (niv == .vigilance ? "Vigilance · " : "")
-                        Text("\(Text(e.bloc + " — ").foregroundStyle(Color.Contrat.ink2))\(Text(mot).fontWeight(.heavy).foregroundStyle(papier ? Color.black : niv.teinte))\(Text(Markdown.attribue(cr.challenge)))\(Text(cr.reponse.map { " → " + $0 } ?? "").foregroundStyle(Color.Contrat.ink2))").font(.ui(Mesure.tItem, .medium, relativeTo: .callout))
+                        Text("\(Text(e.bloc + " — ").foregroundStyle(Color.Contrat.ink2))\(Text(mot).fontWeight(.heavy).foregroundStyle(papier ? Color.black : niv.teinte))\(Text(Markdown.attribue(Self.insecable(cr.challenge))))\(Text(cr.reponse.map { " → " + Self.insecable($0) } ?? "").foregroundStyle(Color.Contrat.ink2))").font(.ui(Mesure.tItem, .medium, relativeTo: .callout))
                     }
                 }
             }
