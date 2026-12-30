@@ -246,7 +246,7 @@ struct UneLignePlancher: ViewModifier {
     @Environment(\.dynamicTypeSize) private var taille
     func body(content: Content) -> some View {
         let reel = Mesureur.echelle(corps, style: style, taille: taille)
-        content.lineLimit(1).minimumScaleFactor(reel > 11 ? 11 / reel : 1)
+        return content.lineLimit(1).minimumScaleFactor(reel > 11 ? 11 / reel : 1)
     }
 }
 

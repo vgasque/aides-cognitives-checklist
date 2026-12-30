@@ -72,7 +72,7 @@ struct PointCategorie: View {
     @Environment(\.colorScheme) private var schema
     var body: some View {
         let c = Color(hex: couleur)
-        Circle().fill(schema == .dark ? c.mix(with: Color.Contrat.ink, by: 0.45, in: .perceptual) : c)
+        return Circle().fill(schema == .dark ? c.mix(with: Color.Contrat.ink, by: 0.45, in: .perceptual) : c)
     }
 }
 

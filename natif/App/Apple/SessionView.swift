@@ -1073,9 +1073,6 @@ struct BlocView: View {
         return l
     }
 
-    /// Le pied du bloc (`.flow-ctrl`) : « n étapes restantes · Voir la suivante ↓ » tant qu'une étape nécessaire reste,
-    /// puis « Continuer — X → », ou « Terminer l'algorithme ✓ » au dernier bloc ; « Reprendre » au bout d'une complication.
-    @ViewBuilder
     /// La largeur de « Relire à voix haute », mesurée : une ligne si elle tient en 150 pt, sinon deux lignes entières
     /// (« Relire à voix » / « haute ») — jamais trois, et le bouton grandit avec son texte (essai iPhone, fd3cdfa).
     static func largeurRelire(_ taille: DynamicTypeSize) -> CGFloat {
@@ -1085,6 +1082,9 @@ struct BlocView: View {
         return une <= 150 ? une : max(l("Relire à voix"), l("haute"))
     }
 
+    /// Le pied du bloc (`.flow-ctrl`) : « n étapes restantes · Voir la suivante ↓ » tant qu'une étape nécessaire reste,
+    /// puis « Continuer — X → », ou « Terminer l'algorithme ✓ » au dernier bloc ; « Reprendre » au bout d'une complication.
+    @ViewBuilder
     private func pied(_ reste: Int) -> some View {
         if session.dansUneComplication && bloc.suivant == nil {
             // Fin d'une complication : le retour est toujours actif — on reprend quand l'évènement est maîtrisé,
