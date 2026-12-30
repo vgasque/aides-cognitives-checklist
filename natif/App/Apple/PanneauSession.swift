@@ -72,6 +72,9 @@ struct PanneauSession: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in if !ouvert { replie(h) } }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Conduite")
+        // Ouvert, il couvre la page : une surface modale, dont l'accessibilité ignore ce qui est dessous. Les gestes d'échappement
+        // et le chevron le replient.
+        .accessibilityAddTraits(deplie ? .isModal : [])
         .accessibilityAction(.escape) { if deplie { basculer() } }
     }
 
