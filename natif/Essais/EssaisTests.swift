@@ -1100,6 +1100,7 @@ final class EssaisTests: XCTestCase {
     }
 
     func testReprendreUneLecture() throws {
+        rapide = true
         let n = Int(Date.now.timeIntervalSince1970) % 100_000
         let noms = ["Essai lecture A \(n)", "Essai lecture B \(n)"]
         let texte = (1...60).map { "Paragraphe \($0) du protocole d’essai, assez long pour défiler." }.joined(separator: "\n\n")
@@ -1160,6 +1161,7 @@ final class EssaisTests: XCTestCase {
     /// est remplacé par lui), ouvert depuis son lien ; un trait, ↶ ↷, une forme, un texte, une note et sa réponse, un
     /// tampon, la gomme, la liste ; le texte sélectionné surligné, souligné, barré ; la copie avec et sans annotations.
     func testAnnoterUnPDF() throws {
+        rapide = true
         let nom = "Essai annoter \(Int(Date.now.timeIntervalSince1970) % 100_000)"
         app.launchEnvironment["AIDES_ESSAI_PDF"] = "1"
         try lancer()
@@ -1821,6 +1823,11 @@ final class EssaisTests: XCTestCase {
 
     /// La colonne du parcours cite tous les blocs : elle ne prouve pas que l'un d'eux est ouvert.
     private func present(_ mot: String) -> Bool {
+        // Lecture rapide : une présence lue sur la photographie suffit ; une absence, la voie d'avant la confirme.
+        if rapide, let vus = lecture() {
+            let large = grandEcran && enSession
+            if vus.contains(where: { Self.vuContient($0.label, mot) && (!large || $0.frame.midX > Self.largeurParcours) }) { return true }
+        }
         let q = app.descendants(matching: .any).matching(contient(mot))
         guard grandEcran, enSession else { return q.firstMatch.exists }
         return q.allElementsBoundByIndex.contains { $0.exists && $0.frame.midX > Self.largeurParcours }
@@ -1852,8 +1859,91 @@ final class EssaisTests: XCTestCase {
         return CGRect(x: gauche, y: touches.frame.minY - 20, width: 10_000, height: touches.frame.height + 40)
     }
 
-    private func visible(_ mot: String, exact: Bool = false, quai: Bool = false, dansLaPage: Bool = false) -> XCUIElement? {
+    // MARK: Lecture rapide (essais plus rapides, 30/12 : 63 % du temps iPad passait à chercher les éléments)
+    //
+    // Chaque requête XCTest relit tout l'arbre, et chaque propriété d'un élément lié (`exists`, `frame`, `isHittable`) la
+    // relit encore : `visible` en faisait des dizaines par appel. La lecture rapide prend UNE photographie de l'arbre
+    // (`snapshot()`), compare les libellés en Swift (mêmes règles que `contient` et `egal` : insécables et liants
+    // normalisés, capitales), et ne relit l'arbre que pour l'élément retenu, par son libellé LITTÉRAL (aucun MATCHES).
+    // Aucun contrôle ne s'en trouve affaibli : une absence lue sur la photographie n'est jamais crue seule — la voie
+    // d'avant tranche avant tout échec, et `present` la consulte avant de répondre « absent ».
+    // Activée essai par essai (`rapide`), pour mesurer avant de généraliser.
+    private var rapide = false
+
+    private struct Vu {
+        let type: XCUIElement.ElementType, label: String, frame: CGRect, enabled: Bool
+    }
+
+    /// L'arbre entier en une lecture, à plat, dans l'ordre du parcours. `nil` si la photographie échoue.
+    private func lecture() -> [Vu]? {
+        guard let racine = try? app.snapshot() else { return nil }
+        var vus: [Vu] = []
+        vus.reserveCapacity(1_000)
+        func parcourir(_ n: XCUIElementSnapshot) {
+            vus.append(Vu(type: n.elementType, label: n.label, frame: n.frame, enabled: n.isEnabled))
+            for c in n.children { parcourir(c) }
+        }
+        parcourir(racine)
+        return vus
+    }
+
+    /// `contient`, en Swift.
+    private static func vuContient(_ label: String, _ mot: String) -> Bool {
+        guard !label.isEmpty else { return false }
+        let l = normaliser(label), m = normaliser(mot)
+        guard l.contains(m) || l.contains(m.uppercased()) else { return false }
+        return !(mot == Aide.ana || mot == Aide.acr) || !label.contains("(copie)")
+    }
+
+    /// `egal`, en Swift.
+    private static func vuEgal(_ label: String, _ mot: String) -> Bool {
+        guard !label.isEmpty else { return false }
+        let l = normaliser(label), m = normaliser(mot)
+        return l == m || l == m.uppercased() || l.hasSuffix(", " + m) || l.hasSuffix(", " + m.uppercased())
+    }
+
+    /// L'élément vivant d'une entrée de la photographie : même nature, même libellé littéral, même cadre.
+    private func element(_ v: Vu) -> XCUIElement? {
+        let q = app.descendants(matching: v.type).matching(NSPredicate(format: "label == %@", v.label))
+        let n = q.count
+        if n == 1 { return q.element(boundBy: 0) }
+        for i in 0..<n {
+            let e = q.element(boundBy: i)
+            if e.frame == v.frame { return e }
+        }
+        return nil
+    }
+
+    /// `visible` sur la photographie. `nil` : rien de touchable trouvé (ou photographie impossible).
+    private func visibleRapide(_ mot: String, exact: Bool, page: CGRect) -> XCUIElement? {
+        guard let vus = lecture() else { return nil }
+        let ecran = app.frame
+        let trouves = vus.enumerated().compactMap { (i, v) -> (Int, Int, Vu)? in
+            guard let rang = Self.natures.firstIndex(of: v.type), exact ? Self.vuEgal(v.label, mot) : Self.vuContient(v.label, mot)
+            else { return nil }
+            return (rang, i, v)
+        }
+        guard !trouves.isEmpty else { return nil }
+        // Même préférence que `visible` : par nature, puis le dernier posé d'abord.
+        let ordre = trouves.sorted { $0.0 != $1.0 ? $0.0 < $1.0 : $0.1 > $1.1 }
+        for (_, _, v) in ordre {
+            let c = CGPoint(x: v.frame.midX, y: v.frame.midY)
+            guard !v.frame.isEmpty, page.contains(c), ecran.contains(c), let e = element(v), e.isHittable else { continue }
+            return e
+        }
+        // Clavier ouvert : la règle de `visible` (un bouton actif au-dessus du clavier est accepté).
+        if let clavier = vus.first(where: { $0.type == .keyboard && !$0.frame.isEmpty }) {
+            for (rang, _, v) in ordre where rang == 0 && v.enabled {
+                let c = CGPoint(x: v.frame.midX, y: v.frame.midY)
+                if page.contains(c) && ecran.contains(c) && c.y < clavier.frame.minY, let e = element(v) { return e }
+            }
+        }
+        return nil
+    }
+
+    private func visible(_ mot: String, exact: Bool = false, quai: Bool = false, dansLaPage: Bool = false, voieLente: Bool = false) -> XCUIElement? {
         let page = quai ? cadreDuQuai() : (dansLaPage ? cadreDeLaPage() : .infinite)
+        if rapide && !voieLente { return visibleRapide(mot, exact: exact, page: page) }
         // Une seule lecture de l'écran, puis l'ordre de préférence : lire chaque nature à part prenait des minutes.
         let trouves = app.descendants(matching: .any)
             .matching(NSCompoundPredicate(andPredicateWithSubpredicates: [
@@ -1894,6 +1984,8 @@ final class EssaisTests: XCTestCase {
             if let e = visible(mot, exact: exact, quai: quai, dansLaPage: dansLaPage) { return e }
             Thread.sleep(forTimeInterval: 0.3)
         } while Date.now < fin
+        // Lecture rapide : avant de faire défiler, la voie d'avant tranche (une absence sur la photographie n'est pas crue seule).
+        if rapide, let e = visible(mot, exact: exact, quai: quai, dansLaPage: dansLaPage, voieLente: true) { return e }
         var x = colonne ? 0.9 : 0.6
         // iPad : une feuille (« Terminé » dans sa barre) n'occupe que le milieu de la fenêtre ; glisser hors d'elle la
         // fermait (testMarquerUnMinuteurVital). On glisse au milieu de sa barre, sous elle.
@@ -1922,6 +2014,7 @@ final class EssaisTests: XCTestCase {
                 if let e = visible(mot, exact: exact, dansLaPage: dansLaPage) { return e }
             }
         }
+        if rapide, let e = visible(mot, exact: exact, quai: quai, dansLaPage: dansLaPage, voieLente: true) { return e }
         // Ce qui a été trouvé mais jugé caché, dit dans l'échec : cadre, touchable, clavier (« ＋ Rangée » vue à l'écran
         // et jugée cachée, cause non établie).
         let vus = app.descendants(matching: .any).matching(exact ? egal(mot) : contient(mot)).allElementsBoundByIndex.prefix(4)
@@ -1949,6 +2042,10 @@ final class EssaisTests: XCTestCase {
     private func entreeDeMenu(_ mot: String, exact: Bool = false) throws -> XCUIElement {
         let fin = Date.now.addingTimeInterval(6)
         repeat {
+            if rapide, let vus = lecture(),
+               let v = vus.last(where: { (exact ? $0.type == .button && Self.normaliser($0.label) == Self.normaliser(mot) : Self.vuContient($0.label, mot))
+                   && !$0.frame.isEmpty && $0.frame.height < 120 }),
+               let e = element(v) { return e }
             let e = app.descendants(matching: .any).matching(exact ? NSPredicate(format: "(label == %@ OR label MATCHES %@) AND elementType == %d", mot, "(?s)" + Self.motif(mot), XCUIElement.ElementType.button.rawValue) : contient(mot)).allElementsBoundByIndex.last { $0.exists && !$0.frame.isEmpty && $0.frame.height < 120 }
             if let e { return e }
             Thread.sleep(forTimeInterval: 0.3)
