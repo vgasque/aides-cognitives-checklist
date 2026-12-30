@@ -345,7 +345,7 @@ struct ChampRecherche: View {
             let inv = tailleTexte.isAccessibilitySize ? "Chercher" : invite
             TextField(text: $texte, prompt: Text(inv).foregroundStyle(Color.Contrat.ink2)) { Text(invite) }
                 .font(.ui(16, .medium))
-                .minimumScaleFactor(0.6)
+                .ligneAuPlancher(16)
                 .foregroundStyle(Color.Contrat.ink)
                 .submitLabel(.search)
                 #if os(iOS)

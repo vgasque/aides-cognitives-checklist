@@ -68,7 +68,7 @@ struct AideView: View {
                 Text(ouverture ? "Ouverture…" : mot).contentTransition(.identity)
             }
                 .font(.ui(Mesure.tStep, .heavy, relativeTo: .title3))
-                .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 12)
+                .ligneAuPlancher(Mesure.tStep, .title3).padding(.horizontal, 12)
                 .foregroundStyle(Color.Contrat.onPrimary)
                 .frame(maxWidth: .infinity, minHeight: 56)
                 .background(Color.Contrat.act.opacity(ouverture ? 0.8 : 1), in: .rect(cornerRadius: Mesure.r3))

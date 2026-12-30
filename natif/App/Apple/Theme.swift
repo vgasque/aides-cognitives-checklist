@@ -224,6 +224,10 @@ extension View {
     /// Un TEMPS (« 02:00 ») ne se coupe jamais : une ligne, et il rétrécit plutôt que de passer à la ligne.
     func temps() -> some View { lineLimit(1).minimumScaleFactor(0.5) }
 
+    /// Une ligne qui rétrécit plutôt que de passer à la ligne, sans jamais descendre sous le plancher de 11 pt (règle 9) :
+    /// le facteur se calcule sur le corps à la taille du texte en cours (« Bloc 2 » tombait à 6 pt avec 0,5).
+    func ligneAuPlancher(_ corps: CGFloat, _ style: Font.TextStyle = .body) -> some View { modifier(UneLignePlancher(corps: corps, style: style)) }
+
     /// UN MOT N'EST JAMAIS COUPÉ EN SON MILIEU (essai iPhone en très grand texte : « Amiodaron/e », « défibrillate/ur »).
     /// SwiftUI coupe à la lettre un mot plus large que la ligne, et `minimumScaleFactor` n'y peut rien dans un texte à
     /// plusieurs lignes. On mesure donc le mot le plus long avec la même police ; s'il ne tient pas, la taille du texte
@@ -234,6 +238,16 @@ extension View {
 extension EnvironmentValues {
     /// Les mots d'une liste entière, pour que `motsEntiers` y donne une même taille à toutes les rangées.
     @Entry var motsEntiersReference: String? = nil
+}
+
+struct UneLignePlancher: ViewModifier {
+    let corps: CGFloat
+    let style: Font.TextStyle
+    @Environment(\.dynamicTypeSize) private var taille
+    func body(content: Content) -> some View {
+        let reel = Mesureur.echelle(corps, style: style, taille: taille)
+        content.lineLimit(1).minimumScaleFactor(reel > 11 ? 11 / reel : 1)
+    }
 }
 
 struct MotsEntiersVue: ViewModifier {

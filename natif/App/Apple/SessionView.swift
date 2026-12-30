@@ -473,15 +473,15 @@ struct CarteBloc<Contenu: View>: View {
                     if decision {
                         Text(numero.map { "Décision · bloc \($0)" } ?? "Décision")
                             .font(.ui(Mesure.tMeta, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
-                            .foregroundStyle(Color.Contrat.warn).lineLimit(1).minimumScaleFactor(0.5)
+                            .foregroundStyle(Color.Contrat.warn).ligneAuPlancher(Mesure.tMeta, .caption)
                     } else {
                         Text(numero.map { "Bloc \($0)" } ?? "Complication")
                             .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
-                            .lineLimit(1).minimumScaleFactor(0.5)
+                            .ligneAuPlancher(Mesure.tMeta, .caption)
                     }
                     if !phase.isEmpty {
                         Text("· " + phase).font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
-                            .lineLimit(1).minimumScaleFactor(0.5)
+                            .ligneAuPlancher(Mesure.tMeta, .caption)
                     }
                 }
                 // En largeur régulière (iPad, Mac), l'intitulé monte d'un cran (`tVal`), comme la PWA à ≥ 900 px (P2-3).
