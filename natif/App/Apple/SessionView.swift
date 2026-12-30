@@ -254,7 +254,9 @@ struct SessionView: View {
             // principal : il part après la montée de l'écran (0,45 s), qui n'attend plus rien pour s'animer.
             .task {
                 guard !essai else { return }
-                try? await Task.sleep(for: .milliseconds(450))
+                // 1,2 s : bien après la montée de l'écran et ses premières mises en page (profil Release, eb8e597 : 45 ms
+                // pris avant le premier mouvement à 450).
+                try? await Task.sleep(for: .milliseconds(1200))
                 ActiviteEnDirect.demarrer(aideId: aide.id, titre: aide.titre)
                 if let v = bibliotheque.session(pour: aide) { ActiviteEnDirect.mettreAJour(v, aide: aide) }
             }

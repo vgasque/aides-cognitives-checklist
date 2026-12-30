@@ -731,10 +731,12 @@ struct FilView: View {
     let ici: () -> Void
     let reprendre: () -> Void
     let toutVoir: () -> Void
-    /// La place d'ICI dans le fil, la largeur du fil et celle de sa vue (`caler`).
-    @State private var iciX: CGFloat = 0
-    @State private var contenu: CGFloat = 0
-    @State private var vue: CGFloat = 0
+    /// La place d'ICI dans le fil, la largeur du fil et celle de sa vue (`caler`). Dans une boîte, pas dans des `@State` :
+    /// écrites par les mesures au premier affichage, elles relançaient la mise en page de toute la session (profil
+    /// Release de « Démarrer », eb8e597). Le premier affichage cale le fil sur sa fin sans rien mesurer
+    /// (`defaultScrollAnchor`) ; les mesures ne font défiler que si ICI n'y tient pas.
+    @State private var m = MesuresFil()
+    final class MesuresFil { var iciX: CGFloat = 0; var contenu: CGFloat = 0; var vue: CGFloat = 0 }
 
     var body: some View {
         HStack(spacing: 8) {
@@ -746,7 +748,7 @@ struct FilView: View {
                                 if k > 0 { Rectangle().fill(Color.Contrat.lineStrong).frame(width: 8, height: 2) }
                                 if case .ici = u {
                                     unite(u).id(k)
-                                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("fil")).minX } action: { iciX = $0 }
+                                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("fil")).minX } action: { m.iciX = $0; siBesoin(defiler) }
                                 } else {
                                     unite(u).id(k)
                                 }
@@ -757,9 +759,10 @@ struct FilView: View {
                     }
                     .padding(.leading, 12)
                     .coordinateSpace(.named("fil"))
-                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contenu = $0 }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { m.contenu = $0; siBesoin(defiler) }
                 }
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { vue = $0 }
+                .defaultScrollAnchor(.trailing)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { m.vue = $0; siBesoin(defiler) }
                 // Un fondu aux deux bords (`.fil-r.fd-l`, A1222) : ce qui dépasse se devine au lieu d'être coupé net (une
                 // troisième réponse, la première puce d'une complication).
                 .mask {
@@ -773,10 +776,7 @@ struct FilView: View {
                 // « o » estompé après la 2ᵉ (essai iPhone, fd3cdfa). Ce qui suit ICI (une suite, un choix) est toujours la
                 // dernière unité ; caler la fin garde ICI et ses suites, le passé glisse sous le fondu de gauche.
                 // ICI passe d'abord (A1222) : si ICI et ce qui le suit ne tiennent pas ensemble, ICI au bord gauche.
-                .onAppear { caler(defiler) }
                 .onChange(of: fil) { _, _ in withAnimation { caler(defiler) } }
-                .onChange(of: vue) { _, _ in caler(defiler) }
-                .onChange(of: contenu) { _, _ in caler(defiler) }
             }
             // « Reprendre » hors du défilement, toujours entier : au bout du fil il était coupé net (« Repre ») contre
             // « 5/12 étapes » (capture iPhone, complication de l'Anaphylaxie).
@@ -814,11 +814,18 @@ struct FilView: View {
     /// sinon ICI, à 12 pt du bord gauche — ICI ne sort jamais de l'écran.
     private func caler(_ defiler: ScrollViewProxy) {
         let k = fil.unites.firstIndex { if case .ici = $0 { return true } else { return false } }
-        if let k, vue > 0, contenu - iciX + 12 > vue {
-            defiler.scrollTo(k, anchor: UnitPoint(x: min(0.5, 12 / vue), y: 0.5))
+        if let k, m.vue > 0, m.contenu - m.iciX + 12 > m.vue {
+            defiler.scrollTo(k, anchor: UnitPoint(x: min(0.5, 12 / m.vue), y: 0.5))
         } else {
             defiler.scrollTo("fin", anchor: .trailing)
         }
+    }
+
+    /// Après une mesure : ne défile que si ICI et ce qui le suit ne tiennent pas dans la vue (sinon la fin, déjà posée
+    /// par `defaultScrollAnchor`, est juste).
+    private func siBesoin(_ defiler: ScrollViewProxy) {
+        guard m.vue > 0, m.contenu > 0, m.contenu - m.iciX + 12 > m.vue else { return }
+        caler(defiler)
     }
 
     private func estReprise(_ u: Fil.Unite) -> Bool { if case .reprise = u { return true } else { return false } }
