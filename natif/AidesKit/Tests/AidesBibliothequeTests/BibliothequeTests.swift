@@ -462,6 +462,22 @@ struct EditeurAideTests {
         #expect(b.versions(de: a.id).first?.donnees["code"].chaine == "V7")
     }
 
+    /// A1005 : un protocole garde ses versions, et se restaure comme une aide (l'état actuel gardé avant).
+    @Test func versionsDUnProtocole() {
+        let b = biblio()
+        var p = Protocole.vierge()
+        p.commun.titre = "Sepsis"; p.texte = "Avant"
+        b.enregistrer(p)
+        b.garderVersion(b.protocole(p.id)!)
+        b.garderVersion(b.protocole(p.id)!)   // le même état : pas de doublon
+        #expect(b.versions(de: p.id).count == 1)
+        var q = b.protocole(p.id)!; q.texte = "Après"; b.enregistrer(q)
+        #expect(b.versions(de: p.id).first?.lueProtocole?.texte == "Avant")
+        let r = b.restaurerProtocole(version: b.versions(de: p.id)[0])
+        #expect(r?.texte == "Avant" && b.protocole(p.id)?.texte == "Avant")
+        #expect(b.versions(de: p.id).count == 2 && b.versions(de: p.id).first?.origine == .restauration)
+    }
+
     @Test func dupliquerEnBrouillon() {
         let b = biblio()
         let c = b.dupliquer(b.aides[0].id)

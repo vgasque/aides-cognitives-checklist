@@ -448,6 +448,12 @@ public final class Bibliotheque {
             d["id"] = .string(aide)
             return Migration.aide(.object(d))
         }
+        /// La même chose pour un protocole (A1005 : ses versions vivent à côté de celles des aides, sous son identifiant).
+        public var lueProtocole: Protocole? {
+            guard var d = donnees.objet else { return nil }
+            d["id"] = .string(aide)
+            return Migration.protocole(.object(d))
+        }
         public func origineTexte(partagee: Bool) -> String {
             switch origine {
             case .edition: "avant modification"
@@ -468,10 +474,16 @@ public final class Bibliotheque {
 
     /// `versPoser` : garder l'état d'avant une séance de modification, sauf s'il est déjà la dernière version gardée.
     public func garderVersion(_ aide: Aide, origine: Version.Origine = .edition) {
-        let j = aide.json
-        if let der = versions(de: aide.id).first, der.donnees == j { return }
-        versions.append(Version(id: Identifiant.nouveau("bk"), aide: aide.id, date: Self.maintenant, origine: origine, donnees: j))
-        let memes = versions.filter { $0.aide == aide.id }.sorted { $0.date < $1.date }
+        garderVersion(id: aide.id, json: aide.json, origine: origine)
+    }
+    /// A1005 : un protocole aussi garde l'état d'avant une séance de modification.
+    public func garderVersion(_ p: Protocole, origine: Version.Origine = .edition) {
+        garderVersion(id: p.id, json: p.json, origine: origine)
+    }
+    private func garderVersion(id: String, json j: JSON, origine: Version.Origine) {
+        if let der = versions(de: id).first, der.donnees == j { return }
+        versions.append(Version(id: Identifiant.nouveau("bk"), aide: id, date: Self.maintenant, origine: origine, donnees: j))
+        let memes = versions.filter { $0.aide == id }.sorted { $0.date < $1.date }
         if memes.count > Self.versionsMax {
             let jetees = Set(memes.prefix(memes.count - Self.versionsMax).map(\.id))
             versions.removeAll { jetees.contains($0.id) }
@@ -490,6 +502,18 @@ public final class Bibliotheque {
         a.commun.modifieLe = Self.maintenant
         enregistrer(a)
         return a
+    }
+    /// Restaurer une version d'un protocole (A1005), comme celle d'une aide : l'état actuel gardé « avant restauration »,
+    /// la version repassée par `migrateProtocol` (règle 5).
+    @discardableResult
+    public func restaurerProtocole(version v: Version) -> Protocole? {
+        guard var d = v.donnees.objet else { return nil }
+        d["id"] = .string(v.aide)
+        if let cur = protocole(v.aide) { garderVersion(cur, origine: .restauration) }
+        var p = Migration.protocole(.object(d))
+        p.commun.modifieLe = Self.maintenant
+        enregistrer(p)
+        return protocole(p.id) ?? p
     }
 
     /// Une aide se duplique quand on écrit dans son espace, ou qu'elle ne porte aucun document : un PDF appartient à un
@@ -1300,16 +1324,7 @@ extension Bibliotheque {
     private func garder(_ l: Element) {
         switch l {
         case .aide(let a): garderVersion(a, origine: .synchro)
-        case .protocole(let p):
-            let j = p.json
-            if versions(de: p.id).first?.donnees == j { return }
-            versions.append(Version(id: Identifiant.nouveau("bk"), aide: p.id, date: Self.maintenant, origine: .synchro, donnees: j))
-            let memes = versions.filter { $0.aide == p.id }.sorted { $0.date < $1.date }
-            if memes.count > Self.versionsMax {
-                let jetees = Set(memes.prefix(memes.count - Self.versionsMax).map(\.id))
-                versions.removeAll { jetees.contains($0.id) }
-            }
-            enregistrerVersions()
+        case .protocole(let p): garderVersion(p, origine: .synchro)
         }
     }
 
