@@ -12,6 +12,7 @@ import UIKit
 struct SessionView: View {
     @State private var hauteurFin: CGFloat = 360
     @Environment(\.dynamicTypeSize) private var tailleTexte
+    private var plafondTete: DynamicTypeSize { tailleTexte.isAccessibilitySize ? .large : .xLarge }
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.dismiss) private var fermer
     @Environment(\.scenePhase) private var phase
@@ -165,6 +166,7 @@ struct SessionView: View {
                         // En trois colonnes, la petite carte SESSION et le compte des étapes entrent dans la tête : sur
                         // leur rangée propre, elle restait presque vide et prenait 55 pt au bloc (essai iPad). Le fil n'y
                         // est pas, la colonne Parcours le dit déjà (A1206).
+                        Group {
                         enTete(aide, s, cockpit: troisColonnes && Conduite.disponible(aide))
                         if troisColonnes && Conduite.disponible(aide) {
                             EmptyView()
@@ -191,12 +193,17 @@ struct SessionView: View {
                                 toutVoir: { toutVoir = true })
                             .padding(.horizontal, 18)
                         }
+                        }
+                        .dynamicTypeSize(...plafondTete)
+                        // Le bandeau d'alarmes a son plafond à lui, plus haut (essai du 30/12) : il doit se lire en très
+                        // grand texte, sans pour autant cacher le bloc.
                         NoticeAlarmes(session: s, aide: aide).padding(.horizontal, 18)
                         if let g = leGuide, let e = g.courante {
                             CarteGuide(guide: g, consigne: g.consigne(e, s, aide), etape: e,
                                        suivant: { leGuide?.suivant(); leGuide?.suivre(s, aide: aide) },
                                        quitter: { leGuide = nil })
                                 .padding(.horizontal)
+                                .dynamicTypeSize(...plafondTete)
                         }
                     }
                     .padding(.bottom, 4)
@@ -206,7 +213,8 @@ struct SessionView: View {
                     // en très grand texte ils ne laissaient qu'un quart de l'écran au bloc (essai iPhone). Les étapes et
                     // les doses, elles, suivent le réglage en entier. En taille d'accessibilité, bornés plus bas encore
                     // (large) : la première étape doit se voir dès l'ouverture du bloc (essai iPad, 170 pt manquaient).
-                    .dynamicTypeSize(...(tailleTexte.isAccessibilitySize ? DynamicTypeSize.large : .xLarge))
+                    // Le plafond est posé sur chaque élément (`plafondTete`), pas sur la pile : un plafond enfant ne relève
+                    // pas celui d'un parent, et le bandeau d'alarmes en a un plus haut.
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     if !lateral {
