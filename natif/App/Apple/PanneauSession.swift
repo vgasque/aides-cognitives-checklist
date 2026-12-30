@@ -60,8 +60,7 @@ struct PanneauSession: View {
                 .scrollBounceBehavior(.basedOnSize)
                 .frame(height: hSuite)
                 .clipped()
-                // Son propre groupe, borné à sa hauteur : ce qui défile sous les touches du bas ne prend pas leur place.
-                .contentShape(.accessibility, .rect)
+                // Son propre groupe. Jamais de `contentShape(.accessibility)` ici : il rend « Démarrer » et « RACS » non touchables (essai).
                 .accessibilityElement(children: .contain)
                 .transition(.opacity)
             }

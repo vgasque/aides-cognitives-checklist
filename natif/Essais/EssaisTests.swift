@@ -1486,7 +1486,7 @@ final class EssaisTests: XCTestCase {
         try constater("un bloc s'ajoute au parcours") { blocs.firstMatch.exists }
         blocs.firstMatch.press(forDuration: 1.2)
         try entree("Commencer ici")
-        try constater("le départ change") { self.app.cells.containing(self.contient("Sans titre")).containing(self.contient("Départ")).firstMatch.exists }
+        try constater("le départ change") { self.app.cells.containing(self.contient("Sans titre")).containing(self.contient("départ, ")).firstMatch.exists }
 
         try toucher("Enregistrer", exact: true)
         try aller("Bibliothèque")
