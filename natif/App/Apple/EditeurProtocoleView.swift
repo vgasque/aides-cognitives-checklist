@@ -276,6 +276,9 @@ struct EditeurProtocoleView: View {
                 bouton("Italique", "italic", "i") { entourer("*") }
                 bouton("Barré", "strikethrough", nil) { entourer("~~") }
                 bouton("Surligné", "highlighter", nil) { entourer("==") }
+                // ⌘K pose « [sélection](https://) », l'adresse sélectionnée ; redit dans un lien encore sans adresse, il le
+                // retire (A1250). « Insérer › Lien web… » reste pour qui a l'adresse en main.
+                bouton("Lien (⌘K)", "link", "k") { let (a, b) = bornes(); appliquer(EditionMarkdown.lien(ed.brouillon.texte, a, b)) }
                 Divider().frame(height: 24)
                 Menu {
                     Button("Texte") { typer(.p) }.keyboardShortcut("0", modifiers: [.command, .option])
