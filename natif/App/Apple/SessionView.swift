@@ -67,6 +67,11 @@ struct SessionView: View {
     @ViewBuilder private var corps: some View {
         if let aide = bibliotheque.aideEnSession(aideId), let s = bibliotheque.session(pour: aide) {
             NavigationStack {
+                // Couché (A1135), le quai est une colonne à droite, SŒUR de la session et pas un `safeAreaInset` : en
+                // portrait, l'arbre redevient celui de fd3cdfa (un seul inset en bas), et l'inset à droite coûtait 0,35 s
+                // à « Démarrer » (mesuré). La session est le premier enfant, toujours : à la rotation, le ScrollView garde
+                // son identité, donc sa place.
+                HStack(spacing: 0) {
                 HStack(alignment: .top, spacing: 0) {
                 if troisColonnes {
                     ColonneParcours(aide: aide, session: s) { id in apercu = Apercu(bloc: id, index: nil) }
@@ -186,17 +191,6 @@ struct SessionView: View {
                     // (large) : la première étape doit se voir dès l'ouverture du bloc (essai iPad, 170 pt manquaient).
                     .dynamicTypeSize(...(tailleTexte.isAccessibilitySize ? DynamicTypeSize.large : .xLarge))
                 }
-                .safeAreaInset(edge: .trailing, spacing: 0) {
-                    if lateral {
-                        // A1135 : couché, le quai est une colonne à droite ; mêmes touches, même ordre.
-                        Quai(aide: aide, session: s, conduite: $conduite, confirmerFin: $confirmerFin, toutVoir: $toutVoir,
-                             numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) }, lateral: true)
-                            .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                            .padding(.vertical, 6)
-                            .padding(.trailing, 6)
-                            .background(Color.Contrat.amb.ignoresSafeArea())
-                    }
-                }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     if !lateral {
                     // Le quai de session (`#sessionDock`) : une barre blanche, en pilule, sous le pouce.
@@ -219,6 +213,16 @@ struct SessionView: View {
                                 .ignoresSafeArea(edges: .bottom)
                         }
                     }
+                }
+                if lateral {
+                    // A1135 : couché, le quai est une colonne à droite ; mêmes touches, même ordre.
+                    Quai(aide: aide, session: s, conduite: $conduite, confirmerFin: $confirmerFin, toutVoir: $toutVoir,
+                         numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) }, lateral: true)
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                        .padding(.vertical, 6)
+                        .padding(.trailing, 6)
+                        .background(Color.Contrat.amb.ignoresSafeArea())
+                }
                 }
                 .navigationTitle(aide.titre)
                 #if os(iOS)
