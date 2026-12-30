@@ -1229,8 +1229,9 @@ final class EssaisTests: XCTestCase {
         try ecrire("Répondre…", "Plus tard")
         try toucher("Terminé", exact: true)
         toucherLaPage(CGVector(dx: 0.75, dy: 0.4))
-        if champs("Répondre…").isEmpty && valeurs("Répondre…").isEmpty { try toucher("Ouvrir la note") }
-        try constater("la réponse commencée est rendue") { self.valeurs("Répondre…").contains { $0.contains("Plus tard") } }
+        // La feuille « Note » peut être restée ouverte : un champ rempli ne porte plus son invite, on le reconnaît à sa valeur.
+        if champs("Répondre…").isEmpty && !champRempli("Plus tard") { try toucher("Ouvrir la note") }
+        try constater("la réponse commencée est rendue") { self.champRempli("Plus tard") }
         try toucher("Terminé", exact: true)
 
         try toucher("Gomme", exact: true)
@@ -2059,7 +2060,14 @@ final class EssaisTests: XCTestCase {
     private func balayer(_ rangee: String, _ action: String) throws {
         try commande(rangee).swipeLeft()
         Thread.sleep(forTimeInterval: 1)
-        if present(rangee) { try toucher(action, exact: true) }   // un balayage long a déjà fait l'action
+        let alerte = app.alerts.firstMatch
+        if !alerte.exists && present(rangee) { try toucher(action, exact: true) }   // un balayage long a déjà fait l'action
+        // Une suppression se confirme maintenant (« Supprimer la collection « … » ? ») : toucher le bouton de l'alerte.
+        if alerte.waitForExistence(timeout: 2) {
+            let b = alerte.buttons.matching(NSPredicate(format: "label MATCHES %@", "(?s)" + Self.motif(action))).firstMatch
+            guard b.exists else { throw echec("l'alerte « \(alerte.label) » n'a pas de bouton « \(action) »") }
+            b.tap()
+        }
     }
 
     private func nommer(_ nom: String, puis bouton: String) throws {
@@ -2076,6 +2084,11 @@ final class EssaisTests: XCTestCase {
         let m = "(?s)" + Self.motif(attente)
         return app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND (placeholderValue MATCHES %@ OR label MATCHES %@ OR value MATCHES %@ OR label MATCHES %@)",
             [XCUIElement.ElementType.textField, .textView].map(\.rawValue), m, m, m, m + "[ \\u00A0\\u202F].*")).allElementsBoundByIndex.filter(\.exists)
+    }
+    /// Un champ (texte ou zone) dont la valeur contient `texte`, quel que soit son libellé ou son invite.
+    private func champRempli(_ texte: String) -> Bool {
+        app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND value MATCHES %@",
+            [XCUIElement.ElementType.textField, .textView].map(\.rawValue), "(?s).*" + Self.motif(texte) + ".*")).firstMatch.exists
     }
     private func valeurs(_ attente: String) -> [String] { champs(attente).compactMap { $0.value as? String }.filter { $0 != attente } }
 
