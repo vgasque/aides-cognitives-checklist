@@ -1872,18 +1872,30 @@ final class EssaisTests: XCTestCase {
 
     private struct Vu {
         let type: XCUIElement.ElementType, label: String, frame: CGRect, enabled: Bool
+        /// Ce que ses défileurs laissent voir (l'intersection de leurs cadres) ; infini hors de tout défileur.
+        let clip: CGRect
+        /// Le milieu est-il dans ce que ses défileurs montrent ? Sur iPad, une rangée qui dépasse à peine du bas d'une
+        /// feuille est « touchable » pour XCTest, mais son milieu tombe sous la feuille, qui se ferme (essai iPad, rangée
+        /// « Vital »). Il faut alors faire défiler d'abord.
+        var montre: Bool {
+            guard !clip.isInfinite else { return true }
+            let c = CGPoint(x: frame.midX, y: frame.midY)
+            return !clip.isNull && clip.insetBy(dx: 0, dy: 4).contains(c)
+        }
     }
+    private static let defileurs: Set<XCUIElement.ElementType> = [.scrollView, .table, .collectionView]
 
     /// L'arbre entier en une lecture, à plat, dans l'ordre du parcours. `nil` si la photographie échoue.
     private func lecture() -> [Vu]? {
         guard let racine = try? app.snapshot() else { return nil }
         var vus: [Vu] = []
         vus.reserveCapacity(1_000)
-        func parcourir(_ n: XCUIElementSnapshot) {
-            vus.append(Vu(type: n.elementType, label: n.label, frame: n.frame, enabled: n.isEnabled))
-            for c in n.children { parcourir(c) }
+        func parcourir(_ n: XCUIElementSnapshot, _ clip: CGRect) {
+            vus.append(Vu(type: n.elementType, label: n.label, frame: n.frame, enabled: n.isEnabled, clip: clip))
+            let sous = Self.defileurs.contains(n.elementType) && !n.frame.isEmpty ? clip.intersection(n.frame) : clip
+            for c in n.children { parcourir(c, sous) }
         }
-        parcourir(racine)
+        parcourir(racine, .infinite)
         return vus
     }
 
@@ -1928,17 +1940,25 @@ final class EssaisTests: XCTestCase {
         let ordre = trouves.sorted { $0.0 != $1.0 ? $0.0 < $1.0 : $0.1 > $1.1 }
         for (_, _, v) in ordre {
             let c = CGPoint(x: v.frame.midX, y: v.frame.midY)
-            guard !v.frame.isEmpty, page.contains(c), ecran.contains(c), let e = element(v), e.isHittable else { continue }
+            guard !v.frame.isEmpty, v.montre, page.contains(c), ecran.contains(c), let e = element(v), e.isHittable else { continue }
             return e
         }
         // Clavier ouvert : la règle de `visible` (un bouton actif au-dessus du clavier est accepté).
         if let clavier = vus.first(where: { $0.type == .keyboard && !$0.frame.isEmpty }) {
-            for (rang, _, v) in ordre where rang == 0 && v.enabled {
+            for (rang, _, v) in ordre where rang == 0 && v.enabled && v.montre {
                 let c = CGPoint(x: v.frame.midX, y: v.frame.midY)
                 if page.contains(c) && ecran.contains(c) && c.y < clavier.frame.minY, let e = element(v) { return e }
             }
         }
         return nil
+    }
+
+    /// `Vu.montre` pour un élément trouvé par la voie d'avant : sur iPad seulement (les feuilles n'y couvrent pas l'écran),
+    /// une photographie par élément retenu. Introuvable sur la photographie : accepté, comme avant.
+    private func montre(_ e: XCUIElement) -> Bool {
+        guard grandEcran, let vus = lecture() else { return true }
+        let f = e.frame, t = e.elementType, l = e.label
+        return vus.first { $0.type == t && $0.label == l && $0.frame == f }?.montre ?? true
     }
 
     private func visible(_ mot: String, exact: Bool = false, quai: Bool = false, dansLaPage: Bool = false, voieLente: Bool = false) -> XCUIElement? {
@@ -1954,7 +1974,7 @@ final class EssaisTests: XCTestCase {
         for rang in Self.natures.indices {
             // Hors de la fenêtre (une barre qui défile à l'horizontale), XCTest échoue à juger « touchable » : on n'y demande pas.
             for (e, r) in zip(trouves, rangs).reversed() where r == rang && e.exists && page.contains(CGPoint(x: e.frame.midX, y: e.frame.midY))
-                && app.frame.contains(CGPoint(x: e.frame.midX, y: e.frame.midY)) && e.isHittable { return e }
+                && app.frame.contains(CGPoint(x: e.frame.midX, y: e.frame.midY)) && e.isHittable && montre(e) { return e }
         }
         // CLAVIER OUVERT, la fenêtre du clavier trompe `isHittable` (« Insérer », « Aperçu » de l'éditeur de protocole :
         // touchés au centre, ils répondent — vérifié sur le Mac). Un bouton actif dont le centre est à l'écran ET au-dessus
@@ -1963,7 +1983,7 @@ final class EssaisTests: XCTestCase {
         if clavier.exists, !clavier.frame.isEmpty {
             for (e, r) in zip(trouves, rangs).reversed() where r == 0 && e.exists && e.isEnabled {
                 let c = CGPoint(x: e.frame.midX, y: e.frame.midY)
-                if page.contains(c) && app.frame.contains(c) && c.y < clavier.frame.minY { return e }
+                if page.contains(c) && app.frame.contains(c) && c.y < clavier.frame.minY && montre(e) { return e }
             }
         }
         return nil
