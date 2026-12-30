@@ -19,7 +19,7 @@ struct SuiviView: View {
             let ouvertes = r.enRetard.count + (r.parPrio.values.reduce(0) { $0 + $1.count })
             ScrollView {
                 VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
-                    Text("Suivi").font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
+                    Text("Suivi").font(.ui(Mesure.tLieu, .bold))
                         .foregroundStyle(Color.Contrat.ink)
                         .padding(.top, 8)
                     if ouvertes == 0 && rev.isEmpty {

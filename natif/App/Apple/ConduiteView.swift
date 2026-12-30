@@ -168,7 +168,7 @@ struct ConduiteView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 0) {
-                Text("Durée").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
+                Text("Durée").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption))
                     .foregroundStyle(Color.Contrat.ink2)
                 TimelineView(.periodic(from: s.debut, by: 1)) { ctx in
                     Text(mmss(ctx.date.timeIntervalSince(s.debut))).temps().font(.mono(Mesure.tStep, .semibold, relativeTo: .title3))
@@ -194,7 +194,7 @@ struct CarteCycle: View {
     var avecReprise = true
 
     @ViewBuilder private func tete(_ etat: EtatMinuteur, arrete: Bool, mot: String) -> some View {
-        Text("Cycle \(etat.cycles + 1)").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
+        Text("Cycle \(etat.cycles + 1)").font(.ui(Mesure.tCap, .heavy, relativeTo: .caption))
             .foregroundStyle(Color.Contrat.ink2)
         if arrete {
             Text("· \(minuteur.arret ?? "Arrêt")\u{00A0}· arrêté depuis \(mmss(maintenant.timeIntervalSince(etat.arreteDepuis ?? maintenant)))")
@@ -234,7 +234,7 @@ struct CarteCycle: View {
                 VStack(alignment: .leading, spacing: 10) {
                         HStack(alignment: .center) {
                             Text(mmss(reste.rounded(.up))).temps()
-                                .font(.mono(Mesure.tD2, .semibold, relativeTo: .largeTitle)).tracking(-1.2)
+                                .font(.mono(Mesure.tD2, .semibold, relativeTo: .largeTitle))
                                 .foregroundStyle(Color.Contrat.ink)
                                 .contentTransition(.numericText())
                                 .minimumScaleFactor(0.6).lineLimit(1)
@@ -483,9 +483,9 @@ struct RangeeGeste: View {
             // carte de la Conduite est le seul lieu où il est toujours là (la capsule le fait céder au « +n », celle de
             // l'iPad en trois colonnes n'a pas de compteurs).
             Text(parts.nom.isEmpty ? "Compteur" : parts.nom)
-                .font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
+                .font(.ui(Mesure.tCap, .heavy, relativeTo: .caption))
                 .foregroundStyle(Color.Contrat.ink2).lineLimit(2)
-                .motsEntiers((parts.nom.isEmpty ? "Compteur" : parts.nom).uppercased(), .ui(Mesure.tCap, .heavy, relativeTo: .caption))
+                .motsEntiers(parts.nom.isEmpty ? "Compteur" : parts.nom, .ui(Mesure.tCap, .heavy, relativeTo: .caption))
                 .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading).contentShape(.rect)
                 .onLongPressGesture(minimumDuration: 0.5) { menu = true }
                 .confirmationDialog(compteur.libelle, isPresented: $menu, titleVisibility: .visible) {

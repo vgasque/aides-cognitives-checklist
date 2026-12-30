@@ -88,7 +88,7 @@ struct RevueContenu: View {
                             CaseRonde(cochee: on, attente: false, taille: 22)
                             VStack(alignment: .leading, spacing: 2) {
                                 if let mot = h.niveau.mot {
-                                    Text(mot).font(.ui(Mesure.tCap, .heavy)).textCase(.uppercase).tracking(0.84)
+                                    Text(mot).font(.ui(Mesure.tCap, .heavy))
                                         .foregroundStyle(h.niveau == .critique ? Color.Contrat.crit : Color.Contrat.warn)
                                 }
                                 Text(Markdown.attribue(h.faire)).font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ink)

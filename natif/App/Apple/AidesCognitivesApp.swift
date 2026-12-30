@@ -12,9 +12,7 @@ struct AidesCognitivesApp: App {
     @State private var partage: PartageApp
     @Environment(\.scenePhase) private var phase
 
-    /// Direction A (A1535) : les polices de la PWA, chargées avant le premier écran.
     init() {
-        Theme.enregistrerPolices()
         // Les essais de l'interface partent d'un appareil neuf (`-essaiNeuf`) : sans les sessions, l'historique et les
         // brouillons des essais d'avant, qui faisaient mentir l'accueil (série iPhone du 29/12/2026). Dans le simulateur
         // seulement (l'app d'un appareil ou du Mac n'a pas ce chemin), et dans une racine à part du dossier temporaire :
@@ -93,9 +91,8 @@ struct AidesCognitivesApp: App {
                 .environment(synchro)
                 .environment(partage)
                 .tint(Color.Contrat.act)
-                // Direction A : tout texte sans police dite est en Manrope (le corps des rangées, des listes, des menus
-                // de l'app) — sans ceci, ce qui n'avait pas de `.font(.ui…)` restait en SF.
-                .font(.ui(Mesure.tItem, .medium))
+                // Tout texte sans police dite : le corps du système.
+                .font(.ui(Mesure.tItem, .regular))
                 // Une seule horloge pour toutes les sessions vives : elle sonne où que l'on soit dans l'app.
                 .task { horloge.lancer(bibliotheque) }
                 .task(id: compte.connecte) {

@@ -1,6 +1,5 @@
 import SwiftUI
 import AidesBibliotheque
-import CoreText
 import AidesModele
 #if canImport(UIKit)
 import UIKit
@@ -8,35 +7,13 @@ import UIKit
 import AppKit
 #endif
 
-/// DIRECTION A — « la PWA telle quelle » (choisie par l'auteur le 27/12/2026, A1535) : mêmes écrans, couleurs et
-/// polices que la PWA ; iOS seulement pour les menus, les gestes, les retours haptiques et les réglages. Les valeurs
-/// viennent du contrat de design de la PWA (`design/contrat.mjs`), projeté dans `Theme+Contrat.swift` (généré).
-enum Theme {
-    /// Charge les polices de la PWA (`Polices/`) une fois, au lancement.
-    static func enregistrerPolices() {
-        for nom in Police.fichiers {
-            guard let url = Bundle.main.url(forResource: nom, withExtension: "ttf") else { continue }
-            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
-        }
-    }
-}
-
-/// Les fichiers de `Polices/`, écrits par `natif/outils/polices.py` : une instance STATIQUE par graisse, appelée par
-/// son nom PostScript. `Font.custom("Manrope")` ne trouvait rien — la police variable se nommait « Manrope ExtraLight » —
-/// et `.weight()` sur une famille absente ne fait rien : tout s'affichait en police de secours (essai iPhone, 27/12/2026).
+/// UNE APP IOS, LA MÉTHODE DE SOIN DE LA PWA (A2037, amende A1535) : la police, les matières, les barres et les gestes du
+/// système ; le contenu, les mots et les garde-fous de la PWA. Les valeurs sont dans `Theme+Contrat.swift`.
+///
+/// Les noms de police que `Mesureur` sait mesurer sans construire de vue.
 enum Police {
-    static let fichiers = ["Manrope-Regular", "Manrope-Medium", "Manrope-SemiBold", "Manrope-Bold", "Manrope-ExtraBold",
-                           "IBMPlexMono-SemiBold", "IBMPlexMono-Bold", "SourceSerif4-SemiBold"]
-    static func manrope(_ g: Font.Weight) -> String {
-        switch g {
-        case .ultraLight, .thin, .light, .regular: "Manrope-Regular"
-        case .medium: "Manrope-Medium"
-        case .semibold: "Manrope-SemiBold"
-        case .bold: "Manrope-Bold"
-        default: "Manrope-ExtraBold"
-        }
-    }
-    static func plex(_ g: Font.Weight) -> String { g == .bold || g == .heavy || g == .black ? "IBMPlexMono-Bold" : "IBMPlexMono-SemiBold" }
+    static func texte(_ g: Font.Weight) -> String { "texte-" + (g == .regular || g == .medium ? "400" : g == .semibold ? "600" : "700") }
+    static func chiffres(_ g: Font.Weight) -> String { "chiffres-" + (g == .semibold ? "600" : "700") }
 }
 
 /// Une couleur en composantes (0…1), alpha compris.
@@ -64,45 +41,58 @@ extension Color {
     }
 }
 
-/// Les trois familles de la PWA, aux corps de son échelle fermée (12 · 13,5 · 15 · 17,5 · 21 · 24, plus l'affichage).
-/// `relativeTo` garde la taille du texte du système (Dynamic Type) : c'est le pendant natif du réglage de zoom de la PWA.
+/// SF, la police du système, en trois graisses : 400 pour ce qui se lit, 600 pour ce qui se choisit, 700 à partir de
+/// 22 pt. Sur iPhone et iPad, un corps EST un style de texte d’iOS : il suit la taille du texte choisie (Dynamic Type) et
+/// les plafonds posés sur une vue (`dynamicTypeSize`). Au-delà de 34 pt, le corps est fixe : c’est déjà un affichage.
 extension Font {
-    /// Manrope — l'interface (graisses 500 à 800).
-    static func ui(_ taille: CGFloat, _ graisse: Font.Weight = .semibold, relativeTo style: Font.TextStyle = .body) -> Font {
-        .custom(Police.manrope(graisse), size: taille, relativeTo: style)
+    static func style(_ taille: CGFloat) -> Font.TextStyle? {
+        switch taille {
+        case ..<11.5: .caption2
+        case ..<12.5: .caption
+        case ..<14: .footnote
+        case ..<15.5: .subheadline
+        case ..<16.5: .callout
+        case ..<18.5: .body
+        case ..<21: .title3
+        case ..<25: .title2
+        case ..<31: .title
+        case ..<36: .largeTitle
+        default: nil
+        }
     }
-    /// Manrope à corps FIXE : le Schéma, dont la géométrie est calculée par le noyau à la taille écrite (P2-9) —
-    /// une police système ou qui suit la taille du texte débordait des boîtes mesurées.
-    static func uiFixe(_ taille: CGFloat, _ graisse: Font.Weight = .semibold) -> Font {
-        .custom(Police.manrope(graisse), fixedSize: taille)
+    static func poids(_ taille: CGFloat, _ g: Font.Weight) -> Font.Weight {
+        switch g {
+        case .bold, .heavy, .black: taille >= 22 ? .bold : .semibold
+        case .semibold: .semibold
+        default: .regular
+        }
     }
-    /// IBM Plex Mono — les valeurs : temps, comptes, codes (600 ou 700).
+    static func ui(_ taille: CGFloat, _ graisse: Font.Weight = .semibold, relativeTo _: Font.TextStyle = .body) -> Font {
+        #if os(iOS)
+        if let s = style(taille) { return .system(s, weight: poids(taille, graisse)) }
+        #endif
+        return .system(size: taille, weight: poids(taille, graisse))
+    }
+    /// À corps FIXE : le Schéma, dont la géométrie est calculée par le noyau à la taille écrite (P2-9).
+    static func uiFixe(_ taille: CGFloat, _ graisse: Font.Weight = .semibold) -> Font { .system(size: taille, weight: graisse) }
+    /// Les valeurs (temps, comptes, codes) : la même police, chiffres de même chasse — un temps ne tremble pas.
     static func mono(_ taille: CGFloat, _ graisse: Font.Weight = .semibold, relativeTo style: Font.TextStyle = .body) -> Font {
-        .custom(Police.plex(graisse), size: taille, relativeTo: style)
+        ui(taille, graisse, relativeTo: style).monospacedDigit()
     }
-    /// Source Serif 4 — la marque et le document (600).
-    static func titre(_ taille: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
-        .custom("SourceSerif4-SemiBold", size: taille, relativeTo: style)
-    }
+    static func titre(_ taille: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font { ui(taille, .bold, relativeTo: style) }
 }
 
-/// Les composants de la PWA les plus lus, en modificateurs.
+/// Les composants les plus lus, en modificateurs.
 extension View {
-    /// Une CARTE de la PWA : matière de travail, filet opaque, rayon 14, ombre posée (le jour seulement).
-    func carte(rayon: CGFloat = Mesure.cardR, bord: Color = Color.Contrat.workLine, epaisseur: CGFloat = 1) -> some View {
-        // L'ombre sur le FOND seul (A1464) : posée sur la carte entière, elle descendait sur tout ce qu'elle contient
-        // (cases à cocher, réponses d'une décision, cadres de la Page — essai iPhone en clair).
-        background {
-            RoundedRectangle(cornerRadius: rayon).fill(Color.Contrat.work)
-                .shadow(color: Color.Contrat.ombre, radius: 1, y: 1)
-        }
+    /// Une CARTE : une matière pleine sans bord ni ombre, posée sur le fond gris. Un bord ne se dessine que s'il dit
+    /// quelque chose (`bord:` — le geste attendu maintenant, l'alarme).
+    func carte(rayon: CGFloat = Mesure.cardR, bord: Color = .clear, epaisseur: CGFloat = 1) -> some View {
+        background(Color.Contrat.work, in: .rect(cornerRadius: rayon))
             .overlay(RoundedRectangle(cornerRadius: rayon).strokeBorder(bord, lineWidth: epaisseur))
     }
-    /// Une étiquette d'état de la PWA (`--tag-*`) : capitales, interlettrage .07 em, rayon 8.
+    /// Une étiquette d'état : un mot en bas de casse sur sa teinte.
     func etiquette(fond: Color, encre: Color) -> some View {
-        font(.ui(Mesure.tCap, .bold, relativeTo: .caption))
-            .textCase(.uppercase)
-            .tracking(0.84)
+        font(.ui(Mesure.tCap, .semibold))
             .padding(.horizontal, Mesure.tagPx)
             .padding(.vertical, 3)
             .foregroundStyle(encre)
@@ -111,16 +101,14 @@ extension View {
 }
 
 extension Color.Contrat {
-    /// L'ombre posée de la PWA (`0 1px 2px rgba(20,24,29,.05)`), éteinte la nuit (la nuit ne projette pas : elle borde).
+    /// L'ombre d'un objet qui flotte (éteinte la nuit).
     static let ombre = Color.contrat(clair: RVB(20 / 255, 24 / 255, 29 / 255, 0.08), sombre: RVB(0, 0, 0, 0))
-    /// Le fond de la Conduite (`--cd-bg`) : `--amb-2` le jour, `--amb` la nuit — des cartes blanches sur un gris (A1179).
-    static let cdBg = Color.contrat(clair: RVB(0.925, 0.933, 0.945, 1), sombre: RVB(0.051, 0.059, 0.075, 1))
+    /// Le fond de la Conduite : celui de l'app.
+    static let cdBg = amb
 }
 
-/// Les boutons de la PWA, en styles : PLEIN (`.btn.primary`, bleu d'action, texte blanc) et CONTOUR (`.btn`, matière de
-/// travail, bord `--btn-bd`) — à la place du verre d'iOS (`.glass`, `.glassProminent`) dans les vues de l'app.
-/// Le `.btn` du contrat (P2-12) : rayon 12, 44 pt, 15/700, marge 16 ; petit, 40 pt à 13,5. Seuls les boutons du HAUT
-/// d'une page (`.pg-btn`) sont des pilules : `page` (40 pt, 15/600).
+/// Les boutons : PLEIN (l'action de l'écran, une seule) et CONTOUR (tout le reste, une pilule grise). 52 pt de haut, 44 en
+/// petit ou en haut d'une page ; jamais moins.
 struct BoutonPWA: ButtonStyle {
     var plein: Bool
     var page = false
@@ -128,35 +116,30 @@ struct BoutonPWA: ButtonStyle {
     @Environment(\.isEnabled) private var actif
 
     func makeBody(configuration: Configuration) -> some View {
-        let petit = taille == .small || taille == .mini
-        let forme = page ? AnyShape(Capsule()) : AnyShape(RoundedRectangle(cornerRadius: Mesure.btnR))
+        let petit = page || taille == .small || taille == .mini
         configuration.label
-            .font(.ui(petit && !page ? Mesure.tBody : Mesure.tItem, page ? .semibold : .bold, relativeTo: .subheadline))
+            .font(.ui(petit ? Mesure.tBody : Mesure.tItem, .semibold))
             .foregroundStyle(plein ? Color.Contrat.onPrimary : Color.Contrat.ink)
-            .padding(.horizontal, petit ? 12 : Mesure.btnPx)
-            .frame(minHeight: page || petit ? Mesure.btnHS : Mesure.btnH)
-            .background(plein ? Color.Contrat.act : Color.Contrat.work, in: forme)
-            .overlay { if !plein { forme.stroke(Color.Contrat.btnBd, lineWidth: 1) } }
+            .padding(.horizontal, petit ? 16 : Mesure.btnPx)
+            .frame(minHeight: petit ? Mesure.btnHS : Mesure.btnH)
+            .background(plein ? Color.Contrat.act : Color.Contrat.amb2, in: .capsule)
             .opacity(actif ? (configuration.isPressed ? 0.75 : 1) : 0.45)
-            .contentShape(forme)
+            .contentShape(.capsule)
             .animation(Mouvement.court, value: configuration.isPressed)
     }
 }
 
 extension View {
-    /// Un champ de la PWA (`--field-bg`, `--field-bd`, `--field-r`) à la place du `.roundedBorder` d'iOS (P2-11).
+    /// Un champ : une matière pleine, un bord fin, 44 pt.
     func champPWA() -> some View {
         textFieldStyle(.plain)
-            .padding(10)
+            .padding(.horizontal, 14).padding(.vertical, 11)
             .background(Color.Contrat.fieldBg, in: .rect(cornerRadius: Mesure.fieldR))
             .overlay(RoundedRectangle(cornerRadius: Mesure.fieldR).strokeBorder(Color.Contrat.fieldBd, lineWidth: 1))
     }
-    /// Une matière de travail de la PWA (`work`, bord `workLine`, ombre) au lieu d'une matière translucide d'iOS (P3-5).
-    func flottantPWA<S: InsettableShape>(_ forme: S) -> some View {
-        background { forme.fill(Color.Contrat.work).shadow(color: Color.Contrat.ombre, radius: 8, y: 3) }
-            .overlay(forme.strokeBorder(Color.Contrat.workLine, lineWidth: 1))
-    }
-    /// Une liste ou un formulaire sur le fond de la PWA (`--amb`) au lieu du gris d'iOS (P2-15) ; les rangées posent
+    /// Ce qui flotte au-dessus d'un contenu qui défile : le verre du système.
+    func flottantPWA<S: InsettableShape>(_ forme: S) -> some View { glassEffect(.regular, in: forme) }
+    /// Une liste ou un formulaire sur le fond de l'app ; les rangées posent
     /// `rangeePWA()` pour la matière de travail.
     func listePWA() -> some View { scrollContentBackground(.hidden).background(Color.Contrat.amb) }
     func rangeePWA() -> some View { listRowBackground(Color.Contrat.work) }
@@ -296,23 +279,28 @@ struct MotsEntiersVue: ViewModifier {
 enum Mesureur {
     private static var memo: [String: CGFloat] = [:]
 
-    /// Le corps à la taille du texte en cours, comme `Font.custom(_:size:relativeTo:)`.
-    static func echelle(_ corps: CGFloat, style: Font.TextStyle, taille: DynamicTypeSize) -> CGFloat {
+    /// Le corps à la taille du texte en cours, comme `Font.ui` : celui du style de texte d'iOS.
+    static func echelle(_ corps: CGFloat, style _: Font.TextStyle = .body, taille: DynamicTypeSize) -> CGFloat {
         #if os(iOS)
-        let trait = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(taille))
-        return UIFontMetrics(forTextStyle: style.uiStyle).scaledValue(for: corps, compatibleWith: trait)
+        guard let s = Font.style(corps) else { return corps }
+        return UIFont.preferredFont(forTextStyle: s.uiStyle,
+                                    compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(taille))).pointSize
         #else
         return corps
         #endif
     }
 
+    /// `police` : `Police.texte(_:)` ou `Police.chiffres(_:)`.
     static func largeur(_ texte: String, police: String, corps: CGFloat) -> CGFloat {
         let cle = "\(police)|\(corps)|\(texte)"
         if let l = memo[cle] { return l }
+        let chiffres = police.hasPrefix("chiffres")
         #if canImport(UIKit)
-        let f = UIFont(name: police, size: corps) ?? .systemFont(ofSize: corps, weight: .heavy)
+        let g: UIFont.Weight = police.hasSuffix("400") ? .regular : police.hasSuffix("600") ? .semibold : .bold
+        let f = chiffres ? UIFont.monospacedDigitSystemFont(ofSize: corps, weight: g) : UIFont.systemFont(ofSize: corps, weight: g)
         #else
-        let f = NSFont(name: police, size: corps) ?? .systemFont(ofSize: corps, weight: .heavy)
+        let g: NSFont.Weight = police.hasSuffix("400") ? .regular : police.hasSuffix("600") ? .semibold : .bold
+        let f = chiffres ? NSFont.monospacedDigitSystemFont(ofSize: corps, weight: g) : NSFont.systemFont(ofSize: corps, weight: g)
         #endif
         let l = ceil((texte as NSString).size(withAttributes: [.font: f]).width)
         if memo.count > 500 { memo.removeAll() }
@@ -367,4 +355,111 @@ extension View {
 enum FenetreConnue {
     /// Écrite et lue sur le fil principal seulement (mesures et initialisations de vues).
     nonisolated(unsafe) static var taille: CGSize = .zero
+}
+
+// MARK: - La signature
+
+/// LA MARQUE (A2037) : un chronomètre ouvert, traversé par une coche. Elle ne décore rien : l'anneau SE VIDE avec le temps
+/// d'un cycle dans le bandeau de session, la coche est celle d'une étape faite. Bouts droits, jointures en biseau.
+/// Les points sont ceux du logo (cadre 1024, vue utile 276-780).
+enum Marque {
+    static func pt(_ x: CGFloat, _ y: CGFloat, _ r: CGRect) -> CGPoint {
+        let k = Swift.min(r.width, r.height) / 504
+        return CGPoint(x: r.midX + (x - 528) * k, y: r.midY + (y - 488) * k)
+    }
+}
+
+/// L'anneau ouvert de 300°, de trois heures à une heure dans le sens des aiguilles ; `part` : ce qu'il en reste.
+struct AnneauMarque: Shape {
+    var part: Double = 1
+    var animatableData: Double { get { part } set { part = newValue } }
+    func path(in r: CGRect) -> Path {
+        Path { p in
+            p.addArc(center: Marque.pt(512, 512, r), radius: 208 * Swift.min(r.width, r.height) / 504,
+                     startAngle: .degrees(0), endAngle: .degrees(300 * Swift.max(0, Swift.min(1, part))), clockwise: false)
+        }
+    }
+}
+
+/// Le poussoir du chronomètre, en haut à gauche.
+struct PoussoirMarque: Shape {
+    func path(in r: CGRect) -> Path {
+        Path { p in
+            p.move(to: Marque.pt(368, 236, r))
+            p.addLine(to: Marque.pt(490, 236, r))
+            p.addLine(to: Marque.pt(517.49, 304.07, r))
+            p.addArc(center: Marque.pt(512, 512, r), radius: 208 * Swift.min(r.width, r.height) / 504,
+                     startAngle: .degrees(-88.5), endAngle: .degrees(-133.8), clockwise: true)
+            p.closeSubpath()
+        }
+    }
+}
+
+/// La coche du logo.
+struct CocheMarque: Shape {
+    func path(in r: CGRect) -> Path {
+        Path { p in
+            p.move(to: Marque.pt(372, 528, r)); p.addLine(to: Marque.pt(482, 608, r)); p.addLine(to: Marque.pt(752, 322, r))
+        }
+    }
+}
+
+/// Le logo entier, à l'encre du texte. `trace` : il se dessine une fois (compte rendu) — l'anneau, puis la coche.
+struct LogoMarque: View {
+    var taille: CGFloat = 32
+    var trace = false
+    @Environment(\.accessibilityReduceMotion) private var calme
+    @State private var anneau = 1.0
+    @State private var coche = 1.0
+
+    var body: some View {
+        let trait = StrokeStyle(lineWidth: 42 * taille / 504, lineCap: .butt, lineJoin: .bevel)
+        ZStack {
+            AnneauMarque(part: anneau).stroke(style: trait)
+            CocheMarque().trim(from: 0, to: coche).stroke(style: trait)
+            PoussoirMarque()
+        }
+        .frame(width: taille, height: taille)
+        .accessibilityHidden(true)
+        .onAppear {
+            guard trace && !calme else { return }
+            var t = Transaction(); t.disablesAnimations = true
+            withTransaction(t) { anneau = 0; coche = 0 }
+            withAnimation(.timingCurve(0.3, 0, 0.2, 1, duration: 0.5)) { anneau = 1 }
+            withAnimation(.timingCurve(0.3, 0, 0.2, 1, duration: 0.3).delay(0.42)) { coche = 1 }
+        }
+    }
+}
+
+/// L'anneau d'une session, dans son bandeau : plein sans minuteur, il se vide avec le temps qui reste, et redevient plein
+/// et ambre à l'échéance (le mot, à côté, le dit aussi).
+struct AnneauSession: View {
+    /// nil : aucun minuteur ne tourne.
+    var part: Double?
+    var echu = false
+    var taille: CGFloat = 28
+
+    var body: some View {
+        let trait = StrokeStyle(lineWidth: taille * 0.1, lineCap: .butt)
+        let encre = echu ? Color.Contrat.warnLine : Color.Contrat.ok
+        ZStack {
+            AnneauMarque().stroke(encre.opacity(0.22), style: trait)
+            AnneauMarque(part: echu ? 1 : Swift.max(0.03, part ?? 1)).stroke(encre, style: trait)
+            PoussoirMarque().fill(encre)
+        }
+        .frame(width: taille, height: taille)
+        .accessibilityHidden(true)
+    }
+}
+
+/// La coche d'une étape faite (bouts droits, 24 × 24) : elle se trace en 240 ms quand le geste vient d'être fait.
+struct CocheEtape: Shape {
+    func path(in r: CGRect) -> Path {
+        let k = Swift.min(r.width, r.height) / 24, o = CGPoint(x: r.midX - 12 * k, y: r.midY - 12 * k)
+        return Path { p in
+            p.move(to: CGPoint(x: o.x + 4.3 * k, y: o.y + 12.9 * k))
+            p.addLine(to: CGPoint(x: o.x + 8.9 * k, y: o.y + 16.2 * k))
+            p.addLine(to: CGPoint(x: o.x + 20 * k, y: o.y + 4.6 * k))
+        }
+    }
 }

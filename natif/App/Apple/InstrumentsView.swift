@@ -116,15 +116,15 @@ struct InstrumentsView: View {
     private func texte(_ t: String, _ police: String, _ c: CGFloat, _ style: Font.TextStyle) -> CGFloat {
         Mesureur.largeur(t, police: police, corps: corps(c, style))
     }
-    /// `etiquetteSeg` : capitales 12/800, interlettrage 0,84 pt, bornée (deux lignes au-delà de la borne).
+    /// `etiquetteSeg`, bornée (deux lignes au-delà de la borne).
     private func etiquette(_ t: String, max borne: CGFloat) -> CGFloat {
         CGFloat(CapsuleSession.largeurCoupee(t, borne: Double(borne)) { x in
-            Double(texte(x.uppercased(), Police.manrope(.heavy), Mesure.tCap, .caption) + 0.84 * CGFloat(x.count))
+            Double(texte(x, Police.texte(.heavy), Mesure.tCap, .caption))
         })
     }
-    /// Un temps en Plex Mono : chiffres de même chasse, on mesure le gabarit (« 88:88 », « 8:88:88 »).
+    /// Un temps en : chiffres de même chasse, on mesure le gabarit (« 88:88 », « 8:88:88 »).
     private func temps(heures: Bool, _ c: CGFloat, _ style: Font.TextStyle, _ g: Font.Weight) -> CGFloat {
-        texte(heures ? "8:88:88" : "88:88", Police.plex(g), c, style)
+        texte(heures ? "8:88:88" : "88:88", Police.chiffres(g), c, style)
     }
     private var tardive: Bool { Date.now.timeIntervalSince(session.debut) > 50 * 60 }
 
@@ -144,7 +144,7 @@ struct InstrumentsView: View {
             tete = etiquette(nom, max: borne)
         } else if etat.enMarche {
             let t = (etat.cycles > 0 ? "\(etat.cycles + 1)\u{00A0}· " : "") + nom + (m.nature == .cycle ? " dans" : "")
-            tete = CGFloat(CapsuleSession.largeurCoupee(t, borne: 140) { Double(texte($0, Police.manrope(.semibold), Mesure.tMeta, .caption)) })
+            tete = CGFloat(CapsuleSession.largeurCoupee(t, borne: 140) { Double(texte($0, Police.texte(.semibold), Mesure.tMeta, .caption)) })
         } else {
             tete = etiquette("▸ " + nom, max: borne)
         }
@@ -154,16 +154,16 @@ struct InstrumentsView: View {
 
     private func largeur(_ c: Compteur) -> CGFloat {
         let n = "\(session.compteurs[c.id] ?? c.depart)"
-        // Les chiffres réellement affichés (Plex Mono : même chasse) ; la rangée est recalculée quand la valeur change.
-        let chiffres = texte(String(repeating: "8", count: n.count), Police.plex(.bold), Mesure.tStepL, .title3)
+        // Les chiffres réellement affichés ; la rangée est recalculée quand la valeur change.
+        let chiffres = texte(String(repeating: "8", count: n.count), Police.chiffres(.bold), Mesure.tStepL, .title3)
         let nom = CGFloat(CapsuleSession.largeurCoupee(c.court ?? Libelle.parties(c.libelle).nom, borne: classe == .regular ? 120 : 72) {
-            Double(texte($0, Police.manrope(.semibold), Mesure.tMeta, .caption))
+            Double(texte($0, Police.texte(.semibold), Mesure.tMeta, .caption))
         })
         return max(96, 20 + chiffres + 8 + nom)
     }
 
     private func largeurPlus(_ n: Int) -> CGFloat {
-        max(44, 20 + texte("+\(n)", Police.plex(.bold), Mesure.tStepL, .title3))
+        max(44, 20 + texte("+\(n)", Police.chiffres(.bold), Mesure.tStepL, .title3))
     }
 
     private func enAlarme(_ m: Minuteur) -> Bool {
@@ -178,9 +178,9 @@ func mmss(_ s: TimeInterval) -> String {
     return h > 0 ? String(format: "%d:%02d:%02d", h, m, sec) : String(format: "%02d:%02d", m, sec)
 }
 
-/// L'étiquette d'un segment : capitales 12/800, interlettrage .07 em.
+/// L’étiquette d’un segment.
 private func etiquetteSeg(_ t: String, _ couleur: Color, max: CGFloat = 140) -> some View {
-    Text(t).font(.ui(Mesure.tCap, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
+    Text(t).font(.ui(Mesure.tCap, .heavy, relativeTo: .caption))
         .foregroundStyle(couleur).lineLimit(2).multilineTextAlignment(.leading)
         .modifier(BorneLargeur(max: max))
 }

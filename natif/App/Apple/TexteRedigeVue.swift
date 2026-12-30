@@ -96,8 +96,8 @@ struct TexteRedigeVue: View {
         case 2:
             Text(a).padding(.top, premier ? 0 : 24).padding(.bottom, 6).accessibilityAddTraits(.isHeader)
         default:
-            Text(MiniMarkdown.brut(MiniMarkdown.enLigne(t)).uppercased())
-                .font(.ui(Mesure.tBody, .heavy, relativeTo: .headline)).tracking(Mesure.tBody * 0.07).foregroundStyle(Color.Contrat.ink)
+            Text(MiniMarkdown.brut(MiniMarkdown.enLigne(t)))
+                .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
                 .frame(minHeight: 32, alignment: .leading)
                 .padding(.top, premier ? 0 : 20).padding(.bottom, 6).accessibilityAddTraits(.isHeader)
         }

@@ -385,8 +385,8 @@ struct DocumentAide: View {
             VStack(alignment: .leading, spacing: 4) {
                 // Le sur-titre de la Page (`svCartoucheHtml`, A1109) : la catégorie, le code, le statut, en capitales 12/700.
                 Text([categorie, aide.commun.code, aide.commun.statut.mot, aide.commun.valideLe.isEmpty ? "" : AideView.valideeTxt(aide.commun.valideLe)]
-                    .filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ").uppercased())
-                    .font(.ui(Mesure.tCap, .bold, relativeTo: .caption)).tracking(0.84).foregroundStyle(Color.Contrat.ink2)
+                    .filter { !$0.isEmpty }.joined(separator: "\u{00A0}· "))
+                    .font(.ui(Mesure.tCap, .bold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                 Text(aide.titre).font(.titre(Mesure.tStepL, relativeTo: .largeTitle))
                 if !aide.commun.discriminant.isEmpty { Text(aide.commun.discriminant).font(.ui(Mesure.tStep, .semibold, relativeTo: .title3)).foregroundStyle(Color.Contrat.ink2) }
             }

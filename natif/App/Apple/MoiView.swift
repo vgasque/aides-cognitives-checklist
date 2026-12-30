@@ -24,7 +24,7 @@ struct MoiView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
-                    Text("Moi").font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
+                    Text("Moi").font(.ui(Mesure.tLieu, .bold))
                         .foregroundStyle(Color.Contrat.ink)
                         .padding(.top, 8)
                     NavigationLink { CompteView() } label: {

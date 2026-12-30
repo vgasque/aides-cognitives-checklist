@@ -580,7 +580,7 @@ struct CarteBloc<Contenu: View>: View {
                     Text("En cours").etiquette(fond: Color.Contrat.act, encre: Color.Contrat.onPrimary)
                     if decision {
                         Text(numero.map { "Décision\u{00A0}· bloc \($0)" } ?? "Décision")
-                            .font(.ui(Mesure.tMeta, .heavy, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
+                            .font(.ui(Mesure.tMeta, .heavy, relativeTo: .caption))
                             .foregroundStyle(Color.Contrat.warn).ligneAuPlancher(Mesure.tMeta, .caption)
                     } else {
                         Text(numero.map { "Bloc \($0)" } ?? "Complication")
@@ -601,7 +601,7 @@ struct CarteBloc<Contenu: View>: View {
                     : decision ? Font.ui(grand ? Mesure.tStepL : Mesure.tStep, .bold, relativeTo: .title3) : Font.ui(grand ? Mesure.tVal : Mesure.tStepL, .heavy, relativeTo: .title2)
                 Text(titre)
                     .font(pTitre)
-                    .tracking(decision ? 0 : -0.21)
+                    
                     .foregroundStyle(Color.Contrat.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .motsEntiers(titre, pTitre)
@@ -686,7 +686,7 @@ struct Quai: View {
         for c in [Cran.c2, .c3, .c4] {
             let corps = Mesureur.echelle(corps(c), style: .caption, taille: taille)
             let ok = mots.allSatisfy { m in
-                deuxLignes(m.mot).split(separator: "\n").allSatisfy { Mesureur.largeur(String($0), police: Police.manrope(.heavy), corps: corps) <= place }
+                deuxLignes(m.mot).split(separator: "\n").allSatisfy { Mesureur.largeur(String($0), police: Police.texte(.heavy), corps: corps) <= place }
             }
             if ok { return c }
         }
@@ -744,7 +744,7 @@ struct Quai: View {
     static func corps(_ c: Cran) -> CGFloat { c == .c4 ? 11 : c == .c3 ? Mesure.tMeta : Mesure.tBody }
 
     /// Le premier cran dont la rangée entière tient dans `disponible` — la règle de l'ancien `ViewThatFits`, calculée sur la
-    /// largeur mesurée des mots (Manrope ExtraBold, à la taille du texte en cours) au lieu de construire cinq rangées.
+    /// largeur mesurée des mots (police du système, à la taille du texte en cours) au lieu de construire cinq rangées.
     static func cran(mots: [(mot: String, large: Bool)], disponible: CGFloat?, ipad: Bool, taille: DynamicTypeSize) -> Cran {
         guard let disponible, disponible > 0 else { return .c4 }
         for c in Cran.allCases {
@@ -754,7 +754,7 @@ struct Quai: View {
                 let deux = large ? c.rawValue >= Cran.c1.rawValue : c.rawValue >= Cran.c2.rawValue
                 let marge: CGFloat = large || c.rawValue >= Cran.c2.rawValue ? 8 : 12
                 let lignes = deux ? deuxLignes(mot).split(separator: "\n").map(String.init) : [mot]
-                let texte = lignes.map { Mesureur.largeur($0, police: Police.manrope(.heavy), corps: corps) }.max() ?? 0
+                let texte = lignes.map { Mesureur.largeur($0, police: Police.texte(.heavy), corps: corps) }.max() ?? 0
                 let icone: CGFloat = 22
                 let contenu = ipad ? icone + 8 + texte : max(icone, texte)
                 // 2 pt de marge par touche : l'arrondi de la mesure ne doit jamais faire déborder un mot.
@@ -1048,7 +1048,7 @@ struct BlocView: View {
         VStack(alignment: .leading, spacing: 10) {
             // La question est le plus grand texte de la carte (`.question` 21/800), le titre du bloc passe dessous (P2-1).
             Text(bloc.question ?? "")
-                .font(.ui(Mesure.tStepL, .heavy, relativeTo: .title2)).tracking(-0.21).foregroundStyle(Color.Contrat.ink)
+                .font(.ui(Mesure.tStepL, .heavy, relativeTo: .title2)).foregroundStyle(Color.Contrat.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 6).padding(.top, 6)
             ForEach(Array((bloc.options ?? []).enumerated()), id: \.offset) { i, o in
@@ -1193,7 +1193,7 @@ struct BlocView: View {
     /// (« Relire à voix » / « haute ») — jamais trois, et le bouton grandit avec son texte (essai iPhone, fd3cdfa).
     static func largeurRelire(_ taille: DynamicTypeSize) -> CGFloat {
         let corps = Mesureur.echelle(Mesure.tBody, style: .subheadline, taille: taille)
-        func l(_ t: String) -> CGFloat { Mesureur.largeur(t, police: Police.manrope(.heavy), corps: corps).rounded(.up) + 30 }
+        func l(_ t: String) -> CGFloat { Mesureur.largeur(t, police: Police.texte(.heavy), corps: corps).rounded(.up) + 30 }
         let une = l("Relire à voix haute")
         return une <= 150 ? une : max(l("Relire à voix"), l("haute"))
     }
@@ -1341,13 +1341,13 @@ struct EtapeRangee: View {
 
     @ViewBuilder private func marquesContenu(_ reg: String?) -> some View {
                 if let reg {
-                    Text(reg).font(.ui(Mesure.tBody, .heavy, relativeTo: .subheadline)).textCase(.uppercase).tracking(0.945)
+                    Text(reg).font(.ui(Mesure.tBody, .heavy, relativeTo: .subheadline))
                         // Fait, le mot passe en gris (`li.done .stp-mk`) : le rouge ne reste pas sur ce qui est fait (P1-2).
                         .foregroundStyle(cochee ? Color.Contrat.ink2 : item.niveau == .critique ? Color.Contrat.crit : Color.Contrat.warn)
                 }
                 if item.doubleControle {
                     Text((reg != nil ? "· " : "") + "Double contrôle")
-                        .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).textCase(.uppercase).tracking(0.84)
+                        .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
                         .foregroundStyle(Color.Contrat.ink2)
                 }
                 if let e = etiquette { PastilleMoment(etiquette: e) }
@@ -1620,7 +1620,7 @@ struct FinSession: View {
     }
 
     private var critiqueMot: some View {
-        Text("Critique").font(.ui(Mesure.tCap, .heavy)).textCase(.uppercase).tracking(0.84)
+        Text("Critique").font(.ui(Mesure.tCap, .heavy))
             .foregroundStyle(Color.Contrat.crit)
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(Color.Contrat.critSoft, in: .rect(cornerRadius: Mesure.r1))

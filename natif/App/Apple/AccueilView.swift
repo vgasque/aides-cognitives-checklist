@@ -36,10 +36,10 @@ struct AccueilView: View {
                     // Pendant une recherche, le titre dit « Recherche » (`srchTitre`, A1132).
                     // Centré sur le titre : à la ligne de base, la pilule descendait sous lui (essai iPhone).
                     HStack(alignment: .center) {
-                        Text(cherche ? "Recherche" : "Accueil").font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
+                        Text(cherche ? "Recherche" : "Accueil").font(.ui(Mesure.tLieu, .bold))
                             .foregroundStyle(Color.Contrat.ink)
                             // Très grand texte : « Recherch/e » se coupait à la lettre à côté de « ＋ Créer » (essai iPhone).
-                            .motsEntiers(cherche ? "Recherche" : "Accueil", .ui(34, .heavy, relativeTo: .largeTitle))
+                            .motsEntiers(cherche ? "Recherche" : "Accueil", .ui(Mesure.tLieu, .bold))
                         Spacer(minLength: 8)
                         BoutonCreer { neuve = .neuve() }
                     }

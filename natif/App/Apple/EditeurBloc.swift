@@ -236,7 +236,7 @@ struct LigneEtape: View {
                 Button("Vigilance — △") { niveau(.vigilance) }
                 Button("Ordinaire") { niveau(.ordinaire) }
             } label: {
-                // Les deux signes dans la police du système : Manrope n'a pas « ⚠ », et le repli le dessinait plus petit
+                // Les deux signes dans la police du système : une police de texte n'a pas « ⚠ », et le repli le dessinait plus petit
                 // que « △ » alors qu'il marque le plus grave (essai iPhone).
                 Text(item.niveau == .critique ? "⚠\u{FE0E}" : (item.niveau == .vigilance ? "△" : "·"))
                     .font(.system(size: 19, weight: .bold))

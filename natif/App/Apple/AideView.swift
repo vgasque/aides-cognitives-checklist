@@ -96,7 +96,7 @@ struct AideView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(aide.titre).font(.ui(Mesure.tVal, .heavy, relativeTo: .largeTitle)).tracking(-0.48)
+                    Text(aide.titre).font(.ui(Mesure.tVal, .heavy, relativeTo: .largeTitle))
                         .foregroundStyle(Color.Contrat.ink)
                     // La ligne d'information à 15/500 (`.read-meta`, P2-5), le code en chiffres de la PWA.
                     // Bornées comme des étiquettes : en très grand texte, « Urgences · adulte » passait plus gros que le nom.
@@ -371,7 +371,7 @@ struct AideView: View {
         }
     }
 
-    /// La première ligne, le code en Plex Mono 15/600 comme `.read-meta code` (P2-5).
+    /// La première ligne, le code en chiffres de même chasse (P2-5).
     private var ligneInfo: Text {
         let c = aide.commun
         // A621 : le « · » collé au morceau d'avant par une espace insécable — jamais en tête de ligne (« · adulte »).
@@ -579,7 +579,7 @@ struct LigneCritere: View {
                 if item.niveau.mot != nil || item.doubleControle {
                     HStack(spacing: 8) {
                         if let mot = item.niveau.mot {
-                            Text(mot).font(.ui(Mesure.tMeta, .heavy)).textCase(.uppercase).tracking(0.84)
+                            Text(mot).font(.ui(Mesure.tMeta, .heavy))
                                 .foregroundStyle(item.niveau == .critique ? Color.Contrat.crit : Color.Contrat.warn)
                         }
                         if item.doubleControle {
@@ -613,7 +613,7 @@ struct LigneItem: View {
             }
             Spacer(minLength: 0)
             if let mot = item.niveau.mot {
-                Text(mot).font(.ui(Mesure.tMeta, .heavy)).textCase(.uppercase).tracking(0.84)
+                Text(mot).font(.ui(Mesure.tMeta, .heavy))
                     .foregroundStyle(item.niveau == .critique ? Color.Contrat.crit : Color.Contrat.warn)
             }
         }

@@ -310,7 +310,7 @@ struct RacineBibliotheques: View {
                 VStack(alignment: .leading, spacing: 4) {
                     // « ＋ Créer » sur la ligne du titre, centré sur lui comme à l'Accueil (essai iPhone : il était au-dessus).
                     HStack(alignment: .center) {
-                        Text("Bibliothèques").font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
+                        Text("Bibliothèques").font(.ui(Mesure.tLieu, .bold))
                             .foregroundStyle(Color.Contrat.ink).accessibilityAddTraits(.isHeader)
                         Spacer(minLength: 8)
                         BoutonCreer { neuve = .neuve() }
@@ -375,7 +375,7 @@ struct PageBibliotheque: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Bibliothèque\u{00A0}· " + sousLigne(groupe)).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
                     HStack(alignment: .center) {
-                        Text(groupe.nom).font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
+                        Text(groupe.nom).font(.ui(Mesure.tLieu, .bold))
                             .foregroundStyle(Color.Contrat.ink).accessibilityAddTraits(.isHeader)
                         Spacer(minLength: 8)
                         if bibliotheque.peutModifier(lib) { BoutonCreer(creer: { neuve = .neuve(bibliotheque: lib) }, bibliotheque: lib) }
@@ -487,7 +487,7 @@ struct ListeBibliotheque: View {
                     if let surTitre {
                         Text(surTitre).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
                     }
-                    Text(titre).font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
+                    Text(titre).font(.ui(Mesure.tLieu, .bold))
                         .foregroundStyle(Color.Contrat.ink).accessibilityAddTraits(.isHeader)
                     Text("\(total) élément\(total > 1 ? "s" : "")" + (aRelire > 0 ? "\u{00A0}· \(aRelire) à traiter" : ""))
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
