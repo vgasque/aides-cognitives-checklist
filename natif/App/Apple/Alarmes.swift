@@ -134,7 +134,7 @@ enum Alarmes {
                     let cle = prefixe + "\(s.id)|\(m.id)|\(e.cycles + k)"
                     if !couvert {
                         out.append(Voulue(id: cle, date: t.addingTimeInterval(dans), titre: titre,
-                                          corps: "\(nom) — \(aide.titre)" + (s.exercice ? " · exercice" : "")))
+                                          corps: "\(nom) — \(aide.titre)" + (s.exercice ? "\u{00A0}· exercice" : "")))
                     }
                     if let pre = m.signalAvant, m.secondes > pre, dans - Double(pre) > 1 {
                         out.append(Voulue(id: cle + "|avant", date: t.addingTimeInterval(dans - Double(pre)),

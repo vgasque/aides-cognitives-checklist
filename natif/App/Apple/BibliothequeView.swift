@@ -123,7 +123,7 @@ struct BibliothequeView: View {
                         // porte son nom, « Tout » en tête.
                         VStack(alignment: .leading, spacing: 2) {
                             Text(une.partagee ? une.nom : "Bibliothèque").font(.ui(Mesure.tStepL, .heavy, relativeTo: .title2)).foregroundStyle(Color.Contrat.ink)
-                            Text(sousLigne(une) + " · \(une.nombre)").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                            Text(sousLigne(une) + "\u{00A0}· \(une.nombre)").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                         }
                         VStack(spacing: 0) {
                             rangeeVolet(.tout(collection: nil), "Tout", icone: "list.bullet", n: une.nombre, courante: estTout)
@@ -141,7 +141,7 @@ struct BibliothequeView: View {
                             ForEach(Array(groupes.enumerated()), id: \.element.id) { i, g in
                                 if i > 0 { FiletRangee(retrait: Mesure.cardPad + 36) }
                                 rangeeVolet(.biblio(g.cle), g.nom, icone: g.partagee ? "person.2" : "person",
-                                            sous: sousLigne(g) + (g.aTraiter > 0 ? " · \(g.aTraiter) à traiter" : ""),
+                                            sous: sousLigne(g) + (g.aTraiter > 0 ? "\u{00A0}· \(g.aTraiter) à traiter" : ""),
                                             n: g.nombre, courante: ouverte == g.cle && !estCategorie)
                                 if ouverte == g.cle {
                                     categoriesVolet(g).padding(.leading, 20)
@@ -173,7 +173,9 @@ struct BibliothequeView: View {
     @ViewBuilder private func listeVolet(_ groupes: [GroupeBibliotheque], une: GroupeBibliotheque?) -> some View {
         switch lieu {
         case .tout(let c):
-            ListeBibliotheque(contexte: Filtre(collection: c, bibliotheque: une?.cle), titre: une.map { $0.partagee ? $0.nom : "Bibliothèque" } ?? "Tout",
+            // « Tout », comme la rangée choisie à gauche : avec une seule bibliothèque, la colonne porte déjà son nom, et
+            // « Bibliothèque » s'écrivait deux fois côte à côte (essai iPad).
+            ListeBibliotheque(contexte: Filtre(collection: c, bibliotheque: une?.cle), titre: "Tout",
                               racine: true, puceBibliotheque: une == nil, puceCategorie: une == nil)
         case .biblio(let k), .elements(let k):
             ListeBibliotheque(contexte: Filtre(bibliotheque: k), titre: groupes.first { $0.cle == k }?.nom ?? "", racine: true)
@@ -266,7 +268,8 @@ struct RangeeBib: View {
             } else if let pastille {
                 Circle().fill(Color(hex: pastille)).frame(width: 10, height: 10).frame(width: 22).accessibilityHidden(true)
             } else {
-                Image(systemName: "list.bullet").font(.system(size: 15, weight: .medium)).foregroundStyle(Color.Contrat.ink2)
+                // Une seule teinte d'icône dans la colonne (rangée de liste, A1482) : gris ici et bleu au-dessus (essai iPad).
+                Image(systemName: "list.bullet").font(.system(size: 17, weight: .medium)).foregroundStyle(Color.Contrat.act)
                     .frame(width: 22).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) {
@@ -324,7 +327,7 @@ struct RacineBibliotheques: View {
                             if i > 0 { FiletRangee(retrait: Mesure.cardPad + 36) }
                             Button { allerLieu(LieuBib.biblio(g.cle)) } label: {
                                 RangeeBib(titre: g.nom, icone: g.partagee ? "person.2" : "person",
-                                          sous: sousLigne(g) + (g.aTraiter > 0 ? " · \(g.aTraiter) à traiter" : ""), n: g.nombre)
+                                          sous: sousLigne(g) + (g.aTraiter > 0 ? "\u{00A0}· \(g.aTraiter) à traiter" : ""), n: g.nombre)
                             }
                             .buttonStyle(.plain)
                         }
@@ -377,7 +380,7 @@ struct PageBibliotheque: View {
                         Spacer(minLength: 8)
                         if bibliotheque.peutModifier(lib) { BoutonCreer(creer: { neuve = .neuve(bibliotheque: lib) }, bibliotheque: lib) }
                     }
-                    Text("\(groupe.nombre) élément\(groupe.nombre > 1 ? "s" : "")" + (groupe.aTraiter > 0 ? " · \(groupe.aTraiter) à traiter" : ""))
+                    Text("\(groupe.nombre) élément\(groupe.nombre > 1 ? "s" : "")" + (groupe.aTraiter > 0 ? "\u{00A0}· \(groupe.aTraiter) à traiter" : ""))
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                 }
                 if cats.isEmpty {
@@ -486,7 +489,7 @@ struct ListeBibliotheque: View {
                     }
                     Text(titre).font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
                         .foregroundStyle(Color.Contrat.ink).accessibilityAddTraits(.isHeader)
-                    Text("\(total) élément\(total > 1 ? "s" : "")" + (aRelire > 0 ? " · \(aRelire) à traiter" : ""))
+                    Text("\(total) élément\(total > 1 ? "s" : "")" + (aRelire > 0 ? "\u{00A0}· \(aRelire) à traiter" : ""))
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                 }
                 VStack(alignment: .leading, spacing: 12) {

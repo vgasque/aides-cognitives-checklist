@@ -110,7 +110,7 @@ struct AdministrationView: View {
             }
             NavigationLink { QuotasAdminView(adm: a) } label: {
                 LabeledContent("Quotas et corbeille", value: a.quotas.map {
-                    "\($0[.aides].formatted()) aides" + (a.corbeille.map { " · corbeille \($0) j" } ?? "")
+                    "\($0[.aides].formatted()) aides" + (a.corbeille.map { "\u{00A0}· corbeille \($0) j" } ?? "")
                 } ?? "indisponible")
             }
         }
@@ -456,7 +456,7 @@ private struct OrphelinsAdminView: View {
                         }
                     }
                 } header: {
-                    Text("\(L.count) fichier\(L.count > 1 ? "s" : "")" + (mur.isEmpty ? "" : " · \(mur.count) de plus de 7 jours, \(o(mur.reduce(0) { $0 + $1.taille }))"))
+                    Text("\(L.count) fichier\(L.count > 1 ? "s" : "")" + (mur.isEmpty ? "" : "\u{00A0}· \(mur.count) de plus de 7 jours, \(o(mur.reduce(0) { $0 + $1.taille }))"))
                 }
             }
         }

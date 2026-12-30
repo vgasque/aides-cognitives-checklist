@@ -154,7 +154,7 @@ struct PageCompteRendu: View {
                 }
             }
 
-            Text("Étapes réalisées\(r.etapes.isEmpty ? "" : " · \(r.etapes.count)")").font(.ui(Mesure.tStep, .bold, relativeTo: .title3))
+            Text("Étapes réalisées\(r.etapes.isEmpty ? "" : "\u{00A0}· \(r.etapes.count)")").font(.ui(Mesure.tStep, .bold, relativeTo: .title3))
             if r.etapes.isEmpty {
                 Text("Aucune étape cochée.").foregroundStyle(Color.Contrat.ink2)
             } else {

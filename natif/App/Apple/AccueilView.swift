@@ -785,7 +785,7 @@ struct ListeBrouillons: View {
 
     static func sous(_ b: Brouillon, _ now: Double) -> String {
         let nat = b.k == .protocole ? "Protocole" : "Aide"
-        let base = b.neuf ? b.titre : nat + " · Brouillon"
+        let base = b.neuf ? b.titre : nat + "\u{00A0}· Brouillon"
         return b.at > 0 ? base + "\u{00A0}· " + EtatReprendre.quand(b.at, maintenant: now) : base
     }
 

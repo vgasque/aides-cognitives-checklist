@@ -162,7 +162,7 @@ struct AideView: View {
                 let nDec = blocs.filter { $0.nature == .decision }.count
                 if !troisColonnes {
                 CarteSection(titre: "Parcours", symbole: "arrow.down",
-                             compte: "\(nEtapes) étape\(nEtapes > 1 ? "s" : "")" + (nDec > 0 ? " · \(nDec) décision\(nDec > 1 ? "s" : "")" : "")) {
+                             compte: "\(nEtapes) étape\(nEtapes > 1 ? "s" : "")" + (nDec > 0 ? "\u{00A0}· \(nDec) décision\(nDec > 1 ? "s" : "")" : "")) {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(blocs.enumerated()), id: \.element.id) { k, b in
                             if k > 0 { Filet() }
@@ -554,7 +554,7 @@ struct LigneCritere: View {
             LigneItem(item: item)
         } else {
             let t = Text(Markdown.attribue(item.faire)).font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink).clinique()
-            let v = Text(item.attendu).font(.ui(Mesure.tItem, .bold)).monospacedDigit().foregroundStyle(Color.Contrat.ink).clinique()
+            let v = Text(Markdown.insecable(item.attendu)).font(.ui(Mesure.tItem, .bold)).monospacedDigit().foregroundStyle(Color.Contrat.ink).clinique()
             VStack(alignment: .leading, spacing: 2) {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline, spacing: 12) { t.fixedSize(); Spacer(minLength: 8); v.fixedSize() }
@@ -588,7 +588,7 @@ struct LigneItem: View {
                     .font(.ui(Mesure.tItem, .medium)).foregroundStyle(Color.Contrat.ink).clinique()
                     .motsEntiers(item.faire, .ui(Mesure.tItem, .medium))
                 if !item.attendu.isEmpty {
-                    Text(item.attendu).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2).clinique()
+                    Text(Markdown.insecable(item.attendu)).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2).clinique()
                 }
                 if item.doubleControle {
                     Label("Double contrôle", systemImage: "person.2.fill")

@@ -12,7 +12,9 @@ enum Markdown {
     /// espace insécable entre un nombre et l'unité qui le suit, aucune coupure autour d'une barre oblique ni dans
     /// « 3–5 ». Rien d'autre n'est changé — le texte reste celui de l'auteur.
     static func insecable(_ t: String) -> String {
-        var s = t.replacingOccurrences(of: #"(\d) (?=[A-Za-zµμ%°])"#, with: "$1\u{00A0}", options: .regularExpression)
+        // A621 : « · » collé à ce qui le précède, jamais en tête de ligne (« · tamponnade », Page sur iPad).
+        var s = t.replacingOccurrences(of: " · ", with: "\u{00A0}· ")
+        s = s.replacingOccurrences(of: #"(\d) (?=[A-Za-zµμ%°])"#, with: "$1\u{00A0}", options: .regularExpression)
         // Entre deux lettres seulement (« mg/kg », « IV/IO ») ; jamais dans une adresse : un lien Markdown porté par la
         // même chaîne aurait sa cible cassée.
         if !s.contains("://"), !s.contains("](") {

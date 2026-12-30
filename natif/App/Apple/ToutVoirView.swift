@@ -977,7 +977,7 @@ struct ApercuView: View {
             let id = s.chemin[i].bloc
             let total = s.chemin.filter { $0.bloc == id }.count, rang = s.chemin[...i].filter { $0.bloc == id }.count
             t += Fil.complet(s, aide: aide, index: i) ? "fait" : "pas terminé"
-            if total > 1 { t += " · passage \(rang)/\(total)" }
+            if total > 1 { t += "\u{00A0}· passage \(rang)/\(total)" }
         } else {
             t += s.chemin.contains { $0.bloc == apercu.bloc } ? "déjà parcouru" : "pas encore atteint"
         }

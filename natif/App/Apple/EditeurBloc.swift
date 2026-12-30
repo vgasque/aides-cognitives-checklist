@@ -389,7 +389,7 @@ struct FeuilleEtape: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Régler comme « \(j.item.faire.trimmingCharacters(in: .whitespaces)) » du bloc « \(j.bloc.titre.isEmpty ? "sans titre" : j.bloc.titre) »")
                                         .font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.act)
-                                    Text(Aide.Reglages(j.item).mots + " · ↶ pour revenir")
+                                    Text(Aide.Reglages(j.item).mots + "\u{00A0}· ↶ pour revenir")
                                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -490,7 +490,7 @@ struct FeuilleEtape: View {
     /// `sstCocheTxt` : ce que fait la coche, en mots.
     private func cocheTexte(_ a: Aide, _ it: Item) -> String {
         if let t = it.lance, let m = a.minuteurs.first(where: { $0.id == t }) {
-            return "Cocher lance « \(m.libelle) »" + (m.nature == .cycle && m.secondes > 0 ? " · \(EditeurOutils.duree(m.secondes))" : "") + (m.boucle ? ", qui se relance." : ".")
+            return "Cocher lance « \(m.libelle) »" + (m.nature == .cycle && m.secondes > 0 ? "\u{00A0}· \(EditeurOutils.duree(m.secondes))" : "") + (m.boucle ? ", qui se relance." : ".")
         }
         if let c = it.compte, let n = a.compteurs.first(where: { $0.id == c }) {
             let r = a.minuteurs.first { $0.id == n.relance }

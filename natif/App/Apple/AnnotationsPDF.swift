@@ -992,7 +992,7 @@ struct ListeAnnotations: View {
                         fermer()
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Page \(r.p + 1) · " + (Annotation.mot[r.x.t] ?? "annotation") + (r.n > 0 ? " · \(r.n) réponse\(r.n > 1 ? "s" : "")" : ""))
+                            Text("Page \(r.p + 1) · " + (Annotation.mot[r.x.t] ?? "annotation") + (r.n > 0 ? "\u{00A0}· \(r.n) réponse\(r.n > 1 ? "s" : "")" : ""))
                                 .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                             if let t = r.x.qt ?? r.x.tx { Text(t).lineLimit(3) }
                         }

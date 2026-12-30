@@ -195,7 +195,7 @@ struct BandeAlarmes: View {
                                 // de la plus haute des deux formes, posée à vide dessous.
                                 ZStack(alignment: .leading) {
                                     Text("△ Session en cours").hidden().accessibilityHidden(true)
-                                    Text(sonne.map { $0.mot + (l.echus.count > 1 ? " · \(l.echus.count - 1) autre\(l.echus.count > 2 ? "s" : "")" : "") } ?? "Session en cours")
+                                    Text(sonne.map { $0.mot + (l.echus.count > 1 ? "\u{00A0}· \(l.echus.count - 1) autre\(l.echus.count > 2 ? "s" : "")" : "") } ?? "Session en cours")
                                 }
                                 .font(.ui(Mesure.tItem, .heavy, relativeTo: .headline)).lineLimit(1)
                                 Text(a.titre).font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).lineLimit(1)
@@ -233,11 +233,11 @@ enum AlarmesHorsSession {
             guard let s = b.session(pour: a0) else { continue }
             let a = a0.avec(s)
             for m in a.minuteurs where s.estEchu(m.id, aide: a) && !(s.minuteurs[m.id]?.vu ?? false) {
-                out.append(Ligne(aide: a, minuteur: m, mot: "△ " + (m.aEcheance.isEmpty ? nom(m) + " · échu" : m.aEcheance)))
+                out.append(Ligne(aide: a, minuteur: m, mot: "△ " + (m.aEcheance.isEmpty ? nom(m) + "\u{00A0}· échu" : m.aEcheance)))
             }
             for n in h.annonces where n.aide == a.id {
                 guard let m = a.minuteurs.first(where: { $0.id == n.minuteur }), !out.contains(where: { $0.id == a.id + ":" + m.id }) else { continue }
-                out.append(Ligne(aide: a, minuteur: m, mot: "△ " + (m.aEcheance.isEmpty ? nom(m) + " · cycle terminé" : m.aEcheance)))
+                out.append(Ligne(aide: a, minuteur: m, mot: "△ " + (m.aEcheance.isEmpty ? nom(m) + "\u{00A0}· cycle terminé" : m.aEcheance)))
             }
         }
         return out

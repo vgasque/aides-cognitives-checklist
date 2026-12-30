@@ -889,7 +889,7 @@ struct BlocView: View {
                 .opacity(i > vi && c == nil ? 0.55 : 1)
                 .accessibilityElement(children: .combine)
             }
-            Text("✓✓ \(ok) constaté\(ok > 1 ? "s" : "")" + (ec > 0 ? " · △ \(ec) écart\(ec > 1 ? "s" : "")" : "") + " · \(max(0, n - vi)) restante\(n - vi > 1 ? "s" : "")")
+            Text("✓✓ \(ok) constaté\(ok > 1 ? "s" : "")" + (ec > 0 ? "\u{00A0}· △ \(ec) écart\(ec > 1 ? "s" : "")" : "") + "\u{00A0}· \(max(0, n - vi)) restante\(n - vi > 1 ? "s" : "")")
                 .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
                 .padding(.horizontal, 6)
             if vi < n {
