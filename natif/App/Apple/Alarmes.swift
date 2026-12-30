@@ -446,7 +446,7 @@ enum AlarmesVitales {
     }
 
     #if os(iOS) && canImport(AlarmKit)
-    private static func configuration(_ v: PlanAlarmes.Echeance, titre: String) -> AlarmManager.AlarmConfiguration<DonneesAlarmeVitale> {
+    private static func configuration(_ v: PlanAlarmes.Echeance, titre: String) -> sending AlarmManager.AlarmConfiguration<DonneesAlarmeVitale> {
         let alerte = AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: titre),
                                              stopButton: AlarmButton(text: "Arrêter", textColor: .white, systemImageName: "stop.circle"),
                                              secondaryButton: nil, secondaryButtonBehavior: nil)
