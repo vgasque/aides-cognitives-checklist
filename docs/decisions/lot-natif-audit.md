@@ -238,3 +238,31 @@ d'arrière-plan ; « Arrêter » ne faisait rien dans la session.
   arrive par-dessus.
 - Gardé : l'alarme à heure fixe (le mode minuteur d'AlarmKit exige « Répéter » à chaque cycle). Aucune demande
   d'alertes critiques à Apple.
+
+## A2052 — La protection au repos : un iPhone verrouillé ne perd plus rien
+
+Lu dans le code par le fil Xcode (30/12, non reproduit : le simulateur n'a pas la protection des fichiers). Tout
+s'écrivait en `completeFileProtection` (classe A) avec `try?` : verrouillé, rien ne se lisait ni ne s'écrivait. Un geste
+fait sur l'écran verrouillé (« Arrêter » d'une alarme vitale) n'était pas enregistré, sans un mot ; une app relancée
+verrouillée partait d'une bibliothèque vide (aides « illisibles », sessions vides) et la première écriture après le
+déverrouillage écrasait les vrais fichiers. `sessions.json`, `historique.json` et les préférences n'avaient même pas
+le filet de la mise de côté.
+
+- **Classe C partout** (`completeFileProtectionUntilFirstUserAuthentication`) : chiffré tant que l'appareil n'a pas été
+  déverrouillé une fois depuis son démarrage, lisible ensuite, verrouillé compris. Une seule porte, `Disque`
+  (`DisqueFichiers`) : aides, protocoles, sessions, historique, préférences, annotations, documents et vidéos. La classe
+  est remise au lancement sur les fichiers déjà là (`proteger`).
+- **Un fichier présent mais illisible n'est jamais réécrit tant qu'il n'a pas été relu** (`bloques`) : ni exemples
+  réinstallés, ni réglages par défaut, ni calque d'annotations vide par-dessus. « Bloqué » n'est pas « illisible » :
+  rien n'est mis de côté. `relire()` le relit au déverrouillage (`protectedDataDidBecomeAvailable`) et au retour au
+  premier plan ; ce qui a été fait pendant le blocage n'est pas perdu (sessions et historique fusionnés, la mémoire gagne
+  pour une même aide).
+- **Une écriture qui échoue se retient** (`ecrituresRetenues`, le dernier état de chaque fichier), se rejoue au
+  `relire()` et se dit une fois par épisode (`alerteEcriture`, puis `alerteVue()`) : l'app la montre hors session, sans
+  fenêtre (règle 11).
+- **Le trousseau verrouillé n'est pas une déconnexion** (`LectureCoffre.verrouille`, `coffreVerrouille`) : l'app
+  n'ouvre pas l'espace sans compte à la place de celui du compte, n'efface pas la session gardée, et `relireCoffre()` la
+  retrouve au déverrouillage ; l'espace du compte s'ouvre alors (l'espace d'attente n'écrit rien de ce qu'il retenait).
+  La classe du trousseau reste `AfterFirstUnlockThisDeviceOnly`.
+- Écarté : `UIApplication.isProtectedDataAvailable` comme garde. Il suit la classe A (faux à chaque verrouillage) et
+  retiendrait des écritures que la classe C permet ; c'est l'échec de la lecture ou de l'écriture qui décide.
