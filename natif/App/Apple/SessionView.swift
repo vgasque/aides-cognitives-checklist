@@ -227,6 +227,9 @@ struct SessionView: View {
                         .background(Color.Contrat.amb.ignoresSafeArea())
                 }
                 }
+                // Sous « Tout voir » ou la Conduite ouvertes sur place, la session reste dessous sans être lue (VoiceOver,
+                // essais) : comme sous la feuille plein écran d'avant.
+                .accessibilityHidden(toutVoir || conduite)
                 .navigationTitle(aide.titre)
                 #if os(iOS)
                 .toolbar(.hidden, for: .navigationBar)
@@ -235,6 +238,33 @@ struct SessionView: View {
             .onGeometryChange(for: CGSize.self) { $0.size } action: { n in
                 if abs(fenetre.width - n.width) > 0.5 || abs(fenetre.height - n.height) > 0.5 { fenetre = n }
             }
+            #if os(iOS)
+            // « Tout voir » et la Conduite s'ouvrent SUR PLACE (A1214, A1217 : un zoom, pas une feuille qui monte), au-dessus
+            // de la session qui reste dessous, et LE QUAI NE BOUGE PAS : chacune porte le quai, au même endroit, sa touche
+            // verte « Bloc n » ramène au bloc (A1208, A1216). En feuille plein écran, tout l'écran montait, quai compris.
+            .overlay {
+                if toutVoir {
+                    ToutVoirView(aideId: aideId, fermeture: { toutVoir = false }, quai: AnyView(quaiDeToutVoir(aide, s)),
+                                 quaiLateral: lateral)
+                        .background(Color.Contrat.amb.ignoresSafeArea())
+                        .transition(calme ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+                        .accessibilityAddTraits(.isModal)
+                }
+            }
+            .overlay {
+                if conduite {
+                    // La capsule grandit en Conduite (A1217) : depuis le haut.
+                    conduiteVue(surPlace: true)
+                        .background(Color.Contrat.cdBg.ignoresSafeArea())
+                        .transition(calme ? .opacity : .opacity.combined(with: .scale(scale: 0.94, anchor: .top)))
+                        .accessibilityAddTraits(.isModal)
+                }
+            }
+            .animation(calme ? Mouvement.calme : Mouvement.long, value: toutVoir)
+            .animation(calme ? Mouvement.calme : Mouvement.long, value: conduite)
+            // Ce que la Conduite demandait en se fermant (« Fin », « Tout voir »), une fois fermée.
+            .onChange(of: conduite) { _, ouverte in if !ouverte { suiteConduite() } }
+            #endif
             .alert("Nommer la session", isPresented: $nommer) {
                 TextField("Nom", text: $nomSession)
                 Button("Enregistrer") {
@@ -291,12 +321,9 @@ struct SessionView: View {
             }
             // « Partager la session… » sur toutes les plateformes (essai iPhone : la feuille n'était posée que sur le Mac).
             .sheet(isPresented: $partager) { PartageFeuille(aide: aide, session: s) }
-            #if os(iOS)
-            .fullScreenCover(isPresented: $conduite, onDismiss: suiteConduite) { conduiteVue }
-            .fullScreenCover(isPresented: $toutVoir) { ToutVoirView(aideId: aideId) }
-            #else
+            #if os(macOS)
             .sheet(isPresented: $toutVoir) { ToutVoirView(aideId: aideId).frame(minWidth: 760, minHeight: 680) }
-            .sheet(isPresented: $conduite, onDismiss: suiteConduite) { conduiteVue.frame(minWidth: 760, minHeight: 680) }
+            .sheet(isPresented: $conduite, onDismiss: suiteConduite) { conduiteVue(surPlace: false).frame(minWidth: 760, minHeight: 680) }
             #endif
         } else if let s = compteRendu {
             NavigationStack {
@@ -311,13 +338,35 @@ struct SessionView: View {
 
     /// La Conduite, et ses deux sorties vers l'écran de session : « Fin » (la fenêtre se ferme, puis « Terminer la
     /// session ? ») et « Tout voir » depuis son fil.
-    private var conduiteVue: some View {
+    private func conduiteVue(surPlace: Bool) -> some View {
         ConduiteView(aideId: aideId,
                      fin: { apresConduite = .fin },
-                     toutVoir: { apresConduite = .toutVoir })
+                     toutVoir: { apresConduite = .toutVoir },
+                     fermeture: surPlace ? { conduite = false } : nil)
             // Bornée comme la tête et le quai du bloc (la PWA borne son zoom à 130 %) : en très grand texte, son quai se
             // recouvrait et la tête et le fil prenaient plus de la moitié de la hauteur (essai iPhone).
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    /// Le quai sous « Tout voir » : celui du bloc, au même endroit ; sa touche verte « Bloc n » referme « Tout voir ».
+    @ViewBuilder private func quaiDeToutVoir(_ aide: Aide, _ s: Session) -> some View {
+        let q = Quai(aide: aide, session: s, conduite: $conduite, confirmerFin: $confirmerFin, toutVoir: $toutVoir,
+                     numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) },
+                     retour: { toutVoir = false }, lateral: lateral)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        if lateral {
+            q.padding(.vertical, 6).padding(.trailing, 6)
+                .frame(maxHeight: .infinity)
+                .background(Color.Contrat.amb.ignoresSafeArea())
+        } else {
+            q.padding(.horizontal, 14).padding(.bottom, 6)
+                .frame(maxWidth: largeurEcran >= 700 ? .infinity : 560)
+                .frame(maxWidth: .infinity)
+                .background {
+                    LinearGradient(colors: [Color.Contrat.amb.opacity(0), Color.Contrat.amb], startPoint: .top, endPoint: .center)
+                        .ignoresSafeArea(edges: .bottom)
+                }
+        }
     }
 
     /// Ce qui change quand on arrive sur un autre bloc : « Continuer », une réponse, une complication, « Reprendre ».

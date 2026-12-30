@@ -11,7 +11,7 @@ import AidesMoteur
 /// suggestion. « RACS » se MAINTIENT (0,8 s) ; « Nouvel arrêt » reste un toucher.
 struct ConduiteView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
-    @Environment(\.dismiss) private var fermer
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var largeur
     /// La fenêtre entière, pour le téléphone couché (A1135 : le quai en colonne à droite, comme en session).
     @State private var fenetre: CGSize = FenetreConnue.taille
@@ -21,6 +21,9 @@ struct ConduiteView: View {
     var fin: () -> Void = {}
     /// « Tout voir » depuis le fil.
     var toutVoir: () -> Void = {}
+    /// Ouverte SUR PLACE dans la session : ce qui la referme, au lieu de `dismiss` (qui fermerait la session).
+    var fermeture: (() -> Void)? = nil
+    private func fermer() { if let fermeture { fermeture() } else { dismiss() } }
     @State private var vue: Vue = .cartes
     @State private var lectureSeule = false
 
@@ -111,7 +114,9 @@ struct ConduiteView: View {
                          retour: { fermer() })
                         .padding(.horizontal, 14)
                         .padding(.bottom, 6)
-                        .frame(maxWidth: 560)
+                        // Comme le quai du bloc (SessionView) : au même endroit, à la même largeur — la Conduite s'ouvre
+                        // sur place et le quai ne bouge pas.
+                        .frame(maxWidth: fenetre.width >= 700 ? .infinity : 560)
                         .frame(maxWidth: .infinity)
                         .background {
                             LinearGradient(colors: [Color.Contrat.cdBg.opacity(0), Color.Contrat.cdBg], startPoint: .top, endPoint: .center)

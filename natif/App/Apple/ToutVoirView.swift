@@ -24,8 +24,15 @@ struct Apercu: Identifiable, Hashable {
 /// parcours ; toucher un bloc ouvre son aperçu. Écarter deux doigts sur la Liste revient au bloc (A1218).
 struct ToutVoirView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
-    @Environment(\.dismiss) private var fermer
+    @Environment(\.dismiss) private var dismiss
     let aideId: String
+    /// Ouverte SUR PLACE dans la session (iPhone, iPad) : ce qui la referme, au lieu de `dismiss` (qui fermerait la session).
+    var fermeture: (() -> Void)? = nil
+    /// Le quai de la session, gardé sous « Tout voir » (A1208 : sa touche verte « Bloc n » ramène au bloc).
+    var quai: AnyView? = nil
+    /// Téléphone couché (A1135) : le quai en colonne à droite.
+    var quaiLateral = false
+    private func fermer() { if let fermeture { fermeture() } else { dismiss() } }
     @AppStorage("toutVoir.vue") private var vue: VueToutVoir = .liste
     @State private var apercu: Apercu?
 
@@ -74,6 +81,8 @@ struct ToutVoirView: View {
                 .sheet(item: $apercu) { a in
                     ApercuView(aideId: aideId, apercu: a, apresAller: { fermer() }, apresRetour: { fermer() })
                 }
+                .safeAreaInset(edge: .bottom, spacing: 0) { if let quai, !quaiLateral { quai } }
+                .safeAreaInset(edge: .trailing, spacing: 0) { if let quai, quaiLateral { quai } }
             }
         }
     }
