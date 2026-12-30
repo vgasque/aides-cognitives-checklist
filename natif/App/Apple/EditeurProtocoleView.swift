@@ -791,7 +791,7 @@ struct FeuilleDocumentsProtocole: View {
                             set: { v in ed.modifier("doc-" + d.id) { p in
                                 if let i = p.commun.documents.firstIndex(where: { $0.id == d.id }) { p.commun.documents[i].nom = String(uneLigne(v).prefix(120)) }
                             } }), prompt: Text("Nom du document").foregroundStyle(Color.Contrat.ink2))
-                        Button("Retirer", role: .destructive) { aRetirer = d }
+                        Button("Retirer", role: .destructive) { aRetirer = d }.foregroundStyle(Color.Contrat.crit)
                             .buttonStyle(.borderless)
                     }
                 }

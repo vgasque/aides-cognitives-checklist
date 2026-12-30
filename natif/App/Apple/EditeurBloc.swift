@@ -39,6 +39,8 @@ struct EditeurBloc: View {
                         ed.modifier(nil) { $0.supprimerBloc(blocId) }
                         retour()
                     }
+                    // Le rouge du contrat (`--crit`), pas celui du système (relevé sur images fixes de l'éditeur).
+                    .foregroundStyle(Color.Contrat.crit)
                 } footer: { Text("Ce qui menait à ce bloc (suite, réponse, complication) ne mènera plus nulle part. \(Image(systemName: "arrow.uturn.backward")) le rétablit.") }
             }
                 .rangeePWA()

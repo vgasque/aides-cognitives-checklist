@@ -262,6 +262,7 @@ struct FeuilleImage: View {
                             ed.modifier(nil) { $0.retirerImage(id) }
                             fermer()
                         } label: { Label("Retirer de l’aide", systemImage: "trash") }
+                        .foregroundStyle(Color.Contrat.crit)
                     } footer: {
                         if let refus { Text(refus).foregroundStyle(Color.Contrat.warn) }
                         else { Text("Le bloc qui l’affiche suit l’image remplacée.") }
