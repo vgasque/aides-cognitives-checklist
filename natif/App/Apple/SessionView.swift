@@ -310,7 +310,7 @@ struct SessionView: View {
             #endif
             .onAppear { if guide && s.exercice && leGuide == nil { leGuide = Guide(aide); leGuide?.suivre(s, aide: aide) } }
             .onChange(of: s) { _, n in leGuide?.suivre(n, aide: aide); if apercu != nil && apercu?.index == nil && n.passageCourant?.bloc == apercu?.bloc { apercu = nil } }
-            .sensoryFeedback(.warning, trigger: horloge.alarmes)
+            .onChange(of: horloge.alarmes) { Retour.jouer(.alerte) }
             // Relevé de fluidité : « Démarrer » figeait l'écran 0,6 à 0,8 s. `Activity.request` est synchrone et tient le fil
             // principal : il part après la montée de l'écran (0,45 s), qui n'attend plus rien pour s'animer.
             .task {
@@ -990,11 +990,13 @@ struct BlocView: View {
             if vi < n {
                 HStack(spacing: 10) {
                     Button {
+                        Retour.jouer(.selection)
                         bibliotheque.modifier(aide) { $0.constater(vi, aide: aide, t: .now) }
                         withAnimation(Mouvement.moyen) { relue = vi + 1 }
                     } label: { boutonPlein("Constaté ✓", symbole: nil, fond: Color.Contrat.act) }
                     .buttonStyle(.appui(0.98))
                     Button {
+                        Retour.jouer(.selection)
                         bibliotheque.modifier(aide) { $0.signalerEcart(vi, aide: aide, t: .now) }
                         withAnimation(Mouvement.moyen) { relue = vi + 1 }
                     } label: {
@@ -1005,7 +1007,6 @@ struct BlocView: View {
                     }
                     .buttonStyle(.appui(0.98))
                 }
-                .sensoryFeedback(.selection, trigger: vi)
             } else {
                 let g = items.indices.filter { !session.estCochee($0) }
                 Text(g.isEmpty ? "\(n)/\(n) vérifiées — bloc confirmé ✓"
@@ -1264,7 +1265,7 @@ struct EtapeRangee: View {
     var body: some View {
         let grand = classe == .regular   // iPad, Mac : la consigne à 21/700, la case à 40 (P2-3)
         let attente = !cochee && (etiquette?.enAttente ?? false)
-        Button(action: basculer) {
+        Button { Retour.jouer(.selection); basculer() } label: {
             HStack(alignment: .top, spacing: 12) {
                 CaseRonde(cochee: cochee, niveau: item.niveau, attente: attente, taille: grand ? 40 : 36)
                     .padding(.top, item.niveau != .ordinaire && !attente ? 22 : 0)
@@ -1304,7 +1305,6 @@ struct EtapeRangee: View {
         // Plus de voile à 0,6 sur une étape en attente : sa dose tombait à un contraste de 2,6 (essai iPhone). L'encre
         // seconde et la case en pointillé disent seules qu'elle attend.
         .accessibilityAddTraits(cochee ? .isSelected : [])
-        .sensoryFeedback(.selection, trigger: cochee)
     }
 
     /// « CRITIQUE · DOUBLE CONTRÔLE » (`.stp-mks`) et le mot du moment : des mots, jamais la couleur seule.

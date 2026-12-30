@@ -81,6 +81,7 @@ struct RevueContenu: View {
                 ForEach(Array(hypotheses.enumerated()), id: \.element.id) { i, h in
                     let on = session.estCochee(revue: revue.id, i)
                     Button {
+                        Retour.jouer(.selection)
                         bibliotheque.modifier(aide) { $0.basculer(revue: revue.id, i, aide: aide, t: .now) }
                     } label: {
                         HStack(alignment: .top, spacing: 8) {
@@ -105,7 +106,6 @@ struct RevueContenu: View {
                         .contentShape(.rect)
                     }
                     .buttonStyle(.appui())
-                    .sensoryFeedback(.selection, trigger: on)
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }

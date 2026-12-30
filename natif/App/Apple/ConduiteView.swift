@@ -461,6 +461,7 @@ struct RangeeGeste: View {
     private func boutonNoter(_ parts: (nom: String, precision: String), compact: Bool) -> some View {
         Button {
             notes += 1
+            Retour.jouer(.plus)
             bibliotheque.modifier(aide) { $0.noterGeste(compteur.id, aide: aide, t: .now) }
         } label: {
             Text("+ \(compteur.pas)\(parts.precision.isEmpty || parts.precision.count > 6 ? "" : " " + parts.precision)")
@@ -473,7 +474,6 @@ struct RangeeGeste: View {
                 .overlay(RoundedRectangle(cornerRadius: Mesure.r4).strokeBorder(Color.Contrat.act, lineWidth: 2))
         }
         .buttonStyle(.appui(0.96))
-        .sensoryFeedback(.increase, trigger: notes)
         .accessibilityLabel("Noter — \(compteur.libelle)")
     }
 

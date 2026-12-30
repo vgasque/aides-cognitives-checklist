@@ -1,4 +1,7 @@
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 import AidesBibliotheque
 import AidesModele
 import AidesMoteur
@@ -407,7 +410,6 @@ struct BoutonMaintenu: View {
     @State private var debutAppui: Date?
     @State private var bref = false
     @State private var brefJeton = 0
-    @State private var faits = 0
 
     var body: some View {
         let rayon = plein ? Mesure.r3 : Mesure.r1
@@ -442,7 +444,7 @@ struct BoutonMaintenu: View {
                     try? await Task.sleep(for: .milliseconds(800))
                     guard debutAppui == debut else { return }
                     debutAppui = nil
-                    faits += 1
+                    Retour.jouer(.succes)
                     action()
                     withAnimation(Mouvement.court) { rempli = 0 }
                 }
@@ -452,7 +454,6 @@ struct BoutonMaintenu: View {
                 withAnimation(Mouvement.court) { rempli = 0 }
             }
         }
-        .sensoryFeedback(.success, trigger: faits)
         // Un seul bouton « RACS » pour VoiceOver et les essais, même quand « maintenir » s'affiche.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(titre)
@@ -591,5 +592,24 @@ struct Jauge: View {
                 withAnimation(.linear(duration: pas)) { montre = apres }
             }
         }
+    }
+}
+
+/// LE RETOUR HAPTIQUE D'UN GESTE QUI PEUT RETIRER SA VUE (essai iPad du 30/12 : plantage en maintenant « RACS »,
+/// `EXC_BAD_ACCESS` dans `FeedbackGenerator` de SwiftUI). `.sensoryFeedback` joue APRÈS le changement de sa valeur, donc
+/// pour une vue que l'action vient peut-être de retirer (le bloc qui avance, la carte de revue finie). Le retour part
+/// ici, par UIKit, AVANT l'action. Cause probable, pas prouvée : la pile ne contenait aucune ligne de l'app.
+@MainActor
+enum Retour {
+    enum Sorte { case succes, alerte, selection, plus }
+    static func jouer(_ s: Sorte) {
+        #if os(iOS)
+        switch s {
+        case .succes: UINotificationFeedbackGenerator().notificationOccurred(.success)
+        case .alerte: UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        case .selection: UISelectionFeedbackGenerator().selectionChanged()
+        case .plus: UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        }
+        #endif
     }
 }
