@@ -24,7 +24,7 @@ EXEMPTS = {
     'Actualiser': "Administration (A2019) : réservée à l'administrateur de l'instance, l'essai n'a pas de compte",
     'Appliquer': "Administration › Quotas et corbeille (A2022) : réservée à l'administrateur de l'instance ; la lecture et les bornes sont essayées par le noyau (AdministrationTests)",
     'Tout supprimer': "Administration › Fichiers sans élément (A2022) : administrateur de l'instance et fichiers réels du serveur ; le délai de 7 jours et la nature sont essayés par le noyau",
-    'Passer la main': "hôte d'une session partagée avec un invité réel ; essayé par RelaisTests.laMainSePasseEnTroisTemps",
+    'Donner la main': "hôte d'une session partagée avec un invité réel ; essayé par RelaisTests.laMainSePasseEnTroisTemps",
     'Prendre la main': "invité d'une session partagée à qui l'hôte a offert la main ; les trois temps sont essayés par RelaisTests.laMainSePasseEnTroisTemps",
     'Lire le QR de son écran': "caméra d'un iPhone réel seulement (VisionKit n'existe pas dans le simulateur) ; le code lu est essayé par PartageTests.codeDuLien",
     'Pour la bibliothèque': "document d'une bibliothèque partagée, compte connecté seulement ; la portée et ses droits sont essayés par le noyau (AnnotationsTests, SynchroTests)",
@@ -61,7 +61,7 @@ EXEMPTS = {
     'Rejoindre la session': "envoie le code à un vrai serveur ; la jointure est essayée par le noyau (RelaisTests)",
     'Connexion…': "pendant la jointure, qui parle au serveur",
     'Quitter le partage': "écran d'un invité, après une jointure réelle ; le départ est essayé par le noyau (RelaisTests)",
-    'Retirer l’accès': "partage ouvert avec un invité réel ; la RLS ne permet que `revoked_at`",
+    'Couper': "partage ouvert avec un invité réel ; la RLS ne permet que `revoked_at`",
 }
 
 
