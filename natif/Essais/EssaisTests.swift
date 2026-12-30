@@ -301,7 +301,10 @@ final class EssaisTests: XCTestCase {
         try toucher("Accueil", exact: true)
         try amener("Terminer…")
         try toucher("Reprendre", exact: true)
-        try constater("« Reprendre » rouvre la session, pas l'écran d'entrée") { self.present("Fin") && !self.present("Démarrer") }
+        // Le bouton d'entrée de l'aide, par son identifiant : la colonne Conduite de l'iPad a son propre « Démarrer » (cycle).
+        try constater("« Reprendre » rouvre la session, pas l'écran d'entrée") {
+            self.present("Fin") && !self.app.buttons.matching(identifier: "entreeAide").allElementsBoundByIndex.contains { $0.exists && $0.isHittable }
+        }
         try toucher("Accueil", exact: true)
         try toucher("Terminer…", exact: true)
         try constater("« Terminer… » pose la question de fin") { self.present("Terminer la session ?") }
@@ -831,6 +834,22 @@ final class EssaisTests: XCTestCase {
             try entree("Aides et protocoles")
         }
         try constater("tout est revenu") { self.present(Aide.acr) }
+        // En large (iPad), les catégories d'une seule bibliothèque sont la colonne de gauche, pas une puce : on y passe.
+        if grandEcran {
+            let rangee: (String) -> XCUIElement? = { mot in
+                self.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", mot)).allElementsBoundByIndex
+                    .first { $0.exists && $0.isHittable && $0.frame.midX < self.app.frame.width * 0.4 }
+            }
+            if visible("Catégorie", exact: true) == nil, let sans = rangee("Sans catégorie") {
+                sans.tap()
+                try constater("la catégorie filtre") { !acrListee() }
+                try constater("l'aide sans catégorie reste") { self.present(Aide.ana) }
+                guard let tout = rangee("Tout") else { throw echec("la rangée « Tout » de la colonne manque") }
+                tout.tap()
+                try constater("tout est revenu") { self.present(Aide.acr) }
+                return
+            }
+        }
         // Les puces défilent de côté : « Catégorie » est la dernière.
         let type = try commande("Aides et protocoles")
         type.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))

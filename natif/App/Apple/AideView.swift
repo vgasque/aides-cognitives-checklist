@@ -82,6 +82,7 @@ struct AideView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(mot)
+        .accessibilityIdentifier("entreeAide")   // les essais le distinguent du « Démarrer » d'un cycle (Conduite)
     }
 
     var body: some View {
