@@ -406,6 +406,7 @@ struct CarteSection<Contenu: View>: View {
     var forcer: Binding<Bool>? = nil
     @ViewBuilder let contenu: Contenu
     @State private var ouverteIci = false
+    @Environment(\.dynamicTypeSize) private var tailleTexte
     private var ouverte: Bool { forcer?.wrappedValue ?? ouverteIci }
 
     var body: some View {
@@ -432,12 +433,23 @@ struct CarteSection<Contenu: View>: View {
     private var tete: some View {
                 HStack(spacing: 12) {
                     IconeCarte(symbole: symbole, teinte: teinte, fond: fond)
-                    Text(titre).font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
+                    let t = Text(titre).font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .motsEntiers(titre, .ui(Mesure.tItem, .bold))
-                    // Le compte garde sa ligne : le titre (pleine largeur, motsEntiers) ne le fait plus passer à la ligne.
-                    Text(compte).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
-                        .fixedSize()
+                    let n = Text(compte).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                    if tailleTexte.isAccessibilitySize {
+                        // Très grand texte : le compte sous le titre, et il peut passer à la ligne. Gardé sur sa ligne
+                        // (`fixedSize`), « 12 étapes · 3 décisions » élargissait toute la page au-delà de l'écran (essai iPhone).
+                        VStack(alignment: .leading, spacing: 2) {
+                            t
+                            if !compte.isEmpty { n.fixedSize(horizontal: false, vertical: true) }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    } else {
+                        t
+                        // Le compte garde sa ligne : le titre (pleine largeur, motsEntiers) ne le fait plus passer à la ligne.
+                        n.fixedSize()
+                    }
                     if repliable {
                         Image(systemName: "chevron.down").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.Contrat.ink2)
                             .rotationEffect(.degrees(ouverte ? 180 : 0))
@@ -512,7 +524,8 @@ struct Criteres: View {
                     Text(regle).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .overlay(Capsule().strokeBorder(Color.Contrat.lineStrong, lineWidth: 1))
-                        .fixedSize()
+                        // Pas `fixedSize()` : en très grand texte, la règle sur sa ligne élargissait la page (essai iPhone).
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             // Les critères d'un groupe, en retrait derrière un trait de 2 pt (`.crg-l`, P2-6).

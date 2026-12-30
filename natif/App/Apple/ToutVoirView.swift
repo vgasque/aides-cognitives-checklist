@@ -91,6 +91,8 @@ struct ToutVoirView: View {
 /// LA LISTE (A979, ex-« Se repérer ») : le plan en arbre indenté, les branches sous leur option, les renvois écrits
 /// (« → 3 », « ↺ 2 ») qui sautent à leur rangée. En session elle peint ICI et ce qui est fait ; elle ne coche rien.
 struct ListeAide: View {
+    /// Très grand texte : un badge, une pastille passent SOUS leur texte (une lettre par ligne sinon, essai iPhone).
+    @Environment(\.dynamicTypeSize) private var tailleTexte
     let aide: Aide
     let plan: Plan
     let session: Session?
@@ -192,7 +194,8 @@ struct ListeAide: View {
             HStack(alignment: .top, spacing: 10) {
                 NumeroBloc(numero: numero, decision: b.nature == .decision, ici: ici)
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
+                    let pile = tailleTexte.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 6))
+                    pile {
                         Text(b.titre.isEmpty ? (b.nature == .decision ? "Décision" : "Étapes") : b.titre)
                             .font(.ui(compacte ? Mesure.tBody : Mesure.tStep, .heavy, relativeTo: .headline))
                             .accessibilityValue(ici ? "ici" : "")
@@ -220,10 +223,12 @@ struct ListeAide: View {
                                     .font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).foregroundStyle(Color.Contrat.ink2)
                             } else {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                    let ligne = tailleTexte.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                                        : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
+                                    ligne {
                                         Text("\(Text(Markdown.attribue(it.faire)).foregroundStyle(Color.Contrat.ink))\(Text(it.attendu.isEmpty ? "" : " — \(it.attendu)").foregroundStyle(Color.Contrat.ink2))")
                                             .font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).clinique()
-                                        Spacer(minLength: 4)
+                                        if !tailleTexte.isAccessibilitySize { Spacer(minLength: 4) }
                                         if it.niveau != .ordinaire {
                                             Text(it.niveau == .critique ? "CRITIQUE" : "VIGILANCE").font(.ui(Mesure.tMeta, .heavy, relativeTo: .caption2))
                                                 .foregroundStyle(it.niveau.teinte).fixedSize()
@@ -729,8 +734,10 @@ struct FilView: View {
                                 unite(u).id(k)
                             }
                         }
+                        // La fin du fil, hors du fondu : on cale le fil sur elle (`filIciVoir`, A1222).
+                        Color.clear.frame(width: 12, height: 1).id("fin")
                     }
-                    .padding(.horizontal, 12)
+                    .padding(.leading, 12)
                 }
                 // Un fondu aux deux bords (`.fil-r.fd-l`, A1222) : ce qui dépasse se devine au lieu d'être coupé net (une
                 // troisième réponse, la première puce d'une complication).
@@ -741,8 +748,11 @@ struct FilView: View {
                         LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 12)
                     }
                 }
-                .onAppear { defiler.scrollTo(icite, anchor: .center) }
-                .onChange(of: fil) { _, _ in withAnimation { defiler.scrollTo(icite, anchor: .center) } }
+                // Calé sur sa FIN, plus centré sur ICI : centré, une 3ᵉ réponse d'une décision restait hors de l'écran, un
+                // « o » estompé après la 2ᵉ (essai iPhone, fd3cdfa). Ce qui suit ICI (une suite, un choix) est toujours la
+                // dernière unité ; caler la fin garde ICI et ses suites, le passé glisse sous le fondu de gauche.
+                .onAppear { defiler.scrollTo("fin", anchor: .trailing) }
+                .onChange(of: fil) { _, _ in withAnimation { defiler.scrollTo("fin", anchor: .trailing) } }
             }
             // « Reprendre » hors du défilement, toujours entier : au bout du fil il était coupé net (« Repre ») contre
             // « 5/12 étapes » (capture iPhone, complication de l'Anaphylaxie).
@@ -769,7 +779,6 @@ struct FilView: View {
 
     private func estReprise(_ u: Fil.Unite) -> Bool { if case .reprise = u { return true } else { return false } }
 
-    private var icite: Int { fil.unites.firstIndex { if case .ici = $0 { return true } else { return false } } ?? 0 }
 
     @ViewBuilder
     private func unite(_ u: Fil.Unite) -> some View {
