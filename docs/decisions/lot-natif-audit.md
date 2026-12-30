@@ -210,3 +210,31 @@ plus quatre points de la relecture du lot 3.
   « Nouvel arrêt » (les deux états superposés, « Reprise » à la place du bouton du cycle) ; « Revenir au bloc n » d'un
   aperçu ouvert depuis « Tout voir » referme aussi « Tout voir » ; « Terminer » maintenu se remplit sous le doigt ;
   le PDF du compte rendu nommé au jour local (A1105), plus en temps universel.
+
+## A2036 — L'alarme vitale en boucle : une heure couverte, et dit quand ce n'est pas le cas
+
+Essai sur iPhone (30/12) : le minuteur vital sonne en silencieux, mais en boucle il « bugue un peu ». Lu dans
+`Alarmes.swift` : huit échéances au plus par minuteur, puis silence total (alarmes et notifications), sans un mot ;
+deux poses pouvaient se croiser pendant les `await` et une pose tardive sonner par-dessus l'app revenue ; aucune tâche
+d'arrière-plan ; « Arrêter » ne faisait rien dans la session.
+
+- **Le plan vit dans le noyau** (`PlanAlarmes`, éprouvé : une heure couverte, deux sessions, limite atteinte, pause,
+  relance) : les échéances des cycles en marche jusqu'à 3 h, chacune sous une clé stable « session|minuteur|cycle » ;
+  les vitales aux alarmes du système (60 au plus, ou la limite apprise d'un refus `maximumLimitReached`), le reste aux
+  notifications (60, le système en garde 64), les plus proches d'abord, toutes sessions confondues ; un signal d'avant
+  seulement si son échéance est posée.
+- **L'app ne se tait jamais sans prévenir** : la dernière échéance couverte d'un cycle qui boucle porte « Dernière
+  alarme programmée : rouvrez l'app » ; l'écran de session dit « les alarmes sont programmées jusqu'à HH:MM » seulement
+  si l'heure visée n'est pas couverte.
+- **Une pose à la fois** : chaîne et jeton de génération, relu après chaque `await` ; une alarme posée par une pose
+  dépassée est retirée aussitôt. Chaque pose a sa tâche d'arrière-plan. Les alarmes sont tenues par échéance (`posees`) :
+  une relance repose la seule échéance qui a changé, sans tout retirer.
+- **« Arrêter »** (`ArreterAlarmeVitale`, `LiveActivityIntent`, sans ouvrir l'app) : l'échéance est marquée « Vu »
+  (`acquitter`), toute autre alarme qui sonnerait se tait, la réserve est complétée. Le système ne lance pas toujours
+  l'intention (alarme écartée d'un glissement, signalé sur les forums d'Apple) : la réserve d'une heure ne dépend pas d'elle.
+- **Une seule sonne à la fois** : quand l'échéance suivante du même minuteur arrive, l'alarme précédente encore posée
+  est retirée — à chaque pose, et à chaque échéance quand l'app tourne en arrière-plan (métronome). App suspendue,
+  AlarmKit n'offre pas d'arrêt automatique d'une alarme `.alarm` : elle sonne jusqu'à « Arrêter », et la suivante
+  arrive par-dessus.
+- Gardé : l'alarme à heure fixe (le mode minuteur d'AlarmKit exige « Répéter » à chaque cycle). Aucune demande
+  d'alertes critiques à Apple.

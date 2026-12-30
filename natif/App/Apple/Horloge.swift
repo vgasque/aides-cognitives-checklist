@@ -1,4 +1,7 @@
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 import AidesBibliotheque
 import AidesModele
 import AidesMoteur
@@ -47,8 +50,13 @@ final class Horloge {
         // Au lancement, la file du système est relue : ce qui reste d'une app tuée et n'appartient à aucune session vive
         // part, ce qui manque à une session reprise est posé.
         Alarmes.retirerAffichees()
-        // Une alarme vitale d'un lancement précédent (app tuée) : l'app est au premier plan, elle sonne elle-même.
+        // Une alarme vitale d'un lancement précédent (app tuée) : l'app est au premier plan, elle sonne elle-même. Pas
+        // quand c'est « Arrêter » d'une alarme qui relance l'app en arrière-plan (A2036) : les suivantes doivent rester.
+        #if os(iOS)
+        if UIApplication.shared.applicationState != .background { AlarmesVitales.retirer() }
+        #else
         AlarmesVitales.retirer()
+        #endif
         Alarmes.auLancement(b)
         tache = Task {
             while !Task.isCancelled {
@@ -91,6 +99,7 @@ final class Horloge {
             // et l'essai a vu le fil principal saturé sur un simulateur lent).
             guard vive.minuteurs.values.contains(where: { $0.enMarche }) else { continue }
             var nouveaux: [String] = []
+            let cyclesAvant = vive.minuteurs.mapValues(\.cycles)
             b.modifier(aide) { nouveaux = $0.avancer(aide: aide, t: t) }
             guard let s = b.session(pour: aide) else { continue }
             for m in aide.minuteurs where m.nature == .cycle {
@@ -122,11 +131,12 @@ final class Horloge {
                 }
                 alarmes += 1
                 // A2003 : en arrière-plan, une échéance confiée à une alarme du système ne sonne pas une seconde fois.
-                if !nouveaux.allSatisfy({ AlarmesVitales.posees.contains(AlarmesVitales.cle(s.id, $0)) }) {
+                // A2036 : par échéance — le cycle qui vient de finir porte le numéro d'avant le pas.
+                if !nouveaux.allSatisfy({ AlarmesVitales.couvre(s.id, $0, cycle: cyclesAvant[$0] ?? 0) }) {
                     Son.partage.fin()
                     Alarme.sonner()
                 }
-                if !essai { ActiviteEnDirect.mettreAJour(s, aide: aide) }
+                if !essai { ActiviteEnDirect.mettreAJour(s, aide: aide); AlarmesVitales.taireAnciennes(t) }
             }
         }
         // Une session terminée emporte ses annonces.
