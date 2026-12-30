@@ -342,16 +342,19 @@ private extension Font.TextStyle {
 #endif
 
 /// Un éditeur (listes et formulaires) borné comme son sommaire (820 pt) : sur un iPad couché ou un Mac, ses rangées
-/// s'étiraient sur 1 300 pt (essai iPad). Les marges du défilement, pas un cadre : le fond et le défilement restent à la
+/// s'étiraient sur 1 300 pt (essai iPad). Une marge de ZONE SÛRE, pas un cadre : le fond et le défilement restent à la
 /// largeur de la fenêtre.
+/// PAS `contentMargins` : c'est une valeur d'ENVIRONNEMENT, héritée par tout ce qui est présenté depuis ce contenu. Les
+/// feuilles de l'éditeur (étape, minuteur, compteur, renvoi, tableau…) perdaient 2 × 278 pt sur un iPad de 1 376 pt, et
+/// leur formulaire tenait dans 18 pt (essai iPad, testMarquerUnMinuteurVital). Une feuille a sa propre zone sûre.
 struct LargeurBornee: ViewModifier {
     var max: CGFloat = 820
     @State private var largeur: CGFloat = 0
     func body(content: Content) -> some View {
-        let m: CGFloat? = largeur > max + 36 ? (largeur - max) / 2 : nil
+        let m: CGFloat = largeur > max + 36 ? (largeur - max) / 2 : 0
         return content
-            .contentMargins(.horizontal, m, for: .scrollContent)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
+            .safeAreaPadding(.horizontal, m)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { w in if abs(largeur - w) > 0.5 { largeur = w } }
     }
 }
 

@@ -453,7 +453,14 @@ final class EssaisTests: XCTestCase {
 
     /// Ce qui vit avec la session survit à la Conduite en plein écran, et s'arrête avec la session — chaque fois.
     func testMetronomeEtSessionALaFermeture() throws {
-        func temoin() -> String { (app.descendants(matching: .any)["temoinSession"].firstMatch.value as? String) ?? "" }
+        // Deux témoins peuvent exister (la racine, et la session présentée par-dessus) : le premier trouvé pouvait être
+        // celui de la racine, masqué sous la session sur iPad. On lit celui qui existe et porte une valeur, le dernier
+        // posé d'abord (le plus haut dans la pile).
+        func temoin() -> String {
+            let tous = app.descendants(matching: .any).matching(identifier: "temoinSession").allElementsBoundByIndex
+            for t in tous.reversed() where t.exists { if let v = t.value as? String, !v.isEmpty { return Self.normaliser(v) } }
+            return ""
+        }
         try demarrer(Aide.acr)
         try constater("une session à l'écran") { temoin().hasSuffix("sessions 1") }
         try ouvrirConduite()
@@ -1599,6 +1606,13 @@ final class EssaisTests: XCTestCase {
         try toucher("Minuteurs et compteurs")
         try toucher("Ajouter un minuteur")
         try entree("Minuteur (compte à rebours)")
+        // Une feuille de l'éditeur a toute sa largeur : sur iPad, la marge qui borne l'éditeur descendait dans la
+        // feuille, et son formulaire tenait dans 18 pt (essai iPad, 193dbb7).
+        if grandEcran {
+            try constater("le champ du nom a sa largeur (au moins 300 pt)") {
+                self.champs("Nom (« Cycle RCP »)").contains { $0.frame.width >= 300 }
+            }
+        }
         try ecrire("Nom (« Cycle RCP »)", "Essai vital")
         try fermerLeClavier()
         _ = try amener("Vital : sonne même en silencieux")
