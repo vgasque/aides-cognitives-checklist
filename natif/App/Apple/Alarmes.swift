@@ -75,6 +75,8 @@ struct NoticeAlarmes: View {
         if !m.isEmpty {
             Text(m.joined(separator: " "))
                 .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
+                // Il grandit avec le texte jusqu'à un cran d'accessibilité, pas plus, pour que le bloc reste visible.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .foregroundStyle(Color.Contrat.warn)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 10).padding(.vertical, 6)
