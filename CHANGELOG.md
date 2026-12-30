@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## [6.71.0] — 2026-12-30
+Compléter un protocole avec un autre reprend aussi ses PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **« Dans un protocole existant », à l'import, joint les documents PDF** avec le texte, les images et les vidéos ; les liens du texte
+  mènent au bon document, à la bonne page.
+- **Ce qui ne peut pas suivre est dit** : au-delà de 10 documents par protocole, ou quand le PDF n'est pas dans le fichier. Son lien
+  devient alors du texte.
+- **Décision** : A1562 (`docs/decisions/lot-v6-71.md`).
+- **Vérifié** : 2 653 tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un iPhone.
+
 ## [6.70.2] — 2026-12-30
 Ce qu'un import, un export ou un déplacement perdait sans le dire. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -274,21 +284,3 @@ modèle.
 - **Décisions** : A1515-A1516 (`docs/decisions/lot-v6-64-3.md`).
 - **Vérifié** : 2 546 tests (Chromium), 36 garde-fous, audit complet ; onze témoins nouveaux, tous vus rouges sur la
   v6.64.2. **Non vérifié** : WebKit (la CI joue les tests), un iPhone ou un iPad réel.
-
-## [6.64.2] — 2026-12-21
-Le texte sélectionnable d'un PDF posé sur le texte de la page. Rien à rejouer sur le serveur, rien ne change dans le
-modèle.
-
-- **Une page d'une autre taille que la première** (une page paysage dans un document portrait, A4 et Letter mêlés)
-  avait un texte sélectionnable 1,4 fois trop grand, en partie hors de la page : sélectionner un mot attrapait autre
-  chose. L'échelle de chaque page est désormais écrite à sa lecture.
-- **Une page tournée** (`/Rotate`) avait son texte sélectionnable couché, hors de la page : il est tourné avec elle.
-- **Le surlignage depuis la sélection suit** : sur ces pages, il tombait à côté du passage choisi. L'outil
-  « Surligner » tiré sur la page était juste ; mesuré à 2 px au plus à 100 % (les largeurs viennent d'une police de
-  substitution, pas de celle du PDF).
-- Mesuré sur Helvetica, Times, Courier, gras, échelle horizontale, espacement des lettres, texte tourné de 30° dans la
-  page, zoom 50 % et 250 %, écran 1× et 2× : sur une page ordinaire, le texte sélectionnable était déjà posé sur l'encre
-  (2 px à 100 %, l'avance des lettres).
-- **Décision** : A1514 (`docs/decisions/lot-v6-64-2.md`).
-- **Vérifié** : 2 545 tests (Chromium), 36 garde-fous, audit complet ; deux témoins nouveaux, chacun vu rouge sans
-  l'une ou l'autre correction. **Non vérifié** : WebKit (la CI le joue), un iPhone ou un iPad réel.
