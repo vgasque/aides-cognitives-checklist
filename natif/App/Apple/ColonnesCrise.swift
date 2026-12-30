@@ -18,7 +18,10 @@ struct ColonneParcours: View {
                 Spacer()
                 Text("\(aide.blocs.filter { Plan(aide).numero($0.id) != nil }.count)").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
             }
-            .padding(.horizontal, 18).padding(.top, 10).padding(.bottom, session == nil ? 2 : 10)
+            // La tête à la hauteur de celle de la Conduite (44 pt, 14 pt du haut) : les deux colonnes commencent à la même
+            // ligne (essai iPad).
+            .frame(minHeight: 44)
+            .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, session == nil ? 0 : 4)
             if session == nil {
                 Text("Aperçu — se déroule après le démarrage").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                     .padding(.horizontal, 18).padding(.bottom, 8)

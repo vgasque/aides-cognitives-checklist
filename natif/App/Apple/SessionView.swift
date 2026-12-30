@@ -97,7 +97,8 @@ struct SessionView: View {
                         // de rétrécissement (RacineView) ne vaut pas pour le contenu clinique.
                         .minimumScaleFactor(1)
                         .padding(.horizontal, 18)
-                        .padding(.top, 4)
+                        // En trois colonnes, le bloc commence à la ligne des têtes « Parcours » et « Conduite » (essai iPad).
+                        .padding(.top, troisColonnes ? 14 : 4)
                         .padding(.bottom, 16)
                         .frame(maxWidth: 760)
                         .frame(maxWidth: .infinity)
@@ -170,7 +171,8 @@ struct SessionView: View {
                         }
                     }
                     .padding(.bottom, 4)
-                    .background(Color.Contrat.amb)
+                    // Jusque sous l'heure : couché, le bloc qui défilait passait sous la barre d'état (essai iPad).
+                    .background(Color.Contrat.amb.ignoresSafeArea(edges: .top))
                     // La tête, la capsule et le fil sont BORNÉS en taille de texte (comme la PWA borne son zoom à 130 %) :
                     // en très grand texte ils ne laissaient qu'un quart de l'écran au bloc (essai iPhone). Les étapes et
                     // les doses, elles, suivent le réglage en entier. En taille d'accessibilité, bornés plus bas encore
@@ -235,8 +237,8 @@ struct SessionView: View {
                     .presentationDragIndicator(.hidden)
             }
             .sheet(item: $apercu) { a in
-                // Sur iPad, la feuille prend la hauteur de son bloc (`.form` ajusté) : haute et presque vide sinon.
-                ApercuView(aideId: aideId, apercu: a).presentationDetents([.medium, .large])
+                // La hauteur suit le bloc (ApercuView la mesure et pose ses crans) ; sur iPad, `.form` ajusté.
+                ApercuView(aideId: aideId, apercu: a)
                     .presentationSizing(.form.fitted(horizontal: false, vertical: true))
             }
             .onAppear { if guide && s.exercice && leGuide == nil { leGuide = Guide(aide); leGuide?.suivre(s, aide: aide) } }

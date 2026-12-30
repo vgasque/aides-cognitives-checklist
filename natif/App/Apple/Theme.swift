@@ -340,3 +340,21 @@ private extension Font.TextStyle {
     }
 }
 #endif
+
+/// Un éditeur (listes et formulaires) borné comme son sommaire (820 pt) : sur un iPad couché ou un Mac, ses rangées
+/// s'étiraient sur 1 300 pt (essai iPad). Les marges du défilement, pas un cadre : le fond et le défilement restent à la
+/// largeur de la fenêtre.
+struct LargeurBornee: ViewModifier {
+    var max: CGFloat = 820
+    @State private var largeur: CGFloat = 0
+    func body(content: Content) -> some View {
+        let m: CGFloat? = largeur > max + 36 ? (largeur - max) / 2 : nil
+        return content
+            .contentMargins(.horizontal, m, for: .scrollContent)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
+    }
+}
+
+extension View {
+    func largeurBornee(_ max: CGFloat = 820) -> some View { modifier(LargeurBornee(max: max)) }
+}

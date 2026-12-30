@@ -73,7 +73,6 @@ struct ToutVoirView: View {
                 }
                 .sheet(item: $apercu) { a in
                     ApercuView(aideId: aideId, apercu: a, apresAller: { fermer() }, apresRetour: { fermer() })
-                        .presentationDetents([.medium, .large])
                 }
             }
         }
@@ -121,6 +120,9 @@ struct ListeAide: View {
             .listStyle(.insetGrouped)
             #endif
             .scrollContentBackground(.hidden)
+            // En colonne : la carte à 12 pt du filet de la colonne et de sa tête (essai iPad, elle touchait le filet).
+            .contentMargins(.horizontal, compacte ? 12 : nil, for: .scrollContent)
+            .contentMargins(.top, compacte ? 4 : nil, for: .scrollContent)
             .background(Color.Contrat.amb)
             .onAppear {
                 if let p = session?.passageCourant { defiler.scrollTo("b-" + p.bloc, anchor: .center) }
@@ -922,6 +924,9 @@ struct ApercuView: View {
     /// Appelé après « Revenir au bloc n » : ouvert depuis « Tout voir », le retour referme aussi « Tout voir » — il
     /// fallait toucher deux fois (relevé de fluidité, 7).
     var apresRetour: () -> Void = {}
+    /// La hauteur du contenu : la feuille s'y cale (essai iPad : à `.medium`, un bloc de deux étapes laissait la moitié
+    /// de la feuille vide ; un long bloc s'ouvre à `.large`).
+    @State private var hContenu: CGFloat = 0
 
     var body: some View {
         if let aide = bibliotheque.aideEnSession(aideId), let b = aide.bloc(apercu.bloc) {
@@ -957,7 +962,11 @@ struct ApercuView: View {
                     Text("Regarder ne coche rien et ne change pas le parcours.").font(.ui(Mesure.tMeta, .medium, relativeTo: .footnote)).foregroundStyle(Color.Contrat.ink2)
                 }
                 .padding()
+                .padding(.top, 8)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hContenu = $0 }
             }
+            .scrollBounceBehavior(.basedOnSize)
+            .presentationDetents(hContenu > 0 ? [.height(max(220, hContenu)), .large] : [.medium, .large])
         }
     }
 

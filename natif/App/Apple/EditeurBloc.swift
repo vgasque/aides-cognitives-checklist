@@ -44,6 +44,7 @@ struct EditeurBloc: View {
                 .rangeePWA()
             }
             .scrollContentBackground(.hidden)
+            .largeurBornee()
             .background(Color.Contrat.amb)
             .font(.ui(Mesure.tItem, .medium))
             .navigationTitle(nomDeBloc(b))

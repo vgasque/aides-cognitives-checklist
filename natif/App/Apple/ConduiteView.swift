@@ -85,7 +85,7 @@ struct ConduiteView: View {
                         }
                     }
                     .padding(.bottom, 4)
-                    .background(Color.Contrat.cdBg)
+                    .background(Color.Contrat.cdBg.ignoresSafeArea(edges: .top))   // jusque sous l'heure (essai iPad couché)
                 }
                 .safeAreaInset(edge: .trailing, spacing: 0) {
                     if lateral {
@@ -262,23 +262,12 @@ struct CarteCycle: View {
                                 }
                                 .buttonStyle(.appui(0.96))
                             } else {
-                                Button {
-                                    bibliotheque.modifier(aide) { $0.cycleSuivant(minuteur.id, t: .now) }
-                                } label: {
-                                    Label(mot.isEmpty ? "Cycle suivant" : mot, systemImage: "checkmark")
-                                        .font(.ui(Mesure.tStep, .heavy, relativeTo: .title3))
-                                        .foregroundStyle(Color.Contrat.onPrimary)
-                                        .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.85)
-                                        .padding(.horizontal, 8)
-                                        .frame(maxWidth: .infinity, minHeight: 56)
-                                        .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
-                                }
-                                .buttonStyle(.appui(0.96))
-                                .accessibilityHint("Le cycle repart de zéro, un cycle de plus")
-                                if let arret = minuteur.arret {
-                                    BoutonMaintenu(titre: arret, plein: true) {
-                                        bibliotheque.modifier(aide) { $0.arreterCycle(minuteur.id, aide: aide, t: .now) }
-                                    }
+                                // « ✓ Analyse du rythme » et « RACS » côte à côte s'ils tiennent sur une ligne chacun ;
+                                // sinon l'un sous l'autre — dans la colonne de 330 pt, « Analyse / du rythme » était
+                                // serré contre « RACS » (essai iPad).
+                                ViewThatFits(in: .horizontal) {
+                                    HStack(spacing: 10) { boutonsCycle(mot, uneLigne: true) }
+                                    VStack(spacing: 10) { boutonsCycle(mot, uneLigne: false) }
                                 }
                             }
                         }
@@ -306,6 +295,28 @@ struct CarteCycle: View {
         }
         .padding(16)
         .carte()
+    }
+
+    @ViewBuilder private func boutonsCycle(_ mot: String, uneLigne: Bool) -> some View {
+        Button {
+            bibliotheque.modifier(aide) { $0.cycleSuivant(minuteur.id, t: .now) }
+        } label: {
+            Label(mot.isEmpty ? "Cycle suivant" : mot, systemImage: "checkmark")
+                .font(.ui(Mesure.tStep, .heavy, relativeTo: .title3))
+                .foregroundStyle(Color.Contrat.onPrimary)
+                .lineLimit(uneLigne ? 1 : 2).multilineTextAlignment(.center)
+                .fixedSize(horizontal: uneLigne, vertical: false)
+                .padding(.horizontal, 12)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .background(Color.Contrat.act, in: .rect(cornerRadius: Mesure.r3))
+        }
+        .buttonStyle(.appui(0.96))
+        .accessibilityHint("Le cycle repart de zéro, un cycle de plus")
+        if let arret = minuteur.arret {
+            BoutonMaintenu(titre: arret, plein: true) {
+                bibliotheque.modifier(aide) { $0.arreterCycle(minuteur.id, aide: aide, t: .now) }
+            }
+        }
     }
 }
 

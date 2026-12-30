@@ -197,6 +197,9 @@ struct TuileMinuteur: View {
     var ouvrir: (() -> Void)? = nil
     @State private var menu = false
     @State private var appui = false
+    /// iPad, Mac : la borne haute de la PWA (150 px) — à 96, « Rééval. / adrén. » passait sur deux lignes avec la place
+    /// d'une (essai iPad). Le téléphone garde 96 (A970).
+    @Environment(\.horizontalSizeClass) private var classe
 
     var body: some View {
         let etat = session.minuteurs[minuteur.id] ?? EtatMinuteur()
@@ -214,14 +217,14 @@ struct TuileMinuteur: View {
                 // Dans la capsule, le nom seul (`#cbTimers` : « CYCLE RCP 01:58 », 96 px) : « 2 · Cycle RCP dans »
                 // chassait le compteur « Chocs délivrés » dans le « +n » (essai iPhone, ACR). Le n° de cycle et « dans »
                 // restent dans la Conduite.
-                etiquetteSeg(nom, Color.Contrat.ink, max: 96)
+                etiquetteSeg(nom, Color.Contrat.ink, max: classe == .regular ? 150 : 96)
             } else if etat.enMarche {
                 Text((etat.cycles > 0 ? "\(etat.cycles + 1) · " : "") + nom + (minuteur.nature == .cycle ? " dans" : ""))
                     .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink)
                     .lineLimit(2).multilineTextAlignment(.leading).modifier(BorneLargeur(max: 140))
             } else {
                 // Le minuteur prêt rétrécit avant qu'un compteur parte (A970, `rdy` 1) : son nom tient sur deux lignes de 96 pt.
-                etiquetteSeg("▸ " + nom, Color.Contrat.ink, max: 96)
+                etiquetteSeg("▸ " + nom, Color.Contrat.ink, max: classe == .regular ? 150 : 96)
             }
             TimelineView(.periodic(from: session.debut, by: 0.25)) { ctx in
                 VStack(alignment: .leading, spacing: 3) {
@@ -407,6 +410,7 @@ struct TuileCompteur: View {
     var ouvrir: (() -> Void)? = nil
     @State private var menu = false
     @State private var appui = false
+    @Environment(\.horizontalSizeClass) private var classe
 
     var body: some View {
             HStack(spacing: 8) {
@@ -421,7 +425,7 @@ struct TuileCompteur: View {
                     .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
                     .foregroundStyle(Color.Contrat.ink)
                     .lineLimit(2).multilineTextAlignment(.leading)
-                    .modifier(BorneLargeur(max: 72))
+                    .modifier(BorneLargeur(max: classe == .regular ? 120 : 72))
             }
             .padding(.horizontal, 10)
             .frame(minWidth: 96, maxWidth: .infinity, minHeight: 52, alignment: .leading)

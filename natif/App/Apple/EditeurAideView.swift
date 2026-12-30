@@ -293,6 +293,7 @@ struct SectionEditeur: View {
             case .references: PageListes(ed: ed, listes: [.surveiller, .reperes], avecReferences: true)
             }
         }
+        .largeurBornee()
         .scrollContentBackground(.hidden)
         .background(Color.Contrat.amb)
         .font(.ui(Mesure.tItem, .medium))
