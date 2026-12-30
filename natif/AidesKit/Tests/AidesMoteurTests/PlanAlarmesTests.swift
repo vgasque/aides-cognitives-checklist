@@ -59,15 +59,28 @@ struct PlanAlarmesTests {
         #expect(ech.filter { $0.date <= fin }.allSatisfy { p.couvertes.contains($0.cle) })
     }
 
-    @Test func laLimiteDesAlarmesPasseAuxNotifications() {
+    /// La réserve d'alarmes épuisée : la suite part en notifications (qui ne passent pas le silencieux), mais la dernière
+    /// alarme le dit, et l'heure assurée est la sienne.
+    @Test func laLimiteDesAlarmesPasseAuxNotificationsEtLeDit() {
         let (a, m) = aide()
         let s = session(a, m, t: t0)
         let ech = PlanAlarmes.echeances([(s, a)], t: t0)
         let p = PlanAlarmes.plan(ech, t: t0, vitalesMax: 5)
         #expect(p.vitales.count == 5)
         #expect(p.notifications.contains { $0.id == "ac|" + ech[5].cle })
-        #expect(p.assureJusqua == nil)
-        #expect(!p.dernieres.contains(p.vitales.last!.cle))
+        #expect(p.dernieres.contains(p.vitales.last!.cle))
+        #expect(p.assureJusqua == p.vitales.last!.date)
+        // Le même plan relu d'après ce qui a été posé (`parAlarme`) dit la même chose.
+        let q = PlanAlarmes.plan(ech, t: t0, parAlarme: Set(p.vitales.map(\.cle)))
+        #expect(q.dernieres.contains(p.vitales.last!.cle) && q.assureJusqua == p.vitales.last!.date)
+    }
+
+    /// Alarmes refusées : les notifications sont la seule couverture, l'heure assurée est la leur.
+    @Test func sansAlarmesLHeureEstCelleDesNotifications() {
+        let (a, m) = aide(avant: nil, secondes: 30)
+        let s = session(a, m, t: t0)
+        let p = PlanAlarmes.plan(PlanAlarmes.echeances([(s, a)], t: t0), t: t0, vitalesOk: false)
+        #expect(p.assureJusqua == t0.addingTimeInterval(60 * 30))
     }
 
     @Test func pauseEtRacsNeLaissentRien() {

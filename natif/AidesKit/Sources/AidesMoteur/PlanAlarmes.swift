@@ -136,14 +136,29 @@ public enum PlanAlarmes {
         var parGroupe: [String: [Echeance]] = [:]
         for x in triees { parGroupe[x.groupe, default: []].append(x) }
         var premierTrou: Date?
+        // Un minuteur VITAL, alarmes en jeu : seules les alarmes du système passent le silencieux ; les notifications qui
+        // suivent ne comptent pas comme couverture. Sa dernière ALARME porte le mot (sa dernière notification aussi),
+        // et l'heure assurée s'arrête à elle.
+        let alarmesEnJeu = vitalesOk || deja != nil
         for (_, l) in parGroupe {
             let couv = l.filter { p.couvertes.contains($0.cle) }
             let trou = l.first { !p.couvertes.contains($0.cle) }
             if let d = couv.last, trou != nil || d.boucle { p.dernieres.insert(d.cle) }
-            if let trou, trou.date.timeIntervalSince(t) <= visee { premierTrou = min(premierTrou ?? trou.date, trou.date) }
+            var trouFort = trou
+            if alarmesEnJeu, l.first?.vital == true {
+                let parA = l.filter { parAlarme.contains($0.cle) }
+                if let d = parA.last, d.cle != l.last?.cle || d.boucle { p.dernieres.insert(d.cle) }
+                trouFort = l.first { !parAlarme.contains($0.cle) }
+            }
+            if let trouFort, trouFort.date.timeIntervalSince(t) <= visee { premierTrou = min(premierTrou ?? trouFort.date, trouFort.date) }
         }
         if let premierTrou {
-            p.assureJusqua = triees.last { p.couvertes.contains($0.cle) && $0.date < premierTrou }?.date ?? t
+            // L'heure de la dernière échéance réellement assurée avant le premier trou (une notification ne l'assure pas
+            // pour un minuteur vital, alarmes en jeu).
+            let assuree: (Echeance) -> Bool = { x in
+                alarmesEnJeu && x.vital ? parAlarme.contains(x.cle) : p.couvertes.contains(x.cle)
+            }
+            p.assureJusqua = triees.last { assuree($0) && $0.date < premierTrou }?.date ?? t
         }
         for x in principales {
             let der = p.dernieres.contains(x.cle)
