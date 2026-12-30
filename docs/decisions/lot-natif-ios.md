@@ -145,3 +145,31 @@ Limites : les images d'un bloc ne sont pas sur la Page ; la netteté au-delà de
 
 « Reprendre » ne change pas (A1539-A1540). Témoins : `testImporterPuisLireUnProtocole` (puce), `testReprendreUneLecture` (barre défilée) ;
 captures `protocole`, `protocole-suite` (`-essaiProtocole`).
+
+## A2044 — Écrire un protocole, bloc par bloc
+
+Renverse l'écran d'A2010 (une barre d'outils, un champ Markdown, un aperçu à part). La page est celle de la lecture : on
+touche un passage, on l'écrit sur place, au même dessin. Le Markdown reste la source ; « Modifier en Markdown » (dans le plan) le
+montre en entier.
+
+- **Une seule barre, au pouce.** Rien d'ouvert : « Ajouter » et « Plan ». Un bloc ouvert : ajouter dessous, « Aa », gras et liste
+  (dans une liste : ses deux niveaux), lier, « ⋯ », « Terminé ». Une image choisie : son alignement, sa largeur à la poignée, sa
+  légende, une autre image. Un tableau ouvre sa grille (A774). Un média ne s'ouvre jamais en texte (A1258).
+- **« Aa »** montre ce qui est en place : titres, styles, listes, encadrés nommés (Alerte, Attention, Information, Confirmation).
+- **Le clavier suit la PWA** : Entrée termine et ouvre le suivant (A829), Effacer en tête rejoint le précédent (A832), Tab change
+  de niveau, « / » dans un bloc vide ouvre les types (A1267), ⌘B ⌘I ⌘K, ⌘⌥0 à 3, ⇧⌘7 et ⇧⌘8 (A1264).
+- **Glisser** : un appui long prend un bloc, une puce, une image (dans une puce ou une case) ou un tableau ; une ligne dit où il va
+  et ce que la pose écrira (A1246, A1257, A848, A1242). Une liste n'est jamais coupée. Sans glisser, pour des gants ou VoiceOver :
+  « Déplacer… », puis « Poser ici ». Le plan se réordonne aussi, à sa poignée.
+- **✕ et « Enregistrer »** : ✕ demande dès qu'il y a un changement, et peut rendre le protocole d'avant. L'écriture à la pause
+  de frappe reste (A2001) : un arrêt de l'app ne perd rien.
+- **Ce qui n'est pas du texte** (catégorie, code, état, validation, documents, versions, suppression) est derrière la ligne sous le
+  titre, dans « Réglages du protocole ».
+- **iPad et Mac** : le plan reste à gauche.
+
+Les règles sont dans le noyau, testées sous Linux : `EcritureBloc.swift` (habit d'un bloc, marques, touches, dépôts),
+`SeanceBlocs.swift` (ouvrir, écrire, déplacer, ↶), `EditeurProtocole.swift`. L'app ne porte que le champ (`ChampBloc`), le geste
+(`GlisserBlocs`), la page (`PageBlocs`) et la barre (`BarreBlocs`).
+
+Forme écartée : l'appui long qui prend toute la liste (« Toute la liste » se demande dans le bandeau, A1257). Témoins :
+`SeanceBlocsTests`, `EcritureBlocTests`, `testCreerUnProtocole`, `testAnnoterUnPDF`.

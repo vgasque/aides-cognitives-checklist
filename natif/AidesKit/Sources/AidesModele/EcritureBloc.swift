@@ -206,6 +206,11 @@ public extension EditionMarkdown {
         return texte.joined(separator: "\n")
     }
 
+    /// Le bloc ne porte que ses marqueurs (« ## », « - », « > [!NOTE] ») : rien d'écrit.
+    static func sansTexte(_ src: String) -> Bool {
+        let (h, c) = ouvrir(src)
+        return lignes(c).allSatisfy { l in vide(h.nature == .list ? sl(l, n(Rx(#"^\s*(?:•|[-*+]|[0-9]{1,3}[.)])\s*(\[[○✓]\]\s*)?"#).m(l)?[0] ?? "")) : l) }
+    }
     /// Le corps autour d'un bloc ouvert, recollé ; `a` : la ligne où le bloc commence.
     static func assembler(_ avant: [String], _ src: String, _ apres: [String]) -> (texte: String, a: Int) {
         var pre = avant; while let d = pre.last, vide(d) { pre.removeLast() }

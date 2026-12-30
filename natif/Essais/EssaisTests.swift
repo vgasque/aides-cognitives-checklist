@@ -958,57 +958,72 @@ final class EssaisTests: XCTestCase {
 
     // MARK: - Éditeur de protocole
 
-    /// Une commande de la barre de l'éditeur de protocole : elle défile à l'horizontale sur iPhone, on la fait défiler
-    /// jusqu'à elle (dans les deux sens) avant de la toucher.
-    private func toucherLaBarre(_ mot: String) throws {
-        let reperes = ["Gras", "Italique", "Barré", "Surligné", "Titre", "Liste", "Encadré", "Insérer", "Monter la ligne", "Descendre la ligne"]
-        for sens in [(0.8, 0.2), (0.2, 0.8)] {
-            for _ in 0..<5 {
-                if let e = visible(mot, exact: true) { presser(e); Thread.sleep(forTimeInterval: 0.6); return }
-                guard let r = reperes.lazy.compactMap({ m -> XCUIElement? in
-                    let b = self.app.buttons[m]
-                    return b.exists && self.app.frame.contains(CGPoint(x: b.frame.midX, y: b.frame.midY)) ? b : nil
-                }).first else { break }
-                let y = r.frame.midY / app.frame.height
-                app.coordinate(withNormalizedOffset: CGVector(dx: sens.0, dy: y))
-                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: sens.1, dy: y)))
-                Thread.sleep(forTimeInterval: 0.5)
-            }
-        }
-        try toucher(mot, exact: true)
-    }
-
+    /// Le texte du protocole ouvert dans l'éditeur, tel qu'il est écrit (témoin des essais, `-temoins`).
     private func texteDuProtocole() -> String {
-        app.textViews.matching(NSPredicate(format: "label == %@", "Texte du protocole, en Markdown")).firstMatch.value as? String ?? ""
+        app.descendants(matching: .any)["temoinProtocole"].firstMatch.value as? String ?? ""
+    }
+    /// « ＋ Ajouter », puis un type de bloc de la feuille.
+    private func ajouterBloc(_ quoi: String) throws {
+        try toucher(visible("Ajouter dessous", exact: true) != nil ? "Ajouter dessous" : "Ajouter", exact: true)
+        try constater("la feuille « Ajouter » s'ouvre") { self.present("Coller du Markdown") }
+        try toucher(quoi, exact: true)
+    }
+    /// Un texte entier, d'un coup : « Ajouter », « Coller du Markdown ».
+    private func collerMarkdown(_ texte: String) throws {
+        try toucher(visible("Ajouter dessous", exact: true) != nil ? "Ajouter dessous" : "Ajouter", exact: true)
+        try toucher("Coller du Markdown", pause: false)
+        try ecrire("Texte du protocole, en Markdown", texte)
+        try toucher("Utiliser", exact: true)
     }
 
-    /// Créer un protocole (A2010) : le nom, le texte, chaque geste de la barre (titre, liste, encadré, filet, tableau, lien),
-    /// la relecture et « Tout corriger », l'aperçu ; puis le rouvrir par « Modifier » et le supprimer.
+    /// Créer un protocole par blocs (A2044) : le nom, un texte collé, un passage écrit sur place, chaque type de la barre,
+    /// un tableau, un lien, un bloc déplacé, supprimé puis repris ; la relecture ; puis « Modifier » et la suppression.
     func testCreerUnProtocole() throws {
         let nom = "Essai protocole \(Int(Date.now.timeIntervalSince1970) % 100_000)"
         try lancer()
         try creer("Protocole")
         try ecrire("Nom du protocole", nom)
-        try ecrire("Texte du protocole, en Markdown", "**Un**\n\n**Deux**\n\nAdré .5 mg puis 5,0 mg\n\nDernière")
+        try collerMarkdown("**Un**\n\n**Deux**\n\nAdré .5 mg puis 5,0 mg\n\nDernière")
         try constater("le texte est écrit") { self.texteDuProtocole().hasSuffix("Dernière") }
 
-        for (choix, attendu) in [("Grand titre  #", "# Dernière"), ("Titre  ##", "## Dernière"), ("Sous-titre  ###", "### Dernière"), ("Texte", "\nDernière")] {
-            try toucherLaBarre("Titre")
-            try entree(choix)
+        // Toucher un passage l'ouvre sur place ; la barre dit ce qu'il est et le change.
+        try toucher("Dernière")
+        try constater("le bloc s'ouvre") { self.app.textViews["bloc-ouvert"].firstMatch.exists }
+        try toucher("Mise en forme", exact: true)
+        for (choix, attendu) in [("Grand titre", "\n# Dernière"), ("Titre", "\n## Dernière"), ("Sous-titre", "\n### Dernière"), ("Texte", "\nDernière"), ("Liste numérotée", "1. Dernière"), ("Liste à puces", "- Dernière"), ("Encadré Alerte", "> [!CAUTION]\n> Dernière")] {
+            try toucher(choix, exact: true)
             try constater("« \(choix) » pose « \(attendu) »") { self.texteDuProtocole().hasSuffix(attendu) }
         }
-        try toucherLaBarre("Liste")
-        try entree("Citation")
-        try constater("la ligne devient une citation") { self.texteDuProtocole().hasSuffix("> Dernière") }
-        try toucherLaBarre("Encadré")
-        try entree("Alerte")
-        try constater("la citation devient un encadré « Alerte »") { self.texteDuProtocole().contains("> [!CAUTION]\n> Dernière") }
+        try toucher("Texte", exact: true)
+        app.textViews["bloc-ouvert"].firstMatch.doubleTap()
+        try toucher("Gras", exact: true)
+        try constater("le mot est en gras") { self.texteDuProtocole().hasSuffix("**Dernière**") }
+        try toucher("Italique", exact: true)
+        try constater("et en italique") { self.texteDuProtocole().hasSuffix("***Dernière***") }
+        try toucher("Italique", exact: true)
+        try toucher("Gras", exact: true)
+        try constater("les deux se retirent") { self.texteDuProtocole().hasSuffix("\nDernière") }
+        try toucher("Terminé", exact: true)
+        try constater("le bloc se referme") { !self.app.textViews["bloc-ouvert"].firstMatch.exists }
 
-        try toucherLaBarre("Insérer")
-        try entree("Filet")
+        // Un paragraphe neuf, écrit au clavier ; Entrée ouvre le suivant (A829).
+        try ajouterBloc("Texte")
+        try ecrire("Texte du bloc", "Suite")
+        try constater("la frappe va dans le texte") { self.texteDuProtocole().hasSuffix("Suite") }
+        app.textViews["bloc-ouvert"].firstMatch.typeText("\nFin")
+        try constater("Entrée ouvre un autre paragraphe") { self.texteDuProtocole().hasSuffix("Suite\n\nFin") }
+        // Supprimer se reprend.
+        try toucher("Actions du bloc", exact: true)
+        try entree("Supprimer", exact: true)
+        try constater("le bloc part") { self.texteDuProtocole().hasSuffix("Suite") }
+        try toucher("Annuler le dernier geste", exact: true)
+        try constater("↶ le rend") { self.texteDuProtocole().hasSuffix("Fin") }
+        if visible("Terminé", exact: true) != nil { try toucher("Terminé", exact: true) }
+
+        try ajouterBloc("Séparateur")
         try constater("le filet est posé") { self.texteDuProtocole().contains("---") }
-        try toucherLaBarre("Insérer")
-        try entree("Tableau…")
+        if visible("Terminé", exact: true) != nil { try toucher("Terminé", exact: true) }
+        try ajouterBloc("Tableau")
         try constater("la fenêtre du tableau s'ouvre") { self.present("Nouveau tableau") }
         // Un mot dans l'en-tête : décocher la ligne d'en-tête le garde, en première rangée ordinaire (`basculerTete`).
         // Avec un en-tête vide, l'essai ne prouvait rien.
@@ -1038,34 +1053,60 @@ final class EssaisTests: XCTestCase {
         try toucher("Revenir au tableau")
         try toucher("Poser", exact: true, pause: false)
         try constater("le tableau est écrit") { self.texteDuProtocole().contains("| --") || self.texteDuProtocole().contains("|----") }
-        try toucherLaBarre("Insérer")
-        try entree("Mettre en grille…")
-        try constater("sans deux images, la grille le dit") { self.present("au moins deux images") && self.present("Mettre en grille") }
-        try toucher("Annuler", exact: true)
-        try toucherLaBarre("Insérer")
+
+        // Déplacer sans glisser : le bloc choisi, « Déplacer… », puis le premier « Poser ici ».
+        try toucher("Actions du bloc", exact: true)
+        try entree("Déplacer…")
+        try constater("les places s'offrent") { self.present("Poser ici") }
+        for _ in 0..<4 { app.swipeDown() }
+        try toucher("Poser ici")
+        try constater("le tableau a changé de place") { !self.texteDuProtocole().hasSuffix("|") }
+        if visible("Terminé", exact: true) != nil { try toucher("Terminé", exact: true) }
+
+        // Un lien web dans un paragraphe neuf.
+        try ajouterBloc("Texte")
+        try toucher("Lier", exact: true)
         try entree("Lien web…")
         try ecrire("Adresse", "exemple.org")
         try toucher("Lier", exact: true, pause: false)
         try constater("le lien est écrit") { self.texteDuProtocole().contains("(https://exemple.org)") }
+        try toucher("Terminé", exact: true)
+
+        // Le plan : la même structure, d'un coup d'œil.
+        if !grandEcran {
+            try toucher("Plan", exact: true)
+            try constater("le plan liste les blocs") { self.present("Suite") && self.present("Modifier en Markdown") }
+            try toucher("Fermer", exact: true)
+        }
 
         // La relecture : deux lignes en gras seules, deux écritures de dose.
+        for _ in 0..<4 { app.swipeDown() }
         try toucher("remarques")
         try toucher("Tout convertir en titres (", pause: false)
         try constater("les lignes en gras deviennent des titres") { self.texteDuProtocole().contains("## Un") && self.texteDuProtocole().contains("## Deux") }
         try toucher("Tout corriger l’écriture des doses (", pause: false)
         try constater("les doses sont réécrites") { self.texteDuProtocole().contains("0,5 mg") && self.texteDuProtocole().contains("5 mg") }
         try toucher("Terminé", exact: true)
-
-        if !grandEcran { try toucher("Aperçu", exact: true) }
-        try constater("l'aperçu rend le texte") { self.present("Dernière") }
-        try toucher("Terminé", exact: true)
+        try toucher("Enregistrer", exact: true)
 
         try aller("Bibliothèque")
         try toucher(nom, pause: false)
-        try constater("le protocole s'ouvre, son texte rendu") { self.present("Dernière") }
+        try constater("le protocole s'ouvre, son texte rendu") { self.present("Suite") }
         try toucher("Modifier", exact: true)
-        try constater("l'éditeur rouvre le protocole") { self.texteDuProtocole().contains("Dernière") }
+        try constater("l'éditeur rouvre le protocole") { self.texteDuProtocole().contains("Suite") }
+        // ✕ sans rien changer ne demande rien.
+        try toucher("Fermer", exact: true)
+        try constater("l'éditeur se referme") { self.texteDuProtocole().isEmpty }
+        // ✕ après un changement demande, et peut rendre le protocole d'avant.
+        try toucher("Modifier", exact: true)
+        try collerMarkdown("À ne pas garder")
+        try toucher("Réglages du protocole", exact: true)
+        try toucher("Relire le texte", exact: true)
+        try constater("les réglages mènent à la relecture") { !self.present("Documents joints") }
         try toucher("Terminé", exact: true)
+        try toucher("Fermer", exact: true)
+        try toucher("Ne pas garder les changements")
+        try constater("le protocole est celui d'avant") { self.present("Suite") && !self.present("À ne pas garder") }
         try toucher("Plus", exact: true)
         try entree("Supprimer…")
         try toucher("Supprimer", exact: true)
@@ -1096,8 +1137,8 @@ final class EssaisTests: XCTestCase {
         for nom in noms {
             try creer("Protocole")
             try ecrire("Nom du protocole", nom)
-            try ecrire("Texte du protocole, en Markdown", texte)
-            try toucher("Terminé", exact: true)
+            try collerMarkdown(texte)
+            try toucher("Enregistrer", exact: true)
         }
         for nom in noms {
             try aller("Bibliothèque")
@@ -1155,19 +1196,20 @@ final class EssaisTests: XCTestCase {
         try lancer()
         try creer("Protocole")
         try ecrire("Nom du protocole", nom)
-        try ecrire("Texte du protocole, en Markdown", "Voir ")
-        // Comme testCreerUnProtocole, où « Insérer » répond : le texte écrit, et le clavier posé, avant la barre.
-        try constater("le texte est écrit") { self.texteDuProtocole().hasSuffix("Voir ") }
-        try toucherLaBarre("Insérer")
-        try entree("Lien vers un document")
+        try ajouterBloc("Texte")
+        try ecrire("Texte du bloc", "Voir ")
+        try constater("le texte est écrit") { self.texteDuProtocole().hasPrefix("Voir") }
+        try toucher("Lier", exact: true)
         try entree("Joindre un PDF…")
         try constater("le document est joint et lié") { self.texteDuProtocole().contains("](att:") }
+        try toucher("Terminé", exact: true)
         // Audit U24 : les documents joints se renomment et se retirent depuis l'éditeur.
-        try toucher("Plus d’actions")
-        try entree("Documents joints")
+        try toucher("Réglages du protocole", exact: true)
+        try toucher("Documents joints")
         try constater("la fenêtre liste le document") { !self.champs("Nom du document").isEmpty }
         try toucher("Terminé", exact: true)
         try toucher("Terminé", exact: true)
+        try toucher("Enregistrer", exact: true)
         try aller("Bibliothèque")
         try toucher(nom)
         try toucher("Document d’essai", pause: false)

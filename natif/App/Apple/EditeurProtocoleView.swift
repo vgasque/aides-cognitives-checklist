@@ -4,164 +4,78 @@ import UniformTypeIdentifiers
 import AidesModele
 import AidesBibliotheque
 
-// L'ÉDITEUR DE PROTOCOLE (lot natif 6, A2010) — le Markdown de la PWA, écrit à la main, avec la barre de la PWA (B I S,
-// puis Titre, Liste, Encadré, Insérer : A452, A844, A1264) et l'aperçu au dessin de la lecture (`TexteRedigeVue`). Côte à
-// côte quand la place le permet (l'établi d'A593), « Texte · Aperçu » au téléphone.
-//
-// Chaque geste est une fonction PURE du noyau (`EditionMarkdown`), comparée à la PWA : poser un type, entourer, un
-// encadré, Entrée dans une liste, ⇤ ⇥, ⌥↑ ⌥↓, la grille d'un tableau, la mise en grille d'images, la relecture.
+// L'ÉDITEUR DE PROTOCOLE PAR BLOCS (A2044, renverse la page à deux champs d'A2010) — la page est celle de la lecture : on
+// touche un passage, on l'écrit sur place. En bas, une seule barre, qui montre ce qui sert au bloc ouvert. « ＋ » ajoute,
+// « Aa » met en forme, un appui long déplace. Le Markdown reste la source, et se modifie en entier par le plan.
 // L'enregistrement suit celui de l'éditeur d'aide : à la pause de frappe, rien sans titre (A2001).
-
-/// La séance d'édition d'un protocole : le brouillon, ↶ ↷ par points de reprise, l'écriture à la pause.
-@MainActor @Observable
-final class EditeurProtocole {
-    var brouillon: Protocole
-    let neuf: Bool
-    private(set) var enregistre: Protocole?
-    private var avant: [Protocole] = []
-    private var apres: [Protocole] = []
-    private var ecriture: Task<Void, Never>?
-    private let bibliotheque: Bibliotheque
-
-    init(_ p: Protocole, neuf: Bool, bibliotheque: Bibliotheque) {
-        brouillon = p; self.neuf = neuf; self.bibliotheque = bibliotheque
-        enregistre = neuf ? nil : p
-    }
-
-    var aUnTitre: Bool { !brouillon.titre.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-    var peutAnnuler: Bool { !avant.isEmpty }
-    var peutRefaire: Bool { !apres.isEmpty }
-
-    private var derniereCle: String?
-    private var derniereT = Date.distantPast
-    /// Un geste : un point de reprise, puis l'écriture à la pause. `cle` regroupe la frappe d'un même champ (titre, code,
-    /// date) en un seul point, comme l'éditeur d'aide (U31) — sinon chaque lettre était un pas de ↶.
-    func modifier(_ cle: String? = nil, t: Date = .now, _ geste: (inout Protocole) -> Void) {
-        let a = brouillon
-        geste(&brouillon)
-        guard brouillon != a else { return }
-        let regroupe = cle != nil && cle == derniereCle && t.timeIntervalSince(derniereT) < EditeurAide.regroupement
-        if !regroupe { avant.append(a); if avant.count > 100 { avant.removeFirst() } }
-        derniereCle = cle; derniereT = t
-        apres = []
-        planifier()
-    }
-    /// La frappe : un point de reprise par pause, pas par lettre.
-    func frappe(_ texte: String, depuis ancien: Protocole) {
-        guard texte != brouillon.texte else { return }
-        if ecriture == nil || derniereCle != nil { avant.append(ancien); if avant.count > 100 { avant.removeFirst() } }
-        derniereCle = nil
-        brouillon.texte = texte
-        apres = []
-        planifier()
-    }
-    /// A1005 : une version gardée avant la première écriture d'une séance de modification (pas pour un protocole neuf).
-    private var versionGardee = false
-    /// Une version restaurée remplace le brouillon : ↶ repart de là, rien ne s'écrit de plus.
-    func remplacer(_ p: Protocole) {
-        ecriture?.cancel(); ecriture = nil
-        brouillon = p; enregistre = p; avant = []; apres = []; derniereCle = nil
-    }
-    /// Le protocole part à la corbeille : plus rien ne s'écrit.
-    func abandonner() { ecriture?.cancel(); ecriture = nil; abandonne = true; bibliotheque.oterBrouillon(brouillon.id) }
-    private var abandonne = false
-    func annuler() { guard let p = avant.popLast() else { return }; derniereCle = nil; apres.append(brouillon); brouillon = p; planifier() }
-    func refaire() { guard let p = apres.popLast() else { return }; derniereCle = nil; avant.append(brouillon); brouillon = p; planifier() }
-
-    private func planifier() {
-        ecriture?.cancel()
-        ecriture = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(800))
-            guard !Task.isCancelled else { return }
-            self?.enregistrer()
-            self?.ecriture = nil
-        }
-    }
-    /// Écrire maintenant, si le protocole a un titre (rien sans titre, comme la PWA).
-    func enregistrer() {
-        ecriture?.cancel(); ecriture = nil
-        guard !abandonne else { return }
-        // Sans titre, un protocole neuf n'entre pas : il est gardé en brouillon sur l'appareil (A2020, A1544).
-        guard aUnTitre else { if bibliotheque.protocole(brouillon.id) == nil { bibliotheque.garderBrouillon(brouillon) }; return }
-        guard brouillon != enregistre else { return }
-        if !neuf && !versionGardee, let ancien = enregistre { bibliotheque.garderVersion(ancien); versionGardee = true }
-        bibliotheque.enregistrer(brouillon)
-        bibliotheque.noterEcrit(.protocole, brouillon.id)
-        enregistre = bibliotheque.protocole(brouillon.id) ?? brouillon
-    }
-}
 
 struct EditeurProtocoleView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.dismiss) private var fermer
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var classe
-    #endif
     @State private var ed: EditeurProtocole
-    @State private var sel: TextSelection?
-    /// Le texte lâche le clavier quand une feuille d'outil s'ouvre par-dessus, et le reprend à sa fermeture (essai iPhone :
-    /// derrière « Nouveau tableau », il reprenait le focus et son clavier couvrait le menu « ⋯ »).
-    @FocusState private var texteFocus: Bool
-    @State private var rendreFocus = false
-    @State private var dernier: (a: Int, b: Int) = (0, 0)
-    @State private var parLApp = false
-    @State private var vue: VueEdition = .texte
-    @State private var relecture = false
-    @State private var tableau: FeuilleTableauCible?
-    @State private var grille = false
-    @State private var lien = false
+    @State private var seance: SeanceBlocs
+    @State private var glisser: GlisserBlocs
+    @State private var largeur = FenetreConnue.taille.width
+    /// Une seule feuille à la fois ; en se fermant, elle rend le clavier au bloc ouvert.
+    @State private var feuille: Feuille?
+    @State private var suite: Feuille?
     @State private var photo: PhotosPickerItem?
     @State private var photos = false
     @State private var fichier: SorteFichier?
+    @State private var but: ButMedia = .bloc
     @State private var refus: String?
+    @State private var lien = false
+    @State private var legende = false
+    @State private var legendeTexte = ""
     @State private var quitterSansTitre = false
     @State private var titrePerdu = false
+    @State private var quitter = false
     @State private var aSupprimer = false
-    @State private var documents = false
-    @State private var versions = false
     @State private var conv: Set<String> = []
 
-    enum VueEdition: String, CaseIterable { case texte = "Texte", apercu = "Aperçu" }
     enum SorteFichier: Identifiable { case image, video, pdf; var id: Self { self } }
+    /// Où va le média choisi : un bloc dessous, la puce du curseur, à la place d'une image, une case.
+    enum ButMedia: Equatable { case bloc, puce, remplacer(Int), lien }
+    enum Feuille: Identifiable {
+        case ajout, plan, markdown, coller, reglages, relecture, tableau(FeuilleTableauCible, bloc: Int?), grille
+        var id: String {
+            switch self {
+            case .ajout: "ajout"; case .plan: "plan"; case .markdown: "markdown"; case .coller: "coller"; case .reglages: "reglages"
+            case .relecture: "relecture"; case .tableau(let c, _): c.id.uuidString; case .grille: "grille"
+            }
+        }
+    }
 
     init(protocole: Protocole, neuf: Bool, bibliotheque: Bibliotheque) {
-        _ed = State(initialValue: EditeurProtocole(protocole, neuf: neuf, bibliotheque: bibliotheque))
+        let e = EditeurProtocole(protocole, neuf: neuf, bibliotheque: bibliotheque), s = SeanceBlocs(e)
+        _ed = State(initialValue: e)
+        _seance = State(initialValue: s)
+        _glisser = State(initialValue: GlisserBlocs(s))
     }
 
-    private var coteACote: Bool {
-        #if os(iOS)
-        classe == .regular
-        #else
-        true
-        #endif
-    }
+    /// Le plan reste à gauche quand la fenêtre le permet.
+    private var large: Bool { largeur >= 980 }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                identite
-                barre
-                Divider()
-                if coteACote {
-                    HStack(spacing: 0) {
-                        editeur
-                        Divider()
-                        apercu
-                    }
-                } else {
-                    Picker("Vue", selection: $vue) { ForEach(VueEdition.allCases, id: \.self) { Text($0.rawValue).tag($0) } }
-                        .pickerStyle(.segmented).padding(.horizontal).padding(.vertical, 6)
-                    if vue == .texte { editeur } else { apercu }
+            HStack(spacing: 0) {
+                if large {
+                    PlanBlocs(seance: seance, markdown: { feuille = .markdown })
+                        .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.cardR))
+                        .frame(width: 320).padding(.leading, 12).padding(.bottom, 12)
                 }
-                pied
+                PageBlocs(ed: ed, seance: seance, glisser: glisser, large: large, ajouter: { feuille = .ajout },
+                          reglages: { feuille = .reglages }, relecture: { feuille = .relecture }, tableau: ouvrirTableau, conv: conv) {
+                    BarreBlocs(seance: seance, glisser: glisser, plan: large ? nil : { feuille = .plan }, gestes: gestes)
+                }
             }
             .background(Color.Contrat.amb)
-            .navigationTitle(ed.brouillon.titre.isEmpty ? "Nouveau protocole" : ed.brouillon.titre)
+            .toolbar { outils }
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
-            .toolbar { outils }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
         .tint(Color.Contrat.act)
         .interactiveDismissDisabled()
         .alert("Le titre est vide", isPresented: $titrePerdu) {
@@ -178,19 +92,21 @@ struct EditeurProtocoleView: View {
             Text(gardee ? "Sans titre, il n’entre pas dans la bibliothèque. Gardé en brouillon, vous le retrouvez sur l’accueil."
                  : "Sans titre, rien n’est enregistré.")
         }
+        .alert("Quitter sans enregistrer ?", isPresented: $quitter) {
+            Button("Enregistrer et quitter") { enregistrer() }
+            Button("Ne pas garder les changements", role: .destructive) { ed.rendreOrigine(); fermer() }
+            Button("Continuer d’écrire", role: .cancel) {}
+        } message: {
+            Text(ed.neuf ? "Ce protocole ne sera pas gardé." : "Le protocole redevient comme à l’ouverture.")
+        }
         .modifier(ConfirmationSuppression(ids: [ed.brouillon.id], presente: $aSupprimer, apres: { ed.abandonner(); fermer() }))
-        .sheet(isPresented: $documents) { FeuilleDocumentsProtocole(ed: ed) }
-        .sheet(isPresented: $versions) { VersionsProtocole(ed: ed) }
-        .sheet(isPresented: $relecture) {
-            FeuilleRelectureProtocole(texte: ed.brouillon.texte, documents: ed.brouillon.commun.documents.map(\.id), conv: $conv) { r in
-                ecrire(r.texte, a: r.a, b: r.b)
-            }
-        }
-        .sheet(item: $tableau, onDismiss: { if rendreFocus { rendreFocus = false; texteFocus = true } }) { c in
-            FeuilleTableau(depart: c.tableau, neuf: c.neuf) { t in poserTableau(t, cible: c) }
-        }
-        .sheet(isPresented: $grille) { FeuilleGrille(passage: passage()) { md in remplacerSelection(md) } }
+        .sheet(item: $feuille, onDismiss: apresFeuille) { f in contenu(f) }
         .alert("Lien web", isPresented: $lien) { ChampLien { url in lierWeb(url) } } message: { Text("L’adresse commence par https://") }
+        .alert("Légende", isPresented: $legende) {
+            TextField("Légende", text: $legendeTexte)
+            Button("Annuler", role: .cancel) {}
+            Button("Écrire") { reglerMedia { MD.reglerLegende($0, video: $1.video, id: $1.id, rang: 0, legendeTexte) } }
+        }
         .alert("Fichier non ajouté", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(refus ?? "") }
@@ -215,243 +131,135 @@ struct EditeurProtocoleView: View {
         .onDisappear { ed.enregistrer() }
     }
 
-    // MARK: - Identité
+    // MARK: - Les feuilles
 
-    private var identite: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ChampUneLigne(invite: "Nom du protocole", texte: Binding(
-                get: { ed.brouillon.commun.titre },
-                set: { v in ed.modifier("titre") { $0.commun.titre = String(uneLigne(v).prefix(200)) } }), focusAuDebut: ed.neuf)
-                .font(.ui(Mesure.tStep, .bold))
-            // Sur une ligne quand elle tient ; sinon en deux rangées, à taille normale (essai iPhone : « Sans caté-gorie »,
-            // « Brouil lon » coupés, « Validé le » rétréci à 60 % par la règle commune).
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { champCode; choixCategorie; choixEtat; champValide }
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 10) { champCode; champValide }
-                    HStack(spacing: 10) { choixCategorie; choixEtat; Spacer(minLength: 0) }
-                }
+    @ViewBuilder private func contenu(_ f: Feuille) -> some View {
+        switch f {
+        case .ajout:
+            FeuilleAjout(dessous: seance.ouvert != nil || !seance.choisis.isEmpty, choisir: choisir)
+        case .plan:
+            NavigationStack {
+                PlanBlocs(seance: seance, markdown: { suite = .markdown; feuille = nil }, aller: { feuille = nil })
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fermer", systemImage: "xmark") { feuille = nil } } }
             }
-            .lineLimit(1)
-            .minimumScaleFactor(1)
-            .font(.ui(Mesure.tBody, .medium))
-        }
-        .padding(.horizontal).padding(.vertical, 10)
-    }
-
-    private var champCode: some View {
-        TextField("Code", text: Binding(get: { ed.brouillon.commun.code }, set: { v in ed.modifier("code") { $0.commun.code = String(v.prefix(24)) } }), prompt: Text("Code").foregroundStyle(Color.Contrat.ink2))
-            .frame(minWidth: 80, maxWidth: 120)
-            #if os(iOS)
-            .textInputAutocapitalization(.characters)
-            #endif
-    }
-    private var choixCategorie: some View {
-        Picker("Catégorie", selection: Binding(get: { ed.brouillon.commun.categorie }, set: { v in ed.modifier { $0.commun.categorie = v } })) {
-            Text("Sans catégorie").tag("")
-            ForEach(bibliotheque.categories) { c in Text(c.nom).tag(c.id) }
-        }
-        .fixedSize()
-    }
-    private var choixEtat: some View {
-        Picker("État", selection: Binding(get: { ed.brouillon.commun.statut }, set: { v in ed.modifier { $0.commun.statut = v } })) {
-            ForEach([Statut.brouillon, .aRelire, .validee], id: \.self) { Text($0.mot).tag($0) }
-        }
-        .fixedSize()
-    }
-    private var champValide: some View {
-        TextField("Validé le (AAAA-MM)", text: Binding(get: { ed.brouillon.commun.valideLe }, set: { v in ed.modifier("valide") { $0.commun.valideLe = String(v.prefix(10)) } }), prompt: Text("Validé le (AAAA-MM)").foregroundStyle(Color.Contrat.ink2))
-            .frame(minWidth: 150, maxWidth: 170)
-            #if os(iOS)
-            .keyboardType(.numbersAndPunctuation)
-            #endif
-    }
-
-    // MARK: - La barre (A452, A844, A1264)
-
-    private var barre: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 4) {
-                bouton("Gras", "bold", "b") { entourer("**") }
-                bouton("Italique", "italic", "i") { entourer("*") }
-                bouton("Barré", "strikethrough", nil) { entourer("~~") }
-                bouton("Surligné", "highlighter", nil) { entourer("==") }
-                // ⌘K pose « [sélection](https://) », l'adresse sélectionnée ; redit dans un lien encore sans adresse, il le
-                // retire (A1250). « Insérer › Lien web… » reste pour qui a l'adresse en main.
-                bouton("Lien (⌘K)", "link", "k") { let (a, b) = bornes(); appliquer(EditionMarkdown.lien(ed.brouillon.texte, a, b)) }
-                Divider().frame(height: 24)
-                Menu {
-                    Button("Texte") { typer(.p) }.keyboardShortcut("0", modifiers: [.command, .option])
-                    Button("Grand titre  #") { typer(.h1) }.keyboardShortcut("1", modifiers: [.command, .option])
-                    Button("Titre  ##") { typer(.h2) }.keyboardShortcut("2", modifiers: [.command, .option])
-                    Button("Sous-titre  ###") { typer(.h3) }.keyboardShortcut("3", modifiers: [.command, .option])
-                } label: { etiquette("Titre", "textformat.size") }
-                Menu {
-                    Button("Liste à puces", systemImage: "list.bullet") { typer(.ul) }.keyboardShortcut("8", modifiers: [.command, .shift])
-                    Button("Liste numérotée", systemImage: "list.number") { typer(.ol) }.keyboardShortcut("7", modifiers: [.command, .shift])
-                    Button("Liste cochable", systemImage: "checklist") { prefixer("- [ ] ") }
-                    Button("Citation", systemImage: "text.quote") { prefixer("> ") }
-                } label: { etiquette("Liste", "list.bullet") }
-                bouton("Remonter d’un niveau", "decrease.indent", "[") { niveau(sortir: true) }
-                bouton("Descendre d’un niveau", "increase.indent", "]") { niveau(sortir: false) }
-                Menu {
-                    ForEach(Self.registres, id: \.marque) { r in
-                        Button(r.mot, systemImage: r.icone) { encadre(r.marque) }
-                    }
-                } label: { etiquette("Encadré", "exclamationmark.triangle") }
-                Menu {
-                    Button("Image…", systemImage: "photo") { photos = true }
-                    Button("Image d’un fichier…", systemImage: "doc.richtext") { fichier = .image }
-                    Button("Vidéo…", systemImage: "film") { fichier = .video }
-                    Divider()
-                    Button("Tableau…", systemImage: "tablecells") { ouvrirTableau() }
-                    Button("Mettre en grille…", systemImage: "square.grid.2x2") { grille = true }
-                    Button("Filet", systemImage: "minus") { insererBloc("---") }
-                    Divider()
-                    Menu("Lien vers un document", systemImage: "link") {
-                        ForEach(ed.brouillon.commun.documents) { d in Button(d.nom) { lierDocument(d) } }
-                        Button("Joindre un PDF…", systemImage: "paperclip") {
-                            if let d = DocumentEssai.pdf { joindreDocument(d, nom: "Document d’essai.pdf") } else { fichier = .pdf }
-                        }
-                    }
-                    Button("Lien web…", systemImage: "globe") { lien = true }
-                } label: { etiquette("Insérer", "plus") }
-                Divider().frame(height: 24)
-                bouton("Monter la ligne", "arrow.up", nil, .option) { deplacer(-1) }
-                bouton("Descendre la ligne", "arrow.down", nil, .option) { deplacer(1) }
+            .presentationDetents([.medium, .large])
+        case .markdown:
+            FeuilleMarkdown(texte: ed.brouillon.texte, titre: "Markdown") { t in seance.corps(t, bloc: nil) }
+        case .coller:
+            FeuilleMarkdown(texte: "", titre: "Coller du Markdown") { t in
+                if !t.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { seance.ajouter(texte: t, ouvrirLe: false); seance.choisis = [] }
             }
-            .padding(.horizontal).padding(.vertical, 6)
-        }
-        // Fondu aux bords : la barre coupée net à droite ne disait pas qu'elle défile (essai iPhone).
-        .mask {
-            HStack(spacing: 0) {
-                LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: 14)
-                Color.black
-                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 20)
+        case .reglages:
+            ReglagesProtocole(ed: ed, relecture: { suite = .relecture; feuille = nil }, supprimer: { feuille = nil; aSupprimer = true })
+        case .relecture:
+            FeuilleRelectureProtocole(texte: ed.brouillon.texte, documents: ed.brouillon.commun.documents.map(\.id), conv: $conv) { r in
+                seance.corps(r.texte, bloc: nil)
             }
-        }
-        .font(.ui(Mesure.tBody, .semibold))
-        .background(Color.Contrat.work)
-    }
-
-    private func bouton(_ nom: String, _ icone: String, _ touche: Character?, _ mod: EventModifiers = .command, action: @escaping () -> Void) -> some View {
-        let b = Button(action: action) { Image(systemName: icone).frame(minWidth: 36, minHeight: 36) }
-            .buttonStyle(.plain).foregroundStyle(Color.Contrat.ink)
-            .accessibilityLabel(nom).help(nom)
-        return Group {
-            if let touche { b.keyboardShortcut(KeyEquivalent(touche), modifiers: mod) }
-            else if icone == "arrow.up" { b.keyboardShortcut(.upArrow, modifiers: mod) }
-            else if icone == "arrow.down" { b.keyboardShortcut(.downArrow, modifiers: mod) }
-            else { b }
-        }
-    }
-    private func etiquette(_ mot: String, _ icone: String) -> some View {
-        Label(mot, systemImage: icone).labelStyle(.titleAndIcon).padding(.horizontal, 8).frame(minHeight: 36)
-            .foregroundStyle(Color.Contrat.ink)
-    }
-
-    /// Les quatre registres (A407) : le mot de la PWA, le marqueur que GitHub rend (`mdCalloutLines`).
-    static let registres: [(mot: String, marque: String, icone: String)] = [
-        ("Alerte", "CAUTION", "exclamationmark.octagon"), ("Attention", "WARNING", "exclamationmark.triangle"),
-        ("Information", "NOTE", "info.circle"), ("Confirmation", "TIP", "checkmark.circle"),
-    ]
-
-    // MARK: - Le texte et l'aperçu
-
-    private var editeur: some View {
-        TextEditor(text: Binding(get: { ed.brouillon.texte }, set: { saisir($0) }), selection: $sel)
-            .font(.ui(Mesure.tItem, .regular))
-            .scrollContentBackground(.hidden)
-            .padding(.horizontal, 10)
-            .background(Color.Contrat.cardBg)
-            .accessibilityLabel("Texte du protocole, en Markdown")
-            .focused($texteFocus)
-            .onChange(of: sel) { _, _ in dernier = bornes() }
-    }
-
-    private var apercu: some View {
-        ScrollView {
-            Group {
-                if ed.brouillon.texte.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Text("L’aperçu paraît ici, au dessin de la lecture.").foregroundStyle(Color.Contrat.ink3)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    TexteRedigeVue(texte: ed.brouillon.texte, images: ed.brouillon.commun.images, videos: ed.brouillon.videos,
-                                   documents: ed.brouillon.commun.documents)
-                }
+        case .tableau(let c, let i):
+            FeuilleTableau(depart: c.tableau, neuf: c.neuf) { t in
+                let md = MD.markdown(t)
+                if let i { seance.remplacer(i, md) } else { seance.ajouter(texte: md, ouvrirLe: false) }
             }
-            .padding()
-            .frame(maxWidth: 738, alignment: .leading)
-            .frame(maxWidth: .infinity)
+        case .grille:
+            FeuilleGrille(passage: passageChoisi) { md in mettreEnGrille(md) }
         }
-        .accessibilityLabel("Aperçu")
+    }
+    private func apresFeuille() {
+        if let s = suite { suite = nil; feuille = s; return }
+        if seance.ouvert != nil { seance.prendre() }
     }
 
-    /// Le pied : le compte du plafond (A754), les tableaux trop larges (A1528), la relecture.
-    private var pied: some View {
-        let t = ed.brouillon.texte
-        let c = EditionMarkdown.compte(EditionMarkdown.longueur(t))
-        let larges = EditionMarkdown.texteLarges(EditionMarkdown.tableauxLarges(t))
-        let n = EditionMarkdown.relecture(t, documents: ed.brouillon.commun.documents.map(\.id), conv: conv).count
-        return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                if let c { Text(c.texte).foregroundStyle(c.alerte ? Color.Contrat.warn : Color.Contrat.ink2) }
-                if !larges.isEmpty { Text(larges).foregroundStyle(Color.Contrat.warn) }
-            }
-            Spacer()
-            if n > 0 {
-                Button { relecture = true } label: {
-                    Label(n > 1 ? "\(n) remarques" : "1 remarque", systemImage: "list.bullet").labelStyle(.titleAndIcon)
-                }
-                .accessibilityHint("La relecture du texte")
-            }
+    private func choisir(_ t: FeuilleAjout.Choix) {
+        feuille = nil
+        switch t {
+        case .bloc(let g, let tache): seance.ajouter(g, tache: tache)
+        case .encadre: seance.ajouterEncadre("WARNING")
+        case .tableau: suite = .tableau(FeuilleTableauCible(tableau: .vide(colonnes: 2, rangees: 2), neuf: true), bloc: nil)
+        case .photo: but = .bloc; apres { photos = true }
+        case .image: but = .bloc; apres { fichier = .image }
+        case .video: but = .bloc; apres { fichier = .video }
+        case .pdf: joindre()
+        case .markdown: suite = .coller
         }
-        .font(.ui(Mesure.tMeta, .semibold))
-        .padding(.horizontal).padding(.vertical, (c == nil && larges.isEmpty && n == 0) ? 0 : 8)
+    }
+    /// Une feuille ne s'ouvre pas pendant qu'une autre se ferme.
+    private func apres(_ geste: @escaping () -> Void) {
+        Task { @MainActor in try? await Task.sleep(for: .milliseconds(550)); geste() }
+    }
+    private func joindre() {
+        but = .lien
+        if let d = DocumentEssai.pdf { joindreDocument(d, nom: "Document d’essai.pdf") } else { apres { fichier = .pdf } }
     }
 
-    @ToolbarContentBuilder
-    private var outils: some ToolbarContent {
-        ToolbarItem(placement: .confirmationAction) {
-            Button("Terminé") { terminer() }.font(.ui(Mesure.tBody, .bold))
+    private var gestes: GestesBarre {
+        GestesBarre(
+            ajouter: { seance.lacher(); feuille = .ajout },
+            lienWeb: { seance.lacher(); lien = true },
+            documents: ed.brouillon.commun.documents,
+            lierDocument: { d in seance.lier("att:" + d.id, nom: d.nom) },
+            joindre: joindre,
+            imageDansLaPuce: { but = .puce; seance.lacher(); photos = true },
+            tableau: { if let c = seance.choisi { ouvrirTableau(c.i) } },
+            remplacerImage: { if let c = seance.choisi { but = .remplacer(c.i); photos = true } },
+            legende: {
+                if let c = seance.choisi, let m = MD.mediaRef(c.src) { legendeTexte = m.legende; legende = true }
+            },
+            aligner: { al in reglerMedia { MD.reglerAlignement($0, video: $1.video, id: $1.id, rang: 0, al) } },
+            grille: { feuille = .grille },
+            sortirImages: {
+                let i = seance.apres; seance.fermer()
+                let R = MD.plages(ed.brouillon.texte); guard R.indices.contains(i) else { return }
+                let s = MD.source(ed.brouillon.texte, R[i])
+                if R[i].genre == .tbl { if let r = MD.sortirDuTableau(s) { seance.remplacer(i, r.texte) } }
+                else { seance.remplacer(i, MD.sortirDeListe(s).texte) }
+            })
+    }
+    private func reglerMedia(_ f: (String, MD.MediaRef) -> String?) {
+        guard let c = seance.choisi, let m = MD.mediaRef(c.src), let s = f(c.src, m) else { return }
+        seance.remplacer(c.i, s)
+    }
+    private func ouvrirTableau(_ i: Int) {
+        let R = MD.plages(ed.brouillon.texte)
+        guard R.indices.contains(i), let t = MD.tableau(MD.source(ed.brouillon.texte, R[i]), a: 0) else { return }
+        feuille = .tableau(FeuilleTableauCible(tableau: t, neuf: false), bloc: i)
+    }
+    private var passageChoisi: String {
+        let R = MD.plages(ed.brouillon.texte)
+        return seance.choisis.sorted().filter { R.indices.contains($0) }.map { MD.source(ed.brouillon.texte, R[$0]) }.joined(separator: "\n\n")
+    }
+    private func mettreEnGrille(_ md: String) {
+        let ids = seance.choisis.sorted()
+        guard let i = ids.first else { return }
+        var t = ed.brouillon.texte
+        for x in ids.dropFirst().reversed() { if let c = MD.supprimerBloc(t, x) { t = c.texte } }
+        seance.plusieurs = false
+        seance.corps(MD.remplacerBloc(t, i, md), bloc: i)
+    }
+
+    // MARK: - La barre du haut
+
+    @ToolbarContentBuilder private var outils: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button("Fermer", systemImage: "xmark") { seance.fermer(); if ed.change { quitter = true } else { ed.abandonner(); fermer() } }
         }
         ToolbarItemGroup(placement: .primaryAction) {
-            Button { ed.annuler() } label: { Image(systemName: "arrow.uturn.backward") }
+            Button { seance.annuler() } label: { Image(systemName: "arrow.uturn.backward") }
                 .disabled(!ed.peutAnnuler).keyboardShortcut("z", modifiers: .command)
                 .accessibilityLabel("Annuler le dernier geste")
-            Button { ed.refaire() } label: { Image(systemName: "arrow.uturn.forward") }
+            Button { seance.refaire() } label: { Image(systemName: "arrow.uturn.forward") }
                 .disabled(!ed.peutRefaire).keyboardShortcut("z", modifiers: [.command, .shift])
                 .accessibilityLabel("Rétablir")
-            Menu {
-                // U24 : ce que l'éditeur de la PWA règle aussi (`reviewEvery`, `attFieldsetHtml`).
-                Picker("Revérifier tous les", selection: Binding(get: { ed.brouillon.commun.revoirTousLes },
-                                                                 set: { v in ed.modifier { $0.commun.revoirTousLes = v } })) {
-                    ForEach(EditeurOutils.avec([12, 24, 36], ed.brouillon.commun.revoirTousLes), id: \.self) { Text("\($0) mois").tag($0) }
-                }
-                .pickerStyle(.menu)
-                Button(ed.brouillon.commun.documents.isEmpty ? "Documents joints" : "Documents joints\u{00A0}· \(ed.brouillon.commun.documents.count)",
-                       systemImage: "doc.on.doc") { documents = true }
-                if !ed.neuf || bibliotheque.protocole(ed.brouillon.id) != nil {
-                    let nc = ed.brouillon.imagesNonCitees.count
-                    if nc > 0 {
-                        Button(nc > 1 ? "Retirer \(nc) images que le texte ne cite plus" : "Retirer l’image que le texte ne cite plus", systemImage: "photo.badge.minus") {
-                            let ids = Set(ed.brouillon.imagesNonCitees.map(\.id))
-                            ed.modifier { $0.commun.images.removeAll { ids.contains($0.id) } }
-                        }
-                    }
-                    Button("Versions précédentes…", systemImage: "clock.arrow.circlepath") { versions = true }
-                    Divider()
-                    Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
-                }
-            } label: { Image(systemName: "ellipsis") }
-            .accessibilityLabel("Plus d’actions")
+        }
+        ToolbarItem(placement: .confirmationAction) {
+            Button("Enregistrer") { enregistrer() }.keyboardShortcut("s", modifiers: .command)
         }
     }
 
     /// Le protocole sans titre est gardé en brouillon sur l'appareil.
     private var gardee: Bool { bibliotheque.brouillons.gardes.contains { $0.id == ed.brouillon.id } }
 
-    private func terminer() {
+    private func enregistrer() {
+        seance.fermer(); seance.lacher()
         if !ed.aUnTitre {
             ed.enregistrer()   // garde le brouillon avant de poser la question
             if bibliotheque.protocole(ed.brouillon.id) == nil && (ed.peutAnnuler || gardee) { quitterSansTitre = true; return }
@@ -462,127 +270,14 @@ struct EditeurProtocoleView: View {
         fermer()
     }
 
-    // MARK: - La sélection, en unités UTF-16 (celles du noyau et de la PWA)
+    // MARK: - Liens et médias
 
-    private func bornes() -> (a: Int, b: Int) {
-        let t = ed.brouillon.texte
-        guard let s = sel else { return (t.utf16.count, t.utf16.count) }
-        switch s.indices {
-        case .selection(let r):
-            let a = min(r.lowerBound, t.endIndex), b = min(r.upperBound, t.endIndex)
-            return (a.utf16Offset(in: t), b.utf16Offset(in: t))
-        default:
-            return (t.utf16.count, t.utf16.count)
-        }
-    }
-    private func poserSelection(_ a: Int, _ b: Int, dans t: String) {
-        let n = t.utf16.count
-        let x = String.Index(utf16Offset: min(max(a, 0), n), in: t), y = String.Index(utf16Offset: min(max(b, 0), n), in: t)
-        sel = TextSelection(range: x..<y)
-        dernier = (a, b)
-    }
-
-    /// Écrire le résultat d'un geste : le texte, puis la sélection qui le suit.
-    private func ecrire(_ texte: String, a: Int, b: Int) {
-        parLApp = true
-        ed.modifier { $0.texte = texte }
-        poserSelection(a, b, dans: texte)
-        parLApp = false
-    }
-    private func appliquer(_ s: Saisie?) { if let s { ecrire(s.texte, a: s.a, b: s.b) } }
-
-    /// La frappe. Entrée dans une liste ou un encadré passe par `mdListEnter` (A809) : la puce suivante, ou la sortie.
-    private func saisir(_ v: String) {
-        let ancien = ed.brouillon
-        let old = ancien.texte
-        if !parLApp, v.utf16.count == old.utf16.count + 1 {
-            let (a, b) = dernier
-            let ou: Int? = {
-                if a == b, a <= old.utf16.count, Self.insere(old, v, a) { return a }
-                // la sélection n'a pas encore suivi : le premier écart
-                let u = Array(old.utf16), w = Array(v.utf16)
-                var p = 0; while p < u.count && u[p] == w[p] { p += 1 }
-                return Self.insere(old, v, p) ? p : nil
-            }()
-            if let ou, let r = EditionMarkdown.entree(old, ou, ou) {
-                appliquer(r)
-                return
-            }
-        }
-        ed.frappe(v, depuis: ancien)
-    }
-    /// `v` est `old` avec un retour à la ligne inséré en `a` ?
-    static func insere(_ old: String, _ v: String, _ a: Int) -> Bool {
-        let u = Array(old.utf16), w = Array(v.utf16)
-        guard a <= u.count, w.count == u.count + 1, w[a] == 10 else { return false }
-        return Array(w[..<a]) == Array(u[..<a]) && Array(w[(a + 1)...]) == Array(u[a...])
-    }
-
-    // MARK: - Les gestes
-
-    private func entourer(_ m: String) { let (a, b) = bornes(); appliquer(EditionMarkdown.entourer(ed.brouillon.texte, a, b, marque: m)) }
-    private func typer(_ k: EditionMarkdown.TypeBloc) { let (a, b) = bornes(); appliquer(EditionMarkdown.typeBloc(ed.brouillon.texte, a, b, k)) }
-    private func prefixer(_ p: String) { let (a, b) = bornes(); appliquer(EditionMarkdown.prefixer(ed.brouillon.texte, a, b, p)) }
-    private func encadre(_ mot: String) { let (a, b) = bornes(); appliquer(EditionMarkdown.encadre(ed.brouillon.texte, a, b, mot: mot)) }
-    private func niveau(sortir: Bool) { let (a, b) = bornes(); appliquer(EditionMarkdown.niveau(ed.brouillon.texte, a, b, sortir: sortir)) }
-    private func deplacer(_ d: Int) { let (a, b) = bornes(); appliquer(EditionMarkdown.deplacer(ed.brouillon.texte, a, b, d)) }
-    private func insererBloc(_ ligne: String) {
-        let (a, _) = bornes()
-        appliquer(EditionMarkdown.inserer(ed.brouillon.texte, a, ligne + "\n", bloc: true))
-    }
-    /// Le passage sélectionné (pour « Mettre en grille ») ; sans sélection, tout le texte.
-    private func passage() -> String {
-        let (a, b) = bornes(), t = ed.brouillon.texte as NSString
-        return a < b ? t.substring(with: NSRange(location: a, length: b - a)) : ed.brouillon.texte
-    }
-    private func remplacerSelection(_ md: String) {
-        let (a0, b0) = bornes(), t = ed.brouillon.texte as NSString
-        let (a, b) = a0 < b0 ? (a0, b0) : (0, t.length)
-        let v = t.replacingCharacters(in: NSRange(location: a, length: b - a), with: md)
-        ecrire(v, a: a + (md as NSString).length, b: a + (md as NSString).length)
-    }
-    private func lierDocument(_ d: AidesModele.Document) {
-        let (a, b) = bornes(), t = ed.brouillon.texte as NSString
-        let lib = a < b ? t.substring(with: NSRange(location: a, length: b - a)) : d.nom
-        let md = "[" + uneLigne(lib).replacingOccurrences(of: "]", with: ")") + "](att:" + d.id + ")"
-        let v = t.replacingCharacters(in: NSRange(location: a, length: b - a), with: md)
-        ecrire(v, a: a + (md as NSString).length, b: a + (md as NSString).length)
-    }
     private func lierWeb(_ url: String) {
         let u = url.trimmingCharacters(in: .whitespacesAndNewlines)
         guard u.lowercased().hasPrefix("https://") || u.lowercased().hasPrefix("http://") else { refus = "△ L’adresse doit commencer par https://"; return }
-        let (a, b) = bornes(), t = ed.brouillon.texte as NSString
-        let lib = a < b ? t.substring(with: NSRange(location: a, length: b - a)) : u
-        let md = "[" + uneLigne(lib).replacingOccurrences(of: "]", with: ")") + "](" + u + ")"
-        let v = t.replacingCharacters(in: NSRange(location: a, length: b - a), with: md)
-        ecrire(v, a: a + (md as NSString).length, b: a + (md as NSString).length)
+        if seance.ouvert == nil { seance.neuf(apres: seance.apres) }
+        seance.lier(u, nom: u)
     }
-
-    // MARK: - Tableau (A609, A786, A1528)
-
-    private func ouvrirTableau() {
-        rendreFocus = texteFocus
-        texteFocus = false
-        let (a, _) = bornes()
-        if let t = EditionMarkdown.tableau(ed.brouillon.texte, a: a) {
-            tableau = FeuilleTableauCible(tableau: t, neuf: false)
-        } else {
-            tableau = FeuilleTableauCible(tableau: .vide(colonnes: 3, rangees: 2), neuf: true)
-        }
-    }
-    private func poserTableau(_ t: EditionMarkdown.Tableau, cible: FeuilleTableauCible) {
-        let md = EditionMarkdown.markdown(t)
-        if cible.neuf {
-            insererBloc(md)
-        } else {
-            let v = (ed.brouillon.texte as NSString).replacingCharacters(in: NSRange(location: cible.tableau.de, length: cible.tableau.a - cible.tableau.de), with: md)
-            let fin = cible.tableau.de + (md as NSString).length
-            ecrire(v, a: fin, b: fin)
-        }
-    }
-
-    // MARK: - Médias
-
     private func types(_ s: SorteFichier?) -> [UTType] {
         switch s {
         case .image: [.image]
@@ -602,13 +297,21 @@ struct EditeurProtocoleView: View {
                 : "△ Image non ajoutée : elle dépasserait \(Images.mo(Images.maxProtocole)) d’images pour ce protocole."
             return
         }
-        insererBloc("![](img:\(id))")
+        switch but {
+        case .remplacer(let i):
+            // Une autre image : un autre identifiant, la même place, la même légende, la même largeur.
+            let R = MD.plages(ed.brouillon.texte)
+            guard R.indices.contains(i), case let s = MD.source(ed.brouillon.texte, R[i]), let m = MD.mediaRef(s) else { return }
+            seance.remplacer(i, s.replacingOccurrences(of: "](" + (m.video ? "vid:" : "img:") + m.id + ")", with: "](img:" + id + ")"))
+        case .puce: seance.ajouterMedia("![](img:\(id))", dansLaPuce: true)
+        default: seance.ajouterMedia("![](img:\(id))")
+        }
     }
     private func joindreVideo(_ d: Data, nom: String) {
         switch bibliotheque.joindreVideo(d, nom: nom, deja: ed.brouillon.videos.count) {
         case .success(let v):
             ed.modifier { $0.videos.append(v) }
-            insererBloc("![](vid:\(v.id))")
+            seance.ajouterMedia("![](vid:\(v.id))")
         case .failure(let e): refus = Self.motRefus(e, video: true)
         }
     }
@@ -616,7 +319,8 @@ struct EditeurProtocoleView: View {
         switch bibliotheque.joindreDocument(d, nom: nom, deja: ed.brouillon.commun.documents.count) {
         case .success(let doc):
             ed.modifier { $0.commun.documents.append(doc) }
-            lierDocument(doc)
+            if seance.ouvert == nil { seance.neuf(apres: seance.apres) }
+            seance.lier("att:" + doc.id, nom: doc.nom)
         case .failure(let e): refus = Self.motRefus(e, video: false)
         }
     }
@@ -794,7 +498,7 @@ struct FeuilleDocumentsProtocole: View {
             List {
                 Group {
                 if ed.brouillon.commun.documents.isEmpty {
-                    Text("Aucun document joint. « Insérer › Lien vers un document › Joindre un PDF… » en ajoute un.")
+                    Text("Aucun document joint. « Ajouter », puis « PDF », en joint un.")
                         .foregroundStyle(Color.Contrat.ink2)
                 }
                 ForEach(ed.brouillon.commun.documents) { d in

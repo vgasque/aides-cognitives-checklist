@@ -28,10 +28,12 @@
 		43C6A6126CD7E70A961C4502 /* ActiviteWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA0DA800DB15C1F428FB909 /* ActiviteWidget.swift */; };
 		43C9DFDD7B32BB7F38243E48 /* EssaiAide.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2883E8040BC9A1414C83E68 /* EssaiAide.swift */; };
 		471E9906D432AE3D7867BF82 /* AidesCognitivesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51AE51D23E3C947B2CFD784E /* AidesCognitivesApp.swift */; };
+		49679745BFA67D60995173B0 /* BarreBlocs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93C6CDEECF6302E4CEC27B28 /* BarreBlocs.swift */; };
 		496DB15E0B8F90204EA3E1E7 /* AidesActivite.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 541C5317422E3A7F1950D6CD /* AidesActivite.appex */; platformFilters = (ios, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		4D122BD5CE2A8133D935F4C0 /* Theme+Contrat.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED8C258CB584C8CB87A0E68D /* Theme+Contrat.swift */; };
 		504A6906E78E1552AAB507C2 /* Raccourcis.swift in Sources */ = {isa = PBXBuildFile; fileRef = F25FE17229586E08BAEE2E60 /* Raccourcis.swift */; };
 		59E4A17668C635AE4AAD1EAD /* Aiguillage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF11A78AED7224EE561B9C9 /* Aiguillage.swift */; };
+		5DCC39798E8E42273B25D718 /* GlisserBlocs.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2DBC1A9B47E2EBBCC794893 /* GlisserBlocs.swift */; };
 		6715445B78CB11CB1DCBDBE5 /* AccueilView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0D8D18B900B415673F8BC7F /* AccueilView.swift */; };
 		7281CA5757D8E885CCAB9DDC /* EssaisTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F6307BD94E358DC1D071124 /* EssaisTests.swift */; };
 		73E72AC8843AF8EA26FAA8E4 /* EditeurBloc.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F99FC961F8F70B9C7747665 /* EditeurBloc.swift */; };
@@ -66,6 +68,7 @@
 		B5C89CC90D67C4E6D638D5B9 /* ActiviteSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A9232B442333950694EFE80 /* ActiviteSession.swift */; };
 		B74EEDE54045970AC0943F21 /* AccesDirectWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 795CE13A2F8C17BD0BB80697 /* AccesDirectWidget.swift */; };
 		B9116A7EFF2A206C3FEFA399 /* InstantaneAccesDirect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E6A57580321C8471D8D3889 /* InstantaneAccesDirect.swift */; };
+		BA5A2E3710F3EB9A85D45311 /* ChampBloc.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BAB3546F1F9C5317866C42D /* ChampBloc.swift */; };
 		BCC3E86A737481D52414F276 /* MoiView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C886DF7364B6B42B34347FE9 /* MoiView.swift */; };
 		C148BBD4489FBF06822D3FDC /* GererBibliothequeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B87F36E6FFDA954EC49FB3AC /* GererBibliothequeView.swift */; };
 		C1B1DDCE135D8C98EB282DF7 /* EchangeVues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19756E390DEE4BD0699A576F /* EchangeVues.swift */; };
@@ -73,6 +76,7 @@
 		D12EAB2705230017B3127968 /* ActiviteSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A9232B442333950694EFE80 /* ActiviteSession.swift */; };
 		D668F0ABCE2829A957B71A51 /* EditeurImages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 117CCB7AFE02F35B005B0D90 /* EditeurImages.swift */; };
 		D7BD0C1ED150C6A078A8ED76 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E744AD3C09A23BC5C32A9337 /* Assets.xcassets */; };
+		DA0277F46DD54EAADFF247CE /* PageBlocs.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEE61180E221FF61BDBB24A2 /* PageBlocs.swift */; };
 		DB497329F5C0B307E212BF98 /* Son.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F4A4B5492824BD003BCD68C /* Son.swift */; };
 		DD5FB5198C2B55AE3572D914 /* ProtocoleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A8F15587E31CEE2B2635FA9 /* ProtocoleView.swift */; };
 		E13D669EECA43F57B3D6F9A0 /* CompteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE62295A479070F67A9512E5 /* CompteView.swift */; };
@@ -177,9 +181,12 @@
 		86211306AF8B9D96007C6414 /* EditeurProtocoleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditeurProtocoleView.swift; sourceTree = "<group>"; };
 		8A8F15587E31CEE2B2635FA9 /* ProtocoleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocoleView.swift; sourceTree = "<group>"; };
 		8A9232B442333950694EFE80 /* ActiviteSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiviteSession.swift; sourceTree = "<group>"; };
+		8BAB3546F1F9C5317866C42D /* ChampBloc.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChampBloc.swift; sourceTree = "<group>"; };
 		8F6307BD94E358DC1D071124 /* EssaisTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EssaisTests.swift; sourceTree = "<group>"; };
 		9096745E9BE47E9840CC535B /* ConduiteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConduiteView.swift; sourceTree = "<group>"; };
+		93C6CDEECF6302E4CEC27B28 /* BarreBlocs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarreBlocs.swift; sourceTree = "<group>"; };
 		99BEF2DBE232048DBEAACFE2 /* AideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AideView.swift; sourceTree = "<group>"; };
+		A2DBC1A9B47E2EBBCC794893 /* GlisserBlocs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlisserBlocs.swift; sourceTree = "<group>"; };
 		A51D53DC642766826B993FED /* SuiviView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuiviView.swift; sourceTree = "<group>"; };
 		A51F3688D1BB06B598148745 /* ActiviteEnDirect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiviteEnDirect.swift; sourceTree = "<group>"; };
 		ADC7FCC24245C200A33519AA /* RacineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RacineView.swift; sourceTree = "<group>"; };
@@ -187,6 +194,7 @@
 		B87F36E6FFDA954EC49FB3AC /* GererBibliothequeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GererBibliothequeView.swift; sourceTree = "<group>"; };
 		BBE1BD211850D13CF5014F33 /* Alarme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Alarme.swift; sourceTree = "<group>"; };
 		BDC85E6EC2BA899E03213ED0 /* Commandes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Commandes.swift; sourceTree = "<group>"; };
+		BEE61180E221FF61BDBB24A2 /* PageBlocs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageBlocs.swift; sourceTree = "<group>"; };
 		BF6EF7845F37DC20F7AA3B7E /* AnnotationsPDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationsPDF.swift; sourceTree = "<group>"; };
 		C193CE66EB814979118BB7D2 /* ConduiteSuite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConduiteSuite.swift; sourceTree = "<group>"; };
 		C2883E8040BC9A1414C83E68 /* EssaiAide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EssaiAide.swift; sourceTree = "<group>"; };
@@ -355,7 +363,9 @@
 				BF6EF7845F37DC20F7AA3B7E /* AnnotationsPDF.swift */,
 				E664D7F3D3B5C8A7BA71692A /* Assets.xcassets */,
 				FB07AAE7AAA1A9CEE1239528 /* BandeauSession.swift */,
+				93C6CDEECF6302E4CEC27B28 /* BarreBlocs.swift */,
 				FD9C0A3749DB9BE05D4A7A3B /* BibliothequeView.swift */,
+				8BAB3546F1F9C5317866C42D /* ChampBloc.swift */,
 				C70AADB0CBCD652651CF8E70 /* ColonnesCrise.swift */,
 				BDC85E6EC2BA899E03213ED0 /* Commandes.swift */,
 				1DEF41CD8E45B5949500BE51 /* CompteRenduView.swift */,
@@ -371,12 +381,14 @@
 				E0DA3788C5F7369F5B2BCF44 /* EditeurSections.swift */,
 				C2883E8040BC9A1414C83E68 /* EssaiAide.swift */,
 				B87F36E6FFDA954EC49FB3AC /* GererBibliothequeView.swift */,
+				A2DBC1A9B47E2EBBCC794893 /* GlisserBlocs.swift */,
 				11B7AC7DAEC3ED3AAF48DB88 /* Horloge.swift */,
 				4A51E2DED9FDFE94EECF2216 /* ImagesVues.swift */,
 				EFEF715386942C37CF05C70B /* Info.plist */,
 				539731AD0E46C71E091B58BD /* InstrumentsView.swift */,
 				C886DF7364B6B42B34347FE9 /* MoiView.swift */,
 				DC1B6DB810CD379ED307EFAA /* PageAide.swift */,
+				BEE61180E221FF61BDBB24A2 /* PageBlocs.swift */,
 				80AEE968800849B8E02B31D6 /* PanneauSession.swift */,
 				36980FEC76539C67463720F2 /* PartageVues.swift */,
 				D56C183B9C4E7E974859F22A /* PlancheZoom.swift */,
@@ -636,7 +648,9 @@
 				AB1C67F0289A5793853C7192 /* Alarmes.swift in Sources */,
 				38BE774BCA78280E6B58CF32 /* AnnotationsPDF.swift in Sources */,
 				9C756DA1509BC2B7190453DB /* BandeauSession.swift in Sources */,
+				49679745BFA67D60995173B0 /* BarreBlocs.swift in Sources */,
 				8F08A48438C4C4F7AA1F3C1A /* BibliothequeView.swift in Sources */,
+				BA5A2E3710F3EB9A85D45311 /* ChampBloc.swift in Sources */,
 				F1BC8B309C749AF6E0E7655A /* ColonnesCrise.swift in Sources */,
 				AA8DE2F31503D5C736C07850 /* Commandes.swift in Sources */,
 				2ABA871F5F45E9B11C64E774 /* CompteRenduView.swift in Sources */,
@@ -652,6 +666,7 @@
 				7D264A860E104AA886306F3C /* EditeurSections.swift in Sources */,
 				43C9DFDD7B32BB7F38243E48 /* EssaiAide.swift in Sources */,
 				C148BBD4489FBF06822D3FDC /* GererBibliothequeView.swift in Sources */,
+				5DCC39798E8E42273B25D718 /* GlisserBlocs.swift in Sources */,
 				7529A0114635277E00C592D8 /* Horloge.swift in Sources */,
 				3AFBB0334152AA27D477B513 /* ImagesVues.swift in Sources */,
 				03189CC48ACE0CAD6C568280 /* InstantaneAccesDirect.swift in Sources */,
@@ -659,6 +674,7 @@
 				A833246A2C779E6A41B81C45 /* Markdown.swift in Sources */,
 				BCC3E86A737481D52414F276 /* MoiView.swift in Sources */,
 				A6AD68DF62F04979952D2FBF /* PageAide.swift in Sources */,
+				DA0277F46DD54EAADFF247CE /* PageBlocs.swift in Sources */,
 				7C2D3EED9446F40AD0B6A201 /* PanneauSession.swift in Sources */,
 				18FB4EC7982A8E3C799D4CCD /* PartageVues.swift in Sources */,
 				7785EB07405E7BEEADF90C0A /* PlancheZoom.swift in Sources */,

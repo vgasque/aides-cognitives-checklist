@@ -29,6 +29,10 @@ struct TexteRedigeVue: View {
     /// Le haut de chaque bloc dans la page (`named("lecture")`), par sa ligne de source : la lecture relevée (A1539).
     /// Une classe que rien n'observe : une page de cent blocs ne se redessine pas cent fois à l'ouverture.
     var reperes: ReperesLecture? = nil
+    /// Dans l'éditeur par blocs : un seul bloc rendu, qui n'est pas forcément le premier de la page (l'air au-dessus d'un
+    /// titre), et la place de ses puces, images et cases pour le glisser (A2044).
+    var premierDeLaPage = true
+    var releve: ReleveBloc? = nil
     @State private var coches: [Int: Bool] = [:]
     @State private var agrandie: Agrandie?
     @State private var ouvert: DocOuvert?
@@ -40,7 +44,7 @@ struct TexteRedigeVue: View {
         let taches = Self.numeros(b)
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(b.enumerated()), id: \.offset) { i, bloc in
-                vue(bloc, premier: i == 0, taches: taches)
+                vue(bloc, premier: i == 0 && premierDeLaPage, taches: taches)
                     .id("md-\(bloc.ligne)")   // le sommaire et « Reprendre » y mènent
                     .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("lecture")).minY } action: { y in
                         reperes?.hauts[bloc.ligne] = y
@@ -109,6 +113,21 @@ struct TexteRedigeVue: View {
 
     // MARK: Listes
 
+    /// Le rang de chaque puce dans l'ordre du texte, toutes profondeurs (`mdListNth`) ; seulement pour le glisser.
+    private var puces: [String: Int] {
+        guard releve != nil else { return [:] }
+        var n = 0, o: [String: Int] = [:]
+        func marche(_ l: MiniMarkdown.Liste, _ chemin: String) {
+            for (i, it) in l.items.enumerated() {
+                let c = chemin + "/\(i)"
+                o[c] = n; n += 1
+                if let s = it.sous { marche(s, c) }
+            }
+        }
+        for x in blocs { if case .liste(let l) = x { marche(l, "\(l.ln ?? 0)") } }
+        return o
+    }
+
     /// Les tâches numérotées dans l'ordre du document (préfixe), comme `data-task` de la PWA.
     static func numeros(_ b: [MiniMarkdown.Bloc]) -> [String: Int] {
         var n = 0, o: [String: Int] = [:]
@@ -132,9 +151,14 @@ struct TexteRedigeVue: View {
                     VStack(alignment: .leading, spacing: 7) {
                         Text(Self.attribue(it.texte, barre: it.tache == true && coche(taches[c], it)))
                             .lineSpacing(3).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
-                        ForEach(Array(it.medias.enumerated()), id: \.offset) { _, m in media(m, dansListe: true) }
+                        ForEach(Array(it.medias.enumerated()), id: \.offset) { _, m in
+                            media(m, dansListe: true).relever(releve) { $0.medias[.puce(ligne: m.ln)] = $1 }
+                        }
                         if let s = it.sous { liste(s, chemin: c, taches: taches) }
                     }
+                }
+                .relever(releve) { r, cadre in
+                    if let k = puces[c] { r.puces[k] = .init(k: k, rect: cadre, derniere: i == l.items.count - 1) }
                 }
             }
         })
@@ -276,11 +300,11 @@ struct TexteRedigeVue: View {
         ScrollView(.horizontal) {
             Grid(alignment: .topLeading, horizontalSpacing: 0, verticalSpacing: 0) {
                 if tete {
-                    GridRow { ForEach(0..<n, id: \.self) { c in cellule(t.tete[c], t, c, entete: true, largeur: largeur(parts, total, c)) } }
+                    GridRow { ForEach(0..<n, id: \.self) { c in cellule(t.tete[c], t, 0, c, entete: true, largeur: largeur(parts, total, c)) } }
                     Rectangle().fill(Color.Contrat.lineStrong).frame(height: 1).gridCellUnsizedAxes(.horizontal)
                 }
                 ForEach(Array(t.rangees.enumerated()), id: \.offset) { i, r in
-                    GridRow { ForEach(0..<n, id: \.self) { c in cellule(c < r.count ? r[c] : "", t, c, entete: false, largeur: largeur(parts, total, c)) } }
+                    GridRow { ForEach(0..<n, id: \.self) { c in cellule(c < r.count ? r[c] : "", t, i + (tete ? 1 : 0), c, entete: false, largeur: largeur(parts, total, c)) } }
                     if i < t.rangees.count - 1 { Rectangle().fill(Color.Contrat.line).frame(height: 1).gridCellUnsizedAxes(.horizontal) }
                 }
             }
@@ -297,18 +321,20 @@ struct TexteRedigeVue: View {
 
     private static let caseImage = try! NSRegularExpression(pattern: #"^\s*!\[([^\]]{0,300})\]\((img|vid):([A-Za-z0-9_-]{1,64})\)(\{[^}]*\})?\s*$"#)
 
-    @ViewBuilder private func cellule(_ s: String, _ t: MiniMarkdown.Tableau, _ c: Int, entete: Bool, largeur: CGFloat?) -> some View {
+    @ViewBuilder private func cellule(_ s: String, _ t: MiniMarkdown.Tableau, _ r: Int, _ c: Int, entete: Bool, largeur: CGFloat?) -> some View {
         // A609 : une 1ʳᵉ case entièrement en gras = un en-tête de rangée ; `<br>` = retour à la ligne.
         let segs = s.components(separatedBy: "<br>")
         let al = t.alignements.indices.contains(c) ? t.alignements[c] : ""
         VStack(alignment: al == "c" ? .center : al == "r" ? .trailing : .leading, spacing: 4) {
-            ForEach(Array(Self.morceaux(segs).enumerated()), id: \.offset) { _, m in
+            let M = Self.morceaux(segs)
+            ForEach(Array(M.enumerated()), id: \.offset) { j, m in
                 if case .liste(let b) = m { corpsSerre(b, taille: Mesure.tBody, graisse: entete ? .semibold : .regular, couleur: entete ? Color.Contrat.ink2 : Color.Contrat.ink) }
                 else if case .seg(let seg) = m, let x = Self.caseImage.firstMatch(in: seg, range: NSRange(location: 0, length: (seg as NSString).length)),
                    let id = Range(x.range(at: 3), in: seg).map({ String(seg[$0]) }) {
                     let video = Range(x.range(at: 2), in: seg).map { seg[$0] == "vid" } ?? false
                     figure(MiniMarkdown.Media(legende: Range(x.range(at: 1), in: seg).map { String(seg[$0]) } ?? "", id: id, ln: 0, video: video, largeur: 0, alignement: ""))
                         .frame(maxWidth: 200)
+                        .relever(releve) { $0.medias[.cellule(r: r, c: c, i: Self.rangMedia(M, j))] = $1 }
                 } else if case .seg(let seg) = m {
                     Text(Self.attribue(seg, taille: Mesure.tBody, graisse: entete ? .semibold : .regular, couleur: entete ? Color.Contrat.ink2 : Color.Contrat.ink))
                         .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
@@ -318,6 +344,11 @@ struct TexteRedigeVue: View {
         .padding(.vertical, 10).padding(.horizontal, 14)
         .frame(width: largeur, alignment: al == "c" ? .center : al == "r" ? .trailing : .leading)
         .frame(minWidth: 64, alignment: .leading)
+        .relever(releve) { $0.cases[[r, c]] = $1 }
+    }
+    /// Le rang d'un média dans sa case.
+    private static func rangMedia(_ M: [Morceau], _ j: Int) -> Int {
+        M.prefix(j).filter { if case .seg(let s) = $0 { return caseImage.firstMatch(in: s, range: NSRange(location: 0, length: (s as NSString).length)) != nil }; return false }.count
     }
 
     enum Morceau { case seg(String), liste([MiniMarkdown.Bloc]) }
@@ -383,6 +414,15 @@ struct TexteRedigeVue: View {
             ajoute(MiniMarkdown.enLigne(l), g: graisse, it: false, ba: false, su: false, lien: nil)
         }
         return out
+    }
+}
+
+extension View {
+    /// Relève la place d'une partie de bloc dans la page de l'éditeur ; rien en lecture.
+    @ViewBuilder func relever(_ r: ReleveBloc?, _ poser: @escaping (ReleveBloc, CGRect) -> Void) -> some View {
+        if let r {
+            onGeometryChange(for: CGRect.self) { $0.frame(in: .named("ecrire")) } action: { poser(r, $0) }
+        } else { self }
     }
 }
 
