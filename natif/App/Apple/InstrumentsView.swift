@@ -106,8 +106,9 @@ struct InstrumentsView: View {
     }
     /// `etiquetteSeg` : capitales 12/800, interlettrage 0,84 pt, bornée (deux lignes au-delà de la borne).
     private func etiquette(_ t: String, max borne: CGFloat) -> CGFloat {
-        let l = texte(t.uppercased(), Police.manrope(.heavy), Mesure.tCap, .caption) + 0.84 * CGFloat(t.count)
-        return min(l, borne)
+        CGFloat(CapsuleSession.largeurCoupee(t, borne: Double(borne)) { x in
+            Double(texte(x.uppercased(), Police.manrope(.heavy), Mesure.tCap, .caption) + 0.84 * CGFloat(x.count))
+        })
     }
     /// Un temps en Plex Mono : chiffres de même chasse, on mesure le gabarit (« 88:88 », « 8:88:88 »).
     private func temps(heures: Bool, _ c: CGFloat, _ style: Font.TextStyle, _ g: Font.Weight) -> CGFloat {
@@ -131,7 +132,7 @@ struct InstrumentsView: View {
             tete = etiquette(nom, max: borne)
         } else if etat.enMarche {
             let t = (etat.cycles > 0 ? "\(etat.cycles + 1)\u{00A0}· " : "") + nom + (m.nature == .cycle ? " dans" : "")
-            tete = min(texte(t, Police.manrope(.semibold), Mesure.tMeta, .caption), 140)
+            tete = CGFloat(CapsuleSession.largeurCoupee(t, borne: 140) { Double(texte($0, Police.manrope(.semibold), Mesure.tMeta, .caption)) })
         } else {
             tete = etiquette("▸ " + nom, max: borne)
         }
@@ -142,8 +143,9 @@ struct InstrumentsView: View {
     private func largeur(_ c: Compteur) -> CGFloat {
         let n = "\(session.compteurs[c.id] ?? c.depart)"
         let chiffres = texte(String(repeating: "8", count: max(2, n.count)), Police.plex(.bold), Mesure.tStepL, .title3)
-        let nom = min(texte(c.court ?? Libelle.parties(c.libelle).nom, Police.manrope(.semibold), Mesure.tMeta, .caption),
-                      classe == .regular ? 120 : 72)
+        let nom = CGFloat(CapsuleSession.largeurCoupee(c.court ?? Libelle.parties(c.libelle).nom, borne: classe == .regular ? 120 : 72) {
+            Double(texte($0, Police.manrope(.semibold), Mesure.tMeta, .caption))
+        })
         return max(96, 20 + chiffres + 8 + nom)
     }
 

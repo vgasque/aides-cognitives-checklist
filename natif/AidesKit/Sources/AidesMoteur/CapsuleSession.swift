@@ -42,4 +42,19 @@ public enum CapsuleSession {
         return toutes.first { largeur($0, session: session, minuteurs: minuteurs, compteurs: compteurs, plus: plus, espace: espace) <= dispo }
             ?? toutes[toutes.count - 1]
     }
+
+    /// La largeur d'un nom borné qui passe à la ligne aux mots (`Borne` de la capsule) : sous la borne, sa largeur ;
+    /// au-delà, celle de la plus longue ligne, jamais plus que la borne. « Chocs délivrés » borné à 72 prend 45 pt sur
+    /// deux lignes, pas 72 : compté à 72, le compteur partait dans le « +n » de l'ACR (essai iPhone, 39c6b28).
+    public static func largeurCoupee(_ texte: String, borne: Double, largeur: (String) -> Double) -> Double {
+        let entier = largeur(texte)
+        if entier <= borne { return entier }
+        var plus = 0.0, ligne = ""
+        for mot in texte.split(whereSeparator: { $0 == " " }) {
+            let essai = ligne.isEmpty ? String(mot) : ligne + " " + mot
+            if ligne.isEmpty || largeur(essai) <= borne { ligne = essai } else { plus = max(plus, largeur(ligne)); ligne = String(mot) }
+        }
+        if !ligne.isEmpty { plus = max(plus, largeur(ligne)) }
+        return min(plus, borne)
+    }
 }

@@ -996,12 +996,14 @@ final class EssaisTests: XCTestCase {
         try toucherLaBarre("Insérer")
         try entree("Tableau…")
         try constater("la fenêtre du tableau s'ouvre") { self.present("Nouveau tableau") }
-        try toucher("＋ Rangée")
-        try toucher("＋ Colonne")
         // Un mot dans l'en-tête : décocher la ligne d'en-tête le garde, en première rangée ordinaire (`basculerTete`).
         // Avec un en-tête vide, l'essai ne prouvait rien.
         try ecrire("En-tête 1", "Sepsis")
-        try fermerLeClavier()
+        // Pas d'Entrée : une case est un champ à plusieurs lignes, Entrée y écrivait « Sepsis » suivi d'un saut (essai
+        // iPhone). « ＋ Rangée » et « ＋ Colonne » retirent le focus de la case (`caseFocus = false`) : le clavier se ferme.
+        try toucher("＋ Rangée")
+        try toucher("＋ Colonne")
+        try constater("le clavier se ferme") { !self.app.keyboards.firstMatch.exists || self.app.keyboards.firstMatch.frame.minY >= self.app.frame.maxY - 1 }
         // Audit P2-16 : au téléphone (et dans la feuille de l'iPad), les en-têtes et les retraits sont sous « ⋯ ».
         if app.switches["Ligne d’en-tête"].firstMatch.exists {
             try basculer("Ligne d’en-tête")

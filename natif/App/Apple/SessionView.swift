@@ -221,6 +221,9 @@ struct SessionView: View {
                         .dynamicTypeSize(...DynamicTypeSize.xLarge)
                         .padding(.vertical, 6)
                         .padding(.trailing, 6)
+                        // Toute la hauteur de la colonne, bord de l'écran compris : le fond n'était que derrière le quai,
+                        // blanc au-dessus et au-dessous (essai iPhone couché, 39c6b28).
+                        .frame(maxHeight: .infinity)
                         .background(Color.Contrat.amb.ignoresSafeArea())
                 }
                 }

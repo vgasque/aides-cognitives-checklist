@@ -477,7 +477,8 @@ public enum EditionMarkdown {
     public static func markdown(_ t: Tableau) -> String {
         let k = max(1, t.tete.count)
         func cell(_ c: String) -> String {
-            var s = Rx(#"[ \t]*\r?\n[ \t]*"#).rep(c, "<br>")
+            // Un saut final (ou initial) ne devient pas un « <br> » pendant : on le retire avant (la PWA l'écrivait).
+            var s = Rx(#"[ \t]*\r?\n[ \t]*"#).rep(trim(c), "<br>")
             s = Rx(#"\s+"#).rep(s, " ")
             return Rx(#"\\?\|"#).rep(trim(s), #"\\|"#)
         }

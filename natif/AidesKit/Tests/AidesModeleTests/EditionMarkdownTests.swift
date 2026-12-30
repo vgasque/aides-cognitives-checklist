@@ -137,4 +137,16 @@ import Testing
         t.basculerTete(true)
         #expect(t.avecTete && t.tete == ["Médicament", "Dose"] && t.rangees == [["Adrénaline", "1 mg"]])
     }
+
+    /// Un saut de ligne dans une case devient « <br> » et ne casse jamais le tableau ; un saut final est retiré.
+    @Test func unSautDansUneCaseDevientBr() {
+        let t = EditionMarkdown.Tableau(tete: ["Sepsis\n", "A"], rangees: [["ligne 1\nligne 2", "x | y"]])
+        let md = EditionMarkdown.markdown(t)
+        let L = md.components(separatedBy: "\n")
+        #expect(L.count == 3)
+        #expect(L[0].hasPrefix("| Sepsis ") && !L[0].contains("<br>"))
+        #expect(L[2].contains("ligne 1<br>ligne 2") && L[2].contains(#"x \| y"#))
+        let relu = EditionMarkdown.tableau(md, a: 0)!
+        #expect(relu.tete.first == "Sepsis" && relu.rangees.first?.count == 2)
+    }
 }

@@ -38,4 +38,15 @@ import Testing
         #expect(Array(v.prefix(4)) == [.init(m: 2, c: 2, s: true), .init(m: 1, c: 2, s: true), .init(m: 2, c: 1, s: true), .init(m: 1, c: 1, s: true)])
         #expect(v[8] == .init(m: 0, c: 0, s: true))
     }
+
+    @Test func unNomCoupeAuxMotsPrendSaPlusLongueLigne() {
+        let l: (String) -> Double = { Double($0.count) * 6 }
+        // « Chocs délivrés » : 84 > 72 → « Chocs » (30) / « délivrés » (48) : 48, pas la borne.
+        #expect(CapsuleSession.largeurCoupee("Chocs délivrés", borne: 72, largeur: l) == 48)
+        #expect(CapsuleSession.largeurCoupee("Chocs", borne: 72, largeur: l) == 30)
+        // Un mot plus long que la borne : la borne.
+        #expect(CapsuleSession.largeurCoupee("Réévaluation", borne: 60, largeur: l) == 60)
+        // Trois mots : la ligne la plus longue après coupe gloutonne.
+        #expect(CapsuleSession.largeurCoupee("Adré IM ici", borne: 45, largeur: l) == 42)
+    }
 }
