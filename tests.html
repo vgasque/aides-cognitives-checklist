@@ -3082,6 +3082,17 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('les pièces d’une même série se réunissent', R.lots.length+' '+[...R.lots[0].zipAtts.keys()].join(), '1 u,v');
    eq('le fichier manquant est nommé, celui d’un autre export n’en prête rien', JSON.stringify([R.manque,R.seules.length]), '[[{"i":3,"n":3}],1]');
    eq('impSerie : une marque malformée est ignorée', JSON.stringify([A.impSerie(null),A.impSerie({id:'a b',n:2}),A.impSerie({id:'a',n:1}),A.impSerie({id:'a',n:2,ou:{x:9,'<b>':1}}).ou.size]), '[null,null,null,0]');}
+  group('A1557-A1560 : liens à l’import, liens d’un PDF non repris, origine d’une image attendue');
+  {const L1={k:0,sameSpace:false,imp:{origin:'s1'}},L2={k:1,sameSpace:false,imp:{origin:'s1'}},L3={k:2,sameSpace:false,imp:{}},LM={k:3,sameSpace:true,imp:{origin:'moi'}};
+   const de=A.impIds([{d:{id:'a'},L:L1,nid:'A1'},{d:{id:'b'},L:L2,nid:'B2'},{d:{id:'a'},L:L3,nid:'A3'},{d:{id:'m'},L:LM,nid:'M'},{d:{id:'__proto__'},L:L1,nid:'X'},{d:{},L:L1,nid:'Y'}]);
+   eq('A1557 : la table lit le fichier d’abord, puis les fichiers de même origine ; même espace et id refusé : rien',
+     [de(L1,'a'),de(L1,'b'),de(L2,'a'),de(L3,'a'),de(L3,'b'),de(LM,'m'),de(L1,'__proto__')].map(x=>x||'-').join(), 'A1,B2,A1,A3,-,-,-');
+   const e=A.entRelink({id:'A1',links:['b','z','a'],blocks:[{id:'k'}],excursions:[{target:'b'},{target:'k'},{target:''}],srcP:{id:'b',h:'x',at:1}},id=>id==='k'?'FAUX':de(L1,id));
+   eq('A1557 : liens, complication, protocole source ; l’id d’un bloc et un lien inconnu ne bougent pas, pas de lien vers soi',
+     JSON.stringify([e.links,e.excursions.map(c=>c.target),e.srcP.id]), '[["B2","z"],["B2","k",""],"B2"]');
+   eq('A1558 : le lien d’un document non repris devient son texte, les autres restent',
+     A.attDelie('[a](att:x1) [b](att:x1#p3) [c](att:x2) [d](https://x.fr)',['x1']), 'a b [c](att:x2) [d](https://x.fr)');
+   eq('A1560 : la table des origines se relit bornée', JSON.stringify(A.imgDeNorm(JSON.parse('{"i1":"","i2":"lib1","__proto__":"x","i3":5,"i 4":"","i5":"a/b"}'))), '{"i1":"","i2":"lib1"}');}
   group('zipBuild / zipParse — aller-retour et bornes anti-« zip bomb »');
   {const enc=new TextEncoder(),dec=new TextDecoder();
    const files=[{name:'donnees.json',data:enc.encode('{"version":3}')},
