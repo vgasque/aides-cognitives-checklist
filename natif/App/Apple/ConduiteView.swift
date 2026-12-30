@@ -13,6 +13,9 @@ struct ConduiteView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.dismiss) private var fermer
     @Environment(\.horizontalSizeClass) private var largeur
+    /// La fenêtre entière, pour le téléphone couché (A1135 : le quai en colonne à droite, comme en session).
+    @State private var fenetre: CGSize = .zero
+    private var lateral: Bool { fenetre.width < 1000 && fenetre.height > 0 && fenetre.height < 420 && fenetre.width > fenetre.height }
     let aideId: String
     /// « Fin » du quai : la Conduite se ferme et l'écran de session demande « Terminer la session ? ».
     var fin: () -> Void = {}
@@ -84,7 +87,22 @@ struct ConduiteView: View {
                     .padding(.bottom, 4)
                     .background(Color.Contrat.cdBg)
                 }
+                .safeAreaInset(edge: .trailing, spacing: 0) {
+                    if lateral {
+                        // A1135 : couché, le quai en colonne à droite, comme en session.
+                        Quai(aide: aide, session: s, conduite: .constant(false),
+                             confirmerFin: Binding(get: { false }, set: { if $0 { fin(); fermer() } }),
+                             toutVoir: .constant(false),
+                             numero: s.passageCourant.flatMap { Plan(aide).numero($0.bloc) },
+                             retour: { fermer() }, lateral: true)
+                            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                            .padding(.vertical, 6).padding(.trailing, 6)
+                            .background(Color.Contrat.cdBg.ignoresSafeArea())
+                            .disabled(lectureSeule)
+                    }
+                }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if !lateral {
                     // Le quai reste là (A1216) : « Bloc n », en vert, ramène au bloc ; « Fin » demande la fin de session.
                     Quai(aide: aide, session: s, conduite: .constant(false),
                          confirmerFin: Binding(get: { false }, set: { if $0 { fin(); fermer() } }),
@@ -100,12 +118,14 @@ struct ConduiteView: View {
                                 .ignoresSafeArea(edges: .bottom)
                         }
                         .disabled(lectureSeule)
+                    }
                 }
                 .navigationTitle(aide.titre)
                 #if os(iOS)
                 .toolbar(.hidden, for: .navigationBar)
                 #endif
             }
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { fenetre = $0 }
         } else {
             ContentUnavailableView("Session terminée", systemImage: "checkmark.circle").onAppear { fermer() }
         }
