@@ -24,7 +24,7 @@ final class EssaisTests: XCTestCase {
     func testUneAideSOuvreDepuisLaBibliotheque() throws {
         try lancer()
         try aller("Bibliothèque")
-        try toucher(Aide.ana)
+        try toucher(Aide.ana, pause: false)
         try constater("toucher une aide dans la bibliothèque l'ouvre") { self.aideOuverte }
     }
 
@@ -76,7 +76,7 @@ final class EssaisTests: XCTestCase {
     func testUneEtapeSeCocheEtSeDecoche() throws {
         try demarrer(Aide.acr)
         let etape = "Vérifier conscience"
-        try toucher(etape)
+        try toucher(etape, pause: false)
         try constater("« \(etape) » est cochée") { self.coche(etape) }
         try toucher(etape)
         try constater("« \(etape) » n'est plus cochée") { !self.coche(etape) }
@@ -90,14 +90,14 @@ final class EssaisTests: XCTestCase {
             throw echec("« Continuer » est proposé alors qu'il reste des étapes critiques")
         }
         try cocherPremierBloc()
-        try toucher("Continuer — ")
+        try toucher("Continuer — ", pause: false)
         try constater("la décision s'affiche") { self.present("Rythme choquable") }
         try constater("le bloc neuf s'affiche par son haut") { self.hautDuBlocVisible }
     }
 
     func testVoirLaSuivanteNeCocheRien() throws {
         try demarrer(Aide.acr)
-        try toucher("Voir la suivante")
+        try toucher("Voir la suivante", pause: false)
         try constater("la première étape à faire est à l'écran") { self.visible("Vérifier conscience") != nil }
         for e in Self.premierBloc where coche(e) { throw echec("« Voir la suivante » a coché « \(e) »") }
     }
@@ -108,7 +108,7 @@ final class EssaisTests: XCTestCase {
             try demarrer(Aide.acr)
             try cocherPremierBloc()
             try toucher("Continuer — ")
-            try toucher(reponse)
+            try toucher(reponse, pause: false)
             try constater("« \(reponse) » mène à « \(arrivee) »") { self.present(arrivee) }
         }
     }
@@ -132,18 +132,18 @@ final class EssaisTests: XCTestCase {
         let etape = Self.premierBloc[0]
         if !coche(etape) { try toucher(etape) }
         try constater("l'étape est cochée") { self.coche(etape) }
-        try toucher("FV réfractaire", quai: true)
+        try toucher("FV réfractaire", quai: true, pause: false)
         try constater("la complication s'ouvre d'un toucher") { self.present("Changer la position des pads") }
-        try toucher("Reprendre")
+        try toucher("Reprendre", pause: false)
         try constater("on revient au bloc interrompu") { self.present(etape) }
         // Le MÊME passage, pas un second passage vide (A333) : ce qui était fait reste fait.
         try constater("l'étape cochée avant la complication l'est encore") { self.coche(etape) }
 
         // Une fois dedans, la touche ⚡ ne la rouvre pas : elle dit « vous y êtes » et porte le retour (A918). Un seul
         // « Reprendre » suffit ; rouverte, elle en demandait deux, sur des cases vides.
-        try toucher("FV réfractaire", quai: true)
+        try toucher("FV réfractaire", quai: true, pause: false)
         try constater("la complication s'ouvre de nouveau") { self.present("Changer la position des pads") }
-        try toucher("FV réfractaire", quai: true)
+        try toucher("FV réfractaire", quai: true, pause: false)
         try constater("la touche dit où l'on est") { self.present("— vous y êtes") }
         try entree("Reprendre ·")
         try constater("un seul « Reprendre » ramène au bloc, coches comprises") { self.present(etape) && self.coche(etape) }
@@ -164,25 +164,25 @@ final class EssaisTests: XCTestCase {
         try toucher("Continuer — ")
         try toucher("Oui — choquable")
         try toucher("causes réversibles")
-        try toucher("Hypoxie")
+        try toucher("Hypoxie", pause: false)
         try constater("l'hypothèse compte dans la revue") { self.present("1/8") }
         try toucher("Plus", exact: true)
         try entree("Nouvelle revue · ")
         try constater("la revue repart de zéro") { !self.present("1/8") }
-        try toucher("Hypoxie")
+        try toucher("Hypoxie", pause: false)
         try constater("l'hypothèse se coche de nouveau") { self.present("1/8") }
         try toucher("Nouvelle revue", exact: true)
         try constater("« Nouvelle revue », sous la grille, remet aussi à zéro") { !self.present("1/8") }
         try amener("Repères de ce bloc")
         let avant = app.staticTexts.count
-        try toucher("Repères de ce bloc")
+        try toucher("Repères de ce bloc", pause: false)
         try constater("la bande des repères se replie") { self.app.staticTexts.count < avant }
     }
 
     /// Une étape constatée se coche, un écart ne coche rien ; « Quitter » sort sans rien changer.
     func testRelireAVoixHaute() throws {
         try demarrer(Aide.acr)
-        try toucher("Relire à voix haute")
+        try toucher("Relire à voix haute", pause: false)
         try constater("la passe s'annonce") { self.present("lisez chaque étape à voix haute") }
         try toucher("Quitter", exact: true)
         try constater("« Quitter » rend le bloc") { !self.present("lisez chaque étape à voix haute") && !self.coche("Vérifier conscience") }
@@ -197,9 +197,9 @@ final class EssaisTests: XCTestCase {
 
     func testLesListesSousLeBloc() throws {
         try demarrer(Aide.acr)
-        try toucher("Ne pas oublier")
+        try toucher("Ne pas oublier", pause: false)
         try constater("« Ne pas oublier » s'ouvre") { self.present("Minimiser les interruptions") }
-        try toucher("À vérifier · ")
+        try toucher("À vérifier · ", pause: false)
         try constater("« À vérifier » s'ouvre") { self.present("Plan dur sous le thorax") }
     }
 
@@ -209,7 +209,7 @@ final class EssaisTests: XCTestCase {
         try demarrer(Aide.acr)
         try toucher("Fin", exact: true, quai: true)
         _ = try commande("maintenir 1,2 s")
-        try toucher("Poursuivre", exact: true)
+        try toucher("Poursuivre", exact: true, pause: false)
         try constater("la session continue") { self.present("Vérifier conscience") }
         try toucher("Plus", exact: true)
         try entree("Nommer la session")
@@ -218,16 +218,16 @@ final class EssaisTests: XCTestCase {
         try entree("Terminer la session")
         try terminerSiDemande()
         try constater("le compte rendu s'affiche") { self.present("Compte rendu") }
-        try toucher("Enregistrer…")
+        try toucher("Enregistrer…", pause: false)
         try constater("la feuille de partage s'ouvre", delai: 25) { self.app.otherElements["ActivityListView"].exists || self.present("PDF") }
         fermerFeuille()
         try toucher("Fermer", exact: true)
         _ = try commande("Démarrer", exact: true)
         try aller("Moi")
         try toucher("Données")
-        try toucher("Sessions terminées")
+        try toucher("Sessions terminées", pause: false)
         try constater("la session est dans l'historique, avec son nom") { self.present("Essai nommé") }
-        try toucher("Essai nommé")   // d'autres essais ont pu laisser des sessions de la même aide
+        try toucher("Essai nommé", pause: false)   // d'autres essais ont pu laisser des sessions de la même aide
         try constater("son compte rendu se relit, avec son nom") { self.present("Durée totale") && self.present("Essai nommé") }
     }
 
@@ -236,7 +236,7 @@ final class EssaisTests: XCTestCase {
     func testPartageSansCompte() throws {
         try lancer()
         try aller("Moi")
-        try toucher("Rejoindre une session")
+        try toucher("Rejoindre une session", pause: false)
         try constater("l'écran d'entrée dit ce qui est enregistré, avant tout envoi") {
             self.present("Ce qui est enregistré, et par qui") && self.present("Rejoindre la session")
         }
@@ -245,14 +245,14 @@ final class EssaisTests: XCTestCase {
         try toucher("Plus", exact: true)
         try entree("Partager la session")
         try constater("sans compte, la feuille dit d'abord de se connecter") { self.present("Connectez-vous") }
-        try toucher("Terminé", exact: true)
+        try toucher("Terminé", exact: true, pause: false)
         try constater("la session continue") { self.enSession }
     }
 
     /// Quitter l'écran puis tuer l'app : la session et ses coches reviennent.
     func testLaSessionSurvitALaFermeture() throws {
         try demarrer(Aide.acr)
-        try toucher("Vérifier conscience")
+        try toucher("Vérifier conscience", pause: false)
         try constater("l'étape est cochée") { self.coche("Vérifier conscience") }
         try toucher("Accueil", exact: true)
         Thread.sleep(forTimeInterval: 1)
@@ -261,7 +261,7 @@ final class EssaisTests: XCTestCase {
         app.launchArguments = app.launchArguments.map { $0 == "-essaiNeuf" ? "-essaiGarde" : $0 }
         app.launch()
         try toucher(Aide.acr)
-        try toucher("Reprendre la session")
+        try toucher("Reprendre la session", pause: false)
         try constater("la coche est toujours là") { self.coche("Vérifier conscience") }
     }
 
@@ -306,7 +306,7 @@ final class EssaisTests: XCTestCase {
             self.present("Fin") && !self.app.buttons.matching(identifier: "entreeAide").allElementsBoundByIndex.contains { $0.exists && $0.isHittable }
         }
         try toucher("Accueil", exact: true)
-        try toucher("Terminer…", exact: true)
+        try toucher("Terminer…", exact: true, pause: false)
         try constater("« Terminer… » pose la question de fin") { self.present("Terminer la session ?") }
         try toucher("Poursuivre", exact: true)
         // Relecture du lot 1 : terminée depuis la session rouverte par l'accueil, son compte rendu reste à l'écran — la
@@ -397,7 +397,7 @@ final class EssaisTests: XCTestCase {
         // Comme dans la PWA (A916) : la capsule ouvre la Conduite, un effleurement ne compte jamais une dose.
         try constater("un toucher ouvre la Conduite") { self.present("Noter — Adrénaline IM") }
         try constater("rien n'est compté") { !self.present("n° 1") }
-        try toucher("Noter — Adrénaline IM")
+        try toucher("Noter — Adrénaline IM", pause: false)
         try constater("la dose est au journal") { self.present("n° 1") }
         try fermerConduite()
         try constater("la capsule dit la dose") { tuile.label.hasSuffix(": 1") }
@@ -439,9 +439,9 @@ final class EssaisTests: XCTestCase {
         let pause = temps()
         Thread.sleep(forTimeInterval: 3)
         if temps() != pause { throw echec("« Pause » n'arrête pas le cycle") }
-        try toucher("Relancer", exact: true)
+        try toucher("Relancer", exact: true, pause: false)
         try constater("« Relancer » relance le cycle") { self.temps() != pause }
-        try toucher("Analyse du rythme", exact: true)
+        try toucher("Analyse du rythme", exact: true, pause: false)
         try constater("le cycle 2 commence") { self.present("Cycle 2") }
 
         let racs = try commande("RACS", exact: true)
@@ -450,7 +450,7 @@ final class EssaisTests: XCTestCase {
         if present("Nouvel arrêt") { throw echec("« RACS » part sur un simple toucher : il doit se maintenir") }
         racs.press(forDuration: 1.3)
         try constater("maintenir « RACS » arrête le cycle") { self.present("Nouvel arrêt") }
-        try toucher("Nouvel arrêt")
+        try toucher("Nouvel arrêt", pause: false)
         try constater("« Nouvel arrêt » relance le cycle") { self.app.buttons["Pause"].exists }
     }
 
@@ -484,7 +484,7 @@ final class EssaisTests: XCTestCase {
             try constater("tour \(tour) : sur le compte rendu, le métronome est arrêté, plus de session") {
                 temoin().hasPrefix("métronome arrêté") && temoin().hasSuffix("sessions 0")
             }
-            try toucher("Fermer", exact: true)
+            try toucher("Fermer", exact: true, pause: false)
             try constater("tour \(tour) : l'accueil compte zéro session") { temoin().hasSuffix("sessions 0") }
             if tour == 1 {
                 try toucher("Démarrer", exact: true)
@@ -498,7 +498,7 @@ final class EssaisTests: XCTestCase {
         try demarrer(Aide.acr)
         try ouvrirConduite()
         for geste in ["Noter — Chocs", "Noter — Adrénaline"] {
-            try toucher(geste)
+            try toucher(geste, pause: false)
             try constater("« \(geste) » s'inscrit au journal") { self.present("n° 1") }
             try toucher("Retirer — ")
             try constater("« Retirer » efface « \(geste) »") { !self.present("n° 1") }
@@ -528,7 +528,7 @@ final class EssaisTests: XCTestCase {
         try amener("2 min dans").press(forDuration: 1.2)
         try entree("Retirer ce minuteur")
         try constater("le minuteur ajouté est retiré") { !tuile.exists }
-        try toucher("Compteur", exact: true)
+        try toucher("Compteur", exact: true, pause: false)
         try constater("le compteur naît à 1, noté au journal") { self.present("Noter — Compteur 1") && self.present("n° 1") }
         try amener("Compteur 1", exact: true).press(forDuration: 1.2)
         try entree("Retirer ce compteur")
@@ -562,15 +562,15 @@ final class EssaisTests: XCTestCase {
         try ouvrirConduite()
         try toucher("Plein écran")
         colonne = false
-        try toucher("Frise", exact: true)
+        try toucher("Frise", exact: true, pause: false)
         try constater("la frise s'affiche") { self.present("Chaque point est un repère") }
-        try toucher("Cartes", exact: true)
+        try toucher("Cartes", exact: true, pause: false)
         try constater("les cartes reviennent") { self.present("Noter — Chocs") }
         try toucher("Lecture seule")
         // La colonne reste dans l'arbre derrière le plein écran : le bouton de devant est le dernier.
         let noter = { self.app.buttons.matching(self.contient("Noter — Chocs")).allElementsBoundByIndex.last }
         try constater("les gestes sont inertes") { noter()?.isEnabled == false }
-        try toucher("Lecture seule")
+        try toucher("Lecture seule", pause: false)
         try constater("les gestes répondent de nouveau") { noter()?.isEnabled == true }
     }
 
@@ -581,20 +581,20 @@ final class EssaisTests: XCTestCase {
         try toucher("Tout voir —", quai: true)
         try toucher("Page", exact: true)
         _ = try commande("Imprimer ou enregistrer…")
-        try toucher("Schéma", exact: true)
+        try toucher("Schéma", exact: true, pause: false)
         try constater("l'échelle est dite") { self.echelle() != "" }
         let zoom = echelle()
-        try toucher("Agrandir", exact: true)
+        try toucher("Agrandir", exact: true, pause: false)
         try constater("« Agrandir » change l'échelle") { self.echelle() != zoom }
         try toucher("Réduire", exact: true)
-        try toucher("Largeur", exact: true)
+        try toucher("Largeur", exact: true, pause: false)
         try constater("« Largeur » revient à l'échelle ajustée") { self.echelle() == zoom }
         // Le même geste que `testPincerOuvreToutVoir`, là où il ne fait que zoomer : il dit si l'essai sait pincer.
         app.pinch(withScale: 2, velocity: 1)
         try constater("écarter deux doigts agrandit le Schéma") { self.echelle() != zoom }
         try toucher("Liste", exact: true)
         try toucher("Reprendre à 2")
-        try toucher("Reconnaissance & alerte")
+        try toucher("Reconnaissance & alerte", pause: false)
         try constater("toucher un bloc en montre l'aperçu") { self.app.sheets.count > 0 || self.app.buttons.matching(self.contient("Revenir")).count > 1 }
         try toucher("Revenir au bloc 1")   // celui de l'aperçu : il ferme l'aperçu et « Tout voir » d'un seul toucher
         try constater("l'aperçu se ferme") { !self.present("APERÇU") }
@@ -627,7 +627,7 @@ final class EssaisTests: XCTestCase {
 
     func testToutVoirHorsSession() throws {
         try ouvrirHorsSession(Aide.ana)
-        try toucher("Tout voir —")
+        try toucher("Tout voir —", pause: false)
         try constater("l'aide entière s'affiche") { self.present("Schéma") }
         try toucher("Fermer", exact: true)
         _ = try commande("Démarrer", exact: true)
@@ -638,17 +638,17 @@ final class EssaisTests: XCTestCase {
         try ouvrirHorsSession(Aide.ana)
         try toucher("Plus d’actions")
         try entree("Retirer de l’accès direct")
-        try toucher("Plus d’actions")
+        try toucher("Plus d’actions", pause: false)
         try constater("l'aide n'est plus en accès direct") { self.present("Mettre en accès direct") }
         try entree("Mettre en accès direct")
-        try toucher("Plus d’actions")
+        try toucher("Plus d’actions", pause: false)
         try constater("l'aide est de nouveau en accès direct") { self.present("Retirer de l’accès direct") }
         try constater("le menu porte « Supprimer… »") { self.present("Supprimer…") }
     }
 
     func testLeTableauNeCollePas() throws {
         try ouvrirHorsSession(Aide.ana)
-        try toucher("Le tableau ne colle pas")
+        try toucher("Le tableau ne colle pas", pause: false)
         try constater("les diagnostics différentiels s'ouvrent") { self.visible("Malaise vagal") != nil }
     }
 
@@ -709,7 +709,7 @@ final class EssaisTests: XCTestCase {
         try retour(a: "Bibliothèque")
         try menu(Aide.ana, "Collection", nom)
         try toucher("Collections")
-        try toucher(nom)
+        try toucher(nom, pause: false)
         try constater("l'aide est dans la collection") { self.present(Aide.ana) }
         try toucher("Collection", exact: true)
         try toucher("Garder en tête")
@@ -734,7 +734,7 @@ final class EssaisTests: XCTestCase {
         guard champ.waitForExistence(timeout: 5) else { throw echec("le champ « Nouvelle catégorie » manque") }
         champ.tap()
         champ.typeText(nom)
-        try toucher("Ajouter", exact: true)
+        try toucher("Ajouter", exact: true, pause: false)
         try constater("la catégorie est créée") { self.app.textFields.matching(NSPredicate(format: "value == %@", nom)).firstMatch.exists }
         try toucher("Terminé", exact: true)
         try menu(Aide.ana, "Ranger dans", nom)
@@ -755,7 +755,7 @@ final class EssaisTests: XCTestCase {
         try lancer()
         try aller("Bibliothèque")
         try toucher("Sélectionner", exact: true)
-        try toucher(Aide.ana)
+        try toucher(Aide.ana, pause: false)
         try constater("la sélection se compte") { self.present("1 coché") }
         // A599 : deux actes directs, le reste derrière « ⋯ » ; « Actions » seulement quand même eux ne tiennent pas.
         if visible("Actions", exact: true) == nil {
@@ -870,7 +870,7 @@ final class EssaisTests: XCTestCase {
         try constater("l'aide sans catégorie reste") { self.present(Aide.ana) }
         // La liste n'est pas vide : la puce elle-même rend toutes les catégories.
         try toucher("Sans catégorie", exact: true)
-        try toucher("Toutes les catégories")
+        try toucher("Toutes les catégories", pause: false)
         try constater("tout est revenu") { self.present(Aide.acr) }
     }
 
@@ -886,7 +886,7 @@ final class EssaisTests: XCTestCase {
         try constater("« Effacer » rend l'accueil") { !self.present("1 résultat") }
         champ.tap()
         champ.typeText("cardiaque")
-        try toucher(Aide.acr)
+        try toucher(Aide.acr, pause: false)
         try constater("le résultat s'ouvre") { self.aideOuverte }
     }
 
@@ -920,7 +920,7 @@ final class EssaisTests: XCTestCase {
         try constater("l'atelier s'ouvre sur le fichier") { self.present("dans « essai.json »") }
         try toucher("Tout décocher")
         try constater("plus rien n'est coché") { self.present("Tout cocher") && !self.present("Importer 2") }
-        try toucher("Tout cocher")
+        try toucher("Tout cocher", pause: false)
         try constater("tout est de nouveau coché") { self.present("Importer 2") }
         try toucher("Catégorie :")
         try entree("Celle du fichier :")
@@ -940,9 +940,9 @@ final class EssaisTests: XCTestCase {
 
         // La lecture du protocole importé.
         try aller("Bibliothèque")
-        try toucher(proto)
+        try toucher(proto, pause: false)
         try constater("le protocole s'ouvre, son texte rendu") { self.present("Premier titre") && self.present("Alerte") }
-        try toucher("Non cochée")
+        try toucher("Non cochée", pause: false)
         try constater("la case se coche") { self.present("Cochée") }
         try toucher("Sommaire", exact: true)
         try entree("Deuxième titre")
@@ -1048,10 +1048,10 @@ final class EssaisTests: XCTestCase {
             self.app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND value == %@", "Case 1, 1", "Sepsis")).firstMatch.exists
         }
         // Audit U10 : un tableau modifié ne se jette pas sans demander (`mdToolQuit`).
-        try toucher("Annuler", exact: true)
+        try toucher("Annuler", exact: true, pause: false)
         try constater("« Annuler » demande avant d'abandonner") { self.present("Abandonner les modifications du tableau") }
         try toucher("Revenir au tableau")
-        try toucher("Poser", exact: true)
+        try toucher("Poser", exact: true, pause: false)
         try constater("le tableau est écrit") { self.texteDuProtocole().contains("| --") || self.texteDuProtocole().contains("|----") }
         try toucherLaBarre("Insérer")
         try entree("Mettre en grille…")
@@ -1060,14 +1060,14 @@ final class EssaisTests: XCTestCase {
         try toucherLaBarre("Insérer")
         try entree("Lien web…")
         try ecrire("Adresse", "exemple.org")
-        try toucher("Lier", exact: true)
+        try toucher("Lier", exact: true, pause: false)
         try constater("le lien est écrit") { self.texteDuProtocole().contains("(https://exemple.org)") }
 
         // La relecture : deux lignes en gras seules, deux écritures de dose.
         try toucher("remarques")
-        try toucher("Tout convertir en titres (")
+        try toucher("Tout convertir en titres (", pause: false)
         try constater("les lignes en gras deviennent des titres") { self.texteDuProtocole().contains("## Un") && self.texteDuProtocole().contains("## Deux") }
-        try toucher("Tout corriger l’écriture des doses (")
+        try toucher("Tout corriger l’écriture des doses (", pause: false)
         try constater("les doses sont réécrites") { self.texteDuProtocole().contains("0,5 mg") && self.texteDuProtocole().contains("5 mg") }
         try toucher("Terminé", exact: true)
 
@@ -1076,7 +1076,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Terminé", exact: true)
 
         try aller("Bibliothèque")
-        try toucher(nom)
+        try toucher(nom, pause: false)
         try constater("le protocole s'ouvre, son texte rendu") { self.present("Dernière") }
         try toucher("Plus", exact: true)
         try entree("Modifier")
@@ -1095,7 +1095,7 @@ final class EssaisTests: XCTestCase {
     func testCompteSeConnecterSansEnvoyer() throws {
         try lancer()
         try aller("Moi")
-        try toucher("Se connecter ou créer un compte")
+        try toucher("Se connecter ou créer un compte", pause: false)
         try constater("le formulaire dit l'absence de mot de passe") { self.present("Aucun mot de passe") }
         try constater("« Recevoir un code » attend une adresse") { !self.app.buttons["Recevoir un code"].isEnabled }
         try ecrire("Adresse e-mail", "essai@exemple.invalid")
@@ -1126,7 +1126,7 @@ final class EssaisTests: XCTestCase {
         }
         try constater("la carte « Reprendre » dit la dernière lecture") { self.present("Reprendre") && self.present(noms[1]) }
         if !grandEcran {
-            try toucher("1 autre", exact: true)
+            try toucher("1 autre", exact: true, pause: false)
             try constater("dépliée, elle dit les deux") { self.present(noms[0]) }
             try toucher("Replier", exact: true)
         }
@@ -1142,7 +1142,7 @@ final class EssaisTests: XCTestCase {
             }
         }
         try constater("le protocole revient à la ligne lue") { self.present("Vous étiez ici") && !aLEcran("Paragraphe 1 du") }
-        try toucher("Revenir au début")
+        try toucher("Revenir au début", pause: false)
         try constater("au début") { aLEcran("Paragraphe 1 du") }
         try aller("Accueil")
         // Par les rangées de la carte : les titres restent dans « Récents » (essai iPhone).
@@ -1187,10 +1187,10 @@ final class EssaisTests: XCTestCase {
         try toucher("Terminé", exact: true)
         try aller("Bibliothèque")
         try toucher(nom)
-        try toucher("Document d’essai")
+        try toucher("Document d’essai", pause: false)
         try constater("le document s'ouvre, « Annoter » proposé") { self.present("Annoter") }
 
-        try toucher("Annoter", exact: true)
+        try toucher("Annoter", exact: true, pause: false)
         // ↶, ↷ et la liste visibles d'emblée, sans faire glisser la barre (essai iPhone : hors de l'écran, à droite).
         // La liste n'est dans la barre du document qu'une fois une annotation posée (`annLstSync`).
         try constater("↶ et ↷ sont à l'écran") {
@@ -1201,7 +1201,7 @@ final class EssaisTests: XCTestCase {
         }
         try toucher("Stylo", exact: true)
         glisserSurLaPage(CGVector(dx: 0.3, dy: 0.55), CGVector(dx: 0.7, dy: 0.6))
-        try toucher("Liste des annotations")
+        try toucher("Liste des annotations", pause: false)
         try constater("la liste a le trait") { self.present("Page 1 · trait") }
         // Le trait tiré sur 40 % de la largeur en fait au moins 30 % (essai iPhone : 30 points sur 160, la feuille
         // prenait le doigt).
@@ -1214,14 +1214,14 @@ final class EssaisTests: XCTestCase {
         try toucher("Terminé", exact: true)
         // Des états qui durent, pas l'accusé de 3 s (essai iPad : « Rétabli : trait » passé avant d'être lu).
         let retablir = app.buttons["Rétablir"].firstMatch
-        try toucher("Annuler", exact: true)
+        try toucher("Annuler", exact: true, pause: false)
         try constater("↶ retire le trait : ↷ devient possible") { retablir.exists && retablir.isEnabled }
         // Plus aucune annotation : la liste quitte la barre, comme dans la PWA (`annLstSync`). On le constate sans la
         // chercher — jamais de défilement pendant qu'un outil dessine, il tracerait un trait.
         try constater("plus rien : la liste quitte la barre") { !self.app.buttons["Liste des annotations"].firstMatch.exists }
         try toucher("Rétablir", exact: true)
         try constater("↷ le rend : plus rien à rétablir") { retablir.exists && !retablir.isEnabled }
-        try toucher("Liste des annotations")
+        try toucher("Liste des annotations", pause: false)
         try constater("la liste a de nouveau le trait") { self.present("Page 1 · trait") }
         try toucher("Terminé", exact: true)
 
@@ -1236,7 +1236,7 @@ final class EssaisTests: XCTestCase {
         toucherLaPage(CGVector(dx: 0.75, dy: 0.4))
         try ecrire("Écrire la note…", "À revoir")
         // Audit U11 : « Terminé » sur une note commencée demande, au lieu de la perdre.
-        try toucher("Terminé", exact: true)
+        try toucher("Terminé", exact: true, pause: false)
         try constater("la note commencée n'est pas jetée") { self.present("Poser cette note") }
         try toucher("Continuer d’écrire")
         try toucher("Poser la note")
@@ -1244,7 +1244,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Tampon", exact: true)
         try entree("Validé le (date du jour)")
         toucherLaPage(CGVector(dx: 0.2, dy: 0.62))
-        try toucher("Liste des annotations")
+        try toucher("Liste des annotations", pause: false)
         try constater("la liste a la forme, le texte, la note et le tampon") {
             self.present("rectangle") && self.present("Vu ce jour") && self.present("À revoir") && self.present("tampon")
         }
@@ -1257,7 +1257,7 @@ final class EssaisTests: XCTestCase {
             try toucher("Ouvrir la note")
         }
         try ecrire("Répondre…", "Fait")
-        try toucher("Répondre", exact: true)
+        try toucher("Répondre", exact: true, pause: false)
         try constater("la réponse rejoint le fil") { self.present("Fait") }
         // Audit U11 : une réponse commencée reste pour ce fil quand la feuille se ferme.
         try ecrire("Répondre…", "Plus tard")
@@ -1277,7 +1277,7 @@ final class EssaisTests: XCTestCase {
             app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25)).press(forDuration: 1.2)
             try toucher(geste, exact: true)
         }
-        try toucher("Liste des annotations")
+        try toucher("Liste des annotations", pause: false)
         try constater("le passage est surligné") { self.present("surlignage") }
         try toucher("Terminé", exact: true)
 
@@ -1337,7 +1337,7 @@ final class EssaisTests: XCTestCase {
         }
         try toucher("Réglages de l’étape", exact: true)
         try basculer("×2 Double contrôle")
-        try toucher("Terminé", exact: true)
+        try toucher("Terminé", exact: true, pause: false)
         try constater("la ligne dit « double contrôle »") { self.present("×2 double contrôle") }
         try retour(a: "Parcours")
 
@@ -1353,7 +1353,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Terminé", exact: true)
         try aller("Bibliothèque")
         try constater("l'aide créée est dans la bibliothèque") { self.present(nom) }
-        try toucher(nom)
+        try toucher(nom, pause: false)
         try constater("elle porte ce qu'on a écrit") { self.present("Démarrer") }
         try toucher("Plus d’actions")
         try entree("Modifier")
@@ -1377,7 +1377,7 @@ final class EssaisTests: XCTestCase {
         try ecrire("Étape", "Sans nom")
         try retour(a: "Parcours")
         try retour(a: "Nouvelle aide")
-        try toucher("Terminé", exact: true)
+        try toucher("Terminé", exact: true, pause: false)
         try constater("l'app prévient que rien n'est enregistré") { self.present("Cette aide n’a pas de titre") }
         // Sur iPad, la question est une bulle sans bouton d'annulation : toucher à côté la referme.
         if visible("Lui donner un titre") != nil { try toucher("Lui donner un titre") } else { fermerFeuille() }
@@ -1391,7 +1391,7 @@ final class EssaisTests: XCTestCase {
         ligne.tap()
         try constater("l'éditeur se rouvre sur ce qu'on avait écrit") { self.present("Minuteurs et compteurs") }
         try toucher("Parcours")
-        try toucher("Prise en charge")
+        try toucher("Prise en charge", pause: false)
         try constater("l'étape est là") { self.tousLesChamps().contains("Sans nom") }
         try retour(a: "Parcours")
         try retour(a: "Nouvelle aide")
@@ -1411,7 +1411,7 @@ final class EssaisTests: XCTestCase {
         try entree("Dupliquer")
         try constater("la copie s'ouvre dans l'éditeur") { self.present("Minuteurs et compteurs") }
         let avant = tousLesChamps()
-        try toucher("Essayer", exact: true)
+        try toucher("Essayer", exact: true, pause: false)
         try constater("l'essai s'ouvre") { self.present("Essai · rien n’est enregistré") }
         try toucher("Démarrer l’essai", exact: true)   // le mot de l'essai (AideView)
         autoriser(attente: 1)
@@ -1437,7 +1437,7 @@ final class EssaisTests: XCTestCase {
         try constater("le brouillon est intact") { self.tousLesChamps() == avant }
         try toucher("Plus d’actions")
         try entree("Supprimer…")
-        try toucher("Supprimer", exact: true)
+        try toucher("Supprimer", exact: true, pause: false)
         try constater("plus de session, métronome arrêté") { Self.normaliser(temoin()) == "métronome arrêté · sessions 0" }
         try constater("aucune session dans l'accueil") {
             !self.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Session en cours, ' OR label BEGINSWITH 'Alarme — '")).firstMatch.exists
@@ -1512,14 +1512,14 @@ final class EssaisTests: XCTestCase {
         try toucher("Durées courantes")
         try entree("15 min", exact: true)
         try constater("la durée choisie est écrite") { self.present("Durée : 15 min") }
-        try toucher("Terminé", exact: true)
+        try toucher("Terminé", exact: true, pause: false)
         try constater("le minuteur dit ses réglages") { self.present("Essai cycle") && self.present("se relance") }
         try toucher("Ajouter un minuteur")
         try entree("Chronomètre")
         try toucher("Terminé", exact: true)
         try retour(a: Aide.ana)
 
-        try toucher("Annuler le dernier geste", exact: true)
+        try toucher("Annuler le dernier geste", exact: true, pause: false)
         try constater("↶ s'applique, ↷ devient possible") { self.app.buttons["Refaire"].firstMatch.isEnabled }
         try toucher("Refaire", exact: true)
         try toucher("Plus d’actions")
@@ -1541,16 +1541,16 @@ final class EssaisTests: XCTestCase {
         try lancer(enPlus: ["-essaiPartagee"])
         try aller("Bibliothèque")
         try constater("l'onglet liste les bibliothèques") { self.present("Vos bibliothèques") && self.present("Perso") }
-        try toucher("SMUR", exact: true)   // la rangée de la bibliothèque, pas une aide qui porte sa puce (iPad)
+        try toucher("SMUR", exact: true, pause: false)   // la rangée de la bibliothèque, pas une aide qui porte sa puce (iPad)
         try constater("la bibliothèque montre ses catégories") { self.present("Voies aériennes") }
-        try toucher("Voies aériennes", exact: true)
+        try toucher("Voies aériennes", exact: true, pause: false)
         try constater("la catégorie montre ses éléments") { self.present("Intubation difficile") }
         try constater("un élément de Perso n'y est pas") { !self.present(Aide.acr) }
         if !grandEcran {   // le parcours : on remonte à la racine par le retour du système
             try retour(a: "SMUR")
             try retour(a: "Bibliothèques")
         }
-        try toucher("Tout", exact: true)
+        try toucher("Tout", exact: true, pause: false)
         try constater("« Tout » réunit les bibliothèques") { self.present(Aide.acr) && self.present("Intubation difficile") }
     }
 
@@ -1559,9 +1559,9 @@ final class EssaisTests: XCTestCase {
     func testGererLaBibliotheque() throws {
         try lancer(enPlus: ["-essaiPartagee"])
         try aller("Bibliothèque")
-        try toucher("SMUR", exact: true)
+        try toucher("SMUR", exact: true, pause: false)
         try constater("la bibliothèque montre ses catégories") { self.present("Voies aériennes") }
-        try toucher("Gérer la bibliothèque")
+        try toucher("Gérer la bibliothèque", pause: false)
         try constater("la fenêtre dit qu'on peut la quitter") { self.present("Quitter cette bibliothèque") }
         try constater("un éditeur ne voit pas la zone sensible") { !self.present("Supprimer la bibliothèque") }
         try toucher("Terminé", exact: true)
@@ -1604,7 +1604,7 @@ final class EssaisTests: XCTestCase {
 
     private func marquerVital(lancement: [String]) throws {
         try lancer(enPlus: lancement)
-        try toucher(Aide.acr)
+        try toucher(Aide.acr, pause: false)
         try constater("l'aide s'ouvre") { self.aideOuverte }
         try toucher("Plus d’actions")
         try entree("Dupliquer")
@@ -1667,7 +1667,7 @@ final class EssaisTests: XCTestCase {
 
         try toucher("Plus d’actions")
         try entree("Versions précédentes…")
-        try toucher("Comparer", exact: true)
+        try toucher("Comparer", exact: true, pause: false)
         try constater("la comparaison dit le jalon ajouté") { self.present("Restaurer supprimerait") && self.present("Essai jalon") }
         let image2 = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         image2.name = "editeur-comparer"; image2.lifetime = .keepAlways
@@ -1686,13 +1686,13 @@ final class EssaisTests: XCTestCase {
     func testUneTacheCommenceeEstGardee() throws {
         let texte = "Tâche gardée"
         try lancer()
-        try toucher(Aide.ana)
+        try toucher(Aide.ana, pause: false)
         try constater("l'aide s'ouvre") { self.aideOuverte }
         try toucher("Plus d’actions")
         try entree("Ajouter une tâche…")
         try ecrire("Ce qu’il faut faire", texte)
         try lancer(garde: true)   // l'app quittée en pleine frappe
-        try toucher(Aide.ana)
+        try toucher(Aide.ana, pause: false)
         try constater("l'aide s'ouvre") { self.aideOuverte }
         try toucher("Plus d’actions")
         try entree("Ajouter une tâche…")
@@ -1729,14 +1729,14 @@ final class EssaisTests: XCTestCase {
         guard rempli.waitForExistence(timeout: 5) else { throw echec("le crayon n'ouvre pas la tâche") }
         rempli.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         rempli.typeText(suite)
-        try toucher("Enregistrer", exact: true)
+        try toucher("Enregistrer", exact: true, pause: false)
         try constater("la tâche est modifiée") { self.present(texte + suite) }
         try toucherDansLaRangee("Marquer comme fait", de: texte)
         try constater("elle passe dans « Fait », replié") { !self.present(texte) && self.present("Afficher") }
         try toucher("Afficher")
         try toucherDansLaRangee("Rouvrir", de: texte)
         try constater("elle est de nouveau à faire") { self.app.buttons["Marquer comme fait"].exists }
-        try toucher(texte)
+        try toucher(texte, pause: false)
         try constater("son texte ouvre l'aide") { self.aideOuverte }
         try aller("Suivi")
         try constater("on revient à la liste") { self.present(texte) || self.aideOuverte }
@@ -2067,11 +2067,13 @@ final class EssaisTests: XCTestCase {
         throw echec("commande introuvable ou cachée : « \(mot) »" + (vus.isEmpty ? "" : " — vus : " + vus.joined(separator: " ; ") + " ; " + k))
     }
 
-    private func toucher(_ mot: String, exact: Bool = false, quai: Bool = false) throws {
+    /// `pause: false` quand l'appelant constate aussitôt l'effet du toucher (`constater` attend lui-même, jusqu'à 6 s) :
+    /// les 0,6 s n'y ajoutaient rien. Gardée là où aucun effet n'est vérifié ensuite.
+    private func toucher(_ mot: String, exact: Bool = false, quai: Bool = false, pause: Bool = true) throws {
         // Dans une session, ce qui n'est pas au quai se touche dans la page, au-dessus de lui.
         let page = enSession && !quai && Self.estDansLaPage(mot)
         presser(try commande(mot, exact: exact, quai: quai, dansLaPage: page))
-        Thread.sleep(forTimeInterval: 0.6)
+        if pause { Thread.sleep(forTimeInterval: 0.6) }
     }
 
     /// Les commandes de la tête, de la capsule et des feuilles ne sont pas « dans la page ».
@@ -2175,7 +2177,7 @@ final class EssaisTests: XCTestCase {
     /// Par l'accueil, où l'app s'ouvre ; l'ouverture depuis la bibliothèque a son propre essai.
     private func ouvrir(_ aide: String) throws {
         try lancer()
-        try toucher(aide)
+        try toucher(aide, pause: false)
         try constater("toucher « \(aide) » sur l'accueil ouvre l'aide") { self.aideOuverte }
     }
 
@@ -2235,7 +2237,7 @@ final class EssaisTests: XCTestCase {
     private func lancerLeCycle() throws {
         try demarrer(Aide.acr)
         try ouvrirConduite()
-        try toucher("Démarrer", exact: true)
+        try toucher("Démarrer", exact: true, pause: false)
         try constater("le cycle tourne") { self.app.buttons["Pause"].exists }
         try fermerConduite()
     }
