@@ -40,14 +40,30 @@ public final class Bibliotheque {
     @ObservationIgnored private var _videosEcartees = 0
 
     public let dossier: URL
+    @ObservationIgnored let disque: Disque
 
-    public init(dossier: URL? = nil) {
+    /// Les fichiers présents mais pas lisibles au chargement (appareil pas encore déverrouillé depuis son démarrage,
+    /// A2052) : leur contenu en mémoire n'est qu'une place vide, donc ils ne sont JAMAIS réécrits avant d'avoir été
+    /// relus (`relire`, au déverrouillage et au retour au premier plan).
+    public private(set) var bloques: Set<String> = []
+    /// Les fichiers dont la dernière écriture a échoué ou attend que l'appareil soit lisible : leur dernier état est
+    /// gardé en mémoire et rejoué par `relire`.
+    public private(set) var ecrituresRetenues: Set<String> = []
+    @ObservationIgnored private var enAttente: [String: Data] = [:]
+    /// Dit une fois par épisode (jusqu'à ce que tout soit écrit) : l'app le montre hors session, sans fenêtre (règle 11),
+    /// puis appelle `alerteVue()`.
+    public private(set) var alerteEcriture: String?
+    @ObservationIgnored private var alerteDite = false
+    public static let motEcritureRetenue = "△ Vos derniers gestes n’ont pas pu être enregistrés sur l’appareil. Ils sont gardés en mémoire ; nouvel essai au déverrouillage et au retour dans l’app."
+
+    public init(dossier: URL? = nil, disque: Disque = DisqueFichiers()) {
         let base = dossier ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("AidesCognitives", isDirectory: true)
         self.dossier = base
+        self.disque = disque
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        if disque.disponible { disque.proteger(base) }
         charger()
-        chargerVersions()
         purgerCorbeille()
     }
 
@@ -595,19 +611,75 @@ public final class Bibliotheque {
 
     private func fichier(_ nom: String) -> URL { dossier.appendingPathComponent(nom) }
 
-    /// Ce que le disque a rendu pour un fichier : absent (premier lancement), illisible, ou lu.
-    private enum Lecture { case absent, illisible, lu(JSON) }
+    /// Ce que le disque a rendu pour un fichier : absent (premier lancement), bloqué (pas lisible maintenant), illisible, ou lu.
+    private enum Lecture { case absent, bloque, illisible, lu(JSON) }
 
     private func lire(_ nom: String) -> JSON? {
         if case .lu(let j) = lecture(nom) { return j }
         return nil
     }
 
-    private func lecture(_ nom: String) -> Lecture {
+    /// Les octets d'un fichier. Tant que les données protégées ne sont pas lisibles, tout est « bloqué », même un
+    /// fichier absent : rien ne se décide (ni exemples, ni réglages par défaut écrits) avant d'avoir pu regarder.
+    private func octets(_ nom: String) -> LectureDisque {
         let u = fichier(nom)
-        guard FileManager.default.fileExists(atPath: u.path) else { return .absent }
-        guard let d = try? Data(contentsOf: u), let j = JSON.lire(d) else { return .illisible }
-        return .lu(j)
+        guard disque.disponible else { bloques.insert(nom); return .bloque }
+        guard disque.existe(u) else { return .absent }
+        guard let d = try? disque.lire(u) else { bloques.insert(nom); return .bloque }
+        bloques.remove(nom)
+        return .lu(d)
+    }
+
+    private func lecture(_ nom: String) -> Lecture {
+        switch octets(nom) {
+        case .absent: return .absent
+        case .bloque, .illisible: return .bloque
+        case .lu(let d): return JSON.lire(d).map(Lecture.lu) ?? .illisible
+        }
+    }
+
+    /// Écrit un fichier, sauf s'il n'a pas été relu (`bloques`) ; un échec retient le dernier état (`relire` le rejoue).
+    @discardableResult
+    private func ecrireOctets(_ d: Data, _ nom: String) -> Bool {
+        guard !bloques.contains(nom) else { return false }
+        guard disque.disponible, (try? disque.ecrire(d, fichier(nom))) != nil else {
+            enAttente[nom] = d
+            ecrituresRetenues.insert(nom)
+            if !alerteDite { alerteDite = true; alerteEcriture = Self.motEcritureRetenue }
+            return false
+        }
+        if enAttente.removeValue(forKey: nom) != nil {
+            ecrituresRetenues.remove(nom)
+            if enAttente.isEmpty { alerteDite = false; alerteEcriture = nil }
+        }
+        return true
+    }
+
+    /// L'alerte a été montrée : elle se tait jusqu'à ce que tout soit écrit, puis pourra se redire.
+    public func alerteVue() { alerteEcriture = nil }
+
+    /// Au déverrouillage et au retour au premier plan : relit ce qui était bloqué, puis rejoue les écritures retenues.
+    /// Ce qui a été fait pendant le blocage n'est pas perdu : les sessions et l'historique en mémoire sont fusionnés
+    /// avec ceux relus (la mémoire gagne pour une même aide) ; les autres fichiers reprennent ce que le disque gardait.
+    public func relire() {
+        guard disque.disponible else { return }
+        disque.proteger(dossier)
+        let avant = bloques
+        if !avant.isEmpty {
+            let sessionsMem = sessions, historiqueMem = historique
+            for nom in Self.ordreChargement where avant.contains(nom) { chargerFichier(nom) }
+            if avant.contains("sessions.json") && !bloques.contains("sessions.json") && !sessionsMem.isEmpty {
+                sessions.merge(sessionsMem) { _, m in m }
+                enregistrerSessions()
+            }
+            if avant.contains("historique.json") && !bloques.contains("historique.json") && !historiqueMem.isEmpty {
+                let lus = Set(historique.map(\.id))
+                historique = historiqueMem.filter { !lus.contains($0.id) } + historique
+                enregistrerHistorique()
+            }
+            if avant.contains("aides.json") && !bloques.contains("aides.json") { purgerCorbeille() }
+        }
+        for (nom, d) in enAttente.sorted(by: { $0.key < $1.key }) where enAttente[nom] != nil { ecrireOctets(d, nom) }
     }
 
     /// Les fichiers qu'on n'a pas pu relire au lancement, mis de côté sous un autre nom.
@@ -624,9 +696,7 @@ public final class Bibliotheque {
         illisibles.append(nom)
     }
 
-    private func ecrire(_ j: JSON, _ nom: String) {
-        try? j.ecrire().write(to: fichier(nom), options: [.atomic, .completeFileProtection])
-    }
+    private func ecrire(_ j: JSON, _ nom: String) { ecrireOctets(j.ecrire(), nom) }
 
     /// Les catégories par défaut de la PWA (`defaultCats`), id déterministe `c-<slug>` (`detCatId`).
     static let categoriesParDefaut: [(String, String)] = [
@@ -654,62 +724,84 @@ public final class Bibliotheque {
         return c.id
     }
 
+    /// L'ordre du chargement : les catégories avant les aides (premier lancement), les aides avant les sessions.
+    static let ordreChargement = ["categories.json", "aides.json", "protocoles.json", "preferences.json", "suivi.json",
+                                  "ebauches.json", "notes.json", "synchro.json", "brouillons.json", "reprendre.json",
+                                  "sessions.json", "historique.json", "versions.json"]
+
     private func charger() {
-        switch lecture("categories.json") {
-        case .lu(let j): categories = Migration.categories(j)
-        case .illisible: mettreDeCote("categories.json")
-        case .absent: break
-        }
-        switch lecture("aides.json") {
-        case .lu(let j):
-            aides = (j.tableau ?? []).map(Migration.aide)
-        case .illisible:
-            // Jamais d'exemples par-dessus : le fichier est gardé tel quel, et l'app le dit.
-            mettreDeCote("aides.json")
-        case .absent:
-            // Premier lancement : les deux exemples, épinglés (A911), « à relire » et rangés
-            // comme dans la PWA (`addSeedFichesOnce` : Anaphylaxie → Urgences, ACR → SMUR).
-            if categories.isEmpty && illisibles.isEmpty {
-                for (n, c) in Self.categoriesParDefaut { categories.append(Categorie(id: "c-" + Self.slug(n), nom: n, couleur: c)) }
+        for nom in Self.ordreChargement { chargerFichier(nom) }
+    }
+
+    private func chargerFichier(_ nom: String) {
+        switch nom {
+        case "categories.json":
+            switch lecture(nom) {
+            case .lu(let j): categories = Migration.categories(j)
+            case .illisible: mettreDeCote(nom)
+            case .absent, .bloque: break
             }
-            let rangement = [categorieParDefaut("Urgences"), categorieParDefaut("SMUR")]
-            aides = Exemples.aInstaller().enumerated().map { i, a in
-                var a = a
-                a.commun.statut = .aRelire
-                a.commun.categorie = rangement[min(i, rangement.count - 1)]
-                return a
+        case "aides.json":
+            switch lecture(nom) {
+            case .lu(let j):
+                aides = (j.tableau ?? []).map(Migration.aide)
+            case .illisible:
+                // Jamais d'exemples par-dessus : le fichier est gardé tel quel, et l'app le dit.
+                mettreDeCote(nom)
+            case .bloque: break
+            case .absent:
+                // Premier lancement : les deux exemples, épinglés (A911), « à relire » et rangés
+                // comme dans la PWA (`addSeedFichesOnce` : Anaphylaxie → Urgences, ACR → SMUR).
+                if categories.isEmpty && illisibles.isEmpty && !bloques.contains("categories.json") {
+                    for (n, c) in Self.categoriesParDefaut { categories.append(Categorie(id: "c-" + Self.slug(n), nom: n, couleur: c)) }
+                }
+                let rangement = [categorieParDefaut("Urgences"), categorieParDefaut("SMUR")]
+                aides = Exemples.aInstaller().enumerated().map { i, a in
+                    var a = a
+                    a.commun.statut = .aRelire
+                    a.commun.categorie = rangement[min(i, rangement.count - 1)]
+                    return a
+                }
+                enregistrerAides()
+                enregistrerCategories()
+                epingles = aides.map(\.id)
             }
-            enregistrerAides()
-            enregistrerCategories()
-            epingles = aides.map(\.id)
-        }
-        switch lecture("protocoles.json") {
-        case .lu(let j): protocoles = (j.tableau ?? []).map(Migration.protocole)
-        case .illisible: mettreDeCote("protocoles.json")
-        case .absent: break
-        }
-        if let p = lire("preferences.json") {
-            epingles = Rangement.epingles(p["pins"])
-            collections = Rangement.collections(p["colls"])
-            usages = Rangement.usages(p["usage"])
-            tri = Tri(rawValue: p["sort"].chaine ?? "") ?? .alphabetique
-            joursCorbeille = Corbeille.jours(p["trashDays"].nombre.map { Int($0) })
-        } else {
-            enregistrerPreferences()
-        }
-        if let j = lire("suivi.json") { suivi = Suivi.lire(j) }
-        if let j = lire("ebauches.json") { ebauches = Self.ebauchesLues(j) }
-        if let j = lire("notes.json") { notes = NotePerso.lire(j) }
-        if let j = lire("synchro.json") { envoi = EtatEnvoi.lu(j) }
-        if let j = lire("brouillons.json") { brouillons = EtatBrouillons.lu(j) }
-        if let j = lire("reprendre.json") { reprendre = EtatReprendre.lu(j, maintenant: Date.now.timeIntervalSince1970 * 1000) }
-        if let d = try? Data(contentsOf: fichier("sessions.json")),
-           let s = try? JSONDecoder().decode([String: Session].self, from: d) {
-            sessions = s.filter { aide($0.key) != nil }
-        }
-        if let d = try? Data(contentsOf: fichier("historique.json")),
-           let h = try? JSONDecoder().decode([Session].self, from: d) {
-            historique = h
+        case "protocoles.json":
+            switch lecture(nom) {
+            case .lu(let j): protocoles = (j.tableau ?? []).map(Migration.protocole)
+            case .illisible: mettreDeCote(nom)
+            case .absent, .bloque: break
+            }
+        case "preferences.json":
+            switch lecture(nom) {
+            case .lu(let p):
+                epingles = Rangement.epingles(p["pins"])
+                collections = Rangement.collections(p["colls"])
+                usages = Rangement.usages(p["usage"])
+                tri = Tri(rawValue: p["sort"].chaine ?? "") ?? .alphabetique
+                joursCorbeille = Corbeille.jours(p["trashDays"].nombre.map { Int($0) })
+            case .bloque: break
+            case .absent, .illisible: enregistrerPreferences()
+            }
+        case "suivi.json": if let j = lire(nom) { suivi = Suivi.lire(j) }
+        case "ebauches.json": if let j = lire(nom) { ebauches = Self.ebauchesLues(j) }
+        case "notes.json": if let j = lire(nom) { notes = NotePerso.lire(j) }
+        case "synchro.json": if let j = lire(nom) { envoi = EtatEnvoi.lu(j) }
+        case "brouillons.json": if let j = lire(nom) { brouillons = EtatBrouillons.lu(j) }
+        case "reprendre.json": if let j = lire(nom) { reprendre = EtatReprendre.lu(j, maintenant: Date.now.timeIntervalSince1970 * 1000) }
+        case "sessions.json":
+            if case .lu(let d) = octets(nom) {
+                if let s = try? JSONDecoder().decode([String: Session].self, from: d) {
+                    // Des aides pas encore relues ne font pas tomber les sessions : elles seront rapprochées au relire.
+                    sessions = bloques.contains("aides.json") ? s : s.filter { aide($0.key) != nil }
+                } else { mettreDeCote(nom) }
+            }
+        case "historique.json":
+            if case .lu(let d) = octets(nom) {
+                if let h = try? JSONDecoder().decode([Session].self, from: d) { historique = h } else { mettreDeCote(nom) }
+            }
+        case "versions.json": chargerVersions()
+        default: break
         }
     }
 
@@ -792,12 +884,12 @@ public final class Bibliotheque {
 
     func enregistrerHistorique() {
         guard let d = try? JSONEncoder().encode(historique) else { return }
-        try? d.write(to: fichier("historique.json"), options: [.atomic, .completeFileProtection])
+        ecrireOctets(d, "historique.json")
     }
 
     private func enregistrerSessions() {
         guard let d = try? JSONEncoder().encode(sessions) else { return }
-        try? d.write(to: fichier("sessions.json"), options: [.atomic, .completeFileProtection])
+        ecrireOctets(d, "sessions.json")
     }
 }
 
@@ -1027,14 +1119,15 @@ extension Bibliotheque {
     }
     public func document(_ id: String) -> Data? {
         guard GardeFous.idSur(id) else { return nil }
-        return try? Data(contentsOf: dossierDocuments.appendingPathComponent(id + ".pdf"))
+        return try? disque.lire(dossierDocuments.appendingPathComponent(id + ".pdf"))
     }
     // Les annotations d'un document (lot natif 6 bis, A2011) : à côté du fichier, jamais dedans (A1487) —
     // `annotations/<id>.json`, l'état de la PWA (`'ann:'+id`) : annotations, tombes, histoire, ce qui attend d'être envoyé.
     private var dossierAnnotations: URL { dossier.appendingPathComponent("annotations", isDirectory: true) }
     public func annotations(de id: String) -> EtatAnnotations {
-        guard GardeFous.idSur(id), let d = try? Data(contentsOf: dossierAnnotations.appendingPathComponent(id + ".json")),
-              let j = JSON.lire(d) else { return EtatAnnotations() }
+        guard GardeFous.idSur(id) else { return EtatAnnotations() }
+        // Un calque présent mais illisible n'est jamais remplacé par un calque vide : il reste bloqué jusqu'à une lecture réussie.
+        guard case .lu(let d) = octets("annotations/\(id).json"), let j = JSON.lire(d) else { return EtatAnnotations() }
         return EtatAnnotations.lu(j)
     }
     /// Les documents qui ont un calque sur cet appareil.
@@ -1046,8 +1139,7 @@ extension Bibliotheque {
     public func poserCurseurAnnotations(_ cu: String, libs: String) { envoi.annCurseur = cu; envoi.annLibs = libs; enregistrerEnvoi() }
     public func enregistrerAnnotations(_ st: EtatAnnotations, de id: String) {
         guard GardeFous.idSur(id) else { return }
-        try? FileManager.default.createDirectory(at: dossierAnnotations, withIntermediateDirectories: true)
-        try? st.json.ecrire().write(to: dossierAnnotations.appendingPathComponent(id + ".json"), options: [.atomic, .completeFileProtection])
+        ecrireOctets(st.json.ecrire(), "annotations/\(id).json")
     }
     private var dossierVideos: URL { dossier.appendingPathComponent("videos", isDirectory: true) }
     public func videoPresente(_ id: String) -> Bool {
@@ -1055,20 +1147,18 @@ extension Bibliotheque {
     }
     public func video(_ id: String) -> Data? {
         guard GardeFous.idSur(id) else { return nil }
-        return try? Data(contentsOf: dossierVideos.appendingPathComponent(id))
+        return try? disque.lire(dossierVideos.appendingPathComponent(id))
     }
     @discardableResult
     func ecrireVideo(_ id: String, _ d: Data) -> Bool {
         guard GardeFous.idSur(id) else { return false }
-        try? FileManager.default.createDirectory(at: dossierVideos, withIntermediateDirectories: true)
-        return (try? d.write(to: dossierVideos.appendingPathComponent(id), options: .atomic)) != nil
+        return (try? disque.ecrire(d, dossierVideos.appendingPathComponent(id))) != nil
     }
 
     @discardableResult
     func ecrireDocument(_ id: String, _ d: Data) -> Bool {
         guard GardeFous.idSur(id) else { return false }
-        try? FileManager.default.createDirectory(at: dossierDocuments, withIntermediateDirectories: true)
-        return (try? d.write(to: dossierDocuments.appendingPathComponent(id + ".pdf"), options: .atomic)) != nil
+        return (try? disque.ecrire(d, dossierDocuments.appendingPathComponent(id + ".pdf"))) != nil
     }
 
     /// L'export d'une sélection (ou de tout) : le fichier et son nom (`exportData`). « Sans les fichiers joints »
