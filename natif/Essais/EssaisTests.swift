@@ -1736,7 +1736,8 @@ final class EssaisTests: XCTestCase {
         // Le nom d'une aide désigne l'original : une copie laissée par un essai interrompu porte le même, suivi de « (copie) ».
         if mot == Aide.ana || mot == Aide.acr { return NSPredicate(format: "label CONTAINS %@ AND NOT label CONTAINS '(copie)'", mot) }
         // A621 : l'app colle le « · » au morceau d'avant par une espace insécable ; l'essai l'écrit avec une espace simple.
-        return NSPredicate(format: "label MATCHES %@ OR label MATCHES %@", "(?s).*" + Self.motif(mot) + ".*", "(?s).*" + Self.motif(mot.uppercased()) + ".*")
+        return NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@ OR label MATCHES %@ OR label MATCHES %@", mot, mot.uppercased(),
+                           "(?s).*" + Self.motif(mot) + ".*", "(?s).*" + Self.motif(mot.uppercased()) + ".*")
     }
     /// L'app colle « · » par une insécable (A621), lie une valeur à son unité (`Markdown.insecable` : U+00A0, U+2060).
     /// Une seule règle, des DEUX côtés : le mot cherché est normalisé (toute insécable devient une espace, les liants
@@ -1745,18 +1746,21 @@ final class EssaisTests: XCTestCase {
         s.replacingOccurrences(of: "\u{00A0}", with: " ").replacingOccurrences(of: "\u{202F}", with: " ")
             .replacingOccurrences(of: "\u{2060}", with: "")
     }
+    /// Toujours ACCOMPAGNÉ de la comparaison littérale (CONTAINS, ==) : sous XCTest, MATCHES manquait « ＋ Rangée »
+    /// (« ＋ » pleine chasse suivi d'un caractère, prouvé sur le Mac) — le littéral rattrape ce que le motif rate.
     static func motif(_ s: String) -> String {
         normaliser(s).map { c in c == " " ? "[ \\u00A0\\u202F]" : NSRegularExpression.escapedPattern(for: String(c)) }
             .joined(separator: "\\u2060?")
     }
     /// `label` contient `mot` (aux espaces et liants près).
     static func labelContient(_ mot: String) -> NSPredicate {
-        NSPredicate(format: "label MATCHES %@", "(?s).*" + motif(mot) + ".*")
+        NSPredicate(format: "label CONTAINS %@ OR label MATCHES %@", mot, "(?s).*" + motif(mot) + ".*")
     }
     /// Une touche faite d'une icône et d'un mot se dit parfois « icône, mot ».
     private func egal(_ mot: String) -> NSPredicate {
         let m = Self.motif(mot)
-        return NSPredicate(format: "label MATCHES %@ OR label MATCHES %@ OR label MATCHES %@", "(?s)" + m, "(?s)" + Self.motif(mot.uppercased()), "(?s).*, " + m)
+        return NSPredicate(format: "label == %@ OR label == %@ OR label ENDSWITH %@ OR label MATCHES %@ OR label MATCHES %@ OR label MATCHES %@",
+                           mot, mot.uppercased(), ", " + mot, "(?s)" + m, "(?s)" + Self.motif(mot.uppercased()), "(?s).*, " + m)
     }
 
     /// Un iPad couché montre trois colonnes : le parcours, le bloc, la Conduite.
@@ -1910,7 +1914,7 @@ final class EssaisTests: XCTestCase {
     private func entreeDeMenu(_ mot: String, exact: Bool = false) throws -> XCUIElement {
         let fin = Date.now.addingTimeInterval(6)
         repeat {
-            let e = app.descendants(matching: .any).matching(exact ? NSPredicate(format: "label MATCHES %@ AND elementType == %d", "(?s)" + Self.motif(mot), XCUIElement.ElementType.button.rawValue) : contient(mot)).allElementsBoundByIndex.last { $0.exists && !$0.frame.isEmpty && $0.frame.height < 120 }
+            let e = app.descendants(matching: .any).matching(exact ? NSPredicate(format: "(label == %@ OR label MATCHES %@) AND elementType == %d", mot, "(?s)" + Self.motif(mot), XCUIElement.ElementType.button.rawValue) : contient(mot)).allElementsBoundByIndex.last { $0.exists && !$0.frame.isEmpty && $0.frame.height < 120 }
             if let e { return e }
             Thread.sleep(forTimeInterval: 0.3)
         } while Date.now < fin
@@ -2072,7 +2076,7 @@ final class EssaisTests: XCTestCase {
         if !alerte.exists && present(rangee) { try toucher(action, exact: true) }   // un balayage long a déjà fait l'action
         // Une suppression se confirme maintenant (« Supprimer la collection « … » ? ») : toucher le bouton de l'alerte.
         if alerte.waitForExistence(timeout: 2) {
-            let b = alerte.buttons.matching(NSPredicate(format: "label MATCHES %@", "(?s)" + Self.motif(action))).firstMatch
+            let b = alerte.buttons.matching(NSPredicate(format: "label == %@ OR label MATCHES %@", action, "(?s)" + Self.motif(action))).firstMatch
             guard b.exists else { throw echec("l'alerte « \(alerte.label) » n'a pas de bouton « \(action) »") }
             b.tap()
         }
@@ -2090,13 +2094,13 @@ final class EssaisTests: XCTestCase {
     /// Les champs de saisie d'une sorte, par leur texte d'attente ; un champ sur plusieurs lignes est un `textView`.
     private func champs(_ attente: String) -> [XCUIElement] {
         let m = "(?s)" + Self.motif(attente)
-        return app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND (placeholderValue MATCHES %@ OR label MATCHES %@ OR value MATCHES %@ OR label MATCHES %@)",
-            [XCUIElement.ElementType.textField, .textView].map(\.rawValue), m, m, m, m + "[ \\u00A0\\u202F].*")).allElementsBoundByIndex.filter(\.exists)
+        return app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND (placeholderValue == %@ OR label == %@ OR value == %@ OR label BEGINSWITH %@ OR placeholderValue MATCHES %@ OR label MATCHES %@ OR value MATCHES %@ OR label MATCHES %@)",
+            [XCUIElement.ElementType.textField, .textView].map(\.rawValue), attente, attente, attente, attente + " ", m, m, m, m + "[ \\u00A0\\u202F].*")).allElementsBoundByIndex.filter(\.exists)
     }
     /// Un champ (texte ou zone) dont la valeur contient `texte`, quel que soit son libellé ou son invite.
     private func champRempli(_ texte: String) -> Bool {
-        app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND value MATCHES %@",
-            [XCUIElement.ElementType.textField, .textView].map(\.rawValue), "(?s).*" + Self.motif(texte) + ".*")).firstMatch.exists
+        app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND (value CONTAINS %@ OR value MATCHES %@)",
+            [XCUIElement.ElementType.textField, .textView].map(\.rawValue), texte, "(?s).*" + Self.motif(texte) + ".*")).firstMatch.exists
     }
     private func valeurs(_ attente: String) -> [String] { champs(attente).compactMap { $0.value as? String }.filter { $0 != attente } }
 

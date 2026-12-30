@@ -53,8 +53,9 @@ final class CapturesTests: XCTestCase {
         @discardableResult
         func toucher(_ mot: String, exact: Bool = false, page: Bool = false, attente: TimeInterval = 4) -> Bool {
             let m = motifCaptures(mot)
-            let p = exact ? NSPredicate(format: "label MATCHES %@ OR label MATCHES %@", "(?s)" + m, "(?s).*, " + m)
-                : NSPredicate(format: "label MATCHES %@ OR label MATCHES %@", "(?s).*" + m + ".*", "(?s).*" + motifCaptures(mot.uppercased()) + ".*")
+            let p = exact ? NSPredicate(format: "label == %@ OR label ENDSWITH %@ OR label MATCHES %@ OR label MATCHES %@", mot, ", " + mot, "(?s)" + m, "(?s).*, " + m)
+                : NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@ OR label MATCHES %@ OR label MATCHES %@", mot, mot.uppercased(),
+                              "(?s).*" + m + ".*", "(?s).*" + motifCaptures(mot.uppercased()) + ".*")
             let fin = Date.now.addingTimeInterval(page ? max(attente, 15) : attente)   // une étape au bas du bloc demande plusieurs glissés
             var glisses = 0
             let bas = page ? basDeLaPage() : .infinity
@@ -86,7 +87,7 @@ final class CapturesTests: XCTestCase {
 
         // La touche ⚡ ouvre un menu, dont l'entrée ne se dit pas toujours « touchable » : on vise alors son milieu.
         func complication(_ mot: String) {
-            let p = NSPredicate(format: "label MATCHES %@", "(?s).*" + motifCaptures(mot) + ".*")
+            let p = NSPredicate(format: "label CONTAINS %@ OR label MATCHES %@", mot, "(?s).*" + motifCaptures(mot) + ".*")
             // La touche du QUAI : en trois colonnes, le Parcours cite la même complication, et la toucher ouvrait son
             // aperçu (iPad). On prend la plus proche de « Horodater ».
             let h = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Horodater'")).firstMatch
@@ -185,8 +186,8 @@ final class CapturesTests: XCTestCase {
         app.terminate()
         app.launch()
         func ecrire(_ attente: String, _ texte: String) {
-            let c = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND (placeholderValue MATCHES %@ OR label MATCHES %@ OR value MATCHES %@ OR label MATCHES %@)",
-                [XCUIElement.ElementType.textField, .textView].map(\.rawValue), "(?s)" + motifCaptures(attente), "(?s)" + motifCaptures(attente),
+            let c = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND (placeholderValue == %@ OR label == %@ OR value == %@ OR placeholderValue MATCHES %@ OR label MATCHES %@ OR value MATCHES %@ OR label MATCHES %@)",
+                [XCUIElement.ElementType.textField, .textView].map(\.rawValue), attente, attente, attente, "(?s)" + motifCaptures(attente), "(?s)" + motifCaptures(attente),
                 "(?s)" + motifCaptures(attente), "(?s)" + motifCaptures(attente) + "[ \\u00A0\\u202F].*")).firstMatch
             guard c.waitForExistence(timeout: 5) else { print("CAPTURES · champ introuvable : \(attente)"); return }
             c.tap()
