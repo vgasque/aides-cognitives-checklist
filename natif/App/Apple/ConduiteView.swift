@@ -251,7 +251,7 @@ struct RangeeGeste: View {
                 .animation(Mouvement.moyen, value: session.compteurs[compteur.id])
                 .modifier(PopCompte(coups: notes))
             VStack(alignment: .leading, spacing: 1) {
-                Text("\(Text(etat?.mot ?? "").fontWeight(.semibold).foregroundStyle(pret ? Color.Contrat.act : Color.Contrat.ink))\(rappel(pret, seul: etat == nil))")
+                Text("\(Text(etat?.mot ?? "").fontWeight(.semibold).foregroundStyle(pret ? Color.Contrat.act : Color.Contrat.ink))\(rappel(pret, seul: (etat?.mot ?? "").isEmpty))")
                     .lineLimit(2)
                 Text(session.dernierGeste(compteur.id).map { "il y a " + mmss(maintenant.timeIntervalSince($0)) } ?? " ").monospacedDigit()
             }

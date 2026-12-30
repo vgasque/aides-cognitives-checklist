@@ -47,3 +47,10 @@ import AidesModele
     b2.supprimerSuivi(b2.suivi[0].id)
     #expect(Bibliotheque(dossier: d).suivi.isEmpty)
 }
+
+@Test("Une tâche nomme l'élément qu'elle vise par son titre d'aujourd'hui (A2047)") func suiviTeteCible() {
+    let t = ElementSuivi(ent: "f1", type: .confronter, corps: "les doses")
+    #expect(t.tete(cible: "RFE 2025").hasSuffix("« RFE 2025 » : les doses"))
+    #expect(t.tete(cible: nil) == t.tete)
+    #expect(ElementSuivi(ent: "f1", corps: "").tete == "Tâche")
+}

@@ -87,8 +87,11 @@ public struct ElementSuivi: Sendable, Hashable, Identifiable {
     public func enRetard(aujourdhui: String) -> Bool { ouverte && !echeance.isEmpty && echeance < aujourdhui }
 
     /// `suiviTaskTete` : « À revoir : doses », « À confronter à RFE 2025 », ou le texte seul pour « Autre ».
-    public var tete: String {
-        let cible = refTexte
+    public var tete: String { tete(cible: nil) }
+
+    /// Avec le titre de l'aide ou du protocole visé (`ref`), que l'app retrouve par son identifiant.
+    public func tete(cible titre: String?) -> String {
+        let cible = titre.map { "« " + $0 + " »" } ?? refTexte
         switch type {
         case .autre: return corps.isEmpty ? "Tâche" : corps
         case .fusion, .confronter: return type.mot + (cible.isEmpty ? "" : " " + cible) + (corps.isEmpty ? "" : " : " + corps)

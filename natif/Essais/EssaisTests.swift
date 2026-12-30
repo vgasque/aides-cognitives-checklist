@@ -1859,6 +1859,18 @@ final class EssaisTests: XCTestCase {
         if !present(texte) { try retour(a: "Suivi") }
         try menu(texte, "Supprimer la tâche")
         try constater("la tâche est supprimée") { !self.present(texte) }
+        // Depuis « Suivi » (A2047) : l'élément d'abord, puis la tâche.
+        try toucher("Ajouter une tâche", exact: true)
+        try toucher(Aide.ana)
+        let neuf = app.descendants(matching: .any).matching(NSPredicate(
+            format: "elementType IN %@ AND placeholderValue BEGINSWITH 'Ce qu'",
+            [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue])).firstMatch
+        guard neuf.waitForExistence(timeout: 5) else { throw echec("la feuille de la tâche ne s'ouvre pas depuis Suivi") }
+        neuf.tap(); neuf.typeText(texte)
+        try toucher("Ajouter", exact: true, pause: false)
+        try constater("la tâche ajoutée depuis Suivi y est") { self.present(texte) && self.app.buttons["Marquer comme fait"].exists }
+        try menu(texte, "Supprimer la tâche")
+        try constater("elle est supprimée aussi") { !self.present(texte) }
     }
 
     // MARK: - Outils
@@ -2159,6 +2171,12 @@ final class EssaisTests: XCTestCase {
             let haut = clavier.exists && clavier.frame.height > 0 && app.frame.height > 0 ? clavier.frame.minY / app.frame.height - 0.10 : 0.76
             // En session, au-dessus du panneau : un glisser parti de lui l'ouvrirait au lieu de faire défiler le bloc.
             var bas = max(0.2, min(!grandEcran && enSession ? 0.6 : 0.72, haut)), sommet = max(0.12, bas - 0.38)
+            // Conduite dépliée : glisser dans ses gestes seulement. Parti de sa tête, un glisser vers le bas la replie (c'est
+            // voulu à la main) et « Minuteur » disparaissait (testMinuteurEtCompteurDeSession).
+            let replier = app.buttons["Replier la Conduite"].firstMatch, touches = app.buttons.matching(contient("Horodater")).firstMatch
+            if !grandEcran, replier.exists, touches.exists, app.frame.height > 0 {
+                bas = (touches.frame.minY - 24) / app.frame.height; sommet = bas - 0.2
+            }
             if let f = dansFeuille { sommet = f.haut; bas = max(sommet + 0.1, min(bas, f.bas)) }
             // Au-dessus de la page (on avait défilé plus bas) : remonter d'abord, au lieu de huit glissers dans le mauvais sens.
             let auDessus = horsDeVue.map { app.frame.height > 0 && $0.maxY < app.frame.height * sommet } ?? false

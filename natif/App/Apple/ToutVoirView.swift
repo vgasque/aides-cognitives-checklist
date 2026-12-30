@@ -210,7 +210,7 @@ struct ListeAide: View {
                             .font(.ui(compacte ? Mesure.tBody : Mesure.tStep, .heavy, relativeTo: .headline))
                             .accessibilityValue(ici ? "ici" : "")
                         if compacte { if fait && !ici { Image(systemName: "checkmark").foregroundStyle(Color.Contrat.ok).accessibilityLabel("Fait") } }
-                        else if ici { EtatPastille(mot: "Ici", symbole: "location.fill", couleur: Color.Contrat.act) }
+                        else if ici { EtatPastille(mot: "Ici", symbole: "location.fill", couleur: Color.Contrat.act, pleine: true) }
                         else if fait { EtatPastille(mot: "Fait", symbole: "checkmark", couleur: Color.Contrat.ok) }
                     }
                     if compacte {
@@ -313,6 +313,8 @@ struct EtatPastille: View {
     let mot: String
     let symbole: String
     let couleur: Color
+    /// « Ici », sur le fond bleu doux de sa rangée : encre claire sur bleu plein (illisible en teinte, essai iPad).
+    var pleine = false
     var body: some View {
         // Le glyphe collé au mot : un `Label` en liste écartait les deux de 20 pt (essai iPhone).
         HStack(spacing: 3) {
@@ -322,9 +324,9 @@ struct EtatPastille: View {
             .font(.ui(Mesure.tMeta, .bold, relativeTo: .caption))
             .fixedSize()
             .accessibilityElement(children: .combine)
-            .foregroundStyle(couleur)
+            .foregroundStyle(pleine ? Color.Contrat.onPrimary : couleur)
             .padding(.horizontal, 7).padding(.vertical, 2)
-            .background(couleur.opacity(0.12), in: .capsule)
+            .background(pleine ? couleur : couleur.opacity(0.12), in: .capsule)
     }
 }
 

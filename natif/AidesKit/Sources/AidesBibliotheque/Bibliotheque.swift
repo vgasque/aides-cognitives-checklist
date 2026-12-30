@@ -78,6 +78,17 @@ public final class Bibliotheque {
         return suivi.filter { $0.ent == ent && $0.ouverte }.sorted { Suivi.ordre($0, $1, aujourdhui: j) }
     }
 
+    /// Une tâche telle qu'on la lit : l'élément visé par son titre d'aujourd'hui.
+    public func tete(_ t: ElementSuivi) -> String {
+        t.tete(cible: t.ref.isEmpty ? nil : element(t.ref).map { $0.commun.titre.isEmpty ? "Sans titre" : $0.commun.titre })
+    }
+
+    /// La bibliothèque à qui une tâche de cet élément peut s'adresser (`libOk`) : celle où il est rangé, si on y écrit.
+    public func equipe(de ent: String) -> String? {
+        guard let l = element(ent)?.commun.bibliotheque, envoi.partagees.contains(where: { $0.id == l }), peutModifier(l) else { return nil }
+        return l
+    }
+
     public func ajouterTache(_ t: ElementSuivi) {
         guard existe(t.ent), suivi.count < 5000 else { return }
         suivi.append(t); enregistrerSuivi()

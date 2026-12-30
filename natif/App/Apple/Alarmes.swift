@@ -50,6 +50,9 @@ final class EtatAlarmes {
 struct NoticeAlarmes: View {
     let session: Session
     var aide: Aide? = nil
+    /// L'heure jusqu'à laquelle tout sonnera app fermée tient en une ligne ; la phrase entière au toucher (essai du 30/12 : à
+    /// taille normale, ses deux lignes poussaient une étape sous le panneau). Un refus, lui, garde toujours sa phrase.
+    @State private var entier = false
     /// Un seul bandeau (essai du 30/12 : deux bandeaux empilés prenaient 120 points) : le refus des alarmes
     /// d'abord, puis le problème des notifications ou l'heure jusqu'à laquelle tout sonnera app fermée.
     private var mots: [String] {
@@ -65,7 +68,7 @@ struct NoticeAlarmes: View {
             m.append(m.isEmpty ? t : String(t.dropFirst(2)))
         } else if let fin = EtatAlarmes.partage.assureJusqua {
             let h = fin.formatted(date: .omitted, time: .shortened)
-            m.append(m.isEmpty ? "△ App fermée, les alarmes sont programmées jusqu’à \(h) : rouvrez l’app avant."
+            m.append(m.isEmpty ? "△ App fermée\u{00A0}: les alarmes sont programmées jusqu’à \(h) : rouvrez l’app avant."
                                : "Rien n’est programmé après \(h) : rouvrez l’app avant.")
         }
         return m
@@ -73,7 +76,10 @@ struct NoticeAlarmes: View {
     var body: some View {
         let m = mots
         if !m.isEmpty {
-            Text(m.joined(separator: " "))
+            let phrase = m.joined(separator: " ")
+            let court = m.count == 1 && EtatAlarmes.partage.probleme == nil && !EtatAlarmes.partage.vitalesRefusees
+                ? EtatAlarmes.partage.assureJusqua.map { "△ App fermée\u{00A0}: alarmes jusqu’à " + $0.formatted(date: .omitted, time: .shortened) } : nil
+            Text(entier ? phrase : court ?? phrase)
                 .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
                 // Il grandit avec le texte jusqu'à un cran d'accessibilité, pas plus, pour que le bloc reste visible.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -81,6 +87,9 @@ struct NoticeAlarmes: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 10).padding(.vertical, 6)
                 .background(Color.Contrat.warnSoft, in: .rect(cornerRadius: Mesure.r1))
+                .contentShape(.rect)
+                .onTapGesture { if court != nil { withAnimation(Mouvement.moyen) { entier.toggle() } } }
+                .accessibilityLabel(phrase)
         }
     }
 }

@@ -228,3 +228,18 @@ Défaut corrigé au passage : un brouillon sans titre rouvert puis refermé sans
 Formes écartées : le registre choisi dans un menu à gauche de chaque étape (une cible de plus par ligne, touchée par erreur) ;
 l'éditeur sans « Enregistrer ». Témoins : `testCreerUneAide`, `testNePasGarderLesChangements`, `testQuitterUneAideSansTitre`,
 `rendreLOrigine`.
+
+## A2047 — Suivi : ce qui est en retard d'abord, et une tâche s'ajoute d'ici
+
+Suite de la maquette. Amende le dessin d'A1537 ; l'ordre d'A851 et le format des tâches ne changent pas.
+
+- **Le retard et l'échu ensemble, en tête** (« △ En retard ou échu ») : tâches dépassées et éléments à revalider. Puis « D'abord »,
+  « Ensuite » ; « Plus tard » et « Fait » repliés.
+- **Une rangée** : le rond coche, le texte ouvre l'élément, le crayon modifie. L'échéance se lit en mots (« À faire avant le
+  12 janvier », « △ En retard depuis le … »).
+- **« Ajouter une tâche »** depuis Suivi : l'élément d'abord, avec une recherche, puis la tâche. Elle peut viser un autre élément,
+  et s'adresser à moi ou à l'équipe de la bibliothèque. La feuille rappelle de n'inscrire aucune information sur un patient.
+
+Même lot, l'écran de session d'après les captures : la feuille d'une heure notée montre l'heure et le nom d'emblée ; l'avis « App fermée »
+tient en une ligne, la phrase entière au toucher (un refus des alarmes garde sa phrase) ; « 1 fois sur 2 » sans point orphelin ;
+« Ici » en encre claire sur bleu plein. Témoins : `testSuivi`, `testNommerUnRepere`, `suiviTeteCible`.

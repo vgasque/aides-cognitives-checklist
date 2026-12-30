@@ -68,7 +68,8 @@ struct RepereFeuille: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Enregistrer") { enregistrer() }.disabled(future) }
             }
         }
-        .presentationDetents([.medium, .large])
+        // Assez haute pour montrer l'heure ET le nom dès l'ouverture (essai du 30/12, iPhone).
+        .presentationDetents([.height(620), .large])
     }
 
     @ViewBuilder private var reculs: some View {
