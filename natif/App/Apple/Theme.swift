@@ -147,14 +147,14 @@ extension View {
             .background(Color.Contrat.fieldBg, in: .rect(cornerRadius: Mesure.fieldR))
             .overlay(RoundedRectangle(cornerRadius: Mesure.fieldR).strokeBorder(Color.Contrat.fieldBd, lineWidth: 1))
     }
-    /// Une liste ou un formulaire sur le fond de la PWA (`--amb`) au lieu du gris d'iOS (P2-15) ; les rangées posent
-    /// `rangeePWA()` pour la matière de travail.
     /// Une matière de travail de la PWA (`work`, bord `workLine`, ombre) au lieu d'une matière translucide d'iOS (P3-5).
     func flottantPWA<S: InsettableShape>(_ forme: S) -> some View {
         background(Color.Contrat.work, in: forme)
             .overlay(forme.strokeBorder(Color.Contrat.workLine, lineWidth: 1))
             .shadow(color: Color.Contrat.ombre, radius: 8, y: 3)
     }
+    /// Une liste ou un formulaire sur le fond de la PWA (`--amb`) au lieu du gris d'iOS (P2-15) ; les rangées posent
+    /// `rangeePWA()` pour la matière de travail.
     func listePWA() -> some View { scrollContentBackground(.hidden).background(Color.Contrat.amb) }
     func rangeePWA() -> some View { listRowBackground(Color.Contrat.work) }
 }

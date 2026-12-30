@@ -308,10 +308,14 @@ struct CarteVide<Geste: View>: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            Text(titre).font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
-            if !phrase.isEmpty {
-                Text(phrase).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2).multilineTextAlignment(.center)
+            // Seuls le titre et la phrase se lisent d'un tenant : le geste reste un bouton pour VoiceOver et les essais.
+            VStack(spacing: 6) {
+                Text(titre).font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
+                if !phrase.isEmpty {
+                    Text(phrase).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2).multilineTextAlignment(.center)
+                }
             }
+            .accessibilityElement(children: .combine)
             geste()
         }
         .padding(.vertical, 32).padding(.horizontal, 24)
@@ -319,7 +323,6 @@ struct CarteVide<Geste: View>: View {
         .background(Color.Contrat.work.opacity(0.5), in: .rect(cornerRadius: Mesure.cardR))
         .overlay(RoundedRectangle(cornerRadius: Mesure.cardR)
             .strokeBorder(Color.Contrat.lineStrong, style: StrokeStyle(lineWidth: 1, dash: [4, 4])))
-        .accessibilityElement(children: .combine)
     }
 }
 
