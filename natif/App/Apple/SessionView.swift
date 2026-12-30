@@ -892,6 +892,8 @@ struct BlocView: View {
             let relire = Button { withAnimation(Mouvement.moyen) { relue = 0 } } label: {
                 Text("Relire à voix haute").font(.ui(Mesure.tBody, .heavy, relativeTo: .subheadline))
                     .foregroundStyle(Color.Contrat.ink).multilineTextAlignment(.center)
+                    // Deux lignes entières plutôt qu'un mot coupé (essai iPhone, ACR bloc 1) : ni « … » ni réduction.
+                    .clinique()
                     .padding(.horizontal, 14)
                     .frame(maxWidth: tailleTexte.isAccessibilitySize ? .infinity : nil, minHeight: 48)
                     .background(Color.Contrat.amb2, in: .capsule)
@@ -907,7 +909,7 @@ struct BlocView: View {
                     }
                 } else {
                     HStack(spacing: 8) {
-                        if !items.isEmpty { relire.frame(maxWidth: 140) }
+                        if !items.isEmpty { relire.frame(maxWidth: 140).layoutPriority(1) }
                         pied(reste)
                     }
                 }

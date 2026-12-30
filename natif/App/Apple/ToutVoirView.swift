@@ -244,10 +244,15 @@ struct ListeAide: View {
                 }
                 Spacer(minLength: 0)
             }
+            // L'environnement réduit jusqu'à 0,6 (RacineView) : ici une ligne passe à la ligne plutôt que de descendre
+            // sous le plancher de 11 pt (« lance Cycle RCP » sortait à 7 pt, essai iPhone).
+            .minimumScaleFactor(1)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .padding(.leading, retrait(profondeur))
+        // Les filets entre blocs à la même longueur, quel que soit le retrait ou le numéro (essai iPhone).
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         .listRowBackground(eclaire == b.id ? Color.Contrat.act.opacity(0.12)
                            // P2-7 : le bloc où l'on est sur le bleu doux, une décision sur l'ambre doux, le reste sur le travail.
                            : ici ? Color.Contrat.primarySoft : b.nature == .decision ? Color.Contrat.warnSoft : Color.Contrat.work)
@@ -290,8 +295,14 @@ struct EtatPastille: View {
     let symbole: String
     let couleur: Color
     var body: some View {
-        Label(mot, systemImage: symbole)
+        // Le glyphe collé au mot : un `Label` en liste écartait les deux de 20 pt (essai iPhone).
+        HStack(spacing: 3) {
+            Image(systemName: symbole).imageScale(.small)
+            Text(mot)
+        }
             .font(.ui(Mesure.tMeta, .bold, relativeTo: .caption))
+            .fixedSize()
+            .accessibilityElement(children: .combine)
             .foregroundStyle(couleur)
             .padding(.horizontal, 7).padding(.vertical, 2)
             .background(couleur.opacity(0.12), in: .capsule)

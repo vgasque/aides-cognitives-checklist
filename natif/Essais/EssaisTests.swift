@@ -583,9 +583,8 @@ final class EssaisTests: XCTestCase {
         try toucher("Reprendre à 2")
         try toucher("Reconnaissance & alerte")
         try constater("toucher un bloc en montre l'aperçu") { self.app.sheets.count > 0 || self.app.buttons.matching(self.contient("Revenir")).count > 1 }
-        try toucher("Revenir au bloc 1")   // celui de l'aperçu, qui se ferme
+        try toucher("Revenir au bloc 1")   // celui de l'aperçu : il ferme l'aperçu et « Tout voir » d'un seul toucher
         try constater("l'aperçu se ferme") { !self.present("APERÇU") }
-        try toucher("Revenir au bloc 1")
         try constater("on revient au bloc") { self.app.buttons.matching(self.contient("Horodater")).firstMatch.isHittable }
         // La porte du fil sur iPhone ; en trois colonnes, sans fil, c'est la touche du quai.
         if grandEcran { try toucher("Tout voir —", quai: true) } else { try toucher("Tout voir", exact: true) }
