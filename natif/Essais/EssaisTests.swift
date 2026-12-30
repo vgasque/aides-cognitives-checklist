@@ -321,6 +321,7 @@ final class EssaisTests: XCTestCase {
     }
 
     func testLAlarmeSAnnonceHorsDeLaSession() throws {
+        minuteursCourts = true   // cycle de 20 s : l'échéance arrive en 20 s au lieu de 2 min
         try lancerLeCycle()
         try toucher("Accueil", exact: true)
         // La bande des alarmes est devant tout écran hors session, et ramène à la session d'un toucher. On l'attend elle :
@@ -331,7 +332,7 @@ final class EssaisTests: XCTestCase {
         try constater("la session qui tourne a sa ligne, avant l'échéance") { enCours.exists }
         let place = enCours.frame
         let bande = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Alarme — '")).firstMatch
-        try constater("l'alarme du cycle s'annonce hors de la session", delai: 140) { bande.exists }
+        try constater("l'alarme du cycle s'annonce hors de la session", delai: 50) { bande.exists }
         try constater("l'alarme prend la même place, rien ne bouge") {
             abs(bande.frame.minY - place.minY) < 2 && abs(bande.frame.height - place.height) < 2
         }
@@ -351,6 +352,7 @@ final class EssaisTests: XCTestCase {
 
     /// Sortir de la session, PUIS de l'app : le système doit tout de même prévenir à l'heure.
     func testLAlarmeNotifieAppEnArrierePlan() throws {
+        minuteursCourts = true   // cycle de 20 s, signal d'avant à 5 s
         // Sans l'autorisation, aucune alarme n'est possible : une demande restée sans réponse accusait l'app à tort.
         try lancer()
         if !Self.autorisee { autoriser(attente: 90) }
@@ -359,21 +361,22 @@ final class EssaisTests: XCTestCase {
         try toucher("Accueil", exact: true)
         XCUIDevice.shared.press(.home)
         let alerte = accueilSysteme.descendants(matching: .any).matching(contient("Analyse du rythme")).firstMatch
-        guard alerte.waitForExistence(timeout: 150) else { throw echec("aucune notification à l'échéance du cycle") }
-        // Le premier signal vient dix secondes avant la fin des deux minutes : plus tôt, c'est l'alarme d'une AUTRE session.
+        guard alerte.waitForExistence(timeout: 60) else { throw echec("aucune notification à l'échéance du cycle") }
+        // Le premier signal vient cinq secondes avant la fin des 20 s : bien plus tôt, c'est l'alarme d'une AUTRE session.
         let apres = Date.now.timeIntervalSince(depart)
-        if apres < 90 { throw echec("une notification est arrivée au bout de \(Int(apres)) s : elle n'est pas de ce cycle") }
+        if apres < 10 { throw echec("une notification est arrivée au bout de \(Int(apres)) s : elle n'est pas de ce cycle") }
         // La session se termine ici : son cycle sonnait pendant l'essai suivant, et la bande recevait son toucher.
         try lancer()
         try ouvrirHorsSession(Aide.acr)
     }
 
     func testUnMinuteurEchuSAcquitte() throws {
+        minuteursCourts = true   // l'adrénaline à 20 s au lieu de 4 min
         try demarrer(Aide.acr)
         try ouvrirConduite()
         try toucher("Noter — Adrénaline")
         try fermerConduite()
-        guard app.buttons.matching(egal("Vu")).firstMatch.waitForExistence(timeout: 260) else {
+        guard app.buttons.matching(egal("Vu")).firstMatch.waitForExistence(timeout: 60) else {
             throw echec("un minuteur échu n'a pas de bouton « Vu »")
         }
         try toucher("Vu", exact: true)
@@ -1103,7 +1106,8 @@ final class EssaisTests: XCTestCase {
         rapide = true
         let n = Int(Date.now.timeIntervalSince1970) % 100_000
         let noms = ["Essai lecture A \(n)", "Essai lecture B \(n)"]
-        let texte = (1...60).map { "Paragraphe \($0) du protocole d’essai, assez long pour défiler." }.joined(separator: "\n\n")
+        // Court à taper (124 s pour deux textes longs, série du 30/12) ; 60 paragraphes font toujours plusieurs écrans.
+        let texte = (1...60).map { "Paragraphe \($0) du texte." }.joined(separator: "\n\n")
         try lancer()
         for nom in noms {
             try toucher("Créer", exact: true)
@@ -1869,6 +1873,8 @@ final class EssaisTests: XCTestCase {
     // d'avant tranche avant tout échec, et `present` la consulte avant de répondre « absent ».
     // Activée essai par essai (`rapide`), pour mesurer avant de généraliser.
     private var rapide = false
+    /// `-essaiMinuteursCourts` à chaque lancement de l'essai : les minuteurs de l'ACR d'exemple durent 20 s au plus.
+    private var minuteursCourts = false
 
     private struct Vu {
         let type: XCUIElement.ElementType, label: String, frame: CGRect, enabled: Bool
@@ -1999,9 +2005,22 @@ final class EssaisTests: XCTestCase {
     /// La commande, visible et touchable ; on fait défiler la page pour l'atteindre, dans les deux sens. Sinon : échec.
     @discardableResult
     private func commande(_ mot: String, exact: Bool = false, quai: Bool = false, dansLaPage: Bool = false) throws -> XCUIElement {
-        let fin = Date.now.addingTimeInterval(5)
+        let debut = Date.now, fin = debut.addingTimeInterval(5)
+        // Déjà dans l'arbre mais hors de vue (plus bas dans la page) : attendre 5 s n'y change rien, on fait défiler après
+        // 1 s (le temps d'une animation d'entrée). Absent de l'arbre, il peut encore apparaître : les 5 s restent.
+        // Seulement s'il est HORS de la fenêtre (ou sous le clavier) : à l'écran mais pas encore touchable (une feuille qui
+        // monte, un voile), il garde ses 5 s comme avant.
+        let dansLArbre = app.descendants(matching: .any).matching(exact ? egal(mot) : contient(mot)).firstMatch
+        var horsDeVue: CGRect? = nil
+        func horsFenetre(_ f: CGRect) -> Bool {
+            let c = CGPoint(x: f.midX, y: f.midY), k = app.keyboards.firstMatch
+            return !app.frame.contains(c) || (k.exists && !k.frame.isEmpty && c.y > k.frame.minY)
+        }
         repeat {
             if let e = visible(mot, exact: exact, quai: quai, dansLaPage: dansLaPage) { return e }
+            if !quai, Date.now.timeIntervalSince(debut) >= 1, dansLArbre.exists, case let f = dansLArbre.frame, !f.isEmpty, horsFenetre(f) {
+                horsDeVue = f; break
+            }
             Thread.sleep(forTimeInterval: 0.3)
         } while Date.now < fin
         // Lecture rapide : avant de faire défiler, la voie d'avant tranche (une absence sur la photographie n'est pas crue seule).
@@ -2027,7 +2046,11 @@ final class EssaisTests: XCTestCase {
             let haut = clavier.exists && clavier.frame.height > 0 && app.frame.height > 0 ? clavier.frame.minY / app.frame.height - 0.10 : 0.76
             var bas = max(0.2, min(0.72, haut)), sommet = max(0.12, bas - 0.38)
             if let f = dansFeuille { sommet = f.haut; bas = max(sommet + 0.1, min(bas, f.bas)) }
-            for (de, a) in Array(repeating: (bas, sommet), count: 8) + Array(repeating: (sommet, bas), count: 10) {
+            // Au-dessus de la page (on avait défilé plus bas) : remonter d'abord, au lieu de huit glissers dans le mauvais sens.
+            let auDessus = horsDeVue.map { app.frame.height > 0 && $0.maxY < app.frame.height * sommet } ?? false
+            let passes = auDessus ? Array(repeating: (sommet, bas), count: 10) + Array(repeating: (bas, sommet), count: 8)
+                                  : Array(repeating: (bas, sommet), count: 8) + Array(repeating: (sommet, bas), count: 10)
+            for (de, a) in passes {
                 app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: de))
                     .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: a)))
                 Thread.sleep(forTimeInterval: 0.6)
@@ -2114,6 +2137,7 @@ final class EssaisTests: XCTestCase {
         XCUIDevice.shared.orientation = UIDevice.current.userInterfaceIdiom == .pad ? .landscapeLeft : .portrait
         // Un appareil neuf à chaque essai (`-essaiNeuf`) : rien n'hérite des essais d'avant.
         app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR", "-temoins", garde ? "-essaiGarde" : "-essaiNeuf"] + enPlus
+            + (minuteursCourts ? ["-essaiMinuteursCourts"] : [])
         if surveillance == nil { surveillance = surveillerLaDemande() }
         app.launch()
         autoriser(attente: Self.dejaLancee ? 0 : 5)

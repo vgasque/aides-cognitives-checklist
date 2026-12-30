@@ -42,6 +42,19 @@ struct AidesCognitivesApp: App {
                 b.enregistrer(x)
             }
         }
+        // `-essaiMinuteursCourts` (essais d'alarme, simulateur seulement) : les minuteurs de l'arrêt cardiaque d'exemple
+        // durent 20 s au plus (signal d'avant à 5 s) — trois essais attendaient 2 à 4 min une échéance. L'alarme, la
+        // notification et leur chemin restent les vrais ; seule la durée écrite dans l'aide change, sur l'appareil d'essai.
+        if ProcessInfo.processInfo.arguments.contains("-essaiMinuteursCourts") {
+            for var a in b.aides where a.commun.titre.contains("Arrêt cardiaque") && !a.commun.titre.contains("(copie)") {
+                guard a.minuteurs.contains(where: { $0.secondes > 20 }) else { continue }
+                for i in a.minuteurs.indices {
+                    a.minuteurs[i].secondes = min(a.minuteurs[i].secondes, 20)
+                    if let p = a.minuteurs[i].signalAvant { a.minuteurs[i].signalAvant = min(p, 5) }
+                }
+                b.enregistrer(a)
+            }
+        }
         #endif
         Raccourcis.partage.bibliotheque = b   // Spotlight et Raccourcis (A2024) : lisible dès un lancement à froid
         _compte = State(initialValue: c)

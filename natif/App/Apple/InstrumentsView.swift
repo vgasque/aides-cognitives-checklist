@@ -28,7 +28,14 @@ struct InstrumentsView: View {
         // place dans l'ordre de `krRang` (A970) et le « +n » le dit — tout reste dans la Conduite, à un toucher du chevron.
         let alarmes = aide.minuteurs.filter { enAlarme($0) }
         HStack(spacing: 6) {
-            ForEach(alarmes) { m in TuileMinuteur(aide: aide, session: session, minuteur: m, ouvrir: conduite) }
+            // À sa largeur propre (`fixedSize`) : la tuile s'étire (`maxWidth: .infinity`, faite pour la Conduite), et la
+            // pile partageait la place entre elle et la rangée — l'alarme prenait la moitié de la capsule, la place mesurée
+            // de la rangée tombait, la session partait en laissant un vide à droite ; et la tuile, proposée plus étroite que
+            // son nom, laissait le texte déborder de son bord rouge (« dose », essai iPhone, ACR).
+            ForEach(alarmes) { m in
+                TuileMinuteur(aide: aide, session: session, minuteur: m, ouvrir: conduite)
+                    .fixedSize(horizontal: true, vertical: false)
+            }
             if seulementSession {
                 SegmentSession(debut: session.debut)
             } else {
