@@ -25,6 +25,9 @@ struct SessionView: View {
     let aideId: String
     /// L'exercice guidé (A467) : lancé depuis l'écran d'entrée.
     var guide = false
+    /// Le ‹ de la tête ramène là d'où l'on a ouvert l'aide, comme le `#hdrBack` de la PWA (`state.view='library'`) :
+    /// l'écran d'entrée qui a lancé la session se ferme aussi. Sans lui (session reprise de l'accueil), fermer suffit.
+    var versAccueil: (() -> Void)? = nil
     @State private var confirmerFin = false
     /// Ce qui s'ouvre quand la Conduite a fini de se fermer (audit F5) : plus de délai fixe, qui laissait voir le bloc
     /// une demi-seconde et échouait sur un appareil chargé.
@@ -348,7 +351,7 @@ struct SessionView: View {
     /// La tête de la PWA en session : le retour (‹), le titre et son discriminant, le menu ⋯.
     private func enTete(_ aide: Aide, _ s: Session, cockpit: Bool = false) -> some View {
         HStack(spacing: 10) {
-            Button { fermer() } label: {
+            Button { versAccueil?(); fermer() } label: {
                 Image(systemName: "chevron.left").font(.system(size: 17, weight: .bold))
                     .frame(width: 40, height: 40)
                     .carte(rayon: Mesure.r3)

@@ -12,6 +12,8 @@ struct AideView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
     @State private var enSession = false
+    /// Le ‹ « Accueil » de la session a été touché : l'écran d'entrée part avec elle (PWA : retour à la liste).
+    @State private var quitterApresSession = false
     /// Le toucher sur « Démarrer » se voit tout de suite (bouton enfoncé, « Ouverture… ») : la construction du premier écran
     /// de session prend environ 0,5 s (profil, essai iPhone) et l'attente sans signe passait pour un gel.
     @State private var ouverture = false
@@ -337,12 +339,15 @@ struct AideView: View {
             Button("Annuler", role: .cancel) { nomCollection = "" }
             Button("Créer") { bibliotheque.creerCollection(nomCollection, ids: [aide.id]); nomCollection = "" }
         }
+        .onChange(of: enSession) { _, ouverte in
+            if !ouverte && quitterApresSession { quitterApresSession = false; fermer() }
+        }
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        .fullScreenCover(isPresented: $enSession) { SessionView(aideId: aide.id, guide: guide) }
+        .fullScreenCover(isPresented: $enSession) { SessionView(aideId: aide.id, guide: guide, versAccueil: { quitterApresSession = true }) }
         .fullScreenCover(isPresented: $toutVoir) { ToutVoirView(aideId: aide.id).couvreLaFenetre() }
         #else
-        .sheet(isPresented: $enSession) { SessionView(aideId: aide.id, guide: guide).frame(minWidth: 720, minHeight: 640) }
+        .sheet(isPresented: $enSession) { SessionView(aideId: aide.id, guide: guide, versAccueil: { quitterApresSession = true }).frame(minWidth: 720, minHeight: 640) }
         .sheet(isPresented: $toutVoir) { ToutVoirView(aideId: aide.id).couvreLaFenetre().frame(minWidth: 760, minHeight: 680) }
         #endif
     }

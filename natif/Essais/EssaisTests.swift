@@ -1093,7 +1093,7 @@ final class EssaisTests: XCTestCase {
         }
         try constater("la carte « Reprendre » dit la dernière lecture") { self.present("Reprendre") && self.present(noms[1]) }
         if !grandEcran {
-            try toucher("1 autre")
+            try toucher("1 autre", exact: true)
             try constater("dépliée, elle dit les deux") { self.present(noms[0]) }
             try toucher("Replier", exact: true)
         }
@@ -1404,7 +1404,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Plus d’actions")
         try entree("Supprimer…")
         try toucher("Supprimer", exact: true)
-        try constater("plus de session, métronome arrêté") { temoin() == "métronome arrêté · sessions 0" }
+        try constater("plus de session, métronome arrêté") { Self.normaliser(temoin()) == "métronome arrêté · sessions 0" }
         try constater("aucune session dans l'accueil") {
             !self.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Session en cours, ' OR label BEGINSWITH 'Alarme — '")).firstMatch.exists
         }
@@ -1471,6 +1471,8 @@ final class EssaisTests: XCTestCase {
         try toucher("Ajouter un minuteur")
         try entree("Minuteur (compte à rebours)")
         try ecrire("Nom (« Cycle RCP »)", "Essai cycle")
+        // Clavier ouvert, le premier toucher de « Durées courantes » le fermait sans ouvrir le menu (rouge intermittent).
+        try fermerLeClavier()
         try basculer("Se relance à l’échéance (cycle)")
         // Audit U33 : des durées toutes faites, comme la PWA.
         try toucher("Durées courantes")
@@ -1881,7 +1883,13 @@ final class EssaisTests: XCTestCase {
                 if let e = visible(mot, exact: exact, dansLaPage: dansLaPage) { return e }
             }
         }
-        throw echec("commande introuvable ou cachée : « \(mot) »")
+        // Ce qui a été trouvé mais jugé caché, dit dans l'échec : cadre, touchable, clavier (« ＋ Rangée » vue à l'écran
+        // et jugée cachée, cause non établie).
+        let vus = app.descendants(matching: .any).matching(exact ? egal(mot) : contient(mot)).allElementsBoundByIndex.prefix(4)
+            .map { "\($0.elementType.rawValue) \(Int($0.frame.minX)),\(Int($0.frame.minY)) \(Int($0.frame.width))×\(Int($0.frame.height))\($0.isHittable ? " touchable" : "")\($0.isEnabled ? "" : " inactif")" }
+        let clavier = app.keyboards.firstMatch
+        let k = clavier.exists ? "clavier y=\(Int(clavier.frame.minY)) h=\(Int(clavier.frame.height))" : "sans clavier"
+        throw echec("commande introuvable ou cachée : « \(mot) »" + (vus.isEmpty ? "" : " — vus : " + vus.joined(separator: " ; ") + " ; " + k))
     }
 
     private func toucher(_ mot: String, exact: Bool = false, quai: Bool = false) throws {
