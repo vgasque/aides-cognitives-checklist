@@ -817,6 +817,8 @@ struct ComparaisonVersion: View {
                     }
                     Text("Images non comparées. La version actuelle est sauvegardée avant toute restauration.")
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                        // C'est la phrase qui rassure : elle passe à la ligne, jamais coupée par « … » (essai iPhone).
+                        .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
                 }
             } else {
                 Text("△ Version illisible.").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.warn)
