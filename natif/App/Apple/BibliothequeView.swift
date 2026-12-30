@@ -529,7 +529,8 @@ struct ListeBibliotheque: View {
                 // Une bibliothèque en lecture seule : pas de « Créer » (comme sa page) ; ailleurs, la catégorie du lieu
                 // n'est passée que si elle est de l'espace où l'on crée (`Bibliotheque.categoriePourCreer`).
                 Button { withAnimation(.snappy) { enSelection.toggle(); selection = [] } } label: {
-                    Text(enSelection ? "OK" : "Sélectionner").lineLimit(1)
+                    // Jamais « Sélection… » : le mot entier, la place lui est laissée (essai iPhone, très grand texte).
+                    Text(enSelection ? "OK" : "Sélectionner").fixedSize()
                 }
                 .buttonStyle(.pwaPage)
                 // P2-13 : « ＋ Créer » à DROITE de « Sélectionner », comme la PWA.
@@ -703,11 +704,11 @@ struct ListeBibliotheque: View {
             // L'état ne se coupe jamais au milieu du mot : s'il ne tient pas au bout de la ligne, il passe dessous.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 0) {
-                    Text(info.joined(separator: " · ") + (info.isEmpty || sansEtat ? "" : " · ")).lineLimit(1)
+                    Text(info.joined(separator: "\u{00A0}· ") + (info.isEmpty || sansEtat ? "" : "\u{00A0}· ")).lineLimit(1)
                     if !sansEtat { Etat(element: e).fixedSize() }
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    if !info.isEmpty { Text(info.joined(separator: " · ")) }
+                    if !info.isEmpty { Text(info.joined(separator: "\u{00A0}· ")) }
                     if !sansEtat { Etat(element: e).fixedSize() }
                 }
             }

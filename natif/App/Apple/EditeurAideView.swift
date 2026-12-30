@@ -41,12 +41,12 @@ enum ZoneEditeur: String, Hashable, CaseIterable, Identifiable {
         func pl(_ n: Int, _ m: String, _ p: String? = nil) -> String { "\(n) " + (n > 1 ? (p ?? m + "s") : m) }
         switch self {
         case .identite:
-            let s = [a.commun.code, categorie ?? ""].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " · ")
+            let s = [a.commun.code, categorie ?? ""].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ")
             return s.isEmpty ? (a.titre.trimmingCharacters(in: .whitespaces).isEmpty ? "à nommer" : "sans code ni catégorie") : s
         case .criteres:
             let nc = Aide.groupes(a.items(de: .criteres)).n, nd = a.items(de: .differentiels).filter(\.ecrit).count
             let r = [nc > 0 ? pl(nc, "critère") : "", nd > 0 ? pl(nd, "diagnostic") : ""].filter { !$0.isEmpty }
-            return r.isEmpty ? "à remplir" : r.joined(separator: " · ")
+            return r.isEmpty ? "à remplir" : r.joined(separator: "\u{00A0}· ")
         case .nePasOublier:
             let n = a.items(de: .nePasOublier).filter(\.ecrit).count
             return n > 0 ? pl(n, "point") : "rien"
@@ -57,11 +57,11 @@ enum ZoneEditeur: String, Hashable, CaseIterable, Identifiable {
         case .aToutMoment:
             let nx = a.excursions.count, nr = a.blocs.filter { $0.nature == .revue }.count
             let r = [nx > 0 ? pl(nx, "complication") : "", nr > 0 ? pl(nr, "revue") : ""].filter { !$0.isEmpty }
-            return r.isEmpty ? "rien" : r.joined(separator: " · ")
+            return r.isEmpty ? "rien" : r.joined(separator: "\u{00A0}· ")
         case .outils:
             let r = [a.minuteurs.isEmpty ? "" : pl(a.minuteurs.count, "minuteur"), a.compteurs.isEmpty ? "" : pl(a.compteurs.count, "compteur")]
                 .filter { !$0.isEmpty }
-            return r.isEmpty ? "aucun" : r.joined(separator: " · ")
+            return r.isEmpty ? "aucun" : r.joined(separator: "\u{00A0}· ")
         case .references:
             let n = a.items(de: .surveiller).filter(\.ecrit).count + a.items(de: .reperes).filter(\.ecrit).count + a.commun.sources.count + a.commun.images.count
             let loc = a.local.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0 : 1

@@ -479,7 +479,7 @@ struct RangeeGeste: View {
             morceaux.append("il y a " + mmss(maintenant.timeIntervalSince(t)))
         }
         if case .unPassageSur(let n) = Conduite.rythme(compteur, aide: aide) { morceaux.append("1 fois sur \(n)") }
-        return Text(morceaux.isEmpty ? " " : morceaux.joined(separator: " · "))
+        return Text(morceaux.isEmpty ? " " : morceaux.joined(separator: "\u{00A0}· "))
     }
 }
 

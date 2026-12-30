@@ -90,7 +90,7 @@ struct AdministrationView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Demande de bibliothèque").font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
                     Text("« \(d.nom) »").font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
-                    Text(["par " + d.email, "\(d.invites) invité\(d.invites > 1 ? "s" : "")", BibliothequePartagee.Role(rawValue: d.role)?.mot ?? "Éditeur"].joined(separator: " · "))
+                    Text(["par " + d.email, "\(d.invites) invité\(d.invites > 1 ? "s" : "")", BibliothequePartagee.Role(rawValue: d.role)?.mot ?? "Éditeur"].joined(separator: "\u{00A0}· "))
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                     HStack {
                         Button("Refuser") { agir { await $0.decider(d, creer: false) } }.buttonStyle(.pwaContour).controlSize(.small)
@@ -179,7 +179,7 @@ private struct ComptesAdminView: View {
     private func rangee(_ c: CompteAdmin, _ k: CompteAdmin.Categorie) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(c.email).font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
-            Text(["\(c.bibliotheques) bibliothèque\(c.bibliotheques > 1 ? "s" : "")", c.peutCreer ? "peut créer" : ""].filter { !$0.isEmpty }.joined(separator: " · "))
+            Text(["\(c.bibliotheques) bibliothèque\(c.bibliotheques > 1 ? "s" : "")", c.peutCreer ? "peut créer" : ""].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· "))
                 .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
         }
         .swipeActions(edge: .trailing) {
@@ -214,7 +214,7 @@ private struct BibliothequesAdminView: View {
                 Text(l.nom.isEmpty ? "Bibliothèque partagée" : l.nom).font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
                 Text(["\(l.membres) membre\(l.membres > 1 ? "s" : "")", l.admins == 0 ? "△ sans administrateur" : "",
                       "\(l.aides) aide\(l.aides > 1 ? "s" : "")", "\(l.protocoles) protocole\(l.protocoles > 1 ? "s" : "")"]
-                    .filter { !$0.isEmpty }.joined(separator: " · "))
+                    .filter { !$0.isEmpty }.joined(separator: "\u{00A0}· "))
                     .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                 if !l.createur.isEmpty {
                     Text("créée par " + l.createur).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
@@ -448,7 +448,7 @@ private struct OrphelinsAdminView: View {
                             Text(d.nature).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
                             Text(d.ou).font(.ui(Mesure.tItem, .semibold, relativeTo: .body))
                             Text([o(f.taille), f.depose.map { "déposé le " + $0.formatted(date: .abbreviated, time: .omitted) } ?? "",
-                                  f.mur() ? "" : "récent : supprimable après 7 jours"].filter { !$0.isEmpty }.joined(separator: " · "))
+                                  f.mur() ? "" : "récent : supprimable après 7 jours"].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· "))
                                 .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                         }
                         .swipeActions(edge: .trailing) {

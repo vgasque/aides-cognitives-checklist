@@ -263,7 +263,7 @@ struct AtelierImport: View {
 
     private func etat(_ r: RangeeImport) -> String {
         let c = r.element.commun
-        return [c.statut == .aRelire ? "À relire" : c.statut.mot, c.code].filter { !$0.isEmpty }.joined(separator: " · ")
+        return [c.statut == .aRelire ? "À relire" : c.statut.mot, c.code].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ")
     }
 
     private func categorieMots(_ r: RangeeImport) -> String {

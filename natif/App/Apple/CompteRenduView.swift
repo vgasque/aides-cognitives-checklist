@@ -113,6 +113,25 @@ struct PageCompteRendu: View {
 
             if !r.chronologie.isEmpty {
                 Text("Chronologie des actions").font(.ui(Mesure.tStep, .bold, relativeTo: .title3))
+                if tailleTexte.isAccessibilitySize {
+                    // Très grand texte : quatre colonnes coupaient « Heu/re », « Éco/ulé », « Actio/n » à la lettre (essai
+                    // iPhone). Une ligne par action : l'heure et l'écoulé, puis l'action dessous.
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(Array(r.chronologie.enumerated()), id: \.offset) { _, l in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("\(l.heure.formatted(.dateTime.hour().minute().second()))\u{00A0}· +\(Duree.chrono(l.ecoule))")
+                                    .monospacedDigit().font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                                if let x = l.retireLe {
+                                    Text("\(Text(l.libelle).strikethrough())\(Text(" — annulé à \(x.formatted(.dateTime.hour().minute().second()))").foregroundStyle(Color.Contrat.ink2))")
+                                } else {
+                                    Text(l.libelle).fontWeight(l.cycle ? .bold : .regular)
+                                }
+                            }
+                            .font(.ui(Mesure.tItem, .medium, relativeTo: .callout))
+                            .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                } else {
                 Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
                     GridRow {
                         Text("Heure").bold(); Text("Écoulé").bold(); Text("Écart").bold(); Text("Action").bold()
@@ -131,6 +150,7 @@ struct PageCompteRendu: View {
                         }
                         .font(.ui(Mesure.tItem, .medium, relativeTo: .callout))
                     }
+                }
                 }
             }
 

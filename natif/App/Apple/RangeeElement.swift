@@ -259,6 +259,7 @@ struct ConfirmationSuppression: ViewModifier {
 /// Une rangée de page de la PWA : icône 18 à gauche (facultative), le libellé 15/600, une valeur grise à droite, le
 /// chevron 14 `--row-chev-c`. 52 pt de haut (`--row-h`). Posée dans une carte, filet entre deux rangées.
 struct RangeeListe: View {
+    @Environment(\.dynamicTypeSize) private var tailleTexte
     let titre: String
     var icone: String? = nil
     var valeur: String = ""
@@ -272,7 +273,14 @@ struct RangeeListe: View {
                     .frame(width: 22).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) {
+                // Très grand texte : jamais un mot coupé à la lettre (« Donné/es », « Afficha/ge », essai iPhone) ; la
+                // valeur passe sous le titre plutôt que de lui prendre sa place ou d'être tronquée (« Sélection… »).
                 Text(titre).font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
+                    .motsEntiers(titre, .ui(Mesure.tItem, .semibold, relativeTo: .body))
+                if tailleTexte.isAccessibilitySize && !valeur.isEmpty {
+                    Text(valeur).font(.ui(Mesure.tBody, .semibold, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if !resume.isEmpty {
                     Text(resume).font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -280,7 +288,7 @@ struct RangeeListe: View {
             }
             .padding(.vertical, resume.isEmpty ? 0 : 8)
             Spacer(minLength: 8)
-            if !valeur.isEmpty {
+            if !valeur.isEmpty && !tailleTexte.isAccessibilitySize {
                 Text(valeur).font(.ui(Mesure.tBody, .semibold, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2).lineLimit(1)
             }
             Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.Contrat.rowChevC)

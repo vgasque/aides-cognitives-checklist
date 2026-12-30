@@ -535,7 +535,7 @@ struct EditeurOutils: View {
     /// `tmResume` : « Compte à rebours · 2 min · se relance », « Chronomètre ».
     static func resume(_ m: Minuteur) -> String {
         guard m.nature == .cycle else { return "Chronomètre" }
-        return ["Compte à rebours", Self.duree(m.secondes), m.boucle ? "se relance" : ""].filter { !$0.isEmpty }.joined(separator: " · ")
+        return ["Compte à rebours", Self.duree(m.secondes), m.boucle ? "se relance" : ""].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ")
     }
     /// Une liste de choix qui garde la valeur courante quand elle n'en fait pas partie (venue de la PWA ou d'un import).
     static func avec(_ choix: [Int], _ courant: Int?) -> [Int] {
@@ -549,7 +549,7 @@ struct EditeurOutils: View {
     }
     private func resume(_ c: Compteur, _ a: Aide) -> String {
         let r = a.minuteurs.first { $0.id == c.relance }
-        return ["pas de \(Swift.max(1, c.pas))", r.map { "relance « \($0.libelle) »" } ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
+        return ["pas de \(Swift.max(1, c.pas))", r.map { "relance « \($0.libelle) »" } ?? ""].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ")
     }
 }
 

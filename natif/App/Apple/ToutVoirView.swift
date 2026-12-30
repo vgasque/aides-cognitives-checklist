@@ -178,7 +178,7 @@ struct ListeAide: View {
         if let t = it.lance, let m = aide.minuteurs.first(where: { $0.id == t }) {
             l.append("lance " + (m.court ?? Libelle.parties(m.libelle).nom))
         }
-        return l.joined(separator: " · ")
+        return l.joined(separator: "\u{00A0}· ")
     }
 
     private func seuil(_ s: Seuil) -> String {
@@ -226,7 +226,7 @@ struct ListeAide: View {
                                     let ligne = tailleTexte.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
                                         : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
                                     ligne {
-                                        Text("\(Text(Markdown.attribue(it.faire)).foregroundStyle(Color.Contrat.ink))\(Text(it.attendu.isEmpty ? "" : " — \(it.attendu)").foregroundStyle(Color.Contrat.ink2))")
+                                        Text("\(Text(Markdown.attribue(CompteRenduView.insecable(it.faire))).foregroundStyle(Color.Contrat.ink))\(Text(it.attendu.isEmpty ? "" : " — \(CompteRenduView.insecable(it.attendu))").foregroundStyle(Color.Contrat.ink2))")
                                             .font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).clinique()
                                         if !tailleTexte.isAccessibilitySize { Spacer(minLength: 4) }
                                         if it.niveau != .ordinaire {
@@ -236,7 +236,8 @@ struct ListeAide: View {
                                     }
                                     let q = quand(it)
                                     if !q.isEmpty {
-                                        Text(q).font(.ui(Mesure.tMeta, .regular, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+                                        // « puis 3–5 min » : jamais coupé entre « 3– » et « 5 » (essai iPhone, bloc 4).
+                                        Text(CompteRenduView.insecable(q)).font(.ui(Mesure.tMeta, .regular, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                                     }
                                 }
                                 .padding(.leading, it.aPartirDe == nil ? 0 : 10)
@@ -366,7 +367,7 @@ struct DocumentAide: View {
             VStack(alignment: .leading, spacing: 4) {
                 // Le sur-titre de la Page (`svCartoucheHtml`, A1109) : la catégorie, le code, le statut, en capitales 12/700.
                 Text([categorie, aide.commun.code, aide.commun.statut.mot, aide.commun.valideLe.isEmpty ? "" : AideView.valideeTxt(aide.commun.valideLe)]
-                    .filter { !$0.isEmpty }.joined(separator: " · ").uppercased())
+                    .filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ").uppercased())
                     .font(.ui(Mesure.tCap, .bold, relativeTo: .caption)).tracking(0.84).foregroundStyle(Color.Contrat.ink2)
                 Text(aide.titre).font(.titre(Mesure.tStepL, relativeTo: .largeTitle))
                 if !aide.commun.discriminant.isEmpty { Text(aide.commun.discriminant).font(.ui(Mesure.tStep, .semibold, relativeTo: .title3)).foregroundStyle(Color.Contrat.ink2) }

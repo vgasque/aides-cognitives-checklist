@@ -38,6 +38,8 @@ struct AccueilView: View {
                     HStack(alignment: .center) {
                         Text(cherche ? "Recherche" : "Accueil").font(.ui(34, .heavy, relativeTo: .largeTitle)).tracking(-0.68)
                             .foregroundStyle(Color.Contrat.ink)
+                            // Très grand texte : « Recherch/e » se coupait à la lettre à côté de « ＋ Créer » (essai iPhone).
+                            .motsEntiers(cherche ? "Recherche" : "Accueil", .ui(34, .heavy, relativeTo: .largeTitle))
                         Spacer(minLength: 8)
                         BoutonCreer { neuve = .neuve() }
                     }
@@ -261,7 +263,7 @@ struct AccueilView: View {
             if x.modifie {
                 Text("△ Modifié depuis votre lecture").font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.warn)
             } else {
-                Text((x.lecture.k == .pdf ? "PDF" : "Protocole") + " · " + EtatReprendre.quand(x.lecture.at, maintenant: now))
+                Text((x.lecture.k == .pdf ? "PDF" : "Protocole") + "\u{00A0}· " + EtatReprendre.quand(x.lecture.at, maintenant: now))
                     .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
             }
         }
@@ -784,7 +786,7 @@ struct ListeBrouillons: View {
     static func sous(_ b: Brouillon, _ now: Double) -> String {
         let nat = b.k == .protocole ? "Protocole" : "Aide"
         let base = b.neuf ? b.titre : nat + " · Brouillon"
-        return b.at > 0 ? base + " · " + EtatReprendre.quand(b.at, maintenant: now) : base
+        return b.at > 0 ? base + "\u{00A0}· " + EtatReprendre.quand(b.at, maintenant: now) : base
     }
 
     var body: some View {

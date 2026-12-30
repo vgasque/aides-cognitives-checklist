@@ -226,7 +226,7 @@ struct CompteView: View {
                     // P3-12 (`.inv-row`, A1080) : à l'étroit, les boutons passent sous le nom au lieu de le serrer.
                     let texte = VStack(alignment: .leading, spacing: 2) {
                         Text(i.nom.isEmpty ? "Bibliothèque partagée" : i.nom).font(.ui(Mesure.tItem, .semibold))
-                        Text("invitation" + (i.par.isEmpty ? "" : " de " + i.par) + " · " + i.role.mot)
+                        Text("invitation" + (i.par.isEmpty ? "" : " de " + i.par) + "\u{00A0}· " + i.role.mot)
                             .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                     }
                     let boutons = HStack(spacing: 8) {

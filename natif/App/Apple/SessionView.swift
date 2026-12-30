@@ -352,7 +352,7 @@ struct SessionView: View {
             .accessibilityLabel("Accueil")
             VStack(alignment: .leading, spacing: 2) {
                 let titre = Text(aide.titre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline)).foregroundStyle(Color.Contrat.ink)
-                let disc = Text(aide.commun.discriminant.isEmpty ? "" : " · " + aide.commun.discriminant)
+                let disc = Text(aide.commun.discriminant.isEmpty ? "" : "\u{00A0}· " + aide.commun.discriminant)
                     .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
                 Text("\(titre)\(disc)")
                     .lineLimit(2)
@@ -919,7 +919,7 @@ struct BlocView: View {
     private func destination(_ cible: String?) -> String {
         guard let c = cible, let b = aide.bloc(c) else { return "■ fin" }
         let n = Plan(aide).numero(c).map { "bloc \($0)" } ?? "complication"
-        return "→ " + n + (b.titre.isEmpty ? "" : " · " + b.titre)
+        return "→ " + n + (b.titre.isEmpty ? "" : "\u{00A0}· " + b.titre)
     }
 
     private var decision: some View {

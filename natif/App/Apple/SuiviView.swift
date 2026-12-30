@@ -109,7 +109,7 @@ struct SuiviView: View {
             var m = [titre]
             if t.fait > 0 { m.append("Fait le " + Self.jour(t.fait)) }
             else if !t.echeance.isEmpty { m.append(late ? "△ en retard depuis le \(Self.date(t.echeance))" : "△ avant le \(Self.date(t.echeance))") }
-            return m.joined(separator: " · ")
+            return m.joined(separator: "\u{00A0}· ")
         }()
         return HStack(alignment: .center, spacing: 10) {
             Button { bibliotheque.basculerFait(t.id) } label: {

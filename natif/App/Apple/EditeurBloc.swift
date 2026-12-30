@@ -292,7 +292,7 @@ struct LigneEtape: View {
         if let t = item.lance, let x = aide.minuteurs.first(where: { $0.id == t }) { m.append("lance « \(x.libelle) »") }
         if let c = item.compte, let x = aide.compteurs.first(where: { $0.id == c }) { m.append("compte « \(x.libelle) »") }
         if let r = item.repetition { m.append(FeuilleEtape.motRepetition(r, item.tousLes)) }
-        return m.joined(separator: " · ")
+        return m.joined(separator: "\u{00A0}· ")
     }
 
     private var auDebut: Bool {

@@ -490,7 +490,7 @@ struct SessionsView: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(bibliotheque.aide(s.aideId)?.titre ?? s.aideTitre).font(.ui(Mesure.tItem, .bold, relativeTo: .headline))
-                                Text("\(s.debut.formatted(date: .omitted, time: .shortened))\(s.exercice ? " · exercice" : "")\(s.nom.isEmpty ? "" : " · " + s.nom)")
+                                Text("\(s.debut.formatted(date: .omitted, time: .shortened))\(s.exercice ? " · exercice" : "")\(s.nom.isEmpty ? "" : "\u{00A0}· " + s.nom)")
                                     .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
                             }
                         }
