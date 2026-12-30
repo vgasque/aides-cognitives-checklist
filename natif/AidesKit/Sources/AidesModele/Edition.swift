@@ -699,6 +699,29 @@ extension Aide {
 }
 
 extension Protocole {
+    /// `flattenProtocol` (A661) : les lignes comparées entre deux versions d'un protocole.
+    public func aplatie() -> [String] {
+        var L: [String] = []
+        func add(_ s: String, _ v: String) { let v = v.trimmingCharacters(in: .whitespacesAndNewlines); if !v.isEmpty { L.append(s + " · " + v) } }
+        add("Titre", commun.titre)
+        add("Validation", commun.valideLe)
+        add("À revérifier", commun.revoirTousLes != 24 && commun.revoirTousLes != 0 ? (commun.revoirTousLes == 12 ? "1 an" : commun.revoirTousLes == 36 ? "3 ans" : "2 ans") : "")
+        add("État", commun.statut == .brouillon ? "brouillon" : "validé")
+        for l in texte.components(separatedBy: "\n") { add("Texte", l) }
+        for v in commun.sources { add("Références", v) }
+        return L
+    }
+
+    /// `diffFiches(cur, old, flattenProtocol)` : rétablirait / supprimerait ; `reste` quand seules l'ordre ou le nombre
+    /// des lignes diffèrent (`diffSuite`, A1551).
+    public func comparer(avec ancienne: Protocole) -> (retablirait: [String], supprimerait: [String], reste: String?) {
+        let a = aplatie(), b = ancienne.aplatie()
+        let sa = Set(a), sb = Set(b)
+        let plus = b.filter { !sa.contains($0) }, moins = a.filter { !sb.contains($0) }
+        let reste = plus.isEmpty && moins.isEmpty && a != b ? "Mêmes lignes, mais leur ordre ou leur nombre diffère." : nil
+        return (plus, moins, reste)
+    }
+
     /// `blankProtocol` : un protocole neuf, sans titre ni texte, passé par la migration (règle 5).
     public static func vierge(id: String = Identifiant.nouveau("p"), maintenant: Double = Date.now.timeIntervalSince1970 * 1000) -> Protocole {
         Migration.protocole([

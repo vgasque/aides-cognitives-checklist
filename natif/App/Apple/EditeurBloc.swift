@@ -731,14 +731,74 @@ struct VersionsAide: View {
     }
 }
 
+/// A1005 : les versions précédentes d'un protocole, même fenêtre que celles d'une aide.
+struct VersionsProtocole: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(\.dismiss) private var fermer
+    let ed: EditeurProtocole
+    @State private var aRestaurer: Bibliotheque.Version?
+    @State private var comparee: String?
+
+    var body: some View {
+        let V = bibliotheque.versions(de: ed.brouillon.id)
+        let partagee = ed.brouillon.commun.bibliotheque != nil
+        NavigationStack {
+            List {
+                Group {
+                if V.isEmpty {
+                    Text("Aucune version précédente conservée.").foregroundStyle(Color.Contrat.ink2)
+                }
+                ForEach(V) { v in
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(Date(timeIntervalSince1970: v.date / 1000).formatted(date: .abbreviated, time: .shortened))
+                                    .font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
+                                let o = v.origineTexte(partagee: partagee)
+                                if !o.isEmpty { Text(o).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2) }
+                            }
+                            Spacer()
+                            Button(comparee == v.id ? "Masquer" : "Comparer") { comparee = comparee == v.id ? nil : v.id }
+                                .buttonStyle(.pwaContour).controlSize(.small)
+                            Button("Restaurer") { aRestaurer = v }.buttonStyle(.pwaContour).controlSize(.small)
+                        }
+                        if comparee == v.id { ComparaisonVersion(actuelle: ed.brouillon, ancienne: v.lueProtocole) }
+                    }
+                }
+                Section {} footer: {
+                    Text("Une version est gardée avant chaque séance de modification. Elles restent sur cet appareil.")
+                }
+            }
+                .rangeePWA()
+            }
+            .scrollContentBackground(.hidden)
+            .background(Color.Contrat.amb)
+            .navigationTitle("Versions précédentes")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
+            .alert("Restaurer cette version ?", isPresented: Binding(get: { aRestaurer != nil }, set: { if !$0 { aRestaurer = nil } }), presenting: aRestaurer) { v in
+                Button("Restaurer") {
+                    ed.enregistrer()
+                    if let p = bibliotheque.restaurerProtocole(version: v) { ed.remplacer(p) }
+                    fermer()
+                }
+                Button("Annuler", role: .cancel) {}
+            } message: { _ in Text("La version actuelle sera remplacée, et gardée à son tour.") }
+        }
+    }
+}
+
 /// `diffFiches` : ce que RESTAURER cette version changerait par rapport à l'aide actuelle, en lignes « + » et « − ».
 struct ComparaisonVersion: View {
-    let actuelle: Aide
-    let ancienne: Aide?
+    let diff: (retablirait: [String], supprimerait: [String], reste: String?)?
+    init(actuelle: Aide, ancienne: Aide?) { diff = ancienne.map { actuelle.comparer(avec: $0) } }
+    /// A1005 : la même comparaison pour un protocole (`flattenProtocol`).
+    init(actuelle: Protocole, ancienne: Protocole?) { diff = ancienne.map { actuelle.comparer(avec: $0) } }
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            if let ancienne {
-                let d = actuelle.comparer(avec: ancienne)
+            if let d = diff {
                 if d.retablirait.isEmpty && d.supprimerait.isEmpty {
                     Text((d.reste ?? "Aucune différence de contenu.") + " Les images ne sont pas comparées.")
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)

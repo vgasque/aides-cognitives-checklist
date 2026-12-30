@@ -55,6 +55,13 @@ final class EditeurProtocole {
         apres = []
         planifier()
     }
+    /// A1005 : une version gardée avant la première écriture d'une séance de modification (pas pour un protocole neuf).
+    private var versionGardee = false
+    /// Une version restaurée remplace le brouillon : ↶ repart de là, rien ne s'écrit de plus.
+    func remplacer(_ p: Protocole) {
+        ecriture?.cancel(); ecriture = nil
+        brouillon = p; enregistre = p; avant = []; apres = []; derniereCle = nil
+    }
     /// Le protocole part à la corbeille : plus rien ne s'écrit.
     func abandonner() { ecriture?.cancel(); ecriture = nil; abandonne = true; bibliotheque.oterBrouillon(brouillon.id) }
     private var abandonne = false
@@ -77,6 +84,7 @@ final class EditeurProtocole {
         // Sans titre, un protocole neuf n'entre pas : il est gardé en brouillon sur l'appareil (A2020, A1544).
         guard aUnTitre else { if bibliotheque.protocole(brouillon.id) == nil { bibliotheque.garderBrouillon(brouillon) }; return }
         guard brouillon != enregistre else { return }
+        if !neuf && !versionGardee, let ancien = enregistre { bibliotheque.garderVersion(ancien); versionGardee = true }
         bibliotheque.enregistrer(brouillon)
         bibliotheque.noterEcrit(.protocole, brouillon.id)
         enregistre = bibliotheque.protocole(brouillon.id) ?? brouillon
@@ -110,6 +118,7 @@ struct EditeurProtocoleView: View {
     @State private var titrePerdu = false
     @State private var aSupprimer = false
     @State private var documents = false
+    @State private var versions = false
     @State private var conv: Set<String> = []
 
     enum VueEdition: String, CaseIterable { case texte = "Texte", apercu = "Aperçu" }
@@ -171,6 +180,7 @@ struct EditeurProtocoleView: View {
         }
         .modifier(ConfirmationSuppression(ids: [ed.brouillon.id], presente: $aSupprimer, apres: { ed.abandonner(); fermer() }))
         .sheet(isPresented: $documents) { FeuilleDocumentsProtocole(ed: ed) }
+        .sheet(isPresented: $versions) { VersionsProtocole(ed: ed) }
         .sheet(isPresented: $relecture) {
             FeuilleRelectureProtocole(texte: ed.brouillon.texte, documents: ed.brouillon.commun.documents.map(\.id), conv: $conv) { r in
                 ecrire(r.texte, a: r.a, b: r.b)
@@ -426,6 +436,7 @@ struct EditeurProtocoleView: View {
                             ed.modifier { $0.commun.images.removeAll { ids.contains($0.id) } }
                         }
                     }
+                    Button("Versions précédentes…", systemImage: "clock.arrow.circlepath") { versions = true }
                     Divider()
                     Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
                 }
