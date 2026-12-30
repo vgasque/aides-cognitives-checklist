@@ -123,6 +123,8 @@ struct SessionView: View {
                                 if v.magnification < 0.8 && !pinceFait { pinceFait = true; toutVoir = true }
                             }
                             .onEnded { _ in pinceFait = false })
+                        // Sous l'aperçu posé sur place, le bloc ouvert n'est pas lu (comme sous la feuille d'avant).
+                        .accessibilityHidden(apercu != nil)
                     }
                     .background(Color.Contrat.amb)
                     // Un bloc neuf (« Continuer », une complication ouverte, « Reprendre ») s'affiche par son haut : le
@@ -133,6 +135,19 @@ struct SessionView: View {
                         defiler.scrollTo("haut", anchor: .top)
                     }
                     .onAppear { retoursVus = s.retours.count }
+                    #if os(iOS)
+                    // L'APERÇU GLISSE à la place du bloc (A1207, A1214 `.pk-in-r`) : le fil, qui montre le bloc regardé,
+                    // et le quai restent ; sous lui le bloc ouvert ne bouge pas. Plus de feuille qui couvrait le fil.
+                    .overlay {
+                        if let a = apercu {
+                            ApercuView(aideId: aideId, apercu: a, fermeture: { apercu = nil })
+                                .id(a)
+                                .background(Color.Contrat.amb)
+                                .transition(calme ? .opacity : .move(edge: .trailing).combined(with: .opacity))
+                        }
+                    }
+                    .animation(calme ? Mouvement.calme : Mouvement.long, value: apercu)
+                    #endif
                 }
                 if troisColonnes && Conduite.disponible(aide) {
                     ColonneConduite(aide: aide, session: s, pleinEcran: { conduite = true })
@@ -282,11 +297,13 @@ struct SessionView: View {
                     .presentationDetents([.height(max(240, hauteurFin)), .large])
                     .presentationDragIndicator(.hidden)
             }
+            #if os(macOS)
             .sheet(item: $apercu) { a in
-                // La hauteur suit le bloc (ApercuView la mesure et pose ses crans) ; sur iPad, `.form` ajusté.
+                // La hauteur suit le bloc (ApercuView la mesure et pose ses crans).
                 ApercuView(aideId: aideId, apercu: a)
                     .presentationSizing(.form.fitted(horizontal: false, vertical: true))
             }
+            #endif
             .onAppear { if guide && s.exercice && leGuide == nil { leGuide = Guide(aide); leGuide?.suivre(s, aide: aide) } }
             .onChange(of: s) { _, n in leGuide?.suivre(n, aide: aide); if apercu != nil && apercu?.index == nil && n.passageCourant?.bloc == apercu?.bloc { apercu = nil } }
             .sensoryFeedback(.warning, trigger: horloge.alarmes)

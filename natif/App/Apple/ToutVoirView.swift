@@ -951,7 +951,7 @@ struct FilView: View {
 /// atteint, « Aller à ce bloc ».
 struct ApercuView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
-    @Environment(\.dismiss) private var fermer
+    @Environment(\.dismiss) private var dismiss
     let aideId: String
     let apercu: Apercu
     /// Appelé après « Aller à ce bloc » (pour refermer aussi « Tout voir »).
@@ -959,6 +959,10 @@ struct ApercuView: View {
     /// Appelé après « Revenir au bloc n » : ouvert depuis « Tout voir », le retour referme aussi « Tout voir » — il
     /// fallait toucher deux fois (relevé de fluidité, 7).
     var apresRetour: () -> Void = {}
+    /// Posé SUR PLACE à la place du bloc (session, A1207 et A1214 : l'aperçu glisse, le fil et le quai restent) : ce qui
+    /// le referme, au lieu de `dismiss` (qui fermerait la session).
+    var fermeture: (() -> Void)? = nil
+    private func fermer() { if let fermeture { fermeture() } else { dismiss() } }
     /// La hauteur du contenu : la feuille s'y cale (essai iPad : à `.medium`, un bloc de deux étapes laissait la moitié
     /// de la feuille vide ; un long bloc s'ouvre à `.large`).
     @State private var hContenu: CGFloat = 0
