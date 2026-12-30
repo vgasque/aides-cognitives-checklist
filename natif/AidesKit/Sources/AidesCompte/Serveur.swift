@@ -1,0 +1,236 @@
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+import Observation
+import AidesModele
+
+/// Le serveur Supabase de l'application, parlé en REST sans SDK (règle 13) — le même que la PWA (`SUPA`).
+/// La clé est la clé PUBLIABLE : elle n'ouvre rien seule, la RLS du serveur borne tout (lot 8, A2013).
+public struct Serveur: Sendable, Equatable {
+    public var url: URL
+    public var cle: String
+    public init(url: URL, cle: String) { self.url = url; self.cle = cle }
+    public static let application = Serveur(url: URL(string: "https://xhvgiwcxaqcnacuiovhh.supabase.co")!,
+                                            cle: "sb_publishable_X6kvCMh6XiCvKQEOc1c0PQ_BrMZDIQd")
+}
+
+public struct Requete: Sendable {
+    public var methode: String
+    public var chemin: String
+    public var corps: Data?
+    public var entetes: [String: String]
+    public var delai: TimeInterval
+    public init(methode: String, chemin: String, corps: Data? = nil, entetes: [String: String] = [:], delai: TimeInterval = 25) {
+        self.methode = methode; self.chemin = chemin; self.corps = corps; self.entetes = entetes; self.delai = delai
+    }
+}
+
+public struct Reponse: Sendable {
+    public var statut: Int
+    public var corps: Data
+    public init(statut: Int, corps: Data) { self.statut = statut; self.corps = corps }
+    public var json: JSON? { corps.isEmpty ? nil : JSON.lire(corps) }
+}
+
+/// Le transport : URLSession dans l'app, un faux serveur dans les essais.
+public protocol Transport: Sendable {
+    func envoyer(_ r: Requete, a serveur: Serveur) async throws -> Reponse
+}
+
+/// Une erreur du serveur, dite pour ce qu'elle est (`authErrMsg`, `explainSyncError`) : sans statut, la requête n'a pas
+/// atteint le serveur.
+public struct ErreurServeur: Error, Sendable, Equatable {
+    public var statut: Int?
+    public var message: String
+    public init(statut: Int?, message: String) { self.statut = statut; self.message = message }
+}
+
+public struct TransportURLSession: Transport {
+    public init() {}
+    public func envoyer(_ r: Requete, a serveur: Serveur) async throws -> Reponse {
+        guard let u = URL(string: serveur.url.absoluteString + r.chemin) else { throw ErreurServeur(statut: nil, message: "adresse") }
+        var q = URLRequest(url: u, timeoutInterval: r.delai)
+        q.httpMethod = r.methode
+        q.httpBody = r.corps
+        for (k, v) in r.entetes { q.setValue(v, forHTTPHeaderField: k) }
+        do {
+            let (d, rep) = try await URLSession.shared.data(for: q)
+            return Reponse(statut: (rep as? HTTPURLResponse)?.statusCode ?? 0, corps: d)
+        } catch {
+            throw ErreurServeur(statut: nil, message: (error as NSError).localizedDescription)
+        }
+    }
+}
+
+/// La session du compte (`Auth.session`).
+public struct SessionCompte: Sendable, Equatable {
+    public var jeton: String
+    public var rafraichir: String
+    public var expire: Double          // secondes, horloge de CET appareil (A710)
+    public var utilisateur: String
+    public var email: String
+
+    public var json: JSON {
+        ["access_token": .string(jeton), "refresh_token": .string(rafraichir), "expires_at": .number(expire),
+         "user": ["id": .string(utilisateur), "email": .string(email)]]
+    }
+
+    /// `_setSession` : l'échéance se compte sur l'horloge de l'appareil (`expires_in`).
+    public static func lue(_ j: JSON, maintenant: Double) -> SessionCompte? {
+        guard let a = j["access_token"].chaine, !a.isEmpty, let id = j["user"]["id"].chaine else { return nil }
+        let exp = j["expires_in"].nombre.map { (maintenant + $0).rounded(.down) } ?? j["expires_at"].nombre ?? (maintenant + 3600)
+        return SessionCompte(jeton: a, rafraichir: j["refresh_token"].chaine ?? "", expire: exp, utilisateur: id, email: j["user"]["email"].chaine ?? "")
+    }
+}
+
+/// Où la session est gardée : le trousseau dans l'app.
+public protocol CoffreSession: Sendable {
+    func lire() -> Data?
+    func ecrire(_ d: Data?)
+}
+
+/// Le compte : connexion par code, jeton rafraîchi une seule fois à la fois, appels REST (`Auth`, `rest`).
+@MainActor
+@Observable
+public final class Compte {
+    public private(set) var session: SessionCompte?
+    @ObservationIgnored public let serveur: Serveur
+    @ObservationIgnored let transport: Transport
+    @ObservationIgnored let coffre: CoffreSession
+    @ObservationIgnored private var enRafraichissement: Task<Bool, Never>?
+    @ObservationIgnored public var horloge: () -> Double = { Date.now.timeIntervalSince1970 }
+
+    public init(serveur: Serveur = .application, transport: Transport = TransportURLSession(), coffre: CoffreSession) {
+        self.serveur = serveur; self.transport = transport; self.coffre = coffre
+        if let d = coffre.lire(), let j = JSON.lire(d) { session = SessionCompte.lue(j, maintenant: horloge()) }
+    }
+
+    public var connecte: Bool { session != nil }
+
+    private func garder(_ s: SessionCompte?) {
+        session = s
+        coffre.ecrire(s.map { $0.json.ecrire() })
+    }
+
+    func entetes(_ plus: [String: String] = [:]) -> [String: String] {
+        var h = ["apikey": serveur.cle, "Authorization": "Bearer " + (session?.jeton ?? serveur.cle), "Content-Type": "application/json"]
+        for (k, v) in plus { h[k] = v }
+        return h
+    }
+
+    private func post(_ chemin: String, _ corps: JSON) async throws -> JSON {
+        let r = try await transport.envoyer(Requete(methode: "POST", chemin: chemin, corps: corps.ecrire(), entetes: entetes()), a: serveur)
+        let j = r.json ?? .null
+        guard (200..<300).contains(r.statut) else {
+            let m = j["msg"].chaine ?? j["message"].chaine ?? j["error_description"].chaine ?? j["error"].chaine ?? "HTTP \(r.statut)"
+            throw ErreurServeur(statut: r.statut, message: m)
+        }
+        return j
+    }
+
+    /// Envoyer un code à usage unique par e-mail (le compte est créé au besoin).
+    public func envoyerCode(_ email: String) async throws {
+        _ = try await post("/auth/v1/otp", ["email": .string(email), "create_user": true])
+    }
+
+    public func verifierCode(_ email: String, _ code: String) async throws {
+        let j = try await post("/auth/v1/verify", ["type": "email", "email": .string(email), "token": .string(code)])
+        guard let s = SessionCompte.lue(j, maintenant: horloge()) else { throw ErreurServeur(statut: nil, message: "réponse") }
+        garder(s)
+    }
+
+    /// `refresh` : une seule rotation à la fois (le jeton de rafraîchissement tourne) ; une panne réseau ne déconnecte
+    /// jamais, seul un refus du serveur (400, 401, 403) le fait.
+    public func rafraichir() async -> Bool {
+        if let t = enRafraichissement { return await t.value }
+        let t = Task<Bool, Never> { @MainActor in
+            guard let s = self.session, !s.rafraichir.isEmpty else { return false }
+            let r: Reponse
+            do {
+                r = try await self.transport.envoyer(Requete(methode: "POST", chemin: "/auth/v1/token?grant_type=refresh_token",
+                                                             corps: JSON.object(["refresh_token": .string(s.rafraichir)]).ecrire(),
+                                                             entetes: self.entetes()), a: self.serveur)
+            } catch { return false }
+            guard (200..<300).contains(r.statut) else {
+                if [400, 401, 403].contains(r.statut) { await self.deconnecter() }
+                return false
+            }
+            guard let n = r.json.flatMap({ SessionCompte.lue($0, maintenant: self.horloge()) }) else { return false }
+            self.garder(n)
+            return true
+        }
+        enRafraichissement = t
+        let v = await t.value
+        enRafraichissement = nil
+        return v
+    }
+
+    /// `ensureFresh` : rafraîchi s'il expire dans moins d'une minute.
+    public func frais() async {
+        guard let s = session, s.expire - horloge() < 60 else { return }
+        _ = await rafraichir()
+    }
+
+    /// `signOut` : la session de CET appareil seulement (`scope=local`) ; les données restent sur l'appareil.
+    public func deconnecter() async {
+        let jeton = session?.jeton
+        garder(nil)
+        if let jeton {
+            _ = try? await transport.envoyer(Requete(methode: "POST", chemin: "/auth/v1/logout?scope=local",
+                                                     entetes: ["apikey": serveur.cle, "Authorization": "Bearer " + jeton]), a: serveur)
+        }
+    }
+
+    /// `rest` : un appel PostgREST, le jeton rafraîchi d'abord ; un 401 se rattrape une fois. Rend aussi la taille de la
+    /// réponse (`restRows`, pour régler le lot suivant).
+    public func rest(_ methode: String, _ chemin: String, _ corps: JSON? = nil, entetes plus: [String: String] = [:],
+                     delai: TimeInterval = 25, rejeu: Bool = false) async throws -> (json: JSON?, taille: Int) {
+        await frais()
+        let r = try await transport.envoyer(Requete(methode: methode, chemin: chemin, corps: corps?.ecrire(),
+                                                    entetes: entetes(plus), delai: delai), a: serveur)
+        if r.statut == 401 && !rejeu && session != nil, await rafraichir() {
+            return try await rest(methode, chemin, corps, entetes: plus, delai: delai, rejeu: true)
+        }
+        guard (200..<300).contains(r.statut) else {
+            throw ErreurServeur(statut: r.statut, message: String(decoding: r.corps.prefix(200), as: UTF8.self))
+        }
+        return (r.json, r.corps.count)
+    }
+
+    /// Le stockage des fichiers (bucket `attachments`, `storageReq`) : octets bruts, délai à la taille (`fileTimeout`).
+    public func stockage(_ methode: String, _ chemin: String, corps: Data? = nil, type: String? = nil, rejeu: Bool = false) async throws -> Data {
+        await frais()
+        var h = entetes(); h["Content-Type"] = type
+        if methode == "POST" { h["x-upsert"] = "true" }
+        let delai = max(120, Double(corps?.count ?? 0) / 40_000)
+        let r = try await transport.envoyer(Requete(methode: methode, chemin: "/storage/v1/object/attachments/" + chemin,
+                                                    corps: corps, entetes: h, delai: delai), a: serveur)
+        if r.statut == 401 && !rejeu && session != nil, await rafraichir() {
+            return try await stockage(methode, chemin, corps: corps, type: type, rejeu: true)
+        }
+        guard (200..<300).contains(r.statut) else {
+            throw ErreurServeur(statut: r.statut, message: String(decoding: r.corps.prefix(200), as: UTF8.self))
+        }
+        return r.corps
+    }
+
+    public func rpc(_ nom: String, _ corps: JSON = [:]) async throws -> JSON? {
+        try await rest("POST", "/rest/v1/rpc/" + nom, corps).json
+    }
+
+    /// La suppression du compte et de ses données sur le serveur (RGPD).
+    public func supprimerLeCompte() async throws {
+        _ = try await rpc("delete_my_account")
+        await deconnecter()
+    }
+
+    /// `authErrMsg` : l'erreur d'un code dite pour ce qu'elle est (`quoi` : le code, ou son envoi).
+    public static func message(_ e: Error, code: Bool) -> String {
+        let s = (e as? ErreurServeur)?.statut
+        guard let s else { return "Serveur injoignable : vérifiez la connexion Internet, puis réessayez." + (code ? " Votre code reste valable." : "") }
+        if s == 429 { return code ? "Trop de tentatives : patientez une minute, puis réessayez." : "Trop de demandes de code : patientez une minute avant d’en redemander un." }
+        if s >= 500 { return "Le service de connexion est momentanément indisponible. Réessayez dans un instant." + (code ? " Votre code reste valable." : "") }
+        return code ? "Code invalide ou expiré." : "L’envoi du code n’a pas abouti. Vérifiez l’adresse e-mail, puis réessayez."
+    }
+}

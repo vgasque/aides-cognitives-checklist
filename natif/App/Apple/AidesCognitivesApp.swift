@@ -1,0 +1,141 @@
+import SwiftUI
+import AidesModele
+import AidesBibliotheque
+import AidesCompte
+
+@main
+struct AidesCognitivesApp: App {
+    @State private var bibliotheque: Bibliotheque
+    @State private var horloge = Horloge()
+    @State private var compte: Compte
+    @State private var synchro: Synchronisation
+    @State private var partage: PartageApp
+    @Environment(\.scenePhase) private var phase
+
+    /// Direction A (A1535) : les polices de la PWA, chargées avant le premier écran.
+    init() {
+        Theme.enregistrerPolices()
+        // Les essais de l'interface partent d'un appareil neuf (`-essaiNeuf`) : sans les sessions, l'historique et les
+        // brouillons des essais d'avant, qui faisaient mentir l'accueil (série iPhone du 29/12/2026). Dans le simulateur
+        // seulement (l'app d'un appareil ou du Mac n'a pas ce chemin), et dans une racine à part du dossier temporaire :
+        // le dossier réel des aides n'est jamais touché. `-essaiGarde` reprend cette racine sans la vider (relance).
+        #if targetEnvironment(simulator)
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-essaiNeuf") || args.contains("-essaiGarde") {
+            let r = FileManager.default.temporaryDirectory.appendingPathComponent("essais-interface", isDirectory: true)
+            if args.contains("-essaiNeuf") { try? FileManager.default.removeItem(at: r) }
+            Espaces.racineEssai = r
+        }
+        #endif
+        let c = Compte(coffre: Trousseau())
+        // Un espace par compte (A2013) : celui du compte connecté, ce qui était sans compte adopté à la 1ʳᵉ connexion.
+        Espaces.preparer(c.session?.utilisateur)
+        let b = Bibliotheque(dossier: Espaces.dossier(c.session?.utilisateur))
+        _bibliotheque = State(initialValue: b)
+        #if targetEnvironment(simulator)
+        // `-essaiPartagee` (essais d'interface, simulateur seulement) : une bibliothèque partagée posée sans serveur, pour
+        // voir l'onglet par bibliothèque (A2027) ; rien n'est envoyé (aucun compte).
+        if ProcessInfo.processInfo.arguments.contains("-essaiPartagee"), b.envoi.partagees.isEmpty {
+            b.poserBibliotheques([BibliothequePartagee(id: "essai-smur", nom: "SMUR", role: .editeur)])
+            if let c = b.creerCategorie("Voies aériennes", bibliotheque: "essai-smur") {
+                var x = Aide.neuve(categorie: c.id, bibliotheque: "essai-smur"); x.commun.titre = "Intubation difficile"
+                b.enregistrer(x)
+            }
+        }
+        // `-essaiMinuteursCourts` (essais d'alarme, simulateur seulement) : les minuteurs de l'arrêt cardiaque d'exemple
+        // durent 20 s au plus (signal d'avant à 5 s) — trois essais attendaient 2 à 4 min une échéance. L'alarme, la
+        // notification et leur chemin restent les vrais ; seule la durée écrite dans l'aide change, sur l'appareil d'essai.
+        if ProcessInfo.processInfo.arguments.contains("-essaiMinuteursCourts") {
+            for var a in b.aides where a.commun.titre.contains("Arrêt cardiaque") && !a.commun.titre.contains("(copie)") {
+                guard a.minuteurs.contains(where: { $0.secondes > 20 }) else { continue }
+                for i in a.minuteurs.indices {
+                    a.minuteurs[i].secondes = min(a.minuteurs[i].secondes, 20)
+                    if let p = a.minuteurs[i].signalAvant { a.minuteurs[i].signalAvant = min(p, 5) }
+                }
+                b.enregistrer(a)
+            }
+        }
+        #endif
+        Raccourcis.partage.bibliotheque = b   // Spotlight et Raccourcis (A2024) : lisible dès un lancement à froid
+        _compte = State(initialValue: c)
+        _synchro = State(initialValue: Synchronisation(compte: c, bibliotheque: b))
+        _partage = State(initialValue: PartageApp(compte: c))
+    }
+
+    /// La synchro passe au lancement, au retour au premier plan, puis toutes les minutes — jamais pendant une session
+    /// (règle 11 : rien ne redessine le mode crise) ; elle reprend dès la session terminée (A2013).
+    private func synchroniser() async {
+        // Jamais l'espace d'un autre (la bascule n'a pas encore eu lieu) : rien de sans-compte ne part par mégarde.
+        guard compte.connecte, bibliotheque.sessions.isEmpty,
+              bibliotheque.dossier == Espaces.dossier(compte.session?.utilisateur) else { return }
+        await synchro.passer()
+    }
+
+    /// Le compte a changé (connexion, déconnexion, session refusée par le serveur) : son espace s'ouvre — jamais pendant
+    /// une session vive, qui finit dans l'espace où elle a commencé ; la bascule attend sa fin.
+    private func basculer() {
+        let u = compte.session?.utilisateur
+        guard bibliotheque.dossier != Espaces.dossier(u), bibliotheque.sessions.isEmpty else { return }
+        Espaces.preparer(u)
+        let b = Bibliotheque(dossier: Espaces.dossier(u))
+        bibliotheque = b
+        Raccourcis.partage.bibliotheque = b
+        synchro = Synchronisation(compte: compte, bibliotheque: b)
+        horloge.changer(b)
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            RacineView()
+                .environment(bibliotheque)
+                .environment(horloge)
+                .environment(compte)
+                .environment(synchro)
+                .environment(partage)
+                .tint(Color.Contrat.act)
+                // Direction A : tout texte sans police dite est en Manrope (le corps des rangées, des listes, des menus
+                // de l'app) — sans ceci, ce qui n'avait pas de `.font(.ui…)` restait en SF.
+                .font(.ui(Mesure.tItem, .medium))
+                // Une seule horloge pour toutes les sessions vives : elle sonne où que l'on soit dans l'app.
+                .task { horloge.lancer(bibliotheque) }
+                .task(id: compte.connecte) {
+                    while compte.connecte && !Task.isCancelled {
+                        await synchroniser()
+                        try? await Task.sleep(for: .seconds(60))
+                    }
+                }
+                // Le partage de session (A2015) : sa boucle vit tant que le partage vit, hors de tout écran.
+                .task(id: partage.relais.partage) { await partage.boucle(bibliotheque) { phase != .active } }
+                .onChange(of: compte.session?.utilisateur) { _, _ in basculer() }
+                #if os(iOS)
+                // L'Apple Watch en miroir (A2021) : chaque changement des sessions vives part au poignet.
+                .task(id: ObjectIdentifier(bibliotheque)) { PontMontre.partage.activer(); PontMontre.partage.brancher(bibliotheque) }
+                .onChange(of: bibliotheque.sessions) { _, _ in PontMontre.partage.publier() }
+                #endif
+                .onChange(of: bibliotheque.sessions.isEmpty) { _, vide in
+                    guard vide else { return }
+                    basculer()
+                    Task { await synchroniser() }
+                }
+                // L'autorisation des notifications se demande au lancement, hors de toute session : demandée au
+                // démarrage d'une aide, sa feuille système tombait par-dessus le mode crise ou le compte rendu (essai
+                // iPad) — règle 11, rien n'interrompt une session. Le système ne la repose plus une fois répondue.
+                // Une fois la réponse connue, les notifications d'une session reprise sont posées.
+                .task { await Alarmes.demander(); Alarmes.reconcilier(bibliotheque) }
+                // A2003 : l'autorisation des alarmes du système, au lancement aussi (jamais au démarrage d'une session),
+                // dès qu'une aide porte un minuteur vital.
+                .task {
+                    if bibliotheque.aides.contains(where: { $0.minuteurs.contains(where: \.vital) }) { await AlarmesVitales.demander() }
+                }
+        }
+        .onChange(of: phase) { _, p in
+            horloge.phase(p, bibliotheque)
+            if p != .inactive { Task { await synchroniser() } }   // au retour, et en partant : ce qui vient d'être écrit
+        }
+        // Les menus (barre des menus du Mac, ⌘ maintenu sur un clavier d'iPad) : `CommandesApp`.
+        .commands { CommandesApp() }
+        #if os(macOS)
+        .defaultSize(width: 1100, height: 760)
+        #endif
+    }
+}

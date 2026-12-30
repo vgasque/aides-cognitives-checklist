@@ -1,0 +1,252 @@
+import Foundation
+import AidesModele
+
+/// Un élément de la bibliothèque : une aide ou un protocole. La bibliothèque est UNIQUE, le type
+/// est un FILTRE appliqué après avoir vu, jamais avant (R4, v5.0.0).
+public enum Element: Sendable, Hashable, Identifiable {
+    case aide(Aide)
+    case protocole(Protocole)
+
+    public var id: String { commun.id }
+    public var commun: Commun {
+        switch self { case .aide(let a): a.commun; case .protocole(let p): p.commun }
+    }
+    public var titre: String { commun.titre }
+    public var json: JSON { switch self { case .aide(let a): a.json; case .protocole(let p): p.json } }
+    public var estAide: Bool { if case .aide = self { true } else { false } }
+}
+
+/// Le type montré (`state.section`).
+public enum TypeMontre: String, Sendable, CaseIterable, Codable { case tout, aides, protocoles }
+
+/// Le tri de l'accueil (`homeSort`).
+public enum Tri: String, Sendable, CaseIterable, Codable { case alphabetique = "alpha", recentes = "recent" }
+
+/// Ce qui filtre une liste. Aucun filtre ne cache un résultat de recherche sans le dire : la vue
+/// écrit toujours ce qui est actif.
+public struct Filtre: Sendable, Hashable {
+    public var type: TypeMontre = .tout
+    public var categorie: String? = nil      // nil = toutes ; "" = sans catégorie
+    public var collection: String? = nil
+    public var aTraiter = false              // `CTG_ETATS.rev` : brouillon, à relire ou à revérifier
+    public var bibliotheque: String? = nil   // `state.cnav.lib` / `F.lib` : nil = toutes ; "" = Perso
+    public init(type: TypeMontre = .tout, categorie: String? = nil, collection: String? = nil, aTraiter: Bool = false,
+                bibliotheque: String? = nil) {
+        self.type = type; self.categorie = categorie; self.collection = collection; self.aTraiter = aTraiter
+        self.bibliotheque = bibliotheque
+    }
+}
+
+public enum Revision {
+    public static let delais = [12, 24, 36]   // A698
+
+    /// `staleDate` (A1111) : l'échéance est une date du CALENDRIER (validation + n mois).
+    public static func aReverifier(valideLe v: String, tousLes m: Int, maintenant: Date = .now, calendrier: Calendar = .current) -> Bool {
+        guard !v.isEmpty else { return false }
+        let mois = delais.contains(m) ? m : 24
+        guard let x = v.wholeMatch(of: /(\d{4})-(\d{2})(?:-(\d{2}))?/),
+              let a = Int(x.output.1), let mo = Int(x.output.2) else { return false }
+        let j = x.output.3.flatMap { Int($0) } ?? 1
+        var c = DateComponents(); c.year = a; c.month = mo - 1 + mois + 1; c.day = j
+        guard let echeance = calendrier.date(from: c) else { return false }
+        return maintenant >= echeance
+    }
+
+    /// `reviewFrom` : « MM/AAAA », le mois à partir duquel l'élément est à revérifier.
+    public static func aPartirDe(valideLe v: String, tousLes m: Int) -> String {
+        guard let x = v.firstMatch(of: /^(\d{4})-(\d{2})/), let a = Int(x.output.1), let mo = Int(x.output.2) else { return "" }
+        let k = a * 12 + mo - 1 + (delais.contains(m) ? m : 24)
+        return String(format: "%02d/%d", k % 12 + 1, k / 12)
+    }
+
+    /// `ctgRelire` : ce qui est « à traiter ».
+    public static func aTraiter(_ c: Commun, maintenant: Date = .now) -> Bool {
+        c.statut != .validee || aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes, maintenant: maintenant)
+    }
+}
+
+/// Une bibliothèque de l'onglet (`bibGroups`) : Perso (clé "") puis chaque bibliothèque partagée, avec ses éléments.
+public struct GroupeBibliotheque: Sendable, Identifiable, Hashable {
+    public var cle: String                  // "" = Perso
+    public var nom: String
+    public var role: BibliothequePartagee.Role?   // nil = Perso
+    public var nombre: Int
+    public var aTraiter: Int
+    public var id: String { cle }
+    public var partagee: Bool { role != nil }
+}
+
+/// Une catégorie d'une bibliothèque (`ctgCatRows`) : id "" = « Sans catégorie ».
+public struct GroupeCategorie: Sendable, Identifiable, Hashable {
+    public var id: String
+    public var nom: String
+    public var couleur: String?
+    public var nombre: Int
+}
+
+/// Un résultat de liste : l'élément, son score de recherche (0 hors recherche), son extrait.
+public struct Resultat: Sendable, Identifiable {
+    public var element: Element
+    public var score: Int
+    public var extrait: Recherche.Extrait?
+    public var id: String { element.id }
+}
+
+/// Le catalogue : filtrer, chercher, trier. PUR (testé) — l'app lui passe l'état.
+public struct Catalogue: Sendable {
+    public var elements: [Element]
+    public var categories: [Categorie]
+    public var collections: [CollectionPerso]
+    public var epingles: [String]
+    public var usages: [String: Rangement.Usage]
+
+    public init(elements: [Element], categories: [Categorie] = [], collections: [CollectionPerso] = [],
+                epingles: [String] = [], usages: [String: Rangement.Usage] = [:]) {
+        self.elements = elements; self.categories = categories; self.collections = collections
+        self.epingles = epingles; self.usages = usages
+    }
+
+    public func nomCategorie(_ id: String) -> String { categories.first { $0.id == id }?.nom ?? "" }
+    public func estEpingle(_ id: String) -> Bool { epingles.contains(id) }
+
+    /// Visibles : ni supprimés, ni dans la corbeille.
+    public var visibles: [Element] { elements.filter { $0.commun.supprimeLe == nil } }
+
+    /// `bibGroups(vis, true)` : Perso puis les bibliothèques partagées par nom, VIDES comprises (on doit pouvoir y créer).
+    /// Le contenu d'une bibliothèque qu'on ne connaît plus part de l'appareil à la synchro (A2026), SAUF une modification
+    /// jamais envoyée (ou une session vive) : elle reste, et ne paraît que dans « Tout » — pas de file orpheline (A2027).
+    public func groupes(partagees: [BibliothequePartagee], maintenant: Date = .now) -> [GroupeBibliotheque] {
+        var par: [String: [Element]] = [:]
+        for e in visibles { par[e.commun.bibliotheque ?? "", default: []].append(e) }
+        func g(_ cle: String, _ nom: String, _ r: BibliothequePartagee.Role?, _ l: [Element]) -> GroupeBibliotheque {
+            GroupeBibliotheque(cle: cle, nom: nom, role: r, nombre: l.count,
+                               aTraiter: l.filter { Revision.aTraiter($0.commun, maintenant: maintenant) }.count)
+        }
+        var out = [g("", "Perso", nil, par[""] ?? [])]
+        let connues = partagees.sorted { Texte.compare($0.nom, $1.nom) == .orderedAscending }
+        for p in connues { out.append(g(p.id, p.nom.isEmpty ? "Bibliothèque partagée" : p.nom, p.role, par[p.id] ?? [])) }
+        return out
+    }
+
+    /// `ctgCatRows` : les catégories d'une bibliothèque qui ont des éléments (la courante aussi, même vide), par nom,
+    /// puis « Sans catégorie » (id "") s'il y en a — un élément rangé dans une catégorie d'un autre espace y compte,
+    /// comme dans `passe`.
+    public func categories(de cle: String, courante: String? = nil) -> [GroupeCategorie] {
+        let l = visibles.filter { ($0.commun.bibliotheque ?? "") == cle }
+        let siennes = categories.filter { ($0.bibliotheque ?? "") == cle }
+        let ids = Set(siennes.map(\.id))
+        var n: [String: Int] = [:]; var sans = 0
+        for e in l { if ids.contains(e.commun.categorie) { n[e.commun.categorie, default: 0] += 1 } else { sans += 1 } }
+        var out = siennes.filter { n[$0.id] != nil || $0.id == courante }
+            .map { GroupeCategorie(id: $0.id, nom: $0.nom, couleur: $0.couleur, nombre: n[$0.id] ?? 0) }
+        if sans > 0 || courante == "" { out.append(GroupeCategorie(id: "", nom: "Sans catégorie", couleur: nil, nombre: sans)) }
+        return out
+    }
+
+    public func passe(_ e: Element, _ f: Filtre, maintenant: Date = .now) -> Bool {
+        switch f.type {
+        case .tout: break
+        case .aides: guard e.estAide else { return false }
+        case .protocoles: guard !e.estAide else { return false }
+        }
+        if let c = f.categorie {
+            if c.isEmpty {
+                // « Sans catégorie » : aucune, ou une catégorie qui n'est pas de cette bibliothèque (`ctgCatRows`).
+                let k = e.commun.categorie
+                if !k.isEmpty && categories.contains(where: { $0.id == k && (f.bibliotheque == nil || ($0.bibliotheque ?? "") == f.bibliotheque) }) { return false }
+            } else if e.commun.categorie != c { return false }
+        }
+        if let l = f.bibliotheque, (e.commun.bibliotheque ?? "") != l { return false }
+        if let k = f.collection {
+            guard let col = collections.first(where: { $0.id == k }), col.ids.contains(e.id) else { return false }
+        }
+        if f.aTraiter && !Revision.aTraiter(e.commun, maintenant: maintenant) { return false }
+        return true
+    }
+
+    /// `homeCmp` : épinglés d'abord, puis l'usage (en recherche seulement), puis le titre.
+    func compare(_ a: Element, _ b: Element, tri: Tri, usage: Bool, maintenant: Double) -> Bool {
+        let pa = estEpingle(a.id), pb = estEpingle(b.id)
+        if pa != pb { return pa }
+        if usage {
+            let fa = Rangement.frequence(usages[a.id], maintenant: maintenant), fb = Rangement.frequence(usages[b.id], maintenant: maintenant)
+            if fa != fb { return fa > fb }
+        }
+        if tri == .recentes {
+            let r = b.commun.valideLe.compare(a.commun.valideLe)
+            if r != .orderedSame { return r == .orderedAscending }
+        }
+        return Texte.compare(a.titre, b.titre) == .orderedAscending
+    }
+
+    public func meule(_ e: Element) -> String {
+        switch e {
+        case .aide(let a): Recherche.meule(a, categorie: nomCategorie(a.commun.categorie))
+        case .protocole(let p): Recherche.meule(p, categorie: nomCategorie(p.commun.categorie))
+        }
+    }
+
+    /// La liste montrée. Avec une requête : seuls les éléments qui portent chaque terme, classés
+    /// par pertinence (l'épingle et l'usage ne font que départager, A735), chacun avec son extrait.
+    public func liste(_ f: Filtre = Filtre(), tri: Tri = .alphabetique, requete: String = "",
+                      maintenant: Date = .now) -> [Resultat] {
+        let ms = maintenant.timeIntervalSince1970 * 1000
+        let base = visibles.filter { passe($0, f, maintenant: maintenant) }
+        let T = Recherche.termes(requete)
+        guard !T.isEmpty else {
+            return base.sorted { compare($0, $1, tri: tri, usage: false, maintenant: ms) }
+                .map { Resultat(element: $0, score: 0, extrait: nil) }
+        }
+        return base.compactMap { e -> Resultat? in
+            let h = meule(e)
+            guard Recherche.correspond(h, T) else { return nil }
+            let c = e.commun
+            let s = Recherche.score(titre: c.titre, code: c.code, discriminant: c.discriminant,
+                                    categorie: nomCategorie(c.categorie), requete: requete, meule: h)
+            let lignes: [String]
+            switch e { case .aide(let a): lignes = Recherche.lignes(a); case .protocole(let p): lignes = Recherche.lignes(p) }
+            return Resultat(element: e, score: s, extrait: Recherche.extrait(lignes, requete: requete))
+        }.sorted { a, b in a.score != b.score ? a.score > b.score : compare(a.element, b.element, tri: tri, usage: true, maintenant: ms) }
+    }
+
+    /// Une recherche sans résultat propose une requête corrigée (jamais appliquée au champ).
+    public func correction(_ requete: String, filtre f: Filtre = Filtre()) -> String? {
+        let els = visibles.filter { passe($0, f) }
+        let v = Recherche.vocabulaire(els.flatMap { [$0.titre, $0.commun.code, $0.commun.discriminant] } + categories.map(\.nom))
+        let c = Recherche.vocabulaireDuContenu(els.map(meule))
+        return Recherche.corriger(requete, vocabulaire: v, contenu: c)
+    }
+
+    /// L’Accès direct : les épinglés, dans l’ordre de l’épinglage, sans les supprimés (un brouillon ne
+    /// s’épingle pas, mais un élément repassé en brouillon reste désépinglable).
+    public var accesDirect: [Element] {
+        let par = Dictionary(visibles.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return epingles.compactMap { par[$0] }
+    }
+
+    /// Les éléments ouverts le plus récemment (le bas du lanceur, A606) : 5 au plus.
+    public func recents(_ n: Int = 5) -> [Element] {
+        let par = Dictionary(visibles.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return usages.filter { $0.value.t > 0 && par[$0.key] != nil }
+            .sorted { $0.value.t > $1.value.t }.prefix(n).compactMap { par[$0.key] }
+    }
+
+    /// Les éléments d'une collection qui existent (les autres sont « indisponibles »).
+    public func elements(de c: CollectionPerso) -> [Element] {
+        let par = Dictionary(visibles.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return c.ids.compactMap { par[$0] }
+    }
+
+    /// Les groupes par catégorie, dans l'ordre alphabétique des noms ; « Sans catégorie » à la fin.
+    public func parCategorie(_ r: [Resultat]) -> [(categorie: Categorie?, resultats: [Resultat])] {
+        var g: [String: [Resultat]] = [:]
+        for x in r { g[x.element.commun.categorie, default: []].append(x) }
+        var out: [(Categorie?, [Resultat])] = categories
+            .sorted { Texte.compare($0.nom, $1.nom) == .orderedAscending }
+            .compactMap { c in g[c.id].map { (c, $0) } }
+        let connues = Set(categories.map(\.id))
+        let orphelins = g.filter { !connues.contains($0.key) }.flatMap(\.value)
+        if !orphelins.isEmpty { out.append((nil, orphelins)) }
+        return out
+    }
+}

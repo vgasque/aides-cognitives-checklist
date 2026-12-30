@@ -1,0 +1,76 @@
+name: App native · captures
+
+# Des images de l'app, prises dans le simulateur : iPhone et iPad, en clair et en sombre. Une fois par
+# version prête, avec les essais : l'étiquette « version prête » posée sur la PR (natif-essais.yml).
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: natif-captures-${{ github.ref }}
+  cancel-in-progress: false   # des captures presque finies ne se jettent pas : les suivantes attendent
+
+jobs:
+  captures:
+    name: Captures · ${{ matrix.appareil }}
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'version prête'
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        appareil: [iPhone, iPad]
+        include:
+          - { appareil: iPhone, modele: '^iPhone \d+ Pro$' }
+          - { appareil: iPad, modele: '^iPad Pro 13' }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - name: Choisir un simulateur
+        run: |
+          xcrun simctl list devices available -j | MODELE='${{ matrix.modele }}' python3 -c '
+          import json, os, re, sys
+          d = json.load(sys.stdin)["devices"]
+          v = lambda k: tuple(map(int, re.findall(r"\d+", k)))
+          tous = [(v(k), e["name"], e["udid"]) for k, l in d.items() if "iOS" in k for e in l
+                  if re.search(os.environ["MODELE"], e["name"])]
+          x = max(tous); print(x, file=sys.stderr); print("SIM=" + x[2])' >> "$GITHUB_ENV"
+      - name: Parcourir l'app
+        working-directory: natif
+        run: |
+          set -o pipefail
+          C=(-project AidesCognitives.xcodeproj -scheme Captures -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd"
+             CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=)
+          xcodebuild build-for-testing "${C[@]}" | grep -E "error:|\*\* "
+          xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM"
+          for t in Clair Sombre; do
+            # `XCUIDevice.appearance` reste sans effet ici : l'apparence se règle sur le simulateur.
+            xcrun simctl ui "$SIM" appearance $([ $t = Sombre ] && echo dark || echo light)
+            xcodebuild test-without-building "${C[@]}" -only-testing:AidesCaptures/CapturesTests/test$t \
+              -retry-tests-on-failure -test-iterations 2 \
+              -resultBundlePath "$RUNNER_TEMP/$t.xcresult" | grep -E "error:|\*\* |CAPTURES|Test Case" || true
+          done
+      - name: Sortir les images
+        if: always()
+        run: |
+          mkdir -p images
+          for t in Clair Sombre; do
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$t.xcresult" --output-path brut-$t || true
+          done
+          python3 - <<'PY'
+          import glob, json, os, re, shutil
+          for f in glob.glob("brut-*/manifest.json"):
+              for t in json.load(open(f)):
+                  for a in t["attachments"]:
+                      m = re.match(r"(\d\d-[\w-]+?-(clair|sombre))_", a.get("suggestedHumanReadableName", ""))
+                      if m: shutil.copy(os.path.join(os.path.dirname(f), a["exportedFileName"]), "images/" + m[1] + ".png")
+          PY
+          ls images
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        if: always()
+        with: { name: 'captures-${{ matrix.appareil }}', path: images }

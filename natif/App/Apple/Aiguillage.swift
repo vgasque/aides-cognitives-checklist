@@ -1,0 +1,49 @@
+import SwiftUI
+import AidesModele
+import AidesBibliotheque
+
+/// Où mène un lien d'application (A464, A586) : la PWA pose l'état AVANT le rendu (on arrive sur la liste déjà filtrée,
+/// jamais sur l'accueil puis la liste) ; ici, l'aiguillage tient le chemin de l'accueil et les demandes que les lieux
+/// lisent. Jamais par-dessus une session à l'écran (règle 11) : la session le dit en apparaissant (`enSession`).
+@MainActor @Observable
+final class Aiguillage {
+    var accueil = NavigationPath()
+    var creer = false
+    var collection: String?
+    /// `#bibliotheque=<id>` (U19) : la Bibliothèque s'ouvre sur cette bibliothèque, comme la collection ci-dessus.
+    var bibliothequeOuverte: String?
+    var rejoindre: String?
+    var refus: String?
+    /// « Rechercher » (⌘F au Mac, ⇧⌘F à l'iPhone et à l'iPad) : chaque demande met le champ de recherche de l'accueil au clavier.
+    var chercher = 0
+    /// La dernière demande prise par le champ : il la prend en apparaissant aussi (l'accueil peut naître de la bascule
+    /// d'onglet, après la demande — un `onChange` ne la voyait jamais, et le champ restait sans clavier).
+    var chercherPris = 0
+    /// Le nombre de présentations (éditeur, PDF, « Tout voir », feuille) qui couvrent la fenêtre : les menus s'y grisent,
+    /// car ils vident le chemin de l'accueil, ce qui fermerait l'éditeur en pleine frappe (relecture de d94f9e6).
+    var couvert = 0
+    /// Le nombre d'écrans de session ouverts (un lien attend qu'on en sorte : il n'est pas suivi).
+    var enSession = 0
+    /// « Reprendre » d'une rangée de session de l'accueil : la session s'ouvre depuis la racine, par le chemin de la bande
+    /// des alarmes — une présentation posée sur la rangée partait avec elle quand la session se terminait.
+    var reprendreSession: String?
+}
+
+/// La destination « Sessions » de l'accueil (`#sessions`).
+struct CibleSessions: Hashable {}
+
+/// Posé à la racine de ce qui couvre la fenêtre (éditeur, PDF, feuille) : compté par l'aiguillage tant qu'il est à
+/// l'écran. Une feuille ouverte depuis une présentation déjà comptée n'a pas besoin de lui.
+struct CouvreLaFenetre: ViewModifier {
+    @Environment(Aiguillage.self) private var aig: Aiguillage?
+    @State private var compte = false
+    func body(content: Content) -> some View {
+        content
+            .onAppear { if !compte, let aig { compte = true; aig.couvert += 1 } }
+            .onDisappear { if compte, let aig { compte = false; aig.couvert = max(0, aig.couvert - 1) } }
+    }
+}
+
+extension View {
+    func couvreLaFenetre() -> some View { modifier(CouvreLaFenetre()) }
+}

@@ -1,0 +1,103 @@
+name: App native
+
+# A1530 — L'app native se compile et se teste ICI, pas sur Xcode Cloud : les runners macOS standard de GitHub
+# sont gratuits pour un dépôt public, alors qu'Xcode Cloud est compté (25 h par mois). Xcode Cloud ne sert plus
+# qu'à signer et à envoyer sur TestFlight un code déjà compilé. Voir natif/XCODE-CLOUD.md.
+# ⚠ Si le dépôt devenait PRIVÉ, ces minutes seraient facturées : retirer ce fichier ou le lancer à la main.
+
+on:
+  pull_request:
+    paths: ['natif/**', '.github/workflows/natif.yml']
+  push:
+    branches: [main]
+    paths: ['natif/**', '.github/workflows/natif.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Une poussée remplace la précédente : seul le dernier état compte.
+concurrency:
+  group: natif-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  inventaire:
+    name: Essais · aucune commande oubliée
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - run: python3 natif/outils/commandes.py
+
+  # Le noyau ne connaît pas l'interface : il se teste sous Linux, sans attendre un Mac.
+  noyau:
+    name: Noyau · tests
+    runs-on: ubuntu-latest
+    container: swift:6.3-noble@sha256:d537278870c89bf370127584b7953f11885b9255b64970e681f7473a7cebfbc6
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - run: swift test
+        working-directory: natif/AidesKit
+
+  # La même commande que l'action « Archive » d'Xcode Cloud, en Release, la signature en moins : ce qui passe ici
+  # ne coûtera pas une heure perdue là-bas.
+  archive:
+    name: Archive · ${{ matrix.nom }}
+    runs-on: xcode-27
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nom: 'iPhone · iPad · Watch', plateforme: iOS }
+          - { nom: Mac, plateforme: macOS }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - name: Compiler et archiver, sans signer
+        working-directory: natif
+        run: |
+          set -o pipefail
+          xcodebuild archive -project AidesCognitives.xcodeproj -scheme AidesCognitives \
+            -destination 'generic/platform=${{ matrix.plateforme }}' \
+            -archivePath "$RUNNER_TEMP/app.xcarchive" -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E '(error|warning):|\*\* ' 
+      - name: Les erreurs, en clair
+        if: failure()
+        run: grep -E 'error:' -A4 "$RUNNER_TEMP/xcodebuild.log" | head -150 || tail -60 "$RUNNER_TEMP/xcodebuild.log"
+      - name: Contenu de l'archive (icône, version, montre embarquée)
+        run: |
+          cd "$RUNNER_TEMP/app.xcarchive/Products/Applications"
+          find . -maxdepth 4 -name '*.app' -o -maxdepth 4 -name 'Assets.car' -o -maxdepth 4 -name '*.icns'
+          find . -name Info.plist -path '*.app/*' -not -path '*.bundle/*' -print \
+            -exec /usr/bin/plutil -extract CFBundleShortVersionString raw {} \; \
+            -exec /usr/bin/plutil -extract CFBundleVersion raw {} \; \
+            -exec /usr/bin/plutil -extract CFBundleIconName raw {} \;
+
+  # Le .xcodeproj est DANS le dépôt (Xcode Cloud l'exige) mais il sort de project.yml : un écart se dit.
+  # Sous Linux : XcodeGen y est compilé depuis ses sources, à une version figée par son empreinte.
+  projet:
+    name: Projet Xcode à jour
+    runs-on: ubuntu-latest
+    container: swift:6.3-noble@sha256:d537278870c89bf370127584b7953f11885b9255b64970e681f7473a7cebfbc6
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - name: Compiler XcodeGen 2.49.1
+        run: |
+          git init -q /tmp/xg && cd /tmp/xg
+          git fetch -q --depth 1 https://github.com/yonaskolb/XcodeGen 9a5e725b6f576216344d5d8f90e3ecab26672501
+          git checkout -q FETCH_HEAD
+          swift build -c release --product xcodegen 2>&1 | tail -3
+      - name: Régénérer et comparer
+        working-directory: natif
+        env: { USER: root, LOGNAME: root }
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          /tmp/xg/.build/release/xcodegen generate --quiet
+          git add -N .
+          if git diff --quiet -- .; then echo "À jour."; else
+            echo "::error::Le .xcodeproj ne correspond plus à project.yml : relancer « xcodegen generate » dans natif/ et committer."
+            git diff --stat -- .; exit 1
+          fi

@@ -1,0 +1,183 @@
+import Foundation
+import AidesModele
+import AidesMoteur
+
+// L'APPLE WATCH EN MIROIR (lot 12, A2021). L'iPhone tient la session ; la montre en reçoit une copie (le miroir) et y
+// fait des gestes, que l'iPhone rejoue sur SA session avant de renvoyer le miroir. Rien ne passe par un serveur :
+// WatchConnectivity relie la montre appairée à son iPhone. Chaque geste porte ce qu'il attend (le passage, la coche
+// voulue, le compte d'avant) : rejoué deux fois, ou arrivé après un geste fait sur l'iPhone, il ne fait rien de plus.
+
+/// Un geste fait au poignet.
+public enum GesteMontre: Codable, Sendable, Hashable {
+    /// L'étape `index` du passage `passage` doit être cochée (`coche == true`) ou non.
+    case cocher(passage: Session.Passage, index: Int, coche: Bool)
+    case continuer(passage: Session.Passage)
+    case choisir(passage: Session.Passage, option: Int)
+    /// Les gestes d'un minuteur portent l'empreinte de l'état vu au poignet (`Session.empreinte`) : un « lancer » resté en
+    /// file, ou reçu deux fois, ne relance pas un minuteur arrêté depuis sur l'iPhone.
+    case lancer(minuteur: String, vu: String)
+    case pause(minuteur: String, vu: String)
+    case remettre(minuteur: String, vu: String)
+    case acquitter(minuteur: String, vu: String)
+    /// Le « ＋ » d'un compteur qui valait `avant`.
+    case compter(compteur: String, avant: Int)
+}
+
+/// Un geste, pour quelle session, et quand il a été fait (l'heure du poignet : c'est elle que le journal retient).
+public struct GesteDate: Codable, Sendable, Hashable {
+    public var session: String
+    public var aide: String
+    public var geste: GesteMontre
+    public var t: Date
+    public init(session: String, aide: String, geste: GesteMontre, t: Date) {
+        self.session = session; self.aide = aide; self.geste = geste; self.t = t
+    }
+}
+
+extension Session {
+    /// Rejoue un geste de la montre. Rend vrai s'il a changé quelque chose ; un geste périmé (on a avancé depuis, la
+    /// coche est déjà dans l'état voulu, le compteur a bougé) ne fait rien.
+    @discardableResult
+    public mutating func appliquer(_ g: GesteMontre, aide: Aide, t: Date) -> Bool {
+        switch g {
+        case .cocher(let p, let i, let v):
+            guard passageCourant == p, estCochee(i) != v else { return false }
+            basculer(i, aide: aide, t: t)
+            return estCochee(i) == v
+        case .continuer(let p):
+            // La règle de l'iPhone : « Continuer » attend les étapes nécessaires (A972, A1534).
+            guard passageCourant == p, restantes(aide) == 0 else { return false }
+            return continuer(aide: aide, t: t)
+        case .choisir(let p, let o):
+            guard passageCourant == p else { return false }
+            return choisir(o, aide: aide, t: t)
+        case .lancer(let id, let vu), .pause(let id, let vu), .remettre(let id, let vu), .acquitter(let id, let vu):
+            // Les deux côtés jugent l'état à l'heure du geste : l'horloge d'abord, l'empreinte ensuite.
+            avancer(aide: aide, t: t)
+            guard let m = minuteurs[id], empreinte(minuteur: id, aide: aide) == vu else { return false }
+            switch g {
+            case .lancer:
+                guard !m.enMarche else { return false }
+                if estEchu(id, aide: aide) { remettre(id) }
+                demarrer(id, t: t)
+            case .pause:
+                guard m.enMarche else { return false }
+                pause(id, t: t)
+            case .remettre:
+                guard m.ecouleMs > 0 || m.enMarche else { return false }
+                remettre(id)
+            default:
+                guard !m.vu else { return false }
+                acquitter(id)
+            }
+            return true
+        case .compter(let id, let avant):
+            guard let c = aide.compteurs.first(where: { $0.id == id }), (compteurs[id] ?? c.depart) == avant else { return false }
+            incrementer(id, aide: aide, t: t)
+            return true
+        }
+    }
+}
+
+/// Ce que l'iPhone envoie à la montre : chaque session vive (hors exercice) et l'aide telle que sa session la voit,
+/// sans images ni documents (le poignet n'en montre pas, et le contexte de WatchConnectivity doit rester léger).
+public struct MiroirMontre: Codable, Sendable, Equatable {
+    public struct Entree: Codable, Sendable, Equatable, Identifiable {
+        public var session: Session
+        public let aide: JSON
+        /// L'aide relue UNE fois, à la réception, par la migration (règle 5) : le miroir est une donnée entrante.
+        public let aideLue: Aide
+        public var id: String { session.aideId }
+
+        public init(session: Session, aide: JSON) { self.session = session; self.aide = aide; aideLue = Migration.aide(aide) }
+        enum CodingKeys: String, CodingKey { case session, aide }
+        public init(from d: Decoder) throws {
+            let c = try d.container(keyedBy: CodingKeys.self)
+            self.init(session: try c.decode(Session.self, forKey: .session), aide: try c.decode(JSON.self, forKey: .aide))
+        }
+        public func encode(to e: Encoder) throws {
+            var c = e.container(keyedBy: CodingKeys.self)
+            try c.encode(session, forKey: .session); try c.encode(aide, forKey: .aide)
+        }
+        public static func == (a: Entree, b: Entree) -> Bool { a.session == b.session && a.aide == b.aide }
+    }
+    /// Ce que WatchConnectivity porte sans peine : au-delà, les sessions les plus anciennes ne partent pas.
+    public static let tailleMax = 60_000
+    public static let version = 1
+    public var v = MiroirMontre.version
+    public var entrees: [Entree]
+
+    public init(entrees: [Entree]) { self.entrees = entrees }
+
+    /// Le miroir de ces sessions.
+    public static func de(_ L: [(Session, Aide)]) -> MiroirMontre {
+        MiroirMontre(entrees: L.filter { !$0.0.exercice && $0.0.finLe == nil }
+            .sorted { $0.0.debut > $1.0.debut }
+            .map { s, a in
+                let j = Echange.leger(["fiches": [a.avec(s).json]])["fiches"].tableau?.first ?? a.avec(s).json
+                return Entree(session: s.pourLePoignet(), aide: j)
+            })
+    }
+
+    /// Les octets à envoyer, clés triées (deux miroirs égaux font les mêmes octets) ; nil si même une seule session
+    /// dépasse `tailleMax`. Trop gros, le miroir perd ses sessions les plus anciennes (la plus récente part toujours).
+    public func donnees() -> Data? {
+        let enc = JSONEncoder(); enc.outputFormatting = .sortedKeys
+        var m = self
+        while true {
+            guard let d = try? enc.encode(m) else { return nil }
+            if d.count <= Self.tailleMax { return d }
+            guard m.entrees.count > 1 else { return nil }
+            m.entrees.removeLast()
+        }
+    }
+
+    /// Relu, borné : une version inconnue ou un fichier illisible donnent un miroir vide.
+    public static func lu(_ d: Data?) -> MiroirMontre {
+        guard let d, let m = try? JSONDecoder().decode(MiroirMontre.self, from: d), m.v == version else { return MiroirMontre(entrees: []) }
+        return MiroirMontre(entrees: Array(m.entrees.prefix(8)))
+    }
+
+    /// Le pas de l'horloge du poignet : les minuteurs de la copie avancent comme ceux de l'iPhone (un cycle qui boucle
+    /// compte, un cycle simple s'arrête échu). Rend les minuteurs arrivés à échéance pendant ce pas, pour l'haptique.
+    @discardableResult
+    public mutating func avancer(_ t: Date) -> [String] {
+        var echus: [String] = []
+        for i in entrees.indices {
+            let a = entrees[i].aideLue
+            echus += entrees[i].session.avancer(aide: a, t: t)
+        }
+        return echus
+    }
+
+    /// Le geste appliqué tout de suite à la copie du poignet (la réponse de l'iPhone la remplacera).
+    public mutating func appliquer(_ g: GesteDate) {
+        guard let i = entrees.firstIndex(where: { $0.session.id == g.session }) else { return }
+        let a = entrees[i].aideLue
+        entrees[i].session.appliquer(g.geste, aide: a, t: g.t)
+    }
+
+    /// L'empreinte d'un minuteur de la copie, à l'heure du geste (l'horloge du poignet d'abord).
+    public mutating func empreinte(session: String, minuteur id: String, t: Date) -> String {
+        guard let i = entrees.firstIndex(where: { $0.session.id == session }) else { return "-" }
+        let a = entrees[i].aideLue
+        entrees[i].session.avancer(aide: a, t: t)
+        return entrees[i].session.empreinte(minuteur: id, aide: a)
+    }
+}
+
+extension Bibliotheque {
+    /// Le miroir des sessions vives de cet appareil.
+    public var miroirMontre: MiroirMontre {
+        MiroirMontre.de(sessions.values.compactMap { s in aide(s.aideId).map { (s, $0) } })
+    }
+
+    /// Rejoue un geste reçu de la montre sur la session vive qu'il vise (rien si elle a été terminée ou remplacée).
+    @discardableResult
+    public func rejouer(_ g: GesteDate) -> Bool {
+        guard let s = sessions[g.aide], s.id == g.session, let a = aideEnSession(g.aide) else { return false }
+        var fait = false
+        modifier(a) { fait = $0.appliquer(g.geste, aide: a, t: g.t) }
+        return fait
+    }
+}

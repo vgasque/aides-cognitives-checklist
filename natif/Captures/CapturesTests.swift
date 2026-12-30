@@ -1,0 +1,267 @@
+import XCTest
+
+/// Le parcours de l'app dans le simulateur, une image par écran : sert à MONTRER l'app, pas à la valider. Un élément
+/// introuvable se dit dans le journal et le parcours continue : l'image prise montre où il en était.
+/// Lancé par `.github/workflows/natif-captures.yml` ; les images sortent en artefact.
+final class CapturesTests: XCTestCase {
+    @MainActor func testClair() { parcourir("clair") }
+    @MainActor func testSombre() { parcourir("sombre") }
+    /// L'iPhone couché (l'iPad debout) : l'orientation qu'aucune capture n'avait encore montrée.
+    @MainActor func testCouche() { parcourir("couche", tourne: true) }
+
+    @MainActor private func parcourir(_ suffixe: String, tourne: Bool = false) {
+        continueAfterFailure = true
+        let tablette = UIDevice.current.userInterfaceIdiom == .pad
+        XCUIDevice.shared.orientation = tablette != tourne ? .landscapeLeft : .portrait
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
+        app.launch()
+        var n = 0
+
+        func image(_ nom: String) {
+            Thread.sleep(forTimeInterval: 1.2)
+            n += 1
+            let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            a.name = String(format: "%02d-%@-%@", n, nom, suffixe)
+            a.lifetime = .keepAlways
+            add(a)
+        }
+
+        // Tirer depuis le milieu : un balayage qui part du bas de l'écran réduit la fenêtre d'un iPad.
+        func defiler() {
+            let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.65))
+            a.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.3)))
+        }
+
+        // En session, le bas de l'écran (instruments et touches) couvre la page : ce qui est dessous se dit pourtant
+        // « touchable », et le toucher se perd. Dans la page, un élément ne compte que s'il est au-dessus.
+        /// La colonne du quai couché : la page s'arrête à sa gauche.
+        func lateral() -> Bool {
+            let h = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Horodater'")).firstMatch
+            return !tablette && h.exists && h.frame.minX > app.frame.width * 0.6
+        }
+        func basDeLaPage() -> CGFloat {
+            let h = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Horodater'")).firstMatch
+            // Téléphone couché (A1135) : le quai est une colonne à droite, il ne borne pas le bas de la page.
+            return h.exists && !lateral() ? h.frame.minY - 12 : .infinity
+        }
+        func droiteDeLaPage() -> CGFloat {
+            let h = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Horodater'")).firstMatch
+            return lateral() ? h.frame.minX - 12 : .infinity
+        }
+
+        @discardableResult
+        func toucher(_ mot: String, exact: Bool = false, page: Bool = false, attente: TimeInterval = 4) -> Bool {
+            let m = motifCaptures(mot)
+            let p = exact ? NSPredicate(format: "label == %@ OR label ENDSWITH %@ OR label MATCHES %@ OR label MATCHES %@", mot, ", " + mot, "(?s)" + m, "(?s).*, " + m)
+                : NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@ OR label MATCHES %@ OR label MATCHES %@", mot, mot.uppercased(),
+                              "(?s).*" + m + ".*", "(?s).*" + motifCaptures(mot.uppercased()) + ".*")
+            let fin = Date.now.addingTimeInterval(page ? max(attente, 15) : attente)   // une étape au bas du bloc demande plusieurs glissés
+            var glisses = 0
+            let bas = page ? basDeLaPage() : .infinity
+            let droite = page ? droiteDeLaPage() : .infinity
+            // En trois colonnes, le parcours (280 pt à gauche) cite les mêmes étapes : y toucher ouvre un aperçu.
+            let gauche: CGFloat = page && tablette ? 280 : 0
+            repeat {
+                for q in [app.buttons, app.cells, app.staticTexts] {
+                    if let e = q.matching(p).allElementsBoundByIndex.last(where: { $0.exists && $0.isHittable && $0.frame.midY < bas && $0.frame.midX > gauche && $0.frame.midX < droite }) {
+                        // Par son milieu : un intitulé sans point d'activation (« Quand l'utiliser », iPad couché) faisait
+                        // échouer `tap()`.
+                        e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                        return true
+                    }
+                }
+                if glisses < 3 { defiler(); glisses += 1 }
+            } while Date.now < fin
+            print("CAPTURES · introuvable : \(mot)")
+            return false
+        }
+
+        // Un segment touché pendant une transition ne change pas la vue : on vérifie, et on recommence.
+        func segment(_ mot: String) {
+            let b = app.segmentedControls.buttons[mot].firstMatch
+            guard b.waitForExistence(timeout: 4) else { print("CAPTURES · introuvable : \(mot)"); return }
+            for _ in 0..<4 where !b.isSelected { b.tap(); Thread.sleep(forTimeInterval: 1) }
+            if !b.isSelected { print("CAPTURES · sans effet : \(mot)") }
+        }
+
+        // La touche ⚡ ouvre un menu, dont l'entrée ne se dit pas toujours « touchable » : on vise alors son milieu.
+        func complication(_ mot: String) {
+            let p = NSPredicate(format: "label CONTAINS %@ OR label MATCHES %@", mot, "(?s).*" + motifCaptures(mot) + ".*")
+            // La touche du QUAI : en trois colonnes, le Parcours cite la même complication, et la toucher ouvrait son
+            // aperçu (iPad). On prend la plus proche de « Horodater ».
+            let h = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Horodater'")).firstMatch
+            let candidates = app.buttons.matching(p).allElementsBoundByIndex.filter(\.isHittable)
+            let touche = h.exists
+                ? candidates.min { hypot($0.frame.midX - h.frame.midX, $0.frame.midY - h.frame.midY) < hypot($1.frame.midX - h.frame.midX, $1.frame.midY - h.frame.midY) }
+                : candidates.last
+            guard let touche else { print("CAPTURES · introuvable : touche \(mot)"); return }
+            let cadre = touche.frame
+            touche.tap()
+            Thread.sleep(forTimeInterval: 1.5)
+            let entree = app.descendants(matching: .any).matching(p).allElementsBoundByIndex.last {
+                $0.exists && !$0.frame.isEmpty && !$0.frame.intersects(cadre) && $0.frame.height < 120
+            }
+            guard let entree else { print("CAPTURES · introuvable : menu \(mot)"); return }
+            entree.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+
+        func autoriser() {
+            let b = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons
+            for mot in ["Autoriser", "Allow"] where b[mot].waitForExistence(timeout: 2) { b[mot].tap(); return }
+        }
+
+        // « Terminer » se maintient 1,2 s.
+        func maintenirTerminer() {
+            let t = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Terminer'")).allElementsBoundByIndex.last { $0.exists && $0.isHittable }
+            if let t { t.press(forDuration: 2) } else { print("CAPTURES · introuvable : Terminer") }
+        }
+        func terminer() { toucher("Fin", exact: true); maintenirTerminer() }
+
+        func finirSession(_ nom: String) {
+            toucher("Fin", exact: true)
+            image("\(nom)-terminer")
+            maintenirTerminer()
+            image("\(nom)-compte-rendu")
+            defiler()
+            image("\(nom)-compte-rendu-suite")
+            toucher("Fermer", exact: true)
+        }
+
+        // Couché, une page ne tient pas dans l'écran : son bas a sa propre image.
+        func etBas(_ nom: String) {
+            guard app.frame.width > app.frame.height else { return }
+            for _ in 0..<4 { defiler() }
+            image(nom + "-bas")
+        }
+        // Le clavier fermé avant l'image : il couvrait la moitié de l'éditeur. Un toucher sur le titre de la barre, inerte.
+        func sansClavier() {
+            guard app.keyboards.firstMatch.exists else { return }
+            let barre = app.navigationBars.firstMatch
+            if barre.exists { barre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+            Thread.sleep(forTimeInterval: 0.8)
+        }
+
+        autoriser()   // demandée par le système au premier lancement
+        image("accueil")
+        etBas("accueil")
+        toucher("Bibliothèque", exact: true)
+        image("bibliotheque")
+        etBas("bibliotheque")
+        toucher("Moi", exact: true)
+        image("moi")
+        etBas("moi")
+        toucher("Suivi", exact: true)
+        image("suivi")
+        toucher("Accueil", exact: true)
+        let champ = app.textFields.firstMatch
+        if champ.waitForExistence(timeout: 4) { champ.tap(); champ.typeText("adrénaline") }
+        image("recherche")
+
+        // Anaphylaxie : l'écran d'entrée, un bloc, une décision, la complication, le compte rendu.
+        app.terminate()
+        app.launch()
+        toucher("Anaphylaxie")
+        image("anaphylaxie-entree")
+        defiler()
+        image("anaphylaxie-entree-suite")
+        app.terminate()
+        app.launch()
+        toucher("Anaphylaxie")
+        toucher("Démarrer")
+        autoriser()
+        image("anaphylaxie-bloc")
+        toucher("Retirer / arrêter", page: true)
+        toucher("Appeler à l", page: true)
+        image("anaphylaxie-bloc-coche")
+        // « Continuer » n'apparaît qu'une fois toutes les étapes nécessaires cochées.
+        for e in ["Adrénaline IM, face", "Allonger, jambes", "O₂ fort débit"] { toucher(e, page: true) }
+        toucher("Continuer — ", page: true)
+        image("anaphylaxie-decision")
+        complication("Bronchospasme")
+        image("anaphylaxie-complication")
+        finirSession("anaphylaxie")
+
+        // L'éditeur d'aide : créer, écrire deux étapes, régler l'une ; puis les critères de l'anaphylaxie.
+        app.terminate()
+        app.launch()
+        func ecrire(_ attente: String, _ texte: String) {
+            let c = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND (placeholderValue == %@ OR label == %@ OR value == %@ OR placeholderValue MATCHES %@ OR label MATCHES %@ OR value MATCHES %@ OR label MATCHES %@)",
+                [XCUIElement.ElementType.textField, .textView].map(\.rawValue), attente, attente, attente, "(?s)" + motifCaptures(attente), "(?s)" + motifCaptures(attente),
+                "(?s)" + motifCaptures(attente), "(?s)" + motifCaptures(attente) + "[ \\u00A0\\u202F].*")).firstMatch
+            guard c.waitForExistence(timeout: 5) else { print("CAPTURES · champ introuvable : \(attente)"); return }
+            c.tap()
+            c.typeText(texte)
+        }
+        toucher("Créer", exact: true)
+        toucher("Aide cognitive")
+        image("editeur-neuve")
+        ecrire("Nom de l’aide", "Essai de l’éditeur")
+        sansClavier()
+        image("editeur-sommaire")
+        toucher("Parcours")
+        sansClavier()
+        image("editeur-parcours")
+        toucher("Prise en charge")
+        ecrire("Étape", "Appeler le renfort\nPoser une voie veineuse")
+        sansClavier()
+        image("editeur-bloc")
+        toucher("Réglages de l’étape", exact: true)
+        image("editeur-etape")
+        app.terminate()
+        app.launch()
+        toucher("Anaphylaxie")
+        toucher("Plus d’actions")
+        toucher("Modifier")
+        image("editeur-anaphylaxie")
+        toucher("Quand l’utiliser")
+        image("editeur-criteres")
+
+        // Arrêt cardiaque : la Conduite.
+        app.terminate()
+        app.launch()
+        toucher("Arrêt cardiaque")
+        // Une session laissée par le parcours précédent se termine d'abord : l'image attendue est celle d'un départ.
+        if app.buttons.matching(NSPredicate(format: "label CONTAINS 'Reprendre l'")).firstMatch.waitForExistence(timeout: 2) {
+            toucher("Reprendre l")
+            terminer()
+            toucher("Fermer", exact: true)
+        }
+        image("acr-entree")
+        toucher("Démarrer", exact: true)
+        autoriser()
+        image("acr-bloc")
+        for e in ["Vérifier conscience", "Alerter, appeler", "Relais du masseur", "RCP immédiate"] { toucher(e, page: true) }
+        toucher("Continuer — ", page: true)
+        image("acr-decision")
+        toucher("Oui — choquable", page: true)
+        image("acr-choquable")
+        toucher("Tout voir —")
+        for vue in ["Liste", "Page", "Schéma"] {
+            segment(vue)
+            image("acr-tout-voir-\(vue == "Schéma" ? "schema" : vue.lowercased())")
+        }
+        segment("Liste")
+        toucher("Revenir au bloc", attente: 2)
+        toucher("Choc immédiat", page: true)
+        toucher("Ouvrir la Conduite")   // sur iPhone ; en trois colonnes, elle est déjà là
+        image("acr-conduite")
+        toucher("Démarrer", exact: true, attente: 2)
+        toucher("Noter — Adrénaline", attente: 2)
+        Thread.sleep(forTimeInterval: 5)
+        image("acr-conduite-en-cours")
+        defiler()
+        image("acr-conduite-suite")
+        toucher("Aide", exact: true)
+        finirSession("acr")
+    }
+}
+
+/// Comme les essais : toute insécable vaut une espace, un liant (U+2060) peut s'intercaler partout — l'app colle « · »
+/// et lie une valeur à son unité (A621, `Markdown.insecable`).
+func motifCaptures(_ s: String) -> String {
+    s.replacingOccurrences(of: "\u{00A0}", with: " ").replacingOccurrences(of: "\u{202F}", with: " ")
+        .replacingOccurrences(of: "\u{2060}", with: "")
+        .map { c in c == " " ? "[ \\u00A0\\u202F]" : NSRegularExpression.escapedPattern(for: String(c)) }
+        .joined(separator: "\\u2060?")
+}

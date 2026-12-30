@@ -1,0 +1,9219 @@
+{
+ "plans": [
+  {
+   "items": [
+    [
+     "block",
+     "ex-ana-b1",
+     0
+    ],
+    [
+     "block",
+     "ex-ana-b0",
+     0
+    ],
+    [
+     "bropen",
+     "ex-ana-b0",
+     0,
+     "Oui — stabilisé",
+     "ex-ana-b3",
+     1
+    ],
+    [
+     "block",
+     "ex-ana-b3",
+     1
+    ],
+    [
+     "end",
+     1
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "bropen",
+     "ex-ana-b0",
+     1,
+     "Non — réfractaire",
+     "ex-ana-b2",
+     1
+    ],
+    [
+     "block",
+     "ex-ana-b2",
+     1
+    ],
+    [
+     "link",
+     "ex-ana-b0",
+     "ex-ana-b2",
+     1,
+     true
+    ],
+    [
+     "brclose"
+    ]
+   ],
+   "order": [
+    "ex-ana-b1",
+    "ex-ana-b0",
+    "ex-ana-b3",
+    "ex-ana-b2"
+   ],
+   "schema": {
+    "rows": [
+     [
+      "ex-ana-b1"
+     ],
+     [
+      "ex-ana-b0"
+     ],
+     [
+      "ex-ana-b3",
+      "ex-ana-b2"
+     ],
+     [
+      "ex-ana-b4"
+     ]
+    ],
+    "cx": [
+     "ex-ana-b4"
+    ]
+   }
+  },
+  {
+   "items": [
+    [
+     "block",
+     "ex-acr-b1",
+     0
+    ],
+    [
+     "block",
+     "ex-acr-b0",
+     0
+    ],
+    [
+     "bropen",
+     "ex-acr-b0",
+     0,
+     "Oui — choquable",
+     "ex-acr-b6",
+     1
+    ],
+    [
+     "block",
+     "ex-acr-b6",
+     1
+    ],
+    [
+     "link",
+     "ex-acr-b0",
+     "ex-acr-b6",
+     1,
+     true
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "bropen",
+     "ex-acr-b0",
+     1,
+     "Non — non choquable",
+     "ex-acr-b5",
+     1
+    ],
+    [
+     "block",
+     "ex-acr-b5",
+     1
+    ],
+    [
+     "link",
+     "ex-acr-b0",
+     "ex-acr-b5",
+     1,
+     true
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "bropen",
+     "ex-acr-b0",
+     2,
+     "RACS — pouls repris",
+     "ex-acr-b2",
+     1
+    ],
+    [
+     "block",
+     "ex-acr-b2",
+     1
+    ],
+    [
+     "end",
+     1
+    ],
+    [
+     "brclose"
+    ]
+   ],
+   "order": [
+    "ex-acr-b1",
+    "ex-acr-b0",
+    "ex-acr-b6",
+    "ex-acr-b5",
+    "ex-acr-b2"
+   ],
+   "schema": {
+    "rows": [
+     [
+      "ex-acr-b1"
+     ],
+     [
+      "ex-acr-b0"
+     ],
+     [
+      "ex-acr-b6",
+      "ex-acr-b5",
+      "ex-acr-b2"
+     ],
+     [
+      "ex-acr-b3"
+     ]
+    ],
+    "cx": [
+     "ex-acr-b3"
+    ]
+   }
+  },
+  {
+   "brut": {
+    "id": "g1",
+    "title": "G g1",
+    "blocks": [
+     {
+      "id": "a",
+      "kind": "decision",
+      "title": "Décision a",
+      "question": "?",
+      "options": [
+       {
+        "label": "oui",
+        "target": "b"
+       },
+       {
+        "label": "non",
+        "target": "c"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "kind": "do",
+      "title": "Bloc b",
+      "items": [],
+      "next": "d"
+     },
+     {
+      "id": "c",
+      "kind": "do",
+      "title": "Bloc c",
+      "items": [],
+      "next": "d"
+     },
+     {
+      "id": "d",
+      "kind": "do",
+      "title": "Bloc d",
+      "items": [],
+      "next": ""
+     }
+    ],
+    "items": [],
+    "start": "a",
+    "schema": 4
+   },
+   "items": [
+    [
+     "block",
+     "a",
+     0
+    ],
+    [
+     "bropen",
+     "a",
+     0,
+     "oui",
+     "b",
+     1
+    ],
+    [
+     "block",
+     "b",
+     1
+    ],
+    [
+     "link",
+     "d",
+     "b",
+     1,
+     false
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "bropen",
+     "a",
+     1,
+     "non",
+     "c",
+     1
+    ],
+    [
+     "block",
+     "c",
+     1
+    ],
+    [
+     "link",
+     "d",
+     "c",
+     1,
+     false
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "block",
+     "d",
+     0
+    ],
+    [
+     "end",
+     0
+    ]
+   ],
+   "order": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "schema": {
+    "rows": [
+     [
+      "a"
+     ],
+     [
+      "b",
+      "c"
+     ],
+     [
+      "d"
+     ]
+    ],
+    "cx": []
+   }
+  },
+  {
+   "brut": {
+    "id": "g2",
+    "title": "G g2",
+    "blocks": [
+     {
+      "id": "a",
+      "kind": "do",
+      "title": "Bloc a",
+      "items": [],
+      "next": "b"
+     },
+     {
+      "id": "b",
+      "kind": "decision",
+      "title": "Décision b",
+      "question": "?",
+      "options": [
+       {
+        "label": "encore",
+        "target": "a"
+       },
+       {
+        "label": "fini",
+        "target": "c"
+       }
+      ]
+     },
+     {
+      "id": "c",
+      "kind": "do",
+      "title": "Bloc c",
+      "items": [],
+      "next": ""
+     }
+    ],
+    "items": [],
+    "start": "a",
+    "schema": 4
+   },
+   "items": [
+    [
+     "block",
+     "a",
+     0
+    ],
+    [
+     "block",
+     "b",
+     0
+    ],
+    [
+     "bropen",
+     "b",
+     0,
+     "encore",
+     "a",
+     1
+    ],
+    [
+     "link",
+     "a",
+     "b",
+     1,
+     true
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "bropen",
+     "b",
+     1,
+     "fini",
+     "c",
+     1
+    ],
+    [
+     "block",
+     "c",
+     1
+    ],
+    [
+     "end",
+     1
+    ],
+    [
+     "brclose"
+    ]
+   ],
+   "order": [
+    "a",
+    "b",
+    "c"
+   ],
+   "schema": {
+    "rows": [
+     [
+      "a"
+     ],
+     [
+      "b"
+     ],
+     [
+      "c"
+     ]
+    ],
+    "cx": []
+   }
+  },
+  {
+   "brut": {
+    "id": "g3",
+    "title": "G g3",
+    "blocks": [
+     {
+      "id": "a",
+      "kind": "decision",
+      "title": "Décision a",
+      "question": "?",
+      "options": [
+       {
+        "label": "un",
+        "target": "b"
+       },
+       {
+        "label": "deux",
+        "target": "c"
+       },
+       {
+        "label": "trois",
+        "target": "d"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "kind": "do",
+      "title": "Bloc b",
+      "items": [],
+      "next": "e"
+     },
+     {
+      "id": "c",
+      "kind": "do",
+      "title": "Bloc c",
+      "items": [],
+      "next": "e"
+     },
+     {
+      "id": "d",
+      "kind": "do",
+      "title": "Bloc d",
+      "items": [],
+      "next": ""
+     },
+     {
+      "id": "e",
+      "kind": "do",
+      "title": "Bloc e",
+      "items": [],
+      "next": "a"
+     },
+     {
+      "id": "x",
+      "kind": "do",
+      "title": "Bloc x",
+      "items": [],
+      "next": ""
+     },
+     {
+      "id": "y",
+      "kind": "do",
+      "title": "Bloc y",
+      "items": [],
+      "next": ""
+     }
+    ],
+    "items": [],
+    "start": "a",
+    "schema": 4,
+    "excursions": [
+     {
+      "target": "x",
+      "label": "X"
+     }
+    ]
+   },
+   "items": [
+    [
+     "block",
+     "a",
+     0
+    ],
+    [
+     "bropen",
+     "a",
+     0,
+     "un",
+     "b",
+     1
+    ],
+    [
+     "block",
+     "b",
+     1
+    ],
+    [
+     "link",
+     "e",
+     "b",
+     1,
+     false
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "bropen",
+     "a",
+     1,
+     "deux",
+     "c",
+     1
+    ],
+    [
+     "block",
+     "c",
+     1
+    ],
+    [
+     "link",
+     "e",
+     "c",
+     1,
+     false
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "bropen",
+     "a",
+     2,
+     "trois",
+     "d",
+     1
+    ],
+    [
+     "link",
+     "d",
+     "a",
+     1,
+     false
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "block",
+     "e",
+     0
+    ],
+    [
+     "link",
+     "a",
+     "e",
+     0,
+     true
+    ],
+    [
+     "block",
+     "d",
+     0
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "block",
+     "y",
+     0
+    ],
+    [
+     "end",
+     0
+    ]
+   ],
+   "order": [
+    "a",
+    "b",
+    "c",
+    "e",
+    "d",
+    "y"
+   ],
+   "schema": {
+    "rows": [
+     [
+      "a"
+     ],
+     [
+      "b",
+      "c",
+      "d"
+     ],
+     [
+      "e"
+     ],
+     [
+      "x"
+     ],
+     [
+      "y"
+     ]
+    ],
+    "cx": [
+     "x"
+    ]
+   }
+  },
+  {
+   "brut": {
+    "id": "g4",
+    "title": "G g4",
+    "blocks": [
+     {
+      "id": "a",
+      "kind": "decision",
+      "title": "Décision a",
+      "question": "?",
+      "options": [
+       {
+        "label": "p",
+        "target": "b"
+       },
+       {
+        "label": "q",
+        "target": "c"
+       },
+       {
+        "label": "vide",
+        "target": ""
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "kind": "decision",
+      "title": "Décision b",
+      "question": "?",
+      "options": [
+       {
+        "label": "r",
+        "target": "d"
+       },
+       {
+        "label": "s",
+        "target": "e"
+       }
+      ]
+     },
+     {
+      "id": "d",
+      "kind": "do",
+      "title": "Bloc d",
+      "items": [],
+      "next": "f"
+     },
+     {
+      "id": "e",
+      "kind": "do",
+      "title": "Bloc e",
+      "items": [],
+      "next": "f"
+     },
+     {
+      "id": "c",
+      "kind": "do",
+      "title": "Bloc c",
+      "items": [],
+      "next": "f"
+     },
+     {
+      "id": "f",
+      "kind": "do",
+      "title": "Bloc f",
+      "items": [],
+      "next": ""
+     }
+    ],
+    "items": [],
+    "start": "a",
+    "schema": 4
+   },
+   "items": [
+    [
+     "block",
+     "a",
+     0
+    ],
+    [
+     "bropen",
+     "a",
+     0,
+     "p",
+     "b",
+     1
+    ],
+    [
+     "block",
+     "b",
+     1
+    ],
+    [
+     "bropen",
+     "b",
+     0,
+     "r",
+     "d",
+     2
+    ],
+    [
+     "block",
+     "d",
+     2
+    ],
+    [
+     "link",
+     "f",
+     "d",
+     2,
+     false
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "bropen",
+     "b",
+     1,
+     "s",
+     "e",
+     2
+    ],
+    [
+     "block",
+     "e",
+     2
+    ],
+    [
+     "link",
+     "f",
+     "e",
+     2,
+     false
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "bropen",
+     "a",
+     1,
+     "q",
+     "c",
+     1
+    ],
+    [
+     "block",
+     "c",
+     1
+    ],
+    [
+     "link",
+     "f",
+     "c",
+     1,
+     false
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "bropen",
+     "a",
+     2,
+     "vide",
+     null,
+     1
+    ],
+    [
+     "end",
+     1
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "block",
+     "f",
+     0
+    ],
+    [
+     "end",
+     0
+    ]
+   ],
+   "order": [
+    "a",
+    "b",
+    "d",
+    "e",
+    "c",
+    "f"
+   ],
+   "schema": {
+    "rows": [
+     [
+      "a"
+     ],
+     [
+      "b",
+      "c"
+     ],
+     [
+      "d",
+      "e",
+      "f"
+     ]
+    ],
+    "cx": []
+   }
+  },
+  {
+   "brut": {
+    "id": "g5",
+    "title": "G g5",
+    "blocks": [
+     {
+      "id": "a",
+      "kind": "do",
+      "title": "Bloc a",
+      "items": [],
+      "next": "b"
+     },
+     {
+      "id": "b",
+      "kind": "decision",
+      "title": "Décision b",
+      "question": "?",
+      "options": [
+       {
+        "label": "choc",
+        "target": "c"
+       },
+       {
+        "label": "pas",
+        "target": "d"
+       },
+       {
+        "label": "racs",
+        "target": "z"
+       }
+      ]
+     },
+     {
+      "id": "c",
+      "kind": "do",
+      "title": "Bloc c",
+      "items": [],
+      "next": "e"
+     },
+     {
+      "id": "d",
+      "kind": "do",
+      "title": "Bloc d",
+      "items": [],
+      "next": "e"
+     },
+     {
+      "id": "e",
+      "kind": "decision",
+      "title": "Décision e",
+      "question": "?",
+      "options": [
+       {
+        "label": "boucle",
+        "target": "b"
+       },
+       {
+        "label": "sortie",
+        "target": "z"
+       }
+      ]
+     },
+     {
+      "id": "z",
+      "kind": "do",
+      "title": "Bloc z",
+      "items": [],
+      "next": ""
+     }
+    ],
+    "items": [],
+    "start": "a",
+    "schema": 4
+   },
+   "items": [
+    [
+     "block",
+     "a",
+     0
+    ],
+    [
+     "block",
+     "b",
+     0
+    ],
+    [
+     "bropen",
+     "b",
+     0,
+     "choc",
+     "c",
+     1
+    ],
+    [
+     "block",
+     "c",
+     1
+    ],
+    [
+     "link",
+     "e",
+     "c",
+     1,
+     false
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "bropen",
+     "b",
+     1,
+     "pas",
+     "d",
+     1
+    ],
+    [
+     "block",
+     "d",
+     1
+    ],
+    [
+     "link",
+     "e",
+     "d",
+     1,
+     false
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "bropen",
+     "b",
+     2,
+     "racs",
+     "z",
+     1
+    ],
+    [
+     "link",
+     "z",
+     "b",
+     1,
+     false
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "block",
+     "e",
+     0
+    ],
+    [
+     "bropen",
+     "e",
+     0,
+     "boucle",
+     "b",
+     1
+    ],
+    [
+     "link",
+     "b",
+     "e",
+     1,
+     true
+    ],
+    [
+     "brclose"
+    ],
+    [
+     "bropen",
+     "e",
+     1,
+     "sortie",
+     "z",
+     1
+    ],
+    [
+     "block",
+     "z",
+     1
+    ],
+    [
+     "end",
+     1
+    ],
+    [
+     "brclose"
+    ]
+   ],
+   "order": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "z"
+   ],
+   "schema": {
+    "rows": [
+     [
+      "a"
+     ],
+     [
+      "b"
+     ],
+     [
+      "c",
+      "d",
+      "z"
+     ],
+     [
+      "e"
+     ]
+    ],
+    "cx": []
+   }
+  }
+ ],
+ "fils": [
+  {
+   "aide": 1,
+   "gestes": [
+    [
+     "c",
+     0
+    ],
+    [
+     "c",
+     1
+    ],
+    [
+     "c",
+     2
+    ],
+    [
+     "c",
+     3
+    ],
+    [
+     "k"
+    ],
+    [
+     "o",
+     0
+    ],
+    [
+     "c",
+     0
+    ],
+    [
+     "k"
+    ],
+    [
+     "o",
+     0
+    ],
+    [
+     "c",
+     0
+    ],
+    [
+     "k"
+    ],
+    [
+     "o",
+     0
+    ],
+    [
+     "c",
+     0
+    ],
+    [
+     "k"
+    ],
+    [
+     "o",
+     1
+    ],
+    [
+     "k"
+    ],
+    [
+     "o",
+     1
+    ],
+    [
+     "c",
+     0
+    ],
+    [
+     "k"
+    ],
+    [
+     "o",
+     0
+    ],
+    [
+     "k"
+    ]
+   ],
+   "pas": [
+    [
+     {
+      "items": [
+       {
+        "id": "ex-acr-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-acr-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-acr-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-acr-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-acr-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-acr-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-acr-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-acr-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-acr-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-acr-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-acr-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-acr-b6",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-acr-b5",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-acr-b2",
+          "num": 5,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-acr-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-acr-b6",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-acr-b5",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-acr-b2",
+          "num": 5,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-acr-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b6",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b6",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-acr-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b6",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b6",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-acr-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-acr-b6",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b5",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-acr-b2",
+          "num": 5,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 3,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-acr-b6",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b5",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-acr-b2",
+          "num": 5,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 3,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b6",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 3,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b6",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b6",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 3,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b6",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-acr-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "k": "loop",
+        "a": 2,
+        "b": 3,
+        "n": 2,
+        "m": 4,
+        "idx": 1,
+        "done": true
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-acr-b6",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b5",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-acr-b2",
+          "num": 5,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 5,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "k": "loop",
+        "a": 2,
+        "b": 3,
+        "n": 2,
+        "m": 4,
+        "idx": 1,
+        "done": true
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-acr-b6",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b5",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-acr-b2",
+          "num": 5,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 5,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-acr-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "k": "loop",
+        "a": 2,
+        "b": 3,
+        "n": 2,
+        "m": 4,
+        "idx": 1,
+        "done": true
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b6",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 6,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 5,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b6",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 6,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b6",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 6,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 3
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b6",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 6,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 3
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 7,
+        "k": "here",
+        "pass": 4,
+        "total": 4
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-acr-b6",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b5",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-acr-b2",
+          "num": 5,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 7,
+       "k": "here",
+       "pass": 4,
+       "total": 4
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 3
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 5
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 7,
+        "k": "here",
+        "pass": 4,
+        "total": 4
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-acr-b6",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b5",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-acr-b2",
+          "num": 5,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 7,
+       "k": "here",
+       "pass": 4,
+       "total": 4
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 3
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 7,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b5",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 8,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 3
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 5
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 7,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b5",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 8,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 3
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 5
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 7,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 9,
+        "k": "here",
+        "pass": 5,
+        "total": 5
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-acr-b6",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b5",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b2",
+          "num": 5,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 9,
+       "k": "here",
+       "pass": 5,
+       "total": 5
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 3
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 5
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 7
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 9,
+        "k": "here",
+        "pass": 5,
+        "total": 5
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-acr-b6",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b5",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b2",
+          "num": 5,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 9,
+       "k": "here",
+       "pass": 5,
+       "total": 5
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 3
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 5
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 7,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 9,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 10,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b5",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 10,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 3
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 5
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 7
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 9,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 10,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b5",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 10,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 3
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 5
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 7,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 9,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 10,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b5",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 10,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 3
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 5
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 7
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 9,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 10,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b5",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 10,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 3
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 5
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 7
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 9,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 10,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 11,
+        "k": "here",
+        "pass": 6,
+        "total": 6
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-acr-b6",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b5",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b2",
+          "num": 5,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 11,
+       "k": "here",
+       "pass": 6,
+       "total": 6
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 3
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 5
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 7
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 9
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 10,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 11,
+        "k": "here",
+        "pass": 6,
+        "total": 6
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-acr-b6",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b5",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b2",
+          "num": 5,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 11,
+       "k": "here",
+       "pass": 6,
+       "total": 6
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 3
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 5
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 7
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 9,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 10,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 11,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 12,
+        "k": "here",
+        "pass": 4,
+        "total": 4
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b6",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 12,
+       "k": "here",
+       "pass": 4,
+       "total": 4
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 3
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 5
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 7
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 9
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 11,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 12,
+        "k": "here",
+        "pass": 4,
+        "total": 4
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b6",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 12,
+       "k": "here",
+       "pass": 4,
+       "total": 4
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 3
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 5
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 7
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 9
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 10,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 11,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 12,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 13,
+        "k": "here",
+        "pass": 7,
+        "total": 7
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-acr-b6",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b5",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b2",
+          "num": 5,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 13,
+       "k": "here",
+       "pass": 7,
+       "total": 7
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 3
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 5
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 7
+       },
+       {
+        "id": "ex-acr-b5",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 3,
+        "idx": 9
+       },
+       {
+        "id": "ex-acr-b6",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 12,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-acr-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 13,
+        "k": "here",
+        "pass": 7,
+        "total": 7
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-acr-b6",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b5",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         },
+         {
+          "id": "ex-acr-b2",
+          "num": 5,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-acr-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 13,
+       "k": "here",
+       "pass": 7,
+       "total": 7
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "aide": 0,
+   "gestes": [
+    [
+     "c",
+     0
+    ],
+    [
+     "k"
+    ],
+    [
+     "o",
+     1
+    ],
+    [
+     "x",
+     0
+    ],
+    [
+     "c",
+     0
+    ],
+    [
+     "r"
+    ],
+    [
+     "c",
+     1
+    ],
+    [
+     "k"
+    ],
+    [
+     "o",
+     0
+    ]
+   ],
+   "pas": [
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 3,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "resume",
+        "id": "ex-ana-b2",
+        "num": 4
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b4",
+       "num": null,
+       "dec": false,
+       "cx": true,
+       "idx": 3,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 1
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 3,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "resume",
+        "id": "ex-ana-b2",
+        "num": 4
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b4",
+       "num": null,
+       "dec": false,
+       "cx": true,
+       "idx": 3,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 3,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "resume",
+        "id": "ex-ana-b2",
+        "num": 4
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b4",
+       "num": null,
+       "dec": false,
+       "cx": true,
+       "idx": 3,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 1
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 3,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "resume",
+        "id": "ex-ana-b2",
+        "num": 4
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b4",
+       "num": null,
+       "dec": false,
+       "cx": true,
+       "idx": 3,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 3,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 3,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 1
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 3,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 3,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 3,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 3,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 1
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 3,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 3,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 1
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 1
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b3",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 5,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b3",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 5,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 1
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 4,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b3",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 5,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b3",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 5,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "aide": 0,
+   "gestes": [
+    [
+     "c",
+     0
+    ],
+    [
+     "c",
+     1
+    ],
+    [
+     "c",
+     2
+    ],
+    [
+     "c",
+     3
+    ],
+    [
+     "c",
+     4
+    ],
+    [
+     "k"
+    ],
+    [
+     "o",
+     1
+    ],
+    [
+     "c",
+     0
+    ],
+    [
+     "c",
+     1
+    ],
+    [
+     "c",
+     2
+    ],
+    [
+     "c",
+     3
+    ],
+    [
+     "k"
+    ],
+    [
+     "o",
+     1
+    ],
+    [
+     "c",
+     0
+    ],
+    [
+     "c",
+     1
+    ],
+    [
+     "c",
+     2
+    ],
+    [
+     "c",
+     3
+    ],
+    [
+     "k"
+    ],
+    [
+     "o",
+     1
+    ],
+    [
+     "c",
+     0
+    ],
+    [
+     "c",
+     1
+    ],
+    [
+     "c",
+     2
+    ],
+    [
+     "c",
+     3
+    ],
+    [
+     "k"
+    ],
+    [
+     "o",
+     1
+    ],
+    [
+     "k"
+    ]
+   ],
+   "pas": [
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 3,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 2,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 3,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 3,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 3,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 3,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 3,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 3,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "k": "loop",
+        "a": 2,
+        "b": 4,
+        "n": 2,
+        "m": 4,
+        "idx": 1,
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 5,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "k": "loop",
+        "a": 2,
+        "b": 4,
+        "n": 2,
+        "m": 4,
+        "idx": 1,
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 5,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "k": "loop",
+        "a": 2,
+        "b": 4,
+        "n": 2,
+        "m": 4,
+        "idx": 1,
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 6,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 5,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 6,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "k": "loop",
+        "a": 2,
+        "b": 4,
+        "n": 2,
+        "m": 4,
+        "idx": 1,
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 6,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 5,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 6,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "k": "loop",
+        "a": 2,
+        "b": 4,
+        "n": 2,
+        "m": 4,
+        "idx": 1,
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 6,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 5,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 6,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "k": "loop",
+        "a": 2,
+        "b": 4,
+        "n": 2,
+        "m": 4,
+        "idx": 1,
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 6,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 5,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 6,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "k": "loop",
+        "a": 2,
+        "b": 4,
+        "n": 2,
+        "m": 4,
+        "idx": 1,
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 6,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 5,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 5,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 6,
+        "k": "here",
+        "pass": 3,
+        "total": 3
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 6,
+       "k": "here",
+       "pass": 3,
+       "total": 3
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "k": "loop",
+        "a": 2,
+        "b": 4,
+        "n": 3,
+        "m": 6,
+        "idx": 1,
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 7,
+        "k": "here",
+        "pass": 4,
+        "total": 4
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 7,
+       "k": "here",
+       "pass": 4,
+       "total": 4
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "k": "loop",
+        "a": 2,
+        "b": 4,
+        "n": 3,
+        "m": 6,
+        "idx": 1,
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 7,
+        "k": "here",
+        "pass": 4,
+        "total": 4
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 7,
+       "k": "here",
+       "pass": 4,
+       "total": 4
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": true
+       },
+       {
+        "k": "loop",
+        "a": 2,
+        "b": 4,
+        "n": 3,
+        "m": 6,
+        "idx": 1,
+        "done": true
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 7,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "here",
+        "pass": 4,
+        "total": 4
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 8,
+       "k": "here",
+       "pass": 4,
+       "total": 4
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 7,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 7,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "here",
+        "pass": 4,
+        "total": 4
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": true,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b2",
+       "num": 4,
+       "dec": false,
+       "cx": false,
+       "idx": 8,
+       "k": "here",
+       "pass": 4,
+       "total": 4
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 1,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": true
+       },
+       {
+        "k": "loop",
+        "a": 4,
+        "b": 2,
+        "n": 3,
+        "m": 6,
+        "idx": 2,
+        "done": true
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 9,
+        "k": "here",
+        "pass": 5,
+        "total": 5
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 9,
+       "k": "here",
+       "pass": 5,
+       "total": 5
+      }
+     },
+     {
+      "items": [
+       {
+        "k": "dots",
+        "n": 8,
+        "idx": 0
+       },
+       {
+        "id": "ex-ana-b2",
+        "num": 4,
+        "dec": false,
+        "cx": false,
+        "idx": 8,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 9,
+        "k": "here",
+        "pass": 5,
+        "total": 5
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": true
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 9,
+       "k": "here",
+       "pass": 5,
+       "total": 5
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "aide": 0,
+   "gestes": [
+    [
+     "x",
+     0
+    ],
+    [
+     "r"
+    ],
+    [
+     "c",
+     0
+    ],
+    [
+     "c",
+     1
+    ],
+    [
+     "c",
+     2
+    ],
+    [
+     "k"
+    ],
+    [
+     "x",
+     0
+    ],
+    [
+     "r"
+    ],
+    [
+     "o",
+     0
+    ]
+   ],
+   "pas": [
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 0,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "resume",
+        "id": "ex-ana-b1",
+        "num": 1
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b4",
+       "num": null,
+       "dec": false,
+       "cx": true,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "resume",
+        "id": "ex-ana-b1",
+        "num": 1
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b4",
+       "num": null,
+       "dec": false,
+       "cx": true,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "again": false,
+        "k": "next"
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b1",
+       "num": 1,
+       "dec": false,
+       "cx": false,
+       "idx": 1,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 2,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 2,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 3,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "k": "resume",
+        "id": "ex-ana-b0",
+        "num": 2
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b4",
+       "num": null,
+       "dec": false,
+       "cx": true,
+       "idx": 3,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 3,
+        "k": "here",
+        "pass": 2,
+        "total": 2
+       },
+       {
+        "k": "resume",
+        "id": "ex-ana-b0",
+        "num": 2
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b4",
+       "num": null,
+       "dec": false,
+       "cx": true,
+       "idx": 3,
+       "k": "here",
+       "pass": 2,
+       "total": 2
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 3,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       },
+       {
+        "k": "fork",
+        "opts": [
+         {
+          "id": "ex-ana-b3",
+          "num": 3,
+          "dec": false,
+          "cx": false,
+          "again": false
+         },
+         {
+          "id": "ex-ana-b2",
+          "num": 4,
+          "dec": false,
+          "cx": false,
+          "again": false
+         }
+        ]
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b0",
+       "num": 2,
+       "dec": true,
+       "cx": false,
+       "idx": 3,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ],
+    [
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b3",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b3",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     },
+     {
+      "items": [
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 0,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b1",
+        "num": 1,
+        "dec": false,
+        "cx": false,
+        "idx": 1,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b4",
+        "num": null,
+        "dec": false,
+        "cx": true,
+        "idx": 2,
+        "k": "past",
+        "done": false
+       },
+       {
+        "id": "ex-ana-b0",
+        "num": 2,
+        "dec": true,
+        "cx": false,
+        "idx": 3,
+        "k": "past",
+        "done": true
+       },
+       {
+        "id": "ex-ana-b3",
+        "num": 3,
+        "dec": false,
+        "cx": false,
+        "idx": 4,
+        "k": "here",
+        "pass": 1,
+        "total": 1
+       }
+      ],
+      "here": {
+       "id": "ex-ana-b3",
+       "num": 3,
+       "dec": false,
+       "cx": false,
+       "idx": 4,
+       "k": "here",
+       "pass": 1,
+       "total": 1
+      }
+     }
+    ]
+   ]
+  }
+ ]
+}

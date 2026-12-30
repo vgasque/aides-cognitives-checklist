@@ -1,0 +1,74 @@
+name: App native · essais
+
+# L'essai des commandes : chacune est touchée dans le simulateur et son effet constaté (natif/Essais). Rouge = une
+# commande manque, est cachée ou ne fait rien ; aucune tolérance, aucune relance. Le détail est dans le résumé du travail.
+# UNE FOIS PAR VERSION PRÊTE, pas à chaque poussée : poser l'étiquette « version prête » sur la PR (l'ôter puis la
+# remettre pour la version suivante). Les Mac sont rares ; lancés à chaque poussée, ils se faisaient annuler en file.
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: natif-essais-${{ github.ref }}
+  cancel-in-progress: false   # un passage dure plus d'une heure : le suivant attend la fin, il ne l'efface pas
+
+jobs:
+  essais:
+    name: Essais · ${{ matrix.appareil }} · ${{ matrix.moitie }}/2
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'version prête'
+    runs-on: xcode-27
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2   # peu de Mac à la fois : un travail en file plus d’une demi-heure est annulé par GitHub
+      matrix:
+        appareil: [iPhone, iPad]
+        moitie: [1, 2]   # deux machines par appareil : les essais attendent de vraies échéances de minuteur
+        include:
+          - { appareil: iPhone, modele: '^iPhone \d+ Pro$' }
+          - { appareil: iPad, modele: '^iPad Pro 13' }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - name: Choisir un simulateur
+        run: |
+          xcrun simctl list devices available -j | MODELE='${{ matrix.modele }}' python3 -c '
+          import json, os, re, sys
+          d = json.load(sys.stdin)["devices"]
+          v = lambda k: tuple(map(int, re.findall(r"\d+", k)))
+          tous = [(v(k), e["name"], e["udid"]) for k, l in d.items() if "iOS" in k for e in l
+                  if re.search(os.environ["MODELE"], e["name"])]
+          x = max(tous); print(x, file=sys.stderr); print("SIM=" + x[2])' >> "$GITHUB_ENV"
+      - name: Toucher chaque commande
+        working-directory: natif
+        run: |
+          set -o pipefail
+          LESQUELS=$(grep -oE 'func test[A-Za-z]+' Essais/EssaisTests.swift | awk -v m=${{ matrix.moitie }} 'NR % 2 == m % 2 {print "-only-testing:AidesEssais/EssaisTests/" $2}')
+          xc() {
+            xcodebuild "$1" -project AidesCognitives.xcodeproj -scheme Essais -destination "id=$SIM" \
+              -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= "${@:2}" \
+              | tee -a "$RUNNER_TEMP/essais.log" | grep -E "error:|ESSAIS · |\*\* |encountered an error|Test Case .*(passed|failed|skipped)"
+          }
+          xcrun simctl boot "$SIM" || true
+          xc build-for-testing
+          xcrun simctl bootstatus "$SIM" -b   # le simulateur prêt avant les essais : à froid, leur lanceur s'arrêtait
+          essayer() { rm -rf "$RUNNER_TEMP/Essais.xcresult"; xc test-without-building -resultBundlePath "$RUNNER_TEMP/Essais.xcresult" $LESQUELS; }
+          # Une seconde chance seulement si AUCUN essai n'a commencé (panne du simulateur) ; un essai rouge le reste.
+          essayer || { grep -q "Test Case .* started" "$RUNNER_TEMP/essais.log" && exit 1; essayer; }
+      - name: Le bilan, en clair
+        if: always()
+        run: |
+          {
+            echo "### ${{ matrix.appareil }}"
+            grep -E "Test Case .*(passed|failed|skipped)" "$RUNNER_TEMP/essais.log" | sed -E "s/^.*EssaisTests (test[A-Za-z]+)\]' ([a-z]+).*/- \2 · \1/" | sort | uniq
+            echo; echo "**Ce qui ne va pas**"
+            grep -oE "EssaisTests.swift:[0-9]+: error: .*" "$RUNNER_TEMP/essais.log" | sed 's/^/- /' | sort -u || echo "- rien"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p images; xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Essais.xcresult" --output-path images || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        if: failure()
+        with: { name: 'essais-${{ matrix.appareil }}-${{ matrix.moitie }}', path: images }

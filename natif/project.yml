@@ -1,0 +1,180 @@
+# Projet Xcode de l'app native, décrit en texte (XcodeGen) : le .xcodeproj se régénère, il ne se
+# modifie pas à la main. `xcodegen generate` dans ce dossier.
+name: AidesCognitives
+options:
+  bundleIdPrefix: fr.aidescognitives
+  deploymentTarget:
+    iOS: "27.0"
+    macOS: "27.0"
+    watchOS: "27.0"
+  developmentLanguage: fr
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: 3RDFM334TJ   # identifiant d'équipe Apple : public, il se lit dans toute app signée
+    # Signature automatique : Xcode Cloud l'exige, et tient lui-même certificats et profils (XCODE-CLOUD.md).
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: Apple Development
+packages:
+  AidesKit:
+    path: AidesKit
+targets:
+  AidesCognitives:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - App/Commun
+      - App/Apple
+      - App/Partage
+    dependencies:
+      - package: AidesKit
+        product: AidesModele
+      - package: AidesKit
+        product: AidesMoteur
+      - package: AidesKit
+        product: AidesBibliotheque
+      - package: AidesKit
+        product: AidesCompte
+      - target: AidesMontre
+        destinationFilters: [iOS]
+      - target: AidesActivite
+        destinationFilters: [iOS]
+    info:
+      path: App/Apple/Info.plist
+      properties:
+        CFBundleDisplayName: Aides cognitives
+        CFBundleDevelopmentRegion: fr
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationPortraitUpsideDown]
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.medical   # exigé par l'envoi de la version Mac
+        NSSupportsLiveActivities: true
+        NSAlarmKitUsageDescription: "Pour qu’un minuteur marqué vital par l’auteur de l’aide sonne même en silencieux, quand l’app n’est pas à l’écran."
+        UIBackgroundModes: [audio]
+        NSCameraUsageDescription: "Pour lire le QR d’une session partagée et la rejoindre. Rien n’est enregistré."
+        CFBundleURLTypes:
+          - CFBundleURLName: fr.aidescognitives.liens
+            CFBundleURLSchemes: [aidescognitives]
+    entitlements:
+      path: App/Apple/AidesCognitives.entitlements
+      properties:
+        # Sans ce droit, le système rabat une alarme `.timeSensitive` (Alarmes.swift) au rang ordinaire : un mode
+        # Concentration la retient. À cocher aussi sur l'App ID « Time Sensitive Notifications » (XCODE-CLOUD.md).
+        com.apple.developer.usernotifications.time-sensitive: true
+        # Le conteneur partagé avec l'extension de widgets (A2025 : l'instantané de l'Accès direct). À cocher aussi
+        # sur les App ID de l'app et de l'extension, « App Groups » (XCODE-CLOUD.md).
+        com.apple.security.application-groups: [group.fr.aidescognitives.app]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app
+        CODE_SIGN_IDENTITY: Apple Development
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_HARDENED_RUNTIME: YES
+        GENERATE_INFOPLIST_FILE: YES
+  # L'activité en direct d'une session (écran verrouillé, Dynamic Island) : une extension de widgets, iPhone seulement.
+  AidesActivite:
+    type: app-extension
+    platform: iOS
+    sources:
+      - App/Activite
+      - App/Partage
+    entitlements:
+      path: App/Activite/AidesActivite.entitlements
+      properties:
+        com.apple.security.application-groups: [group.fr.aidescognitives.app]
+    info:
+      path: App/Activite/Info.plist
+      properties:
+        CFBundleDisplayName: Aides cognitives
+        CFBundleDevelopmentRegion: fr
+        CFBundleShortVersionString: $(MARKETING_VERSION)   # la même version que l'app, exigé à l'envoi
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app.activite
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+  AidesMontre:
+    type: application
+    platform: watchOS
+    sources:
+      - App/Commun
+      - App/Montre
+    dependencies:
+      - package: AidesKit
+        product: AidesModele
+      - package: AidesKit
+        product: AidesMoteur
+      - package: AidesKit
+        product: AidesBibliotheque
+    info:
+      path: App/Montre/Info.plist
+      properties:
+        CFBundleDisplayName: Aides cognitives
+        CFBundleDevelopmentRegion: fr
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        WKCompanionAppBundleIdentifier: fr.aidescognitives.app
+        WKApplication: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app.watchkitapp
+        GENERATE_INFOPLIST_FILE: YES
+  # Les captures d'écran (`natif-captures.yml`) : un parcours dans le simulateur, hors du schéma livré.
+  AidesCaptures:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Captures]
+    dependencies:
+      - target: AidesCognitives
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app.captures
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+  # L'essai des commandes (`natif-essais.yml`) : chacune touchée, son effet constaté ; hors du schéma livré.
+  AidesEssais:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Essais]
+    dependencies:
+      - target: AidesCognitives
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.aidescognitives.app.essais
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+schemes:
+  Essais:
+    build:
+      targets:
+        AidesCognitives: [test]
+        AidesEssais: [test]
+    test:
+      targets: [AidesEssais]
+  Captures:
+    build:
+      targets:
+        AidesCognitives: [test]
+        AidesCaptures: [test]
+    test:
+      targets: [AidesCaptures]
+  AidesCognitives:
+    build:
+      targets:
+        AidesCognitives: all
+    test:
+      targets:
+        - package: AidesKit/AidesModeleTests
+        - package: AidesKit/AidesMoteurTests
+        - package: AidesKit/AidesBibliothequeTests
+        - package: AidesKit/AidesCompteTests
