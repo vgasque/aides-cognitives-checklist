@@ -132,18 +132,12 @@ struct SessionView: View {
                     // Direction A (A1535) : la tête de la PWA — ‹ · titre · ⋯, puis la capsule (durée, minuteurs, compteurs),
                     // puis le fil du parcours et le compte des étapes.
                     VStack(spacing: 8) {
-                        enTete(aide, s)
+                        // En trois colonnes, la petite carte SESSION et le compte des étapes entrent dans la tête : sur
+                        // leur rangée propre, elle restait presque vide et prenait 55 pt au bloc (essai iPad). Le fil n'y
+                        // est pas, la colonne Parcours le dit déjà (A1206).
+                        enTete(aide, s, cockpit: troisColonnes && Conduite.disponible(aide))
                         if troisColonnes && Conduite.disponible(aide) {
-                            // En trois colonnes, la capsule n'est qu'une petite carte SESSION (minuteurs et compteurs sont
-                            // dans la colonne) ; le fil n'y est pas, la colonne Parcours le dit déjà (A1206). Reste le compte.
-                            HStack(alignment: .bottom) {
-                                InstrumentsView(aide: aide, session: s, conduite: nil, seulementSession: true)
-                                    .fixedSize()
-                                Spacer()
-                                Text(compteEtapes(aide, s)).font(.ui(Mesure.tMeta, .semibold)).monospacedDigit()
-                                    .foregroundStyle(Color.Contrat.ink2)
-                            }
-                            .padding(.horizontal, 14)
+                            EmptyView()
                         } else if lateral {
                             HStack(alignment: .center, spacing: 12) {
                                 InstrumentsView(aide: aide, session: s, conduite: Conduite.disponible(aide) ? { conduite = true } : nil)
@@ -205,7 +199,9 @@ struct SessionView: View {
                         .padding(.bottom, 6)
                         // En trois colonnes, le quai est sous la colonne du bloc et en prend la largeur (comme la PWA) ;
                         // sinon une pilule de 560 pt au plus, centrée.
-                        .frame(maxWidth: troisColonnes ? .infinity : 560)
+                        // Tablette debout : toute la largeur de la fenêtre — à 560, « Tout / voir » et « FV / réfractaire »
+                        // passaient sur deux lignes (essai iPad).
+                        .frame(maxWidth: troisColonnes || largeurEcran >= 700 ? .infinity : 560)
                         .padding(.leading, troisColonnes ? 280 : 0)
                         .padding(.trailing, troisColonnes && Conduite.disponible(aide) ? 330 : 0)
                         .frame(maxWidth: .infinity)
@@ -340,7 +336,7 @@ struct SessionView: View {
     }
 
     /// La tête de la PWA en session : le retour (‹), le titre et son discriminant, le menu ⋯.
-    private func enTete(_ aide: Aide, _ s: Session) -> some View {
+    private func enTete(_ aide: Aide, _ s: Session, cockpit: Bool = false) -> some View {
         HStack(spacing: 10) {
             Button { fermer() } label: {
                 Image(systemName: "chevron.left").font(.system(size: 17, weight: .bold))
@@ -360,6 +356,12 @@ struct SessionView: View {
                 EtatPartage(aideId: aide.id)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            if cockpit {
+                Text(compteEtapes(aide, s)).font(.ui(Mesure.tMeta, .semibold)).monospacedDigit()
+                    .foregroundStyle(Color.Contrat.ink2).fixedSize()
+                InstrumentsView(aide: aide, session: s, conduite: nil, seulementSession: true)
+                    .fixedSize()
+            }
             menuPlus(aide, s)
         }
         .foregroundStyle(Color.Contrat.ink)
@@ -1180,7 +1182,7 @@ struct EtapeRangee: View {
                         .motsEntiers(item.faire, pFaire)
                     if !item.attendu.isEmpty {
                         let pAtt = Font.ui(grand ? Mesure.tStep : Mesure.tItem, .medium, relativeTo: .callout)
-                        Text(item.attendu).font(pAtt).foregroundStyle(Color.Contrat.ink2)
+                        Text(Markdown.insecable(item.attendu)).font(pAtt).foregroundStyle(Color.Contrat.ink2)
                             .clinique()
                             .motsEntiers(item.attendu, pAtt)
                     }

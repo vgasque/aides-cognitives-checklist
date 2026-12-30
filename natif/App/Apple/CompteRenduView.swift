@@ -8,7 +8,7 @@ import AidesMoteur
 struct CompteRenduView: View {
     /// « 3–5 min » ne se coupe pas après le tiret (essai iPhone) : un tiret entre deux chiffres est collé à eux.
     static func insecable(_ t: String) -> String {
-        t.replacingOccurrences(of: #"(\d)([–-])(\d)"#, with: "$1\u{2060}$2\u{2060}$3", options: .regularExpression)
+        Markdown.insecable(t)
     }
 
     let session: Session

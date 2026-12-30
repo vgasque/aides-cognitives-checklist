@@ -1729,7 +1729,13 @@ final class EssaisTests: XCTestCase {
         let n = Self.insecable(mot)
         return NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@ OR label CONTAINS %@ OR label CONTAINS %@", mot, mot.uppercased(), n, n.uppercased())
     }
-    private static func insecable(_ mot: String) -> String { mot.replacingOccurrences(of: " · ", with: "\u{00A0}· ") }
+    /// Et la forme de `Markdown.insecable` : une valeur collée à son unité, « mg/kg » sans coupure.
+    private static func insecable(_ mot: String) -> String {
+        var s = mot.replacingOccurrences(of: " · ", with: "\u{00A0}· ")
+        s = s.replacingOccurrences(of: #"(\d) (?=[A-Za-zµμ%°])"#, with: "$1\u{00A0}", options: .regularExpression)
+        s = s.replacingOccurrences(of: #"(?<=[A-Za-zµμ])/(?=[A-Za-zµμ])"#, with: "\u{2060}/\u{2060}", options: .regularExpression)
+        return s.replacingOccurrences(of: #"(\d)([–-])(\d)"#, with: "$1\u{2060}$2\u{2060}$3", options: .regularExpression)
+    }
     /// Une touche faite d'une icône et d'un mot se dit parfois « icône, mot ».
     private func egal(_ mot: String) -> NSPredicate {
         let n = Self.insecable(mot)

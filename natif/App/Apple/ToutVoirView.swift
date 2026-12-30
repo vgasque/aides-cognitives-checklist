@@ -223,17 +223,15 @@ struct ListeAide: View {
                                     .font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).foregroundStyle(Color.Contrat.ink2)
                             } else {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    let ligne = tailleTexte.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-                                        : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
-                                    ligne {
-                                        Text("\(Text(Markdown.attribue(CompteRenduView.insecable(it.faire))).foregroundStyle(Color.Contrat.ink))\(Text(it.attendu.isEmpty ? "" : " — \(CompteRenduView.insecable(it.attendu))").foregroundStyle(Color.Contrat.ink2))")
-                                            .font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).clinique()
-                                        if !tailleTexte.isAccessibilitySize { Spacer(minLength: 4) }
-                                        if it.niveau != .ordinaire {
-                                            Text(it.niveau == .critique ? "CRITIQUE" : "VIGILANCE").font(.ui(Mesure.tMeta, .heavy, relativeTo: .caption2))
-                                                .foregroundStyle(it.niveau.teinte).fixedSize()
-                                        }
+                                    // Le registre AU-DESSUS du texte (comme l'étape en session) : à droite, son mot figé
+                                    // prenait la largeur et la dose se coupait (« 0,01 / mg/kg », essai iPad).
+                                    if it.niveau != .ordinaire {
+                                        Text(it.niveau == .critique ? "CRITIQUE" : "VIGILANCE").font(.ui(Mesure.tMeta, .heavy, relativeTo: .caption2))
+                                            .foregroundStyle(it.niveau.teinte)
                                     }
+                                    Text("\(Text(Markdown.attribue(it.faire)).foregroundStyle(Color.Contrat.ink))\(Text(it.attendu.isEmpty ? "" : " — \(Markdown.insecable(it.attendu))").foregroundStyle(Color.Contrat.ink2))")
+                                        .font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).clinique()
+                                        .frame(maxWidth: .infinity, alignment: .leading)
                                     let q = quand(it)
                                     if !q.isEmpty {
                                         // « puis 3–5 min » : jamais coupé entre « 3– » et « 5 » (essai iPhone, bloc 4).
