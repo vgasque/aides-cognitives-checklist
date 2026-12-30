@@ -75,6 +75,7 @@ struct SectionImages: View {
                     Button { fichiers = true } label: { Label("Fichiers…", systemImage: "folder") }
                 } label: {
                     Label(enCours ? "Préparation de l’image…" : "Ajouter une image", systemImage: "plus")
+                        .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)   // toute la rangée répond
                 }
                 .foregroundStyle(Color.Contrat.act)
                 .disabled(enCours)

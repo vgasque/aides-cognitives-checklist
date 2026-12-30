@@ -174,7 +174,7 @@ struct EditeurBloc: View {
                                 Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .semibold))
                             }
                             .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.act)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
                         }
                         .accessibilityLabel("Renvoi")
                     }
@@ -542,10 +542,13 @@ struct FeuilleMinuteur: View {
                             Stepper("Durée : \(EditeurOutils.duree(m.secondes))", value: ed.minuteur(id, { $0.secondes }, defaut: 120, { $0.secondes = Swift.max(5, Swift.min(86400, $1)) }),
                                     in: 5...86400, step: m.secondes < 60 ? 5 : (m.secondes < 600 ? 30 : 60))
                             // U33 : des durées toutes faites, comme la PWA (le pas à pas reste pour le reste).
-                            Menu("Durées courantes") {
+                            Menu {
                                 ForEach([30, 60, 120, 180, 240, 300, 600, 900], id: \.self) { sec in
                                     Button(EditeurOutils.duree(sec)) { ed.minuteur(id, { $0.secondes }, defaut: 120, { $0.secondes = $1 }).wrappedValue = sec }
                                 }
+                            } label: {
+                                // Un Menu en rangée de Form ne répond que sur son libellé : toute la largeur (essai iPhone).
+                                Text("Durées courantes").frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
                             }
                             Toggle("Se relance à l’échéance (cycle)", isOn: ed.minuteur(id, { $0.boucle }, defaut: false, { $0.boucle = $1 }))
                             TextField("À l’échéance, l’action annoncée (« Analyser le rythme »)", text: ed.minuteur(id, { $0.aEcheance }, defaut: "", { $0.aEcheance = String($1.prefix(80)) }, cle: "td:" + id), prompt: Text("À l’échéance, l’action annoncée (« Analyser le rythme »)").foregroundStyle(Color.Contrat.ink2))
