@@ -524,6 +524,13 @@ struct SchemaAide: View {
         .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(Color.Contrat.workLine, lineWidth: 1))
     }
 
+    /// La taille du dessin à l'échelle 1, et le dessin seul (`SchemaReduit`).
+    var mesure: CGSize {
+        let s = Schema.dessin(aide).schema
+        return CGSize(width: max(CGFloat(s.largeur), bordDroit(s)), height: CGFloat(s.hauteur))
+    }
+    var planche: some View { let d = Schema.dessin(aide); return dessin(d.schema, d.contenus) }
+
     private func dessin(_ s: Schema, _ c: [String: Schema.Contenu]) -> some View {
         ZStack(alignment: .topLeading) {
             Canvas { ctx, _ in aretes(ctx, s) }
@@ -639,6 +646,26 @@ struct SchemaAide: View {
         }
     }
 }
+
+/// Le schéma entier, réduit à la largeur donnée : on le regarde, un toucher ouvre la vue d'ensemble.
+struct SchemaReduit: View {
+    let aide: Aide
+    @State private var place: CGFloat = 0
+    var body: some View {
+        let v = SchemaAide(aide: aide, session: nil) { _ in }
+        let t = v.mesure
+        let z = place > 0 ? min(1, place / max(1, t.width)) : 0.5
+        Color.clear
+            .frame(maxWidth: .infinity).frame(height: t.height * z)
+            .overlay(alignment: .top) {
+                v.planche.frame(width: t.width, height: t.height).scaleEffect(z, anchor: .topLeading)
+                    .frame(width: t.width * z, height: t.height * z, alignment: .topLeading)
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { place = $0 }
+            .allowsHitTesting(false)
+    }
+}
+
 
 /// Un bloc du schéma : bandeau (« DÉPART », « ⚡ À TOUT MOMENT »), titre, lignes enroulées. Une complication est en
 /// registre alerte en CONTOUR (v4.26.1) ; la couleur n'est jamais seule.

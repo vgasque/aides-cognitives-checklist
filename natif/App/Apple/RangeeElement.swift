@@ -2,57 +2,84 @@ import SwiftUI
 import AidesModele
 import AidesBibliotheque
 
-/// Une rangée de liste : le titre, puis ce qui le distingue (discriminant, code), la catégorie et
-/// l'état. Une couleur n'est jamais seule (règle 8) : la pastille de catégorie porte son nom,
-/// l'échéance son symbole et son mot.
+/// Une rangée de liste (A2040) : le nom, puis « ● catégorie · ce qui le distingue · bibliothèque · état », qui passe à la
+/// ligne sans jamais couper un mot. Une couleur n'est jamais seule (règle 8) : le point porte le nom de sa catégorie,
+/// l'échéance son signe et son mot. L'étoile ne se montre que sur ce qui est en accès direct.
 struct RangeeElement: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(\.dynamicTypeSize) private var tailleTexte
     let element: Element
     var extrait: Recherche.Extrait? = nil
+    /// Sous l'intertitre de sa catégorie, elle ne se redit pas.
     var montrerCategorie = true
-    @Environment(\.dynamicTypeSize) private var tailleTexte
+    /// Dans « Tout », une collection, une recherche : de quelle bibliothèque il vient.
+    var montrerBibliotheque = false
 
     var body: some View {
         let c = element.commun
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                if !element.estAide {
-                    Image(systemName: "doc.text").foregroundStyle(Color.Contrat.ink2).accessibilityLabel("Protocole")
-                }
+        let cat = montrerCategorie ? bibliotheque.categorie(c.categorie) : nil
+        HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(element.titre.isEmpty ? "Sans titre" : element.titre)
-                    .font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).lineLimit(tailleTexte.isAccessibilitySize ? nil : 2)
-                    // Jamais coupé à la lettre (« anaphylactiq / ue) », recherche en très grand texte).
-                    .motsEntiers(element.titre, .ui(Mesure.tItem, .semibold, relativeTo: .body))
-                if bibliotheque.estEpingle(element.id) {
-                    Image(systemName: "star.fill").font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
-                        .accessibilityLabel("En accès direct")
+                    .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                    .lineLimit(tailleTexte.isAccessibilitySize ? nil : 2).multilineTextAlignment(.leading)
+                    .motsEntiers(element.titre, .ui(Mesure.tItem, .semibold))
+                if let info = Self.information(element, categorie: cat, bibliotheque: montrerBibliotheque ? nomBib(c) : nil,
+                                               session: vive) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        if let cat { PointCategorie(couleur: cat.couleur).frame(width: 9, height: 9).accessibilityHidden(true) }
+                        Text(info).multilineTextAlignment(.leading)
+                    }
+                    .font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2)
+                }
+                if let extrait {
+                    Text(Self.attribue(extrait)).font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2)
+                        .lineLimit(2).multilineTextAlignment(.leading)
                 }
             }
-            ViewThatFits(in: .horizontal) {
-                ligne(c, categorie: montrerCategorie)
-                ligne(c, categorie: false)
-                VStack(alignment: .leading, spacing: 2) {
-                    if !c.discriminant.isEmpty { Text(c.discriminant) }
-                    Etat(element: element).fixedSize()
-                }
-            }
-            .font(.ui(Mesure.tMeta, .medium, relativeTo: .caption))
-            .foregroundStyle(Color.Contrat.ink2)
-            if let extrait {
-                Text(Self.attribue(extrait)).font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2).lineLimit(2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if bibliotheque.estEpingle(element.id) {
+                Image(systemName: "star.fill").font(.system(size: 13)).foregroundStyle(Color.Contrat.ink3)
+                    .accessibilityLabel("En accès direct")
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder private func ligne(_ c: Commun, categorie: Bool) -> some View {
-        HStack(spacing: 6) {
-            if !c.discriminant.isEmpty { Text(c.discriminant).lineLimit(1) }
-            if !c.code.isEmpty { Text(c.code).font(.mono(Mesure.tMeta, .semibold)) }
-            if categorie, let cat = bibliotheque.categorie(c.categorie) { PastilleCategorie(categorie: cat) }
-            Etat(element: element).fixedSize()
+    private var vive: Session? {
+        if case .aide(let a) = element { return bibliotheque.session(pour: a) }
+        return nil
+    }
+    private func nomBib(_ c: Commun) -> String? {
+        guard !bibliotheque.envoi.partagees.isEmpty else { return nil }   // une seule bibliothèque : rien à distinguer
+        return bibliotheque.nomBibliotheque(c.bibliotheque)
+    }
+
+    /// La ligne d'information, d'un seul tenant : elle se coupe entre deux mots, le « · » reste en fin de ligne.
+    static func information(_ e: Element, categorie: Categorie?, bibliotheque: String?, session: Session?) -> AttributedString? {
+        let c = e.commun
+        var morceaux: [AttributedString] = []
+        if let categorie { morceaux.append(AttributedString(categorie.nom)) }
+        if !e.estAide { morceaux.append("Protocole") }
+        if !c.discriminant.isEmpty { morceaux.append(AttributedString(c.discriminant)) }
+        if let bibliotheque, !bibliotheque.isEmpty { morceaux.append(AttributedString(bibliotheque)) }
+        if let s = session {
+            var a = AttributedString(s.exercice ? "Exercice en cours" : "Session en cours")
+            a.foregroundColor = Color.Contrat.ok
+            a.inlinePresentationIntent = .stronglyEmphasized
+            morceaux.append(a)
+        } else if c.statut == .validee, Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes) {
+            var a = AttributedString("△\u{00A0}À revérifier")
+            a.foregroundColor = Color.Contrat.warn
+            a.inlinePresentationIntent = .stronglyEmphasized
+            morceaux.append(a)
+        } else if c.statut != .validee {
+            morceaux.append(AttributedString(c.statut == .aRelire ? "à relire" : "brouillon"))
         }
+        guard var out = morceaux.first else { return nil }
+        for m in morceaux.dropFirst() { out += AttributedString("\u{00A0}· ") + m }
+        return out
     }
 
     /// L'extrait d'une recherche : relief par la GRAISSE seule (jamais par la couleur).
@@ -98,7 +125,7 @@ struct Etat: View {
         if case .aide(let a) = element, let s = bibliotheque.session(pour: a) {
             Label(s.exercice ? "Exercice en cours" : "Session en cours", systemImage: "circle.fill").labelStyle(.titleAndIcon).foregroundStyle(Color.Contrat.ok)
         } else if c.statut == .validee, Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes) {
-            Label("À revérifier", systemImage: "exclamationmark.triangle").foregroundStyle(Color.Contrat.warn)
+            Text("△\u{00A0}À revérifier").foregroundStyle(Color.Contrat.warn)
         } else if c.statut != .validee {
             // « à relire » en bas de casse sur la tuile, comme la PWA (`dirStateHtml`) ; « Brouillon » garde sa capitale.
             Text(c.statut == .aRelire ? "à relire" : c.statut.mot)
@@ -123,27 +150,37 @@ struct ActionsElement: ViewModifier {
     let ids: [String]
     @State private var aSupprimer = false
     @State private var refus: String?
+    @State private var choixCollection = false
+    @State private var exporter = false
     @State private var nouvelleCollection = false
     @State private var nomCollection = ""
 
     func body(content: Content) -> some View {
         content
             .contextMenu { menu }
-            .swipeActions(edge: .trailing) {
-                if !bibliotheque.modifiables(ids).isEmpty {
-                    Button("Supprimer", systemImage: "trash") { aSupprimer = true }.tint(Color.Contrat.crit)
-                }
-            }
-            .swipeActions(edge: .leading) {
+            // Vers la gauche : ce qu'on fait souvent, et qui se défait. La suppression reste au menu, avec sa question.
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                 if ids.count == 1 {
-                    Button(bibliotheque.estEpingle(ids[0]) ? "Retirer" : "Épingler",
+                    Button(bibliotheque.estEpingle(ids[0]) ? "Retirer" : "Accès direct",
                            systemImage: bibliotheque.estEpingle(ids[0]) ? "star.slash" : "star") {
                         refus = bibliotheque.basculerEpingle(ids[0])
                     }
                     .tint(Color.Contrat.act)
                 }
+                Button("Collection", systemImage: "folder.badge.plus") { choixCollection = true }
+                    .tint(Color.Contrat.ink2)
+            }
+            .confirmationDialog("Collections", isPresented: $choixCollection, titleVisibility: .visible) {
+                ForEach(bibliotheque.collections) { c in
+                    let dedans = !ids.isEmpty && ids.allSatisfy(c.ids.contains)
+                    Button(dedans ? "Retirer de « \(c.nom) »" : c.nom) { bibliotheque.basculer(ids, dans: c.id) }
+                }
+                Button("Nouvelle collection…") { nouvelleCollection = true }
+                Button("Annuler", role: .cancel) {}
             }
             .modifier(ConfirmationSuppression(ids: ids, presente: $aSupprimer))
+            .modifier(ExportAides(ids: ids, base: Echange.nomDeFichier(ids.first.flatMap { bibliotheque.element($0)?.titre } ?? ""),
+                                  presente: $exporter))
             .alert("Accès direct", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(refus ?? "") }
@@ -162,6 +199,7 @@ struct ActionsElement: ViewModifier {
             }
         }
         MenuCollections(ids: ids, nouvelle: $nouvelleCollection)
+        Button("Exporter…", systemImage: "square.and.arrow.up") { exporter = true }
         let ecr = bibliotheque.modifiables(ids)
         if ecr.isEmpty {
             if ids.count == 1, let e = bibliotheque.element(ids[0]) {
@@ -184,7 +222,7 @@ struct MenuCollections: View {
     let ids: [String]
     @Binding var nouvelle: Bool
     var body: some View {
-        Menu("Collection", systemImage: "bookmark") {
+        Menu("Collection", systemImage: "folder") {
             ForEach(bibliotheque.collections) { c in
                 Button {
                     bibliotheque.basculer(ids, dans: c.id)

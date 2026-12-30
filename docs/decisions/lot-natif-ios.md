@@ -64,3 +64,40 @@ la PWA n'ajoute pas de chronomètre.
 
 Témoins : `chronometreAdHocNeSonnePas`, `heureCorrigee`, `heureAutourDeMinuit` (noyau, sous Linux) ; `testNommerUnRepere`,
 `testMinuteurEtCompteurDeSession` (iPhone).
+
+## A2040 — La navigation, l'accueil, la recherche et les bibliothèques
+
+Sur maquette, validée par l'auteur le 30/12 (« on intègre tout »). Amende A1537 (la recherche quitte la tête de l'accueil),
+A2022 et A2027 (la page « Bibliothèque » en volets).
+
+- **Quatre lieux et la recherche** : Accueil, Bibliothèque(s), Suivi, Moi, et le bouton rond de recherche du système. Sur iPad,
+  la barre latérale montre en plus les **collections** (jamais les bibliothèques, choix de l'auteur). Elle reste visible quand
+  on lit une aide : la masquer faisait sauter la page et coupait la suite.
+- **Le bandeau de session** (`BandeauSession`) remplace la bande du haut : au-dessus des onglets sur iPhone, au pied de la
+  fenêtre sur iPad et Mac. L'anneau du logo s'y vide ; à l'échéance, la même ligne passe à l'ambre, sans que rien ne bouge.
+  Une page qui prend la place des onglets (aide, protocole, sélection) le porte à son pied (`pageSansOnglets`).
+- **L'accueil** : le titre et le logo, « Reprendre », « Accès direct », « Collections », « Récents », « Sessions passées ». Plus
+  de « Créer » ici : on crée dans la bibliothèque, là où cela se range (une bibliothèque vide propose toujours « Créer »).
+- **Une bibliothèque** : Tout · Aides · Protocoles, un seul bouton « Filtrer et trier » ; un filtre actif est dit en puce, qui
+  le retire. Les catégories sont des groupes qui se replient. Une seule bibliothèque : l'onglet l'ouvre directement.
+- **Sur iPad, la liste d'abord** : elle prend toute la largeur ; toucher un élément l'ouvre à côté, une croix le referme. Jamais
+  une aide ouverte d'office (refusé par l'auteur).
+- **La recherche** cherche partout ; venue d'une bibliothèque, elle la met en tête et le dit, d'une puce qui se retire.
+- **Une rangée** : le nom entier, puis catégorie, ce qui le distingue, bibliothèque, état. L'étoile ne se montre que sur ce qui
+  est en accès direct. Balayer vers la gauche : « Accès direct », « Collection » ; **« Supprimer… » n'est plus au balayage**.
+
+## A2041 — L'entrée d'une aide
+
+- **Le titre dans la page**, repris en petit par la barre quand il passe dessous (`titreEnBarre`) ; dessous, une seule ligne : ce
+  qui la distingue, sa catégorie, sa validité.
+- **« Démarrer » au pouce, en bas**, seul bouton plein, sur un fondu. **« S'exercer » en haut à droite**, jamais pendant une session
+  (quatre autres places refusées, A2038).
+- **Rien de replié de ce qui sert à décider** : « Quand l'utiliser », « Vue d'ensemble · n blocs », « À vérifier », « À ne pas
+  oublier ». Repliés : repères posologiques, diagnostics différentiels, « À tout moment ». Puis contexte local, images,
+  **documents et « Voir aussi »** (ils n'étaient pas montrés), dernière session.
+- **iPad et Mac** : l'aide à gauche, son schéma réduit à droite (`SchemaReduit`, un toucher ouvre la vue d'ensemble),
+  « Démarrer » à côté du titre. Les colonnes « Parcours » et « Prêts pour la session » quittent l'entrée : elles sont dans la
+  session.
+
+Témoins : `testFiltresEtTri`, `testSelection`, `testBalayerVersLAccesDirect`, `testRecherche`,
+`testLaBibliothequeParBibliotheque`, `testLAlarmeSAnnonceHorsDeLaSession`, `testMenuDeLAide`, `testExercice` (iPhone, iPad).

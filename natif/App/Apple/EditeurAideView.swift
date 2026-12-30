@@ -365,45 +365,45 @@ struct PresenterEditeur: ViewModifier {
     }
 }
 
-/// « ＋ Créer » (`pg-top`, A1124) : une aide, un protocole (A2010), ou « Importer un fichier… » (A1012, A2007).
+/// Ce qu'une création ouvre : l'éditeur d'aide, l'éditeur de protocole, ou l'import. Tenu par la PAGE et non par le bouton :
+/// une présentation posée sur un élément de barre partait avec lui.
+struct EtatCreation {
+    var aide: Aide?
+    var protocole: ProtocoleAEditer?
+    var importer = false
+}
+
+/// « ＋ » (A1124, A2040) : une aide, un protocole (A2010), ou « Importer un fichier… » (A1012, A2007). Dans la barre, le
+/// signe seul, nommé « Créer » ; `mot` : le bouton d'une page vide.
 struct BoutonCreer: View {
-    let creer: () -> Void
-    @Environment(\.dynamicTypeSize) private var tailleTexte
+    @Binding var etat: EtatCreation
     var categorie: String? = nil
     var bibliotheque: String? = nil
-    @State private var importer = false
-    @State private var protocole: ProtocoleAEditer?
+    var mot = false
+
     var body: some View {
-        Menu {
-            Button("Aide cognitive", systemImage: "list.bullet.rectangle", action: creer)
-            Button("Protocole", systemImage: "doc.text") { protocole = .neuf(categorie: categorie, bibliotheque: bibliotheque) }
+        let m = Menu {
+            Button("Aide cognitive", systemImage: "list.bullet.rectangle") { etat.aide = .neuve(categorie: categorie, bibliotheque: bibliotheque) }
+            Button("Protocole", systemImage: "doc.text") { etat.protocole = .neuf(categorie: categorie, bibliotheque: bibliotheque) }
             Divider()
-            Button("Importer un fichier…", systemImage: "square.and.arrow.down") { importer = true }
+            Button("Importer un fichier…", systemImage: "square.and.arrow.down") { etat.importer = true }
         } label: {
-            // En taille d'accessibilité, l'icône seule, nommée « Créer » : le mot se coupait (« Crée / r »).
-            Label("Créer", systemImage: "plus")
-                .labelStyle(tailleTexte.isAccessibilitySize ? AnyLabelStyle(.iconOnly) : AnyLabelStyle(.titleAndIcon))
-                .lineLimit(1)
-                // P2-13 : comme la PWA, une pilule blanche bordée de 40 pt en 15/600 (`.pg-top .btn`), pas un bouton plein.
-                .font(.ui(Mesure.tItem, .semibold))
-                .foregroundStyle(Color.Contrat.ink)
-                .padding(.horizontal, 14).frame(minHeight: Mesure.btnHS)
-                .background(Color.Contrat.work, in: .capsule)
-                .overlay(Capsule().strokeBorder(Color.Contrat.btnBd, lineWidth: 1))
-                .contentShape(.capsule)
+            if mot { Label("Créer", systemImage: "plus") } else { Label("Créer", systemImage: "plus").labelStyle(.iconOnly) }
         }
-        .buttonStyle(.plain)
         .accessibilityLabel("Créer")
-        .modifier(PorteImport(presente: $importer))
-        .modifier(PresenterEditeurProtocole(cible: $protocole))
+        if mot { m.buttonStyle(.pwaPlein) } else { m }
     }
 }
 
-/// Un style d'étiquette choisi à l'exécution.
-struct AnyLabelStyle: LabelStyle {
-    private let fabrique: (Configuration) -> AnyView
-    init<S: LabelStyle>(_ s: S) { fabrique = { AnyView(Label($0).labelStyle(s)) } }
-    func makeBody(configuration: Configuration) -> some View { fabrique(configuration) }
+/// À poser une fois sur la page qui porte `BoutonCreer`.
+struct PresenterCreation: ViewModifier {
+    @Binding var etat: EtatCreation
+    func body(content: Content) -> some View {
+        content
+            .modifier(PresenterEditeur(aide: $etat.aide))
+            .modifier(PresenterEditeurProtocole(cible: $etat.protocole))
+            .modifier(PorteImport(presente: $etat.importer))
+    }
 }
 
 /// Le volet de relecture (`reviewPanelHtml`) : une rangée par remarque, qui mène à ce qu'elle vise ; jamais bloquant.

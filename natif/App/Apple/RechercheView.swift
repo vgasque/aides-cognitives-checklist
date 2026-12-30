@@ -1,0 +1,120 @@
+import SwiftUI
+import AidesModele
+import AidesBibliotheque
+
+/// LA RECHERCHE (A934, A2040) : l'onglet rond du système. Elle cherche PARTOUT ; ouverte depuis une bibliothèque, elle en
+/// montre d'abord les réponses, et le dit par une puce qui se retire. Champ vide : les récents.
+struct RechercheView: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(Aiguillage.self) private var aig: Aiguillage?
+    @State private var requete = ""
+    @State private var ouverte = false
+
+    var body: some View {
+        let cherche = !requete.trimmingCharacters(in: .whitespaces).isEmpty
+        let cx = aig?.contexteRecherche
+        NavigationStack {
+            List {
+                if let cx {
+                    Button { aig?.contexteRecherche = nil } label: {
+                        HStack(spacing: 6) {
+                            Text("D’abord dans \(bibliotheque.nomBibliotheque(cx.isEmpty ? nil : cx))")
+                            Image(systemName: "xmark").font(.system(size: 11, weight: .bold))
+                        }
+                        .modifier(Puce(on: true))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Ne plus chercher d’abord dans \(bibliotheque.nomBibliotheque(cx.isEmpty ? nil : cx))")
+                    .rangeeNue()
+                }
+                if cherche {
+                    ResultatsRecherche(requete: requete, contexte: cx)
+                } else {
+                    let recents = bibliotheque.catalogue.recents(8)
+                    if !recents.isEmpty {
+                        Section {
+                            ForEach(recents) { e in
+                                NavigationLink(value: e.id) { RangeeElement(element: e, montrerBibliotheque: true) }
+                                    .actionsElement([e.id])
+                            }
+                        } header: { Intertitre("Récents").textCase(nil) }
+                        .rangeePWA()
+                    }
+                }
+            }
+            .listeDeLieu()
+            .navigationTitle("Rechercher")
+            .navigationDestination(for: String.self) { DetailElement(id: $0) }
+        }
+        .searchable(text: $requete, isPresented: $ouverte, prompt: "Aides et protocoles")
+        #if os(iOS)
+        .textInputAutocapitalization(.never)
+        #endif
+        .autocorrectionDisabled()
+        // ⌘F, « Rechercher » d'un menu, un lien : le champ au clavier, une fois l'onglet à l'écran (un focus posé sur une vue
+        // pas encore montrée est perdu).
+        .task(id: aig?.chercher ?? 0) {
+            guard let aig, aig.chercher > aig.chercherPris else { return }
+            try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled else { return }
+            ouverte = true
+            aig.chercherPris = aig.chercher
+        }
+    }
+}
+
+/// Les réponses, en sections d'une liste : le contexte en tête, puis ailleurs ; l'extrait sous le nom.
+struct ResultatsRecherche: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(\.choixCote) private var cote
+    let requete: String
+    /// La bibliothèque montrée d'abord ("" = Perso) ; nil : tout d'un seul tenant.
+    let contexte: String?
+
+    var body: some View {
+        let cat = bibliotheque.catalogue
+        let directs = cat.liste(Filtre(), requete: requete)
+        let correction = directs.isEmpty ? cat.correction(requete) : nil
+        let res = correction.map { cat.liste(Filtre(), requete: $0) } ?? directs
+        if let correction, !res.isEmpty {
+            Text("Rien pour « \(requete) ». Voici « \(correction) ».")
+                .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2).rangeeNue()
+        }
+        if res.isEmpty {
+            CarteVide(titre: "Aucune aide ni protocole à ce nom.").rangeeNue()
+        } else if let contexte {
+            let nom = bibliotheque.nomBibliotheque(contexte.isEmpty ? nil : contexte)
+            let ici = res.filter { ($0.element.commun.bibliotheque ?? "") == contexte }
+            let ailleurs = res.filter { ($0.element.commun.bibliotheque ?? "") != contexte }
+            if ici.isEmpty {
+                Text("Rien dans \(nom), mais ailleurs, oui.").font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2).rangeeNue()
+            } else {
+                Section { rangees(ici) } header: { Intertitre("Dans \(nom)\u{00A0}· \(ici.count)").textCase(nil) }.rangeePWA()
+            }
+            if !ailleurs.isEmpty {
+                Section { rangees(ailleurs) } header: { Intertitre("Ailleurs\u{00A0}· \(ailleurs.count)").textCase(nil) }.rangeePWA()
+            }
+        } else {
+            Section { rangees(res) } header: {
+                Text("\(res.count) résultat\(res.count > 1 ? "s" : "")").font(.ui(Mesure.tBody, .regular))
+                    .foregroundStyle(Color.Contrat.ink2).textCase(nil)
+            }
+            .rangeePWA()
+        }
+    }
+
+    private func rangees(_ L: [Resultat]) -> some View {
+        ForEach(L) { r in
+            let v = RangeeElement(element: r.element, extrait: r.extrait, montrerBibliotheque: true)
+            Group {
+                if let cote {
+                    Button { cote.ouvrir(r.id) } label: { v.contentShape(.rect) }.buttonStyle(.plain)
+                } else {
+                    NavigationLink(value: r.id) { v }
+                }
+            }
+            .actionsElement([r.id])
+            .glissable(r.id)
+        }
+    }
+}

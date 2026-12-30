@@ -467,3 +467,29 @@ struct CocheEtape: Shape {
         }
     }
 }
+
+/// Le titre d'une page est dans la page ; quand il passe sous la barre, elle le reprend en petit.
+struct TitreEnBarre: ViewModifier {
+    let titre: String
+    @State private var passe = false
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 44 } action: { _, v in
+                withAnimation(Mouvement.court) { passe = v }
+            }
+            .navigationTitle(titre)
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(titre).font(.headline).lineLimit(1).opacity(passe ? 1 : 0).accessibilityHidden(true)
+                }
+            }
+            #endif
+    }
+}
+
+extension View {
+    /// Sur un `ScrollView`.
+    func titreEnBarre(_ titre: String) -> some View { modifier(TitreEnBarre(titre: titre)) }
+}

@@ -70,7 +70,7 @@ struct CommandesApp: Commands {
             Button("Suivi") { ordres?.aller(.suivi) }.keyboardShortcut("3", modifiers: .command).disabled(!libre)
             Button("Moi") { ordres?.aller(.moi) }.keyboardShortcut("4", modifiers: .command).disabled(!libre)
             Divider()
-            Button("Sessions") { ordres?.sessions() }.keyboardShortcut("5", modifiers: .command).disabled(!libre)
+            Button("Sessions passées") { ordres?.sessions() }.keyboardShortcut("5", modifiers: .command).disabled(!libre)
         }
     }
 }

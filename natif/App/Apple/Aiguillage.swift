@@ -14,7 +14,7 @@ final class Aiguillage {
     var bibliothequeOuverte: String?
     var rejoindre: String?
     var refus: String?
-    /// « Rechercher » (⌘F au Mac, ⇧⌘F à l'iPhone et à l'iPad) : chaque demande met le champ de recherche de l'accueil au clavier.
+    /// « Rechercher » (⌘F au Mac, ⇧⌘F à l'iPhone et à l'iPad) : chaque demande ouvre la recherche, le champ au clavier.
     var chercher = 0
     /// La dernière demande prise par le champ : il la prend en apparaissant aussi (l'accueil peut naître de la bascule
     /// d'onglet, après la demande — un `onChange` ne la voyait jamais, et le champ restait sans clavier).
@@ -22,6 +22,13 @@ final class Aiguillage {
     /// Le nombre de présentations (éditeur, PDF, « Tout voir », feuille) qui couvrent la fenêtre : les menus s'y grisent,
     /// car ils vident le chemin de l'accueil, ce qui fermerait l'éditeur en pleine frappe (relecture de d94f9e6).
     var couvert = 0
+    /// Les pages à l'écran qui prennent la place des onglets (`PageSansOnglets`).
+    var sansOnglets = 0
+    /// La bibliothèque partagée ouverte dans l'onglet Bibliothèques, et celle que la recherche montre d'abord (A934).
+    var bibliothequeVue: String?
+    var contexteRecherche: String?
+    /// Un lieu demandé par une page (l'accueil d'un iPad mène au Suivi, à une collection) : la racine y va.
+    var lieu: RacineView.Onglet?
     /// Le nombre d'écrans de session ouverts (un lien attend qu'on en sorte : il n'est pas suivi).
     var enSession = 0
     /// « Reprendre » d'une rangée de session de l'accueil : la session s'ouvre depuis la racine, par le chemin de la bande

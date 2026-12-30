@@ -31,7 +31,7 @@ final class EssaisTests: XCTestCase {
     // MARK: - Menus et raccourcis (clavier d'iPad, barre des menus du Mac)
 
     /// Les commandes des menus (`CommandesApp`) au clavier : « Moi » (⌘4 ; « Réglages… », ⌘,, sur le Mac seulement)
-    /// mène à Moi, « Rechercher » (⇧⌘F ; ⌘F sur le Mac) met le champ de l'accueil au clavier ; pendant une session, aucune n'emporte le
+    /// mène à Moi, « Rechercher » (⇧⌘F ; ⌘F sur le Mac) ouvre la recherche, son champ au clavier ; pendant une session, aucune n'emporte le
     /// mode crise (règle 11).
     func testLesRaccourcisDuClavier() throws {
         _ = ["Réglages…": ",", "Rechercher": "⇧f", "Rejoindre une session…": "j"]   // les commandes et leurs touches
@@ -41,8 +41,7 @@ final class EssaisTests: XCTestCase {
         try constater("Moi est à l'écran") { self.present("Rejoindre une session") }
         app.typeKey("f", modifierFlags: [.command, .shift])   // « Rechercher »
         app.typeText("Anaph")
-        try constater("⇧⌘F (« Rechercher ») revient à l'accueil, le champ au clavier") { self.present("Recherche") && self.present(Aide.ana) }
-        try toucher("Effacer", exact: true)
+        try constater("⇧⌘F (« Rechercher ») ouvre la recherche, le champ au clavier") { self.present("résultat") && self.present(Aide.ana) }
         try demarrer(Aide.acr)
         app.typeKey("j", modifierFlags: .command)   // « Rejoindre une session… »
         app.typeKey("f", modifierFlags: [.command, .shift])
@@ -54,8 +53,7 @@ final class EssaisTests: XCTestCase {
     /// pleine frappe (relecture de d94f9e6). L'éditeur reste, et ce qu'on a écrit aussi.
     func testLesRaccourcisNeFermentPasLEditeur() throws {
         try lancer()
-        try toucher("Créer", exact: true)
-        try entree("Aide cognitive", exact: true)
+        try creer("Aide cognitive")
         try toucher("Parcours")
         try toucher("Prise en charge")
         try ecrire("Étape", "Raccourci tenu")
@@ -327,14 +325,14 @@ final class EssaisTests: XCTestCase {
             abs(bande.frame.minY - place.minY) < 2 && abs(bande.frame.height - place.height) < 2
         }
         try constater("la bande des alarmes est touchable") { bande.exists && bande.isHittable }
-        // Elle pousse la page, elle ne la recouvre pas : « Sélectionner » de la Bibliothèque restait à demi caché dessous.
+        // Au bas de tout écran, sans rien recouvrir de ce qu'on touche en haut.
         try aller("Bibliothèque")
-        let selectionner = try commande("Sélectionner", exact: true)
+        let filtrer = try commande("Filtrer et trier", exact: true)
         let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         image.name = "bande-alarme-bibliotheque"; image.lifetime = .keepAlways
         add(image)
         try constater("la bande ne recouvre pas la Bibliothèque") {
-            bande.exists && selectionner.isHittable && selectionner.frame.minY >= bande.frame.maxY
+            bande.exists && filtrer.isHittable && !filtrer.frame.intersects(bande.frame)
         }
         bande.tap()
         try constater("la bande rouvre la session") { self.enSession }
@@ -631,7 +629,7 @@ final class EssaisTests: XCTestCase {
 
     func testToutVoirHorsSession() throws {
         try ouvrirHorsSession(Aide.ana)
-        try toucher("Tout voir —", pause: false)
+        try toucher("Vue d’ensemble", exact: true, pause: false)
         try constater("l'aide entière s'affiche") { self.present("Schéma") }
         try toucher("Fermer", exact: true)
         _ = try commande("Démarrer", exact: true)
@@ -706,19 +704,22 @@ final class EssaisTests: XCTestCase {
         // Relancée : l'onglet Accueil garderait la page de l'aide, et l'essai finit sur la liste de l'accueil.
         try lancer()
         try aller("Bibliothèque")
-        try toucher("Collections")
+        try toucher("Plus", exact: true)
+        try entree("Mes collections")
         try toucher("Nouvelle collection")
         try nommer(nom, puis: "Créer")
         try constater("la collection est créée") { self.present(nom) }
         try retour(a: "Bibliothèque")
         try menu(Aide.ana, "Collection", nom)
-        try toucher("Collections")
+        try toucher("Plus", exact: true)
+        try entree("Mes collections")
         try toucher(nom, pause: false)
         try constater("l'aide est dans la collection") { self.present(Aide.ana) }
-        try toucher("Collection", exact: true)
-        try toucher("Garder en tête")
-        try toucher("Collection", exact: true)
-        try toucher("Renommer")
+        try toucher("Plus", exact: true)
+        try entree("Garder en tête de l’accueil")
+        try toucher("Plus", exact: true)
+        try constater("le menu propose l'inverse") { self.present("Ne plus garder en tête de l’accueil") }
+        try entree("Renommer la collection…")
         try nommer(nom + " 2", puis: "Renommer")
         try constater("la collection est renommée") { self.present(nom + " 2") }
         try aller("Accueil")
@@ -733,7 +734,8 @@ final class EssaisTests: XCTestCase {
         let nom = "Essai catégorie"
         try lancer()
         try aller("Bibliothèque")
-        try toucher("Gérer les catégories")
+        try toucher("Plus", exact: true)
+        try entree("Gérer les catégories")
         let champ = app.textFields["Nouvelle catégorie"]
         guard champ.waitForExistence(timeout: 5) else { throw echec("le champ « Nouvelle catégorie » manque") }
         champ.tap()
@@ -744,7 +746,8 @@ final class EssaisTests: XCTestCase {
         try menu(Aide.ana, "Ranger dans", nom)
         try constater("l'aide est sous sa catégorie") { self.present(nom) }
         try menu(Aide.ana, "Ranger dans", "Sans catégorie")
-        try toucher("Gérer les catégories")
+        try toucher("Plus", exact: true)
+        try entree("Gérer les catégories")
         let rangee = app.cells.containing(NSPredicate(format: "value == %@", nom)).firstMatch
         guard rangee.waitForExistence(timeout: 5) else { throw echec("la catégorie créée a disparu") }
         rangee.swipeLeft()
@@ -758,43 +761,37 @@ final class EssaisTests: XCTestCase {
     func testSelection() throws {
         try lancer()
         try aller("Bibliothèque")
-        try toucher("Sélectionner", exact: true)
+        try toucher("Plus", exact: true)
+        try entree("Choisir plusieurs éléments")
+        try toucher("Tous", exact: true, pause: false)
+        try constater("tout est choisi") { self.app.buttons["Aucun"].exists }
+        try toucher("Aucun", exact: true)
         try toucher(Aide.ana, pause: false)
-        try constater("la sélection se compte") { self.present("1 coché") }
-        // A599 : deux actes directs, le reste derrière « ⋯ » ; « Actions » seulement quand même eux ne tiennent pas.
-        if visible("Actions", exact: true) == nil {
-            for m in ["Collection…", "Exporter…"] { _ = try commande(m, exact: true) }
-            try toucher("Autres actions", exact: true)
-            for m in ["Ranger dans une catégorie", "Supprimer…"] { _ = try entreeDeMenu(m) }
-            // Referme le menu sans toucher la liste : un toucher sur la liste cocherait une rangée.
-            // Pas sur « 1 coché » : le menu, ouvert vers le haut, le couvre (essai iPhone : le toucher ouvrait « Ranger dans
-            // une catégorie »). Ni dans la barre d'état, qui ne referme rien. Au milieu de la barre de navigation, sur son
-            // titre : rien n'y répond, le toucher ne fait que refermer le menu.
-            let barre = app.navigationBars.firstMatch
-            (barre.exists ? barre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-                          : app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))).tap()
-            Thread.sleep(forTimeInterval: 0.6)
-            try constater("le menu se referme, la sélection reste") { self.present("1 coché") && self.visible("Ranger dans une catégorie") == nil }
-        }
-        try toucher("OK", exact: true)
-        try constater("la sélection se referme") { !self.present("1 coché") }
+        try constater("la sélection se compte") { self.present("1 choisi") }
+        // A599 : deux actes directs, le reste derrière « Autres actions ».
+        for m in ["Collection", "Exporter"] { _ = try commande(m, exact: true) }
+        try toucher("Autres actions", exact: true)
+        for m in ["Ranger dans une catégorie", "Supprimer…"] { _ = try entreeDeMenu(m) }
+        // Referme le menu sans toucher la liste (un toucher y choisirait une rangée) : au milieu de la barre, sur son titre.
+        let barre = app.navigationBars.firstMatch
+        (barre.exists ? barre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                      : app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))).tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        try constater("le menu se referme, la sélection reste") { self.present("1 choisi") && self.visible("Ranger dans une catégorie") == nil }
+        try toucher("Annuler", exact: true)
+        try constater("la sélection se referme") { !self.present("1 choisi") }
     }
 
-    /// L'étoile d'une rangée : le même effet que le menu, d'un toucher.
-    func testEtoileDeLaBibliotheque() throws {
+    /// L'accès direct d'un balayage : l'étoile ne se montre que sur ce qui y est.
+    func testBalayerVersLAccesDirect() throws {
         try lancer()
         try aller("Bibliothèque")
-        let vide = app.buttons["Épingler en accès direct"].firstMatch
-        let nAvant = app.buttons.matching(egal("Retirer de l’accès direct")).count
-        let etoile = try commande("Retirer de l’accès direct", exact: true)
-        let place = etoile.frame
-        etoile.tap()
-        try constater("l'étoile se vide") { vide.exists && self.app.buttons.matching(self.egal("Retirer de l’accès direct")).count == nAvant - 1 }
-        // La même rangée : une autre étoile vide peut être celle d'un brouillon, qui ne s'épingle pas.
-        guard let meme = app.buttons.matching(egal("Épingler en accès direct")).allElementsBoundByIndex.first(where: { abs($0.frame.midY - place.midY) < 12 })
-        else { throw echec("l'étoile vidée n'est plus à sa place") }
-        meme.tap()
-        try constater("l'étoile se remplit") { self.app.buttons.matching(self.egal("Retirer de l’accès direct")).count == nAvant }
+        let etoiles = { self.app.images.matching(self.egal("En accès direct")).count + self.app.cells.matching(self.contient("En accès direct")).count }
+        let avant = etoiles()
+        try balayer(Aide.ana, "Retirer")
+        try constater("l'étoile part") { etoiles() < avant }
+        try balayer(Aide.ana, "Accès direct")
+        try constater("l'étoile revient") { etoiles() == avant }
     }
 
     func testSupprimerPuisRestaurer() throws {
@@ -815,81 +812,61 @@ final class EssaisTests: XCTestCase {
         try constater("elle est revenue") { self.present(Aide.ana) }
     }
 
-    /// Les puces de la bibliothèque : chacune filtre ou trie, et le dit.
+    /// Ce qu'on montre et dans quel ordre : le segmenté, puis « Filtrer et trier » ; un filtre actif est dit en puce, et la
+    /// puce le retire.
     func testFiltresEtTri() throws {
-        // Une session laissée par un autre essai peut sonner : sa bande cite l'aide, la liste non.
+        // Une session laissée par un autre essai peut se dire au bandeau : il cite l'aide, la liste non.
         func acrListee() -> Bool {
-            app.descendants(matching: .any).matching(NSPredicate(
-                format: "label CONTAINS %@ AND NOT label BEGINSWITH 'Alarme'", Aide.acr)).allElementsBoundByIndex
-                .contains { $0.exists && $0.isHittable && !self.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Alarme'")).firstMatch.frame.contains($0.frame) }
+            app.cells.matching(contient(Aide.acr)).allElementsBoundByIndex.contains { $0.exists && $0.isHittable }
+        }
+        func filtrer(_ entree: String) throws {
+            try toucher("Filtrer et trier", exact: true)
+            try self.entree(entree)
         }
         try lancer()
         try aller("Bibliothèque")
         // Sur une app neuve, l'Anaphylaxie est rangée dans « Urgences » : le filtre du bas de l'essai la veut sans catégorie.
         try menu(Aide.ana, "Ranger dans", "Sans catégorie")
-        let aTraiter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'À traiter'")).firstMatch
-        guard aTraiter.waitForExistence(timeout: 5) else { throw echec("la puce « À traiter » manque") }
-        aTraiter.tap()
-        try constater("« À traiter » est choisie") { aTraiter.isSelected }
-        aTraiter.tap()
-        try constater("« À traiter » ne l'est plus") { !aTraiter.isSelected }
-        try toucher("A → Z")
-        try toucher("Plus récentes")
-        try constater("le tri est dit") { self.present("Plus récentes") && !self.present("A → Z") }
-        try toucher("Plus récentes")
-        try toucher("A → Z")
-        try toucher("Aides et protocoles")
+        try filtrer("À traiter")
+        try constater("le filtre est dit") { self.present("Retirer le filtre « À traiter »") }
+        try toucher("Retirer le filtre « À traiter »")
+        try constater("la puce le retire") { !self.present("Retirer le filtre") && acrListee() }
+        try filtrer("Avec des tâches")
+        try constater("rien ne porte de tâche, l'écran le dit") { self.present("Rien ne correspond à ces filtres") }
+        try toucher("Tout effacer")
+        try constater("tout est revenu") { acrListee() }
+        try filtrer("Récentes d’abord")
+        try constater("une seule liste, sans catégories") { !self.app.buttons.matching(self.egal("Sans catégorie")).firstMatch.exists }
+        try filtrer("Par catégorie")
+        try constater("les catégories reviennent") { self.app.buttons.matching(self.egal("Sans catégorie")).firstMatch.exists }
         try toucher("Protocoles", exact: true)
-        try constater("le filtre s'applique") { !acrListee() }
-        // « Retirer les filtres » n'existe que sur une liste vide ; des protocoles laissés par d'autres essais la
-        // remplissent (essai iPhone). La puce elle-même rend les deux types.
-        if let r = visible("Retirer les filtres", exact: true) { r.tap() } else {
-            try toucher("Protocoles", exact: true)
-            try entree("Aides et protocoles")
-        }
-        try constater("tout est revenu") { self.present(Aide.acr) }
-        // En large (iPad), les catégories d'une seule bibliothèque sont la colonne de gauche, pas une puce : on y passe.
-        if grandEcran {
-            let rangee: (String) -> XCUIElement? = { mot in
-                self.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", mot)).allElementsBoundByIndex
-                    .first { $0.exists && $0.isHittable && $0.frame.midX < self.app.frame.width * 0.4 }
-            }
-            if visible("Catégorie", exact: true) == nil, let sans = rangee("Sans catégorie") {
-                sans.tap()
-                try constater("la catégorie filtre") { !acrListee() }
-                try constater("l'aide sans catégorie reste") { self.present(Aide.ana) }
-                guard let tout = rangee("Tout") else { throw echec("la rangée « Tout » de la colonne manque") }
-                tout.tap()
-                try constater("tout est revenu") { self.present(Aide.acr) }
-                return
-            }
-        }
-        // Les puces défilent de côté : « Catégorie » est la dernière.
-        let type = try commande("Aides et protocoles")
-        type.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
-            .press(forDuration: 0.05, thenDragTo: type.coordinate(withNormalizedOffset: CGVector(dx: -1, dy: 0.5)))
-        try toucher("Catégorie", exact: true)
-        try toucher("Sans catégorie")
-        try constater("la catégorie filtre") { !acrListee() }
-        try constater("l'aide sans catégorie reste") { self.present(Aide.ana) }
-        // La liste n'est pas vide : la puce elle-même rend toutes les catégories.
-        try toucher("Sans catégorie", exact: true)
-        try toucher("Toutes les catégories", pause: false)
-        try constater("tout est revenu") { self.present(Aide.acr) }
+        try constater("le type s'applique") { !acrListee() }
+        try toucher("Tout", exact: true)
+        try constater("tout est revenu") { acrListee() }
+        try toucher("Filtrer et trier", exact: true)
+        try entree("Catégorie")
+        try entree("Sans catégorie", exact: true)
+        try constater("la catégorie filtre") { !acrListee() && self.present(Aide.ana) }
+        try toucher("Retirer le filtre")
+        try constater("tout est revenu") { acrListee() }
+        // Les catégories se replient, toutes ou une.
+        try toucher("Plus", exact: true)
+        try entree("Replier les catégories")
+        try constater("repliées, il ne reste que leurs noms") { !acrListee() && self.present("Sans catégorie") }
+        try toucher("Plus", exact: true)
+        try entree("Déplier les catégories")
+        try constater("dépliées") { acrListee() }
     }
 
-    /// La recherche vit en tête de l'accueil (l'onglet a laissé la place à « Suivi »).
+    /// La recherche a sa page, le bouton rond à droite des onglets (A2040) ; les listes gardent leur champ.
     func testRecherche() throws {
         try lancer()
-        let champ = app.textFields.firstMatch
+        try toucher("Recherche")   // le mot du système, « Recherche » ou « Rechercher »
+        let champ = app.searchFields.firstMatch
         guard champ.waitForExistence(timeout: 5) else { throw echec("le champ de recherche manque") }
         champ.tap()
         champ.typeText("cardiaque")
         try constater("la recherche ne garde que l'aide voulue") { self.present("1 résultat") }
-        try toucher("Effacer", exact: true)
-        try constater("« Effacer » rend l'accueil") { !self.present("1 résultat") }
-        champ.tap()
-        champ.typeText("cardiaque")
         try toucher(Aide.acr, pause: false)
         try constater("le résultat s'ouvre") { self.aideOuverte }
     }
@@ -919,8 +896,7 @@ final class EssaisTests: XCTestCase {
         let aide = "Aide importée \(n)", proto = "Protocole importé \(n)"
         app.launchEnvironment["AIDES_ESSAI_IMPORT"] = Self.fichierEssai(aide: aide, protocole: proto)
         try lancer()
-        try toucher("Créer", exact: true)
-        try entree("Importer un fichier…")
+        try creer("Importer un fichier…")
         try constater("l'atelier s'ouvre sur le fichier") { self.present("dans « essai.json »") }
         try toucher("Tout décocher")
         try constater("plus rien n'est coché") { self.present("Tout cocher") && !self.present("Importer 2") }
@@ -1005,8 +981,7 @@ final class EssaisTests: XCTestCase {
     func testCreerUnProtocole() throws {
         let nom = "Essai protocole \(Int(Date.now.timeIntervalSince1970) % 100_000)"
         try lancer()
-        try toucher("Créer", exact: true)
-        try entree("Protocole", exact: true)
+        try creer("Protocole")
         try ecrire("Nom du protocole", nom)
         try ecrire("Texte du protocole, en Markdown", "**Un**\n\n**Deux**\n\nAdré .5 mg puis 5,0 mg\n\nDernière")
         try constater("le texte est écrit") { self.texteDuProtocole().hasSuffix("Dernière") }
@@ -1114,8 +1089,7 @@ final class EssaisTests: XCTestCase {
         let texte = (1...60).map { "Paragraphe \($0) du texte." }.joined(separator: "\n\n")
         try lancer()
         for nom in noms {
-            try toucher("Créer", exact: true)
-            try entree("Protocole", exact: true)
+            try creer("Protocole")
             try ecrire("Nom du protocole", nom)
             try ecrire("Texte du protocole, en Markdown", texte)
             try toucher("Terminé", exact: true)
@@ -1173,8 +1147,7 @@ final class EssaisTests: XCTestCase {
         let nom = "Essai annoter \(Int(Date.now.timeIntervalSince1970) % 100_000)"
         app.launchEnvironment["AIDES_ESSAI_PDF"] = "1"
         try lancer()
-        try toucher("Créer", exact: true)
-        try entree("Protocole", exact: true)
+        try creer("Protocole")
         try ecrire("Nom du protocole", nom)
         try ecrire("Texte du protocole, en Markdown", "Voir ")
         // Comme testCreerUnProtocole, où « Insérer » répond : le texte écrit, et le clavier posé, avant la barre.
@@ -1313,8 +1286,7 @@ final class EssaisTests: XCTestCase {
         // Un nom par passage : une aide laissée par un essai interrompu ne se confond pas avec celle-ci.
         let nom = "Essai éditeur \(Int(Date.now.timeIntervalSince1970) % 100_000)"
         try lancer()
-        try toucher("Créer", exact: true)
-        try entree("Aide cognitive", exact: true)
+        try creer("Aide cognitive")
         try constater("l'éditeur s'ouvre et dit qu'il faut un titre") { self.present("donnez-lui un titre") }
         try ecrire("Nom de l’aide", nom)
         try constater("la frappe est enregistrée", delai: 10) { self.present("Enregistré sur cet appareil") }
@@ -1374,8 +1346,7 @@ final class EssaisTests: XCTestCase {
     /// met sur l'accueil, d'où elle se rouvre ; « Quitter sans la garder » l'efface.
     func testQuitterUneAideSansTitre() throws {
         try lancer()
-        try toucher("Créer", exact: true)
-        try entree("Aide cognitive", exact: true)
+        try creer("Aide cognitive")
         try toucher("Parcours")
         try toucher("Prise en charge")
         try ecrire("Étape", "Sans nom")
@@ -1391,6 +1362,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Garder en brouillon")
         try constater("l'éditeur se ferme") { !self.present("Minuteurs et compteurs") }
         let ligne = app.buttons.matching(identifier: "brouillonLigne").firstMatch
+        try aller("Accueil")
         try constater("l'accueil montre le brouillon") { ligne.exists && ligne.label.contains("Sans nom") }
         ligne.tap()
         try constater("l'éditeur se rouvre sur ce qu'on avait écrit") { self.present("Minuteurs et compteurs") }
@@ -1447,8 +1419,8 @@ final class EssaisTests: XCTestCase {
             !self.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Session en cours, ' OR label BEGINSWITH 'Alarme — '")).firstMatch.exists
         }
         try aller("Accueil")
-        if present("Sessions") {
-            try toucher("Sessions")
+        if present("Sessions passées") {
+            try toucher("Sessions passées")
             try constater("l'historique n'a pas l'essai") { !self.present("(copie)") }
         }
     }
@@ -1538,22 +1510,21 @@ final class EssaisTests: XCTestCase {
         try constater("l'original est toujours là") { self.present(Aide.ana) }
     }
 
-    /// A2027 : plusieurs bibliothèques, l'onglet les liste (« Vos bibliothèques ») ; une bibliothèque mène à ses
-    /// catégories, une catégorie à ses éléments — en parcours sur iPhone, en volets sur iPad couché. Bibliothèque partagée
+    /// A2027 : plusieurs bibliothèques, l'onglet les liste (« Vos bibliothèques ») ; une bibliothèque montre ses
+    /// éléments sous leurs catégories, qui se replient (A2040). Bibliothèque partagée
     /// posée sans serveur (`-essaiPartagee`, simulateur seulement).
     func testLaBibliothequeParBibliotheque() throws {
         try lancer(enPlus: ["-essaiPartagee"])
-        try aller("Bibliothèque")
-        try constater("l'onglet liste les bibliothèques") { self.present("Vos bibliothèques") && self.present("Perso") }
-        try toucher("SMUR", exact: true, pause: false)   // la rangée de la bibliothèque, pas une aide qui porte sa puce (iPad)
-        try constater("la bibliothèque montre ses catégories") { self.present("Voies aériennes") }
-        try toucher("Voies aériennes", exact: true, pause: false)
-        try constater("la catégorie montre ses éléments") { self.present("Intubation difficile") }
+        try aller("Bibliothèques")
+        try constater("la page liste les bibliothèques") { self.present("Vos bibliothèques") && self.present("Perso") }
+        try toucher("SMUR", exact: true, pause: false)   // la rangée de la bibliothèque, pas une aide qui la nomme (iPad)
+        try constater("la bibliothèque montre ses éléments sous leur catégorie") { self.present("Voies aériennes") && self.present("Intubation difficile") }
         try constater("un élément de Perso n'y est pas") { !self.present(Aide.acr) }
-        if !grandEcran {   // le parcours : on remonte à la racine par le retour du système
-            try retour(a: "SMUR")
-            try retour(a: "Bibliothèques")
-        }
+        try toucher("Voies aériennes", exact: true, pause: false)
+        try constater("la catégorie se replie") { !self.present("Intubation difficile") }
+        try toucher("Voies aériennes", exact: true, pause: false)
+        try constater("et se déplie") { self.present("Intubation difficile") }
+        try retour(a: "Bibliothèques")
         try toucher("Tout", exact: true, pause: false)
         try constater("« Tout » réunit les bibliothèques") { self.present(Aide.acr) && self.present("Intubation difficile") }
     }
@@ -1562,10 +1533,11 @@ final class EssaisTests: XCTestCase {
     /// « Quitter » — les membres ne sont listés qu'à un administrateur, par le serveur.
     func testGererLaBibliotheque() throws {
         try lancer(enPlus: ["-essaiPartagee"])
-        try aller("Bibliothèque")
+        try aller("Bibliothèques")
         try toucher("SMUR", exact: true, pause: false)
         try constater("la bibliothèque montre ses catégories") { self.present("Voies aériennes") }
-        try toucher("Gérer la bibliothèque", pause: false)
+        try toucher("Plus", exact: true)
+        try entree("Voir les membres")
         try constater("la fenêtre dit qu'on peut la quitter") { self.present("Quitter cette bibliothèque") }
         try constater("un éditeur ne voit pas la zone sensible") { !self.present("Supprimer la bibliothèque") }
         try toucher("Terminé", exact: true)
@@ -2172,9 +2144,16 @@ final class EssaisTests: XCTestCase {
     }
 
     private func aller(_ lieu: String) throws {
-        // Sur iPad, la page d'une aide masque la barre des lieux : on en sort d'abord, comme on le ferait à la main.
-        if grandEcran, visible(lieu, exact: true) == nil { try retour(a: "Accueil") }
+        // Sur iPhone, une aide ou un protocole prend la place des onglets : on en sort d'abord, comme à la main.
+        for _ in 0..<3 where !grandEcran && visible(lieu, exact: true) == nil { try retour(a: "Accueil") }
         try toucher(lieu, exact: true)
+    }
+
+    /// « Créer » vit dans la bibliothèque, où ce qu'on crée se range (A2040).
+    private func creer(_ quoi: String) throws {
+        try aller("Bibliothèque")
+        try toucher("Créer", exact: true)
+        try entree(quoi, exact: true)
     }
 
     /// Par l'accueil, où l'app s'ouvre ; l'ouverture depuis la bibliothèque a son propre essai.
@@ -2202,8 +2181,8 @@ final class EssaisTests: XCTestCase {
         if porte == "Démarrer" {
             try toucher("Démarrer", exact: true)
         } else {
-            try toucher("Exercice", exact: true)
-            try toucher(porte, exact: true)
+            try toucher("S’exercer", exact: true)
+            try entree(porte, exact: true)
         }
         autoriser(attente: 2)
         guard app.buttons.matching(contient("Horodater")).firstMatch.waitForExistence(timeout: 8) else {

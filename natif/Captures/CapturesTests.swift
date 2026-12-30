@@ -154,7 +154,8 @@ final class CapturesTests: XCTestCase {
         toucher("Suivi", exact: true)
         image("suivi")
         toucher("Accueil", exact: true)
-        let champ = app.textFields.firstMatch
+        toucher("Recherche")
+        let champ = app.searchFields.firstMatch
         if champ.waitForExistence(timeout: 4) { champ.tap(); champ.typeText("adrénaline") }
         image("recherche")
 
@@ -193,6 +194,7 @@ final class CapturesTests: XCTestCase {
             c.tap()
             c.typeText(texte)
         }
+        toucher("Bibliothèque", exact: true)
         toucher("Créer", exact: true)
         toucher("Aide cognitive")
         image("editeur-neuve")

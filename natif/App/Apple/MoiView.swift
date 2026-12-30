@@ -71,6 +71,7 @@ struct MoiView: View {
                 .frame(maxWidth: 820)
                 .frame(maxWidth: .infinity)
             }
+            .navigationDestination(for: String.self) { DetailElement(id: $0) }
             .background(Color.Contrat.amb)
             #if os(iOS)
             .toolbar(.hidden, for: .navigationBar)
@@ -298,11 +299,11 @@ struct CollectionsView: View {
         List {
             Group {
             ForEach(bibliotheque.collections) { c in
-                NavigationLink { CollectionView(id: c.id) } label: {
+                NavigationLink { ListeBibliotheque(contexte: Filtre(collection: c.id)) } label: {
                     LabeledContent {
                         Text("\(bibliotheque.catalogue.elements(de: c).count)").monospacedDigit()
                     } label: {
-                        Label(c.nom, systemImage: c.enTete ? "pin.fill" : "bookmark")
+                        Label(c.nom, systemImage: c.enTete ? "pin.fill" : "folder")
                     }
                 }
                 .swipeActions {
@@ -339,58 +340,6 @@ struct CollectionsView: View {
             TextField("Nom", text: $nom)
             Button("Annuler", role: .cancel) { nom = "" }
             Button("Créer") { bibliotheque.creerCollection(nom); nom = "" }
-        }
-    }
-}
-
-struct CollectionView: View {
-    @Environment(Bibliotheque.self) private var bibliotheque
-    let id: String
-    @State private var renommer = false
-    @State private var nom = ""
-
-    var body: some View {
-        if let c = bibliotheque.collection(id) {
-            List {
-                Group {
-                let els = bibliotheque.catalogue.elements(de: c)
-                ForEach(els) { e in
-                    NavigationLink { DetailElement(id: e.id) } label: { RangeeElement(element: e) }
-                        .swipeActions {
-                            Button("Retirer", systemImage: "minus.circle") { bibliotheque.basculer([e.id], dans: c.id) }
-                        }
-                }
-                let absents = c.ids.count - els.count
-                if absents > 0 {
-                    Text("\(absents) élément\(absents > 1 ? "s" : "") indisponible\(absents > 1 ? "s" : "") (supprimé ou retiré).")
-                        .font(.ui(Mesure.tMeta, .medium, relativeTo: .footnote)).foregroundStyle(Color.Contrat.ink2)
-                }
-            }
-                .rangeePWA()
-            }
-            .listePWA()
-            .overlay {
-                if c.ids.isEmpty {
-                    CarteVide(titre: "Collection vide", phrase: "Maintenez une aide ou un protocole, puis « Collection ».").carteVidePosee()
-                }
-            }
-            .navigationTitle(c.nom)
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                Menu("Collection", systemImage: "ellipsis.circle") {
-                    Button(c.enTete ? "Retirer de l’accueil" : "Garder en tête de l’accueil", systemImage: "pin") { bibliotheque.basculerEnTete(c.id) }
-                    Button("Renommer…", systemImage: "pencil") { nom = c.nom; renommer = true }
-                }
-            }
-            .alert("Renommer", isPresented: $renommer) {
-                TextField("Nom", text: $nom)
-                Button("Annuler", role: .cancel) {}
-                Button("Renommer") { bibliotheque.renommerCollection(c.id, nom) }
-            }
-        } else {
-            CarteVide(titre: "Collection supprimée").carteVidePosee()
         }
     }
 }

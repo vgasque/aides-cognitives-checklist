@@ -3,156 +3,204 @@ import AidesModele
 import AidesBibliotheque
 import AidesMoteur
 
-/// L'ACCUEIL, un lanceur (A606, A911) — direction A (A1535), au dessin de la PWA : le grand titre, la recherche en tête
-/// (A988), l'Accès direct en tuiles (A1128), les sessions en cours, les collections gardées en tête, les récents, puis
-/// la rangée « Sessions » (historique). Aucun bandeau (A908). « ＋ Créer » à droite du titre ouvre l'éditeur (lot 4) ;
-/// « Importer » vient avec le lot 7.
+/// L'ACCUEIL, un lanceur (A606, A911 ; dessin d'iOS, A2040) : la marque à côté du titre, « Reprendre », l'Accès direct en
+/// tuiles, les collections, les récents, les sessions passées. La recherche a son onglet, la création sa place dans les
+/// bibliothèques, la session en cours son bandeau : l'accueil ne porte que ce qui ouvre.
 struct AccueilView: View {
     @Environment(\.dynamicTypeSize) private var tailleTexte
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(Horloge.self) private var horloge
-    @State private var requete = ""
-    @State private var neuve: Aide?
+    @State private var creation = EtatCreation()
     @State private var repriseOuverte = false
     @State private var pdfRepris: DocOuvert?
-    @State private var protoEdite: ProtocoleAEditer?
     @State private var listeBrouillons = false
     @State private var sessionATerminer: String?
     @State private var hauteurFin: CGFloat = 0
-    @Environment(\.horizontalSizeClass) private var largeur
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var classe
+    private var large: Bool { classe != .compact }
+    #else
+    private let large = true
+    #endif
     @Environment(Aiguillage.self) private var aig: Aiguillage?
     @State private var chemin = NavigationPath()
+    /// Au-delà, « Toutes les collections » (A598 : celles gardées en tête d'abord).
+    static let collectionsMontrees = 6
 
     var body: some View {
         NavigationStack(path: Binding(get: { aig?.accueil ?? chemin }, set: { if let aig { aig.accueil = $0 } else { chemin = $0 } })) {
-            let cat = bibliotheque.catalogue
-            let enCours = bibliotheque.visibles.filter { bibliotheque.session(pour: $0) != nil }
-            let direct = cat.accesDirect
-            let tete = bibliotheque.collections.filter(\.enTete)
-            let recents = cat.recents().filter { !bibliotheque.estEpingle($0.id) }
-            let cherche = !requete.trimmingCharacters(in: .whitespaces).isEmpty
-            ScrollView {
-                VStack(alignment: .leading, spacing: Mesure.gapGroupe) {
-                    // Pendant une recherche, le titre dit « Recherche » (`srchTitre`, A1132).
-                    // Centré sur le titre : à la ligne de base, la pilule descendait sous lui (essai iPhone).
-                    HStack(alignment: .center) {
-                        Text(cherche ? "Recherche" : "Accueil").font(.ui(Mesure.tLieu, .bold))
-                            .foregroundStyle(Color.Contrat.ink)
-                            // Très grand texte : « Recherch/e » se coupait à la lettre à côté de « ＋ Créer » (essai iPhone).
-                            .motsEntiers(cherche ? "Recherche" : "Accueil", .ui(Mesure.tLieu, .bold))
-                        Spacer(minLength: 8)
-                        BoutonCreer { neuve = .neuve() }
-                    }
-                    .padding(.top, 8)
-                    ChampRecherche(texte: $requete, demande: aig.map { $0.chercher > $0.chercherPris } ?? false,
-                                   prise: { if let aig { aig.chercherPris = aig.chercher } })
-                    if !bibliotheque.illisibles.isEmpty {
-                        // Un fichier n'a pas pu être relu : il est gardé à part, jamais remplacé — l'app le dit (seule
-                        // exception au « aucun bandeau » d'A908 : c'est un état du système, pas une annonce).
-                        Label {
-                            Text("Une partie de vos données n’a pas pu être relue (\(bibliotheque.illisibles.joined(separator: ", "))). Le fichier est gardé à part sur l’appareil, rien n’a été effacé.")
-                        } icon: { Image(systemName: "exclamationmark.triangle.fill") }
-                        .font(.ui(Mesure.tBody, .semibold))
-                        .foregroundStyle(Color.Contrat.warn)
-                        .padding(14)
-                        .background(Color.Contrat.warnSoft, in: .rect(cornerRadius: Mesure.noticeR))
-                        .overlay(RoundedRectangle(cornerRadius: Mesure.noticeR).strokeBorder(Color.Contrat.warnLine, lineWidth: 1))
-                    }
-                    if cherche {
-                        resultats(cat)
-                    } else {
-                        if !enCours.isEmpty {
-                            groupe("Sessions en cours", enCours.count) { RangeesSessions(aides: enCours, aTerminer: $sessionATerminer) }
-                        }
-                        let repr = bibliotheque.aReprendre
-                        let bro = bibliotheque.brouillonCourant
-                        if !repr.isEmpty || bro != nil { reprendre(repr, bro) }
-                        groupe("Accès direct\u{00A0}· épinglés", direct.count) {
-                            if direct.isEmpty {
-                                Text("Épinglez une aide ou un protocole pour le retrouver ici d’un toucher : maintenez sa rangée, puis « Mettre en accès direct ».")
-                                    .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
-                                    .padding(Mesure.cardPad)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .carte()
-                            } else {
-                                grille(direct)
-                            }
-                        }
-                        ForEach(tete) { c in
-                            let els = cat.elements(de: c)
-                            groupe(c.nom, els.count) {
-                                if els.isEmpty {
-                                    Text("Collection vide").font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
-                                } else { grille(els) }
-                            }
-                        }
-                        if !recents.isEmpty {
-                            groupe("Récents", min(6, recents.count)) { grille(Array(recents.prefix(6))) }
-                        }
-                        NavigationLink { SessionsView() } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: "clock.arrow.circlepath").font(.system(size: 18, weight: .semibold))
-                                    .foregroundStyle(Color.Contrat.act).frame(width: 24)
-                                Text("Sessions").font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
-                                Spacer()
-                                Text("historique").font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
-                                Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.Contrat.ink3)
-                            }
-                            .padding(.horizontal, Mesure.cardPad)
-                            .frame(minHeight: Mesure.rowH)
-                            .carte()
-                        }
-                        .buttonStyle(.plain)
+            page
+                .navigationDestination(for: String.self) { DetailElement(id: $0) }
+                .navigationDestination(for: CibleSessions.self) { _ in SessionsView() }
+                .navigationDestination(for: CibleCollection.self) { ListeBibliotheque(contexte: Filtre(collection: $0.id)) }
+                .navigationDestination(for: CibleCollections.self) { _ in CollectionsView() }
+                .navigationDestination(for: CibleReprise.self) { c in
+                    if let p = bibliotheque.protocole(c.id) {
+                        ProtocoleView(protocole: p, parCarte: true).id(p.id)
+                            .onAppear { bibliotheque.ouvert(p.id); bibliotheque.aLEcran.insert(p.id) }
+                            .onDisappear { bibliotheque.aLEcran.remove(p.id) }
                     }
                 }
-                .padding(.horizontal, 18)
-                .padding(.bottom, 24)
-                .frame(maxWidth: 820)
-                .frame(maxWidth: .infinity)
-            }
-            .background(Color.Contrat.amb)
-            .navigationDestination(for: String.self) { DetailElement(id: $0) }
-            .navigationDestination(for: CibleSessions.self) { _ in SessionsView() }
-            .onChange(of: aig?.creer ?? false, initial: true) { _, v in if v { aig?.creer = false; neuve = .neuve() } }
-            .navigationDestination(for: CibleReprise.self) { c in
-                if let p = bibliotheque.protocole(c.id) {
-                    ProtocoleView(protocole: p, parCarte: true).id(p.id).onAppear { bibliotheque.ouvert(p.id); bibliotheque.aLEcran.insert(p.id) }.onDisappear { bibliotheque.aLEcran.remove(p.id) }
+        }
+        .onChange(of: aig?.creer ?? false, initial: true) { _, v in if v { aig?.creer = false; creation.aide = .neuve() } }
+        .pleinEcranPDF(item: $pdfRepris)
+        .modifier(PresenterCreation(etat: $creation))
+        .sheet(isPresented: $listeBrouillons) {
+            ListeBrouillons { b in listeBrouillons = false; ouvrirBrouillon(b) }.couvreLaFenetre()
+        }
+        .sheet(item: Binding(get: { sessionATerminer.map(IdSession.init) }, set: { sessionATerminer = $0?.id })) { x in
+            // L'aide telle que sa session la voit (minuteurs et compteurs ajoutés en session compris), comme SessionView.
+            if let a = bibliotheque.aideEnSession(x.id), let s = bibliotheque.session(pour: a) {
+                FinSession(aide: a, session: s, hauteur: { hauteurFin = $0 }) {
+                    sessionATerminer = nil
+                    horloge.retirer(a.id)
+                    bibliotheque.terminer(a)
+                    Alarmes.reconcilier(bibliotheque)
+                    ActiviteEnDirect.finir()
                 }
-            }
-            .pleinEcranPDF(item: $pdfRepris)
-            #if os(iOS)
-            .toolbar(.hidden, for: .navigationBar)
-            #endif
-            .modifier(PresenterEditeur(aide: $neuve))
-            .modifier(PresenterEditeurProtocole(cible: $protoEdite))
-            .sheet(isPresented: $listeBrouillons) {
-                ListeBrouillons { b in listeBrouillons = false; ouvrirBrouillon(b) }.couvreLaFenetre()
-            }
-            .sheet(item: Binding(get: { sessionATerminer.map(IdSession.init) }, set: { sessionATerminer = $0?.id })) { x in
-                // L'aide telle que sa session la voit (minuteurs et compteurs ajoutés en session compris), comme SessionView.
-                if let a = bibliotheque.aideEnSession(x.id), let s = bibliotheque.session(pour: a) {
-                    FinSession(aide: a, session: s, hauteur: { hauteurFin = $0 }) {
-                        sessionATerminer = nil
-                        horloge.retirer(a.id)
-                        bibliotheque.terminer(a)
-                        Alarmes.reconcilier(bibliotheque)
-                        ActiviteEnDirect.finir()
-                    }
-                    .presentationDetents([.height(max(240, hauteurFin)), .large])
-                    .presentationDragIndicator(.hidden)
-                }
+                .presentationDetents([.height(max(240, hauteurFin)), .large])
+                .presentationDragIndicator(.hidden)
             }
         }
+    }
+
+    private var page: some View {
+        let cat = bibliotheque.catalogue
+        let enCours = bibliotheque.visibles.filter { bibliotheque.session(pour: $0) != nil }
+        let direct = cat.accesDirect
+        let recents = cat.recents(12).filter { !bibliotheque.estEpingle($0.id) }.prefix(6)
+        let repr = bibliotheque.aReprendre
+        let bro = bibliotheque.brouillonCourant
+        return ScrollView {
+            VStack(alignment: .leading, spacing: Mesure.gapSection) {
+                HStack(alignment: .center) {
+                    Text("Accueil").font(.ui(Mesure.tLieu, .bold)).accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 8)
+                    if !large { LogoMarque(taille: 32) }   // en large, la marque est en tête de la barre latérale
+                }
+                .foregroundStyle(Color.Contrat.ink)
+                .padding(.horizontal, 4)
+                .padding(.bottom, -8)
+                if !bibliotheque.illisibles.isEmpty {
+                    // Un fichier n'a pas pu être relu : il est gardé à part, jamais remplacé — l'app le dit (seule
+                    // exception au « aucun bandeau » d'A908 : c'est un état du système, pas une annonce).
+                    Label {
+                        Text("Une partie de vos données n’a pas pu être relue (\(bibliotheque.illisibles.joined(separator: ", "))). Le fichier est gardé à part sur l’appareil, rien n’a été effacé.")
+                    } icon: { Image(systemName: "exclamationmark.triangle.fill") }
+                    .font(.ui(Mesure.tBody, .regular))
+                    .foregroundStyle(Color.Contrat.warn)
+                    .padding(Mesure.cardPad)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.Contrat.warnSoft, in: .rect(cornerRadius: Mesure.cardR))
+                }
+                // Une seule session : le bandeau du bas la porte. Plusieurs : on choisit laquelle, ici.
+                if enCours.count > 1 {
+                    groupe("Sessions en cours") { RangeesSessions(aides: enCours, aTerminer: $sessionATerminer) }
+                }
+                if !repr.isEmpty || bro != nil { reprendre(repr, bro) }
+                if bibliotheque.catalogue.visibles.isEmpty {
+                    CarteVide(titre: "Votre bibliothèque est vide",
+                              phrase: "Créez une aide ou un protocole, ou importez un fichier.") {
+                        BoutonCreer(etat: $creation, mot: true).padding(.top, 8)
+                    }
+                } else {
+                    groupe("Accès direct") {
+                        if direct.isEmpty {
+                            Text("Gardez ici ce que vous ouvrez dans l’urgence : maintenez une aide ou un protocole, puis « Mettre en accès direct ».")
+                                .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                                .padding(Mesure.cardPad)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .carte()
+                        } else { tuiles(direct) }
+                    }
+                }
+                if !bibliotheque.collections.isEmpty { collections }
+                if !recents.isEmpty {
+                    groupe("Récents") {
+                        VStack(spacing: 0) {
+                            ForEach(Array(recents.enumerated()), id: \.element.id) { i, e in
+                                if i > 0 { FiletRangee() }
+                                NavigationLink(value: e.id) {
+                                    RangeeLien { RangeeElement(element: e, montrerBibliotheque: false) }
+                                }
+                                .buttonStyle(.appui())
+                                .actionsElement([e.id])
+                                .glissable(e.id)
+                            }
+                        }
+                        .carte()
+                    }
+                }
+                VStack(spacing: 0) {
+                    let retard = bibliotheque.aFaire.enRetard.count + bibliotheque.aRevalider.count
+                    if large && retard > 0 {
+                        Button { aig?.lieu = .suivi } label: {
+                            RangeeListe(titre: "À faire", icone: "checklist", valeur: "\(retard) en retard ou échu\(retard > 1 ? "s" : "")")
+                        }
+                        .buttonStyle(.appui())
+                        FiletRangee(retrait: Mesure.cardPad + 36)
+                    }
+                    NavigationLink(value: CibleSessions()) { RangeeListe(titre: "Sessions passées", icone: "clock.arrow.circlepath") }
+                        .buttonStyle(.appui())
+                }
+                .carte()
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 32)
+            .frame(maxWidth: 820)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Color.Contrat.amb)
+        .titreEnBarre("Accueil")
+    }
+
+    /// Les collections, en tuiles compactes : le dossier, le nom, le nombre. En large, elles sont aussi dans la barre
+    /// latérale : un toucher y mène.
+    private var collections: some View {
+        let L = bibliotheque.collections.filter(\.enTete) + bibliotheque.collections.filter { !$0.enTete }
+        let cat = bibliotheque.catalogue
+        return groupe("Collections") {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: tailleTexte.isAccessibilitySize ? 600 : large ? 200 : 150), spacing: 12)], spacing: 12) {
+                ForEach(L.prefix(Self.collectionsMontrees)) { c in
+                    Button {
+                        if large { aig?.lieu = .collection(c.id) } else { pousser(CibleCollection(id: c.id)) }
+                    } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: "folder").font(.system(size: 17)).foregroundStyle(Color.Contrat.act).accessibilityHidden(true)
+                            Text(c.nom).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                                .lineLimit(2).multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Text("\(cat.elements(de: c).count)").font(.mono(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                        }
+                        .padding(.horizontal, Mesure.cardPad).padding(.vertical, 12)
+                        .frame(maxWidth: .infinity, minHeight: Mesure.rowH, maxHeight: .infinity)
+                        .carte()
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.appui())
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            if L.count > Self.collectionsMontrees {
+                Button("Toutes les collections\u{00A0}· \(L.count)") { pousser(CibleCollections()) }
+                    .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.act)
+                    .frame(minHeight: 44).padding(.horizontal, 4)
+            }
+        }
+    }
+
+    private func pousser(_ v: some Hashable) {
+        if let aig { aig.accueil.append(v) } else { chemin.append(v) }
     }
 
     /// Un brouillon rouvre son éditeur : sans titre, depuis ce qui a été gardé (une aide ou un protocole neuf).
     private func ouvrirBrouillon(_ b: Brouillon) {
         switch b.k {
         case .aide:
-            neuve = b.neuf ? bibliotheque.aideGardee(b.elementId) : bibliotheque.aide(b.elementId)
+            creation.aide = b.neuf ? bibliotheque.aideGardee(b.elementId) : bibliotheque.aide(b.elementId)
         case .protocole:
             if let p = b.neuf ? bibliotheque.protocoleGarde(b.elementId) : bibliotheque.protocole(b.elementId) {
-                protoEdite = ProtocoleAEditer(protocole: p, neuf: b.neuf)
+                creation.protocole = ProtocoleAEditer(protocole: p, neuf: b.neuf)
             }
         }
     }
@@ -203,22 +251,19 @@ struct AccueilView: View {
     /// « Reprendre » (A1539), avant l'Accès direct : les lectures arrêtées au milieu, la plus récente d'abord. Au téléphone
     /// une seule, les autres derrière « n autres » ; en large, trois côte à côte. Chacune se retire d'une croix.
     private func reprendre(_ L: [AReprendre], _ bro: Brouillon?) -> some View {
-        let large = largeur != .compact
         let vus = repriseOuverte ? L.count : (large ? 3 : 1)
         let reste = L.count - (large ? 3 : 1)
         let now = Date.now.timeIntervalSince1970 * 1000
         return VStack(alignment: .leading, spacing: Mesure.gapLie) {
-            HStack {
-                Text("Reprendre").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
-                Spacer()
+            HStack(alignment: .firstTextBaseline) {
+                Intertitre("Reprendre")
                 if reste > 0 {
-                    Button(repriseOuverte ? "Replier" : (large ? "tout voir\u{00A0}· \(L.count)" : reste > 1 ? "\(reste) autres" : "1 autre")) {
-                        withAnimation { repriseOuverte.toggle() }
+                    Button(repriseOuverte ? "Replier" : (large ? "Tout voir\u{00A0}· \(L.count)" : reste > 1 ? "\(reste) autres" : "1 autre")) {
+                        withAnimation(Mouvement.moyen) { repriseOuverte.toggle() }
                     }
-                    .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
+                    .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.act).frame(minHeight: 44)
                 }
             }
-            .padding(.horizontal, Mesure.cardPad)
             VStack(spacing: 0) {
                 ForEach(Array(L.prefix(vus).enumerated()), id: \.element.id) { i, x in
                     if i > 0 { Rectangle().fill(Color.Contrat.line).frame(height: 1) }
@@ -274,506 +319,105 @@ struct AccueilView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Un groupe de l'accueil : l'intertitre 13,5/600 et son compte à droite (`.gh-n`), puis son contenu.
-    private func groupe<C: View>(_ titre: String, _ n: Int, @ViewBuilder _ contenu: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: Mesure.gapLie) {
-            HStack {
-                Text(titre).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
-                Spacer()
-                Text("\(n)").font(.ui(Mesure.tBody, .semibold)).monospacedDigit().foregroundStyle(Color.Contrat.ink2)
-            }
-            .padding(.horizontal, Mesure.cardPad)
+    private func groupe<C: View>(_ titre: String, @ViewBuilder _ contenu: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Intertitre(titre)
             contenu()
         }
     }
 
-    /// Les tuiles, deux par rangée au téléphone, à hauteur égale (A1355) ; une seule colonne en taille d'accessibilité,
-    /// où deux tuiles de 150 pt coupaient les mots du titre.
-    private func grille(_ els: [Element]) -> some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: tailleTexte.isAccessibilitySize ? 600 : 150), spacing: 12)], spacing: 12) {
+    /// Les tuiles de l'Accès direct : deux par rangée au téléphone, à hauteur égale ; une seule colonne en taille
+    /// d'accessibilité, où deux tuiles de 150 pt coupaient les mots du titre.
+    private func tuiles(_ els: [Element]) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: tailleTexte.isAccessibilitySize ? 600 : large ? 200 : 150), spacing: 12)], spacing: 12) {
             ForEach(els) { e in
                 NavigationLink(value: e.id) { TuileElement(element: e) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.appui())
                     .actionsElement([e.id])
                     .glissable(e.id)
             }
         }
     }
+}
 
-    private func resultats(_ cat: Catalogue) -> some View {
-        let directs = cat.liste(Filtre(type: .tout), requete: requete)
-        let correction = directs.isEmpty ? cat.correction(requete, filtre: Filtre(type: .tout)) : nil
-        let res = correction.map { cat.liste(Filtre(type: .tout), requete: $0) } ?? directs
-        return VStack(alignment: .leading, spacing: 8) {
-            if let correction, !res.isEmpty {
-                Text("Aucun résultat pour « \(requete) »\u{00A0}· affiché : « \(correction) »")
-                    .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
-            }
-            Text(res.isEmpty ? "Aucun résultat" : "\(res.count) résultat\(res.count > 1 ? "s" : "")")
-                .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
-                .padding(.horizontal, Mesure.cardPad)
-            ForEach(res) { r in
-                NavigationLink(value: r.id) {
-                    RangeeElement(element: r.element, extrait: r.extrait)
-                        .padding(.horizontal, Mesure.cardPad).padding(.vertical, 12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .carte()
-                }
-                .buttonStyle(.plain)
-                .glissable(r.id)
-                .actionsElement([r.id])
-            }
-        }
+/// Une collection ouverte depuis l'accueil (iPhone), et la page de toutes.
+struct CibleCollection: Hashable { let id: String }
+struct CibleCollections: Hashable {}
+/// La carte « Reprendre » ouvre un protocole à la ligne lue (et non en haut, comme une ouverture ordinaire).
+struct CibleReprise: Hashable { let id: String }
+
+/// L'intertitre d'un groupe de CONTENU (A2037) : 20/700, à l'encre. (Celui d'un groupe de réglages reste petit et gris.)
+struct Intertitre: View {
+    let texte: String
+    init(_ t: String) { texte = t }
+    var body: some View {
+        Text(texte).font(.ui(Mesure.tStep, .bold)).foregroundStyle(Color.Contrat.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 4)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Le champ de recherche de la PWA : blanc, bordé (il se vise : filet de contrôle 1,5), 48 pt, loupe à gauche.
-struct ChampRecherche: View {
-    @Binding var texte: String
-    var invite = "Rechercher une aide, un protocole…"
-    /// Une demande de clavier (⌘F) en attente : le champ la prend, en apparaissant comme quand elle arrive, après la
-    /// bascule d'onglet (un focus posé sur une vue pas encore à l'écran est perdu), puis la dit prise.
-    var demande = false
-    var prise: () -> Void = {}
-    @FocusState private var focus: Bool
-    @Environment(\.dynamicTypeSize) private var tailleTexte
+/// Une rangée qui mène quelque part, dans une carte : son contenu, puis le chevron.
+struct RangeeLien<C: View>: View {
+    @ViewBuilder let contenu: () -> C
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass").font(.system(size: 16, weight: .semibold)).foregroundStyle(Color.Contrat.ink2)
-            // L'invite au gris de la PWA (`--ink-2`), plus le gris pâle du système.
-            // En très grand texte, l'invite longue se coupait (« Recherch/er ») : un mot court, qui rétrécit au besoin.
-            let inv = tailleTexte.isAccessibilitySize ? "Chercher" : invite
-            TextField(text: $texte, prompt: Text(inv).foregroundStyle(Color.Contrat.ink2)) { Text(invite) }
-                .font(.ui(16, .medium))
-                .ligneAuPlancher(16)
-                .foregroundStyle(Color.Contrat.ink)
-                .submitLabel(.search)
-                #if os(iOS)
-                .textInputAutocapitalization(.never)
-                #endif
-                .autocorrectionDisabled()
-                .focused($focus)
-                .task(id: demande) {
-                    guard demande else { return }
-                    try? await Task.sleep(for: .milliseconds(350))
-                    guard !Task.isCancelled else { return }
-                    focus = true
-                    prise()
-                }
-            if !texte.isEmpty {
-                Button { texte = "" } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(Color.Contrat.ink3)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Effacer")
-            }
+            contenu()
+            Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.Contrat.rowChevC)
+                .accessibilityHidden(true)
         }
-        .padding(.horizontal, 14)
-        .frame(minHeight: 48)
-        .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.fieldR))
-        .overlay(RoundedRectangle(cornerRadius: Mesure.fieldR).strokeBorder(Color.Contrat.ctlLine, lineWidth: Mesure.fieldBdW))
+        .padding(.horizontal, Mesure.cardPad).padding(.vertical, 6)
+        .frame(minHeight: Mesure.rowH)
+        .contentShape(.rect)
     }
 }
 
-/// Une tuile de l'accueil (A1128) : le titre sur trois lignes, puis « ● catégorie » et l'état — une teinte n'est jamais
-/// seule, la pastille porte le nom de la catégorie.
+/// Une tuile de l'accueil (A1128) : le titre, puis « ● catégorie » — ou, à sa place, ce qui demande un regard : l'alarme
+/// d'une session, la session, l'échéance de revérification. Une teinte n'est jamais seule.
 struct TuileElement: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(Horloge.self) private var horloge
     let element: Element
 
-    private var enSession: Bool {
-        if case .aide(let a) = element { return bibliotheque.session(pour: a) != nil }
-        return false
-    }
-
     var body: some View {
         let c = element.commun
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                if !element.estAide {
-                    Image(systemName: "doc.text").font(.system(size: 13)).foregroundStyle(Color.Contrat.ink2).accessibilityLabel("Protocole")
-                }
-                Text(element.titre.isEmpty ? "Sans titre" : element.titre)
-                    .font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
-                    .lineLimit(3).multilineTextAlignment(.leading)
-            }
-            // Une session vive dit, sur sa tuile, l'échéance qui sonne : l'horloge commune sonne où que l'on soit, et sans
-            // ce mot on entendait une alarme sur l'accueil sans savoir laquelle (essai TestFlight). Sur la tuile, jamais en
-            // bandeau (A908) ; un glyphe et un mot, jamais la couleur seule (règle 8).
+            Text(element.titre.isEmpty ? "Sans titre" : element.titre)
+                .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                .lineLimit(3).multilineTextAlignment(.leading)
+                .motsEntiers(element.titre, .ui(Mesure.tItem, .semibold))
+            Spacer(minLength: 0)
             if case .aide(let a) = element, let s = bibliotheque.session(pour: a) {
-                ForEach(AlarmesHorsSession.lignes(bibliotheque, horloge, aide: a.id), id: \.id) { l in
-                    Text(l.mot)
-                        .font(.ui(Mesure.tBody, .heavy, relativeTo: .subheadline))
-                        .foregroundStyle(Color.Contrat.crit)
+                // L'échéance qui sonne : l'horloge commune sonne où que l'on soit, et sans ce mot on entendait une alarme
+                // sur l'accueil sans savoir laquelle (essai TestFlight).
+                ForEach(SessionsVives.alarmes(bibliotheque, horloge, aide: a.id), id: \.id) { l in
+                    Text(l.mot).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.warn)
                         .lineLimit(2).multilineTextAlignment(.leading)
                 }
-                HStack(spacing: 4) {
-                    Circle().fill(Color.Contrat.ok).frame(width: 6, height: 6).accessibilityHidden(true)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Circle().fill(Color.Contrat.ok).frame(width: 9, height: 9).accessibilityHidden(true)
                     Text(s.exercice ? "Exercice en cours" : "Session en cours")
-                        .font(.ui(Mesure.tMeta, .bold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ok)
                 }
-            }
-            Spacer(minLength: 0)
-            VStack(alignment: .leading, spacing: 1) {
-                if let cat = bibliotheque.categorie(c.categorie) {
-                    PastilleCategorie(categorie: cat)
+                .font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ok)
+            } else {
+                VStack(alignment: .leading, spacing: 2) {
+                    if let cat = bibliotheque.categorie(c.categorie) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            PointCategorie(couleur: cat.couleur).frame(width: 9, height: 9).accessibilityHidden(true)
+                            Text(cat.nom).lineLimit(2).multilineTextAlignment(.leading)
+                        }
+                    }
+                    Etat(element: element)
                 }
-                // Un état par tuile (A1123) : une session vive est déjà dite plus haut, avec son mot d'exercice (U6).
-                if !enSession { Etat(element: element) }
+                .font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2)
             }
-            .font(.ui(Mesure.tMeta, .medium, relativeTo: .caption))
-            .foregroundStyle(Color.Contrat.ink2)
         }
-        .padding(.horizontal, Mesure.cardPad).padding(.vertical, 14)
-        .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
+        .padding(Mesure.cardPad)
+        .frame(maxWidth: .infinity, minHeight: 104, maxHeight: .infinity, alignment: .topLeading)
         .carte()
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Un protocole en lecture (lot 5, A2009) : sa tête, puis son texte rendu par `TexteRedigeVue` — titres, listes,
-/// encadrés, tableaux, images, vidéos, liens vers ses documents ; le sommaire dans la barre quand il a des titres.
-/// « Reprendre » (A1539-A1540) : la lecture arrêtée au milieu est relevée au départ et quand l'app passe en arrière-plan ;
-/// ouvert par la carte de l'accueil, il revient à la ligne lue (« Vous étiez ici … · Revenir au début ») ; ouvert autrement,
-/// il reste en haut et propose « Reprendre à … » — aucun saut non demandé.
-struct ProtocoleView: View {
-    let protocole: Protocole
-    /// Ouvert par la carte « Reprendre » de l'accueil.
-    var parCarte = false
-    @Environment(\.dismiss) private var fermer
-    @Environment(Bibliotheque.self) private var bibliotheque
-    @Environment(\.scenePhase) private var phase
-    @State private var nouvelleTache: ElementSuivi?
-    @State private var exporter = false
-    @State private var aEditer: ProtocoleAEditer?
-    @State private var aSupprimer = false
-    @State private var nouvelleCollection = false
-    @State private var nomCollection = ""
-    @State private var refusEpingle: String?
-    @State private var reperes: [Int: CGFloat] = [:]
-    @State private var geo: GeoLecture?
-    @State private var proposee: LectureAReprendre?
-    @State private var bande: LectureAReprendre?
-    @State private var bandeY: CGFloat?
-    /// La place de la bande au-dessus de la ligne lue (essai iPhone : la bande en surimpression couvrait le paragraphe
-    /// où l'on reprend). Posée à l'arrivée et GARDÉE quand la bande s'en va : la page ne saute pas sous le doigt.
-    @State private var marge: CGFloat = 0
-    @State private var perdu: String?
-    @State private var revenuParCarte = false
-    /// La transition de navigation est finie (`FinDeTransition`).
-    @State private var apparue = false
-
-    struct GeoLecture: Equatable { var haut: CGFloat; var visible: CGFloat; var contenu: CGFloat }
-
-    var body: some View {
-        let som = TexteRedigeVue.sommaire(protocole.texte)
-        ScrollViewReader { defile in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(protocole.titre.isEmpty ? "Sans titre" : protocole.titre).font(.ui(Mesure.tVal, .bold, relativeTo: .largeTitle))
-                        .id("haut")
-                    HStack(spacing: 8) {
-                        if !protocole.commun.code.isEmpty { Text(protocole.commun.code).font(.mono(Mesure.tMeta, .semibold)) }
-                        Text(protocole.commun.statut.mot)
-                        if !protocole.commun.valideLe.isEmpty { Text("· \(AideView.valideeTxt(protocole.commun.valideLe))") }
-                    }
-                    .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
-                    if let perdu {
-                        Label(perdu, systemImage: "exclamationmark.triangle.fill")
-                            .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.warn)
-                    }
-                    if let e = proposee {
-                        Button { proposee = nil; aller(e, defile) } label: {
-                            HStack(spacing: 12) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Reprendre " + EtatReprendre.ou(e)).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
-                                    if e.s != EtatReprendre.empreinte(protocole.texte) {
-                                        Text("△ " + modifTxt).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.warn)
-                                    }
-                                }
-                                Spacer(minLength: 0)
-                                Image(systemName: "arrow.down").font(.system(size: 15, weight: .bold)).foregroundStyle(Color.Contrat.act)
-                            }
-                            .padding(.horizontal, Mesure.cardPad).frame(minHeight: 44)
-                            .carte()
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    TexteRedigeVue(texte: protocole.texte, images: protocole.commun.images, videos: protocole.videos,
-                                   documents: protocole.commun.documents, element: protocole.id, reperes: $reperes)
-                        .padding(.top, 8)
-                }
-                .padding()
-                .frame(maxWidth: 738, alignment: .leading)   // la largeur de lecture de la PWA (A1524)
-                .frame(maxWidth: .infinity)
-                .coordinateSpace(.named("lecture"))
-            }
-            .onScrollGeometryChange(for: GeoLecture.self) { g in
-                GeoLecture(haut: g.contentOffset.y + g.contentInsets.top,
-                           visible: g.containerSize.height - g.contentInsets.top - g.contentInsets.bottom,
-                           contenu: g.contentSize.height)
-            } action: { _, n in
-                geo = n
-                // La bande s'en va dès qu'on reprend la lecture (160 points).
-                if bande != nil, let y0 = bandeY, abs(n.haut - y0) > 160 { bande = nil }
-            }
-            .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: marge) }
-            .overlay(alignment: .top) {
-                if let e = bande {
-                    HStack(spacing: 12) {
-                        Text(e.s != EtatReprendre.empreinte(protocole.texte) ? "△ " + modifTxt
-                             : "Vous étiez ici " + EtatReprendre.quand(e.at, maintenant: Date.now.timeIntervalSince1970 * 1000, court: true))
-                            .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(e.s != EtatReprendre.empreinte(protocole.texte) ? Color.Contrat.warn : Color.Contrat.ink2)
-                        Spacer(minLength: 0)
-                        Button("Revenir au début") {
-                            bande = nil
-                            bibliotheque.reprendreRetirer(.protocole, protocole.id)
-                            withAnimation { marge = 0; defile.scrollTo("haut", anchor: .top) }
-                        }
-                        .font(.ui(Mesure.tBody, .semibold))
-                    }
-                    .padding(.horizontal, Mesure.cardPad).frame(minHeight: 44)
-                    .flottantPWA(RoundedRectangle(cornerRadius: Mesure.r2))
-                    .padding(.horizontal).padding(.top, 4)
-                    .accessibilityElement(children: .contain)
-                }
-            }
-            .background { FinDeTransition { apparue = true }.frame(width: 0, height: 0) }
-            .task(id: protocole.id) { await arriver(defile) }
-            .toolbar {
-                if som.count > 1 {
-                    ToolbarItem(placement: .primaryAction) {
-                        Menu("Sommaire", systemImage: "list.bullet.indent") {
-                            ForEach(som, id: \.ln) { t in
-                                Button((t.niveau == 2 ? "    " : "") + t.texte) { withAnimation { defile.scrollTo("md-\(t.ln)", anchor: .top) } }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        .onDisappear { relever() }
-        .onChange(of: phase) { _, p in if p != .active { relever() } }
-        .navigationTitle(protocole.titre)
-        #if !os(macOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Menu("Plus", systemImage: "ellipsis") {
-                    // « Modifier » en tête (A1001, A1120) ; la suppression va à la corbeille (A1170). Lecture seule : ni l'un
-                    // ni l'autre, et on le dit (`canEditFiche`, audit U1).
-                    let ecrit = bibliotheque.ecrit(protocole.id)
-                    if ecrit {
-                        Button("Modifier", systemImage: "pencil") { aEditer = ProtocoleAEditer(protocole: protocole, neuf: false) }
-                    } else {
-                        Text("Lecture seule dans « \(bibliotheque.nomBibliotheque(protocole.commun.bibliotheque)) »")
-                    }
-                    // U16 : ce que le menu d'une aide offre aussi (PWA : collection, dupliquer dans Perso, lien direct).
-                    if bibliotheque.peutDupliquerProtocole(protocole.id) {
-                        Button("Dupliquer", systemImage: "plus.square.on.square") {
-                            if let c = bibliotheque.dupliquerProtocole(protocole.id) { aEditer = ProtocoleAEditer(protocole: c, neuf: false) }
-                        }
-                    }
-                    Divider()
-                    Button(bibliotheque.estEpingle(protocole.id) ? "Retirer de l’accès direct" : "Mettre en accès direct",
-                           systemImage: bibliotheque.estEpingle(protocole.id) ? "star.slash" : "star") {
-                        refusEpingle = bibliotheque.basculerEpingle(protocole.id)
-                    }
-                    MenuCollections(ids: [protocole.id], nouvelle: $nouvelleCollection)
-                    if ecrit { MenuCategories(ids: [protocole.id]) }
-                    Button("Exporter…", systemImage: "square.and.arrow.up") { exporter = true }
-                    if let u = URL(string: LienApp.ouvrir(protocole.id).adresse) {
-                        ShareLink(item: u, subject: Text(protocole.titre)) { Label("Lien direct…", systemImage: "link") }
-                    }
-                    Divider()
-                    Button("Ajouter une tâche…", systemImage: "checklist") { nouvelleTache = ElementSuivi(ent: protocole.id, corps: "") }
-                    if ecrit {
-                        Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
-                    }
-                }
-            }
-        }
-        .sheet(item: $nouvelleTache) { t in FeuilleTache(tache: t, neuve: true).couvreLaFenetre() }
-        .modifier(ExportAides(ids: [protocole.id], base: Echange.nomDeFichier(protocole.titre), presente: $exporter))
-        .modifier(PresenterEditeurProtocole(cible: $aEditer))
-        .modifier(ConfirmationSuppression(ids: [protocole.id], presente: $aSupprimer, apres: { fermer() }))
-        .alert("Accès direct", isPresented: Binding(get: { refusEpingle != nil }, set: { if !$0 { refusEpingle = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: { Text(refusEpingle ?? "") }
-        .alert("Nouvelle collection", isPresented: $nouvelleCollection) {
-            TextField("Nom", text: $nomCollection)
-            Button("Annuler", role: .cancel) { nomCollection = "" }
-            Button("Créer") { bibliotheque.creerCollection(nomCollection, ids: [protocole.id]); nomCollection = "" }
-        }
-        .onChange(of: protocole.commun.supprimeLe) { _, v in if v != nil { fermer() } }
-    }
-
-    // MARK: Reprendre
-
-    /// `reprModTxt`.
-    private var modifTxt: String {
-        let par = protocole.commun.modifiePar.split(separator: "@").first.map(String.init) ?? ""
-        return "Modifié" + (par.isEmpty ? "" : " par " + par) + " depuis votre lecture"
-    }
-
-    /// Les titres `#` et `##` du texte, dans l'ordre (`reprTitres`).
-    private var titres: [(ln: Int, texte: String)] {
-        TexteRedigeVue.sommaire(protocole.texte).map { ($0.ln, $0.texte.trimmingCharacters(in: .whitespacesAndNewlines)) }
-    }
-
-    /// Où aller : texte inchangé, le bloc de la ligne lue ; texte changé, le titre de la section retrouvé par son nom.
-    private func cible(_ e: LectureAReprendre) -> Int? {
-        if e.s == EtatReprendre.empreinte(protocole.texte) {
-            return MiniMarkdown.blocs(protocole.texte).map(\.ligne).filter { $0 <= e.ln }.last
-        }
-        guard !e.h.isEmpty else { return nil }
-        let memes = titres.filter { String($0.texte.utf16.prefix(160)) == e.h }
-        return (e.hi < memes.count ? memes[e.hi] : memes.first)?.ln
-    }
-
-    private func aller(_ e: LectureAReprendre, _ defile: ScrollViewProxy) {
-        guard let ln = cible(e) else { return }
-        defile.scrollTo("md-\(ln)", anchor: .top)
-    }
-
-    /// L'arrivée (`reprTransition`) : par la carte, la ligne lue ; autrement, la proposition en haut.
-    private func arriver(_ defile: ScrollViewProxy) async {
-        guard let e = bibliotheque.lectureAReprendre(.protocole, protocole.id) else { return }
-        guard parCarte else {
-            if cible(e) != nil || e.s == EtatReprendre.empreinte(protocole.texte) { proposee = e }
-            return
-        }
-        revenuParCarte = true
-        guard cible(e) != nil else {
-            perdu = modifTxt + " : " + (e.h.isEmpty ? "l’endroit ne se retrouve plus" : "la section «\u{a0}\(e.h)\u{a0}» n’y est plus") + ". Vous êtes au début."
-            return
-        }
-        // Une fois la transition de navigation finie plutôt qu'après une durée devinée : `FinDeTransition` dit quand la
-        // page est apparue ; une seconde et demie au plus, pour le Mac et le cas sans retour.
-        let fin = Date.now.addingTimeInterval(1.5)
-        while !apparue && Date.now < fin { try? await Task.sleep(for: .milliseconds(40)) }
-        guard !Task.isCancelled else { return }
-        marge = 56   // la bande (44) et son air : la ligne lue se pose dessous
-        try? await Task.sleep(for: .milliseconds(30))
-        aller(e, defile)
-        bande = e
-        try? await Task.sleep(for: .milliseconds(400))
-        bandeY = geo?.haut
-    }
-
-    /// `reprRelever` : allé au bout, rien à reprendre ; resté en haut, rien ; au milieu, la ligne lue, la section, la part.
-    private func relever() {
-        guard !bibliotheque.reprendreTait, let g = geo, !reperes.isEmpty, bibliotheque.protocole(protocole.id) != nil else { return }
-        if g.haut + g.visible >= g.contenu - 8 { bibliotheque.reprendreRetirer(.protocole, protocole.id); return }
-        if g.haut < g.visible / 2 {
-            if revenuParCarte { bibliotheque.reprendreRetirer(.protocole, protocole.id) }
-            return
-        }
-        let blocs = reperes.sorted { $0.value < $1.value }
-        guard let an = blocs.last(where: { $0.value <= g.haut + 1 }) else { return }
-        let seuil = g.haut + g.visible / 4
-        let T = titres.compactMap { t in reperes[t.ln].map { (t.ln, t.texte, $0) } }
-        let cur = T.last { $0.2 <= seuil }
-        let h = cur?.1 ?? ""
-        let hi = cur.map { c in T.filter { $0.1 == c.1 }.firstIndex { $0.0 == c.0 } ?? 0 } ?? 0
-        let haut = blocs.first?.value ?? 0
-        let pc = Int((100 * (g.haut - haut) / max(1, g.contenu - haut)).rounded())
-        bibliotheque.reprendrePoser(LectureAReprendre(protocole: protocole.id, ligne: an.key, hauteur: Int((an.value - g.haut).rounded()),
-                                                       section: h, rang: hi, pourcent: pc, empreinte: EtatReprendre.empreinte(protocole.texte)))
-    }
-}
-
-/// La carte « Reprendre » ouvre un protocole à la ligne lue (et non en haut, comme une ouverture ordinaire).
-struct CibleReprise: Hashable { let id: String }
-
-/// L'instant où la page a fini d'apparaître : `viewDidAppear` vient APRÈS l'animation de navigation (iOS). Sur le Mac,
-/// pas de transition à attendre : dès l'apparition.
-#if os(iOS)
-struct FinDeTransition: UIViewControllerRepresentable {
-    let action: () -> Void
-    func makeUIViewController(context: Context) -> Temoin { Temoin(action: action) }
-    func updateUIViewController(_ vc: Temoin, context: Context) { vc.action = action }
-    final class Temoin: UIViewController {
-        var action: () -> Void
-        init(action: @escaping () -> Void) { self.action = action; super.init(nibName: nil, bundle: nil) }
-        required init?(coder: NSCoder) { fatalError() }
-        override func viewDidAppear(_ animated: Bool) {
-            super.viewDidAppear(animated)
-            if let c = transitionCoordinator ?? parent?.transitionCoordinator {
-                c.animate(alongsideTransition: nil) { [weak self] _ in self?.action() }
-            } else { action() }
-        }
-    }
-}
-#else
-struct FinDeTransition: View {
-    let action: () -> Void
-    var body: some View { Color.clear.onAppear(perform: action) }
-}
-#endif
-
-/// `onDisappear` à la vraie fermeture seulement. Sur iOS, une vue recouverte par un `fullScreenCover` reçoit
-/// `onDisappear` — ce qui coupait, en ouvrant la Conduite ou un document, ce qui devait vivre jusqu'à la fin (le
-/// métronome, l'écran allumé, l'essai). Ici, une seule fois : quand la vue quitte l'arbre (`dismantleUIViewController`
-/// — remplacée par le compte rendu, ou fermée ; jamais sous un plein écran), ou après la disparition d'un contrôleur
-/// ancêtre réellement fermé ou retiré de sa pile (`viewDidDisappear` : une fermeture annulée ne compte pas). Mac :
-/// `onDisappear`.
-extension View {
-    func aLaFermeture(_ action: @escaping () -> Void) -> some View {
-        #if os(iOS)
-        background { FinDeVie(action: action).frame(width: 0, height: 0) }
-        #else
-        onDisappear(perform: action)
-        #endif
-    }
-}
-
-#if os(iOS)
-struct FinDeVie: UIViewControllerRepresentable {
-    let action: () -> Void
-    func makeUIViewController(context: Context) -> Temoin { Temoin(action: action) }
-    func updateUIViewController(_ vc: Temoin, context: Context) { vc.action = action }
-    static func dismantleUIViewController(_ vc: Temoin, coordinator: ()) { vc.finir() }
-    final class Temoin: UIViewController {
-        var action: () -> Void
-        private var fait = false
-        init(action: @escaping () -> Void) { self.action = action; super.init(nibName: nil, bundle: nil) }
-        required init?(coder: NSCoder) { fatalError() }
-        func finir() { guard !fait else { return }; fait = true; action() }
-        override func viewWillDisappear(_ animated: Bool) {
-            super.viewWillDisappear(animated)
-            var c: UIViewController? = self
-            fermeture = false
-            while let v = c { if v.isBeingDismissed || v.isMovingFromParent { fermeture = true; break }; c = v.parent }
-        }
-        private var fermeture = false
-        override func viewDidDisappear(_ animated: Bool) {
-            super.viewDidDisappear(animated)
-            if fermeture { finir() }
-        }
-        override func viewWillAppear(_ animated: Bool) { super.viewWillAppear(animated); fermeture = false }
-    }
-}
-#endif
-
-/// Le témoin lu par l'essai (lancé avec `-temoins`) : le métronome bat-il, combien de sessions à l'écran.
-struct TemoinsEssai: ViewModifier {
-    @Environment(Aiguillage.self) private var aig: Aiguillage?
-    static let actif = ProcessInfo.processInfo.arguments.contains("-temoins")
-    func body(content: Content) -> some View {
-        if Self.actif {
-            content.overlay(alignment: .topLeading) {
-                TimelineView(.periodic(from: .now, by: 0.5)) { _ in
-                    Text("témoin")
-                        .accessibilityIdentifier("temoinSession")
-                        .accessibilityValue("métronome \(Son.partage.metronome == nil ? "arrêté" : "en marche")\u{00A0}· sessions \(aig?.enSession ?? -1)")
-                }
-                .font(.system(size: 2)).opacity(0.02).frame(width: 2, height: 2).allowsHitTesting(false)
-            }
-        } else { content }
     }
 }
 
@@ -858,31 +502,32 @@ private struct RangeesSessions: View {
         return VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(a.titre.isEmpty ? "Sans titre" : a.titre)
-                    .font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
+                    .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
                     .lineLimit(3).multilineTextAlignment(.leading)
-                HStack(spacing: 4) {
-                    Circle().fill(Color.Contrat.ok).frame(width: 6, height: 6).accessibilityHidden(true)
-                    Text(s?.exercice == true ? "Exercice en cours" : "Session en cours")
-                        .font(.ui(Mesure.tMeta, .bold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ok)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Circle().fill(Color.Contrat.ok).frame(width: 9, height: 9).accessibilityHidden(true)
                     if let s {
                         TimelineView(.periodic(from: s.debut, by: 1)) { c in
-                            Text("· " + mmss(c.date.timeIntervalSince(s.debut))).font(.mono(Mesure.tMeta, .semibold))
-                                .foregroundStyle(Color.Contrat.ink2)
+                            Text((s.exercice ? "Exercice en cours" : "Session en cours") + " · " + mmss(c.date.timeIntervalSince(s.debut)))
                         }
                     }
                 }
-                ForEach(AlarmesHorsSession.lignes(bibliotheque, horloge, aide: a.id), id: \.id) { l in
-                    Text(l.mot).font(.ui(Mesure.tBody, .heavy, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.crit)
+                .font(.mono(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ok)
+                ForEach(SessionsVives.alarmes(bibliotheque, horloge, aide: a.id), id: \.id) { l in
+                    Text(l.mot).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.warn)
                 }
             }
-            HStack(spacing: 8) {
-                Button("Reprendre") { horloge.retirer(a.id); aig?.reprendreSession = a.id }.buttonStyle(.pwaPlein)
-                Button("Terminer…") { aTerminer = a.id }.buttonStyle(.pwaContour)
+            let ouvrir = Button("Reprendre") { horloge.retirer(a.id); aig?.reprendreSession = a.id }.buttonStyle(.pwaContour)
+            let finir = Button("Terminer…") { aTerminer = a.id }.buttonStyle(.pwaContour)
+            // Côte à côte s'ils tiennent entiers, sinon l'un sous l'autre (très grand texte).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { ouvrir.fixedSize(); finir.fixedSize() }
+                VStack(alignment: .leading, spacing: 8) { ouvrir; finir }
             }
         }
         .padding(Mesure.cardPad)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .carte(bord: Color.Contrat.doneLine)
+        .carte()
         .accessibilityElement(children: .contain)
     }
 }
