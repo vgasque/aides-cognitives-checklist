@@ -140,3 +140,22 @@ struct ProtectionTests {
         #expect(!b.bloques.contains("annotations/doc1.json"))
     }
 }
+
+@MainActor
+@Suite("Les fichiers annexes illisibles sont mis de côté, comme les aides (A2052)")
+struct AnnexesIllisiblesTests {
+    @Test func annexesIllisiblesMisesDeCote() throws {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent("annx-" + UUID().uuidString)
+        _ = Bibliotheque(dossier: d)
+        let noms = ["suivi.json", "ebauches.json", "notes.json", "synchro.json", "brouillons.json", "reprendre.json", "versions.json"]
+        for n in noms { try Data("{pas du json".utf8).write(to: d.appendingPathComponent(n)) }
+        let b = Bibliotheque(dossier: d)
+        #expect(Set(b.illisibles).isSuperset(of: noms))
+        let fichiers = try FileManager.default.contentsOfDirectory(atPath: d.path)
+        for n in noms {
+            let base = (n as NSString).deletingPathExtension
+            let copie = try #require(fichiers.first { $0.hasPrefix(base + ".illisible-") }, "\(n) mis de côté")
+            #expect(try Data(contentsOf: d.appendingPathComponent(copie)) == Data("{pas du json".utf8))
+        }
+    }
+}
