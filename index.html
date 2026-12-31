@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-hsSQNfjNHTWLYhDs/Pk86Wp8axEjDPIhEJkWF7Z+wKA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-fItcw+jE2Oa5/YCGWdq/wKwZ23OML/irF9wC6ybFqwo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -13801,7 +13801,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.72.0';
+const APP_VERSION='6.72.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14230,7 +14230,7 @@ async function moveLocalDataTo(space){
   for(const p of prots){try{await Data.delProtocol(p.id);}catch(e){}}
   try{await Data.setNotes({});}catch(e){}
   try{await Data.setCats(null);}catch(e){}
-  try{localStorage.removeItem(spaceKey('ac-pins'));localStorage.removeItem(spaceKey('ac-colls'));localStorage.removeItem(spaceKey('ac-suivi'));localStorage.removeItem(spaceKey('ac-suivi-cursor'));}catch(e){}
+  try{localStorage.removeItem(spaceKey('ac-pins'));localStorage.removeItem(spaceKey('ac-colls'));localStorage.removeItem(spaceKey('ac-suivi'));localStorage.removeItem(spaceKey('ac-suivi-cursor'));localStorage.removeItem(spaceKey('ac-suivi-releve'));}catch(e){}
 }
 // Éligibilité au transfert INVERSE « compte -> hors compte » — PURE (testée via ?__actest).
 // Réservé à un compte NON APPROUVÉ (pending/rejected) que CET appareil n'a JAMAIS synchronisé
@@ -43425,16 +43425,17 @@ function annFusion(st,rows){let n=0;if(!st.d)st.d=Object.create(null);
    les lignes à envoyer, ce qu'elles soldent ({id: heure du geste}) et ce qui ne partira pas (plus le droit : la ligne
    du serveur reviendra au prochain tirage). « Pour moi » part toujours (posée avant de se connecter comprise) ; « pour la
    bibliothèque » si je suis éditeur, et si l'annotation est à moi — l'administrateur de la bibliothèque envoie aussi la
-   suppression de celle d'un autre. Le texte de la ligne n'emporte ni la portée, ni l'auteur : le serveur les tient. */
+   suppression de celle d'un autre. Le texte de la ligne n'emporte ni la portée, ni l'auteur : le serveur les tient.
+   A1566 : `le` = l'heure de l'ENVOI, qui date la ligne (`syncRelire`) ; `ids` garde celle du geste, qui solde. */
 const ANN_LIGNE_MAX=250000;
-function annEnvoi(st,att,me,role){const rows=[],ids={},drop=[];const d=st.d||{};
+function annEnvoi(st,att,me,role,le){const rows=[],ids={},drop=[];const d=st.d||{};
   for(const id of Object.keys(d)){const x=st.a[id];if(!x){drop.push(id);continue;}
     if(x.s){const r=role(x.s),ed=annEcrit(x,r),mien=!x.by||x.by===me;
       if(!ed||!(mien||(r==='admin'&&x.del))){drop.push(id);continue;}}
     else if(x.by&&x.by!==me){drop.push(id);continue;}
     const data={...x};delete data.id;delete data.s;delete data.by;delete data.au;delete data.del;
     if(JSON.stringify(data).length>ANN_LIGNE_MAX){drop.push(id);continue;}
-    rows.push({id,att_id:att,library_id:x.s||null,data,deleted:!!x.del,updated_at:new Date(d[id]).toISOString()});ids[id]=d[id];}
+    rows.push({id,att_id:att,library_id:x.s||null,data,deleted:!!x.del,updated_at:new Date(Math.max(d[id],le||0)).toISOString()});ids[id]=d[id];}
   return {rows,ids,drop};}
 /* Ce que je peux faire d'une annotation posée — PURE (testée). « Pour moi » : tout. « Pour la bibliothèque » : la mienne,
    si j'y suis éditeur ; l'administrateur de la bibliothèque supprime aussi celle d'un autre, sans la modifier. */
@@ -49109,7 +49110,7 @@ let _authStep={mode:'email',email:'',msg:'',msgcls:''};let _authDelete=false;
    que wipeCurrentSpace la retirait — sa forme nue échappe aussi à la boucle générique, qui exige
    un `@`. Prouvé à la sonde deux moteurs, corrigé par construction (A290, v5.20.3). */
 const TEMP_PENDING_KEY='ac-temp-pending';   // A672
-const WIPE_SPACE_KEYS=['ac-repr','ac-repr-x','ac-appr-run','ac-eb','ac-bro','draftpark_v1','ac-pdf-ann','ac-ann-sig','ac-ann-sync','ac-ia-atraiter','ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-de','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
+const WIPE_SPACE_KEYS=['ac-repr','ac-repr-x','ac-appr-run','ac-eb','ac-bro','draftpark_v1','ac-pdf-ann','ac-ann-sig','ac-ann-sync','ac-ia-atraiter','ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-de','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-suivi-releve','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
   'ac-tags','ac-sync-sessions','ac-sync-cursor-sess','ac-sync-first-pending','ac-sess-backfilled','ac-accent','ac-read-mode','ac-home-group','ac-wake','ac-fold','ac-boot-log','ac-att-split'];   // A660 : quatre clés lues par `spaceKey`, oubliées ; A671 : dix autres (dont `ac-tags`, du texte saisi)
 async function wipeLocal(){
   // SCELLÉ : la reprise automatique d'IDB (_try) ne doit surtout pas rouvrir — elle recréerait la
@@ -51817,6 +51818,13 @@ function pullMissedIds(rows,byId,corb){const out=[];
     if(r.deleted_at&&corb){if(local?(Date.parse(r.updated_at)||0)>(local.updatedAt||0):corb(r))out.push(id);continue;}
     if(local?((Date.parse(r.updated_at)||0)>(local.updatedAt||0)||(!r.deleted_at&&!!local.deletedAt&&!local.dirty)):!r.deleted_at)out.push(id);}
   return out;}
+/* A1566 — ÉCRIT HORS LIGNE, ENVOYÉ PLUS TARD. Le suivi et les annotations se tirent par le seul curseur `updated_at`
+   (60 s de recouvrement), sans le repêchage des aides (`pullMissedIds`). Datée de l'ÉCRITURE, une ligne envoyée plus
+   d'une minute après naissait derrière le curseur des autres appareils : ils ne la recevaient jamais. Elle porte l'heure
+   de l'ENVOI. Ce qu'une version d'avant, ou une horloge en retard, range encore dans le passé revient par une relecture
+   entière : au premier passage, puis une fois par semaine. PURE : `re` = la dernière relecture entière. */
+const SYNC_RELIRE_MS=7*86400000;
+const syncRelire=(re,now)=>{re=+re||0;return !re||re>now||now-re>=SYNC_RELIRE_MS;};
 // Fermetures MÉMOIRE d'une table synchronisée (fiches, sessions, protocoles — pull ET push) :
 // l'invariant « replaceMem ne ré-insère JAMAIS un supprimé (deletedAt) » vivait en six copies.
 const memOps=arr=>({
@@ -52689,7 +52697,8 @@ const Sync={
     const me=attMe();if(!me)return;
     const K=spaceKey('ac-ann-sync'),libs=new Set(myLibraries.map(l=>l.id)),sig=[...libs].sort().join(',');
     let E={};try{E=JSON.parse(localStorage.getItem(K)||'{}')||{};}catch(e){}
-    let cur=(E.libs===sig&&typeof E.cu==='string')?E.cu:'',last=cur;
+    const tout=syncRelire(E.re,Date.now());   // A1566
+    let cur=(!tout&&E.libs===sig&&typeof E.cu==='string')?E.cu:'',last=cur,fini=false;
     const since=cur?new Date((Date.parse(cur)||0)-60000).toISOString():'',par=Object.create(null);
     for(let pg=0;pg<40;pg++){let rows;
       try{rows=await rest('GET','/rest/v1/pdf_annotations?select=id,att_id,library_id,owner,author,data,deleted,updated_at&order=updated_at.asc,id.asc&limit=500&offset='+(pg*500)+(since?'&updated_at=gte.'+encodeURIComponent(since):''));}
@@ -52699,13 +52708,13 @@ const Sync={
         if(typeof r.updated_at==='string'&&r.updated_at>last)last=r.updated_at;
         if(r.library_id&&!libs.has(r.library_id))continue;
         (par[r.att_id]=par[r.att_id]||[]).push({id:r.id,lib:r.library_id||null,owner:typeof r.owner==='string'?r.owner:'',author:r.author,del:r.deleted===true,at:Date.parse(r.updated_at)||0,data:r.data});}
-      if(rows.length<500)break;}
+      if(rows.length<500){fini=true;break;}}
     /* A1547 : le document OUVERT dit ce que ce passage lui apporte, comme sa relève (A1504) — au retour au premier plan,
        c'est souvent ce passage qui arrive le premier, et l'annotation d'un collègue se posait sans un mot. */
     for(const att of Object.keys(par)){let neuf=null;
       await annAppliquer(att,st=>{const avant=new Set(Object.keys(st.a)),n=annFusion(st,par[att]);neuf=annNeuves(st,par[att],avant,me);return n>0;});
       if(_pa&&_pa.id===att&&neuf&&(neuf.a||neuf.r))toast(annNeuvesTxt(neuf,_pv&&_pv.img),5000);}
-    try{localStorage.setItem(K,JSON.stringify({cu:last,libs:sig}));}catch(e){}
+    try{localStorage.setItem(K,JSON.stringify({cu:last,libs:sig,re:cur||!fini?(+E.re||0):Date.now()}));}catch(e){}
     const recs=await IDB.getAnnAll().catch(()=>[]);
     for(const [k,v] of recs){const att=String(k).slice(4);if(!SAFE_ID.test(att)||badKey(att)||!v||typeof v!=='object')continue;
       const a=v.a&&typeof v.a==='object'?v.a:{};
@@ -52715,7 +52724,7 @@ const Sync={
       await this._annPush(att,me);}},
   /* Les gestes en attente d'UN document partent (le passage complet, et la relève du document ouvert, A1504). */
   async _annPush(att,me){
-    let P=null;await annAppliquer(att,st=>{P=annEnvoi(st,att,me,roleOf);P.drop.forEach(id=>delete st.d[id]);return P.drop.length>0;});
+    let P=null;await annAppliquer(att,st=>{P=annEnvoi(st,att,me,roleOf,Date.now());P.drop.forEach(id=>delete st.d[id]);return P.drop.length>0;});
     if(!P||!P.rows.length)return;
     if(_linkHoldE){_linkHeldSeen=true;return;}
     const fait=Object.create(null);
@@ -52750,20 +52759,25 @@ const Sync={
     if(rows.length)await annAppliquer(att,st=>{const avant=new Set(Object.keys(st.a)),n=annFusion(st,rows);neuf=annNeuves(st,rows,avant,me);return n>0;});
     return neuf;},
   async _syncSuivi(){
-    const cur=localStorage.getItem(spaceKey('ac-suivi-cursor'))||'';
-    let rows=null;try{rows=await rest('GET','/rest/v1/aid_followups?select=id,library_id,entity_id,kind,body,task,author,deleted,updated_at&order=updated_at.asc&limit=1000'+(cur?'&updated_at=gte.'+encodeURIComponent(cur):''))||[];}catch(e){rows=null;}
+    const K=spaceKey('ac-suivi-cursor'),KR=spaceKey('ac-suivi-releve');
+    const cur=syncRelire(localStorage.getItem(KR),Date.now())?'':(localStorage.getItem(K)||'');   // A1566
+    let rows=[],fini=false;
+    try{for(let pg=0;pg<20&&!fini;pg++){
+      const L=await rest('GET','/rest/v1/aid_followups?select=id,library_id,entity_id,kind,body,task,author,deleted,updated_at&order=updated_at.asc,id.asc&limit=1000&offset='+(pg*1000)+(cur?'&updated_at=gte.'+encodeURIComponent(cur):''))||[];
+      rows=rows.concat(L);fini=L.length<1000;}}catch(e){rows=null;}
     let changed=false;
     if(rows){const rem=sanitizeSuivi(rows.map(r=>({id:r.id,lib:r.library_id||null,ent:r.entity_id,k:r.kind,body:r.body,t:r.task,author:r.author,del:r.deleted===true,at:Date.parse(r.updated_at)||0})));
       const m=suiviMerge(suivi,rem);if(m.changed){suivi=m.list;changed=true;}
       const last=rows.length?rows[rows.length-1].updated_at:null;
-      if(last){const d=new Date((Date.parse(last)||0)-60000).toISOString();try{localStorage.setItem(spaceKey('ac-suivi-cursor'),d);}catch(e){}}}
+      if(last){const d=new Date((Date.parse(last)||0)-60000).toISOString();try{localStorage.setItem(K,d);}catch(e){}}
+      if(!cur&&fini)try{localStorage.setItem(KR,String(Date.now()));}catch(e){}}
     const libs=new Set(myLibraries.map(l=>l.id)),n0=suivi.length;suivi=suivi.filter(x=>!x.lib||libs.has(x.lib));if(suivi.length!==n0)changed=true;
     const snap=suivi.filter(x=>x.dirty&&(!x.lib||canEditScope(x.lib))).map(x=>({id:x.id,at:x.at}));
     if(snap.length&&_linkHoldE)_linkHeldSeen=true;   // A692-A693 : le suivi aussi
-    else if(snap.length){const by=new Map(suivi.map(x=>[x.id,x]));
-      const up=snap.map(z=>{const x=by.get(z.id);return {id:x.id,library_id:x.lib,entity_id:x.ent,kind:x.k,body:x.body,task:x.k==='task'?x.t:null,author:x.author||'',deleted:!!x.del,updated_at:new Date(x.at||Date.now()).toISOString()};});
+    else if(snap.length){const by=new Map(suivi.map(x=>[x.id,x])),le=Date.now();   // A1566 : l'heure de l'ENVOI date la ligne
+      const up=snap.map(z=>{const x=by.get(z.id);return {id:x.id,library_id:x.lib,entity_id:x.ent,kind:x.k,body:x.body,task:x.k==='task'?x.t:null,author:x.author||'',deleted:!!x.del,updated_at:new Date(Math.max(x.at||0,le)).toISOString()};});
       await rest('POST','/rest/v1/aid_followups',up,{'Prefer':'resolution=merge-duplicates,return=minimal'});
-      snap.forEach(z=>{const x=suivi.find(y=>y.id===z.id);if(x&&x.dirty&&x.at===z.at)delete x.dirty;});changed=true;}
+      snap.forEach(z=>{const x=suivi.find(y=>y.id===z.id);if(x&&x.dirty&&x.at===z.at){delete x.dirty;x.at=Math.max(x.at||0,le);}});changed=true;}
     if(changed){try{localStorage.setItem(spaceKey('ac-suivi'),JSON.stringify(suivi));}catch(e){}
       if(state.view==='library'||((state.view==='read'||state.view==='protocolRead')&&!suiviModal.classList.contains('on')))suiviRepaint();}},
   /* ===== Sync · réconciliation des partagés + profil (_reconcileShared/loadProfile) ===== */
@@ -52812,7 +52826,8 @@ const Sync={
     const monte=!avant||Object.keys(now).some(id=>!(Object.prototype.hasOwnProperty.call(avant,id))||now[id]>(+avant[id]||0));
     try{localStorage.setItem(spaceKey('ac-lib-roles'),JSON.stringify(now));}catch(e){}
     if(!monte)return false;
-    try{for(const k of [this._cursorKey,'ac-sync-cursor-prot'])if(localStorage.getItem(spaceKey(k)))localStorage.setItem(spaceKey(k),'1970-01-01T00:00:00.000Z');}catch(e){}
+    try{for(const k of [this._cursorKey,'ac-sync-cursor-prot'])if(localStorage.getItem(spaceKey(k)))localStorage.setItem(spaceKey(k),'1970-01-01T00:00:00.000Z');
+      localStorage.removeItem(spaceKey('ac-suivi-releve'));}catch(e){}   // A1566 : ses notes et ses tâches d'équipe aussi
     if(avant)this.schedule();   // à la mise à jour, la synchro qui suit le profil suffit
     return true;},
   // En cas d'ÉCHEC réseau, on GARDE la dernière valeur connue (jamais de « disparition » des
@@ -55715,7 +55730,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={imgVp,imgAtt,pImgRempl,pImgRef,impIds,entRelink,attDelie,imgDeNorm,reprSan,reprMerge,reprXSan,apprRunOut,apprRunIn,apprRunVaut,apprRunSg,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={syncRelire,SYNC_RELIRE_MS,imgVp,imgAtt,pImgRempl,pImgRef,impIds,entRelink,attDelie,imgDeNorm,reprSan,reprMerge,reprXSan,apprRunOut,apprRunIn,apprRunVaut,apprRunSg,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdTblLarges,mdTblLargeTxt,mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatLg,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,flattenAide,diffReste,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

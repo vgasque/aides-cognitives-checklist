@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.72.1] — 2026-12-31
+Ce qu'on écrit hors ligne arrive sur les autres appareils. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Une note, une tâche ou une annotation de PDF écrite sans réseau, puis envoyée plus d'une minute après, arrive sur les autres
+  appareils.** Elle atteignait le serveur, mais aucun autre appareil ne la recevait.
+- **Ce qui s'était déjà perdu ainsi revient** : chaque appareil relit tout une fois, à la première synchronisation de cette version, puis
+  une fois par semaine.
+- **Une bibliothèque rejointe apporte aussi les notes et les tâches d'équipe écrites avant votre arrivée.**
+- **À savoir** : une note d'équipe partie plus tard porte la date de son envoi, plus celle de sa saisie.
+- **Décision** : A1566 (`docs/decisions/lot-v6-72-1.md`) ; registre § 3.12.
+- **Vérifié** : 2 664 tests (Chromium), 36 garde-fous, audit complet ; deux appareils devant un serveur simulé, trois témoins rouges
+  sur la v6.72.0. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un iPhone.
+
 ## [6.72.0] — 2026-12-30
 Les images d'un protocole s'annotent, comme les PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -260,21 +273,3 @@ dans le modèle.
 - **Décisions** : A1522 (`docs/decisions/lot-v6-64-5.md`), choix de l'auteur.
 - **Vérifié** : 2 557 tests (Chromium), 36 garde-fous, audit complet ; quatre témoins nouveaux. **Non vérifié** :
   WebKit (la CI joue les tests), un iPhone ou un iPad réel.
-
-## [6.64.4] — 2026-12-23
-Chasse aux bugs : annoter un PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Une page tournée ou rognée s'annote comme une autre** : sur une page paysage écrite avec une rotation (courant dans
-  les PDF exportés ou scannés), un tampon, une image ou une note ne s'affichaient pas, « Souligner » n'écrivait rien,
-  sélectionner une ligne et demie surlignait deux lignes entières, le mot cherché était surligné à côté. Tout tombe
-  maintenant à sa place, et le PDF téléchargé porte les textes et les tampons à l'endroit.
-- **Un texte posé qu'on rouvre garde sa nouvelle taille et sa nouvelle couleur** : elles étaient perdues en quittant le
-  champ.
-- **Une annotation tirée s'arrête au bord de sa page** : lâchée plus loin, elle disparaissait sans qu'on puisse la
-  reprendre. « Dupliquer » au bord garde aussi la copie dans la page.
-- **Une réponse commencée n'est plus perdue** : un toucher à côté de la note la fermait et jetait le texte. Il revient à
-  la réouverture, et ne part que sur « Envoyer ».
-- **Outillage** : le journal de CI montre en entier la sortie d'un audit rouge.
-- **Décisions** : A1517-A1521 (`docs/decisions/lot-v6-64-4.md`).
-- **Vérifié** : 2 557 tests (Chromium), 36 garde-fous, audit complet ; neuf témoins nouveaux vus rouges sur la v6.64.3.
-  **Non vérifié** : WebKit (la CI joue les tests), un iPhone ou un iPad réel.
