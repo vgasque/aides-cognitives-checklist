@@ -25,6 +25,21 @@ extension Session {
         if def.boucle { return m.enMarche ? m.depuis?.addingTimeInterval(-m.ecouleMs / 1000) : nil }
         return estEchu(id, aide: aide) ? m.arreteDepuis : nil
     }
+
+    /// Le cycle vient de repartir SEUL et personne n'a encore dit « ✓ Analyse » : c'est là qu'on analyse et qu'un pouls peut
+    /// être repris. Un quart du cycle, trente secondes au plus (A2089). Un tour relancé par un geste (`relancer`) commence à
+    /// zéro exactement ; un tour reparti seul garde le reste du pas qui l'a constaté.
+    public func analyseAttendue(_ id: String, aide: Aide, t: Date) -> Bool {
+        guard let def = aide.minuteurs.first(where: { $0.id == id }), def.nature == .cycle, def.boucle,
+              let m = minuteurs[id], m.enMarche, m.cycles > 0, m.ecouleMs > 0 else { return false }
+        return ecoule(id, t: t) < Swift.min(30, Double(def.secondes) / 4)
+    }
+
+    /// « ✓ Analyse du rythme ». Avant l'échéance : un cycle de plus (`cycleSuivant`, comme la PWA). Juste après, le cycle suivant
+    /// est déjà compté : son temps repart d'ici, son numéro ne bouge pas (la PWA en compte un second, de quelques secondes).
+    public mutating func analyseFaite(_ id: String, aide: Aide, t: Date) {
+        if analyseAttendue(id, aide: aide, t: t) { relancer(id, t: t) } else { cycleSuivant(id, t: t) }
+    }
 }
 
 /// Un cycle qui repart seul n'est jamais échu : ce qu'il vient de finir se dit quinze secondes, comptées de l'échéance, et

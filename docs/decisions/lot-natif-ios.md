@@ -25,7 +25,8 @@
   jamais (complication ou « Retour bloc n » en vert · Horodater · Vue d'ensemble). Tiré ou touché, il devient la Conduite SUR
   PLACE ; un voile le replie, sans jamais cocher ce qu'il recouvre. Le bloc ne réserve que la hauteur repliée.
 - **Ce qui mène** (`Meneur`) : une alarme pas encore vue, sinon le cycle, sinon le minuteur qui finit le premier.
-- **Les boutons du cycle viennent d'office** à l'échéance, dans les 15 dernières secondes, cycle arrêté ou en pause ; ils restent
+- **Les boutons du cycle viennent d'office** à l'échéance, dans les 15 dernières secondes, jusqu'à 30 s après
+  (A2089), cycle arrêté ou en pause ; ils restent
   sourds 0,6 s à leur apparition (un doigt allait peut-être cocher une étape). « RACS » se maintient toujours (A1181) : le geste
   qui tire le panneau ne couvre pas ces boutons, un doigt qui bouge n'annule pas le maintien.
 - **« Terminer » quitte le bas de l'écran** : menu ⋯ et bout de l'algorithme. **« Bloquer les appuis »** (gants, écran mouillé)

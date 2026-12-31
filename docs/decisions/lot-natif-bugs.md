@@ -337,3 +337,17 @@ bandeau et la ligne du temps disaient encore « △ Analyse du rythme ». Un avi
 « Cycle RCP (2 min) 00:00 · 0 cycle » se lisait comme un minuteur lancé puis arrêté aussitôt. Le compte rendu écrit « Pas lancé ». La ligne
 reste, comme un compteur à zéro : ne pas l'avoir lancé est une information. Remis à zéro après avoir tourné, il garde ses chiffres.
 Écart assumé avec la PWA, qui écrit encore « 00:00 · 0 cycle ».
+
+## A2089 — Les boutons du cycle restent après l'échéance
+
+Filmé sur 9456ec4, panneau fermé : à l'échéance, « △ Analyse du rythme » paraissait et, dans la même image, « ✓ Analyse du rythme »
+et « RACS » partaient, pour 1 min 45 sur un cycle de 2 min. C'est à ce moment qu'on analyse et qu'un pouls peut être repris.
+
+- **Ils restent un quart du cycle, trente secondes au plus** (`Session.analyseAttendue`) : quinze ne couvraient pas une analyse suivie
+  d'un choc. Ils partent dès que l'analyse est dite.
+- **« ✓ Analyse » touché là ne compte pas un second cycle** (`Session.analyseFaite`) : l'échéance a déjà compté le sien. Le temps
+  repart du toucher, l'annonce s'arrête, le numéro ne bouge pas. Même règle depuis la montre. Avant l'échéance ou plus de trente
+  secondes après, le toucher compte un cycle, comme avant. Écart assumé avec la PWA, qui en compte deux.
+- **Ils partent d'un coup, sans fondu** : les trois touches prennent leur place dans la même image, et ce qui s'effaçait encore se
+  voyait derrière elles, même coupé.
+- Témoins : `lAnalyseDiteApresLEcheanceNeComptePasDeux` (noyau), `testLesBoutonsDuCycleRestentApresLEcheance` (écran, dans `Surete`).

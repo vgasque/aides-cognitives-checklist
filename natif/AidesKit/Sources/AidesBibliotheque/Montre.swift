@@ -84,7 +84,7 @@ extension Session {
                 remettre(id)
             case .cycleSuivant, .arreterCycle:
                 guard m.enMarche, let def = aide.minuteurs.first(where: { $0.id == id }), def.nature == .cycle, def.boucle else { return false }
-                if case .cycleSuivant = g { cycleSuivant(id, t: t) } else {
+                if case .cycleSuivant = g { analyseFaite(id, aide: aide, t: t) } else {
                     guard def.arret != nil else { return false }
                     arreterCycle(id, aide: aide, t: t)
                 }

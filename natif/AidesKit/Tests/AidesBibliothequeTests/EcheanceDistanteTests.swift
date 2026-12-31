@@ -71,6 +71,40 @@ import AidesMoteur
         #expect(s.minuteurs["s"]?.vu == true)
     }
 
+    /// A2089 : les boutons du cycle restent après l'échéance, et « ✓ Analyse » touché là ne compte pas un second cycle.
+    @Test func lAnalyseDiteApresLEcheanceNeComptePasDeux() {
+        let a = aide()
+        func parti(_ t: Double) -> Session { var s = Session(aide: a, debut: t0); s.demarrer("b", t: t0); s.avancer(aide: a, t: t0 + t); return s }
+        #expect(!parti(119).analyseAttendue("b", aide: a, t: t0 + 119))
+        var s = parti(120.2)
+        #expect(s.analyseAttendue("b", aide: a, t: t0 + 120.2) && s.analyseAttendue("b", aide: a, t: t0 + 149))
+        #expect(!s.analyseAttendue("b", aide: a, t: t0 + 151))
+        // Dite douze secondes après : cycle 2, deux minutes pleines, plus rien d'attendu.
+        s.analyseFaite("b", aide: a, t: t0 + 132)
+        #expect(s.minuteurs["b"]?.cycles == 1 && s.restant("b", aide: a, t: t0 + 132) == 120)
+        #expect(!s.analyseAttendue("b", aide: a, t: t0 + 133))
+        #expect(s.avancer(aide: a, t: t0 + 251).isEmpty)
+        #expect(s.avancer(aide: a, t: t0 + 252.2) == ["b"])
+        #expect(s.minuteurs["b"]?.cycles == 2)
+        // Avant l'échéance, comme la PWA : un cycle de plus, et les boutons partent.
+        var v = parti(110)
+        v.analyseFaite("b", aide: a, t: t0 + 110)
+        #expect(v.minuteurs["b"]?.cycles == 1 && !v.analyseAttendue("b", aide: a, t: t0 + 111))
+        // Passé la fenêtre, un toucher (panneau ouvert) compte un cycle.
+        var p = parti(120.2); p.analyseFaite("b", aide: a, t: t0 + 170)
+        #expect(p.minuteurs["b"]?.cycles == 2)
+        // « RACS » juste après l'échéance arrête le cycle ; un minuteur simple n'attend rien.
+        var r = parti(120.2); r.arreterCycle("b", aide: a, t: t0 + 125)
+        #expect(!r.analyseAttendue("b", aide: a, t: t0 + 126))
+        var e = Session(aide: a, debut: t0); e.demarrer("s", t: t0); e.avancer(aide: a, t: t0 + 301)
+        #expect(!e.analyseAttendue("s", aide: a, t: t0 + 302))
+        // Depuis la montre, même règle.
+        var w = parti(120.2)
+        let recu = w.appliquer(.cycleSuivant(minuteur: "b", vu: w.empreinte(minuteur: "b", aide: a)), aide: a, t: t0 + 125)
+        #expect(recu)
+        #expect(w.minuteurs["b"]?.cycles == 1)
+    }
+
     @Test func avantLEcheanceLaCarteNeBougePas() {
         let a = aide(); var s = Session(aide: a, debut: t0); s.demarrer("b", t: t0)
         let o = CoupDOeil(s, aide: a, t: t0)

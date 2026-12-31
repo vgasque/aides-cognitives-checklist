@@ -152,6 +152,39 @@ final class EssaisMinuteurs: EssaisCommuns {
         }
     }
 
+    /// A2089 : panneau fermé, les boutons du cycle partaient à l'échéance, quand on analyse. On les touche juste après.
+    func testLesBoutonsDuCycleRestentApresLEcheance() throws {
+        minuteursCourts = true   // cycle de 20 s : fenêtre de 5 s
+        try lancerLeCycle()
+        let faite = app.buttons.matching(NSPredicate(format: "label == 'Analyse du rythme'")).firstMatch, racs = app.buttons["RACS"]
+        func secondes() -> Int? { temps().split(separator: ":").last.flatMap { Int($0) } }
+        // Le temps remonte : le cycle vient de repartir. Un simulateur lent le voit trop tard : on prend le tour suivant.
+        func echeance() throws {
+            var avant = 0
+            try constater("le cycle repart", delai: 75) {
+                guard let s = secondes() else { return false }
+                defer { avant = s }
+                return avant > 0 && avant < 12 && s >= 18
+            }
+        }
+        try echeance()
+        if !faite.exists || !racs.exists { throw echec("à l'échéance, « ✓ Analyse du rythme » ou « RACS » n'est plus là") }
+        // Le numéro où l'on est, lu Conduite ouverte (fermée, la ligne entière est un bouton « Ouvrir la Conduite »).
+        let touche = temps()
+        faite.tap()
+        try constater("« ✓ Analyse » fait repartir le temps", delai: 3) { (secondes() ?? 0) >= 18 }
+        try ouvrirConduite()
+        let numero = (2...6).first { present("Cycle \($0)") }
+        guard let numero else { throw echec("aucun numéro de cycle (touché à \(touche))") }
+        try fermerConduite()
+        try echeance()
+        guard racs.exists else { throw echec("« RACS » n'est plus là juste après l'échéance") }
+        racs.press(forDuration: 1.3)
+        try constater("« RACS » maintenu juste après l'échéance arrête le cycle") { self.present("Nouvel arrêt") }
+        // Deux échéances et un « ✓ Analyse » : la session en compte deux, pas trois.
+        if numero != 2 { throw echec("« ✓ Analyse » juste après l'échéance a compté un second cycle : cycle \(numero)") }
+    }
+
     /// Sortir de la session, PUIS de l'app : le système doit tout de même prévenir à l'heure.
     func testLAlarmeNotifieAppEnArrierePlan() throws {
         minuteursCourts = true   // cycle de 20 s, signal d'avant à 5 s

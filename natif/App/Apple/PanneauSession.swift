@@ -197,14 +197,14 @@ struct BandeControles: View {
         VStack(spacing: 0) {
             if let m, montre {
                 ControlesCycle(aide: aide, session: session, minuteur: m).padding(.top, 8)
-                    .transition(.opacity)
+                    .transition(.asymmetric(insertion: .opacity, removal: .identity))
             }
         }
         .frame(maxWidth: .infinity)
-        // La bande se ferme sur ses boutons : sans la coupe, ceux qui partent (« ✓ Analyse », « RACS ») se voyaient un instant
-        // derrière les trois touches (filmé, 31/12).
         .clipped()
-        .animation(calme ? Mouvement.calme : Mouvement.long, value: montre)
+        // Ils viennent en fondu et partent d'un coup : les trois touches prennent leur place dans la même image, et ceux qui
+        // s'effaçaient encore se voyaient derrière elles, même coupés (filmé, 31/12, A2089).
+        .animation(montre ? (calme ? Mouvement.calme : Mouvement.long) : nil, value: montre)
     }
 }
 
@@ -339,15 +339,16 @@ struct ControlesCycle: View {
     /// Apparus d'office sous un doigt qui allait cocher une étape, ils restent sourds 0,6 s.
     @State private var sourd = true
 
-    /// Les boutons se montrent sans déplier le panneau : une échéance, les quinze dernières secondes d'un cycle, ou le cycle
-    /// arrêté (« Nouvel arrêt » à portée immédiate).
+    /// Les boutons se montrent sans déplier le panneau : une échéance, les quinze dernières secondes d'un cycle et
+    /// jusqu'à trente après sa fin, ou le cycle arrêté (« Nouvel arrêt » à portée immédiate).
     static func presse(_ m: Minuteur, aide: Aide, session s: Session, t: Date) -> Bool {
         if Meneur.enAlarme(m, s, aide) || s.cycleArrete(m.id, aide: aide) { return true }
         // Prêt, et aucune étape ne le lance : son bouton est là d'emblée. En pause : de quoi le relancer.
         let e = s.minuteurs[m.id] ?? EtatMinuteur()
         if !e.enMarche && !s.estEchu(m.id, aide: aide) { return e.premierLancement != nil || !aide.items.contains { $0.lance == m.id } }
         guard m.boucle, e.enMarche, let r = s.restant(m.id, aide: aide, t: t) else { return false }
-        return r <= 15
+        // Et juste après l'échéance, tant que l'analyse n'est pas dite : ils partaient à l'instant où l'on en a besoin (A2089).
+        return r <= 15 || s.analyseAttendue(m.id, aide: aide, t: t)
     }
 
     /// Y a-t-il un bouton à montrer ? Un minuteur simple en marche n'en a pas (la pause est à côté du temps).
@@ -391,13 +392,13 @@ struct ControlesCycle: View {
                 .buttonStyle(.pwaContour)
             } else if minuteur.boucle {
                 let mot = Conduite.motEcheance(minuteur)
-                Button { agir { $0.cycleSuivant(minuteur.id, t: .now) } } label: {
+                Button { agir { $0.analyseFaite(minuteur.id, aide: aide, t: .now) } } label: {
                     Label(mot.isEmpty ? "Cycle suivant" : mot, systemImage: "checkmark")
                         .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.75)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.pwaPlein)
-                .accessibilityHint("Le cycle repart de zéro, un cycle de plus")
+                .accessibilityHint("Le cycle repart de zéro")
                 if let arret = minuteur.arret {
                     BoutonMaintenu(titre: arret, plein: true) {
                         agir { $0.arreterCycle(minuteur.id, aide: aide, t: .now) }
