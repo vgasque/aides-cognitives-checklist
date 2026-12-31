@@ -36,14 +36,16 @@ extension CoupDOeil {
 }
 
 /// « RACS » EN DEUX TOUCHERS sur l'écran verrouillé (A2065), où rien ne se maintient : le premier demande, le second, ailleurs
-/// sur la carte, confirme. Moins d'une seconde après, c'est un doigt qui tremble ; après huit, la demande n'existe plus.
+/// sur la carte, confirme. Moins d'une seconde après, c'est un doigt qui tremble. La demande s'efface au bout de huit,
+/// mais c'est iOS qui redessine, parfois bien plus tard : tant que « Confirmer » se voit, il confirme (A2067).
 public enum DemandeArret {
     public static let duree: TimeInterval = 8
     public static func vive(_ d: Date?, t: Date) -> Bool { d.map { t.timeIntervalSince($0) >= 0 && t.timeIntervalSince($0) < duree } ?? false }
-    /// `affichee` : la demande que montrait la carte touchée ; `encours` : celle que l'app tient.
-    public static func confirme(affichee: Date, encours: Date?, t: Date) -> Bool {
-        guard let encours, abs(encours.timeIntervalSince(affichee)) < 0.01 else { return false }
-        let age = t.timeIntervalSince(encours)
-        return age >= 1 && age < duree
+    public enum Reponse: Sendable { case oui, tropTot, deja }
+    /// `affichee` : la demande que montrait la carte touchée ; `close` : la dernière annulée ou confirmée.
+    public static func reponse(affichee: Date, close: Date?, t: Date) -> Reponse {
+        // Une date fait l'aller-retour par la carte : au centième près.
+        if let close, affichee.timeIntervalSince(close) < 0.01 { return .deja }
+        return t.timeIntervalSince(affichee) >= 1 ? .oui : .tropTot
     }
 }

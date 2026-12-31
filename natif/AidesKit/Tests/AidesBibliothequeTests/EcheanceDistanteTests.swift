@@ -56,10 +56,14 @@ import AidesMoteur
 
     @Test func racsDemandeDeuxTouchers() {
         let d = t0
-        #expect(!DemandeArret.confirme(affichee: d, encours: d, t: d + 0.6))
-        #expect(DemandeArret.confirme(affichee: d, encours: d, t: d + 1.2))
-        #expect(!DemandeArret.confirme(affichee: d, encours: d, t: d + 8))
-        #expect(!DemandeArret.confirme(affichee: d, encours: nil, t: d + 2))
-        #expect(!DemandeArret.confirme(affichee: d, encours: d + 3, t: d + 5))
+        #expect(DemandeArret.reponse(affichee: d, close: nil, t: d + 0.6) == .tropTot)
+        #expect(DemandeArret.reponse(affichee: d, close: nil, t: d + 1.2) == .oui)
+        // La carte montre encore « Confirmer » 25 s après : il confirme (A2067).
+        #expect(DemandeArret.reponse(affichee: d, close: nil, t: d + 25) == .oui)
+        #expect(DemandeArret.reponse(affichee: d, close: d - 60, t: d + 2) == .oui)
+        // Annulée ou déjà confirmée : plus rien.
+        #expect(DemandeArret.reponse(affichee: d, close: d, t: d + 2) == .deja)
+        #expect(DemandeArret.reponse(affichee: d, close: d + 3, t: d + 5) == .deja)
+        #expect(DemandeArret.vive(d, t: d + 7.9) && !DemandeArret.vive(d, t: d + 8))
     }
 }

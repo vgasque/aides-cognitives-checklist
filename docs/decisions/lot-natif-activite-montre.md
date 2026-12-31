@@ -109,8 +109,8 @@ Demande de V. Rien ne se maintient de façon sûre sur une carte du système : l
 
 - **Une case à droite des gestes** porte le mot écrit par l'auteur (`halt`), seulement quand le cycle tourne. Touchée, la rangée devient
   « Confirmer : RACS » et « Annuler ». « Annuler » est sous le doigt, là où était « RACS » : un double appui n'arrête rien.
-- **Moins d'une seconde après la demande, « Confirmer » et « Annuler » ne répondent pas ; après 8 s, la demande n'existe plus**
-  (`DemandeArret`). Après chacun de ces changements de boutons, la carte est sourde une seconde : un appui de trop ne compte pas une dose.
+- **Moins d'une seconde après la demande, « Confirmer » et « Annuler » ne répondent pas ; la demande s'efface au bout de 8 s**
+  (`DemandeArret` ; ce que vaut un toucher tardif : A2067). Après chacun de ces changements de boutons, la carte est sourde une seconde : un appui de trop ne compte pas une dose.
 - **« Nouvel arrêt »** (`resume`, sinon « Reprise ») prend la même case une fois le cycle arrêté, d'un seul toucher.
 - Appuis bloqués (A2062) : aucun de ces boutons, et l'app les refuse aussi.
 
@@ -128,6 +128,19 @@ demander, et l'app relancée en fond n'écoutait pas (le pont se branchait avec 
   déverrouillé, session trop longue.
 - **Une longue aide part comprimée** (`Envoi`, clé `z`) au lieu de partir vide.
 - **Un exercice va au poignet, et s'y nomme « Exercice »** (amende A2021) : la carte de l'écran verrouillé le montrait déjà.
+
+## A2067 — Ce que la carte montre est vrai, et un refus se dit (amende A2065)
+
+Essai du 31/12 au simulateur, app fermée : « Confirmer : RACS » restait affiché 17 s après la fin de sa jauge, et touché alors, il ne
+faisait rien, sans un mot. L'heure à laquelle iOS redessine une carte ne se garantit pas.
+
+- **Tant que « Confirmer » se voit, il confirme** (`DemandeArret.reponse`) ; seuls le gardent la première seconde et une demande déjà
+  annulée ou confirmée.
+- **Un toucher non pris le dit** cinq secondes, à la place du bloc : « △ Non noté », puis « Adrénaline : touchez de nouveau », ou
+  « Ouvrez l'app pour le noter » quand la session n'est pas lisible. Un « Confirmer » effacé
+  sous le doigt dit « RACS : touchez de nouveau », jamais le geste qui a pris sa place. Seul un double appui se tait : le geste, lui, est noté.
+- **La carte part la première**, avant la montre et les alarmes : « Confirmer » arrivait avec trois secondes de jauge en moins.
+- Le nom d'un geste prend toute la largeur de sa tuile, le « ＋ » à côté du compte : « Chocs délivrés » se coupait près de « RACS ».
 
 **À vérifier sur appareil** : les boutons de la carte, iPhone verrouillé (la documentation d'Apple se contredit sur le déverrouillage
 demandé) ; la demande de la montre, app de l'iPhone fermée par le système.
