@@ -26,6 +26,8 @@ enum ActiviteEnDirect {
     private static var demande: Date?
     /// La dernière demande annulée ou confirmée : son « Confirmer », touché encore une fois, ne fait plus rien.
     private static var close: Date?
+    /// L'heure du dernier « Annuler » pris.
+    private static var annuleLe: Date?
     /// Un toucher refusé, dit quelques secondes à la place du bloc.
     private static var refus: (mot: String, t: Date)?
     private static let refusS: TimeInterval = 5
@@ -206,11 +208,17 @@ enum ActiviteEnDirect {
             // Demander et annuler ne changent rien à la session : la carte seule repart, sans attendre les alarmes ni la montre.
             case .demanderArret:
                 if DemandeArret.vive(demande, t: t) { return }
-                demande = t; refus = nil
+                demande = t; annuleLe = nil; refus = nil
                 expirer(t, b)
                 await montrer(b); return
             case .annulerArret:
                 if let d = demande, t.timeIntervalSince(d) < 1 { return }   // le second appui d'un doigt qui tremble
+                // « Annuler », encore affiché quelques secondes, couvre un « ＋ » : le toucher visait peut-être un geste, il se dit (A2067).
+                if demande == nil, let a = annuleLe {
+                    if t.timeIntervalSince(a) >= 1 { refuser("Touchez le geste de nouveau") }
+                    await montrer(b); return
+                }
+                annuleLe = t
                 close = demande ?? t; demande = nil; sourdJusqua = t + 1; expiree = false
                 await montrer(b); return
             case .confirmerArret(let m, let d):
