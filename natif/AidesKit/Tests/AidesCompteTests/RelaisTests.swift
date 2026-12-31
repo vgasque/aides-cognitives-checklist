@@ -25,7 +25,9 @@ final class FauxRelais: Transport, @unchecked Sendable {
         return verrou.withLock { traiter(r) }
     }
     func rep(_ j: JSON) -> Reponse { Reponse(statut: 200, corps: j.ecrire()) }
-    var maintenant: JSON { .string(Horodatage.iso(horloge)) }
+    /// Une horloge qui avance : figée, le décalage mesuré par les clients glisserait avec le temps de l'essai.
+    var vive = false
+    var maintenant: JSON { .string(Horodatage.iso(vive ? Date.now.timeIntervalSince1970 * 1000 : horloge)) }
 
     func qui(_ c: JSON) -> Int? {
         if let s = c["p_secret"].chaine { return parts.firstIndex { $0.secret == s } }
@@ -68,6 +70,7 @@ final class FauxRelais: Transport, @unchecked Sendable {
             for (n, e) in lot.enumerated() {
                 let kind = e["kind"].chaine ?? ""
                 guard parts[i].hote || Partage.peut(parts[i].role, kind) else { continue }
+                if evs.contains(where: { $0["id"] == e["event_id"] }) { continue }   // `on conflict (share_id, event_id) do nothing`
                 poussees.append(e)
                 evs.append(["seq": .number(Double(base + n + 1)), "id": e["event_id"], "actor": .string(parts[i].id), "kind": .string(kind),
                             "payload": Partage.amputer(e["payload"]), "ts": e["ts"]])

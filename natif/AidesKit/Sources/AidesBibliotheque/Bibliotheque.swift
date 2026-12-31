@@ -2018,13 +2018,20 @@ extension Bibliotheque {
         enregistrerNotes()
     }
 
-    /// Le distant ne s'applique que plus récent ET sans modification locale en attente : une note en cours ici gagne.
+    /// Le distant ne s'applique que plus récent que la copie d'ici. Une note en attente d'envoi ici et une autre, écrite
+    /// PLUS TARD ailleurs : les deux textes se gardent, l'un sous l'autre. La plus ancienne partait et effaçait la plus
+    /// récente partout, sans un mot (second audit, sonde de convergence).
     public func notesRecues(_ lignes: [(id: String, texte: String, a: Double)]) {
         var change = false
         for l in lignes where GardeFous.idSur(l.id) && !GardeFous.cleInterdite(l.id) {
             let loc = notes[l.id]
             if loc == nil || (loc!.sale == false && l.a > loc!.a) {
                 notes[l.id] = NotePerso(texte: String(l.texte.prefix(10_000)), a: l.a, sale: false); change = true
+            } else if let n = loc, n.sale, l.a > n.a, !l.texte.isEmpty, !n.texte.isEmpty, !n.texte.contains(l.texte) {
+                let deux = l.texte.contains(n.texte) ? l.texte : l.texte + "\n\n" + n.texte
+                // Trop long pour la table : la note d'ici gagne, comme avant (couper en perdrait une partie en silence).
+                guard GardeFous.texte(deux, max: 10_000) == deux else { continue }
+                notes[l.id] = NotePerso(texte: deux, a: l.a + 1, sale: true); change = true
             }
         }
         if change { enregistrerNotes() }

@@ -75,6 +75,11 @@ public final class Relais {
     @ObservationIgnored private var mesures: [(t0: Double, t1: Double, srv: Double)] = []
     @ObservationIgnored private var enVol = false
     @ObservationIgnored private var resync = false
+    /// Le fil lu jusqu'au bout au dernier cycle (le miroir a pu se déclarer faux juste après) ; ce que l'hôte a reçu et
+    /// pas encore appliqué ; un rejeu depuis zéro est en cours.
+    @ObservationIgnored private var filLu = false
+    @ObservationIgnored private var recusHote: [Partage.EvenementFil] = []
+    @ObservationIgnored private var rejeu = false
     @ObservationIgnored public private(set) var derniereActivite: Double = 0
 
     /// Les évènements reçus, dans l'ordre, après le pli (l'hôte les applique à sa session, l'invité repeint).
@@ -270,7 +275,7 @@ public final class Relais {
         generation += 1
         mode = .off; statut = "off"; partage = nil; secret = nil; code = nil; pli = nil; fiche = nil; participants = []; aideId = nil; base = nil
         mainOfferte = false; mainProposeeA = nil; prise = nil
-        file = []; ids = []; curseur = 0
+        file = []; ids = []; curseur = 0; resync = false; recusHote = []; rejeu = false; filLu = false
     }
 
     // MARK: - L'émission
@@ -301,7 +306,38 @@ public final class Relais {
         let neuf = PliPartage(session: session)
         let avant = base ?? PliPartage()
         base = neuf
-        for e in Partage.difference(avant, neuf) { emettre(e.genre, e.charge) }
+        for e in Partage.difference(avant, neuf) { emettre(e.genre, enHeureServeur(e.charge)) }
+    }
+
+    /// L'ANCRE D'UN MINUTEUR VOYAGE EN HEURE DU SERVEUR (A659) : deux appareils dont les horloges diffèrent de dix secondes
+    /// lisaient sinon le même cycle à dix secondes d'écart. Convertie à l'émission et à la réception, jamais dans l'état.
+    private func enHeureServeur(_ c: JSON) -> JSON {
+        guard let a = c["anchor"].nombre, a > 0, var o = c.objet else { return c }
+        o["anchor"] = .number(a + decalage)
+        return .object(o)
+    }
+    private func enHeureLocale(_ e: Partage.EvenementFil) -> Partage.EvenementFil {
+        guard e.genre.hasPrefix("timer_"), var o = e.charge.objet else { return e }
+        var x = e
+        o["anchor"] = .number(ancreLocale(o["anchor"]?.nombre ?? 0))
+        x.charge = .object(o)
+        let ts = Partage.heure(e.ts)
+        x.ts = .number(ts > 0 ? ts - decalage : horloge())
+        return x
+    }
+    private func ancreLocale(_ a: Double) -> Double { a > 0 ? a - decalage : horloge() }
+
+    /// Ce qu'on applique, minuteurs compris. Le décalage mesuré bouge de quelques millisecondes à chaque tour : un minuteur
+    /// que cet écran a déjà tel quel n'est pas touché, sinon ses alarmes se reposaient à chaque tour et l'heure de son
+    /// propre arrêt glissait.
+    private func sansTremblement(_ p: PliPartage, _ s: Session) -> PliPartage {
+        var x = p
+        for (k, m) in PliPartage(session: s).timers {
+            guard let n = p.timers[k], n.running == m.running, n.cycles == m.cycles, abs(n.elapsedMs - m.elapsedMs) < 1,
+                  !n.running || abs(n.anchor - m.anchor) < 500 else { continue }
+            x.timers[k] = m
+        }
+        return x
     }
 
     // MARK: - Le cycle
@@ -372,6 +408,7 @@ public final class Relais {
             // L'inscription est automatique : l'hôte a consenti en proposant (un quatrième temps serait de trop).
             if let who = prise { prise = nil; _ = await accorderMain(who); guard g == generation else { return [] } }
             let ajour = curseur >= seq
+            filLu = ajour
             if ajour && appliques != nEvenements { diverger("compte") }
             else if ajour, let st = p["stream"].chaine {
                 if Hachage.sha256Hex(ids.joined(separator: ",")) != st { diverger("empreinte") } else { resync = false }
@@ -386,9 +423,10 @@ public final class Relais {
     public var juste: Bool { !resync && curseur >= seq }
 
     /// UN TOUR du partage, branché sur la bibliothèque : ce que la session a changé part (par différence), le fil
-    /// revient, puis il est appliqué — chez l'hôte, les gestes des AUTRES seulement (les siens reviennent aussi, et un
-    /// geste fait pendant l'aller-retour serait défait par son propre écho) ; chez l'invité, l'état plié tout entier.
-    /// La base d'émission est l'état d'après application : ce qu'on vient de recevoir ne repart jamais (pas d'écho).
+    /// revient, puis il est appliqué, DANS L'ORDRE DU FIL : c'est lui qui départage deux gestes croisés, et il est le même
+    /// pour tous. L'hôte sautait ses propres évènements : la valeur d'un invité, plus ancienne, restait chez lui seul.
+    /// Un geste fait pendant l'aller-retour part d'abord, puis tout ce qui attend encore dans la file se plie PAR-DESSUS ce
+    /// qu'on a reçu : ni défait par son écho, ni confondu avec la base (il ne partait alors jamais).
     /// La session de l'hôte a pris fin : le partage aussi.
     public func tour(_ b: Bibliotheque) async {
         guard mode != .off else { return }
@@ -398,22 +436,31 @@ public final class Relais {
         }
         if statut == "active" && (mode == .hote || base != nil) { emettre(session: s) }
         let g = generation
+        let depuisZero = resync
+        filLu = false
         let ev = await cycle()
-        guard g == generation else { return }
-        guard let aide2 = b.aideEnSession(aideId) else { return }
+        guard g == generation, let aide2 = b.aideEnSession(aideId), let s1 = b.session(pour: aide2) else { return }
+        if statut == "active", base != nil { emettre(session: s1) }
+        let attente = file.map { e in
+            enHeureLocale(Partage.EvenementFil(genre: e["kind"].chaine ?? "", charge: e["payload"], acteur: moi, ts: e["ts"]))
+        }.filter { $0.genre != "sig" && $0.genre != "detach" }
         if mode == .hote {
-            let autres = ev.filter { $0.acteur != moi }
-            if !autres.isEmpty { b.modifier(aide2) { s in s.appliquer(Partage.plier(autres, base: PliPartage(session: s))) } }
-        } else if let pli, juste, !ev.isEmpty || base == nil {
-            // UN GESTE FAIT PENDANT L'ALLER-RETOUR NE SE PERD PAS (relecture, sonde du partage) : le pli du serveur ne le
-            // connaît pas encore. Il part d'abord (différence de la session du moment), puis ce qui attend dans la file
-            // — échecs d'envoi compris — se plie PAR-DESSUS le pli reçu ; la base se prend après.
-            if let s1 = b.session(pour: aide2), statut == "active", base != nil { emettre(session: s1) }
-            let attente = file.map { e in
-                Partage.EvenementFil(genre: e["kind"].chaine ?? "", charge: e["payload"], acteur: moi, ts: e["ts"])
-            }.filter { $0.genre != "sig" && $0.genre != "detach" }
-            let vu = attente.isEmpty ? pli : Partage.plier(attente, base: pli)
-            b.modifier(aide2) { $0.appliquer(vu) }
+            recusHote += ev.map(enHeureLocale)
+            rejeu = rejeu || (depuisZero && !ev.isEmpty)
+            // Un fil lu à moitié (plus de 500 évènements) ferait reculer l'écran : on attend la suite.
+            guard filLu, !recusHote.isEmpty else { return }
+            let recus = recusHote, aFaire = rejeu || recus.contains { $0.acteur != moi }
+            recusHote = []; rejeu = false
+            guard aFaire else { return }
+            b.modifier(aide2) { s in s.appliquer(sansTremblement(Partage.plier(recus + attente, base: PliPartage(session: s)), s)) }
+        } else {
+            guard var vu = pli, juste, !ev.isEmpty || base == nil else { return }
+            for k in vu.timers.keys {
+                if vu.timers[k]!.running { vu.timers[k]!.anchor = ancreLocale(vu.timers[k]!.anchor) }
+                else if vu.timers[k]!.stoppedAt > 0 { vu.timers[k]!.stoppedAt -= decalage }
+            }
+            vu = Partage.plier(attente, base: vu)
+            b.modifier(aide2) { s in s.appliquer(sansTremblement(vu, s)) }
         }
         if let s2 = b.session(pour: aide2) { base = PliPartage(session: s2) }
     }

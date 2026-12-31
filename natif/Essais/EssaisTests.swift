@@ -19,6 +19,56 @@ final class EssaisTests: XCTestCase {
         static let ana = "Anaphylaxie"
     }
 
+    // MARK: - L'accessibilité, écran par écran (mesure, à la demande)
+
+    /// L'audit d'accessibilité d'Apple sur chaque écran principal, en clair, en sombre puis en très grand texte. C'est une
+    /// MESURE, pas une règle : elle ne joue qu'à la demande (`TEST_RUNNER_AUDIT_ACCES=1`), et sa liste se trie à la main.
+    func testAccesClair() throws { try auditerLAcces("clair", []) }
+    func testAccesSombre() throws { try auditerLAcces("sombre", [], sombre: true) }
+    func testAccesGrandTexte() throws {
+        try auditerLAcces("grand texte", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"])
+    }
+
+    private func auditerLAcces(_ regime: String, _ enPlus: [String], sombre: Bool = false) throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["AUDIT_ACCES"] != nil, "mesure jouée à la demande")
+        let avant = XCUIDevice.shared.appearance
+        XCUIDevice.shared.appearance = sombre ? .dark : .light
+        defer { XCUIDevice.shared.appearance = avant }
+        var trouves: [String] = [], manques: [String] = []
+        func ecran(_ nom: String, _ chemin: () throws -> Void) {
+            // Un écran qu'on n'atteint pas n'empêche pas de mesurer les suivants : il est dit à la fin.
+            do {
+                try lancer(enPlus: enPlus)
+                try chemin()
+                Thread.sleep(forTimeInterval: 1)   // horloge : l'écran posé, une animation fausse contrastes et cadres
+                let image = XCTAttachment(screenshot: app.screenshot())
+                image.name = "\(regime) · \(nom)"; image.lifetime = .keepAlways
+                add(image)
+                try app.performAccessibilityAudit { p in
+                    let e = p.element
+                    trouves.append("\(nom) | \(p.compactDescription) | \(e?.label ?? "?") | \(e.map { NSCoder.string(for: $0.frame) } ?? "?")")
+                    return true   // noté, jamais arrêté : la liste entière d'un coup
+                }
+            } catch { manques.append("\(nom) : \(error)") }
+        }
+        ecran("Accueil") {}
+        ecran("Bibliothèque") { try aller("Bibliothèque") }
+        ecran("Suivi") { try aller("Suivi") }
+        ecran("Moi") { try aller("Moi") }
+        ecran("Affichage et alarmes") { try aller("Moi"); try toucher("Affichage et alarmes") }
+        ecran("Une aide") { try toucher(Aide.acr, pause: false) }
+        ecran("Une session") { try demarrer(Aide.acr) }
+        ecran("La Conduite") { try demarrer(Aide.acr); try ouvrirConduite() }
+        ecran("Tout voir") { try demarrer(Aide.acr); try toucher("Vue d’ensemble —", quai: true) }
+        ecran("L'éditeur d'aide") { try creer("Aide cognitive") }
+        ecran("L'éditeur de protocole") { try creer("Protocole") }
+        let liste = XCTAttachment(string: (["\(trouves.count) constats, \(manques.count) écrans non atteints (\(regime))"] + manques + trouves).joined(separator: "\n"))
+        liste.name = "acces-\(regime)"; liste.lifetime = .keepAlways
+        add(liste)
+        print("ACCES " + (manques + trouves).joined(separator: "\nACCES "))
+        XCTAssertTrue(manques.isEmpty, "écrans non atteints : \(manques.joined(separator: " ; "))")
+    }
+
     // MARK: - Ouvrir une aide
 
     func testUneAideSOuvreDepuisLaBibliotheque() throws {

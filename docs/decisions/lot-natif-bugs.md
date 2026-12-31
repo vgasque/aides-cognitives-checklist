@@ -106,3 +106,25 @@ l'envoi ENTIER pour une seule ligne fautive (`SondesRefus.swift`, rouge avant, v
   (`reseauMort`) distingue un réseau mort d'un envoi trop lourd, et arrête tout de suite dans le premier cas.
 - **Bornes de la table** : une tâche modifiée (2 000) ou une note (10 000) se comptait en caractères affichés ; des accents
   décomposés ou des emojis la dépassaient, et le serveur la refusait à vie. Même compte que la PWA maintenant.
+
+## A2079 — Les écrans d'une session partagée disent la même chose, et une note écrite deux fois se garde
+
+Second audit, sondes de convergence à graine fixe (`SondesConvergence.swift`) : trois écrans d'une session partagée, puis
+deux appareils d'un même compte, agissent au hasard sur un réseau qui perd des réponses ; au calme, ils doivent se dire la
+même chose. Avant correction, 118 parties de session partagée sur 300 finissaient sur des écrans différents, pour de bon ;
+après, aucune.
+
+- **Un geste de l'hôte fait pendant l'aller-retour ne partait jamais** : il entrait dans la base d'émission sans avoir été
+  envoyé. Même chose quand l'aller-retour échouait. Chaque tour émet maintenant ce qui s'est passé entre-temps.
+- **L'hôte sautait ses propres évènements** : quand deux gestes se croisaient, la valeur la plus ancienne restait chez lui
+  seul, et un miroir refait de zéro lui rendait d'anciennes valeurs (A706, jamais porté). L'ordre du fil départage tout le
+  monde ; ce qui attend dans la file se plie par-dessus.
+- **L'ancre d'un minuteur voyage en heure du serveur** (A659, jamais porté) : une horloge en avance de 30 s montrait le
+  cycle de RCP à 90 s au lieu de 60. Un minuteur déjà juste n'est pas touché, pour ne pas reposer ses alarmes à chaque tour.
+- **Une note personnelle écrite hors ligne effaçait celle, plus récente, d'un autre appareil**, sans un mot. Les deux
+  textes se gardent, l'un sous l'autre. La PWA garde ce défaut (la note en attente gagne).
+- **Un rangement renvoyé juste après une réception partait avec une date plus ancienne** que celle du serveur.
+- **Vérifié sans défaut** : aides, protocoles, corbeille, tâches, accès direct et collections convergent, et aucun titre
+  écrit n'a disparu sans laisser de version.
+- **Reste, comme dans la PWA** : deux personnes qui comptent la même dose au même instant n'en comptent qu'une ; les deux
+  heures sont au journal. La PWA saute aussi ses propres évènements hors d'un rejeu (`onEvents`).

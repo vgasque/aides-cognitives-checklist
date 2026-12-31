@@ -365,7 +365,10 @@ public final class Synchronisation {
                 if !bibliotheque.rangementSale(cle) { continue }
             }
             guard bibliotheque.peutModifier(cle.isEmpty ? nil : cle), distant == nil || bibliotheque.rangementSale(cle) else { continue }
-            let le = local > 0 ? local : Date.now.timeIntervalSince1970 * 1000
+            // Relu ici : un document reçu juste au-dessus a avancé la date. Datée d'avant lui, la copie d'ici était tenue pour
+            // plus ancienne que le serveur, et le geste suivant (une collection supprimée) était défait par son retour.
+            let date = bibliotheque.envoi.catsMaj[cle] ?? 0
+            let le = date > 0 ? date : Date.now.timeIntervalSince1970 * 1000
             let doc = bibliotheque.rangementAEnvoyer(cle)
             let ligne: JSON = ["scope_key": .string(scope), "owner": .string(moi), "library_id": cle.isEmpty ? .null : .string(cle),
                                "data": doc, "updated_at": .string(Horodatage.iso(le))]

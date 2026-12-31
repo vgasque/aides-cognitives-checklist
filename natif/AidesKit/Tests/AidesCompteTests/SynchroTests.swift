@@ -123,6 +123,10 @@ final class FauxServeur: Transport, @unchecked Sendable {
                 var o = l.objet ?? [:]
                 horloge += 1000
                 o["updated_at"] = l["updated_at"] == .null || l["updated_at"].chaine == nil ? .string(Horodatage.iso(horloge)) : l["updated_at"]   // le client fait foi (la PWA aussi), sinon now()
+                // `clamp_updated_at` : une ligne réécrite avance toujours, sinon les autres appareils ne la tireraient jamais.
+                if let v = Horodatage.ms(tables[table]![id]?["updated_at"].chaine ?? ""), let u = Horodatage.ms(o["updated_at"]?.chaine ?? ""), u <= v {
+                    o["updated_at"] = .string(Horodatage.iso(v + 1))
+                }
                 tables[table]![id] = .object(o)
             }
             return Reponse(statut: 201, corps: Data())
@@ -711,10 +715,10 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         await s2.passer()
         await s1.passer()
         #expect(b1.notePerso(id) == "", "l'effacement voyage")
-        // une note en cours ici gagne sur le serveur
+        // une note en cours ici ne se perd pas
         b1.ecrireNote(id, "Tapée ici")
         b1.notesRecues([(id, "Distante", 9_999_999_999_999)])
-        #expect(b1.notePerso(id) == "Tapée ici")
+        #expect(b1.notePerso(id) == "Distante\n\nTapée ici", "écrite plus tard ailleurs : les deux se gardent")
     }
 
     @Test func lHistoriqueSuitLeCompteSeulementSiOnLeChoisit() async throws {
