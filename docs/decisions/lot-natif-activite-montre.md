@@ -22,6 +22,10 @@ fidèlement), et rappelé l'usage sous stress, avec des gants et un écran mouil
 
 **Forme refusée par l'auteur** : l'anneau fermé surmonté d'un poussoir grossi (« pas très bien fait »).
 
+- **Corrigé le 31/12, après essai : l'îlot déplié** écrivait « 1:… » et rognait « pas encore ». Le temps a une largeur réservée par un
+  gabarit invisible (« 00:00 », « 0:00:00 » et un corps plus petit avec des heures), partout dans l'activité ; dans l'îlot déplié il
+  est à 30 pt et les gestes ont 58 pt de haut, le compte et l'état sur une même ligne.
+
 ## A2061 — L'Apple Watch : trois pages, Temps · Étapes · Gestes
 
 - La montre s'ouvre sur la session de l'iPhone. **Le temps qui mène reste en haut de chaque page.** Temps : l'arc en grand et le bouton du
