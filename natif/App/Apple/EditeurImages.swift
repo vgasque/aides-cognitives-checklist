@@ -32,16 +32,22 @@ enum Reduction {
     }
 }
 
+/// Ce que la carte des images ouvre. Tenu par la PAGE : un modificateur posé sur une `Section` est répété sur chacune de ses
+/// rangées — la fiche d'une image se présentait plusieurs fois, et l'éditeur se refermait avec elle (iPhone, 31/12).
+struct EtatImages {
+    var photos = false
+    var fichiers = false
+    var ouverte: ImageJointe?
+    var compresser = false
+    var refus: String?
+    var enCours = false
+    /// L'image refusée pour son poids, gardée réduite : la compression lui fait de la place puis l'ajoute (A2008).
+    var enAttente: (donnees: String, l: Int, h: Int)?
+}
+
 struct SectionImages: View {
     let ed: EditeurAide
-    @State private var choix: PhotosPickerItem?
-    @State private var fichiers = false
-    @State private var ouverte: ImageJointe?
-    @State private var refus: String?
-    @State private var enCours = false
-    /// L'image refusée pour son poids, gardée réduite : la compression lui fait de la place puis l'ajoute (A2008).
-    @State private var enAttente: (donnees: String, l: Int, h: Int)?
-    @State private var compresser = false
+    @Binding var etat: EtatImages
 
     private var aide: Aide { ed.brouillon }
 
@@ -50,7 +56,7 @@ struct SectionImages: View {
             if !aide.commun.images.isEmpty {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10, alignment: .top)], alignment: .leading, spacing: 10) {
                     ForEach(aide.commun.images) { im in
-                        Button { ouverte = im } label: {
+                        Button { etat.ouverte = im } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Color.clear.aspectRatio(4 / 3, contentMode: .fit)
                                     .overlay { VueImage(donnees: im.donnees, l: im.l, h: im.h, remplir: true) }
@@ -71,47 +77,27 @@ struct SectionImages: View {
             }
             if Images.jauge(Images.poids(aide)) != .plein && aide.commun.images.count < Images.maxNombre {
                 Menu {
-                    PhotosPicker(selection: $choix, matching: .images) { Label("Photos", systemImage: "photo.on.rectangle") }
-                    Button { fichiers = true } label: { Label("Fichiers…", systemImage: "folder") }
+                    Button { etat.photos = true } label: { Label("Photos", systemImage: "photo.on.rectangle") }
+                    Button { etat.fichiers = true } label: { Label("Fichiers…", systemImage: "folder") }
                 } label: {
-                    Label(enCours ? "Préparation de l’image…" : "Ajouter une image", systemImage: "plus")
+                    Label(etat.enCours ? "Préparation de l’image…" : "Ajouter une image", systemImage: "plus")
                         .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)   // toute la rangée répond
                 }
                 .foregroundStyle(Color.Contrat.act)
-                .disabled(enCours)
+                .disabled(etat.enCours)
             }
-            if Images.jauge(Images.poids(aide)) == .plein || enAttente != nil {
-                Button { compresser = true } label: { Label("Compresser les images…", systemImage: "arrow.down.right.and.arrow.up.left") }
+            if Images.jauge(Images.poids(aide)) == .plein || etat.enAttente != nil {
+                Button { etat.compresser = true } label: { Label("Compresser les images…", systemImage: "arrow.down.right.and.arrow.up.left") }
                     .foregroundStyle(Color.Contrat.act)
             }
         } header: { Text("Schémas & captures") } footer: { pied }
-        .onChange(of: choix) { _, item in
-            guard let item else { return }
-            choix = nil
-            Task { if let d = try? await item.loadTransferable(type: Data.self) { await ajouter(d) } else { refus = "△ Cette image n’a pas pu être lue." } }
-        }
-        .fileImporter(isPresented: $fichiers, allowedContentTypes: [.image]) { r in
-            guard case .success(let url) = r else { return }
-            let acces = url.startAccessingSecurityScopedResource()
-            defer { if acces { url.stopAccessingSecurityScopedResource() } }
-            if let d = try? Data(contentsOf: url) { Task { await ajouter(d) } } else { refus = "△ Ce fichier n’a pas pu être lu." }
-        }
-        .sheet(item: $ouverte) { im in FeuilleImage(ed: ed, id: im.id) }
-        .sheet(isPresented: $compresser) {
-            FeuilleCompression(ed: ed, place: enAttente.map { Images.poids($0.donnees) } ?? 0) {
-                guard let r = enAttente else { return }
-                var ok = false
-                ed.modifier(nil) { ok = $0.ajouterImage(r.donnees, l: r.l, h: r.h) != nil }
-                if ok { enAttente = nil; refus = nil }
-            }
-        }
     }
 
     @ViewBuilder private var pied: some View {
         let n = Images.poids(aide)
         let total = "\(Images.mo(n)) sur \(Images.mo(Images.maxAide))"
         VStack(alignment: .leading, spacing: 4) {
-            if let refus { Text(refus).foregroundStyle(Color.Contrat.warn) }
+            if let refus = etat.refus { Text(refus).foregroundStyle(Color.Contrat.warn) }
             switch Images.jauge(n) {
             case .ok:
                 Text(aide.commun.images.isEmpty
@@ -127,20 +113,52 @@ struct SectionImages: View {
     }
 
     private func titre(_ b: Bloc) -> String { b.titre.isEmpty ? "Bloc sans titre" : b.titre }
+}
+
+/// À poser une fois sur la page qui porte `SectionImages` : ses feuilles et ses panneaux, et l'image qu'ils ajoutent.
+struct PresenterImages: ViewModifier {
+    let ed: EditeurAide
+    @Binding var etat: EtatImages
+    @State private var choix: PhotosPickerItem?
+
+    func body(content: Content) -> some View {
+        content
+            .photosPicker(isPresented: $etat.photos, selection: $choix, matching: .images)
+            .onChange(of: choix) { _, item in
+                guard let item else { return }
+                choix = nil
+                Task { if let d = try? await item.loadTransferable(type: Data.self) { await ajouter(d) } else { etat.refus = "△ Cette image n’a pas pu être lue." } }
+            }
+            .fileImporter(isPresented: $etat.fichiers, allowedContentTypes: [.image]) { r in
+                guard case .success(let url) = r else { return }
+                let acces = url.startAccessingSecurityScopedResource()
+                defer { if acces { url.stopAccessingSecurityScopedResource() } }
+                if let d = try? Data(contentsOf: url) { Task { await ajouter(d) } } else { etat.refus = "△ Ce fichier n’a pas pu être lu." }
+            }
+            .sheet(item: $etat.ouverte) { im in FeuilleImage(ed: ed, id: im.id) }
+            .sheet(isPresented: $etat.compresser) {
+                FeuilleCompression(ed: ed, place: etat.enAttente.map { Images.poids($0.donnees) } ?? 0) {
+                    guard let r = etat.enAttente else { return }
+                    var ok = false
+                    ed.modifier(nil) { ok = $0.ajouterImage(r.donnees, l: r.l, h: r.h) != nil }
+                    if ok { etat.enAttente = nil; etat.refus = nil }
+                }
+            }
+    }
 
     @MainActor private func ajouter(_ d: Data) async {
-        enCours = true; refus = nil; enAttente = nil
+        etat.enCours = true; etat.refus = nil; etat.enAttente = nil
         let r = await Task.detached(priority: .userInitiated) { Reduction.reduire(d) }.value
-        enCours = false
-        guard let r else { refus = "△ Cette image n’a pas pu être lue."; return }
+        etat.enCours = false
+        guard let r else { etat.refus = "△ Cette image n’a pas pu être lue."; return }
         var ok = false
         ed.modifier(nil) { ok = $0.ajouterImage(r.donnees, l: r.l, h: r.h) != nil }
         if !ok {
-            if aide.commun.images.count >= Images.maxNombre {
-                refus = "△ Image non ajoutée : la limite de \(Images.maxNombre) images est atteinte."
+            if ed.brouillon.commun.images.count >= Images.maxNombre {
+                etat.refus = "△ Image non ajoutée : la limite de \(Images.maxNombre) images est atteinte."
             } else {
-                enAttente = r
-                refus = "△ Image non ajoutée : elle dépasserait \(Images.mo(Images.maxAide)). Compressez les images pour lui faire de la place."
+                etat.enAttente = r
+                etat.refus = "△ Image non ajoutée : elle dépasserait \(Images.mo(Images.maxAide)). Compressez les images pour lui faire de la place."
             }
         }
     }

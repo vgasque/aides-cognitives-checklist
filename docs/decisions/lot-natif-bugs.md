@@ -61,6 +61,15 @@ Les expressions sont compilées une fois. La dernière ligne est mesurée sans o
   garde ses deux feuilles. L'app native n'imprime pas les protocoles.
 - Les chiffres clés d'un compte rendu : deux compteurs de même nom s'affichent tous les deux.
 
+## A2076 — Une feuille se pose sur la page, jamais sur une `Section`
+
+Dans l'éditeur d'aide, toucher une vignette d'« Images et références » ouvrait la fiche de l'image, puis la refermait avec
+l'éditeur entier (iPhone, 3 fois sur 3) : on ne pouvait ni légender, ni remplacer, ni retirer une image. SwiftUI répète sur
+chaque rangée un modificateur posé sur une `Section`, un `ForEach` ou un `Group` à plusieurs enfants : la même fiche se
+présentait plusieurs fois. Les présentations (fiche, compression, Photos, Fichiers) sont maintenant posées une seule fois sur
+la page (`EtatImages`, `PresenterImages`). Toute l'app relue : aucun autre cas. Ce qui était écrit n'était pas perdu,
+l'éditeur enregistre à chaque geste et quand il disparaît.
+
 ## A2075 — Tout ce qui s'exporte se réimporte (applique A1555)
 
 - **L'app refusait ses propres exports de plus de 256 Mo** (« Fichier illisible ») et en perdait la fin, sans un mot,

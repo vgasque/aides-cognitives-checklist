@@ -1165,6 +1165,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2073 | `lot-natif-bugs.md` | L'app native : recherche, ouverture, enregistrement et relecture plus rapides, mesurés |
 | A2074 | `lot-natif-bugs.md` | L'app native : un PDF ne coupe plus une ligne entre deux pages (`CoupePages`) |
 | A2075 | `lot-natif-bugs.md` | L'app native : tout ce qui s'exporte se réimporte — gros .zip lu sans copie, export en plusieurs fichiers réuni (applique A1555) |
+| A2076 | `lot-natif-bugs.md` | L'app native : une feuille se pose sur la page, jamais sur une `Section` (la fiche d'une image refermait l'éditeur) |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |
 | A2016 | `lot-natif-8.md` | L'app native : l'historique des sessions au format de la PWA (comparé, clé `natif` gardée par la PWA) et sa synchro au choix (`prefs.syncSessions`) ; la durée de la corbeille du serveur ; l'envoi des fichiers relu (chemins oubliés, `_attVu`, fichier refusé) |
 | A2017 | `lot-natif-11.md` | L'app native : les liens d'application par le schéma `aidescognitives://` (`#a=`, `APP_LINKS`, `#bibliotheque=`, `#collection=`, `#j=`), jamais pendant une session ; « Lien direct… » ; pas de lien universel |

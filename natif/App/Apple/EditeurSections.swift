@@ -220,6 +220,7 @@ struct PageListes: View {
     let ed: EditeurAide
     let listes: [Liste]
     var avecReferences = false
+    @State private var images = EtatImages()
     @FocusState private var focus: String?
 
     var body: some View {
@@ -227,7 +228,7 @@ struct PageListes: View {
             Group {
             ForEach(listes, id: \.self) { l in SectionListe(ed: ed, liste: l, focus: $focus) }
             if avecReferences {
-                SectionImages(ed: ed)
+                SectionImages(ed: ed, etat: $images)
                 Section {
                     let S = ed.brouillon.commun.sources
                     ForEach(S.indices, id: \.self) { i in
@@ -247,6 +248,7 @@ struct PageListes: View {
         }
             .rangeePWA()
         }
+        .modifier(PresenterImages(ed: ed, etat: $images))
     }
 }
 
