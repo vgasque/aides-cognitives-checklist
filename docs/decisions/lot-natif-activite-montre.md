@@ -139,7 +139,8 @@ faisait rien, sans un mot. L'heure à laquelle iOS redessine une carte ne se gar
   annulée ou confirmée.
 - **Un toucher non pris le dit** cinq secondes, à la place du bloc : « △ Non noté », puis « Adrénaline : touchez de nouveau », ou
   « Ouvrez l'app pour le noter » quand la session n'est pas lisible. Un « Confirmer » effacé
-  sous le doigt dit « RACS : touchez de nouveau », jamais le geste qui a pris sa place. Seul un double appui se tait : le geste, lui, est noté.
+  sous le doigt dit « RACS : touchez de nouveau », jamais le geste qui a pris sa place. « Annuler » reste affiché deux à trois
+  secondes par-dessus les « ＋ » (mesuré, app fermée) : touché encore après une seconde, il dit « Touchez le geste de nouveau ». Seul un double appui se tait : le geste, lui, est noté.
 - **La carte part la première**, avant la montre et les alarmes : « Confirmer » arrivait avec trois secondes de jauge en moins.
 - Le nom d'un geste prend toute la largeur de sa tuile, le « ＋ » à côté du compte : « Chocs délivrés » se coupait près de « RACS ».
 
