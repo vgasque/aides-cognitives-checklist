@@ -19,23 +19,35 @@ final class Son {
     /// `METRO_VOL`.
     static let volumeMetronome: Float = 0.7
 
-    private let moteur = AVAudioEngine()
+    let moteur = AVAudioEngine()
     private let signaux = AVAudioPlayerNode()
     private let battements = AVAudioPlayerNode()
     private let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
     private var branche = false
     private var observateurs: [NSObjectProtocol] = []
 
-    /// Le minuteur dont le métronome bat, et sa cadence.
+    /// Le minuteur dont le métronome est DEMANDÉ, et sa cadence. Il le reste pendant une coupure (un appel, un casque qui
+    /// se connecte) : c'est ce qui le fait repartir ensuite. `bat` dit s'il s'entend.
     private(set) var metronome: (minuteur: String, bpm: Int)?
+    var bat: Bool { metronome != nil && moteur.isRunning && battements.isPlaying }
+    /// Entre le début et la fin d'une interruption (un appel) : rien ne repart de soi-même, pas par-dessus la voix.
+    private var interrompu = false
 
     private init() {
-        #if os(iOS) || os(watchOS)
         let nc = NotificationCenter.default
-        observateurs.append(nc.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { _ in
+        #if os(iOS) || os(watchOS)
+        observateurs.append(nc.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { n in
+            let debut = (n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt) == AVAudioSession.InterruptionType.began.rawValue
+            MainActor.assumeIsolated { Son.partage.interruption(debut: debut) }
+        })
+        observateurs.append(nc.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { Son.partage.refaire() }
         })
         #endif
+        // Un casque se connecte ou se coupe : le moteur s'arrête de lui-même, et personne ne le relançait.
+        observateurs.append(nc.addObserver(forName: .AVAudioEngineConfigurationChange, object: moteur, queue: .main) { _ in
+            MainActor.assumeIsolated { if !Son.partage.moteur.isRunning { Son.partage.refaire() } }
+        })
     }
 
     // MARK: - Ce qu'on entend
@@ -49,12 +61,9 @@ final class Son {
     /// Le métronome du cycle : il bat tant qu'on ne l'arrête pas ; changer de cadence le refait.
     func battre(_ minuteur: String, bpm: Int) {
         guard (60...160).contains(bpm) else { return }
-        if let m = metronome, m.minuteur == minuteur, m.bpm == bpm, battements.isPlaying { return }
-        guard preparer() else { return }
-        battements.stop()
-        battements.scheduleBuffer(Self.clic(format: format, bpm: bpm), at: nil, options: .loops)
-        battements.play()
+        if let m = metronome, m.minuteur == minuteur, m.bpm == bpm, bat { return }
         metronome = (minuteur, bpm)
+        if preparer() { poserBattements() }
     }
 
     func arreterMetronome() {
@@ -62,10 +71,26 @@ final class Son {
         metronome = nil
     }
 
+    /// Au retour au premier plan : le système ne promet pas d'annoncer la fin d'une interruption.
+    func auPremierPlan() {
+        interrompu = false
+        if metronome != nil && !bat { refaire() }
+    }
+
     // MARK: - Le moteur
 
+    private func poserBattements() {
+        guard let m = metronome else { return }
+        battements.stop()
+        battements.scheduleBuffer(Self.clic(format: format, bpm: m.bpm), at: nil, options: .loops)
+        battements.play()
+    }
+
     private func jouer(_ tampon: AVAudioPCMBuffer) {
+        let relance = !moteur.isRunning
         guard preparer() else { return }
+        // Un moteur qui s'est arrêté laisse ses lecteurs « en lecture » : ils repartent de zéro, le métronome avec.
+        if relance { signaux.stop(); if metronome != nil && !interrompu { poserBattements() } }
         signaux.scheduleBuffer(tampon, at: nil)
         if !signaux.isPlaying { signaux.play() }
     }
@@ -78,8 +103,8 @@ final class Son {
         try? s.setActive(true)
         #endif
         if !branche {
-            moteur.attach(signaux)
-            moteur.attach(battements)
+            if signaux.engine == nil { moteur.attach(signaux) }
+            if battements.engine == nil { moteur.attach(battements) }
             moteur.connect(signaux, to: moteur.mainMixerNode, format: format)
             moteur.connect(battements, to: moteur.mainMixerNode, format: format)
             branche = true
@@ -90,13 +115,17 @@ final class Son {
         return true
     }
 
-    /// Un moteur interrompu (appel, autre app) : on le relance, le métronome repart s'il battait.
+    private func interruption(debut: Bool) {
+        interrompu = debut
+        if debut { battements.stop(); signaux.stop() } else { refaire() }
+    }
+
+    /// Un moteur arrêté par le système (appel, casque, autre app) : rebranché et relancé, le métronome repart s'il battait.
     private func refaire() {
-        let m = metronome
         battements.stop(); signaux.stop()
         moteur.stop()
-        metronome = nil
-        if let m { battre(m.minuteur, bpm: m.bpm) }
+        branche = false
+        if metronome != nil && !interrompu, preparer() { poserBattements() }
     }
 
     // MARK: - Synthèse (valeurs de la PWA)

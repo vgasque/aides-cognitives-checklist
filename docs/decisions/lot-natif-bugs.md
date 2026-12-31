@@ -169,6 +169,26 @@ cycle de la Frise.
   Écrire). Constat de lecture, non reproduit : il faut un compte et une bibliothèque partagée.
 - **Les 72 essais de l'écran sont rangés en neuf classes** (`Essais*.swift`, outils dans `EssaisCommuns`) : Xcode ne
   répartit que des classes entre simulateurs. Aucun essai retiré ni renommé. Deux plans dans le schéma « Essais » :
-  `Tout` par défaut, `Surete` (15 essais : session, alarmes, minuteurs).
+  `Tout` par défaut, `Surete` (23 essais : session, alarmes, minuteurs).
 - **`TEST_RUNNER_ESSAIS_RAPIDES=1`** étend la lecture rapide à tous les essais et remplace les pauses fixes par l'attente
   de l'effet, bornée par la même durée. Éteinte tant qu'une même série, avec et sans, n'a pas donné les mêmes résultats.
+
+## A2082 — Suite du second audit : compte gardé derrière un filtre, premier geste d'un invité, métronome après un casque
+Mesurés avant et après par le même essai du noyau :
+- **La page de blocage d'un réseau d'hôpital déconnectait le compte.** Rendue en 400, 401 ou 403 au moment où le jeton se
+  renouvelle, elle passait pour un refus du serveur : l'espace changeait et les aides du compte quittaient l'écran. Seul un
+  refus écrit dans le format du service d'identité déconnecte (`refusDuServeur`). La PWA se déconnecte encore.
+- **Ce qu'un invité cochait pendant son tout premier échange disparaissait** de son écran et n'arrivait jamais à l'hôte
+  (jusqu'à 25 s sur un réseau lent). Sa session neuve sert de point de départ dès l'entrée dans le partage.
+- **Lire une vidéo la recopiait en mémoire puis au dossier temporaire**, sur le fil principal (57 ms pour 64 Mo sur la
+  machine d'essai, plus la mémoire) ; une copie interrompue restait tronquée pour toujours. Un second nom pointe
+  maintenant les mêmes octets (0,3 ms).
+- **App arrêtée pendant un partage suivi en invité, un essai ou une copie : le dossier restait** au dossier temporaire
+  jusqu'à ce que le système le vide. L'app efface ses propres restes à chaque lancement (`Temporaires`).
+
+Corrigés d'après le code et le comportement du système, à confirmer sur l'appareil :
+- **Le métronome ne repartait ni après un appel ni après un casque connecté ou coupé** : le relancer AU DÉBUT de l'appel
+  échouait et faisait oublier qu'il battait ; un changement de sortie arrête le moteur, et rien ne l'écoutait. Il se tait
+  pendant l'appel, repart après, et au retour au premier plan. L'alarme rejouée sur un moteur arrêté le relance aussi.
+- **« Affichage et alarmes » disait encore « refusées »** au retour des réglages du système.
+- Le plan `Surete` compte 23 essais.

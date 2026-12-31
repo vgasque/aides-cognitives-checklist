@@ -1021,6 +1021,22 @@ extension Bibliotheque {
     }
 }
 
+/// Ce que l'app écrit au dossier temporaire et n'a pas pu effacer (elle s'est arrêtée avant) : la session d'un AUTRE suivie
+/// en invité, un essai, une copie partagée, un compte rendu en PDF, une vidéo. Le système vide ce dossier quand il veut ;
+/// l'app le fait à chaque lancement. Le reste du dossier n'est jamais touché.
+public enum Temporaires {
+    /// Sur le Mac, ce dossier est celui de TOUTES les apps : un nom n'est à nous que s'il a exactement notre forme.
+    static func aNous(_ nom: String) -> Bool {
+        for p in ["essai-", "invite-", "copie-"] where nom.hasPrefix(p) { return UUID(uuidString: String(nom.dropFirst(p.count))) != nil }
+        return nom.wholeMatch(of: /(compte-rendu|exercice)-\d{4}-\d\d-\d\d\.pdf/) != nil || nom.wholeMatch(of: /video-[A-Za-z0-9_-]+\.(mp4|mov|webm)/) != nil
+    }
+    /// Relevé AVANT que l'app n'écrive : `effacer` peut alors se faire en fond sans toucher à ce qui vient d'être créé.
+    public static func restes(dans tmp: URL = FileManager.default.temporaryDirectory) -> [URL] {
+        ((try? FileManager.default.contentsOfDirectory(at: tmp, includingPropertiesForKeys: nil)) ?? []).filter { aNous($0.lastPathComponent) }
+    }
+    public static func effacer(_ l: [URL]) { for u in l { try? FileManager.default.removeItem(at: u) } }
+}
+
 // MARK: - Import (lot natif 7, A2007)
 
 /// Où va une aide importée (A159 réduit à l'appareil : l'app native n'a que « Perso » jusqu'au lot 8).
@@ -1304,6 +1320,17 @@ extension Bibliotheque {
     public func video(_ id: String) -> Data? {
         guard GardeFous.idSur(id) else { return nil }
         return try? disque.lire(dossierVideos.appendingPathComponent(id))
+    }
+    /// Le fichier que le lecteur du système ouvre : il exige une extension que la bibliothèque n'écrit pas. Un second nom
+    /// pour les MÊMES octets, refait à chaque lecture : recopier la vidéo tenait le fil principal et sa taille en mémoire,
+    /// et une copie interrompue restait, tronquée, pour toujours.
+    public func videoALire(_ id: String, _ ext: String, dans tmp: URL = FileManager.default.temporaryDirectory) -> URL? {
+        guard videoPresente(id) else { return nil }
+        let u = tmp.appendingPathComponent("video-\(id).\(ext)"), fm = FileManager.default
+        try? fm.removeItem(at: u)
+        let source = dossierVideos.appendingPathComponent(id)
+        if (try? fm.linkItem(at: source, to: u)) == nil, (try? fm.copyItem(at: source, to: u)) == nil { return nil }
+        return u
     }
     @discardableResult
     func ecrireVideo(_ id: String, _ d: Data) -> Bool {

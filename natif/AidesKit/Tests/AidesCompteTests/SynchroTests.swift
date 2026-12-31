@@ -377,6 +377,31 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(await k.rafraichir() == false && !k.connecte, "un refus du serveur, lui, déconnecte")
     }
 
+    /// Un filtre d'hôpital ou un portail Wi-Fi répond 403 par SA page, au milieu du chemin : ce n'est pas le serveur qui
+    /// refuse. Se déconnecter là changeait d'espace, et les aides du compte quittaient l'écran.
+    @Test func laPageDUnFiltreNeDeconnectePas() async throws {
+        final class Filtre: Transport, @unchecked Sendable {
+            let vrai: FauxServeur; var page: String?; var statut = 403
+            init(_ v: FauxServeur) { vrai = v }
+            func envoyer(_ r: Requete, a s: Serveur) async throws -> Reponse {
+                if let page { return Reponse(statut: statut, corps: Data(page.utf8)) }
+                return try await vrai.envoyer(r, a: s)
+            }
+        }
+        let f = Filtre(FauxServeur()), k = Compte(transport: f, coffre: CoffreMemoire())
+        try await k.verifierCode("v@exemple.fr", "12345678")
+        for (statut, page) in [(403, "<html><body>Accès bloqué par votre établissement</body></html>"), (400, ""), (401, "[]"), (403, "{\"page\":\"portail\"}")] {
+            f.statut = statut; f.page = page
+            #expect(await k.rafraichir() == false && k.connecte, "déconnecté par « \(page) »")
+        }
+        // Le serveur lui-même, sous ses deux écritures.
+        for corps in ["{\"error\":\"invalid_grant\"}", "{\"code\":400,\"error_code\":\"refresh_token_not_found\",\"msg\":\"Invalid Refresh Token\"}"] {
+            f.page = nil; try await k.verifierCode("v@exemple.fr", "12345678")
+            f.statut = 400; f.page = corps
+            #expect(await k.rafraichir() == false && !k.connecte)
+        }
+    }
+
     @Test func messages() {
         #expect(Compte.message(ErreurServeur(statut: nil, message: ""), code: true).hasPrefix("Serveur injoignable"))
         #expect(Compte.message(ErreurServeur(statut: 403, message: ""), code: true) == "Code invalide ou expiré.")

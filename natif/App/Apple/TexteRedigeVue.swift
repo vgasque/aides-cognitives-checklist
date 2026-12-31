@@ -460,10 +460,8 @@ struct LecteurVideo: View {
     }
 
     private func lancer() {
-        guard let d = bib.video(video.id) else { return }
         let ext = video.mime.contains("webm") ? "webm" : video.mime.contains("quicktime") ? "mov" : "mp4"
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("video-\(video.id).\(ext)")
-        if !FileManager.default.fileExists(atPath: url.path) { try? d.write(to: url) }
+        guard let url = bib.videoALire(video.id, ext) else { return }
         let p = AVPlayer(url: url)
         lecteur = p
         p.play()

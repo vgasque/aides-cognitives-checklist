@@ -168,6 +168,7 @@ struct MoiView: View {
 struct AffichageView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @State private var autorisation: UNAuthorizationStatus?
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         List {
@@ -211,7 +212,8 @@ struct AffichageView: View {
             .rangeePWA()
         }
         .pageDeReglages("Affichage et alarmes")
-        .task { await relire() }
+        // Au retour des réglages du système aussi : la page disait encore « refusées » après les y avoir autorisées.
+        .task(id: phase) { await relire() }
     }
 
     private var refusees: Bool { autorisation == .denied }

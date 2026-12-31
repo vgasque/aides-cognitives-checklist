@@ -435,7 +435,11 @@ public final class Relais {
             if mode == .hote { await terminer() } else { arreter() }
             return
         }
-        if statut == "active" && (mode == .hote || base != nil) { emettre(session: s) }
+        // L'invité qui vient d'entrer : sa session est neuve. Elle sert de départ (rien d'elle ne part), et ce qu'il fait
+        // pendant ce premier aller-retour se voit alors comme une différence, au lieu d'être recouvert.
+        let premier = mode == .invite && base == nil
+        if premier { base = PliPartage(session: s) }
+        if statut == "active" && !premier { emettre(session: s) }
         let g = generation
         let depuisZero = resync
         filLu = false
@@ -455,7 +459,7 @@ public final class Relais {
             guard aFaire else { return }
             b.modifier(aide2) { s in s.appliquer(sansTremblement(Partage.plier(recus + attente, base: PliPartage(session: s)), s)) }
         } else {
-            guard var vu = pli, juste, !ev.isEmpty || base == nil else { return }
+            guard var vu = pli, juste, !ev.isEmpty || premier else { return }
             for k in vu.timers.keys {
                 if vu.timers[k]!.running { vu.timers[k]!.anchor = ancreLocale(vu.timers[k]!.anchor) }
                 else if vu.timers[k]!.stoppedAt > 0 { vu.timers[k]!.stoppedAt -= decalage }

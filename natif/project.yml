@@ -174,7 +174,7 @@ schemes:
         AidesEssais: [test]
     test:
       # Les classes se répartissent entre simulateurs clonés ; un seul simulateur : « -parallel-testing-enabled NO ».
-      # « Tout » (72 essais) par défaut ; « Surete » : les 15 qui gardent la session, les alarmes et les minuteurs.
+      # « Tout » (72 essais) par défaut ; « Surete » : les 23 qui gardent la session, les alarmes et les minuteurs.
       testPlans:
         - path: Plans/Tout.xctestplan
           defaultPlan: true

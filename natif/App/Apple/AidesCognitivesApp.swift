@@ -28,6 +28,8 @@ struct AidesCognitivesApp: App {
             Espaces.racineEssai = r
         }
         #endif
+        let restes = Temporaires.restes()
+        Task.detached(priority: .background) { Temporaires.effacer(restes) }
         let c = Compte(coffre: Trousseau())
         // Un espace par compte (A2013) : celui du compte connecté, ce qui était sans compte adopté à la 1ʳᵉ connexion.
         Espaces.preparer(c.session?.utilisateur)
@@ -167,7 +169,7 @@ struct AidesCognitivesApp: App {
         }
         .onChange(of: phase, initial: true) { _, p in partage.arrierePlan = p == .background }
         .onChange(of: phase) { _, p in
-            if p == .active { relireApresVerrou() }
+            if p == .active { relireApresVerrou(); Son.partage.auPremierPlan() }
             horloge.phase(p, bibliotheque)
             if p != .inactive { Task { await synchroniser() } }   // au retour, et en partant : ce qui vient d'être écrit
         }

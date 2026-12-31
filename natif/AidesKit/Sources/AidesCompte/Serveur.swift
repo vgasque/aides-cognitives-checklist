@@ -192,7 +192,7 @@ public final class Compte {
             // Pendant l'aller-retour, on a pu se déconnecter ou changer de compte : cette réponse ne concerne plus personne.
             guard self.session?.rafraichir == s.rafraichir else { return false }
             guard (200..<300).contains(r.statut) else {
-                if [400, 401, 403].contains(r.statut) { await self.deconnecter() }
+                if [400, 401, 403].contains(r.statut), Self.refusDuServeur(r) { await self.deconnecter() }
                 return false
             }
             guard let n = r.json.flatMap({ SessionCompte.lue($0, maintenant: self.horloge()) }) else { return false }
@@ -203,6 +203,14 @@ public final class Compte {
         let v = await t.value
         enRafraichissement = nil
         return v
+    }
+
+    /// Un refus du service d'identité dit sa raison dans son format. La page d'un filtre d'hôpital ou d'un portail Wi-Fi,
+    /// rendue sous le même statut, n'en est pas un : se déconnecter sur elle changeait d'espace, et les aides du compte
+    /// quittaient l'écran. La PWA se déconnecte.
+    static func refusDuServeur(_ r: Reponse) -> Bool {
+        guard let j = r.json else { return false }
+        return j["error"].chaine != nil || j["error_code"].chaine != nil || j["msg"].chaine != nil
     }
 
     /// `ensureFresh` : rafraîchi s'il expire dans moins d'une minute.

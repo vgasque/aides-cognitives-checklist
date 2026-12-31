@@ -55,7 +55,7 @@ struct TemoinsEssai: ViewModifier {
                 TimelineView(.periodic(from: .now, by: 0.5)) { _ in
                     Text("témoin")
                         .accessibilityIdentifier("temoinSession")
-                        .accessibilityValue("métronome \(Son.partage.metronome == nil ? "arrêté" : "en marche")\u{00A0}· sessions \(aig?.enSession ?? -1)")
+                        .accessibilityValue("métronome \(Son.partage.bat ? "en marche" : "arrêté")\u{00A0}· sessions \(aig?.enSession ?? -1)")
                 }
                 .font(.system(size: 2)).opacity(0.02).frame(width: 2, height: 2).allowsHitTesting(false)
             }
