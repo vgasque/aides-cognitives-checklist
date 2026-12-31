@@ -768,6 +768,20 @@ final class CalquePage: VuePlateforme {
         let o = p(0, 0), a = p(1, 0), b = p(0, 1)
         return CGAffineTransform(a: a.x - o.x, b: a.y - o.y, c: b.x - o.x, d: b.y - o.y, tx: o.x, ty: o.y)
     }
+    /// Les quarts de tour entre ce calque et l'écran, mesurés (jamais déduits de `/Rotate` : c'est PDFKit qui tourne).
+    private var versEcran: CGAffineTransform {
+        #if canImport(UIKit)
+        guard let v = pdfView else { return .identity }
+        let o = convert(CGPoint.zero, to: v), u = convert(CGPoint(x: 1, y: 0), to: v)
+        #else
+        guard window != nil else { return .identity }
+        let o = convert(CGPoint.zero, to: nil), u = convert(CGPoint(x: 1, y: 0), to: nil)
+        #endif
+        guard hypot(u.x - o.x, u.y - o.y) > 0 else { return .identity }
+        let q = ((Int((atan2(u.y - o.y, u.x - o.x) / (.pi / 2)).rounded()) % 4) + 4) % 4
+        let c = CGFloat([1, 0, -1, 0][q]), n = CGFloat([0, 1, 0, -1][q])
+        return CGAffineTransform(a: c, b: n, c: -n, d: c, tx: 0, ty: 0)
+    }
     func versPage(_ q: CGPoint) -> [Double] { let r = q.applying(versVue.inverted()); return [Double(r.x), Double(r.y)] }
     /// Une tolérance de toucher (en points de page) : 10 points d'écran.
     var tolerance: Double { Double(10 / max(hypot(versVue.a, versVue.b), 0.01)) }
@@ -787,7 +801,10 @@ final class CalquePage: VuePlateforme {
 
     private func peindre(_ ctx: CGContext, basEnBas: Bool) {
         guard let annot, annot.visibles, let n = numero else { return }
-        let T = versVue
+        // PDFKit tourne ce calque avec une page tournée : dessinés dans son repère, un texte se couchait et un tampon, dont
+        // le corps suit la hauteur affichée, devenait un pavé. On dessine donc dans le repère de l'ÉCRAN.
+        let R = versEcran, T = versVue.concatenating(R)
+        ctx.concatenate(R.inverted())
         for x in annot.vues(page: n).sorted(by: { $0.at < $1.at }) where !annot.gommee(x.id) && !annot.enCours(x.id) {
             DessinAnnotation.dessiner(x, ctx: ctx, vers: T, basEnBas: basEnBas, choisie: annot.actif && x.id == annot.selection)
         }

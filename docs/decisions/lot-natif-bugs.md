@@ -28,6 +28,8 @@ sur l'ancien code quand c'est dit. Les vues ne se compilent que sur le Mac : ce 
 
 - **Page tournée (`/Rotate`)** : texte, tampon, image, signature et passages marqués suivent la page affichée
   (`hautGauche`, `boiteDroite`, `coins`), la copie téléchargée aussi — applique A1517.
+- **À l'écran, PDFKit tourne déjà le calque d'une page tournée** (essai iPad : texte couché, tampon en pavé noir). Le
+  dessin se fait dans le repère de l'écran, d'après l'angle mesuré entre le calque et la vue (`versEcran`).
 - **Une annotation tirée s'arrête au bord de sa page** (`resteLa`) — applique A1519.
 
 ## A2073 — La vitesse (mesurée sous Linux, avant → après)
