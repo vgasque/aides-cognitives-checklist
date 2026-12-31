@@ -20,6 +20,8 @@ final class PartageApp {
     /// sienne (« rien n'est installé sur cet appareil »).
     var invitee: Bibliotheque?
     var erreur: String?
+    /// Posé à chaque changement de phase : lue dans la boucle, la phase de l'app restait celle du départ du partage.
+    @ObservationIgnored var arrierePlan = false
 
     init(compte: Compte) { relais = Relais(compte: compte) }
 
@@ -33,12 +35,12 @@ final class PartageApp {
     }
 
     /// La boucle : un tour, puis l'attente que dit le relais ; elle s'arrête d'elle-même quand le partage meurt.
-    func boucle(_ principale: Bibliotheque, arrierePlan: @escaping () -> Bool) async {
+    func boucle(_ principale: Bibliotheque) async {
         while relais.mode != .off && !Task.isCancelled {
             guard let b = lieu(principale) else { return }
             await relais.tour(b)
             guard relais.vivant else { return }
-            try? await Task.sleep(for: .milliseconds(Int(relais.delai(crise: true, arrierePlan: arrierePlan()))))
+            try? await Task.sleep(for: .milliseconds(Int(relais.delai(crise: true, arrierePlan: arrierePlan))))
         }
     }
 

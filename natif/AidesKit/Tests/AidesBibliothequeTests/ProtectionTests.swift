@@ -103,6 +103,52 @@ struct ProtectionTests {
         #expect(relue.protocole(p.id) != nil && relue.protocoles.count == 2)
     }
 
+    /// Note, tâche, collection, catégorie, épingle, texte commencé, brouillon : créés pendant que leur fichier est illisible, ils
+    /// s'ajoutent à ce que le disque gardait.
+    @Test func ceQuiEstCreePendantLeBlocageSAjoute() throws {
+        let d = dossier(); let (aide, neuve) = preparer(d)
+        func tache(_ mot: String) -> ElementSuivi { ElementSuivi(ent: aide, corps: mot) }
+        // Sans titre, avec un texte : un brouillon vide n'est pas gardé.
+        func sansTitre() -> Protocole { var p = Protocole.vierge(); p.texte = "Commencé"; return p }
+        do {
+            let b = Bibliotheque(dossier: d)
+            b.ajouterTache(tache("Ancienne")); b.creerCollection("Garde"); b.creerCategorie("Bloc")
+            b.ecrireNote(aide, "Avant"); b.garderEbauche("s:a", tache("e1")); b.poserJoursCorbeille(12)
+            b.garderBrouillon(sansTitre())
+        }
+        let disque = DisqueSimule()
+        let noms: Set = ["categories.json", "suivi.json", "notes.json", "ebauches.json", "brouillons.json", "preferences.json"]
+        disque.refusLecture = noms
+        let b = Bibliotheque(dossier: d, disque: disque)
+        #expect(b.suivi.isEmpty && b.collections.isEmpty && b.notes.isEmpty)
+        b.ajouterTache(tache("Neuve")); b.creerCollection("Astreinte"); b.creerCategorie("Rea bis")
+        b.ecrireNote(aide, "Pendant"); b.ecrireNote(neuve, "Seule"); b.garderEbauche("s:b", tache("e2")); b.garderBrouillon(sansTitre())
+        let autre = try #require(b.aides.first { $0.id != aide && $0.id != neuve })
+        _ = b.basculerEpingle(autre.id)
+        #expect(noms.isDisjoint(with: disque.ecritures))
+        disque.refusLecture = []
+        b.relire()
+        let r = Bibliotheque(dossier: d)
+        #expect(Set(r.suivi.map(\.corps)) == ["Ancienne", "Neuve"])
+        #expect(Set(r.collections.map(\.nom)) == ["Garde", "Astreinte"])
+        #expect(Set(r.categories.map(\.nom)).isSuperset(of: ["Bloc", "Rea bis", "Urgences"]))
+        #expect(r.notePerso(aide) == "Avant\n\nPendant" && r.notePerso(neuve) == "Seule")
+        #expect(Set(r.ebauches.keys) == ["s:a", "s:b"] && r.brouillons.gardes.count == 2)
+        #expect(r.epingles.contains(neuve) && r.epingles.contains(autre.id) && r.joursCorbeille == 12)
+    }
+
+    /// Un fichier absent au relire : ce qui a été créé pendant l'attente s'écrit quand même.
+    @Test func fichierAbsentAuRelire() {
+        let d = dossier(), disque = DisqueSimule(); disque.indisponible = true
+        let b = Bibliotheque(dossier: d, disque: disque)
+        var p = Protocole.vierge(); p.commun.titre = "Écrit avant"
+        b.enregistrer(p); b.creerCollection("Garde")
+        disque.indisponible = false
+        b.relire()
+        let r = Bibliotheque(dossier: d)
+        #expect(r.protocole(p.id) != nil && r.collections.map(\.nom) == ["Garde"] && r.aides.count == 2)
+    }
+
     /// Une écriture refusée n'est pas « enregistrée » : c'est dit, jusqu'à ce qu'elle passe.
     @Test func enregistreSeulementSiEcrit() {
         let d = dossier(); _ = preparer(d)
@@ -138,6 +184,7 @@ struct ProtectionTests {
         disque.indisponible = false
         b.relire()
         #expect(b.aides.count == 2 && b.epingles.count == 2)
+        #expect(!b.attendLeDisque && Bibliotheque(dossier: d).epingles.count == 2, "installés ET écrits")
     }
 
     /// « Arrêter » d'une alarme sur une app relancée verrouillée : le geste fait pendant le blocage survit au relire.

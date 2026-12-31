@@ -271,4 +271,7 @@ le filet de la mise de côté.
   pour les masquer. Tant que les aides ou les protocoles ne sont pas relus, rien ne s'y crée, ne s'y importe ni ne s'y duplique
   (`aidesFermees`, `protocolesFermes`, `DisqueFerme`), la synchro attend (`attendLeDisque` : son curseur avancerait sur des lignes
   non écrites), et l'éditeur d'aide ne dit « Enregistré » que si l'écriture a eu lieu (`aidesEcrites`) — une aide créée pendant le
-  blocage disparaissait sans un mot, rejoué au simulateur le 31/12. Une session reste toujours possible. « Ma signature » passe par `Disque` comme le reste (`laSignatureParLaMemePorte`).
+  blocage disparaissait sans un mot, rejoué au simulateur le 31/12. Au `relire()`, ce qui a été créé
+  pendant l'attente (note, tâche, collection, épingle, catégorie, texte commencé, brouillon) s'ajoute à ce que le disque gardait,
+  jamais par-dessus ; une note écrite des deux côtés garde ses deux textes. Un fichier absent au `relire()` n'est plus bloqué : au
+  premier lancement avant déverrouillage, plus rien ne s'écrivait jusqu'à la fermeture de l'app. Une session reste toujours possible. « Ma signature » passe par `Disque` comme le reste (`laSignatureParLaMemePorte`).
