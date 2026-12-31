@@ -151,6 +151,14 @@ final class CoffreMemoire: CoffreSession, @unchecked Sendable {
     func ecrire(_ d: Data?) { self.d = d }
 }
 
+final class CoffreVerrouillable: CoffreSession, @unchecked Sendable {
+    var d: Data?
+    var verrou = false
+    func lire() -> Data? { verrou ? nil : d }
+    func ecrire(_ d: Data?) { self.d = d }
+    func lecture() -> LectureCoffre { verrou ? .verrouille : (d.map(LectureCoffre.lu) ?? .vide) }
+}
+
 func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent("sync-" + UUID().uuidString) }
 
 // MARK: - Noyau pur
@@ -303,6 +311,22 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(Compte(transport: s, coffre: c).session?.email == "v@exemple.fr", "gardée dans le coffre")
         await k.deconnecter()
         #expect(!k.connecte && c.d == nil)
+    }
+
+    /// A2052 : un trousseau verrouillé (appareil pas encore déverrouillé) n'est pas une déconnexion — rien n'efface la
+    /// session gardée, et elle revient au déverrouillage.
+    @Test func coffreVerrouilleNEstPasDeconnecte() async throws {
+        let s = FauxServeur(), c = CoffreVerrouillable()
+        try await Compte(transport: s, coffre: c).verifierCode("v@exemple.fr", "12345678")
+        let garde = c.d
+        c.verrou = true
+        let k = Compte(transport: s, coffre: c)
+        #expect(!k.connecte && k.coffreVerrouille)
+        await k.deconnecter()
+        #expect(c.d == garde, "un coffre verrouillé n'est jamais effacé à l'aveugle")
+        #expect(!k.relireCoffre())
+        c.verrou = false
+        #expect(k.relireCoffre() && k.session?.utilisateur == "u1" && !k.coffreVerrouille)
     }
 
     @Test func unSeulRafraichissementALaFois() async throws {

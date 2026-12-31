@@ -43,7 +43,7 @@ lignes.forEach((l, i) => {
 });
 /* 4. La voix des messages (A1408). Les littéraux d'une ligne qui appelle toast/confirmDlg/announce, lus sur la
    source sans commentaires (`s`). Une chaîne sans lettres ou en bas-de-casse à tirets (une clé) est ignorée. */
-const MSG_LONGS = 51;
+const MSG_LONGS = 50;
 const CALL = /\b(toast|confirmDlg|announce)\(/;
 const LIT = /'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*?)`/g;
 const BAN = /navigateur|[Ss]tockage saturé|\b[Ll]’app\b|\bJSON\b|schema\.sql|\bcloud\b/;

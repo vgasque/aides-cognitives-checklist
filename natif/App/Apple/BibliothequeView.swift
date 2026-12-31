@@ -545,6 +545,8 @@ struct ListeBibliotheque: View {
                 }
                 .font(.ui(Mesure.tItem, .regular))
                 .rangeePWA()
+            } else if bibliotheque.bloques.contains("aides.json") {
+                CarteVide(titre: "Déverrouillez l’appareil pour retrouver vos aides", phrase: "Rien n’est effacé.").rangeeNue()
             } else if contexte.collection != nil {
                 CarteVide(titre: "Collection vide", phrase: "Maintenez une aide ou un protocole, puis « Collection ».")
                     .rangeeNue()

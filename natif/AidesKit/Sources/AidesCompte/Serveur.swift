@@ -84,10 +84,20 @@ public struct SessionCompte: Sendable, Equatable {
     }
 }
 
+/// Ce que le coffre a rendu (A2052) : rien, une session, ou VERROUILLÉ — l'appareil n'a pas encore été déverrouillé
+/// depuis son démarrage (`errSecInteractionNotAllowed`). Verrouillé n'est pas « déconnecté » : l'app n'ouvre pas
+/// l'espace sans compte à la place de celui du compte, elle attend de pouvoir relire.
+public enum LectureCoffre: Sendable, Equatable { case vide, verrouille, lu(Data) }
+
 /// Où la session est gardée : le trousseau dans l'app.
 public protocol CoffreSession: Sendable {
     func lire() -> Data?
     func ecrire(_ d: Data?)
+    func lecture() -> LectureCoffre
+}
+
+extension CoffreSession {
+    public func lecture() -> LectureCoffre { lire().map(LectureCoffre.lu) ?? .vide }
 }
 
 /// Le compte : connexion par code, jeton rafraîchi une seule fois à la fois, appels REST (`Auth`, `rest`).
@@ -103,13 +113,40 @@ public final class Compte {
 
     public init(serveur: Serveur = .application, transport: Transport = TransportURLSession(), coffre: CoffreSession) {
         self.serveur = serveur; self.transport = transport; self.coffre = coffre
-        if let d = coffre.lire(), let j = JSON.lire(d) { session = SessionCompte.lue(j, maintenant: horloge()) }
+        switch coffre.lecture() {
+        case .lu(let d): if let j = JSON.lire(d) { session = SessionCompte.lue(j, maintenant: horloge()) }
+        case .verrouille: coffreVerrouille = true
+        case .vide: break
+        }
+    }
+
+    /// Le trousseau n'a pas pu être lu au lancement (appareil pas encore déverrouillé) : le compte est INCONNU, pas
+    /// absent. Rien ne s'écrit dans le coffre tant que c'est vrai, et `relireCoffre` reprend au déverrouillage.
+    public private(set) var coffreVerrouille = false
+
+    /// Au déverrouillage et au retour au premier plan. Rend vrai si une session vient d'être retrouvée (l'espace du
+    /// compte est alors à ouvrir à la place de celui où l'app attendait).
+    @discardableResult
+    public func relireCoffre() -> Bool {
+        guard coffreVerrouille else { return false }
+        switch coffre.lecture() {
+        case .verrouille: return false
+        case .vide: coffreVerrouille = false; return false
+        case .lu(let d):
+            coffreVerrouille = false
+            guard let j = JSON.lire(d), let s = SessionCompte.lue(j, maintenant: horloge()) else { return false }
+            session = s
+            return true
+        }
     }
 
     public var connecte: Bool { session != nil }
 
     private func garder(_ s: SessionCompte?) {
         session = s
+        // Un coffre verrouillé n'est jamais effacé ni remplacé à l'aveugle : la session qu'il garde est peut-être la bonne.
+        if coffreVerrouille && s == nil { return }
+        coffreVerrouille = false
         coffre.ecrire(s.map { $0.json.ecrire() })
     }
 

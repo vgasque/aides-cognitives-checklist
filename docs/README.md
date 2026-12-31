@@ -1096,6 +1096,15 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1551 | `lot-v6-67-1.md` | « Comparer » deux protocoles dit un ordre ou un nombre de lignes différent (`diffSuite`) |
 | A1552 | `lot-v6-68.md` | Une séance d'« Apprendre » interrompue se reprend à l'exercice en cours, depuis l'accueil ou « Apprendre » (complète A853, A1539) |
 | A1553 | `lot-v6-69.md` | Les lectures à reprendre suivent le compte, retraits compris (amende A1539, étend A875) — serveur à rejouer |
+| A1554 | `lot-v6-69-1.md` | Un export de plus de 80 Mo part en plusieurs fichiers, un toucher par fichier ; tout échec d'enregistrement se dit (amende A751) |
+| A1555 | `lot-v6-70.md` | Un export lourd se réimporte : archive lue pièce par pièce, élément de plus de 80 Mo partagé entre plusieurs fichiers réunis à l'import, fichier manquant nommé (amende A1554, A757) |
+| A1556 | `lot-v6-70-1.md` | Un compte supprimé n'est plus approuvé (`is_approved`, `my_status`) ; une suppression de compte sans effet lève — serveur à rejouer |
+| A1557 | `lot-v6-70-2.md` | Importés ensemble d'un autre espace, les éléments gardent leurs liens entre eux : « Voir aussi », complication, protocole source (étend A669) |
+| A1558 | `lot-v6-70-2.md` | Verser un protocole qui porte un PDF le dit, son lien devient du texte (complète A611) |
+| A1559 | `lot-v6-70-2.md` | Un export fait avant qu'une image soit reçue le dit (complète A751, A766) |
+| A1560 | `lot-v6-70-2.md` | Un élément déplacé ou copié avant d'avoir reçu ses images les reçoit quand même (complète A766) |
+| A1561 | `lot-v6-70-2.md` | Le menu « À qui va » d'une annotation ne se ferme plus tout seul quand la page se redessine (étend A1507) |
+| A1562 | `lot-v6-71.md` | Un protocole versé dans un autre apporte ses PDF, liens compris ; au-delà de 10 ou sans son fichier, c'est dit (amende A1558, A611) |
 | A1529 | `lot-natif-0.md` | L'app native iPhone · iPad · Mac · Apple Watch, réécrite en SwiftUI par lots (`natif/PLAN.md`) : même format v4 que la PWA (`Migration`, porté de `migrate`), design du système, iOS 27 minimum, noyau `AidesKit` séparé de l'interface |
 | A1530 | `lot-natif-xcode-cloud.md` | Xcode Cloud ne fait qu'envoyer l'app native sur TestFlight (étiquette `natif-…`) ; la compilation de chaque modification est faite par GitHub Actions, gratuite ; budget et marche à suivre dans `natif/XCODE-CLOUD.md` |
 | A1531 | `lot-natif-1.md` | L'app native, lot 1 : la bibliothèque — règles de recherche, de rangement et de corbeille portées dans `AidesBibliotheque` et testées contre les sorties de la PWA (`vecteurs-pwa.json`), magasin local `Bibliotheque`, Accueil · Bibliothèque · Recherche · Moi dessinés par le système ; compilée par Xcode 27, pas encore lancée |
@@ -1128,6 +1137,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2033 | `lot-natif-audit.md` | L'app native, audits du 29/12, lot 3 : protocoles, PDF et éditeurs — médias à la largeur réelle, tableau qui demande avant d'abandonner et tient au téléphone, notes de PDF gardées, commandes selon le droit, sommaire et recherche fiables, menu ⋯ d'un protocole complet, documents joints, catégories, ↶ par champ |
 | A2034 | `lot-natif-audit.md` | L'app native, audits du 29/12, lot 4 : session, Conduite et « Tout voir » au dessin de la PWA — quai, étapes en largeur régulière, fond et cartes de la Conduite, critères groupés à valeur à droite, numéros de bloc, Page avec « Ne pas oublier », Schéma à corps fixe, frise qui montre l'avenir, cibles de 44 pt |
 | A2036 | `lot-natif-audit.md` | L'alarme vitale en boucle : une heure couverte par le plan du noyau (`PlanAlarmes`), « Dernière alarme programmée » et l'heure dite quand ce n'est pas tout, une pose à la fois, « Arrêter » marque « Vu » |
+| A2052 | `lot-natif-audit.md` | La protection au repos : classe « après le premier déverrouillage » partout (`Disque`), un fichier présent mais illisible jamais réécrit avant relecture (`bloques`, `relire`), écriture retenue et dite une fois, trousseau verrouillé ≠ déconnecté (`coffreVerrouille`) |
 | A2035 | `lot-natif-audit.md` | L'app native, audits du 29/12, lot 5 : accueil, Bibliothèque, Moi et communs — le bouton à la forme du `.btn` du contrat, la pilule réservée au haut de page |
 | A2037 | `lot-natif-ios.md` | L'app native au dessin d'iOS (amende A1535, A1536) : police du système, échelle d'iOS, cartes sans bord, boutons en pilule, signature tirée du logo ; plus de projection du contrat de la PWA |
 | A2038 | `lot-natif-ios.md` | L'app native, écran de session : le panneau du bas (cycle, ce qui presse, trois touches) qui devient la Conduite sur place, revues et rappels en feuilles, « Terminer » au menu ⋯, « Bloquer les appuis » |

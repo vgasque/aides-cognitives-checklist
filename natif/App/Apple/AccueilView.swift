@@ -81,24 +81,28 @@ struct AccueilView: View {
                 .foregroundStyle(Color.Contrat.ink)
                 .padding(.horizontal, 4)
                 .padding(.bottom, -8)
+                // Le disque a quelque chose à dire (seule exception au « aucun bandeau » d'A908 : un état du système, pas une annonce).
                 if !bibliotheque.illisibles.isEmpty {
-                    // Un fichier n'a pas pu être relu : il est gardé à part, jamais remplacé — l'app le dit (seule
-                    // exception au « aucun bandeau » d'A908 : c'est un état du système, pas une annonce).
-                    Label {
-                        Text("Une partie de vos données n’a pas pu être relue (\(bibliotheque.illisibles.joined(separator: ", "))). Le fichier est gardé à part sur l’appareil, rien n’a été effacé.")
-                    } icon: { Image(systemName: "exclamationmark.triangle.fill") }
-                    .font(.ui(Mesure.tBody, .regular))
-                    .foregroundStyle(Color.Contrat.warn)
-                    .padding(Mesure.cardPad)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.Contrat.warnSoft, in: .rect(cornerRadius: Mesure.cardR))
+                    // Un fichier n'a pas pu être relu : il est gardé à part, jamais remplacé.
+                    noticeDisque("Une partie de vos données n’a pas pu être relue (\(bibliotheque.illisibles.joined(separator: ", "))). Le fichier est gardé à part sur l’appareil, rien n’a été effacé.")
+                }
+                // A2052 : présents, mais pas encore lisibles. Rien n'est réécrit avant de les avoir relus.
+                if !bibliotheque.bloques.isEmpty && !aidesBloquees {
+                    noticeDisque("Une partie de vos données attend que l’appareil soit déverrouillé. Rien n’est effacé.")
+                }
+                if let mot = bibliotheque.alerteEcriture {
+                    noticeDisque(mot.hasPrefix("△ ") ? String(mot.dropFirst(2)) : mot) { bibliotheque.alerteVue() }
                 }
                 // Une seule session : le bandeau du bas la porte. Plusieurs : on choisit laquelle, ici.
                 if enCours.count > 1 {
                     groupe("Sessions en cours") { RangeesSessions(aides: enCours, aTerminer: $sessionATerminer) }
                 }
                 if !repr.isEmpty || bro != nil { reprendre(repr, bro) }
-                if bibliotheque.catalogue.visibles.isEmpty {
+                if aidesBloquees {
+                    // Pas une bibliothèque vide : elle est là, chiffrée jusqu'au déverrouillage.
+                    CarteVide(titre: "Déverrouillez l’appareil pour retrouver vos aides",
+                              phrase: "Elles y sont, protégées jusqu’au premier déverrouillage. Rien n’est effacé.") { EmptyView() }
+                } else if bibliotheque.catalogue.visibles.isEmpty {
                     CarteVide(titre: "Votre bibliothèque est vide",
                               phrase: "Créez une aide ou un protocole, ou importez un fichier.") {
                         BoutonCreer(etat: $creation, mot: true).padding(.top, 8)
@@ -152,6 +156,23 @@ struct AccueilView: View {
         }
         .background(Color.Contrat.amb)
         .titreEnBarre("Accueil")
+    }
+
+    private var aidesBloquees: Bool { bibliotheque.bloques.contains("aides.json") && bibliotheque.catalogue.visibles.isEmpty }
+
+    private func noticeDisque(_ mot: String, vu: (() -> Void)? = nil) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Label { Text(mot) } icon: { Image(systemName: "exclamationmark.triangle.fill") }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if let vu {
+                Button("Masquer", systemImage: "xmark", action: vu).labelStyle(.iconOnly)
+                    .frame(width: 44, height: 44).contentShape(.rect).padding(-10)
+            }
+        }
+        .font(.ui(Mesure.tBody, .regular))
+        .foregroundStyle(Color.Contrat.warn)
+        .padding(Mesure.cardPad)
+        .background(Color.Contrat.warnSoft, in: .rect(cornerRadius: Mesure.cardR))
     }
 
     /// Les collections, en tuiles compactes : le dossier, le nom, le nombre. En large, elles sont aussi dans la barre

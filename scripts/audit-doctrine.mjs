@@ -18552,6 +18552,85 @@ await sec('Données · A1105-A1106 nom de l’export, import vers une bibliothè
     !q.conf&&q.n===2,JSON.stringify(q));
   await page.close();
 });
+await sec('Données · A1554 un gros export part en plusieurs fichiers, et tout échec se dit', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  // App installée sur iPhone : la feuille de partage, dont on choisit l'issue.
+  await page.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{get:()=>true});window.__env=[];window.__issue='ok';
+    Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
+    Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{const act=navigator.userActivation?navigator.userActivation.isActive:true;
+      if(window.__issue==='annule')throw new DOMException('Abort due to cancellation of share.','AbortError');
+      if(window.__issue==='lecture')throw new DOMException('Abort due to error while reading files.','AbortError');
+      window.__env.push({f:d.files[0],n:d.files[0].name,t:d.files[0].size,act});}});});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{for(let i=0;i<8;i++){const u=new Uint8Array(14*1024*1024);u.set(new TextEncoder().encode('%PDF-1.4 '+i));
+      await IDB.putAtt({id:'a1554_'+i,buf:u.buffer,size:u.length,type:'application/pdf',createdAt:1,dirty:0,remotePath:null});
+      const q=migrateProtocol({id:'p1554_'+i,title:'A1554 lourd '+i,body:'Texte '+i,docs:[{id:'a1554_'+i,name:'d'+i+'.pdf',size:u.length}]});await Data.putProtocol(q);protocols.push(q);}
+    window.__fin=exportAll();});
+  await page.waitForFunction(()=>document.getElementById('confirmModal').classList.contains('on'),null,{timeout:8000}).catch(()=>{});
+  const q=await page.evaluate(()=>document.getElementById('confirmMsg').textContent);
+  t('A1554 · la question dit le poids et le nombre de fichiers',/environ 11\d\u00a0Mo, en 2 fichiers/.test(q),q);
+  const etat=()=>page.evaluate(()=>({on:document.getElementById('expModal').classList.contains('on'),st:document.getElementById('expSt').textContent,b:document.getElementById('expGo').textContent,off:document.getElementById('expGo').disabled,env:window.__env.length}));
+  const pret=()=>page.waitForFunction(()=>!document.getElementById('expGo').disabled,null,{timeout:15000}).catch(()=>{});
+  await page.click('#confirmYes');await page.waitForFunction(()=>document.getElementById('expModal').classList.contains('on'),null,{timeout:3000}).catch(()=>{});
+  const e0=await etat();t('A1554 · le toucher ouvre aussitôt une fenêtre qui dit ce qui se prépare',e0.on&&/fichier 1 sur 2/i.test(e0.st),JSON.stringify(e0));
+  await pret();if(process.env.AC_VUES)await page.screenshot({path:process.env.AC_VUES+'/export-1.png'});
+  await page.evaluate(()=>{window.__issue='lecture';});await page.click('#expGo');await calme(page,400);
+  const e1=await etat();t('A1554 · l’appareil n’arrive pas à lire le fichier : c’est dit, et l’on peut réessayer',/n’a pas pu enregistrer/.test(e1.st)&&e1.b==='Réessayer'&&!e1.off,JSON.stringify(e1));
+  if(process.env.AC_VUES)await page.screenshot({path:process.env.AC_VUES+'/export-ko.png'});
+  await page.evaluate(()=>{window.__issue='annule';});await page.click('#expGo');await calme(page,400);
+  const e2=await etat();t('A1554 · feuille de partage refermée : « Pas enregistré », le même fichier reste prêt',/^Pas enregistré\. Fichier 1 sur 2/.test(e2.st)&&!e2.off&&e2.env===0,JSON.stringify(e2));
+  await page.evaluate(()=>{window.__issue='ok';});await page.click('#expGo');await page.waitForFunction(()=>/2 sur 2 prêt/.test(document.getElementById('expSt').textContent),null,{timeout:15000}).catch(()=>{});
+  await page.click('#expGo');await calme(page,400);const e3=await etat();
+  const env=await page.evaluate(()=>window.__env.map(x=>[x.n.replace(/-\d{4}-\d\d-\d\d-/,'-J-'),x.t<=MAX_IMPORT_BYTES,x.act]));
+  t('A1554 · deux fichiers, nommés 1sur2 et 2sur2, sous la borne d’import, chacun sur un vrai toucher',JSON.stringify(env)==='[["aides-cognitives-J-1sur2.zip",true,true],["aides-cognitives-J-2sur2.zip",true,true]]'&&/Les 2 fichiers sont exportés/.test(e3.st),JSON.stringify({env,e3}));
+  await page.click('#expGo');
+  // Tout revient : l'appareil vidé, les deux fichiers importés ensemble.
+  const n0=await page.evaluate(async()=>{const n=[fiches.length,protocols.length];for(let i=0;i<8;i++)await IDB.delAtt('a1554_'+i);fiches=[];protocols=[];readImportFiles(window.__env.map(x=>x.f));return n;});
+  await page.waitForFunction(()=>document.getElementById('impModal').classList.contains('on'),null,{timeout:15000}).catch(()=>{});
+  await page.click('#impGo');await page.waitForFunction(n=>fiches.length+protocols.length>=n,n0[0]+n0[1],{timeout:15000}).catch(()=>{});await calme(page,600);
+  const r=await page.evaluate(async()=>({n:[fiches.length,protocols.length],d:(await IDB.getAttIds()).filter(x=>/^a1554_/.test(x)).length}));
+  t('A1554 · les fichiers importés ensemble rendent toutes les aides, tous les protocoles et leurs documents',JSON.stringify(r.n)===JSON.stringify(n0)&&r.d===8,JSON.stringify({n0,r}));
+  // Hors de la fenêtre, un petit export : la même panne se dit aussi.
+  const m=await page.evaluate(async()=>{window.__issue='lecture';let x='';const o=toast;toast=(a)=>{x=a;};const r=await dlBlob(new Blob(['x']),'x.zip');toast=o;return {x,r};});
+  t('A1554 · un fichier seul que l’appareil n’arrive pas à lire le dit, au lieu de se taire',m.r==='echec'&&/rien n’a été enregistré/.test(m.x),JSON.stringify(m));
+  await page.close();
+});
+await sec('Données · A1555 un protocole de plus de 120 Mo s’exporte en plusieurs fichiers et se réimporte entier', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  await page.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{get:()=>true});window.__env=[];
+    Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
+    Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{window.__env.push(d.files[0]);}});});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await page.evaluate(async()=>{const docs=[],videos=[];const tete=[0,0,0,24,0x66,0x74,0x79,0x70,0x6D,0x70,0x34,0x32];
+    const pose=async(id,u,type)=>IDB.putAtt({id,buf:u.buffer,size:u.length,type,createdAt:1,dirty:0,remotePath:null});
+    for(let i=0;i<4;i++){const u=new Uint8Array(10*1024*1024);u.set(new TextEncoder().encode('%PDF-1.4 '+i));await pose('a1555_'+i,u,'application/pdf');docs.push({id:'a1555_'+i,name:'d'+i+'.pdf',size:u.length});}
+    for(let i=0;i<4;i++){const u=new Uint8Array(25*1024*1024);u.set(tete);u[100]=i+1;await pose('v1555_'+i,u,'video/mp4');videos.push({id:'v1555_'+i,name:'v'+i+'.mp4',size:u.length,mime:'video/mp4'});}
+    const q=migrateProtocol({id:'p1555',title:'A1555 très lourd',body:videos.map(v=>'![V]('+'vid:'+v.id+')').join('\n\n'),docs,videos});await Data.putProtocol(q);protocols=[q];
+    exportData([],'a1555',null,[q]);});
+  await page.waitForFunction(()=>document.getElementById('confirmModal').classList.contains('on'),null,{timeout:8000}).catch(()=>{});
+  await page.click('#confirmYes');const dits=[];
+  for(let i=0;i<4;i++){await page.waitForFunction(i=>!document.getElementById('expGo').disabled&&window.__env.length===i,i,{timeout:20000}).catch(()=>{});
+    const s=await page.evaluate(()=>document.getElementById('expSt').textContent);dits.push(s);if(/sont exportés/.test(s))break;await page.click('#expGo');await page.waitForFunction(i=>window.__env.length>i,i,{timeout:8000}).catch(()=>{});}
+  await page.evaluate(()=>{if(_exp)expEnd();});
+  const T=await page.evaluate(()=>window.__env.map(f=>f.size));
+  t('A1555 · 140 Mo dans un seul protocole : plusieurs fichiers, tous sous 81 Mo, les suivants annoncés comme la suite',T.length>=2&&T.every(x=>x<81*1048576)&&/suite des documents/.test(dits[1]||''),JSON.stringify({T,dits}));
+  // Le premier seul : l'app dit lequel manque ; la suite seule : elle le dit aussi. Rien n'est écrit.
+  await page.evaluate(async()=>{for(const id of await IDB.getAttIds())if(/1555_/.test(id))await IDB.delAtt(id);protocols=[];fiches=[];readImportFiles([window.__env[0]]);});
+  await page.waitForFunction(()=>document.getElementById('confirmModal').classList.contains('on'),null,{timeout:15000}).catch(()=>{});
+  const m=await page.evaluate(()=>document.getElementById('confirmMsg').textContent);if(process.env.AC_VUES)await page.screenshot({path:process.env.AC_VUES+'/import-manque.png'});await page.click('#confirmNo');await calme(page,300);
+  const s=await page.evaluate(async()=>{let x='';const o=toast;toast=a=>{x=a;};await readImportFiles([window.__env[1]]);toast=o;return {x,n:protocols.length,on:document.getElementById('impModal').classList.contains('on')};});
+  t('A1555 · un fichier manquant est nommé, une suite seule dit ce qu’elle est, rien n’est écrit',/Il manque le fichier 2 sur 2/.test(m)&&/suite d’un export/.test(s.x)&&s.n===0&&!s.on,JSON.stringify({m,s}));
+  await page.evaluate(()=>{readImportFiles(window.__env.slice().reverse());});   // dans n'importe quel ordre
+  await page.waitForFunction(()=>document.getElementById('impModal').classList.contains('on'),null,{timeout:20000}).catch(()=>{});
+  await page.click('#impGo');await page.waitForFunction(()=>protocols.length===1,null,{timeout:20000}).catch(()=>{});await calme(page,500);
+  const r=await page.evaluate(async()=>{const p=protocols[0]||{docs:[],videos:[]},g=[];for(const x of p.docs.concat(p.videos)){const a=await IDB.getAtt(x.id),b=a&&await attBuf(a);g.push(b?b.byteLength/1048576:0);}return {g,absentes:/absente/.test(p.body||''),reste:document.querySelectorAll('.toast[data-imp]').length};});
+  t('A1555 · choisis ensemble, les fichiers rendent le protocole entier : 4 documents et 4 vidéos à leur poids, aucune vidéo « absente »',JSON.stringify(r)===JSON.stringify({g:[10,10,10,10,25,25,25,25],absentes:false,reste:0}),JSON.stringify(r));
+  // Une seule archive au-delà de 120 Mo : lue pièce par pièce.
+  const gd=await page.evaluate(async()=>{const x=protocols[0],p=expPlan([{o:x,k:'p',j:expPoids(x),fics:x.docs.map(a=>({id:a.id,n:'documents/'+a.id+'.pdf',t:1})).concat(x.videos.map(v=>({id:v.id,n:'videos/'+v.id+'.mp4',t:1})))}])[0];
+    const b=(await expBuild(p,{version:3,categories:[]})).blob,f=new File([b],'gros.zip'),ok=await acceptFile('data',f),L=await _importParse(f);return {mo:Math.round(b.size/1048576),ok:ok.ok,err:L.err||'',n:L.zipAtts?L.zipAtts.size+L.zipVids.size:0};});
+  t('A1555 · une archive de l’application de 140 Mo passe la porte et se lit',gd.mo===140&&gd.ok&&!gd.err&&gd.n===8,JSON.stringify(gd));
+  await page.close();
+});
 await sec('Veille · A1131 un seul état vide, qui porte la raison', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   await page.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
@@ -21223,6 +21302,12 @@ await sec('A1492 · annotations synchronisées : pour moi ou pour la bibliothèq
   const etat=()=>page.evaluate(()=>{const m=document.getElementById('confirmModal'),on=m.classList.contains('on'),r=on&&document.getElementById('confirmYes').getBoundingClientRect(),h=on&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
     const n=_pa.st.a['an-nt1'];return {on,devant:!!(h&&h.closest('#confirmModal')),txt:on?m.textContent.replace(/\s+/g,' '):'',s:n.del?'':n.s||'moi',fil:annFil(_pa.st,'an-nt1').length,
       moi:annVives(_pa.st).filter(x=>x.t==='note'&&!x.s).map(x=>x.tx).join()};});
+  /* A1561 : un redessin (l'envoi 3 s après un geste, la relève) pendant que « À qui va » est ouvert dans la bulle. */
+  await page.evaluate(()=>{annOutil('sel');_pa.sel='an-nt2';annBarSync();annRepaint();});await calme(page,200);
+  await page.click('.pdf-anpop [data-ansc]');await calme(page,250);
+  const mo=await page.evaluate(()=>{const n=()=>document.querySelectorAll('.popmenu [data-pickopt]').length,a=n();annBarSync();annRepaint();const b=n(),bulles=document.querySelectorAll('.pdf-anpop').length;
+    _pa.sel=null;annRepaint();return {a,b,bulles,parti:n(),ferme:!_pickClose};});
+  t('A1561 · un redessin ne ferme pas le menu « À qui va » de la bulle ; son annotation lâchée, il se ferme avec elle',mo.a>1&&mo.b===mo.a&&mo.bulles===1&&mo.parti===0&&mo.ferme,JSON.stringify(mo));
   await versMoi('an-nt1');const p1=await etat();
   if(p1.on)await page.click('#confirmNo');await calme(page,250);const p2=await etat();
   await versMoi('an-nt1');await page.keyboard.press('Delete');await calme(page,100);const p3s=await etat();   // Suppr sous la question n'efface pas la note
@@ -22442,6 +22527,85 @@ await sec('A1553 · « Reprendre » suit le compte : du téléphone à l’ordin
   const env2=vus.slice(nv).map(b=>b.map(r=>r.k).join());
   t('A1553 · serveur pas à jour : les réglages d’IA partent quand même, les reprises attendent sans insister',env2.join('|')==='ia|repr'&&v==='{"repr":1}',JSON.stringify({env2,v}));
   await tel.context().close();await ordi.context().close();
+});
+/* ══ v6.70.2 — A1557 à A1560 : ce qu'un import, un export ou un déplacement perdait sans le dire. ══ */
+await sec('Données · v6.70.2 liens à l’import, PDF d’un versement, images en attente à l’export', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const r=await page.evaluate(async()=>{const px='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    const T=[],t0=toast;toast=function(m){T.push(m);return t0.apply(this,arguments);};
+    // A1557 : une aide, sa complication qui ouvre une autre aide, son protocole source, venus d'un autre espace.
+    const A=migrate(blankFiche());A.title='Choc hémorragique';const P=migrateProtocol(Object.assign(blankProtocol(),{title:'Transfusion massive',body:'# X\n\ntexte'}));
+    const F=migrate(JSON.parse(JSON.stringify(fiches[0])));F.id=uid();F.title='Aide envoyée';F.links=[A.id,P.id,'fabsente1'];const bloc=F.blocks[1].id;
+    F.excursions=[{id:uid('c'),label:'Hémorragie',target:A.id},{id:uid('c'),label:'Interne',target:bloc}];F.srcP=protoSrcDe(P);P.links=[F.id];
+    const n0=fiches.length,lu=_importRead(new Blob([JSON.stringify({version:3,origin:'spAUTRE',categories:[],fiches:[F,A],protocols:[P]})]));
+    for(let i=0;i<80&&fiches.length===n0;i++){await __acCalme(100);const b=document.querySelector('#impModal.on #impGo');if(b&&!b.disabled)b.click();
+      const y=document.querySelector('#confirmModal.on #confirmYes');if(y)y.click();}   // « Fusionner »
+    await lu;const f=fiches.find(x=>x.title==='Aide envoyée'),p=protocols.find(x=>x.title==='Transfusion massive'),nom=id=>(relTarget(id)||{}).title||'—';
+    const liens={neuf:f.id!==F.id,aide:f.links.map(nom),absent:f.links[2],proto:p.links.map(nom),cx:nom(f.excursions[0].target),bloc:f.excursions[1].target===bloc,src:f.srcP.id===p.id};
+    // A1562 (amende A1558) : verser dans un protocole un protocole qui porte des PDF — l'un dans le fichier, l'autre absent.
+    T.length=0;const C=migrateProtocol(Object.assign(blankProtocol(),{title:'Cible',body:'# C'}));await persistProtocol(C);protocols.push(C);
+    const pdf=t=>new TextEncoder().encode('%PDF-1.4\n%'+t+'\n%%EOF'),doc=(id,name)=>({id,name,size:14});
+    const verser=async(src,into,lot)=>{T.length=0;const S=migrateProtocol(Object.assign(blankProtocol(),src));
+      await _importLots([Object.assign({imp:{version:3,origin:'x',categories:[],fiches:[],protocols:[S]},nom:'f',sameSpace:false,remap:new Map()},lot)],'f',null,{sel:new Set(['p:0']),dest:{'p:0':{lib:null,cat:IMP_KEEP,into}}});
+      const c=protocols.find(x=>x.id===into);const bufs=[];for(const a of c.docs){const z=await attBuf(await IDB.getAtt(a.id));bufs.push(z?new TextDecoder().decode(z).split('\n')[1]:null);}
+      return {corps:c.body,docs:c.docs.map(a=>a.id),noms:c.docs.map(a=>a.name),bufs,dit:T.join(' ')};};
+    const zip=new Map([['adoc1',pdf('un')]]);
+    const verse=await verser({title:'Source',body:'Voir [la notice](att:adoc1#p2) et [l’annexe](att:adoc2).',docs:[doc('adoc1','N.pdf'),doc('adoc2','A.pdf')]},C.id,{zipAtts:zip});
+    // Même espace : l'id est gardé ; versé deux fois, un seul exemplaire.
+    const E=migrateProtocol(Object.assign(blankProtocol(),{title:'Même espace',body:''}));await persistProtocol(E);protocols.push(E);
+    const src={title:'S2',body:'[n](att:amemea)',docs:[doc('amemea','M.pdf')]},lotM={sameSpace:true,zipAtts:new Map([['amemea',pdf('meme')]])};
+    await verser(src,E.id,lotM);const meme=await verser(src,E.id,lotM);
+    // Plafond : 9 documents déjà là, 2 versés.
+    const G=migrateProtocol(Object.assign(blankProtocol(),{title:'Pleine',body:'',docs:Array.from({length:9},(_,k)=>doc('aplein'+k,k+'.pdf'))}));await persistProtocol(G);protocols.push(G);
+    const plein=await verser({title:'S3',body:'[a](att:ax1) [b](att:ax2)',docs:[doc('ax1','a.pdf'),doc('ax2','b.pdf')]},G.id,{zipAtts:new Map([['ax1',pdf('a')],['ax2',pdf('b')]])});
+    // A1559 : exporter pendant qu'une image attend encore son fichier.
+    T.length=0;const Q=migrateProtocol(Object.assign(blankProtocol(),{title:'Q',body:'![](img:i1)',images:[{id:'i1',data:px,w:1,h:1}],imgAttente:[{id:'i2',w:9,h:9,mime:'image/png',size:3000,fp:'a.b'}]}));
+    const d0=dlBlob;dlBlob=async()=>'ok';const ex=exportData([],'q',null,[Q]);
+    for(let i=0;i<40&&!document.querySelector('#confirmModal.on');i++)await __acCalme(50);
+    document.querySelector('#confirmYes').click();await ex;dlBlob=d0;
+    return {liens,verse,meme,plein,exp:T.join(' ')};});
+  t('A1557 · importés ensemble d’un autre espace, les éléments gardent leurs liens : « Voir aussi », complication, protocole source',
+    r.liens.neuf&&r.liens.aide.join()==='Choc hémorragique,Transfusion massive,—'&&r.liens.proto.join()==='Aide envoyée'&&r.liens.cx==='Choc hémorragique'&&r.liens.src,JSON.stringify(r.liens));
+  t('A1557 · un lien vers un élément non importé et la cible d’un bloc de l’aide ne bougent pas',r.liens.absent==='fabsente1'&&r.liens.bloc,JSON.stringify(r.liens));
+  t('A1562 · verser un protocole joint son PDF au protocole complété, et le lien du texte y mène, page comprise',r.verse.noms.join()==='N.pdf'&&r.verse.bufs[0]==='%un'&&r.verse.docs[0]!=='adoc1'&&r.verse.corps.includes('[la notice](att:'+r.verse.docs[0]+'#p2)'),JSON.stringify(r.verse));
+  t('A1562 · un PDF absent du fichier est dit, et son lien devient du texte',/1 document PDF non importé/.test(r.verse.dit)&&/ et l’annexe\./.test(r.verse.corps),JSON.stringify(r.verse));
+  t('A1562 · même espace, versé deux fois : un seul exemplaire',r.meme.docs.join()==='amemea'&&r.meme.bufs[0]==='%meme',JSON.stringify(r.meme));
+  t('A1562 · au-delà de 10 documents : le surplus est dit, son lien devient du texte',r.plein.docs.length===10&&/1 document PDF non repris : 10 documents au plus/.test(r.plein.dit)&&/\(att:a[^)]+\) b$/.test(r.plein.corps),JSON.stringify(r.plein));
+  t('A1559 · un export fait avant qu’une image soit reçue le dit',/1 image pas encore reçue/.test(r.exp),JSON.stringify(r.exp));
+  await page.close();
+});
+await sec('Données · A1560 un élément déplacé ou copié avant d’avoir reçu ses images les reçoit quand même', async () => {
+  const U='00000000-0000-0000-0000-0000000000aa',L='11111111-1111-1111-1111-111111111111';
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
+  const mk=(id,lib,im)=>[id,{id,owner:lib?null:U,library_id:lib,data:{id,title:id,status:'validated',body:'![]('+'img:'+im+')',images:[{id:im,w:1,h:1,caption:'',scale:100,mime:'image/png',size:png.length,fp:''}]},updated_at:new Date(Date.now()-60000).toISOString(),deleted_at:null}];
+  const rows={protocols:new Map([mk('pLib',L,'imL'),mk('pPerso',null,'imP')]),cognitive_aids:new Map()},files=new Map([['l/'+L+'/imL.png',png],['u/'+U+'/imP.png',png]]);let panne=true;
+  const page=await br.newPage({viewport:{width:1100,height:850}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.route(/supabase\.co\//,async route=>{const q=route.request(),u=decodeURIComponent(q.url()),M=q.method(),J=(o,s)=>route.fulfill({status:s||200,contentType:'application/json',body:JSON.stringify(o)});
+    const tm=u.match(/\/rest\/v1\/(protocols|cognitive_aids)(?:\?|$)/);
+    if(tm&&M==='GET'){const all=[...rows[tm[1]].values()];
+      if(/select=id,updated_at,deleted_at/.test(u)){const g=(u.match(/updated_at=gt\.([^&]+)/)||[])[1],depuis=g?Date.parse(g):-1;return J(all.filter(x=>Date.parse(x.updated_at)>depuis).map(x=>({id:x.id,updated_at:x.updated_at,deleted_at:x.deleted_at})));}
+      const ids=((u.match(/id=in\.\(([^)]*)\)/)||[])[1]||'').split(',').filter(Boolean);return J(ids.length?all.filter(x=>ids.includes(x.id)):[]);}
+    if(tm&&M==='POST'){for(const x of JSON.parse(q.postData()))rows[tm[1]].set(x.id,x);return route.fulfill({status:201,body:''});}
+    const sm=u.match(/\/storage\/v1\/object\/attachments\/(.+)$/);
+    if(sm&&M==='POST'){files.set(sm[1],q.postDataBuffer());return J({});}
+    if(sm&&M==='GET'){const b=files.get(sm[1]);return panne?J({},503):b?route.fulfill({status:200,contentType:'application/octet-stream',body:b}):J({},404);}
+    if(/object\/list/.test(u)){const pre=(JSON.parse(q.postData()||'{}').prefix||'')+'/';return J([...files.keys()].filter(k=>k.startsWith(pre)).map(k=>({name:k.slice(pre.length)})));}
+    if(/my_status/.test(u))return J('approved');
+    if(/\/memberships/.test(u))return J([{library_id:L,role:'admin',libraries:{id:L,name:'Service'}}]);
+    return J([]);});
+  await page.addInitScript(U=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:U,email:'moi@x.fr'}}));},U);
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const etat=await page.evaluate(async L=>{window.__fin=async()=>{for(let i=0;i<120&&(Sync.running||Sync._imgDl);i++)await __acCalme(100);};
+    window.__E=()=>Object.fromEntries(protocols.map(x=>[x.title,[x.library===L?'S':x.library,(x.images||[]).length,(x.imgAttente||[]).length].join()]));
+    await __fin();await Sync.full();await __fin();
+    await entsMoveLib([{o:protocols.find(x=>x.id==='pPerso'),k:'p'}],L);await dupToPerso('p',protocols.find(x=>x.id==='pLib'));await __fin();return __E();},L);
+  panne=false;
+  const apres=await page.evaluate(async()=>{for(let i=0;i<2;i++){await __fin();_attAbsents.clear();await Sync.full();await __fin();}return __E();});
+  t('A1560 · le décor : déplacé vers la bibliothèque et copié dans « Perso », les deux attendent leur image',etat.pPerso==='S,0,1'&&etat['pLib (copie)']===',0,1',JSON.stringify(etat));
+  t('A1560 · le réseau revenu, chacun reçoit son image, prise là d’où il vient',apres.pPerso==='S,1,0'&&apres['pLib (copie)']===',1,0'&&apres.pLib==='S,1,0',JSON.stringify(apres));
+  t('A1560 · … et le fichier part au chemin du nouvel espace, pour les autres appareils',files.has('l/'+L+'/imP.png')&&files.has('u/'+U+'/imL.png'),JSON.stringify([...files.keys()]));
+  await page.close();
 });
 const bilanSec=sec.bilan();
 await br.close();srv.close();

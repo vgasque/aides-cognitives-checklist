@@ -1,5 +1,68 @@
 # Journal des modifications
 
+## [6.71.0] — 2026-12-30
+Compléter un protocole avec un autre reprend aussi ses PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **« Dans un protocole existant », à l'import, joint les documents PDF** avec le texte, les images et les vidéos ; les liens du texte
+  mènent au bon document, à la bonne page.
+- **Ce qui ne peut pas suivre est dit** : au-delà de 10 documents par protocole, ou quand le PDF n'est pas dans le fichier. Son lien
+  devient alors du texte.
+- **Décision** : A1562 (`docs/decisions/lot-v6-71.md`).
+- **Vérifié** : 2 653 tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un iPhone.
+
+## [6.70.2] — 2026-12-30
+Ce qu'un import, un export ou un déplacement perdait sans le dire. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Des aides et des protocoles importés ensemble gardent leurs liens.** Venus d'un autre compte, « Voir aussi », la complication qui
+  ouvre une autre aide et « Écrite d'après » ne menaient plus nulle part.
+- **Un élément déplacé vers une autre bibliothèque, ou dupliqué dans « Perso », avant d'avoir reçu ses images les reçoit.** Il les
+  cherchait là où elles n'étaient pas, sans fin.
+- **Un export fait pendant que des images arrivent encore le dit** : combien manquent, et quoi faire. Elles étaient absentes du fichier
+  sans un mot.
+- **Compléter un protocole avec un autre qui porte un PDF le dit** : ce PDF n'est pas repris, et son lien devient du texte.
+- **Dans un PDF annoté, sur ordinateur, le menu « À qui va » ne se ferme plus tout seul** quelques secondes après un geste.
+- **Décisions** : A1557 à A1561 (`docs/decisions/lot-v6-70-2.md`).
+- **Vérifié** : 2 653 tests (Chromium), 36 garde-fous, audit complet ; un compte et ses fichiers sur un serveur simulé. WebKit est joué
+  par la CI. **Non vérifié** : un vrai serveur, un iPhone.
+
+## [6.70.1] — 2026-12-29
+Un compte supprimé perd tout accès, sur tous ses appareils. **À rejouer sur le serveur : `supabase/schema.sql`** (sans cela, rien ne
+change). L'application elle-même ne change pas.
+
+- **Un appareil resté connecté à un compte supprimé n'écrit plus rien en ligne.** Il était encore tenu pour « approuvé » le temps que sa
+  connexion expire (15 minutes), et pouvait écrire dans l'espace Perso du compte disparu.
+- **Une suppression de compte qui n'aboutit pas le dit** : « Le compte n'a pas été supprimé. » Elle s'annonçait réussie.
+- **Vérifié aussi** : un compte recréé avec la même adresse repart en attente de validation, sans aucune bibliothèque.
+- **Décision** : A1556 (`docs/decisions/lot-v6-70-1.md`).
+- **Vérifié** : `supabase/rls-tests.sql` (§ 30 nouveau) sur une base PostgreSQL de test, 36 garde-fous, 2 649 tests (Chromium).
+  **Non vérifié** : l'instance de production ; l'audit complet est joué par la CI.
+
+## [6.70.0] — 2026-12-29
+Tout ce qui s'exporte se réimporte, même un protocole très lourd. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Un protocole de plus de 80 Mo se partage entre plusieurs fichiers**, que l'application réunit à l'import. Il partait seul dans un
+  fichier que l'application ne savait pas relire au-delà de 120 Mo.
+- **À l'import, choisissez tous les fichiers d'un même geste**, dans n'importe quel ordre. S'il en manque un, l'application dit lequel,
+  avant d'écrire quoi que ce soit.
+- **Une archive de l'application se lit pièce par pièce**, sans être chargée en entier : jusqu'à 2 Go au lieu de 120 Mo. Un export Notion
+  garde la limite de 120 Mo.
+- **L'avancement se dit** pendant un gros import.
+- **À savoir** : l'appareil qui importe doit avoir cette version ou une plus récente.
+- **Décision** : A1555 (`docs/decisions/lot-v6-70.md`).
+- **Vérifié** : 2 649 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI. Non essayé sur un iPhone.
+
+## [6.69.1] — 2026-12-29
+L'export de toutes les données marche aussi avec beaucoup de contenu. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Un export de plus de 80 Mo part en plusieurs fichiers .zip.** « Avec les fichiers joints » ne faisait rien quand l'archive était trop
+  lourde pour l'appareil. Une fenêtre prépare maintenant les fichiers l'un après l'autre ; un toucher enregistre chacun.
+- **Pour tout retrouver, importez-les ensemble**, en les choisissant d'un seul geste. Chacun se réimporte aussi seul.
+- **La question arrive tout de suite** et dit le poids et le nombre de fichiers.
+- **Un enregistrement qui échoue le dit**, avec « Réessayer ». Il passait pour une annulation, sans un mot.
+- **Limite** : un élément qui dépasse à lui seul 120 Mo s'exporte, mais l'application ne sait pas le réimporter ; la fenêtre le dit.
+- **Décision** : A1554 (`docs/decisions/lot-v6-69-1.md`).
+- **Vérifié** : 2 639 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI. Non essayé sur un iPhone.
+
 ## [6.69.0] — 2026-12-28
 « Reprendre » suit votre compte. **À rejouer sur le serveur : `supabase/schema.sql`** (une seule ligne change ; sans cela, tout marche
 comme avant, chaque appareil gardant ses reprises pour lui).
@@ -221,78 +284,3 @@ modèle.
 - **Décisions** : A1515-A1516 (`docs/decisions/lot-v6-64-3.md`).
 - **Vérifié** : 2 546 tests (Chromium), 36 garde-fous, audit complet ; onze témoins nouveaux, tous vus rouges sur la
   v6.64.2. **Non vérifié** : WebKit (la CI joue les tests), un iPhone ou un iPad réel.
-
-## [6.64.2] — 2026-12-21
-Le texte sélectionnable d'un PDF posé sur le texte de la page. Rien à rejouer sur le serveur, rien ne change dans le
-modèle.
-
-- **Une page d'une autre taille que la première** (une page paysage dans un document portrait, A4 et Letter mêlés)
-  avait un texte sélectionnable 1,4 fois trop grand, en partie hors de la page : sélectionner un mot attrapait autre
-  chose. L'échelle de chaque page est désormais écrite à sa lecture.
-- **Une page tournée** (`/Rotate`) avait son texte sélectionnable couché, hors de la page : il est tourné avec elle.
-- **Le surlignage depuis la sélection suit** : sur ces pages, il tombait à côté du passage choisi. L'outil
-  « Surligner » tiré sur la page était juste ; mesuré à 2 px au plus à 100 % (les largeurs viennent d'une police de
-  substitution, pas de celle du PDF).
-- Mesuré sur Helvetica, Times, Courier, gras, échelle horizontale, espacement des lettres, texte tourné de 30° dans la
-  page, zoom 50 % et 250 %, écran 1× et 2× : sur une page ordinaire, le texte sélectionnable était déjà posé sur l'encre
-  (2 px à 100 %, l'avance des lettres).
-- **Décision** : A1514 (`docs/decisions/lot-v6-64-2.md`).
-- **Vérifié** : 2 545 tests (Chromium), 36 garde-fous, audit complet ; deux témoins nouveaux, chacun vu rouge sans
-  l'une ou l'autre correction. **Non vérifié** : WebKit (la CI le joue), un iPhone ou un iPad réel.
-
-## [6.64.1] — 2026-12-21
-Le redimensionnement des annotations, éprouvé pour des mains maladroites. Rien à rejouer sur le serveur, rien ne change
-dans le modèle.
-
-- **Un toucher tremblé sur une poignée ne change plus rien** : le geste ne part qu'au-delà de 6 px au doigt (3 px à la
-  souris) ; un toucher qui n'a pas bougé n'ajoute aucune étape à « Annuler » et ne part pas en synchro.
-- **La poignée prise à côté ne saute plus sous le doigt** : le coin suit le geste, pas la place du doigt.
-- **Un petit tampon ou une petite forme se déplace de nouveau au doigt** : ses quatre coins couvraient tout son
-  intérieur, chaque toucher le rétrécissait. Une poignée ne gagne que si le doigt est plus près d'elle que du centre.
-- **Une ligne ou une flèche ne devient jamais nulle** (un bout lâché sur l'autre en laisse 12 points), et **une
-  annotation ne se tire plus hors de sa page**.
-- **Un second doigt pendant le geste**, c'est un pincer : le redimensionnement s'annule, en lecture aussi. **Échap**
-  l'annule ; Suppr et « Annuler » n'agissent pas au milieu d'un geste ; une annotation supprimée pendant le geste (par la
-  relève) ne revient pas ; un relâcher perdu ne laisse plus la page incapable de défiler.
-- **L'étiquette de taille se pose au coin opposé à la poignée** : sous le doigt, on ne la lisait pas.
-- **Prise sans être choisie, une annotation ne saute plus** quand la barre d'outils change de hauteur sous le doigt
-  (constaté sur un tampon : 48 points de décalage vertical).
-- **Décision** : A1513 (`docs/decisions/lot-v6-64-1.md`).
-- **Vérifié** : 2 545 tests (Chromium), 36 garde-fous, audit complet ; sept témoins nouveaux, chacun vu rouge sans son
-  correctif ; toucher simulé (Chromium). **Non vérifié** : WebKit (la CI le joue), un iPhone ou un iPad réel.
-
-## [6.64.0] — 2026-12-21
-Redimensionner une annotation d'un PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Chaque annotation choisie a ses poignées**, avec l'outil « Sélectionner » ou d'un toucher en lecture :
-  rectangle et ellipse par leurs 4 coins et leurs 4 côtés (Maj tient la proportion) ; ligne et flèche par leurs deux
-  bouts (Maj aligne à 45°) ; trait, marqueur, signature, image et tampon par leurs 4 coins, à proportion ; un texte par
-  ses coins, qui changent sa taille en points ; un surlignage, un souligné ou un barré par son début et sa fin, comme une
-  sélection de texte, mot par mot. Une note garde sa taille.
-- **Pendant le geste**, une étiquette dit la taille du texte (« 22 pt »), la mesure d'une forme en millimètres ou la
-  proportion d'un dessin (« 125 % »).
-- **Au doigt**, les poignées se touchent sur 44 px et se tirent même en lecture, sans faire défiler la page ni
-  sélectionner le texte dessous. Un geste s'annule en une fois et se synchronise.
-- **Décision** : A1512 (`docs/decisions/lot-v6-64.md`).
-- **Vérifié** : 2 543 tests (Chromium), 36 garde-fous, audit complet ; un geste au toucher simulé (Chromium) en lecture.
-  **Non vérifié** : WebKit (la CI le joue), un iPhone ou un iPad réel.
-
-## [6.63.2] — 2026-12-21
-« Ma signature » au téléphone. Rien à rejouer sur le serveur.
-
-- **Tracer sa signature de haut en bas ne déplace plus la fenêtre** : le cadre de signature garde le doigt, seule la tête
-  de la feuille la tire vers le bas.
-- **La croix ferme « Ma signature »**, comme Échap et le retour système, sans rien enregistrer : c'était la seule fenêtre
-  de l'application dont la croix n'était reliée à rien. Un contrôle de l'audit vérifie désormais que toute croix de
-  fenêtre l'est.
-- **Décision** : A1511 (`docs/decisions/lot-v6-63-2.md`).
-- **Vérifié** : 2 527 tests (Chromium), 36 garde-fous, audit complet ; simulation iPhone 390 px au toucher.
-  **Non vérifié** : WebKit (la CI le joue), un iPhone réel.
-
-## [6.63.1] — 2026-12-21
-L'étiquette « IA » d'« Apprendre » porte l'étoile de l'IA, celle des portes « Créer avec votre IA » et « Faire relire
-par l'IA » (A1510, `docs/decisions/lot-v6-63-1.md`). Rien à faire sur le serveur, rien ne change dans le modèle.
-
-- **L'étoile** (`sparkles`, 12 px) devant « IA » sur la rangée « Questions de votre IA », chaque cas de la semaine et
-  « Un autre cas clinique ». L'étiquette reste grise.
-- **Témoin** (`audit-doctrine`) : l'étiquette porte son étoile.

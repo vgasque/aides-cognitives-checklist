@@ -13,11 +13,22 @@ struct Trousseau: CoffreSession {
     }
 
     func lire() -> Data? {
+        if case .lu(let d) = lecture() { return d }
+        return nil
+    }
+
+    /// A2052 : avant le premier déverrouillage, le trousseau répond `errSecInteractionNotAllowed` — ce n'est pas
+    /// « aucune session ». Toute autre erreur que « absent » est traitée de même : le compte est inconnu, pas parti.
+    func lecture() -> LectureCoffre {
         var q = base
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         var r: AnyObject?
-        return SecItemCopyMatching(q as CFDictionary, &r) == errSecSuccess ? r as? Data : nil
+        switch SecItemCopyMatching(q as CFDictionary, &r) {
+        case errSecSuccess: return (r as? Data).map(LectureCoffre.lu) ?? .vide
+        case errSecItemNotFound: return .vide
+        default: return .verrouille
+        }
     }
 
     func ecrire(_ d: Data?) {

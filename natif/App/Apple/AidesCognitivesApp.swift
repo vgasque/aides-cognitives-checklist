@@ -2,6 +2,9 @@ import SwiftUI
 import AidesModele
 import AidesBibliotheque
 import AidesCompte
+#if os(iOS)
+import UIKit
+#endif
 
 @main
 struct AidesCognitivesApp: App {
@@ -94,6 +97,13 @@ struct AidesCognitivesApp: App {
         horloge.changer(b)
     }
 
+    /// A2052 : au déverrouillage et au retour au premier plan, ce qui n'a pas pu être lu (appareil pas encore
+    /// déverrouillé depuis son démarrage) est relu. Si le trousseau rend enfin la session, l'espace du compte s'ouvre
+    /// (`basculer`, par le changement de `compte.session`) et celui où l'app attendait n'écrit rien de ce qu'il retenait.
+    private func relireApresVerrou() {
+        if !compte.relireCoffre() { bibliotheque.relire() }
+    }
+
     var body: some Scene {
         WindowGroup {
             RacineView()
@@ -117,6 +127,11 @@ struct AidesCognitivesApp: App {
                 .task(id: partage.relais.partage) { await partage.boucle(bibliotheque) { phase != .active } }
                 .onChange(of: compte.session?.utilisateur) { _, _ in basculer() }
                 #if os(iOS)
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)) { _ in
+                    relireApresVerrou()
+                }
+                #endif
+                #if os(iOS)
                 // L'Apple Watch en miroir (A2021) : chaque changement des sessions vives part au poignet.
                 .task(id: ObjectIdentifier(bibliotheque)) { PontMontre.partage.activer(); PontMontre.partage.brancher(bibliotheque) }
                 .onChange(of: bibliotheque.sessions) { _, _ in PontMontre.partage.publier(); ActiviteEnDirect.suivre(bibliotheque) }
@@ -138,6 +153,7 @@ struct AidesCognitivesApp: App {
                 }
         }
         .onChange(of: phase) { _, p in
+            if p == .active { relireApresVerrou() }
             horloge.phase(p, bibliotheque)
             if p != .inactive { Task { await synchroniser() } }   // au retour, et en partant : ce qui vient d'être écrit
         }
