@@ -182,6 +182,14 @@ public struct MiroirMontre: Codable, Sendable, Equatable {
         return echus
     }
 
+    /// Un battement du poignet sur la session `id`, relue dans la copie du moment (l'iPhone peut l'avoir remplacée).
+    public mutating func battre(session id: String, t: Date) -> BattementMontre? {
+        guard let i = entrees.firstIndex(where: { $0.session.id == id }) else { return nil }
+        let avant = entrees[i].session, aide = entrees[i].aideLue
+        avancer(t)
+        return BattementMontre(aide: aide, avant: avant, apres: entrees[i].session)
+    }
+
     /// Le geste appliqué tout de suite à la copie du poignet (la réponse de l'iPhone la remplacera).
     public mutating func appliquer(_ g: GesteDate) {
         guard let i = entrees.firstIndex(where: { $0.session.id == g.session }) else { return }
@@ -198,7 +206,21 @@ public struct MiroirMontre: Codable, Sendable, Equatable {
     }
 }
 
+/// Une session relue VIVANTE, puis avancée à l'heure du battement : ce que l'`Echeancier` compare (A2061).
+public struct BattementMontre: Sendable {
+    public let aide: Aide
+    public let avant: Session
+    public let apres: Session
+}
+
 extension Bibliotheque {
+    /// Un battement de la montre seule : la session vive de cette aide, relue à chaque fois, avancée à `t`.
+    public func battre(_ aideId: String, t: Date) -> BattementMontre? {
+        guard let a = aideEnSession(aideId), let avant = session(pour: a) else { return nil }
+        modifier(a) { $0.avancer(aide: a, t: t) }
+        return BattementMontre(aide: a, avant: avant, apres: session(pour: a) ?? avant)
+    }
+
     /// Le miroir des sessions vives de cet appareil.
     public var miroirMontre: MiroirMontre {
         MiroirMontre.de(sessions.values.compactMap { s in aide(s.aideId).map { (s, $0) } })

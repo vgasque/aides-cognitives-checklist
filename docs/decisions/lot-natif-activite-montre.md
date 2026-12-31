@@ -31,6 +31,13 @@ fidèlement), et rappelé l'usage sous stress, avec des gants et un écran mouil
   sent une fois par passage.
 - Gestes ajoutés au miroir (`GesteMontre`) : cycle suivant, arrêt et reprise du cycle, complication, retour, heure notée. Chacun porte
   ce qu'il attend ; reçu deux fois, il ne fait rien de plus. Registre § 3.14.
+- **Corrigé le 31/12, après essai (42 et 46 mm)** : « Démarrer » puis l'écran laissé tranquille ne disait jamais l'échéance, resté à
+  « 0:00 · Cycle 1 ». La boucle de `.task` garde la vue de l'ouverture, donc une session où rien ne tournait. Règle : cette boucle ne
+  lit ni `session` ni `aide`, seulement ce que `battement` relit (`Bibliotheque.battre`, `MiroirMontre.battre`). Ce qui sonne se
+  décide dans le noyau (`Echeancier`, essais `EcheancierTests`), par comparaison à ce que la montre avait vu : une échéance que
+  l'iPhone a comptée le premier se sent aussi, « Cycle suivant » n'en est pas une, et l'heure dite est celle de l'échéance.
+- **Dans l'anneau, un mot court** (« Cycle 2 », « en pause ») ; les mots de l'auteur sont en entier sur le bouton du cycle, ou sous
+  l'anneau. « Analyse du rythme » y débordait sur l'arc.
 
 ## A2062 — Gants, véhicule, eau : mesuré, puis ajusté
 
@@ -50,6 +57,9 @@ session). C'est un calcul de géométrie, pas un essai avec de vrais gants.
 - **Eau, sang, gel : la taille n'aide pas**, 49 % (iPhone) et 61 % (montre) des contacts au hasard comptent un geste. « Bloquer les
   appuis » : dans l'app de l'iPhone, il ferme aussi l'écran verrouillé (`ContentState.bloque`, un cadenas à la place du ＋) ; sur la
   montre, en bas de Gestes, il se lève **en tournant la couronne**. Le temps et les alarmes continuent.
+  Bloqué, l'écran n'est plus qu'une page, sans bouton : dans la pile de pages, la couronne tournait les pages derrière. Le focus se
+  demande 300 ms après l'apparition, puis deux fois encore. **Maintenir 3 s débloque aussi, toujours, et c'est écrit** : si la
+  couronne ne répond pas, personne ne reste enfermé.
 
 ## A2063 — Un petit schéma du parcours, là où il y a la place
 
@@ -68,4 +78,4 @@ Demande de l'auteur : « ce que ça donnerait avec un petit schéma ». Quatre e
 **Formes écartées** (sur maquette) : une ligne de parcours, ou une frise des cinq dernières minutes, au-dessus des « ＋ » de l'iPhone.
 Les tuiles passeraient de 84 à 52 pt : 85 % d'appuis justes avec des gants au lieu de 98 %, 65 % en véhicule au lieu de 87 %.
 
-**À vérifier sur appareil** : la jauge découpée à la forme de l'arc, la course de la couronne, « Vu » pincé appuis bloqués.
+**À vérifier sur appareil** : la jauge découpée à la forme de l'arc, la course de la couronne, le maintien de 3 s sous un gant mouillé.

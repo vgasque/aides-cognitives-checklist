@@ -76,7 +76,7 @@ struct MontreMiroirView: View {
     var body: some View {
         if let e = pont.miroir.entrees.first(where: { $0.session.id == sessionId }) {
             MontreDeroule(aide: e.aideLue, session: e.session, horsPortee: !pont.joignable,
-                          avancer: { t in pont.avancer(t) },
+                          battement: { t in pont.battre(session: sessionId, t: t) },
                           empreinte: { m, t in pont.empreinte(session: e.session.id, minuteur: m, t: t) }) { g, t in
                 pont.envoyer(GesteDate(session: e.session.id, aide: e.session.aideId, geste: g, t: t))
             }
@@ -95,12 +95,7 @@ struct MontreSessionView: View {
     var body: some View {
         if let aide = bibliotheque.aideEnSession(aideId), let s = bibliotheque.session(pour: aide) {
             MontreDeroule(aide: aide, session: s,
-                          avancer: { t in
-                              guard s.minuteurs.values.contains(where: { $0.enMarche }) else { return [] }
-                              var echus: [String] = []
-                              bibliotheque.modifier(aide) { echus = $0.avancer(aide: aide, t: t) }
-                              return echus
-                          },
+                          battement: { t in bibliotheque.battre(aideId, t: t) },
                           empreinte: { m, t in
                               var x = bibliotheque.session(pour: aide) ?? s
                               x.avancer(aide: aide, t: t)

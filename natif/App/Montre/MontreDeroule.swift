@@ -11,8 +11,9 @@ struct MontreDeroule: View {
     let aide: Aide
     let session: Session
     var horsPortee = false
-    /// Fait avancer les minuteurs jusqu'à l'heure donnée ; rend ceux qui viennent d'arriver au bout.
-    let avancer: (Date) -> [String]
+    /// Relit la session VIVANTE et avance ses minuteurs jusqu'à l'heure donnée. La boucle de `.task` garde la vue de
+    /// l'ouverture : elle ne lit jamais `session` ni `aide`, seulement ce que ceci lui rend.
+    let battement: (Date) -> BattementMontre?
     /// L'empreinte d'un minuteur à l'heure du geste (ce que le geste a vu).
     let empreinte: (String, Date) -> String
     let faire: (GesteMontre, Date) -> Void
@@ -22,28 +23,21 @@ struct MontreDeroule: View {
     @State private var posee = false
     /// Un cycle qui repart seul n'est jamais « échu » : son échéance se dit ici, jusqu'à « Vu » ou 20 s.
     @State private var annonce: Annonce?
-    @State private var prevenus: Set<String> = []
+    @State private var echeancier = Echeancier()
     /// « Bloquer les appuis » (A2062) : des gouttes, du sang. Le temps et les alarmes continuent, l'écran ne répond plus.
     @State private var bloque = false
 
-    struct Annonce: Equatable { let minuteur: String; let t: Date }
+    struct Annonce: Equatable { let echeance: Echeancier.Echeance; let vueLe: Date }
 
     var body: some View {
         let o = CoupDOeil(session, aide: aide, t: .now)
-        let du = o.echeance ?? (annonce.flatMap { $0.minuteur == o.minuteur && o.phase == .marche ? $0.t : nil })
-        TabView(selection: $page) {
-            if o.phase != .sans {
-                PageTemps(o: o, du: du, horsPortee: horsPortee, minuteur: minuteur, vu: { vu(o) }).tag(Page.temps)
-            }
-            PageEtapes(aide: aide, session: session, o: o, du: du, geste: geste).tag(Page.etapes)
-            PageGestes(aide: aide, session: session, o: o, du: du, geste: geste, minuteur: minuteur, bloquer: { Poignet.jouer(.click); bloque = true }).tag(Page.gestes)
-            // Un bloc seul n'a pas de parcours ; la page ne va et ne vient jamais pendant une session.
-            if aide.blocs.count > 1 { PageParcours(p: Parcours(session, aide: aide), o: o, du: du).tag(Page.parcours) }
+        let du = o.echeance ?? annonce.flatMap { a in
+            a.echeance.minuteur == o.minuteur && o.phase == .marche && o.cycle == a.echeance.cycles + 1 ? a.echeance.t : nil
         }
-        .tabViewStyle(.verticalPage)
-        .allowsHitTesting(!bloque)
-        .overlay(alignment: .bottom) { if bloque { Verrou { bloque = false } } }
-        // Bloqué, on ne change plus de page : celle du temps, où l'échéance s'affiche.
+        ZStack {
+            // Bloqué, une seule page, sans rien à toucher : dans la pile de pages, c'est elle qui prend la couronne.
+            if bloque { verrouille(o, du) } else { pages(o, du) }
+        }
         .onChange(of: bloque) { _, v in if v && o.phase != .sans { page = .temps } }
         .navigationTitle(aide.commun.code.isEmpty ? aide.titre : aide.commun.code)
         .navigationBarTitleDisplayMode(.inline)
@@ -61,20 +55,39 @@ struct MontreDeroule: View {
         }
     }
 
+    private func pages(_ o: CoupDOeil, _ du: Date?) -> some View {
+        TabView(selection: $page) {
+            if o.phase != .sans {
+                PageTemps(o: o, du: du, horsPortee: horsPortee, minuteur: minuteur, vu: { vu(o) }).tag(Page.temps)
+            }
+            PageEtapes(aide: aide, session: session, o: o, du: du, geste: geste).tag(Page.etapes)
+            PageGestes(aide: aide, session: session, o: o, du: du, geste: geste, minuteur: minuteur, bloquer: { Poignet.jouer(.click); bloque = true }).tag(Page.gestes)
+            // Un bloc seul n'a pas de parcours ; la page ne va et ne vient jamais pendant une session.
+            if aide.blocs.count > 1 { PageParcours(p: Parcours(session, aide: aide), o: o, du: du).tag(Page.parcours) }
+        }
+        .tabViewStyle(.verticalPage)
+    }
+
+    private func verrouille(_ o: CoupDOeil, _ du: Date?) -> some View {
+        Group {
+            if o.phase != .sans {
+                PageTemps(o: o, du: du, horsPortee: horsPortee, bloque: true, minuteur: minuteur, vu: {})
+            } else {
+                Text(o.bloc).font(.headline).multilineTextAlignment(.center).frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .disabled(true)
+        .safeAreaInset(edge: .bottom, spacing: 4) { Verrou { bloque = false } }
+        .background((du == nil ? Color.black : Color.Contrat.warnSoft).ignoresSafeArea())
+    }
+
     /// L'horloge du poignet : l'échéance se sent, le signal d'avant aussi (une fois par passage, A1548).
     private func battre(_ t: Date) {
-        let echus = avancer(t)
-        if !echus.isEmpty {
-            Poignet.jouer(.notification)
-            if let id = echus.first(where: { id in aide.minuteurs.first { $0.id == id }?.boucle == true }) { annonce = Annonce(minuteur: id, t: t) }
-        }
-        if let a = annonce, t.timeIntervalSince(a.t) > 20 { annonce = nil }
-        for m in aide.minuteurs where m.nature == .cycle {
-            guard let pre = m.signalAvant, m.secondes > pre, session.minuteurs[m.id]?.enMarche == true,
-                  let r = session.restant(m.id, aide: aide, t: t) else { continue }
-            if r > Double(pre) { if prevenus.contains(m.id) { prevenus.remove(m.id) } }
-            else if r > 0, !prevenus.contains(m.id) { prevenus.insert(m.id); Poignet.jouer(.directionUp) }
-        }
+        guard let b = battement(t) else { return }
+        let pas = echeancier.battre(avant: b.avant, apres: b.apres, aide: b.aide, t: t)
+        if !pas.echeances.isEmpty { Poignet.jouer(.notification) } else if !pas.bientot.isEmpty { Poignet.jouer(.directionUp) }
+        if let e = pas.echeances.first(where: \.boucle) { annonce = Annonce(echeance: e, vueLe: t) }
+        if let a = annonce, t.timeIntervalSince(a.vueLe) > 20 { annonce = nil }
     }
 
     // Le retour part AVANT l'action : l'action peut retirer la vue touchée, et `.sensoryFeedback` a planté l'app de
@@ -107,6 +120,8 @@ private struct PageTemps: View {
     let o: CoupDOeil
     let du: Date?
     let horsPortee: Bool
+    /// Appuis bloqués : le temps seul, sans bouton.
+    var bloque = false
     let minuteur: GesteMinuteur
     let vu: () -> Void
 
@@ -121,13 +136,14 @@ private struct PageTemps: View {
         VStack(spacing: 4) {
             Text("△ C’est l’heure").font(.footnote.weight(.semibold))
             Spacer(minLength: 0)
-            Text(o.mot.isEmpty ? o.tete : o.mot).font(.title2.weight(.bold)).multilineTextAlignment(.center)
-                .minimumScaleFactor(0.7).lineLimit(3)
-            if !o.suite.isEmpty { Text(o.suite).font(.footnote).multilineTextAlignment(.center).lineLimit(2) }
+            // Les marges : les bords arrondis de l'écran, et les points de page à droite.
+            Text(o.mot.isEmpty ? o.tete : o.mot).font(.title3.weight(.bold)).multilineTextAlignment(.center)
+                .minimumScaleFactor(0.7).lineLimit(3).padding(.horizontal, 14)
+            if !o.suite.isEmpty { Text(o.suite).font(.footnote).multilineTextAlignment(.center).lineLimit(2).padding(.horizontal, 14) }
             HStack(spacing: 4) { Text("depuis"); Text(du, style: .timer).monospacedDigit().fixedSize() }
                 .font(.footnote.weight(.semibold))
             Spacer(minLength: 0)
-            if !veille {
+            if !veille && !bloque {
                 Button(action: vu) { 
                     Label("Vu", systemImage: "checkmark").font(.title3.weight(.bold)).foregroundStyle(.black)
                         .frame(maxWidth: .infinity, minHeight: 64).background(Color.Contrat.warnLine, in: .rect(cornerRadius: 30))
@@ -151,11 +167,13 @@ private struct PageTemps: View {
                             if o.phase == .arrete { Text("depuis").font(.caption2).foregroundStyle(Color.Contrat.ink2) }
                             TempsOeil(o: o).font(.system(size: d * 0.27, weight: .bold)).monospacedDigit()
                                 .multilineTextAlignment(.center).lineLimit(1).minimumScaleFactor(0.5)
+                                .frame(maxWidth: d * 0.62)
                                 .foregroundStyle(o.phase == .pause || o.phase == .pret ? Color.Contrat.ink2 : Color.Contrat.ink)
                             Text(sous).font(.system(size: max(11, d * 0.085), weight: .semibold)).foregroundStyle(Color.Contrat.ink2)
-                                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                                // Plus bas que le temps, l'arc se resserre : la ligne tient dans sa corde.
+                                .frame(maxWidth: d * (o.phase == .arrete ? 0.46 : 0.54))
                         }
-                        .frame(width: d * 0.68)
                         // Le centre de l'anneau n'est pas celui de son cadre (le poussoir est au-dessus).
                         .offset(x: -d * 0.032, y: d * 0.048)
                     }
@@ -163,11 +181,16 @@ private struct PageTemps: View {
                 }
             }
             .accessibilityElement(children: .combine)
+            // Les mots de l'auteur sous l'anneau, à pleine largeur ; ceux du cycle sont sur son bouton.
+            if !nom.isEmpty {
+                Text(nom).font(.footnote.weight(.semibold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+                    .padding(.horizontal, 12)
+            }
             if horsPortee {
                 Label("iPhone hors de portée", systemImage: "iphone.slash").font(.caption2.weight(.semibold)).foregroundStyle(Color.Contrat.warnLine)
                     .accessibilityHint("Les gestes partiront au retour")
             }
-            if !veille, let id = o.minuteur { boutons(id) }
+            if !veille && !bloque, let id = o.minuteur { boutons(id) }
         }
     }
 
@@ -182,12 +205,21 @@ private struct PageTemps: View {
 
     private var sous: String {
         switch o.phase {
-        case .marche: o.mot.isEmpty ? o.tete : o.mot
+        case .marche: o.boucle ? o.tete : "restant"
         case .arrete: o.arret
         case .echu: "△ passé"
         case .pause: "en pause"
-        case .pret, .chrono, .sans: o.boucle ? "Cycle prêt" : o.tete
+        case .pret: o.boucle ? "Cycle prêt" : "prêt"
+        case .chrono: "écoulé"
+        case .sans: ""
         }
+    }
+
+    /// Ce que le temps compte. Un cycle l'a sur son bouton, sauf quand le bouton n'est pas là.
+    private var nom: String {
+        let quoi = o.mot.isEmpty ? o.tete : o.mot
+        if o.boucle { return o.phase == .marche && (veille || bloque) && !o.mot.isEmpty ? quoi : "" }
+        return quoi
     }
 
     @ViewBuilder private func boutons(_ id: String) -> some View {
@@ -195,8 +227,8 @@ private struct PageTemps: View {
             switch o.phase {
             case .marche where o.boucle:
                 Button { minuteur(id) { .cycleSuivant(minuteur: $0, vu: $1) } } label: {
-                    Label(o.mot.isEmpty ? "Cycle suivant" : String(o.mot.split(separator: " ").first ?? ""), systemImage: "checkmark")
-                        .font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75).foregroundStyle(Color.Contrat.onPrimary)
+                    Label(o.mot.isEmpty ? "Cycle suivant" : o.mot, systemImage: "checkmark")
+                        .font(.footnote.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.75).padding(.horizontal, 6).foregroundStyle(Color.Contrat.onPrimary)
                         .frame(maxWidth: .infinity, minHeight: 52).background(Color.Contrat.act, in: .capsule)
                 }
                 .buttonStyle(.plain)
@@ -276,25 +308,31 @@ private struct Maintenu: View {
     }
 }
 
-/// Les appuis bloqués : la couronne débloque, seule commande qu'une goutte ou un gant mouillé ne touche pas par erreur. Un
-/// petit coup de manche ne suffit pas, et un tour abandonné revient à zéro.
+/// Les appuis bloqués : la couronne débloque, ce qu'une goutte ou un gant mouillé ne fait pas par erreur. Un petit coup de
+/// manche ne suffit pas, et un tour abandonné revient à zéro. La couronne peut ne jamais répondre (le système donne le
+/// focus à autre chose) : maintenir 3 s débloque aussi, toujours, et c'est écrit. Personne ne reste enfermé.
 private struct Verrou: View {
     let debloquer: () -> Void
     @State private var tour = 0.0
     @State private var fait = false
+    @State private var tenu: CGFloat = 0
     @FocusState private var couronne: Bool
 
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "lock.fill")
-            Text("Tournez la couronne").lineLimit(2).minimumScaleFactor(0.8)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Tournez la couronne").font(.footnote.weight(.semibold))
+                Text("ou maintenez 3 s").font(.caption2)
+            }
+            .lineLimit(1).minimumScaleFactor(0.8)
         }
-        .font(.footnote.weight(.semibold)).foregroundStyle(Color.Contrat.ink)
+        .foregroundStyle(Color.Contrat.ink)
         .frame(maxWidth: .infinity, minHeight: 56)
         .background {
             ZStack(alignment: .leading) {
                 Color.Contrat.amb2
-                GeometryReader { g in Color.Contrat.doneLine.frame(width: g.size.width * min(1, abs(tour))) }
+                GeometryReader { g in Color.Contrat.doneLine.frame(width: g.size.width * max(tenu, min(1, abs(tour)))) }
             }
             .clipShape(.capsule)
         }
@@ -302,20 +340,33 @@ private struct Verrou: View {
         .focusable()
         .focused($couronne)
         .digitalCrownRotation($tour, from: -1, through: 1, sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
-        .onAppear { couronne = true }
-        .onChange(of: tour) { _, v in
-            guard !fait, abs(v) >= 0.98 else { return }
-            fait = true
-            Poignet.jouer(.success)
-            debloquer()
+        .contentShape(.capsule)
+        .onLongPressGesture(minimumDuration: 3, maximumDistance: 30) { ouvrir() } onPressingChanged: { p in
+            withAnimation(p ? .linear(duration: 3) : .easeOut(duration: 0.15)) { tenu = p ? 1 : 0 }
         }
+        // Demandé dès l'apparition, le focus est refusé : la vue n'est pas encore posée (essai 42 mm).
+        .task {
+            for d in [300, 700, 1500] {
+                try? await Task.sleep(for: .milliseconds(d))
+                if Task.isCancelled { return }
+                if !couronne { couronne = true }
+            }
+        }
+        .onChange(of: tour) { _, v in if abs(v) >= 0.98 { ouvrir() } }
         .task(id: tour) {
             try? await Task.sleep(for: .seconds(2))
             if !Task.isCancelled && !fait && tour != 0 { tour = 0 }
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Appuis bloqués")
-        .accessibilityAction(named: "Débloquer") { debloquer() }
+        .accessibilityAction(named: "Débloquer") { ouvrir() }
+    }
+
+    private func ouvrir() {
+        guard !fait else { return }
+        fait = true
+        Poignet.jouer(.success)
+        debloquer()
     }
 }
 

@@ -45,8 +45,13 @@ final class PontMontre: NSObject {
         }
     }
 
-    @discardableResult
-    func avancer(_ t: Date) -> [String] { miroir.avancer(t) }
+    /// Un battement : la copie n'est réécrite que si elle a changé, l'écran ne se redessine pas deux fois par seconde.
+    func battre(session: String, t: Date) -> BattementMontre? {
+        var m = miroir
+        let b = m.battre(session: session, t: t)
+        if m != miroir { miroir = m }
+        return b
+    }
 
     /// L'empreinte d'un minuteur de la copie à l'heure du geste, que le geste emporte.
     func empreinte(session: String, minuteur: String, t: Date) -> String { miroir.empreinte(session: session, minuteur: minuteur, t: t) }
