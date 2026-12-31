@@ -217,6 +217,12 @@ private struct DefileurPlanche<Contenu: View>: UIViewRepresentable {
         var dansLaFenetre: (() -> Void)?
         override func layoutSubviews() { super.layoutSubviews(); apresPose?() }
         override func didMoveToWindow() { super.didMoveToWindow(); if window != nil { dansLaFenetre?() } }
+        /// Au premier doigt aussi : la feuille d'un iPad peut poser son geste après que la planche est entrée dans la fenêtre.
+        override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+            let v = super.hitTest(point, with: event)
+            if v != nil { dansLaFenetre?() }
+            return v
+        }
     }
 
     @MainActor final class Meneur: NSObject, UIScrollViewDelegate {
