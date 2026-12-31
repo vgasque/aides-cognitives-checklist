@@ -1085,7 +1085,7 @@ extension PDFPapier {
         let d = FileManager.default.temporaryDirectory.appendingPathComponent("copie-" + UUID().uuidString, isDirectory: true)
         guard (try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)) != nil else { return nil }
         let url = d
-            .appendingPathComponent(Echange.nomDeFichier(aide.commun.code.isEmpty ? "aide" : aide.commun.code) + ".pdf")
+            .appendingPathComponent(Echange.nomDuPapier(aide.titre) + ".pdf")
         var boite = CGRect(origin: .zero, size: papier)
         guard let ctx = CGContext(url as CFURL, mediaBox: &boite, nil) else { return nil }
         let validee = aide.commun.valideLe.isEmpty ? "" : AideView.valideeTxt(aide.commun.valideLe)

@@ -34,6 +34,12 @@ import AidesModele
         #expect(b.rangeesImport(lot).map(\.coupe) == [false, true, false, true])
     }
 
+    @Test func leNomDUnPDFEstLeTitre() {
+        #expect(Echange.nomDuPapier("**Arrêt** cardiaque\n de l’adulte : 1/2") == "Arrêt cardiaque de l’adulte - 1-2")
+        #expect(Echange.nomDuPapier("") == "aide" && Echange.nomDuPapier("..") == "aide")
+        #expect(Echange.nomDuPapier(String(repeating: "é", count: 200)).utf8.count <= 200)
+    }
+
     @Test func unExportSeReimporteAilleursSousDesIdentifiantsNeufs() throws {
         let (a, da) = biblio(); defer { try? FileManager.default.removeItem(at: da) }
         let aide = try #require(a.aides.first)

@@ -51,6 +51,14 @@ public enum Echange {
         return s.isEmpty ? "fiche" : s
     }
 
+    /// Le nom d'un PDF : le TITRE du document, comme la PWA (A393), sans ce qu'un nom de fichier refuse.
+    public static func nomDuPapier(_ titre: String) -> String {
+        let s = String(titre.replacingOccurrences(of: "**", with: "").map { "/\\:".contains($0) ? "-" : $0 })
+            .components(separatedBy: CharacterSet.whitespacesAndNewlines.union(.controlCharacters)).filter { !$0.isEmpty }.joined(separator: " ")
+        let c = String(s.drop { $0 == "." }.prefix(80)).trimmingCharacters(in: .whitespaces)
+        return c.isEmpty ? "aide" : c
+    }
+
     /// `iaJour` : le jour LOCAL, AAAA-MM-JJ (A1105 — jamais la date UTC, qui datait de la veille un export de minuit).
     public static func jour(_ d: Date = .now, calendrier: Calendar = .current) -> String {
         let c = calendrier.gregorien.dateComponents([.year, .month, .day], from: d)

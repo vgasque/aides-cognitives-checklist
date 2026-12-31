@@ -282,6 +282,7 @@ Il ne touche ni à la production, ni à un compte réel. `SondesServeur` y joue 
 - **Un brouillon repris** rouvrait le clavier sur le titre à chaque fois ; une fois par brouillon, comme la PWA (`TitreDejaVise`).
 - **À l'import, un texte trop long** (étape de plus de 500 caractères, protocole de plus de 50 000) était coupé sans le dire : sa
   rangée l'annonce (`Migration.coupera`). La PWA ne le dit pas d'une étape.
+- **Le PDF d'une aide** portait son code (« acr ») ; il porte son titre, comme la PWA (A393 ; `Echange.nomDuPapier`).
 
 **Vérifié sans défaut** : trois appareils et deux comptes au hasard, avec coupures, erreurs et pages de portail ; un compte en
 attente, refusé, supprimé ; le dernier administrateur ; une bibliothèque supprimée pendant une session (la session tient) ;
