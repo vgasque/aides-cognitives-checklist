@@ -81,8 +81,9 @@ struct MontreMiroirView: View {
                 pont.envoyer(GesteDate(session: e.session.id, aide: e.session.aideId, geste: g, t: t))
             }
         } else {
-            ContentUnavailableView("Session terminée", systemImage: "checkmark.circle",
-                                   description: Text("Elle n’est plus en cours sur l’iPhone."))
+            // Terminée, ou trop lourde pour la montre (`MiroirMontre.tailleMax`) : la montre ne sait pas laquelle des deux.
+            ContentUnavailableView("Plus de session ici", systemImage: "iphone",
+                                   description: Text("Elle est terminée, ou se poursuit sur l’iPhone."))
         }
     }
 }
