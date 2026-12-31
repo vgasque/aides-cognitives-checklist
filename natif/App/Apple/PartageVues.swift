@@ -245,7 +245,7 @@ struct PartageFeuille: View {
                 if p.role != "lead" && partage.relais.mainProposeeA != p.id {
                     Button("Donner la main", systemImage: "hand.raised") { partage.relais.proposerMain(p.id) }
                 }
-                Button("Couper", systemImage: "xmark", role: .destructive) { aCouper = p }
+                Button("Couper", systemImage: "xmark", role: .destructive) { aCouper = p }.tint(Color.Contrat.crit)
             } label: {
                 HStack(spacing: 8) {
                     corps

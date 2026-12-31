@@ -365,3 +365,10 @@ Mesuré sur 075eff0, iPhone et iPad, serveur local : après la connexion, aucune
 synchronisé ». La boucle de synchro partait avant que l'espace du compte soit ouvert ; la garde qui interdit d'envoyer l'espace d'un
 autre rendait la main, et la boucle dormait 60 s. L'ouverture de l'espace (`basculer`) lance maintenant la synchro elle-même : à la
 connexion, en passant d'un compte à un autre, et à la fin d'une session vive qui retenait la bascule. À la déconnexion, rien ne part.
+
+## A2092 — Une action destructrice est rouge en entier, icône comprise
+
+Vu par l'auteur sur iPhone (075eff0) : dans les menus, « Supprimer… » avait son texte en rouge et son icône en bleu. La teinte de l'app,
+posée à la racine, l'emporte sur le rôle pour l'icône seulement. Les 18 boutons destructeurs à icône (menus, menus d'appui long, listes)
+écrivent leur teinte, `.tint(Color.Contrat.crit)` ; `natif/outils/commandes.py` refuse le prochain qui l'oublierait. Témoin d'écran :
+`testSupprimerPuisRestaurer` compte les points rouges et bleus de l'entrée.

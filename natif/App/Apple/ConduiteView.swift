@@ -156,7 +156,7 @@ struct ActionsMinuteur: ViewModifier {
                     Button("Nommer…", systemImage: "pencil") { nommage?.demander(minuteur.id, minuteur.libelle) }
                     Button("Retirer ce minuteur", systemImage: "xmark", role: .destructive) {
                         bibliotheque.modifier(aide) { $0.retirerAdHoc(minuteur.id, t: .now) }
-                    }
+                    }.tint(Color.Contrat.crit)
                 }
                 Button("Annuler", role: .cancel) {}
             }
@@ -264,7 +264,7 @@ struct RangeeGeste: View {
                 Button("Nommer…", systemImage: "pencil") { nommage?.demander(compteur.id, compteur.libelle) }
                 Button("Retirer ce compteur", systemImage: "xmark", role: .destructive) {
                     bibliotheque.modifier(aide) { $0.retirerAdHoc(compteur.id, t: .now) }
-                }
+                }.tint(Color.Contrat.crit)
             }
             Button("Annuler", role: .cancel) {}
         }

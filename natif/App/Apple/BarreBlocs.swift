@@ -166,7 +166,7 @@ struct BarreBlocs: View {
         }
     }
     private var supprimer: some View {
-        Button("Supprimer", systemImage: "trash", role: .destructive) { seance.supprimer() }
+        Button("Supprimer", systemImage: "trash", role: .destructive) { seance.supprimer() }.tint(Color.Contrat.crit)
     }
 
     private func icone(_ n: String, choisi: Bool = false, encre: Color = Color.Contrat.ink) -> some View {

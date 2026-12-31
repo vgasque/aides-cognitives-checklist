@@ -614,7 +614,7 @@ struct ListeBibliotheque: View {
             }
             Button("Renommer la collection…", systemImage: "pencil") { nomCollection = c.nom; renommer = true }
             Divider()
-            Button("Supprimer la collection…", systemImage: "trash", role: .destructive) { supprimerCollection = true }
+            Button("Supprimer la collection…", systemImage: "trash", role: .destructive) { supprimerCollection = true }.tint(Color.Contrat.crit)
         } else if cle != nil {
             if ecrit { Button("Gérer les catégories", systemImage: "tag") { gererCategories = true } }
             if let g = groupe, g.partagee {
@@ -658,7 +658,7 @@ struct ListeBibliotheque: View {
                             Button("Sans catégorie") { bibliotheque.ranger(mod, dans: ""); finirSelection() }
                         }
                         Divider()
-                        Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
+                        Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }.tint(Color.Contrat.crit)
                     }
                 } label: { acte("Plus", "ellipsis") }
                 .accessibilityLabel("Autres actions")

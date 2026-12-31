@@ -279,7 +279,7 @@ struct FeuilleImage: View {
                         Button(role: .destructive) {
                             ed.modifier(nil) { $0.retirerImage(id) }
                             fermer()
-                        } label: { Label("Retirer de l’aide", systemImage: "trash") }
+                        } label: { Label("Retirer de l’aide", systemImage: "trash") }.tint(Color.Contrat.crit)
                         .foregroundStyle(Color.Contrat.crit)
                     } footer: {
                         if let refus { Text(refus).foregroundStyle(Color.Contrat.warn) }

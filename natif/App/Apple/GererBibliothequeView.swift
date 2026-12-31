@@ -137,7 +137,7 @@ struct GererBibliothequeView: View {
                     ForEach(GestionBibliotheque.roles, id: \.self) { Text(GestionBibliotheque.nomDuRole($0)).tag($0) }
                 }
                 Divider()
-                Button(m.enAttente ? "Retirer l’invitation" : "Retirer de la bibliothèque", systemImage: "person.badge.minus", role: .destructive) { aRetirer = m }
+                Button(m.enAttente ? "Retirer l’invitation" : "Retirer de la bibliothèque", systemImage: "person.badge.minus", role: .destructive) { aRetirer = m }.tint(Color.Contrat.crit)
             } label: { corps.contentShape(.rect) }
             .buttonStyle(.plain).disabled(occupe)
             .accessibilityLabel("Rôle de \(m.email)")

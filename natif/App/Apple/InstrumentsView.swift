@@ -77,7 +77,7 @@ struct TuileMinuteur: View {
                 Button("Nommer…", systemImage: "pencil") { nommage?.demander(minuteur.id, minuteur.libelle) }
                 Button("Retirer ce minuteur", systemImage: "xmark", role: .destructive) {
                     bibliotheque.modifier(aide) { $0.retirerAdHoc(minuteur.id, t: .now) }
-                }
+                }.tint(Color.Contrat.crit)
             }
             Button("Annuler", role: .cancel) {}
         }

@@ -146,7 +146,7 @@ struct SuiviView: View {
             if peut { Button("Supprimer la tâche", systemImage: "trash") { aSupprimer = t }.tint(Color.Contrat.crit) }   // sans rôle : la rangée reste jusqu’à la réponse
         }
         .contextMenu {
-            if peut { Button("Supprimer la tâche", systemImage: "trash", role: .destructive) { aSupprimer = t } }
+            if peut { Button("Supprimer la tâche", systemImage: "trash", role: .destructive) { aSupprimer = t }.tint(Color.Contrat.crit) }
         }
     }
 

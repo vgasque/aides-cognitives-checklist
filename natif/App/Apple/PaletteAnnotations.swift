@@ -463,7 +463,7 @@ struct FeuilleNote: View {
                         if d.supprimer {
                             Button(m.t == "note" ? "Supprimer la note" : "Supprimer la réponse", systemImage: "trash", role: .destructive) {
                                 annot.supprimer(m.id); if m.t == "note" { fermer() }
-                            }
+                            }.tint(Color.Contrat.crit)
                         }
                     } label: {
                         Image(systemName: "ellipsis").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color.Contrat.ink2)

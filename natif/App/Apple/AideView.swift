@@ -145,7 +145,7 @@ struct AideView: View {
                     }
                     Divider()
                     Button("Ajouter une tâche…", systemImage: "checklist") { nouvelleTache = ElementSuivi(ent: aide.id, corps: "") }
-                    if ecrit { Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true } }
+                    if ecrit { Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }.tint(Color.Contrat.crit) }
                 }
             }
         }

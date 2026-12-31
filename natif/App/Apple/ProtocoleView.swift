@@ -199,7 +199,7 @@ struct ProtocoleView: View {
                     Divider()
                     Button("Ajouter une tâche…", systemImage: "checklist") { nouvelleTache = ElementSuivi(ent: protocole.id, corps: "") }
                     if ecrit {
-                        Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
+                        Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }.tint(Color.Contrat.crit)
                     }
                 }
             }

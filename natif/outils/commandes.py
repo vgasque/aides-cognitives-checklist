@@ -87,3 +87,28 @@ print(f'{len(vus)} commandes, toutes citées par l\'essai ou exemptées ({len(EX
 projet = (NATIF / 'AidesCognitives.xcodeproj/project.pbxproj').read_text()
 absents = [str(f.relative_to(NATIF)) for d in ('App', 'Essais') for f in sorted((NATIF / d).rglob('*.swift')) if f'/* {f.name} in Sources */' not in projet]
 if absents: sys.exit('Absents du projet Xcode (relancer « xcodegen generate » dans natif/) :\n  ' + '\n  '.join(absents))
+
+# A2092 : dans un menu, la teinte de l'app l'emporte sur le rôle : une action destructrice avait son texte en rouge et son icône
+# en bleu. Tout bouton destructeur qui porte une icône écrit sa teinte.
+def fin(s, i):
+    def bloc(j):
+        ouvre, ferme, n, chaine = s[j], {'(': ')', '{': '}'}[s[j]], 0, False
+        while True:
+            if s[j] == '"' and s[j - 1] != '\\': chaine = not chaine
+            elif not chaine:
+                n += {ouvre: 1, ferme: -1}.get(s[j], 0)
+                if not n: return j + 1
+            j += 1
+    e = bloc(s.index('(', i))
+    while m := re.compile(r'\s*(?:label:\s*)?\{').match(s, e): e = bloc(m.end() - 1)
+    return e
+bleues, rouges = [], 0
+for f in sorted((NATIF / 'App/Apple').glob('*.swift')):
+    s = f.read_text()
+    for m in re.finditer(r'Button\((?:[^\n]*systemImage: "[^"]+", )?role: \.destructive', s):
+        e = fin(s, m.start())
+        if 'systemImage' not in s[m.start():e]: continue
+        rouges += 1
+        if not s.startswith('.tint(Color.Contrat.crit)', e): bleues.append(f"{f.name}:{s.count(chr(10), 0, m.start()) + 1}")
+if not rouges: sys.exit("aucun bouton destructeur à icône trouvé : le motif ne lit plus le code")
+if bleues: sys.exit('Icône d\'une action destructrice sans « .tint(Color.Contrat.crit) » :\n  ' + '\n  '.join(bleues))

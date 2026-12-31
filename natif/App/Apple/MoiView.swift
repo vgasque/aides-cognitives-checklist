@@ -338,7 +338,7 @@ struct CollectionsView: View {
                     Button(c.enTete ? "Retirer de l’accueil" : "Garder en tête", systemImage: c.enTete ? "pin.slash" : "pin") {
                         bibliotheque.basculerEnTete(c.id)
                     }
-                    Button("Supprimer", systemImage: "trash", role: .destructive) { aSupprimer = c }
+                    Button("Supprimer", systemImage: "trash", role: .destructive) { aSupprimer = c }.tint(Color.Contrat.crit)
                 }
                 .swipeActions {
                     Button("Supprimer", systemImage: "trash") { aSupprimer = c }.tint(Color.Contrat.crit)
@@ -407,7 +407,7 @@ struct CorbeilleView: View {
                     }
                     .contextMenu {
                         Button("Restaurer", systemImage: "arrow.uturn.backward") { restaurer(e) }
-                        Button("Supprimer définitivement", systemImage: "trash", role: .destructive) { aEffacer = [e.id]; confirmer = true }
+                        Button("Supprimer définitivement", systemImage: "trash", role: .destructive) { aEffacer = [e.id]; confirmer = true }.tint(Color.Contrat.crit)
                     }
                 }
             } footer: {

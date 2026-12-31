@@ -121,10 +121,32 @@ final class EssaisBibliotheque: EssaisCommuns {
         try constater("l'étoile revient") { etoiles() == avant }
     }
 
+    /// Les points franchement rouges et franchement bleus d'un élément, lus sur l'écran.
+    private static func encres(_ e: XCUIElement) -> (rouges: Int, bleus: Int) {
+        guard let i = e.screenshot().image.cgImage else { return (0, 0) }
+        let l = i.width, h = i.height
+        guard l > 0, h > 0, let c = CGContext(data: nil, width: l, height: h, bitsPerComponent: 8, bytesPerRow: l * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return (0, 0) }
+        c.draw(i, in: CGRect(x: 0, y: 0, width: l, height: h))
+        guard let d = c.data?.assumingMemoryBound(to: UInt8.self) else { return (0, 0) }
+        var rouges = 0, bleus = 0
+        for k in 0..<(l * h) {
+            let r = Int(d[k * 4]), b = Int(d[k * 4 + 2])
+            if r > b + 80 { rouges += 1 } else if b > r + 80 { bleus += 1 }
+        }
+        return (rouges, bleus)
+    }
+
     func testSupprimerPuisRestaurer() throws {
         try lancer()
         try aller("Bibliothèque")
-        try menu(Aide.ana, "Supprimer…")
+        try commande(Aide.ana).press(forDuration: 1.2)
+        // A2092 : le texte était rouge et l'icône bleue, la teinte de l'app l'emportant sur le rôle.
+        let e = try entreeDeMenu("Supprimer…", exact: true)
+        Thread.sleep(forTimeInterval: 0.6)   // horloge : le menu posé
+        let (rouges, bleus) = Self.encres(e)
+        if rouges == 0 || bleus * 10 > rouges { throw echec("« Supprimer… » n'est pas tout en rouge : \(rouges) points rouges, \(bleus) bleus") }
+        try entree("Supprimer…", exact: true)
         try toucher("Supprimer", exact: true)
         try constater("l'aide quitte la bibliothèque") { !self.present(Aide.ana) }
         try aller("Moi")

@@ -433,9 +433,9 @@ struct SessionView: View {
             if invite {
                 Button("Quitter le partage", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                     Task { await partage.quitter() }
-                }
+                }.tint(Color.Contrat.crit)
             } else {
-                Button(s.exercice ? "Terminer l’exercice…" : "Terminer la session…", systemImage: "stop.fill", role: .destructive) { confirmerFin = true }
+                Button(s.exercice ? "Terminer l’exercice…" : "Terminer la session…", systemImage: "stop.fill", role: .destructive) { confirmerFin = true }.tint(Color.Contrat.crit)
             }
         } label: { RondVerre(symbole: "ellipsis") }
         .menuStyle(.button).buttonStyle(.appui(0.96))

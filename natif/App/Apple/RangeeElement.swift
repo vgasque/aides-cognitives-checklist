@@ -199,7 +199,7 @@ struct ActionsElement: ViewModifier {
         } else {
             MenuCategories(ids: ecr)
             Divider()
-            Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }
+            Button("Supprimer…", systemImage: "trash", role: .destructive) { aSupprimer = true }.tint(Color.Contrat.crit)
         }
     }
 }
