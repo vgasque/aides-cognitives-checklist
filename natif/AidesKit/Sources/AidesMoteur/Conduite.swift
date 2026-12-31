@@ -75,6 +75,19 @@ public enum Duree {
         intervalle <= -1 ? "−" + chrono(-intervalle) : "+" + chrono(intervalle)
     }
 
+    /// « 1:05 », « 1:02:05 » : à lire sur une page immobile, sans zéro de tête (le compte rendu).
+    public static func courte(_ intervalle: TimeInterval) -> String {
+        let t = Swift.max(0, GardeFous.entierSur(intervalle.rounded(.down)))
+        return t >= 3600 ? String(format: "%d:%02d:%02d", t / 3600, (t % 3600) / 60, t % 60) : String(format: "%d:%02d", t / 60, t % 60)
+    }
+
+    /// « 24 min 30 s », « 1 h 02 min 05 s » : la durée d'une session, en unités.
+    public static func enUnites(_ intervalle: TimeInterval) -> String {
+        let t = Swift.max(0, GardeFous.entierSur(intervalle.rounded(.down)))
+        return t < 3600 ? texte(t).replacing(" ", with: "\u{00A0}")
+            : "\(t / 3600)\u{00A0}h\u{00A0}" + String(format: "%02d\u{00A0}min\u{00A0}%02d\u{00A0}s", (t % 3600) / 60, t % 60)
+    }
+
     /// `fmtMs` : « mm:ss », « h:mm:ss » au-delà d'une heure ; borné à zéro.
     public static func chrono(_ intervalle: TimeInterval) -> String {
         let t = Swift.max(0, GardeFous.entierSur(intervalle.rounded(.down)))

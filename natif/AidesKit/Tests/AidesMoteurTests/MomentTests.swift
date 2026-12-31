@@ -263,6 +263,37 @@ struct CompteRenduTests {
         #expect(s.minuteurs.values.allSatisfy { !$0.enMarche })
     }
 
+    /// A2055 : la complication à son heure, la frise et ses zones, l'arrêt et la reprise du cycle nommés l'un par l'autre.
+    @Test func friseEtComplicationsALeurHeure() throws {
+        let acr = Exemples.aides().first { $0.commun.code == "ACR" }!
+        var s = Session(aide: acr, nom: "", debut: t0)
+        let m = try #require(acr.minuteurs.first { $0.arret?.isEmpty == false }), c = acr.compteurs[0].id
+        let b = try #require(acr.blocs.last)
+        s.journal = [
+            .init(id: "1", t: t(65), ref: .compteur(c), valeur: 1),
+            .init(id: "2", t: t(190), ref: .compteur(c), valeur: 2),
+            .init(id: "3", t: t(200), ref: .compteur(c), annuleLe: t(206), valeur: 3),
+            .init(id: "5", t: t(806), ref: .arretCycle(minuteur: m.id)),
+            .init(id: "4", t: t(330), ref: .complication(cible: b.id), bloc: acr.blocs[0].id),
+            .init(id: "6", t: t(1060), ref: .repriseCycle(minuteur: m.id)),
+            .init(id: "7", t: t(1212), ref: .arretCycle(minuteur: m.id)),
+            .init(id: "8", t: t(1330), ref: .libre("ECG")),
+        ]
+        s.terminer(t: t(1470))
+        let r = CompteRendu(session: s, aide: acr, maintenant: t(1500))
+        #expect(r.chronologie.map(\.ecoule) == [65, 190, 200, 330, 806, 1060, 1212, 1330])
+        #expect(r.chronologie[1].ecart == 125 && r.chronologie[1].apres == nil && r.chronologie[2].ecart == nil)
+        #expect(r.chronologie[3].complication && r.chronologie[3].libelle == b.titre && r.chronologie[3].pendant == acr.blocs[0].titre)
+        #expect(r.chronologie[5].ecart == 254 && r.chronologie[5].apres == r.chronologie[4].libelle)
+        let f = try #require(r.frise)
+        #expect(f.couloirs.map(\.points.count) == [2, 1, 1] && f.couloirs.map(\.complication) == [false, false, true])
+        #expect(f.zones.count == 2 && f.zones[1].a == 1 && f.zones[0].libelle == m.arret)
+        #expect(f.graduations.map(\.libelle) == ["0", "5\u{00A0}min", "10\u{00A0}min", "15\u{00A0}min", "24:30"])
+        #expect(Duree.enUnites(r.duree) == "24\u{00A0}min\u{00A0}30\u{00A0}s" && Duree.enUnites(3725) == "1\u{00A0}h\u{00A0}02\u{00A0}min\u{00A0}05\u{00A0}s")
+        s.journal = []
+        #expect(CompteRendu(session: s, aide: acr, maintenant: t(1500)).frise == nil)
+    }
+
     @Test func uneSessionAncienneSeRelit() throws {
         let vieux = #"{"id":"s1","aideId":"a","debut":0,"chemin":[{"bloc":"b","visite":1}]}"#
         let s = try JSONDecoder().decode(Session.self, from: Data(vieux.utf8))
