@@ -102,16 +102,25 @@ struct MontreDeroule: View {
 
     // Le retour part AVANT l'action : l'action peut retirer la vue touchée, et `.sensoryFeedback` a planté l'app de
     // l'iPhone dans ce cas (`Retour`, InstrumentsView.swift).
-    private func geste(_ g: GesteMontre) { Poignet.jouer(.click); faire(g, .now) }
+    private func geste(_ g: GesteMontre) {
+        switch g {
+        case .choisir, .continuer, .reprendre, .complication: Appui.change { Poignet.jouer(.click); faire(g, .now) }
+        case .cocher(let p, let i, _): Appui.surPlace("\(p.visite)|\(i)") { Poignet.jouer(.click); faire(g, .now) }
+        default: Poignet.jouer(.click); faire(g, .now)
+        }
+    }
     private func minuteur(_ id: String, _ f: (String, String) -> GesteMontre) {
-        let t = Date.now
-        Poignet.jouer(.click)
-        annonce = nil
-        faire(f(id, empreinte(id, t)), t)
+        // « Pause » prend la place de « Démarrer », « ✓ Analyse » celle de « Vu » : un double appui défaisait le premier.
+        Appui.change {
+            let t = Date.now
+            Poignet.jouer(.click)
+            annonce = nil
+            faire(f(id, empreinte(id, t)), t)
+        }
     }
     private func vu(_ o: CoupDOeil) {
         guard let id = o.minuteur else { return }
-        if o.echeance != nil { minuteur(id) { .acquitter(minuteur: $0, vu: $1) } } else { Poignet.jouer(.click); annonce = nil }
+        if o.echeance != nil { minuteur(id) { .acquitter(minuteur: $0, vu: $1) } } else { Appui.change { Poignet.jouer(.click); annonce = nil } }
     }
 }
 
@@ -289,7 +298,8 @@ private struct Maintenu: View {
             .clipShape(.capsule)
         }
         .contentShape(.capsule)
-        .onLongPressGesture(minimumDuration: 60) {} onPressingChanged: { p in
+        // A2099 : un doigt ganté ou pressé glisse ; le système lâchait l'appui au-delà de 10 points, sans rien faire.
+        .onLongPressGesture(minimumDuration: 60, maximumDistance: 30) {} onPressingChanged: { p in
             if p {
                 let d = Date.now
                 appui = d
@@ -602,6 +612,21 @@ private struct PageGestes: View {
 
     @ViewBuilder private var complications: some View {
         if let p = session.passageCourant {
+            // En sortir à tout moment, comme la touche verte du téléphone (A2106) : la page des étapes n'offre « Reprendre »
+            // qu'au bout, et une complication à plusieurs blocs ouverte par erreur demandait d'en cocher les étapes.
+            if session.dansUneComplication, let r = session.retours.last.flatMap({ aide.bloc($0.bloc) }) {
+                Button { geste(.reprendre(passage: p)) } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "arrow.uturn.backward").foregroundStyle(Color.Contrat.ok)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text("Reprendre").font(.caption2).foregroundStyle(Color.Contrat.ink2)
+                            Text(r.titre).font(.body.weight(.semibold)).multilineTextAlignment(.leading)
+                        }
+                    }
+                    .carte()
+                }
+                .buttonStyle(.plain)
+            }
             ForEach(aide.excursions, id: \.cible) { x in
                 let ici = p.bloc == x.cible
                 Button { geste(.complication(cible: x.cible, passage: p)) } label: {

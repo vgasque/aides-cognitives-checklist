@@ -145,6 +145,8 @@ struct AidesCognitivesApp: App {
                 #if os(macOS)
                 .frame(minWidth: 900, minHeight: 640)
                 #endif
+                // Avant les `.environment` : posée après, cette vue ne les reçoit pas et l'app se ferme au lancement (A2100).
+                .background { VeilleReception() }
                 .environment(bibliotheque)
                 .environment(horloge)
                 .environment(compte)
@@ -155,7 +157,6 @@ struct AidesCognitivesApp: App {
                 .font(.ui(Mesure.tItem, .regular))
                 // Une seule horloge pour toutes les sessions vives : elle sonne où que l'on soit dans l'app.
                 .task { horloge.lancer(bibliotheque) }
-                .background { VeilleReception() }
                 // Ce que la recherche lira se prépare en fond, une fois l'accueil posé — jamais pendant une session (règle 11).
                 .task(id: ObjectIdentifier(bibliotheque)) {
                     try? await Task.sleep(for: .seconds(2))
@@ -170,6 +171,7 @@ struct AidesCognitivesApp: App {
                 }
                 // Le partage de session (A2015) : sa boucle vit tant que le partage vit, hors de tout écran.
                 .task(id: partage.relais.partage) { await partage.boucle(bibliotheque) }
+                .task { await partage.reprendre({ bibliotheque }, connecte: { compte.connecte }) }   // l'app tuée en plein partage (A2105)
                 .onChange(of: compte.session?.utilisateur) { _, _ in basculer() }
                 #if os(iOS)
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)) { _ in

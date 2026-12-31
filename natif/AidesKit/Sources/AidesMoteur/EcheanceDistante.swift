@@ -27,18 +27,26 @@ extension Session {
     }
 
     /// Le cycle vient de repartir SEUL et personne n'a encore dit « ✓ Analyse » : c'est là qu'on analyse et qu'un pouls peut
-    /// être repris. Un quart du cycle, trente secondes au plus (A2089). Un tour relancé par un geste (`relancer`) commence à
-    /// zéro exactement ; un tour reparti seul garde le reste du pas qui l'a constaté.
+    /// être repris. Un quart du cycle, trente secondes au plus (A2089). C'est `avancer` qui l'écrit (`toursSeuls`,
+    /// A2104) : une pause puis « Relancer » n'en font pas un tour reparti seul.
     public func analyseAttendue(_ id: String, aide: Aide, t: Date) -> Bool {
         guard let def = aide.minuteurs.first(where: { $0.id == id }), def.nature == .cycle, def.boucle,
-              let m = minuteurs[id], m.enMarche, m.cycles > 0, m.ecouleMs > 0 else { return false }
+              let m = minuteurs[id], m.enMarche, (m.toursSeuls ?? 0) > 0 else { return false }
         return ecoule(id, t: t) < Swift.min(30, Double(def.secondes) / 4)
     }
 
     /// « ✓ Analyse du rythme ». Avant l'échéance : un cycle de plus (`cycleSuivant`, comme la PWA). Juste après, le cycle suivant
     /// est déjà compté : son temps repart d'ici, son numéro ne bouge pas (la PWA en compte un second, de quelques secondes).
+    ///
+    /// A2099 : le bouton prend la place de « Démarrer », et reste sous le doigt après lui-même. Moins d'une seconde après un
+    /// départ, c'est le second appui d'un doigt pressé, pas un cycle : rien ne change.
     public mutating func analyseFaite(_ id: String, aide: Aide, t: Date) {
+        guard !secondAppui(id, aide: aide, t: t) else { return }
         if analyseAttendue(id, aide: aide, t: t) { relancer(id, t: t) } else { cycleSuivant(id, t: t) }
+    }
+    public func secondAppui(_ id: String, aide: Aide, t: Date) -> Bool {
+        guard let m = minuteurs[id], m.enMarche, let d = m.depuis, !analyseAttendue(id, aide: aide, t: t) else { return false }
+        return (0..<1).contains(t.timeIntervalSince(d))
     }
 }
 

@@ -49,7 +49,7 @@ struct TuileMinuteur: View {
                 }
             }
             .contentShape(.rect)
-            .onTapGesture { if !lecture { basculer(etat) } }
+            .onTapGesture { if !lecture { Appui.surPlace(minuteur.id) { basculer(etat) } } }
             // Pas de `contextMenu` : sur iPad il ne s'ouvrait jamais ici (essai TestFlight).
             .onLongPressGesture(minimumDuration: 0.5, perform: { if !lecture { menu = true } }, onPressingChanged: { appui = $0 })
             .modifier(EtatAppui(appui: appui))
@@ -134,7 +134,8 @@ struct BoutonMaintenu: View {
         .contentShape(.capsule)
         // L'action part de la même horloge que la jauge, quand elle est pleine : le geste du système comptait ses 0,8 s
         // avant que l'appui soit signalé, et « RACS » agissait aux trois quarts de la jauge (essai iPhone).
-        .onLongPressGesture(minimumDuration: 60) {} onPressingChanged: { p in
+        // A2099 : un doigt ganté ou pressé glisse ; le système lâchait l'appui au-delà de 10 points, sans rien faire.
+        .onLongPressGesture(minimumDuration: 60, maximumDistance: 44) {} onPressingChanged: { p in
             if p {
                 let debut = Date.now
                 debutAppui = debut

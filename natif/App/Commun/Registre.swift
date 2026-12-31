@@ -60,3 +60,26 @@ public func duree(_ s: TimeInterval) -> String {
     let h = t / 3600, m = (t % 3600) / 60, sec = t % 60
     return h > 0 ? String(format: "%d:%02d:%02d", h, m, sec) : String(format: "%d:%02d", m, sec)
 }
+
+/// UN DOIGT PRESSÉ TOUCHE DEUX FOIS (A2099). Un geste qui change le bloc met autre chose sous le doigt : le second appui
+/// cochait la première étape du bloc suivant, ou répondait à la décision suivante, sans qu'on l'ait lue. Une demi-seconde
+/// de silence après un tel geste ; personne ne lit et ne touche plus vite. L'horloge du système, jamais l'heure du jour.
+@MainActor enum Appui {
+    static let silence: TimeInterval = 0.5
+    private static var place = -Double.infinity
+    private static var derniers: [String: TimeInterval] = [:]
+    private static var t: TimeInterval { ProcessInfo.processInfo.systemUptime }
+
+    /// Un geste qui change ce qui est sous le doigt : lui, puis le silence.
+    static func change(_ f: () -> Void) {
+        guard t - place >= silence else { return }
+        place = t
+        f()
+    }
+    /// Un geste sur place (une case, un interrupteur) : ni pendant ce silence, ni deux fois de suite sur la même chose.
+    static func surPlace(_ quoi: String, _ f: () -> Void) {
+        guard t - place >= silence, t - (derniers[quoi] ?? -.infinity) >= silence else { return }
+        derniers = [quoi: t]
+        f()
+    }
+}

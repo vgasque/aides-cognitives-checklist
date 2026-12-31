@@ -474,7 +474,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     /// `tmRestart` : relancer depuis zéro, même s'il tournait.
     public mutating func relancer(_ id: String, t: Date) {
         guard var m = minuteurs[id] else { return }
-        m.ecouleMs = 0; m.enMarche = true; m.depuis = t; m.arreteDepuis = nil; m.vu = false
+        m.ecouleMs = 0; m.enMarche = true; m.depuis = t; m.arreteDepuis = nil; m.vu = false; m.toursSeuls = nil
         if m.premierLancement == nil { m.premierLancement = t }
         minuteurs[id] = m
     }
@@ -482,7 +482,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     /// `resetTimer` : arrêté, à zéro, sans trace de l'échéance d'avant.
     public mutating func remettre(_ id: String) {
         guard var m = minuteurs[id] else { return }
-        m.ecouleMs = 0; m.enMarche = false; m.depuis = nil; m.arreteDepuis = nil; m.vu = false   // `cycles` reste : il nomme les échéances (alarmes, plan)
+        m.ecouleMs = 0; m.enMarche = false; m.depuis = nil; m.arreteDepuis = nil; m.vu = false; m.toursSeuls = nil   // `cycles` reste : il nomme les échéances (alarmes, plan)
         minuteurs[id] = m
     }
 
@@ -505,6 +505,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
                 // Borné : un temps ou un départ démesuré, relu d'un fichier ou reçu d'un appareil, arrêterait l'app ici.
                 let n = Int(min(e / periode, 1_000_000))
                 m.cycles += n
+                m.toursSeuls = Swift.min(1_000_000, (m.toursSeuls ?? 0) + n)
                 e = e.isFinite ? max(0, n == 1_000_000 ? e.truncatingRemainder(dividingBy: periode) : e - Double(n) * periode) : 0
                 m.ecouleMs = e; m.depuis = t
                 m.noterDebut(periode: Double(def.secondes))
@@ -546,7 +547,10 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         guard e < 0, e.isFinite else { return }
         let n = min((-e / periode).rounded(.up), 1_000_000)
         m.ecouleMs = Swift.max(0, e + n * periode); m.depuis = t
-        if numero { m.cycles = Swift.max(0, m.cycles - Int(n)) }
+        if numero {
+            m.cycles = Swift.max(0, m.cycles - Int(n))
+            m.toursSeuls = m.toursSeuls.flatMap { $0 > Int(n) ? $0 - Int(n) : nil }
+        }
         minuteurs[id] = m
     }
 
@@ -704,6 +708,10 @@ public struct EtatMinuteur: Sendable, Hashable, Codable {
     /// L'heure de début de chaque cycle d'un minuteur qui boucle (`deb`, A1234) : la Frise y lit le passé. Locale, comme
     /// `premierLancement` : le partage ne la transmet pas (règle 15). Facultative : une session d'avant n'en a pas.
     public var debuts: [DebutCycle]?
+    /// Combien de tours sont repartis SEULS depuis la dernière relance (A2104) : l'échéance est passée, personne n'a encore dit
+    /// « ✓ Analyse ». Écrit, jamais déduit : le temps écoulé gardé par une pause ressemblait à celui d'un tour reparti seul,
+    /// et l'analyse ne comptait pas le cycle. Facultatif : une session d'avant n'en a pas.
+    public var toursSeuls: Int?
     public init() {}
 
     /// Un temps écoulé lu dehors (historique, partage), en millisecondes : jamais négatif, infini ni au-delà de 1 000 heures.

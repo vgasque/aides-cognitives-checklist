@@ -43,7 +43,7 @@ final class Horloge {
     private(set) var repartis: [String: (cycle: Int, t: Date)] = [:]
     func vientDeSonner(_ s: Session, _ m: Minuteur, t: Date) -> Bool {
         guard m.boucle, let r = repartis[s.id + ":" + m.id], let e = s.minuteurs[m.id], e.enMarche, e.cycles == r.cycle,
-              e.ecouleMs > 0 else { return false }   // « ✓ Analyse » touché après l'échéance : le tour repart, l'annonce a fini (A2089)
+              (e.toursSeuls ?? 0) > 0 else { return false }   // « ✓ Analyse » touché après l'échéance : le tour repart, l'annonce a fini (A2089)
         return AnnonceCycle.vive(r.t, t: t)
     }
     /// L'horloge de l'app (jamais celle d'un essai) : « Arrêter » et « Vu », touchés hors de l'app, passent par des intentions.

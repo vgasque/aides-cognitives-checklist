@@ -9,7 +9,7 @@ import AidesBibliotheque
 /// participant, liste blanche des charges, genres permis par rôle, numéros alloués à tout le lot, empreinte du flux).
 final class FauxRelais: Transport, @unchecked Sendable {
     private let verrou = NSLock()
-    struct Part { var id: String; var secret: String?; var role: String; var hote: Bool; var label: String; var retire = false }
+    struct Part { var id: String; var secret: String?; var role: String; var hote: Bool; var label: String; var retire = false; var vu: Double = 0 }
     var fiche: JSON = .null
     var code: String?
     var statut = "active"
@@ -27,7 +27,8 @@ final class FauxRelais: Transport, @unchecked Sendable {
     func rep(_ j: JSON) -> Reponse { Reponse(statut: 200, corps: j.ecrire()) }
     /// Une horloge qui avance : figée, le décalage mesuré par les clients glisserait avec le temps de l'essai.
     var vive = false
-    var maintenant: JSON { .string(Horodatage.iso(vive ? Date.now.timeIntervalSince1970 * 1000 : horloge)) }
+    var maintenant0: Double { vive ? Date.now.timeIntervalSince1970 * 1000 : horloge }
+    var maintenant: JSON { .string(Horodatage.iso(maintenant0)) }
 
     func qui(_ c: JSON) -> Int? {
         if let s = c["p_secret"].chaine { return parts.firstIndex { $0.secret == s } }
@@ -80,17 +81,23 @@ final class FauxRelais: Transport, @unchecked Sendable {
         case "share_pull":
             guard let i = qui(c) else { return rep(["ok": false, "err": "refused"]) }
             let st = parts[i].retire ? "revoked" : statut
+            parts[i].vu = maintenant0
             let since = Int(c["p_since"].nombre ?? 0)
             let ev = parts[i].retire ? [] : evs.filter { Int($0["seq"].nombre!) > since }
             let flux = Hachage.sha256Hex(evs.map { "\(Int($0["seq"].nombre!)):\($0["id"].chaine!)" }.joined(separator: ","))
-            return rep(["ok": true, "status": .string(st), "role": .string(parts[i].role), "me": .string(parts[i].id), "owner": .bool(parts[i].hote),
+            let o: JSON = ["ok": true, "status": .string(st), "role": .string(parts[i].role), "me": .string(parts[i].id), "owner": .bool(parts[i].hote),
                         "events": .array(ev), "seq": .number(Double(dernier)), "n_events": .number(Double(evs.count)), "stream": .string(flux),
                         "participants": .array(parts.map { ["id": .string($0.id), "label": .string($0.label), "role": .string($0.role), "owner": .bool($0.hote),
-                                                            "revoked": .bool($0.retire), "detached": false] }),
-                        "server_time": maintenant])
+                                                            "seen": .string(Horodatage.iso($0.vu)), "revoked": .bool($0.retire), "detached": false] }),
+                        "server_time": maintenant]
+            return rep(o.ajoutant(since == 0 && !parts[i].hote ? ["fiche": fiche] : [:]))
         default: return rep(["ok": false, "err": "refused"])
         }
     }
+}
+
+private extension JSON {
+    func ajoutant(_ o: [String: JSON]) -> JSON { .object((objet ?? [:]).merging(o) { _, b in b }) }
 }
 
 @Suite("Partage · le relais") @MainActor struct RelaisTests {
@@ -234,6 +241,96 @@ final class FauxRelais: Transport, @unchecked Sendable {
         #expect(hote.mode == .off && srv.statut == "ended")
         await invite.tour(bi)
         #expect(invite.statut == "ended")
+    }
+
+    /// A2105 : l'app de l'hôte est tuée en plein partage. Ses invités lisaient « En direct » sur un écran que plus personne
+    /// n'alimentait, jusqu'à l'expiration. Ils voient son silence ; relancée, l'app reprend SON partage, chaque écran se
+    /// recale, et les gestes faits par un invité pendant la panne arrivent.
+    @Test func lAppDeLHoteTueeReprendSonPartage() async throws {
+        let srv = FauxRelais()
+        let dh = dossierNeuf()
+        var bh = Bibliotheque(dossier: dh); let bi = Bibliotheque(dossier: dossierNeuf())
+        let acr = try #require(bh.aides.first { $0.commun.code == "ACR" })
+        _ = bh.demarrer(acr)
+        var hote = Relais(compte: Compte(transport: srv, coffre: CoffreMemoire()))
+        let invite = Relais(compte: Compte(transport: srv, coffre: CoffreMemoire()))
+        var h = srv.horloge
+        hote.horloge = { h }; invite.horloge = { h }
+        try await hote.heberger(session: bh.session(pour: acr)!, aide: acr.json)
+        try await invite.rejoindre(code: hote.code!, role: "IADE")
+        let recue = Migration.aide(try #require(invite.fiche))
+        bi.enregistrer(recue); _ = bi.demarrer(recue)
+        bh.modifier(acr) { _ = $0.basculer(0, aide: acr, t: .now) }
+        await hote.tour(bh); await invite.tour(bi)
+        #expect(!invite.hoteSilencieux)
+        let billet = try #require(hote.billetHote)
+
+        // Tuée ici. L'hôte a coché une étape qui n'est jamais partie ; l'invité en coche une autre.
+        bh.modifier(acr) { _ = $0.basculer(2, aide: acr, t: .now) }
+        bi.modifier(recue) { _ = $0.basculer(1, aide: recue, t: .now) }
+        h += 60_000; srv.horloge = h
+        await invite.tour(bi)
+        #expect(invite.statut == "active" && !invite.perime && invite.hoteSilencieux, "le serveur répond, l'hôte s'est tu")
+
+        // Relancée : l'app reprend son partage sans un geste.
+        bh = Bibliotheque(dossier: dh)
+        hote = Relais(compte: Compte(transport: srv, coffre: CoffreMemoire())); hote.horloge = { h }
+        let repris = await hote.reprendreHote(billet, bh)
+        #expect(repris == .repris && hote.mode == .hote)
+        await hote.tour(bh); await invite.tour(bi); await hote.tour(bh)
+        #expect(bh.session(pour: acr)?.coches.count == 3 && bi.session(pour: recue)?.coches == bh.session(pour: acr)?.coches)
+        #expect(!invite.hoteSilencieux)
+        let n = srv.evs.count
+        await hote.tour(bh); await invite.tour(bi); await hote.tour(bh)
+        #expect(srv.evs.count == n, "aucun écho")
+
+        // La session close avant la reprise : le partage se ferme, personne ne suit une session qui n'existe plus.
+        bh.terminer(acr)
+        let autre = Relais(compte: Compte(transport: srv, coffre: CoffreMemoire()))
+        let mort = await autre.reprendreHote(billet, bh)
+        #expect(mort == .fini && srv.statut == "ended")
+    }
+
+    /// A2105 : hors réseau, la reprise attend ; l'invité tué reprend le fil avec son billet, sans nouveau code.
+    @Test func lAppDeLInviteTueeReprendLeFil() async throws {
+        let srv = FauxRelais()
+        let bh = Bibliotheque(dossier: dossierNeuf())
+        let acr = try #require(bh.aides.first { $0.commun.code == "ACR" })
+        _ = bh.demarrer(acr)
+        let hote = Relais(compte: Compte(transport: srv, coffre: CoffreMemoire()))
+        try await hote.heberger(session: bh.session(pour: acr)!, aide: acr.json)
+        let premier = Relais(compte: Compte(transport: srv, coffre: CoffreMemoire()))
+        try await premier.rejoindre(code: hote.code!, role: "IADE")
+        bh.modifier(acr) { _ = $0.basculer(0, aide: acr, t: .now) }
+        await hote.tour(bh)
+        let billet = try #require(premier.billet)
+        #expect(!String(decoding: billet.ecrire(), as: UTF8.self).contains("Adrénaline"), "aucune donnée clinique dans le billet")
+        let relance = Relais(compte: Compte(transport: srv, coffre: CoffreMemoire()))
+        srv.horsLigne = true
+        let sansReseau = await relance.reprendre(billet)
+        #expect(sansReseau == .plusTard && relance.mode == .off)
+        srv.horsLigne = false
+        let repris = await relance.reprendre(billet)
+        #expect(repris == .repris && relance.mode == .invite)
+        let recue = Migration.aide(try #require(relance.fiche))
+        let bi = Bibliotheque(dossier: dossierNeuf()); bi.enregistrer(recue); _ = bi.demarrer(recue)
+        await relance.tour(bi)
+        #expect(bi.session(pour: recue)?.coches == bh.session(pour: acr)?.coches)
+        await hote.terminer()
+        let apres = Relais(compte: Compte(transport: srv, coffre: CoffreMemoire()))
+        let fini = await apres.reprendre(billet)
+        #expect(fini == .fini && apres.mode == .off)
+    }
+
+    /// A2105 : rejoindre quelqu'un pendant qu'on partage sa propre session l'abandonnait, sans le dire à ceux qui la suivaient.
+    @Test func onNeRejointPasEnPartageant() async throws {
+        let srv = FauxRelais()
+        let bh = Bibliotheque(dossier: dossierNeuf())
+        let acr = try #require(bh.aides.first { $0.commun.code == "ACR" })
+        let hote = Relais(compte: Compte(transport: srv, coffre: CoffreMemoire()))
+        try await hote.heberger(session: bh.demarrer(acr), aide: acr.json)
+        await #expect(throws: Relais.Refus.raison("deja")) { try await hote.rejoindre(code: "ABCD2345", role: "IADE") }
+        #expect(hote.mode == .hote && srv.code != nil, "le code n'est pas brûlé")
     }
 
     @Test func laMainSePasseEnTroisTemps() async throws {

@@ -1196,6 +1196,14 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2096 | `lot-natif-bugs.md` | L'app native, écrire pendant une synchro : une image reçue reste, la version d'un collègue est gardée dans « Versions », l'image d'un bloc survit à sa modification (`resoudreImages`), les images de l'élément ouvert arrivent d'abord |
 | A2097 | `lot-natif-bugs.md` | L'app native, le premier chargement d'un compte : il se dit et se compte (`LigneReception`, `Synchronisation.Progres`), l'écran reste allumé pendant une grosse réception (`EcranAllume`), la synchro du départ finit en arrière-plan |
 | A2098 | `lot-natif-bugs.md` | L’app native : une image jamais envoyée survit à un retour de version (`rendreImages`), les copies de travail abandonnées partent (`balayer`), « ↓ En réception » (`enReception`) |
+| A2099 | `lot-natif-bugs.md` | L’app native : un double appui ne compte qu’une fois (`secondAppui`, `Appui`), « RACS » et « Terminer » tiennent quand le doigt glisse |
+| A2100 | `lot-natif-bugs.md` | L’app native : l’app se fermait au lancement, une vue posée après le `.environment` qu’elle lit ; contrôlé par `outils/commandes.py` |
+| A2101 | `lot-natif-bugs.md` | L’app native : exporter et importer un gros compte sans figer l’écran (`preparerExport`, `ExportPret.ecrire`, `JSON.lireNet`) |
+| A2102 | `lot-natif-bugs.md` | L’app native : l’adoption des données sans compte, interrompue, reprend (`Espaces.preparer`) |
+| A2103 | `lot-natif-bugs.md` | L’app native : des gestes au hasard dans l’app entière (`EssaisAuHasard`), joués à la demande |
+| A2104 | `lot-natif-bugs.md` | L’app native : « Pause », « Relancer » puis « Analyse du rythme » compte de nouveau le cycle (`toursSeuls`) |
+| A2105 | `lot-natif-bugs.md` | L’app native : le partage survit à l’arrêt de l’app, « Hôte silencieux », un seul partage à la fois (porte A323, A332) |
+| A2106 | `lot-natif-bugs.md` | La montre : « Reprendre » à tout moment dans une complication à plusieurs blocs |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |
 | A2016 | `lot-natif-8.md` | L'app native : l'historique des sessions au format de la PWA (comparé, clé `natif` gardée par la PWA) et sa synchro au choix (`prefs.syncSessions`) ; la durée de la corbeille du serveur ; l'envoi des fichiers relu (chemins oubliés, `_attVu`, fichier refusé) |
 | A2017 | `lot-natif-11.md` | L'app native : les liens d'application par le schéma `aidescognitives://` (`#a=`, `APP_LINKS`, `#bibliotheque=`, `#collection=`, `#j=`), jamais pendant une session ; « Lien direct… » ; pas de lien universel |

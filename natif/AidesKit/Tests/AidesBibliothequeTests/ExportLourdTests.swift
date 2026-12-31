@@ -3,6 +3,23 @@ import Testing
 @testable import AidesBibliotheque
 @testable import AidesModele
 
+/// L'export en mémoire, pour les essais : l'app l'écrit dans un fichier (`ExportPret.ecrire`).
+extension Echange {
+    static func fichier(_ export: JSON, documents: [String: Data] = [:]) -> (donnees: Data, zip: Bool) {
+        let json = export.ecrire(trie: true)
+        guard !documents.isEmpty else { return (json, false) }
+        return (Zip.construire([Zip.Entree(nom: "donnees.json", donnees: json)]
+            + documents.keys.sorted().map { Zip.Entree(nom: "documents/" + $0 + ".pdf", donnees: documents[$0]!) }), true)
+    }
+}
+extension Bibliotheque {
+    func exporter(_ ids: [String]?, base: String, avecJoints: Bool, jour: String = Echange.jour()) -> (donnees: Data, nom: String, manquants: Int) {
+        let x = preparerExport(ids, base: base, avecJoints: avecJoints, jour: jour), u = try! x.ecrire()
+        defer { ExportPret.effacer(u) }
+        return (try! Data(contentsOf: u), x.nom, x.manquants)
+    }
+}
+
 /// A1555 côté natif : tout ce qui s'exporte se réimporte.
 @Suite("Un export lourd se réimporte") struct ExportLourdTests {
     @Test func plusDeMilleFichiersJoints() throws {

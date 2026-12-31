@@ -11,6 +11,11 @@ final class EssaisConduite: EssaisCommuns {
         try toucher("Démarrer", exact: true)
         let depart = temps()
         try constater("le cycle décompte") { self.temps() != depart }
+        // A2099 : un doigt pressé touche deux fois ; un seul cycle passe.
+        try commande("Analyse du rythme", exact: true).doubleTap()
+        try constater("un double appui passe au cycle 2") { self.present("Cycle 2") }
+        Thread.sleep(forTimeInterval: 1)
+        if present("Cycle 3") { throw echec("un double appui sur « Analyse du rythme » a compté deux cycles") }
         try toucher("Pause", exact: true)
         let pause = temps()
         Thread.sleep(forTimeInterval: 3)
@@ -18,13 +23,15 @@ final class EssaisConduite: EssaisCommuns {
         try toucher("Relancer", exact: true, pause: false)
         try constater("« Relancer » relance le cycle") { self.temps() != pause }
         try toucher("Analyse du rythme", exact: true, pause: false)
-        try constater("le cycle 2 commence") { self.present("Cycle 2") }
+        try constater("le cycle 3 commence") { self.present("Cycle 3") }
 
         let racs = try commande("RACS", exact: true)
         racs.tap()
         Thread.sleep(forTimeInterval: 1)
         if present("Nouvel arrêt") { throw echec("« RACS » part sur un simple toucher : il doit se maintenir") }
-        racs.press(forDuration: 1.3)
+        // A2099 : le doigt glisse de vingt-cinq points pendant l'appui ; il tient encore.
+        let ici = racs.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+        ici.press(forDuration: 0.1, thenDragTo: ici.withOffset(CGVector(dx: 25, dy: 0)), withVelocity: .slow, thenHoldForDuration: 1.3)
         try constater("maintenir « RACS » arrête le cycle") { self.present("Nouvel arrêt") }
         try toucher("Nouvel arrêt", pause: false)
         try constater("« Nouvel arrêt » relance le cycle") { self.app.buttons["Pause"].exists }

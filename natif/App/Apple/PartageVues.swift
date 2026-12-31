@@ -23,7 +23,73 @@ final class PartageApp {
     /// Posé à chaque changement de phase : lue dans la boucle, la phase de l'app restait celle du départ du partage.
     @ObservationIgnored var arrierePlan = false
 
-    init(compte: Compte) { relais = Relais(compte: compte) }
+    init(compte: Compte) {
+        relais = Relais(compte: compte)
+        // Rien ne reste chez l'invité (A2105) : l'app tuée pendant qu'il suivait laissait la session de l'hôte dans un dossier
+        // temporaire, jusqu'à ce qu'iOS fasse le ménage.
+        let tmp = FileManager.default.temporaryDirectory
+        for n in (try? FileManager.default.contentsOfDirectory(atPath: tmp.path)) ?? [] where n.hasPrefix("invite-") {
+            try? FileManager.default.removeItem(at: tmp.appendingPathComponent(n))
+        }
+    }
+
+    // MARK: La reprise après un arrêt de l'app (A2105)
+
+    /// Deux billets, sans donnée clinique : celui de l'hôte (quel partage, quelle session) dans les réglages de l'app, celui de
+    /// l'invité (quel partage, son secret) dans le dossier temporaire. Effacés dès que le partage finit ou qu'on en part.
+    private static let cleHote = "partage.hote"
+    private static var billetInvite: URL { FileManager.default.temporaryDirectory.appendingPathComponent("partage-billet.json") }
+    @ObservationIgnored private var dernierBillet: JSON?
+
+    private func garderBillet() {
+        guard relais.statut == "active", let j = relais.mode == .hote ? relais.billetHote : relais.billet else { oublierBillets(); return }
+        guard j != dernierBillet else { return }
+        dernierBillet = j
+        if relais.mode == .hote { UserDefaults.standard.set(j.ecrire(), forKey: Self.cleHote) }
+        else { try? j.ecrire().write(to: Self.billetInvite, options: .atomic) }
+    }
+    private func oublierBillets() {
+        dernierBillet = nil
+        UserDefaults.standard.removeObject(forKey: Self.cleHote)
+        try? FileManager.default.removeItem(at: Self.billetInvite)
+    }
+
+    /// Au lancement : le partage qui vivait reprend sans un geste. Hors réseau, ou compte pas encore lu, on réessaie de plus
+    /// en plus rarement ; un partage ouvert entre-temps prend la place. L'invité ne reprend que dans les deux premières minutes,
+    /// et jamais par-dessus une session à lui : l'écran d'un autre ne s'ouvre pas sous ses doigts (règle 11).
+    func reprendre(_ principale: () -> Bibliotheque, connecte: () -> Bool) async {
+        var attente = 2.0
+        let debut = Date.now
+        while relais.mode == .off, !Task.isCancelled {
+            let issue: Relais.Reprise
+            if let j = UserDefaults.standard.data(forKey: Self.cleHote).flatMap(JSON.lire) {
+                if let x = j["expire"].nombre, x > 0, x < Date.now.timeIntervalSince1970 * 1000 { oublierBillets(); return }
+                issue = connecte() ? await relais.reprendreHote(j, principale()) : .plusTard
+            } else if let j = (try? Data(contentsOf: Self.billetInvite)).flatMap(JSON.lire) {
+                guard principale().sessions.isEmpty, Date.now.timeIntervalSince(debut) < 120 else { oublierBillets(); return }
+                issue = await relais.reprendre(j)
+                if issue == .repris { _ = monter() }
+            } else { return }
+            if issue == .fini && relais.mode == .off { oublierBillets() }
+            if issue != .plusTard { return }
+            try? await Task.sleep(for: .seconds(attente))
+            attente = min(30, attente * 2)
+        }
+    }
+
+    /// La fiche reçue, dans une bibliothèque à part, jetable.
+    private func monter() -> Bool {
+        guard let f = relais.fiche, f["id"].chaine != nil else { return false }
+        let aide = Migration.aide(f)
+        let b = Bibliotheque(dossier: FileManager.default.temporaryDirectory.appendingPathComponent("invite-" + UUID().uuidString))
+        b.enregistrer(aide)
+        _ = b.demarrer(aide)
+        invitee = b
+        return true
+    }
+
+    /// Arrêter le partage pour tous.
+    func terminer() async { oublierBillets(); await relais.terminer() }
 
     /// La bibliothèque où vit la session partagée.
     func lieu(_ principale: Bibliotheque) -> Bibliotheque? {
@@ -37,8 +103,12 @@ final class PartageApp {
     /// La boucle : un tour, puis l'attente que dit le relais ; elle s'arrête d'elle-même quand le partage meurt.
     func boucle(_ principale: Bibliotheque) async {
         while relais.mode != .off && !Task.isCancelled {
-            guard let b = lieu(principale) else { return }
+            guard let b = lieu(principale) else {   // l'invité entre : sa bibliothèque se monte
+                try? await Task.sleep(for: .milliseconds(100))
+                continue
+            }
             await relais.tour(b)
+            garderBillet()
             guard relais.vivant else { return }
             try? await Task.sleep(for: .milliseconds(Int(relais.delai(crise: true, arrierePlan: arrierePlan))))
         }
@@ -48,12 +118,7 @@ final class PartageApp {
     func rejoindre(code: String, role: String) async -> Bool {
         do {
             try await relais.rejoindre(code: code, role: role)
-            guard let f = relais.fiche, f["id"].chaine != nil else { relais.arreter(); throw Relais.Refus.raison("refused") }
-            let aide = Migration.aide(f)
-            let b = Bibliotheque(dossier: FileManager.default.temporaryDirectory.appendingPathComponent("invite-" + UUID().uuidString))
-            b.enregistrer(aide)
-            _ = b.demarrer(aide)
-            invitee = b
+            guard monter() else { relais.arreter(); throw Relais.Refus.raison("refused") }
             erreur = nil
             return true
         } catch Relais.Refus.raison(let r) {
@@ -66,6 +131,7 @@ final class PartageApp {
 
     /// Partir : les gestes en attente partent avec le départ, puis la session jetable est effacée.
     func quitter() async {
+        oublierBillets()
         await relais.quitter()
         if let d = invitee?.dossier { try? FileManager.default.removeItem(at: d) }
         invitee = nil
@@ -99,11 +165,12 @@ struct EtatPartage: View {
     private func etat(_ r: Relais) -> (String, Color) {
         if r.statut != "active" { return (r.statut == "revoked" ? "Accès retiré" : "Partage terminé", Color.Contrat.ink2) }
         if r.perime { return ("Connexion perdue", Color.Contrat.warn) }
+        if r.hoteSilencieux { return ("Hôte silencieux", Color.Contrat.warn) }   // son écran ne bouge plus (A2105)
         if r.mode == .invite {
             if r.mainOfferte { return ("Main offerte", Color.Contrat.act) }
             return (r.role == "lead" ? "En direct\u{00A0}· vous conduisez" : "En direct", Color.Contrat.ok)
         }
-        let n = r.participants.filter { !$0.hote && !$0.retire && !$0.detache }.count
+        let n = r.participants.filter { !$0.hote && !$0.retire && !$0.detache && r.silence($0) <= Relais.silenceAbsent }.count
         return (n > 0 ? "Partagé\u{00A0}· \(n)" : "Partagé", Color.Contrat.ok)
     }
 }
@@ -141,7 +208,7 @@ struct PartageFeuille: View {
             .pageDeReglages("Partager la session")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { fermer() } } }
             .alert("Arrêter le partage pour tous ?", isPresented: $confirmerFin) {
-                Button("Arrêter le partage", role: .destructive) { Task { await partage.relais.terminer(); fermer() } }
+                Button("Arrêter le partage", role: .destructive) { Task { await partage.terminer(); fermer() } }
                 Button("Annuler", role: .cancel) {}
             } message: { Text("Votre session continue sur cet appareil ; ceux qui la suivaient ne la voient plus.") }
             .alert("Couper l’accès de « \(aCouper?.libelle ?? "") » ?", isPresented: Binding(get: { aCouper != nil }, set: { if !$0 { aCouper = nil } }), presenting: aCouper) { p in
@@ -235,14 +302,16 @@ struct PartageFeuille: View {
 
     /// Toute la rangée ouvre ses gestes, écrits en mots ; « Couper » demande avant (U22 : jamais par un balayage).
     @ViewBuilder private func participant(_ p: Relais.Participant) -> some View {
-        let parti = p.retire || p.detache
-        let etat = p.retire ? "Accès retiré" : p.detache ? "Parti" : p.role == "lead" ? "Conduit la session"
+        let parti = p.retire || p.detache, sil = partage.relais.silence(p)
+        let etat = p.retire ? "Accès retiré" : p.detache ? "Parti"
+            : sil > Relais.silenceAbsent ? "Absent depuis \(Int(sil / 60_000))\u{00A0}min"
+            : sil > Relais.silenceDit ? "Sans nouvelles depuis \(Int(sil / 1000))\u{00A0}s" : p.role == "lead" ? "Conduit la session"
             : partage.relais.mainProposeeA == p.id ? "La main lui est proposée" : "Suit la session, peut cocher"
         let corps = RangeeReglage(titre: p.libelle, icone: parti ? "person.slash" : "person", sous: etat)
         if parti { corps.opacity(0.6) } else {
             Menu {
                 // Proposer, jamais décider : le rôle change quand l'autre a pris la main (trois temps).
-                if p.role != "lead" && partage.relais.mainProposeeA != p.id {
+                if p.role != "lead" && partage.relais.mainProposeeA != p.id && sil <= Relais.silenceAbsent {
                     Button("Donner la main", systemImage: "hand.raised") { partage.relais.proposerMain(p.id) }
                 }
                 Button("Couper", systemImage: "xmark", role: .destructive) { aCouper = p }.tint(Color.Contrat.crit)
@@ -308,6 +377,9 @@ struct RejoindreFeuille: View {
     @State private var lireQR = false
     /// La hauteur du contenu : sur iPad, la feuille s'y arrête au lieu de laisser sa moitié vide.
     @State private var haut: CGFloat = 0
+    /// La feuille est refermée : une réponse arrivée ensuite n'ouvre pas la session d'un autre sous les doigts (A2105).
+    @State private var suite = Suite()
+    @MainActor private final class Suite { var fermee = false }
     /// `#j=<code>` : le code d'un lien d'invitation, déjà dans le champ — rejoindre reste un geste (rôle, notice).
     init(codeInitial: String = "") { _code = State(initialValue: codeInitial.isEmpty ? "" : Partage.codeAffiche(codeInitial)) }
 
@@ -363,7 +435,8 @@ struct RejoindreFeuille: View {
             }
             .pageDeReglages("Rejoindre une session")
             .scrollDismissesKeyboard(.interactively)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Annuler") { fermer() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Annuler") { suite.fermee = true; fermer() } } }
+            .interactiveDismissDisabled(enCours)
             .onAppear { partage.erreur = nil; if !Relais.roles.contains(role) { role = "Renfort" } }
             #if os(iOS)
             .fullScreenCover(isPresented: $lireQR) {
@@ -387,7 +460,7 @@ struct RejoindreFeuille: View {
         guard Partage.codeValide(code), !enCours else { return }
         enCours = true
         defer { enCours = false }
-        if await partage.rejoindre(code: code, role: role) { fermer() }
+        if await partage.rejoindre(code: code, role: role) { if suite.fermee { await partage.quitter() } else { fermer() } }
     }
 }
 

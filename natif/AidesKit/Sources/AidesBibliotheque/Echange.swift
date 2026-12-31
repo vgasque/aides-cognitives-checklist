@@ -156,19 +156,6 @@ public enum Echange {
 
     public static let extensionsVideo = ["video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov"]
 
-    /// L'octet du fichier : un .json, ou le .zip quand des PDF ou des vidéos sont là (`documents/<id>.pdf`,
-    /// `videos/<id>.<ext>`).
-    public static func fichier(_ export: JSON, documents: [String: Data] = [:], videos: [String: (Data, String)] = [:]) -> (donnees: Data, zip: Bool) {
-        let json = export.ecrire(trie: true)
-        guard !documents.isEmpty || !videos.isEmpty else { return (json, false) }
-        var e = [Zip.Entree(nom: "donnees.json", donnees: json)]
-        for id in documents.keys.sorted() { if let d = documents[id] { e.append(Zip.Entree(nom: "documents/" + id + ".pdf", donnees: d)) } }
-        for id in videos.keys.sorted() {
-            if let (d, mime) = videos[id], let ext = extensionsVideo[mime] { e.append(Zip.Entree(nom: "videos/" + id + "." + ext, donnees: d)) }
-        }
-        return (Zip.construire(e), true)
-    }
-
     /// `vidKind` : la nature d'une vidéo, à ses octets.
     public static func natureVideo(_ d: Data) -> String? {
         let u = [UInt8](d.prefix(12))
@@ -309,7 +296,7 @@ public enum Echange {
     /// `_importParse` : .zip reconnu à sa signature (un niveau d'archive emboîtée, A562), JSON objet ou tableau.
     /// `ia` (A660) : venu de « Créer › avec une IA » — un élément sans état devient brouillon.
     public static func lire(_ donnees: Data, ia: Bool = false, espace: String = espaceLocal) -> Result<Lot, Refus> {
-        var texte: String
+        var json: Data
         var documents: [String: Data] = [:], videos: [String: Data] = [:]
         if Zip.estZip(donnees) {
             guard var es = try? Zip.lire(donnees) else { return .failure(.illisible) }
@@ -327,7 +314,7 @@ public enum Echange {
                 return .failure(es.contains(where: { $0.nom.range(of: #"\.(md|html?)$"#, options: [.regularExpression, .caseInsensitive]) != nil })
                                 ? .vide : .illisible)
             }
-            texte = String(decoding: j.donnees, as: UTF8.self)
+            json = j.donnees
             for x in es {
                 guard x.nom.hasPrefix("documents/"), x.nom.hasSuffix(".pdf") else { continue }
                 let id = String(x.nom.dropFirst("documents/".count).dropLast(4))
@@ -340,9 +327,10 @@ public enum Echange {
                 if GardeFous.idSur(id), id.utf16.count <= 64 { videos[id] = x.donnees }
             }
         } else {
-            texte = String(decoding: donnees, as: UTF8.self)
+            json = donnees
         }
-        guard let brut = JSON.lire(Data(sansClotures(texte).utf8)) else { return .failure(.illisible) }
+        // Un fichier de l'app se lit tel quel : chercher d'abord des clôtures dans son texte coûtait 3 s à 110 Mo (A2101).
+        guard let brut = JSON.lireNet(json) ?? JSON.lire(Data(sansClotures(String(decoding: json, as: UTF8.self)).utf8)) else { return .failure(.illisible) }
         let imp = normaliser(brut.tableau != nil ? ["fiches": brut, "categories": []] : brut)
         if imp["fiches"].tableau == nil && imp["protocols"].tableau == nil { return .failure(.structure) }
         var fiches = imp["fiches"].tableau ?? [], protos = imp["protocols"].tableau ?? []
@@ -358,4 +346,44 @@ public enum Echange {
         return .success(Lot(fiches: fiches, protocoles: protos, categories: imp["categories"].tableau ?? [],
                             memeEspace: imp["origin"].chaine == etiquette(espace), documents: documents, videos: videos, serie: serie))
     }
+}
+
+/// Un export décidé, pas encore écrit : il ne tient que les noms des fichiers joints, jamais leurs octets.
+public struct ExportPret: Sendable {
+    var json: JSON
+    var documents: [String: URL] = [:]
+    var videos: [String: (url: URL, mime: String)] = [:]
+    public internal(set) var nom: String
+    public internal(set) var manquants = 0
+
+    /// Un .json, ou un .zip quand des PDF ou des vidéos sont là (`documents/<id>.pdf`, `videos/<id>.<ext>`).
+    public var zip: Bool { !documents.isEmpty || !videos.isEmpty }
+
+    /// Le fichier, dans un dossier à lui (à effacer ensuite). Hors du fil principal, une pièce à la fois : tout tenir en
+    /// mémoire pesait deux fois l'export et figeait l'écran (A2101).
+    public func ecrire(dans tmp: URL = FileManager.default.temporaryDirectory) throws -> URL {
+        let fm = FileManager.default, d = tmp.appendingPathComponent("export-" + UUID().uuidString, isDirectory: true)
+        try fm.createDirectory(at: d, withIntermediateDirectories: true)
+        let u = d.appendingPathComponent(nom)
+        do {
+            guard zip else { try json.ecrire(trie: true).write(to: u); return u }
+            try Data().write(to: u)
+            let f = try FileHandle(forWritingTo: u)
+            defer { try? f.close() }
+            func lu(_ url: URL) -> () throws -> Data { { try Data(contentsOf: url, options: .mappedIfSafe) } }
+            var e: [(nom: String, donnees: () throws -> Data)] = [("donnees.json", { json.ecrire(trie: true) })]
+            for id in documents.keys.sorted() { e.append(("documents/" + id + ".pdf", lu(documents[id]!))) }
+            for id in videos.keys.sorted() {
+                if let v = videos[id], let ext = Echange.extensionsVideo[v.mime] { e.append(("videos/" + id + "." + ext, lu(v.url))) }
+            }
+            try Zip.ecrire(e) { try f.write(contentsOf: $0) }
+            return u
+        } catch {
+            try? fm.removeItem(at: d)
+            throw error
+        }
+    }
+
+    /// L'export écrit : son dossier s'en va.
+    public static func effacer(_ u: URL) { try? FileManager.default.removeItem(at: u.deletingLastPathComponent()) }
 }

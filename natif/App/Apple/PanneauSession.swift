@@ -336,8 +336,10 @@ struct ControlesCycle: View {
     let aide: Aide
     let session: Session
     let minuteur: Minuteur
-    /// Apparus d'office sous un doigt qui allait cocher une étape, ils restent sourds 0,6 s.
+    /// Apparus d'office sous un doigt qui allait cocher une étape, ils restent sourds 0,6 s. Et après chaque appui, et quand un
+    /// autre minuteur prend la place (A2099) : « Vu » touché deux fois tombait sur « ✓ Analyse du rythme » et comptait un cycle.
     @State private var sourd = true
+    @State private var appuis = 0
 
     /// Les boutons se montrent sans déplier le panneau : une échéance, les quinze dernières secondes d'un cycle et
     /// jusqu'à trente après sa fin, ou le cycle arrêté (« Nouvel arrêt » à portée immédiate).
@@ -358,7 +360,13 @@ struct ControlesCycle: View {
 
     /// Sourd par le geste, jamais par `allowsHitTesting` : l'accessibilité gardait le bouton « non touchable » après les
     /// 0,6 s (fil Xcode, 12ff55a), et VoiceOver l'aurait manqué.
-    private func agir(_ f: (inout Session) -> Void) { if !sourd { bibliotheque.modifier(aide, f) } }
+    private func agir(_ f: (inout Session) -> Void) {
+        guard !sourd else { return }
+        sourd = true; appuis += 1
+        bibliotheque.modifier(aide, f)
+    }
+    /// Ce qui est sous le doigt ; un cycle qui repart seul n'y change rien.
+    private var place: String { "\(minuteur.id)|\(Meneur.enAlarme(minuteur, session, aide))|\(appuis)" }
 
     var body: some View {
         let e = session.minuteurs[minuteur.id] ?? EtatMinuteur()
@@ -407,7 +415,11 @@ struct ControlesCycle: View {
                 }
             }
         }
-        .task { try? await Task.sleep(for: .milliseconds(600)); sourd = false }
+        .task(id: place) {
+            sourd = true
+            try? await Task.sleep(for: .milliseconds(600))
+            if !Task.isCancelled { sourd = false }
+        }
     }
 }
 
@@ -510,7 +522,7 @@ struct TouchesSession: View {
     @ViewBuilder private var complication: some View {
         if session.dansUneComplication {
             let n = session.passageCourant.flatMap { session.ancres[$0.visite] }.flatMap { Plan(aide).numero($0) }
-            Button { bibliotheque.modifier(aide) { _ = $0.reprendre(aide: aide, t: .now) } } label: {
+            Button { Appui.change { bibliotheque.modifier(aide) { _ = $0.reprendre(aide: aide, t: .now) } } } label: {
                 touche(n.map { "Retour bloc\u{00A0}\($0)" } ?? "Reprendre", "arrow.uturn.backward", encre: Color.Contrat.ok, fond: Color.Contrat.okSoft)
             }
             .buttonStyle(.appui(0.96))
@@ -527,7 +539,7 @@ struct TouchesSession: View {
     }
 
     private func ouvrir(_ cx: Excursion) {
-        bibliotheque.modifier(aide) { _ = $0.ouvrirComplication(cx.cible, aide: aide, t: .now) }
+        Appui.change { bibliotheque.modifier(aide) { _ = $0.ouvrirComplication(cx.cible, aide: aide, t: .now) } }
     }
 
     /// Le nom court de l'auteur, sinon le nom sans sa précision entre parenthèses.

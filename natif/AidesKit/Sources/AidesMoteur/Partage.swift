@@ -411,7 +411,11 @@ public extension Session {
             var e = minuteurs[k] ?? EtatMinuteur()
             e.enMarche = m.running
             e.ecouleMs = EtatMinuteur.tempsLu(m.elapsedMs)
-            e.cycles = Partage.entier(m.cycles)
+            // A2104 : un tour reparti seul ne voyage pas (le format transmis ne change pas) ; il se lit au numéro qui avance sans que
+            // le temps ait été remis à zéro par un geste.
+            let n = Partage.entier(m.cycles), seuls = (e.toursSeuls ?? 0) + Swift.max(-1_000_000, Swift.min(1_000_000, n - e.cycles))
+            e.toursSeuls = e.ecouleMs > 0 && seuls > 0 ? seuls : nil
+            e.cycles = n
             e.depuis = m.running && m.anchor > 0 ? Date(ms: m.anchor) : nil
             e.arreteDepuis = !m.running && m.stoppedAt > 0 ? Date(ms: m.stoppedAt) : nil
             if m.running, m.anchor > 0, e.premierLancement == nil { e.premierLancement = Date(ms: m.anchor) }

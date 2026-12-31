@@ -467,3 +467,75 @@ Trois restes mesurés au Mac sur une mise à jour, un retour à la version d'ava
 
 Et la sonde du premier jour d'un compte de l'app web (`SondesPremiereConnexion`, 800 éléments, éditeur et lecteur) : aucune ligne réécrite à la
 connexion, et un titre changé partout laisse tout le reste identique.
+
+## A2099 — Un doigt pressé touche deux fois, et glisse
+
+Aucune passe n'avait joué un double appui ni un doigt qui bouge ; en mode crise, c'est l'ordinaire.
+
+- **« ✓ Analyse du rythme » touché deux fois comptait deux cycles, et trois en venant de « Démarrer »**, qui est à la même place (mesuré au
+  noyau : 3 au lieu de 1). Moins d'une seconde après un départ, c'est le second appui : rien ne change (`secondAppui`), dans l'app et au poignet.
+- **Ce qui change le bloc met autre chose sous le doigt.** Le second appui refermait une complication à peine ouverte, répondait à la décision
+  suivante, cochait une étape pas encore lue, disait « Constaté » de la suivante, ou mettait en pause au poignet le minuteur qu'on lançait.
+  Une demi-seconde de silence après un tel geste (`Appui.change`) ; une case ou un minuteur ne bascule pas deux fois de suite (`Appui.surPlace`).
+  Les boutons du cycle redeviennent sourds après chaque appui, et quand un autre minuteur prend leur place.
+- **« RACS » et « Terminer » se lâchaient dès que le doigt glissait de dix points**, la limite par défaut du système : 44 points, 30 au poignet.
+
+« ＋ 1 » garde ses appuis rapprochés dans l'app : on rattrape ainsi un compte, et le journal le montre.
+
+## A2100 — L'app se fermait à chaque lancement (jamais proposé en build)
+
+La veille d'écran d'une grosse réception (A2096-A2097) était un fond posé APRÈS les `.environment(…)` de la racine : une vue posée au-dessus d'un
+`.environment` ne reçoit pas l'objet, et la lire ferme l'app. Mesuré au Mac par le fil Xcode : installée neuve, deux lancements, deux fermetures en
+moins de cinq secondes. Le fond passe avant. Ici, sous Linux, l'app ne s'ouvre pas et rien ne pouvait le voir : `outils/commandes.py` cherche
+désormais toute vue posée après le `.environment` qu'elle lit (rouge sur l'ancienne ligne, vert ensuite ; aucune autre dans l'app ni la montre).
+
+## A2101 — Exporter et importer un gros compte
+
+Jamais joués à la taille d'un vrai compte (160 protocoles, 82 Mo d'images, 40 PDF de 4 Mo : 270 Mo), mesurés sous Linux en Release.
+
+- **« Exporter mes données » figeait l'écran 0,96 s et montait de 535 Mo** : chaque PDF et chaque vidéo tenus en mémoire, puis recopiés dans
+  l'archive. `preparerExport` décide sur l'écran (6 ms), `ExportPret.ecrire` écrit le fichier en fond, une pièce à la fois (+217 Mo, le JSON des
+  images). Le panneau du système reçoit un fichier déjà écrit ; « Préparation de l'export… » passé 0,4 s.
+- **« Importer un fichier… » figeait 3,3 s pour 110 Mo** : tout le texte relu deux fois à la recherche de clôtures Markdown (réponse d'une IA). Un
+  fichier bien formé se lit tel quel (`JSON.lireNet`) : 0,67 s pour 270 Mo, et en fond, ouverture du fichier comprise.
+
+## A2102 — La première connexion interrompue ne laisse rien derrière
+
+À la première connexion, ce qui était fait sans compte passe dans le dossier du compte. L'app tuée au milieu, ce dossier existait déjà : ce qui
+n'était pas passé restait dans l'espace sans compte pour toujours. Le passage se fait sous un nom provisoire (`.en-cours`), reprend au lancement
+suivant, et ne prend le nom du compte qu'à la fin (`Espaces.preparer`). Fenêtre de quelques millisecondes : jamais observé, rejoué au noyau.
+
+## A2103 — Des gestes au hasard dans l'app entière
+
+Pourquoi chaque passe trouvait encore des bugs : les essais suivent des chemins écrits par qui a écrit l'app. Le noyau avait ses suites au hasard
+(session, éditeurs, blocs), l'écran non. `EssaisAuHasard` : une graine, l'écran lu, un geste parmi ce qui est touchable (toucher, deux fois,
+maintenir, glisser, écrire, tourner, quitter et revenir) ; un départ sur trois en session, un sur trois au très grand texte. L'app doit rester
+ouverte, répondre, et se rouvrir sur ce que le hasard a écrit. À la demande (`TEST_RUNNER_HASARD=1-6`). Ne touche rien qui parle à un serveur.
+
+## A2104 — « Pause », « Relancer », « Analyse du rythme » : le cycle n'était pas compté
+
+Vu au Mac deux fois sur deux par le fil Xcode : cycle 2, « Pause », « Relancer », « Analyse du rythme » dans les trente premières secondes ; le temps
+repartait à deux minutes, l'écran restait sur « Cycle 2 ». Présent depuis A2089. L'app devait reconnaître un tour reparti SEUL (l'analyse s'y dit sans
+compter un second cycle) et le déduisait d'un temps écoulé non nul au départ, qu'une pause laisse aussi. Le noyau a rejoué le défaut dans l'app, au
+poignet et chez l'invité d'un partage, à tous les cycles. Désormais `avancer` l'écrit (`EtatMinuteur.toursSeuls`, facultatif, local), toute relance
+l'efface, une pause le garde ; il ne voyage pas (règle 15), l'invité le lit au numéro qui avance. Une pause posée juste après une échéance garde donc
+l'analyse à dire, sans la compter deux fois.
+
+## A2105 — Le partage survit à l'arrêt de l'app
+
+La PWA le faisait (« Hôte silencieux », A323 ; reprise après rechargement, A332) ; l'app native ne l'avait jamais porté. L'app de l'hôte tuée par iOS
+pendant un soin : l'hôte ne partageait plus et n'en savait rien, l'invité restait devant un écran figé qui se disait relié. Désormais :
+
+- l'invité lit « Hôte silencieux » (ambre) après 45 s sans nouvelles, un participant est « Absent » après trois minutes et ne compte plus ;
+- au lancement, l'app reprend le partage de son billet (hôte : réglages de l'appareil ; invité : dossier temporaire) en relisant le fil ; ce qui a
+  été fait entre-temps est appliqué une fois. L'invité ne reprend pas au-delà de deux minutes, ni par-dessus une session à soi ;
+- héberger ou rejoindre pendant un partage vivant est refusé (le premier était remplacé sans un mot) ; un partage fini laisse la place ;
+- « Annuler » pendant la connexion quitte aussi le partage qui arriverait ensuite ; ce qu'un invité a reçu s'efface au lancement suivant.
+
+Rejoué au noyau devant un faux serveur (`RelaisTests`) ; pas encore entre deux appareils.
+
+## A2106 — Au poignet, sortir d'une complication à plusieurs blocs
+
+Sur l'iPhone, la touche verte ramène au bloc interrompu à tout moment. La montre n'offrait « Reprendre » qu'au dernier bloc : une complication à
+plusieurs blocs ouverte par erreur demandait d'en cocher les étapes. La page des complications commence maintenant par « Reprendre » et le bloc où l'on
+revient. Lu dans le code, compilé ; pas mesuré au poignet.

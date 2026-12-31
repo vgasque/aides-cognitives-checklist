@@ -9,6 +9,13 @@ on:
   pull_request:
     types: [labeled]
   workflow_dispatch:
+    inputs:
+      lesquels:
+        description: "Motif des essais à jouer (vide : tous), par exemple testConduite|testPartage"
+        default: ''
+      hasard:
+        description: "Gestes au hasard (A2103) : graines par machine, par exemple 6 ; vide : non joués"
+        default: ''
 
 permissions:
   contents: read
@@ -45,13 +52,18 @@ jobs:
           x = max(tous); print(x, file=sys.stderr); print("SIM=" + x[2])' >> "$GITHUB_ENV"
       - name: Toucher chaque commande
         working-directory: natif
+        env:
+          MOTIF: ${{ inputs.lesquels }}
+          HASARD: ${{ inputs.hasard }}
         run: |
           set -o pipefail
-          LESQUELS=$(grep -oE 'func test[A-Za-z]+' Essais/*.swift | sed -E 's|^Essais/([A-Za-z]+)\.swift:func (.*)$|-only-testing:AidesEssais/\1/\2|' | awk -v m=${{ matrix.moitie }} 'NR % 2 == m % 2')
+          # Chaque machine a ses graines : 1 à n, puis n+1 à 2n.
+          if [[ "$HASARD" =~ ^[0-9]+$ ]]; then export TEST_RUNNER_HASARD="$(( (${{ matrix.moitie }} - 1) * HASARD + 1 ))-$(( ${{ matrix.moitie }} * HASARD ))"; fi
+          LESQUELS=$(grep -oE 'func test[A-Za-z]+' Essais/*.swift | sed -E 's|^Essais/([A-Za-z]+)\.swift:func (.*)$|-only-testing:AidesEssais/\1/\2|' | grep -E -- "${MOTIF:-.}" | awk -v h="${TEST_RUNNER_HASARD:-}" -v m=${{ matrix.moitie }} 'h != "" || NR % 2 == m % 2')
           xc() {
             xcodebuild "$1" -project AidesCognitives.xcodeproj -scheme Essais -destination "id=$SIM" \
               -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= "${@:2}" \
-              | tee -a "$RUNNER_TEMP/essais.log" | grep -E "error:|ESSAIS · |\*\* |encountered an error|Test Case .*(passed|failed|skipped)"
+              | tee -a "$RUNNER_TEMP/essais.log" | grep -E "error:|HASARD |ESSAIS · |\*\* |encountered an error|Test Case .*(passed|failed|skipped)"
           }
           xcrun simctl boot "$SIM" || true
           xc build-for-testing

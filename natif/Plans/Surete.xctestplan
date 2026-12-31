@@ -43,6 +43,7 @@
         "EssaisSession/testFinDemandePuisTermine()",
         "EssaisSession/testHorodater()",
         "EssaisSession/testLaSessionSurvitALaFermeture()",
+        "EssaisSession/testUnDoubleAppuiNeCompteQuUneFois()",
         "EssaisSession/testUneEtapeSeCocheEtSeDecoche()"
       ],
       "target": {

@@ -955,6 +955,18 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
 }
 
 @Suite("Espaces par compte") @MainActor struct EspacesTests {
+    /// A2102 : l'app tuée pendant l'adoption (un fichier passé sur deux) ; au lancement suivant, le reste suit.
+    @Test func lAdoptionInterrompueReprend() throws {
+        let fm = FileManager.default, racine = fm.temporaryDirectory.appendingPathComponent("adopte-" + UUID().uuidString)
+        defer { try? fm.removeItem(at: racine) }
+        let route = Espaces.dossier("u1", racine: racine).appendingPathExtension("en-cours")
+        try fm.createDirectory(at: route, withIntermediateDirectories: true)
+        try Data("a".utf8).write(to: route.appendingPathComponent("aides.json"))
+        try Data("p".utf8).write(to: racine.appendingPathComponent("protocoles.json"))
+        #expect(Espaces.preparer("u1", racine: racine))
+        #expect(try Set(fm.contentsOfDirectory(atPath: Espaces.dossier("u1", racine: racine).path)) == ["aides.json", "protocoles.json"])
+        #expect(!fm.fileExists(atPath: route.path) && !fm.fileExists(atPath: racine.appendingPathComponent("protocoles.json").path))
+    }
     @Test func laPremiereConnexionAdopteLesDonneesSansCompte() {
         let racine = dossierNeuf()
         let b = Bibliotheque(dossier: Espaces.dossier(nil, racine: racine))
