@@ -961,8 +961,13 @@ final class EssaisTests: XCTestCase {
         try toucher("Filtrer et trier", exact: true)
         try entree("Catégorie")
         // Le sous-menu est là : avant lui, « Sans catégorie » désignait l'en-tête du groupe, dans la liste, et le repliait.
-        _ = try entreeDeMenu("Toutes les catégories", exact: true)
-        try entree("Sans catégorie", exact: true)
+        // Et l'entrée se reconnaît à sa colonne : l'en-tête, derrière, porte le même nom, et son milieu tombait sur « SMUR ».
+        let colonneDuMenu = try entreeDeMenu("Toutes les catégories", exact: true).frame
+        let choix = app.descendants(matching: .any).matching(egal("Sans catégorie")).allElementsBoundByIndex
+            .last { $0.exists && !$0.frame.isEmpty && $0.frame.minX >= colonneDuMenu.minX - 4 && $0.frame.maxX <= colonneDuMenu.maxX + 4 && $0.frame.minY > colonneDuMenu.minY }
+        guard let choix else { throw echec("le menu ne propose pas « Sans catégorie »") }
+        choix.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        Thread.sleep(forTimeInterval: 1)
         try constater("le choix est pris, sa puce le dit") { self.present("Retirer le filtre « Sans catégorie »") }
         try constater("la catégorie filtre") { !acrListee() && self.present(Aide.ana) }
         try toucher("Retirer le filtre")
@@ -1882,7 +1887,12 @@ final class EssaisTests: XCTestCase {
         try toucher("Plus d’actions")
         try entree("Dupliquer")
         try constater("la copie s'ouvre dans l'éditeur") { self.editeurOuvert }
-        try toucher("Analyse du rythme")
+        // La rangée du parcours, pas « Mène à, Analyse du rythme » du bloc ouvert à côté (iPad).
+        let rangee = app.cells.containing(contient("Analyse du rythme")).allElementsBoundByIndex.first {
+            $0.exists && $0.isHittable && !$0.descendants(matching: .any).matching(self.contient("Mène à")).firstMatch.exists
+        }
+        guard let rangee else { throw echec("le parcours ne montre pas « Analyse du rythme »") }
+        rangee.tap()
         _ = try commande("Jalons de boucle")
         let condition = NSPredicate(format: "label BEGINSWITH 'Si ' AND label CONTAINS '≥'")
         let avant = app.staticTexts.matching(condition).firstMatch

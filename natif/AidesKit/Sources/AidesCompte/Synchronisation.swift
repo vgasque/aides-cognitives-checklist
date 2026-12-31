@@ -694,13 +694,15 @@ public final class Synchronisation {
     // MARK: Images en attente (`imgHydrate`)
 
     /// Une image arrivée en référence seule (son fichier sur le serveur, A766) se cherche dans l'espace de son élément,
-    /// puis au Perso ; introuvable partout, elle attend 30 min (A781). Une panne n'arrête rien : elle reviendra.
+    /// puis au Perso, puis dans les autres bibliothèques qu'on lit (A1560 : copié dans Perso avant d'avoir reçu ses images,
+    /// un élément les cherchait là où elles n'ont jamais été) ; introuvable partout, elle attend 30 min (A781). Une panne n'arrête rien : elle reviendra.
     func images(_ moi: String) async {
         let ext: [String: String] = ["image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif"]
         for x in bibliotheque.imagesAttendues {
             if let t = absents[x.image.id], Date.now.timeIntervalSince(t) < 1800 { continue }
             let e = ext[x.image.mime] ?? "webp"
-            let chemins = ([x.espace] + (x.espace == nil ? [] : [nil])).map { Synchro.chemin(espace: $0, moi: moi, id: x.image.id, ext: e) }
+            let autres = bibliotheque.envoi.partagees.map(\.id).filter { $0 != x.espace }
+            let chemins = ([x.espace] + (x.espace == nil ? [] : [nil]) + autres).map { Synchro.chemin(espace: $0, moi: moi, id: x.image.id, ext: e) }
             var trouve = false
             for c in chemins {
                 do {

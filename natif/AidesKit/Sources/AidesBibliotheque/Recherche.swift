@@ -14,8 +14,6 @@ public enum Recherche {
                                          "et", "ou", "en", "dans", "sur", "pour", "par", "avec"]
 
     private static let elision = RegexFixe(/(^|[^\p{L}\p{N}])(?:[ldnsjmtc]|qu)['’‘ʼ](?=\p{L})/.ignoresCase())
-    private static let trait = RegexFixe(/[a-z0-9]+(?:-[a-z0-9]+)+/)
-    private static let unite = RegexFixe(/(\d+(?:[.,]\d+)?)[ \u{00a0}\u{202f}]([a-zµ]{1,3})(?![a-z0-9])/)
 
     /// Les termes CHERCHÉS : chaînes repliées (`Texte.replie`), sans doublon, dans l'ordre de la frappe.
     /// Un article élidé (l', d', qu'…) tombe ; un mot vide n'est pas exigé, sauf tapé tout en
@@ -88,10 +86,47 @@ public enum Recherche {
     // MARK: - La meule (`ficheHaystack`, `protocolHaystack`)
 
     /// `hayPlus` (A738) : on AJOUTE la forme soudée des mots à trait d'union et des « nombre unité ».
+    /// Lu octet par octet : en expressions régulières, cette lecture prenait la moitié du temps d'une première recherche.
     public static func avecGraphiesSoudees(_ h: String) -> String {
-        var x: [String] = []
-        for m in h.matches(of: trait.r) { x.append(String(m.output).replacingOccurrences(of: "-", with: "")) }
-        for m in h.matches(of: unite.r) { x.append(String(m.output.1) + String(m.output.2)) }
+        let u = Array(h.utf8), n = u.count
+        func chiffre(_ i: Int) -> Bool { i < n && (48...57).contains(u[i]) }
+        func min(_ i: Int) -> Bool { i < n && (97...122).contains(u[i]) }
+        func mot(_ i: Int) -> Bool { chiffre(i) || min(i) }
+        func finMot(_ i: Int) -> Int { var j = i; while mot(j) { j += 1 }; return j }
+        func texte(_ a: Int, _ b: Int) -> String { String(decoding: u[a..<b], as: UTF8.self) }
+        var x: [String] = [], unites: [String] = [], i = 0
+        // [a-z0-9]+(-[a-z0-9]+)+
+        while i < n {
+            guard mot(i) else { i += 1; continue }
+            var j = finMot(i), traits = false
+            while j < n, u[j] == 45, mot(j + 1) { j = finMot(j + 1); traits = true }
+            if traits { x.append(texte(i, j).replacingOccurrences(of: "-", with: "")) }
+            i = j
+        }
+        // (\d+([.,]\d+)?)[blanc]([a-zµ]{1,3})(?![a-z0-9])
+        func unite(_ d: Int, _ f: Int) -> Int? {   // le nombre est d..<f ; rend la fin de l'unité
+            var k = f
+            if k < n, u[k] == 32 { k += 1 } else if k + 1 < n, u[k] == 0xC2, u[k + 1] == 0xA0 { k += 2 }
+            else if k + 2 < n, u[k] == 0xE2, u[k + 1] == 0x80, u[k + 2] == 0xAF { k += 3 } else { return nil }
+            var fins: [Int] = [], j = k
+            while fins.count < 3 {
+                if min(j) { j += 1 } else if j + 1 < n, u[j] == 0xC2, u[j + 1] == 0xB5 { j += 2 } else { break }
+                fins.append(j)
+            }
+            guard let e = fins.last(where: { !mot($0) }) else { return nil }
+            unites.append(texte(d, f) + texte(k, e))
+            return e
+        }
+        i = 0
+        while i < n {
+            guard chiffre(i) else { i += 1; continue }
+            var f = i
+            while chiffre(f) { f += 1 }
+            var g = f
+            if f < n, u[f] == 46 || u[f] == 44, chiffre(f + 1) { g = f + 1; while chiffre(g) { g += 1 } }
+            if g > f, let e = unite(i, g) { i = e } else if let e = unite(i, f) { i = e } else { i = f }
+        }
+        x += unites
         guard !x.isEmpty else { return h }
         var vus = Set<String>()
         return h + " " + x.filter { vus.insert($0).inserted }.joined(separator: " ")
@@ -125,8 +160,8 @@ public enum Recherche {
         return corps + " " + Texte.replie(categorie)
     }
 
-    public static func meule(_ pr: Protocole, categorie: String = "") -> String {
-        var p: [String] = [pr.titre, pr.commun.discriminant, pr.commun.code, TexteRedige.sansBalises(pr.texte)]
+    public static func meule(_ pr: Protocole, categorie: String = "", nu: String? = nil) -> String {
+        var p: [String] = [pr.titre, pr.commun.discriminant, pr.commun.code, nu ?? TexteRedige.sansBalises(pr.texte)]
         p += pr.commun.sources
         p += pr.commun.documents.map(\.nom)
         p += pr.commun.images.map(\.legende)
@@ -348,8 +383,9 @@ public enum Recherche {
     }
 
     /// `protoSnipParts` (A1526) : ligne à ligne.
-    public static func lignes(_ p: Protocole) -> [String] {
-        [p.commun.code] + p.texte.split(separator: "\n", omittingEmptySubsequences: false).map { TexteRedige.sansBalises(String($0)) }
+    /// `nu` : le texte déjà débarrassé de sa syntaxe (ligne à ligne, donc les mêmes lignes).
+    public static func lignes(_ p: Protocole, nu: String? = nil) -> [String] {
+        [p.commun.code] + (nu ?? TexteRedige.sansBalises(p.texte)).split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
             + p.commun.documents.map(\.nom) + p.commun.sources + p.commun.images.map(\.legende)
     }
 }
@@ -368,11 +404,22 @@ final class MeulesPretes: @unchecked Sendable {
         let m: String, l: [String]
         switch e {
         case .aide(let a): m = Recherche.meule(a, categorie: categorie); l = Recherche.lignes(a)
-        case .protocole(let p): m = Recherche.meule(p, categorie: categorie); l = Recherche.lignes(p)
+        case .protocole(let p):
+            let nu = TexteRedige.sansBalises(p.texte)
+            m = Recherche.meule(p, categorie: categorie, nu: nu); l = Recherche.lignes(p, nu: nu)
         }
         let p = Prete(element: e, categorie: categorie, meule: m, lignes: l.compactMap(Recherche.Ligne.init))
         verrou.withLock { par[e.id] = p }
         return p
+    }
+
+    /// Le vocabulaire du contenu, refait seulement quand la bibliothèque change.
+    private var vocab: (elements: [Element], mots: [String])?
+    func vocabulaire(_ els: [Element], _ faire: () -> [String]) -> [String] {
+        if let v = verrou.withLock({ vocab }), v.elements == els { return v.mots }
+        let m = faire()
+        verrou.withLock { vocab = (els, m) }
+        return m
     }
 
     /// Les éléments partis ne restent pas en mémoire.
@@ -401,35 +448,78 @@ public enum TexteRedige {
                 }
             }
             guard signe || chiffre else { return x }
+            // Les expressions régulières ne tournent que là où elles peuvent mordre : à 300 protocoles, elles faisaient de la
+            // première recherche une attente de plusieurs secondes (A2080).
             if signe {
-                if x.contains("---") || x.contains("***") {
+                if x.contains("---") || x.contains("***") || (x.contains("|") && x.contains("-")),
+                   x.utf8.allSatisfy({ [45, 42, 124, 58, 32, 9, 13].contains($0) || $0 >= 0x80 }) {
                     if x.wholeMatch(of: R.separation.r) != nil || x.wholeMatch(of: R.filet.r) != nil { return "" }
                 }
                 if x.hasPrefix("```") { return "" }
-                if x.contains("{") { x = x.replacing(R.attribut.r) { _ in "" } }
-                if x.contains("|") { x = x.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " ") }
+                if x.contains("{width") || x.contains("{align") { x = x.replacing(R.attribut.r) { _ in "" } }
+                // Une rangée de tableau seulement (`MD_TROW`) : un « | » dans une phrase reste.
+                if x.contains("|"), x.wholeMatch(of: R.rangee.r) != nil { x = MiniMarkdown.casesToutes(x).filter { !$0.isEmpty }.joined(separator: " ") }
                 if x.contains("<") { x = x.replacing(R.br.r) { _ in " " } }
                 if x.hasPrefix("#") { x = x.replacing(R.titre.r) { _ in "" } }
                 if x.hasPrefix(">") { x = x.replacing(R.citation.r) { _ in "" } }
                 if x.hasPrefix("[") { x = x.replacing(R.registre.r) { _ in "" } }
-                if x.contains("-") || x.contains("*") { x = x.replacing(R.puce.r) { _ in "" } }
+                if let c = premier(x), c == "-" || c == "*" { x = x.replacing(R.puce.r) { _ in "" } }
             }
-            if chiffre { x = x.replacing(R.numero.r) { _ in "" } }
+            if chiffre, let c = premier(x), ("0"..."9").contains(c) { x = x.replacing(R.numero.r) { _ in "" } }
             guard signe else { return x }
             if x.contains("[") {
-                x = x.replacing(R.case_.r) { _ in "" }
-                x = x.replacing(R.media.r) { String($0.output.1) }
-                x = x.replacing(R.lien.r) { String($0.output.1) }
+                if x.hasPrefix("[") { x = x.replacing(R.case_.r) { _ in "" } }
+                if x.contains("](") {
+                    if x.contains("![") { x = x.replacing(R.media.r) { String($0.output.1) } }
+                    x = x.replacing(R.lien.r) { String($0.output.1) }
+                }
             }
-            for m in ["**", "__", "==", "~~"] where x.contains(m) { return x.replacing(R.emphase.r) { _ in "" } }
-            return x
+            // A2080 : les marques tombent comme à la lecture (`mdEmph`) : « `code` » et « *italique* » gardaient les leurs dans
+            // un résultat de recherche, et un « == » de comparaison disparaissait.
+            guard ["*", "`", "~~", "=="].contains(where: { x.contains($0) }) else { return x }
+            return marquesSimples(x) ?? MiniMarkdown.brut(MiniMarkdown.enLigne(x))
         }.joined(separator: "\n")
     }
 
+    /// Le premier signe qui n'est pas un blanc.
+    private static func premier(_ s: String) -> Unicode.Scalar? { s.unicodeScalars.first { !$0.properties.isWhitespace } }
+
+    /// Le cas courant, sans passer par la lecture : des marques bien formées, jamais emboîtées (« **mot en gras** », « ==retenir== »).
+    /// Rend nil au moindre doute (marque seule, blanc ou signe collé à une marque) : la lecture tranche.
+    static func marquesSimples(_ s: String) -> String? {
+        guard s.utf8.count < 4000 else { return nil }
+        let u = Array(s.unicodeScalars)
+        func lettre(_ i: Int) -> Bool { u.indices.contains(i) && (u[i].properties.isAlphabetic || (48...57).contains(u[i].value)) }
+        func bord(_ i: Int) -> Bool { !u.indices.contains(i) || " .,:;".unicodeScalars.contains(u[i]) }
+        func marque(_ i: Int) -> Int {   // longueur de la marque qui commence là ; 0 : aucune, -1 : douteuse
+            let c = u[i]
+            guard "*=~`_".unicodeScalars.contains(c) else { return 0 }
+            var n = 1
+            while i + n < u.count, u[i + n] == c { n += 1 }
+            switch c {
+            case "*": return n <= 2 ? n : -1
+            case "=", "~": return n == 2 ? 2 : n == 1 ? 0 : -1
+            default: return -1
+            }
+        }
+        var out = String.UnicodeScalarView(), i = 0
+        while i < u.count {
+            let n = marque(i)
+            if n == 0 { out.append(u[i]); i += 1; continue }
+            guard n > 0, bord(i - 1), lettre(i + n) else { return nil }
+            var j = i + n
+            while j < u.count, marque(j) == 0 { j += 1 }
+            guard j < u.count, u[j] == u[i], marque(j) == n, lettre(j - 1), bord(j + n) else { return nil }
+            out.append(contentsOf: u[(i + n)..<j]); i = j + n
+        }
+        return String(out)
+    }
+
     private enum R {
-        static let separation = RegexFixe(/\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*/)
+        static let separation = RegexFixe(/\s*\|?(?:\s*:?-{1,}:?\s*\|)+\s*:?-{0,}:?\s*/)
         static let filet = RegexFixe(/(---+|\*\*\*+)\s*/)
         static let attribut = RegexFixe(/\{(?:width|widths|align)=[^}]*\}/)
+        static let rangee = RegexFixe(/\s*\|.*\|\s*/)
         static let br = RegexFixe(/<br\s*\/?>/.ignoresCase())
         static let titre = RegexFixe(/^#{1,3}\s+/)
         static let citation = RegexFixe(/^>\s?/)
@@ -439,6 +529,5 @@ public enum TexteRedige {
         static let case_ = RegexFixe(/^\[[ xX]\]\s+/)
         static let media = RegexFixe(/!\[([^\]]*)\]\([^()]*\)/)
         static let lien = RegexFixe(/\[([^\]\n]{1,200})\]\([^()\s]{1,500}\)/)
-        static let emphase = RegexFixe(/(\*\*|__|==|~~)/)
     }
 }

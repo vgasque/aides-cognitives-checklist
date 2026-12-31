@@ -374,9 +374,10 @@ public final class Relais {
                 if r?["ok"].booleen == true { file.removeFirst(min(lot.count, file.count)); surFile(file) }
                 else if let st = r?["status"].chaine { statut = st }
             }
+            let t1 = horloge()   // l'heure du serveur se mesure sur CE trajet, pas depuis l'envoi qui précède
             let p = try await compte.rpc("share_pull", ["p_secret": s, "p_share": .string(partage), "p_since": .number(Double(curseur))])
             guard g == generation else { return [] }
-            mesurer(t0, p?["server_time"])
+            mesurer(t1, p?["server_time"])
             guard let p, p["ok"].booleen == true else { echecs += 1; return [] }
             echecs = 0; dernierOk = horloge()
             if let st = p["status"].chaine { statut = st }

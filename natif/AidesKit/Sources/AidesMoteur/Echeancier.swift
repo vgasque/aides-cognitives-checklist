@@ -44,7 +44,9 @@ public struct Echeancier: Sendable {
                         pas.echeances.append(Echeance(minuteur: def.id, t: debut, boucle: true, cycles: m.cycles))
                     }
                 }
-            } else if ici.echu, !vue.echu, !m.vu {
+            // A2080 : un geste retiré peut poser le minuteur déjà échu, « sans sonner » (`annuler`) ; seule une vraie échéance
+            // compte un cycle.
+            } else if ici.echu, !vue.echu, !m.vu, m.cycles > vue.cycles {
                 pas.echeances.append(Echeance(minuteur: def.id, t: m.arreteDepuis ?? t, boucle: false, cycles: m.cycles))
             }
             if let pre = def.signalAvant, def.secondes > pre, m.enMarche, let r = apres.restant(def.id, aide: aide, t: t) {

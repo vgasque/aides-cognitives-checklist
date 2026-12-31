@@ -128,3 +128,34 @@ après, aucune.
   écrit n'a disparu sans laisser de version.
 - **Reste, comme dans la PWA** : deux personnes qui comptent la même dose au même instant n'en comptent qu'une ; les deux
   heures sont au journal. La PWA saute aussi ses propres évènements hors d'un rejeu (`onEvents`).
+
+## A2080 — Le second audit : l'app jouée au hasard, et les corrections de la PWA jamais reprises
+Chaque défaut ci-dessous a été **mesuré avant** d'être corrigé, puis remesuré par le même essai.
+
+- **Un geste de la montre reçu en retard faussait le minuteur du cycle.** « RACS » ou « Pause » fait hors de portée et
+  reçu cinq minutes après écrivait un temps écoulé de −300 s : jusqu'à sept minutes sans alarme à la reprise. « Cycle
+  suivant » touché une demi-seconde avant la fin et reçu une seconde après comptait deux cycles. `revenirAuCycle` rend la
+  phase du cycle où le geste a été fait ; le journal se range dans l'ordre des heures (`rangerSiEnRetard`). Un numéro de
+  cycle déjà sonné ne revient jamais (il dédoublonne les alarmes).
+- **Retirer un geste faisait vibrer la montre** : le minuteur échu était reposé, donc de nouveau senti.
+- **L'heure du serveur, dans une session partagée, se mesurait depuis l'envoi qui précédait la lecture** : 90 ms à côté pour
+  un trajet de 180 ms, portés dans l'ancre des minuteurs. Elle se mesure sur son propre trajet. La PWA garde l'écart.
+- **Importés ensemble d'un autre espace, les éléments perdaient leurs liens entre eux** (A1557, jamais porté) : « Voir
+  aussi », complication qui ouvre une autre aide, protocole source.
+- **Un export fait avant qu'une image soit reçue ne le disait pas** (A1559, jamais porté) ; la question « Avec ou sans les
+  fichiers joints » ne se posait même pas. Les vidéos absentes étaient dites « document PDF ».
+- **Une copie faite dans Perso avant d'avoir reçu ses images ne les recevait jamais** (A1560, jamais porté). L'app cherche
+  aussi dans les bibliothèques qu'on lit, sans rien noter de plus, puis remonte l'image au chemin de la copie.
+- **La recherche lisait les étoiles et les barres autrement que la lecture** : « ** » isolé, ligne à une seule « | ».
+- **La première recherche d'une grosse bibliothèque durait plusieurs secondes** (400 aides et 300 longs protocoles, mesuré
+  sur la machine d'essai) : 6,4 s à la première lettre, 160 à 320 ms aux suivantes. Le texte est préparé en fond deux
+  secondes après l'ouverture (jamais pendant une session), en 2,8 s ; l'extrait ne se calcule que pour les rangées
+  dessinées (56 à 157 ms par lettre) ; le vocabulaire de la correction est gardé (350 → 5 ms). Mêmes résultats que la PWA.
+
+**Vérifié sans défaut** (`SondesSession`, `SondesMontre`, `SondesImport`, `natif/outils/hasard.mjs`) : session relue, app
+suspendue, défaire, plan d'alarmes, 6 250 archives abîmées, 150 exports au contenu abîmé, aller-retour complet, et plus de
+60 000 cas comparés à la PWA (blocs, Markdown, éditeur, tableaux, recherche, migration, annotations). Les écarts restants
+sont ceux d'un contenu déjà illisible (un bloc qui est une liste, un titre qui vaut `false`).
+
+**Reste, sans effet mesuré** : une app suspendue dans le quart de seconde qui suit un départ ne rattrape pas les débuts de
+cycle de la Frise.

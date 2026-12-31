@@ -44,10 +44,11 @@ struct ExportAides: ViewModifier {
             .alert("L’export n’a pas pu être écrit", isPresented: Binding(get: { echecExport != nil }, set: { if !$0 { echecExport = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(echecExport ?? "") }
-            .alert("Documents absents de l’appareil", isPresented: $alerteManquants) {
+            .alert("Fichiers absents de l’appareil", isPresented: $alerteManquants) {
                 Button("OK", role: .cancel) { manquants = 0 }
             } message: {
-                Text("\(manquants) document\(manquants > 1 ? "s" : "") PDF pas encore sur cet appareil : référence\(manquants > 1 ? "s" : "") exportée\(manquants > 1 ? "s" : "") sans le fichier.")
+                // PDF, vidéos et images dont le fichier n'est pas encore reçu (A1559).
+                Text("\(manquants) fichier\(manquants > 1 ? "s ne sont" : " n’est") pas encore sur cet appareil : \(manquants > 1 ? "ils manquent" : "il manque") dans l’export. Refaites-le quand tout sera reçu.")
             }
     }
     @State private var alerteManquants = false

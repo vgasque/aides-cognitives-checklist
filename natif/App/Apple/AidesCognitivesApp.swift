@@ -120,6 +120,12 @@ struct AidesCognitivesApp: App {
                 .font(.ui(Mesure.tItem, .regular))
                 // Une seule horloge pour toutes les sessions vives : elle sonne où que l'on soit dans l'app.
                 .task { horloge.lancer(bibliotheque) }
+                // Ce que la recherche lira se prépare en fond, une fois l'accueil posé — jamais pendant une session (règle 11).
+                .task(id: ObjectIdentifier(bibliotheque)) {
+                    try? await Task.sleep(for: .seconds(2))
+                    guard !Task.isCancelled, bibliotheque.sessions.isEmpty else { return }
+                    await bibliotheque.catalogue.preparer()
+                }
                 .task(id: compte.connecte) {
                     while compte.connecte && !Task.isCancelled {
                         await synchroniser()

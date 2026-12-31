@@ -48,6 +48,8 @@ extension Session {
     /// coche est déjà dans l'état voulu, le compteur a bougé) ne fait rien.
     @discardableResult
     public mutating func appliquer(_ g: GesteMontre, aide: Aide, t: Date) -> Bool {
+        // A2080 : un geste fait hors de portée arrive après d'autres ; le journal reste dans l'ordre des heures.
+        defer { rangerSiEnRetard(t) }
         switch g {
         case .cocher(let p, let i, let v):
             guard passageCourant == p, estCochee(i) != v else { return false }
@@ -64,7 +66,11 @@ extension Session {
              .cycleSuivant(let id, let vu), .arreterCycle(let id, let vu), .reprendreCycle(let id, let vu):
             // Les deux côtés jugent l'état à l'heure du geste : l'horloge d'abord, l'empreinte ensuite.
             avancer(aide: aide, t: t)
-            guard let m = minuteurs[id], empreinte(minuteur: id, aide: aide) == vu else { return false }
+            guard minuteurs[id] != nil, empreinte(minuteur: id, aide: aide) == vu else { return false }
+            // A2080 : reçu en retard, le geste trouve un cycle déjà reparti ; il s'applique au cycle où il a été fait.
+            if case .cycleSuivant = g { revenirAuCycle(de: id, aide: aide, t: t, numero: true) }
+            else { revenirAuCycle(de: id, aide: aide, t: t, numero: false) }
+            let m = minuteurs[id]!
             switch g {
             case .lancer:
                 guard !m.enMarche else { return false }
@@ -94,7 +100,11 @@ extension Session {
             guard let c = aide.compteurs.first(where: { $0.id == id }), (compteurs[id] ?? c.depart) == avant else { return false }
             // Un doigt ganté ou qui tremble touche deux fois : dans la même seconde, un seul geste (A2062).
             if let d = dernierGeste(id), abs(t.timeIntervalSince(d)) < 1 { return false }
+            // A2080 : le minuteur que ce geste relance l'a peut-être été depuis (une étape, un autre compteur) : le plus
+            // récent des deux gestes tient, un geste ancien ne le ramène pas en arrière.
+            let avant = minuteurs[c.relance], parti = avant.flatMap { m in m.enMarche ? m.depuis?.addingTimeInterval(-m.ecouleMs / 1000) : nil }
             noterGeste(id, aide: aide, t: t)
+            if let avant, let parti, !(aide.minuteurs.first { $0.id == c.relance }?.boucle ?? true), parti > t { rendre(c.relance, avant) }
             return true
         case .complication(let cible, let p):
             guard passageCourant == p else { return false }

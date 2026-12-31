@@ -99,7 +99,11 @@ public struct GroupeCategorie: Sendable, Identifiable, Hashable {
 public struct Resultat: Sendable, Identifiable {
     public var element: Element
     public var score: Int
-    public var extrait: Recherche.Extrait?
+    /// Ce que l'extrait relira : il se calcule quand sa rangée se dessine. Pour tous les résultats, il faisait l'essentiel
+    /// du temps d'une lettre tapée.
+    var lignes: [Recherche.Ligne] = []
+    var requete = ""
+    public var extrait: Recherche.Extrait? { lignes.isEmpty ? nil : Recherche.extrait(lignes, requete: requete) }
     public var id: String { element.id }
 }
 
@@ -194,6 +198,18 @@ public struct Catalogue: Sendable {
         MeulesPretes.partagees.prete(e, categorie: nomCategorie(e.commun.categorie)).meule
     }
 
+    /// Préparer ce que la recherche lira, hors du fil principal et sans presser : à 300 longs protocoles, la première lettre
+    /// tapée gelait l'écran plusieurs secondes.
+    public func preparer() async {
+        let t = Task.detached(priority: .utility) {
+            for e in visibles {
+                if Task.isCancelled { return }
+                _ = meule(e)
+            }
+        }
+        await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }
+    }
+
     /// La liste montrée. Avec une requête : seuls les éléments qui portent chaque terme, classés
     /// par pertinence (l'épingle et l'usage ne font que départager, A735), chacun avec son extrait.
     public func liste(_ f: Filtre = Filtre(), tri: Tri = .alphabetique, requete: String = "",
@@ -203,7 +219,7 @@ public struct Catalogue: Sendable {
         let T = Recherche.termes(requete)
         guard !T.isEmpty else {
             return base.sorted { compare($0, $1, tri: tri, usage: false, maintenant: ms) }
-                .map { Resultat(element: $0, score: 0, extrait: nil) }
+                .map { Resultat(element: $0, score: 0) }
         }
         MeulesPretes.partagees.menage(elements)
         return base.compactMap { e -> Resultat? in
@@ -212,7 +228,7 @@ public struct Catalogue: Sendable {
             let c = e.commun
             let s = Recherche.score(titre: c.titre, code: c.code, discriminant: c.discriminant,
                                     categorie: nomCategorie(c.categorie), requete: requete, meule: h)
-            return Resultat(element: e, score: s, extrait: Recherche.extrait(prete.lignes, requete: requete))
+            return Resultat(element: e, score: s, lignes: prete.lignes, requete: requete)
         }.sorted { a, b in a.score != b.score ? a.score > b.score : compare(a.element, b.element, tri: tri, usage: true, maintenant: ms) }
     }
 
@@ -220,7 +236,7 @@ public struct Catalogue: Sendable {
     public func correction(_ requete: String, filtre f: Filtre = Filtre()) -> String? {
         let els = visibles.filter { passe($0, f) }
         let v = Recherche.vocabulaire(els.flatMap { [$0.titre, $0.commun.code, $0.commun.discriminant] } + categories.map(\.nom))
-        let c = Recherche.vocabulaireDuContenu(els.map(meule))
+        let c = MeulesPretes.partagees.vocabulaire(els) { Recherche.vocabulaireDuContenu(els.map(meule)) }
         return Recherche.corriger(requete, vocabulaire: v, contenu: c)
     }
 

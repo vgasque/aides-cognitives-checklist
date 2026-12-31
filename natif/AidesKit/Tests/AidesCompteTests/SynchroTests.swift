@@ -653,6 +653,28 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(Bibliotheque.typeImage(Data("pas une image".utf8)) == nil)
     }
 
+    /// A1560 : copié dans Perso avant d'avoir reçu ses images, un élément les cherche aussi là où elles sont.
+    @Test func uneCopieFaiteAvantLesImagesLesRecoit() async throws {
+        let s = FauxServeur()
+        s.sous { s.membres = ["L1"]; s.role = "viewer" }
+        let (b, sy) = try await appareil(s)
+        let png = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0])
+        var a = Aide.vierge(); a.commun.titre = "De l'équipe"; a.commun.bibliotheque = "L1";
+        var l = Synchro.ligne(.aide(a), proprietaire: "u2").objet!
+        var d = l["data"]!.objet!
+        d["images"] = [["id": "im1", "w": 4, "h": 3, "mime": "image/png", "size": 12, "fp": "x"]]
+        l["data"] = .object(d); s.tables["cognitive_aids"]![a.id] = .object(l)
+        await sy.passer()   // les fichiers ne répondent pas encore
+        let copie = try #require(b.dupliquer(a.id))
+        #expect(copie.commun.bibliotheque == nil && copie.commun.imagesEnAttente.count == 1)
+        b.supprimer([a.id])
+        s.stockage["l/L1/im1.png"] = png
+        let neuf = Synchronisation(compte: sy.compte, bibliotheque: b)
+        await neuf.passer()
+        #expect(b.aide(copie.id)?.commun.images.count == 1, "l'image est au chemin de la bibliothèque d'origine")
+        #expect(s.stockage["u/u1/im1.png"] == png, "elle remonte au chemin de la copie, pour les autres appareils")
+    }
+
     @Test func uneImageVoyageEnFichierEtRevientEntiere() async throws {
         let s = FauxServeur()
         let (b1, s1) = try await appareil(s)

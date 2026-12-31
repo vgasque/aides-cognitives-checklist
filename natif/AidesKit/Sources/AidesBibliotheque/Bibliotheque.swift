@@ -1159,6 +1159,23 @@ extension Bibliotheque {
             c.documents = docs
             return chg
         }
+        // A1557 : d'un autre espace, les ids neufs se décident d'abord ; ce que les éléments importés se citent entre eux
+        // (« Voir aussi », complication qui ouvre une autre aide, protocole source) les suit. Un lien vers un élément
+        // qui n'entre pas reste tel quel.
+        var idsNeufs: [String: String] = [:], nid: [String: String] = [:]
+        if !lot.memeEspace {
+            for (cle, x, prefixe) in lot.fiches.enumerated().map({ ("f:\($0)", $1, "f") }) + lot.protocoles.enumerated().map({ ("p:\($0)", $1, "p") })
+            where garder.contains(cle) {
+                let n = Identifiant.nouveau(prefixe)
+                nid[cle] = n
+                if let id = GardeFous.reference(x["id"]), idsNeufs[id] == nil { idsNeufs[id] = n }
+            }
+        }
+        func relier(_ c: inout Commun) {
+            guard !idsNeufs.isEmpty else { return }
+            var vus = Set([c.id])
+            c.liens = c.liens.map { idsNeufs[$0] ?? $0 }.filter { vus.insert($0).inserted }
+        }
         let t = Self.maintenant
         var existants = Set(aides.map(\.id))
         for (i, x) in lot.fiches.enumerated() where garder.contains("f:\(i)") {
@@ -1172,7 +1189,13 @@ extension Bibliotheque {
                 if sur.commun.supprimeLe == nil { garderVersion(sur) }
                 aides[j] = a; r.remplacees += 1
             } else {
-                if existants.contains(a.id) || !lot.memeEspace { a.commun.id = Identifiant.nouveau("f") }
+                if existants.contains(a.id) || !lot.memeEspace { a.commun.id = nid["f:\(i)"] ?? Identifiant.nouveau("f") }
+                relier(&a.commun)
+                let siens = Set(a.blocs.map(\.id))
+                for k in a.excursions.indices where !siens.contains(a.excursions[k].cible) {
+                    a.excursions[k].cible = idsNeufs[a.excursions[k].cible] ?? a.excursions[k].cible
+                }
+                if let p = a.protocoleSource?.id, let n = idsNeufs[p] { a.protocoleSource?.id = n }
                 if a.commun.ordre == 0 { a.commun.ordre = t }
                 aides.append(a)
             }
@@ -1193,7 +1216,8 @@ extension Bibliotheque {
                 if sur.commun.supprimeLe == nil { garderVersion(sur) }
                 protocoles[j] = p; r.remplacees += 1
             } else {
-                if existantsP.contains(p.id) || !lot.memeEspace { p.commun.id = Identifiant.nouveau("p") }
+                if existantsP.contains(p.id) || !lot.memeEspace { p.commun.id = nid["p:\(i)"] ?? Identifiant.nouveau("p") }
+                relier(&p.commun)
                 if p.commun.ordre == 0 { p.commun.ordre = t }
                 protocoles.append(p)
             }
@@ -1307,6 +1331,8 @@ extension Bibliotheque {
             for p in lp { for v in p.videos where vus.insert(v.id).inserted {
                 if let b = video(v.id) { vids[v.id] = (b, v.mime) } else { manquants += 1 }
             } }
+            // A1559 : une image dont le fichier n'est pas encore reçu ne part pas ; une sauvegarde le dit.
+            for c in la.map(\.commun) + lp.map(\.commun) { manquants += c.imagesEnAttente.count }
         } else {
             j = Echange.leger(j)
         }

@@ -24,8 +24,11 @@ fileprivate final class ReseauDur: Transport, @unchecked Sendable {
     let vrai: any Transport
     var perdAvant = false, perdApres = false
     var pendant: (@MainActor () -> Void)?
+    /// Le temps que prend un trajet (aller, puis retour) sur une horloge d'essai.
+    var trajet: (() -> Void)?
     init(_ v: any Transport) { vrai = v }
     func envoyer(_ r: Requete, a s: Serveur) async throws -> Reponse {
+        trajet?(); defer { trajet?() }
         if perdAvant { perdAvant = false; throw ErreurServeur(statut: nil, message: "coupé") }
         let rep = try await vrai.envoyer(r, a: s)
         if let g = pendant { pendant = nil; await g() }
@@ -154,6 +157,23 @@ fileprivate final class ReseauDur: Transport, @unchecked Sendable {
         hote.b.modifier(hote.aide) { $0.horodater("x", t: t) }
         await hote.r.tour(hote.b); await invite.r.tour(invite.b)
         #expect(invite.b.session(pour: invite.aide)?.minuteurs[m]?.depuis == avant)
+    }
+
+    /// L'heure du serveur se mesure sur l'aller-retour qui la rapporte : comptée depuis l'envoi précédent, elle se décalait
+    /// de la durée de cet envoi, et l'écart allait dans l'ancre des minuteurs.
+    @Test func lHeureDuServeurSeMesureSurSonPropreTrajet() async throws {
+        let srv = FauxRelais(); srv.vive = false
+        let hote = Poste("hôte", srv, Exemples.aides()[0])
+        hote.aide = try #require(hote.b.aides.first { $0.commun.code == "ACR" })
+        _ = hote.b.demarrer(hote.aide)
+        hote.r.horloge = { srv.horloge }
+        hote.reseau.trajet = { srv.horloge += 90 }
+        try await hote.r.heberger(session: hote.b.session(pour: hote.aide)!, aide: hote.aide.json)
+        for i in 0..<5 {
+            hote.b.modifier(hote.aide) { $0.horodater("x\(i)", t: .now) }
+            await hote.r.tour(hote.b)
+        }
+        #expect(abs(hote.r.decalage) <= 1, "même horloge, décalage mesuré : \(hote.r.decalage) ms")
     }
 
     /// L'hôte agit pendant un aller-retour perdu : son geste part au tour suivant. Il entrait dans la base sans être parti.

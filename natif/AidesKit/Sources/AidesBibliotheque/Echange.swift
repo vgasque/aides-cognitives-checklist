@@ -131,6 +131,8 @@ public enum Echange {
         var docs = Set<String>(), vids = Set<String>()
         for c in aides.map(\.commun) + protocoles.map(\.commun) { for d in c.documents { docs.insert(d.id) } }
         for p in protocoles { for v in p.videos { vids.insert(v.id) } }
+        // Celles dont le fichier n'est pas encore reçu comptent : la question se pose, et l'export dira ce qui manque (A1559).
+        for c in aides.map(\.commun) + protocoles.map(\.commun) { j.images += c.imagesEnAttente.count }
         j.documents = docs.count; j.videos = vids.count
         return j
     }

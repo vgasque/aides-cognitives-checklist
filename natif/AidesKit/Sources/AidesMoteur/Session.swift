@@ -531,6 +531,31 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         return "a\(c(m.ecouleMs)):\(m.cycles):\(c((m.arreteDepuis?.timeIntervalSince1970 ?? 0) * 1000))" + vu
     }
 
+    /// A2080 : un geste du poignet reçu en retard se juge à l'heure où il a été fait. Un cycle qui boucle a pu repartir
+    /// depuis : son départ est alors APRÈS le geste, et l'écoulé devenait négatif (« RACS » fait hors de portée, reçu 5 min
+    /// plus tard : −5 min, donc 5 min de silence de plus à la reprise). On rend la phase du cycle où l'on était.
+    /// `numero` : rendre aussi le numéro du cycle. Seulement si le geste en ajoute un (« Cycle suivant ») : ailleurs, un
+    /// numéro déjà sonné reviendrait, et son alarme passerait pour déjà faite.
+    public mutating func revenirAuCycle(de id: String, aide: Aide, t: Date, numero: Bool) {
+        guard var m = minuteurs[id], m.enMarche, let d = m.depuis, d > t,
+              let def = aide.minuteurs.first(where: { $0.id == id }), def.nature == .cycle, def.boucle, def.secondes > 0 else { return }
+        let periode = Double(def.secondes) * 1000, e = m.ecouleMs + t.timeIntervalSince(d) * 1000
+        guard e < 0, e.isFinite else { return }
+        let n = min((-e / periode).rounded(.up), 1_000_000)
+        m.ecouleMs = Swift.max(0, e + n * periode); m.depuis = t
+        if numero { m.cycles = Swift.max(0, m.cycles - Int(n)) }
+        minuteurs[id] = m
+    }
+
+    /// Rend à un minuteur un état lu juste avant (un geste plus ancien ne ramène pas en arrière une relance plus récente).
+    public mutating func rendre(_ id: String, _ m: EtatMinuteur) { if minuteurs[id] != nil { minuteurs[id] = m } }
+
+    /// Un repère noté à une heure déjà passée se range à sa place.
+    public mutating func rangerSiEnRetard(_ t: Date) {
+        guard journal.count > 1, journal[journal.count - 2].t > journal[journal.count - 1].t else { return }
+        rangerJournal(Swift.max(enregistreeLe, journal[journal.count - 2].t))
+    }
+
     /// La copie pour le poignet (A2021) : sans aucun texte libre (libellé d'un repère nommé à la main, repère libre),
     /// sans les textes archivés des étapes, le journal borné aux derniers repères. La montre n'affiche rien de plus.
     public func pourLePoignet(journalMax: Int = 200) -> Session {
