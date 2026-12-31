@@ -165,10 +165,6 @@ struct RacineBibliotheques: View {
     @State private var gererBib: GroupeBibliotheque?
     @State private var mesCollections = false
     @State private var requete = ""
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var classe
-    private var large: Bool { classe != .compact }
-    #endif
 
     var body: some View {
         let cherche = !requete.trimmingCharacters(in: .whitespaces).isEmpty
@@ -198,10 +194,7 @@ struct RacineBibliotheques: View {
         }
         .listeDeLieu()
         .champPartout($requete)
-        .navigationTitle("Bibliothèques")
-        #if os(iOS)
-        .toolbarTitleDisplayMode(large ? .inlineLarge : .large)   // en large, le système le centrait, petit
-        #endif
+        .titreDeLieu("Bibliothèques")
         .toolbar {
             ToolbarItem(placement: .primaryAction) { BoutonCreer(etat: $creation) }
             #if os(iOS)

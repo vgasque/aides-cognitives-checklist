@@ -353,3 +353,16 @@ Gardé aussi : « à relire » sur une tuile de l'accueil (l'état change la con
 l'iPad ; « Dans… » de « Créer » seulement quand il y a plusieurs bibliothèques.
 
 Défaut corrigé au passage : sur une tuile en lecture seule, VoiceOver proposait encore « Remettre à zéro ».
+
+## A2054 — Le titre d'un lieu sur la ligne de ses boutons
+
+Demande de l'auteur (31/12) : trop de vide au-dessus du titre d'Accueil, Bibliothèques, Suivi et Moi.
+
+**D'où il venait.** De la barre de navigation : elle gardait sa ligne au-dessus du titre, vide (Accueil, Moi) ou avec ses seuls
+boutons (Bibliothèques, Suivi).
+
+- `titreDeLieu` (Theme.swift) : le grand titre du système dans la barre même (`toolbarTitleDisplayMode(.inlineLarge)`), à gauche, les
+  boutons à droite. Le logo de l'accueil (iPhone) y passe aussi, sans verre : ce n'est pas un bouton. Le titre n'est plus écrit deux fois.
+- Aux tailles de texte d'accessibilité, le titre reprend sa ligne sous les boutons : à côté d'eux, il n'y tiendrait pas entier.
+- iPad : les quatre lieux font comme Bibliothèques le faisait déjà. Mac : rien ne change.
+- Les pages ouvertes depuis un lieu gardent leur titre sous la barre : le bouton de retour en occupe la gauche.
