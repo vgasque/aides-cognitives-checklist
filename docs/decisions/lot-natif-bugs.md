@@ -85,3 +85,24 @@ l'éditeur enregistre à chaque geste et quand il disparaît.
 
 Dans l'app native, une tâche partait au premier toucher, sans question ni retour, pour toute l'équipe quand elle était
 partagée. La question de la PWA est reprise : elle nomme la tâche et dit si l'équipe la perd (liste, menu et feuille).
+
+## A2078 — Un refus du serveur n'arrête plus la synchro, et les droits perdus se rattrapent
+
+Second audit. Chaque défaut a d'abord été reproduit devant un faux serveur qui refuse comme le vrai : PostgREST refuse
+l'envoi ENTIER pour une seule ligne fautive (`SondesRefus.swift`, rouge avant, vert après).
+
+- **Une aide refusée bloquait tout ce qui suit** (catégories, suivi, notes, annotations, historique, fichiers, images), à
+  chaque passage. Le refus se dit maintenant à la fin, comme dans la PWA (`pushErr`) ; un rangement refusé de même.
+- **Une ligne refusée retenait les autres de son lot** : tâches, notes, sessions ne partaient plus jamais ; pire, les
+  annotations d'un PDF étaient notées « envoyées » alors qu'aucune ne l'était. Le lot refusé repart ligne par ligne
+  (`parLots`), huit refus sans une acceptée arrêtent là. **La PWA garde ce défaut** (`_annPush`, `_syncSuivi`).
+- **Droits perdus** (`_reclaimBlocked`, absent de l'app native) : une modification faite ici dans une bibliothèque où l'on
+  n'écrit plus restait bloquée sans un mot. Elle va au Perso, la version de l'équipe revient, Moi › Compte le dit
+  (« Non publiées ») ; une suppression est annulée.
+- **Identifiant d'un autre compte** (`reassignFicheId`, absent aussi) : une aide reçue d'un collègue par export était
+  refusée à vie. Elle prend une identité neuve ; note, suivi, épingle, collections, versions et historique suivent.
+  Seulement si ce compte écrit bien au Perso ; jamais pendant sa session ni sous les yeux de qui la lit.
+- **Réseau mort** : trente aides en attente faisaient trente et un délais de deux minutes. Une question brève
+  (`reseauMort`) distingue un réseau mort d'un envoi trop lourd, et arrête tout de suite dans le premier cas.
+- **Bornes de la table** : une tâche modifiée (2 000) ou une note (10 000) se comptait en caractères affichés ; des accents
+  décomposés ou des emojis la dépassaient, et le serveur la refusait à vie. Même compte que la PWA maintenant.

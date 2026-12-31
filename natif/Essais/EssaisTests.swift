@@ -910,7 +910,10 @@ final class EssaisTests: XCTestCase {
         try constater("tout est revenu") { acrListee() }
         try toucher("Filtrer et trier", exact: true)
         try entree("Catégorie")
+        // Le sous-menu est là : avant lui, « Sans catégorie » désignait l'en-tête du groupe, dans la liste, et le repliait.
+        _ = try entreeDeMenu("Toutes les catégories", exact: true)
         try entree("Sans catégorie", exact: true)
+        try constater("le choix est pris, sa puce le dit") { self.present("Retirer le filtre « Sans catégorie »") }
         try constater("la catégorie filtre") { !acrListee() && self.present(Aide.ana) }
         try toucher("Retirer le filtre")
         try constater("tout est revenu") { acrListee() }
@@ -1416,6 +1419,7 @@ final class EssaisTests: XCTestCase {
         try creer("Protocole")
         try ecrire("Nom du protocole", nom)
         try ajouterBloc("Photo")
+        try constater("la photo est dans le texte") { self.texteDuProtocole().contains("](img:") }
         try toucher("Enregistrer", exact: true)
         try aller("Bibliothèque")
         try toucher(nom)

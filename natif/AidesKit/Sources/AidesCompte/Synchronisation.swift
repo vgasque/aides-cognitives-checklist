@@ -51,6 +51,8 @@ public final class Synchronisation {
     public private(set) var administrateur = false
     /// Les modifications locales écrasées par une version plus récente du serveur (gardées dans « Versions »).
     public private(set) var conflits: [String] = []
+    /// Les modifications d'ici qui n'ont pas pu être publiées (droits perdus) : leur copie est au Perso.
+    public private(set) var nonPubliees: [String] = []
     @ObservationIgnored let compte: Compte
     @ObservationIgnored let bibliotheque: Bibliotheque
     @ObservationIgnored private var enVol = false
@@ -69,6 +71,7 @@ public final class Synchronisation {
     }
 
     public func oublierConflits() { conflits = [] }
+    public func oublierNonPubliees() { nonPubliees = [] }
 
     /// `full` : une demande pendant un passage n'est pas perdue, elle est rejouée à la fin (A661).
     /// Le compte au DÉBUT du passage : toute lecture qui peut retirer quelque chose de l'appareil (profil, liste entière
@@ -118,24 +121,30 @@ public final class Synchronisation {
             etape = "réception des protocoles"; conf += try await tirer("protocols")
             if !conf.isEmpty { conflits += conf }
             etape = "vérification des fichiers"; await verifierDossiers()
-            var err: Error?
+            // Un envoi refusé (quota, contrainte) n'arrête pas le reste : il se dit à la fin (la PWA de même, `pushErr`).
+            // Sans réseau, on s'arrête là : chaque étape suivante attendrait son délai pour rien.
+            var retenue: (Error, String)?
+            func retenir(_ e: Error, _ nom: String) async throws {
+                if await reseauMort(e) { throw e }
+                if retenue == nil { retenue = (e, nom) }
+            }
             for (t, nom) in [("cognitive_aids", "envoi des aides"), ("protocols", "envoi des protocoles")] {
                 etape = nom
-                do { try await envoyer(t, proprietaire: s.utilisateur) } catch { if err == nil { err = error } }
+                do { try await envoyer(t, proprietaire: s.utilisateur) } catch { try await retenir(error, nom) }
             }
-            if let err { throw err }
-            etape = "catégories"; try await rangement(s.utilisateur)
+            etape = "catégories"
+            do { try await rangement(s.utilisateur) } catch { try await retenir(error, "catégories") }
             etape = "suivi"; try? await suivi()
             etape = "état personnel"; try? await etatPersonnel(s.utilisateur)
             etape = "notes"; try? await notesPerso(s.utilisateur)
             etape = "annotations"; try? await annotations(s.utilisateur)
             etape = "historique des sessions"; try? await historique(s.utilisateur)
             // Un fichier qui ne passe pas n'empêche pas les images d'arriver : l'erreur se dit après elles.
-            var errFichiers: Error?
-            etape = "fichiers"; do { try await fichiers(s.utilisateur) } catch { errFichiers = error }
+            etape = "fichiers"
+            do { try await fichiers(s.utilisateur) } catch { try await retenir(error, "fichiers") }
             etape = "images"; await images(s.utilisateur)
             bibliotheque.oublierFichiersSansElement()
-            if let errFichiers { etape = "fichiers"; throw errFichiers }
+            if let (e, nom) = retenue { etape = nom; throw e }
             delaiReprise = 0
             derniere = .now
             etat = .ok
@@ -143,6 +152,38 @@ public final class Synchronisation {
             etat = .erreur(ProblemeSynchro.de(error, etape: etape))
             reprogrammer()
         }
+    }
+
+    /// Un échec sans réponse du serveur : le réseau est-il mort, ou cette requête seule était-elle trop lourde pour lui ?
+    /// Une question brève le dit. Sans elle, trente aides en attente faisaient trente délais de deux minutes à la suite.
+    private func reseauMort(_ e: Error) async -> Bool {
+        if let s = (e as? ErreurServeur)?.statut, s > 0 { return false }
+        do { _ = try await compte.rpc("my_status"); return false }
+        catch { return ((error as? ErreurServeur)?.statut ?? 0) == 0 }
+    }
+
+    /// Le serveur a refusé ce contenu (droit, contrainte, taille) : le renvoyer tel quel ne changera rien.
+    private static func refus(_ e: Error) -> Bool {
+        guard let s = (e as? ErreurServeur)?.statut else { return false }
+        return (400..<500).contains(s) && ![401, 404, 408, 429].contains(s)
+    }
+
+    /// Des lignes par lots. PostgREST refuse le lot entier pour UNE ligne fautive : il repart alors ligne par ligne, et
+    /// `partis` reçoit ce que le serveur a pris. Rend les refusées ; huit refus sans une seule acceptée arrêtent là.
+    private func parLots<T>(_ xs: [T], _ chemin: String, lot n: Int, ligne: (T) -> JSON, partis: ([T]) -> Void) async throws -> [T] {
+        let entetes = ["Prefer": "resolution=merge-duplicates,return=minimal"]
+        var refusees: [T] = []
+        for k in stride(from: 0, to: xs.count, by: n) {
+            let lot = Array(xs[k..<min(k + n, xs.count)])
+            do { _ = try await compte.rest("POST", chemin, .array(lot.map(ligne)), entetes: entetes); partis(lot); continue }
+            catch where Self.refus(error) { if lot.count == 1 { refusees += lot; continue } }
+            var pris = 0, non = 0
+            for x in lot {
+                do { _ = try await compte.rest("POST", chemin, .array([ligne(x)]), entetes: entetes); pris += 1; partis([x]) }
+                catch where Self.refus(error) { non += 1; refusees.append(x); if pris == 0, non >= 8 { return refusees } }
+            }
+        }
+        return refusees
     }
 
     /// Nouvelle tentative : 5 s, 10 s, 20 s… jusqu'à 2 min.
@@ -308,6 +349,7 @@ public final class Synchronisation {
     /// Un document par espace : Perso (`personal:<uid>`) et chaque bibliothèque (`lib:<id>`). Le plus récent gagne ; on
     /// n'envoie une bibliothèque que si l'on y écrit. Un document illisible n'arrête pas les autres.
     func rangement(_ moi: String) async throws {
+        var premiere: Error?
         for cle in bibliotheque.espacesRangement {
             let scope = cle.isEmpty ? "personal:" + moi : "lib:" + cle
             // Une réponse illisible n'est pas « rien là-bas » : seul un tableau vide permet d'envoyer sans avoir reçu.
@@ -327,10 +369,13 @@ public final class Synchronisation {
             let doc = bibliotheque.rangementAEnvoyer(cle)
             let ligne: JSON = ["scope_key": .string(scope), "owner": .string(moi), "library_id": cle.isEmpty ? .null : .string(cle),
                                "data": doc, "updated_at": .string(Horodatage.iso(le))]
-            _ = try await compte.rest("POST", "/rest/v1/category_sets", .array([ligne]),
-                                      entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
-            bibliotheque.rangementEnvoye(cle, doc: doc, le: le)
+            do {
+                _ = try await compte.rest("POST", "/rest/v1/category_sets", .array([ligne]),
+                                          entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
+                bibliotheque.rangementEnvoye(cle, doc: doc, le: le)
+            } catch where Self.refus(error) { if premiere == nil { premiere = error } }   // les autres espaces continuent
         }
+        if let premiere { throw premiere }
     }
 
     // MARK: Suivi (`_syncSuivi`)
@@ -345,9 +390,8 @@ public final class Synchronisation {
         if let last = rows.last?["updated_at"].chaine.flatMap(Horodatage.ms) { bibliotheque.poserCurseurSuivi(Horodatage.iso(last - 60000)) }
         let env = bibliotheque.suiviAEnvoyer
         guard !env.isEmpty else { return }
-        _ = try await compte.rest("POST", "/rest/v1/aid_followups", .array(env.map { Synchro.suiviLigne($0.0, supprime: $0.1) }),
-                                  entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
-        bibliotheque.suiviEnvoyes(env)
+        _ = try await parLots(env, "/rest/v1/aid_followups", lot: 500, ligne: { Synchro.suiviLigne($0.0, supprime: $0.1) },
+                              partis: bibliotheque.suiviEnvoyes)
     }
 
     // MARK: État personnel (`_syncEtat`)
@@ -425,7 +469,7 @@ public final class Synchronisation {
                     bibliotheque.fichierEnvoye(f.id, chemin: chemin)
                 } catch let e as ErreurServeur where [400, 403, 413, 415].contains(e.statut ?? 0) {
                     refuses.insert(f.id)   // trop lourd, type refusé, droit perdu : plus renvoyé de cette session
-                } catch { if premiere == nil { premiere = error } }
+                } catch { if await reseauMort(error) { throw error }; if premiere == nil { premiere = error } }
             } else {
                 if let t = absents[f.id], Date.now.timeIntervalSince(t) < 1800 { continue }
                 let chemins = (f.espaces.filter { $0 != nil } + f.espaces.filter { $0 == nil })
@@ -437,7 +481,7 @@ public final class Synchronisation {
                         bibliotheque.fichierRecu(f, d, chemin: c); trouve = true; break
                     } catch let e as ErreurServeur where [400, 404].contains(e.statut ?? 0) {
                         continue
-                    } catch { if premiere == nil { premiere = error }; trouve = true; break }
+                    } catch { if await reseauMort(error) { throw error }; if premiere == nil { premiere = error }; trouve = true; break }
                 }
                 if !trouve { absents[f.id] = .now }
             }
@@ -457,10 +501,9 @@ public final class Synchronisation {
         }
         let lot = bibliotheque.notesAEnvoyer
         guard !lot.isEmpty else { return }
-        let corps: [JSON] = lot.map { ["user_id": .string(moi), "fiche_id": .string($0.id), "note": .string($0.note.texte),
-                                       "updated_at": .string(Horodatage.iso($0.note.a))] }
-        _ = try await compte.rest("POST", "/rest/v1/aid_notes", .array(corps), entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
-        bibliotheque.notesEnvoyees(lot)
+        _ = try await parLots(lot, "/rest/v1/aid_notes", lot: 500, ligne: {
+            ["user_id": .string(moi), "fiche_id": .string($0.id), "note": .string($0.note.texte), "updated_at": .string(Horodatage.iso($0.note.a))]
+        }, partis: bibliotheque.notesEnvoyees)
     }
 
     // MARK: Historique de sessions (`_pullSessions`, `_pushSessions`)
@@ -490,10 +533,7 @@ public final class Synchronisation {
         var lignes: [(JSON, String, Double?)] = env.map { (Bibliotheque.ligneHistorique($0, proprietaire: moi, maintenant: maintenant), $0.id,
                                                            ($0.enregistreeLe.timeIntervalSince1970 * 1000).rounded()) }
         lignes += tombes.map { (Bibliotheque.tombeHistorique($0.key, le: $0.value, proprietaire: moi), $0.key, nil) }
-        for k in stride(from: 0, to: lignes.count, by: 50) {
-            let lot = Array(lignes[k..<min(k + 50, lignes.count)])
-            _ = try await compte.rest("POST", "/rest/v1/sessions?on_conflict=id", .array(lot.map(\.0)),
-                                      entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
+        _ = try await parLots(lignes, "/rest/v1/sessions?on_conflict=id", lot: 50, ligne: \.0) { lot in
             var v: [String: Double] = [:], t: [String] = []
             for (_, id, ver) in lot { if let ver { v[id] = ver } else { t.append(id) } }
             bibliotheque.historiqueEnvoye(v, tombes: t)
@@ -565,18 +605,14 @@ public final class Synchronisation {
         let p = st.envoi(att: att, moi: moi, role: { roles[$0] })
         if !p.drop.isEmpty { for id in p.drop { st.d[id] = nil }; bibliotheque.enregistrerAnnotations(st, de: att) }
         guard !p.rows.isEmpty else { return }
+        var partis: [EnvoiAnnotation] = []
+        // Une refusée (rôle perdu) reste ici et ne se renvoie pas ; elle n'emporte plus les autres de son lot.
+        let refusees = try await parLots(p.rows, "/rest/v1/pdf_annotations?on_conflict=id", lot: 100, ligne: { r in
+            ["id": .string(r.id), "att_id": .string(r.att), "library_id": r.library.map(JSON.string) ?? .null,
+             "data": r.data, "deleted": .bool(r.deleted), "updated_at": .string(r.updatedAt)]
+        }, partis: { partis += $0 })
         var fait: [String: Double] = [:]
-        for k in stride(from: 0, to: p.rows.count, by: 100) {
-            let lot = Array(p.rows[k..<min(k + 100, p.rows.count)])
-            let corps: [JSON] = lot.map { r in
-                ["id": .string(r.id), "att_id": .string(r.att), "library_id": r.library.map(JSON.string) ?? .null,
-                 "data": r.data, "deleted": .bool(r.deleted), "updated_at": .string(r.updatedAt)]
-            }
-            do { _ = try await compte.rest("POST", "/rest/v1/pdf_annotations?on_conflict=id", .array(corps),
-                                           entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"]) }
-            catch let e as ErreurServeur where [400, 403, 409].contains(e.statut ?? 0) {}
-            for r in lot { fait[r.id] = p.ids[r.id] }
-        }
+        for r in partis + refusees { fait[r.id] = p.ids[r.id] }
         var apres = bibliotheque.annotations(de: att)
         for (id, t) in fait where apres.d[id] == t { apres.d[id] = nil }
         bibliotheque.enregistrerAnnotations(apres, de: att)
@@ -694,28 +730,64 @@ public final class Synchronisation {
     /// `_pushTable` : ce qui a changé ici, par lots bornés en octets ; un lot refusé repasse ligne par ligne, pour
     /// isoler la fautive. Une ligne trop lourde attend (A1091).
     func envoyer(_ table: String, proprietaire: String) async throws {
+        await rendreAuServeur(table)
         let els = bibliotheque.aEnvoyer.filter { ($0.estAide ? "cognitive_aids" : "protocols") == table }
         let tombes = bibliotheque.envoi.tombes.filter { $0.value.table == table && bibliotheque.peutModifier($0.value.bibliotheque) }
-        var lignes: [(JSON, Element?, String)] = []
         for e in els { await envoyerImages(e, moi: proprietaire) }
-        for e in els {
+        typealias Ligne = (JSON, Element?, String)
+        func ligne(_ e: Element) -> Ligne? {
             let l = Synchro.ligne(e, proprietaire: proprietaire, carte: bibliotheque.envoi.imgCarte)
-            if !Synchro.tropLourde(l) { lignes.append((l, e, e.id)) }
+            return Synchro.tropLourde(l) ? nil : (l, e, e.id)
         }
+        var lignes: [Ligne] = els.compactMap(ligne)
         for (id, t) in tombes { lignes.append((Synchro.ligneTombe(id: id, t, proprietaire: proprietaire), nil, id)) }
         guard !lignes.isEmpty else { return }
         let entetes = ["Prefer": "resolution=merge-duplicates,return=minimal"]
-        func envoi(_ lot: [(JSON, Element?, String)]) async throws {
+        func envoi(_ lot: [Ligne]) async throws {
             _ = try await compte.rest("POST", "/rest/v1/\(table)", .array(lot.map(\.0)), entetes: entetes, delai: 120)
             bibliotheque.marquerEnvoyes(lot.compactMap(\.1))
             let tb = lot.filter { $0.1 == nil }.map(\.2)
             if !tb.isEmpty { bibliotheque.tombesEnvoyees(tb) }
         }
         let lots = Synchro.decoupe(lignes, cible: Synchro.lotOctets, max: 200) { $0.0.ecrire().count }
-        var reste: [(JSON, Element?, String)] = []
-        for l in lots { do { try await envoi(l) } catch { reste += l } }
-        var premiere: Error?
-        for l in reste { do { try await envoi([l]) } catch { if premiere == nil { premiere = error } } }
+        var reste: [Ligne] = []
+        var premiere: Error?, persoPris = false, autreCompte: [Ligne] = []
+        func auPerso(_ l: Ligne) -> Bool { l.1.map { $0.commun.bibliotheque == nil } ?? (tombes.first { $0.key == l.2 }?.value.bibliotheque == nil) }
+        for l in lots {
+            do { try await envoi(l); if l.contains(where: auPerso) { persoPris = true } }
+            catch { if await reseauMort(error) { throw error }; reste += l }
+        }
+        for l in reste {
+            let perso = auPerso(l)
+            do { try await envoi([l]); if perso { persoPris = true } }
+            catch {
+                if await reseauMort(error) { throw error }
+                if perso, (error as? ErreurServeur)?.statut == 403 { autreCompte.append(l) }
+                else if premiere == nil { premiere = error }
+            }
+        }
+        // 403 au Perso alors que ce compte y écrit : l'identifiant appartient à un AUTRE compte (une aide reçue par export,
+        // importée avec le sien). Elle prend une identité neuve et part (`reassignFicheId`). Si tout le Perso est refusé,
+        // c'est une panne de droits : rien ne change d'identité.
+        if !autreCompte.isEmpty {
+            if !persoPris { persoPris = (try? await compte.rpc("is_approved")) == .bool(true) }
+            for l in autreCompte {
+                guard persoPris else { if premiere == nil { premiere = ErreurServeur(statut: 403, message: "espace personnel indisponible en écriture") }; break }
+                guard l.1 != nil else { bibliotheque.tombesEnvoyees([l.2]); continue }   // rien de nous là-bas à supprimer
+                guard let n = bibliotheque.changerIdentite(l.2), let l2 = ligne(n) else { continue }
+                do { try await envoi([l2]) } catch { if premiere == nil { premiere = error } }
+            }
+        }
         if let premiere { throw premiere }
+    }
+
+    /// Ce qui a été modifié dans une bibliothèque où l'on n'écrit plus (`_reclaimBlocked`) : la version d'ici va au Perso,
+    /// celle de l'équipe revient ; une suppression est annulée. En échec de lecture, rien ne bouge : au passage suivant.
+    private func rendreAuServeur(_ table: String) async {
+        for id in bibliotheque.retenus(table) {
+            guard let rows = try? await compte.rest("GET", "/rest/v1/\(table)?select=*&id=in.(\(id))", delai: 120).json?.tableau,
+                  (try? memeCompte()) != nil else { continue }
+            if let titre = bibliotheque.rendre(id, table: table, ligne: rows.first) { nonPubliees.append(titre) }
+        }
     }
 }

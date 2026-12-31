@@ -118,12 +118,15 @@ public final class Bibliotheque {
 
     public func ajouterTache(_ t: ElementSuivi) {
         guard existe(t.ent), suivi.count < 5000 else { return }
+        var t = t
+        t.corps = GardeFous.texte(t.corps, max: 2000)   // la borne de la table : au-delà, le serveur la refuserait toujours
         suivi.append(t); enregistrerSuivi()
     }
 
     public func modifierTache(_ t: ElementSuivi) {
         guard let i = suivi.firstIndex(where: { $0.id == t.id }) else { return }
         var t = t
+        t.corps = GardeFous.texte(t.corps, max: 2000)
         t.a = max(Self.maintenant, suivi[i].a + 1)   // modifiée : elle repart, et gagne sur sa copie
         suivi[i] = t; enregistrerSuivi()
     }
@@ -1579,6 +1582,69 @@ extension Bibliotheque {
         if let i = protocoles.firstIndex(where: { $0.id == p.id }) { protocoles[i] = p } else { protocoles.append(p) }
     }
 
+    // MARK: Droits perdus, identité prise (A2078)
+
+    /// Ce qui a changé ici dans une bibliothèque où je n'écris plus, ou dont je ne suis plus membre. Jamais l'aide d'une
+    /// session vive ni l'élément à l'écran : au passage suivant.
+    public func retenus(_ table: String) -> [String] {
+        let els: [Element] = table == "protocols" ? protocoles.map(Element.protocole) : aides.map(Element.aide)
+        let ids = els.filter { e in
+            e.commun.bibliotheque != nil && !peutModifier(e.commun.bibliotheque) && envoi.envoye[e.id] != e.commun.modifieLe
+                && sessions[e.id] == nil && !aLEcran.contains(e.id) && !envoi.coupes.contains(e.id)
+        }.map(\.id)
+        return ids + envoi.tombes.filter { $0.value.table == table && !peutModifier($0.value.bibliotheque) }.map(\.key).sorted()
+    }
+
+    /// La version d'ici devient une copie au Perso (sauf une suppression, simplement annulée), PUIS celle du serveur prend
+    /// sa place : au pire un doublon, jamais une modification effacée. Rend le titre à dire.
+    public func rendre(_ id: String, table: String, ligne: JSON?) -> String? {
+        let estAide = table != "protocols"
+        let local: Element? = estAide ? aide(id).map(Element.aide) : protocole(id).map(Element.protocole)
+        if let l = local, l.commun.supprimeLe == nil, var o = l.json.objet {
+            o["id"] = .string(Identifiant.nouveau(estAide ? "f" : "p"))
+            o["library"] = .null; o["category"] = .string("")
+            o["updatedAt"] = .number(Self.maintenant)
+            if estAide { remplacer(Migration.aide(.object(o))) } else { remplacer(Migration.protocole(.object(o))) }
+        }
+        envoi.tombes[id] = nil
+        if estAide { aides.removeAll { $0.id == id } } else { protocoles.removeAll { $0.id == id } }
+        envoi.envoye[id] = nil
+        if let ligne, ligne["deleted_at"].chaine == nil { _ = appliquerLignes([ligne], table: table) }
+        if estAide { enregistrerAides() } else { enregistrerProtocoles() }
+        enregistrerEnvoi()
+        guard let local else { return nil }
+        return local.titre.isEmpty ? id : local.titre
+    }
+
+    /// `reassignFicheId` : un élément du Perso prend une identité neuve, et ce qui le cite suit (note, suivi, épingle,
+    /// collections, usage, versions, historique). Rien pendant sa session ni sous les yeux de qui le lit.
+    public func changerIdentite(_ id: String) -> Element? {
+        guard sessions[id] == nil, !aLEcran.contains(id), let e = element(id), e.commun.bibliotheque == nil else { return nil }
+        let n = Identifiant.nouveau(e.estAide ? "f" : "p"), t = Self.maintenant
+        if let i = aides.firstIndex(where: { $0.id == id }) { aides[i].commun.id = n; enregistrerAides() }
+        if let i = protocoles.firstIndex(where: { $0.id == id }) { protocoles[i].commun.id = n; enregistrerProtocoles() }
+        envoi.envoye[id] = nil
+        if let x = notes.removeValue(forKey: id) { notes[n] = NotePerso(texte: x.texte, a: max(t, x.a + 1), sale: true); enregistrerNotes() }
+        if suivi.contains(where: { $0.ent == id }) {
+            for i in suivi.indices where suivi[i].ent == id { suivi[i].ent = n; suivi[i].a = max(t, suivi[i].a + 1) }
+            enregistrerSuivi()
+        }
+        if let i = epingles.firstIndex(of: id) { epingles[i] = n }
+        for i in collections.indices { if let k = collections[i].ids.firstIndex(of: id) { collections[i].ids[k] = n } }
+        if let u = usages.removeValue(forKey: id) { usages[n] = u }
+        enregistrerPreferences()
+        if versions.contains(where: { $0.aide == id }) {
+            for i in versions.indices where versions[i].aide == id { versions[i].aide = n }
+            enregistrerVersions()
+        }
+        if historique.contains(where: { $0.aideId == id }) {
+            for i in historique.indices where historique[i].aideId == id { historique[i].aideId = n }
+            enregistrerHistorique()
+        }
+        enregistrerEnvoi()
+        return element(n)
+    }
+
     public func curseur(_ table: String) -> String? { envoi.curseurs[table] }
     public func poserCurseur(_ table: String, _ iso: String) { envoi.curseurs[table] = iso; enregistrerEnvoi() }
 
@@ -1944,7 +2010,7 @@ extension Bibliotheque {
 
     /// `saveNote` : jamais eu de note et rien d'écrit → rien ; sinon la note, datée, à envoyer.
     public func ecrireNote(_ id: String, _ texte: String, maintenant: Double = Date.now.timeIntervalSince1970 * 1000) {
-        let t = String(texte.prefix(10_000))
+        let t = GardeFous.texte(texte, max: 10_000)   // la borne de la table, qui compte les accents décomposés
         let vide = t.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         guard !(vide && notes[id] == nil), GardeFous.idSur(id), !GardeFous.cleInterdite(id) else { return }
         let a = max(maintenant, (notes[id]?.a ?? 0) + 1)

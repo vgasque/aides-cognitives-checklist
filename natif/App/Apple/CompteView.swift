@@ -213,6 +213,15 @@ struct CompteView: View {
             if enSoin { NoteReglages("La synchro attend la fin de la session en cours.") }
         }
         .rangeePWA()
+        if !synchro.nonPubliees.isEmpty {
+            Section {
+                ForEach(synchro.nonPubliees, id: \.self) { Text($0).font(.ui(Mesure.tItem, .regular)) }
+                GesteReglage(titre: "Compris") { synchro.oublierNonPubliees() }
+            } header: { TeteReglages("Non publiées", synchro.nonPubliees.count) } footer: {
+                NoteReglages("Vos droits sur la bibliothèque ont changé. Votre version a été copiée dans « Perso », celle de l’équipe est revenue.")
+            }
+            .rangeePWA()
+        }
         if !synchro.conflits.isEmpty {
             Section {
                 ForEach(synchro.conflits, id: \.self) { Text($0).font(.ui(Mesure.tItem, .regular)) }

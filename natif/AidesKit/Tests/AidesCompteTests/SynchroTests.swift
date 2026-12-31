@@ -10,6 +10,14 @@ final class FauxServeur: Transport, @unchecked Sendable {
     private let verrou = NSLock()
     /// Le stockage refuse tout envoi (413), pour la sonde d'un fichier refusé.
     var refusPOST = false
+    /// L'identifiant d'une ligne que la base refuse : comme PostgREST, tout l'envoi qui la contient est refusé.
+    var refusee: String?
+    /// Un réseau mort à l'écriture : ces envois lèvent sans statut, comme un délai dépassé.
+    var ecritureMuette = false
+    var essaisMuets = 0
+    var role = "editor"
+    var refuseTout = false
+    var approuve = true
     var listes = 0
     var joursCorbeille: Int?
     var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:], "aid_followups": [:], "user_state": [:], "aid_notes": [:], "pdf_annotations": [:], "sessions": [:]]
@@ -35,7 +43,11 @@ final class FauxServeur: Transport, @unchecked Sendable {
     func sous<T>(_ f: () -> T) -> T { verrou.lock(); defer { verrou.unlock() }; return f() }
 
     func envoyer(_ r: Requete, a serveur: Serveur) async throws -> Reponse {
-        if sous({ horsLigne }) { throw ErreurServeur(statut: nil, message: "hors ligne") }
+        if sous({ horsLigne }) { sous { essaisMuets += 1 }; throw ErreurServeur(statut: nil, message: "hors ligne") }
+        if r.methode == "POST", !r.chemin.contains("/rpc/"), !r.chemin.contains("/auth/"), !r.chemin.contains("/list/"), sous({ ecritureMuette }) {
+            sous { essaisMuets += 1; horsLigne = true }
+            throw ErreurServeur(statut: nil, message: "délai dépassé")
+        }
         if r.chemin.hasPrefix("/auth/v1/token") { try await Task.sleep(for: .milliseconds(20)) }
         let (estListe, forcee, apres, motif) = sous { (r.chemin.hasPrefix("/rest/v1/cognitive_aids?") && r.chemin.contains("order=id.asc"), listeAides, apresListe, apresMotif) }
         if estListe, let forcee { return Reponse(statut: 200, corps: forcee) }
@@ -72,6 +84,7 @@ final class FauxServeur: Transport, @unchecked Sendable {
             switch chemin.dropFirst(13) {
             case "my_status": return rep(.string(statut))
             case "is_app_admin": return rep(false)
+            case "is_approved": return rep(.bool(approuve))
             case "get_quotas": return rep(joursCorbeille.map { ["trash": .number(Double($0))] } ?? [:])
             case "my_invitations": return rep(.array(invitationsEnAttente.map { ["library_id": .string($0), "name": "Équipe SMUR", "role": "editor"] }))
             case "answer_invitation":
@@ -98,9 +111,13 @@ final class FauxServeur: Transport, @unchecked Sendable {
             return stockage[p].map { Reponse(statut: 200, corps: $0) } ?? rep(["message": "not found"], 400)
         }
         let table = String(chemin.dropFirst(9))
-        if table == "memberships" { return rep(.array(membres.map { ["role": "editor", "library_id": .string($0), "libraries": ["id": .string($0), "name": "Équipe", "ai_ok": true]] })) }
+        if table == "memberships" { return rep(.array(membres.map { ["role": .string(role), "library_id": .string($0), "libraries": ["id": .string($0), "name": "Équipe", "ai_ok": true]] })) }
         guard tables[table] != nil else { return rep(["message": "table"], 404) }
         if r.methode == "POST" {
+            if refuseTout, table == "cognitive_aids" { return rep(["message": "permission denied"], 403) }
+            if let n = refusee, (corps.tableau ?? []).contains(where: { ($0["id"].chaine ?? $0["fiche_id"].chaine ?? $0["scope_key"].chaine) == n }) {
+                return rep(["message": "new row violates row-level security policy"], 403)
+            }
             for l in corps.tableau ?? [] {
                 guard let id = l["id"].chaine ?? l["scope_key"].chaine ?? l["k"].chaine.map({ "u1:" + $0 }) ?? l["fiche_id"].chaine else { continue }
                 var o = l.objet ?? [:]
@@ -443,7 +460,9 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         s.tables["cognitive_aids"]![x.id] = nil; s.tables["cognitive_aids"]![y.id] = nil
         await sy.passer()
         #expect(b.aide(x.id) == nil, "partie de l'appareil")
-        #expect(b.aide(y.id)?.commun.titre == "Modifiée ici", "une modification pas encore envoyée reste")
+        // A2078 : une modification pas encore envoyée n'est pas perdue, elle va au Perso et se dit.
+        #expect(b.aide(y.id) == nil && b.aides.contains { $0.commun.titre == "Modifiée ici" && $0.commun.bibliotheque == nil })
+        #expect(sy.nonPubliees == ["Modifiée ici"])
         #expect(b.aide(p.id) != nil && s.tables["cognitive_aids"]![p.id] != nil, "le Perso ne bouge pas")
         #expect(b.envoi.tombes[x.id] == nil, "rien ne part vers le serveur")
     }
