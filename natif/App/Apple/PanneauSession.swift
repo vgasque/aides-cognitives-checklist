@@ -201,6 +201,9 @@ struct BandeControles: View {
             }
         }
         .frame(maxWidth: .infinity)
+        // La bande se ferme sur ses boutons : sans la coupe, ceux qui partent (« ✓ Analyse », « RACS ») se voyaient un instant
+        // derrière les trois touches (filmé, 31/12).
+        .clipped()
         .animation(calme ? Mouvement.calme : Mouvement.long, value: montre)
     }
 }

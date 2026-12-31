@@ -29,6 +29,7 @@
         "EssaisMinuteurs/testLAlarmeNotifieAppEnArrierePlan()",
         "EssaisMinuteurs/testLAlarmeSAnnonceHorsDeLaSession()",
         "EssaisMinuteurs/testLaSessionSeReprendDeLAccueil()",
+        "EssaisMinuteurs/testLancerUnMinuteurNeDitPasQueLAppEstFermee()",
         "EssaisMinuteurs/testLeCycleQuiRepartSeVoitALEcran()",
         "EssaisMinuteurs/testLePanneauReplieNeCompteRien()",
         "EssaisMinuteurs/testMinuteurSeLanceSePauseSeRemet()",

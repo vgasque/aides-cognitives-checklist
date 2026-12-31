@@ -77,16 +77,25 @@ final class EssaisMinuteurs: EssaisCommuns {
     }
 
     /// Session à l'écran, le cycle repart seul : l'écran passe à l'ambre (retour d'essai du 31/12, aucun signal lumineux).
-    /// Mesuré sur la capture : le bleu moyen baisse par rapport au rouge. Et rien ne dit que l'app a été « fermée ».
+    /// Mesuré sur la capture : le bleu moyen baisse par rapport au rouge.
     func testLeCycleQuiRepartSeVoitALEcran() throws {
         minuteursCourts = true
         try lancerLeCycle()
-        try constater("rien ne parle d'une app fermée") { !self.present("app fermée") && !self.present("App fermée") }
         let base = Self.teinte()
         var plus = 0.0
         let fin = Date.now.addingTimeInterval(30)
         while Date.now < fin && plus < 0.08 { plus = max(plus, Self.teinte() - base) }
         guard plus >= 0.08 else { throw echec("aucun signal lumineux à l'échéance (écart au plus \(plus))") }
+    }
+    /// Retour d'essai du 31/12 : lancer un minuteur faisait dire « App fermée » à l'écran, et descendait la page. Cycle court :
+    /// l'heure limite n'est qu'à une vingtaine de minutes, le cas de l'auteur.
+    func testLancerUnMinuteurNeDitPasQueLAppEstFermee() throws {
+        minuteursCourts = true
+        try lancerLeCycle()
+        let fin = Date.now.addingTimeInterval(4)   // l'avis paraissait 2 s après la coche
+        while Date.now < fin {
+            if present("App fermée") || present("app fermée") || present("Alarmes jusqu") { throw echec("un avis paraît alors que tout va bien") }
+        }
     }
     /// Rouge moins bleu, en moyenne sur l'écran (0 à 1).
     private static func teinte() -> Double {
