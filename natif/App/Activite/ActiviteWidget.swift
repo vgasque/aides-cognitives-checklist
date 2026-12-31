@@ -101,6 +101,10 @@ struct VueActivite: View {
         if famille == .small { petite(v) } else { grande(v) }
     }
 
+    /// La hauteur est comptée : 8 + 52 + 8 + 80 + 6 = 154 pt dans tous les états, pour 160 permis (A2068). La tête a une
+    /// hauteur FIXE : un nom sur deux lignes ou « depuis » au-dessus du temps ne poussent plus la carte hors de sa limite.
+    private static let tete: CGFloat = 52
+
     private func grande(_ v: Lu) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             BoutonVu(v: v) {
@@ -110,6 +114,7 @@ struct VueActivite: View {
                     TempsActivite(v: v, corps: 42, depuis: true)
                 }
                 .padding(.horizontal, 7)
+                .frame(height: Self.tete)
                 .contentShape(.rect)
             }
             if let d = v.demande {
@@ -119,13 +124,13 @@ struct VueActivite: View {
                     if v.o.gestes.isEmpty {
                         FilActivite(v: v).padding(.horizontal, 7)
                     } else {
-                        GestesActivite(v: v, haut: 84)
+                        GestesActivite(v: v, haut: CaseCycle.haut)
                     }
                     CaseCycle(v: v)
                 }
             }
         }
-        .padding(.horizontal, 6).padding(.top, 10).padding(.bottom, v.o.gestes.isEmpty ? 12 : 6)
+        .padding(.horizontal, 6).padding(.top, 8).padding(.bottom, v.o.gestes.isEmpty && !CaseCycle.montree(v) ? 12 : 6)
         .dynamicTypeSize(...DynamicTypeSize.large)
         .activityBackgroundTint(!v.ambre ? Color.Contrat.work : Color.Contrat.warnSoft)
         .activitySystemActionForegroundColor(Color.Contrat.ink)
@@ -162,8 +167,12 @@ private struct MotsActivite: View {
         VStack(alignment: .leading, spacing: 1) {
             Text((v.refus == nil ? aide : "") + l.haut).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.85)
                 .foregroundStyle(v.ambre || v.refus != nil ? Color.Contrat.warnLine : v.o.phase == .marche || v.o.phase == .arrete ? Color.Contrat.ok : Color.Contrat.ink2)
-            Text(l.bas).font(.system(size: bas, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
-                .foregroundStyle(v.ambre || v.refus != nil ? Color.Contrat.warnLine : Color.Contrat.ink)
+            // Sur deux lignes, un point de moins : la tête n'a que 52 pt.
+            ViewThatFits(in: .horizontal) {
+                Text(l.bas).font(.system(size: bas, weight: .semibold)).lineLimit(1)
+                Text(l.bas).font(.system(size: min(bas, 15), weight: .semibold)).lineLimit(2).minimumScaleFactor(0.75)
+            }
+            .foregroundStyle(v.ambre || v.refus != nil ? Color.Contrat.warnLine : Color.Contrat.ink)
         }
         .accessibilityElement(children: .combine)
     }
@@ -198,7 +207,7 @@ private struct TempsActivite: View {
     var body: some View {
         let encre = v.du != nil ? Color.Contrat.warnLine : v.o.phase == .pause || v.o.phase == .pret ? Color.Contrat.ink2 : Color.Contrat.ink
         let bord: HorizontalAlignment = aligne == .leading ? .leading : .trailing
-        VStack(alignment: bord, spacing: 0) {
+        VStack(alignment: bord, spacing: corps > 34 ? -5 : 0) {
             if v.du != nil && depuis { Text("depuis").font(.system(size: 13, weight: .semibold)).fixedSize() }
             HStack(spacing: 2) {
                 if v.ambre && signe { Text("△").fixedSize() }
@@ -228,12 +237,12 @@ private struct GestesActivite: View {
     let v: Lu
     let haut: CGFloat
     /// À côté de « RACS », les tuiles sont plus étroites : le nom d'abord ; toute la tuile se touche de toute façon.
-    private var rond: CGFloat { haut > 80 && v.o.gestes.count > 1 && CaseCycle.montree(v) ? 36 : 44 }
+    private var rond: CGFloat { haut > 60 && v.o.gestes.count > 1 && CaseCycle.montree(v) ? 36 : 44 }
     var body: some View {
         if !v.o.gestes.isEmpty {
             // L'ordre de l'aide, toujours le même : une tuile qui changerait de place se toucherait par erreur.
             let g = Array(v.o.gestes.prefix(2))
-            HStack(spacing: CaseCycle.montree(v) && haut > 80 ? 8 : 10) {
+            HStack(spacing: CaseCycle.montree(v) && haut > 60 ? 8 : 10) {
                 ForEach(g) { x in
                     if v.bloque {
                         tuile(x).accessibilityElement(children: .combine).accessibilityHint("Appuis bloqués dans l’app")
@@ -262,7 +271,7 @@ private struct GestesActivite: View {
 
     private func tuile(_ x: CoupDOeil.Geste) -> some View {
         Group {
-            if haut > 80 {
+            if haut > 60 {
                 // Le nom prend toute la largeur ; le « ＋ » est à côté du compte (A2067 : « Chocs déliv… »).
                 VStack(alignment: .leading, spacing: 0) {
                     Text(x.nom).font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.Contrat.ink)
@@ -326,6 +335,8 @@ private struct TeteTemps: View {
 /// en bleu : c'est l'action attendue (A2068).
 private struct CaseCycle: View {
     let v: Lu
+    /// La hauteur de la rangée du bas : gestes, case du cycle, confirmation.
+    static let haut: CGFloat = 80
     static func montree(_ v: Lu) -> Bool { !v.bloque && (v.o.peutArreter || v.o.peutDemarrer || v.o.phase == .arrete) }
     var body: some View {
         if Self.montree(v) {
@@ -337,7 +348,7 @@ private struct CaseCycle: View {
                 }
                 .foregroundStyle(pret ? Color.Contrat.onPrimary : Color.Contrat.ink)
                 .padding(.horizontal, 4)
-                .frame(width: 66, height: 84)
+                .frame(width: 66, height: Self.haut)
                 .background(pret ? Color.Contrat.act : Color.Contrat.amb2, in: .rect(cornerRadius: 20))
                 .contentShape(.rect(cornerRadius: 20))
             }
@@ -362,14 +373,14 @@ private struct ConfirmerArret: View {
                 }
                 .foregroundStyle(Color.Contrat.onPrimary)
                 .padding(.horizontal, 10)
-                .frame(maxWidth: .infinity, minHeight: 84, maxHeight: 84)
+                .frame(maxWidth: .infinity, minHeight: CaseCycle.haut, maxHeight: CaseCycle.haut)
                 .background(Color.Contrat.act, in: .rect(cornerRadius: 20))
                 .contentShape(.rect(cornerRadius: 20))
             }
             .accessibilityLabel("Confirmer : \(v.o.arret)")
             Button(intent: v.agir(.annuler)) {
                 Text("Annuler").font(.system(size: 16, weight: .semibold)).foregroundStyle(Color.Contrat.ink)
-                    .frame(width: 100, height: 84)
+                    .frame(width: 100, height: CaseCycle.haut)
                     .background(Color.Contrat.amb2, in: .rect(cornerRadius: 20))
                     .contentShape(.rect(cornerRadius: 20))
             }

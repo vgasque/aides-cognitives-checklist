@@ -156,6 +156,8 @@ n'avait été dessinée que pour « RACS » et « Nouvel arrêt », et la montre
   toucher : partir trop tôt se rattrape, partir trop tard ne se rattrape pas.
 - **Touché deux fois, il ne fait rien de plus** : le minuteur tourne déjà, et la carte est sourde une seconde, le temps que « RACS » prenne la place.
 - Un minuteur en pause n'a pas ce bouton : la reprise se fait dans l'app ou au poignet.
+- **La carte tient en 154 pt** (mesurée à 160,0 pt cycle lancé au simulateur, soit la limite exacte du système) : tête fixe de 52 pt, rangée du
+  bas à 80 pt au lieu de 84 (A2062), 8 pt en haut. Un nom sur deux lignes passe de 16 à 15 pt et peut se resserrer ; il ne pousse plus la carte.
 
 ## A2069 — L'annonce d'avant l'échéance dit « bientôt »
 
