@@ -314,5 +314,7 @@ Deux retours de l'auteur sur son iPhone, le 31/12/2026.
   session à l'écran.
 - **« L'app pense qu'elle a été fermée »** : l'avis « △ App fermée : alarmes jusqu'à… » parlait de l'avenir et se lisait au passé.
   Il paraissait dès qu'un minuteur partait ; avec deux cycles qui bouclent, plus de 40 min avant l'heure en cause, alors que chaque cycle
-  repousse cette heure. Il ne paraît plus qu'à moins de 15 min (`PlanAlarmes.aDire`), et tous ces avis disent « si vous quittez
-  l'app ». Aucune coche, aucun temps n'était perdu. Cause retenue d'après les mots affichés ; confirmation de l'auteur attendue.
+  repousse cette heure. Il ne paraît plus qu'à moins de 5 min (`PlanAlarmes.aDire`), et tous ces avis disent « si vous quittez
+  l'app ». Aucune coche, aucun temps n'était perdu. Confirmé par
+  sa capture (cycle réglé à 20 s, 60 notifications, donc 20 min). Le bandeau poussait aussi la page de 33 points, et « Continuer » passait
+  derrière le panneau ; il n'est plus sur la page.
