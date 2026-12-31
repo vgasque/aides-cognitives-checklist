@@ -151,15 +151,15 @@ public struct MiroirMontre: Codable, Sendable, Equatable {
             })
     }
 
-    /// Les octets à envoyer, clés triées (deux miroirs égaux font les mêmes octets) ; nil si même une seule session
-    /// dépasse `tailleMax`. Trop gros, le miroir perd ses sessions les plus anciennes (la plus récente part toujours).
+    /// Les octets à envoyer, clés triées (deux miroirs égaux font les mêmes octets) ; vide si même une seule
+    /// session dépasse `tailleMax` (rien envoyer laisserait au poignet une session finie, minuteurs en marche). Trop gros, le miroir perd ses sessions les plus anciennes (la plus récente part toujours).
     public func donnees() -> Data? {
         let enc = JSONEncoder(); enc.outputFormatting = .sortedKeys
         var m = self
         while true {
             guard let d = try? enc.encode(m) else { return nil }
             if d.count <= Self.tailleMax { return d }
-            guard m.entrees.count > 1 else { return nil }
+            guard !m.entrees.isEmpty else { return nil }
             m.entrees.removeLast()
         }
     }

@@ -4,17 +4,18 @@ import Foundation
 /// préfixe de registre (« ⚠ » ou « ! » = CRITIQUE, « △ » = VIGILANCE), puis
 /// « challenge :: réponse attendue » (première occurrence seulement).
 public enum Etape {
+    private static let critique = RegexFixe(/^\s*(?:⚠\x{FE0F}?|!)\s*/), vigilance = RegexFixe(/^\s*△\s*/)
     /// `STEP_CRIT_RX` = /^\s*(?:⚠️?|!)\s*/, `STEP_VIG_RX` = /^\s*△\s*/.
     public static func niveau(_ s: String) -> Niveau {
-        if s.firstMatch(of: /^\s*(?:⚠\x{FE0F}?|!)\s*/) != nil { return .critique }
-        if s.firstMatch(of: /^\s*△\s*/) != nil { return .vigilance }
+        if s.firstMatch(of: critique.r) != nil { return .critique }
+        if s.firstMatch(of: vigilance.r) != nil { return .vigilance }
         return .ordinaire
     }
 
     /// `stepText` : le texte sans son préfixe de registre.
     public static func sansPrefixe(_ s: String) -> String {
-        s.replacing(/^\s*(?:⚠\x{FE0F}?|!)\s*/, with: "", maxReplacements: 1)
-         .replacing(/^\s*△\s*/, with: "", maxReplacements: 1)
+        s.replacing(critique.r, with: "", maxReplacements: 1)
+         .replacing(vigilance.r, with: "", maxReplacements: 1)
     }
 
     /// `stepCR` : challenge et réponse ; une moitié vide → pas de réponse.

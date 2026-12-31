@@ -58,6 +58,7 @@ public final class Synchronisation {
     @ObservationIgnored private var delaiReprise: Double = 0
     @ObservationIgnored private var reprise: Task<Void, Never>?
     @ObservationIgnored private var etape = ""
+    @ObservationIgnored var premiereReprise: Double = 5
     /// Serveur dont le schéma n'a pas été rejoué (404 sur la table, 400 sur la clé `repr`) : plus d'essai de la session.
     @ObservationIgnored private var etatKo = false
     /// Un fichier introuvable partout n'est plus cherché pendant 30 min (`attAbsentRecent`, A770).
@@ -91,7 +92,7 @@ public final class Synchronisation {
         reprise?.cancel()
         defer {
             enVol = false
-            if encore { encore = false; Task { await self.passer() } }
+            if encore { encore = false; Task { await self.rejouer() } }
         }
         do {
             await compte.frais()
@@ -146,13 +147,20 @@ public final class Synchronisation {
 
     /// Nouvelle tentative : 5 s, 10 s, 20 s… jusqu'à 2 min.
     private func reprogrammer() {
-        delaiReprise = min(delaiReprise > 0 ? delaiReprise * 2 : 5, 120)
+        delaiReprise = min(delaiReprise > 0 ? delaiReprise * 2 : premiereReprise, 120)
         let d = delaiReprise
         reprise = Task { [weak self] in
             try? await Task.sleep(for: .seconds(d))
             guard !Task.isCancelled else { return }
-            await self?.passer()
+            await self?.rejouer()
         }
+    }
+
+    /// Un passage que personne n'a demandé : jamais pendant une session (règle 11). Rien n'est reprogrammé, la boucle de
+    /// l'app reprend dès la session terminée.
+    func rejouer() async {
+        guard bibliotheque.sessions.isEmpty else { return }
+        await passer()
     }
 
     // MARK: Profil

@@ -13,11 +13,15 @@ public enum Recherche {
     static let motsVides: Set<String> = ["le", "la", "les", "un", "une", "des", "du", "de", "au", "aux",
                                          "et", "ou", "en", "dans", "sur", "pour", "par", "avec"]
 
+    private static let elision = RegexFixe(/(^|[^\p{L}\p{N}])(?:[ldnsjmtc]|qu)['’‘ʼ](?=\p{L})/.ignoresCase())
+    private static let trait = RegexFixe(/[a-z0-9]+(?:-[a-z0-9]+)+/)
+    private static let unite = RegexFixe(/(\d+(?:[.,]\d+)?)[ \u{00a0}\u{202f}]([a-zµ]{1,3})(?![a-z0-9])/)
+
     /// Les termes CHERCHÉS : chaînes repliées (`Texte.replie`), sans doublon, dans l'ordre de la frappe.
     /// Un article élidé (l', d', qu'…) tombe ; un mot vide n'est pas exigé, sauf tapé tout en
     /// capitales (« LES » est aussi un sigle) ou si la requête n'a que cela.
     public static func termes(_ q: String) -> [String] {
-        let sansElision = q.replacing(/(^|[^\p{L}\p{N}])(?:[ldnsjmtc]|qu)['’‘ʼ](?=\p{L})/.ignoresCase()) { String($0.output.1) }
+        let sansElision = q.replacing(elision.r) { String($0.output.1) }
         var tous: [String] = [], sujet: [String] = []
         for w in Texte.mots(sansElision) {
             let n = Texte.replie(w)
@@ -51,7 +55,7 @@ public enum Recherche {
         guard !n.isEmpty, !t.isEmpty, t.count <= n.count else { return 0 }
         var meilleur = 0, k = 0, i = 0
         while i <= n.count - t.count {
-            if n[i] == t[0] && Array(n[i..<(i + t.count)]) == t {
+            if n[i] == t[0] && n[i..<(i + t.count)].elementsEqual(t) {
                 k += 1
                 if k > 400 { break }
                 let d = i == 0 || !Texte.estLettreOuChiffre(n[i - 1])
@@ -86,8 +90,8 @@ public enum Recherche {
     /// `hayPlus` (A738) : on AJOUTE la forme soudée des mots à trait d'union et des « nombre unité ».
     public static func avecGraphiesSoudees(_ h: String) -> String {
         var x: [String] = []
-        for m in h.matches(of: /[a-z0-9]+(?:-[a-z0-9]+)+/) { x.append(String(m.output).replacingOccurrences(of: "-", with: "")) }
-        for m in h.matches(of: /(\d+(?:[.,]\d+)?)[ \u{00a0}\u{202f}]([a-zµ]{1,3})(?![a-z0-9])/) { x.append(String(m.output.1) + String(m.output.2)) }
+        for m in h.matches(of: trait.r) { x.append(String(m.output).replacingOccurrences(of: "-", with: "")) }
+        for m in h.matches(of: unite.r) { x.append(String(m.output.1) + String(m.output.2)) }
         guard !x.isEmpty else { return h }
         var vus = Set<String>()
         return h + " " + x.filter { vus.insert($0).inserted }.joined(separator: " ")
@@ -264,18 +268,27 @@ public enum Recherche {
 
     /// La ligne qui répond le mieux (un terme présent compte, mieux en mot entier), la première à
     /// égalité ; une fenêtre d'environ 120 caractères autour du premier terme, coupée aux mots.
-    public static func extrait(_ lignes: [String], requete q: String) -> Extrait? {
+    public static func extrait(_ lignes: [String], requete q: String) -> Extrait? { extrait(lignes.compactMap(Ligne.init), requete: q) }
+
+    /// Une ligne prête à être cherchée : telle qu'on la montre, et repliée.
+    struct Ligne: Sendable {
+        let texte: String, repliee: String
+        init?(_ brut: String) {
+            texte = Texte.sansGras(brut).precomposedStringWithCanonicalMapping.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !texte.isEmpty else { return nil }
+            repliee = Texte.replie(texte)
+        }
+    }
+
+    static func extrait(_ lignes: [Ligne], requete q: String) -> Extrait? {
         let T = termes(q)
         guard !T.isEmpty else { return nil }
         let H = T + T.flatMap(racines)
         var best: String? = nil, bs = 0
-        for brut in lignes {
-            let s = Texte.sansGras(brut).precomposedStringWithCanonicalMapping.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !s.isEmpty else { continue }
-            let n = Texte.replie(s)
+        for l in lignes {
             var sc = 0
-            for t in T { let v = toucheOuRacine(n, t); if v > 0 { sc += 10 + v } }
-            if sc > bs { bs = sc; best = s }
+            for t in T where correspond(l.repliee, [t]) { let v = toucheOuRacine(l.repliee, t); if v > 0 { sc += 10 + v } }
+            if sc > bs { bs = sc; best = l.texte }
         }
         guard let s = best else { return nil }
         let (n, carte) = repliAvecCarte(s)
@@ -341,27 +354,91 @@ public enum Recherche {
     }
 }
 
+/// Ce que la recherche lit d'un élément (sa meule, ses lignes), préparé une fois et gardé tant que l'élément ne change pas :
+/// refait à chaque lettre tapée, il occupait le fil principal. Un élément gardé tel quel partage ses tampons : le comparer
+/// à lui-même ne coûte rien.
+final class MeulesPretes: @unchecked Sendable {
+    struct Prete: Sendable { let element: Element, categorie: String, meule: String, lignes: [Recherche.Ligne] }
+    static let partagees = MeulesPretes()
+    private let verrou = NSLock()
+    private var par: [String: Prete] = [:]
+
+    func prete(_ e: Element, categorie: String) -> Prete {
+        if let p = verrou.withLock({ par[e.id] }), p.categorie == categorie, p.element == e { return p }
+        let m: String, l: [String]
+        switch e {
+        case .aide(let a): m = Recherche.meule(a, categorie: categorie); l = Recherche.lignes(a)
+        case .protocole(let p): m = Recherche.meule(p, categorie: categorie); l = Recherche.lignes(p)
+        }
+        let p = Prete(element: e, categorie: categorie, meule: m, lignes: l.compactMap(Recherche.Ligne.init))
+        verrou.withLock { par[e.id] = p }
+        return p
+    }
+
+    /// Les éléments partis ne restent pas en mémoire.
+    func menage(_ gardes: [Element]) {
+        verrou.withLock {
+            guard par.count > gardes.count + 20 else { return }
+            let ids = Set(gardes.map(\.id))
+            par = par.filter { ids.contains($0.key) }
+        }
+    }
+}
+
 /// Le texte d'un protocole sans sa syntaxe, pour chercher (`mdStrip`, simplifié : le parseur
 /// complet du mini-Markdown arrive au lot 5).
 public enum TexteRedige {
+    /// Chaque expression ne tourne que si la ligne porte un signe qu'elle cherche : une ligne de prose n'en coûte aucune.
     public static func sansBalises(_ src: String) -> String {
         src.split(separator: "\n", omittingEmptySubsequences: false).map { l -> String in
-            var x = String(l)
-            if x.wholeMatch(of: /\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*/) != nil { return "" }
-            if x.hasPrefix("```") || x.wholeMatch(of: /(---+|\*\*\*+)\s*/) != nil { return "" }
-            x = x.replacing(/\{(?:width|widths|align)=[^}]*\}/) { _ in "" }
-            if x.contains("|") { x = x.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " ") }
-            x = x.replacing(/<br\s*\/?>/.ignoresCase()) { _ in " " }
-            x = x.replacing(/^#{1,3}\s+/) { _ in "" }
-            x = x.replacing(/^>\s?/) { _ in "" }
-            x = x.replacing(/^\[!\s*[A-Za-zÀ-ÿ]{2,12}\s*\]\s*/) { _ in "" }
-            x = x.replacing(/^\s*[-*]\s+/) { _ in "" }
-            x = x.replacing(/^\s*\d{1,3}[.)]\s+/) { _ in "" }
-            x = x.replacing(/^\[[ xX]\]\s+/) { _ in "" }
-            x = x.replacing(/!\[([^\]]*)\]\([^()]*\)/) { String($0.output.1) }
-            x = x.replacing(/\[([^\]\n]{1,200})\]\([^()\s]{1,500}\)/) { String($0.output.1) }
-            x = x.replacing(/(\*\*|__|==|~~)/) { _ in "" }
+            var x = String(l), signe = false, chiffre = false
+            for c in x.utf8 {
+                switch c {
+                case UInt8(ascii: "-"), UInt8(ascii: "`"), UInt8(ascii: "*"), UInt8(ascii: "{"), UInt8(ascii: "|"), UInt8(ascii: "<"),
+                     UInt8(ascii: "#"), UInt8(ascii: ">"), UInt8(ascii: "["), UInt8(ascii: "_"), UInt8(ascii: "="), UInt8(ascii: "~"): signe = true
+                case UInt8(ascii: "0")...UInt8(ascii: "9"): chiffre = true
+                default: break
+                }
+            }
+            guard signe || chiffre else { return x }
+            if signe {
+                if x.contains("---") || x.contains("***") {
+                    if x.wholeMatch(of: R.separation.r) != nil || x.wholeMatch(of: R.filet.r) != nil { return "" }
+                }
+                if x.hasPrefix("```") { return "" }
+                if x.contains("{") { x = x.replacing(R.attribut.r) { _ in "" } }
+                if x.contains("|") { x = x.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " ") }
+                if x.contains("<") { x = x.replacing(R.br.r) { _ in " " } }
+                if x.hasPrefix("#") { x = x.replacing(R.titre.r) { _ in "" } }
+                if x.hasPrefix(">") { x = x.replacing(R.citation.r) { _ in "" } }
+                if x.hasPrefix("[") { x = x.replacing(R.registre.r) { _ in "" } }
+                if x.contains("-") || x.contains("*") { x = x.replacing(R.puce.r) { _ in "" } }
+            }
+            if chiffre { x = x.replacing(R.numero.r) { _ in "" } }
+            guard signe else { return x }
+            if x.contains("[") {
+                x = x.replacing(R.case_.r) { _ in "" }
+                x = x.replacing(R.media.r) { String($0.output.1) }
+                x = x.replacing(R.lien.r) { String($0.output.1) }
+            }
+            for m in ["**", "__", "==", "~~"] where x.contains(m) { return x.replacing(R.emphase.r) { _ in "" } }
             return x
         }.joined(separator: "\n")
+    }
+
+    private enum R {
+        static let separation = RegexFixe(/\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*/)
+        static let filet = RegexFixe(/(---+|\*\*\*+)\s*/)
+        static let attribut = RegexFixe(/\{(?:width|widths|align)=[^}]*\}/)
+        static let br = RegexFixe(/<br\s*\/?>/.ignoresCase())
+        static let titre = RegexFixe(/^#{1,3}\s+/)
+        static let citation = RegexFixe(/^>\s?/)
+        static let registre = RegexFixe(/^\[!\s*[A-Za-zÀ-ÿ]{2,12}\s*\]\s*/)
+        static let puce = RegexFixe(/^\s*[-*]\s+/)
+        static let numero = RegexFixe(/^\s*\d{1,3}[.)]\s+/)
+        static let case_ = RegexFixe(/^\[[ xX]\]\s+/)
+        static let media = RegexFixe(/!\[([^\]]*)\]\([^()]*\)/)
+        static let lien = RegexFixe(/\[([^\]\n]{1,200})\]\([^()\s]{1,500}\)/)
+        static let emphase = RegexFixe(/(\*\*|__|==|~~)/)
     }
 }

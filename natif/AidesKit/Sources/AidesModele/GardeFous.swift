@@ -116,12 +116,14 @@ public enum GardeFous {
         return Int(r)
     }
 
+    private static let moisISO = RegexFixe(/\d{4}-(0[1-9]|1[0-2])/)
+
     /// `parseValidation` : « AAAA-MM » à partir de ce qu'on a tapé (« 02/2026 », « 202602 », « février 2026 »…).
     public static func dateDeValidation(_ v: JSON) -> String {
         let s = v.texteJS.trimmingCharacters(in: .whitespacesAndNewlines)
         if s.isEmpty { return "" }
         func fmt(_ y: Int, _ m: Int) -> String { String(format: "%04d-%02d", y, m) }
-        if s.wholeMatch(of: /\d{4}-(0[1-9]|1[0-2])/) != nil { return s }
+        if s.wholeMatch(of: moisISO.r) != nil { return s }
         if s.wholeMatch(of: /\d{6}/) != nil {
             let c = Array(s)
             let y1 = Int(String(c[0..<4]))!, m1 = Int(String(c[4..<6]))!

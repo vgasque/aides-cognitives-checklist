@@ -39,12 +39,13 @@ public struct Filtre: Sendable, Hashable {
 
 public enum Revision {
     public static let delais = [12, 24, 36]   // A698
+    private static let jour = RegexFixe(/(\d{4})-(\d{2})(?:-(\d{2}))?/), mois = RegexFixe(/^(\d{4})-(\d{2})/)
 
     /// `staleDate` (A1111) : l'échéance est une date du CALENDRIER (validation + n mois).
     public static func aReverifier(valideLe v: String, tousLes m: Int, maintenant: Date = .now, calendrier: Calendar = .current) -> Bool {
         guard !v.isEmpty else { return false }
         let mois = delais.contains(m) ? m : 24
-        guard let x = v.wholeMatch(of: /(\d{4})-(\d{2})(?:-(\d{2}))?/),
+        guard let x = v.wholeMatch(of: jour.r),
               let a = Int(x.output.1), let mo = Int(x.output.2) else { return false }
         let j = x.output.3.flatMap { Int($0) } ?? 1
         var c = DateComponents(); c.year = a; c.month = mo - 1 + mois + 1; c.day = j
@@ -54,7 +55,7 @@ public enum Revision {
 
     /// `reviewFrom` : « MM/AAAA », le mois à partir duquel l'élément est à revérifier.
     public static func aPartirDe(valideLe v: String, tousLes m: Int) -> String {
-        guard let x = v.firstMatch(of: /^(\d{4})-(\d{2})/), let a = Int(x.output.1), let mo = Int(x.output.2) else { return "" }
+        guard let x = v.firstMatch(of: mois.r), let a = Int(x.output.1), let mo = Int(x.output.2) else { return "" }
         let k = a * 12 + mo - 1 + (delais.contains(m) ? m : 24)
         return String(format: "%02d/%d", k % 12 + 1, k / 12)
     }
@@ -180,10 +181,7 @@ public struct Catalogue: Sendable {
     }
 
     public func meule(_ e: Element) -> String {
-        switch e {
-        case .aide(let a): Recherche.meule(a, categorie: nomCategorie(a.commun.categorie))
-        case .protocole(let p): Recherche.meule(p, categorie: nomCategorie(p.commun.categorie))
-        }
+        MeulesPretes.partagees.prete(e, categorie: nomCategorie(e.commun.categorie)).meule
     }
 
     /// La liste montrée. Avec une requête : seuls les éléments qui portent chaque terme, classés
@@ -197,15 +195,14 @@ public struct Catalogue: Sendable {
             return base.sorted { compare($0, $1, tri: tri, usage: false, maintenant: ms) }
                 .map { Resultat(element: $0, score: 0, extrait: nil) }
         }
+        MeulesPretes.partagees.menage(elements)
         return base.compactMap { e -> Resultat? in
-            let h = meule(e)
+            let prete = MeulesPretes.partagees.prete(e, categorie: nomCategorie(e.commun.categorie)), h = prete.meule
             guard Recherche.correspond(h, T) else { return nil }
             let c = e.commun
             let s = Recherche.score(titre: c.titre, code: c.code, discriminant: c.discriminant,
                                     categorie: nomCategorie(c.categorie), requete: requete, meule: h)
-            let lignes: [String]
-            switch e { case .aide(let a): lignes = Recherche.lignes(a); case .protocole(let p): lignes = Recherche.lignes(p) }
-            return Resultat(element: e, score: s, extrait: Recherche.extrait(lignes, requete: requete))
+            return Resultat(element: e, score: s, extrait: Recherche.extrait(prete.lignes, requete: requete))
         }.sorted { a, b in a.score != b.score ? a.score > b.score : compare(a.element, b.element, tri: tri, usage: true, maintenant: ms) }
     }
 
