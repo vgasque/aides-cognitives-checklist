@@ -631,6 +631,9 @@ struct MontreTests {
         let m = MiroirMontre.de([(Session(aide: a, debut: .now), a)])
         let nue = try #require(m.envoi())
         #expect(nue.lourd && MiroirMontre.lu(nue.octets).entrees.isEmpty)
+        // Mêmes octets qu'un miroir sans session : c'est l'envoi entier qui se compare, sinon « trop longue » ne partait pas.
+        let rien = try #require(MiroirMontre(entrees: []).envoi())
+        #expect(rien.octets == nue.octets && rien != nue)
         let z = try #require(m.envoi(comprimer: { _ in Data([1, 2, 3]) }))
         #expect(z.cle == "z" && !z.lourd && z.octets.count == 3)
         #expect(MiroirMontre.lisible(Data("{}".utf8)) == nil)

@@ -29,7 +29,7 @@ final class PontMontre: NSObject {
     private(set) var lourd = false
     #else
     @ObservationIgnored private weak var bibliotheque: Bibliotheque?
-    @ObservationIgnored private var dernier: Data?
+    @ObservationIgnored private var dernier: MiroirMontre.Envoi?
     /// Une montre a écrit : son app est là, quoi qu'en dise `isWatchAppInstalled`.
     @ObservationIgnored private var montreVue = false
     #endif
@@ -97,11 +97,11 @@ final class PontMontre: NSObject {
         guard WCSession.isSupported(), let b = bibliotheque else { return }
         let s = WCSession.default
         guard s.activationState == .activated, s.isPaired, s.isWatchAppInstalled || montreVue, b.sessionsLues,
-              let e = b.miroirMontre.envoi(comprimer: Paquet.comprimer), e.octets != dernier else { return }
+              let e = b.miroirMontre.envoi(comprimer: Paquet.comprimer), e != dernier else { return }
         let m = Paquet.message(e)
         // Retenu seulement s'il est parti : un contexte refusé sera renvoyé au prochain changement ou au retour de la montre.
         do { try s.updateApplicationContext(m) } catch { return }
-        dernier = e.octets
+        dernier = e
         if s.isReachable { s.sendMessage(m, replyHandler: nil, errorHandler: nil) }
     }
 

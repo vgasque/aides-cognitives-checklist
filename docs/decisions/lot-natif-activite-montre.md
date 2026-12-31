@@ -126,7 +126,8 @@ demander, et l'app relancée en fond n'écoutait pas (le pont se branchait avec 
   branchée dès son lancement (`AidesCognitivesApp.init`), qui répond son miroir. Sans réponse, elle redemande toutes les 4 s.
 - **« Aucune session » ne s'affiche que si l'iPhone l'a dit.** Sinon : recherche, injoignable, versions différentes, iPhone pas encore
   déverrouillé, session trop longue.
-- **Une longue aide part comprimée** (`Envoi`, clé `z`) au lieu de partir vide.
+- **Une longue aide part comprimée** (`Envoi`, clé `z`) au lieu de partir vide. Trop longue même ainsi, la montre dit « Session trop longue », même
+  ouverte d'avance : l'iPhone compare l'envoi entier, pas ses seuls octets (ceux d'un miroir sans session).
 - **Un exercice va au poignet, et s'y nomme « Exercice »** (amende A2021) : la carte de l'écran verrouillé le montrait déjà.
 
 ## A2067 — Ce que la carte montre est vrai, et un refus se dit (amende A2065)
