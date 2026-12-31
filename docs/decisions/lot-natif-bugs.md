@@ -46,3 +46,14 @@ Les expressions sont compilées une fois. La dernière ligne est mesurée sans o
 - **Un PDF ne coupe plus une ligne en deux** (compte rendu, Page) : `CoupePages` cherche un vide dans le dernier quart de
   la page ; sans vide (grande image), la coupe reste à la hauteur de la page.
 - Les chiffres clés d'un compte rendu : deux compteurs de même nom s'affichent tous les deux.
+
+## A2075 — Tout ce qui s'exporte se réimporte (applique A1555)
+
+- **L'app refusait ses propres exports de plus de 256 Mo** (« Fichier illisible ») et en perdait la fin, sans un mot,
+  au-delà de 1 000 fichiers (échecs observés : 300 Mo ; 999 documents lus sur 1 100). Les pièces non compressées d'une
+  archive sont maintenant des morceaux du fichier, jamais des copies ; les bornes anti-« zip bomb » (A670) restent entières
+  pour ce qui se décompresse et pour une archive dans l'archive. 300 Mo se lisent en 0,9 s. Porte : 2 Go.
+- **Un export de la PWA en plusieurs fichiers se réunit** (`serie`) : on choisit tous ses fichiers d'un même geste, dans
+  n'importe quel ordre. Un fichier manquant est nommé avant toute écriture (« Il manque le fichier 2 sur 3 »).
+- **Reste** : l'app native écrit toujours un seul fichier, préparé en mémoire. Un très gros export (plusieurs centaines de
+  mégaoctets) peut donc échouer sur un iPhone ; et des fichiers d'exports différents s'importent un par un.

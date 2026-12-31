@@ -6,7 +6,7 @@ import Foundation
 /// export au contenu identique produit les MÊMES octets que la PWA (témoin `ZipTests`, contre un vecteur de la PWA).
 /// Lecture STORE et DEFLATE (`Inflate`, en Swift pur, testé sous Linux), CRC vérifié : une archive endommagée est
 /// rejetée d'un bloc, jamais importée à moitié. Les bornes anti-« zip bomb » sont celles de la PWA, toutes nécessaires
-/// (le fichier circule sans contrôle) : 1 000 entrées lues au plus, 64 Mo par entrée (déclaré ET réel, décompression
+/// (le fichier circule sans contrôle), pour tout ce qui se DÉCOMPRESSE : 1 000 entrées lues au plus, 64 Mo par entrée (déclaré ET réel, décompression
 /// arrêtée net au-delà), 256 Mo cumulés et partagés entre archives emboîtées, un en-tête local consommé une seule fois.
 public enum Zip {
     public struct Entree: Sendable, Hashable {
@@ -46,9 +46,10 @@ public enum Zip {
         func u16(_ v: Int) -> [UInt8] { [UInt8(v & 255), UInt8((v >> 8) & 255)] }
         func u32(_ v: UInt32) -> [UInt8] { [UInt8(v & 255), UInt8((v >> 8) & 255), UInt8((v >> 16) & 255), UInt8((v >> 24) & 255)] }
         var out = Data()
+        out.reserveCapacity(entrees.reduce(22) { $0 + $1.donnees.count + 2 * $1.nom.utf8.count + 76 })
         var central: [(nom: [UInt8], crc: UInt32, taille: Int, decalage: Int)] = []
         for e in entrees {
-            let nom = Array(e.nom.utf8), crc = crc32(e.donnees), n = e.donnees.count
+            let nom = Array(e.nom.utf8), crc = e.donnees.withUnsafeBytes { crc32($0) }, n = e.donnees.count
             central.append((nom, crc, n, out.count))
             out.append(contentsOf: [0x50, 0x4B, 3, 4] + u16(20) + u16(0x0800) + u16(0) + u16(0) + u16(0x21) + u32(crc)
                        + u32(UInt32(n)) + u32(UInt32(n)) + u16(nom.count) + u16(0))
@@ -70,7 +71,23 @@ public enum Zip {
 
     /// `zipParse` : les entrées, lues depuis le répertoire central. `budget` est PARTAGÉ entre archives emboîtées (A670).
     public static func lire(_ donnees: Data, budget: inout Int) throws -> [Entree] {
-        let u8 = [UInt8](donnees)
+        try parcourir(donnees, budget: &budget, libre: false)
+    }
+
+    /// L'archive elle-même (`zipLire`, A1555). Ses pièces écrites sans compression sont des morceaux du fichier, jamais
+    /// des copies : elles ne pèsent rien de plus que lui, et les bornes anti-« zip bomb » ne valent que pour ce qui se
+    /// décompresse. Sans cela, l'app refusait ses propres exports de plus de 256 Mo, et en perdait la fin au-delà de
+    /// 1 000 fichiers.
+    public static func lire(_ donnees: Data) throws -> [Entree] {
+        var b = maxTotal
+        return try parcourir(donnees, budget: &b, libre: true)
+    }
+
+    private static func parcourir(_ donnees: Data, budget: inout Int, libre: Bool) throws -> [Entree] {
+        try donnees.withUnsafeBytes { try parcourir($0, donnees, budget: &budget, libre: libre) }
+    }
+
+    private static func parcourir(_ u8: UnsafeRawBufferPointer, _ donnees: Data, budget: inout Int, libre: Bool) throws -> [Entree] {
         guard u8.count >= 22 else { throw Erreur.vide }
         func rd16(_ o: Int) throws -> Int {
             guard o >= 0, o + 2 <= u8.count else { throw Erreur.corrompue }
@@ -88,17 +105,23 @@ public enum Zip {
         let min = Swift.max(0, u8.count - 22 - 65535)
         while i >= min { if sig(i, 5, 6) { e = i; break }; i -= 1 }
         guard e >= 0 else { throw Erreur.repertoire }
-        let n = Swift.min(try rd16(e + 10), maxEntrees)
+        // Au-delà de la borne, une archive étrangère est lue en partie, comme dans la PWA ; la nôtre l'est en entier.
+        let n = libre ? try rd16(e + 10) : Swift.min(try rd16(e + 10), maxEntrees)
         var o = try rd32(e + 16)
-        var total = 0
+        var total = 0, brut = 0, gonflees = 0
         var vus = Set<Int>()
         var out: [Entree] = []
         for _ in 0..<n {
             guard sig(o, 1, 2) else { throw Erreur.corrompue }
             let methode = try rd16(o + 10), crc = UInt32(try rd32(o + 16)), csize = try rd32(o + 20), usize = try rd32(o + 24)
             let nl = try rd16(o + 28), xl = try rd16(o + 30), cl = try rd16(o + 32), lo = try rd32(o + 42)
-            if csize > maxEntree || usize > maxEntree { throw Erreur.tropVolumineuse }
-            if total + usize > maxTotal || usize > budget { throw Erreur.tropVolumineuse }
+            let nue = libre && methode == 0
+            if !nue {
+                if csize > maxEntree || usize > maxEntree { throw Erreur.tropVolumineuse }
+                if total + usize > maxTotal || usize > budget { throw Erreur.tropVolumineuse }
+                gonflees += 1
+                if gonflees > maxEntrees { throw Erreur.tropVolumineuse }
+            }
             guard o + 46 + nl <= u8.count else { throw Erreur.corrompue }
             let nom = String(decoding: u8[(o + 46)..<(o + 46 + nl)], as: UTF8.self)
             guard sig(lo, 3, 4) else { throw Erreur.corrompue }
@@ -106,24 +129,23 @@ public enum Zip {
             // Longueurs nom et extra relues dans l'EN-TÊTE LOCAL (elles peuvent différer du central).
             let ds = lo + 30 + (try rd16(lo + 26)) + (try rd16(lo + 28))
             guard ds + csize <= u8.count else { throw Erreur.corrompue }
-            var data = Array(u8[ds..<(ds + csize)])
+            let data: Data
             switch methode {
-            case 0: break
-            case 8: data = try Inflate.decompresser(data, limite: usize)
+            case 0:
+                // Des pièces qui se recouvrent pèseraient ensemble plus que le fichier : ce n'est pas une archive honnête.
+                brut += csize
+                guard csize == usize, brut <= u8.count else { throw Erreur.endommagee }
+                let d = donnees.startIndex + ds
+                data = donnees[d..<(d + csize)]
+            case 8: data = Data(try Inflate.decompresser(Array(u8[ds..<(ds + csize)]), limite: usize))
             default: throw Erreur.methode
             }
-            guard data.count == usize, crc32(data) == crc else { throw Erreur.endommagee }
-            total += data.count
-            budget -= data.count
-            out.append(Entree(nom: nom, donnees: Data(data)))
+            guard data.count == usize, data.withUnsafeBytes({ crc32($0) }) == crc else { throw Erreur.endommagee }
+            if !nue { total += data.count; budget -= data.count }
+            out.append(Entree(nom: nom, donnees: data))
             o += 46 + nl + xl + cl
         }
         return out
-    }
-
-    public static func lire(_ donnees: Data) throws -> [Entree] {
-        var b = maxTotal
-        return try lire(donnees, budget: &b)
     }
 }
 

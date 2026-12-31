@@ -193,13 +193,15 @@ public enum Echange {
     // MARK: - Import
 
     public enum Refus: String, Sendable, Error {
-        case illisible, structure, vide
+        case illisible, structure, vide, melange, suite
         /// `IMP_ERR`, en phrase.
         public var phrase: String {
             switch self {
             case .illisible: "Fichier illisible."
             case .structure: "Ce fichier n’est pas un export de l’application."
             case .vide: "Ce fichier ne contient aucune aide ni aucun protocole : rien à importer."
+            case .melange: "Ces fichiers ne viennent pas du même export : importez-les un par un."
+            case .suite: "Ce fichier est la suite d’un export en plusieurs fichiers. Choisissez tous ses fichiers d’un même geste."
             }
         }
     }
@@ -215,6 +217,67 @@ public enum Echange {
         public var documents: [String: Data]
         /// Les vidéos du .zip (A757), par identifiant.
         public var videos: [String: Data] = [:]
+        /// L'export en plusieurs fichiers dont celui-ci fait partie (A1555).
+        public var serie: Serie? = nil
+    }
+
+    /// `serie` de `donnees.json` (A1555) : un élément trop lourd pour un fichier a des pièces dans les suivants ; `ou` dit
+    /// dans lequel est chacune.
+    public struct Serie: Sendable, Hashable {
+        public var id: String
+        public var n: Int
+        public var ou: [String: Int]
+        /// `impSerie` : relue sans confiance.
+        static func lue(_ j: JSON) -> Serie? {
+            guard let id = j["id"].chaine, sur(id), let n = j["n"].nombre, n > 1, n < 1000 else { return nil }
+            var ou: [String: Int] = [:]
+            for (k, v) in (j["ou"].objet ?? [:]).prefix(1000) {
+                if sur(k), let i = v.nombre, i >= 1, i <= n { ou[k] = Int(i) }
+            }
+            return Serie(id: id, n: Int(n), ou: ou)
+        }
+        private static func sur(_ s: String) -> Bool {
+            (1...64).contains(s.utf8.count) && s.utf8.allSatisfy { (48...57).contains($0) || (65...90).contains($0) || (97...122).contains($0) || $0 == 95 || $0 == 45 }
+        }
+    }
+
+    /// Plusieurs fichiers choisis d'un même geste (`impReunir`) : ceux d'un même export se complètent, dans n'importe quel
+    /// ordre. `manque` : les fichiers de cet export qui n'ont pas été choisis et dont une pièce est attendue.
+    public static func lire(fichiers: [Data]) -> Result<(lot: Lot, manque: [Int]), Refus> {
+        var lots: [Lot] = []
+        for d in fichiers {
+            switch lire(d) {
+            case .failure(let e): return .failure(e)
+            case .success(let l): lots.append(l)
+            }
+        }
+        guard var tout = lots.first else { return .failure(.vide) }
+        if lots.count > 1 {
+            guard let s = tout.serie, lots.allSatisfy({ $0.serie?.id == s.id }) else { return .failure(.melange) }
+            for l in lots.dropFirst() {
+                let cats = Set(tout.categories.compactMap { $0["id"].chaine })
+                // Deux fois le même fichier (« export (1).zip ») ne fait pas deux éléments.
+                tout.fiches += l.fiches.filter { !tout.fiches.contains($0) }
+                tout.protocoles += l.protocoles.filter { !tout.protocoles.contains($0) }
+                tout.categories += l.categories.filter { !cats.contains($0["id"].chaine ?? "") }
+                tout.documents.merge(l.documents) { a, _ in a }
+                tout.videos.merge(l.videos) { a, _ in a }
+                tout.serie?.ou.merge(l.serie?.ou ?? [:]) { a, _ in a }
+            }
+        }
+        if tout.fiches.isEmpty && tout.protocoles.isEmpty { return .failure(.suite) }
+        let manque = Set((tout.serie?.ou ?? [:]).filter { tout.documents[$0.key] == nil && tout.videos[$0.key] == nil }.values)
+        return .success((tout, manque.sorted()))
+    }
+    /// `impManqueOk` : « Il manque les fichiers 2 et 3 sur 4 de cet export. »
+    public static func manqueEnMots(_ m: [Int], sur n: Int) -> String {
+        let l = m.map(String.init), noms = l.count > 1 ? l.dropLast().joined(separator: ", ") + " et " + l.last! : l.first ?? ""
+        return "Il manque " + (m.count == 1 ? "le fichier " : "les fichiers ") + noms + " sur \(n) de cet export. Choisissez tous ses fichiers d’un même geste."
+    }
+    /// Un fichier à importer, sans le charger en mémoire : 2 Go au plus (`IMP_FIC_MAX`).
+    public static func ouvrir(_ url: URL) -> Data? {
+        guard let t = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.size] as? Int, t <= 2 << 30 else { return nil }
+        return try? Data(contentsOf: url, options: .mappedIfSafe)
     }
 
     /// `normalizeImport` : `aids` lu comme `fiches` ; une entrée vide ou qui n'est pas un objet écartée (A709) ; une
@@ -280,8 +343,9 @@ public enum Echange {
             }
             fiches = fiches.map(brouillon); protos = protos.map(brouillon)
         }
-        if fiches.isEmpty && protos.isEmpty { return .failure(.vide) }
+        let serie = Serie.lue(brut["serie"])
+        if fiches.isEmpty && protos.isEmpty && serie == nil { return .failure(.vide) }
         return .success(Lot(fiches: fiches, protocoles: protos, categories: imp["categories"].tableau ?? [],
-                            memeEspace: imp["origin"].chaine == etiquette(espace), documents: documents, videos: videos))
+                            memeEspace: imp["origin"].chaine == etiquette(espace), documents: documents, videos: videos, serie: serie))
     }
 }

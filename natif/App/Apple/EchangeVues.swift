@@ -92,24 +92,30 @@ struct PorteImport: ViewModifier {
     var espace: String? = nil
     @State private var lot: LotImport?
     @State private var refus: String?
+    @State private var incomplet: LotImport?
 
     func body(content: Content) -> some View {
         content
             .fileImporter(isPresented: Self.fichierEssai == nil ? $presente : .constant(false),
-                          allowedContentTypes: [.json, .zip, .data]) { r in
-                guard case .success(let url) = r else { return }
-                let ok = url.startAccessingSecurityScopedResource()
-                defer { if ok { url.stopAccessingSecurityScopedResource() } }
-                guard let d = try? Data(contentsOf: url) else { refus = Echange.Refus.illisible.phrase; return }
-                lire(d, nom: url.lastPathComponent)
+                          allowedContentTypes: [.json, .zip, .data], allowsMultipleSelection: true) { r in
+                guard case .success(let urls) = r, let nom = urls.first?.lastPathComponent else { return }
+                var ds: [Data] = []
+                for url in urls {
+                    let ok = url.startAccessingSecurityScopedResource()
+                    defer { if ok { url.stopAccessingSecurityScopedResource() } }
+                    guard let d = Echange.ouvrir(url) else { refus = Echange.Refus.illisible.phrase; return }
+                    ds.append(d)
+                }
+                lire(ds, nom: nom)
             }
             // L'essai des commandes (`natif/Essais`) donne son fichier : le panneau du système, hors de l'app, est sauté.
             .onChange(of: presente) { _, v in
                 guard v, let d = Self.fichierEssai else { return }
                 presente = false
-                lire(d, nom: "essai.json")
+                lire([d], nom: "essai.json")
             }
             .sheet(item: $lot) { l in AtelierImport(lot: l, espace: espace).couvreLaFenetre() }
+            .modifier(ExportIncomplet(incomplet: $incomplet, lot: $lot))
             .alert("Importer", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(refus ?? "") }
@@ -120,10 +126,12 @@ extension PorteImport {
     /// Le fichier que l'essai fait importer (`AIDES_ESSAI_IMPORT`, en base 64) ; jamais posé hors de l'essai.
     static let fichierEssai: Data? = ProcessInfo.processInfo.environment["AIDES_ESSAI_IMPORT"].flatMap { Data(base64Encoded: $0) }
 
-    private func lire(_ d: Data, nom: String) {
+    private func lire(_ ds: [Data], nom: String) {
         guard !bibliotheque.aidesFermees, !bibliotheque.protocolesFermes else { refus = DisqueFerme.mot; return }
-        switch Echange.lire(d) {
-        case .success(let l): lot = LotImport(lot: l, nom: nom)
+        switch Echange.lire(fichiers: ds) {
+        case .success(let r):
+            let l = LotImport(lot: r.lot, nom: nom, manque: r.manque)
+            if r.manque.isEmpty { lot = l } else { incomplet = l }
         case .failure(let e): refus = e.phrase
         }
     }
@@ -133,6 +141,20 @@ struct LotImport: Identifiable {
     let id = UUID()
     let lot: Echange.Lot
     let nom: String
+    /// Les fichiers du même export qui n'ont pas été choisis (A1555).
+    var manque: [Int] = []
+}
+
+/// « Export incomplet » (A1555) : dit avant toute écriture ; on annule, ou on importe sans ces pièces.
+private struct ExportIncomplet: ViewModifier {
+    @Binding var incomplet: LotImport?
+    @Binding var lot: LotImport?
+    func body(content: Content) -> some View {
+        content.alert("Export incomplet", isPresented: Binding(get: { incomplet != nil }, set: { if !$0 { incomplet = nil } }), presenting: incomplet) { l in
+            Button("Importer sans") { lot = l }
+            Button("Annuler", role: .cancel) {}
+        } message: { l in Text(Echange.manqueEnMots(l.manque, sur: l.lot.serie?.n ?? 0)) }
+    }
 }
 
 /// L'ATELIER D'IMPORT (A129, A159, A753 ; redessiné en A2051) : on voit ce qu'on écrit avant de l'écrire. La bibliothèque
@@ -296,18 +318,22 @@ struct DepotImport: ViewModifier {
     var libre: Bool
     @State private var lot: LotImport?
     @State private var refus: String?
+    @State private var incomplet: LotImport?
 
     func body(content: Content) -> some View {
         content
             .dropDestination(for: FichierDepose.self) { items, _ in
                 guard libre, let f = items.first else { return false }
-                switch Echange.lire(f.donnees) {
-                case .success(let l): lot = LotImport(lot: l, nom: f.nom)
+                switch Echange.lire(fichiers: items.map(\.donnees)) {
+                case .success(let r):
+                    let l = LotImport(lot: r.lot, nom: f.nom, manque: r.manque)
+                    if r.manque.isEmpty { lot = l } else { incomplet = l }
                 case .failure(let e): refus = e.phrase
                 }
                 return true
             }
             .sheet(item: $lot) { l in AtelierImport(lot: l).couvreLaFenetre() }
+            .modifier(ExportIncomplet(incomplet: $incomplet, lot: $lot))
             .alert("Importer", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(refus ?? "") }
