@@ -261,6 +261,7 @@ struct LigneEtape: View {
                         if new == item.id, let p = ed.prendreCurseur(item.id) { poserCurseur(p) }
                     }
                     .font(.ui(Mesure.tItem, .semibold))
+                LongueurMax(texte: item.faire, max: Aide.etapeMax)
                 if !item.attendu.isEmpty {
                     Text(item.attendu).font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.ink2).fixedSize(horizontal: false, vertical: true)
                 }
@@ -411,9 +412,11 @@ struct FeuilleEtape: View {
     @ViewBuilder private func reglages(_ a: Aide, _ it: Item) -> some View {
         let ou = place(a)
         Section {
-            TextField("Étape", text: ed.item(id, { $0.faire }, defaut: "", { $0.faire = String($1.prefix(2000)) }, cle: "e:" + id), prompt: Text("Étape").foregroundStyle(Color.Contrat.ink2), axis: .vertical)
+            TextField("Étape", text: ed.item(id, { $0.faire }, defaut: "", { $0.faire = $1 }, cle: "e:" + id), prompt: Text("Étape").foregroundStyle(Color.Contrat.ink2), axis: .vertical)
                 .font(.ui(Mesure.tItem, .semibold))
-            TextField("Réponse attendue (facultative)", text: ed.item(id, { $0.attendu }, defaut: "", { $0.attendu = String($1.prefix(500)) }, cle: "ea:" + id), prompt: Text("Réponse attendue (facultative)").foregroundStyle(Color.Contrat.ink2), axis: .vertical)
+            LongueurMax(texte: it.faire, max: Aide.etapeMax)
+            TextField("Réponse attendue (facultative)", text: ed.item(id, { $0.attendu }, defaut: "", { $0.attendu = $1 }, cle: "ea:" + id), prompt: Text("Réponse attendue (facultative)").foregroundStyle(Color.Contrat.ink2), axis: .vertical)
+            LongueurMax(texte: it.attendu, max: Aide.reponseMax)
         }
         // « Régler comme… » (A1199) : une étape du même nom ailleurs, réglée autrement, prête ses réglages.
         if let ou, let j = a.jumelle(ou.0, ou.1) {
@@ -590,7 +593,8 @@ struct FeuilleEtape: View {
                                 ForEach(revues) { b in Text(nomDeBloc(b)).tag(b.id) }
                             }
                         case .note:
-                            TextField("Note", text: ed.item(id, { $0.note }, defaut: "", { $0.note = String($1.prefix(1000)) }, cle: "en:" + id), prompt: Text("Une précision lue sous l’étape").foregroundStyle(Color.Contrat.ink2), axis: .vertical)
+                            TextField("Note", text: ed.item(id, { $0.note }, defaut: "", { $0.note = $1 }, cle: "en:" + id), prompt: Text("Une précision lue sous l’étape").foregroundStyle(Color.Contrat.ink2), axis: .vertical)
+                            LongueurMax(texte: it.note, max: Aide.noteMax)
                         }
                         Button { retirer(r) } label: {
                             Image(systemName: "xmark.circle.fill").font(.system(size: 18)).foregroundStyle(Color.Contrat.ink3)

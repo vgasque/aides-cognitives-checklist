@@ -33,4 +33,16 @@ import AidesModele
                        ["cle": "s:c.task", "at": 7, "t": ["id": "t", "ent": "c", "k": "task", "body": "ok"]]]
         #expect(Array(Bibliotheque.ebauchesLues(j).keys) == ["s:c.task"])
     }
+
+    /// A2083 : la réponse commencée dans le fil d'une note survit à la fermeture de l'app, et part une fois envoyée.
+    @Test func laReponseCommenceeSurvit() {
+        let d = FileManager.default.temporaryDirectory.appending(path: "eb-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: d) }
+        let b = Bibliotheque(dossier: d)
+        b.garderTexte("a:n1", "à revoir avec l’équipe", ent: "annotation")
+        let c = Bibliotheque(dossier: d)
+        #expect(c.texteCommence("a:n1") == "à revoir avec l’équipe")
+        c.garderTexte("a:n1", nil, ent: "annotation")
+        #expect(Bibliotheque(dossier: d).texteCommence("a:n1") == nil)
+    }
 }

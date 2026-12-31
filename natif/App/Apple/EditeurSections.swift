@@ -67,7 +67,7 @@ struct EditeurIdentite: View {
                     .accessibilityLabel("Titre")
             }
             Section("Pour qui") {
-                TextField("Pour qui", text: ed.texte("disc", { $0.commun.discriminant }, { $0.commun.discriminant = String($1.prefix(80)) }), prompt: Text("Adulte, enfant…").foregroundStyle(Color.Contrat.ink2))
+                TextField("Pour qui", text: ed.texte("disc", { $0.commun.discriminant }, { $0.commun.discriminant = String($1.prefix(60)) }), prompt: Text("Adulte, enfant…").foregroundStyle(Color.Contrat.ink2))
             }
             Section("Rangement") {
                 if c.bibliotheque != nil { LabeledContent("Bibliothèque", value: bibliotheque.nomBibliotheque(c.bibliotheque)) }
@@ -109,6 +109,19 @@ struct EditeurIdentite: View {
 
 // MARK: - Les listes hors bloc
 
+/// Le texte a atteint la longueur que l'application garde : ce qui suit n'entre pas, et on le dit sous le champ (A2083).
+struct LongueurMax: View {
+    let texte: String
+    let max: Int
+    var body: some View {
+        if texte.utf16.count >= max - 1 {
+            Text("△ Longueur maximale atteinte, \(max) caractères\u{00A0}: la suite n’est pas gardée.")
+                .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.warn).fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel("Longueur maximale atteinte, \(max) caractères. La suite n’est pas gardée.")
+        }
+    }
+}
+
 /// Une ligne d'une liste hors bloc : le texte sur place, Entrée ouvre la ligne suivante.
 struct LigneListe: View {
     let ed: EditeurAide
@@ -137,6 +150,7 @@ struct LigneListe: View {
                     }
                 }
                 .font(.ui(Mesure.tItem, .regular))
+            LongueurMax(texte: ed.texteDe(id), max: Aide.etapeMax)
             if avecValeur {
                 TextField("Valeur (seuil, points, tranche)", text: ed.item(id, { $0.attendu }, defaut: "", { $0.attendu = String($1.prefix(200)) }, cle: "v:" + id), prompt: Text("Valeur (seuil, points, tranche)").foregroundStyle(Color.Contrat.ink2))
                     .font(.ui(Mesure.tBody, .regular))
@@ -428,8 +442,9 @@ struct EditeurAToutMoment: View {
                     }
                 } label: { Label("Ajouter une complication", systemImage: "plus").font(.ui(Mesure.tItem, .semibold)) }
                     .foregroundStyle(Color.Contrat.act)
+                    .disabled(a.excursions.count >= Migration.excursionsMax)   // au-delà, la relecture les retirerait (A2083)
             } header: { TeteListe(titre: "Complications", compte: a.excursions.count) } footer: {
-                Text("Toujours à un toucher pendant la session, puis retour au bloc interrompu.")
+                Text(a.excursions.count >= Migration.excursionsMax ? "\(Migration.excursionsMax) complications au plus. Pour en ajouter une, retirez-en une." : "Toujours à un toucher pendant la session, puis retour au bloc interrompu.")
             }
             let revues = a.blocs.filter { $0.nature == .revue }
             Section {
@@ -492,6 +507,7 @@ struct EditeurOutils: View {
                     compteur = IdFeuille(id: nid)
                 } label: { Label("Ajouter un compteur", systemImage: "plus").font(.ui(Mesure.tItem, .semibold)) }
                 .foregroundStyle(Color.Contrat.act)
+                .disabled(a.compteurs.count >= Migration.compteursMax)
             } header: { TeteListe(titre: "Compteurs", compte: a.compteurs.count) } footer: {
                 Text("C’est une étape qui lance un minuteur ou qui compte, quand on la coche.")
             }

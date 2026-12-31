@@ -296,7 +296,8 @@ extension Aide {
     @discardableResult
     public mutating func recollerEtape(_ bloc: String, _ i: Int) -> (rang: Int, curseur: Int)? {
         guard i > 0, let b = index(du: bloc), let ids = blocs[b].items, ids.indices.contains(i),
-              let it = item(ids[i]), let av = item(ids[i - 1]), Self.etapeNue(it) else { return nil }
+              let it = item(ids[i]), let av = item(ids[i - 1]), Self.etapeNue(it),
+              av.faire.utf16.count + it.faire.utf16.count < Self.etapeMax else { return nil }   // plus long, la fin se perdrait (A2083)
         let pos = av.faire.count
         let sep = av.faire.isEmpty || it.faire.isEmpty ? "" : " "
         modifierItem(av.id) { $0.faire += sep + it.faire }
@@ -578,7 +579,7 @@ extension Aide {
                     d.items.append(it)
                     d.blocs[j].items = [it.id]
                 }
-                d.blocs[j].libelleSuivant = (d.blocs[j].libelleSuivant ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                if d.blocs[j].nature == .faire { d.blocs[j].libelleSuivant = (d.blocs[j].libelleSuivant ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
             }
         }
         for j in d.minuteurs.indices {
@@ -586,10 +587,106 @@ extension Aide {
             d.minuteurs[j].aEcheance = d.minuteurs[j].aEcheance.trimmingCharacters(in: .whitespacesAndNewlines)
             d.minuteurs[j].secondes = Swift.max(0, d.minuteurs[j].secondes)
         }
+        // Comme `edSnapshot` et la relecture (A2083) : ce que le prochain lancement retirerait part maintenant, pour que
+        // l'aide jouée aujourd'hui soit celle qu'on retrouvera.
+        let tous = Set(d.blocs.map(\.id))
+        d.excursions.removeAll { $0.libelle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !tous.contains($0.cible) }
+        for j in d.blocs.indices { d.blocs[j].jalons.removeAll { $0.texte.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
+        let ordinaires = Set(d.blocs.filter { $0.nature != .revue }.map(\.id))
+        for j in d.minuteurs.indices {
+            if let v = d.minuteurs[j].arretVers, !ordinaires.contains(v) { d.minuteurs[j].arretVers = nil }
+            if let v = d.minuteurs[j].repriseVers, !ordinaires.contains(v) { d.minuteurs[j].repriseVers = nil }
+            if d.minuteurs[j].arretVers == nil { d.minuteurs[j].repriseVers = nil }
+        }
+        let doses = Set(d.items(role: .repere).map(\.id))
+        let revues = Dictionary(d.blocs.filter { $0.nature == .revue }.map { ($0.id, $0.titre) }, uniquingKeysWith: { x, _ in x })
+        for j in d.items.indices {
+            if let p = d.items[j].repereLie, !doses.contains(p) { d.items[j].repereLie = nil }
+            if let r = d.items[j].revue {
+                if let t = revues[r] { d.items[j].faire = t; d.items[j].attendu = "" } else { d.items[j].revue = nil }
+            }
+        }
         d.nettoyerLiens()
+        d.borner()
         if d.depart == nil || d.bloc(d.depart) == nil { d.depart = d.blocs.first?.id }
         d.commun.modifieLe = maintenant
         return d
+    }
+}
+
+// MARK: - Les longueurs que la relecture garde (A2083)
+
+/// L'éditeur acceptait 2 000 caractères par étape, la relecture en garde 500 : la fin d'une étape disparaissait au
+/// lancement suivant, sans un mot. Une seule source ici, les mêmes nombres et la même mesure (unités UTF-16) que
+/// `Migration` : ce qui ne sera pas gardé n'entre pas, et l'éditeur le dit.
+@discardableResult
+private func court(_ s: inout String, _ max: Int) -> Bool {
+    guard s.utf8.count > max, s.utf16.count > max else { return false }
+    s = GardeFous.texte(s, max: max)
+    return true
+}
+@discardableResult
+private func court(_ s: inout String?, _ max: Int) -> Bool {
+    guard var v = s, court(&v, max) else { return false }
+    s = v
+    return true
+}
+
+extension Commun {
+    /// Rend vrai si quelque chose a été coupé.
+    @discardableResult
+    public mutating func borner() -> Bool {
+        var c = court(&titre, 300)
+        c = court(&discriminant, 60) || c
+        c = court(&code, 40) || c
+        for i in sources.indices { c = court(&sources[i], 4000) || c }
+        for i in images.indices { c = court(&images[i].legende, 300) || c }
+        return c
+    }
+}
+
+extension Aide {
+    /// La longueur d'une étape, de sa réponse attendue et de sa note.
+    public static let etapeMax = 500, reponseMax = 200, noteMax = 500
+
+    /// Chaque texte à la longueur que la relecture garde ; rend vrai si quelque chose a été coupé.
+    @discardableResult
+    public mutating func borner() -> Bool {
+        var c = commun.borner()
+        c = court(&local, 4000) || c
+        for i in items.indices {
+            c = court(&items[i].faire, Self.etapeMax) || c
+            c = court(&items[i].attendu, Self.reponseMax) || c
+            c = court(&items[i].note, Self.noteMax) || c
+        }
+        for i in blocs.indices {
+            c = court(&blocs[i].titre, 300) || c
+            c = court(&blocs[i].phase, 40) || c
+            c = court(&blocs[i].question, 1000) || c
+            c = court(&blocs[i].libelleSuivant, 120) || c
+            if var o = blocs[i].options {
+                var k = false
+                for j in o.indices { k = court(&o[j].libelle, 300) || k }
+                if k { blocs[i].options = o; c = true }
+            }
+            for j in blocs[i].jalons.indices { c = court(&blocs[i].jalons[j].texte, 140) || c }
+        }
+        for i in minuteurs.indices {
+            c = court(&minuteurs[i].libelle, 120) || c
+            c = court(&minuteurs[i].aEcheance, 120) || c
+            c = court(&minuteurs[i].court, 24) || c
+            c = court(&minuteurs[i].arret, 24) || c
+            c = court(&minuteurs[i].reprise, 48) || c
+        }
+        for i in compteurs.indices {
+            c = court(&compteurs[i].libelle, 120) || c
+            c = court(&compteurs[i].court, 24) || c
+        }
+        for i in excursions.indices {
+            c = court(&excursions[i].libelle, 120) || c
+            c = court(&excursions[i].court, 24) || c
+        }
+        return c
     }
 }
 

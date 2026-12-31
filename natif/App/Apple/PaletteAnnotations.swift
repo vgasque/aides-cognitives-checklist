@@ -407,8 +407,9 @@ struct FeuilleNote: View {
                     if !lecture {
                         TextField(neuve ? "Écrire la note…" : "Répondre…", text: $saisie, axis: .vertical)
                             .lineLimit(3...8).focused($auClavier).champPWA()
+                        LongueurMax(texte: saisie, max: 2000)
                         Button {
-                            annot.ecrireNote(id, texte: saisie); saisie = ""; annot.ebauches[id] = nil
+                            annot.ecrireNote(id, texte: saisie); saisie = ""; annot.garderEbauche(id, nil)
                             Retour.jouer(.succes)
                             if neuve { fermer() }
                         } label: { Text(neuve ? "Poser la note" : "Répondre").frame(maxWidth: .infinity) }
@@ -431,11 +432,11 @@ struct FeuilleNote: View {
             // U11 : une réponse commencée reste pour ce fil ; une note neuve n'existe pas encore, on demande.
             .interactiveDismissDisabled(neuve && !vide)
             .onAppear {
-                if neuve { auClavier = true } else if saisie.isEmpty { saisie = annot.ebauches[id] ?? "" }
+                if neuve { auClavier = true } else if saisie.isEmpty { saisie = annot.ebauche(id) ?? "" }
             }
-            .onChange(of: saisie) { _, v in if !neuve { annot.ebauches[id] = v.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : v } }
+            .onChange(of: saisie) { _, v in if !neuve { annot.garderEbauche(id, v.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : v) } }
             // Un message qu'on modifiait est gardé aussi : rouvrir « Modifier » le retrouve.
-            .onChange(of: texteModif) { _, v in if let m = modif { annot.ebauches["m:" + m] = v } }
+            .onChange(of: texteModif) { _, v in if let m = modif { annot.garderEbauche("m:" + m, v == annot.note(m)?.tx ? nil : v) } }
             .alert("Poser cette note ?", isPresented: $quitter) {
                 Button("Poser la note") { annot.ecrireNote(id, texte: saisie); fermer() }
                 Button("Ne pas la poser", role: .destructive) { fermer() }
@@ -458,7 +459,7 @@ struct FeuilleNote: View {
                 Spacer(minLength: 0)
                 if !lecture, d.modifier || d.supprimer, modif != m.id {
                     Menu {
-                        if d.modifier { Button("Modifier", systemImage: "pencil") { texteModif = annot.ebauches["m:" + m.id] ?? m.tx ?? ""; modif = m.id } }
+                        if d.modifier { Button("Modifier", systemImage: "pencil") { texteModif = annot.ebauche("m:" + m.id) ?? m.tx ?? ""; modif = m.id } }
                         if d.supprimer {
                             Button(m.t == "note" ? "Supprimer la note" : "Supprimer la réponse", systemImage: "trash", role: .destructive) {
                                 annot.supprimer(m.id); if m.t == "note" { fermer() }
@@ -474,9 +475,10 @@ struct FeuilleNote: View {
             }
             if modif == m.id {
                 TextField("Message", text: $texteModif, axis: .vertical).lineLimit(2...8).champPWA()
+                LongueurMax(texte: texteModif, max: 2000)
                 HStack(spacing: 10) {
-                    Button("Annuler") { annot.ebauches["m:" + m.id] = nil; modif = nil }.buttonStyle(.pwaContour).controlSize(.small)
-                    Button("Enregistrer") { annot.modifierTexte(m.id, texteModif); annot.ebauches["m:" + m.id] = nil; modif = nil }
+                    Button("Annuler") { modif = nil; annot.garderEbauche("m:" + m.id, nil) }.buttonStyle(.pwaContour).controlSize(.small)
+                    Button("Enregistrer") { annot.modifierTexte(m.id, texteModif); modif = nil; annot.garderEbauche("m:" + m.id, nil) }
                         .buttonStyle(.pwaPlein).controlSize(.small)
                 }
             } else {
@@ -508,6 +510,7 @@ struct FeuilleTexteAnnotation: View {
         NavigationStack {
             ScrollView {
                 TextField("Texte", text: $texte, axis: .vertical).lineLimit(3...12).focused($auClavier).champPWA().padding(16)
+                LongueurMax(texte: texte, max: 2000).padding(.horizontal, 16)
             }
             .background(Color.Contrat.amb)
             .navigationTitle(ancienne == nil ? "Écrire sur la page" : "Modifier le texte")

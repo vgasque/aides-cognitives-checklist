@@ -194,3 +194,20 @@ Corrigés d'après le code et le comportement du système, à confirmer sur l'ap
   casque restent à essayer sur un iPhone.
 - **« Affichage et alarmes » disait encore « refusées »** au retour des réglages du système.
 - Le plan `Surete` compte 23 essais.
+
+## A2083 — Troisième audit : ce que l'éditeur accepte est ce que l'app garde
+Trouvés en jouant les éditeurs au hasard (suites de gestes à graine fixe) ; chacun rouge avant, vert après.
+- **L'éditeur d'aide laissait écrire ce que la relecture coupe.** Une étape de plus de 500 caractères s'affichait entière,
+  puis perdait sa fin au lancement suivant, sans un mot. De même une réponse (200), une note (500), une complication
+  au-delà de la huitième, un lien vers un bloc supprimé. L'éditeur applique désormais les bornes de `Migration` en
+  écrivant (`Aide.borner`, `publiable`), et dit sous le champ que la longueur maximale est atteinte. Même règle pour un
+  texte d'annotation, une tâche de suivi et une note.
+- **L'app se fermait** dans un protocole importé : un encadré écrit sur une seule ligne (`> [!warn] texte`), ouvert, puis
+  « À la ligne » sans avoir rien tapé. La position était comptée dans le texte montré et appliquée au texte écrit.
+- **Une réponse commencée sous une note de PDF** se perdait quand iOS fermait l'app : elle est gardée sur l'appareil.
+- **Écrire juste après une annulation** n'avait pas de point de reprise : l'annulation suivante remontait trop loin.
+
+Pourquoi cela avait échappé : les essais n'écrivaient que des textes courts, sur des contenus que l'éditeur produit
+lui-même. Les sondes `SondesEdition` et `SondesBlocs` jouent des suites longues, sur des contenus importés aussi.
+
+**Non mesuré, probable dans la PWA** : `edSnapshot` ne borne pas une étape, `migrate` la coupe à 500.

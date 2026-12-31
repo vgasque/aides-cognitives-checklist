@@ -32,15 +32,18 @@ public final class EditeurProtocole {
         guard brouillon != a else { return }
         let regroupe = cle != nil && cle == derniereCle && t.timeIntervalSince(derniereT) < EditeurAide.regroupement
         if !regroupe { avant.append(a); if avant.count > 100 { avant.removeFirst() } }
-        derniereCle = cle; derniereT = t
+        derniereCle = cle; derniereT = t; rafale = false
         apres = []
         planifier()
     }
+    /// Une frappe est en cours. ↶, ↷ ou un autre geste la ferment : la lettre d'après a son point de reprise. Sans quoi,
+    /// écrire aussitôt après ↶ puis ↶ sautait par-dessus l'état d'où l'on était reparti (A2083).
+    private var rafale = false
     /// La frappe : un point de reprise par pause, pas par lettre.
     public func frappe(_ texte: String, depuis ancien: Protocole) {
         guard texte != brouillon.texte else { return }
-        if ecriture == nil || derniereCle != nil { avant.append(ancien); if avant.count > 100 { avant.removeFirst() } }
-        derniereCle = nil
+        if ecriture == nil || !rafale { avant.append(ancien); if avant.count > 100 { avant.removeFirst() } }
+        derniereCle = nil; rafale = true
         brouillon.texte = texte
         apres = []
         planifier()
@@ -50,7 +53,7 @@ public final class EditeurProtocole {
     /// Une version restaurée remplace le brouillon : ↶ repart de là, rien ne s'écrit de plus.
     public func remplacer(_ p: Protocole) {
         ecriture?.cancel(); ecriture = nil
-        brouillon = p; enregistre = p; origine = p; avant = []; apres = []; derniereCle = nil
+        brouillon = p; enregistre = p; origine = p; avant = []; apres = []; derniereCle = nil; rafale = false
     }
     /// Le protocole part à la corbeille : plus rien ne s'écrit.
     public func abandonner() { ecriture?.cancel(); ecriture = nil; abandonne = true; bibliotheque.oterBrouillon(brouillon.id) }
@@ -66,8 +69,8 @@ public final class EditeurProtocole {
         guard ecrit else { return }
         if neuf { bibliotheque.supprimer([brouillon.id]) } else { bibliotheque.enregistrer(origine) }
     }
-    public func annuler() { guard let p = avant.popLast() else { return }; derniereCle = nil; apres.append(brouillon); brouillon = p; planifier() }
-    public func refaire() { guard let p = apres.popLast() else { return }; derniereCle = nil; avant.append(brouillon); brouillon = p; planifier() }
+    public func annuler() { guard let p = avant.popLast() else { return }; derniereCle = nil; rafale = false; apres.append(brouillon); brouillon = p; planifier() }
+    public func refaire() { guard let p = apres.popLast() else { return }; derniereCle = nil; rafale = false; avant.append(brouillon); brouillon = p; planifier() }
 
     private func planifier() {
         ecriture?.cancel()

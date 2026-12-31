@@ -295,6 +295,7 @@ struct FeuilleTache: View {
                         TextField("Ou une recommandation (« RFE SFAR 2025 »)", text: $tache.refTexte)
                     }
                     TextField("Ce qu’il faut faire", text: $tache.corps, axis: .vertical).lineLimit(2...6)
+                    LongueurMax(texte: tache.corps, max: 2000)
                 } header: {
                     Text("Sur « \(bibliotheque.element(tache.ent)?.commun.titre ?? "Sans titre") »").textCase(nil)
                 }

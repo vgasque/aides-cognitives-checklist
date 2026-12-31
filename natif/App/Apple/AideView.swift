@@ -324,6 +324,7 @@ struct AideView: View {
                                 TextEditor(text: Binding(get: { bibliotheque.notePerso(aide.id) }, set: { bibliotheque.ecrireNote(aide.id, $0) }))
                                     .font(.ui(Mesure.tItem, .regular)).frame(minHeight: 90)
                                     .accessibilityLabel("Notes personnelles")
+                                LongueurMax(texte: bibliotheque.notePerso(aide.id), max: 10_000)
                                 Text("Jamais partagée : visible par vous seulement.")
                                     .font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2)
                             } else {

@@ -130,6 +130,10 @@ public final class SeanceBlocs {
     }
     private func poser(avant: [String], _ src: String, apres: [String], rang: Int, _ de: Int?, _ a: Int?, point: CGPoint? = nil) {
         let (h, c) = MD.ouvrir(src)
+        // La source telle que le champ la rend (A2083). « > [!warn] texte » sur une ligne s'ouvre comme
+        // « > [!warn] / > texte » : les places du curseur se comptent dans cette forme. Gardée telle quelle, « À la ligne »
+        // sans avoir rien tapé coupait deux lettres trop loin, et fermait l'app à la fin du texte. Écrite au premier geste.
+        let src = h.nature == .q ? h.source(c) : src
         let fin = src.utf16.count
         let x = h.versChamp(de ?? fin, c), y = h.versChamp(a ?? de ?? fin, c)
         ouvert = Ouvert(avant: avant, src: src, apres: apres, rang: rang, habit: h, champ: c, de: x, a: y,

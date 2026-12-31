@@ -118,6 +118,7 @@ public final class EditeurAide {
         if !lignesEnAttente.isEmpty { couperTout(sauf: cle, t: t) }
         var d = brouillon
         geste(&d)
+        d.borner()   // jamais plus long que ce que la relecture garde (A2083)
         guard d != brouillon else { return }
         let regroupe = cle != nil && cle == derniereCle && t.timeIntervalSince(derniereT) < Self.regroupement
         if !regroupe {
@@ -140,7 +141,7 @@ public final class EditeurAide {
     /// une ligne vide, constaté sur simulateur). Pendant `regroupement` après une coupe, le même champ qui revient avec un
     /// retour ne crée donc rien : ce qui suit le retour va dans la ligne neuve, si elle n'a pas déjà reçu plus.
     @discardableResult
-    public func ecrireLigne(_ id: String, _ v: String, cle: String, t: Date = .now, max: Int = 2000, differer: Bool = false,
+    public func ecrireLigne(_ id: String, _ v: String, cle: String, t: Date = .now, max: Int = Aide.etapeMax, differer: Bool = false,
                             creer: @escaping (inout Aide, [String]) -> String?) -> String? {
         if differer {
             if v.contains(where: \.isNewline) {

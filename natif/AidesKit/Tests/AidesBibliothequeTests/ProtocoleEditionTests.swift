@@ -62,4 +62,35 @@ struct ProtocoleEditionTests {
         bib.enregistrerAnnotations(st, de: "../x")   // jamais hors du dossier
         #expect(bib.annotations(de: "../x").a.isEmpty)
     }
+
+    /// A2083 : ↶, puis une frappe aussitôt : ↶ rend l'état d'avant cette frappe. Au hasard, tout état montré se retrouve.
+    @Test func annulerPuisEcrireSAnnuleAussi() {
+        let d = FileManager.default.temporaryDirectory.appending(path: "ep-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: d) }
+        let b = Bibliotheque(dossier: d)
+        for g in 0..<200 {
+            var p = Protocole.vierge(id: "p-\(g)", maintenant: 1); p.commun.titre = "T"; p.texte = "départ"
+            let e = EditeurProtocole(p, neuf: true, bibliotheque: b)
+            var h = SystemRandomNumberGenerator(), avantRafale = "départ", rafale = false, n = 0, passe = [String]()
+            for _ in 0..<30 {
+                switch Int.random(in: 0..<6, using: &h) {
+                case 0...2:   // une lettre
+                    if !rafale { avantRafale = e.brouillon.texte }
+                    rafale = true; n += 1
+                    let a = e.brouillon; e.frappe(a.texte + " \(n)", depuis: a)
+                    passe.append("frappe")
+                case 3:
+                    let t = e.brouillon.texte, peut = e.peutAnnuler
+                    e.annuler(); passe.append("↶")
+                    if rafale { #expect(e.brouillon.texte == avantRafale, "\(passe.suffix(6)) : \(t) → \(e.brouillon.texte), attendu \(avantRafale)") }
+                    #expect(peut || !rafale)
+                    rafale = false
+                case 4: e.refaire(); passe.append("↷"); if e.peutRefaire || passe.dropLast().last == "↶" { rafale = false }
+                default: n += 1; e.modifier { $0.commun.code = "c\(n)" }; passe.append("geste"); rafale = false
+                }
+                if e.brouillon.texte.isEmpty { Issue.record("vide") }
+            }
+            e.abandonner()
+        }
+    }
 }

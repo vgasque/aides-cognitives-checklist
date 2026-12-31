@@ -414,7 +414,9 @@ final class AnnotateurPDF {
 
     var brouillonNote: Annotation?
     /// Les réponses commencées, par fil : un « Terminé » ou un balayage ne les perd pas (`_ntEb`, A1520 — U11).
-    var ebauches: [String: String] = [:]
+    /// Gardées sur l'appareil (A1545, A2083) : elles ne vivaient qu'en mémoire, l'app fermée par iOS les perdait.
+    func ebauche(_ id: String) -> String? { bib.texteCommence("a:" + id) }
+    func garderEbauche(_ id: String, _ v: String?) { bib.garderTexte("a:" + id, v, ent: "annotation") }
     /// La feuille de la note se ferme : le brouillon d'une note jamais écrite part avec elle (jamais à l'ouverture).
     func fermerNote() {
         if let b = brouillonNote, b.id == noteOuverte { brouillonNote = nil }

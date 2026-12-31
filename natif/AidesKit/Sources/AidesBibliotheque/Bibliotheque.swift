@@ -966,6 +966,14 @@ public final class Bibliotheque {
         ebauches[cle] = nil; enregistrerEbauches()
     }
 
+    /// Un texte commencé hors du Suivi (la réponse dans le fil d'une note, A1545) : au même endroit, sous sa clé `a:<id>`.
+    public func texteCommence(_ cle: String) -> String? { ebauches[cle]?.tache.corps }
+    public func garderTexte(_ cle: String, _ texte: String?, ent: String) {
+        guard let texte else { oterEbauche(cle); return }
+        guard ebauches[cle]?.tache.corps != texte, GardeFous.idSur(ent) else { return }
+        garderEbauche(cle, ElementSuivi(ent: ent, corps: texte))
+    }
+
     private func enregistrerEbauches() {
         ecrire(.array(ebauches.map { k, e in ["cle": .string(k), "at": .number(e.a), "t0": .number(e.debut), "t": e.tache.json] }), "ebauches.json")
     }
