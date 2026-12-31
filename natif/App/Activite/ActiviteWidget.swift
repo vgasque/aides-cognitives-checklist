@@ -322,29 +322,30 @@ private struct TeteTemps: View {
 }
 
 /// La case du cycle, à droite des gestes (A2065) : le mot d'arrêt de l'auteur (« RACS »), qui demande confirmation, ou celui de
-/// reprise (« Nouvel arrêt ») une fois le cycle arrêté : au même endroit, d'un seul toucher.
+/// reprise (« Nouvel arrêt ») une fois le cycle arrêté : au même endroit, d'un seul toucher. Avant le premier cycle, « Démarrer »,
+/// en bleu : c'est l'action attendue (A2068).
 private struct CaseCycle: View {
     let v: Lu
-    static func montree(_ v: Lu) -> Bool { !v.bloque && (v.o.peutArreter || v.o.phase == .arrete) }
+    static func montree(_ v: Lu) -> Bool { !v.bloque && (v.o.peutArreter || v.o.peutDemarrer || v.o.phase == .arrete) }
     var body: some View {
         if Self.montree(v) {
-            let arrete = v.o.phase == .arrete
-            Button(intent: v.agir(arrete ? .reprendre : .demander)) {
+            let arrete = v.o.phase == .arrete, pret = v.o.peutDemarrer
+            Button(intent: v.agir(pret ? .demarrer : arrete ? .reprendre : .demander)) {
                 VStack(spacing: 4) {
-                    Image(systemName: arrete ? "arrow.counterclockwise" : "stop.fill").font(.system(size: 17, weight: .bold))
-                    Text(mot).font(.system(size: 14, weight: .bold)).lineLimit(3).minimumScaleFactor(0.7).multilineTextAlignment(.center)
+                    Image(systemName: pret ? "play.fill" : arrete ? "arrow.counterclockwise" : "stop.fill").font(.system(size: 17, weight: .bold))
+                    Text(mot).font(.system(size: 14, weight: .bold)).lineLimit(pret ? 1 : 3).minimumScaleFactor(0.7).multilineTextAlignment(.center)
                 }
-                .foregroundStyle(Color.Contrat.ink)
+                .foregroundStyle(pret ? Color.Contrat.onPrimary : Color.Contrat.ink)
                 .padding(.horizontal, 4)
                 .frame(width: 66, height: 84)
-                .background(Color.Contrat.amb2, in: .rect(cornerRadius: 20))
+                .background(pret ? Color.Contrat.act : Color.Contrat.amb2, in: .rect(cornerRadius: 20))
                 .contentShape(.rect(cornerRadius: 20))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(arrete ? mot : "\(mot), à confirmer")
+            .accessibilityLabel(pret ? "Démarrer : \(v.o.tete)" : arrete ? mot : "\(mot), à confirmer")
         }
     }
-    private var mot: String { v.o.phase == .arrete ? (v.o.reprise.isEmpty ? "Reprise" : v.o.reprise) : v.o.arret }
+    private var mot: String { v.o.peutDemarrer ? "Démarrer" : v.o.phase == .arrete ? (v.o.reprise.isEmpty ? "Reprise" : v.o.reprise) : v.o.arret }
 }
 
 /// La confirmation prend toute la rangée. « Annuler » est là où était « RACS », sous le doigt : un double appui n'arrête rien.

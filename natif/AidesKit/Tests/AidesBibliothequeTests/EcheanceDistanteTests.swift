@@ -36,6 +36,28 @@ import AidesMoteur
         }
     }
 
+    /// A2068 : « Démarrer » n'est proposé que pour un minuteur jamais lancé ; touché deux fois, il ne relance rien.
+    @Test func demarrerDepuisLaCarteUneSeuleFois() throws {
+        let a = aide()
+        var s = Session(aide: a, debut: t0)
+        var o = CoupDOeil(s, aide: a, t: t0)
+        #expect(o.minuteur == "b" && o.peutDemarrer && !o.peutArreter)
+        let vu = s.empreinte(minuteur: "b", aide: a)
+        do { let r = s.appliquer(.lancer(minuteur: "b", vu: vu), aide: a, t: t0 + 5); #expect(r) }
+        do { let r = s.appliquer(.lancer(minuteur: "b", vu: s.empreinte(minuteur: "b", aide: a)), aide: a, t: t0 + 5.4); #expect(!r) }
+        o = CoupDOeil(s, aide: a, t: t0 + 6)
+        #expect(!o.peutDemarrer && o.peutArreter && o.cycle == 1)
+        #expect(abs(try #require(o.fin).timeIntervalSince(t0 + 125)) < 0.01)
+        // En pause, ou arrêté par « RACS » : ce n'est plus un premier départ.
+        s.pause("b", t: t0 + 20)
+        #expect(!CoupDOeil(s, aide: a, t: t0 + 21).peutDemarrer)
+        s.demarrer("b", t: t0 + 30); s.arreterCycle("b", aide: a, t: t0 + 40)
+        #expect(!CoupDOeil(s, aide: a, t: t0 + 41).peutDemarrer)
+        // Une aide sans minuteur ne propose rien.
+        let vide = Aide.vierge()
+        #expect(!CoupDOeil(Session(aide: vide, debut: t0), aide: vide, t: t0).peutDemarrer)
+    }
+
     /// A2087 : app rouverte 98 s après l'échéance d'un cycle de 2 min, l'accueil demandait encore l'analyse.
     @Test func uneEcheanceSeDateDElleMemePasDuReveil() throws {
         let a = aide()
