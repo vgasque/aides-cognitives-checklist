@@ -151,7 +151,7 @@ struct AccueilView: View {
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 32)
-            .frame(maxWidth: 820)
+            .frame(maxWidth: 1100)
             .frame(maxWidth: .infinity)
         }
         .background(Color.Contrat.amb)

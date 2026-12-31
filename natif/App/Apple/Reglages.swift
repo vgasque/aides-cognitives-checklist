@@ -9,10 +9,22 @@ extension View {
             .listeDeLieu()
             .navigationTitle(titre)
             #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
+            .modifier(TitreDeReglages())
             #endif
     }
 }
+
+extension EnvironmentValues {
+    /// À côté de la liste de « Moi » (iPad), une page porte son grand titre : rien d'autre ne la nomme.
+    @Entry var grandTitre = false
+}
+
+#if os(iOS)
+private struct TitreDeReglages: ViewModifier {
+    @Environment(\.grandTitre) private var grand
+    func body(content: Content) -> some View { content.navigationBarTitleDisplayMode(grand ? .large : .inline) }
+}
+#endif
 
 /// L'intertitre d'un groupe de réglages : 15/600 gris, un nombre à droite s'il compte quelque chose.
 struct TeteReglages: View {

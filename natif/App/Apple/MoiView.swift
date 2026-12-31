@@ -13,32 +13,103 @@ struct MoiView: View {
     @Environment(Compte.self) private var compte
     @Environment(Synchronisation.self) private var synchro
     @State private var rejoindre = false
+    /// En large : la page ouverte à côté de la liste, comme les Réglages de l'iPad.
+    @State private var choix: PageMoi = .affichage
+    @State private var largeur: CGFloat = 0
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var classe
+    #endif
+
+    enum PageMoi: Hashable { case compte, affichage, bibliotheques, donnees, liens, administration, prendreEnMain }
+
+    private var cote: Bool {
+        #if os(iOS)
+        if classe == .compact { return false }
+        #endif
+        return (largeur > 0 ? largeur : FenetreConnue.taille.width - 320) >= 840
+    }
+    /// Déconnecté, ce qui demandait un compte n'est plus là.
+    private var ouverte: PageMoi {
+        switch choix {
+        case .bibliotheques: compte.connecte ? choix : .compte
+        case .administration: compte.connecte && synchro.administrateur ? choix : .compte
+        default: choix
+        }
+    }
+
+    @ViewBuilder private func page(_ p: PageMoi) -> some View {
+        switch p {
+        case .compte: CompteView()
+        case .affichage: AffichageView()
+        case .bibliotheques: MesBibliothequesView()
+        case .donnees: DonneesView()
+        case .liens: LiensView()
+        case .administration: AdministrationView()
+        case .prendreEnMain: PrendreEnMainView()
+        }
+    }
+
+    /// Une rangée de la liste : elle ouvre sa page à côté, ou la pousse.
+    @ViewBuilder private func porte<L: View>(_ p: PageMoi, @ViewBuilder _ mot: () -> L) -> some View {
+        if cote {
+            let on = ouverte == p
+            Button { choix = p } label: {
+                HStack(spacing: 8) {
+                    mot()
+                    Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.Contrat.rowChevC)
+                        .accessibilityHidden(true)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .listRowBackground(on ? Color.Contrat.primarySoft : Color.Contrat.work)
+            .accessibilityAddTraits(on ? .isSelected : [])
+        } else {
+            NavigationLink { page(p) } label: { mot() }
+        }
+    }
 
     private var motTheme: String {
         switch bibliotheque.theme { case "light": "Clair"; case "dark": "Sombre"; default: "Auto" }
     }
 
     var body: some View {
+        HStack(spacing: 0) {
+            liste.frame(maxWidth: cote ? 360 : .infinity)
+            if cote {
+                Rectangle().fill(Color.Contrat.line).frame(width: 1).ignoresSafeArea()
+                NavigationStack {
+                    page(ouverte).navigationDestination(for: String.self) { DetailElement(id: $0) }
+                }
+                .environment(\.grandTitre, true)
+                .id(ouverte)
+            }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
+        .sheet(isPresented: $rejoindre) { RejoindreFeuille().couvreLaFenetre() }
+    }
+
+    private var liste: some View {
         NavigationStack {
             List {
                 Section {
-                    NavigationLink { CompteView() } label: { rangeeCompte }
+                    porte(.compte) { rangeeCompte }
                 }
                 .rangeePWA()
                 Section {
-                    NavigationLink { AffichageView() } label: { RangeeReglage(titre: "Affichage et alarmes", icone: "textformat.size", valeur: motTheme) }
+                    porte(.affichage) { RangeeReglage(titre: "Affichage et alarmes", icone: "textformat.size", valeur: motTheme) }
                     if compte.connecte {
                         let n = synchro.invitations.count
-                        NavigationLink { MesBibliothequesView() } label: {
+                        porte(.bibliotheques) {
                             RangeeReglage(titre: "Bibliothèques", icone: "person.2",
                                           valeur: n > 0 ? "\(n) invitation\(n > 1 ? "s" : "")" : "\(bibliotheque.envoi.partagees.count + 1)")
                         }
                     }
-                    NavigationLink { DonneesView() } label: {
+                    porte(.donnees) {
                         let n = bibliotheque.catalogue.visibles.count
                         RangeeReglage(titre: "Données", icone: "internaldrive", valeur: "\(n) élément\(n > 1 ? "s" : "")")
                     }
-                    NavigationLink { LiensView() } label: { RangeeReglage(titre: "Liens et raccourcis", icone: "link") }
+                    porte(.liens) { RangeeReglage(titre: "Liens et raccourcis", icone: "link") }
                 }
                 .rangeePWA()
                 // Le partage de session (A2015) : suivre la session d'un collègue avec le code qu'il montre.
@@ -49,14 +120,14 @@ struct MoiView: View {
                 // A2019 : l'administrateur de l'établissement seul (le serveur le redit à chaque geste).
                 if compte.connecte && synchro.administrateur {
                     Section {
-                        NavigationLink { AdministrationView() } label: {
+                        porte(.administration) {
                             RangeeReglage(titre: "Administration", icone: "lock", sous: "Comptes, bibliothèques, règles")
                         }
                     }
                     .rangeePWA()
                 }
                 Section {
-                    NavigationLink { PrendreEnMainView() } label: { RangeeReglage(titre: "Prendre en main", icone: "questionmark.circle") }
+                    porte(.prendreEnMain) { RangeeReglage(titre: "Prendre en main", icone: "questionmark.circle") }
                 } footer: {
                     NoteReglages("Aides cognitives, version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
                 }
@@ -69,7 +140,6 @@ struct MoiView: View {
             .navigationBarTitleDisplayMode(.large)
             #endif
             .navigationDestination(for: String.self) { DetailElement(id: $0) }
-            .sheet(isPresented: $rejoindre) { RejoindreFeuille().couvreLaFenetre() }
         }
     }
 

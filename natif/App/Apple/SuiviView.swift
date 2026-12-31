@@ -79,7 +79,7 @@ struct SuiviView: View {
             Intertitre(titre)
             Text("\(n)").font(.ui(Mesure.tItem, .regular)).monospacedDigit().foregroundStyle(Color.Contrat.ink2)
         }
-        .textCase(nil).accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+        .teteDeListe().accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
     }
 
     /// Un repli : l'intertitre EST le bouton, « Afficher / Masquer » à droite.
@@ -93,7 +93,7 @@ struct SuiviView: View {
             }
             .padding(.horizontal, 4).frame(minHeight: 44).contentShape(.rect)
         }
-        .buttonStyle(.plain).textCase(nil)
+        .buttonStyle(.plain).teteDeListe()
         .accessibilityValue(ouvert.wrappedValue ? "ouvert" : "replié")
     }
 

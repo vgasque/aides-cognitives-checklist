@@ -37,7 +37,7 @@ struct RechercheView: View {
                                 NavigationLink(value: e.id) { RangeeElement(element: e, montrerBibliotheque: true) }
                                     .actionsElement([e.id])
                             }
-                        } header: { Intertitre("Récents").textCase(nil) }
+                        } header: { Intertitre("Récents").teteDeListe() }
                         .rangeePWA()
                     }
                 }
@@ -89,10 +89,10 @@ struct ResultatsRecherche: View {
             if ici.isEmpty {
                 Text("Rien dans \(nom), mais ailleurs, oui.").font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2).rangeeNue()
             } else {
-                Section { rangees(ici) } header: { Intertitre("Dans \(nom)\u{00A0}· \(ici.count)").textCase(nil) }.rangeePWA()
+                Section { rangees(ici) } header: { Intertitre("Dans \(nom)\u{00A0}· \(ici.count)").teteDeListe() }.rangeePWA()
             }
             if !ailleurs.isEmpty {
-                Section { rangees(ailleurs) } header: { Intertitre("Ailleurs\u{00A0}· \(ailleurs.count)").textCase(nil) }.rangeePWA()
+                Section { rangees(ailleurs) } header: { Intertitre("Ailleurs\u{00A0}· \(ailleurs.count)").teteDeListe() }.rangeePWA()
             }
         } else {
             Section { rangees(res) } header: {

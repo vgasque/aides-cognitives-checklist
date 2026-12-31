@@ -258,7 +258,9 @@ struct EditeurProtocoleView: View {
                 .accessibilityLabel("Rétablir")
         }
         ToolbarItem(placement: .confirmationAction) {
-            Button("Enregistrer") { enregistrer() }.keyboardShortcut("s", modifiers: .command)
+            Button { enregistrer() } label: { Text("Enregistrer").fontWeight(.semibold).foregroundStyle(Color.Contrat.onPrimary) }
+                .buttonStyle(.glassProminent).tint(Color.Contrat.act)
+                .keyboardShortcut("s", modifiers: .command)
         }
     }
 

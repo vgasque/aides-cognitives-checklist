@@ -218,7 +218,9 @@ struct EditeurAideView: View {
         }
         BarreAnnuler(ed: ed)
         ToolbarItem(placement: .confirmationAction) {
-            Button("Enregistrer") { enregistrer() }.keyboardShortcut("s", modifiers: .command)
+            Button { enregistrer() } label: { Text("Enregistrer").fontWeight(.semibold).foregroundStyle(Color.Contrat.onPrimary) }
+                .buttonStyle(.glassProminent).tint(Color.Contrat.act)
+                .keyboardShortcut("s", modifiers: .command)
         }
     }
 
@@ -671,7 +673,7 @@ struct FeuilleCreer: View {
                 Section { rangee("Importer un fichier…", "Un export de l’application, .json ou .zip", "square.and.arrow.down", .importer, ferme: bib.aidesFermees || bib.protocolesFermes) }.rangeePWA()
             }
             .pageDeReglages("Créer")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Annuler") { fermer() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { fermer() } } }
         }
         .tint(Color.Contrat.act)
         .presentationDetents([.medium, .large])

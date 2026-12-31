@@ -54,6 +54,9 @@ struct RacineView: View {
             #if os(iOS)
             .defaultAdaptableTabBarPlacement(.sidebar)
             .tabViewSidebarHeader { enTeteColonne }
+            // iOS 27 range l'onglet de recherche parmi les autres ; ceci lui rend son bouton rond à part (maquette 01), et le
+            // toucher met aussitôt le curseur dans le champ.
+            .tabViewSearchActivation(.searchTabSelection)
             .tabViewBottomAccessory(isEnabled: etroit && !bibliotheque.sessions.isEmpty && aig.sansOnglets == 0) { BandeauSession() }
             #endif
             if !etroit && !bibliotheque.sessions.isEmpty { BandeauFlottant() }
@@ -176,6 +179,7 @@ extension RacineView {
         }
         .foregroundStyle(Color.Contrat.ink)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 4).padding(.bottom, 14)
         .accessibilityElement(children: .combine)
     }
     #endif

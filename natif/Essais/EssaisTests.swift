@@ -861,17 +861,17 @@ final class EssaisTests: XCTestCase {
         try toucher("Affichage et alarmes")
         try constater("l'affichage, la session et les alarmes") { self.present("Taille du texte") && self.present("Une session s’ouvre sur") }
         try toucher("Tester l’alarme")
-        try retour(a: "Moi")
+        try retourMoi()
         try toucher("Données")
         try constater("les données s'exportent, s'importent, se reprennent") {
             self.present("Exporter mes données") && self.present("Importer un fichier") && self.present("Corbeille")
         }
-        try retour(a: "Moi")
+        try retourMoi()
         try toucher("Prendre en main")
         try toucher("S’exercer sur une aide")
         try constater("on choisit l'aide sur laquelle s'exercer") { self.present(Aide.acr) }
         try retour(a: "Prendre en main")
-        try retour(a: "Moi")
+        try retourMoi()
         try constater("sans compte, ni bibliothèques ni administration") { !self.present("Administration") }
     }
 
@@ -2559,6 +2559,11 @@ final class EssaisTests: XCTestCase {
         guard b.exists else { throw echec("aucun bouton de retour") }
         b.tap()
         Thread.sleep(forTimeInterval: 1)
+    }
+
+    /// D'une page de Moi à sa liste. Sur une grande fenêtre elle est toujours là, à gauche.
+    private func retourMoi() throws {
+        if visible("Rejoindre une session") == nil { try retour(a: "Moi") }
     }
 
     /// Du bloc ou de la section d'un éditeur d'aide à son sommaire. Sur une grande fenêtre il est toujours là, à gauche :

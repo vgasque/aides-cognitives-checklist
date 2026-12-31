@@ -188,7 +188,7 @@ struct RacineBibliotheques: View {
                             RangeeBib(titre: g.nom, icone: g.partagee ? "person.2" : "person", sous: sousLigne(g), n: g.nombre)
                         }
                     }
-                } header: { Intertitre("Vos bibliothèques").textCase(nil) }
+                } header: { Intertitre("Vos bibliothèques").teteDeListe() }
                 .rangeePWA()
             }
         }
@@ -199,8 +199,11 @@ struct RacineBibliotheques: View {
         .navigationBarTitleDisplayMode(.large)
         #endif
         .toolbar {
-            ToolbarItemGroup(placement: .primaryAction) {
-                BoutonCreer(etat: $creation)
+            ToolbarItem(placement: .primaryAction) { BoutonCreer(etat: $creation) }
+            #if os(iOS)
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+            #endif
+            ToolbarItem(placement: .primaryAction) {
                 Menu("Plus", systemImage: "ellipsis") {
                     let partagees = groupes.filter(\.partagee)
                     if !partagees.isEmpty {
@@ -579,11 +582,16 @@ struct ListeBibliotheque: View {
                 Button(tous ? "Aucun" : "Tous") { selection = tous ? [] : Set(res.map(\.id)) }
             }
         } else {
-            ToolbarItemGroup(placement: .primaryAction) {
-                if ecrit {
+            if ecrit {
+                ToolbarItem(placement: .primaryAction) {
                     BoutonCreer(etat: $creation, categorie: bibliotheque.categoriePourCreer(filtre.categorie, dans: espaceCreer),
                                 bibliotheque: espaceCreer)
                 }
+                #if os(iOS)
+                ToolbarSpacer(.fixed, placement: .primaryAction)
+                #endif
+            }
+            ToolbarItem(placement: .primaryAction) {
                 Menu("Plus", systemImage: "ellipsis") { menuPlus(res, cats) }
             }
         }
@@ -677,10 +685,15 @@ struct ListeBibliotheque: View {
 }
 
 extension View {
-    /// Une liste de lieu : groupes en cartes, sur le fond de l'app.
+    /// L'intertitre d'une liste, au bord des cartes comme sur une page : le système le rentrait au bord de leur texte.
+    func teteDeListe() -> some View {
+        textCase(nil).listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 10, trailing: 0))
+    }
+    /// Une liste de lieu : groupes en cartes, sur le fond de l'app. Pas de largeur bornée sur iPad : le grand titre et le champ
+    /// de recherche du système restent au bord de la page, et les cartes centrées s'en écartaient (maquettes iPad 01, 02).
     func listeDeLieu() -> some View {
         #if os(iOS)
-        listStyle(.insetGrouped).listSectionSpacing(.compact).listePWA().largeurBornee()
+        listStyle(.insetGrouped).listSectionSpacing(.compact).listePWA()
         #else
         listStyle(.inset).listePWA().largeurBornee()
         #endif

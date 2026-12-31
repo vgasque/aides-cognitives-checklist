@@ -36,7 +36,7 @@ struct AideView: View {
     @State private var largeur: CGFloat = 0
     @State private var aEditer: Aide?
     @State private var pdf: DocOuvert?
-    /// Dès 720 pt (iPad, Mac) : le contenu et le schéma côte à côte, « Démarrer » dans la tête.
+    /// Dès 720 pt (iPad, Mac) : « Démarrer » sous le titre, sur toute la largeur, et le schéma au bas de la colonne.
     private var large: Bool { largeur >= 720 }
     private var vive: Session? { bibliotheque.session(pour: aide) }
 
@@ -46,7 +46,12 @@ struct AideView: View {
             Button("Exercice", systemImage: "graduationcap") { lancer(exercice: true, guide: false) }
             Button("Exercice guidé", systemImage: "hand.point.up.left") { lancer(exercice: true, guide: true) }
         } label: {
-            Label("S’exercer", systemImage: "graduationcap").labelStyle(.titleAndIcon)
+            // Pas un `Label` : la barre n'en garde que le signe, et le mot dit la porte (maquette 03).
+            HStack(spacing: 6) {
+                Image(systemName: "triangle").font(.system(size: 14, weight: .semibold)).accessibilityHidden(true)
+                Text("S’exercer").font(.ui(Mesure.tBody, .semibold))
+            }
+            .foregroundStyle(Color.Contrat.act).padding(.horizontal, 4).fixedSize()
         }
         .accessibilityLabel("S’exercer")
     }
@@ -63,10 +68,10 @@ struct AideView: View {
                 else { Image(systemName: "play.fill").font(.system(size: 16)).accessibilityHidden(true) }
                 Text(ouverture ? "Ouverture…" : motDemarrer).contentTransition(.identity)
             }
-                .font(.ui(large ? Mesure.tItem : Mesure.tStep, .semibold))
-                .ligneAuPlancher(large ? Mesure.tItem : Mesure.tStep, .title3).padding(.horizontal, 20)
+                .font(.ui(Mesure.tStep, .semibold))
+                .ligneAuPlancher(Mesure.tStep, .title3).padding(.horizontal, 20)
                 .foregroundStyle(Color.Contrat.onPrimary)
-                .frame(maxWidth: large ? nil : .infinity, minHeight: large ? 44 : 60)
+                .frame(maxWidth: .infinity, minHeight: large ? 52 : 60)
                 // Bleu plein et texte blanc pendant « Ouverture… » : `.disabled` pâlissait le texte (contraste 1,2, essai
                 // iPhone). Le second toucher est refusé par le `guard` de `lancer`.
                 .background(Color.Contrat.act, in: .capsule)
@@ -151,27 +156,24 @@ struct AideView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Mesure.gapSection) {
                     tete
-                    if large {
-                        HStack(alignment: .top, spacing: 24) {
-                            VStack(alignment: .leading, spacing: Mesure.gapSection) { quand; vueEnsemble; verifier }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            VStack(alignment: .leading, spacing: 10) {
-                                Intertitre("Schéma")
-                                Button { toutVoir = true } label: {
-                                    SchemaReduit(aide: aide).padding(12).frame(maxWidth: .infinity).carte().contentShape(.rect)
-                                }
-                                .buttonStyle(.appui())
-                                .accessibilityLabel("Schéma, ouvrir la vue d’ensemble")
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                    } else { quand; vueEnsemble; verifier }
+                    quand
+                    vueEnsemble
+                    verifier
                     oublier
+                    if large {
+                        groupe("Schéma") {
+                            Button { toutVoir = true } label: {
+                                SchemaReduit(aide: aide).padding(Mesure.cardPad).frame(maxWidth: .infinity).carte().contentShape(.rect)
+                            }
+                            .buttonStyle(.appui())
+                            .accessibilityLabel("Schéma, ouvrir la vue d’ensemble")
+                        }
+                    }
                     reste
                 }
                 .padding(.horizontal, large ? 24 : 16)
                 .padding(.top, 4).padding(.bottom, 24)
-                .frame(maxWidth: large ? 1100 : 760)
+                .frame(maxWidth: 820)
                 .frame(maxWidth: .infinity)
             }
             .titreEnBarre(aide.titre)
@@ -188,11 +190,10 @@ struct AideView: View {
             ligneInfo.font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.ink2)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
-        return HStack(alignment: .center, spacing: 16) {
-            t.frame(maxWidth: .infinity, alignment: .leading)
-            if large { boutonDemarrer.fixedSize() }
+        return VStack(alignment: .leading, spacing: 14) {
+            t.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+            if large { boutonDemarrer }
         }
-        .padding(.horizontal, 4)
         .padding(.bottom, -4)
     }
 

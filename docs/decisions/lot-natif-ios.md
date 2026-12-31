@@ -334,8 +334,17 @@ fait foi, sauf raison de sûreté.
 - **Session** : nom et durée sur une ligne, « Chocs délivrés 3 sur 5 » en toutes lettres, un fond plein sous le panneau et sous les touches (le
   texte de la page transparaissait).
 - **Conduite plein écran (iPad)** : la colonne de droite porte le Journal, ce qui reste à venir et le métronome ; les trois touches n'y sont plus.
+- **La recherche** retrouve son bouton rond à part sur iPhone : iOS 27 range l'onglet de recherche parmi les autres si
+  `tabViewSearchActivation(.searchTabSelection)` ne lui est pas demandé. Un toucher met aussitôt le curseur dans le champ.
+- **Barres du haut** : « ＋ » et « ⋯ » sont deux boutons séparés ; « S'exercer » porte son mot ; « Enregistrer » est le bouton plein des éditeurs.
+- **iPad** : les listes et l'accueil vont au bord de la page, comme leur titre et leur champ (plus de colonne centrée à 820) ; l'entrée d'une aide
+  tient en une colonne, « Démarrer » sur toute la largeur sous le titre, le schéma au bas ; « Moi » garde sa liste à gauche et ouvre ses pages à
+  droite, la rangée choisie teintée.
 
 Gardé malgré la maquette, par sûreté : un minuteur lancé reste visible en plein écran ; dans la vue d'ensemble, la barre du temps ne paraît que
 quand un minuteur sonne, avec « Vu » ; la colonne du parcours garde son compte d'étapes.
+
+Gardé aussi : « à relire » sur une tuile de l'accueil (l'état change la confiance qu'on lui donne) ; « Recherche » dans la barre latérale de
+l'iPad ; « Dans… » de « Créer » seulement quand il y a plusieurs bibliothèques.
 
 Défaut corrigé au passage : sur une tuile en lecture seule, VoiceOver proposait encore « Remettre à zéro ».
