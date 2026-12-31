@@ -16,6 +16,22 @@ extension Session {
         acquitter(minuteur)
         return true
     }
+
+    /// L'heure de la dernière échéance d'un cycle, à lire après `avancer` : le début du tour en cours s'il repart seul, son
+    /// arrêt sinon. C'est elle qui date une alarme, jamais le pas qui la constate : une app rouverte ou relancée plus tard
+    /// disait « Analyse du rythme » en plein cycle suivant (A2087).
+    public func derniereEcheance(_ id: String, aide: Aide) -> Date? {
+        guard let def = aide.minuteurs.first(where: { $0.id == id }), def.nature == .cycle, let m = minuteurs[id], m.cycles > 0 else { return nil }
+        if def.boucle { return m.enMarche ? m.depuis?.addingTimeInterval(-m.ecouleMs / 1000) : nil }
+        return estEchu(id, aide: aide) ? m.arreteDepuis : nil
+    }
+}
+
+/// Un cycle qui repart seul n'est jamais échu : ce qu'il vient de finir se dit quinze secondes, comptées de l'échéance, et
+/// plus du tout si l'app ne le constate qu'après (A2087). Le système, lui, a déjà prévenu à l'heure.
+public enum AnnonceCycle {
+    public static let duree: TimeInterval = 15
+    public static func vive(_ echeance: Date?, t: Date) -> Bool { echeance.map { t.timeIntervalSince($0) < duree } ?? false }
 }
 
 extension CoupDOeil {

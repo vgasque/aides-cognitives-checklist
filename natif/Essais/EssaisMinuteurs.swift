@@ -138,6 +138,20 @@ final class EssaisMinuteurs: EssaisCommuns {
         try constater("la bande rouvre la session") { self.enSession }
     }
 
+    /// A2087 : l'annonce d'un cycle qui repart seul s'efface quinze secondes après l'échéance ; elle restait tout le cycle
+    /// suivant, et demandait encore l'analyse 98 s plus tard.
+    func testLAnnonceDUnCycleSEfface() throws {
+        minuteursCourts = true
+        try lancerLeCycle()
+        try toucher("Ranger la session", exact: true)
+        let bande = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Alarme — '")).firstMatch
+        try constater("l'alarme du cycle s'annonce hors de la session", delai: 50) { bande.exists }
+        try constater("puis la ligne dit de nouveau le temps qui reste", delai: 19) { !bande.exists }
+        try constater("la session a toujours sa ligne") {
+            self.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Session en cours, '")).firstMatch.exists
+        }
+    }
+
     /// Sortir de la session, PUIS de l'app : le système doit tout de même prévenir à l'heure.
     func testLAlarmeNotifieAppEnArrierePlan() throws {
         minuteursCourts = true   // cycle de 20 s, signal d'avant à 5 s

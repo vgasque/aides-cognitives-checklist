@@ -515,6 +515,7 @@ struct ArreterAlarmeVitale: LiveActivityIntent {
         if let b = Raccourcis.partage.bibliotheque, let a = b.aideEnSession(aide), b.session(pour: a) != nil {
             // A2064 : la session avance d'abord (l'app dormait), puis la carte, la montre et les alarmes suivent, et on l'attend.
             b.modifier(a) { $0.vuADistance(minuteur, aide: a, t: .now) }
+            if let s = b.session(pour: a) { Horloge.courante?.vueHorsDeLApp(aide, session: s.id, minuteur: minuteur) }
             await ActiviteEnDirect.suite(b, annoncer: false)
         }
         return .result()

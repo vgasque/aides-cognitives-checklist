@@ -36,6 +36,41 @@ import AidesMoteur
         }
     }
 
+    /// A2087 : app rouverte 98 s après l'échéance d'un cycle de 2 min, l'accueil demandait encore l'analyse.
+    @Test func uneEcheanceSeDateDElleMemePasDuReveil() throws {
+        let a = aide()
+        for (reveil, dite) in [(120.2, true), (134, true), (136, false), (218, false), (239, false), (241, true), (3600 + 98, false)] {
+            var s = Session(aide: a, debut: t0); s.demarrer("b", t: t0)
+            #expect(s.derniereEcheance("b", aide: a) == nil)
+            #expect(s.avancer(aide: a, t: t0 + reveil) == ["b"])
+            let e = try #require(s.derniereEcheance("b", aide: a))
+            #expect(abs(e.timeIntervalSince(t0 + (reveil / 120).rounded(.down) * 120)) < 0.01)
+            #expect(AnnonceCycle.vive(e, t: t0 + reveil) == dite, "réveil à \(reveil) s")
+        }
+        // Un cycle mis en pause puis repris : l'échéance suit le temps qui a vraiment tourné.
+        var p = Session(aide: a, debut: t0); p.demarrer("b", t: t0); p.pause("b", t: t0 + 60); p.demarrer("b", t: t0 + 100)
+        p.avancer(aide: a, t: t0 + 170)
+        #expect(abs(try #require(p.derniereEcheance("b", aide: a)).timeIntervalSince(t0 + 160)) < 0.01)
+        // Le cycle simple reste échu, à l'heure de son échéance.
+        var s = Session(aide: a, debut: t0); s.demarrer("s", t: t0); s.avancer(aide: a, t: t0 + 900)
+        #expect(s.derniereEcheance("s", aide: a) == t0 + 300)
+        #expect(!AnnonceCycle.vive(nil, t: t0))
+    }
+
+    /// A2087 : « Arrêter » passe l'échéance ; l'horloge qui bat ensuite n'a plus rien à dire, sauf l'échéance d'après.
+    @Test func uneEcheanceArreteeNeSeRepresentePas() {
+        let a = aide(); var s = Session(aide: a, debut: t0); s.demarrer("b", t: t0); s.demarrer("s", t: t0)
+        s.vuADistance("b", aide: a, t: t0 + 122)
+        #expect(s.avancer(aide: a, t: t0 + 122.3).isEmpty)
+        #expect(s.avancer(aide: a, t: t0 + 239).isEmpty)
+        #expect(s.avancer(aide: a, t: t0 + 240.2) == ["b"])
+        // Le minuteur simple, échu et pas encore vu, reste échu : lui se dit jusqu'à « Vu ».
+        s.avancer(aide: a, t: t0 + 700)
+        #expect(s.estEchu("s", aide: a) && s.minuteurs["s"]?.vu == false)
+        s.vuADistance("s", aide: a, t: t0 + 701)
+        #expect(s.minuteurs["s"]?.vu == true)
+    }
+
     @Test func avantLEcheanceLaCarteNeBougePas() {
         let a = aide(); var s = Session(aide: a, debut: t0); s.demarrer("b", t: t0)
         let o = CoupDOeil(s, aide: a, t: t0)

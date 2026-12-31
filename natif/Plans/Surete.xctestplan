@@ -28,6 +28,7 @@
         "EssaisEditeurAide/testVitalAlarmesRefusees()",
         "EssaisMinuteurs/testLAlarmeNotifieAppEnArrierePlan()",
         "EssaisMinuteurs/testLAlarmeSAnnonceHorsDeLaSession()",
+        "EssaisMinuteurs/testLAnnonceDUnCycleSEfface()",
         "EssaisMinuteurs/testLaSessionSeReprendDeLAccueil()",
         "EssaisMinuteurs/testLancerUnMinuteurNeDitPasQueLAppEstFermee()",
         "EssaisMinuteurs/testLeCycleQuiRepartSeVoitALEcran()",

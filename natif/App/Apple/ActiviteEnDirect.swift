@@ -193,6 +193,7 @@ enum ActiviteEnDirect {
             switch g {
             case .vu(let m, let e):
                 b.modifier(a) { $0.vuADistance(m, echeance: e, aide: a, t: t) }
+                Horloge.courante?.vueHorsDeLApp(aide, session: session, minuteur: m)
                 AlarmesVitales.taire(session: session, minuteur: m)
                 annoncer = false
             case .compter(let c, let avant):
