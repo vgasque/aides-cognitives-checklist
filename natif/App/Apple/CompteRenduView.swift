@@ -191,6 +191,8 @@ struct PageCompteRendu: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(Duree.enUnites(r.duree)).monospacedDigit().temps().font(.ui(tresGrand ? Mesure.tLieu : Mesure.tD1, .bold))
+                        // Sans hauteur imposée : elle rétrécissait sous les comptes, dans les deux colonnes de l'iPad.
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityLabel("Durée totale, \(Duree.enUnites(r.duree))")
                     Text(r.deA).monospacedDigit().font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.ink2)
                 }
