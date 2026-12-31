@@ -166,12 +166,37 @@ final class DisqueCompteur: Disque, @unchecked Sendable {
         #expect(r.brouillons.gardes == b.brouillons.gardes && r.aide("fimg") == b.aide("fimg"))
     }
 
+    /// Une version antérieure de l'app, réinstallée par-dessus : elle lit le fichier sans `MagasinImages`. Ses images sont en
+    /// attente (elle les redemande), et sa ligne pour le serveur les nomme toujours toutes.
+    @Test func uneVersionAnterieureNePerdPasLesImages() throws {
+        let d = neuf(); defer { try? FileManager.default.removeItem(at: d) }
+        let a = aideIllustree(url(image(1, 30_000)))
+        do { Bibliotheque(dossier: d).enregistrer(a) }
+        let brut = JSON.lire(try Data(contentsOf: d.appendingPathComponent("aides.json")))?.tableau?.first { $0["id"] == "fimg" }
+        let vue = Migration.aide(try #require(brut))
+        #expect(vue.commun.images.isEmpty && vue.commun.imagesEnAttente.map(\.id) == ["im1"] && vue.blocs[0].imageRef == "im1")
+        let ligne = Synchro.ligne(.aide(vue), proprietaire: "u1", carte: [:])
+        #expect(ligne["data"]["images"].tableau?.map { $0["id"] } == ["im1"])
+        #expect(vue.commun.imagesEnAttente[0].empreinte == Synchro.empreinteImage(a.commun.images[0].donnees))
+    }
+
+    /// L'ordre de la galerie, petite image gardée dans le JSON comprise.
+    @Test func lOrdreDesImagesTient() throws {
+        let d = neuf(); defer { try? FileManager.default.removeItem(at: d) }
+        let p = Migration.protocole(["id": "po", "title": "O", "imgAttente": [["id": "loin", "mime": "image/png"]],
+            "images": .array([9000, 40, 8000, 50, 7000].enumerated().map { ["id": .string("o\($0)"), "data": .string(url(image($0, $1))), "w": 1, "h": 1] })])
+        do { Bibliotheque(dossier: d).enregistrer(p) }
+        #expect(fichiers(d).count == 3)
+        let r = try #require(Bibliotheque(dossier: d).protocole("po"))
+        #expect(r.commun.images == p.commun.images && r.commun.imagesEnAttente == p.commun.imagesEnAttente)
+    }
+
     /// Un renvoi venu d'ailleurs n'est jamais un chemin.
     @Test func unRenvoiFabriqueNeLitRien() throws {
         let d = neuf(); defer { try? FileManager.default.removeItem(at: d) }
         let m = MagasinImages(dossier: d, disque: DisqueFichiers())
         for n in ["../aides.json", "/etc/passwd", "a.txt"] {
-            let j: JSON = ["data": ["fichierImage": .string(n), "n": 3]]
+            let j: JSON = ["images": [], "imgAttente": [["id": "i", "fichier": .string(n), "n": 3]]]
             #expect(try m.rentrer(j) == j)
         }
     }

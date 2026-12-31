@@ -78,3 +78,15 @@ struct ImagesTests {
         #expect(Images.poids(c) == plan.apres)
     }
 }
+
+/// Le temps de décoder et de peser une image de 250 Ko (`AIDES_VITESSE`).
+@Test(.enabled(if: ProcessInfo.processInfo.environment["AIDES_VITESSE"] != nil)) func vitesseDesImages() {
+    let u = Images.dataURL(Data((0..<255_000).map { UInt8(truncatingIfNeeded: $0 &* 31) }))
+    let c = ContinuousClock()
+    var t = c.now; for _ in 0..<20 { _ = Images.octets(u) }; print("VITESSE décoder \((c.now - t) / 20)")
+    t = c.now; for _ in 0..<20 { _ = Images.poids(u) }; print("VITESSE peser \((c.now - t) / 20)")
+}
+@Test func uneImageCoupeeEnLignesSeDecode() {
+    let d = Data((0..<90).map { UInt8($0) }), b = d.base64EncodedString()
+    #expect(Images.octets("data:image/png;base64," + b.prefix(40) + "\r\n " + b.dropFirst(40)) == d)
+}

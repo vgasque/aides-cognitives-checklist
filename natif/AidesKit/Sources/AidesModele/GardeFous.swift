@@ -69,18 +69,27 @@ public enum GardeFous {
         return s
     }
 
+    /// 0 pour un octet admis dans une data-URL en base64 (blancs compris), 1 sinon.
+    private static let base64OuBlanc: [UInt8] = (0..<256).map { c in
+        (0x30...0x39).contains(c) || (0x41...0x5A).contains(c) || (0x61...0x7A).contains(c) || [0x2B, 0x2F, 0x3D, 0x20].contains(c) || (0x09...0x0D).contains(c) ? 0 : 1
+    }
+
     /// `safeImg` : une data-URL d'image (png, jpeg, gif, webp) en base64, 6 000 000 caractères au plus.
     public static func image(_ v: JSON) -> String? {
         guard let d = v.chaine else { return nil }
         let entetes = ["png", "jpg", "jpeg", "gif", "webp"].map { "data:image/\($0);base64," }
         let bas = d.prefix(32).lowercased()
         guard let e = entetes.first(where: { bas.hasPrefix($0) }) else { return nil }
-        let corps = d.utf8.dropFirst(e.utf8.count)
-        guard corps.count <= 6_000_000 else { return nil }
-        let ok = corps.allSatisfy { c in
-            (c >= 0x30 && c <= 0x39) || (c >= 0x41 && c <= 0x5A) || (c >= 0x61 && c <= 0x7A)
-                || c == 0x2B || c == 0x2F || c == 0x3D || c == 0x20 || c == 0x09 || c == 0x0A || c == 0x0D || c == 0x0B || c == 0x0C
+        guard d.utf8.count - e.utf8.count <= 6_000_000 else { return nil }
+        // Toutes les images du compte passent ici à l'ouverture : une table, lue sur place (A2094).
+        let lire: (UnsafeBufferPointer<UInt8>) -> Bool = { u in
+            base64OuBlanc.withUnsafeBufferPointer { t in
+                var non: UInt8 = 0
+                for i in e.utf8.count..<u.count { non |= t[Int(u[i])] }
+                return non == 0
+            }
         }
+        let ok = d.utf8.withContiguousStorageIfAvailable(lire) ?? Array(d.utf8).withUnsafeBufferPointer(lire)
         return ok ? d : nil
     }
 

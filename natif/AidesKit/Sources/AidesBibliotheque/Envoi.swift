@@ -242,7 +242,7 @@ public enum Synchro {
     /// restent dans la ligne. Rien ne s'allège sur la foi d'un envoi non confirmé.
     public static func ligne(_ e: Element, proprietaire: String, carte: [String: String]) -> JSON {
         var r = ligne(e, proprietaire: proprietaire)
-        guard var d = r["data"].objet, !e.commun.images.isEmpty else { return r }
+        guard var d = r["data"].objet, !(e.commun.images.isEmpty && e.commun.imagesEnAttente.isEmpty) else { return r }
         var meta: [JSON] = [], enLigne: [JSON] = [], parDonnees: [String: String] = [:]
         for im in e.commun.images {
             let brut: JSON = ["id": .string(im.id), "data": .string(im.donnees), "w": .number(Double(im.l)), "h": .number(Double(im.h)),
@@ -256,8 +256,9 @@ public enum Synchro {
                          "fp": .string(fp)])
             parDonnees[im.donnees] = im.id
         }
+        // Comme la PWA, l'attente part en référence dans `images` même quand rien d'autre ne s'allège (A2094).
+        for a in d["imgAttente"]?.tableau ?? [] where !meta.contains(where: { $0["id"] == a["id"] }) { meta.append(a) }
         guard !meta.isEmpty else { return r }
-        for a in d["imgAttente"]?.tableau ?? [] where !meta.contains(where: { $0["id"] == a["id"] }) { meta.append(a) }   // `imgCarry` : l'attente part en référence
         d["images"] = .array(enLigne + meta); d["imgAttente"] = nil
         if let bl = d["blocks"]?.tableau {
             d["blocks"] = .array(bl.map { b in
@@ -364,13 +365,17 @@ extension Synchro {
 
     /// `imgFp` : l'empreinte d'une data-URL (longueur en base 36, FNV-1a sur 64 caractères répartis et les 16 derniers).
     public static func empreinteImage(_ d: String) -> String {
-        let u = Array(d.utf16)
+        // Une data-URL est en ASCII : ses octets se lisent sur place, sans la recopier (A2094).
+        if d.utf8.count == d.utf16.count, let r = d.utf8.withContiguousStorageIfAvailable({ empreinte($0) }) { return r }
+        return empreinte(Array(d.utf16))
+    }
+    private static func empreinte<C: RandomAccessCollection>(_ u: C) -> String where C.Element: FixedWidthInteger, C.Index == Int {
         guard let v = u.firstIndex(of: 44) else { return "" }
         let k = v + 1, n = u.count - k
         guard n > 0 else { return "" }
         var h: UInt32 = 2166136261
         let pas = max(1, n / 64)
-        func mix(_ c: UInt16) { h ^= UInt32(c); h = h &* 16777619 }
+        func mix(_ c: C.Element) { h ^= UInt32(truncatingIfNeeded: c); h = h &* 16777619 }
         var i = k
         while i < u.count { mix(u[i]); i += pas }
         for j in max(k, u.count - 16)..<u.count { mix(u[j]) }

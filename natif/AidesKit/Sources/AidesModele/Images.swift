@@ -17,9 +17,10 @@ public enum Images {
 
     /// Les octets d'une data-URL base64 (pour l'afficher). nil si ce n'en est pas une.
     public static func octets(_ dataURL: String) -> Data? {
-        guard dataURL.hasPrefix("data:image/"), let k = dataURL.firstIndex(of: ",") else { return nil }
-        let corps = dataURL[dataURL.index(after: k)...].filter { !$0.isWhitespace }
-        return Data(base64Encoded: String(corps))
+        // En octets, jamais en caractères : une image de 250 Ko se décodait en 10 ms de plus, à chaque affichage (A2094).
+        guard dataURL.hasPrefix("data:image/"), let k = dataURL.utf8.firstIndex(of: 0x2C) else { return nil }
+        let corps = dataURL.utf8[dataURL.utf8.index(after: k)...]
+        return Data(base64Encoded: Data(corps)) ?? Data(base64Encoded: Data(corps.filter { $0 != 0x20 && !(0x09...0x0D).contains($0) }))
     }
 
     /// La data-URL d'octets JPEG (ou PNG).
@@ -29,8 +30,9 @@ public enum Images {
 
     /// `imgOctets` : les octets réels d'une data-URL, sans la décoder.
     public static func poids(_ dataURL: String) -> Int {
-        guard let k = dataURL.firstIndex(of: ",") else { return 0 }
-        let n = dataURL.distance(from: dataURL.index(after: k), to: dataURL.endIndex)
+        let u = dataURL.utf8
+        guard let k = u.firstIndex(of: 0x2C) else { return 0 }
+        let n = u.distance(from: u.index(after: k), to: u.endIndex)
         let pad = dataURL.hasSuffix("==") ? 2 : (dataURL.hasSuffix("=") ? 1 : 0)
         return max(0, n * 3 / 4 - pad)
     }

@@ -394,12 +394,28 @@ principal pris 37 s. Chaque image reçue réécrivait `protocoles.json` en entie
 protocole aussi. Reproduit au noyau (Linux, « release ») : 37,2 s, 300 ms au pire par image, 13,3 Go. Après : 0,7 s, 13 ms, 97 Mo ;
 un protocole modifié, 300 ms → 11 ms.
 
-- **`MagasinImages`** : dans `aides.json`, `protocoles.json`, `versions.json` et `brouillons.json`, une image de plus de 4 Ko est remplacée par
-  le nom de son fichier (`images/<uuid>.txt`, la data-URL à l'octet près). Le modèle en mémoire, l'export et la synchro ne changent pas.
+- **`MagasinImages`** : dans `aides.json`, `protocoles.json`, `versions.json` et `brouillons.json`, une image de plus de 4 Ko a son fichier
+  (`images/<uuid>.txt`, la data-URL à l'octet près) ; le JSON la porte dans `imgAttente`, avec le nom du fichier en plus. Le modèle en mémoire, l'export et la synchro ne changent pas.
 - **Rien ne se perd** : l'image s'écrit avant le JSON qui la nomme ; refusée par le disque, elle reste dans le JSON ; un fichier d'avant se lit tel
   quel et se convertit à son prochain enregistrement ; tuée au milieu, l'app retrouve l'ancien fichier intact. Une image présente mais
   illisible fait attendre son fichier (`bloques`, A2052) ; absente ou tronquée, elle redevient une image en attente du serveur.
 - **Le ménage se fait au lancement**, jamais si un fichier est bloqué, retenu ou mis de côté : il nomme peut-être l'image.
 - **Des images reçues à la suite** s'enregistrent toutes les deux secondes (`ecrireSerie`), puis à la fin.
-- **Limite** : une version antérieure à celle-ci, réinstallée par-dessus, ne saurait pas lire ces renvois ; l'image reviendrait du serveur
-  avec un compte, pas sans.
+- **Revenir à un ancien build ne vide plus le serveur.** Le premier format écrit ici mettait un renvoi à la place des octets : l'ancienne app
+  n'y lisait aucune image et envoyait le protocole sans elles (38 images perdues au serveur, mesuré sur le Mac). En attente, elles se
+  redemandent, et la ligne envoyée les nomme toujours. Limite : une image jamais encore envoyée ne se retrouve pas ainsi.
+- **La ligne envoyée porte toujours les images en attente dans `images`**, comme la PWA ; avant, seulement si une autre s'allégeait.
+
+## A2095 — Une image se lit en octets, et chaque geste a son poids
+
+Aucune passe n'avait croisé la taille du compte avec les gestes : les essais n'avaient que quelques éléments, sans image. `SondesPoids` joue
+vingt-cinq gestes et trois synchros sur un gros compte, et refuse celui qui réécrirait les images. Mesuré en « release » sous Linux :
+
+| | Avant | Après |
+|---|---|---|
+| Décoder une image de 250 Ko (à son affichage, en session aussi) | 27 ms | 0,1 ms |
+| Peser une image (galerie de l'éditeur) | 0,36 ms | 0,002 ms |
+| Ouvrir l'app, 161 protocoles et 274 images | 300 ms | 126 ms |
+| Enregistrer un protocole | 300 ms | 10 ms |
+
+La cause des trois premières lignes est la même : la data-URL se parcourait caractère par caractère, et non octet par octet.
