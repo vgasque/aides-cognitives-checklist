@@ -2298,8 +2298,9 @@ final class EssaisTests: XCTestCase {
     }
 
     /// Les commandes de la tête, de la capsule et des feuilles ne sont pas « dans la page ».
+    /// « Plein écran » (iPad) est au pied de la colonne de la Conduite, à la hauteur du quai.
     private static func estDansLaPage(_ mot: String) -> Bool {
-        !["Accueil", "Ranger", "Aide", "Ouvrir la Conduite", "Replier", "Fermer", "Suite", "Tout voir", "Exercice guidé", "Suivant", "Passer", "Quitter", "Vu", "Terminer", "Poursuivre", "Remettre", "Retirer", "Plus", "Garder"].contains { mot.hasPrefix($0) }
+        !["Accueil", "Ranger", "Aide", "Ouvrir la Conduite", "Plein écran", "Replier", "Fermer", "Suite", "Tout voir", "Exercice guidé", "Suivant", "Passer", "Quitter", "Vu", "Terminer", "Poursuivre", "Remettre", "Retirer", "Plus", "Garder"].contains { mot.hasPrefix($0) }
     }
 
     /// Une entrée du menu ouvert. Dans une session, le système la dit « non touchable » bien qu'elle soit devant : on

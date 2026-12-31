@@ -1,6 +1,7 @@
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 #else
 import AppKit
 #endif
@@ -27,6 +28,9 @@ final class Planche {
     /// L'échelle qui montre toute la largeur (jamais plus que `ajusteMax`).
     @ObservationIgnored var ajusteMax: CGFloat = 9
     @ObservationIgnored var maximum: CGFloat = 3
+    /// S'ouvre entière quand elle y tient presque : le bas d'un schéma restait derrière la barre de zoom (essai iPhone).
+    @ObservationIgnored var entiereSiPossible = false
+    fileprivate var ouvreEntiere: Bool { entiereSiPossible && minimum >= ajuste * 0.75 }
     /// Le bloc à montrer à l'ouverture (« mon bloc » en session).
     @ObservationIgnored var depart: String?
     @ObservationIgnored fileprivate(set) var taille: CGSize = .zero
@@ -172,6 +176,36 @@ struct PlancheVue<Contenu: View>: View {
 }
 
 #if canImport(UIKit)
+/// Deux doigts sur la planche sont pour elle : tant qu'ils y sont, les gestes de déplacement des vues qui la portent (la
+/// feuille de la vue d'ensemble, qu'un doigt vers le bas ferme) sont coupés. Aucun geste n'en attend un autre : l'attente
+/// croisée du pincer et de la feuille les laissait tous deux sans effet sur iPad (essai du 31/12).
+private final class DeuxDoigts: UIGestureRecognizer {
+    private var coupes: [UIGestureRecognizer] = []
+
+    override func canPrevent(_: UIGestureRecognizer) -> Bool { false }
+    override func canBePrevented(by _: UIGestureRecognizer) -> Bool { false }
+
+    override func touchesBegan(_: Set<UITouch>, with event: UIEvent) {
+        guard coupes.isEmpty, let v = view, (event.touches(for: self)?.count ?? 0) >= 2 else { return }
+        var parent = v.superview
+        while let p = parent {
+            for g in p.gestureRecognizers ?? [] where g is UIPanGestureRecognizer && !(g is UIScreenEdgePanGestureRecognizer) && g.isEnabled {
+                g.isEnabled = false
+                coupes.append(g)
+            }
+            parent = p.superview
+        }
+    }
+    override func touchesEnded(_: Set<UITouch>, with event: UIEvent) { finir(event) }
+    override func touchesCancelled(_: Set<UITouch>, with event: UIEvent) { finir(event) }
+    private func finir(_ event: UIEvent) {
+        let reste = event.touches(for: self)?.contains { $0.phase != .ended && $0.phase != .cancelled } ?? false
+        if !reste { rendre(); state = .failed }
+    }
+    override func reset() { super.reset(); rendre() }
+    private func rendre() { coupes.forEach { $0.isEnabled = true }; coupes = [] }
+}
+
 private struct DefileurPlanche<Contenu: View>: UIViewRepresentable {
     let planche: Planche
     let signature: AnyHashable
@@ -193,12 +227,15 @@ private struct DefileurPlanche<Contenu: View>: UIViewRepresentable {
         v.backgroundColor = .clear
         v.accessibilityIdentifier = "planche"
         v.apresPose = { [weak m] in m?.poser() }
-        v.dansLaFenetre = { [weak m] in m?.garderLePincer() }
         let deux = UITapGestureRecognizer(target: m, action: #selector(Meneur.double(_:)))
         deux.numberOfTapsRequired = 2
         let un = UITapGestureRecognizer(target: m, action: #selector(Meneur.simple(_:)))
         un.require(toFail: deux)
         v.addGestureRecognizer(deux); v.addGestureRecognizer(un)
+        let paire = DeuxDoigts(target: nil, action: nil)
+        paire.cancelsTouchesInView = false
+        paire.delaysTouchesEnded = false
+        v.addGestureRecognizer(paire)
         m.brancher()
         m.mesurer()
         return v
@@ -214,9 +251,7 @@ private struct DefileurPlanche<Contenu: View>: UIViewRepresentable {
 
     final class Defileur: UIScrollView {
         var apresPose: (() -> Void)?
-        var dansLaFenetre: (() -> Void)?
         override func layoutSubviews() { super.layoutSubviews(); apresPose?() }
-        override func didMoveToWindow() { super.didMoveToWindow(); if window != nil { dansLaFenetre?() } }
     }
 
     @MainActor final class Meneur: NSObject, UIScrollViewDelegate {
@@ -266,25 +301,10 @@ private struct DefileurPlanche<Contenu: View>: UIViewRepresentable {
             planche.vue = v.bounds.size
             bornes()
             if premiere {
-                garderLePincer()
                 hote?.view.layoutIfNeeded()   // les repères sont notés par la mise en page
-                planche.viser?(planche.ajuste, .zero, CGPoint(x: 10, y: 12), false)
-                if let d = planche.depart { planche.lire(d, anime: false) }
+                planche.viser?(planche.ouvreEntiere ? planche.minimum : planche.ajuste, .zero, CGPoint(x: 10, y: 12), false)
+                if !planche.ouvreEntiere, let d = planche.depart { planche.lire(d, anime: false) }
             } else if entiere { planche.ajuster(anime: false) } else { marges() }
-        }
-
-        /// La vue d'ensemble est une feuille : planche tout en haut (après « Largeur »), son geste de fermeture prenait les
-        /// doigts avant le pincer (essai iPad, 31/12 : la Page restait à 111 %). Sur la planche, il attend le pincer ; un
-        /// doigt qui la déplace ne ferme donc plus la feuille, la croix et la tête restent là pour cela.
-        func garderLePincer() {
-            guard let v = vue, let pincer = v.pinchGestureRecognizer else { return }
-            var parent = v.superview
-            while let p = parent {
-                for g in p.gestureRecognizers ?? [] where g is UIPanGestureRecognizer && !(g is UIScreenEdgePanGestureRecognizer) {
-                    g.require(toFail: pincer)
-                }
-                parent = p.superview
-            }
         }
 
         /// Plus petite que l'écran, la planche est au milieu ; la barre flottante garde sa place en bas.
@@ -430,8 +450,8 @@ private struct DefileurPlanche<Contenu: View>: NSViewRepresentable {
             bornes()
             if premiere {
                 hote?.layoutSubtreeIfNeeded()
-                viser(planche.ajuste, .zero, CGPoint(x: 10, y: 12), false)
-                if let d = planche.depart { planche.lire(d, anime: false) }
+                viser(planche.ouvreEntiere ? planche.minimum : planche.ajuste, .zero, CGPoint(x: 10, y: 12), false)
+                if !planche.ouvreEntiere, let d = planche.depart { planche.lire(d, anime: false) }
             } else if entiere { planche.ajuster(anime: false) }
         }
 

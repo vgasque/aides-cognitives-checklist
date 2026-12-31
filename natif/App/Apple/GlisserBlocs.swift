@@ -137,6 +137,14 @@ final class GlisserBlocs {
     /// Les blocs pris eux-mêmes ne sont pas des destinations.
     func pris(_ i: Int) -> Bool { if case .blocs(let ids)? = enCours?.prise { return ids.contains(i) }; return false }
 
+    /// Poser là ne changerait rien : la place que les blocs pris occupent déjà ne s'offre pas (comme l'éditeur d'aide). Pris
+    /// en plusieurs endroits, ils peuvent encore se réunir là où est l'un d'eux.
+    func surPlace(_ k: Int) -> Bool {
+        guard case .blocs(let ids)? = enCours?.prise, let a = ids.min(), let b = ids.max() else { return false }
+        if b - a + 1 == Set(ids).count { return k >= a && k <= b + 1 }
+        return pris(k) && pris(k - 1)
+    }
+
     func viser(_ p: CGPoint) -> Cible? {
         guard let e = enCours else { return nil }
         let t = seance.texte, R = seance.rangees
@@ -237,7 +245,7 @@ struct PosesIci: View {
             // Lue UNE fois : `poserEn` vide `enCours`, et une rangée redessinée juste après la relisait (arrêt de l'app, 31/12).
             if let main = glisser.enCours, main.tenu {
                 ForEach(0...seance.rangees.count, id: \.self) { k in
-                    if !(glisser.pris(k) && glisser.pris(k - 1)) {
+                    if !glisser.surPlace(k) {
                         let c = glisser.interstice(k)
                         Button { glisser.poserEn(.entre(k)) } label: {
                             HStack(spacing: 8) {

@@ -226,6 +226,8 @@ struct FilView: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { m.contenu = $0; siBesoin(defiler) }
                 }
                 .defaultScrollAnchor(.trailing)
+                // Court, il part de la gauche ; l'ancre de droite ne vaut que quand il déborde.
+                .defaultScrollAnchor(.leading, for: .alignment)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { m.vue = $0; siBesoin(defiler) }
                 // Un fondu aux deux bords (`.fil-r.fd-l`, A1222) : ce qui dépasse se devine au lieu d'être coupé net (une
                 // troisième réponse, la première puce d'une complication).

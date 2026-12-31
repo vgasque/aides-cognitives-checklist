@@ -425,7 +425,11 @@ struct RangeeSommaire: View {
         if poignee { contenu } else {
             Button(action: action) { contenu }
                 .buttonStyle(.plain)
-                .listRowBackground(choisie ? Color.Contrat.primarySoft : Color.Contrat.work)
+                // Choisie : une pastille en retrait des deux bords (maquette iPad 13).
+                .listRowBackground(ZStack {
+                    Color.Contrat.work
+                    if choisie { RoundedRectangle(cornerRadius: 16).fill(Color.Contrat.primarySoft).padding(.horizontal, 6) }
+                })
                 .accessibilityAddTraits(choisie ? .isSelected : [])
         }
     }

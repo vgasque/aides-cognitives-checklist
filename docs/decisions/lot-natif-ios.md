@@ -340,6 +340,11 @@ fait foi, sauf raison de sûreté.
 - **iPad** : les listes et l'accueil vont au bord de la page, comme leur titre et leur champ (plus de colonne centrée à 820) ; l'entrée d'une aide
   tient en une colonne, « Démarrer » sur toute la largeur sous le titre, le schéma au bas ; « Moi » garde sa liste à gauche et ouvre ses pages à
   droite, la rangée choisie teintée.
+- **Très grand texte en session** : ce qui fait avancer a sa ligne entière, et le fond est plein derrière le panneau : aucun mot ne s'y lit plus.
+- **Bandeau de session (iPad, Mac)** : au pied de la page, à côté de la barre latérale ; sous toute la fenêtre, il la coupait.
+- **Pincer la planche** : deux doigts coupent les gestes de déplacement des vues qui la portent (`DeuxDoigts`). Forme écartée : faire attendre la
+  feuille que le pincer échoue ; sur iPad, plus aucun des deux ne répondait. Le schéma s'ouvre entier quand il y tient presque.
+- **Une place qui ne change rien ne s'offre pas** quand on déplace un bloc de protocole (la PWA l'offre dans cet éditeur, pas dans celui d'une aide).
 
 Gardé malgré la maquette, par sûreté : un minuteur lancé reste visible en plein écran ; dans la vue d'ensemble, la barre du temps ne paraît que
 quand un minuteur sonne, avec « Vu » ; la colonne du parcours garde son compte d'étapes.

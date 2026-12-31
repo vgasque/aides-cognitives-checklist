@@ -7,7 +7,7 @@ import AidesMoteur
 /// sur iPhone, avec son bouton rond de recherche ; une barre latérale sur iPad et Mac, où les COLLECTIONS suivent les lieux
 /// (pas les bibliothèques, choix de l'auteur).
 struct RacineView: View {
-    @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(Bibliotheque.self) fileprivate var bibliotheque
     @State private var onglet: Onglet = .accueil
     @State private var reprendre: String?
     @State private var nouvelleCollection = false
@@ -16,9 +16,9 @@ struct RacineView: View {
     @State private var aig = Aiguillage()
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var largeur
-    private var etroit: Bool { largeur == .compact }
+    fileprivate var etroit: Bool { largeur == .compact }
     #else
-    private let etroit = false
+    fileprivate let etroit = false
     #endif
 
     enum Onglet: Hashable { case accueil, bibliotheque, suivi, moi, recherche, collection(String) }
@@ -31,16 +31,16 @@ struct RacineView: View {
             // jamais l'écran de crise). Elle POUSSE la page, elle ne la recouvre pas.
             NoticeAlarmesHorsSession()
             TabView(selection: $onglet) {
-                Tab("Accueil", systemImage: "house", value: Onglet.accueil) { AccueilView() }
-                Tab(une ? "Bibliothèque" : "Bibliothèques", systemImage: "books.vertical", value: Onglet.bibliotheque) { BibliothequeView() }
-                Tab("Suivi", systemImage: "checklist", value: Onglet.suivi) { SuiviView() }
+                Tab("Accueil", systemImage: "house", value: Onglet.accueil) { lieu(AccueilView()) }
+                Tab(une ? "Bibliothèque" : "Bibliothèques", systemImage: "books.vertical", value: Onglet.bibliotheque) { lieu(BibliothequeView()) }
+                Tab("Suivi", systemImage: "checklist", value: Onglet.suivi) { lieu(SuiviView()) }
                     .badge(enRetard)
-                Tab("Moi", systemImage: "person.crop.circle", value: Onglet.moi) { MoiView() }
-                Tab(value: Onglet.recherche, role: .search) { RechercheView() }
+                Tab("Moi", systemImage: "person.crop.circle", value: Onglet.moi) { lieu(MoiView()) }
+                Tab(value: Onglet.recherche, role: .search) { lieu(RechercheView()) }
                 if !etroit {
                     TabSection("Collections") {
                         ForEach(bibliotheque.collections) { c in
-                            Tab(c.nom, systemImage: "folder", value: Onglet.collection(c.id)) { BibliothequeView(collection: c.id) }
+                            Tab(c.nom, systemImage: "folder", value: Onglet.collection(c.id)) { lieu(BibliothequeView(collection: c.id)) }
                                 .badge(bibliotheque.catalogue.elements(de: c).count)
                         }
                     }
@@ -54,12 +54,19 @@ struct RacineView: View {
             #if os(iOS)
             .defaultAdaptableTabBarPlacement(.sidebar)
             .tabViewSidebarHeader { enTeteColonne }
+            // Sans aucune collection, la section et son bouton ne se montrent pas : la porte reste au pied.
+            .tabViewSidebarFooter {
+                if bibliotheque.collections.isEmpty {
+                    Button("Nouvelle collection", systemImage: "plus") { nouvelleCollection = true }
+                        .font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.act)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                }
+            }
             // iOS 27 range l'onglet de recherche parmi les autres ; ceci lui rend son bouton rond à part (maquette 01), et le
             // toucher met aussitôt le curseur dans le champ.
             .tabViewSearchActivation(.searchTabSelection)
             .tabViewBottomAccessory(isEnabled: etroit && !bibliotheque.sessions.isEmpty && aig.sansOnglets == 0) { BandeauSession() }
             #endif
-            if !etroit && !bibliotheque.sessions.isEmpty { BandeauFlottant() }
         }
         .background(Color.Contrat.amb)
         .alert("Nouvelle collection", isPresented: $nouvelleCollection) {
@@ -133,6 +140,15 @@ struct RacineView: View {
         .modifier(PlancherTexte(zoom: bibliotheque.zoom))
         // En dernier : les feuilles et les écrans plein écran posés au-dessus en héritent aussi.
         .environment(aig)
+    }
+}
+
+private extension RacineView {
+    /// En large, le bandeau de session est au pied de la PAGE : sous toute la fenêtre, il coupait la barre latérale.
+    func lieu<V: View>(_ v: V) -> some View {
+        v.safeAreaInset(edge: .bottom, spacing: 0) {
+            if !etroit && !bibliotheque.sessions.isEmpty { BandeauFlottant() }
+        }
     }
 }
 
