@@ -184,12 +184,15 @@ final class AnnotateurPDF {
         return x
     }
 
+    /// Les quarts de tour de la page affichée (`/Rotate`, A1517) : ce qui se pose doit se lire droit à l'écran.
+    private func quart(_ page: Int) -> Int { (pdf?.page(at: page)?.rotation ?? 0) / 90 }
+
     /// Le texte du document sélectionné, surligné, souligné ou barré (A1500) : un quadrilatère par ligne.
     func marquer(_ t: String, lignes: [(page: Int, rect: CGRect)], passage: String) {
         var parPage: [Int: [Double]] = [:]
         for l in lignes where l.rect.width > 0.5 {
             let r = l.rect
-            parPage[l.page, default: []] += [r.minX, r.maxY, r.maxX, r.maxY, r.minX, r.minY, r.maxX, r.minY]
+            parPage[l.page, default: []] += Annotations.coins(r.minX, r.minY, r.maxX, r.maxY, quart: quart(l.page))
         }
         var c: [GesteAnnotation.Changement] = []
         for (p, q) in parPage.sorted(by: { $0.key < $1.key }) {
@@ -243,7 +246,12 @@ final class AnnotateurPDF {
         switch outil {
         case .sel:
             guard let o = origine, o.p == page, droit(o).modifier else { return }
-            let y = poignee.map { Annotations.redimensionner(o, $0, pt, maj: maj) } ?? Annotations.deplacer(o, pt[0] - p0[0], pt[1] - p0[1])
+            let y = poignee.map { Annotations.redimensionner(o, $0, pt, maj: maj) } ?? {
+                // Une annotation tirée s'arrête au bord de sa page (A1519) : au-delà, plus rien ne la touchait.
+                let b = pdf?.page(at: page)?.bounds(for: .cropBox)
+                let d = Annotations.resteLa(o, pt[0] - p0[0], pt[1] - p0[1], page: b.map { [Double($0.minX), Double($0.minY), Double($0.maxX), Double($0.maxY)] } ?? [])
+                return Annotations.deplacer(o, d[0], d[1])
+            }()
             provisoire = (page, y)
         case .hl:
             if hypot(pt[0] - p0[0], pt[1] - p0[1]) > tol / 3 { provisoire = passage(page, p0, pt).map { (page, $0) } }
@@ -315,7 +323,7 @@ final class AnnotateurPDF {
         let lignes = sel.selectionsByLine().map { $0.bounds(for: p) }.filter { $0.width > 0.5 && $0.height > 0.5 }
         guard !lignes.isEmpty else { return nil }
         var x = provisoire?.x ?? nouvelle(nature, page: page)
-        x.q = lignes.flatMap { r in [r.minX, r.maxY, r.maxX, r.maxY, r.minX, r.minY, r.maxX, r.minY].map { (Double($0) * 100).rounded() / 100 } }
+        x.q = lignes.flatMap { r in Annotations.coins(r.minX, r.minY, r.maxX, r.maxY, quart: quart(page)).map { ($0 * 100).rounded() / 100 } }
         let qt = (sel.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         x.qt = qt.isEmpty ? nil : String(qt.prefix(300))
         return x
@@ -354,10 +362,17 @@ final class AnnotateurPDF {
             w = 160; h = s.h * w / s.w
             x = nouvelle("pen", page: page); x.c = "noir"; x.w = 1; x.sg = true
         }
-        let gx = min(max(Double(c.x) - w / 2, boite.minX + 4), max(boite.minX + 4, boite.maxX - w - 4))
-        let gy = min(max(Double(c.y) - h / 2, boite.minY + 4), max(boite.minY + 4, boite.maxY - h - 4))
-        if case .signature(let s) = a { x.ps = s.traits(x: gx, y: gy + h, largeur: w) }
-        else { x.r = [gx, gy, gx + w, gy + h].map { ($0 * 100).rounded() / 100 } }
+        // Sur la page, une annotation droite à l'écran est couchée quand la page est tournée d'un quart.
+        let q = quart(page), W = q % 2 == 0 ? w : h, H = q % 2 == 0 ? h : w
+        let gx = min(max(Double(c.x) - W / 2, boite.minX + 4), max(boite.minX + 4, boite.maxX - W - 4))
+        let gy = min(max(Double(c.y) - H / 2, boite.minY + 4), max(boite.minY + 4, boite.maxY - H - 4))
+        let r = [gx, gy, gx + W, gy + H]
+        if case .signature(let s) = a {
+            let o = Annotations.hautGauche(r, quart: q)
+            x.ps = s.traits(x: 0, y: 0, largeur: w).map { l in
+                Annotations.tour(l, 4 - q).enumerated().map { (($1 + ($0 % 2 == 0 ? o[0] : o[1])) * 100).rounded() / 100 }
+            }
+        } else { x.r = r.map { ($0 * 100).rounded() / 100 } }
         faire([.init(id: x.id, b: nil, x: x)])
         outil = .sel; selection = x.id
     }
@@ -369,22 +384,23 @@ final class AnnotateurPDF {
         let t = String(texte.prefix(2000)), vide = t.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         if let a = ancienne {
             if vide { faire([.init(id: a.id, b: a, x: nil)]); return }
-            var y = a; y.tx = t; y.r = Self.boiteTexte(t, x: a.r?[0] ?? Double(point.x), haut: a.r?[3] ?? Double(point.y), corps: a.corps)
+            var y = a; y.tx = t; let q = quart(a.p), o = a.r.map { Annotations.hautGauche($0, quart: q) } ?? [Double(point.x), Double(point.y)]
+            y.r = Self.boiteTexte(t, x: o[0], haut: o[1], corps: a.corps, quart: q)
             if y != a { faire([.init(id: a.id, b: a, x: y)]) }
             return
         }
         guard !vide else { return }
         var x = nouvelle("txt", page: page)
         x.tx = t; x.pt = reglages.corps; x.w = Annotation.cran(reglages.corps)
-        x.r = Self.boiteTexte(t, x: Double(point.x), haut: Double(point.y), corps: reglages.corps)
+        x.r = Self.boiteTexte(t, x: Double(point.x), haut: Double(point.y), corps: reglages.corps, quart: quart(page))
         faire([.init(id: x.id, b: nil, x: x)])
     }
     /// La boîte d'un texte, en points de page : une largeur estimée au corps, une ligne par ligne écrite.
-    static func boiteTexte(_ t: String, x: Double, haut: Double, corps: Int) -> [Double] {
+    static func boiteTexte(_ t: String, x: Double, haut: Double, corps: Int, quart q: Int) -> [Double] {
         let lignes = t.split(separator: "\n", omittingEmptySubsequences: false)
         let larg = Double(lignes.map(\.count).max() ?? 1) * Double(corps) * 0.56 + 4
         let h = Double(lignes.count) * Double(corps) * 1.25 + 2
-        return [x, haut - h, x + larg, haut].map { ($0 * 100).rounded() / 100 }
+        return Annotations.boiteDroite(x, haut, larg, h, quart: q)
     }
 
     var brouillonNote: Annotation?
@@ -450,7 +466,8 @@ final class AnnotateurPDF {
     }
     func changerCorps(_ id: String, _ pt: Int) {
         guard let x = etat.a[id], x.del == nil, x.t == "txt", x.corps != pt, let tx = x.tx, let r = x.r, droit(x).modifier else { return }
-        var y = x; y.pt = pt; y.w = Annotation.cran(pt); y.r = Self.boiteTexte(tx, x: r[0], haut: r[3], corps: pt)
+        var y = x; y.pt = pt; y.w = Annotation.cran(pt); let q = quart(x.p), o = Annotations.hautGauche(r, quart: q)
+        y.r = Self.boiteTexte(tx, x: o[0], haut: o[1], corps: pt, quart: q)
         faire([.init(id: x.id, b: x, x: y)])
     }
     func liste(_ f: EtatAnnotations.Filtre) -> [EtatAnnotations.Rangee] { etat.liste(f, moi: moi, fp: empreinte).filter { ici($0.x) } }
@@ -526,7 +543,8 @@ enum DessinAnnotation {
             }
         case "txt":
             guard let r = x.r, let tx = x.tx else { break }
-            let haut = pt(r[0], r[3]), boite = CGRect(x: haut.x, y: basEnBas ? haut.y : haut.y - 4000, width: max(rect(r).width, 40) + 4000, height: 4000)
+            let R = rect(r)   // la boîte affichée : juste aussi sur une page tournée
+            let boite = CGRect(x: R.minX, y: basEnBas ? R.minY : R.maxY - 4000, width: max(R.width, 40) + 4000, height: 4000)
             texte(tx, dans: boite, corps: CGFloat(x.corps) * k, couleur: couleur(x.c), gras: false, centre: false, ctx: ctx, basEnBas: basEnBas)
         case "note":
             guard let r = x.r else { break }
@@ -608,11 +626,13 @@ enum DessinAnnotation {
         guard let ctx = CGContext(consumer: conso, mediaBox: &boite, nil) else { return nil }
         for i in 0..<pdf.pageCount {
             guard let page = pdf.page(at: i) else { continue }
-            var mb = page.bounds(for: .mediaBox)
+            // Une page tournée se dessine tournée : la feuille prend ses dimensions affichées, et les annotations la suivent.
+            let b = page.bounds(for: .mediaBox), couchee = (page.rotation / 90) % 2 != 0
+            var mb = CGRect(x: 0, y: 0, width: couchee ? b.height : b.width, height: couchee ? b.width : b.height)
             let info = [kCGPDFContextMediaBox as String: Data(bytes: &mb, count: MemoryLayout<CGRect>.size)] as CFDictionary
             ctx.beginPDFPage(info)
             page.draw(with: .mediaBox, to: ctx)
-            let T = CGAffineTransform(translationX: -mb.minX, y: -mb.minY)
+            let T = page.transform(for: .mediaBox)
             for x in vues where x.p == i && x.t != "rep" { dessiner(x, ctx: ctx, vers: T, basEnBas: false) }
             for x in vues where x.p == i && x.t == "note" { noteEcrite(fil(x.id), ctx: ctx, vers: T, largeur: mb.width) }
             ctx.endPDFPage()
@@ -627,15 +647,17 @@ enum DessinAnnotation {
         let s = fil.enumerated().map { ($0.offset == 0 ? "" : "↳ ") + ($0.element.tx ?? "") }.joined(separator: "\n")
         guard !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         let k = hypot(T.a, T.b), corps: CGFloat = 9, max: CGFloat = 170
+        // La pastille telle qu'elle est posée sur la copie, page tournée ou non.
+        let R = CGRect(x: r[0], y: r[1], width: r[2] - r[0], height: r[3] - r[1]).applying(T), g = R.minX / k, d = R.maxX / k
         let police = CTFontCreateWithName("Helvetica" as CFString, corps, nil)
         let f = CTFramesetterCreateWithAttributedString(NSAttributedString(string: s, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): police]))
         let t = CTFramesetterSuggestFrameSizeWithConstraints(f, CFRange(location: 0, length: 0), nil, CGSize(width: max, height: 2000), nil)
         let w = ceil(t.width) + 2, h = ceil(t.height) + 2
-        let droite = CGFloat(r[2]) + 6 + w + 8 <= largeur
-        let x = droite ? CGFloat(r[2]) + 6 : Swift.max(2, CGFloat(r[0]) - 6 - w - 8)
+        let droite = d + 6 + w + 8 <= largeur
+        let x = droite ? d + 6 : Swift.max(2, g - 6 - w - 8)
         ctx.saveGState(); defer { ctx.restoreGState() }
-        ctx.concatenate(CGAffineTransform(a: k, b: 0, c: 0, d: k, tx: T.tx, ty: T.ty))
-        let b = CGRect(x: x, y: CGFloat(r[3]) - h - 4, width: w + 8, height: h + 4)
+        ctx.scaleBy(x: k, y: k)
+        let b = CGRect(x: x, y: R.maxY / k - h - 4, width: w + 8, height: h + 4)
         ctx.setFillColor(CGColor(gray: 1, alpha: 0.94)); ctx.fill(b)
         ctx.setStrokeColor(CGColor(gray: 0.6, alpha: 1)); ctx.setLineWidth(0.5); ctx.stroke(b)
         texte(s, dans: b.insetBy(dx: 4, dy: 2), corps: corps, couleur: CGColor(gray: 0, alpha: 1), gras: false, centre: false, ctx: ctx, basEnBas: false)

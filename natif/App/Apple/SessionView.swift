@@ -347,7 +347,7 @@ struct SessionView: View {
         // sur la bibliothèque de l'essai retirerait les notifications des vraies sessions.
         if essai { fermer(); return }
         Alarmes.reconcilier(bibliotheque)
-        ActiviteEnDirect.finir()
+        ActiviteEnDirect.suivre(bibliotheque)
     }
 
     private func garderEcran(_ oui: Bool) {

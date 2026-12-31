@@ -102,7 +102,7 @@ struct PageCompteRendu: View {
                     Text(Duree.chrono(r.duree)).temps().font(.mono(Mesure.tVal, .bold, relativeTo: .title))
                     Text("Durée totale").font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                 }
-                ForEach(r.chiffres, id: \.libelle) { c in
+                ForEach(Array(r.chiffres.enumerated()), id: \.offset) { _, c in
                     VStack(alignment: .leading) {
                         Text("\(c.valeur)").font(.mono(Mesure.tVal, .bold, relativeTo: .title))
                         Text(c.libelle).font(.ui(Mesure.tMeta, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)

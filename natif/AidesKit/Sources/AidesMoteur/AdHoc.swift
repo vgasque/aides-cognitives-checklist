@@ -61,7 +61,10 @@ extension Session {
     public mutating func ajouterCompteur(aide: Aide, t: Date) -> String? {
         guard adHoc.compteurs.count < Self.maxAdHoc else { return nil }
         let id = Identifiant.nouveau("c")
-        adHoc.compteurs.append(.init(id: id, libelle: "Compteur \(adHoc.compteurs.count + 1)"))
+        // Le premier numéro libre : après un retrait, « le nombre + 1 » donnait deux fois le même nom.
+        let pris = Set(adHoc.compteurs.map(\.libelle))
+        let n = (1...).first { !pris.contains("Compteur \($0)") } ?? adHoc.compteurs.count + 1
+        adHoc.compteurs.append(.init(id: id, libelle: "Compteur \(n)"))
         compteurs[id] = 0
         incrementer(id, aide: aide.avec(self), t: t)
         return id
@@ -69,6 +72,12 @@ extension Session {
 
     /// Retirer un minuteur ou un compteur ad hoc (✕). Le journal garde ses repères.
     public mutating func retirerAdHoc(_ id: String, t: Date) {
+        // Le compteur parti, plus rien ne dirait ce que ses repères comptaient : ils gardent son nom.
+        if let c = adHoc.compteurs.first(where: { $0.id == id }) {
+            for i in journal.indices where journal[i].ref == .compteur(id) && journal[i].libelle == nil {
+                journal[i].libelle = c.libelle + (journal[i].valeur.map { " n° \($0)" } ?? "")
+            }
+        }
         adHoc.minuteurs.removeAll { $0.id == id }
         adHoc.compteurs.removeAll { $0.id == id }
         minuteurs[id] = nil

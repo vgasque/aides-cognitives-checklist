@@ -52,6 +52,13 @@ enum ActiviteEnDirect {
     static func reprendre(_ b: Bibliotheque) {
         #if canImport(ActivityKit) && os(iOS)
         guard courante == nil else { return }
+        if b.sessionsLues {
+            // L'app a été fermée par le système pendant une session, puis la session s'est terminée sans son activité :
+            // celle-ci restait sur l'écran verrouillé, chrono en marche, jusqu'à 8 h.
+            for a in Activity<ActiviteSession>.activities where b.sessions[a.attributes.aideId]?.id != a.attributes.sessionId {
+                let id = a.id; Task { await terminer(id) }
+            }
+        }
         courante = Activity<ActiviteSession>.activities
             .first { a in (a.activityState == .active || a.activityState == .stale) && b.sessions[a.attributes.aideId]?.id == a.attributes.sessionId }
             .map { Tenue(id: $0.id, aide: $0.attributes.aideId, session: $0.attributes.sessionId) }

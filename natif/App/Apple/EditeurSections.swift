@@ -73,7 +73,7 @@ struct EditeurIdentite: View {
                 if c.bibliotheque != nil { LabeledContent("Bibliothèque", value: bibliotheque.nomBibliotheque(c.bibliotheque)) }
                 Picker("Catégorie", selection: ed.valeur({ $0.commun.categorie }, { $0.commun.categorie = $1 })) {
                     Text("Sans catégorie").tag("")
-                    ForEach(bibliotheque.categories) { c in Text(c.nom).tag(c.id) }
+                    ForEach(bibliotheque.categories(de: c.bibliotheque, avec: c.categorie)) { c in Text(c.nom).tag(c.id) }
                 }
                 LabeledContent("Code") {
                     TextField("Code", text: ed.texte("code", { $0.commun.code }, { $0.commun.code = String($1.prefix(24)) }), prompt: Text("Facultatif").foregroundStyle(Color.Contrat.ink2))

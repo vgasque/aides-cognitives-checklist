@@ -232,12 +232,13 @@ struct MenuCategories: View {
     let ids: [String]
     var body: some View {
         Menu("Ranger dans", systemImage: "tag") {
-            let actuelles = Set(ids.compactMap { bibliotheque.element($0)?.commun.categorie })
-            ForEach(bibliotheque.catalogue.categories) { c in
+            // Une catégorie de même nom dans deux bibliothèques est proposée une fois : chaque élément va dans la sienne.
+            let actuelles = Set(ids.compactMap { bibliotheque.element($0) }.map { bibliotheque.categorie($0.commun.categorie).map { Echange.slug($0.nom) } ?? "" })
+            ForEach(bibliotheque.categoriesPourRanger(ids)) { c in
                 Button {
                     bibliotheque.ranger(ids, dans: c.id)
                 } label: {
-                    if actuelles == [c.id] { Label(c.nom, systemImage: "checkmark") } else { Text(c.nom) }
+                    if actuelles == [Echange.slug(c.nom)] { Label(c.nom, systemImage: "checkmark") } else { Text(c.nom) }
                 }
             }
             Divider()

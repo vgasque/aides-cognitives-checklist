@@ -53,6 +53,8 @@ public final class Bibliotheque {
     /// Un des fichiers de la bibliothèque attend d'être relu : la synchro attend aussi. Ce qu'elle recevrait ne s'écrirait
     /// pas, et son curseur aurait avancé : les lignes ne reviendraient plus.
     public var attendLeDisque: Bool { !bloques.isDisjoint(with: Self.ordreChargement) }
+    /// Les sessions vives sont connues : une activité ou une alarme sans session peut être retirée sans risque.
+    public var sessionsLues: Bool { disque.disponible && !bloques.contains("sessions.json") }
     /// Les aides sont-elles vraiment sur le disque ? « Enregistré » ne se dit que si oui.
     public var aidesEcrites: Bool { !aidesFermees && !ecrituresRetenues.contains("aides.json") }
     /// Les fichiers dont la dernière écriture a échoué ou attend que l'appareil soit lisible : leur dernier état est
@@ -280,10 +282,30 @@ public final class Bibliotheque {
         ranger(aides.filter { $0.commun.categorie == id }.map(\.id) + protocoles.filter { $0.commun.categorie == id }.map(\.id), dans: "")
     }
 
-    /// Déplace des éléments dans une catégorie ("" = sans catégorie).
+    /// Déplace des éléments dans une catégorie ("" = sans catégorie). Une catégorie appartient à une bibliothèque : chaque
+    /// élément va dans celle du même nom de la sienne ; là où ce nom n'existe pas, il ne change pas (`selCatPlan`, A483).
     public func ranger(_ ids: [String], dans categorieId: String) {
-        let s = Set(ids)
-        modifierCommun(s) { $0.categorie = categorieId }
+        let c = categorie(categorieId)
+        func chez(_ lib: String?) -> String? {
+            guard let c, c.bibliotheque != lib else { return categorieId }
+            let nom = Echange.slug(c.nom)
+            return categories.first { $0.bibliotheque == lib && Echange.slug($0.nom) == nom }?.id
+        }
+        let par = Dictionary(ids.compactMap { id in element(id).flatMap { e in chez(e.commun.bibliotheque).map { (id, $0) } } },
+                             uniquingKeysWith: { a, _ in a })
+        modifierCommun(Set(par.keys)) { $0.categorie = par[$0.id] ?? $0.categorie }
+    }
+
+    /// Les catégories proposées pour ranger ces éléments : celles de leurs bibliothèques, une seule par nom.
+    public func categoriesPourRanger(_ ids: [String]) -> [Categorie] {
+        let libs = Set(ids.compactMap { element($0) }.map(\.commun.bibliotheque))
+        var vus = Set<String>()
+        return catalogue.categories.filter { libs.contains($0.bibliotheque) && vus.insert(Echange.slug($0.nom)).inserted }
+    }
+
+    /// Les catégories d'une bibliothèque (nil : Perso), pour le réglage d'un élément ; la sienne y reste quoi qu'il arrive.
+    public func categories(de lib: String?, avec id: String) -> [Categorie] {
+        catalogue.categories.filter { $0.bibliotheque == lib || $0.id == id }
     }
 
     // MARK: - Corbeille (A1170)

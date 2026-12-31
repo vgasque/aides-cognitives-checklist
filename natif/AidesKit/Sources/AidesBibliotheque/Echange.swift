@@ -53,7 +53,7 @@ public enum Echange {
 
     /// `iaJour` : le jour LOCAL, AAAA-MM-JJ (A1105 — jamais la date UTC, qui datait de la veille un export de minuit).
     public static func jour(_ d: Date = .now, calendrier: Calendar = .current) -> String {
-        let c = calendrier.dateComponents([.year, .month, .day], from: d)
+        let c = calendrier.gregorien.dateComponents([.year, .month, .day], from: d)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 

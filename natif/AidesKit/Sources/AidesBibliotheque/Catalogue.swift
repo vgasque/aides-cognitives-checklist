@@ -37,6 +37,16 @@ public struct Filtre: Sendable, Hashable {
     }
 }
 
+extension Calendar {
+    /// Nos dates « AAAA-MM-JJ » sont grégoriennes, même sur un appareil réglé sur un autre calendrier (bouddhiste,
+    /// japonais) : l'année y serait fausse, et partirait fausse vers les autres appareils.
+    public var gregorien: Calendar {
+        var g = Calendar(identifier: .gregorian)
+        g.timeZone = timeZone
+        return g
+    }
+}
+
 public enum Revision {
     public static let delais = [12, 24, 36]   // A698
     private static let jour = RegexFixe(/(\d{4})-(\d{2})(?:-(\d{2}))?/), mois = RegexFixe(/^(\d{4})-(\d{2})/)
@@ -49,7 +59,7 @@ public enum Revision {
               let a = Int(x.output.1), let mo = Int(x.output.2) else { return false }
         let j = x.output.3.flatMap { Int($0) } ?? 1
         var c = DateComponents(); c.year = a; c.month = mo - 1 + mois + 1; c.day = j
-        guard let echeance = calendrier.date(from: c) else { return false }
+        guard let echeance = calendrier.gregorien.date(from: c) else { return false }
         return maintenant >= echeance
     }
 

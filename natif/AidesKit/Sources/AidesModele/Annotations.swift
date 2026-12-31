@@ -590,6 +590,43 @@ public enum Annotations {
         if let g = o.g { o.g = m(g) }
         return o
     }
+    /// `annResteLa` (A1519) : le déplacement [dx, dy] ramené pour que l'annotation reste dans SA page ([x0, y0, x1, y1]) —
+    /// tirée hors du cadre, plus rien ne la touchait. Ce qui dépassait déjà peut rentrer, jamais sortir davantage.
+    public static func resteLa(_ x: Annotation, _ dx: Double, _ dy: Double, page p: [Double]) -> [Double] {
+        let b = boite(x)
+        guard p.count == 4, b.count == 4, b.allSatisfy(\.isFinite) else { return [dx, dy] }
+        func borne(_ d: Double, _ a: Double, _ z: Double, _ lo: Double, _ hi: Double) -> Double {
+            Swift.max(Swift.min(0, lo - a), Swift.min(Swift.max(0, hi - z), d))
+        }
+        return [borne(dx, b[0], b[2], p[0], p[2]), borne(dy, b[1], b[3], p[1], p[3])]
+    }
+
+    // UNE PAGE TOURNÉE (`/Rotate`, A1517). Le stockage reste en points PDF ; ce qui se pose DROIT à l'écran (texte, tampon,
+    // image, signature) et les quatre coins d'un passage suivent la page AFFICHÉE. `q` : les quarts de tour horaires.
+    /// Le coin haut-gauche À L'ÉCRAN d'une boîte, en points PDF.
+    public static func hautGauche(_ r: [Double], quart q: Int) -> [Double] {
+        switch ((q % 4) + 4) % 4 { case 1: [r[0], r[1]]; case 2: [r[2], r[1]]; case 3: [r[2], r[3]]; default: [r[0], r[3]] }
+    }
+    /// La boîte PDF large de `w` et haute de `h` À L'ÉCRAN, dont le coin haut-gauche affiché est en (x, y).
+    public static func boiteDroite(_ x: Double, _ y: Double, _ w: Double, _ h: Double, quart q: Int) -> [Double] {
+        let r: [Double] = switch ((q % 4) + 4) % 4 {
+        case 1: [x, y, x + h, y + w]
+        case 2: [x - w, y, x, y + h]
+        case 3: [x - h, y - w, x, y]
+        default: [x, y - h, x + w, y]
+        }
+        return r.map { ($0 * 100).rounded() / 100 }
+    }
+    /// Les quatre coins d'une ligne marquée, dans l'ordre affiché : haut-gauche, haut-droit, bas-gauche, bas-droit.
+    public static func coins(_ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double, quart q: Int) -> [Double] {
+        switch ((q % 4) + 4) % 4 {
+        case 1: [x0, y0, x0, y1, x1, y0, x1, y1]
+        case 2: [x1, y0, x0, y0, x1, y1, x0, y1]
+        case 3: [x1, y1, x1, y0, x0, y1, x0, y0]
+        default: [x0, y1, x1, y1, x0, y0, x1, y0]
+        }
+    }
+
     /// `annDroite` : un tracé à peu près droit devient un segment, horizontal ou vertical à 8° près.
     public static func droite(_ pts: [Double], tol: Double) -> [Double]? {
         let n = pts.count
