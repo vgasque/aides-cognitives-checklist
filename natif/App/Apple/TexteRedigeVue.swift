@@ -281,7 +281,7 @@ struct TexteRedigeVue: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(m.legende.isEmpty ? "Image" : m.legende).accessibilityHint("Agrandir")
             } else {
-                Receptacle(mots: "△ Pas sur cet appareil")
+                Receptacle(attendu: m.id)
             }
             }
             .aspectRatio(proportion(m), contentMode: .fit)
@@ -452,7 +452,7 @@ struct LecteurVideo: View {
                 }
                 .buttonStyle(.plain)
             } else {
-                Receptacle(l: video.l ?? 16, h: video.h ?? 9, mots: "△ Vidéo pas sur cet appareil")
+                Receptacle(l: video.l ?? 16, h: video.h ?? 9, mots: "△ Vidéo pas sur cet appareil", attendu: video.id)
             }
         }
         .clipShape(.rect(cornerRadius: Mesure.r2))

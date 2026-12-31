@@ -80,6 +80,7 @@ public final class Bibliotheque {
         charger()
         purgerCorbeille()
         rangerImages()
+        MagasinImages.balayer(base)
     }
 
     /// Jamais au moindre doute : un fichier pas encore relu ou mis de côté nomme peut-être des images qu'on croirait oubliées.
@@ -87,7 +88,37 @@ public final class Bibliotheque {
         guard bloques.isEmpty, enAttente.isEmpty, illisibles.isEmpty,
               let l = try? FileManager.default.contentsOfDirectory(atPath: dossier.path), !l.contains(where: { $0.contains(".illisible-") })
         else { return }
+        rendreImages()
         magasin.ranger()
+    }
+
+    /// A2098 : les images attendues dont l'appareil a encore le fichier, sans que rien ne le nomme plus. L'élément repart
+    /// vers le serveur, qui ne les a peut-être jamais reçues (l'image monte avant sa ligne).
+    private func rendreImages() {
+        func attend(_ j: JSON) -> Set<String> {
+            switch j {
+            case .array(let a): return a.reduce(into: []) { $0.formUnion(attend($1)) }
+            case .object(let o):
+                return o.reduce(into: Set((o["imgAttente"]?.tableau ?? []).compactMap { $0["fp"].chaine }.filter { !$0.isEmpty })) { $0.formUnion(attend($1.value)) }
+            default: return []
+            }
+        }
+        func attend(_ c: Commun) -> Set<String> { Set(c.imagesEnAttente.map(\.empreinte).filter { !$0.isEmpty }) }
+        let bro = brouillons.json
+        var tout = attend(bro)
+        for c in aides.map(\.commun) + protocoles.map(\.commun) { tout.formUnion(attend(c)) }
+        for v in versions { tout.formUnion(attend(v.donnees)) }
+        let t = magasin.retrouver(tout)
+        guard !t.isEmpty else { return }
+        func aUne(_ s: Set<String>) -> Bool { s.contains { t[$0] != nil } }
+        func repart(_ c: Commun) { if peutModifier(c.bibliotheque) { envoi.envoye[c.id] = nil } }
+        for i in aides.indices where aUne(attend(aides[i].commun)) { aides[i] = Migration.aide(magasin.rendre(aides[i].json, t)); repart(aides[i].commun) }
+        for i in protocoles.indices where aUne(attend(protocoles[i].commun)) {
+            protocoles[i] = Migration.protocole(magasin.rendre(protocoles[i].json, t)); repart(protocoles[i].commun)
+        }
+        for i in versions.indices where aUne(attend(versions[i].donnees)) { versions[i].donnees = magasin.rendre(versions[i].donnees, t) }
+        if aUne(attend(bro)) { brouillons = EtatBrouillons.lu(magasin.rendre(bro, t)); enregistrerBrouillons() }
+        enregistrerVersions(); enregistrerAides(); enregistrerProtocoles(); enregistrerEnvoi()
     }
 
     static var maintenant: Double { Date.now.timeIntervalSince1970 * 1000 }

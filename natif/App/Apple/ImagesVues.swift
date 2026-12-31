@@ -56,10 +56,14 @@ struct VueImage: View {
 struct Receptacle: View {
     var l = 0, h = 0
     var mots = "△ Pas sur cet appareil"
+    /// Le fichier attendu : pendant qu'il arrive, la place dit « En réception » (A781, A2098).
+    var attendu: String?
+    @Environment(Synchronisation.self) private var synchro: Synchronisation?
+    private var dit: String { attendu.map { synchro?.enReception($0) == true } == true ? "↓ En réception" : mots }
     var body: some View {
         ZStack {
             Color.Contrat.amb2
-            Text(mots).font(.ui(Mesure.tCap, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
+            Text(dit).font(.ui(Mesure.tCap, .semibold, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                 .multilineTextAlignment(.center).padding(8)
         }
         .aspectRatio(l > 0 && h > 0 ? CGFloat(l) / CGFloat(h) : 4 / 3, contentMode: .fit)
@@ -85,7 +89,7 @@ struct ImageDuBloc: View {
             .accessibilityLabel("Image du bloc, agrandir")
             .agrandissement($agrandie)
         } else if let r = bloc.imageRef, let at = aide.commun.imagesEnAttente.first(where: { $0.id == r }) {
-            Receptacle(l: at.l, h: at.h).clipShape(.rect(cornerRadius: 8))
+            Receptacle(l: at.l, h: at.h, attendu: at.id).clipShape(.rect(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.Contrat.line, lineWidth: 1))
         }
     }
@@ -108,7 +112,7 @@ struct Galerie: View {
             }
             ForEach(aide.commun.imagesEnAttente) { at in
                 VStack(alignment: .leading, spacing: 4) {
-                    Receptacle(l: 4, h: 3).clipShape(.rect(cornerRadius: 8))
+                    Receptacle(l: 4, h: 3, attendu: at.id).clipShape(.rect(cornerRadius: 8))
                         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.Contrat.line, lineWidth: 1))
                     legende(at.legende)
                 }

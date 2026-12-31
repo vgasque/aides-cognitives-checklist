@@ -704,6 +704,26 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         _ = b
     }
 
+    /// A2098 : pendant que les images arrivent, leur place le dit ; introuvable, ou synchro finie, elle ne le promet plus.
+    @Test func uneImageEnRouteLeDit() async throws {
+        let s = FauxServeur()
+        let (_, sy) = try await appareil(s)
+        var p = Protocole.vierge(); p.commun.titre = "P"
+        var l = Synchro.ligne(.protocole(p), proprietaire: "u1").objet!, d = l["data"]!.objet!
+        d["images"] = .array(["la", "nulle"].map { ["id": .string($0), "w": 4, "h": 3, "mime": "image/png", "size": 12, "fp": "x"] })
+        l["data"] = .object(d); s.tables["protocols", default: [:]][p.id] = .object(l)
+        s.stockage["u/u1/la.png"] = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0])
+        #expect(!sy.enReception("la"))
+        func pendant() async -> [Set<Bool>] {
+            var v = [Set<Bool>(), []]
+            let t = Task { @MainActor in while !Task.isCancelled { if case .enCours = sy.etat { v[0].insert(sy.enReception("la")); v[1].insert(sy.enReception("nulle")) }; await Task.yield() } }
+            await sy.passer(); t.cancel(); return v
+        }
+        #expect(await pendant()[0] == [true])
+        #expect(!sy.enReception("la") && !sy.enReception("nulle"))
+        #expect(await pendant()[1] == [false], "cherchée en vain : plus promise")
+    }
+
     /// A781 (`rxPrio`) : au premier jour d'un gros compte, l'élément qu'on ouvre reçoit ses images avant les autres.
     @Test func lesImagesDeLElementOuvertPassentDevant() async throws {
         let s = FauxServeur()

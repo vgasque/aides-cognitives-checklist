@@ -95,13 +95,17 @@ import AidesModele
 
     /// L'inverse de `sortir`. Une image dont le fichier manque reste en attente : le serveur la rendra, et l'app le dit.
     func rentrer(_ j: JSON) throws -> JSON {
+        try rentrer(j) { m in try Self.nom(m["fichier"]).flatMap { try self.lire($0, m) } }
+    }
+
+    private func rentrer(_ j: JSON, _ texte: (JSON) throws -> String?) throws -> JSON {
         switch j {
-        case .array(let a): return .array(try a.map(rentrer))
+        case .array(let a): return .array(try a.map { try rentrer($0, texte) })
         case .object(var o):
-            guard o["images"]?.tableau != nil, let att = o["imgAttente"]?.tableau else { return .object(try o.mapValues(rentrer)) }
+            guard o["images"]?.tableau != nil, let att = o["imgAttente"]?.tableau else { return .object(try o.mapValues { try rentrer($0, texte) }) }
             var ims = o["images"]?.tableau ?? [], restent: [JSON] = [], donnees: [String: String] = [:]
             for m in att {   // écrites dans l'ordre des rangs : chacune se remet à sa place
-                guard var x = m.objet, let nom = Self.nom(m["fichier"]), let s = try lire(nom, m) else { restent.append(m); continue }
+                guard var x = m.objet, let s = try texte(m) else { restent.append(m); continue }
                 let rang = m["rang"].nombre.map { GardeFous.entierSur($0) } ?? ims.count
                 for k in ["mime", "fp", "size", "fichier", "n", "rang"] { x[k] = nil }
                 x["data"] = .string(s)
@@ -121,11 +125,39 @@ import AidesModele
         }
     }
 
+    /// Les fichiers que plus aucun JSON ne nomme (tout ayant été lu).
+    private var oublies: [String] {
+        ((try? FileManager.default.contentsOfDirectory(atPath: dossier.path)) ?? []).filter { lues[$0] == nil && Self.nom(.string($0)) != nil }
+    }
+
+    /// A2098 : une version antérieure, réinstallée par-dessus, réécrit le JSON sans les noms de fichiers. Une image encore
+    /// jamais envoyée n'existe alors PLUS QUE dans son fichier oublié : elle revient à l'élément qui l'attend, par son
+    /// empreinte. `attendues` : ce que quelqu'un attend encore ; vide (le cas de tous les jours), rien ne se lit.
+    func retrouver(_ attendues: Set<String>) -> [String: String] {
+        guard !attendues.isEmpty else { return [:] }
+        var r: [String: String] = [:]
+        for n in oublies {
+            guard let d = try? disque.lire(fichier(n)), let s = String(data: d, encoding: .utf8), GardeFous.image(.string(s)) != nil else { continue }
+            let fp = Synchro.empreinteImage(s)
+            guard attendues.contains(fp), r[fp] == nil else { continue }
+            r[fp] = s
+            retenir(Rangee(texte: s, nom: n, mime: Synchro.typeImage(s) ?? "image/webp", fp: fp, poids: Images.poids(s)))
+        }
+        return r
+    }
+
+    /// `j`, ses images attendues remises d'après `retrouver`.
+    func rendre(_ j: JSON, _ t: [String: String]) -> JSON { (try? rentrer(j) { m in m["fp"].chaine.flatMap { t[$0] } }) ?? j }
+
     /// Au lancement, quand tout a été lu : les fichiers que plus aucun JSON ne nomme s'en vont.
-    func ranger() {
-        guard let l = try? FileManager.default.contentsOfDirectory(atPath: dossier.path) else { return }
-        for n in l where lues[n] == nil && Self.nom(.string(n)) != nil {
-            try? FileManager.default.removeItem(at: fichier(n))
+    func ranger() { for n in oublies { try? FileManager.default.removeItem(at: fichier(n)) } }
+
+    /// A2098 : une app tuée PENDANT une écriture laisse la copie de travail du système (« ….sb-… », jusqu'au poids d'une
+    /// vidéo), que rien ne relit ni n'efface. Vieille de dix minutes, elle n'est plus l'écriture de personne.
+    nonisolated static func balayer(_ base: URL, avant: Date = .now.addingTimeInterval(-600)) {
+        guard let e = FileManager.default.enumerator(at: base, includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
+        for case let u as URL in e where u.lastPathComponent.contains(".sb-") {
+            if let q = (try? u.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate, q < avant { try? FileManager.default.removeItem(at: u) }
         }
     }
 }

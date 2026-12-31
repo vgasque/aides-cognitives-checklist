@@ -111,6 +111,11 @@ public final class Synchronisation {
         guard let a = absents[id] else { return false }
         return (0...1800).contains(a.jusqua - compte.horloge())   // une horloge reculée ne fait pas attendre davantage
     }
+    /// `rxEtat` (A781) : ce fichier est-il en route ? Vrai tant qu'une synchro tourne et ne l'a pas cherché en vain.
+    public func enReception(_ id: String) -> Bool {
+        if case .enCours = etat { return !enRepit(id) && refuses[id] == nil }
+        return false
+    }
     /// Une synchro demandée à la main recherche tout ce qui manque, tout de suite.
     public func passerSansRepit() async { absents = [:]; refuses = [:]; await passer() }
 

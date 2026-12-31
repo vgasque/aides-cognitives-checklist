@@ -452,3 +452,18 @@ Une interruption ne promet jamais que les données sont gardées (A762) : elle d
 relus) : « dans 2:10 », sur la carte de l'écran verrouillé et sur la montre, lisait l'heure deux fois. Dessiné à l'instant même de l'échéance, son
 intervalle pouvait s'inverser, et le système arrête alors la vue. L'heure se borne à l'échéance. Non reproduit : la fenêtre est de l'ordre de la
 microseconde. Les autres endroits sont gardés.
+
+## A2098 — Les restes d'images, et « En réception »
+
+Trois restes mesurés au Mac sur une mise à jour, un retour à la version d'avant, puis une nouvelle mise à jour :
+
+- **Une image jamais envoyée se perdait.** Ajoutée, app tuée avant l'envoi, version antérieure réinstallée, puis celle-ci : le JSON réécrit ne
+  nommait plus son fichier, et `ranger` l'effaçait. Avant tout ménage, un fichier oublié dont l'empreinte est celle d'une image attendue lui est
+  rendu (galerie, bloc, versions, brouillons), et l'élément repart (`retrouver`, `rendreImages`). Rien ne se lit quand rien n'attend.
+- **Une app tuée pendant une écriture laissait la copie de travail du système** (« ….sb-… »), jamais effacée : balayée au lancement, à dix
+  minutes d'âge (`balayer`).
+- **Un protocole ouvert avant ses images disait « △ Pas sur cet appareil » alors qu'elles arrivaient** : « ↓ En réception » tant qu'une synchro
+  tourne et ne les a pas cherchées en vain (`enReception`, le `rxEtat` d'A781) ; image, vidéo et document.
+
+Et la sonde du premier jour d'un compte de l'app web (`SondesPremiereConnexion`, 800 éléments, éditeur et lecteur) : aucune ligne réécrite à la
+connexion, et un titre changé partout laisse tout le reste identique.

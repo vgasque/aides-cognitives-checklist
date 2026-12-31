@@ -200,8 +200,8 @@ struct VisionneusePDF: View {
                               document: copie, contentType: copie?.type ?? .pdf, defaultFilename: copie?.nom) { _ in }
                 #endif
         } else if illisible || (!surImage && !bib.documentPresent(doc.id)) {
-            CarteVide(titre: illisible ? "△ Ce fichier ne peut pas être lu" : "△ Document pas sur cet appareil",
-                      phrase: illisible ? "Il est gardé tel quel." : "Il arrivera avec la synchronisation.") {}
+            CarteVide(titre: illisible ? "△ Ce fichier ne peut pas être lu" : synchro.enReception(doc.id) ? "↓ Document en réception" : "△ Document pas sur cet appareil",
+                      phrase: illisible ? "Il est gardé tel quel." : synchro.enReception(doc.id) ? "Il s’ouvrira dès son arrivée." : "Il arrivera avec la synchronisation.") {}
                 .padding(20)
         } else {
             ProgressView()

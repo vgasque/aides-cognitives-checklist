@@ -180,6 +180,48 @@ final class DisqueCompteur: Disque, @unchecked Sendable {
         #expect(vue.commun.imagesEnAttente[0].empreinte == Synchro.empreinteImage(a.commun.images[0].donnees))
     }
 
+    /// A2098 : image ajoutée ici, jamais envoyée ; une version antérieure passe et réécrit le JSON sans son fichier. Elle
+    /// revient à l'aide (galerie et bloc), à la version gardée, et l'aide repart vers le serveur.
+    @Test func uneImageJamaisEnvoyeeSurvitAuRetourEnArriere() throws {
+        let d = neuf(); defer { try? FileManager.default.removeItem(at: d) }
+        let a = aideIllustree(url(image(1, 30_000)))
+        var a2 = a; a2.commun.titre = "Un autre titre"
+        do { let b = Bibliotheque(dossier: d); b.enregistrer(a); b.garderVersion(a); b.enregistrer(a2) }
+        // L'app antérieure : elle lit, puis réécrit ce qu'elle a compris ; et note l'aide comme envoyée.
+        for f in ["aides.json", "versions.json"] {
+            let u = d.appendingPathComponent(f)
+            func sansNom(_ j: JSON) -> JSON {
+                switch j {
+                case .array(let x): return .array(x.map(sansNom))
+                case .object(var o): for k in ["fichier", "n", "rang"] where o["fp"] != nil { o[k] = nil }; return .object(o.mapValues(sansNom))
+                default: return j
+                }
+            }
+            try sansNom(try #require(JSON.lire(try Data(contentsOf: u)))).ecrire().write(to: u)
+        }
+        try Data("x".utf8).write(to: d.appendingPathComponent("images/" + UUID().uuidString.lowercased() + ".txt"))
+        #expect(fichiers(d).count == 2)
+        let r = Bibliotheque(dossier: d)
+        #expect(r.aide("fimg")?.commun.images == a.commun.images && r.aide("fimg")?.blocs[0].image == a.blocs[0].image)
+        #expect(r.aide("fimg")?.commun.imagesEnAttente.isEmpty == true && r.versions.first?.lue?.commun.images == a.commun.images)
+        #expect(r.aEnvoyer.contains { $0.id == "fimg" } && fichiers(d).count == 1)
+        let r2 = Bibliotheque(dossier: d)
+        #expect(r2.aide("fimg") == r.aide("fimg") && r2.versions == r.versions && fichiers(d).count == 1)
+    }
+
+    /// A2098 : la copie de travail d'une écriture tuée s'en va, à la racine comme dans un sous-dossier ; une récente reste.
+    @Test func lesCopiesDeTravailAbandonneesPartent() throws {
+        let d = neuf(); defer { try? FileManager.default.removeItem(at: d) }
+        let fm = FileManager.default
+        try fm.createDirectory(at: d.appendingPathComponent("images"), withIntermediateDirectories: true)
+        for n in ["images/a.txt.sb-1f-2", "aides.json.sb-9-9", "images/neuve.txt.sb-3-4"] {
+            let u = d.appendingPathComponent(n); try Data("x".utf8).write(to: u)
+            if !n.contains("neuve") { try fm.setAttributes([.modificationDate: Date.now.addingTimeInterval(-3600)], ofItemAtPath: u.path) }
+        }
+        _ = Bibliotheque(dossier: d)
+        #expect(fichiers(d) == ["neuve.txt.sb-3-4"] && !fm.fileExists(atPath: d.appendingPathComponent("aides.json.sb-9-9").path))
+    }
+
     /// L'ordre de la galerie, petite image gardée dans le JSON comprise.
     @Test func lOrdreDesImagesTient() throws {
         let d = neuf(); defer { try? FileManager.default.removeItem(at: d) }
