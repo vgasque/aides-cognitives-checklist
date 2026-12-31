@@ -21978,6 +21978,60 @@ await sec('A1563-A1565 · annoter une image de protocole : outils, dessin sous l
   t('A1563 · aucune erreur de page',pe===0,String(pe));
   await page.close();});
 
+/* ══ A1566 — ÉCRIT HORS LIGNE, ENVOYÉ PLUS TARD : LES AUTRES APPAREILS LE REÇOIVENT ══
+   Deux appareils du même compte devant un serveur simulé qui tient `updated_at` comme le vrai (`clamp_updated_at` : le
+   futur est ramené à maintenant, le PASSÉ est gardé à la création) et filtre comme PostgREST. L'appareil B a son
+   curseur à maintenant ; A envoie ce qu'il a écrit cinq minutes plus tôt. Sous la v6.72.0, B ne le recevait jamais. */
+await sec('A1566 · une note, une tâche, une annotation écrites hors ligne puis envoyées 5 min après arrivent sur l’autre appareil', async () => {
+  const T={aid_followups:new Map(),pdf_annotations:new Map()},gets=[];
+  const pose=(n,r,brut)=>{const m=T[n],v=m.get(r.id),now=Date.now();let u=Date.parse(r.updated_at)||now;if(!brut){if(u>now)u=now;if(v&&u<=Date.parse(v.updated_at))u=Date.parse(v.updated_at)+1;}
+    m.set(r.id,{author:'',...v,...r,...(n==='pdf_annotations'?{owner:'u1'}:{}),updated_at:new Date(u).toISOString()});};
+  const appareil=async()=>{const page=await br.newPage({viewport:{width:390,height:844}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const q=route.request(),u=new URL(q.url()),n=u.pathname.split('/').pop();let b=[];
+      if(T[n]&&q.method()==='POST'){q.postDataJSON().forEach(r=>pose(n,r));b=null;}
+      else if(T[n]){const p=u.searchParams,g=(p.get('updated_at')||'').replace(/^gte\./,''),a=(p.get('att_id')||'').replace(/^eq\./,'');gets.push(n+(g?'':' entier'));
+        const o=+p.get('offset')||0;b=[...T[n].values()].filter(r=>(!g||Date.parse(r.updated_at)>=Date.parse(g))&&(!a||r.att_id===a)).sort((x,y)=>x.updated_at.localeCompare(y.updated_at)||x.id.localeCompare(y.id)).slice(o,o+(+p.get('limit')||1000));}
+      else if(/^(is_app_admin|can_create_library|get_approval_required)$/.test(n))b=false;
+      route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b)});});
+    await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    await page.evaluate(async()=>{myAccountStatus='approved';Sync.schedule=()=>{};Sync.full=async()=>{};await __acCalme(300);});return page;};
+  const synchro=p=>p.evaluate(async()=>{await Sync._syncSuivi();await Sync._syncAnn();});
+  const lu=p=>p.evaluate(async()=>{const st=annNorm(await IDB.getAnn('a1566'));return {s:suivi.filter(x=>!x.del).map(x=>x.body).sort().join(),a:annVives(st).map(x=>x.tx).sort().join(),
+    sale:suivi.filter(x=>x.dirty).length+Object.keys(st.d).length};});
+  const ecrire=(p,mot,age)=>p.evaluate(async({mot,age})=>{const at=Date.now()-age;
+    for(const k of ['note','task']){const o=suiviPut({id:k+mot,ent:'e1',k,lib:null,body:k+' '+mot,author:'',t:{type:'autre',prio:2}});o.at=at;}suiviSave();
+    await annAppliquer('a1566',st=>{const x={id:'an'+mot,t:'txt',p:0,c:'bleu',w:1,at,r:[10,10,90,40],x:10,y:10,tx:mot,by:'u1'};const y=annClean({...x,ps:[[1,1,2,2]],g:[1,1,2,2]});st.a[x.id]=y;st.d[x.id]=at;return true;});},{mot,age});
+  const A=await appareil(),B=await appareil();
+  await ecrire(A,'direct',0);await synchro(A);await synchro(B);const b0=await lu(B);
+  t('A1566 · témoin : écrit et envoyé tout de suite, B reçoit la note, la tâche et l’annotation',b0.s==='note direct,task direct'&&b0.a==='direct',JSON.stringify(b0));
+  await ecrire(A,'tard',300000);await synchro(A);const a1=await lu(A);gets.length=0;await synchro(B);const b1=await lu(B);
+  t('A1566 · écrite 5 min avant d’être envoyée, la note et la tâche arrivent sur B',b1.s==='note direct,note tard,task direct,task tard',JSON.stringify(b1));
+  t('A1566 · de même l’annotation d’un PDF',b1.a==='direct,tard',JSON.stringify(b1));
+  t('A1566 · B n’a relu que ce qui a changé, et A n’attend plus rien',gets.length===2&&!gets.some(g=>/entier/.test(g))&&a1.sale===0,JSON.stringify({gets,a1}));
+  // A modifie pendant que son envoi est en vol : le geste neuf n'est pas écrasé par sa propre ligne, il part au passage suivant
+  const c=await A.evaluate(async()=>{const r0=rest;let vu=false;const mod=()=>annAppliquer('a1566',st=>{st.a.antard={...st.a.antard,tx:'corrigé'};st.d.antard=Date.now();return true;});
+    await annAppliquer('a1566',st=>{st.d.antard=Date.now()-300000;return true;});
+    const f=window.fetch;window.fetch=async(...z)=>{const r=await f(...z);if(!vu&&/pdf_annotations\?on_conflict/.test(String(z[0]))){vu=true;await new Promise(o=>setTimeout(o,20));await mod();}return r;};   // horloge : le geste vient après la date de l'envoi
+    await Sync._syncAnn();window.fetch=f;await Sync._syncAnn();return vu;});
+  await synchro(B);const b2=await lu(B),a2=await lu(A);
+  t('A1566 · un geste fait pendant l’envoi n’est pas perdu : il part ensuite',c&&a2.a==='corrigé,direct'&&b2.a==='corrigé,direct'&&a2.sale===0,JSON.stringify({c,a2,b2}));
+  /* Ce qu'une version d'avant (ou une horloge en retard) a déjà rangé dans le passé : relu en entier une fois par semaine,
+     et au premier passage de cette version. */
+  const vieux=new Date(Date.now()-3*86400000).toISOString();
+  pose('aid_followups',{id:'sperdu',library_id:null,entity_id:'e1',kind:'note',body:'perdue',task:null,deleted:false,updated_at:vieux},true);
+  pose('pdf_annotations',{...T.pdf_annotations.get('antard'),id:'anperdu',data:{...T.pdf_annotations.get('antard').data,tx:'perdue'},updated_at:vieux},true);
+  await synchro(B);const b3=await lu(B);
+  await B.evaluate(()=>{const K=spaceKey('ac-ann-sync'),E=JSON.parse(localStorage.getItem(K));delete E.re;localStorage.setItem(K,JSON.stringify(E));localStorage.removeItem(spaceKey('ac-suivi-releve'));});
+  await synchro(B);const b4=await lu(B);gets.length=0;await synchro(B);
+  t('A1566 · ce qui était déjà passé derrière le curseur revient à la relecture entière, faite une seule fois',!/perdue/.test(b3.s+b3.a)&&/perdue/.test(b4.s)&&/perdue/.test(b4.a)&&gets.length===2&&!gets.some(g=>/entier/.test(g)),JSON.stringify({b3,b4,gets}));
+  // une bibliothèque rejointe : ses notes d'équipe plus anciennes que le curseur arrivent aussi (A796, étendu au suivi)
+  pose('aid_followups',{id:'seq',library_id:'lib-9',entity_id:'e9',kind:'note',body:'équipe',task:null,deleted:false,updated_at:vieux},true);
+  await B.evaluate(()=>{myLibraries=[];Sync._libRoles();myLibraries=[{id:'lib-9',name:'SAMU 31',role:'viewer'}];Sync._libRoles();});
+  await synchro(B);const b5=await lu(B);
+  t('A1566 · une bibliothèque rejointe apporte ses notes d’équipe d’avant',/équipe/.test(b5.s),JSON.stringify(b5));
+  await A.close();await B.close();});
+
 /* ══ A1514 — LE TEXTE SÉLECTIONNABLE SUR LE TEXTE DU PDF ══
    Un PDF de trois pages : portrait, paysage (MediaBox), portrait tourné (/Rotate 90). Le calque de texte de chaque
    page doit couvrir l'encre du canevas : centre du mot dans la boîte d'encre, bords à 3 px près. Sous la v6.64.1, la

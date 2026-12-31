@@ -1516,7 +1516,9 @@ bibliothèque » retenu pour un document, le réglage du doigt et du stylet ; **
 **Quand ça part (v6.61, A1504).** Au passage de synchronisation ordinaire (ouverture de l'application, retour au
 premier plan, après une modification) et, **tant qu'un document est ouvert à l'écran**, quelques secondes après un geste
 fait dessus ; les annotations de ce document sont alors aussi **relevées** à l'ouverture puis toutes les 45 secondes,
-application au premier plan seulement. Ce sont les mêmes lignes, aux mêmes destinataires, sur le même serveur : seule la
+application au premier plan seulement. Depuis la v6.72.1 (A1566), la ligne porte l'heure de son **envoi** (la date de création
+de l'annotation reste dans son contenu), et chaque appareil relit une fois par semaine toutes les annotations auxquelles il a
+droit. Ce sont les mêmes lignes, aux mêmes destinataires, sur le même serveur : seule la
 fréquence change. Aucune connexion n'est tenue ouverte, rien n'est relevé quand l'application est en arrière-plan, et
 l'application ne tire de ces relèves aucun renseignement sur qui lit quoi (le serveur ne garde pas trace des lectures).
 **Qui les lit.** « Pour moi » : le compte seul, sur ses appareils. « Pour la bibliothèque » : les membres de la

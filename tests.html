@@ -556,6 +556,12 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    ok('… et arrive chez un collègue avec son texte et sa portée', f.a.t2&&f.a.t2.tx==='À aligner'&&f.a.t2.s==='lib-e');
    const g=A.annVide();A.annFusion(g,[{id:'t3',lib:null,owner:'me',at:9,data:{t:'txt',p:0,c:'noir',w:0,at:1,r:[0,0,4,4],tx:'Note'}}]);
    ok('« pour moi » aussi : la synchro ne perd plus le texte', g.a.t3&&g.a.t3.tx==='Note');}
+  group('écrit hors ligne, envoyé plus tard (A1566)');
+  {const S=A.SYNC_RELIRE_MS,n=1e12;
+   eq('syncRelire : jamais faite, illisible, dans le futur ou vieille d’une semaine → oui ; récente → non',[null,'x',n+1,n-S,String(n-S+1),n].map(v=>A.syncRelire(v,n)).join(),'true,true,true,true,false,false');
+   const e=A.annVide();e.a.z=A.annClean({id:'z',t:'txt',p:0,r:[1,1,9,9],tx:'x',at:5});e.d.z=5000;
+   const P=A.annEnvoi(e,'att1','me',()=>null,900000);
+   eq('annEnvoi : la ligne porte l’heure de l’envoi, le solde celle du geste, l’annotation sa date',[Date.parse(P.rows[0].updated_at),P.ids.z,P.rows[0].data.at].join(),'900000,5000,5');}
   group('annotations des PDF : pour moi, pour la bibliothèque, synchro (A1492)');
   {const hl={id:'a1',t:'hl',p:0,c:'jaune',w:1,at:1,q:[10,20,50,20,10,10,50,10]};
    const role=l=>({'lib-e':'editor','lib-a':'admin','lib-v':'viewer'})[l]||null;
