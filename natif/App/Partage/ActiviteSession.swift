@@ -13,6 +13,8 @@ struct ActiviteSession: ActivityAttributes {
         var annonce: Date?
         /// « Bloquer les appuis » est levé dans l'app, pas ici : les gestes se lisent, sans leur « ＋ » (A2062).
         var bloque = false
+        /// « RACS » touché une fois : la carte demande confirmation (A2065).
+        var demande: Date?
     }
     var aideId: String
     var sessionId: String
@@ -37,13 +39,57 @@ struct CompterGeste: LiveActivityIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        await GesteActivite.compter?(aide, session, geste, avant)
+        await GesteActivite.jouer?(aide, session, .compter(geste: geste, avant: avant))
         return .result()
     }
 }
 
-/// Ce que l'app branche au lancement ; nil dans l'extension.
+/// Les gestes du minuteur sur la carte (A2064, A2065) : « Vu », « RACS » en deux touchers, « Nouvel arrêt ». Chacun porte ce que la
+/// carte montrait ; l'app juge, et ne fait rien si l'état a changé depuis.
+struct AgirMinuteur: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Agir sur un minuteur"
+    static let isDiscoverable = false
+
+    @Parameter(title: "Aide") var aide: String
+    @Parameter(title: "Session") var session: String
+    @Parameter(title: "Geste") var quoi: String
+    @Parameter(title: "Minuteur") var minuteur: String
+    /// L'heure affichée : l'échéance de « Vu », la demande que « Confirmer » confirme.
+    @Parameter(title: "Heure") var heure: Double
+
+    enum Quoi: String { case vu, demander, annuler, confirmer, reprendre }
+
+    init() {}
+    init(_ quoi: Quoi, aide: String, session: String, minuteur: String, heure: Date? = nil) {
+        self.quoi = quoi.rawValue; self.aide = aide; self.session = session; self.minuteur = minuteur
+        self.heure = heure?.timeIntervalSince1970 ?? 0
+    }
+
+    func perform() async throws -> some IntentResult {
+        let h = Date(timeIntervalSince1970: heure)
+        let g: GesteActivite.Geste? = switch Quoi(rawValue: quoi) {
+        case .vu: .vu(minuteur: minuteur, echeance: h)
+        case .demander: .demanderArret
+        case .annuler: .annulerArret
+        case .confirmer: .confirmerArret(minuteur: minuteur, demande: h)
+        case .reprendre: .reprendreCycle(minuteur: minuteur)
+        case nil: nil
+        }
+        if let g { await GesteActivite.jouer?(aide, session, g) }
+        return .result()
+    }
+}
+
+/// Ce que l'app branche au lancement ; nil dans l'extension. Attendu jusqu'au bout : iOS endort l'app dès que le geste rend la
+/// main, et la carte gardait l'état d'avant.
 @MainActor enum GesteActivite {
-    static var compter: (@MainActor (_ aide: String, _ session: String, _ geste: String, _ avant: Int) -> Void)?
+    enum Geste: Sendable {
+        case compter(geste: String, avant: Int)
+        case vu(minuteur: String, echeance: Date)
+        case demanderArret, annulerArret
+        case confirmerArret(minuteur: String, demande: Date)
+        case reprendreCycle(minuteur: String)
+    }
+    static var jouer: (@MainActor (_ aide: String, _ session: String, _ geste: Geste) async -> Void)?
 }
 #endif

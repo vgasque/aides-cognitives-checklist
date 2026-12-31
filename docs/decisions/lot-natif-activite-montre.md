@@ -87,3 +87,47 @@ Demande de l'auteur : « ce que ça donnerait avec un petit schéma ». Quatre e
 Les tuiles passeraient de 84 à 52 pt : 85 % d'appuis justes avec des gants au lieu de 98 %, 65 % en véhicule au lieu de 87 %.
 
 **À vérifier sur appareil** : la jauge découpée à la forme de l'arc, la course de la couronne, le maintien de 3 s sous un gant mouillé.
+
+## A2064 — Un cycle relancé se voit sur l'écran verrouillé ; « Vu » depuis la carte
+
+Retour de V, sur son iPhone : « lorsque minuteur cyclique arrêté depuis le système minuteur la live activity pense encore qu'il est échu ».
+« Arrêter » acquittait la session d'une app endormie sans l'avancer, sans mettre la carte ni la montre à jour, et rendait la main avant
+la fin des envois. La carte, elle, comptait depuis l'ancienne échéance (`staleDate`), même pour un cycle qui repart seul.
+
+- **La carte sait que le cycle est reparti** (`CoupDOeil.rattrape`, même calcul que `Session.avancer`) : « △ Cycle 4 depuis 14:32 · Analyse
+  du rythme », en ambre, avec le temps du NOUVEAU cycle. Le compte « depuis » reste au minuteur simple, qui, lui, est vraiment arrêté.
+- **Tout geste fait hors de l'app passe par `ActiviteEnDirect.suite`** : la session avance d'abord (`vuADistance`), puis la montre, les
+  alarmes et la carte suivent, et l'intention attend que la carte soit partie.
+- **« ✓ Vu » à la place de l'anneau, à l'échéance** : tout le haut de la carte se touche (et la zone de gauche de l'îlot déplié). Il tait
+  l'alarme du système de ce minuteur, pas celle d'un autre. Il porte l'heure affichée : une échéance venue depuis ne se tait pas.
+
+**Limite** : app endormie, le système ne redessine la carte qu'une fois. Après deux cycles sans aucun toucher, elle reste à 0:00, en ambre.
+
+## A2065 — « RACS » sur l'écran verrouillé, en deux touchers
+
+Demande de V. Rien ne se maintient de façon sûre sur une carte du système : le maintien de 0,8 s de l'app (A1181) y devient une demande.
+
+- **Une case à droite des gestes** porte le mot écrit par l'auteur (`halt`), seulement quand le cycle tourne. Touchée, la rangée devient
+  « Confirmer : RACS » et « Annuler ». « Annuler » est sous le doigt, là où était « RACS » : un double appui n'arrête rien.
+- **Moins d'une seconde après la demande, « Confirmer » et « Annuler » ne répondent pas ; après 8 s, la demande n'existe plus**
+  (`DemandeArret`). Après chacun de ces changements de boutons, la carte est sourde une seconde : un appui de trop ne compte pas une dose.
+- **« Nouvel arrêt »** (`resume`, sinon « Reprise ») prend la même case une fois le cycle arrêté, d'un seul toucher.
+- Appuis bloqués (A2062) : aucun de ces boutons, et l'app les refuse aussi.
+
+**Formes écartées** : « RACS » dans l'îlot déplié (pas la place d'une cible de 60 pt) ; un appui long (non documenté pour une activité) ;
+rendre l'état d'avant (le journal ne s'efface pas : le repère se retire dans l'app).
+
+## A2066 — La montre demande, et dit ce qu'elle sait
+
+Retour de V, sur sa montre : session en cours sur l'iPhone, « pas de session en cours » au poignet. La montre attendait un envoi, sans jamais rien
+demander, et l'app relancée en fond n'écoutait pas (le pont se branchait avec l'écran).
+
+- **À l'ouverture, au retour à l'écran, et quand l'iPhone redevient joignable, la montre demande** ; le message réveille l'app de l'iPhone,
+  branchée dès son lancement (`AidesCognitivesApp.init`), qui répond son miroir. Sans réponse, elle redemande toutes les 4 s.
+- **« Aucune session » ne s'affiche que si l'iPhone l'a dit.** Sinon : recherche, injoignable, versions différentes, iPhone pas encore
+  déverrouillé, session trop longue.
+- **Une longue aide part comprimée** (`Envoi`, clé `z`) au lieu de partir vide.
+- **Un exercice va au poignet, et s'y nomme « Exercice »** (amende A2021) : la carte de l'écran verrouillé le montrait déjà.
+
+**À vérifier sur appareil** : les boutons de la carte, iPhone verrouillé (la documentation d'Apple se contredit sur le déverrouillage
+demandé) ; la demande de la montre, app de l'iPhone fermée par le système.

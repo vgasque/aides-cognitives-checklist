@@ -1159,6 +1159,9 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2061 | `lot-natif-activite-montre.md` | L'app native, l'Apple Watch en trois pages, Temps · Étapes · Gestes ; échéance en plein écran, « Vu » pincé ; nouveaux gestes du miroir (amende A2021) |
 | A2062 | `lot-natif-activite-montre.md` | L'app native, gants, véhicule, eau : tuiles de 84 pt, double appui compté une fois, « Bloquer les appuis » sur l'écran verrouillé et la montre (couronne) |
 | A2063 | `lot-natif-activite-montre.md` | L'app native, un petit schéma du parcours : quatrième page de la montre, et sur l'écran verrouillé d'une aide sans geste compté (`Parcours`) ; pas au-dessus des « ＋ » |
+| A2064 | `lot-natif-activite-montre.md` | L'app native, un cycle relancé se voit sur la carte de l'écran verrouillé (`rattrape`), « Arrêter » de l'alarme met tout à jour (`suite`), « Vu » depuis la carte |
+| A2065 | `lot-natif-activite-montre.md` | L'app native, « RACS » sur l'écran verrouillé en deux touchers, « Nouvel arrêt » (`DemandeArret`) |
+| A2066 | `lot-natif-activite-montre.md` | L'app native, la montre demande à l'iPhone et dit ce qu'elle sait ; longue aide comprimée ; un exercice va au poignet (amende A2021) |
 | A2070 | `lot-natif-bugs.md` | L'app native, chasse aux bugs : « Vu », annuler un geste, compteurs ajoutés, l'activité en direct orpheline se ferme au lancement (`sessionsLues`) |
 | A2071 | `lot-natif-bugs.md` | L'app native : ranger reste dans sa bibliothèque (`categoriesPourRanger`), dates grégoriennes (`gregorien`), synchro et préférences plus sûres |
 | A2072 | `lot-natif-bugs.md` | L'app native : annoter une page PDF tournée, une annotation tirée reste dans sa page (applique A1517, A1519) |

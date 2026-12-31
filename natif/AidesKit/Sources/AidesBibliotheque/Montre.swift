@@ -121,7 +121,7 @@ extension Session {
     }
 }
 
-/// Ce que l'iPhone envoie à la montre : chaque session vive (hors exercice) et l'aide telle que sa session la voit,
+/// Ce que l'iPhone envoie à la montre : chaque session vive, exercice compris (il se dit, A2066), et l'aide telle que sa session la voit,
 /// sans images ni documents (le poignet n'en montre pas, et le contexte de WatchConnectivity doit rester léger).
 public struct MiroirMontre: Codable, Sendable, Equatable {
     public struct Entree: Codable, Sendable, Equatable, Identifiable {
@@ -153,7 +153,7 @@ public struct MiroirMontre: Codable, Sendable, Equatable {
 
     /// Le miroir de ces sessions.
     public static func de(_ L: [(Session, Aide)]) -> MiroirMontre {
-        MiroirMontre(entrees: L.filter { !$0.0.exercice && $0.0.finLe == nil }
+        MiroirMontre(entrees: L.filter { $0.0.finLe == nil }
             .sorted { $0.0.debut > $1.0.debut }
             .map { s, a in
                 let j = Echange.leger(["fiches": [a.avec(s).json]])["fiches"].tableau?.first ?? a.avec(s).json
@@ -163,22 +163,31 @@ public struct MiroirMontre: Codable, Sendable, Equatable {
 
     /// Les octets à envoyer, clés triées (deux miroirs égaux font les mêmes octets) ; vide si même une seule
     /// session dépasse `tailleMax` (rien envoyer laisserait au poignet une session finie, minuteurs en marche). Trop gros, le miroir perd ses sessions les plus anciennes (la plus récente part toujours).
-    public func donnees() -> Data? {
+    public func donnees() -> Data? { envoi()?.octets }
+
+    /// Ce qui part, et sous quelle clé : `m` tel quel s'il tient ; sinon `z`, comprimé, avant de perdre une session (une longue aide
+    /// partait vide, et la montre disait « rien en cours », A2066). `lourd` : une session au moins n'est pas partie.
+    public struct Envoi: Sendable, Equatable { public let cle: String; public let octets: Data; public let lourd: Bool }
+
+    public func envoi(comprimer: (Data) -> Data? = { _ in nil }) -> Envoi? {
         let enc = JSONEncoder(); enc.outputFormatting = .sortedKeys
         var m = self
         while true {
             guard let d = try? enc.encode(m) else { return nil }
-            if d.count <= Self.tailleMax { return d }
+            let lourd = m.entrees.count < entrees.count
+            if d.count <= Self.tailleMax { return Envoi(cle: "m", octets: d, lourd: lourd) }
+            if let z = comprimer(d), z.count <= Self.tailleMax { return Envoi(cle: "z", octets: z, lourd: lourd) }
             guard !m.entrees.isEmpty else { return nil }
             m.entrees.removeLast()
         }
     }
 
-    /// Relu, borné : une version inconnue ou un fichier illisible donnent un miroir vide.
-    public static func lu(_ d: Data?) -> MiroirMontre {
-        guard let d, let m = try? JSONDecoder().decode(MiroirMontre.self, from: d), m.v == version else { return MiroirMontre(entrees: []) }
+    /// Relu, borné ; nil si la version est inconnue ou les octets illisibles : la montre le DIT, elle n'affiche pas « rien en cours ».
+    public static func lisible(_ d: Data?) -> MiroirMontre? {
+        guard let d, let m = try? JSONDecoder().decode(MiroirMontre.self, from: d), m.v == version else { return nil }
         return MiroirMontre(entrees: Array(m.entrees.prefix(8)))
     }
+    public static func lu(_ d: Data?) -> MiroirMontre { lisible(d) ?? MiroirMontre(entrees: []) }
 
     /// Le pas de l'horloge du poignet : les minuteurs de la copie avancent comme ceux de l'iPhone (un cycle qui boucle
     /// compte, un cycle simple s'arrête échu). Rend les minuteurs arrivés à échéance pendant ce pas, pour l'haptique.

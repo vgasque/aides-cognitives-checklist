@@ -4,6 +4,7 @@ import AidesModele
 import AidesMoteur
 #if canImport(ActivityKit) && os(iOS)
 import ActivityKit
+import UIKit
 #endif
 
 /// L'activité en direct de la session (iPhone) : elle naît au démarrage, suit chaque geste, et finit avec la session
@@ -20,6 +21,10 @@ enum ActiviteEnDirect {
     private static var chaine: Task<Void, Never>?
     /// « Bloquer les appuis » dans l'app : l'écran verrouillé ne compte plus rien non plus (gouttes, sang).
     private static var bloque = false
+    /// « RACS » attend sa confirmation (A2065), et l'heure jusqu'à laquelle la carte, qui vient de changer de boutons, n'écoute plus :
+    /// un second appui au même endroit tomberait sur un autre geste.
+    private static var demande: Date?
+    private static var sourdJusqua = Date.distantPast
     #endif
 
     static func demarrer(aideId: String, titre: String, session: String) {
@@ -65,7 +70,8 @@ enum ActiviteEnDirect {
         #endif
     }
 
-    static func mettreAJour(_ s: Session, aide: Aide) {
+    /// `annoncer` : faux quand l'échéance vient d'être vue (« Vu », « Arrêter » de l'alarme) ; elle ne se dit pas une seconde fois.
+    static func mettreAJour(_ s: Session, aide: Aide, annoncer: Bool = true) {
         #if canImport(ActivityKit) && os(iOS)
         guard let c = courante, c.session == s.id else { return }
         let t = Date.now
@@ -76,11 +82,13 @@ enum ActiviteEnDirect {
         if o.boucle, o.phase == .marche, let p = avant?.oeil, p.phase == .marche, p.minuteur == o.minuteur, o.cycle > p.cycle,
            let f = o.fin.map({ $0.addingTimeInterval(-o.duree) }), let pf = p.fin, pf <= t.addingTimeInterval(0.3),
            t.timeIntervalSince(f) < annonceS { annonce = f }
-        let etat = ActiviteSession.ContentState(oeil: o, annonce: annonce, bloque: bloque)
+        if !annoncer { annonce = nil }
+        if !DemandeArret.vive(demande, t: t) || !o.peutArreter { demande = nil }
+        let etat = ActiviteSession.ContentState(oeil: o, annonce: annonce, bloque: bloque, demande: demande)
         if let p = avant, memes(p, etat) { return }
         courante?.etat = etat
         // `staleDate` est l'échéance : app endormie, le système redessine à cette heure-là, et la carte le dit.
-        envoyer(etat, perime: o.phase == .marche ? o.fin : nil, a: c.id)
+        envoyer(etat, a: c.id)
         retombe?.cancel()
         if let annonce {
             retombe = Task {
@@ -88,7 +96,7 @@ enum ActiviteEnDirect {
                 guard !Task.isCancelled, var e = courante?.etat, courante?.id == c.id else { return }
                 e.annonce = nil
                 courante?.etat = e
-                envoyer(e, perime: e.oeil.fin, a: c.id)
+                envoyer(e, a: c.id)
             }
         }
         #endif
@@ -97,6 +105,7 @@ enum ActiviteEnDirect {
     static func bloquer(_ v: Bool, _ s: Session, aide: Aide) {
         #if canImport(ActivityKit) && os(iOS)
         bloque = v
+        if v { demande = nil }
         mettreAJour(s, aide: aide)
         #endif
     }
@@ -106,6 +115,7 @@ enum ActiviteEnDirect {
         retombe?.cancel()
         guard let id = courante?.id else { return }
         courante = nil
+        demande = nil
         let prec = chaine
         chaine = Task { await prec?.value; await terminer(id) }
         #endif
@@ -124,7 +134,12 @@ enum ActiviteEnDirect {
         return net(a) == net(b)
     }
 
-    private static func envoyer(_ etat: ActiviteSession.ContentState, perime: Date?, a id: String) {
+    /// La carte se redessine seule une fois, à `staleDate` : à l'échéance, ou quand la demande de confirmation expire si elle vient
+    /// avant (l'app rétablit ensuite l'échéance, `expirer`).
+    private static func envoyer(_ etat: ActiviteSession.ContentState, a id: String) {
+        let fin = etat.oeil.phase == .marche ? etat.oeil.fin : nil
+        let expire = etat.demande?.addingTimeInterval(DemandeArret.duree)
+        let perime = [fin, expire].compactMap { $0 }.min()
         let prec = chaine
         chaine = Task { await prec?.value; await poser(etat, perime: perime, a: id) }
     }
@@ -139,15 +154,76 @@ enum ActiviteEnDirect {
         await Activity<ActiviteSession>.activities.first { $0.id == id }?.end(nil, dismissalPolicy: .immediate)
     }
 
-    /// Le « ＋ » de l'écran verrouillé : rejoué comme un geste du poignet, sur cette session et ce compte-là seulement.
-    /// Le compte affiché se relit toujours dans la session : un geste qu'elle n'a pas reçu ne le fait pas monter.
+    /// Les gestes de la carte : rejoués comme ceux du poignet, sur cette session et ce compte-là seulement. Ce qui s'affiche se relit
+    /// toujours dans la session : un geste qu'elle n'a pas reçu ne se voit pas ici.
     static func brancherGestes() {
-        GesteActivite.compter = { aide, session, geste, avant in
-            guard !bloque, let b = Raccourcis.partage.bibliotheque else { return }
-            b.rejouer(GesteDate(session: session, aide: aide, geste: .compter(compteur: geste, avant: avant), t: .now))
-            reprendre(b)
-            suivre(b)
-            PontMontre.partage.publier()
+        GesteActivite.jouer = { aide, session, g in
+            let t = Date.now
+            guard !bloque, let b = Raccourcis.partage.bibliotheque, let a = b.aideEnSession(aide),
+                  b.session(pour: a)?.id == session else { return }
+            func rejouer(_ x: GesteMontre) { b.rejouer(GesteDate(session: session, aide: aide, geste: x, t: t)) }
+            /// L'état du moment : c'est la demande, en deux touchers, qui garde l'arrêt ; la carte d'une app endormie montre un cycle
+            /// que la session n'a pas encore compté.
+            func vu(_ m: String) -> String {
+                b.modifier(a) { $0.avancer(aide: a, t: t) }
+                return b.session(pour: a)?.empreinte(minuteur: m, aide: a) ?? ""
+            }
+            var annoncer = true
+            switch g {
+            case .vu(let m, let e):
+                b.modifier(a) { $0.vuADistance(m, echeance: e, aide: a, t: t) }
+                AlarmesVitales.taire(session: session, minuteur: m)
+                annoncer = false
+            case .compter(let c, let avant):
+                guard t > sourdJusqua else { return }
+                rejouer(.compter(compteur: c, avant: avant))
+            case .demanderArret:
+                guard t > sourdJusqua, !DemandeArret.vive(demande, t: t) else { return }
+                demande = t
+                expirer(t, b)
+            case .annulerArret:
+                guard let d = demande, t.timeIntervalSince(d) >= 1 else { return }   // le second appui d'un doigt qui tremble
+                demande = nil; sourdJusqua = t + 1
+            case .confirmerArret(let m, let d):
+                guard DemandeArret.confirme(affichee: d, encours: demande, t: t) else { return }
+                demande = nil; sourdJusqua = t + 1
+                rejouer(.arreterCycle(minuteur: m, vu: vu(m)))
+            case .reprendreCycle(let m):
+                guard t > sourdJusqua else { return }
+                sourdJusqua = t + 1
+                rejouer(.reprendreCycle(minuteur: m, vu: vu(m)))
+            }
+            await suite(b, annoncer: annoncer)
+        }
+    }
+
+    /// Après un geste fait hors de l'app : la montre, les alarmes du système et la carte suivent la session, et l'on attend que la
+    /// carte soit partie. Sans cela, « RACS » laissait sonner les cycles déjà confiés au système.
+    static func suite(_ b: Bibliotheque, annoncer: Bool = true) async {
+        PontMontre.partage.publier()
+        AlarmesVitales.apresArret(b)
+        Alarmes.reconcilier(b)
+        reprendre(b)
+        if !annoncer, let c = courante, let s = b.sessions[c.aide], s.id == c.session, let a = b.aideEnSession(c.aide) {
+            mettreAJour(s, aide: a, annoncer: false)
+        } else { suivre(b) }
+        await chaine?.value
+    }
+
+    /// La demande s'efface seule. L'app se tient éveillée ces quelques secondes ; endormie quand même, la carte revient d'elle-même
+    /// à l'état normal (`staleDate`), et une confirmation tardive est refusée.
+    private static func expirer(_ d: Date, _ b: Bibliotheque) {
+        var tache = UIBackgroundTaskIdentifier.invalid
+        func rendre() { if tache != .invalid { UIApplication.shared.endBackgroundTask(tache); tache = .invalid } }
+        tache = UIApplication.shared.beginBackgroundTask(withName: "confirmer") { MainActor.assumeIsolated { rendre() } }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(DemandeArret.duree))
+            if demande == d {
+                demande = nil; sourdJusqua = .now + 1   // un doigt déjà parti vers « Confirmer » ne compte pas une dose
+                suivre(b)
+                await chaine?.value
+            }
+            rendre()
         }
     }
     #endif
