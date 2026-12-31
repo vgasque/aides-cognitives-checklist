@@ -329,7 +329,7 @@ struct RangeeListe: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.vertical, resume.isEmpty ? 0 : 8)
+            .padding(.vertical, 8)   // sans effet sur une ligne (`minHeight`) ; deux lignes en grand texte touchaient le bord
             Spacer(minLength: 8)
             if !valeur.isEmpty && !tailleTexte.isAccessibilitySize {
                 Text(valeur).font(.ui(Mesure.tBody, .semibold, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2).lineLimit(1)

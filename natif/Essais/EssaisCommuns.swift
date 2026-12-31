@@ -566,13 +566,15 @@ class EssaisCommuns: XCTestCase {
     /// vise son milieu, et c'est l'effet, constaté ensuite, qui prouve qu'elle répond.
     /// `exact` : un bouton de ce nom exact (la tuile « Récents » d'un protocole dit aussi « Protocole, … », essai iPad).
     func entreeDeMenu(_ mot: String, exact: Bool = false) throws -> XCUIElement {
+        // Écarte un conteneur qui porte le même mot ; en très grand texte, une entrée sur trois lignes dépasse 120 pt.
+        let haut: CGFloat = app.launchArguments.contains("-UIPreferredContentSizeCategoryName") ? 320 : 120
         let fin = Date.now.addingTimeInterval(6)
         repeat {
             if rapide, let vus = lecture(),
                let v = vus.last(where: { (exact ? $0.type == .button && Self.normaliser($0.label) == Self.normaliser(mot) : Self.vuContient($0.label, mot))
-                   && !$0.frame.isEmpty && $0.frame.height < 120 }),
+                   && !$0.frame.isEmpty && $0.frame.height < haut }),
                let e = element(v) { return e }
-            let e = app.descendants(matching: .any).matching(exact ? NSPredicate(format: "(label == %@ OR label MATCHES %@) AND elementType == %d", mot, "(?s)" + Self.motif(mot), XCUIElement.ElementType.button.rawValue) : contient(mot)).allElementsBoundByIndex.last { $0.exists && !$0.frame.isEmpty && $0.frame.height < 120 }
+            let e = app.descendants(matching: .any).matching(exact ? NSPredicate(format: "(label == %@ OR label MATCHES %@) AND elementType == %d", mot, "(?s)" + Self.motif(mot), XCUIElement.ElementType.button.rawValue) : contient(mot)).allElementsBoundByIndex.last { $0.exists && !$0.frame.isEmpty && $0.frame.height < haut }
             if let e { return e }
             Thread.sleep(forTimeInterval: 0.3)
         } while Date.now < fin

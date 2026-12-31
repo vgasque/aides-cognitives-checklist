@@ -74,6 +74,9 @@ struct CompteRenduView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if auPouce {
                 enregistrer.buttonStyle(.pwaPlein)
+                    // Borné comme « Démarrer » : en très grand texte il couvrait le compte rendu. L'appui long l'agrandit.
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .accessibilityShowsLargeContentViewer { Label("Enregistrer…", systemImage: "square.and.arrow.up") }
                     .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 8)
                     .background {
                         // Le contenu se fond sous le bouton, comme sous « Démarrer ».

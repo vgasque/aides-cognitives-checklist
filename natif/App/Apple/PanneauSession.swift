@@ -473,7 +473,7 @@ struct TouchesSession: View {
             .menuStyle(.button).buttonStyle(.appui(0.96))
             .accessibilityLabel("Horodater — noter l’heure")
             .accessibilityValue(session.horodatages > 0 ? "\(session.horodatages) heure\(session.horodatages > 1 ? "s" : "") notée\(session.horodatages > 1 ? "s" : "")" : "")
-            Button(action: toutVoir) { touche("Vue d’ensemble", "list.bullet.rectangle") }
+            Button(action: toutVoir) { touche("Vue d’ensemble", "list.bullet.rectangle", lignes: 1) }
                 .buttonStyle(.appui(0.96))
                 .accessibilityLabel("Vue d’ensemble — l’aide entière, puis retour au bloc")
         }
@@ -522,13 +522,13 @@ struct TouchesSession: View {
         return Libelle.courtTete(n.isEmpty ? cx.libelle : n)
     }
 
-    private func touche(_ mot: String, _ symbole: String, encre: Color = Color.Contrat.ink, fond: Color = Color.Contrat.amb2) -> some View {
+    private func touche(_ mot: String, _ symbole: String, encre: Color = Color.Contrat.ink, fond: Color = Color.Contrat.amb2, lignes: Int = 2) -> some View {
         let cote = classe == .regular && !enColonne
         let pose = cote ? AnyLayout(HStackLayout(spacing: 8)) : AnyLayout(VStackLayout(spacing: 3))
         return pose {
             Image(systemName: symbole).font(.system(size: 19, weight: .medium)).accessibilityHidden(true)
             Text(mot).font(.ui(cote ? Mesure.tBody : Mesure.tMeta, .semibold)).monospacedDigit()
-                .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.85)
+                .lineLimit(lignes).multilineTextAlignment(.center).minimumScaleFactor(lignes == 1 ? 0.8 : 0.85)
         }
         .foregroundStyle(encre)
         .padding(.horizontal, 6).padding(.vertical, 5)

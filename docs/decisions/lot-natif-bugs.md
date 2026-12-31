@@ -351,3 +351,10 @@ et « RACS » partaient, pour 1 min 45 sur un cycle de 2 min. C'est à ce moment
 - **Ils partent d'un coup, sans fondu** : les trois touches prennent leur place dans la même image, et ce qui s'effaçait encore se
   voyait derrière elles, même coupé.
 - Témoins : `lAnalyseDiteApresLEcheanceNeComptePasDeux` (noyau), `testLesBoutonsDuCycleRestentApresLEcheance` (écran, dans `Surete`).
+
+## A2090 — Trois débordements en très grand texte
+
+Vus sur le Mac, en taille d'accessibilité. « Enregistrer… » du compte rendu couvrait le contenu : il plafonne comme « Démarrer », et
+l'appui long l'agrandit. « Vue d'ensemble », au bas de la session, passait sur deux lignes : une seule. Une rangée de liste dont le titre
+passe sur deux lignes (« Sessions passées ») touchait le bord de sa carte : 8 pt au-dessus et au-dessous, sans effet sur une ligne.
+L'essai `testAccesGrandTexte` ne voyait pas les entrées de menu de plus de 120 pt : sa borne passe à 320 pt en grand texte.
