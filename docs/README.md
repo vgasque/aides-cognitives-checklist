@@ -1200,6 +1200,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2100 | `lot-natif-bugs.md` | L’app native : l’app se fermait au lancement, une vue posée après le `.environment` qu’elle lit ; contrôlé par `outils/commandes.py` |
 | A2101 | `lot-natif-bugs.md` | L’app native : exporter et importer un gros compte sans figer l’écran (`preparerExport`, `ExportPret.ecrire`, `JSON.lireNet`) |
 | A2102 | `lot-natif-bugs.md` | L’app native : l’adoption des données sans compte, interrompue, reprend (`Espaces.preparer`) |
+| A2103 | `lot-natif-bugs.md` | L’app native : des gestes au hasard dans l’app entière (`EssaisAuHasard`), joués à la demande |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |
 | A2016 | `lot-natif-8.md` | L'app native : l'historique des sessions au format de la PWA (comparé, clé `natif` gardée par la PWA) et sa synchro au choix (`prefs.syncSessions`) ; la durée de la corbeille du serveur ; l'envoi des fichiers relu (chemins oubliés, `_attVu`, fichier refusé) |
 | A2017 | `lot-natif-11.md` | L'app native : les liens d'application par le schéma `aidescognitives://` (`#a=`, `APP_LINKS`, `#bibliotheque=`, `#collection=`, `#j=`), jamais pendant une session ; « Lien direct… » ; pas de lien universel |

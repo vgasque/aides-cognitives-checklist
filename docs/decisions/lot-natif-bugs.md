@@ -504,3 +504,10 @@ Jamais joués à la taille d'un vrai compte (160 protocoles, 82 Mo d'images, 40 
 À la première connexion, ce qui était fait sans compte passe dans le dossier du compte. L'app tuée au milieu, ce dossier existait déjà : ce qui
 n'était pas passé restait dans l'espace sans compte pour toujours. Le passage se fait sous un nom provisoire (`.en-cours`), reprend au lancement
 suivant, et ne prend le nom du compte qu'à la fin (`Espaces.preparer`). Fenêtre de quelques millisecondes : jamais observé, rejoué au noyau.
+
+## A2103 — Des gestes au hasard dans l'app entière
+
+Pourquoi chaque passe trouvait encore des bugs : les essais suivent des chemins écrits par qui a écrit l'app. Le noyau avait ses suites au hasard
+(session, éditeurs, blocs), l'écran non. `EssaisAuHasard` : une graine, l'écran lu, un geste parmi ce qui est touchable (toucher, deux fois,
+maintenir, glisser, écrire, tourner, quitter et revenir) ; un départ sur trois en session, un sur trois au très grand texte. L'app doit rester
+ouverte, répondre, et se rouvrir sur ce que le hasard a écrit. À la demande (`TEST_RUNNER_HASARD=1-6`). Ne touche rien qui parle à un serveur.
