@@ -192,13 +192,13 @@ class EssaisCommuns: XCTestCase {
     /// partent), puis cherché par un motif où chaque espace vaut toute espace et où un liant peut s'intercaler partout.
     static func normaliser(_ s: String) -> String {
         s.replacingOccurrences(of: "\u{00A0}", with: " ").replacingOccurrences(of: "\u{202F}", with: " ")
-            .replacingOccurrences(of: "\u{2060}", with: "")
+            .replacingOccurrences(of: "\u{2060}", with: "").replacingOccurrences(of: "\u{200B}", with: "")   // U+200B : `adresseSecable`
     }
     /// Toujours ACCOMPAGNÉ de la comparaison littérale (CONTAINS, ==) : sous XCTest, MATCHES manquait « ＋ Rangée »
     /// (« ＋ » pleine chasse suivi d'un caractère, prouvé sur le Mac) — le littéral rattrape ce que le motif rate.
     static func motif(_ s: String) -> String {
         normaliser(s).map { c in c == " " ? "[ \\u00A0\\u202F]" : NSRegularExpression.escapedPattern(for: String(c)) }
-            .joined(separator: "\\u2060?")
+            .joined(separator: "[\\u2060\\u200B]?")
     }
     /// `label` contient `mot` (aux espaces et liants près).
     static func labelContient(_ mot: String) -> NSPredicate {

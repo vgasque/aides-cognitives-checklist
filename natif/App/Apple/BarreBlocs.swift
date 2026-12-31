@@ -450,7 +450,7 @@ struct ReglagesProtocole: View {
                             ForEach(bibliotheque.categories(de: c.bibliotheque, avec: c.categorie)) { k in Text(k.nom).tag(k.id) }
                         }
                         LabeledContent("Code") {
-                            TextField("Code", text: Binding(get: { ed.brouillon.commun.code }, set: { v in ed.modifier("code") { $0.commun.code = String(v.prefix(24)) } }), prompt: Text("Facultatif").foregroundStyle(Color.Contrat.ink2))
+                            TextField("Code", text: Binding(get: { ed.brouillon.commun.code }, set: { v in ed.modifier("code") { $0.commun.code = String(v.prefix(24)) } }), prompt: Text("Facultatif").foregroundStyle(Color.Contrat.ink2)).accessibilityLabel("Code")
                                 .multilineTextAlignment(.trailing)
                                 #if os(iOS)
                                 .textInputAutocapitalization(.characters)
@@ -462,7 +462,7 @@ struct ReglagesProtocole: View {
                             ForEach([Statut.brouillon, .aRelire, .validee], id: \.self) { Text($0.mot).tag($0) }
                         }
                         LabeledContent("Validé le") {
-                            TextField("Validé le (AAAA-MM)", text: Binding(get: { ed.brouillon.commun.valideLe }, set: { v in ed.modifier("valide") { $0.commun.valideLe = String(v.prefix(10)) } }), prompt: Text("AAAA-MM").foregroundStyle(Color.Contrat.ink2))
+                            TextField("Validé le (AAAA-MM)", text: Binding(get: { ed.brouillon.commun.valideLe }, set: { v in ed.modifier("valide") { $0.commun.valideLe = String(v.prefix(10)) } }), prompt: Text("AAAA-MM").foregroundStyle(Color.Contrat.ink2)).accessibilityLabel("Validé le, année et mois")
                                 .multilineTextAlignment(.trailing)
                                 #if os(iOS)
                                 .keyboardType(.numbersAndPunctuation)

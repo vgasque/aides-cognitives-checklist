@@ -372,3 +372,17 @@ Vu par l'auteur sur iPhone (075eff0) : dans les menus, « Supprimer… » avait 
 posée à la racine, l'emporte sur le rôle pour l'icône seulement. Les 18 boutons destructeurs à icône (menus, menus d'appui long, listes)
 écrivent leur teinte, `.tint(Color.Contrat.crit)` ; `natif/outils/commandes.py` refuse le prochain qui l'oublierait. Témoin d'écran :
 `testSupprimerPuisRestaurer` compte les points rouges et bleus de l'entrée.
+
+## A2093 — Le compte connecté, joué contre un vrai serveur d'essai
+
+Les 15 essais du compte ont tourné sur le Mac (iPhone et iPad, serveur Supabase local, 4accd46) : aucune donnée perdue, doublée ni
+écrasée, première synchro en 7 s au plus. Neuf étaient rouges par leur propre faute, corrigés ici (`EssaisCompteConnecte`,
+`EssaisCommuns`, le coffre d'essai de `ServeurEssai`). Trois défauts de l'app :
+
+- **« Bibliothèque « … » créée. » restait affiché** après la suppression de cette bibliothèque : le message part dès qu'on ouvre
+  « Gérer la bibliothèque » ou « Nouvelle bibliothèque ».
+- **Sur iPad, la page restée ouverte ne disait pas la réponse d'un administrateur** : tant qu'une demande attend et que l'app est au premier
+  plan, la page la relit toutes les dix secondes ; aucune requête sinon.
+- **Dix champs ne disaient que leur exemple à VoiceOver** (« Facultatif », « XXXX-XXXX ») : ils portent leur nom.
+
+Et le refus « touchez « Créer la bibliothèque » » nommait un bouton qui s'appelle « Créer ».

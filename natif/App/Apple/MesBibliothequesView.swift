@@ -9,6 +9,7 @@ struct MesBibliothequesView: View {
     @Environment(Compte.self) private var compte
     @Environment(Synchronisation.self) private var synchro
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(\.scenePhase) private var phase
     @State private var aRefuser: Invitation?
     @State private var gerer: GroupeBibliotheque?
     @State private var nouvelle = false
@@ -32,7 +33,7 @@ struct MesBibliothequesView: View {
                         .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
                 }
                 ForEach(partagees) { g in
-                    Button { gerer = g } label: {
+                    Button { dit = nil; gerer = g } label: {
                         HStack(spacing: 8) {
                             RangeeReglage(titre: g.nom.isEmpty ? "Sans nom" : g.nom, icone: "person.2", sous: Self.droit(g.role))
                             Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.Contrat.rowChevC)
@@ -65,7 +66,7 @@ struct MesBibliothequesView: View {
                 .rangeePWA()
             }
             Section {
-                GesteReglage(titre: creation?.peutCreer == false ? "Demander une bibliothèque" : "Nouvelle bibliothèque", icone: "plus") { nouvelle = true }
+                GesteReglage(titre: creation?.peutCreer == false ? "Demander une bibliothèque" : "Nouvelle bibliothèque", icone: "plus") { dit = nil; nouvelle = true }
             } footer: { NoteReglages("Une bibliothèque sert à partager. Pour ranger ce que vous utilisez, une collection suffit.") }
             .rangeePWA()
         }
@@ -74,6 +75,14 @@ struct MesBibliothequesView: View {
         .task {
             if creation == nil { creation = CreationBibliotheque(compte: compte) }
             await creation?.charger()
+        }
+        // Une demande attend la réponse d'un administrateur : la page restée ouverte (iPad) la dit quand elle arrive.
+        .task(id: phase == .active && (creation?.demandes.contains { !$0.refusee } ?? false)) {
+            guard phase == .active else { return }
+            while !Task.isCancelled, creation?.demandes.contains(where: { !$0.refusee }) == true {
+                try? await Task.sleep(for: .seconds(10))
+                if !Task.isCancelled { await creation?.charger() }
+            }
         }
         .sheet(item: $gerer) { g in GererBibliothequeView(compte: compte, groupe: g) {}.couvreLaFenetre() }
         .sheet(isPresented: $nouvelle) {
@@ -147,7 +156,7 @@ struct NouvelleBibliothequeView: View {
         NavigationStack {
             List {
                 Section {
-                    TextField("Son nom", text: $nom, prompt: Text("Son nom, par exemple Équipe de garde"))
+                    TextField("Son nom", text: $nom, prompt: Text("Son nom, par exemple Équipe de garde")).accessibilityLabel("Son nom")
                         .focused($focus).submitLabel(.done).frame(minHeight: 32)
                 } footer: {
                     if demande { NoteReglages("Un administrateur de l’établissement la crée. Vous en deviendrez administrateur, et les personnes indiquées y seront invitées.") }

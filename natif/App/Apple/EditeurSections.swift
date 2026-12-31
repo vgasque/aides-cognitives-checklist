@@ -74,7 +74,7 @@ struct EditeurIdentite: View {
                     .accessibilityLabel("Titre")
             }
             Section("Pour qui") {
-                TextField("Pour qui", text: ed.texte("disc", { $0.commun.discriminant }, { $0.commun.discriminant = String($1.prefix(60)) }), prompt: Text("Adulte, enfant…").foregroundStyle(Color.Contrat.ink2))
+                TextField("Pour qui", text: ed.texte("disc", { $0.commun.discriminant }, { $0.commun.discriminant = String($1.prefix(60)) }), prompt: Text("Adulte, enfant…").foregroundStyle(Color.Contrat.ink2)).accessibilityLabel("Pour qui")
             }
             Section("Rangement") {
                 if c.bibliotheque != nil { LabeledContent("Bibliothèque", value: bibliotheque.nomBibliotheque(c.bibliotheque)) }
@@ -83,7 +83,7 @@ struct EditeurIdentite: View {
                     ForEach(bibliotheque.categories(de: c.bibliotheque, avec: c.categorie)) { c in Text(c.nom).tag(c.id) }
                 }
                 LabeledContent("Code") {
-                    TextField("Code", text: ed.texte("code", { $0.commun.code }, { $0.commun.code = String($1.prefix(24)) }), prompt: Text("Facultatif").foregroundStyle(Color.Contrat.ink2))
+                    TextField("Code", text: ed.texte("code", { $0.commun.code }, { $0.commun.code = String($1.prefix(24)) }), prompt: Text("Facultatif").foregroundStyle(Color.Contrat.ink2)).accessibilityLabel("Code")
                         .multilineTextAlignment(.trailing)
                         #if os(iOS)
                         .textInputAutocapitalization(.characters)
@@ -95,7 +95,7 @@ struct EditeurIdentite: View {
                     ForEach([Statut.brouillon, .aRelire, .validee], id: \.self) { Text($0.mot).tag($0) }
                 }
                 LabeledContent("Validée le") {
-                    TextField("Validée le (AAAA-MM)", text: ed.texte("val", { $0.commun.valideLe }, { $0.commun.valideLe = String($1.prefix(10)) }), prompt: Text("AAAA-MM").foregroundStyle(Color.Contrat.ink2))
+                    TextField("Validée le (AAAA-MM)", text: ed.texte("val", { $0.commun.valideLe }, { $0.commun.valideLe = String($1.prefix(10)) }), prompt: Text("AAAA-MM").foregroundStyle(Color.Contrat.ink2)).accessibilityLabel("Validée le, année et mois")
                         .multilineTextAlignment(.trailing)
                         #if os(iOS)
                         .keyboardType(.numbersAndPunctuation)

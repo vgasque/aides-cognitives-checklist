@@ -50,7 +50,7 @@ struct GererBibliothequeView: View {
             List {
                 Section {
                     if estAdmin {
-                        TextField("Nom de la bibliothèque", text: $champNom, prompt: Text("ex. Équipe déchocage"))
+                        TextField("Nom de la bibliothèque", text: $champNom, prompt: Text("ex. Équipe déchocage")).accessibilityLabel("Nom de la bibliothèque")
                             .focused($nomFocalise)
                             .submitLabel(.done)
                             .onSubmit { Task { await enregistrerNom() } }
@@ -147,7 +147,7 @@ struct GererBibliothequeView: View {
 
     private var inviter: some View {
         Section {
-            TextField("Adresse e-mail de la personne à inviter", text: $email, prompt: Text("Adresse e-mail"))
+            TextField("Adresse e-mail de la personne à inviter", text: $email, prompt: Text("Adresse e-mail")).accessibilityLabel("Adresse e-mail de la personne à inviter")
                 #if os(iOS)
                 .keyboardType(.emailAddress).textInputAutocapitalization(.never)
                 #endif

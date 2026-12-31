@@ -595,7 +595,7 @@ struct FeuilleEtape: View {
                                 ForEach(revues) { b in Text(nomDeBloc(b)).tag(b.id) }
                             }
                         case .note:
-                            TextField("Note", text: ed.item(id, { $0.note }, defaut: "", { $0.note = $1 }, cle: "en:" + id), prompt: Text("Une précision lue sous l’étape").foregroundStyle(Color.Contrat.ink2), axis: .vertical)
+                            TextField("Note", text: ed.item(id, { $0.note }, defaut: "", { $0.note = $1 }, cle: "en:" + id), prompt: Text("Une précision lue sous l’étape").foregroundStyle(Color.Contrat.ink2), axis: .vertical).accessibilityLabel("Note")
                             LongueurMax(texte: it.note, max: Aide.noteMax)
                         }
                         Button { retirer(r) } label: {

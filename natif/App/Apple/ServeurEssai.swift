@@ -19,7 +19,11 @@ enum ServeurEssai {
 /// compte du précédent.
 struct CoffreEssai: CoffreSession {
     let fichier: URL
-    init(_ racine: URL) { fichier = racine.appendingPathComponent("session-essai.json") }
+    /// À côté de la racine, jamais dedans : à la connexion, `Espaces.preparer` déménage tout ce qu'elle contient.
+    init(_ racine: URL) {
+        fichier = racine.deletingLastPathComponent().appendingPathComponent("session-essai.json")
+        if ProcessInfo.processInfo.arguments.contains("-essaiNeuf") { ecrire(nil) }
+    }
     func lire() -> Data? { try? Data(contentsOf: fichier) }
     func ecrire(_ d: Data?) {
         guard let d else { try? FileManager.default.removeItem(at: fichier); return }

@@ -53,6 +53,13 @@ final class EssaisCompteConnecte: EssaisCommuns {
 
     private func ouvrirApp(garde: Bool = false) throws { try lancer(garde: garde, enPlus: ["-essaiServeur", Self.serveur]) }
 
+    /// Sans relancer l'app : `lancer` repartirait d'un appareil neuf, sans le serveur ni le compte.
+    override func ouvrir(_ aide: String) throws {
+        try aller("Accueil")
+        try toucher(aide, pause: false)
+        try constater("toucher « \(aide) » sur l'accueil ouvre l'aide") { self.aideOuverte }
+    }
+
     /// Moi › Compte : l'adresse, le code, et le compte est à jour.
     private func connecter() throws {
         try aller("Moi")
@@ -102,7 +109,8 @@ final class EssaisCompteConnecte: EssaisCommuns {
         try constater("un code faux est dit, on reste ici", delai: 15) { self.present("△") && !self.champs("Code reçu par e-mail").isEmpty }
         try toucher("Changer d’adresse")
         try constater("l'adresse se ressaisit") { self.present("Recevoir un code") }
-        try retourMoi()
+        // Sur iPad la page reste ouverte, avec l'adresse d'avant dans le champ : on repart d'une page neuve.
+        if grandEcran { app.terminate(); try ouvrirApp() } else { try retourMoi() }
         try connecter()
         try toucher("Synchroniser maintenant", pause: false)
         try constater("la synchro à la demande aboutit", delai: 30) { self.present("Tout est à jour") }
@@ -140,9 +148,13 @@ final class EssaisCompteConnecte: EssaisCommuns {
         XCTAssertFalse(try sql("select id from public.cognitive_aids where data->>'title' like 'Anaphylaxie%'").isEmpty, "l'aide est montée")
         try aller("Accueil"); try toucher(Aide.ana, pause: false)
         try constater("l'aide s'ouvre") { self.aideOuverte }
-        try toucher("Modifier", exact: true, pause: false)
+        try toucher("Plus d’actions")
+        try entree("Modifier")
         try constater("l'éditeur s'ouvre") { self.editeurOuvert }
+        try toucher("Identité", pause: false)
         try ecrire("Titre", "bis ")
+        try fermerLeClavier()
+        if visible("Enregistrer", exact: true) == nil { try retourSommaire() }
         try demander("/essai/panne", ["motif": "cognitive_aids", "fois": 9])
         try toucher("Enregistrer", exact: true)
         try sql("update public.cognitive_aids set data=jsonb_set(jsonb_set(data,'{title}','\"Anaphylaxie ailleurs\"'),'{updatedAt}',to_jsonb((extract(epoch from now())*1000+600000)::bigint)), updated_at=now() where data->>'title' like 'Anaphylaxie%'")
@@ -152,6 +164,19 @@ final class EssaisCompteConnecte: EssaisCommuns {
         try constater("la version arrivée d'ailleurs est dite", delai: 30) { self.present("Modifiées ailleurs") }
         try toucher("Compris", exact: true)
         try constater("la liste s'efface") { !self.present("Modifiées ailleurs") }
+        // Ce que cet appareil avait écrit n'est pas perdu : sa version se compare, et se restaure.
+        try aller("Accueil"); try toucher("Anaphylaxie ailleurs", pause: false)
+        try constater("l'aide venue d'ailleurs s'ouvre") { self.aideOuverte }
+        try toucher("Plus d’actions"); try entree("Modifier"); try toucher("Versions précédentes…")
+        try constater("la version d'ici est gardée") { self.present("remplacée par un autre appareil") }
+        app.buttons.matching(identifier: "Comparer").firstMatch.tap()   // la plus récente en tête
+        try constater("elle contient le titre écrit ici") { self.present("bis Anaphylaxie") }
+        app.buttons.matching(identifier: "Restaurer").firstMatch.tap()
+        app.alerts.buttons["Restaurer"].firstMatch.tap()
+        try constater("la fenêtre des versions se ferme") { !self.app.buttons["Restaurer"].exists }
+        try toucher("Enregistrer", exact: true)
+        try aller("Accueil")
+        try constater("elle revient sur l'accueil") { self.present("bis Anaphylaxie") && !self.present("Anaphylaxie ailleurs") }
     }
 
     /// Un document ouvert avant d'être arrivé : le lecteur le dit, puis le montre dès qu'il est là, sans le rouvrir.
@@ -260,8 +285,8 @@ final class EssaisCompteConnecte: EssaisCommuns {
         try toucher("Demander quand même", exact: true, pause: false)
         try constater("la demande attend", delai: 15) { self.present("En attente de l’administrateur") }
         try sql("update public.library_requests set status='rejected', decided_at=now()")
-        try retourMoi(); try toucher("Bibliothèques", pause: false)
-        try constater("le refus est dit", delai: 15) { self.present("Refusée par l’administrateur") }
+        // La page reste ouverte : le refus y paraît seul.
+        try constater("le refus est dit", delai: 20) { self.present("Refusée par l’administrateur") }
         try toucher("Effacer", exact: true, pause: false)
         try constater("la demande s'efface", delai: 15) { !self.present("Refusée par l’administrateur") }
     }
@@ -425,7 +450,9 @@ final class EssaisCompteConnecte: EssaisCommuns {
         try toucher("Rejoindre une session", pause: false)
         try ecrire("Code affiché sur son écran", code)
         try fermerLeClavierSiOuvert()
-        if visible("Rejoindre la session", exact: true) != nil { try toucher("Rejoindre la session", exact: true, pause: false) }
+        Thread.sleep(forTimeInterval: 4)   // horloge : huit signes suffisent, la feuille part seule
+        let rejoindre = app.buttons["Rejoindre la session"].firstMatch
+        if !present("Partage : En direct"), rejoindre.exists { rejoindre.tap() }
         try constater("la session de Léo s'ouvre", delai: 20) { self.present("Partage : En direct") }
         let moiInvite = try demander("/rest/v1/rpc/share_pull", ["p_secret": NSNull(), "p_share": "sh-essai-leo", "p_since": 0] as [String: Any], jeton: j) as? [String: Any]
         let invites = (try sql("select participant::text as p from public.session_participants where share_id='sh-essai-leo' and is_owner=false")).compactMap { $0["p"] as? String }

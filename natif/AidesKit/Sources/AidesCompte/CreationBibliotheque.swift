@@ -66,7 +66,7 @@ public final class CreationBibliotheque {
                 if m.contains("can_create") {
                     // Le droit est arrivé entre-temps : la même feuille crée désormais.
                     peutCreer = true
-                    return .refus("Vous pouvez maintenant créer une bibliothèque vous-même : touchez « Créer la bibliothèque ».")
+                    return .refus("Vous pouvez maintenant créer une bibliothèque vous-même : touchez « Créer ».")
                 }
                 if m.contains("too_many") { return .refus("Trois demandes sont déjà en attente : attendez une réponse, ou annulez-en une.") }
                 return .refus("Envoi impossible : " + ProblemeSynchro.de(error, etape: "bibliothèque").titre)

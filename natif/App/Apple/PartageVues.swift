@@ -313,7 +313,7 @@ struct RejoindreFeuille: View {
         NavigationStack {
             List {
                 Section {
-                        TextField("Code affiché sur son écran", text: $code, prompt: Text("XXXX-XXXX"))
+                        TextField("Code affiché sur son écran", text: $code, prompt: Text("XXXX-XXXX")).accessibilityLabel("Code affiché sur son écran")
                             .font(.mono(24, .semibold, relativeTo: .title2))
                             .autocorrectionDisabled().submitLabel(.join)
                             #if os(iOS)
