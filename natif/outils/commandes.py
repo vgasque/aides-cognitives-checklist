@@ -81,3 +81,9 @@ for l in set(EXEMPTS) - vus: manque.append(f"exempté mais absent du code : « {
 if not vus: sys.exit("aucune commande trouvée : le motif ne lit plus le code")
 if manque: sys.exit("Commandes que l'essai ne touche pas :\n  " + '\n  '.join(sorted(set(manque))))
 print(f'{len(vus)} commandes, toutes citées par l\'essai ou exemptées ({len(EXEMPTS)}).')
+
+# Tout fichier Swift de l'app est-il dans le projet ? Xcode Cloud compile le .xcodeproj du dépôt : un fichier neuf, écrit
+# sous Linux sans relancer « xcodegen generate », y manque et le build échoue (31/12/2026).
+projet = (NATIF / 'AidesCognitives.xcodeproj/project.pbxproj').read_text()
+absents = [str(f.relative_to(NATIF)) for d in ('App', 'Essais') for f in sorted((NATIF / d).rglob('*.swift')) if f'/* {f.name} in Sources */' not in projet]
+if absents: sys.exit('Absents du projet Xcode (relancer « xcodegen generate » dans natif/) :\n  ' + '\n  '.join(absents))
