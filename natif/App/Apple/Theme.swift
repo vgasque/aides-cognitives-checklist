@@ -329,6 +329,35 @@ struct LargeurBornee: ViewModifier {
 
 extension View {
     func largeurBornee(_ max: CGFloat = 820) -> some View { modifier(LargeurBornee(max: max)) }
+    /// Une liste en colonne (le sommaire d'un éditeur) qui continue plus bas : le bas s'efface au lieu de couper une ligne, et
+    /// la dernière rangée peut remonter au-dessus du fondu (A2056).
+    func finFondue(_ fond: Color = Color.Contrat.work) -> some View {
+        safeAreaPadding(.bottom, 24).overlay(alignment: .bottom) {
+            LinearGradient(colors: [fond.opacity(0), fond], startPoint: .top, endPoint: .bottom)
+                .frame(height: 36).allowsHitTesting(false).accessibilityHidden(true)
+        }
+    }
+    /// Mac : une feuille à la taille de la fenêtre (session, éditeurs, vue d'ensemble). Le système n'y a pas de plein écran posé
+    /// sur une fenêtre ; à 720 de large, ni les trois colonnes ni le sommaire ne paraissaient (A2056).
+    @ViewBuilder func fenetreEntiere() -> some View {
+        #if os(macOS)
+        let t = FenetreConnue.taille
+        frame(minWidth: Swift.max(900, t.width), maxWidth: .infinity, minHeight: Swift.max(640, t.height), maxHeight: .infinity)
+        #else
+        self
+        #endif
+    }
+    /// A2056 : dans une grande fenêtre (l'app iPad sur un Mac, un grand écran), un lieu garde une colonne centrée. Posé AUTOUR
+    /// de sa `NavigationStack` : son titre, ses boutons et son champ suivent ses cartes. La page d'un iPad 13 pouces couché fait
+    /// 1 096 pt : rien n'y change.
+    @ViewBuilder func colonneDeLieu(_ max: CGFloat = 1100) -> some View {
+        #if os(iOS)
+        // Un vrai CADRE, pas `largeurBornee` : une marge de zone sûre n'atteint ni la barre d'une pile, ni ses listes.
+        modifier(ColonneDeLieu(max: max))
+        #else
+        self
+        #endif
+    }
 }
 
 /// La taille de la fenêtre, mesurée par la racine (`RacineView`) : un écran qui s'ouvre en plein écran (la session, la
@@ -369,6 +398,20 @@ struct CocheEtape: Shape {
         }
     }
 }
+
+#if os(iOS)
+/// Une page plus large que sa colonne prend un bord de défilement fondu : net, il dessinait sous la barre un bandeau clair de la
+/// largeur de la colonne. Ailleurs le bord d'iOS reste, il garde le titre de la barre lisible sur ce qui défile (iPad debout).
+struct ColonneDeLieu: ViewModifier {
+    let max: CGFloat
+    @State private var deborde = false
+    func body(content: Content) -> some View {
+        content.frame(maxWidth: max).frame(maxWidth: .infinity).background(Color.Contrat.amb.ignoresSafeArea())
+            .onGeometryChange(for: Bool.self) { $0.size.width > max + 1 } action: { deborde = $0 }
+            .scrollEdgeEffectStyle(deborde ? .soft : .automatic, for: .top)
+    }
+}
+#endif
 
 /// Le titre d'une page est dans la page ; quand il passe sous la barre, elle le reprend en petit.
 struct TitreEnBarre: ViewModifier {

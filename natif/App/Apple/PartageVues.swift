@@ -306,6 +306,8 @@ struct RejoindreFeuille: View {
     @State private var code: String
     @State private var enCours = false
     @State private var lireQR = false
+    /// La hauteur du contenu : sur iPad, la feuille s'y arrête au lieu de laisser sa moitié vide.
+    @State private var haut: CGFloat = 0
     /// `#j=<code>` : le code d'un lien d'invitation, déjà dans le champ — rejoindre reste un geste (rôle, notice).
     init(codeInitial: String = "") { _code = State(initialValue: codeInitial.isEmpty ? "" : Partage.codeAffiche(codeInitial)) }
 
@@ -356,6 +358,9 @@ struct RejoindreFeuille: View {
                 }
                 .rangeePWA()
             }
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height + $0.contentInsets.top + 20 } action: { _, h in
+                if abs(haut - h) > 1 { haut = h }
+            }
             .pageDeReglages("Rejoindre une session")
             .scrollDismissesKeyboard(.interactively)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Annuler") { fermer() } } }
@@ -372,6 +377,10 @@ struct RejoindreFeuille: View {
             }
             #endif
         }
+        #if os(iOS)
+        .frame(idealHeight: haut > 0 ? haut : nil)
+        .presentationSizing(.form.fitted(horizontal: false, vertical: true))
+        #endif
     }
 
     private func go() async {

@@ -41,8 +41,11 @@ struct BibliothequeView: View {
     private var cote: Bool {
         #if os(iOS)
         if classe == .compact { return false }
-        #endif
         return (largeur > 0 ? largeur : FenetreConnue.taille.width - 320) >= 840
+        #else
+        // Mac : deux piles de navigation dans une fenêtre se disputent son titre et sa barre, l'app s'y figeait (A2056).
+        return false
+        #endif
     }
 
     var body: some View {
@@ -56,6 +59,7 @@ struct BibliothequeView: View {
                             .navigationDestination(for: String.self) { DetailElement(id: $0) }
                     }
                     .environment(\.choixCote, ChoixCote(id: ouvert) { choix = $0 })
+                    .colonneDeLieu(ouvert == nil ? 1100 : .infinity)
                     .frame(maxWidth: ouvert == nil ? .infinity : 360)
                     if let ouvert {
                         Rectangle().fill(Color.Contrat.line).frame(width: 1).ignoresSafeArea()
@@ -422,6 +426,11 @@ struct ListeBibliotheque: View {
                         Text("Protocoles").tag(TypeMontre.protocoles)
                     }
                     .pickerStyle(.segmented).labelsHidden().controlSize(.large)
+                    #if os(macOS)
+                    .fixedSize()   // le segmenté du Mac ne s'étire pas : dans un cadre, il se centrait loin du filtre
+                    #else
+                    .frame(maxWidth: 480)   // trois mots : au-delà, un segment n'est plus qu'un aplat (A2056)
+                    #endif
                     Menu {
                         Section("Montrer") {
                             Toggle("À traiter\u{00A0}· \(n)", isOn: $filtre.aTraiter)
@@ -694,8 +703,9 @@ extension View {
     func teteDeListe() -> some View {
         textCase(nil).listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 10, trailing: 0))
     }
-    /// Une liste de lieu : groupes en cartes, sur le fond de l'app. Pas de largeur bornée sur iPad : le grand titre et le champ
-    /// de recherche du système restent au bord de la page, et les cartes centrées s'en écartaient (maquettes iPad 01, 02).
+    /// Une liste de lieu : groupes en cartes, sur le fond de l'app. Pas de largeur bornée ICI sur iPad : le grand titre et le champ
+    /// de recherche du système restent au bord de la page, et les cartes centrées s'en écartaient (maquettes iPad 01, 02). La borne
+    /// d'une grande fenêtre se pose autour de la pile entière (`colonneDeLieu`, A2056).
     func listeDeLieu() -> some View {
         #if os(iOS)
         listStyle(.insetGrouped).listSectionSpacing(.compact).listePWA()

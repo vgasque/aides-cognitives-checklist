@@ -67,7 +67,7 @@ struct AidesCognitivesApp: App {
             var p = Protocole.vierge()
             p.commun.titre = "Ranger le chariot"
             p.commun.statut = .aRelire
-            p.texte = "# Avant de commencer\n\nUn paragraphe d’exemple, avec un mot en **gras**, un autre ==surligné== et un lien vers [une adresse](https://example.org).\n\n- Première ligne d’une liste\n- Deuxième ligne, plus longue, qui passe à la ligne pour montrer comment la puce tient sa place\n    - Une sous-ligne\n    - Une autre\n\n> [!vigilance] Vérifier deux fois\n> Ce qui se vérifie à deux se dit à voix haute.\n\n## Le contenu\n\n| Tiroir | Contenu | Date |\n| --- | --- | --- |\n| Un | Compresses | Janvier |\n| Deux | Tubulures | Mars |\n\n1. Ouvrir\n2. Compter\n3. Refermer\n\n### À deux\n\n- [ ] Plombs posés\n- [x] Liste signée\n\n> [!alerte] Ne pas oublier\n> Le plomb se note au cahier.\n\n## Ensuite\n\n" + String(repeating: "Un dernier paragraphe, pour que la page défile et que la barre dise la section lue. ", count: 12)
+            p.texte = "# Avant de commencer\n\nUn paragraphe d’exemple, avec un mot en **gras**, un autre ==surligné== et un lien vers [une adresse](https://example.org).\n\n- Première ligne d’une liste\n- Deuxième ligne, plus longue, qui passe à la ligne pour montrer comment la puce tient sa place\n    - Une sous-ligne\n    - Une autre\n\n> [!attention] Vérifier deux fois\n> Ce qui se vérifie à deux se dit à voix haute.\n\n## Le contenu\n\n| Tiroir | Contenu | Date |\n| --- | --- | --- |\n| Un | Compresses | Janvier |\n| Deux | Tubulures | Mars |\n\n1. Ouvrir\n2. Compter\n3. Refermer\n\n### À deux\n\n- [ ] Plombs posés\n- [x] Liste signée\n\n> [!alerte] Ne pas oublier\n> Le plomb se note au cahier.\n\n## Ensuite\n\n" + String(repeating: "Un dernier paragraphe, pour que la page défile et que la barre dise la section lue. ", count: 12)
             b.enregistrer(p)
         }
         // `-essaiMinuteursCourts` (essais d'alarme, simulateur seulement) : les minuteurs de l'arrêt cardiaque d'exemple
@@ -142,6 +142,9 @@ struct AidesCognitivesApp: App {
     var body: some Scene {
         WindowGroup {
             RacineView()
+                #if os(macOS)
+                .frame(minWidth: 900, minHeight: 640)
+                #endif
                 .environment(bibliotheque)
                 .environment(horloge)
                 .environment(compte)
@@ -217,6 +220,7 @@ struct AidesCognitivesApp: App {
         .commands { CommandesApp() }
         #if os(macOS)
         .defaultSize(width: 1100, height: 760)
+        .windowResizability(.contentMinSize)
         #endif
     }
 }

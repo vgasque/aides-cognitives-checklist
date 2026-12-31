@@ -45,7 +45,9 @@ struct BarreBlocs: View {
 
     private var repos: some View {
         HStack(spacing: 10) {
-            Button(action: gestes.ajouter) { Label("Ajouter", systemImage: "plus").frame(maxWidth: .infinity) }.buttonStyle(.pwaPlein)
+            let ajout = Button(action: gestes.ajouter) { Label("Ajouter", systemImage: "plus").frame(maxWidth: .infinity) }
+            // En large, « Enregistrer » est dans la même vue : un seul bouton plein.
+            if plan == nil { ajout.buttonStyle(.pwaContour) } else { ajout.buttonStyle(.pwaPlein) }
             if let plan { Button(action: plan) { Label("Plan", systemImage: "list.bullet").frame(maxWidth: .infinity) }.buttonStyle(.pwaContour) }
         }
         .background { Capsule().fill(Color.Contrat.amb).padding(-4) }

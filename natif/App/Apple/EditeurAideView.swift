@@ -110,15 +110,18 @@ struct EditeurAideView: View {
         NavigationStack(path: $chemin) {
             HStack(spacing: 0) {
                 if large {
-                    sommaire.background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.cardR))
+                    sommaire.finFondue()
+                        .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.cardR))
                         .clipShape(.rect(cornerRadius: Mesure.cardR))
                         .frame(width: 380).padding(.leading, 12).padding(.bottom, 12)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(choisi.titre(ed.brouillon)).font(.ui(Mesure.tVal, .bold, relativeTo: .title)).foregroundStyle(Color.Contrat.ink)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
-                            .frame(maxWidth: 700, alignment: .leading).padding(.horizontal, 24).padding(.top, 8)
-                            .frame(maxWidth: .infinity)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            // Le bord gauche de ses champs : la même borne que la page, et la marge de sa liste.
+                            .padding(.leading, largeur - 392 > 736 ? 8 : 20).padding(.trailing, 20).padding(.top, 8)
+                            .largeurBornee(700)
                         page(choisi).id(choisi)
                     }
                 } else {
@@ -165,7 +168,7 @@ struct EditeurAideView: View {
         #if os(iOS)
         .fullScreenCover(item: $essai) { a in EssaiAide(aide: a, categories: bibliotheque.categories) }
         #else
-        .sheet(item: $essai) { a in EssaiAide(aide: a, categories: bibliotheque.categories).frame(minWidth: 720, minHeight: 640) }
+        .sheet(item: $essai) { a in EssaiAide(aide: a, categories: bibliotheque.categories).fenetreEntiere() }
         #endif
         .sheet(isPresented: $relecture) {
             FeuilleRelecture(ed: ed) { ancre in
@@ -316,7 +319,8 @@ struct SommaireEditeur: View {
                         .foregroundStyle(Color.Contrat.ink)
                     EtatEnregistrement(ed: ed)
                 }
-                .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+                // En colonne, la carte est blanche comme ses rangées : le titre prend leur bord, pas celui de la carte.
+                .listRowInsets(EdgeInsets(top: 4, leading: choisi == nil ? 4 : 20, bottom: 4, trailing: choisi == nil ? 4 : 20))
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
             }
@@ -572,7 +576,7 @@ struct PresenterEditeur: ViewModifier {
         #if os(iOS)
         content.fullScreenCover(item: $aide) { a in editeur(a).couvreLaFenetre() }
         #else
-        content.sheet(item: $aide) { a in editeur(a).couvreLaFenetre().frame(minWidth: 720, minHeight: 640) }
+        content.sheet(item: $aide) { a in editeur(a).couvreLaFenetre().fenetreEntiere() }
         #endif
     }
 

@@ -241,7 +241,9 @@ struct LigneEtape: View {
     @State private var trop: String?
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        // Une étape seule est centrée sur sa rangée ; dès qu'elle porte autre chose, le réglage suit sa première ligne.
+        let nue = item.niveau.mot == nil && item.attendu.isEmpty && marques.isEmpty
+        HStack(alignment: nue ? .center : .firstTextBaseline, spacing: 8) {
             VStack(alignment: .leading, spacing: 3) {
                 // Le registre en mot et en signe, au-dessus de l'étape comme en session (règle 8).
                 if let mot = item.niveau.mot {

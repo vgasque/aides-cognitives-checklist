@@ -61,9 +61,18 @@ struct BandeauFlottant: View {
     var body: some View {
         BandeauSession()
             .clipShape(.capsule)
-            .glassEffect(.regular.interactive(), in: .capsule)
+            .glassEffect(.regular.tint(Color.Contrat.work.opacity(0.88)).interactive(), in: .capsule)
             .frame(maxWidth: 560)
             .padding(.horizontal, 16).padding(.vertical, 6)
+            .frame(maxWidth: .infinity)
+            // Le texte de la page s'efface avant le bandeau : il se lisait à moitié derrière lui.
+            .background {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [Color.Contrat.amb.opacity(0), Color.Contrat.amb], startPoint: .top, endPoint: .bottom).frame(height: 14)
+                    Color.Contrat.amb
+                }
+                    .padding(.top, -14).ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
+            }
     }
 }
 

@@ -79,7 +79,7 @@ struct SessionView: View {
                     if abs(fenetre.width - n.width) > 0.5 || abs(fenetre.height - n.height) > 0.5 { fenetre = n }
                 }
                 .modifier(FeuillesSession(aide: aide, session: s, toutVoir: $toutVoir, partager: $partager,
-                                          conduite: $conduite, apercu: $apercu, invite: invite))
+                                          apercu: $apercu, invite: invite))
                 .modifier(NommerInstruments(aide: aide))
                 .alert("Nommer la session", isPresented: $nommer) {
                     TextField("Nom", text: $nomSession)
@@ -188,7 +188,6 @@ struct SessionView: View {
             }
         }
         .accessibilityHidden(conduite)
-        #if os(iOS)
         // La Conduite en plein écran s'ouvre SUR PLACE, au-dessus de la session qui reste dessous.
         .overlay {
             if conduite {
@@ -199,7 +198,6 @@ struct SessionView: View {
             }
         }
         .animation(calme ? Mouvement.calme : Mouvement.long, value: conduite)
-        #endif
     }
 
     private func panneau(_ aide: Aide, _ s: Session) -> some View {
@@ -447,7 +445,6 @@ private struct FeuillesSession: ViewModifier {
     let session: Session
     @Binding var toutVoir: Bool
     @Binding var partager: Bool
-    @Binding var conduite: Bool
     @Binding var apercu: Apercu?
     let invite: Bool
 
@@ -460,12 +457,11 @@ private struct FeuillesSession: ViewModifier {
                     .presentationSizing(.page)
                     .presentationDragIndicator(.visible)
                     #else
-                    .frame(minWidth: 760, minHeight: 680)
+                    .fenetreEntiere()
                     #endif
             }
             .sheet(isPresented: $partager) { PartageFeuille(aide: aide, session: session).modifier(EclatAlarme()) }
             #if os(macOS)
-            .sheet(isPresented: $conduite) { ConduiteView(aideId: aide.id).modifier(EclatAlarme()).modifier(NommerInstruments(aide: aide)).frame(minWidth: 760, minHeight: 680) }
             .sheet(item: $apercu) { a in
                 ApercuView(aideId: aide.id, apercu: a)
                     .presentationSizing(.form.fitted(horizontal: false, vertical: true))

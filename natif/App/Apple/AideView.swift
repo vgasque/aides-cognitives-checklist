@@ -381,8 +381,8 @@ struct AideView: View {
         .fullScreenCover(isPresented: $enSession) { SessionView(aideId: aide.id, guide: guide, versAccueil: { quitterApresSession = true }) }
         .fullScreenCover(isPresented: $toutVoir) { ToutVoirView(aideId: aide.id).couvreLaFenetre() }
         #else
-        .sheet(isPresented: $enSession) { SessionView(aideId: aide.id, guide: guide, versAccueil: { quitterApresSession = true }).frame(minWidth: 720, minHeight: 640) }
-        .sheet(isPresented: $toutVoir) { ToutVoirView(aideId: aide.id).couvreLaFenetre().frame(minWidth: 760, minHeight: 680) }
+        .sheet(isPresented: $enSession) { SessionView(aideId: aide.id, guide: guide, versAccueil: { quitterApresSession = true }).fenetreEntiere() }
+        .sheet(isPresented: $toutVoir) { ToutVoirView(aideId: aide.id).couvreLaFenetre().fenetreEntiere() }
         #endif
     }
 

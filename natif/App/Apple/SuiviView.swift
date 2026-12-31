@@ -62,6 +62,7 @@ struct SuiviView: View {
             .sheet(item: $aModifier) { t in FeuilleTache(tache: t, neuve: false).couvreLaFenetre() }
             .sheet(item: $nouvelle) { t in FeuilleTache(tache: t, neuve: true).couvreLaFenetre() }
         }
+        .colonneDeLieu()
         .modifier(SuppressionTache(tache: $aSupprimer))
         .sheet(isPresented: $surQuoi, onDismiss: {
             if let c = choisi { choisi = nil; nouvelle = ElementSuivi(ent: c, corps: "") }

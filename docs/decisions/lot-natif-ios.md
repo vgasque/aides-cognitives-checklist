@@ -394,3 +394,40 @@ recopie, aucune cible, aucune moyenne, aucun écart coloré. `chronologie` porte
 la colonne de l'heure se mesure sur l'heure en gras ; un filet d'un demi-point se dessine dans un cadre d'un point
 (`FiletPapier`), sinon l'arrondi l'efface ; un titre reste avec son contenu (`tenuAuSuivant`, attaches dessinées dans la seule
 image qui choisit les coupes). « RACS » et « Nouvel arrêt » qui se suivent font une seule bande.
+
+## A2056 — Dans une grande fenêtre, un lieu garde une colonne
+
+Audit de mise en page Mac et iPad (31/12/2026), 24 défauts ; corrections approuvées par l'auteur le même jour, pour le build suivant.
+
+**Ce qui n'allait pas.** L'app installée sur le Mac est celle de l'iPad. Au-delà d'un iPad 13 pouces couché (page de 1 096 pt), les cartes
+d'un lieu s'étiraient sur 1 550 pt ; celles de l'accueil restaient à 1 100, à 241 pt de leur titre ; les pages de « Moi » faisaient 1 190 pt.
+
+- `colonneDeLieu` (Theme.swift) : 1 100 pt au plus, centrés, pour Accueil, Bibliothèques, Suivi et la recherche. Posé AUTOUR de la
+  `NavigationStack` : le titre, les boutons et le champ suivent les cartes. Un vrai cadre : la marge de zone sûre
+  essayée d'abord n'atteignait ni la barre ni les listes (vu en capture). Un élément ouvert à côté de la liste reprend toute la largeur.
+- « Moi » : la liste reste à gauche (360), la page à sa droite fait 880 pt au plus.
+- « Tout · Aides · Protocoles » : 480 pt au plus, le filtre à côté.
+- iPad debout : les onglets en haut au lancement, la barre latérale à un toucher (elle recouvrait la page). Couché et sur un Mac, elle reste
+  ouverte d'office, avec les collections.
+- « Les listes et l'accueil vont au bord de la page » (plus haut) tient sur tous les iPad : aucune page n'y dépasse 1 100 pt.
+- **Moi** : la valeur de « Données » est un nombre seul (« 14 éléments » était tronqué).
+- **Éditeurs** : un seul bord gauche par colonne ; une étape nue est centrée sur sa rangée ; le sommaire et le plan s'effacent en bas (`finFondue`)
+  au lieu de couper une ligne ; en large, « Ajouter » est en contour et prend la largeur du texte (un seul bouton plein, « Enregistrer »).
+- **Conduite plein écran** : les cartes des gestes vont jusqu'en bas, le compte à la taille du cycle (132 pt) sur un grand
+  iPad, et la place qui reste va d'abord au bouton du geste (88 pt).
+- **Rejoindre** : la feuille s'arrête à son contenu. **Accueil** : l'état suit la catégorie sur sa ligne, marge de 20 en large.
+- **Tableau d'un protocole** : la carte prend la largeur du tableau. **Bandeau de session** : verre teinté, la page s'efface dessous. En large, il est
+  SOUS la page et non par-dessus : il couvrait « Démarrer » sur un iPad debout.
+
+**Version macOS** (défauts lus dans le code) : la session, les éditeurs et la vue d'ensemble s'ouvrent à la taille de la fenêtre
+(`fenetreEntiere`), la Conduite sur place comme sur iPad ; fenêtre de 900 × 640 au moins ; une échelle de bureau pour les textes courants, les rangées
+et les boutons (`Mesure`), l'étape et le titre d'un bloc gardés à 20 et 22 ; un seul titre d'Accueil ; la marque et « Nouvelle collection » dans la
+barre latérale.
+
+**Le bord de défilement** : quand la page est plus large que la colonne, il est fondu (net, il dessinait sous la barre un bandeau clair de la
+largeur de la colonne). Ailleurs celui d'iOS reste : fondu partout, le titre se lisait par-dessus la page sur un iPad debout.
+
+**Une seule pile de navigation dans une fenêtre du Mac** : « Moi » et les bibliothèques y ouvrent leur page sur place, plus à côté de la liste. À deux
+piles, l'app se figeait en ouvrant Moi › Données (reproduit à 1 100 et à 1 440 pt). L'iPad, et l'app de l'iPad sur un Mac, gardent leurs deux colonnes.
+
+**Gardé** : la largeur de lecture d'une aide (820) et d'un protocole (738) dans une grande fenêtre.

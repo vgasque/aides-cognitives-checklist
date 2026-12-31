@@ -2,6 +2,9 @@ import SwiftUI
 import AidesModele
 import AidesBibliotheque
 import AidesMoteur
+#if os(macOS)
+import AppKit
+#endif
 
 /// Les lieux de l'app (A985) : Accueil, Bibliothèques, Suivi, Moi, et la recherche du système (A2040). Une barre d'onglets
 /// sur iPhone, avec son bouton rond de recherche ; une barre latérale sur iPad et Mac, où les COLLECTIONS suivent les lieux
@@ -19,6 +22,13 @@ struct RacineView: View {
     fileprivate var etroit: Bool { largeur == .compact }
     #else
     fileprivate let etroit = false
+    #endif
+
+    #if os(iOS)
+    /// Couché ou sur un Mac, la barre latérale est ouverte au lancement, avec les collections. Debout (1 032 pt au plus), elle
+    /// recouvrait la page : les onglets d'abord, la barre à un toucher (A2056).
+    @State private var colonneAuDepart = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.coordinateSpace.bounds.width }
+        .max().map { $0 >= 1050 } ?? true
     #endif
 
     enum Onglet: Hashable { case accueil, bibliotheque, suivi, moi, recherche, collection(String) }
@@ -52,7 +62,8 @@ struct RacineView: View {
             }
             .tabViewStyle(.sidebarAdaptable)
             #if os(iOS)
-            .defaultAdaptableTabBarPlacement(.sidebar)
+            .defaultAdaptableTabBarPlacement(colonneAuDepart ? .sidebar : .tabBar)
+            #endif
             .tabViewSidebarHeader { enTeteColonne }
             // Sans aucune collection, la section et son bouton ne se montrent pas : la porte reste au pied.
             .tabViewSidebarFooter {
@@ -62,6 +73,7 @@ struct RacineView: View {
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
             }
+            #if os(iOS)
             // iOS 27 range l'onglet de recherche parmi les autres ; ceci lui rend son bouton rond à part (maquette 01), et le
             // toucher met aussitôt le curseur dans le champ.
             .tabViewSearchActivation(.searchTabSelection)
@@ -119,7 +131,7 @@ struct RacineView: View {
         }
         #else
         .sheet(isPresented: Binding(get: { partage.invitee != nil }, set: { if !$0 { Task { await partage.quitter() } } })) {
-            if let b = partage.invitee { SessionInviteeView(bibliotheque: b).frame(minWidth: 720, minHeight: 640) }
+            if let b = partage.invitee { SessionInviteeView(bibliotheque: b).fenetreEntiere() }
         }
         #endif
         // Plus de réduction commune à 0,6 posée ici (essai iPhone) : descendue par l'environnement, elle faisait tomber
@@ -133,7 +145,7 @@ struct RacineView: View {
         #if os(iOS)
         .fullScreenCover(item: Binding(get: { reprendre.map(IdAide.init) }, set: { reprendre = $0?.id })) { SessionView(aideId: $0.id) }
         #else
-        .sheet(item: Binding(get: { reprendre.map(IdAide.init) }, set: { reprendre = $0?.id })) { SessionView(aideId: $0.id).frame(minWidth: 720, minHeight: 640) }
+        .sheet(item: Binding(get: { reprendre.map(IdAide.init) }, set: { reprendre = $0?.id })) { SessionView(aideId: $0.id).fenetreEntiere() }
         #endif
         // Le thème et la taille du texte du compte (Moi › Affichage, `data.prefs`) : la taille du système reste la plus
         // petite (L et XL ne font que relever le plancher, comme le zoom de la PWA s'ajoute à celle du navigateur).
@@ -146,10 +158,14 @@ struct RacineView: View {
 
 private extension RacineView {
     /// En large, le bandeau de session est au pied de la PAGE : sous toute la fenêtre, il coupait la barre latérale.
+    /// À sa place SOUS la page, pas en `safeAreaInset` : les barres du bas d'une page poussée (« Démarrer », la sélection)
+    /// n'en tenaient pas compte, et le bandeau les couvrait (iPad debout, A2056).
     func lieu<V: View>(_ v: V) -> some View {
-        v.safeAreaInset(edge: .bottom, spacing: 0) {
+        VStack(spacing: 0) {
+            v
             if !etroit && !bibliotheque.sessions.isEmpty { BandeauFlottant() }
         }
+        .background(Color.Contrat.amb.ignoresSafeArea())
     }
 }
 
@@ -187,7 +203,6 @@ extension RacineView {
         )
     }
 
-    #if os(iOS)
     /// La marque en tête de la barre latérale.
     private var enTeteColonne: some View {
         HStack(spacing: 10) {
@@ -197,9 +212,12 @@ extension RacineView {
         .foregroundStyle(Color.Contrat.ink)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 4).padding(.bottom, 14)
+        #if os(macOS)
+        // 144 pt par défaut : « Bibliothèques » et la marque y étaient coupées (A2056).
+        .background { LargeurColonneMac() }
+        #endif
         .accessibilityElement(children: .combine)
     }
-    #endif
 
     /// `applyDeepLink` : un lien ouvre, il n'écrit rien ; ce qu'il vise et qui manque ici se dit en une phrase.
     func suivre(_ url: URL) {
@@ -258,3 +276,32 @@ struct DetailElement: View {
         }
     }
 }
+
+#if os(macOS)
+/// `TabView` ne laisse pas régler la largeur de sa colonne : elle se règle sur la vue AppKit qui la porte.
+private struct LargeurColonneMac: NSViewRepresentable {
+    /// SwiftUI rend sa largeur à la colonne quand on change d'onglet : la sonde la repose, un nombre borné de fois.
+    final class Sonde: NSView {
+        private var reposes = 0
+        override func viewDidMoveToWindow() { super.viewDidMoveToWindow(); reposes = 0; poser() }
+        override func setFrameSize(_ t: NSSize) { super.setFrameSize(t); poser() }
+        func poser() {
+            DispatchQueue.main.async { [weak self] in
+                var v = self?.superview
+                while let w = v {
+                    if let s = w as? NSSplitView, let c = s.delegate as? NSSplitViewController {
+                        guard let self, let colonne = c.splitViewItems.first, colonne.minimumThickness != 220 else { return }
+                        guard self.reposes < 40 else { return }
+                        self.reposes += 1
+                        colonne.minimumThickness = 220
+                        return
+                    }
+                    v = w.superview
+                }
+            }
+        }
+    }
+    func makeNSView(context: Context) -> Sonde { Sonde() }
+    func updateNSView(_ v: Sonde, context: Context) { v.poser() }
+}
+#endif

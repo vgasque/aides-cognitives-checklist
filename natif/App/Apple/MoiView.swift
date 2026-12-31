@@ -25,8 +25,11 @@ struct MoiView: View {
     private var cote: Bool {
         #if os(iOS)
         if classe == .compact { return false }
-        #endif
         return (largeur > 0 ? largeur : FenetreConnue.taille.width - 320) >= 840
+        #else
+        // Mac : deux piles de navigation dans une fenêtre se disputent son titre et sa barre, l'app s'y figeait (A2056).
+        return false
+        #endif
     }
     /// Déconnecté, ce qui demandait un compte n'est plus là.
     private var ouverte: PageMoi {
@@ -81,6 +84,7 @@ struct MoiView: View {
                 NavigationStack {
                     page(ouverte).navigationDestination(for: String.self) { DetailElement(id: $0) }
                 }
+                .colonneDeLieu(880)
                 .environment(\.grandTitre, true)
                 .id(ouverte)
             }
@@ -107,7 +111,7 @@ struct MoiView: View {
                     }
                     porte(.donnees) {
                         let n = bibliotheque.catalogue.visibles.count
-                        RangeeReglage(titre: "Données", icone: "internaldrive", valeur: "\(n) élément\(n > 1 ? "s" : "")")
+                        RangeeReglage(titre: "Données", icone: "internaldrive", valeur: "\(n)")
                     }
                     porte(.liens) { RangeeReglage(titre: "Liens et raccourcis", icone: "link") }
                 }

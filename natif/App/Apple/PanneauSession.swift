@@ -434,13 +434,28 @@ struct GrilleGestes: View {
     let session: Session
     let t: Date
     var corps: CGFloat = Mesure.tD1
+    /// Conduite en plein écran : les cartes se partagent la hauteur qui reste.
+    var etiree = false
     @Environment(\.dynamicTypeSize) private var taille
     var body: some View {
         if !aide.compteurs.isEmpty {
             let une = taille >= .xxLarge
-            LazyVGrid(columns: une ? [GridItem(.flexible())] : [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
+            if etiree {
+                let k = une ? 1 : 2
+                VStack(spacing: 10) {
+                    ForEach(Array(stride(from: 0, to: aide.compteurs.count, by: k)), id: \.self) { i in
+                        HStack(spacing: 10) {
+                            ForEach(Array(aide.compteurs[i..<min(i + k, aide.compteurs.count)])) { c in
+                                RangeeGeste(aide: aide, session: session, compteur: c, maintenant: t, corps: corps, grande: true)
+                            }
+                            if i + k > aide.compteurs.count { Color.clear }
+                        }
+                    }
+                }
+                .frame(maxHeight: .infinity)
+            } else { LazyVGrid(columns: une ? [GridItem(.flexible())] : [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
                 ForEach(aide.compteurs) { c in RangeeGeste(aide: aide, session: session, compteur: c, maintenant: t, corps: corps) }
-            }
+            } }
         }
     }
 }

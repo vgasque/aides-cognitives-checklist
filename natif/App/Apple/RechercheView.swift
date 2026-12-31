@@ -46,6 +46,7 @@ struct RechercheView: View {
             .navigationTitle("Rechercher")
             .navigationDestination(for: String.self) { DetailElement(id: $0) }
         }
+        .colonneDeLieu()
         .searchable(text: $requete, isPresented: $ouverte, prompt: "Aides et protocoles")
         #if os(iOS)
         .textInputAutocapitalization(.never)

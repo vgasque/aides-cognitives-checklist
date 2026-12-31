@@ -111,6 +111,8 @@ struct PointCategorie: View {
 struct Etat: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let element: Element
+    /// Hors session : y a-t-il un état à dire ?
+    static func dit(_ c: Commun) -> Bool { c.statut != .validee || Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes) }
     var body: some View {
         let c = element.commun
         if case .aide(let a) = element, let s = bibliotheque.session(pour: a) {

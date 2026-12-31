@@ -79,8 +79,8 @@ struct PageBlocs<Barre: View>: View {
                     }
                     if glisser.enCours != nil { BandeauGlisser(glisser: glisser) } else { barre }
                 }
-                .frame(maxWidth: 640)
-                .padding(.horizontal, 12).padding(.bottom, 8).padding(.top, 6)
+                .frame(maxWidth: large ? 698 : 640)   // en large, la colonne du texte (738, marges comprises)
+                .padding(.horizontal, large ? 20 : 12).padding(.bottom, 8).padding(.top, 6)
                 .frame(maxWidth: .infinity)
                 // Le texte s'efface avant la barre (maquette iPad 07) : deux lignes se lisaient à moitié derrière elle.
                 .background {

@@ -44,6 +44,7 @@ struct AccueilView: View {
                     }
                 }
         }
+        .colonneDeLieu()
         .onChange(of: aig?.creer ?? false, initial: true) { _, v in if v { aig?.creer = false; creation.aide = .neuve() } }
         .pleinEcranPDF(item: $pdfRepris)
         .modifier(PresenterCreation(etat: $creation))
@@ -75,10 +76,6 @@ struct AccueilView: View {
         let bro = bibliotheque.brouillonCourant
         return ScrollView {
             VStack(alignment: .leading, spacing: Mesure.gapSection) {
-                #if os(macOS)
-                Text("Accueil").font(.ui(Mesure.tLieu, .bold)).accessibilityAddTraits(.isHeader)
-                    .foregroundStyle(Color.Contrat.ink).padding(.horizontal, 4).padding(.bottom, -8)
-                #endif
                 // Le disque a quelque chose à dire (seule exception au « aucun bandeau » d'A908 : un état du système, pas une annonce).
                 if !bibliotheque.illisibles.isEmpty {
                     // Un fichier n'a pas pu être relu : il est gardé à part, jamais remplacé.
@@ -151,15 +148,15 @@ struct AccueilView: View {
                 }
                 .carte()
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, large ? 20 : 16)
             .padding(.top, 8)
             .padding(.bottom, 32)
             .frame(maxWidth: 1100)
             .frame(maxWidth: .infinity)
         }
         .background(Color.Contrat.amb)
-        #if os(iOS)
         .titreDeLieu("Accueil")
+        #if os(iOS)
         .toolbar {
             // En large, la marque est en tête de la barre latérale.
             if !large {
@@ -169,8 +166,6 @@ struct AccueilView: View {
                 .sharedBackgroundVisibility(.hidden)   // une marque, pas un bouton : pas de verre
             }
         }
-        #else
-        .titreEnBarre("Accueil")
         #endif
     }
 
@@ -444,14 +439,21 @@ struct TuileElement: View {
                 }
                 .font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ok)
             } else {
-                VStack(alignment: .leading, spacing: 2) {
-                    if let cat = bibliotheque.categorie(c.categorie) {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            PointCategorie(couleur: cat.couleur).frame(width: 9, height: 9).accessibilityHidden(true)
-                            Text(cat.nom).lineLimit(2).multilineTextAlignment(.leading)
+                // L'état suit la catégorie sur sa ligne, comme dans les listes ; dessous seulement quand la tuile est étroite.
+                let cat = bibliotheque.categorie(c.categorie)
+                ViewThatFits(in: .horizontal) {
+                    if let cat, Etat.dit(c) {
+                        HStack(alignment: .firstTextBaseline, spacing: 0) {
+                            categorie(cat)
+                            Text("\u{00A0}·\u{00A0}")
+                            Etat(element: element)
                         }
+                        .lineLimit(1).fixedSize()
                     }
-                    Etat(element: element)
+                    VStack(alignment: .leading, spacing: 2) {
+                        if let cat { categorie(cat) }
+                        Etat(element: element)
+                    }
                 }
                 .font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2)
             }
@@ -461,6 +463,13 @@ struct TuileElement: View {
         .carte()
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
+    }
+
+    private func categorie(_ cat: Categorie) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            PointCategorie(couleur: cat.couleur).frame(width: 9, height: 9).accessibilityHidden(true)
+            Text(cat.nom).lineLimit(2).multilineTextAlignment(.leading)
+        }
     }
 }
 

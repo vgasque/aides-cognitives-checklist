@@ -295,12 +295,27 @@ struct TexteRedigeVue: View {
 
     // MARK: Tableaux
 
+    /// Un tableau défile en travers quand il dépasse ; plus étroit que la colonne, sa carte prend SA largeur (A2056).
+    private struct CarteTableau<C: View>: View {
+        @ViewBuilder let contenu: C
+        @State private var large: CGFloat = 0
+        var body: some View {
+            ScrollView(.horizontal) {
+                contenu.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { if abs(large - $0) > 0.5 { large = $0 } }
+            }
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            .frame(maxWidth: large > 0 ? large : .infinity)
+            .carte(rayon: Mesure.r3).clipShape(.rect(cornerRadius: Mesure.r3))
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
     @ViewBuilder private func tableau(_ t: MiniMarkdown.Tableau) -> some View {
         let tete = !t.tete.allSatisfy(\.isEmpty)
         let n = t.tete.count
         let parts = t.largeurs.flatMap { $0.count == n ? $0 : nil }
         let total = CGFloat(parts?.reduce(0, +) ?? 0)
-        ScrollView(.horizontal) {
+        CarteTableau {
             Grid(alignment: .topLeading, horizontalSpacing: 0, verticalSpacing: 0) {
                 if tete {
                     GridRow { ForEach(0..<n, id: \.self) { c in cellule(t.tete[c], t, 0, c, entete: true, largeur: largeur(parts, total, c)) } }
@@ -311,10 +326,7 @@ struct TexteRedigeVue: View {
                     if i < t.rangees.count - 1 { Rectangle().fill(Color.Contrat.line).frame(height: 1).gridCellUnsizedAxes(.horizontal) }
                 }
             }
-            .frame(minWidth: 440, alignment: .leading)
         }
-        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-        .carte().clipShape(.rect(cornerRadius: Mesure.r3))
     }
 
     private func largeur(_ parts: [Int]?, _ total: CGFloat, _ c: Int) -> CGFloat? {

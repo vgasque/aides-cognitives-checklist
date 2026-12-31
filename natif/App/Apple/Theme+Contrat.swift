@@ -105,23 +105,43 @@ extension Color {
 /// Les mesures. Les corps suivent les styles de texte d’iOS (13 · 15 · 17 · 20 · 22 · 28 · 34) : `Font.ui` les fait
 /// grandir avec la taille du texte. Une cible se touche à 44 pt au moins.
 enum Mesure {
+    // Lus à bout de bras ou touchés sur iPhone et iPad ; à la souris sur un Mac : une échelle plus compacte (A2056). L'étape et le
+    // titre d'un bloc (tStep, tStepL) ne changent pas : ils se lisent en session.
+    // Dans l'ordre : textes (légende, information, courant, rangée, valeur, titre d'un lieu), puis rangée, boutons, puce.
+    #if os(macOS)
+    static let tCap: CGFloat = 12
+    static let tMeta: CGFloat = 12
+    static let tBody: CGFloat = 14
+    static let tItem: CGFloat = 15
+    static let tVal: CGFloat = 26
+    static let tLieu: CGFloat = 28
+    static let rowH: CGFloat = 44
+    static let btnH: CGFloat = 44
+    static let btnHS: CGFloat = 36
+    static let chipH: CGFloat = 30
+    #else
     static let tCap: CGFloat = 13
     static let tMeta: CGFloat = 13
     static let tBody: CGFloat = 15
     static let tItem: CGFloat = 17
+    static let tVal: CGFloat = 28
+    static let tLieu: CGFloat = 34
+    static let rowH: CGFloat = 56
+    static let btnH: CGFloat = 52
+    static let btnHS: CGFloat = 44
+    static let chipH: CGFloat = 36
+    #endif
     /// une étape, une réponse
     static let tStep: CGFloat = 20
     /// un titre de bloc, d’une feuille
     static let tStepL: CGFloat = 22
-    static let tVal: CGFloat = 28
-    /// un titre de lieu
-    static let tLieu: CGFloat = 34
     /// le compte d’un geste
     static let tD1: CGFloat = 38
     /// le temps du cycle
     static let tD2: CGFloat = 60
     /// Conduite en plein écran : le compte d’un geste, le temps du cycle
     static let tD3: CGFloat = 76
+    static let tD4: CGFloat = 104
     static let tD5: CGFloat = 132
     /// rayons : petit élément, vignette, notice, carte, feuille
     static let r1: CGFloat = 10
@@ -139,11 +159,6 @@ enum Mesure {
     static let gapLie: CGFloat = 8
     static let gapGroupe: CGFloat = 16
     static let gapSection: CGFloat = 26
-    static let rowH: CGFloat = 56
-    /// boutons : le principal d’un écran, les autres
-    static let btnH: CGFloat = 52
-    static let btnHS: CGFloat = 44
     static let btnPx: CGFloat = 20
     static let btnR: CGFloat = 26
-    static let chipH: CGFloat = 36
 }

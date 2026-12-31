@@ -61,7 +61,9 @@ struct EditeurProtocoleView: View {
             HStack(spacing: 0) {
                 if large {
                     PlanBlocs(seance: seance, markdown: { feuille = .markdown })
+                        .finFondue()
                         .background(Color.Contrat.work, in: .rect(cornerRadius: Mesure.cardR))
+                        .clipShape(.rect(cornerRadius: Mesure.cardR))
                         .frame(width: 320).padding(.leading, 12).padding(.bottom, 12)
                 }
                 PageBlocs(ed: ed, seance: seance, glisser: glisser, large: large, ajouter: { feuille = .ajout },
@@ -669,7 +671,7 @@ struct PresenterEditeurProtocole: ViewModifier {
         #if os(iOS)
         content.fullScreenCover(item: $cible) { c in editeur(c).couvreLaFenetre() }
         #else
-        content.sheet(item: $cible) { c in editeur(c).couvreLaFenetre().frame(minWidth: 900, minHeight: 680) }
+        content.sheet(item: $cible) { c in editeur(c).couvreLaFenetre().fenetreEntiere() }
         #endif
     }
 
