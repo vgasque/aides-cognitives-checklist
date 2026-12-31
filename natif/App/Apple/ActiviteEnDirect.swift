@@ -161,10 +161,10 @@ enum ActiviteEnDirect {
             let t = Date.now
             guard !bloque, let b = Raccourcis.partage.bibliotheque, let a = b.aideEnSession(aide),
                   b.session(pour: a)?.id == session else { return }
-            func rejouer(_ x: GesteMontre) { b.rejouer(GesteDate(session: session, aide: aide, geste: x, t: t)) }
+            @MainActor func rejouer(_ x: GesteMontre) { b.rejouer(GesteDate(session: session, aide: aide, geste: x, t: t)) }
             /// L'état du moment : c'est la demande, en deux touchers, qui garde l'arrêt ; la carte d'une app endormie montre un cycle
             /// que la session n'a pas encore compté.
-            func vu(_ m: String) -> String {
+            @MainActor func vu(_ m: String) -> String {
                 b.modifier(a) { $0.avancer(aide: a, t: t) }
                 return b.session(pour: a)?.empreinte(minuteur: m, aide: a) ?? ""
             }
@@ -214,7 +214,7 @@ enum ActiviteEnDirect {
     /// à l'état normal (`staleDate`), et une confirmation tardive est refusée.
     private static func expirer(_ d: Date, _ b: Bibliotheque) {
         var tache = UIBackgroundTaskIdentifier.invalid
-        func rendre() { if tache != .invalid { UIApplication.shared.endBackgroundTask(tache); tache = .invalid } }
+        @MainActor func rendre() { if tache != .invalid { UIApplication.shared.endBackgroundTask(tache); tache = .invalid } }
         tache = UIApplication.shared.beginBackgroundTask(withName: "confirmer") { MainActor.assumeIsolated { rendre() } }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(DemandeArret.duree))
