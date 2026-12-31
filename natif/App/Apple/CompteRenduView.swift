@@ -7,7 +7,7 @@ import AidesMoteur
 /// (A1029) — jamais d'impression d'office. Aucune donnée patient.
 struct CompteRenduView: View {
     /// « 3–5 min » ne se coupe pas après le tiret (essai iPhone) : un tiret entre deux chiffres est collé à eux.
-    static func insecable(_ t: String) -> String {
+    nonisolated static func insecable(_ t: String) -> String {
         Markdown.insecable(t)
     }
 
@@ -284,7 +284,7 @@ struct PageCompteRendu: View {
     }
 
     /// Ce que la ligne dit de plus, en une phrase : annulée, complication, ou le temps depuis la précédente du même nom.
-    static func dessous(_ l: CompteRendu.Ligne) -> String? {
+    nonisolated static func dessous(_ l: CompteRendu.Ligne) -> String? {
         let cx = l.complication ? "Complication" + (l.pendant.map { ", pendant\u{00A0}: \($0)" } ?? "") : nil
         if let x = l.retireLe { return [cx, "Annulé à \(CompteRendu.heure(x))"].compactMap { $0 }.joined(separator: ". ") }
         if let cx { return cx }
