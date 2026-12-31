@@ -64,6 +64,9 @@ extension CoupDOeil {
 
     /// Le cycle tourne, et l'auteur lui a écrit un bouton d'arrêt (« RACS »).
     public var peutArreter: Bool { phase == .marche && boucle && !arret.isEmpty }
+
+    /// Le minuteur qui mène n'a jamais été lancé : « Démarrer » (A2068).
+    public var peutDemarrer: Bool { phase == .pret && minuteur != nil }
 }
 
 /// « RACS » EN DEUX TOUCHERS sur l'écran verrouillé (A2065), où rien ne se maintient : le premier demande, le second, ailleurs

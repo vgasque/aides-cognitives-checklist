@@ -174,7 +174,8 @@ public enum PlanAlarmes {
         for x in avants {
             guard let a = x.avant else { continue }
             p.notifications.append(Notification(id: "ac|" + x.cle + "|avant", date: x.date.addingTimeInterval(-Double(a)),
-                                                titre: "\(x.mot) dans \(a)\u{00A0}s", corps: x.nom))
+                                                // Sans durée (A2069) : écrite d'avance, elle restait « dans 10 s » à côté d'une carte à 0:01.
+                                                titre: "\(x.mot) bientôt", corps: x.nom))
         }
         p.notifications.sort { $0.date != $1.date ? $0.date < $1.date : $0.id < $1.id }
         return p

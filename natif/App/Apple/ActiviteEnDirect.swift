@@ -175,7 +175,7 @@ enum ActiviteEnDirect {
             guard !bloque else { refuser("Appuis bloqués dans l’app"); await montrer(b); return }
             // La carte vient de changer de boutons : ce toucher visait celui d'avant. Le second appui d'un « Confirmer » ou d'un « Annuler »
             // déjà pris se tait ; un « Confirmer » effacé sous le doigt se dit.
-            let sourd = switch g { case .compter, .demanderArret, .reprendreCycle: t <= sourdJusqua; default: false }
+            let sourd = switch g { case .compter, .demanderArret, .reprendreCycle, .demarrer: t <= sourdJusqua; default: false }
             if sourd {
                 if expiree { refuser(CoupDOeil(s, aide: a, t: t).arret, encore: true); await montrer(b) }
                 return
@@ -234,6 +234,12 @@ enum ActiviteEnDirect {
             case .reprendreCycle(let m):
                 if !rejouer(.reprendreCycle(minuteur: m, vu: vu(m))) { refuser(mot(m, true), encore: true) }
                 else { sourdJusqua = t + 1; expiree = false; refus = nil }
+            case .demarrer(let m):
+                // Déjà parti (second appui, ou lancé dans l'app ou au poignet) : la carte le montre, il n'y a rien à redire.
+                if b.session(pour: a)?.minuteurs[m]?.enMarche == true { await montrer(b); return }
+                // « RACS » prend cette place : sourde une seconde, la carte ne demande pas à confirmer au second appui.
+                if b.session(pour: a)?.minuteurs[m]?.premierLancement == nil, rejouer(.lancer(minuteur: m, vu: vu(m))) { sourdJusqua = t + 1; expiree = false; refus = nil }
+                else { refuser("Le minuteur a changé") }
             }
             await suite(b, annoncer: annoncer)
         }

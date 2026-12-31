@@ -1,4 +1,4 @@
-# L'app native : la session sur l'écran verrouillé et au poignet (A2060-A2063)
+# L'app native : la session sur l'écran verrouillé et au poignet (A2060-A2069)
 
 Demande de l'auteur (30/12/2026) : l'activité en direct et l'app Apple Watch « plus belles, plus informatives, plus intuitives ».
 Maquette interactive d'abord ; il a retenu les boutons ＋ sur l'écran verrouillé, le logo qui sert de minuteur (à redessiner
@@ -146,3 +146,22 @@ faisait rien, sans un mot. L'heure à laquelle iOS redessine une carte ne se gar
 
 **À vérifier sur appareil** : les boutons de la carte, iPhone verrouillé (la documentation d'Apple se contredit sur le déverrouillage
 demandé) ; la demande de la montre, app de l'iPhone fermée par le système.
+
+## A2068 — Le premier cycle se lance depuis la carte (complète A2065)
+
+Question de V, sur son iPhone (31/12) : impossible de lancer le cycle au tout début depuis l'écran verrouillé. C'était un oubli : la case du cycle
+n'avait été dessinée que pour « RACS » et « Nouvel arrêt », et la montre savait déjà démarrer.
+
+- **« Démarrer » dans la même case, en bleu**, tant que le minuteur qui mène n'a jamais été lancé (`CoupDOeil.peutDemarrer`), d'un seul
+  toucher : partir trop tôt se rattrape, partir trop tard ne se rattrape pas.
+- **Touché deux fois, il ne fait rien de plus** : le minuteur tourne déjà, et la carte est sourde une seconde, le temps que « RACS » prenne la place.
+- Un minuteur en pause n'a pas ce bouton : la reprise se fait dans l'app ou au poignet.
+
+## A2069 — L'annonce d'avant l'échéance dit « bientôt »
+
+Retour de V, même capture : la notification « Analyse du rythme dans 10 s » sous une carte à 0:01. Son texte est écrit à la pose et ne bouge plus.
+
+- **« Analyse du rythme bientôt »** (`PlanAlarmes`) : le temps exact est sur la carte, la notification apporte la vibration. Proposition faite à V, pas encore commentée.
+- **Forme écartée** : l'alerte portée par la carte elle-même (`AlertConfiguration`). Elle part avec une mise à jour, donc seulement si l'app
+  tourne ; aucun moyen de la programmer app endormie n'a été trouvé, hors serveur.
+- Muette en mode silencieux, et c'est attendu (notification « sensible au temps ») : seule l'échéance d'un minuteur « Vital » y sonne (A2003).

@@ -46,7 +46,7 @@ struct CompterGeste: LiveActivityIntent {
     }
 }
 
-/// Les gestes du minuteur sur la carte (A2064, A2065) : « Vu », « RACS » en deux touchers, « Nouvel arrêt ». Chacun porte ce que la
+/// Les gestes du minuteur sur la carte (A2064, A2065) : « Vu », « RACS » en deux touchers, « Nouvel arrêt », « Démarrer » (A2068). Chacun porte ce que la
 /// carte montrait ; l'app juge, et ne fait rien si l'état a changé depuis.
 struct AgirMinuteur: LiveActivityIntent {
     static let title: LocalizedStringResource = "Agir sur un minuteur"
@@ -59,7 +59,7 @@ struct AgirMinuteur: LiveActivityIntent {
     /// L'heure affichée : l'échéance de « Vu », la demande que « Confirmer » confirme.
     @Parameter(title: "Heure") var heure: Double
 
-    enum Quoi: String { case vu, demander, annuler, confirmer, reprendre }
+    enum Quoi: String { case vu, demander, annuler, confirmer, reprendre, demarrer }
 
     init() {}
     init(_ quoi: Quoi, aide: String, session: String, minuteur: String, heure: Date? = nil) {
@@ -75,6 +75,7 @@ struct AgirMinuteur: LiveActivityIntent {
         case .annuler: .annulerArret
         case .confirmer: .confirmerArret(minuteur: minuteur, demande: h)
         case .reprendre: .reprendreCycle(minuteur: minuteur)
+        case .demarrer: .demarrer(minuteur: minuteur)
         case nil: nil
         }
         if let g { await GesteActivite.jouer?(aide, session, g) }
@@ -91,6 +92,7 @@ struct AgirMinuteur: LiveActivityIntent {
         case demanderArret, annulerArret
         case confirmerArret(minuteur: String, demande: Date)
         case reprendreCycle(minuteur: String)
+        case demarrer(minuteur: String)
     }
     static var jouer: (@MainActor (_ aide: String, _ session: String, _ geste: Geste) async -> Void)?
 }

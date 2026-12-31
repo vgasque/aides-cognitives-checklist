@@ -42,6 +42,8 @@ struct PlanAlarmesTests {
         #expect(p.notifications.count == 60)
         #expect(p.assureJusqua == nil)
         let der = p.notifications.last { !$0.id.hasSuffix("|avant") }!
+        // A2069 : l'annonce ne porte pas de durée, elle resterait affichée quand le temps a passé.
+        #expect(p.notifications.filter { $0.id.hasSuffix("|avant") }.allSatisfy { $0.titre.hasSuffix(" bientôt") })
         #expect(der.titre == PlanAlarmes.motDerniere && der.date.timeIntervalSince(t0) == 3600)
     }
 
