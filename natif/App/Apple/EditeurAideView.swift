@@ -337,7 +337,7 @@ struct SommaireEditeur: View {
                     let cible = vers < P.count ? a.index(du: P[vers].id) ?? a.blocs.count : (a.index(du: P[P.count - 1].id) ?? a.blocs.count - 1) + 1
                     ed.modifier(nil) { $0.deplacerBloc(id, vers: cible) }
                 }
-                .onDelete { idx in ed.modifier(nil) { x in for i in idx { x.supprimerBloc(P[i].id) } } }
+                .onDelete { idx in ed.modifier(nil) { x in for i in idx where P.indices.contains(i) { x.supprimerBloc(P[i].id) } } }
                 .deleteDisabled(reordonne)
                 if !reordonne {
                     Menu {

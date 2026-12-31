@@ -410,7 +410,7 @@ public extension Session {
         for (k, m) in p.timers {
             var e = minuteurs[k] ?? EtatMinuteur()
             e.enMarche = m.running
-            e.ecouleMs = m.elapsedMs
+            e.ecouleMs = EtatMinuteur.tempsLu(m.elapsedMs)
             e.cycles = Partage.entier(m.cycles)
             e.depuis = m.running && m.anchor > 0 ? Date(ms: m.anchor) : nil
             e.arreteDepuis = !m.running && m.stoppedAt > 0 ? Date(ms: m.stoppedAt) : nil

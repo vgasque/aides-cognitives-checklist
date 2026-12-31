@@ -200,4 +200,21 @@ struct SessionTests {
         _ = v.ouvrirComplication(cx.cible, aide: acr, t: t(3))
         #expect(v.derniersReperes().allSatisfy { $0.estChronologique })
     }
+
+    /// Un temps démesuré (fichier abîmé, appareil fautif) ne doit jamais arrêter l'app en session (31/12).
+    @Test func unTempsDemesureNArretePas() {
+        let aide = acr
+        let t = Date(timeIntervalSince1970: 1_800_000_000)
+        guard let m = aide.minuteurs.first(where: { $0.nature == .cycle && $0.boucle }) else { Issue.record("pas de cycle"); return }
+        for ms in [Double.infinity, 1e300, 9e15, -1e300, .nan] {
+            var s = Session(aide: aide, debut: t)
+            s.demarrer(m.id, t: t)
+            s.minuteurs[m.id]?.ecouleMs = ms
+            _ = s.empreinte(minuteur: m.id, aide: aide)
+            s.avancer(aide: aide, t: t.addingTimeInterval(1))
+            let e = s.minuteurs[m.id]?.ecouleMs ?? 0
+            #expect(ms.isNaN || e <= Double(m.secondes) * 1000)
+        }
+        #expect(EtatMinuteur.tempsLu(.infinity) == 0 && EtatMinuteur.tempsLu(1e300) == 3.6e9 && EtatMinuteur.tempsLu(-5) == 0 && EtatMinuteur.tempsLu(1500) == 1500)
+    }
 }

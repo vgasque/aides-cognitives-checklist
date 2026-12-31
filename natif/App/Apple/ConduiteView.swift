@@ -408,7 +408,7 @@ struct FriseConduite: View {
                 Color.clear.frame(width: 126, height: 1)
                 Canvas { ctx, taille in
                     let pas: Double = duree > 3600 ? 900 : duree > 1200 ? 300 : 120
-                    for k in 0...Int(duree / pas) {
+                    for k in 0...Int(min(max(0, duree / pas), 200)) {
                         let x = Double(k) * pas / duree * taille.width
                         ctx.draw(Text("\(Int(Double(k) * pas / 60)) min").font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2),
                                  at: CGPoint(x: min(max(x, 18), taille.width - 22), y: taille.height / 2))

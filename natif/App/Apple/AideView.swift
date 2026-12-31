@@ -52,8 +52,8 @@ struct AideView: View {
     }
 
     private var motDemarrer: String {
-        essai ? (vive == nil ? "Démarrer l’essai" : "Reprendre l’essai")
-            : vive == nil ? "Démarrer" : (vive!.exercice ? "Reprendre l’exercice" : "Reprendre la session")
+        guard let vive else { return essai ? "Démarrer l’essai" : "Démarrer" }
+        return essai ? "Reprendre l’essai" : vive.exercice ? "Reprendre l’exercice" : "Reprendre la session"
     }
 
     private var boutonDemarrer: some View {

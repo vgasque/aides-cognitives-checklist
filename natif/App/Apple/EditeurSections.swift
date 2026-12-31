@@ -234,8 +234,8 @@ struct PageListes: View {
                         ChampUneLigne(invite: "Référence (recommandation, article)", texte: ed.texte("src\(i)", { $0.commun.sources.indices.contains(i) ? $0.commun.sources[i] : "" },
                                                                                        { a, v in if a.commun.sources.indices.contains(i) { a.commun.sources[i] = String(uneLigne(v).prefix(500)) } }))
                     }
-                    .onMove { de, vers in ed.modifier(nil) { $0.commun.sources.move(fromOffsets: de, toOffset: vers) } }
-                    .onDelete { idx in ed.modifier(nil) { $0.commun.sources.remove(atOffsets: idx) } }
+                    .onMove { de, vers in ed.modifier(nil) { $0.commun.sources.deplacerSur(de, vers: vers) } }
+                    .onDelete { idx in ed.modifier(nil) { $0.commun.sources.retirerSur(idx) } }
                     Button { ed.modifier(nil) { $0.commun.sources.append("") } } label: { Label("Ajouter une référence", systemImage: "plus").font(.ui(Mesure.tItem, .semibold)) }
                         .foregroundStyle(Color.Contrat.act)
                 } header: { Text("Références") }
@@ -432,7 +432,7 @@ struct EditeurAToutMoment: View {
             let revues = a.blocs.filter { $0.nature == .revue }
             Section {
                 ForEach(revues) { b in RangeeBloc(aide: a, bloc: b, ouvrir: ouvrir) }
-                    .onDelete { idx in ed.modifier(nil) { x in for i in idx { x.supprimerBloc(revues[i].id) } } }
+                    .onDelete { idx in ed.modifier(nil) { x in for i in idx where revues.indices.contains(i) { x.supprimerBloc(revues[i].id) } } }
                 Button { ed.modifier(nil) { $0.ajouterBloc(.revue) } } label: { Label("Ajouter une revue", systemImage: "plus").font(.ui(Mesure.tItem, .semibold)) }
                     .foregroundStyle(Color.Contrat.act)
             } header: { TeteListe(titre: "Revues", compte: revues.count) } footer: {
@@ -467,7 +467,7 @@ struct EditeurOutils: View {
                         RangeeOutil(titre: m.libelle.isEmpty ? "Sans nom" : m.libelle, resume: Self.resume(m))
                     }
                 }
-                .onDelete { idx in ed.modifier(nil) { x in for i in idx.sorted(by: >) { x.supprimerMinuteur(a.minuteurs[i].id) } } }
+                .onDelete { idx in ed.modifier(nil) { x in for i in idx.sorted(by: >) where a.minuteurs.indices.contains(i) { x.supprimerMinuteur(a.minuteurs[i].id) } } }
                 Menu {
                     Button("Minuteur (compte à rebours)", systemImage: "timer") { ouvrirNeuf(.cycle) }
                     Button("Chronomètre", systemImage: "stopwatch") { ouvrirNeuf(.chronometre) }
@@ -483,7 +483,7 @@ struct EditeurOutils: View {
                         RangeeOutil(titre: c.libelle.isEmpty ? "Sans nom" : c.libelle, resume: resume(c, a))
                     }
                 }
-                .onDelete { idx in ed.modifier(nil) { x in for i in idx.sorted(by: >) { x.supprimerCompteur(a.compteurs[i].id) } } }
+                .onDelete { idx in ed.modifier(nil) { x in for i in idx.sorted(by: >) where a.compteurs.indices.contains(i) { x.supprimerCompteur(a.compteurs[i].id) } } }
                 Button {
                     var nid = ""
                     ed.modifier(nil) { nid = $0.ajouterCompteur() }

@@ -495,9 +495,10 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
             }
             echus.append(def.id)
             if def.boucle {
-                let n = Int(e / periode)
+                // Borné : un temps ou un départ démesuré, relu d'un fichier ou reçu d'un appareil, arrêterait l'app ici.
+                let n = Int(min(e / periode, 1_000_000))
                 m.cycles += n
-                e -= Double(n) * periode
+                e = e.isFinite ? max(0, n == 1_000_000 ? e.truncatingRemainder(dividingBy: periode) : e - Double(n) * periode) : 0
                 m.ecouleMs = e; m.depuis = t
                 m.noterDebut(periode: Double(def.secondes))
             } else {
@@ -518,7 +519,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     public func empreinte(minuteur id: String, aide: Aide) -> String {
         guard let m = minuteurs[id] else { return "-" }
         let per = Double(aide.minuteurs.first { $0.id == id }.map { $0.nature == .cycle && $0.boucle ? $0.secondes : 0 } ?? 0) * 1000
-        func c(_ x: Double) -> Int64 { Int64((x / 10).rounded()) }
+        func c(_ x: Double) -> Int64 { x.isFinite ? Int64((min(max(x, -1e15), 1e15) / 10).rounded()) : 0 }
         let vu = m.vu ? "v" : ""
         if m.enMarche, let d = m.depuis {
             return "m\(c(d.timeIntervalSince1970 * 1000 - m.ecouleMs - Double(m.cycles) * per))" + vu
@@ -668,6 +669,9 @@ public struct EtatMinuteur: Sendable, Hashable, Codable {
     /// `premierLancement` : le partage ne la transmet pas (règle 15). Facultative : une session d'avant n'en a pas.
     public var debuts: [DebutCycle]?
     public init() {}
+
+    /// Un temps écoulé lu dehors (historique, partage), en millisecondes : jamais négatif, infini ni au-delà de 1 000 heures.
+    static func tempsLu(_ ms: Double) -> Double { ms.isFinite ? min(max(0, ms), 3.6e9) : 0 }
 
     static let maxDebuts = 500
     /// `tmDebNote` : notée au pas de l'horloge, une fois par numéro (une pause ne la déplace pas) ; les cycles passés app

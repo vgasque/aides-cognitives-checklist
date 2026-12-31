@@ -109,7 +109,7 @@ public extension Session {
             guard GardeFous.idSur(k), !GardeFous.cleInterdite(k) else { continue }
             let w = v.objet ?? [:]
             var e = EtatMinuteur()
-            e.ecouleMs = Swift.max(0, Partage.nombre(w["elapsedMs"], 0))
+            e.ecouleMs = EtatMinuteur.tempsLu(Partage.nombre(w["elapsedMs"], 0))
             e.cycles = Swift.max(0, GardeFous.entierSur(Partage.nombre(w["cycles"], 0)))
             // Un minuteur se relit EN PAUSE (comme la PWA) : l'heure de son départ n'est pas enregistrée.
             let arret = Partage.nombre(w["stoppedAt"], 0)

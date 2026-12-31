@@ -148,14 +148,16 @@ final class GlisserBlocs {
             let rel = seance.releve(r.id)
             // Le bord d'un bloc reste « avant » ou « après » lui.
             let bord = p.y < rel.bloc.minY + 10 || p.y > rel.bloc.maxY - 10
+            let P = MD.plages(t)
+            let enListe = r.genre.liste && P.indices.contains(r.i) && MD.estListe(t, P[r.i])
             if V.dedans, !bord {
                 if let c = rel.cases.first(where: { $0.value.contains(p) }) { return rendre(.dansCase(bloc: r.i, r: c.key[0], c: c.key[1]), c.value) }
-                if r.genre.liste, MD.estListe(t, MD.plages(t)[r.i]),
+                if enListe,
                    let q = rel.puces.values.filter({ $0.rect.minY <= p.y && p.y <= $0.rect.maxY }).min(by: { $0.rect.height < $1.rect.height }) {
                     return rendre(.dansPuce(bloc: r.i, k: q.k), q.rect)
                 }
             }
-            if V.puces, r.genre.liste, MD.estListe(t, MD.plages(t)[r.i]), let c = ligneDeListe(r, rel, p, e.prise) {
+            if V.puces, enListe, let c = ligneDeListe(r, rel, p, e.prise) {
                 return rendre(c.0, c.1)
             }
         }
@@ -232,7 +234,8 @@ struct PosesIci: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             Color.clear.allowsHitTesting(false)
-            if glisser.enCours?.tenu == true {
+            // Lue UNE fois : `poserEn` vide `enCours`, et une rangée redessinée juste après la relisait (arrêt de l'app, 31/12).
+            if let main = glisser.enCours, main.tenu {
                 ForEach(0...seance.rangees.count, id: \.self) { k in
                     if !(glisser.pris(k) && glisser.pris(k - 1)) {
                         let c = glisser.interstice(k)
@@ -245,7 +248,7 @@ struct PosesIci: View {
                             .frame(width: max(0, c.width), height: 44).contentShape(.rect)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Poser ici, " + MD.motDepot(seance.texte, glisser.enCours!.prise, .entre(k)))
+                        .accessibilityLabel("Poser ici, " + MD.motDepot(seance.texte, main.prise, .entre(k)))
                         .offset(x: c.minX, y: c.minY - 22)
                     }
                 }

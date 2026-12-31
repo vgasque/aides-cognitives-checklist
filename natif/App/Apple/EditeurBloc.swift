@@ -72,7 +72,7 @@ struct EditeurBloc: View {
                 }
             }
             .onMove { de, vers in
-                ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in bl.items?.move(fromOffsets: de, toOffset: vers) } }
+                ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in bl.items?.deplacerSur(de, vers: vers) } }
             }
             .onDelete { idx in ed.modifier(nil) { x in for i in idx.sorted(by: >) { x.retirerEtape(blocId, i) } } }
             .deleteDisabled(reordonne)
@@ -102,14 +102,14 @@ struct EditeurBloc: View {
         Section {
             ForEach(Array((b.options ?? []).enumerated()), id: \.offset) { i, o in
                 VStack(alignment: .leading, spacing: 6) {
-                    TextField("Réponse", text: ed.bloc(blocId, { ($0.options ?? []).indices.contains(i) ? $0.options![i].libelle : "" }, defaut: "",
-                                                      { bl, v in if (bl.options ?? []).indices.contains(i) { bl.options![i].libelle = String(v.prefix(120)) } }, cle: "o\(i):" + blocId), prompt: Text("Réponse").foregroundStyle(Color.Contrat.ink2))
+                    TextField("Réponse", text: ed.bloc(blocId, { let o = $0.options ?? []; return o.indices.contains(i) ? o[i].libelle : "" }, defaut: "",
+                                                      { bl, v in if (bl.options ?? []).indices.contains(i) { bl.options?[i].libelle = String(v.prefix(120)) } }, cle: "o\(i):" + blocId), prompt: Text("Réponse").foregroundStyle(Color.Contrat.ink2))
                         .font(.ui(Mesure.tItem, .semibold))
                     Picker("Mène à", selection: Binding(get: { o.cible ?? "" }, set: { v in
                         ed.modifier(nil) { x in
                             var c: String? = v.isEmpty ? nil : v
                             if v == "__neuf" { c = x.ajouterBlocDetache(titre: o.libelle) }
-                            x.modifierBloc(blocId) { bl in if (bl.options ?? []).indices.contains(i) { bl.options![i].cible = c } }
+                            x.modifierBloc(blocId) { bl in if (bl.options ?? []).indices.contains(i) { bl.options?[i].cible = c } }
                         }
                     })) {
                         Text("Choisir un bloc").tag("")
@@ -122,8 +122,8 @@ struct EditeurBloc: View {
                 }
                 .padding(.vertical, 2)
             }
-            .onMove { de, vers in ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in bl.options?.move(fromOffsets: de, toOffset: vers) } } }
-            .onDelete { idx in ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in bl.options?.remove(atOffsets: idx) } } }
+            .onMove { de, vers in ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in bl.options?.deplacerSur(de, vers: vers) } } }
+            .onDelete { idx in ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in bl.options?.retirerSur(idx) } } }
             Button {
                 ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in bl.options = (bl.options ?? []) + [Option(libelle: "", cible: nil)] } }
             } label: { Label("Ajouter une réponse", systemImage: "plus").font(.ui(Mesure.tItem, .semibold)) }
@@ -162,7 +162,7 @@ struct EditeurBloc: View {
                         // pour qu'il ne passe pas à la ligne décalé à droite au téléphone.
                         Text("Renvoi").font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
                         // Un Menu à libellé nu plutôt qu'un Picker : le menu système ajoute ~18 pt de marge à gauche.
-                        let renvoi = Binding(get: { a.bloc(blocId)?.jalons.indices.contains(i) == true ? a.bloc(blocId)!.jalons[i].renvoi : "" },
+                        let renvoi = Binding(get: { let J = a.bloc(blocId)?.jalons ?? []; return J.indices.contains(i) ? J[i].renvoi : "" },
                                              set: { v in ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in if bl.jalons.indices.contains(i) { bl.jalons[i].renvoi = v } } } })
                         let nomRenvoi: (String) -> String = { c in
                             guard !c.isEmpty else { return "Sans renvoi" }
@@ -193,7 +193,7 @@ struct EditeurBloc: View {
                 }
                 .padding(.vertical, 2)
             }
-            .onDelete { idx in ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in bl.jalons.remove(atOffsets: idx) } } }
+            .onDelete { idx in ed.modifier(nil) { x in x.modifierBloc(blocId) { bl in bl.jalons.retirerSur(idx) } } }
             if b.jalons.count < Migration.jalonsMax {
                 Button { ed.modifier(nil) { $0.ajouterJalon(blocId) } } label: { Label("Ajouter un jalon", systemImage: "plus").font(.ui(Mesure.tItem, .semibold)) }
                     .foregroundStyle(Color.Contrat.act)
@@ -1012,9 +1012,23 @@ struct ComparaisonVersion: View {
     }
 }
 
+/// Les gestes d'une liste, bornés au contenu du moment : le geste et le contenu peuvent se croiser d'une image.
+extension Array {
+    mutating func retirerSur(_ idx: IndexSet) {
+        let n = count
+        remove(atOffsets: idx.filteredIndexSet { $0 < n })
+    }
+    mutating func deplacerSur(_ de: IndexSet, vers: Int) {
+        let n = count
+        guard vers >= 0, vers <= n, de.allSatisfy({ $0 < n }) else { return }
+        move(fromOffsets: de, toOffset: vers)
+    }
+}
+
 /// La position du curseur d'un champ, en caractères (`nil` : aucune sélection connue).
 func positionCurseur(_ sel: TextSelection?, dans t: String) -> Int? {
-    guard case .selection(let r)? = sel?.indices else { return nil }
+    // Une sélection d'AVANT une coupe ou une fusion peut finir au-delà du texte : la lire dans `t` arrêterait l'app.
+    guard case .selection(let r)? = sel?.indices, r.lowerBound <= t.endIndex else { return nil }
     let u = min(max(0, r.lowerBound.utf16Offset(in: t)), t.utf16.count)
     return t[..<String.Index(utf16Offset: u, in: t)].count
 }

@@ -56,7 +56,7 @@ public struct PastilleNiveau: View {
 
 /// Une durée en « m:ss » (ou « h:mm:ss »), chiffres à chasse fixe.
 public func duree(_ s: TimeInterval) -> String {
-    let t = Int(s.rounded(.down))
+    let t = s.isFinite ? Int(min(max(s, -359_999), 359_999).rounded(.down)) : 0
     let h = t / 3600, m = (t % 3600) / 60, sec = t % 60
     return h > 0 ? String(format: "%d:%02d:%02d", h, m, sec) : String(format: "%d:%02d", m, sec)
 }

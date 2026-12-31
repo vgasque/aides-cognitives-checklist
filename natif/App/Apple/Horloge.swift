@@ -86,7 +86,7 @@ final class Horloge {
     private func battre(_ b: Bibliotheque) {
         let t = Date.now
         let sig = b.sessions.keys.sorted().map { id -> String in
-            let s = b.sessions[id]!
+            guard let s = b.sessions[id] else { return id }
             return id + ":" + s.minuteurs.keys.sorted().compactMap { k -> String? in
                 guard let m = s.minuteurs[k], m.enMarche else { return nil }
                 return "\(k)@\(m.depuis?.timeIntervalSince1970 ?? 0)+\(m.ecouleMs)#\(m.cycles)"

@@ -57,7 +57,7 @@ struct SectionImages: View {
                                     .clipShape(.rect(cornerRadius: 8))
                                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.Contrat.line, lineWidth: 1))
                                 let b = aide.blocAffichant(im)
-                                Text(im.legende.isEmpty ? (b == nil ? "Sans légende" : "Dans « \(titre(b!)) »") : im.legende)
+                                Text(im.legende.isEmpty ? (b.map { "Dans « \(titre($0)) »" } ?? "Sans légende") : im.legende)
                                     .font(.ui(Mesure.tCap, .medium, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
                                     .lineLimit(2)
                             }
