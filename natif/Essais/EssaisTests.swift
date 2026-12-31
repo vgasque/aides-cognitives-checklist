@@ -618,13 +618,14 @@ final class EssaisTests: XCTestCase {
         try constater("l'aperçu se ferme") { !self.present("Regarder ne coche rien") }
         try constater("on revient au bloc") { self.app.buttons.matching(self.contient("Horodater")).firstMatch.isHittable }
         try toucher("Plus", exact: true)
-        try entree("Vue d’ensemble")
+        try entree("Vue d’ensemble", exact: true)   // la touche du panneau dit « Vue d’ensemble — … » : sans `exact`, c'est elle qui était visée
         _ = try commande("Schéma", exact: true)
     }
 
     func testPincerOuvreToutVoir() throws {
         try demarrer(Aide.acr)
-        app.pinch(withScale: 0.4, velocity: -1)
+        // Sur une étape : à l'échelle de l'app, un des deux doigts partait du panneau du bas, qui n'a pas ce geste.
+        try amener("Vérifier conscience").pinch(withScale: 0.4, velocity: -1)
         try constater("rapprocher deux doigts ouvre « Tout voir »") { self.present("Schéma") }
     }
 
@@ -2166,7 +2167,7 @@ final class EssaisTests: XCTestCase {
 
     /// Les rangées du sommaire de l'éditeur d'aide (`ZoneEditeur`, puis ses commandes).
     private static let duSommaire = ["Identité", "Quand l’utiliser", "À ne pas oublier", "À tout moment", "Minuteurs et compteurs", "Repères", "Images et références",
-                                     "Ajouter un bloc", "Essayer", "Relecture", "Versions précédentes", "Dupliquer", "Mettre à la corbeille"]
+                                     "Prise en charge", "Ajouter un bloc", "Essayer", "Relecture", "Versions précédentes", "Dupliquer", "Mettre à la corbeille"]
     private static let natures: [XCUIElement.ElementType] = [.button, .switch, .menuItem, .cell, .staticText, .other]
 
     /// La commande, visible et touchable ; on fait défiler la page pour l'atteindre, dans les deux sens. Sinon : échec.
