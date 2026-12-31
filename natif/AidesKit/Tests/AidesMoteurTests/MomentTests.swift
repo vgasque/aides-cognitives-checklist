@@ -294,6 +294,18 @@ struct CompteRenduTests {
         #expect(CompteRendu(session: s, aide: acr, maintenant: t(1500)).frise == nil)
     }
 
+    @Test func unMinuteurJamaisLanceLeDit() throws {
+        let acr = Exemples.aides().first { $0.commun.code == "ACR" }!
+        let i = try #require(acr.minuteurs.firstIndex { $0.boucle }), m = acr.minuteurs[i].id
+        func valeur(_ s: Session) -> String { CompteRendu(session: s, aide: acr, maintenant: t(400)).minuteurs[i].valeur }
+        var s = Session(aide: acr, nom: "", debut: t0); s.enregistreeLe = t(300)
+        #expect(valeur(s) == "Pas lancé")
+        s.demarrer(m, t: t(300))
+        #expect(valeur(s).contains("0 cycle"))
+        s.remettre(m)
+        #expect(valeur(s).contains("0 cycle"))   // lancé puis remis à zéro : il a servi
+    }
+
     @Test func uneSessionAncienneSeRelit() throws {
         let vieux = #"{"id":"s1","aideId":"a","debut":0,"chemin":[{"bloc":"b","visite":1}]}"#
         let s = try JSONDecoder().decode(Session.self, from: Data(vieux.utf8))

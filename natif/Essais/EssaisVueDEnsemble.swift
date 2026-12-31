@@ -58,8 +58,7 @@ final class EssaisVueDEnsemble: EssaisCommuns {
         try constater("« Largeur » montre la feuille entière") { self.grandEcran || self.echelle() != lecture }
         let entiere = echelle()
         // Sur la planche : à l'échelle de l'app, sur iPad, les doigts partent hors de la feuille, qui n'occupe que le milieu.
-        app.scrollViews["planche"].firstMatch.pinch(withScale: 2, velocity: 1)
-        try constater("écarter deux doigts agrandit la Page") { self.echelle() != entiere }
+        try ecarterDeuxDoigts("la Page", depuis: entiere)
         try toucher("Mon bloc", exact: true, pause: false)
         try toucher("Schéma", exact: true, pause: false)
         try toucher("Largeur", exact: true, pause: false)
@@ -71,8 +70,7 @@ final class EssaisVueDEnsemble: EssaisCommuns {
         try toucher("Largeur", exact: true, pause: false)
         try constater("« Largeur » revient à l'échelle ajustée") { self.echelle() == zoom }
         // Le même geste que `testPincerOuvreToutVoir`, là où il ne fait que zoomer : il dit si l'essai sait pincer.
-        app.scrollViews["planche"].firstMatch.pinch(withScale: 2, velocity: 1)
-        try constater("écarter deux doigts agrandit le Schéma") { self.echelle() != zoom }
+        try ecarterDeuxDoigts("le Schéma", depuis: zoom)
         try toucher("Liste", exact: true)
         try toucher("Reconnaissance & alerte", pause: false)
         try constater("toucher un bloc en montre l'aperçu") { self.app.sheets.count > 0 || self.app.buttons.matching(self.contient("Revenir")).count > 1 }
@@ -88,6 +86,14 @@ final class EssaisVueDEnsemble: EssaisCommuns {
         }) else { throw echec("le menu n'a pas « Vue d’ensemble »") }
         duMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         _ = try commande("Schéma", exact: true)
+    }
+
+    /// Sur le simulateur d'iPad, ce geste n'arrive pas à la planche (essais du 31/12) : il ne s'y joue pas, et le journal de
+    /// l'essai le dit. « Agrandir » et « Largeur » y restent contrôlés ; l'écartement, lui, se vérifie sur un vrai iPad.
+    private func ecarterDeuxDoigts(_ quoi: String, depuis: String) throws {
+        if grandEcran { XCTContext.runActivity(named: "NON JOUÉ sur iPad : écarter deux doigts sur \(quoi)") { _ in }; return }
+        app.scrollViews["planche"].firstMatch.pinch(withScale: 2, velocity: 1)
+        try constater("écarter deux doigts agrandit \(quoi)") { self.echelle() != depuis }
     }
 
     func testPincerOuvreToutVoir() throws {

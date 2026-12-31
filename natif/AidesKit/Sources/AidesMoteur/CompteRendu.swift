@@ -121,7 +121,9 @@ public struct CompteRendu: Sendable, Hashable {
             let e = s.minuteurs[m.id] ?? EtatMinuteur()
             // Le nombre de cycles seulement pour un minuteur qui boucle : « 0 cycle » sur un minuteur simple ne disait rien
             // (essai iPhone).
-            let v = m.nature == .cycle && m.boucle
+            // Jamais lancé, il le dit : « 00:00 · 0 cycle » se lisait comme un minuteur lancé puis arrêté.
+            let jamais = e.premierLancement == nil && !e.enMarche && e.ecouleMs <= 0 && e.cycles == 0
+            let v = jamais ? "Pas lancé" : m.nature == .cycle && m.boucle
                 ? Duree.chrono(s.ecoule(m.id, t: fin)) + " · \(e.cycles) cycle" + (e.cycles > 1 ? "s" : "")
                 : Duree.chrono(s.ecoule(m.id, t: fin))
             return Instrument(libelle: m.libelle.isEmpty ? (m.nature == .cycle ? "Minuteur" : "Chronomètre") : m.libelle, valeur: v)

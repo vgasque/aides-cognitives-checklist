@@ -331,3 +331,9 @@ bandeau et la ligne du temps disaient encore « △ Analyse du rythme ». Un avi
   Au poignet aussi.
 - **« Arrêter » et « Vu » hors de l'app** retirent l'annonce tout de suite (`Horloge.vueHorsDeLApp`).
 - **Un minuteur simple ne change pas** : échu, il se dit jusqu'à « Vu », et il sonne même constaté tard.
+
+## A2088 — Un minuteur jamais lancé le dit au compte rendu
+
+« Cycle RCP (2 min) 00:00 · 0 cycle » se lisait comme un minuteur lancé puis arrêté aussitôt. Le compte rendu écrit « Pas lancé ». La ligne
+reste, comme un compteur à zéro : ne pas l'avoir lancé est une information. Remis à zéro après avoir tourné, il garde ses chiffres.
+Écart assumé avec la PWA, qui écrit encore « 00:00 · 0 cycle ».
