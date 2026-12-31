@@ -131,6 +131,10 @@ la PWA (A344, A391, A395, A1230), « pareil schéma ». La Page native était un
 
 Limites : les images d'un bloc ne sont pas sur la Page ; la netteté au-delà de 200 % est à vérifier sur appareil.
 
+**31/12.** Dans la planche, le geste qui ferme la feuille attend le pincer (`garderLePincer`) : planche tout en haut, il
+prenait les doigts (iPad, la Page restait à 111 %, cause déduite du code, à confirmer à l'essai). Un doigt qui déplace la
+planche ne ferme donc plus la vue d'ensemble ; la croix, si.
+
 ## A2043 — Un protocole en lecture
 
 - **La tête** : le nom en grand, puis une ligne grise (catégorie, bibliothèque, code, « validé en … », accordé au masculin).

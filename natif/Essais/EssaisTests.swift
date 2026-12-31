@@ -523,10 +523,16 @@ final class EssaisTests: XCTestCase {
         try toucher("Minuteur", exact: true)
         // Les durées s'amènent entières au-dessus des trois touches, sans défiler (elles s'ouvraient sous le bas du panneau).
         try constater("les six durées se voient") {
-            let d = self.app.buttons["15:00"], h = self.app.buttons.matching(self.contient("Horodater")).firstMatch
-            return d.exists && d.isHittable && (!h.isHittable || d.frame.intersection(h.frame).isEmpty)
+            // Par le cadre : l'outil dit ces boutons « non touchables » alors qu'ils sont entiers à l'image (essai iPhone).
+            let h = self.app.buttons.matching(self.contient("Horodater")).allElementsBoundByIndex.map(\.frame).filter { !$0.isEmpty }.map(\.minY).max()
+            let bas = min(self.app.frame.maxY, self.grandEcran ? .infinity : h ?? .infinity)
+            return ["01:00", "02:00", "15:00"].allSatisfy { mot in
+                let d = self.app.buttons[mot].firstMatch
+                return d.exists && !d.frame.isEmpty && d.frame.minY >= self.app.frame.minY && d.frame.maxY <= bas + 1
+            }
         }
-        try toucher("02:00", exact: true)
+        app.buttons["02:00"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        Thread.sleep(forTimeInterval: 0.6)
         let tuile = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", "Minuteur de 2[ \\u00A0]min, 0[0-9:]+")).firstMatch
         try constater("le minuteur de 2 minutes tourne") { tuile.exists && !tuile.label.hasSuffix("02:00") }
         try amener("Minuteur de 2 min").press(forDuration: 1.2)
