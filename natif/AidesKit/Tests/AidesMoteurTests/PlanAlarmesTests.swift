@@ -122,7 +122,25 @@ struct PlanAlarmesTests {
         let fin = try #require(PlanAlarmes.plan(PlanAlarmes.echeances([(s, a)], t: t), t: t, vitalesOk: false).assureJusqua)
         #expect(fin.timeIntervalSince(t) > 40 * 60)
         #expect(PlanAlarmes.aDire(fin, t: t) == nil)
-        #expect(PlanAlarmes.aDire(fin, t: fin.addingTimeInterval(-600)) == fin)
+        #expect(PlanAlarmes.aDire(fin, t: fin.addingTimeInterval(-240)) == fin)
         #expect(PlanAlarmes.aDire(nil, t: t) == nil)
+    }
+
+    /// Sa capture : un cycle de 20 s, « App fermée : alarmes jusqu'à » vingt minutes plus tard, dès la coche. App ouverte,
+    /// chaque tour repousse l'heure d'autant : l'avis ne paraît jamais.
+    @Test(arguments: [nil, 5]) func appOuverteLHeureReculeAChaqueCycle(_ avant: Int?) throws {
+        var a = Exemples.aides().first { $0.commun.code == "ACR" }!
+        let i = try #require(a.minuteurs.firstIndex { $0.boucle })
+        a.minuteurs[i].secondes = 20; a.minuteurs[i].signalAvant = avant
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        var s = Session(aide: a, debut: t0)
+        s.demarrer(a.minuteurs[i].id, t: t0)
+        for k in 0..<180 {   // une heure
+            let t = t0.addingTimeInterval(Double(k * 20) + 0.2)
+            _ = s.avancer(aide: a, t: t)
+            let fin = try #require(PlanAlarmes.plan(PlanAlarmes.echeances([(s, a)], t: t), t: t, vitalesOk: false).assureJusqua)
+            #expect(abs(fin.timeIntervalSince(t) - (avant == nil ? 1200 : 600)) < 21)
+            #expect(PlanAlarmes.aDire(fin, t: t) == nil)
+        }
     }
 }
