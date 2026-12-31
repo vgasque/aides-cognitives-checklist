@@ -285,7 +285,9 @@ Il ne touche ni à la production, ni à un compte réel. `SondesServeur` y joue 
 
 **Vérifié sans défaut** : trois appareils et deux comptes au hasard, avec coupures, erreurs et pages de portail ; un compte en
 attente, refusé, supprimé ; le dernier administrateur ; une bibliothèque supprimée pendant une session (la session tient) ;
-un jeton expiré ; les dates de Postgres.
+un jeton expiré ; les dates de Postgres. Le même parcours passe devant un vrai projet Supabase de test (`SondesServeurReel`,
+adresse et comptes par l'environnement, jamais dans le dépôt) : aide, PDF, image, note, tâche, session, conflit, corbeille,
+bibliothèque à deux avec annotations et brouillon, session partagée, suppression des comptes.
 
 **Voulu (décision de l'auteur, 31/12/2026)** : quand « Valider chaque nouveau compte » est désactivé, « Suspendre » un compte ne
 bloque pas l'accès à son Perso (`my_status`, `is_approved`), dans l'app comme dans la PWA. L'app est hors ligne avant tout, la
