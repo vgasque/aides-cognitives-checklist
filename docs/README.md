@@ -1154,6 +1154,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2049 | `lot-natif-ios.md` | L'app native, Administration : une carte par décision, une page par compte, quotas au choix, stockage en barre (amende A2019, A2022) |
 | A2050 | `lot-natif-ios.md` | L'app native, partager et rejoindre une session : l'état du lien, le code à viser, qui est là ; « Couper » demande (amende A2015) |
 | A2051 | `lot-natif-ios.md` | L'app native, créer et importer : la feuille « Créer », le sort de chaque élément, la bibliothèque de destination ; remplacer garde la version et la bibliothèque (amende A2006, A2007) |
+| A2053 | `lot-natif-ios.md` | L'app native, les écrans comparés aux maquettes : Schéma recomposé pour l'iPhone, Liste en cartes, session et Conduite plein écran |
 | A2060 | `lot-natif-activite-montre.md` | L'app native, l'activité en direct : le temps et ce qui arrive au bout, l'échéance à l'ambre app endormie, un « ＋ » par geste, le logo dont l'arc se vide (`CoupDOeil`) |
 | A2061 | `lot-natif-activite-montre.md` | L'app native, l'Apple Watch en trois pages, Temps · Étapes · Gestes ; échéance en plein écran, « Vu » pincé ; nouveaux gestes du miroir (amende A2021) |
 | A2062 | `lot-natif-activite-montre.md` | L'app native, gants, véhicule, eau : tuiles de 84 pt, double appui compté une fois, « Bloquer les appuis » sur l'écran verrouillé et la montre (couronne) |

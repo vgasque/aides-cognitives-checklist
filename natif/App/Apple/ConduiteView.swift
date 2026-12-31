@@ -17,7 +17,6 @@ struct ConduiteView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.dismiss) private var dismiss
     let aideId: String
-    var toutVoir: () -> Void = {}
     /// Ouverte SUR PLACE dans la session : ce qui la referme, au lieu de `dismiss` (qui fermerait la session).
     var fermeture: (() -> Void)? = nil
     private func fermer() { if let fermeture { fermeture() } else { dismiss() } }
@@ -44,11 +43,11 @@ struct ConduiteView: View {
                                 }
                                 .frame(maxWidth: .infinity)
                                 VStack(spacing: 14) {
+                                    JournalConduite(aide: aide, session: s)
+                                    ConduiteSuite(aide: aide, session: s, pleinEcran: true)
                                     if let cy = Conduite.cycle(aide), let bpm = cy.metronome {
                                         BoutonMetronome(minuteur: cy.id, bpm: bpm, actif: s.minuteurs[cy.id]?.enMarche == true)
                                     }
-                                    JournalConduite(aide: aide, session: s)
-                                    ConduiteSuite(aide: aide, session: s)
                                 }
                                 .frame(maxWidth: 420)
                             }
@@ -64,12 +63,6 @@ struct ConduiteView: View {
                 if lectureSeule {
                     Text("Lecture seule : aucun geste ne se touche.").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
                         .frame(maxWidth: .infinity).padding(.vertical, 14)
-                } else {
-                    TouchesSession(aide: aide, session: s, toutVoir: toutVoir)
-                        .padding(8)
-                        .glassEffect(.regular.tint(Color.Contrat.work.opacity(0.72)), in: .rect(cornerRadius: 34))
-                        .frame(maxWidth: 640)
-                        .padding(.horizontal, 16).padding(.bottom, 8)
                 }
             }
         } else {
@@ -214,8 +207,8 @@ struct BoutonMetronome: View {
     }
 }
 
-/// Un geste compté : son nom, le compte en grand, l'état dit par la règle de l'aide, et le bouton qui l'ajoute. La carte se
-/// teinte quand c'est le moment. La place de l'état et du temps écoulé est toujours tenue : les cartes ne changent pas de
+/// Un geste compté : son nom, le compte en grand, l'état dit par la règle de l'aide, et le bouton qui l'ajoute, teinté
+/// quand c'est le moment. La place de l'état et du temps écoulé est toujours tenue : les cartes ne changent pas de
 /// hauteur sous le doigt.
 struct RangeeGeste: View {
     @Environment(Bibliotheque.self) private var bibliotheque
@@ -255,11 +248,11 @@ struct RangeeGeste: View {
             }
             .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
             Spacer(minLength: 6)
-            if !lecture { bouton(parts.precision) }
+            if !lecture { bouton(parts.precision, pret) }
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .carte(fond: pret ? Color.Contrat.primarySoft : Color.Contrat.work)
+        .carte()
         // Maintenir la carte : retirer un pas, ou le compteur ajouté pendant la session.
         .contentShape(.rect)
         .onLongPressGesture(minimumDuration: 0.5) { if !lecture { menu = true } }
@@ -285,7 +278,7 @@ struct RangeeGeste: View {
         return (seul ? "" : "\u{00A0}· ") + "1 fois sur \(n)"
     }
 
-    private func bouton(_ unite: String) -> some View {
+    private func bouton(_ unite: String, _ pret: Bool) -> some View {
         Button {
             notes += 1
             Retour.jouer(.plus)
@@ -294,7 +287,7 @@ struct RangeeGeste: View {
             Text("＋ \(compteur.pas)\(unite.isEmpty || unite.count > 6 ? "" : " " + unite)")
                 .lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
         }
-        .buttonStyle(.pwaTrait)
+        .buttonStyle(BoutonPWA(plein: false, trait: true, teinte: pret))
         .accessibilityLabel("Noter — \(compteur.libelle)")
     }
 }
@@ -308,6 +301,18 @@ struct JournalConduite: View {
     let session: Session
     @State private var ouvert: Evenement?
     @State private var tout = false
+
+    /// « Choc n° 3 » : le nom court du geste, sur une ligne ; le compte rendu garde le libellé entier.
+    private func mot(_ e: Evenement) -> String {
+        if let l = e.libelle { return l }
+        if case .compteur(let id) = e.ref, let n = e.valeur, let c = aide.compteurs.first(where: { $0.id == id }) {
+            let p = Libelle.parties(c.libelle)
+            let unite = !p.precision.isEmpty && p.nom.lowercased().hasPrefix(p.precision.lowercased())
+            let nom = unite ? p.precision.prefix(1).uppercased() + p.precision.dropFirst() : c.court ?? p.nom
+            return "\(nom.isEmpty ? "Compteur" : nom) n°\u{00A0}\(n)"
+        }
+        return CompteRendu.libelle(e, aide: aide) ?? "Heure notée"
+    }
 
     var body: some View {
         let total = session.derniersReperes(.max)
@@ -330,7 +335,7 @@ struct JournalConduite: View {
                                     }
                                     .monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
                                     .frame(width: 74, alignment: .leading)
-                                    Text(e.libelle ?? CompteRendu.libelle(e, aide: aide) ?? "Heure notée")
+                                    Text(mot(e))
                                         .font(.ui(Mesure.tItem, cycle ? .semibold : .regular)).foregroundStyle(Color.Contrat.ink)
                                         .multilineTextAlignment(.leading)
                                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

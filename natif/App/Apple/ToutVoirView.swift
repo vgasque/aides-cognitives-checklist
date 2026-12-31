@@ -40,9 +40,7 @@ struct ToutVoirView: View {
                 Group {
                     switch vue {
                     case .liste:
-                        ListeAide(aide: aide, plan: plan, session: session) { id in
-                            if session != nil { apercu = Apercu(bloc: id, index: nil) }
-                        }
+                        ListeAide(aide: aide, plan: plan, session: session) { apercu = Apercu(bloc: $0, index: nil) }
                         .simultaneousGesture(MagnifyGesture().onEnded { v in
                             if session != nil && v.magnification > 1.25 { fermer() }
                         })
@@ -59,29 +57,33 @@ struct ToutVoirView: View {
                 .transition(.opacity)
                 }
                 .animation(calme ? Mouvement.calme : Mouvement.long, value: vue)
-                .navigationTitle(aide.titre)
+                .navigationTitle("Vue d’ensemble")
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
-                    ToolbarItem(placement: .principal) {
-                        Picker("Façon de regarder l’aide entière", selection: $vue) {
-                            ForEach(VueToutVoir.allCases) { Text($0.mot).tag($0) }
-                        }
-                        .pickerStyle(.segmented)
-                        .frame(maxWidth: 320)
-                    }
                     ToolbarItem(placement: .cancellationAction) {
                         // Une croix, comme toute feuille ; ce qu'elle fait est dit à VoiceOver.
                         Button(session.map { retour($0, aide, plan) } ?? "Fermer", systemImage: "xmark") { fermer() }
                             .labelStyle(.iconOnly)
                     }
+                    ToolbarItem(placement: .primaryAction) { PartagePage(aide: aide, plan: plan) }
+                }
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    Picker("Façon de regarder l’aide entière", selection: $vue) {
+                        ForEach(VueToutVoir.allCases) { Text($0.mot).tag($0) }
+                    }
+                    .pickerStyle(.segmented).controlSize(.large)
+                    .frame(maxWidth: 728)
+                    .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 8)
+                    .frame(maxWidth: .infinity)
+                    .background(Color.Contrat.amb)
                 }
                 .sheet(item: $apercu) { a in
                     ApercuView(aideId: aideId, apercu: a, apresAller: { fermer() }, apresRetour: { fermer() })
                 }
-                // Le temps qui mène et l'alarme restent sous les yeux, avec « Vu ».
-                .safeAreaInset(edge: .bottom, spacing: 0) { if let session { BandeTemps(aide: aide, session: session) } }
+                // Rien sous les vues tant que rien ne sonne ; une alarme, elle, se voit et se coupe d'ici, avec « Vu ».
+                .safeAreaInset(edge: .bottom, spacing: 0) { if let session { BandeTemps(aide: aide, session: session, alarmeSeule: true) } }
             }
         }
     }
@@ -95,505 +97,83 @@ struct ToutVoirView: View {
 
 // MARK: - La Liste
 
-/// LA LISTE (A979, ex-« Se repérer ») : le plan en arbre indenté, les branches sous leur option, les renvois écrits
-/// (« → 3 », « ↺ 2 ») qui sautent à leur rangée. En session elle peint ICI et ce qui est fait ; elle ne coche rien.
+/// LA LISTE (A979, A2042) : une carte par bloc, son numéro, son nom et où il en est. Elle ne coche rien ; toucher une carte
+/// ouvre l'aperçu, qui montre les étapes. C'est aussi la colonne du parcours en session, sur grand écran.
 struct ListeAide: View {
-    /// Très grand texte : un badge, une pastille passent SOUS leur texte (une lettre par ligne sinon, essai iPhone).
-    @Environment(\.dynamicTypeSize) private var tailleTexte
     let aide: Aide
     let plan: Plan
     let session: Session?
     let toucher: (String) -> Void
-    /// La colonne « Parcours » du mode crise large (`#railTk`) : les noms des blocs et leurs branches, sans les étapes
-    /// dépliées ni la pastille « Ici » (le numéro peint en bleu suffit) — dans 280 pt, « Reconnaissance » se coupait.
+    /// Dans la colonne de 290 pt : des marges plus serrées, le nom à 15.
     var compacte = false
-    @State private var eclaire: String?
 
     var body: some View {
         ScrollViewReader { defiler in
-            List {
-                ForEach(Array(plan.entrees.enumerated()), id: \.offset) { _, e in
-                    rangee(e, defiler)
-                }
-                let horsTronc = aide.excursions.filter { plan.numero($0.cible) == nil && aide.bloc($0.cible) != nil }
-                if !horsTronc.isEmpty {
-                    Section("À tout moment") {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(plan.ordre, id: \.self) { id in
+                        if let b = aide.bloc(id) { carte(b, numero: plan.numero(id)) }
+                    }
+                    let horsTronc = aide.excursions.filter { plan.numero($0.cible) == nil && aide.bloc($0.cible) != nil }
+                    if !horsTronc.isEmpty {
+                        Text("À tout moment").font(.ui(Mesure.tStep, .bold)).foregroundStyle(Color.Contrat.ink)
+                            .padding(.horizontal, 4).padding(.top, 14)
+                            .accessibilityAddTraits(.isHeader)
                         ForEach(horsTronc, id: \.cible) { cx in
-                            if let b = aide.bloc(cx.cible) { blocRangee(b, numero: nil, profondeur: 0) }
+                            if let b = aide.bloc(cx.cible) { carte(b, numero: nil) }
                         }
                     }
                 }
+                .padding(.horizontal, compacte ? 12 : 16).padding(.top, compacte ? 4 : 6).padding(.bottom, 24)
+                .frame(maxWidth: 760)
+                .frame(maxWidth: .infinity)
             }
-            #if os(iOS)
-            .listStyle(.insetGrouped)
-            #endif
-            .scrollContentBackground(.hidden)
-            // En colonne : la carte à 12 pt du filet de la colonne et de sa tête (essai iPad, elle touchait le filet).
-            .contentMargins(.horizontal, compacte ? 12 : nil, for: .scrollContent)
-            .contentMargins(.top, compacte ? 4 : nil, for: .scrollContent)
             .background(Color.Contrat.amb)
-            .onAppear {
-                if let p = session?.passageCourant { defiler.scrollTo("b-" + p.bloc, anchor: .center) }
+            .onAppear { if let p = session?.passageCourant { defiler.scrollTo("b-" + p.bloc, anchor: .center) } }
+            // Le bloc où l'on est reste en vue dans la colonne : elle suit le parcours, pas l'écran de soin.
+            .onChange(of: session?.passageCourant) { _, p in
+                if compacte, let p { withAnimation(Mouvement.long) { defiler.scrollTo("b-" + p.bloc) } }
             }
         }
     }
 
-    @ViewBuilder
-    private func rangee(_ e: Plan.Entree, _ defiler: ScrollViewProxy) -> some View {
-        switch e {
-        case .bloc(let id, let p):
-            if let b = aide.bloc(id) { blocRangee(b, numero: plan.numero(id), profondeur: p) }
-        case .branche(_, _, let libelle, _, let p):
-            Label {
-                Text("Si « \(libelle) »").font(.ui(Mesure.tBody, .semibold, relativeTo: .subheadline))
-            } icon: {
-                Image(systemName: "arrow.turn.down.right")
-            }
-            .foregroundStyle(Color.Contrat.warn)
-            .padding(.leading, retrait(p - 1))
-            // Un seul fond du contrat : ces rangées restaient au gris du système en sombre (essai iPhone).
-            .listRowBackground(Color.Contrat.work)
-        case .lien(let vers, _, let p, let r):
-            Button {
-                withAnimation { defiler.scrollTo("b-" + vers, anchor: .center) }
-                eclaire = vers
-            } label: {
-                let n = plan.numero(vers).map(String.init) ?? "⚡\u{FE0E}"
-                Label("\(r ? "Reprendre à" : "Aller à") \(n)\u{00A0}· \(aide.bloc(vers)?.titre ?? "")",
-                      systemImage: r ? "arrow.counterclockwise" : "arrow.right")
-                    .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline))
-            }
-            .padding(.leading, retrait(p))
-            .listRowBackground(Color.Contrat.work)
-        case .fin(let p):
-            Label("Fin", systemImage: "stop.fill").font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
-                .padding(.leading, retrait(p))
-                .listRowBackground(Color.Contrat.work)
-        case .finBranche:
-            EmptyView()
-        }
-    }
-
-    private func retrait(_ p: Int) -> CGFloat { CGFloat(max(0, p)) * 18 }
-
-    /// `.pf-q` : double contrôle, moment, et ce que la coche fait (« +1 Adrénaline », « lance Cycle RCP »).
-    private func quand(_ it: Item) -> String {
-        var l: [String] = []
-        if it.doubleControle { l.append("double contrôle") }
-        if it.repetition == .unPassageSurN, let n = it.tousLes { l.append("un passage sur \(n)") }
-        if it.repetition == .aEcheance { l.append("à l’échéance") }
-        if let c = it.compte, let cn = aide.compteurs.first(where: { $0.id == c }) {
-            l.append("+\(cn.pas) " + (cn.court ?? Libelle.parties(cn.libelle).nom))
-        }
-        if let t = it.lance, let m = aide.minuteurs.first(where: { $0.id == t }) {
-            l.append("lance " + (m.court ?? Libelle.parties(m.libelle).nom))
-        }
-        return l.joined(separator: "\u{00A0}· ")
-    }
-
-    private func seuil(_ s: Seuil) -> String {
-        let nom = aide.compteurs.first { $0.id == s.compteur }.map { Libelle.parties($0.libelle).nom } ?? ""
-        return (nom.isEmpty ? "compteur" : nom) + " ≥ \(s.n)"
-    }
-
-    private func blocRangee(_ b: Bloc, numero: Int?, profondeur: Int) -> some View {
-        let ici = session?.passageCourant?.bloc == b.id
-        let dernier = session.flatMap { s in s.chemin.lastIndex { $0.bloc == b.id } }
-        let fait = session.flatMap { s in dernier.map { Fil.complet(s, aide: aide, index: $0) } } ?? false
+    private func carte(_ b: Bloc, numero: Int?) -> some View {
+        let e = EtatBloc(b.id, session, aide), ici = e.sorte == .ici
         return Button { toucher(b.id) } label: {
-            HStack(alignment: .top, spacing: 10) {
-                NumeroBloc(numero: numero, decision: b.nature == .decision, ici: ici)
-                VStack(alignment: .leading, spacing: 4) {
-                    let pile = tailleTexte.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 6))
-                    pile {
-                        Text(b.titre.isEmpty ? (b.nature == .decision ? "Décision" : "Étapes") : b.titre)
-                            .font(.ui(compacte ? Mesure.tBody : Mesure.tStep, .heavy, relativeTo: .headline))
-                            .accessibilityValue(ici ? "ici" : "")
-                        if compacte { if fait && !ici { Image(systemName: "checkmark").foregroundStyle(Color.Contrat.ok).accessibilityLabel("Fait") } }
-                        else if ici { EtatPastille(mot: "Ici", symbole: "location.fill", couleur: Color.Contrat.act, pleine: true) }
-                        else if fait { EtatPastille(mot: "Fait", symbole: "checkmark", couleur: Color.Contrat.ok) }
-                    }
-                    if compacte {
-                        EmptyView()
-                    } else if b.nature == .decision {
-                        if let q = b.question, !q.isEmpty { Text(Markdown.attribue(q)).font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2) }
-                    } else {
-                        // P1-1 : la ligne entière, comme la PWA (`.pf-lb`, `.pf-r`, `.pf-q`) — le geste, sa précision (la
-                        // dose), le mot du registre au bout, puis ce qu'elle fait et quand ; une revue a sa rangée.
-                        let its = aide.items(du: b)
-                        ForEach(Array(its.enumerated()), id: \.element.id) { k, it in
-                            // La condition d'un groupe d'étapes (`.pf-gh`, « Si Chocs délivrés ≥ 3 : ») : une dose ne se lit
-                            // jamais sans elle (relecture du lot 1).
-                            if let se = it.aPartirDe, k == 0 || its[k - 1].aPartirDe != se {
-                                Text("Si " + seuil(se) + " :").font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
-                                    .foregroundStyle(Color.Contrat.ink2).padding(.top, 2)
-                            }
-                            if let rv = it.revue {
-                                Text("Revue\u{00A0}· " + (aide.bloc(rv)?.titre ?? "à tout moment"))
-                                    .font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).foregroundStyle(Color.Contrat.ink2)
-                            } else {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    // Le registre AU-DESSUS du texte (comme l'étape en session) : à droite, son mot figé
-                                    // prenait la largeur et la dose se coupait (« 0,01 / mg/kg », essai iPad).
-                                    if it.niveau != .ordinaire {
-                                        Text(it.niveau == .critique ? "CRITIQUE" : "VIGILANCE").font(.ui(Mesure.tMeta, .heavy, relativeTo: .caption2))
-                                            .foregroundStyle(it.niveau.teinte)
-                                    }
-                                    Text("\(Text(Markdown.attribue(it.faire)).foregroundStyle(Color.Contrat.ink))\(Text(it.attendu.isEmpty ? "" : " — \(Markdown.insecable(it.attendu))").foregroundStyle(Color.Contrat.ink2))")
-                                        .font(.ui(Mesure.tItem, .medium, relativeTo: .callout)).clinique()
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                    let q = quand(it)
-                                    if !q.isEmpty {
-                                        // « puis 3–5 min » : jamais coupé entre « 3– » et « 5 » (essai iPhone, bloc 4).
-                                        Text(CompteRenduView.insecable(q)).font(.ui(Mesure.tMeta, .regular, relativeTo: .caption)).foregroundStyle(Color.Contrat.ink2)
-                                            .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
-                                    }
-                                }
-                                .padding(.leading, it.aPartirDe == nil ? 0 : 10)
-                            }
-                        }
-                        // Les jalons du bloc (`.pf-jl`), chacun avec sa condition.
-                        ForEach(Array(b.jalons.enumerated()), id: \.offset) { _, j in
-                            let cond = aide.conditionJalon(j)
-                            Text(Markdown.attribue((j.mesure == .compte ? "Si " + cond : cond.prefix(1).uppercased() + cond.dropFirst())
-                                                   + (j.texte.isEmpty ? "" : " : " + j.texte)))
-                                .font(.ui(Mesure.tBody, .medium, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
-                        }
+            HStack(spacing: 12) {
+                Group {
+                    if let n = numero { Text("\(n)").monospacedDigit() } else { Image(systemName: "bolt.fill") }
+                }
+                .font(.uiFixe((numero ?? 0) > 99 ? 12 : 15, .bold))
+                .foregroundStyle(numero == nil && e.sorte == .jamais ? Color.Contrat.warn : e.chiffre)
+                .frame(width: 30, height: 30)
+                .background(e.fond, in: .circle)
+                .accessibilityLabel(numero.map { "Bloc \($0)" } ?? "Complication")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(b.titre.isEmpty ? (b.nature == .decision ? "Décision" : "Étapes") : b.titre)
+                        .font(.ui(compacte ? Mesure.tItem : Mesure.tStep, .semibold)).foregroundStyle(Color.Contrat.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let m = e.mot {
+                        Text(m).font(.ui(Mesure.tBody, ici ? .semibold : .regular)).foregroundStyle(ici ? Color.Contrat.act : Color.Contrat.ink2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.Contrat.ink3)
+                    .accessibilityHidden(true)
             }
-            // L'environnement réduit jusqu'à 0,6 (RacineView) : ici une ligne passe à la ligne plutôt que de descendre
-            // sous le plancher de 11 pt (« lance Cycle RCP » sortait à 7 pt, essai iPhone).
+            // Une ligne passe à la ligne, elle ne rapetisse jamais.
             .minimumScaleFactor(1)
+            .padding(.horizontal, compacte ? 14 : 16).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+            .carte(bord: ici ? Color.Contrat.act : .clear, epaisseur: 3)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .padding(.leading, retrait(profondeur))
-        // Les filets entre blocs à la même longueur, quel que soit le retrait ou le numéro (essai iPhone).
-        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
-        .listRowBackground(eclaire == b.id ? Color.Contrat.act.opacity(0.12)
-                           // P2-7 : le bloc où l'on est sur le bleu doux, une décision sur l'ambre doux, le reste sur le travail.
-                           : ici ? Color.Contrat.primarySoft : b.nature == .decision ? Color.Contrat.warnSoft : Color.Contrat.work)
-        .id("b-" + b.id)
-        .task(id: eclaire) {
-            guard eclaire == b.id else { return }
-            try? await Task.sleep(for: .milliseconds(900))
-            eclaire = nil
-        }
-    }
-}
-
-/// Le numéro d'un bloc (`.pf-n` de la PWA, P2-7) : un carré arrondi gris foncé (`--sys`, chiffre `--sys-ink` 13,5/800),
-/// bleu pour le bloc où l'on est ; une décision en losange ; l'éclair d'une complication en encre du système, jamais en rouge
-/// (rien de permanent n'est rouge, règle 8).
-struct NumeroBloc: View {
-    let numero: Int?
-    let decision: Bool
-    var ici = false
-    var body: some View {
-        let fond = ici ? Color.Contrat.act : Color.Contrat.sys
-        let encre = ici ? Color.Contrat.onPrimary : Color.Contrat.sysInk
-        ZStack {
-            if decision {
-                RoundedRectangle(cornerRadius: Mesure.r1 / 2).rotation(.degrees(45)).fill(fond).frame(width: 21, height: 21)
-            } else {
-                RoundedRectangle(cornerRadius: Mesure.r1).fill(fond).frame(width: 28, height: 28)
-            }
-            if let n = numero { Text("\(n)").font(.uiFixe(n > 99 ? 12 : 15, .heavy)).monospacedDigit().foregroundStyle(encre) }
-            else { Image(systemName: "bolt.fill").font(.uiFixe(13, .bold)).foregroundStyle(encre) }
-        }
-        .frame(width: 30, height: 30)
-        .accessibilityLabel(numero.map { "Bloc \($0)" } ?? "Complication")
-    }
-}
-
-/// Un état en mot, avec son glyphe : jamais la couleur seule (règle 8).
-struct EtatPastille: View {
-    let mot: String
-    let symbole: String
-    let couleur: Color
-    /// « Ici », sur le fond bleu doux de sa rangée : encre claire sur bleu plein (illisible en teinte, essai iPad).
-    var pleine = false
-    var body: some View {
-        // Le glyphe collé au mot : un `Label` en liste écartait les deux de 20 pt (essai iPhone).
-        HStack(spacing: 3) {
-            Image(systemName: symbole).imageScale(.small)
-            Text(mot)
-        }
-            .font(.ui(Mesure.tMeta, .bold, relativeTo: .caption))
-            .fixedSize()
-            .accessibilityElement(children: .combine)
-            .foregroundStyle(pleine ? Color.Contrat.onPrimary : couleur)
-            .padding(.horizontal, 7).padding(.vertical, 2)
-            .background(pleine ? couleur : couleur.opacity(0.12), in: .capsule)
-    }
-}
-
-// MARK: - Le Schéma
-
-/// LE SCHÉMA : l'organigramme en couches (géométrie du noyau, `Schema.dessin`), les arêtes tracées à angle droit,
-/// pleines vers le bas, pointillées en retour (une boucle). Il se déplace et s'agrandit comme la Page (`Planche`, A2042).
-/// En session, le bloc courant est entouré, un bloc fait porte ✓ — et toucher un bloc ouvre son aperçu.
-struct SchemaAide: View {
-    let aide: Aide
-    let session: Session?
-    let toucher: (String) -> Void
-    @State private var planche = Planche()
-    private struct Signature: Hashable { let aide: Aide; let bloc: String?; let chemin: [String]; let coches: Set<String> }
-
-    var body: some View {
-        let d = Schema.dessin(aide)
-        let t = mesure, ici = session?.passageCourant?.bloc
-        let _ = regler(d.schema)
-        PlancheVue(planche: planche, monBloc: ici,
-                   signature: Signature(aide: aide, bloc: ici, chemin: session?.chemin.map(\.bloc) ?? [], coches: session?.coches ?? [])) {
-            dessin(d.schema, d.contenus).frame(width: t.width, height: t.height).padding(8).dynamicTypeSize(.large)
-        }
-    }
-
-    /// Posé avant que la planche existe : sa première pose en dépend.
-    private func regler(_ s: Schema) {
-        planche.ajusteMax = 1
-        planche.maximum = 4
-        planche.lecture = { l, v in min(1.5, (v.width - 40) / max(1, l)) }
-        planche.reperes = Dictionary(uniqueKeysWithValues: s.cadres.map { id, r in
-            (Planche.Cible.bloc(id), CGRect(x: r.x + 8, y: r.y + 8, width: r.l, height: r.h))
-        })
-        planche.toucher = toucher
-    }
-
-    /// La taille du dessin à l'échelle 1, et le dessin seul (`SchemaReduit`).
-    var mesure: CGSize {
-        let s = Schema.dessin(aide).schema
-        return CGSize(width: max(CGFloat(s.largeur), bordDroit(s)), height: CGFloat(s.hauteur))
-    }
-    var dessinSeul: some View { let d = Schema.dessin(aide); return dessin(d.schema, d.contenus) }
-
-    private func dessin(_ s: Schema, _ c: [String: Schema.Contenu]) -> some View {
-        ZStack(alignment: .topLeading) {
-            Canvas { ctx, _ in aretes(ctx, s) }
-            ForEach(Array(s.cadres.keys), id: \.self) { id in
-                if let b = aide.bloc(id), let r = s.cadres[id], let ct = c[id] {
-                    NoeudSchema(bloc: b, contenu: ct, depart: id == s.depart, complication: s.complications.contains(id),
-                                ici: session?.passageCourant?.bloc == id, fait: fait(id))
-                        .frame(width: r.l, height: r.h)
-                        .offset(x: r.x, y: r.y)
-                        .accessibilityAction { toucher(id) }
-                }
-            }
-            ForEach(Array(s.aretes.enumerated()), id: \.offset) { _, a in
-                if !a.libelle.isEmpty, let p = s.cadres[a.de], let q = s.cadres[a.vers] {
-                    let pt = libellePos(a, p, q, s)
-                    Text(a.libelle)
-                        .font(.uiFixe(9.5, .semibold))
-                        .lineLimit(1).truncationMode(.tail)
-                        .foregroundStyle(Color.Contrat.warn)
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(Color.Contrat.work, in: .capsule)
-                        .overlay(Capsule().strokeBorder(Color.Contrat.warn.opacity(0.7), lineWidth: 1))
-                        .fixedSize(horizontal: a.sorte != .avant, vertical: true)
-                        .frame(maxWidth: a.sorte == .avant ? max(40, q.l - 12) : nil)
-                        .position(x: pt.x, y: pt.y)
-                }
-            }
-        }
-    }
-
-    private func fait(_ id: String) -> Bool {
-        guard let s = session, let i = s.chemin.lastIndex(where: { $0.bloc == id }) else { return false }
-        return Fil.complet(s, aide: aide, index: i)
-    }
-
-    /// Le point de sortie d'une arête vers le bas : les sorties d'une même source réparties sur son bas, dans l'ordre
-    /// des cibles de gauche à droite (`flowRoute`).
-    private func sortie(_ a: Schema.Arete, _ s: Schema) -> CGFloat {
-        guard let p = s.cadres[a.de] else { return 0 }
-        let soeurs = s.aretes.filter { $0.de == a.de && $0.sorte == .avant }.sorted { (s.cadres[$0.vers]?.x ?? 0) < (s.cadres[$1.vers]?.x ?? 0) }
-        let k = soeurs.firstIndex(of: a) ?? 0
-        return p.x + p.l * Double(k + 1) / Double(soeurs.count + 1)
-    }
-
-    private func entree(_ a: Schema.Arete, _ s: Schema) -> CGFloat {
-        guard let q = s.cadres[a.vers] else { return 0 }
-        let soeurs = s.aretes.filter { $0.vers == a.vers && $0.sorte == .avant }.sorted { (s.cadres[$0.de]?.x ?? 0) < (s.cadres[$1.de]?.x ?? 0) }
-        let k = soeurs.firstIndex(of: a) ?? 0
-        return q.x + min(q.l - 8, q.l * Double(k + 1) / Double(soeurs.count + 1) + 6)
-    }
-
-    private func libellePos(_ a: Schema.Arete, _ p: Schema.Cadre, _ q: Schema.Cadre, _ s: Schema) -> CGPoint {
-        switch a.sorte {
-        // Sur la descente vers SA cible, pas sous la source : les réponses d'une question ne se chevauchent plus.
-        case .avant: return CGPoint(x: entree(a, s), y: q.y - max(10, (q.y - p.bas) / 4))
-        case .retour: return CGPoint(x: couloir(a, s), y: (p.y + p.h / 2 + q.y + q.h / 2) / 2)
-        case .laterale: return CGPoint(x: (p.milieuX + q.milieuX) / 2, y: p.y + p.h / 2 - 12)
-        }
-    }
-
-    /// Le bord droit utile : le plus lointain couloir de retour, plus la place de son trait et de son étiquette.
-    private func bordDroit(_ s: Schema) -> CGFloat {
-        s.aretes.filter { $0.sorte == .retour }.map { CGFloat(couloir($0, s)) + 14 }.max() ?? 0
-    }
-
-    /// La remontée d'un retour passe à droite de tout bloc qu'elle longe, un couloir par retour.
-    private func couloir(_ a: Schema.Arete, _ s: Schema) -> CGFloat {
-        guard let p = s.cadres[a.de], let q = s.cadres[a.vers] else { return 0 }
-        let lo = min(p.y, q.y), hi = max(p.bas, q.bas)
-        let droite = s.cadres.values.filter { $0.y < hi && $0.bas > lo }.map { $0.x + $0.l }.max() ?? (p.x + p.l)
-        let k = s.aretes.filter { $0.sorte == .retour }.firstIndex(of: a) ?? 0
-        return droite + 18 + Double(k) * 16
-    }
-
-    private func aretes(_ ctx: GraphicsContext, _ s: Schema) {
-        // Gris, comme un organigramme : l'ambre dit une dose ou un seuil (règle 8), pas une boucle. Le chemin déjà
-        // parcouru est à l'encre et plus épais ; une boucle est en tirets.
-        let chemin = session?.chemin.map(\.bloc) ?? []
-        let faits = Set(zip(chemin, chemin.dropFirst()).map { "\($0)>\($1)" })
-        for a in s.aretes {
-            guard let p = s.cadres[a.de], let q = s.cadres[a.vers] else { continue }
-            var path = Path()
-            let fin: CGPoint, dir: CGVector
-            switch a.sorte {
-            case .avant:
-                let x1 = sortie(a, s), x2 = entree(a, s), ym = p.bas + (q.y - p.bas) / 2
-                path.move(to: CGPoint(x: x1, y: p.bas))
-                path.addLine(to: CGPoint(x: x1, y: ym))
-                path.addLine(to: CGPoint(x: x2, y: ym))
-                path.addLine(to: CGPoint(x: x2, y: q.y))
-                fin = CGPoint(x: x2, y: q.y); dir = CGVector(dx: 0, dy: 1)
-            case .retour:
-                let bx = couloir(a, s), y1 = p.y + p.h * 0.6, y2 = q.y + q.h * 0.4
-                path.move(to: CGPoint(x: p.x + p.l, y: y1))
-                path.addLine(to: CGPoint(x: bx, y: y1))
-                path.addLine(to: CGPoint(x: bx, y: y2))
-                path.addLine(to: CGPoint(x: q.x + q.l, y: y2))
-                fin = CGPoint(x: q.x + q.l, y: y2); dir = CGVector(dx: -1, dy: 0)
-            case .laterale:
-                let versDroite = q.x > p.x, y = p.y + p.h / 2
-                let x1 = versDroite ? p.x + p.l : p.x, x2 = versDroite ? q.x : q.x + q.l
-                path.move(to: CGPoint(x: x1, y: y))
-                path.addLine(to: CGPoint(x: x2, y: y))
-                fin = CGPoint(x: x2, y: y); dir = CGVector(dx: versDroite ? 1 : -1, dy: 0)
-            }
-            let retour = a.sorte == .retour, parcouru = faits.contains("\(a.de)>\(a.vers)")
-            let teinte = parcouru ? Color.Contrat.ink : Color.Contrat.ink3
-            ctx.stroke(path, with: .color(teinte),
-                       style: StrokeStyle(lineWidth: parcouru ? 3 : 1.6, lineCap: .round, lineJoin: .round, dash: retour ? [5, 4] : []))
-            var tete = Path()
-            let px = CGVector(dx: -dir.dy, dy: dir.dx)
-            tete.move(to: fin)
-            tete.addLine(to: CGPoint(x: fin.x - dir.dx * 8 + px.dx * 4.5, y: fin.y - dir.dy * 8 + px.dy * 4.5))
-            tete.addLine(to: CGPoint(x: fin.x - dir.dx * 8 - px.dx * 4.5, y: fin.y - dir.dy * 8 - px.dy * 4.5))
-            tete.closeSubpath()
-            ctx.fill(tete, with: .color(teinte))
-        }
-    }
-}
-
-/// Le schéma entier, réduit à la largeur donnée : on le regarde, un toucher ouvre la vue d'ensemble.
-struct SchemaReduit: View {
-    let aide: Aide
-    @State private var place: CGFloat = 0
-    var body: some View {
-        let v = SchemaAide(aide: aide, session: nil) { _ in }
-        let t = v.mesure
-        let z = place > 0 ? min(1, place / max(1, t.width)) : 0.5
-        Color.clear
-            .frame(maxWidth: .infinity).frame(height: t.height * z)
-            .overlay(alignment: .top) {
-                v.dessinSeul.frame(width: t.width, height: t.height).scaleEffect(z, anchor: .topLeading)
-                    .frame(width: t.width * z, height: t.height * z, alignment: .topLeading)
-            }
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { place = $0 }
-            .allowsHitTesting(false)
-    }
-}
-
-
-/// Un bloc du schéma : bandeau (« DÉPART », « ⚡ À TOUT MOMENT »), titre, lignes enroulées. Une complication est en
-/// registre alerte en CONTOUR (v4.26.1) ; la couleur n'est jamais seule.
-struct NoeudSchema: View {
-    let bloc: Bloc
-    let contenu: Schema.Contenu
-    let depart: Bool
-    let complication: Bool
-    let ici: Bool
-    let fait: Bool
-
-    var body: some View {
-        let dec = bloc.nature == .decision
-        let bord: Color = complication ? Color.Contrat.crit : (dec ? Color.Contrat.warn.opacity(0.6) : Color.Contrat.ink2.opacity(0.4))
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(spacing: 2) {
-                if depart { bandeau("DÉPART", nil, Color.Contrat.act, plein: true) }
-                if complication { bandeau("À TOUT MOMENT", "bolt.fill", Color.Contrat.crit, plein: false) }
-                Text(contenu.titre.joined(separator: " "))
-                    .font(.uiFixe(11.5, .bold))
-                    .foregroundStyle(complication ? Color.Contrat.crit : (dec ? Color.Contrat.warn : Color.Contrat.ink))
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-            }
-            .padding(.vertical, 4)
-            .frame(height: contenu.hauteurTete)
-            .background(complication ? Color.Contrat.crit.opacity(0.08) : (dec ? Color.Contrat.warn.opacity(0.12) : Color.Contrat.act.opacity(0.08)))
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(contenu.lignes.enumerated()), id: \.offset) { _, l in ligne(l) }
-            }
-            .padding(.vertical, Schema.hpad)
-            .padding(.horizontal, 10)
-            Spacer(minLength: 0)
-        }
-        .background(Color.Contrat.work, in: .rect(cornerRadius: 10))
-        .clipShape(.rect(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(bord, lineWidth: 1.5))
-        .overlay {
-            if ici { RoundedRectangle(cornerRadius: 13).strokeBorder(Color.Contrat.act, lineWidth: 3).padding(-4) }
-        }
-        .overlay(alignment: .topTrailing) {
-            if fait {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.Contrat.onPrimary, Color.Contrat.ok).font(.ui(Mesure.tItem, .medium, relativeTo: .body)).offset(x: 6, y: -6)
-                    .accessibilityLabel("Fait")
-            }
-        }
-        .contentShape(.rect)
+        .buttonStyle(.appui(0.98))
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityHint(ici ? "Ici" : "Voir l’aperçu")
-    }
-
-    private func bandeau(_ mot: String, _ symbole: String?, _ c: Color, plein: Bool) -> some View {
-        HStack(spacing: 3) {
-            if let symbole { Image(systemName: symbole) }
-            Text(mot)
-        }
-        .font(.uiFixe(8.5, .bold))
-        .foregroundStyle(plein ? Color.Contrat.onPrimary : c)
-        .padding(.horizontal, 8).frame(height: 14)
-        .background(plein ? c : Color.clear, in: .capsule)
-        .overlay(Capsule().strokeBorder(c, lineWidth: plein ? 0 : 1.1))
-    }
-
-    @ViewBuilder
-    private func ligne(_ l: Schema.Contenu.Ligne) -> some View {
-        Group {
-            switch l.sorte {
-            case .question:
-                Text(l.texte).italic().foregroundStyle(Color.Contrat.warn)
-            case .option(let n):
-                Text(l.premiere ? "\(n). \(l.texte)" : l.texte).foregroundStyle(Color.Contrat.warn).padding(.leading, l.premiere ? 0 : 10)
-            case .etape(let n, let niv):
-                Text(l.premiere ? "\(n). \(l.texte)" : l.texte)
-                    .font(.uiFixe(10.5, niv == .ordinaire ? .medium : .bold))
-                    .foregroundStyle(niv == .ordinaire ? Color.Contrat.ink : niv.teinte)
-                    .padding(.leading, l.premiere ? 0 : 10)
-            case .suite:
-                Text(l.texte).foregroundStyle(Color.Contrat.ink2)
-            }
-        }
-        .font(.uiFixe(10.5, .medium))
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .frame(height: Schema.lh, alignment: .leading)
+        .accessibilityHint("Voir l’aperçu")
+        .id("b-" + b.id)
     }
 }
 
@@ -620,11 +200,15 @@ struct FilView: View {
 
     var body: some View {
         HStack(spacing: 8) {
+            // « 4 ✓ » : hors du défilement, à gauche — calé sur sa fin, le fil le cachait toujours (essai iPhone, 31/12).
+            ForEach(Array(fil.unites.enumerated()).filter { estPoints($0.element) }, id: \.offset) { _, u in
+                unite(u).fixedSize()
+            }
             ScrollViewReader { defiler in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 4) {
                         ForEach(Array(fil.unites.enumerated()), id: \.offset) { k, u in
-                            if !estReprise(u) && !estChoixFixe(u) {
+                            if !estReprise(u) && !estChoixFixe(u) && !estPoints(u) {
                                 if k > 0 { trait }
                                 if case .ici = u {
                                     unite(u).id(k)
@@ -701,6 +285,7 @@ struct FilView: View {
         caler(defiler)
     }
 
+    private func estPoints(_ u: Fil.Unite) -> Bool { if case .points = u { return true } else { return false } }
     private func estReprise(_ u: Fil.Unite) -> Bool { if case .reprise = u { return true } else { return false } }
     /// Deux ou trois réponses : posées au bout, hors du défilement (au-delà, « n suites › » tient déjà dans le fil).
     private func estChoixFixe(_ u: Fil.Unite) -> Bool { if case .choix(let o) = u { return o.count >= 2 && o.count <= 3 } else { return false } }

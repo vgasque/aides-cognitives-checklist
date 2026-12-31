@@ -39,10 +39,13 @@ struct TuileMinuteur: View {
                             .contentTransition(.numericText())
                     }
                     Spacer(minLength: 0)
-                    Image(systemName: etat.enMarche ? "pause.fill" : "play.fill").font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(etat.enMarche ? Color.Contrat.ink : Color.Contrat.act)
-                        .frame(width: 44, height: 44).background(Color.Contrat.amb2, in: .circle)
-                        .accessibilityHidden(true)
+                    // En lecture seule rien ne se touche : aucun bouton n'est dessiné.
+                    if !lecture {
+                        Image(systemName: etat.enMarche ? "pause.fill" : "play.fill").font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(etat.enMarche ? Color.Contrat.ink : Color.Contrat.act)
+                            .frame(width: 44, height: 44).background(Color.Contrat.amb2, in: .circle)
+                            .accessibilityHidden(true)
+                    }
                 }
             }
             .contentShape(.rect)
@@ -51,9 +54,9 @@ struct TuileMinuteur: View {
             .onLongPressGesture(minimumDuration: 0.5, perform: { if !lecture { menu = true } }, onPressingChanged: { appui = $0 })
             .modifier(EtatAppui(appui: appui))
             .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityHint(etat.enMarche ? "Touchez pour mettre en pause" : "Touchez pour démarrer")
-            .accessibilityAction(named: "Remettre à zéro") { bibliotheque.modifier(aide) { $0.remettre(minuteur.id) } }
+            .accessibilityAddTraits(lecture ? [] : .isButton)
+            .accessibilityHint(lecture ? "" : etat.enMarche ? "Touchez pour mettre en pause" : "Touchez pour démarrer")
+            .accessibilityAction(named: "Remettre à zéro") { if !lecture { bibliotheque.modifier(aide) { $0.remettre(minuteur.id) } } }
             if let arret = minuteur.arret, etat.enMarche, !lecture {
                 BoutonMaintenu(titre: arret) { bibliotheque.modifier(aide) { $0.arreterCycle(minuteur.id, aide: aide, t: .now) } }
             }
@@ -184,8 +187,8 @@ struct EtatAppui: ViewModifier {
 }
 
 
-/// La jauge d'un cycle, interpolée entre deux battements d'horloge (audit F8) : elle descend d'un trait continu, et la
-/// remise à zéro d'un cycle neuf se fait d'un coup, sans remonter en glissant.
+/// La jauge d'un cycle, interpolée entre deux battements d'horloge (audit F8) : elle se remplit d'un trait continu, et un
+/// cycle neuf la vide d'un coup, sans la faire reculer en glissant.
 struct Jauge: View {
     let part: Double
     let pas: Double
@@ -205,7 +208,7 @@ struct Jauge: View {
         .frame(height: hauteur)
         .onAppear { montre = p }
         .onChange(of: p) { avant, apres in
-            if apres > avant + 0.02 {
+            if apres < avant - 0.02 {
                 var t = Transaction(); t.disablesAnimations = true
                 withTransaction(t) { montre = apres }
             } else {
@@ -235,10 +238,10 @@ enum Retour {
     }
 }
 
-/// « 02:00 », « 1:02:00 » au-delà de l'heure.
+/// « 2:00 », « 1:02:00 » au-delà de l'heure.
 func mmss(_ s: TimeInterval) -> String {
     // Un temps relu d'un fichier abîmé (infini, démesuré) s'écrit borné : `Int` arrêterait l'app en pleine session.
     let t = s.isFinite ? Int(min(max(0, s), 359_999)) : 0
     let h = t / 3600, m = (t % 3600) / 60, sec = t % 60
-    return h > 0 ? String(format: "%d:%02d:%02d", h, m, sec) : String(format: "%02d:%02d", m, sec)
+    return h > 0 ? String(format: "%d:%02d:%02d", h, m, sec) : String(format: "%d:%02d", m, sec)
 }

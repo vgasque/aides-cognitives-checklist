@@ -526,15 +526,15 @@ final class EssaisTests: XCTestCase {
             // Par le cadre : l'outil dit ces boutons « non touchables » alors qu'ils sont entiers à l'image (essai iPhone).
             let h = self.app.buttons.matching(self.contient("Horodater")).allElementsBoundByIndex.map(\.frame).filter { !$0.isEmpty }.map(\.minY).max()
             let bas = min(self.app.frame.maxY, self.grandEcran ? .infinity : h ?? .infinity)
-            return ["01:00", "02:00", "15:00"].allSatisfy { mot in
+            return ["1:00", "2:00", "15:00"].allSatisfy { mot in
                 let d = self.app.buttons[mot].firstMatch
                 return d.exists && !d.frame.isEmpty && d.frame.minY >= self.app.frame.minY && d.frame.maxY <= bas + 1
             }
         }
-        app.buttons["02:00"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        app.buttons["2:00"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         Thread.sleep(forTimeInterval: 0.6)
-        let tuile = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", "Minuteur de 2[ \\u00A0]min, 0[0-9:]+")).firstMatch
-        try constater("le minuteur de 2 minutes tourne") { tuile.exists && !tuile.label.hasSuffix("02:00") }
+        let tuile = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", "Minuteur de 2[ \\u00A0]min, [0-9:]+")).firstMatch
+        try constater("le minuteur de 2 minutes tourne") { tuile.exists && !tuile.label.hasSuffix(" 2:00") }
         try amener("Minuteur de 2 min").press(forDuration: 1.2)
         try entree("Nommer…")
         // Elle reste ouverte : portée par la tuile, l'horloge la refermait en une seconde et demie.
@@ -631,7 +631,6 @@ final class EssaisTests: XCTestCase {
         app.scrollViews["planche"].firstMatch.pinch(withScale: 2, velocity: 1)
         try constater("écarter deux doigts agrandit le Schéma") { self.echelle() != zoom }
         try toucher("Liste", exact: true)
-        try toucher("Reprendre à 2")
         try toucher("Reconnaissance & alerte", pause: false)
         try constater("toucher un bloc en montre l'aperçu") { self.app.sheets.count > 0 || self.app.buttons.matching(self.contient("Revenir")).count > 1 }
         try toucher("Revenir au bloc 1")   // celui de l'aperçu : il ferme l'aperçu et « Tout voir » d'un seul toucher

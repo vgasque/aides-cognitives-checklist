@@ -186,7 +186,7 @@ struct SessionView: View {
         // La Conduite en plein écran s'ouvre SUR PLACE, au-dessus de la session qui reste dessous.
         .overlay {
             if conduite {
-                ConduiteView(aideId: aideId, toutVoir: { conduite = false; toutVoir = true }, fermeture: { conduite = false })
+                ConduiteView(aideId: aideId, fermeture: { conduite = false })
                     .background(Color.Contrat.amb.ignoresSafeArea())
                     .transition(.opacity)
                     .accessibilityAddTraits(.isModal)
@@ -205,6 +205,10 @@ struct SessionView: View {
                     .transition(.opacity)
                     .accessibilityHidden(true)
             }
+            // Sous le panneau, rien ne transparaît : le texte de la page ressortait derrière la barre d'accueil (essai iPhone).
+            Color.clear.frame(maxWidth: .infinity).frame(height: 60)
+                .background(Color.Contrat.amb.ignoresSafeArea(edges: .bottom))
+                .allowsHitTesting(false).accessibilityHidden(true)
             PanneauSession(aide: aide, session: s, hauteur: fenetre.height, serre: serre, deplie: $deplie, toutVoir: { toutVoir = true }, replie: { h in
                 let n = h + 8
                 SessionView.derniereReserve = n
@@ -271,7 +275,10 @@ struct SessionView: View {
                         .padding(8)
                         .glassEffect(.regular.tint(Color.Contrat.work.opacity(0.72)), in: .rect(cornerRadius: 34))
                         .frame(maxWidth: 640)
-                        .padding(.horizontal, 16).padding(.bottom, 8)
+                        .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 8)
+                        .frame(maxWidth: .infinity)
+                        // Un fond plein : la page s'arrête au-dessus des touches, jamais une rangée à demi couverte.
+                        .background(Color.Contrat.amb.ignoresSafeArea(edges: .bottom))
                 }
             }
             // Un bloc neuf s'affiche par son haut. Ce n'est pas un défilement pendant le bloc (règle 11) : c'est l'arrivée.
@@ -356,10 +363,12 @@ struct SessionView: View {
                 .buttonStyle(.appui(0.96))
                 .accessibilityLabel("Ranger la session")
                 .accessibilityHint("Elle continue ; vous la retrouvez en bas de l’écran")
-            VStack(spacing: 0) {
+            // Sur grand écran, le titre et la durée sur une ligne, à gauche ; ailleurs, l'un sous l'autre au milieu.
+            let pose = troisColonnes ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10)) : AnyLayout(VStackLayout(spacing: 0))
+            pose {
                 Text(aide.titre + (aide.commun.discriminant.isEmpty ? "" : "\u{00A0}· " + aide.commun.discriminant))
-                    .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
-                    .lineLimit(lateral ? 1 : 2).multilineTextAlignment(.center)
+                    .font(.ui(troisColonnes ? Mesure.tStep : Mesure.tItem, troisColonnes ? .bold : .semibold)).foregroundStyle(Color.Contrat.ink)
+                    .lineLimit(lateral || troisColonnes ? 1 : 2).multilineTextAlignment(.center)
                 TimelineView(.periodic(from: s.debut, by: 1)) { ctx in
                     HStack(spacing: 5) {
                         if s.exercice { Image(systemName: "graduationcap.fill").font(.system(size: 13)).foregroundStyle(Color.Contrat.act) }
@@ -372,7 +381,8 @@ struct SessionView: View {
                 // Règle 15 : le réseau ne change, chez l'hôte, qu'un mot ici.
                 EtatPartage(aideId: aide.id)
             }
-            .frame(maxWidth: lateral ? 230 : .infinity)
+            .frame(maxWidth: lateral ? 230 : .infinity, alignment: troisColonnes ? .leading : .center)
+            .padding(.leading, troisColonnes ? 4 : 0)
             if lateral { fil(aide, s) }
             menuPlus(aide, s)
         }
@@ -767,12 +777,23 @@ struct BlocView: View {
         if let rv = it.revue, let rb = aide.bloc(rv) {
             EtapeRevue(aide: aide, session: session, item: it, revue: rb)
         } else {
-            EtapeRangee(item: it, cochee: session.estCochee(i),
-                        etiquette: Etiquette.de(it, moment: session.moment(i, aide: aide), aide: aide),
-                        liens: liens(it)) {
+            let (mot, points) = etiquette(i, it)
+            EtapeRangee(item: it, cochee: session.estCochee(i), etiquette: mot, points: points, liens: liens(it)) {
                 bibliotheque.modifier(aide) { $0.basculer(i, aide: aide, t: .now) }
             }
         }
+    }
+
+    /// Le mot du moment ; pour un seuil pas encore atteint, où en est le compte : « Chocs délivrés 3 sur 5 ».
+    private func etiquette(_ i: Int, _ it: Item) -> (Etiquette?, EtapeRangee.Points?) {
+        let mo = session.moment(i, aide: aide)
+        guard var e = Etiquette.de(it, moment: mo, aide: aide) else { return (nil, nil) }
+        guard mo?.etat == .attente, mo?.pourquoi != .echeance, mo?.pourquoi != .passage, let seuil = it.aPartirDe,
+              let c = aide.compteurs.first(where: { $0.id == seuil.compteur }) else { return (e, nil) }
+        let n = min(session.compteurs[c.id] ?? c.depart, seuil.n)
+        let nom = Libelle.parties(c.libelle).nom
+        e.mot = "\(nom.isEmpty ? "Compteur" : nom) \(n)\u{00A0}sur\u{00A0}\(seuil.n)"
+        return (e, EtapeRangee.Points(faits: n, sur: seuil.n))
     }
 
     /// Ce que la coche fait aussi, en toutes lettres : « Compte 1 choc », « Lance Rééval. adrén. (5:00) ».
@@ -870,9 +891,11 @@ struct BlocView: View {
 /// aussi. Toute la rangée se coche (64 pt au moins). Une étape qui attend son moment est grisée, case en pointillé (A398).
 struct EtapeRangee: View {
     struct Lien: Hashable { let symbole: String; let mot: String }
+    struct Points: Hashable { let faits: Int; let sur: Int }
     let item: Item
     let cochee: Bool
     var etiquette: Etiquette? = nil
+    var points: Points? = nil
     var liens: [Lien] = []
     let basculer: () -> Void
     @Environment(\.horizontalSizeClass) private var classe
@@ -947,7 +970,7 @@ struct EtapeRangee: View {
         if item.doubleControle {
             Text((reg != nil ? "· " : "") + "Double contrôle").font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
         }
-        if let e = etiquette { PastilleMoment(etiquette: e) }
+        if let e = etiquette { PastilleMoment(etiquette: e, points: points) }
     }
 }
 
@@ -998,6 +1021,7 @@ struct CaseRonde: View {
 /// Le mot du moment, avec un glyphe : jamais la couleur seule. Du texte, pas une boîte.
 struct PastilleMoment: View {
     let etiquette: Etiquette
+    var points: EtapeRangee.Points? = nil
     var body: some View {
         let (symbole, couleur): (String, Color) = switch etiquette.registre {
         case .neutre: ("clock", Color.Contrat.ink2)
@@ -1006,8 +1030,18 @@ struct PastilleMoment: View {
         case .besoin: ("hand.raised", Color.Contrat.ink2)
         }
         HStack(spacing: 4) {
-            Image(systemName: symbole).font(.system(size: 13, weight: .semibold))
+            if points == nil { Image(systemName: symbole).font(.system(size: 13, weight: .semibold)) }
             Text(etiquette.mot)
+            if let p = points, p.sur <= 8 {
+                HStack(spacing: 3) {
+                    ForEach(0..<max(1, p.sur), id: \.self) { i in
+                        Circle().fill(i < p.faits ? Color.Contrat.ink : .clear)
+                            .overlay(Circle().strokeBorder(i < p.faits ? Color.Contrat.ink : Color.Contrat.ctlLine, lineWidth: 1.5))
+                            .frame(width: 9, height: 9)
+                    }
+                }
+                .accessibilityHidden(true)
+            }
         }
         .font(.ui(Mesure.tBody, etiquette.registre == .moment ? .semibold : .regular))
         .foregroundStyle(couleur)

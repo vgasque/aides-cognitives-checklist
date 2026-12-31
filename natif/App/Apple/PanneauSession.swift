@@ -209,10 +209,13 @@ struct BandeControles: View {
 struct BandeTemps: View {
     let aide: Aide
     let session: Session
+    /// Ne se montre que quand un minuteur sonne : la vue d'ensemble garde sa place pour l'aide.
+    var alarmeSeule = false
 
     var body: some View {
         TimelineView(.periodic(from: session.debut, by: 0.5)) { ctx in
-            if let m = Meneur.minuteur(aide, session, t: ctx.date), session.minuteurs[m.id]?.premierLancement != nil {
+            if let m = Meneur.minuteur(aide, session, t: ctx.date), session.minuteurs[m.id]?.premierLancement != nil,
+               !alarmeSeule || Meneur.enAlarme(m, session, aide) {
                 VStack(spacing: 8) {
                     HStack(spacing: 10) {
                         LigneMeneur(aide: aide, session: session, minuteur: m, t: ctx.date)
@@ -295,7 +298,7 @@ struct JaugeMeneur: View {
         let echu = session.estEchu(minuteur.id, aide: aide)
         let r = session.restant(minuteur.id, aide: aide, t: t) ?? 0
         let vide = minuteur.secondes <= 0 || session.cycleArrete(minuteur.id, aide: aide) || session.minuteurs[minuteur.id]?.premierLancement == nil
-        Jauge(part: echu ? 1 : vide ? 0 : r / Double(minuteur.secondes), pas: 0.5, fond: Color.Contrat.lineStrong.opacity(0.55),
+        Jauge(part: echu ? 1 : vide ? 0 : 1 - r / Double(minuteur.secondes), pas: 0.5, fond: Color.Contrat.lineStrong.opacity(0.55),
               encre: echu ? Color.Contrat.warnLine : Color.Contrat.act, hauteur: 4)
             .accessibilityHidden(true)
     }

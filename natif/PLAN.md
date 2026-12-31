@@ -77,7 +77,7 @@ premier en urgence vitale.
 | 14 | Parité : audit fonctionnalité par fonctionnalité contre la PWA, accessibilité, TestFlight, App Store | |
 | 10 (en dernier) | Veille (PubMed, HAS, SFMU), IA (copier-coller et branchée), « Apprendre », cas cliniques. **Mis de côté, après tous les autres lots, à la demande de l'auteur (28/12/2026)** : la piste d'une IA locale (sur l'appareil) sera discutée avec lui avant tout code | |
 
-**Le dessin d'iOS (A2037-A2051), en cours** : la maquette validée le 30/12 s'intègre par lots. Faits : socle, session et vue
+**Le dessin d'iOS (A2037-A2051, A2053), en cours** : la maquette validée le 30/12 s'intègre par lots. Faits : socle, session et vue
 d'ensemble, navigation, accueil, recherche, bibliothèques, entrée d'une aide, Page A4 et
 Schéma à zoom, protocole en lecture, éditeur de protocole par blocs, PDF et images annotés, éditeur d’aide, Suivi, Moi, partage, Administration, Créer et importer. Restent : les essais complets et la comparaison aux maquettes.
 

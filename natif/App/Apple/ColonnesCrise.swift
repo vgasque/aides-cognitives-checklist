@@ -58,11 +58,16 @@ struct ColonneConduite: View {
                         Text("Conduite").font(.ui(Mesure.tStep, .bold)).foregroundStyle(Color.Contrat.ink)
                         Spacer(minLength: 0)
                         Button(action: pleinEcran) {
-                            Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(Color.Contrat.ink).frame(width: 44, height: 44).contentShape(.rect)
+                            HStack(spacing: 6) {
+                                Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 14, weight: .semibold))
+                                Text("Plein écran").font(.ui(Mesure.tBody, .semibold)).lineLimit(1)
+                            }
+                            .foregroundStyle(Color.Contrat.act)
+                            .padding(.horizontal, 16).frame(minHeight: 44)
+                            .background(Color.Contrat.work, in: .capsule)
+                            .contentShape(.capsule)
                         }
                         .buttonStyle(.appui(0.96))
-                        .accessibilityLabel("Plein écran")
                     }
                     .padding(.leading, 4)
                     CarteCycle(aide: aide, session: session, maintenant: ctx.date)

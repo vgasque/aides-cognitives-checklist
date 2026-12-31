@@ -13,8 +13,6 @@ struct PageAide: View {
     var toucher: (String) -> Void = { _ in }
     @Environment(Bibliotheque.self) private var bibliotheque
     @State private var planche = Planche()
-    @State private var pdf: URL?
-    @State private var echec = false
 
     private var categorie: String { bibliotheque.categorie(aide.commun.categorie)?.nom ?? "" }
     private func regler(_ ici: String?) {
@@ -32,23 +30,33 @@ struct PageAide: View {
                    signature: Signature(aide: aide, bloc: ici, passages: session?.chemin.count ?? 0, coches: session?.coches ?? [])) {
             FeuillesAide(aide: aide, plan: plan, categorie: categorie, session: session, planche: planche)
         }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                if let pdf {
-                    ShareLink(item: pdf) { Label("Imprimer ou enregistrer…", systemImage: "printer") }
-                } else if echec {
-                    // U40 : l'échec dit, jamais un sablier sans fin.
-                    Label("PDF impossible à écrire", systemImage: "exclamationmark.triangle").foregroundStyle(Color.Contrat.warn)
-                } else {
-                    ProgressView()
-                }
+    }
+}
+
+/// Partager la vue d'ensemble : la Page en PDF, à imprimer ou à enregistrer.
+struct PartagePage: View {
+    let aide: Aide
+    let plan: Plan
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @State private var pdf: URL?
+    @State private var echec = false
+
+    var body: some View {
+        Group {
+            if let pdf {
+                ShareLink(item: pdf) { Label("Imprimer ou enregistrer…", systemImage: "square.and.arrow.up") }
+            } else if echec {
+                // U40 : l'échec dit, jamais un sablier sans fin.
+                Label("PDF impossible à écrire", systemImage: "exclamationmark.triangle").foregroundStyle(Color.Contrat.warn)
+            } else {
+                ProgressView()
             }
         }
-        // Le PDF s'écrit après l'arrivée de la page : il ne retarde pas ce qu'on regarde.
+        // Le PDF s'écrit après l'arrivée de la feuille : il ne retarde pas ce qu'on regarde.
         .task(id: aide) {
             try? await Task.sleep(for: .milliseconds(600))
             guard !Task.isCancelled else { return }
-            pdf = PDFPapier.ecrirePage(aide, plan: plan, categorie: categorie)
+            pdf = PDFPapier.ecrirePage(aide, plan: plan, categorie: bibliotheque.categorie(aide.commun.categorie)?.nom ?? "")
             echec = pdf == nil
         }
     }

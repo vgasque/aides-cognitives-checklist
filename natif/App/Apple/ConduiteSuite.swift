@@ -30,6 +30,8 @@ struct ConduiteSuite: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
     let session: Session
+    /// La Conduite en plein écran se regarde de loin : les seuls minuteurs lancés, et rien à ajouter.
+    var pleinEcran = false
     @State private var durees = false
     @Environment(\.amener) private var amener
     @Environment(\.accessibilityReduceMotion) private var calme
@@ -40,7 +42,7 @@ struct ConduiteSuite: View {
     var body: some View {
         // Sans cycle et avec un seul minuteur, il est déjà en grand en tête de la Conduite : pas deux fois.
         let cycle = Conduite.cycle(aide)?.id ?? (aide.minuteurs.count == 1 ? aide.minuteurs[0].id : nil)
-        let autres = aide.minuteurs.filter { $0.id != cycle }
+        let autres = aide.minuteurs.filter { $0.id != cycle && (!pleinEcran || session.minuteurs[$0.id]?.premierLancement != nil) }
         VStack(alignment: .leading, spacing: 10) {
             if !autres.isEmpty {
                 Text("Minuteurs").font(.ui(Mesure.tStep, .bold)).foregroundStyle(Color.Contrat.ink).padding(.horizontal, 4)
@@ -51,7 +53,7 @@ struct ConduiteSuite: View {
                 }
                 .animation(Mouvement.moyen, value: autres.map(\.id))   // F14
             }
-            if !lecture {
+            if !lecture && !pleinEcran {
                 let rang = grand ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
                 Text("Ajouter pour cette session").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2).padding(.horizontal, 4).padding(.top, 6)
                 rang {

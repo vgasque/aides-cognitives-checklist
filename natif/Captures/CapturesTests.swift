@@ -249,7 +249,7 @@ final class CapturesTests: XCTestCase {
         image("acr-decision")
         toucher("Oui — choquable", page: true)
         image("acr-choquable")
-        toucher("Tout voir —")
+        toucher("Vue d’ensemble —")
         for vue in ["Liste", "Page", "Schéma"] {
             segment(vue)
             image("acr-tout-voir-\(vue == "Schéma" ? "schema" : vue.lowercased())")

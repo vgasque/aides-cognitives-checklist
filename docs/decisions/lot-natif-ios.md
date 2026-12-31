@@ -320,3 +320,22 @@ bibliothèque personnelle ; « Remplacer votre bibliothèque » mettait aussi à
 
 Forme écartée : la question « Fusionner ou Remplacer » à chaque import de plusieurs éléments ; « Remplacer toute la bibliothèque… » est un geste à
 part, en bas, qui demande. Témoins : `testImporterPuisLireUnProtocole`, `remplacerRangeeParRangeeEtImporterDansUneBibliotheque`.
+
+## A2053 — Les écrans comparés un à un aux maquettes
+
+Les captures de l'app, prises sur simulateur, ont été posées à côté des maquettes validées (`natif/maquettes/`, `GRILLE.md`). La maquette
+fait foi, sauf raison de sûreté.
+
+- **Le Schéma se recompose** (`PoseSchema`, `SchemaVue.swift`) : deux blocs de front au plus, la réponse qui remonte écrite DANS le bloc, les
+  boucles dans un couloir de côté. Il tient dans la largeur d'un iPhone, lisible sans zoomer. Tracé en `Shape` : un `Canvas` de cette taille,
+  agrandi, ne se dessinait plus sur iPhone.
+- **La Liste est une carte par bloc** : le numéro ou la coche, le nom, « Fait » ou « Vous êtes ici » ; toucher ouvre l'aperçu, avant la session aussi.
+- **« Imprimer ou enregistrer… »** est dans la barre du haut de la Page, plus dans la feuille.
+- **Session** : nom et durée sur une ligne, « Chocs délivrés 3 sur 5 » en toutes lettres, un fond plein sous le panneau et sous les touches (le
+  texte de la page transparaissait).
+- **Conduite plein écran (iPad)** : la colonne de droite porte le Journal, ce qui reste à venir et le métronome ; les trois touches n'y sont plus.
+
+Gardé malgré la maquette, par sûreté : un minuteur lancé reste visible en plein écran ; dans la vue d'ensemble, la barre du temps ne paraît que
+quand un minuteur sonne, avec « Vu » ; la colonne du parcours garde son compte d'étapes.
+
+Défaut corrigé au passage : sur une tuile en lecture seule, VoiceOver proposait encore « Remettre à zéro ».

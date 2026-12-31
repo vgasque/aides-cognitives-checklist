@@ -153,7 +153,7 @@ extension Schema {
         return lignes.isEmpty ? [""] : lignes
     }
 
-    static func sansGras(_ s: String) -> String { s.replacingOccurrences(of: "**", with: "").replacingOccurrences(of: "__", with: "") }
+    public static func sansGras(_ s: String) -> String { s.replacingOccurrences(of: "**", with: "").replacingOccurrences(of: "__", with: "") }
 
     public func contenu(_ b: Bloc, aide: Aide) -> Contenu {
         let dec = b.nature == .decision

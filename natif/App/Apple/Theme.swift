@@ -89,6 +89,8 @@ struct BoutonPWA: ButtonStyle {
     var page = false
     /// Un trait bleu, sans fond : noter un geste (il se touche souvent, sans être l'action de l'écran).
     var trait = false
+    /// Le trait sur bleu doux : le geste dont c'est le moment.
+    var teinte = false
     @Environment(\.controlSize) private var taille
     @Environment(\.isEnabled) private var actif
 
@@ -99,7 +101,7 @@ struct BoutonPWA: ButtonStyle {
             .foregroundStyle(plein ? Color.Contrat.onPrimary : trait ? Color.Contrat.act : Color.Contrat.ink)
             .padding(.horizontal, petit ? 16 : Mesure.btnPx)
             .frame(minHeight: petit ? Mesure.btnHS : Mesure.btnH)
-            .background(plein ? Color.Contrat.act : trait ? Color.Contrat.work : Color.Contrat.amb2, in: .capsule)
+            .background(plein ? Color.Contrat.act : teinte ? Color.Contrat.primarySoft : trait ? Color.Contrat.work : Color.Contrat.amb2, in: .capsule)
             .overlay { if trait { Capsule().strokeBorder(Color.Contrat.act, lineWidth: 1.5) } }
             .opacity(actif ? (configuration.isPressed ? 0.75 : 1) : 0.45)
             .contentShape(.capsule)
