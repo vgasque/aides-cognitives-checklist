@@ -99,4 +99,45 @@ final class DisquePesant: Disque, @unchecked Sendable {
         }
         #expect(fautes.isEmpty, "\(fautes)")
     }
+
+    /// Mémoire vive en Mo (`VmRSS`) et son plus haut depuis la dernière remise à zéro ; 0 hors de Linux.
+    static func memoire(_ cle: String = "VmHWM") -> Int {
+        guard let t = try? String(contentsOfFile: "/proc/self/status", encoding: .utf8),
+              let l = t.split(separator: "\n").first(where: { $0.hasPrefix(cle) }) else { return 0 }
+        return (Int(l.split(whereSeparator: { !$0.isNumber }).first ?? "") ?? 0) / 1024
+    }
+    /// Tout exporter, relire, réimporter à la taille du compte de l'auteur : le temps où l'écran est figé, et la mémoire.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["AIDES_VITESSE"] != nil)) func exporterEtReimporterUnGrosCompte() throws {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent("gros-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: d) }
+        do {
+            let b = Bibliotheque(dossier: d)
+            let texte = String(repeating: "- Une ligne de protocole, dose et seuil **important**.\n", count: 220)
+            let ps: [JSON] = (0..<160).map { i in
+                ["id": .string("p\(i)"), "title": .string("Protocole \(i)"), "body": .string(texte), "status": "validated",
+                 "docs": i < 40 ? [["id": .string("d\(i)"), "name": "D.pdf", "size": 4_000_000]] : [],
+                 "images": .array((0..<2).map { ["id": .string("i\(i)x\($0)"), "data": .string(image(i * 2 + $0, 255_000)), "w": 800, "h": 600] })]
+            }
+            guard case .success(let lot) = Echange.lire((["version": 3, "origin": .string(Echange.etiquette(Echange.espaceLocal)), "categories": [], "protocols": .array(ps)] as JSON).ecrire()) else { return }
+            _ = b.importer(lot, garder: Set((0..<160).map { "p:\($0)" }))
+            for i in 0..<40 { _ = b.ecrireDocument("d\(i)", Data("%PDF-1.4".utf8) + Data(repeating: UInt8(i), count: 4_000_000)) }
+        }
+        let b = Bibliotheque(dossier: d)
+        func m<T>(_ nom: String, _ f: () throws -> T) rethrows -> T {
+            try? "5".write(toFile: "/proc/self/clear_refs", atomically: false, encoding: .utf8)
+            let a = Self.memoire("VmRSS"), t = Date(); let r = try f()
+            print("POIDS \(nom) \(Int(Date().timeIntervalSince(t) * 1000)) ms, de \(a) à \(Self.memoire()) Mo au plus haut"); return r
+        }
+        let (la, lp) = b.elementsAExporter(nil)
+        _ = m("compter les fichiers joints") { Echange.joints(la, lp) }
+        let x = m("préparer l'export (écran)") { b.preparerExport(nil, base: "x", avecJoints: true) }
+        let u = try m("écrire l'export (fond)") { try x.ecrire() }
+        defer { ExportPret.effacer(u) }
+        let f = Echange.ouvrir(u)!
+        print("POIDS fichier \(f.count / 1_000_000) Mo")
+        let lot = m("lire l'export") { try? Echange.lire(f).get() }!
+        let r = m("rangées de l'atelier") { b.rangeesImport(lot) }
+        _ = m("importer en copies") { b.importer(lot, garder: Set(r.map(\.cle))) }
+        _ = m("tout remplacer") { b.importer(lot, garder: Set(r.map(\.cle)), remplacerTout: true, remplacer: Set(r.map(\.cle))) }
+    }
 }

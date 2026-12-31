@@ -92,6 +92,9 @@ public extension JSON {
         LecteurJSON.lire(donnees) ?? (try? JSONDecoder().decode(JSON.self, from: donnees))
     }
 
+    /// Les octets d'un JSON bien formé, sans rien réparer ; nil au moindre doute.
+    static func lireNet(_ donnees: Data) -> JSON? { LecteurJSON.lire(donnees) }
+
     func ecrire(trie: Bool = false) -> Data {
         guard trie else { return EcrivainJSON.ecrire(self) }
         let e = JSONEncoder()

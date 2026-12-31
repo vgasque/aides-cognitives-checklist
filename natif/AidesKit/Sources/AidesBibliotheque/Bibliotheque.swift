@@ -1424,27 +1424,26 @@ extension Bibliotheque {
         return (try? disque.ecrire(d, dossierDocuments.appendingPathComponent(id + ".pdf"))) != nil
     }
 
-    /// L'export d'une sélection (ou de tout) : le fichier et son nom (`exportData`). « Sans les fichiers joints »
-    /// l'allège (A751) ; avec, les PDF et les vidéos présents sur l'appareil partent dans un .zip, les absents sont comptés.
-    public func exporter(_ ids: [String]?, base: String, avecJoints: Bool, jour: String = Echange.jour())
-        -> (donnees: Data, nom: String, manquants: Int) {
+    /// L'export d'une sélection (ou de tout), décidé ici et écrit ailleurs (`ExportPret.ecrire`, `exportData`). « Sans les
+    /// fichiers joints » l'allège (A751) ; avec, les PDF et les vidéos présents partent dans un .zip, les absents sont comptés.
+    public func preparerExport(_ ids: [String]?, base: String, avecJoints: Bool, jour: String = Echange.jour()) -> ExportPret {
         let (la, lp) = elementsAExporter(ids)
-        var j = Echange.exporter(la, protocoles: lp, categories: categories, toutes: ids == nil)
-        var docs: [String: Data] = [:], vids: [String: (Data, String)] = [:], manquants = 0, vus = Set<String>()
+        var x = ExportPret(json: Echange.exporter(la, protocoles: lp, categories: categories, toutes: ids == nil), nom: "")
+        var vus = Set<String>()
         if avecJoints {
             for c in la.map(\.commun) + lp.map(\.commun) { for d in c.documents where vus.insert(d.id).inserted {
-                if let b = document(d.id) { docs[d.id] = b } else { manquants += 1 }
+                if documentPresent(d.id) { x.documents[d.id] = dossierDocuments.appendingPathComponent(d.id + ".pdf") } else { x.manquants += 1 }
             } }
             for p in lp { for v in p.videos where vus.insert(v.id).inserted {
-                if let b = video(v.id) { vids[v.id] = (b, v.mime) } else { manquants += 1 }
+                if videoPresente(v.id) { x.videos[v.id] = (dossierVideos.appendingPathComponent(v.id), v.mime) } else { x.manquants += 1 }
             } }
             // A1559 : une image dont le fichier n'est pas encore reçu ne part pas ; une sauvegarde le dit.
-            for c in la.map(\.commun) + lp.map(\.commun) { manquants += c.imagesEnAttente.count }
+            for c in la.map(\.commun) + lp.map(\.commun) { x.manquants += c.imagesEnAttente.count }
         } else {
-            j = Echange.leger(j)
+            x.json = Echange.leger(x.json)
         }
-        let f = Echange.fichier(j, documents: docs, videos: vids)
-        return (f.donnees, base + "-" + jour + (f.zip ? ".zip" : ".json"), manquants)
+        x.nom = base + "-" + jour + (x.zip ? ".zip" : ".json")
+        return x
     }
 
     /// Les aides et les protocoles d'un export : les ids donnés, ou tout ce qui n'est pas à la corbeille.

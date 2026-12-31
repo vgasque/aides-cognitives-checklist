@@ -32,13 +32,17 @@ public enum Espaces {
         let fm = FileManager.default
         let cible = dossier(utilisateur, racine: racine)
         guard cible != racine, !fm.fileExists(atPath: cible.path) else { return false }
-        try? fm.createDirectory(at: cible, withIntermediateDirectories: true)
+        // Le nom définitif en dernier : interrompu, le passage reprend au lancement suivant. Avant, le dossier du compte
+        // existait déjà, et ce qui n'était pas passé restait sans compte pour toujours (A2102).
+        let route = cible.appendingPathExtension("en-cours")
+        try? fm.createDirectory(at: route, withIntermediateDirectories: true)
         let items = (try? fm.contentsOfDirectory(atPath: racine.path)) ?? []
         var adopte = false
         // Les images d'abord (A2094) : interrompu ici, aucun fichier n'est passé sans celles qu'il nomme.
         for n in items.sorted(by: { a, b in a == MagasinImages.dossierImages && b != a }) where n != sousDossier {
-            if (try? fm.moveItem(at: racine.appendingPathComponent(n), to: cible.appendingPathComponent(n))) != nil { adopte = true }
+            if (try? fm.moveItem(at: racine.appendingPathComponent(n), to: route.appendingPathComponent(n))) != nil { adopte = true }
         }
+        try? fm.moveItem(at: route, to: cible)
         return adopte
     }
 

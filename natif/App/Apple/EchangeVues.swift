@@ -33,7 +33,7 @@ struct ExportAides: ViewModifier {
             } message: {
                 Text(questionMots)
             }
-            .fileExporter(isPresented: Binding(get: { fichier != nil }, set: { if !$0 { fichier = nil } }),
+            .fileExporter(isPresented: Binding(get: { fichier != nil }, set: { if !$0 { rendre() } }),
                           document: fichier, contentType: fichier?.zip == true ? .zip : .json,
                           defaultFilename: fichier?.nom) { r in
                 // U40 : un export qui échoue le dit (il était ignoré).
@@ -41,6 +41,7 @@ struct ExportAides: ViewModifier {
                     DispatchQueue.main.async { echecExport = e.localizedDescription }
                 } else if manquants > 0 { DispatchQueue.main.async { alerteManquants = true } }
             }
+            .modifier(EnTravail(mot: "Préparation de l’export…", actif: prepare))
             .alert("L’export n’a pas pu être écrit", isPresented: Binding(get: { echecExport != nil }, set: { if !$0 { echecExport = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(echecExport ?? "") }
@@ -52,6 +53,7 @@ struct ExportAides: ViewModifier {
             }
     }
     @State private var alerteManquants = false
+    @State private var prepare = false
     @State private var echecExport: String?
 
     private var joints: Echange.Joints {
@@ -67,22 +69,57 @@ struct ExportAides: ViewModifier {
     }
 
     private func preparer(avec: Bool) {
-        let f = bibliotheque.exporter(ids, base: base, avecJoints: avec)
-        manquants = f.manquants
-        fichier = FichierExport(donnees: f.donnees, nom: f.nom, zip: f.nom.hasSuffix(".zip"))
+        guard !prepare else { return }
+        let x = bibliotheque.preparerExport(ids, base: base, avecJoints: avec)
+        prepare = true
+        Task {
+            let r = await Task.detached(priority: .userInitiated) { Result { try x.ecrire() } }.value
+            prepare = false
+            switch r {
+            case .success(let u):
+                manquants = x.manquants
+                fichier = FichierExport(url: u, nom: x.nom, zip: x.zip)
+            case .failure(let e): echecExport = e.localizedDescription
+            }
+        }
+    }
+    /// Le panneau est refermé, le fichier est où on l'a mis : le nôtre s'en va.
+    private func rendre() {
+        if let u = fichier?.url { DispatchQueue.main.asyncAfter(deadline: .now() + 5) { ExportPret.effacer(u) } }
+        fichier = nil
     }
 }
 
+/// Le système copie le fichier déjà écrit : ses octets ne repassent pas par la mémoire.
 struct FichierExport: FileDocument {
     static let readableContentTypes: [UTType] = [.json, .zip]
-    var donnees: Data
+    var url: URL
     var nom: String
     var zip: Bool
-    init(donnees: Data, nom: String, zip: Bool) { self.donnees = donnees; self.nom = nom; self.zip = zip }
-    init(configuration: ReadConfiguration) throws {
-        donnees = configuration.file.regularFileContents ?? Data(); nom = "import"; zip = false
+    init(url: URL, nom: String, zip: Bool) { self.url = url; self.nom = nom; self.zip = zip }
+    init(configuration: ReadConfiguration) throws { throw CocoaError(.featureUnsupported) }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { try FileWrapper(url: url) }
+}
+
+/// Un travail qui dure se dit, par-dessus la page ; un travail bref ne clignote pas.
+struct EnTravail: ViewModifier {
+    let mot: String
+    let actif: Bool
+    @State private var visible = false
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                if visible {
+                    ProgressView(mot).font(.ui(Mesure.tBody, .semibold)).fixedSize()
+                        .padding(Mesure.cardPad).background(.regularMaterial, in: .rect(cornerRadius: Mesure.cardR))
+                }
+            }
+            .task(id: actif) {
+                guard actif else { visible = false; return }
+                try? await Task.sleep(for: .milliseconds(400))
+                if !Task.isCancelled { visible = true }
+            }
     }
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: donnees) }
 }
 
 /// « Importer un fichier… » (A1012) : un .json ou un .zip de l'app (PWA comprise), lu SANS rien écrire, puis l'atelier.
@@ -94,27 +131,31 @@ struct PorteImport: ViewModifier {
     @State private var lot: LotImport?
     @State private var refus: String?
     @State private var incomplet: LotImport?
+    @State private var lit = false
 
     func body(content: Content) -> some View {
         content
             .fileImporter(isPresented: Self.fichierEssai == nil ? $presente : .constant(false),
                           allowedContentTypes: [.json, .zip, .data], allowsMultipleSelection: true) { r in
                 guard case .success(let urls) = r, let nom = urls.first?.lastPathComponent else { return }
-                var ds: [Data] = []
-                for url in urls {
-                    let ok = url.startAccessingSecurityScopedResource()
-                    defer { if ok { url.stopAccessingSecurityScopedResource() } }
-                    guard let d = Echange.ouvrir(url) else { refus = Echange.Refus.illisible.phrase; return }
-                    ds.append(d)
+                lire(nom: nom) {
+                    var ds: [Data] = []
+                    for url in urls {
+                        let ok = url.startAccessingSecurityScopedResource()
+                        defer { if ok { url.stopAccessingSecurityScopedResource() } }
+                        guard let d = Echange.ouvrir(url) else { return nil }
+                        ds.append(d)
+                    }
+                    return ds
                 }
-                lire(ds, nom: nom)
             }
             // L'essai des commandes (`natif/Essais`) donne son fichier : le panneau du système, hors de l'app, est sauté.
             .onChange(of: presente) { _, v in
                 guard v, let d = Self.fichierEssai else { return }
                 presente = false
-                lire([d], nom: "essai.json")
+                lire(nom: "essai.json") { [d] }
             }
+            .modifier(EnTravail(mot: "Lecture du fichier…", actif: lit))
             .sheet(item: $lot) { l in AtelierImport(lot: l, espace: espace).couvreLaFenetre() }
             .modifier(ExportIncomplet(incomplet: $incomplet, lot: $lot))
             .alert("Importer", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
@@ -127,13 +168,18 @@ extension PorteImport {
     /// Le fichier que l'essai fait importer (`AIDES_ESSAI_IMPORT`, en base 64) ; jamais posé hors de l'essai.
     static let fichierEssai: Data? = ProcessInfo.processInfo.environment["AIDES_ESSAI_IMPORT"].flatMap { Data(base64Encoded: $0) }
 
-    private func lire(_ ds: [Data], nom: String) {
+    /// Hors du fil principal : ouvrir un gros fichier (parfois à descendre d'iCloud) et le relire figeait l'écran (A2101).
+    private func lire(nom: String, _ octets: @escaping @Sendable () -> [Data]?) {
         guard !bibliotheque.aidesFermees, !bibliotheque.protocolesFermes else { refus = DisqueFerme.mot; return }
-        switch Echange.lire(fichiers: ds) {
-        case .success(let r):
-            let l = LotImport(lot: r.lot, nom: nom, manque: r.manque)
-            if r.manque.isEmpty { lot = l } else { incomplet = l }
-        case .failure(let e): refus = e.phrase
+        guard !lit else { return }
+        lit = true
+        Task {
+            let r = await LotImport.lire(nom: nom, octets)
+            lit = false
+            switch r {
+            case .success(let l): if l.manque.isEmpty { lot = l } else { incomplet = l }
+            case .failure(let e): refus = e.phrase
+            }
         }
     }
 }
@@ -144,6 +190,11 @@ struct LotImport: Identifiable {
     let nom: String
     /// Les fichiers du même export qui n'ont pas été choisis (A1555).
     var manque: [Int] = []
+
+    @concurrent static func lire(nom: String, _ octets: @Sendable () -> [Data]?) async -> Result<LotImport, Echange.Refus> {
+        guard let ds = octets() else { return .failure(.illisible) }
+        return Echange.lire(fichiers: ds).map { LotImport(lot: $0.lot, nom: nom, manque: $0.manque) }
+    }
 }
 
 /// « Export incomplet » (A1555) : dit avant toute écriture ; on annule, ou on importe sans ces pièces.
@@ -326,11 +377,12 @@ struct DepotImport: ViewModifier {
         content
             .dropDestination(for: FichierDepose.self) { items, _ in
                 guard libre, let f = items.first else { return false }
-                switch Echange.lire(fichiers: items.map(\.donnees)) {
-                case .success(let r):
-                    let l = LotImport(lot: r.lot, nom: f.nom, manque: r.manque)
-                    if r.manque.isEmpty { lot = l } else { incomplet = l }
-                case .failure(let e): refus = e.phrase
+                let ds = items.map(\.donnees)
+                Task {
+                    switch await LotImport.lire(nom: f.nom, { ds }) {
+                    case .success(let l): if l.manque.isEmpty { lot = l } else { incomplet = l }
+                    case .failure(let e): refus = e.phrase
+                    }
                 }
                 return true
             }

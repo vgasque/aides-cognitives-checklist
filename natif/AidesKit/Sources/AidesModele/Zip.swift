@@ -43,30 +43,35 @@ public enum Zip {
 
     /// `zipBuild` : l'archive, au même octet près que la PWA.
     public static func construire(_ entrees: [Entree]) -> Data {
-        func u16(_ v: Int) -> [UInt8] { [UInt8(v & 255), UInt8((v >> 8) & 255)] }
-        func u32(_ v: UInt32) -> [UInt8] { [UInt8(v & 255), UInt8((v >> 8) & 255), UInt8((v >> 16) & 255), UInt8((v >> 24) & 255)] }
         var out = Data()
         out.reserveCapacity(entrees.reduce(22) { $0 + $1.donnees.count + 2 * $1.nom.utf8.count + 76 })
-        var central: [(nom: [UInt8], crc: UInt32, taille: Int, decalage: Int)] = []
-        for e in entrees {
-            let nom = Array(e.nom.utf8), crc = e.donnees.withUnsafeBytes { crc32($0) }, n = e.donnees.count
-            central.append((nom, crc, n, out.count))
-            out.append(contentsOf: [0x50, 0x4B, 3, 4] + u16(20) + u16(0x0800) + u16(0) + u16(0) + u16(0x21) + u32(crc)
-                       + u32(UInt32(n)) + u32(UInt32(n)) + u16(nom.count) + u16(0))
-            out.append(contentsOf: nom)
-            out.append(e.donnees)
-        }
-        let debut = out.count
-        for c in central {
-            out.append(contentsOf: [0x50, 0x4B, 1, 2] + u16(20) + u16(20) + u16(0x0800) + u16(0) + u16(0) + u16(0x21) + u32(c.crc)
-                       + u32(UInt32(c.taille)) + u32(UInt32(c.taille)) + u16(c.nom.count) + u16(0) + u16(0) + u16(0) + u16(0)
-                       + u32(0) + u32(UInt32(c.decalage)))
-            out.append(contentsOf: c.nom)
-        }
-        let longueur = out.count - debut
-        out.append(contentsOf: [0x50, 0x4B, 5, 6] + u16(0) + u16(0) + u16(central.count) + u16(central.count)
-                   + u32(UInt32(longueur)) + u32(UInt32(debut)) + u16(0))
+        try? ecrire(entrees.map { e in (e.nom, { e.donnees }) }) { out.append($0) }
         return out
+    }
+
+    /// La même archive, morceau par morceau : une seule pièce en mémoire à la fois (A2101).
+    public static func ecrire(_ entrees: [(nom: String, donnees: () throws -> Data)], vers sortie: (Data) throws -> Void) throws {
+        func u16(_ v: Int) -> [UInt8] { [UInt8(v & 255), UInt8((v >> 8) & 255)] }
+        func u32(_ v: UInt32) -> [UInt8] { [UInt8(v & 255), UInt8((v >> 8) & 255), UInt8((v >> 16) & 255), UInt8((v >> 24) & 255)] }
+        var central: [(nom: [UInt8], crc: UInt32, taille: Int, decalage: Int)] = []
+        var ecrit = 0
+        func pose(_ d: Data) throws { try sortie(d); ecrit += d.count }
+        for e in entrees {
+            let d = try e.donnees(), nom = Array(e.nom.utf8), crc = d.withUnsafeBytes { crc32($0) }, n = d.count
+            central.append((nom, crc, n, ecrit))
+            try pose(Data([0x50, 0x4B, 3, 4] + u16(20) + u16(0x0800) + u16(0) + u16(0) + u16(0x21) + u32(crc)
+                          + u32(UInt32(n)) + u32(UInt32(n)) + u16(nom.count) + u16(0) + nom))
+            try pose(d)
+        }
+        let debut = ecrit
+        for c in central {
+            try pose(Data([0x50, 0x4B, 1, 2] + u16(20) + u16(20) + u16(0x0800) + u16(0) + u16(0) + u16(0x21) + u32(c.crc)
+                          + u32(UInt32(c.taille)) + u32(UInt32(c.taille)) + u16(c.nom.count) + u16(0) + u16(0) + u16(0) + u16(0)
+                          + u32(0) + u32(UInt32(c.decalage)) + c.nom))
+        }
+        let longueur = ecrit - debut
+        try pose(Data([0x50, 0x4B, 5, 6] + u16(0) + u16(0) + u16(central.count) + u16(central.count)
+                      + u32(UInt32(longueur)) + u32(UInt32(debut)) + u16(0)))
     }
 
     /// `zipParse` : les entrées, lues depuis le répertoire central. `budget` est PARTAGÉ entre archives emboîtées (A670).

@@ -488,3 +488,19 @@ La veille d'écran d'une grosse réception (A2096-A2097) était un fond posé AP
 `.environment` ne reçoit pas l'objet, et la lire ferme l'app. Mesuré au Mac par le fil Xcode : installée neuve, deux lancements, deux fermetures en
 moins de cinq secondes. Le fond passe avant. Ici, sous Linux, l'app ne s'ouvre pas et rien ne pouvait le voir : `outils/commandes.py` cherche
 désormais toute vue posée après le `.environment` qu'elle lit (rouge sur l'ancienne ligne, vert ensuite ; aucune autre dans l'app ni la montre).
+
+## A2101 — Exporter et importer un gros compte
+
+Jamais joués à la taille d'un vrai compte (160 protocoles, 82 Mo d'images, 40 PDF de 4 Mo : 270 Mo), mesurés sous Linux en Release.
+
+- **« Exporter mes données » figeait l'écran 0,96 s et montait de 535 Mo** : chaque PDF et chaque vidéo tenus en mémoire, puis recopiés dans
+  l'archive. `preparerExport` décide sur l'écran (6 ms), `ExportPret.ecrire` écrit le fichier en fond, une pièce à la fois (+217 Mo, le JSON des
+  images). Le panneau du système reçoit un fichier déjà écrit ; « Préparation de l'export… » passé 0,4 s.
+- **« Importer un fichier… » figeait 3,3 s pour 110 Mo** : tout le texte relu deux fois à la recherche de clôtures Markdown (réponse d'une IA). Un
+  fichier bien formé se lit tel quel (`JSON.lireNet`) : 0,67 s pour 270 Mo, et en fond, ouverture du fichier comprise.
+
+## A2102 — La première connexion interrompue ne laisse rien derrière
+
+À la première connexion, ce qui était fait sans compte passe dans le dossier du compte. L'app tuée au milieu, ce dossier existait déjà : ce qui
+n'était pas passé restait dans l'espace sans compte pour toujours. Le passage se fait sous un nom provisoire (`.en-cours`), reprend au lancement
+suivant, et ne prend le nom du compte qu'à la fin (`Espaces.preparer`). Fenêtre de quelques millisecondes : jamais observé, rejoué au noyau.
