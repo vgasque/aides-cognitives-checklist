@@ -1024,7 +1024,9 @@ final class EssaisTests: XCTestCase {
 
     /// Le texte du protocole ouvert dans l'éditeur, tel qu'il est écrit (témoin des essais, `-temoins`).
     private func texteDuProtocole() -> String {
-        app.descendants(matching: .any)["temoinProtocole"].firstMatch.value as? String ?? ""
+        // Éditeur refermé, le témoin n'existe plus : lire sa valeur ferait échouer l'essai.
+        let e = app.descendants(matching: .any)["temoinProtocole"].firstMatch
+        return e.exists ? (e.value as? String ?? "") : ""
     }
     /// « ＋ Ajouter », puis un type de bloc de la feuille.
     private func ajouterBloc(_ quoi: String) throws {
