@@ -128,6 +128,8 @@ struct ListeAide: View {
                 .frame(maxWidth: 760)
                 .frame(maxWidth: .infinity)
             }
+            // Une même taille pour tous les noms, réglée sur le mot le plus long de la liste (« Cho-quable » se coupait).
+            .environment(\.motsEntiersReference, aide.blocs.map(\.titre).joined(separator: " "))
             .background(Color.Contrat.amb)
             .onAppear { if let p = session?.passageCourant { defiler.scrollTo("b-" + p.bloc, anchor: .center) } }
             // Le bloc où l'on est reste en vue dans la colonne : elle suit le parcours, pas l'écran de soin.
@@ -153,6 +155,7 @@ struct ListeAide: View {
                     Text(b.titre.isEmpty ? (b.nature == .decision ? "Décision" : "Étapes") : b.titre)
                         .font(.ui(compacte ? Mesure.tItem : Mesure.tStep, .semibold)).foregroundStyle(Color.Contrat.ink)
                         .fixedSize(horizontal: false, vertical: true)
+                        .motsEntiers(b.titre, .ui(compacte ? Mesure.tItem : Mesure.tStep, .semibold))
                     if let m = e.mot {
                         Text(m).font(.ui(Mesure.tBody, ici ? .semibold : .regular)).foregroundStyle(ici ? Color.Contrat.act : Color.Contrat.ink2)
                             .fixedSize(horizontal: false, vertical: true)
