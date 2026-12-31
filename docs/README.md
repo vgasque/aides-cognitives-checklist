@@ -1164,6 +1164,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2064 | `lot-natif-activite-montre.md` | L'app native, un cycle relancé se voit sur la carte de l'écran verrouillé (`rattrape`), « Arrêter » de l'alarme met tout à jour (`suite`), « Vu » depuis la carte |
 | A2065 | `lot-natif-activite-montre.md` | L'app native, « RACS » sur l'écran verrouillé en deux touchers, « Nouvel arrêt » (`DemandeArret`) |
 | A2066 | `lot-natif-activite-montre.md` | L'app native, la montre demande à l'iPhone et dit ce qu'elle sait ; longue aide comprimée ; un exercice va au poignet (amende A2021) |
+| A2067 | `lot-natif-activite-montre.md` | L'app native, la carte de l'écran verrouillé : « Confirmer » confirme tant qu'il se voit, un toucher non pris se dit (amende A2065) |
 | A2070 | `lot-natif-bugs.md` | L'app native, chasse aux bugs : « Vu », annuler un geste, compteurs ajoutés, l'activité en direct orpheline se ferme au lancement (`sessionsLues`) |
 | A2071 | `lot-natif-bugs.md` | L'app native : ranger reste dans sa bibliothèque (`categoriesPourRanger`), dates grégoriennes (`gregorien`), synchro et préférences plus sûres |
 | A2072 | `lot-natif-bugs.md` | L'app native : annoter une page PDF tournée, une annotation tirée reste dans sa page (applique A1517, A1519) |
@@ -1181,6 +1182,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2084 | `lot-natif-bugs.md` | L'app native, audit systématique : empreinte du rangement stable, tâche et annotation écrites hors ligne datées de l'envoi, geste pendant une attente, première connexion, réponse illisible, minuteur relancé par une coche, transport sans cache |
 | A2085 | `lot-natif-bugs.md` | L'app native devant le vrai schéma : serveur d'essai local, écrans d'un compte connecté ; document en route (répit croissant), quota et document refusé dits, alarmes qui se croisent, lecteur ouvert trop tôt, brouillon repris sans clavier, texte coupé annoncé à l'import |
 | A2086 | `lot-natif-bugs.md` | L'app native : l'échéance d'un cycle éclaire l'écran, et les avis d'alarme ne disent plus « app fermée » |
+| A2087 | `lot-natif-bugs.md` | L'app native : une échéance se date d'elle-même, jamais du réveil de l'app ; l'annonce d'un cycle s'efface au bout de 15 s |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |
 | A2016 | `lot-natif-8.md` | L'app native : l'historique des sessions au format de la PWA (comparé, clé `natif` gardée par la PWA) et sa synchro au choix (`prefs.syncSessions`) ; la durée de la corbeille du serveur ; l'envoi des fichiers relu (chemins oubliés, `_attVu`, fichier refusé) |
 | A2017 | `lot-natif-11.md` | L'app native : les liens d'application par le schéma `aidescognitives://` (`#a=`, `APP_LINKS`, `#bibliotheque=`, `#collection=`, `#j=`), jamais pendant une session ; « Lien direct… » ; pas de lien universel |

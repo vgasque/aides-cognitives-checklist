@@ -93,8 +93,10 @@ struct MontreDeroule: View {
     private func battre(_ t: Date) {
         guard let b = battement(t) else { return }
         let pas = echeancier.battre(avant: b.avant, apres: b.apres, aide: b.aide, t: t)
-        if !pas.echeances.isEmpty { Poignet.jouer(.notification) } else if !pas.bientot.isEmpty { Poignet.jouer(.directionUp) }
-        if let e = pas.echeances.first(where: \.boucle) { annonce = Annonce(echeance: e, vueLe: t) }
+        // A2087 : un cycle déjà reparti, constaté au réveil de l'app, ne se dit plus.
+        let dites = pas.echeances.filter { !$0.boucle || AnnonceCycle.vive($0.t, t: t) }
+        if !dites.isEmpty { Poignet.jouer(.notification) } else if !pas.bientot.isEmpty { Poignet.jouer(.directionUp) }
+        if let e = dites.first(where: \.boucle) { annonce = Annonce(echeance: e, vueLe: t) }
         if let a = annonce, t.timeIntervalSince(a.vueLe) > 20 { annonce = nil }
     }
 

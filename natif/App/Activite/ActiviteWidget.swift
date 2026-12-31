@@ -57,6 +57,7 @@ struct Lu {
     let bloque: Bool
     /// « RACS » touché une fois : la carte demande confirmation (A2065).
     let demande: Date?
+    let refus: String?
     /// Une échéance à voir.
     var ambre: Bool { du != nil || relance != nil }
     /// L'heure que « Vu » acquitte.
@@ -76,9 +77,11 @@ struct Lu {
         du = x.echeance ?? passe
         relance = du == nil && x.phase == .marche && x.boucle ? r : nil
         demande = c.isStale || c.state.bloque || !x.peutArreter ? nil : c.state.demande
+        refus = c.isStale ? nil : c.state.refus
     }
 
     var lignes: (haut: String, bas: String) {
+        if let refus { return ("△ Non noté", refus) }
         if let relance { return ("△ \(o.tete) depuis \(relance.formatted(date: .omitted, time: .shortened))", o.mot.isEmpty ? "Cycle terminé" : o.mot) }
         return o.lignes(du: du)
     }
@@ -141,7 +144,7 @@ struct VueActivite: View {
                 }
             }
             // Une échéance passe avant un geste : c'est elle qu'il faut lire.
-            Text(!v.ambre ? pret.map { $0.nom + "\u{00A0}: maintenant" } ?? l.bas : l.bas)
+            Text(!v.ambre && v.refus == nil ? pret.map { $0.nom + "\u{00A0}: maintenant" } ?? l.bas : l.bas)
                 .font(.system(size: 14, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                 .foregroundStyle(v.ambre ? Color.Contrat.warnLine : pret != nil ? Color.Contrat.act : Color.Contrat.ink)
         }
@@ -155,12 +158,12 @@ private struct MotsActivite: View {
     let v: Lu
     var bas: CGFloat = 16
     var body: some View {
-        let l = v.o.gestes.isEmpty && !v.ambre ? sansGeste : v.lignes
+        let l = v.o.gestes.isEmpty && !v.ambre && v.refus == nil ? sansGeste : v.lignes
         VStack(alignment: .leading, spacing: 1) {
-            Text(aide + l.haut).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.85)
-                .foregroundStyle(v.ambre ? Color.Contrat.warnLine : v.o.phase == .marche || v.o.phase == .arrete ? Color.Contrat.ok : Color.Contrat.ink2)
+            Text((v.refus == nil ? aide : "") + l.haut).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.85)
+                .foregroundStyle(v.ambre || v.refus != nil ? Color.Contrat.warnLine : v.o.phase == .marche || v.o.phase == .arrete ? Color.Contrat.ok : Color.Contrat.ink2)
             Text(l.bas).font(.system(size: bas, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
-                .foregroundStyle(v.ambre ? Color.Contrat.warnLine : Color.Contrat.ink)
+                .foregroundStyle(v.ambre || v.refus != nil ? Color.Contrat.warnLine : Color.Contrat.ink)
         }
         .accessibilityElement(children: .combine)
     }
@@ -248,27 +251,40 @@ private struct GestesActivite: View {
         Text("\(x.compte)").font(.system(size: corps, weight: .bold)).monospacedDigit().foregroundStyle(Color.Contrat.ink)
     }
 
+    @ViewBuilder private var plus: some View {
+        if v.bloque {
+            Image(systemName: "lock.fill").font(.system(size: 17)).foregroundStyle(Color.Contrat.ink2).padding(.trailing, 6)
+        } else {
+            Image(systemName: "plus").font(.system(size: 21, weight: .bold)).foregroundStyle(Color.Contrat.onPrimary)
+                .frame(width: rond, height: rond).background(Color.Contrat.act, in: .circle)
+        }
+    }
+
     private func tuile(_ x: CoupDOeil.Geste) -> some View {
-        HStack(spacing: 4) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(x.nom).font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.Contrat.ink)
-                if haut > 80 {
-                    compte(x, 27)
-                    EtatGeste(g: x)
-                } else {
-                    // L'îlot déplié n'a pas trois lignes de haut : le compte et l'état se partagent la seconde.
-                    HStack(alignment: .firstTextBaseline, spacing: 5) { compte(x, 20).fixedSize(); EtatGeste(g: x) }
+        Group {
+            if haut > 80 {
+                // Le nom prend toute la largeur ; le « ＋ » est à côté du compte (A2067 : « Chocs déliv… »).
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(x.nom).font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.Contrat.ink)
+                    HStack(spacing: 4) {
+                        VStack(alignment: .leading, spacing: 0) { compte(x, 27); EtatGeste(g: x) }
+                        Spacer(minLength: 0)
+                        plus
+                    }
+                }
+            } else {
+                // L'îlot déplié n'a pas trois lignes de haut : le compte et l'état se partagent la seconde.
+                HStack(spacing: 4) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(x.nom).font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.Contrat.ink)
+                        HStack(alignment: .firstTextBaseline, spacing: 5) { compte(x, 20).fixedSize(); EtatGeste(g: x) }
+                    }
+                    Spacer(minLength: 0)
+                    plus
                 }
             }
-            .lineLimit(1).minimumScaleFactor(0.75)
-            Spacer(minLength: 0)
-            if v.bloque {
-                Image(systemName: "lock.fill").font(.system(size: 17)).foregroundStyle(Color.Contrat.ink2).padding(.trailing, 6)
-            } else {
-                Image(systemName: "plus").font(.system(size: 21, weight: .bold)).foregroundStyle(Color.Contrat.onPrimary)
-                    .frame(width: rond, height: rond).background(Color.Contrat.act, in: .circle)
-            }
         }
+        .lineLimit(1).minimumScaleFactor(0.75)
         .padding(.leading, 12).padding(.trailing, 9)
         .frame(maxWidth: .infinity, minHeight: haut, maxHeight: haut)
         .background(x.pret ? Color.Contrat.primarySoft : Color.Contrat.amb2, in: .rect(cornerRadius: 20))

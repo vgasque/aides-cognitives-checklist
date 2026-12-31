@@ -15,6 +15,8 @@ struct ActiviteSession: ActivityAttributes {
         var bloque = false
         /// « RACS » touché une fois : la carte demande confirmation (A2065).
         var demande: Date?
+        /// Un toucher qui n'a pas été pris : ce qu'il faut refaire (A2067).
+        var refus: String?
     }
     var aideId: String
     var sessionId: String

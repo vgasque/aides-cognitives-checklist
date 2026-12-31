@@ -16,6 +16,22 @@ extension Session {
         acquitter(minuteur)
         return true
     }
+
+    /// L'heure de la dernière échéance d'un cycle, à lire après `avancer` : le début du tour en cours s'il repart seul, son
+    /// arrêt sinon. C'est elle qui date une alarme, jamais le pas qui la constate : une app rouverte ou relancée plus tard
+    /// disait « Analyse du rythme » en plein cycle suivant (A2087).
+    public func derniereEcheance(_ id: String, aide: Aide) -> Date? {
+        guard let def = aide.minuteurs.first(where: { $0.id == id }), def.nature == .cycle, let m = minuteurs[id], m.cycles > 0 else { return nil }
+        if def.boucle { return m.enMarche ? m.depuis?.addingTimeInterval(-m.ecouleMs / 1000) : nil }
+        return estEchu(id, aide: aide) ? m.arreteDepuis : nil
+    }
+}
+
+/// Un cycle qui repart seul n'est jamais échu : ce qu'il vient de finir se dit quinze secondes, comptées de l'échéance, et
+/// plus du tout si l'app ne le constate qu'après (A2087). Le système, lui, a déjà prévenu à l'heure.
+public enum AnnonceCycle {
+    public static let duree: TimeInterval = 15
+    public static func vive(_ echeance: Date?, t: Date) -> Bool { echeance.map { t.timeIntervalSince($0) < duree } ?? false }
 }
 
 extension CoupDOeil {
@@ -36,14 +52,16 @@ extension CoupDOeil {
 }
 
 /// « RACS » EN DEUX TOUCHERS sur l'écran verrouillé (A2065), où rien ne se maintient : le premier demande, le second, ailleurs
-/// sur la carte, confirme. Moins d'une seconde après, c'est un doigt qui tremble ; après huit, la demande n'existe plus.
+/// sur la carte, confirme. Moins d'une seconde après, c'est un doigt qui tremble. La demande s'efface au bout de huit,
+/// mais c'est iOS qui redessine, parfois bien plus tard : tant que « Confirmer » se voit, il confirme (A2067).
 public enum DemandeArret {
     public static let duree: TimeInterval = 8
     public static func vive(_ d: Date?, t: Date) -> Bool { d.map { t.timeIntervalSince($0) >= 0 && t.timeIntervalSince($0) < duree } ?? false }
-    /// `affichee` : la demande que montrait la carte touchée ; `encours` : celle que l'app tient.
-    public static func confirme(affichee: Date, encours: Date?, t: Date) -> Bool {
-        guard let encours, abs(encours.timeIntervalSince(affichee)) < 0.01 else { return false }
-        let age = t.timeIntervalSince(encours)
-        return age >= 1 && age < duree
+    public enum Reponse: Sendable { case oui, tropTot, deja }
+    /// `affichee` : la demande que montrait la carte touchée ; `close` : la dernière annulée ou confirmée.
+    public static func reponse(affichee: Date, close: Date?, t: Date) -> Reponse {
+        // Une date fait l'aller-retour par la carte : au centième près.
+        if let close, affichee.timeIntervalSince(close) < 0.01 { return .deja }
+        return t.timeIntervalSince(affichee) >= 1 ? .oui : .tropTot
     }
 }

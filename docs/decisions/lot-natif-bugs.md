@@ -318,3 +318,16 @@ Deux retours de l'auteur sur son iPhone, le 31/12/2026.
   l'app ». Aucune coche, aucun temps n'était perdu. Confirmé par
   sa capture (cycle réglé à 20 s, 60 notifications, donc 20 min). Le bandeau poussait aussi la page de 33 points, et « Continuer » passait
   derrière le panneau ; il n'est plus sur la page.
+
+## A2087 — Une échéance se date d'elle-même, jamais du réveil de l'app
+
+Mesuré deux fois sur iPhone, le 31/12/2026 : « Arrêter » sur l'alarme d'un cycle de 2 min, app rouverte 98 s plus tard ; l'accueil, le
+bandeau et la ligne du temps disaient encore « △ Analyse du rythme ». Un avis périmé fait refaire l'analyse au mauvais moment.
+
+- **Deux causes.** L'horloge datait l'échéance de l'heure où elle la constatait : au réveil, une échéance vieille de 98 s passait pour neuve.
+  Et l'annonce hors de la session (`Horloge.annonces`) n'avait pas de fin : elle restait tout le cycle suivant.
+- **L'heure de l'échéance elle-même** (`Session.derniereEcheance`), et quinze secondes à partir d'elle (`AnnonceCycle`), partout.
+  Un cycle qui boucle, constaté plus tard, ne sonne pas, n'éclaire pas l'écran et ne s'annonce pas : le système a prévenu à l'heure.
+  Au poignet aussi.
+- **« Arrêter » et « Vu » hors de l'app** retirent l'annonce tout de suite (`Horloge.vueHorsDeLApp`).
+- **Un minuteur simple ne change pas** : échu, il se dit jusqu'à « Vu », et il sonne même constaté tard.

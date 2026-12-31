@@ -27,6 +27,8 @@ final class Horloge {
     /// qui repart seul (`boucle`) n'est jamais « échu » au sens de `estEchu` (`tmIsDue`, conforme) : sans cette annonce,
     /// on entendait la fin du cycle RCP sans voir laquelle (essai iPhone, `testLAlarmeSAnnonceHorsDeLaSession`). Un cycle
     /// simple, lui, reste échu jusqu'à « Vu » et se dit déjà par `estEchu` : il n'est pas annoncé deux fois.
+    /// `t` : l'heure de l'échéance. L'annonce s'efface quinze secondes après elle (A2087) : elle restait tout le cycle
+    /// suivant, et l'accueil demandait encore l'analyse 98 s plus tard (mesuré sur iPhone).
     struct Annonce: Identifiable, Hashable { let aide: String; let minuteur: String; let t: Date; var id: String { aide + ":" + minuteur } }
     private(set) var annonces: [Annonce] = []
     /// Les sessions à l'écran : leurs échéances s'y voient sur place (la tuile clignote), sans annonce.
@@ -39,10 +41,17 @@ final class Horloge {
     /// Le cycle qui vient de repartir seul : son numéro et l'heure de l'échéance. L'écran dit quinze secondes ce qui vient de
     /// sonner (`LigneMeneur`), comme l'activité en direct ; sans cela, un cycle qui boucle ne disait rien à l'écran.
     private(set) var repartis: [String: (cycle: Int, t: Date)] = [:]
-    static let annonceS: TimeInterval = 15
     func vientDeSonner(_ s: Session, _ m: Minuteur, t: Date) -> Bool {
         guard m.boucle, let r = repartis[s.id + ":" + m.id], let e = s.minuteurs[m.id], e.enMarche, e.cycles == r.cycle else { return false }
-        return t.timeIntervalSince(r.t) < Self.annonceS
+        return AnnonceCycle.vive(r.t, t: t)
+    }
+    /// L'horloge de l'app (jamais celle d'un essai) : « Arrêter » et « Vu », touchés hors de l'app, passent par des intentions.
+    private(set) static weak var courante: Horloge?
+    /// L'échéance vient d'être vue hors de l'app (« Arrêter » de l'alarme, « Vu » de la carte) : elle ne se dit plus nulle part
+    /// ici (A2087). La session l'a déjà passée (`vuADistance`) : le prochain battement n'en retrouve rien.
+    func vueHorsDeLApp(_ aide: String, session: String, minuteur: String) {
+        annonces.removeAll { $0.aide == aide && $0.minuteur == minuteur }
+        repartis[session + ":" + minuteur] = nil
     }
     @ObservationIgnored private var prevenus: Set<String> = []
     @ObservationIgnored private var tache: Task<Void, Never>?
@@ -55,6 +64,7 @@ final class Horloge {
     func lancer(_ b: Bibliotheque) {
         guard tache == nil else { return }
         if essai { tache = Task { while !Task.isCancelled { self.battre(b); try? await Task.sleep(for: .milliseconds(250)) } }; return }
+        Self.courante = self
         // Au lancement, la file du système est relue : ce qui reste d'une app tuée et n'appartient à aucune session vive
         // part, ce qui manque à une session reprise est posé.
         Alarmes.retirerAffichees()
@@ -110,6 +120,12 @@ final class Horloge {
             let cyclesAvant = vive.minuteurs.mapValues(\.cycles)
             b.modifier(aide) { nouveaux = $0.avancer(aide: aide, t: t) }
             guard let s = b.session(pour: aide) else { continue }
+            let avance = !nouveaux.isEmpty
+            // A2087 : un cycle qui boucle, constaté longtemps après son échéance (app rouverte), a déjà été dit par le système :
+            // ni son, ni éclat, ni annonce. Un cycle simple reste échu jusqu'à « Vu » : il sonne, même tard.
+            nouveaux.removeAll { id in
+                aide.minuteurs.contains { $0.id == id && $0.boucle } && !AnnonceCycle.vive(s.derniereEcheance(id, aide: aide), t: t)
+            }
             for m in aide.minuteurs where m.nature == .cycle {
                 guard let pre = m.signalAvant, m.secondes > pre, s.minuteurs[m.id]?.enMarche == true,
                       let r = s.restant(m.id, aide: aide, t: t) else { continue }
@@ -127,7 +143,7 @@ final class Horloge {
                     guard let def = aide.minuteurs.first(where: { $0.id == id }) else { continue }
                     if def.boucle && aEcran[aide.id] == nil {
                         annonces.removeAll { $0.aide == aide.id && $0.minuteur == id }
-                        annonces.append(Annonce(aide: aide.id, minuteur: id, t: t))
+                        annonces.append(Annonce(aide: aide.id, minuteur: id, t: s.derniereEcheance(id, aide: aide) ?? t))
                     }
                     // `announce()` de la PWA, session à l'écran ou non : un lecteur d'écran entend LEQUEL et SUR QUELLE aide,
                     // sans rien poser par-dessus l'écran.
@@ -135,7 +151,7 @@ final class Horloge {
                     let mot = def.aEcheance.isEmpty ? nom : nom + " — " + def.aEcheance
                     AccessibilityNotification.Announcement("Minuteur terminé : \(mot) — \(aide.titre)").post()
                 }
-                for m in aide.minuteurs where m.boucle && nouveaux.contains(m.id) { repartis[s.id + ":" + m.id] = (s.minuteurs[m.id]?.cycles ?? 0, t) }
+                for m in aide.minuteurs where m.boucle && nouveaux.contains(m.id) { repartis[s.id + ":" + m.id] = (s.minuteurs[m.id]?.cycles ?? 0, s.derniereEcheance(m.id, aide: aide) ?? t) }
                 alarmes += 1
                 // A2003 : en arrière-plan, une échéance confiée à une alarme du système ne sonne pas une seconde fois.
                 // A2036 : par échéance — le cycle qui vient de finir porte le numéro d'avant le pas.
@@ -143,11 +159,12 @@ final class Horloge {
                     Son.partage.fin()
                     Alarme.sonner()
                 }
-                if !essai { ActiviteEnDirect.mettreAJour(s, aide: aide); AlarmesVitales.taireAnciennes(t) }
             }
+            if avance, !essai { ActiviteEnDirect.mettreAJour(s, aide: aide); AlarmesVitales.taireAnciennes(t) }
         }
-        // Une session terminée emporte ses annonces.
-        if annonces.contains(where: { b.sessions[$0.aide] == nil }) { annonces.removeAll { b.sessions[$0.aide] == nil } }
+        // Une annonce passée s'efface ; une session terminée emporte les siennes, un cycle arrêté (« RACS ») aussi.
+        func finie(_ n: Annonce) -> Bool { !AnnonceCycle.vive(n.t, t: t) || b.sessions[n.aide]?.minuteurs[n.minuteur]?.enMarche != true }
+        if annonces.contains(where: finie) { annonces.removeAll(where: finie) }
         // Le métronome ne bat que si son cycle tourne, dans une session encore vive.
         if !essai, let m = Son.partage.metronome,
            !b.sessions.values.contains(where: { $0.minuteurs[m.minuteur]?.enMarche == true }) {
