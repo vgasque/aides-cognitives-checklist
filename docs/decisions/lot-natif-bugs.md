@@ -36,6 +36,7 @@ sur l'ancien code quand c'est dit. Les vues ne se compilent que sur le Mac : ce 
   montre maintenant le cadre affiché. Limite : le contenu hors du cadre est masqué, pas effacé — il reste dans le fichier
   pour qui l'ouvre avec un outil d'édition, comme dans le fichier d'origine. L'effacer demanderait d'aplatir la page en
   image, donc de perdre son texte.
+- **Un toucher dans le vide quitte l'annotation choisie** avec « Choisir », comme dans la PWA.
 - **Une annotation tirée s'arrête au bord de sa page** (`resteLa`) — applique A1519.
 
 ## A2073 — La vitesse (mesurée sous Linux, avant → après)
@@ -53,6 +54,11 @@ Les expressions sont compilées une fois. La dernière ligne est mesurée sans o
 
 - **Un PDF ne coupe plus une ligne en deux** (compte rendu, Page) : `CoupePages` cherche un vide dans le dernier quart de
   la page ; sans vide (grande image), la coupe reste à la hauteur de la page.
+- **Chaque feuille dit son aide et son rang** : la Page d'une aide de 30 blocs sortait en 7 feuilles, « Page 1 sur 2 » sur la
+  sixième, « page 2 sur 2 » sur la septième, rien sur les autres. Les feuilles se numérotent après la coupe
+  (`CoupePages.feuilles`) : le nom de l'aide et la date de validation en tête, « Page n sur m » au pied de toutes. Le compte
+  rendu suit, avec l'heure de début de la session (deux soins sur la même aide ne se mélangent pas). À l'écran, la Page
+  garde ses deux feuilles. L'app native n'imprime pas les protocoles.
 - Les chiffres clés d'un compte rendu : deux compteurs de même nom s'affichent tous les deux.
 
 ## A2075 — Tout ce qui s'exporte se réimporte (applique A1555)

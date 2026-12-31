@@ -242,6 +242,14 @@ final class AnnotateurPDF {
         }
         rafraichir()
     }
+    /// Un toucher à côté de tout, outil « Choisir » : l'annotation choisie ne l'est plus (`annDown` de la PWA).
+    func dansLeVide(page: Int, _ pt: [Double], tol: Double) -> Bool {
+        guard actif, visibles, !outil.dessine, let c = choisie else { return false }
+        if c.p == page, Annotations.poignees(c, cotes: true).contains(where: { hypot($0.x - pt[0], $0.y - pt[1]) <= tol * 1.6 }) { return false }
+        return !vues(page: page).contains { Annotations.touche($0, pt[0], pt[1], tol: tol, plein: true) }
+    }
+    func quitterLeChoix() { selection = nil }
+
     func glisse(page: Int, _ pt: [Double], tol: Double, maj: Bool) {
         guard let p0 = depart else { return }
         switch outil {

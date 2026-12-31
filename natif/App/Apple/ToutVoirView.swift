@@ -589,7 +589,7 @@ struct CarteGuide: View {
 /// L'écriture d'une vue en PDF A4, découpée en pages (le compte rendu, la Page d'une aide).
 enum PDFPapier {
     @MainActor
-    static func ecrire<V: View>(_ vue: V, nom: String) -> URL? {
+    static func ecrire<V: View>(_ vue: V, nom: String, tete: String, detail: String) -> URL? {
         let page = CGSize(width: 595, height: 842), marge: CGFloat = 40
         let largeur = page.width - 2 * marge, hauteurUtile = page.height - 2 * marge
         let rendu = ImageRenderer(content: vue.frame(width: largeur).environment(\.colorScheme, .light))
@@ -609,7 +609,7 @@ enum PDFPapier {
                 return true
             }
             let hauts = CoupePages.hauts(gris: vu ? gris : [UInt8](repeating: 0, count: L * H), largeur: L, hauteur: H, page: Int(hauteurUtile))
-            for (haut, bas) in zip(hauts, hauts.dropFirst()) {
+            for (i, (haut, bas)) in zip(hauts, hauts.dropFirst()).enumerated() {
                 let h = CGFloat(bas - haut)
                 ctx.beginPDFPage(nil)
                 ctx.saveGState()
@@ -617,10 +617,37 @@ enum PDFPapier {
                 ctx.translateBy(x: marge, y: marge + hauteurUtile - taille.height + CGFloat(haut))
                 dessiner(ctx)
                 ctx.restoreGState()
+                // Mélangées, les feuilles disent encore de quel document elles viennent, et leur ordre.
+                if i > 0 { bandeau(tete, detail, largeur: largeur, corps: 9, filet: true, ctx: ctx, x: marge, haut: page.height - 16) }
+                bandeau("", CoupePages.pied(i + 1, sur: hauts.count - 1), largeur: largeur, corps: 9, ctx: ctx, x: marge, bas: 16)
                 ctx.endPDFPage()
             }
         }
         ctx.closePDF()
         return url
+    }
+
+    /// Une ligne de papier, en tête ou au pied d'une feuille : à gauche le document (écourté s'il est long), à droite le
+    /// détail, toujours entier. Posée par son haut ou par son bas, en points de la page.
+    @MainActor
+    static func bandeau(_ gauche: String, _ droite: String, largeur: CGFloat, corps: CGFloat, filet: Bool = false,
+                        ctx: CGContext, x: CGFloat, haut: CGFloat? = nil, bas: CGFloat = 0, echelle: CGFloat = 1) {
+        let vue = VStack(spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: 16) {
+                Text(gauche).fontWeight(.bold).lineLimit(1)
+                Spacer(minLength: 0)
+                Text(droite).monospacedDigit().fixedSize()
+            }
+            if filet { Rectangle().fill(Color.Contrat.ink2).frame(height: 0.5) }
+        }
+        .font(.uiFixe(corps, .regular)).foregroundStyle(Color.Contrat.ink2)
+        .frame(width: largeur).environment(\.colorScheme, .light)
+        ImageRenderer(content: vue).render { t, dessiner in
+            ctx.saveGState()
+            ctx.translateBy(x: x, y: haut.map { $0 - t.height * echelle } ?? bas)
+            ctx.scaleBy(x: echelle, y: echelle)
+            dessiner(ctx)
+            ctx.restoreGState()
+        }
     }
 }

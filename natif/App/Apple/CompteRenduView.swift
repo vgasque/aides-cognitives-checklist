@@ -198,6 +198,9 @@ struct PageCompteRendu: View {
 enum PDFCompteRendu {
     @MainActor
     static func ecrire(_ r: CompteRendu) -> URL? {
-        PDFPapier.ecrire(PageCompteRendu(r: r, papier: true), nom: (r.exercice ? "exercice" : "compte-rendu") + "-" + Echange.jour(r.debut))
+        PDFPapier.ecrire(PageCompteRendu(r: r, papier: true), nom: (r.exercice ? "exercice" : "compte-rendu") + "-" + Echange.jour(r.debut),
+                         tete: (r.exercice ? "Exercice" : "Session") + "\u{00A0}: " + r.titre,
+                         detail: ["début " + r.debut.formatted(date: .numeric, time: .shortened), r.valideLe.isEmpty ? "" : "validation " + AideView.moisAnnee(r.valideLe)]
+                             .filter { !$0.isEmpty }.joined(separator: "\u{00A0}· "))
     }
 }

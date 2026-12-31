@@ -664,6 +664,12 @@ struct SautPDF: Equatable {
     let id = UUID()
 }
 
+#if canImport(UIKit)
+typealias GestePlateformeDelegue = UIGestureRecognizerDelegate
+#else
+typealias GestePlateformeDelegue = NSGestureRecognizerDelegate
+#endif
+
 struct IdNote: Identifiable { let id: String }
 
 extension View {
@@ -753,6 +759,16 @@ extension VuePDF {
         if let annot {   // le fournisseur des calques, posé AVANT le document
             s.calques.annot = annot
             v.pageOverlayViewProvider = s.calques
+            // Le calque ne prend que les touchers posés sur une annotation : celui du vide arrive à PDFKit.
+            #if canImport(UIKit)
+            let vide = UITapGestureRecognizer(target: s, action: #selector(Suivi.vide))
+            vide.cancelsTouchesInView = false
+            #else
+            let vide = NSClickGestureRecognizer(target: s, action: #selector(Suivi.vide))
+            vide.delaysPrimaryMouseButtonEvents = false
+            #endif
+            vide.delegate = s
+            v.addGestureRecognizer(vide)
         }
         v.document = pdf
         v.displayMode = entiere ? .singlePage : .singlePageContinuous
@@ -769,7 +785,7 @@ extension VuePDF {
         }
     }
     /// Le sommaire mène à sa page une fois par choix ; on défile ensuite librement.
-    @MainActor final class Suivi: NSObject {
+    @MainActor final class Suivi: NSObject, GestePlateformeDelegue {
         var fait: UUID?
         /// Le terme déjà cherché (tel que tapé : « arret » trouve « arrêt », les deux chaînes ne sont jamais égales) et
         /// ses occurrences ; la recherche n'est refaite que si le terme change (U14).
@@ -778,6 +794,23 @@ extension VuePDF {
         var montre: Int?
         let calques = FournisseurCalques()
         weak var lien: LienPDF?
+        @objc func vide() { calques.annot?.quitterLeChoix() }
+        private func estVide(_ q: CGPoint, _ v: PDFView) -> Bool {
+            guard let p = v.page(for: q, nearest: true), let n = v.document?.index(for: p) else { return false }
+            let r = v.convert(q, to: p)
+            return calques.annot?.dansLeVide(page: n, [Double(r.x), Double(r.y)], tol: Double(10 / max(v.scaleFactor, 0.01))) ?? false
+        }
+        #if canImport(UIKit)
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            (g.view as? PDFView).map { estVide(touch.location(in: $0), $0) } ?? false
+        }
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith autre: UIGestureRecognizer) -> Bool { true }
+        #else
+        func gestureRecognizer(_ g: NSGestureRecognizer, shouldAttemptToRecognizeWith event: NSEvent) -> Bool {
+            (g.view as? PDFView).map { estVide($0.convert(event.locationInWindow, from: nil), $0) } ?? false
+        }
+        func gestureRecognizer(_ g: NSGestureRecognizer, shouldRecognizeSimultaneouslyWith autre: NSGestureRecognizer) -> Bool { true }
+        #endif
         @objc func selection(_ n: Notification) {
             let t = (n.object as? PDFView)?.currentSelection?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             lien?.texteChoisi = !t.isEmpty

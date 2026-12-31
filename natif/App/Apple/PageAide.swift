@@ -195,12 +195,13 @@ struct FeuillesAide: View {
                 savoir
                 AlgorithmePage(aide: aide, plan: plan, session: session, planche: planche)
             }
-            Text("Page 1 sur 2").frame(maxWidth: .infinity, alignment: .trailing)
+            // Sur le papier (`coupes`), chaque feuille porte son vrai rang, écrit après la coupe.
+            Text(coupes == nil ? CoupePages.pied(1, sur: 2) : " ").frame(maxWidth: .infinity, alignment: .trailing)
                 .font(.uiFixe(11.5, .regular)).foregroundStyle(Color.Contrat.ink2).accessibilityHidden(true)
             feuille(1)
             teteSuite.accessibilityHidden(true)
             SousLaMain(aide: aide, plan: plan)
-            Text(pied).frame(maxWidth: .infinity, alignment: .leading)
+            Text(pied).padding(.trailing, coupes == nil ? 0 : 110).frame(maxWidth: .infinity, alignment: .leading)
                 .font(.uiFixe(11.5, .regular)).foregroundStyle(Color.Contrat.ink2)
         }
         .frame(width: FeuilleA4.largeur)
@@ -274,7 +275,7 @@ struct FeuillesAide: View {
             HStack(alignment: .bottom, spacing: 24) {
                 Text("\(aide.titre), suite").font(.uiFixe(17, .bold))
                 Spacer(minLength: 0)
-                Text([aide.commun.discriminant, "page 2 sur 2"].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· "))
+                Text([aide.commun.discriminant, validee, coupes == nil ? "page 2 sur 2" : ""].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· "))
                     .fontWeight(.medium).foregroundStyle(Color.Contrat.ink2).fixedSize()
             }
             Rectangle().fill(Color.Contrat.ink).frame(height: 2)
@@ -1084,38 +1085,32 @@ extension PDFPapier {
             .appendingPathComponent(Echange.nomDeFichier(aide.commun.code.isEmpty ? "aide" : aide.commun.code) + ".pdf")
         var boite = CGRect(origin: .zero, size: papier)
         guard let ctx = CGContext(url as CFURL, mediaBox: &boite, nil) else { return nil }
+        let validee = aide.commun.valideLe.isEmpty ? "" : AideView.valideeTxt(aide.commun.valideLe)
+        let nom = [aide.titre, aide.commun.discriminant].filter { !$0.isEmpty }.joined(separator: ", ")
         rendu.render { taille, dessiner in
-            func page(_ y0: CGFloat, _ y1: CGFloat, marge: CGFloat, reduit: CGFloat = 1) {
-                let s = k * reduit, dx = (papier.width - F.largeur * s) / 2
-                ctx.beginPDFPage(nil)
-                ctx.saveGState()
-                ctx.clip(to: CGRect(x: 0, y: papier.height - marge * s - (y1 - y0) * s, width: papier.width, height: (y1 - y0) * s))
-                ctx.translateBy(x: dx, y: papier.height - marge * s - (taille.height - y0) * s)
-                ctx.scaleBy(x: s, y: s)
-                dessiner(ctx)
-                ctx.restoreGState()
-                ctx.endPDFPage()
-            }
             let C = coupes.cadres
             // Le PDF se trace hors du bord de la vue : une feuille rangée à gauche n'est pas une page.
-            var feuilles = [C[.feuille(0)], C[.feuille(1)]].compactMap { $0 }.filter { $0.minX > -100 && $0.width > 100 }
-            if feuilles.isEmpty { feuilles = [CGRect(origin: .zero, size: taille)] }
+            var cadres = [C[.feuille(0)], C[.feuille(1)]].compactMap { $0 }.filter { $0.minX > -100 && $0.width > 100 }
+            if cadres.isEmpty { cadres = [CGRect(origin: .zero, size: taille)] }
             let blocs: [CGRect] = C.compactMap { c, r in
                 switch c { case .boite, .partie: r; default: nil }
             }
-            for f in feuilles {
-                if f.height <= pleine + 1 { page(f.minY, f.maxY, marge: 0); continue }
-                if f.height <= pleine / 0.85 { page(f.minY, f.maxY, marge: 0, reduit: pleine / f.height); continue }
-                var y = f.minY, premiere = true
-                while y < f.maxY - 1 {
-                    let marge: CGFloat = premiere ? 0 : 26
-                    var fin = min(f.maxY, y + pleine - marge - 26)
-                    if fin < f.maxY, let coupe = blocs.filter({ $0.minY < fin && $0.maxY > fin && $0.minY - 5 > y + 200 }).map(\.minY).min() {
-                        fin = coupe - 5
-                    }
-                    page(y, fin, marge: marge)
-                    y = fin; premiere = false
-                }
+            let tete: CGFloat = 44
+            // Les feuilles qui sortent de l'imprimante, numérotées après la coupe : mélangées, chacune dit son aide et son rang.
+            for f in CoupePages.feuilles(cadres.map { (Double($0.minY), Double($0.maxY)) }, blocs: blocs.map { (Double($0.minY), Double($0.maxY)) },
+                                         page: Double(pleine), tete: Double(tete), marge: 26) {
+                let s = k * CGFloat(f.reduit), dx = (papier.width - F.largeur * s) / 2, h = CGFloat(f.bas - f.haut) * s, haut = f.suite ? tete * s : 0
+                ctx.beginPDFPage(nil)
+                ctx.saveGState()
+                ctx.clip(to: CGRect(x: 0, y: papier.height - haut - h, width: papier.width, height: h))
+                ctx.translateBy(x: dx, y: papier.height - haut - (taille.height - CGFloat(f.haut)) * s)
+                ctx.scaleBy(x: s, y: s)
+                dessiner(ctx)
+                ctx.restoreGState()
+                let x = dx + F.cote * s, l = F.largeur - 2 * F.cote
+                if f.suite { bandeau(nom, validee, largeur: l, corps: 13, filet: true, ctx: ctx, x: x, haut: papier.height - F.haut * s, echelle: s) }
+                bandeau("", f.pied, largeur: l, corps: 11.5, ctx: ctx, x: x, bas: F.bas * s, echelle: s)
+                ctx.endPDFPage()
             }
         }
         ctx.closePDF()
