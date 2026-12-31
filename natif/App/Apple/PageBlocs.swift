@@ -83,6 +83,13 @@ struct PageBlocs<Barre: View>: View {
                 }
                 .frame(maxWidth: 640)
                 .padding(.horizontal, 12).padding(.bottom, 8).padding(.top, 6)
+                .frame(maxWidth: .infinity)
+                // Le texte s'efface avant la barre (maquette iPad 07) : deux lignes se lisaient à moitié derrière elle.
+                .background {
+                    LinearGradient(stops: [.init(color: Color.Contrat.amb.opacity(0), location: 0), .init(color: Color.Contrat.amb, location: 0.35)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .padding(.top, -14).ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
+                }
                 .animation(Mouvement.ou(Mouvement.court, calme: calme), value: seance.annonce)
             }
             .onChange(of: seance.montrer) { _, id in

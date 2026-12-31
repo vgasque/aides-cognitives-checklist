@@ -229,6 +229,7 @@ struct SchemaAide: View {
     /// Posé avant que la planche existe : sa première pose en dépend.
     private func regler(_ p: PoseSchema) {
         planche.ajusteMax = 1
+        planche.entiereSiPossible = true
         planche.maximum = 4
         planche.lecture = { l, v in min(1.2, (v.width - 40) / max(1, l)) }
         planche.reperes = Dictionary(uniqueKeysWithValues: p.cadres.map { (Planche.Cible.bloc($0.key), $0.value) })

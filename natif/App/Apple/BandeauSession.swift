@@ -4,8 +4,8 @@ import AidesBibliotheque
 import AidesMoteur
 
 /// LE BANDEAU DE SESSION (A2040) : tant qu'une session vit, il est là, hors de son écran, au bas de tout écran de l'app —
-/// au-dessus des onglets sur iPhone (l'accessoire du système, comme le morceau en cours de Musique), au pied de la fenêtre
-/// sur iPad et Mac. L'anneau du logo s'y vide avec le temps qui reste. Un toucher ramène à la session.
+/// au-dessus des onglets sur iPhone (l'accessoire du système, comme le morceau en cours de Musique), au pied de la page
+/// sur iPad et Mac, à côté de la barre latérale. L'anneau du logo s'y vide avec le temps qui reste. Un toucher ramène à la session.
 /// Sa place est prise dès le début de la session : quand une alarme arrive, la même ligne passe à l'ambre avec « △ » et son
 /// mot, sans que rien de touchable ne bouge (essai iPad : une bande apparue à l'échéance faisait toucher à côté).
 struct BandeauSession: View {
@@ -56,7 +56,7 @@ struct BandeauSession: View {
     }
 }
 
-/// Le bandeau là où l'accessoire du système n'est pas : au pied de la fenêtre (iPad, Mac) et des pages sans onglets.
+/// Le bandeau là où l'accessoire du système n'est pas : au pied de la page (iPad, Mac) et des pages sans onglets.
 struct BandeauFlottant: View {
     var body: some View {
         BandeauSession()

@@ -181,7 +181,7 @@ struct AccueilView: View {
         let L = bibliotheque.collections.filter(\.enTete) + bibliotheque.collections.filter { !$0.enTete }
         let cat = bibliotheque.catalogue
         return groupe("Collections") {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: tailleTexte.isAccessibilitySize ? 600 : large ? 200 : 150), spacing: 12)], spacing: 12) {
+            LazyVGrid(columns: grille, spacing: 12) {
                 ForEach(L.prefix(Self.collectionsMontrees)) { c in
                     Button {
                         if large { aig?.lieu = .collection(c.id) } else { pousser(CibleCollection(id: c.id)) }
@@ -347,10 +347,16 @@ struct AccueilView: View {
         }
     }
 
+    /// Trois colonnes en large, sur toute la largeur (maquette iPad 01) ; deux au téléphone ; une en très grand texte.
+    private var grille: [GridItem] {
+        if tailleTexte.isAccessibilitySize { return [GridItem(.flexible())] }
+        return large ? Array(repeating: GridItem(.flexible(), spacing: 12), count: 3) : [GridItem(.adaptive(minimum: 150), spacing: 12)]
+    }
+
     /// Les tuiles de l'Accès direct : deux par rangée au téléphone, à hauteur égale ; une seule colonne en taille
     /// d'accessibilité, où deux tuiles de 150 pt coupaient les mots du titre.
     private func tuiles(_ els: [Element]) -> some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: tailleTexte.isAccessibilitySize ? 600 : large ? 200 : 150), spacing: 12)], spacing: 12) {
+        LazyVGrid(columns: grille, spacing: 12) {
             ForEach(els) { e in
                 NavigationLink(value: e.id) { TuileElement(element: e) }
                     .buttonStyle(.appui())

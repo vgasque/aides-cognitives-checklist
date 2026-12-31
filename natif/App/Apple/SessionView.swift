@@ -171,7 +171,12 @@ struct SessionView: View {
             .safeAreaInset(edge: .top, spacing: 0) { haut(aide, s) }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 // La place du panneau REPLIÉ : le déplier ne refait pas la mise en page du bloc.
-                if !lateral && !troisColonnes { Color.clear.frame(height: reserve).accessibilityHidden(true) }
+                // Pleine sous le premier arrondi : rien ne se lit derrière le panneau ni sous lui (essais iPhone, très grand texte).
+                if !lateral && !troisColonnes {
+                    Color.clear.frame(height: reserve)
+                        .background { Color.Contrat.amb.padding(.top, 40).ignoresSafeArea(edges: .bottom) }
+                        .allowsHitTesting(false).accessibilityHidden(true)
+                }
             }
             .overlay(alignment: .bottom) { if !lateral && !troisColonnes { panneau(aide, s) } }
             if lateral {
@@ -205,10 +210,6 @@ struct SessionView: View {
                     .transition(.opacity)
                     .accessibilityHidden(true)
             }
-            // Sous le panneau, rien ne transparaît : le texte de la page ressortait derrière la barre d'accueil (essai iPhone).
-            Color.clear.frame(maxWidth: .infinity).frame(height: 60)
-                .background(Color.Contrat.amb.ignoresSafeArea(edges: .bottom))
-                .allowsHitTesting(false).accessibilityHidden(true)
             PanneauSession(aide: aide, session: s, hauteur: fenetre.height, serre: serre, deplie: $deplie, toutVoir: { toutVoir = true }, replie: { h in
                 let n = h + 8
                 SessionView.derniereReserve = n
@@ -813,8 +814,10 @@ struct BlocView: View {
     }
 
     /// Le pied du bloc : la seconde passe à gauche (l'icône seule), à droite ce qui fait avancer.
+    /// En très grand texte, ce qui fait avancer a sa ligne entière : à côté, les mots se coupaient (essai iPhone).
     private func pied(_ items: [Item]) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        let pose = tailleTexte.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+        return pose {
             if !items.isEmpty {
                 Button { withAnimation(Mouvement.moyen) { relue = 0 } } label: {
                     Image(systemName: "speaker.wave.2").font(.system(size: 19, weight: .medium)).foregroundStyle(Color.Contrat.ink)
@@ -875,6 +878,7 @@ struct BlocView: View {
             HStack(spacing: 8) {
                 if let symbole { Image(systemName: symbole) }
                 Text(t).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    .motsEntiers(t, .ui(Mesure.tItem, .semibold))
             }
             .font(.ui(Mesure.tItem, .semibold))
             .foregroundStyle(Color.Contrat.onPrimary)
