@@ -124,7 +124,7 @@ struct AidesCognitivesApp: App {
                     }
                 }
                 // Le partage de session (A2015) : sa boucle vit tant que le partage vit, hors de tout écran.
-                .task(id: partage.relais.partage) { await partage.boucle(bibliotheque) { phase != .active } }
+                .task(id: partage.relais.partage) { await partage.boucle(bibliotheque) }
                 .onChange(of: compte.session?.utilisateur) { _, _ in basculer() }
                 #if os(iOS)
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)) { _ in
@@ -152,6 +152,7 @@ struct AidesCognitivesApp: App {
                     if bibliotheque.aides.contains(where: { $0.minuteurs.contains(where: \.vital) }) { await AlarmesVitales.demander() }
                 }
         }
+        .onChange(of: phase, initial: true) { _, p in partage.arrierePlan = p == .background }
         .onChange(of: phase) { _, p in
             if p == .active { relireApresVerrou() }
             horloge.phase(p, bibliotheque)
