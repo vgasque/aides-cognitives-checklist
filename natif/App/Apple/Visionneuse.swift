@@ -148,7 +148,7 @@ struct VisionneusePDF: View {
                             annot.visibles = true
                             if r.x.t == "note" { annot.noteOuverte = r.x.id }
                             allerA = SautPDF(page: r.x.p)
-                        }, pageDe: { charge.pdf.page(at: $0.p)?.bounds(for: .mediaBox) })
+                        }, pageDe: { charge.pdf.page(at: $0.p)?.bounds(for: .cropBox) })
                         .modifier(AvecLeTemps())
                     case .pages:
                         NavigationStack {
@@ -279,7 +279,7 @@ struct VisionneusePDF: View {
                     .padding(.horizontal, 12)
             }
             if annot.actif {
-                PaletteAnnotations(annot: annot, pageDe: { x in pdf.page(at: x.p)?.bounds(for: .mediaBox) }, ajouter: ajouter)
+                PaletteAnnotations(annot: annot, pageDe: { x in pdf.page(at: x.p)?.bounds(for: .cropBox) }, ajouter: ajouter)
                     .transition(calme ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             } else if cherchant {
                 barreRecherche
@@ -420,7 +420,7 @@ struct VisionneusePDF: View {
         }
     }
     private func poser(_ a: AnnotateurPDF.Ajout) {
-        guard let annot, let c = lien.centre(), let b = charge?.pdf.page(at: c.page)?.bounds(for: .mediaBox) else { return }
+        guard let annot, let c = lien.centre(), let b = charge?.pdf.page(at: c.page)?.bounds(for: .cropBox) else { return }
         annot.poser(a, page: c.page, centre: c.point, boite: b)
         Retour.jouer(.selection)
     }

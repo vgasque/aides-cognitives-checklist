@@ -32,6 +32,10 @@ sur l'ancien code quand c'est dit. Les vues ne se compilent que sur le Mac : ce 
   dessin se fait dans le repère de l'écran, d'après l'angle mesuré entre le calque et la vue (`versEcran`).
 - **« Choisir », page plus haute que l'écran** : tirer l'annotation choisie faisait défiler la page (essai iPad, 3 fois
   sur 3). Le doigt posé sur elle ou sur une poignée retient le défilement (`RetientAnnotation`) ; ailleurs, il défile.
+- **La copie garde le rognage** : une page rognée (`cropBox`) y était rendue entière, ce que le rognage cachait compris. Elle
+  montre maintenant le cadre affiché. Limite : le contenu hors du cadre est masqué, pas effacé — il reste dans le fichier
+  pour qui l'ouvre avec un outil d'édition, comme dans le fichier d'origine. L'effacer demanderait d'aplatir la page en
+  image, donc de perdre son texte.
 - **Une annotation tirée s'arrête au bord de sa page** (`resteLa`) — applique A1519.
 
 ## A2073 — La vitesse (mesurée sous Linux, avant → après)

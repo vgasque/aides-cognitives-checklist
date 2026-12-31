@@ -623,19 +623,24 @@ enum DessinAnnotation {
     static func pdfAvecAnnotations(_ pdf: PDFDocument, _ vues: [Annotation], fil: (String) -> [Annotation]) -> Data? {
         let sortie = NSMutableData()
         guard let conso = CGDataConsumer(data: sortie as CFMutableData), let premiere = pdf.page(at: 0) else { return nil }
-        var boite = premiere.bounds(for: .mediaBox)
+        var boite = premiere.bounds(for: .cropBox)
         guard let ctx = CGContext(consumer: conso, mediaBox: &boite, nil) else { return nil }
         for i in 0..<pdf.pageCount {
             guard let page = pdf.page(at: i) else { continue }
             // Une page tournée se dessine tournée : la feuille prend ses dimensions affichées, et les annotations la suivent.
-            let b = page.bounds(for: .mediaBox), couchee = (page.rotation / 90) % 2 != 0
+            // Le CADRE de la page (`cropBox`), comme à l'écran : dessinée entière, une page rognée montrait dans la copie ce que
+            // son rognage cachait.
+            let b = page.bounds(for: .cropBox), couchee = (page.rotation / 90) % 2 != 0
             var mb = CGRect(x: 0, y: 0, width: couchee ? b.height : b.width, height: couchee ? b.width : b.height)
             let info = [kCGPDFContextMediaBox as String: Data(bytes: &mb, count: MemoryLayout<CGRect>.size)] as CFDictionary
             ctx.beginPDFPage(info)
-            page.draw(with: .mediaBox, to: ctx)
-            let T = page.transform(for: .mediaBox)
+            ctx.saveGState()
+            ctx.clip(to: mb)
+            ctx.saveGState(); page.draw(with: .cropBox, to: ctx); ctx.restoreGState()
+            let T = page.transform(for: .cropBox)
             for x in vues where x.p == i && x.t != "rep" { dessiner(x, ctx: ctx, vers: T, basEnBas: false) }
             for x in vues where x.p == i && x.t == "note" { noteEcrite(fil(x.id), ctx: ctx, vers: T, largeur: mb.width) }
+            ctx.restoreGState()
             ctx.endPDFPage()
         }
         ctx.closePDF()
