@@ -190,5 +190,7 @@ Corrigés d'après le code et le comportement du système, à confirmer sur l'ap
 - **Le métronome ne repartait ni après un appel ni après un casque connecté ou coupé** : le relancer AU DÉBUT de l'appel
   échouait et faisait oublier qu'il battait ; un changement de sortie arrête le moteur, et rien ne l'écoutait. Il se tait
   pendant l'appel, repart après, et au retour au premier plan. L'alarme rejouée sur un moteur arrêté le relance aussi.
+  Mesuré sur le Mac (changement de sortie simulé) : muet avant, il bat après, dans les deux cas. Un vrai appel et un vrai
+  casque restent à essayer sur un iPhone.
 - **« Affichage et alarmes » disait encore « refusées »** au retour des réglages du système.
 - Le plan `Surete` compte 23 essais.
