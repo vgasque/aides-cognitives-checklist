@@ -1,4 +1,5 @@
 import SwiftUI
+import AidesCompte
 import AidesModele
 #if canImport(UIKit)
 import UIKit
