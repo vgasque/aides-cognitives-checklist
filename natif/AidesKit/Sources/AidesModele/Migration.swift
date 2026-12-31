@@ -275,6 +275,7 @@ public enum Migration {
             if let p = aide.items[i].repereLie, !reperes.contains(p) { aide.items[i].repereLie = nil }
         }
         aide.extra = inconnus(f, connus: clesAide)
+        aide.resoudreImages()   // une aide écrite par une version d’avant se répare à l’ouverture (A2096)
         return aide
     }
 

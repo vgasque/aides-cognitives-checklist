@@ -419,3 +419,18 @@ vingt-cinq gestes et trois synchros sur un gros compte, et refuse celui qui ré�
 | Enregistrer un protocole | 300 ms | 10 ms |
 
 La cause des trois premières lignes est la même : la data-URL se parcourait caractère par caractère, et non octet par octet.
+
+## A2096 — Écrire pendant qu'une synchro arrive
+
+L'éditeur tient sa copie, la bibliothèque bouge dessous. Aucune passe n'avait croisé les deux ; c'est pourtant le premier jour d'un gros
+compte. Cinq défauts, chacun reproduit au noyau avant d'être corrigé (`SondesEditionSynchro`) :
+
+- **Une image reçue pendant qu'on écrivait repartait** : l'enregistrement remettait la copie de l'ouverture, où elle attendait encore ; elle se
+  retéléchargeait. `Bibliotheque.enregistrer` reprend maintenant les images déjà là (`porterImages`), pour l'aide et le protocole.
+- **La version d'un collègue, reçue pendant qu'on écrivait, disparaissait sans trace**, pour l'aide et le protocole : elle est gardée dans
+  « Versions » avant de céder (`garderCeQuiEstArrive`). La dernière écriture gagne toujours.
+- **✕ « Ne pas garder » remettait l'état de l'ouverture par-dessus elle** : elle reste en place.
+- **L'image d'un bloc disparaissait de l'aide dès qu'un collègue modifiait celle-ci.** La ligne revient avec ses images en référence ; la galerie
+  les retrouvait, le bloc non (`imgResolve` de la PWA, jamais porté). `resoudreImages`, aussi à l'ouverture : une aide déjà touchée se répare.
+
+Et A781 (`rxPrio`), jamais porté : les images de l'élément ouvert, ou en session, arrivent avant les autres.

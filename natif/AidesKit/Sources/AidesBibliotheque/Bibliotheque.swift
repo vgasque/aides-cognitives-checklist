@@ -469,6 +469,8 @@ public final class Bibliotheque {
     public func enregistrer(_ aide: Aide) {
         if let i = aides.firstIndex(where: { $0.id == aide.id }) {
             var a = aide
+            // Une image reçue pendant qu'on écrivait est ici, pas dans la copie de l'éditeur : elle reste (A2096).
+            Self.porterImages(&a.commun, de: aides[i].commun); a.resoudreImages()
             // La date ne recule jamais : sur une copie reçue d'un appareil en avance, ou déjà envoyée, ce geste perdrait
             // contre elle à la synchro suivante (LWW). Rendue telle que le serveur l'a, elle garde sa date.
             if a != aides[i], a.commun.modifieLe <= aides[i].commun.modifieLe, envoi.envoye[a.id] != a.commun.modifieLe {
@@ -484,6 +486,7 @@ public final class Bibliotheque {
     public func enregistrer(_ protocole: Protocole) {
         var p = Migration.protocole(protocole.json)
         let i = protocoles.firstIndex { $0.id == p.id }
+        if let i { Self.porterImages(&p.commun, de: protocoles[i].commun) }   // reçue pendant l'édition (A2096)
         p.commun.modifieLe = max(Self.maintenant, i.map { protocoles[$0].commun.modifieLe + 1 } ?? 0)   // ne recule jamais
         if let i { protocoles[i] = p } else { protocoles.append(p) }
         enregistrerProtocoles()
@@ -573,6 +576,16 @@ public final class Bibliotheque {
             versions.removeAll { jetees.contains($0.id) }
         }
         enregistrerVersions()
+    }
+
+    /// Un éditeur va remplacer l'élément, ou le rendre tel qu'à l'ouverture. `vu` : sa date quand l'éditeur l'a lu ou écrit.
+    /// Plus récent, c'est la version d'un autre appareil ou d'un collègue, reçue pendant qu'on écrivait : elle est gardée
+    /// dans « Versions » avant de céder (A2096) — elle disparaissait sans un mot. Rend vrai s'il y en avait une.
+    @discardableResult
+    func garderCeQuiEstArrive(_ id: String, depuis vu: Double) -> Bool {
+        guard let e = element(id), e.commun.modifieLe != vu else { return false }
+        garder(e)
+        return true
     }
 
     /// Restaurer une version : l'état actuel est gardé à son tour (« avant restauration »), la version repasse par la
@@ -1601,7 +1614,7 @@ extension Bibliotheque {
             }
             if estAide {
                 var a = Migration.aide(d); a.commun.modifieLe = maj
-                if let l = local { Self.porterImages(&a.commun, de: l.commun) }
+                if let l = local { Self.porterImages(&a.commun, de: l.commun); a.resoudreImages() }
                 remplacer(a); ta = true
             } else {
                 var p = Migration.protocole(d); p.commun.modifieLe = maj

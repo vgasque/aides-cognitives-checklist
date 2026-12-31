@@ -732,8 +732,10 @@ public final class Synchronisation {
     func images(_ moi: String) async {
         let ext: [String: String] = ["image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif"]
         defer { bibliotheque.ecrireSerie(fin: true) }
-        for x in bibliotheque.imagesAttendues {
-            if enRepit(x.image.id) { continue }
+        var file = bibliotheque.imagesAttendues.filter { !enRepit($0.image.id) }
+        // A781 (`rxPrio`) : les images de ce qui est ouvert, ou en session, passent devant — la place se choisit à chaque tour.
+        while !file.isEmpty {
+            let x = file.remove(at: file.firstIndex { bibliotheque.aLEcran.contains($0.element) || bibliotheque.sessions[$0.element] != nil } ?? 0)
             let e = ext[x.image.mime] ?? "webp"
             let autres = bibliotheque.envoi.partagees.map(\.id).filter { $0 != x.espace }
             let chemins = ([x.espace] + (x.espace == nil ? [] : [nil]) + autres).map { Synchro.chemin(espace: $0, moi: moi, id: x.image.id, ext: e) }

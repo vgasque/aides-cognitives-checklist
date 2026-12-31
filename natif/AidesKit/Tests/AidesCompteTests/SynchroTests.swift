@@ -678,6 +678,25 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(Bibliotheque.typeImage(Data("pas une image".utf8)) == nil)
     }
 
+    /// A781 (`rxPrio`) : au premier jour d'un gros compte, l'élément qu'on ouvre reçoit ses images avant les autres.
+    @Test func lesImagesDeLElementOuvertPassentDevant() async throws {
+        let s = FauxServeur()
+        let (b, sy) = try await appareil(s)
+        let png = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0])
+        var ids: [String] = []
+        for k in 0..<4 {
+            var p = Protocole.vierge(); p.commun.titre = "P\(k)"; ids.append(p.id)
+            var l = Synchro.ligne(.protocole(p), proprietaire: "u1").objet!, d = l["data"]!.objet!
+            d["images"] = .array((0..<2).map { ["id": .string("im\(k)\($0)"), "w": 4, "h": 3, "mime": "image/png", "size": 12, "fp": "x"] })
+            l["data"] = .object(d); s.tables["protocols", default: [:]][p.id] = .object(l)
+            for j in 0..<2 { s.stockage["u/u1/im\(k)\(j).png"] = png }
+        }
+        b.aLEcran = [ids[2]]
+        await sy.passer()
+        let recues = s.appels.filter { $0.contains("/object/attachments/") }.compactMap { a in a.range(of: "im[0-9]+", options: .regularExpression).map { String(a[$0]) } }
+        #expect(recues.count == 8 && Set(recues.prefix(2)) == ["im20", "im21"], "ordre : \(recues)")
+    }
+
     /// A1560 : copié dans Perso avant d'avoir reçu ses images, un élément les cherche aussi là où elles sont.
     @Test func uneCopieFaiteAvantLesImagesLesRecoit() async throws {
         let s = FauxServeur()

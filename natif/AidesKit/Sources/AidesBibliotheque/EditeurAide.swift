@@ -105,7 +105,10 @@ public final class EditeurAide {
         ouverture = a
         dernierEcrit = a
         neuve = bibliotheque.aide(aide.id) == nil
+        vu = aide.commun.modifieLe
     }
+    /// La date de l'aide dans la bibliothèque, à l'ouverture puis après chaque écriture d'ici.
+    @ObservationIgnored private var vu: Double = 0
 
     /// Le brouillon n'est plus l'aide de l'ouverture (A2046) : ✕ demande avant de fermer.
     public var change: Bool { coupeEnAttente || brouillon != ouverture }
@@ -233,6 +236,7 @@ public final class EditeurAide {
         attente?.cancel()
         brouillon = aide
         dernierEcrit = aide
+        vu = bibliotheque.aide(aide.id)?.commun.modifieLe ?? aide.commun.modifieLe
         ouverture = aide   // elle est déjà écrite : ✕ n'a plus rien à rendre d'avant elle
         annulables.removeAll(); refaisables.removeAll()
         derniereCle = nil
@@ -257,7 +261,9 @@ public final class EditeurAide {
             return false
         }
         if !neuve && !versionGardee { bibliotheque.garderVersion(ouverture); versionGardee = true }
+        bibliotheque.garderCeQuiEstArrive(d.id, depuis: vu)
         bibliotheque.enregistrer(d)
+        vu = bibliotheque.aide(d.id)?.commun.modifieLe ?? vu
         bibliotheque.noterEcrit(.aide, d.id)
         dernierEcrit = brouillon
         etat = .enregistre
@@ -286,6 +292,8 @@ public final class EditeurAide {
         let ecrit = bibliotheque.aide(brouillon.id) != nil && dernierEcrit != ouverture
         abandonner()
         guard ecrit else { return }
+        // Une autre version est arrivée après la nôtre : elle est en place, il n'y a plus rien à rendre.
+        if let a = bibliotheque.aide(brouillon.id), a.commun.modifieLe != vu { return }
         if neuve { bibliotheque.supprimer([brouillon.id]) } else { bibliotheque.enregistrer(ouverture) }
     }
 

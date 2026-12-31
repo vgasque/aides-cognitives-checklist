@@ -197,6 +197,16 @@ extension Aide {
         blocs[k].image = im.donnees; blocs[k].imageL = im.l; blocs[k].imageH = im.h; blocs[k].imageRef = nil
     }
 
+    /// `imgResolve` : le bloc qui nomme une image retrouve ses octets dès que la galerie les a. Sans cela, l'aide modifiée
+    /// par un collègue revenait avec sa galerie entière et ses blocs sans image (A2096).
+    public mutating func resoudreImages() {
+        for k in blocs.indices {
+            guard let r = blocs[k].imageRef, let im = commun.images.first(where: { $0.id == r }) else { continue }
+            if blocs[k].image == nil { blocs[k].image = im.donnees; blocs[k].imageL = im.l; blocs[k].imageH = im.h }
+            blocs[k].imageRef = nil
+        }
+    }
+
     /// « Remplacer… » : le bloc qui l'affiche suit.
     public mutating func remplacerImage(_ id: String, par dataURL: String, l: Int, h: Int) {
         guard let i = commun.images.firstIndex(where: { $0.id == id }) else { return }
