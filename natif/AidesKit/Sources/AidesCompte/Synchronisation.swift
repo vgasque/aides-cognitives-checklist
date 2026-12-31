@@ -67,6 +67,28 @@ public final class Synchronisation {
     /// Les modifications d'ici qui n'ont pas pu être publiées (droits perdus) : leur copie est au Perso.
     public private(set) var nonPubliees: [String] = []
     @ObservationIgnored let compte: Compte
+    /// `_syncProg` (A761, A763) : où en est un lot de lignes, de documents ou d'images. `nil` quand rien ne se compte.
+    public struct Progres: Sendable, Equatable {
+        public var quoi: String, fait: Int, total: Int, octets: Int, octetsTotal: Int
+        /// Mérite une barre à l'accueil et l'écran allumé (`syncProgGros`) : six éléments, ou vingt mégaoctets.
+        public var gros: Bool { total >= 6 || octetsTotal >= 20 << 20 }
+        public var part: Double { octetsTotal > 0 ? min(1, Double(octets) / Double(octetsTotal)) : total > 0 ? min(1, Double(fait) / Double(total)) : 0 }
+        public var mot: String {
+            "Réception\u{00A0}· \(min(fait, total))\u{00A0}/\u{00A0}\(total) \(quoi)"
+                + (octetsTotal >= 1 << 20 ? "\u{00A0}· \(min(octets, octetsTotal) >> 20)\u{00A0}/\u{00A0}\(octetsTotal >> 20)\u{00A0}Mo" : "")
+        }
+    }
+    public private(set) var progres: Progres?
+    /// Le PREMIER chargement d'un compte sur cet appareil (A653, A733, A887) : vrai tant que les aides et les protocoles ne
+    /// sont pas tous arrivés. L'accueil le dit, au lieu d'annoncer une bibliothèque vide. Repris après une interruption.
+    public private(set) var premierChargement: Bool
+
+    /// Le compte arrive, ou s'est arrêté en route : une liste vide n'est pas une bibliothèque vide.
+    public var arrive: Bool {
+        guard premierChargement else { return false }
+        switch etat { case .enCours, .erreur: return true; default: return false }
+    }
+
     @ObservationIgnored let bibliotheque: Bibliotheque
     @ObservationIgnored private var enVol = false
     @ObservationIgnored private var encore = false
@@ -94,7 +116,11 @@ public final class Synchronisation {
 
     public init(compte: Compte, bibliotheque: Bibliotheque) {
         self.compte = compte; self.bibliotheque = bibliotheque
+        premierChargement = ["cognitive_aids", "protocols"].contains { bibliotheque.curseur($0) == nil }
     }
+
+    /// Un passage est en route : l'app qui part en arrière-plan demande au système le temps de le finir.
+    public var enRoute: Bool { enVol }
 
     public func oublierConflits() { conflits = [] }
     public func oublierNonPubliees() { nonPubliees = [] }
@@ -120,12 +146,12 @@ public final class Synchronisation {
         compteDuPassage = s.utilisateur
         reprise?.cancel()
         defer {
-            enVol = false
+            enVol = false; progres = nil
             if encore { encore = false; Task { await self.rejouer() } }
         }
         do {
-            await compte.frais()
             etape = "état du compte"; etat = .enCours("Synchro en cours")
+            await compte.frais()
             switch try await compte.rpc("my_status")?.chaine {
             case "pending": etat = .enAttente; return
             case "rejected": etat = .refuse; return
@@ -145,6 +171,7 @@ public final class Synchronisation {
             var conf: [String] = []
             etape = "réception des aides"; conf += try await tirer("cognitive_aids")
             etape = "réception des protocoles"; conf += try await tirer("protocols")
+            premierChargement = false
             if !conf.isEmpty { conflits += conf }
             etape = "vérification des fichiers"; await verifierDossiers()
             // Un envoi refusé (quota, contrainte) n'arrête pas le reste : il se dit à la fin (la PWA de même, `pushErr`).
@@ -314,13 +341,19 @@ public final class Synchronisation {
         var conflits: [String] = []
         var k = 1
         let leger = "id,updated_at,deleted_at,library_id"
+        var fait = 0, total = 0
+        let quoi = table == "protocols" ? "protocoles" : "aides"
+        defer { progres = nil }
         func rapatrier(_ ids: [String]) async throws {
             var i = 0
+            total += ids.count
             while i < ids.count {
                 let lot = Array(ids[i..<min(ids.count, i + k)]); i += lot.count
                 let r = try await compte.rest("GET", "/rest/v1/\(table)?select=*&id=in.(" + lot.joined(separator: ",") + ")", delai: 120)
                 conflits += bibliotheque.appliquerLignes(r.json?.tableau ?? [], table: table)
                 k = Synchro.lot(k, taille: r.taille, cible: Synchro.lotOctets, max: 60)
+                fait += lot.count
+                progres = Progres(quoi: quoi, fait: fait, total: total, octets: 0, octetsTotal: 0)
             }
         }
         for _ in 0..<50 {
@@ -488,7 +521,14 @@ public final class Synchronisation {
     /// qui le citent, bibliothèques d'abord. Rien ne s'efface sur le serveur d'ici (première passe).
     func fichiers(_ moi: String) async throws {
         var premiere: Error?
-        for f in bibliotheque.fichiersCites {
+        let cites = bibliotheque.fichiersCites
+        let attendus = cites.filter { !bibliotheque.fichierPresent($0) && !enRepit($0.id) && refuses[$0.id] == nil }
+        let ids = Set(attendus.map(\.id))
+        var p = Progres(quoi: "documents", fait: 0, total: attendus.count, octets: 0, octetsTotal: attendus.reduce(0) { $0 + $1.taille })
+        if p.total > 0 { progres = p }
+        defer { progres = nil }
+        for f in cites {
+            defer { if ids.contains(f.id) { p.fait += 1; p.octets += f.taille; progres = p } }
             // Refusé, il ne se renvoie pas de la session, mais il se dit tant qu'il est cité : sans un mot, on croyait le
             // document chez ses collègues (A2085).
             if let e = refuses[f.id] { if premiere == nil { premiere = e }; continue }
@@ -733,9 +773,13 @@ public final class Synchronisation {
         let ext: [String: String] = ["image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif"]
         defer { bibliotheque.ecrireSerie(fin: true) }
         var file = bibliotheque.imagesAttendues.filter { !enRepit($0.image.id) }
+        var p = Progres(quoi: "images", fait: 0, total: file.count, octets: 0, octetsTotal: file.reduce(0) { $0 + $1.image.taille })
+        if p.total > 0 { progres = p }
+        defer { progres = nil }
         // A781 (`rxPrio`) : les images de ce qui est ouvert, ou en session, passent devant — la place se choisit à chaque tour.
         while !file.isEmpty {
             let x = file.remove(at: file.firstIndex { bibliotheque.aLEcran.contains($0.element) || bibliotheque.sessions[$0.element] != nil } ?? 0)
+            defer { p.fait += 1; p.octets += x.image.taille; progres = p }
             let e = ext[x.image.mime] ?? "webp"
             let autres = bibliotheque.envoi.partagees.map(\.id).filter { $0 != x.espace }
             let chemins = ([x.espace] + (x.espace == nil ? [] : [nil]) + autres).map { Synchro.chemin(espace: $0, moi: moi, id: x.image.id, ext: e) }

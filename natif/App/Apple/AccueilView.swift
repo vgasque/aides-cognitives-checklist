@@ -1,6 +1,7 @@
 import SwiftUI
 import AidesModele
 import AidesBibliotheque
+import AidesCompte
 import AidesMoteur
 
 /// L'ACCUEIL, un lanceur (A606, A911 ; dessin d'iOS, A2040) : la marque à côté du titre, « Reprendre », l'Accès direct en
@@ -10,6 +11,7 @@ struct AccueilView: View {
     @Environment(\.dynamicTypeSize) private var tailleTexte
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(Horloge.self) private var horloge
+    @Environment(Synchronisation.self) private var synchro
     @State private var creation = EtatCreation()
     @State private var repriseOuverte = false
     @State private var pdfRepris: DocOuvert?
@@ -89,6 +91,8 @@ struct AccueilView: View {
                 if let mot = bibliotheque.alerteEcriture {
                     noticeDisque(mot.hasPrefix("△ ") ? String(mot.dropFirst(2)) : mot) { bibliotheque.alerteVue() }
                 }
+                // Un compte qui arrive se dit : ce n'est pas une bibliothèque vide (A2097).
+                LigneReception(vide: bibliotheque.catalogue.visibles.isEmpty)
                 // Une seule session : le bandeau du bas la porte. Plusieurs : on choisit laquelle, ici.
                 if enCours.count > 1 {
                     groupe("Sessions en cours") { RangeesSessions(aides: enCours, aTerminer: $sessionATerminer) }
@@ -98,6 +102,8 @@ struct AccueilView: View {
                     // Pas une bibliothèque vide : elle est là, chiffrée jusqu'au déverrouillage.
                     CarteVide(titre: "Déverrouillez l’appareil pour retrouver vos aides",
                               phrase: "Elles y sont, protégées jusqu’au premier déverrouillage. Rien n’est effacé.") { EmptyView() }
+                } else if bibliotheque.catalogue.visibles.isEmpty && synchro.arrive {
+                    EmptyView()   // `LigneReception`, au-dessus, dit ce qui vient
                 } else if bibliotheque.catalogue.visibles.isEmpty {
                     CarteVide(titre: "Votre bibliothèque est vide",
                               phrase: "Créez une aide ou un protocole, ou importez un fichier.") {

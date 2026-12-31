@@ -2046,18 +2046,19 @@ extension Bibliotheque {
         public var id: String
         public var mime: String?          // nil = document PDF
         public var espaces: [String?]     // les espaces des éléments qui le citent, Perso d'abord
+        public var taille = 0
     }
 
     public var fichiersCites: [FichierCite] {
         var par: [String: FichierCite] = [:], ordre: [String] = []
-        func cite(_ id: String, _ mime: String?, _ lib: String?) {
+        func cite(_ id: String, _ mime: String?, _ lib: String?, _ taille: Int) {
             guard GardeFous.idSur(id), !GardeFous.cleInterdite(id) else { return }
-            if par[id] == nil { par[id] = FichierCite(id: id, mime: mime, espaces: []); ordre.append(id) }
+            if par[id] == nil { par[id] = FichierCite(id: id, mime: mime, espaces: [], taille: max(0, taille)); ordre.append(id) }
             if !par[id]!.espaces.contains(lib) { par[id]!.espaces.append(lib) }
         }
         for e in aides.map(Element.aide) + protocoles.map(Element.protocole) {
-            for d in e.commun.documents { cite(d.id, nil, e.commun.bibliotheque) }
-            if case .protocole(let p) = e { for v in p.videos { cite(v.id, v.mime.isEmpty ? "video/mp4" : v.mime, e.commun.bibliotheque) } }
+            for d in e.commun.documents { cite(d.id, nil, e.commun.bibliotheque, d.taille) }
+            if case .protocole(let p) = e { for v in p.videos { cite(v.id, v.mime.isEmpty ? "video/mp4" : v.mime, e.commun.bibliotheque, v.taille) } }
         }
         return ordre.compactMap { id in
             par[id].map { var f = $0; f.espaces.sort { a, b in a == nil && b != nil }; return f }

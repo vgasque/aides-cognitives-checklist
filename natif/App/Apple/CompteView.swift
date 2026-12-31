@@ -283,6 +283,7 @@ struct CompteView: View {
     private var detailSynchro: String {
         switch synchro.etat {
         case .erreur(let p): p.detail
+        case .enCours: synchro.progres?.mot ?? ""
         case .enAttente: "Un administrateur doit valider votre compte. Vos données restent sur cet appareil en attendant."
         case .refuse: "Un administrateur a refusé ce compte. Vos données restent sur cet appareil."
         default: ""

@@ -1,5 +1,6 @@
 import SwiftUI
 import AidesBibliotheque
+import AidesCompte
 
 /// `onDisappear` à la vraie fermeture seulement. Sur iOS, une vue recouverte par un `fullScreenCover` reçoit
 /// `onDisappear` — ce qui coupait, en ouvrant la Conduite ou un document, ce qui devait vivre jusqu'à la fin (le
@@ -102,3 +103,88 @@ struct TemoinsEssai: ViewModifier {
         } else { content }
     }
 }
+
+/// L'écran reste allumé pour deux raisons, tenues ensemble : une session, ou une grosse réception de la synchro (A764). iOS
+/// endort l'app avec l'écran : la première réception d'un gros compte s'arrêtait dès que l'iPhone se verrouillait.
+@MainActor final class EcranAllume {
+    static let partage = EcranAllume()
+    /// Trente minutes au plus par réception (`SYNC_WAKE_MAX`) : au-delà, la veille normale reprend.
+    static let receptionMax: Duration = .seconds(30 * 60)
+    var session = false { didSet { poser() } }
+    private var reception = false { didSet { poser() } }
+    private var fin: Task<Void, Never>?
+    func recevoir(_ oui: Bool) {
+        fin?.cancel(); reception = oui
+        guard oui else { return }
+        fin = Task { try? await Task.sleep(for: Self.receptionMax); if !Task.isCancelled { self.reception = false } }
+    }
+    private func poser() {
+        #if os(iOS)
+        UIApplication.shared.isIdleTimerDisabled = session || reception
+        #endif
+    }
+}
+
+/// Lit la progression à part : elle change à chaque image, et ne doit redessiner qu'elle-même.
+struct VeilleReception: View {
+    @Environment(Synchronisation.self) private var synchro
+    @AppStorage("ecranAllume") private var ecranAllume = true
+    var body: some View {
+        let gros = ecranAllume && synchro.progres?.gros == true
+        Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
+            .onChange(of: gros, initial: true) { _, g in EcranAllume.partage.recevoir(g) }
+    }
+}
+
+/// L'arrivée d'un compte, dite à l'accueil (A653, A734, A761) : le premier chargement, une grosse réception, ou son
+/// interruption. Rien quand la synchro n'a que peu à faire.
+struct LigneReception: View {
+    @Environment(Synchronisation.self) private var synchro
+    let vide: Bool
+
+    private var coupe: ProblemeSynchro? {
+        guard synchro.premierChargement, case .erreur(let p) = synchro.etat else { return nil }
+        return p
+    }
+    var body: some View {
+        if let p = coupe {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Chargement de votre compte interrompu").fontWeight(.semibold)
+                    Text(p.titre + ". " + (vide ? "" : "La liste n’est pas encore complète. ") + "Nouvelle tentative automatique.")
+                }
+            } icon: { Image(systemName: "exclamationmark.triangle.fill") }
+                .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.warn)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(Mesure.cardPad).background(Color.Contrat.warnSoft, in: .rect(cornerRadius: Mesure.cardR))
+                .accessibilityElement(children: .combine)
+        } else if enChargement || synchro.progres?.gros == true {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 10) {
+                    ProgressView().controlSize(.small)
+                    Text(enChargement ? "Chargement de votre compte…" : synchro.progres?.mot ?? "")
+                        .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
+                    Spacer(minLength: 0)
+                }
+                if enChargement, !vide || synchro.progres != nil {
+                    Text((vide ? "" : "La liste n’est pas encore complète. ") + (synchro.progres?.mot ?? ""))
+                        .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                }
+                if let p = synchro.progres { ProgressView(value: p.part).tint(Color.Contrat.act).accessibilityHidden(true) }
+            }
+            .padding(Mesure.cardPad).frame(maxWidth: .infinity, alignment: .leading).carte()
+            .accessibilityElement(children: .combine).accessibilityIdentifier("receptionCompte")
+        }
+    }
+    private var enChargement: Bool { synchro.premierChargement && { if case .enCours = synchro.etat { true } else { false } }() }
+}
+
+#if os(iOS)
+/// Ce qui vient d'être écrit part même si l'on quitte l'app aussitôt : iOS lui laisse une trentaine de secondes pour finir.
+@MainActor func finirEnFond(_ quoi: @escaping @MainActor () async -> Void) {
+    var tache = UIBackgroundTaskIdentifier.invalid
+    @MainActor func rendre() { if tache != .invalid { UIApplication.shared.endBackgroundTask(tache); tache = .invalid } }
+    tache = UIApplication.shared.beginBackgroundTask(withName: "synchro") { MainActor.assumeIsolated { rendre() } }
+    Task { @MainActor in await quoi(); rendre() }
+}
+#endif

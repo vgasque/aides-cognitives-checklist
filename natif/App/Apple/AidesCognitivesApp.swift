@@ -152,6 +152,7 @@ struct AidesCognitivesApp: App {
                 .font(.ui(Mesure.tItem, .regular))
                 // Une seule horloge pour toutes les sessions vives : elle sonne où que l'on soit dans l'app.
                 .task { horloge.lancer(bibliotheque) }
+                .background { VeilleReception() }
                 // Ce que la recherche lira se prépare en fond, une fois l'accueil posé — jamais pendant une session (règle 11).
                 .task(id: ObjectIdentifier(bibliotheque)) {
                     try? await Task.sleep(for: .seconds(2))
@@ -200,7 +201,17 @@ struct AidesCognitivesApp: App {
         .onChange(of: phase) { _, p in
             if p == .active { relireApresVerrou(); Son.partage.auPremierPlan() }
             horloge.phase(p, bibliotheque)
-            if p != .inactive { Task { await synchroniser() } }   // au retour, et en partant : ce qui vient d'être écrit
+            // Au retour, et en partant : ce qui vient d'être écrit. En partant, l'app reste éveillée le temps de le finir.
+            #if os(iOS)
+            if p == .background {
+                finirEnFond {
+                    await synchroniser()
+                    while synchro.enRoute { try? await Task.sleep(for: .milliseconds(200)) }   // un passage déjà en route
+                }
+                return
+            }
+            #endif
+            if p != .inactive { Task { await synchroniser() } }
         }
         // Les menus (barre des menus du Mac, ⌘ maintenu sur un clavier d'iPad) : `CommandesApp`.
         .commands { CommandesApp() }

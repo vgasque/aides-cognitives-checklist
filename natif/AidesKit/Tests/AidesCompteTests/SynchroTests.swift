@@ -678,6 +678,32 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(Bibliotheque.typeImage(Data("pas une image".utf8)) == nil)
     }
 
+    /// A653, A761 : le premier chargement se dit, et se compte, jusqu'aux aides et aux protocoles ; il ne revient pas.
+    @Test func lePremierChargementSeDitEtSeCompte() async throws {
+        let s = FauxServeur()
+        let (b, sy) = try await appareil(s)
+        #expect(sy.premierChargement)
+        await sy.passer()
+        #expect(!sy.premierChargement, "un compte vide n'est plus « en chargement » après son passage")
+        let png = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0])
+        for k in 0..<8 {
+            var p = Protocole.vierge(); p.commun.titre = "P\(k)"
+            var l = Synchro.ligne(.protocole(p), proprietaire: "u1").objet!, d = l["data"]!.objet!
+            d["images"] = [["id": .string("im\(k)"), "w": 4, "h": 3, "mime": "image/png", "size": 12, "fp": "x"]]
+            l["data"] = .object(d); s.tables["protocols", default: [:]][p.id] = .object(l); s.stockage["u/u1/im\(k).png"] = png
+        }
+        let neuf = Synchronisation(compte: sy.compte, bibliotheque: Bibliotheque(dossier: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)))
+        #expect(neuf.premierChargement)
+        var vus: [Synchronisation.Progres] = [], pendant = Set<Bool>()
+        let t = Task { @MainActor in while !Task.isCancelled { if let p = neuf.progres, vus.last != p { vus.append(p); if p.quoi == "images" { pendant.insert(neuf.premierChargement) } }; await Task.yield() } }
+        await neuf.passer(); t.cancel()
+        #expect(neuf.etat == .ok && !neuf.premierChargement && neuf.progres == nil)
+        #expect(vus.contains { $0.quoi == "protocoles" && $0.total == 8 }, "\(vus.map(\.mot))")
+        #expect(vus.last { $0.quoi == "images" }.map { $0.fait == 8 || $0.fait == 7 } == true && pendant == [false], "l'accueil se montre avant les images (A887)")
+        #expect(vus.allSatisfy { $0.fait <= $0.total })
+        _ = b
+    }
+
     /// A781 (`rxPrio`) : au premier jour d'un gros compte, l'élément qu'on ouvre reçoit ses images avant les autres.
     @Test func lesImagesDeLElementOuvertPassentDevant() async throws {
         let s = FauxServeur()

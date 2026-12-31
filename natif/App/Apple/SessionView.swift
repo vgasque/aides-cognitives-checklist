@@ -356,9 +356,7 @@ struct SessionView: View {
     }
 
     private func garderEcran(_ oui: Bool) {
-        #if os(iOS)
-        UIApplication.shared.isIdleTimerDisabled = oui && ecranAllume
-        #endif
+        EcranAllume.partage.session = oui && ecranAllume
     }
 
     /// La tête : ranger la session, ce qu'on soigne et depuis quand, le menu. Couché, le fil prend la place du milieu.

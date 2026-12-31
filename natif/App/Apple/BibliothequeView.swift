@@ -252,6 +252,7 @@ struct RangeeBib: View {
 /// groupes qui se replient ; ailleurs, une liste où chaque rangée dit sa bibliothèque.
 struct ListeBibliotheque: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(Synchronisation.self) private var synchro
     @Environment(Compte.self) private var compte
     @Environment(Aiguillage.self) private var aig: Aiguillage?
     @Environment(\.choixCote) private var cote
@@ -552,6 +553,8 @@ struct ListeBibliotheque: View {
                 .rangeePWA()
             } else if bibliotheque.bloques.contains("aides.json") {
                 CarteVide(titre: "Déverrouillez l’appareil pour retrouver vos aides", phrase: "Rien n’est effacé.").rangeeNue()
+            } else if synchro.arrive {
+                LigneReception(vide: true).rangeeNue()   // le compte arrive : pas « Rien ici » (A2097)
             } else if contexte.collection != nil {
                 CarteVide(titre: "Collection vide", phrase: "Maintenez une aide ou un protocole, puis « Collection ».")
                     .rangeeNue()

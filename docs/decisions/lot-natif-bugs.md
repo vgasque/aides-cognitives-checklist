@@ -434,3 +434,16 @@ compte. Cinq défauts, chacun reproduit au noyau avant d'être corrigé (`Sondes
   les retrouvait, le bloc non (`imgResolve` de la PWA, jamais porté). `resoudreImages`, aussi à l'ouverture : une aide déjà touchée se répare.
 
 Et A781 (`rxPrio`), jamais porté : les images de l'élément ouvert, ou en session, arrivent avant les autres.
+
+## A2097 — Le premier chargement d'un compte se dit, et va jusqu'au bout
+
+A653, A733, A734, A761, A764 et A887 de la PWA n'avaient jamais été portés : le premier jour d'un compte n'avait été joué par aucune passe.
+
+- **L'accueil disait « Votre bibliothèque est vide » pendant que le compte arrivait**, et une bibliothèque ouverte « Rien ici ». Il dit « Chargement de
+  votre compte… », ce qui arrive et combien, que la liste n'est pas encore complète, ou que le chargement s'est interrompu
+  (`LigneReception`, `Synchronisation.arrive`, `Progres`). La réception d'images d'un gros compte se compte aussi, là et dans « Compte ».
+- **L'iPhone se verrouillait au milieu et la réception s'arrêtait** : l'écran reste allumé pendant une grosse réception, trente minutes au plus, si
+  « Garder l'écran allumé » l'est (`EcranAllume`, seul propriétaire de la veille, partagé avec la session).
+- **Ce qu'on venait d'écrire pouvait ne pas partir si l'on quittait l'app aussitôt** : la synchro du départ demande au système le temps de finir.
+
+Une interruption ne promet jamais que les données sont gardées (A762) : elle dit la reprise.
