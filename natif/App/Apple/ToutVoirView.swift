@@ -597,12 +597,24 @@ enum PDFPapier {
         var boite = CGRect(origin: .zero, size: page)
         guard let ctx = CGContext(url as CFURL, mediaBox: &boite, nil) else { return nil }
         rendu.render { taille, dessiner in
-            let pages = max(1, Int((taille.height / hauteurUtile).rounded(.up)))
-            for k in 0..<pages {
+            // Le document dessiné une fois en gris, au point : on y cherche les vides où couper, jamais au milieu d'une ligne.
+            let L = Int(largeur.rounded(.up)), H = max(1, Int(taille.height.rounded(.up)))
+            var gris = [UInt8](repeating: 255, count: L * H)
+            let vu = gris.withUnsafeMutableBytes { m -> Bool in
+                guard let g = CGContext(data: m.baseAddress, width: L, height: H, bitsPerComponent: 8, bytesPerRow: L,
+                                        space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+                g.setFillColor(CGColor(gray: 1, alpha: 1)); g.fill(CGRect(x: 0, y: 0, width: L, height: H))
+                g.translateBy(x: 0, y: CGFloat(H) - taille.height)
+                dessiner(g)
+                return true
+            }
+            let hauts = CoupePages.hauts(gris: vu ? gris : [UInt8](repeating: 0, count: L * H), largeur: L, hauteur: H, page: Int(hauteurUtile))
+            for (haut, bas) in zip(hauts, hauts.dropFirst()) {
+                let h = CGFloat(bas - haut)
                 ctx.beginPDFPage(nil)
                 ctx.saveGState()
-                ctx.clip(to: CGRect(x: marge, y: marge, width: largeur, height: hauteurUtile))
-                ctx.translateBy(x: marge, y: marge + hauteurUtile - taille.height + CGFloat(k) * hauteurUtile)
+                ctx.clip(to: CGRect(x: marge, y: marge + hauteurUtile - h, width: largeur, height: h))
+                ctx.translateBy(x: marge, y: marge + hauteurUtile - taille.height + CGFloat(haut))
                 dessiner(ctx)
                 ctx.restoreGState()
                 ctx.endPDFPage()

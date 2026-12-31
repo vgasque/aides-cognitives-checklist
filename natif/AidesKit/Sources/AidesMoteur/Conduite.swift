@@ -7,6 +7,7 @@ import AidesModele
 /// N » → le cycle où il revient, son heure approchée ; « après un délai » → la fin du minuteur que le geste relance.
 /// Aucun paramètre du patient, aucune suggestion : un geste « quand on veut » n'a pas d'échéance.
 public enum Conduite {
+    private static let finDeMot = RegexFixe(/\s+[—–-]\s+|[.:;]/), tiret = RegexFixe(/\s+[—–-]\s+/)
     /// `cdHas` : la Conduite existe pour une aide qui compte un geste.
     public static func disponible(_ aide: Aide) -> Bool { !aide.compteurs.isEmpty }
 
@@ -48,14 +49,14 @@ public enum Conduite {
     /// Le mot d'échéance d'un minuteur (`tmDueMot`) : la première partie de son action, 32 caractères au plus.
     public static func motEcheance(_ m: Minuteur) -> String {
         let x = m.aEcheance.replacingOccurrences(of: "**", with: "")
-            .split(separator: /\s+[—–-]\s+|[.:;]/, maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init)?
+            .split(separator: finDeMot.r, maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init)?
             .trimmingCharacters(in: .whitespaces) ?? ""
         return x.count > 32 ? String(x.prefix(31)).trimmingCharacters(in: .whitespaces) + "…" : x
     }
 
     /// `tmMot1` / `tmMot2` : « RACS — pouls repris » → (« RACS », « pouls repris »).
     public static func mots(_ s: String?) -> (premier: String, reste: String) {
-        let p = (s ?? "").replacingOccurrences(of: "**", with: "").split(separator: /\s+[—–-]\s+/).map { $0.trimmingCharacters(in: .whitespaces) }
+        let p = (s ?? "").replacingOccurrences(of: "**", with: "").split(separator: tiret.r).map { $0.trimmingCharacters(in: .whitespaces) }
         return (p.first ?? "", p.dropFirst().joined(separator: " — "))
     }
 }

@@ -1,0 +1,48 @@
+# L'app native : la chasse aux bugs (31/12/2026)
+
+Lecture de l'app entière (noyau, écrans, compte, montre, activité en direct) face à la PWA. Règle de l'auteur : « Mesure
+chaque bug […] et corrige seul sauf s'ils te posent problème ». Chaque défaut du noyau a donc un essai, observé en ÉCHEC
+sur l'ancien code quand c'est dit. Les vues ne se compilent que sur le Mac : ce qui y reste à voir est dit.
+
+## A2070 — La session
+
+- **« Vu » d'un minuteur** : une échéance déjà vue ne taisait plus la suivante (`remettre` repose `vu`). `cycles` n'est
+  jamais remis à zéro, à la différence de la PWA : c'est la clé qui empêche une alarme de sonner deux fois.
+- **Annuler un geste décoche l'étape qui l'a compté** ; un compteur ajouté en session puis retiré laisse son nom à ses
+  repères, et un compteur neuf prend le premier numéro libre (échec observé).
+- **La ligne d'information d'une aide en session**, et une session dont l'aide a disparu, rangée dans l'historique.
+- **L'activité en direct** : après une fermeture par le système, une activité sans session restait sur l'écran verrouillé
+  jusqu'à 8 h. Au lancement et au déverrouillage, celle d'une session vive est reprise, les autres se ferment — seulement
+  si les sessions ont pu être lues (`sessionsLues`). Terminer une session ne ferme plus l'activité de l'autre.
+
+## A2071 — Les données et la synchro
+
+- **Ranger dans une catégorie** posait l'identifiant d'une AUTRE bibliothèque (échec observé) : chaque élément va dans
+  la catégorie de même nom de la sienne, sinon il ne change pas (`selCatPlan`, A483) ; les menus ne proposent que les
+  catégories des bibliothèques concernées, une fois par nom.
+- **Les dates « AAAA-MM-JJ » sont grégoriennes** même sur un appareil réglé sur un autre calendrier (échec observé : 2569).
+- Une préférence illisible ne vide plus les autres ; la date d'un élément ne recule jamais ; import, reprise d'envois,
+  réponses du serveur, « Quitter le partage », miroir de la montre trop lourd (> 60 000 octets).
+
+## A2072 — Les annotations d'un PDF
+
+- **Page tournée (`/Rotate`)** : texte, tampon, image, signature et passages marqués suivent la page affichée
+  (`hautGauche`, `boiteDroite`, `coins`), la copie téléchargée aussi — applique A1517.
+- **Une annotation tirée s'arrête au bord de sa page** (`resteLa`) — applique A1519.
+
+## A2073 — La vitesse (mesurée sous Linux, avant → après)
+
+| Geste | Avant | Après |
+|---|---|---|
+| Recherche, 40 éléments longs | > 45 s | 285 ms, puis 16 ms |
+| Ouverture, 400 aides et 300 protocoles | 955 ms | 225 ms |
+| Enregistrer une aide parmi 400 | 296 ms | 74 ms |
+| Relecture d'un protocole de 48 000 caractères (à chaque frappe) | 320 ms | 60 ms |
+
+Les expressions sont compilées une fois. La dernière ligne est mesurée sans optimisation, les autres avec.
+
+## A2074 — Le papier
+
+- **Un PDF ne coupe plus une ligne en deux** (compte rendu, Page) : `CoupePages` cherche un vide dans le dernier quart de
+  la page ; sans vide (grande image), la coupe reste à la hauteur de la page.
+- Les chiffres clés d'un compte rendu : deux compteurs de même nom s'affichent tous les deux.

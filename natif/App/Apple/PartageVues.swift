@@ -66,9 +66,7 @@ final class PartageApp {
 
     /// Partir : les gestes en attente partent avec le départ, puis la session jetable est effacée.
     func quitter() async {
-        relais.detacher()
-        await relais.cycle()
-        relais.arreter()
+        await relais.quitter()
         if let d = invitee?.dossier { try? FileManager.default.removeItem(at: d) }
         invitee = nil
     }

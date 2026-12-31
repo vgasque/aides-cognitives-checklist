@@ -653,7 +653,7 @@ struct ListeBibliotheque: View {
                     }
                     if !mod.isEmpty {
                         Menu("Ranger dans une catégorie", systemImage: "tag") {
-                            ForEach(bibliotheque.catalogue.categories) { c in
+                            ForEach(bibliotheque.categoriesPourRanger(mod)) { c in
                                 Button(c.nom) { bibliotheque.ranger(mod, dans: c.id); finirSelection() }
                             }
                             Divider()

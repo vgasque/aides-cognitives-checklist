@@ -103,7 +103,7 @@ public struct ElementSuivi: Sendable, Hashable, Identifiable {
 public enum Suivi {
     /// `suiviToday` : « AAAA-MM-JJ » au calendrier local.
     public static func aujourdhui(_ d: Date = .now, calendrier: Calendar = .current) -> String {
-        let c = calendrier.dateComponents([.year, .month, .day], from: d)
+        let c = calendrier.gregorien.dateComponents([.year, .month, .day], from: d)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 

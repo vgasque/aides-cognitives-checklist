@@ -169,7 +169,7 @@ struct SuiviView: View {
     /// « 3 janvier », l'année seulement quand ce n'est pas celle-ci.
     static func date(_ s: String) -> String {
         let p = s.split(separator: "-").compactMap { Int($0) }
-        guard p.count == 3, let d = Calendar.current.date(from: DateComponents(year: p[0], month: p[1], day: p[2])) else { return s }
+        guard p.count == 3, let d = Calendar.current.gregorien.date(from: DateComponents(year: p[0], month: p[1], day: p[2])) else { return s }
         return jourEnMots(d)
     }
     static func jour(_ ms: Double) -> String { jourEnMots(Date(timeIntervalSince1970: ms / 1000)) }
@@ -360,6 +360,6 @@ struct FeuilleTache: View {
     private func poserEcheance(_ s: String) {
         avecEcheance = !s.isEmpty
         let p = s.split(separator: "-").compactMap { Int($0) }
-        if p.count == 3, let d = Calendar.current.date(from: DateComponents(year: p[0], month: p[1], day: p[2])) { echeance = d }
+        if p.count == 3, let d = Calendar.current.gregorien.date(from: DateComponents(year: p[0], month: p[1], day: p[2])) { echeance = d }
     }
 }

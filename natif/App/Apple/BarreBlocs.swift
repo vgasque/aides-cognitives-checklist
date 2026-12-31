@@ -447,7 +447,7 @@ struct ReglagesProtocole: View {
                     Section {
                         Picker("Catégorie", selection: Binding(get: { c.categorie }, set: { v in ed.modifier { $0.commun.categorie = v } })) {
                             Text("Sans catégorie").tag("")
-                            ForEach(bibliotheque.categories) { k in Text(k.nom).tag(k.id) }
+                            ForEach(bibliotheque.categories(de: c.bibliotheque, avec: c.categorie)) { k in Text(k.nom).tag(k.id) }
                         }
                         LabeledContent("Code") {
                             TextField("Code", text: Binding(get: { ed.brouillon.commun.code }, set: { v in ed.modifier("code") { $0.commun.code = String(v.prefix(24)) } }), prompt: Text("Facultatif").foregroundStyle(Color.Contrat.ink2))

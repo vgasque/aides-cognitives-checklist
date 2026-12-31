@@ -198,6 +198,9 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         }
         if sansLien.remove(k) != nil { return }
         guard it.lance == nil, let id = it.compte, let c = aide.compteurs.first(where: { $0.id == id }) else { return }
+        // Son repère a déjà été retiré du journal (et la case est revenue par le partage) : le compte est déjà rendu.
+        let siens = journal.filter { $0.coche == k && $0.ref == .compteur(id) }
+        if !siens.isEmpty, siens.allSatisfy({ $0.annuleLe != nil }) { return }
         let avant = compteurs[id] ?? c.depart
         compteurs[id] = Swift.max(0, avant - c.pas)
         // Le repère de cette coche ; repli : le dernier repère vivant à cette valeur.
@@ -450,7 +453,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
 
     public mutating func demarrer(_ id: String, t: Date) {
         guard var m = minuteurs[id], !m.enMarche else { return }
-        m.enMarche = true; m.depuis = t; m.arreteDepuis = nil
+        m.enMarche = true; m.depuis = t; m.arreteDepuis = nil; m.vu = false   // `t.ack=false` : l'échéance suivante redemande « Vu »
         if m.premierLancement == nil { m.premierLancement = t }
         minuteurs[id] = m
     }
@@ -458,7 +461,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     public mutating func pause(_ id: String, t: Date) {
         guard var m = minuteurs[id], m.enMarche, let d = m.depuis else { return }
         m.ecouleMs += t.timeIntervalSince(d) * 1000
-        m.enMarche = false; m.depuis = nil; m.arreteDepuis = t
+        m.enMarche = false; m.depuis = nil; m.arreteDepuis = t; m.vu = false
         minuteurs[id] = m
     }
 
@@ -473,9 +476,10 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         minuteurs[id] = m
     }
 
+    /// `resetTimer` : arrêté, à zéro, sans trace de l'échéance d'avant.
     public mutating func remettre(_ id: String) {
         guard var m = minuteurs[id] else { return }
-        m.ecouleMs = 0; m.enMarche = false; m.depuis = nil
+        m.ecouleMs = 0; m.enMarche = false; m.depuis = nil; m.arreteDepuis = nil; m.vu = false   // `cycles` reste : il nomme les échéances (alarmes, plan)
         minuteurs[id] = m
     }
 
@@ -615,6 +619,10 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         guard let i = journal.firstIndex(where: { $0.id == evenement }) else { return }
         let retire = journal[i].annuleLe == nil
         journal[i].annuleLe = retire ? t : nil
+        // Le repère d'une coche (A1177) : la case suit, sinon la décocher ensuite rendrait le geste une seconde fois.
+        if let k = journal[i].coche {
+            if retire { coches.remove(k); sansLien.remove(k); grace[k] = nil } else { coches.insert(k) }
+        }
         guard let aide, case .compteur(let id) = journal[i].ref, let c = aide.compteurs.first(where: { $0.id == id }) else { return }
         compteurs[id] = Swift.max(0, (compteurs[id] ?? c.depart) + (retire ? -c.pas : c.pas))
         guard let def = aide.minuteurs.first(where: { $0.id == c.relance }), def.nature == .cycle, !def.boucle,

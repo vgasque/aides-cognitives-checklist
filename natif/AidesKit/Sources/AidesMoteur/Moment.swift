@@ -257,9 +257,10 @@ public struct Etiquette: Sendable, Hashable {
 
 /// `tmLabelParts` : « Adrénaline (1 mg) » → nom « Adrénaline », précision « 1 mg ».
 public enum Libelle {
+    private static let precision = RegexFixe(/(.*\S)\s*\(([^()]{2,})\)/), parenthese = RegexFixe(/\s*\([^()]*\)\s*$/), elide = RegexFixe(/([ld])['’].*/)
     public static func parties(_ libelle: String) -> (nom: String, precision: String) {
         let t = libelle.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let m = t.wholeMatch(of: /(.*\S)\s*\(([^()]{2,})\)/) { return (String(m.1), String(m.2)) }
+        if t.hasSuffix(")"), let m = t.wholeMatch(of: precision.r) { return (String(m.1), String(m.2)) }
         return (t, "")
     }
 
@@ -288,13 +289,13 @@ public enum Libelle {
     /// adrénaline » → « Rééval. adrén. ») — pur, stable d'un rendu à l'autre (la capsule s'y fie).
     public static func court(_ nom: String, max: Int = budgetMinuteur) -> String {
         let plein = nom.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        var s = plein.replacing(/\s*\([^()]*\)\s*$/, with: "").trimmingCharacters(in: .whitespaces)
+        var s = plein.replacing(parenthese.r, with: "").trimmingCharacters(in: .whitespaces)
         if s.isEmpty { s = plein }
         if s.count <= max { return s }
         var ws = s.split(separator: " ").map(String.init).enumerated().filter { i, x in
             if i == 0 { return true }
             var k = x.lowercased()
-            if let m = k.wholeMatch(of: /([ld])['’].*/) { k = String(m.1) }
+            if let m = k.wholeMatch(of: elide.r) { k = String(m.1) }
             return !mots_vides.contains(k)
         }.map(\.element)
         s = ws.joined(separator: " "); if s.count <= max { return s }

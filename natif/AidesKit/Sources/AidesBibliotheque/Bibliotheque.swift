@@ -53,6 +53,8 @@ public final class Bibliotheque {
     /// Un des fichiers de la bibliothèque attend d'être relu : la synchro attend aussi. Ce qu'elle recevrait ne s'écrirait
     /// pas, et son curseur aurait avancé : les lignes ne reviendraient plus.
     public var attendLeDisque: Bool { !bloques.isDisjoint(with: Self.ordreChargement) }
+    /// Les sessions vives sont connues : une activité ou une alarme sans session peut être retirée sans risque.
+    public var sessionsLues: Bool { disque.disponible && !bloques.contains("sessions.json") }
     /// Les aides sont-elles vraiment sur le disque ? « Enregistré » ne se dit que si oui.
     public var aidesEcrites: Bool { !aidesFermees && !ecrituresRetenues.contains("aides.json") }
     /// Les fichiers dont la dernière écriture a échoué ou attend que l'appareil soit lisible : leur dernier état est
@@ -280,10 +282,30 @@ public final class Bibliotheque {
         ranger(aides.filter { $0.commun.categorie == id }.map(\.id) + protocoles.filter { $0.commun.categorie == id }.map(\.id), dans: "")
     }
 
-    /// Déplace des éléments dans une catégorie ("" = sans catégorie).
+    /// Déplace des éléments dans une catégorie ("" = sans catégorie). Une catégorie appartient à une bibliothèque : chaque
+    /// élément va dans celle du même nom de la sienne ; là où ce nom n'existe pas, il ne change pas (`selCatPlan`, A483).
     public func ranger(_ ids: [String], dans categorieId: String) {
-        let s = Set(ids)
-        modifierCommun(s) { $0.categorie = categorieId }
+        let c = categorie(categorieId)
+        func chez(_ lib: String?) -> String? {
+            guard let c, c.bibliotheque != lib else { return categorieId }
+            let nom = Echange.slug(c.nom)
+            return categories.first { $0.bibliotheque == lib && Echange.slug($0.nom) == nom }?.id
+        }
+        let par = Dictionary(ids.compactMap { id in element(id).flatMap { e in chez(e.commun.bibliotheque).map { (id, $0) } } },
+                             uniquingKeysWith: { a, _ in a })
+        modifierCommun(Set(par.keys)) { $0.categorie = par[$0.id] ?? $0.categorie }
+    }
+
+    /// Les catégories proposées pour ranger ces éléments : celles de leurs bibliothèques, une seule par nom.
+    public func categoriesPourRanger(_ ids: [String]) -> [Categorie] {
+        let libs = Set(ids.compactMap { element($0) }.map(\.commun.bibliotheque))
+        var vus = Set<String>()
+        return catalogue.categories.filter { libs.contains($0.bibliotheque) && vus.insert(Echange.slug($0.nom)).inserted }
+    }
+
+    /// Les catégories d'une bibliothèque (nil : Perso), pour le réglage d'un élément ; la sienne y reste quoi qu'il arrive.
+    public func categories(de lib: String?, avec id: String) -> [Categorie] {
+        catalogue.categories.filter { $0.bibliotheque == lib || $0.id == id }
     }
 
     // MARK: - Corbeille (A1170)
@@ -428,7 +450,15 @@ public final class Bibliotheque {
 
     /// Écrire une aide publiée par l'éditeur (`persist`) : elle remplace celle du même identifiant, ou s'ajoute.
     public func enregistrer(_ aide: Aide) {
-        if let i = aides.firstIndex(where: { $0.id == aide.id }) { aides[i] = aide } else { aides.append(aide) }
+        if let i = aides.firstIndex(where: { $0.id == aide.id }) {
+            var a = aide
+            // La date ne recule jamais : sur une copie reçue d'un appareil en avance, ou déjà envoyée, ce geste perdrait
+            // contre elle à la synchro suivante (LWW). Rendue telle que le serveur l'a, elle garde sa date.
+            if a != aides[i], a.commun.modifieLe <= aides[i].commun.modifieLe, envoi.envoye[a.id] != a.commun.modifieLe {
+                a.commun.modifieLe = aides[i].commun.modifieLe + 1
+            }
+            aides[i] = a
+        } else { aides.append(aide) }
         enregistrerAides()
     }
 
@@ -436,8 +466,9 @@ public final class Bibliotheque {
     /// identifiant ou s'ajoute.
     public func enregistrer(_ protocole: Protocole) {
         var p = Migration.protocole(protocole.json)
-        p.commun.modifieLe = Self.maintenant
-        if let i = protocoles.firstIndex(where: { $0.id == p.id }) { protocoles[i] = p } else { protocoles.append(p) }
+        let i = protocoles.firstIndex { $0.id == p.id }
+        p.commun.modifieLe = max(Self.maintenant, i.map { protocoles[$0].commun.modifieLe + 1 } ?? 0)   // ne recule jamais
+        if let i { protocoles[i] = p } else { protocoles.append(p) }
         enregistrerProtocoles()
     }
 
@@ -736,6 +767,7 @@ public final class Bibliotheque {
                 historique = historiqueMem.filter { !lus.contains($0.id) } + historique
                 enregistrerHistorique()
             }
+            rangerSessionsSansAide()
             if avant.contains("aides.json") && !bloques.contains("aides.json") { purgerCorbeille() }
         }
         for (nom, d) in enAttente.sorted(by: { $0.key < $1.key }) where enAttente[nom] != nil { ecrireOctets(d, nom) }
@@ -790,6 +822,14 @@ public final class Bibliotheque {
 
     private func charger() {
         for nom in Self.ordreChargement { chargerFichier(nom) }
+        rangerSessionsSansAide()
+    }
+
+    /// Une session dont l'aide a disparu ne peut plus se conduire, mais ce qui a été fait reste : elle se termine à son
+    /// dernier geste et rejoint l'historique. Jamais tant que les aides ou l'historique n'ont pas pu être relus.
+    private func rangerSessionsSansAide() {
+        guard !bloques.contains("aides.json"), !bloques.contains("sessions.json"), !bloques.contains("historique.json") else { return }
+        for (id, s) in sessions where aide(id) == nil { terminerSiEnCours(id, t: max(s.enregistreeLe, s.debut)) }
     }
 
     private func chargerFichier(_ nom: String) {
@@ -837,10 +877,11 @@ public final class Bibliotheque {
                 epingles = Rangement.epingles(p["pins"])
                 collections = Rangement.collections(p["colls"])
                 usages = Rangement.usages(p["usage"])
-                joursCorbeille = Corbeille.jours(p["trashDays"].nombre.map { Int($0) })
+                joursCorbeille = Corbeille.jours(p["trashDays"].nombre.map { GardeFous.entierSur($0) })
                 tri = Tri(rawValue: p["sort"].chaine ?? "") ?? .alphabetique   // en dernier : le poser réécrit le fichier
             case .bloque: break
-            case .absent, .illisible: enregistrerPreferences()
+            case .absent: enregistrerPreferences()
+            case .illisible: mettreDeCote(nom)
             }
         case "suivi.json": if let j = lire(nom) { suivi = Suivi.lire(j) }
         case "ebauches.json": if let j = lire(nom) { ebauches = Self.ebauchesLues(j) }
@@ -851,8 +892,7 @@ public final class Bibliotheque {
         case "sessions.json":
             if case .lu(let d) = octets(nom) {
                 if let s = try? JSONDecoder().decode([String: Session].self, from: d) {
-                    // Des aides pas encore relues ne font pas tomber les sessions : elles seront rapprochées au relire.
-                    sessions = bloques.contains("aides.json") ? s : s.filter { aide($0.key) != nil }
+                    sessions = s   // celles dont l'aide n'est plus là partent à l'historique (`rangerSessionsSansAide`)
                 } else { mettreDeCote(nom) }
             }
         case "historique.json":
@@ -1121,6 +1161,8 @@ extension Bibliotheque {
         for (i, x) in lot.fiches.enumerated() where garder.contains("f:\(i)") {
             var a = Migration.aide(x)
             let sur = aides.first { $0.id == a.id }.flatMap { remplace("f:\(i)", $0.commun.bibliotheque) ? $0 : nil }
+            // Importer est un geste d'ici (`persist`) : à la date du fichier, la synchro suivante déferait l'import.
+            a.commun.modifieLe = max(t, (sur?.commun.modifieLe ?? 0) + 1)
             poser(&a.commun, "f:\(i)", sur: sur?.commun)
             _ = documents(&a.commun)
             if let sur, let j = aides.firstIndex(where: { $0.id == a.id }) {
@@ -1139,6 +1181,7 @@ extension Bibliotheque {
         for (i, x) in lot.protocoles.enumerated() where garder.contains("p:\(i)") {
             var p = Migration.protocole(x)
             let sur = protocoles.first { $0.id == p.id }.flatMap { remplace("p:\(i)", $0.commun.bibliotheque) ? $0 : nil }
+            p.commun.modifieLe = max(t, (sur?.commun.modifieLe ?? 0) + 1)
             poser(&p.commun, "p:\(i)", sur: sur?.commun)
             let chg = documents(&p.commun)
             if !chg.isEmpty { p.texte = Echange.relier(p.texte, chg) }
@@ -1376,10 +1419,11 @@ extension Bibliotheque {
         return envoi.partagees.first { $0.id == id }?.nom ?? ""
     }
 
-    /// Ce qui est à envoyer : modifié depuis la copie du serveur, et dans un espace où l'on écrit.
+    /// Ce qui est à envoyer : modifié depuis la copie du serveur, et dans un espace où l'on écrit. L'aide d'une session
+    /// vive attend sa fin : une version plus récente du serveur n'a pas été reçue (`appliquerLignes`), elle serait écrasée.
     public var aEnvoyer: [Element] {
         (aides.map(Element.aide) + protocoles.map(Element.protocole)).filter { e in
-            envoi.envoye[e.id] != e.commun.modifieLe && peutModifier(e.commun.bibliotheque) && !envoi.coupes.contains(e.id)
+            envoi.envoye[e.id] != e.commun.modifieLe && sessions[e.id] == nil && peutModifier(e.commun.bibliotheque) && !envoi.coupes.contains(e.id)
         }
     }
 
@@ -1418,6 +1462,9 @@ extension Bibliotheque {
         var ta = false, tp = false
         for row in rows {
             guard let d = Synchro.donnees(row), let id = d["id"].chaine else { continue }
+            // L'aide d'une session vive ne change pas sous elle (règle 11) : la ligne reste plus récente que la copie
+            // d'ici, le repêchage de complétude la reprend au premier passage après la session.
+            if estAide, sessions[id] != nil { continue }
             let maj = d["updatedAt"].nombre ?? 0
             let local: Element? = estAide ? aide(id).map(Element.aide) : protocole(id).map(Element.protocole)
             let localAEnvoyer = local.map { envoi.envoye[$0.id] != $0.commun.modifieLe } ?? false

@@ -41,6 +41,8 @@ public final class Relais {
     public private(set) var role: String?
     public private(set) var moi: String?
     public private(set) var partage: String?
+    /// Change à chaque arrêt : ce qui revient d'un aller-retour commencé avant ne s'applique plus.
+    @ObservationIgnored private var generation = 0
     public private(set) var code: String?
     public private(set) var codeJusqua: Double = 0
     public private(set) var expire: Double = 0
@@ -250,7 +252,22 @@ public final class Relais {
         surFile(file)
     }
 
+    /// Partir pour de bon : un cycle déjà en route rend la main d'abord — sinon le départ et les derniers gestes, pas
+    /// encore envoyés, seraient effacés avec la file.
+    public func quitter() async {
+        detacher()
+        for _ in 0..<3 {
+            while enVol { try? await Task.sleep(for: .milliseconds(30)) }
+            let n = file.count
+            guard mode != .off, n > 0 else { break }
+            await cycle()
+            if file.count >= n { break }
+        }
+        arreter()
+    }
+
     public func arreter() {
+        generation += 1
         mode = .off; statut = "off"; partage = nil; secret = nil; code = nil; pli = nil; fiche = nil; participants = []; aideId = nil; base = nil
         mainOfferte = false; mainProposeeA = nil; prise = nil
         file = []; ids = []; curseur = 0
@@ -306,6 +323,8 @@ public final class Relais {
     public func cycle() async -> [Partage.EvenementFil] {
         guard mode != .off, !enVol, let partage else { return [] }
         enVol = true
+        // Arrêté (ou remplacé) pendant un aller-retour : la réponse ne concerne plus l'état d'ici.
+        let g = generation
         defer { enVol = false }
         let t0 = horloge()
         let s: JSON = secret.map { .string($0) } ?? .null
@@ -314,11 +333,13 @@ public final class Relais {
             if !file.isEmpty {
                 let lot = Array(file.prefix(Self.lotMax))
                 let r = try await compte.rpc("share_push", ["p_secret": s, "p_share": .string(partage), "p_events": .array(lot)])
+                guard g == generation else { return [] }
                 mesurer(t0, r?["server_time"])
-                if r?["ok"].booleen == true { file.removeFirst(lot.count); surFile(file) }
+                if r?["ok"].booleen == true { file.removeFirst(min(lot.count, file.count)); surFile(file) }
                 else if let st = r?["status"].chaine { statut = st }
             }
             let p = try await compte.rpc("share_pull", ["p_secret": s, "p_share": .string(partage), "p_since": .number(Double(curseur))])
+            guard g == generation else { return [] }
             mesurer(t0, p?["server_time"])
             guard let p, p["ok"].booleen == true else { echecs += 1; return [] }
             echecs = 0; dernierOk = horloge()
@@ -349,14 +370,14 @@ public final class Relais {
             // numéros sont alloués à tout le lot poussé, seuls les gestes autorisés sont insérés).
             if ev.count < 500 { curseur = Swift.max(curseur, seq) }
             // L'inscription est automatique : l'hôte a consenti en proposant (un quatrième temps serait de trop).
-            if let who = prise { prise = nil; _ = await accorderMain(who) }
+            if let who = prise { prise = nil; _ = await accorderMain(who); guard g == generation else { return [] } }
             let ajour = curseur >= seq
             if ajour && appliques != nEvenements { diverger("compte") }
             else if ajour, let st = p["stream"].chaine {
                 if Hachage.sha256Hex(ids.joined(separator: ",")) != st { diverger("empreinte") } else { resync = false }
             } else if ajour { resync = false }
         } catch {
-            echecs += 1
+            if g == generation { echecs += 1 }
         }
         return recus
     }
@@ -376,7 +397,9 @@ public final class Relais {
             return
         }
         if statut == "active" && (mode == .hote || base != nil) { emettre(session: s) }
+        let g = generation
         let ev = await cycle()
+        guard g == generation else { return }
         guard let aide2 = b.aideEnSession(aideId) else { return }
         if mode == .hote {
             let autres = ev.filter { $0.acteur != moi }

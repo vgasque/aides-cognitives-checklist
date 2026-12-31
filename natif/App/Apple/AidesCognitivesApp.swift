@@ -101,7 +101,10 @@ struct AidesCognitivesApp: App {
     /// déverrouillé depuis son démarrage) est relu. Si le trousseau rend enfin la session, l'espace du compte s'ouvre
     /// (`basculer`, par le changement de `compte.session`) et celui où l'app attendait n'écrit rien de ce qu'il retenait.
     private func relireApresVerrou() {
-        if !compte.relireCoffre() { bibliotheque.relire() }
+        if !compte.relireCoffre() {
+            bibliotheque.relire()
+            ActiviteEnDirect.reprendre(bibliotheque); ActiviteEnDirect.suivre(bibliotheque)
+        }
     }
 
     var body: some Scene {
@@ -133,7 +136,11 @@ struct AidesCognitivesApp: App {
                 #endif
                 #if os(iOS)
                 // L'Apple Watch en miroir (A2021) : chaque changement des sessions vives part au poignet.
-                .task(id: ObjectIdentifier(bibliotheque)) { PontMontre.partage.activer(); PontMontre.partage.brancher(bibliotheque) }
+                .task(id: ObjectIdentifier(bibliotheque)) {
+                    PontMontre.partage.activer(); PontMontre.partage.brancher(bibliotheque)
+                    // App relancée pendant une session : son activité est reprise, une activité sans session se ferme.
+                    ActiviteEnDirect.reprendre(bibliotheque); ActiviteEnDirect.suivre(bibliotheque)
+                }
                 .onChange(of: bibliotheque.sessions) { _, _ in PontMontre.partage.publier(); ActiviteEnDirect.suivre(bibliotheque) }
                 #endif
                 .onChange(of: bibliotheque.sessions.isEmpty) { _, vide in

@@ -1159,6 +1159,11 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2061 | `lot-natif-activite-montre.md` | L'app native, l'Apple Watch en trois pages, Temps · Étapes · Gestes ; échéance en plein écran, « Vu » pincé ; nouveaux gestes du miroir (amende A2021) |
 | A2062 | `lot-natif-activite-montre.md` | L'app native, gants, véhicule, eau : tuiles de 84 pt, double appui compté une fois, « Bloquer les appuis » sur l'écran verrouillé et la montre (couronne) |
 | A2063 | `lot-natif-activite-montre.md` | L'app native, un petit schéma du parcours : quatrième page de la montre, et sur l'écran verrouillé d'une aide sans geste compté (`Parcours`) ; pas au-dessus des « ＋ » |
+| A2070 | `lot-natif-bugs.md` | L'app native, chasse aux bugs : « Vu », annuler un geste, compteurs ajoutés, l'activité en direct orpheline se ferme au lancement (`sessionsLues`) |
+| A2071 | `lot-natif-bugs.md` | L'app native : ranger reste dans sa bibliothèque (`categoriesPourRanger`), dates grégoriennes (`gregorien`), synchro et préférences plus sûres |
+| A2072 | `lot-natif-bugs.md` | L'app native : annoter une page PDF tournée, une annotation tirée reste dans sa page (applique A1517, A1519) |
+| A2073 | `lot-natif-bugs.md` | L'app native : recherche, ouverture, enregistrement et relecture plus rapides, mesurés |
+| A2074 | `lot-natif-bugs.md` | L'app native : un PDF ne coupe plus une ligne entre deux pages (`CoupePages`) |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |
 | A2016 | `lot-natif-8.md` | L'app native : l'historique des sessions au format de la PWA (comparé, clé `natif` gardée par la PWA) et sa synchro au choix (`prefs.syncSessions`) ; la durée de la corbeille du serveur ; l'envoi des fichiers relu (chemins oubliés, `_attVu`, fichier refusé) |
 | A2017 | `lot-natif-11.md` | L'app native : les liens d'application par le schéma `aidescognitives://` (`#a=`, `APP_LINKS`, `#bibliotheque=`, `#collection=`, `#j=`), jamais pendant une session ; « Lien direct… » ; pas de lien universel |

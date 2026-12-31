@@ -56,7 +56,7 @@ struct AccueilView: View {
                     horloge.retirer(a.id)
                     bibliotheque.terminer(a)
                     Alarmes.reconcilier(bibliotheque)
-                    ActiviteEnDirect.finir()
+                    ActiviteEnDirect.suivre(bibliotheque)   // finit si c'était la sienne ; l'autre session vive garde la sienne
                 }
                 .presentationDetents([.height(max(240, hauteurFin)), .large])
                 .presentationDragIndicator(.hidden)

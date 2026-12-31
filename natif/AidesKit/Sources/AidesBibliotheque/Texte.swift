@@ -1,4 +1,5 @@
 import Foundation
+import AidesModele
 
 /// Le repli du texte pour chercher, porté de `txNorm1` / `txNorm` (A661).
 ///
@@ -58,8 +59,9 @@ public enum Texte {
 
     /// `stripBold` : `**gras**` devient `gras`.
     public static func sansGras(_ s: String) -> String {
-        s.replacing(/\*\*([^*\n]+)\*\*/) { String($0.output.1) }
+        s.contains("**") ? s.replacing(gras.r) { String($0.output.1) } : s
     }
+    private static let gras = RegexFixe(/\*\*([^*\n]+)\*\*/)
 
     /// Compare deux titres comme la PWA (`Intl.Collator('fr', {sensitivity:'base', numeric:true})`) :
     /// accents et casse ignorés, « Bloc 2 » avant « Bloc 10 ».

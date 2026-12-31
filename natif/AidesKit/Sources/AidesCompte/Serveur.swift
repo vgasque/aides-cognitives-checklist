@@ -189,6 +189,8 @@ public final class Compte {
                                                              corps: JSON.object(["refresh_token": .string(s.rafraichir)]).ecrire(),
                                                              entetes: self.entetes()), a: self.serveur)
             } catch { return false }
+            // Pendant l'aller-retour, on a pu se déconnecter ou changer de compte : cette réponse ne concerne plus personne.
+            guard self.session?.rafraichir == s.rafraichir else { return false }
             guard (200..<300).contains(r.statut) else {
                 if [400, 401, 403].contains(r.statut) { await self.deconnecter() }
                 return false

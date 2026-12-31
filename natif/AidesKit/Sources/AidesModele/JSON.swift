@@ -89,12 +89,13 @@ public extension JSON {
     /// Lit des octets JSON. Une donnée illisible n'est pas une erreur fatale : elle devient `.null`
     /// et l'appelant décide (un import le dit, un chargement l'ignore).
     static func lire(_ donnees: Data) -> JSON? {
-        try? JSONDecoder().decode(JSON.self, from: donnees)
+        LecteurJSON.lire(donnees) ?? (try? JSONDecoder().decode(JSON.self, from: donnees))
     }
 
     func ecrire(trie: Bool = false) -> Data {
+        guard trie else { return EcrivainJSON.ecrire(self) }
         let e = JSONEncoder()
-        e.outputFormatting = trie ? [.sortedKeys, .withoutEscapingSlashes] : [.withoutEscapingSlashes]
+        e.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         return (try? e.encode(self)) ?? Data("null".utf8)
     }
 

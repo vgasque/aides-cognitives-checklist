@@ -598,7 +598,7 @@ public enum EditionMarkdown {
     public static func grasSeul(_ l: String) -> String {
         guard let m = grasSeulRx.m(l) else { return "" }
         let g = trim(m[1] ?? "")
-        return !g.isEmpty && !Rx(#"[.!?…:]\z"#).t(g) && !g.contains(":") ? g : ""
+        return !g.isEmpty && !finPhrase.t(g) && !g.contains(":") ? g : ""
     }
     /// `mdTitreNiv` (A821) : le niveau proposé suit la section.
     public static func niveauTitre(_ L: [String], _ ln: Int, conv: Set<String>) -> Int {
@@ -630,6 +630,15 @@ public enum EditionMarkdown {
         (Rx(#"([0-9]\s?)(cc)(?![A-Za-z])"#), { _ in "mL" }, "« cc » à écrire « mL »", "« cc » se lit « 00 »"),
     ]
 
+    // Les motifs de la relecture, compilés une fois : elle passe à chaque frappe, sur chaque ligne du texte.
+    static let codeEnLigne = Rx("`[^`\\n]*`")
+    static let lienDoc = Rx(#"\[([^\]\n]{1,200})\]\(att:([A-Za-z0-9_-]{1,64})(?:#p[0-9]{1,4})?\)"#)
+    static let lienVide = Rx(#"\[([^\]\n]{0,200})\]\(https?://\)"#)
+    static let titreDebut = Rx(#"^(#{1,3})\s"#)
+    static let encadreSeul = Rx(#"^>\s?\[!\s*[A-Za-zÀ-ÿ]{2,12}\s*\]\s*\z"#)
+    static let citationPleine = Rx(#"^>\s?\S"#)
+    static let finPhrase = Rx(#"[.!?…:]\z"#)
+
     static func tous(_ rx: Rx, _ s: String) -> [(index: Int, g: [String?])] {
         let ns = s as NSString
         return rx.r.matches(in: s, range: NSRange(location: 0, length: ns.length)).map { x in
@@ -644,7 +653,6 @@ public enum EditionMarkdown {
         let ids = Set(documents), L = lignes(body)
         let large = Dictionary(tableauxLarges(body).map { ($0.ln, $0.n) }, uniquingKeysWith: { a, _ in a })
         var off = 0, code = false, lastH = 0, cols = 0
-        let codeEnLigne = Rx("`[^`\\n]*`")
         for (ln, l) in L.enumerated() {
             let o = off; off += n(l) + 1
             if MiniMarkdown.cloture.t(l) { code.toggle(); continue }
@@ -653,10 +661,10 @@ public enum EditionMarkdown {
             func add(_ k: String, _ cible: String, _ sub: String, _ i: Int, _ was: String, _ fix: String? = nil) {
                 out.append(Point(genre: k, ln: ln, cible: cible, detail: sub, de: o + i, a: o + i + n(was), avant: was, correctif: fix))
             }
-            for m in tous(Rx(#"\[([^\]\n]{1,200})\]\(att:([A-Za-z0-9_-]{1,64})(?:#p[0-9]{1,4})?\)"#), t) where !ids.contains(m.g[2] ?? "") {
+            for m in tous(lienDoc, t) where !ids.contains(m.g[2] ?? "") {
                 add("link", "Document lié introuvable", "« \(m.g[1] ?? "") » ne vise aucun document joint", m.index, m.g[0] ?? "")
             }
-            for m in tous(Rx(#"\[([^\]\n]{0,200})\]\(https?://\)"#), t) {
+            for m in tous(lienVide, t) {
                 add("link", "Lien sans adresse", "« \(m.g[1] ?? "") » ne mène nulle part", m.index, m.g[0] ?? "")
             }
             if MiniMarkdown.rangee.t(t) && !MiniMarkdown.separation.t(t) {
@@ -668,7 +676,7 @@ public enum EditionMarkdown {
                     if k != cols { add("tbl", "Ligne de tableau " + (k < cols ? "incomplète" : "trop longue"), "\(k) cellule" + (k > 1 ? "s" : "") + " pour \(cols) colonnes", 0, l) }
                 }
             } else if !MiniMarkdown.separation.t(t) { cols = 0 }
-            if let h = Rx(#"^(#{1,3})\s"#).m(t) {
+            if let h = titreDebut.m(t) {
                 let k = n(h[1] ?? "")
                 if k == 3 && lastH < 2 { add("struct", "Sous-titre sans titre au-dessus", "« ### » sous un « # » ou en tête : posez d’abord un « ## »", 0, h[1] ?? "") }
                 lastH = k
@@ -679,7 +687,7 @@ public enum EditionMarkdown {
                 add("titre", "Ligne en gras seule : un titre ?", "→ « \(fx) », dans le Plan et le sommaire", 0, l, fx)
                 out[out.count - 1].gras = g; out[out.count - 1].niveau = k
             }
-            if Rx(#"^>\s?\[!\s*[A-Za-zÀ-ÿ]{2,12}\s*\]\s*\z"#).t(t) && !Rx(#"^>\s?\S"#).t(ln + 1 < L.count ? L[ln + 1] : "") {
+            if encadreSeul.t(t) && !citationPleine.t(ln + 1 < L.count ? L[ln + 1] : "") {
                 add("struct", "Encadré vide", "le marqueur est seul, sans texte dessous", 0, l)
             }
             for (re, fx, cible, sub) in doses {
