@@ -177,7 +177,9 @@ final class EssaisProtocole: EssaisCommuns {
         // Le plan : la même structure, d'un coup d'œil.
         if !grandEcran {
             try toucher("Plan", exact: true)
-            try constater("le plan liste les blocs") { self.present("Suite") && self.present("Modifier en Markdown") }
+            try constater("le plan liste les blocs") { self.present("Suite") }
+            // À la fin de la liste : la feuille, à mi-hauteur, ne la montre qu'une fois défilée.
+            _ = try commande("Modifier en Markdown")
             try toucher("Fermer", exact: true)
         }
 

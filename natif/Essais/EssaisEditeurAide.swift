@@ -308,9 +308,12 @@ final class EssaisEditeurAide: EssaisCommuns {
         try entree("Dupliquer")
         try constater("la copie s'ouvre dans l'éditeur") { self.editeurOuvert }
         // La rangée du parcours, pas « Mène à, Analyse du rythme » du bloc ouvert à côté (iPad).
-        let rangee = app.cells.containing(contient("Analyse du rythme")).allElementsBoundByIndex.first {
-            $0.exists && $0.isHittable && !$0.descendants(matching: .any).matching(self.contient("Mène à")).firstMatch.exists
-        }
+        // Sur iPad, elle est un bouton qui dit son numéro ; sur iPhone, une cellule.
+        let numerotee = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '2, Analyse du rythme'"))
+        let rangee = numerotee.allElementsBoundByIndex.first { $0.exists && $0.isHittable }
+            ?? app.cells.containing(contient("Analyse du rythme")).allElementsBoundByIndex.first {
+                $0.exists && $0.isHittable && !$0.descendants(matching: .any).matching(self.contient("Mène à")).firstMatch.exists
+            }
         guard let rangee else { throw echec("le parcours ne montre pas « Analyse du rythme »") }
         rangee.tap()
         _ = try commande("Jalons de boucle")

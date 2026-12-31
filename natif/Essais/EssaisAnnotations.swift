@@ -15,7 +15,10 @@ final class EssaisAnnotations: EssaisCommuns {
         try ecrire("Nom du protocole", nom)
         try ajouterBloc("Texte")
         try ecrire("Texte du bloc", "Voir ")
-        try constater("le texte est écrit") { self.texteDuProtocole().hasPrefix("Voir") }
+        // Le témoin a manqué une fois en 6 s alors que « Voir » était à l'écran (iPhone, 31/12) : plus long, même constat, et
+        // l'échec dit ce qu'il a lu.
+        do { try constater("le texte est écrit", delai: 20) { self.texteDuProtocole().hasPrefix("Voir") } }
+        catch { throw echec("le texte est écrit : témoin lu « \(texteDuProtocole()) »") }
         try toucher("Lier", exact: true)
         try entree("Joindre un PDF…")
         try constater("le document est joint et lié") { self.texteDuProtocole().contains("](att:") }
