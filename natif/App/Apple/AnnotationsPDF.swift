@@ -6,6 +6,7 @@ import AidesModele
 import AidesBibliotheque
 #if canImport(UIKit)
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 typealias VuePlateforme = UIView
 typealias CouleurPlateforme = UIColor
 #else
@@ -746,6 +747,7 @@ final class CalquePage: VuePlateforme {
         backgroundColor = .clear
         isOpaque = false
         contentMode = .redraw
+        addGestureRecognizer(RetientAnnotation(self))
         #endif
         NotificationCenter.default.addObserver(self, selector: #selector(changees), name: .annotationsChangees, object: annot)
     }
@@ -826,6 +828,15 @@ final class CalquePage: VuePlateforme {
         return annot.vues(page: n).contains { $0.t == "note" && Annotations.touche($0, pt[0], pt[1], tol: tol, plein: true) }
     }
 
+    /// Avec « Choisir », le doigt posé sur l'annotation DÉJÀ choisie, ou sur une de ses poignées, la tire : la page ne
+    /// défile pas dessous. Partout ailleurs, un doigt défile.
+    func tient(_ q: CGPoint) -> Bool {
+        guard let annot, annot.visibles, annot.actif, !annot.outil.dessine, let x = annot.choisie, x.p == numero, annot.droit(x).modifier else { return false }
+        let pt = versPage(q), tol = tolerance
+        return Annotations.touche(x, pt[0], pt[1], tol: tol, plein: true)
+            || Annotations.poignees(x, cotes: true).contains { hypot($0.x - pt[0], $0.y - pt[1]) <= tol * 1.6 }
+    }
+
     private func debut(_ q: CGPoint) {
         guard let annot, let n = numero else { return }
         if !annot.actif {   // hors du mode : une note s'ouvre
@@ -874,6 +885,34 @@ final class CalquePage: VuePlateforme {
     override func mouseUp(with event: NSEvent) { fin(convert(event.locationInWindow, from: nil), maj: event.modifierFlags.contains(.shift)) }
     #endif
 }
+
+#if canImport(UIKit)
+/// Reconnu dès que le doigt se pose sur l'annotation choisie, il retient le défilement et les gestes de PDFKit : sans lui, la
+/// page défilait à un doigt et le calque recevait `touchesCancelled` (essai du 31/12, 3 fois sur 3). Il échoue aussitôt
+/// ailleurs, donc n'y retarde rien ; le calque, lui, garde ses touchers.
+private final class RetientAnnotation: UIGestureRecognizer, UIGestureRecognizerDelegate {
+    private weak var calque: CalquePage?
+    private var doigt: UITouch?
+    init(_ c: CalquePage) {
+        calque = c
+        super.init(target: nil, action: nil)
+        cancelsTouchesInView = false; delaysTouchesBegan = false; delaysTouchesEnded = false
+        delegate = self
+    }
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldBeRequiredToFailBy autre: UIGestureRecognizer) -> Bool { autre is UIPanGestureRecognizer }
+    override func canBePrevented(by autre: UIGestureRecognizer) -> Bool { false }
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        guard doigt == nil else { for t in touches { ignore(t, for: event) }; return }
+        guard touches.count == 1, let t = touches.first, let calque, calque.tient(t.location(in: calque)) else { state = .failed; return }
+        doigt = t
+        state = .began
+    }
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) { state = .changed }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { state = .ended }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { state = .cancelled }
+    override func reset() { super.reset(); doigt = nil }
+}
+#endif
 
 /// Fournit à PDFKit la vue de chaque page.
 @MainActor final class FournisseurCalques: NSObject, @preconcurrency PDFPageOverlayViewProvider {
