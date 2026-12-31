@@ -40,4 +40,14 @@ public enum Espaces {
         }
         return adopte
     }
+
+    /// L'espace à ouvrir au LANCEMENT : celui du compte, sauf si le dernier ouvert (`dernier`, "" sans compte) garde une
+    /// session vive. Le compte a pu changer pendant la session (l'app attend sa fin pour basculer) puis l'app être fermée.
+    @MainActor public static func aOuvrir(_ utilisateur: String?, dernier: String?, racine: URL = Espaces.racine) -> URL {
+        let cible = dossier(utilisateur, racine: racine)
+        guard let dernier else { return cible }
+        let avant = dossier(dernier.isEmpty ? nil : dernier, racine: racine)
+        guard avant != cible, FileManager.default.fileExists(atPath: avant.appendingPathComponent("sessions.json").path) else { return cible }
+        return Bibliotheque(dossier: avant).sessions.isEmpty ? cible : avant
+    }
 }

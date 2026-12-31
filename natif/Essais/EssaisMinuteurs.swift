@@ -76,6 +76,29 @@ final class EssaisMinuteurs: EssaisCommuns {
         try constater("le compte rendu reste à l'écran") { self.present("Compte rendu") }
     }
 
+    /// Session à l'écran, le cycle repart seul : l'écran passe à l'ambre (retour d'essai du 31/12, aucun signal lumineux).
+    /// Mesuré sur la capture : le bleu moyen baisse par rapport au rouge. Et rien ne dit que l'app a été « fermée ».
+    func testLeCycleQuiRepartSeVoitALEcran() throws {
+        minuteursCourts = true
+        try lancerLeCycle()
+        try constater("rien ne parle d'une app fermée") { !self.present("app fermée") && !self.present("App fermée") }
+        let base = Self.teinte()
+        var plus = 0.0
+        let fin = Date.now.addingTimeInterval(30)
+        while Date.now < fin && plus < 0.08 { plus = max(plus, Self.teinte() - base) }
+        guard plus >= 0.08 else { throw echec("aucun signal lumineux à l'échéance (écart au plus \(plus))") }
+    }
+    /// Rouge moins bleu, en moyenne sur l'écran (0 à 1).
+    private static func teinte() -> Double {
+        guard let i = XCUIScreen.main.screenshot().image.cgImage,
+              let c = CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return 0 }
+        c.interpolationQuality = .medium
+        c.draw(i, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        guard let d = c.data?.assumingMemoryBound(to: UInt8.self) else { return 0 }
+        return (Double(d[0]) - Double(d[2])) / 255
+    }
+
     func testLAlarmeSAnnonceHorsDeLaSession() throws {
         minuteursCourts = true   // cycle de 20 s : l'échéance arrive en 20 s au lieu de 2 min
         try lancerLeCycle()

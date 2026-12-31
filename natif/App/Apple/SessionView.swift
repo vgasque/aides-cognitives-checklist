@@ -66,7 +66,7 @@ struct SessionView: View {
     /// A1135 : téléphone couché, moins de 420 pt de haut — le panneau passe en colonne à droite.
     private var lateral: Bool { !troisColonnes && fenetre.height > 0 && fenetre.height < 420 && fenetre.width > fenetre.height }
 
-    var body: some View { corps.modifier(TemoinsEssai()) }
+    var body: some View { corps.modifier(EclatAlarme()).modifier(TemoinsEssai()) }
 
     @ViewBuilder private var corps: some View {
         if let aide = bibliotheque.aideEnSession(aideId), let s = bibliotheque.session(pour: aide) {
@@ -456,7 +456,7 @@ private struct FeuillesSession: ViewModifier {
     func body(content: Content) -> some View {
         content
             .sheet(isPresented: $toutVoir) {
-                ToutVoirView(aideId: aide.id)
+                ToutVoirView(aideId: aide.id).modifier(EclatAlarme())
                     .environment(\.partageInvite, invite)
                     #if os(iOS)
                     .presentationSizing(.page)
@@ -465,9 +465,9 @@ private struct FeuillesSession: ViewModifier {
                     .frame(minWidth: 760, minHeight: 680)
                     #endif
             }
-            .sheet(isPresented: $partager) { PartageFeuille(aide: aide, session: session) }
+            .sheet(isPresented: $partager) { PartageFeuille(aide: aide, session: session).modifier(EclatAlarme()) }
             #if os(macOS)
-            .sheet(isPresented: $conduite) { ConduiteView(aideId: aide.id).modifier(NommerInstruments(aide: aide)).frame(minWidth: 760, minHeight: 680) }
+            .sheet(isPresented: $conduite) { ConduiteView(aideId: aide.id).modifier(EclatAlarme()).modifier(NommerInstruments(aide: aide)).frame(minWidth: 760, minHeight: 680) }
             .sheet(item: $apercu) { a in
                 ApercuView(aideId: aide.id, apercu: a)
                     .presentationSizing(.form.fitted(horizontal: false, vertical: true))

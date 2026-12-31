@@ -765,7 +765,7 @@ struct FeuilleMinuteur: View {
                                         // Le refus d'iOS prend la place de l'explication, sous les yeux de qui vient de toucher : écrit
                                         // dessous, il naissait hors de l'écran (iPhone, 30/12). Rien ne bouge, l'interrupteur non plus.
                                         if m.vital && EtatAlarmes.partage.vitalesRefusees {
-                                            Text("△ Alarmes refusées par iOS : ce minuteur ne sonnera pas en silencieux, app fermée. Réglages › Aides cognitives › Alarmes.")
+                                            Text("△ Alarmes refusées par iOS : ce minuteur ne sonnera pas en silencieux si vous quittez l’app. Réglages › Aides cognitives › Alarmes.")
                                                 .font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.warn)
                                         } else {
                                             Text("Écran verrouillé ou autre app : une alarme du système, à arrêter. App ouverte : le son habituel.")

@@ -23,6 +23,10 @@ public enum PlanAlarmes {
     /// Le plafond que l'app se donne pour les alarmes du système (la limite d'Apple n'est pas écrite : un refus
     /// `maximumLimitReached` la fait connaître, `plan(vitalesMax:)` la reprend).
     public static let maxVitales = 60
+    /// L'heure assurée ne se dit à l'écran que proche : plus tôt, l'app ouverte la repousse à chaque cycle, et l'avis
+    /// permanent se lisait « l'app a été fermée » (retour d'essai du 31/12).
+    public static let bientot: TimeInterval = 15 * 60
+    public static func aDire(_ fin: Date?, t: Date) -> Date? { fin.flatMap { $0.timeIntervalSince(t) < bientot ? $0 : nil } }
     public static let motDerniere = "Dernière alarme programmée : rouvrez l’app"
 
     public struct Echeance: Hashable, Sendable {

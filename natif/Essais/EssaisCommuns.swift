@@ -252,10 +252,32 @@ class EssaisCommuns: XCTestCase {
         let fil = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+ étapes faites sur [0-9]+")).firstMatch
         let haut = fil.exists && !fil.frame.isEmpty ? fil.frame.maxY : 0
         let bas = touches.exists && !touches.frame.isEmpty ? touches.frame.minY - 12 : 10_000
+        // iPhone, panneau replié : il commence une centaine de points au-dessus de ses touches.
+        if let p = pageDuTelephone() { return CGRect(x: 0, y: p.haut, width: 10_000, height: p.bas - p.haut) }
         guard grandEcran, touches.isHittable, app.frame.width >= 1000 else { return CGRect(x: 0, y: haut, width: 10_000, height: bas - haut) }
         let droite = app.frame.width - Self.largeurConduite
         return colonne ? CGRect(x: droite, y: haut, width: Self.largeurConduite, height: bas - haut)
                        : CGRect(x: Self.largeurParcours, y: haut, width: droite - Self.largeurParcours, height: bas - haut)
+    }
+
+    /// iPhone en session, Conduite repliée : la page va du bas de la tête (le fil ; l'avertissement d'alarme est dans l'en-tête)
+    /// au haut du panneau. Nil partout ailleurs (Conduite dépliée, iPad, hors session) : l'ancien calcul reste.
+    func pageDuTelephone() -> (haut: CGFloat, bas: CGFloat)? {
+        guard !grandEcran, let vus = lecture(), !vus.contains(where: { $0.type == .button && $0.label == "Replier la Conduite" }),
+              let panneau = vus.last(where: { $0.type == .other && $0.label == "Conduite" && !$0.frame.isEmpty }),
+              let fil = vus.first(where: { $0.type == .staticText && $0.label.range(of: "^[0-9]+ étapes? faites? sur [0-9]+$", options: .regularExpression) != nil && !$0.frame.isEmpty })
+        else { return nil }
+        let haut = fil.frame.maxY + 4
+        return panneau.frame.minY > haut ? (haut, panneau.frame.minY) : nil
+    }
+
+    /// Un élément à cheval sur le bord de la page (sous la tête ou derrière le panneau) n'est pas « visible » : XCTest le dit
+    /// touchable pour quelques points, et le geste se perd (31/12 : « Continuer » montrait 5 points sur 56, sous le bandeau).
+    /// Un élément plus haut que la page, ou l'écran couvert par une feuille : la règle d'avant.
+    func entierDansLaPage(_ f: CGRect) -> Bool {
+        guard let p = pageDuTelephone(), f.height < p.bas - p.haut else { return true }
+        let coupe = (f.minY < p.haut - 1 && f.maxY > p.haut + 1) || (f.minY < p.bas - 1 && f.maxY > p.bas + 1)
+        return !coupe || !app.buttons.matching(contient("Horodater")).firstMatch.isHittable
     }
 
     /// Le quai : la bande de « Horodater ». Le parcours, à gauche, cite les mêmes complications.
@@ -367,7 +389,7 @@ class EssaisCommuns: XCTestCase {
     }
 
     /// `visible` sur la photographie. `nil` : rien de touchable trouvé (ou photographie impossible).
-    func visibleRapide(_ mot: String, exact: Bool, page: CGRect) -> XCUIElement? {
+    func visibleRapide(_ mot: String, exact: Bool, page: CGRect, quai: Bool = false) -> XCUIElement? {
         guard let vus = lecture() else { return nil }
         let ecran = app.frame
         let trouves = vus.enumerated().compactMap { (i, v) -> (Int, Int, Vu)? in
@@ -380,7 +402,7 @@ class EssaisCommuns: XCTestCase {
         let ordre = trouves.sorted { $0.0 != $1.0 ? $0.0 < $1.0 : $0.1 > $1.1 }
         for (_, _, v) in ordre {
             let c = CGPoint(x: v.frame.midX, y: v.frame.midY)
-            guard !v.frame.isEmpty, v.montre, page.contains(c), ecran.contains(c), let e = element(v), e.isHittable else { continue }
+            guard !v.frame.isEmpty, v.montre, page.contains(c), ecran.contains(c), let e = element(v), e.isHittable, quai || entierDansLaPage(v.frame) else { continue }
             return e
         }
         // Clavier ouvert : la règle de `visible` (un bouton actif au-dessus du clavier est accepté).
@@ -403,7 +425,7 @@ class EssaisCommuns: XCTestCase {
 
     func visible(_ mot: String, exact: Bool = false, quai: Bool = false, dansLaPage: Bool = false, voieLente: Bool = false) -> XCUIElement? {
         let page = quai ? cadreDuQuai() : (dansLaPage ? cadreDeLaPage() : .infinite)
-        if rapide && !voieLente { return visibleRapide(mot, exact: exact, page: page) }
+        if rapide && !voieLente { return visibleRapide(mot, exact: exact, page: page, quai: quai) }
         // Une seule lecture de l'écran, puis l'ordre de préférence : lire chaque nature à part prenait des minutes.
         let trouves = app.descendants(matching: .any)
             .matching(NSCompoundPredicate(andPredicateWithSubpredicates: [
@@ -414,7 +436,7 @@ class EssaisCommuns: XCTestCase {
         for rang in Self.natures.indices {
             // Hors de la fenêtre (une barre qui défile à l'horizontale), XCTest échoue à juger « touchable » : on n'y demande pas.
             for (e, r) in zip(trouves, rangs).reversed() where r == rang && e.exists && page.contains(CGPoint(x: e.frame.midX, y: e.frame.midY))
-                && app.frame.contains(CGPoint(x: e.frame.midX, y: e.frame.midY)) && e.isHittable && montre(e) { return e }
+                && app.frame.contains(CGPoint(x: e.frame.midX, y: e.frame.midY)) && e.isHittable && montre(e) && (quai || entierDansLaPage(e.frame)) { return e }
         }
         // CLAVIER OUVERT, la fenêtre du clavier trompe `isHittable` (« Insérer », « Aperçu » de l'éditeur de protocole :
         // touchés au centre, ils répondent — vérifié sur le Mac). Un bouton actif dont le centre est à l'écran ET au-dessus
@@ -605,6 +627,9 @@ class EssaisCommuns: XCTestCase {
             + (minuteursCourts ? ["-essaiMinuteursCourts"] : [])
         if surveillance == nil { surveillance = surveillerLaDemande() }
         app.launch()
+        // Une activité en direct laissée par l'essai d'avant : iOS relance l'app fraîchement installée avant l'essai, SANS nos
+        // arguments (Mac, 31/12 : « Annoter une image » partait dans cet état). Le témoin manque : on relance une fois.
+        if !app.descendants(matching: .any)["temoinSession"].firstMatch.waitForExistence(timeout: 10) { app.terminate(); app.launch() }
         autoriser(attente: Self.dejaLancee ? 0 : 5)
         Self.dejaLancee = true
         // Chaque essai part sans les sessions laissées par les autres : leur bande (et leur alarme) prenait la hauteur de

@@ -905,6 +905,23 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(!Espaces.preparer("u1", racine: racine))
         #expect(Espaces.dossier("../x", racine: racine) == racine, "un identifiant n'est jamais un chemin")
     }
+
+    /// Le compte change pendant une session (refusé par le serveur, ou connecté dans Moi), puis l'app est fermée : la
+    /// session vive attend dans l'espace d'avant, et l'app rouverte n'en montrait rien (ni minuteurs, ni alarmes).
+    @Test(arguments: [("u1", nil), (nil, "u1")] as [(String?, String?)])
+    func uneSessionViveRouvreSonEspace(_ cas: (avant: String?, apres: String?)) {
+        let racine = dossierNeuf()
+        Espaces.preparer("u1", racine: racine)   // le compte a déjà servi ici
+        let b = Bibliotheque(dossier: Espaces.dossier(cas.avant, racine: racine))
+        var a = Aide.vierge(); a.commun.titre = "x"; b.enregistrer(a)
+        let s = b.demarrer(b.aide(a.id)!)
+        let r = Bibliotheque(dossier: Espaces.aOuvrir(cas.apres, dernier: cas.avant ?? "", racine: racine))
+        #expect(r.sessions[a.id]?.id == s.id)
+        // La session finie, ou un dernier espace inconnu : l'espace du compte.
+        r.terminer(b.aide(a.id)!)
+        #expect(Espaces.aOuvrir(cas.apres, dernier: cas.avant ?? "", racine: racine) == Espaces.dossier(cas.apres, racine: racine))
+        #expect(Espaces.aOuvrir(cas.apres, dernier: nil, racine: racine) == Espaces.dossier(cas.apres, racine: racine))
+    }
 }
 
 // MARK: - Une préférence posée avant le premier document du compte (relecture, sonde des préférences)

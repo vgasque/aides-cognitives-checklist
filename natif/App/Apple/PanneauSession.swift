@@ -236,6 +236,7 @@ struct BandeTemps: View {
 
 /// « Cycle 3 · Analyse du rythme dans » : ce que compte le temps d'en dessous.
 struct LigneMeneur: View {
+    @Environment(Horloge.self) private var horloge: Horloge?
     let aide: Aide
     let session: Session
     let minuteur: Minuteur?
@@ -256,6 +257,9 @@ struct LigneMeneur: View {
         if session.cycleArrete(m.id, aide: aide) { return Text("\(fort(Conduite.mots(m.arret).premier)) depuis") }
         if session.estEchu(m.id, aide: aide) {
             return Text("△ " + (ech.isEmpty ? nom : ech)).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.warnLine)
+        }
+        if horloge?.vientDeSonner(session, m, t: t) == true {
+            return Text("△ " + (ech.isEmpty ? "Cycle \(e.cycles) terminé" : ech)).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.warnLine)
         }
         let tete = boucle ? "Cycle \(e.cycles + 1)" : nom
         if e.enMarche {

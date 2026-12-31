@@ -108,3 +108,21 @@ struct PlanAlarmesTests {
         #expect(p.notifications.last!.titre == "Fin du minuteur")
     }
 }
+
+/// Retour d'essai (31/12, iPhone) : « l'app pense qu'elle a été fermée » en cochant une étape qui lance un minuteur. L'avis
+/// « App fermée : alarmes jusqu'à… » paraissait 40 min avant d'être utile, alors que chaque retour dans l'app repousse l'heure.
+@Suite("Alarmes · l'avis à l'écran") struct AvisAlarmesTests {
+    @Test func unDeuxiemeCycleNAfficheRienTantQueLHeureEstLoin() throws {
+        var a = Exemples.aides().first { $0.commun.code == "ACR" }!
+        let l = a.minuteurs.indices.filter { a.minuteurs[$0].nature == .cycle }
+        for i in l { a.minuteurs[i].boucle = true }
+        let t = Date(timeIntervalSince1970: 1_800_000_000)
+        var s = Session(aide: a, debut: t)
+        for i in l { s.demarrer(a.minuteurs[i].id, t: t) }
+        let fin = try #require(PlanAlarmes.plan(PlanAlarmes.echeances([(s, a)], t: t), t: t, vitalesOk: false).assureJusqua)
+        #expect(fin.timeIntervalSince(t) > 40 * 60)
+        #expect(PlanAlarmes.aDire(fin, t: t) == nil)
+        #expect(PlanAlarmes.aDire(fin, t: fin.addingTimeInterval(-600)) == fin)
+        #expect(PlanAlarmes.aDire(nil, t: t) == nil)
+    }
+}

@@ -283,6 +283,13 @@ Il ne touche ni à la production, ni à un compte réel. `SondesServeur` y joue 
 - **À l'import, un texte trop long** (étape de plus de 500 caractères, protocole de plus de 50 000) était coupé sans le dire : sa
   rangée l'annonce (`Migration.coupera`). La PWA ne le dit pas d'une étape.
 - **Le PDF d'une aide** portait son code (« acr ») ; il porte son titre, comme la PWA (A393 ; `Echange.nomDuPapier`).
+- **Une session vive disparaissait si le compte changeait pendant elle** (session de compte refusée par le serveur, ou connexion
+  dans Moi) **puis que l'app était fermée** : la relance ouvrait l'espace du nouveau compte, la session restait dans l'autre. Le
+  dernier espace ouvert, s'il garde une session vive, se rouvre ; l'app bascule à sa fin (`Espaces.aOuvrir`). Prouvé avant et après.
+- **Une activité en direct sans session**, si iOS relance l'app en fond : elle ne se fermait que depuis un écran (`.task`). Elle se
+  ferme aussi depuis `init`. Lu dans le code ; à mesurer sur le Mac.
+- **Les essais d'écran** : un élément à cheval sur le bord de la page n'est plus « visible » (`pageDuTelephone`, `entierDansLaPage`),
+  et `lancer` relance une fois l'app que iOS avait rouverte sans nos arguments (cause de `testAnnoterUneImage`).
 
 **Vérifié sans défaut** : trois appareils et deux comptes au hasard, avec coupures, erreurs et pages de portail ; un compte en
 attente, refusé, supprimé ; le dernier administrateur ; une bibliothèque supprimée pendant une session (la session tient) ;
@@ -295,3 +302,17 @@ bloque pas l'accès à son Perso (`my_status`, `is_approved`), dans l'app comme 
 synchronisation est optionnelle. Ne plus le relever comme un défaut.
 
 **Reste connu** : `changerIdentite` interrompue (une réparation rare, une fraction de seconde) ; l'export en un seul fichier.
+
+## A2086 — L'échéance d'un cycle se voit, et l'app ne parle plus d'« app fermée »
+
+Deux retours de l'auteur sur son iPhone, le 31/12/2026.
+
+- **Un cycle qui repart seul ne montrait rien** session à l'écran : un son et une vibration seulement. Il n'est jamais « échu », donc
+  rien ne passait à l'ambre. La PWA, elle, éclaire tout l'écran (`flashScreen`). L'app fait de même à toute échéance (`EclatAlarme` :
+  l'ambre s'efface en 2 s, une fois, sur chaque écran d'une session, « Réduire les animations » compris). La ligne du temps
+  dit pendant 15 s ce qui vient de sonner, comme l'activité en direct (`Horloge.vientDeSonner`). VoiceOver l'entend aussi
+  session à l'écran.
+- **« L'app pense qu'elle a été fermée »** : l'avis « △ App fermée : alarmes jusqu'à… » parlait de l'avenir et se lisait au passé.
+  Il paraissait dès qu'un minuteur partait ; avec deux cycles qui bouclent, plus de 40 min avant l'heure en cause, alors que chaque cycle
+  repousse cette heure. Il ne paraît plus qu'à moins de 15 min (`PlanAlarmes.aDire`), et tous ces avis disent « si vous quittez
+  l'app ». Aucune coche, aucun temps n'était perdu. Cause retenue d'après les mots affichés ; confirmation de l'auteur attendue.

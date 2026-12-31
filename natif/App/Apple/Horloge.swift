@@ -36,6 +36,14 @@ final class Horloge {
     func cacher(_ aide: String) { if let n = aEcran[aide] { aEcran[aide] = n > 1 ? n - 1 : nil } }
     /// La session est rouverte (« Reprendre », ou son écran paraît) : ses annonces partent.
     func retirer(_ aide: String) { if annonces.contains(where: { $0.aide == aide }) { annonces.removeAll { $0.aide == aide } } }
+    /// Le cycle qui vient de repartir seul : son numéro et l'heure de l'échéance. L'écran dit quinze secondes ce qui vient de
+    /// sonner (`LigneMeneur`), comme l'activité en direct ; sans cela, un cycle qui boucle ne disait rien à l'écran.
+    private(set) var repartis: [String: (cycle: Int, t: Date)] = [:]
+    static let annonceS: TimeInterval = 15
+    func vientDeSonner(_ s: Session, _ m: Minuteur, t: Date) -> Bool {
+        guard m.boucle, let r = repartis[s.id + ":" + m.id], let e = s.minuteurs[m.id], e.enMarche, e.cycles == r.cycle else { return false }
+        return t.timeIntervalSince(r.t) < Self.annonceS
+    }
     @ObservationIgnored private var prevenus: Set<String> = []
     @ObservationIgnored private var tache: Task<Void, Never>?
     /// L'état des minuteurs en marche au dernier battement : quand il change (départ, pause, reprise, session close),
@@ -115,20 +123,19 @@ final class Horloge {
                 }
             }
             if !nouveaux.isEmpty {
-                if aEcran[aide.id] == nil {
-                    for id in nouveaux {
-                        guard let def = aide.minuteurs.first(where: { $0.id == id }) else { continue }
-                        if def.boucle {
-                            annonces.removeAll { $0.aide == aide.id && $0.minuteur == id }
-                            annonces.append(Annonce(aide: aide.id, minuteur: id, t: t))
-                        }
-                        // `announce()` de la PWA : un lecteur d'écran entend LEQUEL et SUR QUELLE aide, sans rien poser
-                        // par-dessus l'écran.
-                        let nom = def.court ?? Libelle.parties(def.libelle).nom
-                        let mot = def.aEcheance.isEmpty ? nom : nom + " — " + def.aEcheance
-                        AccessibilityNotification.Announcement("Minuteur terminé : \(mot) — \(aide.titre)").post()
+                for id in nouveaux {
+                    guard let def = aide.minuteurs.first(where: { $0.id == id }) else { continue }
+                    if def.boucle && aEcran[aide.id] == nil {
+                        annonces.removeAll { $0.aide == aide.id && $0.minuteur == id }
+                        annonces.append(Annonce(aide: aide.id, minuteur: id, t: t))
                     }
+                    // `announce()` de la PWA, session à l'écran ou non : un lecteur d'écran entend LEQUEL et SUR QUELLE aide,
+                    // sans rien poser par-dessus l'écran.
+                    let nom = def.court ?? Libelle.parties(def.libelle).nom
+                    let mot = def.aEcheance.isEmpty ? nom : nom + " — " + def.aEcheance
+                    AccessibilityNotification.Announcement("Minuteur terminé : \(mot) — \(aide.titre)").post()
                 }
+                for m in aide.minuteurs where m.boucle && nouveaux.contains(m.id) { repartis[s.id + ":" + m.id] = (s.minuteurs[m.id]?.cycles ?? 0, t) }
                 alarmes += 1
                 // A2003 : en arrière-plan, une échéance confiée à une alarme du système ne sonne pas une seconde fois.
                 // A2036 : par échéance — le cycle qui vient de finir porte le numéro d'avant le pas.

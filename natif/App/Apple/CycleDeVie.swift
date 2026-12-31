@@ -67,6 +67,24 @@ struct FinDeVie: UIViewControllerRepresentable {
 }
 #endif
 
+/// Le signal lumineux d'une échéance (`flashScreen` de la PWA) : l'écran entier passe à l'ambre et s'efface en 2 s, une seule
+/// fois, sans rien couvrir ni prendre un toucher. Un fondu, pas un mouvement : « Réduire les animations » ne le coupe pas. Posé
+/// sur chaque écran qui peut être devant pendant une session.
+struct EclatAlarme: ViewModifier {
+    @Environment(Horloge.self) private var horloge: Horloge?
+    func body(content: Content) -> some View {
+        content.overlay {
+            Color.Contrat.warnRing
+                .keyframeAnimator(initialValue: 0.0, trigger: horloge?.alarmes ?? 0) { v, o in v.opacity(o) } keyframes: { _ in
+                    LinearKeyframe(0.55, duration: 0.08)
+                    LinearKeyframe(0.30, duration: 1.12)
+                    LinearKeyframe(0.0, duration: 0.8)
+                }
+                .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
+        }
+    }
+}
+
 /// Le témoin lu par l'essai (lancé avec `-temoins`) : le métronome bat-il, combien de sessions à l'écran.
 struct TemoinsEssai: ViewModifier {
     @Environment(Aiguillage.self) private var aig: Aiguillage?

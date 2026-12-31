@@ -59,17 +59,17 @@ struct NoticeAlarmes: View {
         // Un seul message : le refus des alarmes d'abord, puis celui des notifications ou l'heure jusqu'à laquelle tout sonnera.
         var m: [String] = [], court = ""
         if e.vitalesRefusees, aide.minuteurs.contains(where: { $0.vital && session.minuteurs[$0.id]?.enMarche == true }) {
-            m.append("△ Alarmes refusées (Réglages › Aides cognitives) : en silencieux, le minuteur vital ne sonnera pas app fermée.")
+            m.append("△ Alarmes refusées (Réglages › Aides cognitives) : en silencieux, le minuteur vital ne sonnera pas si vous quittez l’app.")
             court = "△ Alarmes refusées"
         }
         if let p = e.probleme {
             let t = mot(p)
             m.append(m.isEmpty ? t : String(t.dropFirst(2)))
-            court = p == .reessai ? "△ Alarmes pas encore posées" : "△ Sans alarme app fermée"
-        } else if let fin = e.assureJusqua {
+            court = p == .reessai ? "△ Gardez l’app ouverte" : "△ Pas d’alarme hors de l’app"
+        } else if let fin = PlanAlarmes.aDire(e.assureJusqua, t: .now) {
             let h = fin.formatted(date: .omitted, time: .shortened)
-            m.append(m.isEmpty ? "△ App fermée\u{00A0}: les alarmes sont programmées jusqu’à \(h) : rouvrez l’app avant."
-                               : "Rien n’est programmé après \(h) : rouvrez l’app avant.")
+            m.append(m.isEmpty ? "△ Si vous quittez l’app, les alarmes sonnent jusqu’à \(h)\u{00A0}: rouvrez-la avant."
+                               : "Hors de l’app, rien ne sonne après \(h).")
             if court.isEmpty { court = "△ Alarmes jusqu’à " + h }
         }
         return m.isEmpty ? nil : (court, m.joined(separator: " "))
@@ -104,10 +104,10 @@ struct NoticeAlarmesHorsSession: View {
 extension NoticeAlarmes {
     static func mot(_ p: EtatAlarmes.Probleme) -> String {
         switch p {
-        case .refusees: "△ Notifications désactivées : app fermée, les minuteurs ne sonneront pas. Réglages › Notifications."
-        case .sansReponse: "△ Notifications pas encore autorisées : app fermée, les minuteurs ne sonneront pas. Répondez à la demande, ou Réglages › Notifications."
-        case .reessai: "△ Alarmes pas encore posées, nouvel essai en cours : app fermée, les minuteurs pourraient ne pas sonner."
-        case .echec: "△ Les alarmes n’ont pas pu être posées : app fermée, les minuteurs pourraient ne pas sonner."
+        case .refusees: "△ Notifications désactivées\u{00A0}: si vous quittez l’app, les minuteurs ne sonneront pas. Réglages › Notifications."
+        case .sansReponse: "△ Notifications pas encore autorisées\u{00A0}: si vous quittez l’app, les minuteurs ne sonneront pas. Répondez à la demande, ou Réglages › Notifications."
+        case .reessai: "△ Alarmes pas encore prêtes, nouvel essai en cours\u{00A0}: gardez l’app ouverte."
+        case .echec: "△ Les alarmes hors de l’app n’ont pas pu être préparées\u{00A0}: gardez l’app ouverte."
         }
     }
 }

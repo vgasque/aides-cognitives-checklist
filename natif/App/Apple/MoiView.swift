@@ -200,7 +200,7 @@ struct AffichageView: View {
             .rangeePWA()
             Section {
                 RangeeReglage(titre: "Notifications", icone: refusees ? "bell.slash" : "bell",
-                              sous: refusees ? "△ App fermée, les minuteurs ne sonneront pas. À autoriser dans les réglages du système." : "",
+                              sous: refusees ? "△ Si vous quittez l’app, les minuteurs ne sonneront pas. À autoriser dans les réglages du système." : "",
                               alerte: refusees, valeur: motAutorisation)
                 if autorisation == .notDetermined {
                     GesteReglage(titre: "Autoriser les notifications", icone: "bell.badge") { Task { await Alarmes.demander(); await relire() } }

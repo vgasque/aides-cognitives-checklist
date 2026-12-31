@@ -15,6 +15,9 @@ struct AidesCognitivesApp: App {
     @State private var partage: PartageApp
     @Environment(\.scenePhase) private var phase
 
+    /// Le compte de l'espace ouvert en dernier sur cet appareil ("" : sans compte).
+    private static let cleEspace = "espaceOuvert"
+
     init() {
         // Les essais de l'interface partent d'un appareil neuf (`-essaiNeuf`) : sans les sessions, l'historique et les
         // brouillons des essais d'avant, qui faisaient mentir l'accueil (série iPhone du 29/12/2026). Dans le simulateur
@@ -39,8 +42,14 @@ struct AidesCognitivesApp: App {
         let c = Compte(coffre: Trousseau())
         #endif
         // Un espace par compte (A2013) : celui du compte connecté, ce qui était sans compte adopté à la 1ʳᵉ connexion.
-        Espaces.preparer(c.session?.utilisateur)
-        let b = Bibliotheque(dossier: Espaces.dossier(c.session?.utilisateur))
+        // Une session vive restée dans l'espace d'avant le rouvre ; `basculer` suit dès qu'elle est finie.
+        let u = c.session?.utilisateur
+        let ou = Espaces.aOuvrir(u, dernier: UserDefaults.standard.string(forKey: Self.cleEspace))
+        if ou == Espaces.dossier(u) {
+            Espaces.preparer(u)
+            if !c.coffreVerrouille { UserDefaults.standard.set(u ?? "", forKey: Self.cleEspace) }
+        }
+        let b = Bibliotheque(dossier: ou)
         _bibliotheque = State(initialValue: b)
         #if targetEnvironment(simulator)
         // `-essaiPartagee` (essais d'interface, simulateur seulement) : une bibliothèque partagée posée sans serveur, pour
@@ -78,6 +87,11 @@ struct AidesCognitivesApp: App {
         #if os(iOS)
         ActiviteEnDirect.brancherGestes()   // le « ＋ » de l'écran verrouillé (A2060), même app relancée en arrière-plan
         #endif
+        #if os(iOS)
+        // iOS peut relancer l'app en fond pour l'activité affichée : aucun écran ne s'ouvre, donc aucun `.task`. Une activité
+        // sans session se ferme d'ici (sinon elle restait jusqu'au retour au premier plan).
+        Task { @MainActor in ActiviteEnDirect.reprendre(b); ActiviteEnDirect.suivre(b) }
+        #endif
         Raccourcis.partage.bibliotheque = b   // Spotlight et Raccourcis (A2024) : lisible dès un lancement à froid
         _compte = State(initialValue: c)
         _synchro = State(initialValue: Synchronisation(compte: c, bibliotheque: b))
@@ -100,6 +114,7 @@ struct AidesCognitivesApp: App {
         guard bibliotheque.dossier != Espaces.dossier(u), bibliotheque.sessions.isEmpty else { return }
         Espaces.preparer(u)
         let b = Bibliotheque(dossier: Espaces.dossier(u))
+        UserDefaults.standard.set(u ?? "", forKey: Self.cleEspace)
         bibliotheque = b
         Raccourcis.partage.bibliotheque = b
         synchro = Synchronisation(compte: compte, bibliotheque: b)
