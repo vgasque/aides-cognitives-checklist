@@ -73,14 +73,10 @@ struct AccueilView: View {
         let bro = bibliotheque.brouillonCourant
         return ScrollView {
             VStack(alignment: .leading, spacing: Mesure.gapSection) {
-                HStack(alignment: .center) {
-                    Text("Accueil").font(.ui(Mesure.tLieu, .bold)).accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 8)
-                    if !large { LogoMarque(taille: 32) }   // en large, la marque est en tête de la barre latérale
-                }
-                .foregroundStyle(Color.Contrat.ink)
-                .padding(.horizontal, 4)
-                .padding(.bottom, -8)
+                #if os(macOS)
+                Text("Accueil").font(.ui(Mesure.tLieu, .bold)).accessibilityAddTraits(.isHeader)
+                    .foregroundStyle(Color.Contrat.ink).padding(.horizontal, 4).padding(.bottom, -8)
+                #endif
                 // Le disque a quelque chose à dire (seule exception au « aucun bandeau » d'A908 : un état du système, pas une annonce).
                 if !bibliotheque.illisibles.isEmpty {
                     // Un fichier n'a pas pu être relu : il est gardé à part, jamais remplacé.
@@ -150,12 +146,26 @@ struct AccueilView: View {
                 .carte()
             }
             .padding(.horizontal, 16)
+            .padding(.top, 8)
             .padding(.bottom, 32)
             .frame(maxWidth: 1100)
             .frame(maxWidth: .infinity)
         }
         .background(Color.Contrat.amb)
+        #if os(iOS)
+        .titreDeLieu("Accueil")
+        .toolbar {
+            // En large, la marque est en tête de la barre latérale.
+            if !large {
+                ToolbarItem(placement: .primaryAction) {
+                    LogoMarque(taille: 32).foregroundStyle(Color.Contrat.ink)
+                }
+                .sharedBackgroundVisibility(.hidden)   // une marque, pas un bouton : pas de verre
+            }
+        }
+        #else
         .titreEnBarre("Accueil")
+        #endif
     }
 
     private var aidesBloquees: Bool { bibliotheque.bloques.contains("aides.json") && bibliotheque.catalogue.visibles.isEmpty }

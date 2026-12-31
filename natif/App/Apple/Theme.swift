@@ -394,4 +394,20 @@ struct TitreEnBarre: ViewModifier {
 extension View {
     /// Sur un `ScrollView`.
     func titreEnBarre(_ titre: String) -> some View { modifier(TitreEnBarre(titre: titre)) }
+    /// Un des quatre lieux (A2054).
+    func titreDeLieu(_ titre: String) -> some View { modifier(TitreDeLieu(titre: titre)) }
+}
+
+/// Le titre d'un lieu, en grand, SUR la ligne des boutons (A2054). `.large` posait une barre vide au-dessus de lui. Aux tailles
+/// d'accessibilité, il reprend sa ligne à lui : à côté des boutons, « Bibliothèques » n'y tiendrait pas entier.
+struct TitreDeLieu: ViewModifier {
+    let titre: String
+    @Environment(\.dynamicTypeSize) private var taille
+    func body(content: Content) -> some View {
+        content
+            .navigationTitle(titre)
+            #if os(iOS)
+            .toolbarTitleDisplayMode(taille.isAccessibilitySize ? .large : .inlineLarge)
+            #endif
+    }
 }

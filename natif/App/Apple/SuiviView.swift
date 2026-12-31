@@ -51,10 +51,7 @@ struct SuiviView: View {
                 }
             }
             .listeDeLieu()
-            .navigationTitle("Suivi")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.large)
-            #endif
+            .titreDeLieu("Suivi")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Ajouter une tâche", systemImage: "plus") { surQuoi = true }.disabled(bibliotheque.catalogue.elements.isEmpty)
