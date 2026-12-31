@@ -205,7 +205,7 @@ struct FeuilleCompression: View {
                 .rangeePWA()
             }
             .listePWA()
-            .navigationTitle("Compresser les images")
+            .navigationTitle("Compression")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
