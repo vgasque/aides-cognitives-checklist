@@ -168,6 +168,7 @@ struct AidesCognitivesApp: App {
                 }
                 // Le partage de session (A2015) : sa boucle vit tant que le partage vit, hors de tout écran.
                 .task(id: partage.relais.partage) { await partage.boucle(bibliotheque) }
+                .task { await partage.reprendre({ bibliotheque }, connecte: { compte.connecte }) }   // l'app tuée en plein partage (A2105)
                 .onChange(of: compte.session?.utilisateur) { _, _ in basculer() }
                 #if os(iOS)
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)) { _ in

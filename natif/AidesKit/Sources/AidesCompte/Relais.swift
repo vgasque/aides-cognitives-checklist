@@ -71,6 +71,9 @@ public final class Relais {
     @ObservationIgnored public private(set) var file: [JSON] = []
     @ObservationIgnored public private(set) var echecs = 0
     @ObservationIgnored private var secret: String?
+    /// La session que l'hôte partage, et jusqu'où le fil est entré dans elle (le billet de reprise, A2105).
+    @ObservationIgnored private var sessionHote: String?
+    @ObservationIgnored private var curseurApplique = 0
     @ObservationIgnored private var ids: [String] = []
     @ObservationIgnored private var mesures: [(t0: Double, t1: Double, srv: Double)] = []
     @ObservationIgnored private var enVol = false
@@ -104,6 +107,17 @@ public final class Relais {
         mode != .off && statut == "active" && (mode == .hote || Partage.peut(role ?? "", genre))
     }
 
+    /// Le silence d'un participant (A2105, `shareSeenSilenceMs`) : l'heure de son dernier sondage, écrite par le serveur et
+    /// comparée en heure du serveur. Une heure recopiée, rien de jugé. Quarante-cinq secondes : une information ; trois
+    /// minutes : absent (un téléphone posé pendant un geste ne quitte pas la session).
+    public static let silenceDit: Double = 45_000, silenceAbsent: Double = 180_000
+    public func silence(_ p: Participant) -> Double { p.vu > 0 ? Swift.max(0, maintenant() - p.vu) : 0 }
+    /// Chez l'invité : le serveur répond, l'hôte s'est tu (app tuée, veille, réseau). Son écran ne bouge plus.
+    public var hoteSilencieux: Bool {
+        guard mode == .invite, statut == "active", let h = participants.first(where: \.hote) else { return false }
+        return silence(h) > Self.silenceDit
+    }
+
     public var perime: Bool { mode != .off && horloge() - dernierOk > Swift.max(Self.perime, 2.5 * Self.cadenceNominale) }
 
     // MARK: - La fiche qui part
@@ -131,14 +145,22 @@ public final class Relais {
         case "full": return "La session compte déjà le nombre maximal d’invités."
         case "ended": return "Le partage est terminé."
         case "expired": return "Le partage a expiré."
+        case "deja": return "Cet appareil partage déjà une session. Arrêtez ce partage d’abord."
         case "rate": return "Trop de gestes envoyés d’un coup : ils repartiront dans un instant."
         case "reseau": return "Serveur injoignable : vérifiez la connexion Internet. Rien n’est perdu sur cet appareil."
         default: return "Code inconnu, déjà utilisé ou expiré. Demandez un nouveau code à celui qui conduit."
         }
     }
 
+    /// Un partage vivant ne s'abandonne pas pour un autre ; un partage fini laisse la place.
+    private func libre() throws {
+        guard mode == .off || statut != "active" else { throw Refus.raison("deja") }
+        if mode != .off { arreter() }
+    }
+
     /// Ouvrir le partage d'une session vive. La fiche part par sa projection ; le code se lit à voix haute.
     public func heberger(session: Session, aide: JSON, invitesConduisent: Bool = false, dureeMinutes: Int = 180) async throws {
+        try libre()
         let id = Identifiant.nouveau("sh")
         let t0 = horloge()
         let r: JSON?
@@ -150,6 +172,7 @@ public final class Relais {
         guard let r, r["ok"].booleen == true else { throw Refus.raison(r?["err"].chaine ?? "refused") }
         mesurer(t0, r["server_time"])
         mode = .hote; statut = "active"; role = "lead"; partage = id; secret = nil; aideId = session.aideId; base = nil
+        sessionHote = session.id; curseurApplique = 0
         code = r["code"].chaine; codeJusqua = Partage.heure(r["join_open_until"]); expire = Partage.heure(r["expires_at"])
         codePrisPar = nil; curseur = 0; seq = 0; nEvenements = 0; appliques = 0; ids = []; file = []; participants = []
         dernierOk = horloge(); derniereActivite = horloge()
@@ -226,6 +249,7 @@ public final class Relais {
 
     /// Rejoindre par le code dicté. Le rôle choisi dans la liste fermée est le seul texte qui voyage.
     public func rejoindre(code saisi: String, role libelle: String) async throws {
+        try libre()   // avant l'envoi : un code brûlé ne se rend pas (A2105)
         guard Partage.codeValide(saisi) else { throw Refus.raison("refused") }
         let t0 = horloge()
         let r: JSON?
@@ -244,10 +268,75 @@ public final class Relais {
         guard mode == .invite, let partage, let secret else { return nil }
         return ["share": .string(partage), "secret": .string(secret)]
     }
-    public func reprendre(_ billet: JSON) {
-        guard let s = billet["share"].chaine, let sec = billet["secret"].chaine else { return }
-        mode = .invite; statut = "active"; partage = s; secret = sec; pli = PliPartage(); curseur = 0; ids = []; appliques = 0
-        dernierOk = horloge()
+    public enum Reprise: Sendable, Equatable { case repris, plusTard, fini }
+
+    /// L'invité, app relancée (A2105) : le code est brûlé, son secret rouvre le fil depuis zéro et rend la fiche. Hors
+    /// réseau, le billet attend ; partage fini ou accès retiré, il ne sert plus.
+    public func reprendre(_ billet: JSON) async -> Reprise {
+        guard mode == .off, let s = billet["share"].chaine, let sec = billet["secret"].chaine else { return .fini }
+        let t0 = horloge()
+        let r: JSON?
+        do { r = try await compte.rpc("share_pull", ["p_secret": .string(sec), "p_share": .string(s), "p_since": 0]) } catch { return .plusTard }
+        guard mode == .off, let r, r["ok"].booleen == true, r["status"].chaine == "active", r["fiche"]["id"].chaine != nil else { return .fini }
+        mesurer(t0, r["server_time"])
+        mode = .invite; statut = "active"; partage = s; secret = sec; moi = r["me"].chaine; role = r["role"].chaine
+        fiche = r["fiche"]; expire = Partage.heure(r["expires_at"]); aideId = r["fiche"]["id"].chaine; base = nil
+        pli = PliPartage(); curseur = 0; seq = 0; nEvenements = 0; appliques = 0; ids = []; file = []
+        dernierOk = horloge(); derniereActivite = horloge()
+        return .repris
+    }
+
+    /// Le billet de l'hôte (A2105) : quel partage, de quelle session, et jusqu'où le fil a été appliqué. Aucune donnée
+    /// clinique. Relevé après chaque tour.
+    public var billetHote: JSON? {
+        guard mode == .hote, statut == "active", let partage, let aideId, let sessionHote else { return nil }
+        return ["share": .string(partage), "aide": .string(aideId), "session": .string(sessionHote), "curseur": .number(Double(curseurApplique)), "expire": .number(expire)]
+    }
+
+    /// L'hôte, app relancée (A2105, `rehost`). Le fil se relit depuis zéro : ce qu'il dit est ce que voient les invités, donc
+    /// la BASE ; seuls les évènements d'après le billet (les gestes d'invités pendant la panne) entrent dans la session. La
+    /// différence entre les deux part au premier tour, et chaque écran se recale. La session a fini entre-temps : le
+    /// partage se ferme.
+    public func reprendreHote(_ billet: JSON, _ b: Bibliotheque) async -> Reprise {
+        guard mode == .off, let s = billet["share"].chaine, GardeFous.idSur(s), let ai = billet["aide"].chaine else { return .fini }
+        guard let aide = b.aideEnSession(ai), let vive = b.session(pour: aide), vive.id == billet["session"].chaine else {
+            do { _ = try await compte.rest("PATCH", "/rest/v1/shared_sessions?id=eq.\(s)", ["status": "ended"]) } catch { return .plusTard }
+            return .fini
+        }
+        let g = generation, plancher = Partage.entier(billet["curseur"].nombre, borne: 1e15)
+        var fil: [(seq: Int, id: String, e: Partage.EvenementFil)] = [], depuis = 0, dernier: JSON = .null
+        for _ in 0..<40 {
+            let t0 = horloge()
+            let r: JSON?
+            do { r = try await compte.rpc("share_pull", ["p_secret": .null, "p_share": .string(s), "p_since": .number(Double(depuis))]) } catch { return .plusTard }
+            guard let r, r["ok"].booleen == true, r["owner"].booleen == true, r["status"].chaine == "active" else { return .fini }
+            mesurer(t0, r["server_time"])
+            let ev = Self.evenements(r)
+            fil += ev; dernier = r
+            if let d = ev.last { depuis = d.seq }
+            if ev.count < 500 { break }
+        }
+        guard mode == .off, g == generation, b.session(pour: aide)?.id == vive.id else { return .fini }
+        mode = .hote; statut = "active"; role = dernier["role"].chaine ?? "lead"; moi = dernier["me"].chaine
+        partage = s; secret = nil; aideId = ai; sessionHote = vive.id; code = nil; codeJusqua = 0; codePrisPar = nil
+        expire = Partage.heure(dernier["expires_at"]) > 0 ? Partage.heure(dernier["expires_at"]) : billet["expire"].nombre ?? 0
+        participants = (dernier["participants"].tableau ?? []).compactMap(Self.participant)
+        ids = fil.map { "\($0.seq):\($0.id)" }; appliques = fil.count; file = []; recusHote = []; rejeu = false; resync = false
+        seq = Partage.entier(dernier["seq"].nombre, borne: 1e15); nEvenements = Partage.entier(dernier["n_events"].nombre, borne: 1e15)
+        curseur = Swift.max(fil.last?.seq ?? 0, seq); curseurApplique = curseur
+        dernierOk = horloge(); derniereActivite = horloge(); echecs = 0
+        let lus = fil.filter { $0.e.genre != "sig" }
+        let neufs = lus.filter { $0.seq > plancher }.map { enHeureLocale($0.e) }
+        if !neufs.isEmpty { b.modifier(aide) { x in x.appliquer(sansTremblement(Partage.plier(neufs, base: PliPartage(session: x)), x)) } }
+        base = Partage.plier(lus.map { enHeureLocale($0.e) })
+        return .repris
+    }
+
+    private static func evenements(_ p: JSON) -> [(seq: Int, id: String, e: Partage.EvenementFil)] {
+        (p["events"].tableau ?? []).map { e in
+            (Partage.entier(e["seq"].nombre, borne: 1e15), e["id"].texteJS,
+             Partage.EvenementFil(genre: e["kind"].chaine ?? "", charge: e["payload"], acteur: e["actor"].chaine, ts: e["ts"]))
+        }
     }
 
     /// Partir : l'invité poursuit seul ; ses repères suivants rejoindront le journal de l'hôte en ANNEXE.
@@ -274,6 +363,7 @@ public final class Relais {
     public func arreter() {
         generation += 1
         mode = .off; statut = "off"; partage = nil; secret = nil; code = nil; pli = nil; fiche = nil; participants = []; aideId = nil; base = nil
+        sessionHote = nil; curseurApplique = 0
         mainOfferte = false; mainProposeeA = nil; prise = nil
         file = []; ids = []; curseur = 0; resync = false; recusHote = []; rejeu = false; filLu = false
     }
@@ -390,10 +480,7 @@ public final class Relais {
             }
             participants = neufs
             seq = Partage.entier(p["seq"].nombre, borne: 1e15); nEvenements = Partage.entier(p["n_events"].nombre, borne: 1e15)
-            let ev = (p["events"].tableau ?? []).map { e in
-                (Partage.entier(e["seq"].nombre, borne: 1e15), e["id"].texteJS,
-                 Partage.EvenementFil(genre: e["kind"].chaine ?? "", charge: e["payload"], acteur: e["actor"].chaine, ts: e["ts"]))
-            }
+            let ev = Self.evenements(p)
             if !ev.isEmpty {
                 appliques += ev.count; curseur = ev.last!.0; derniereActivite = horloge()
                 ids += ev.map { "\($0.0):\($0.1)" }
@@ -453,7 +540,9 @@ public final class Relais {
             recusHote += ev.map(enHeureLocale)
             rejeu = rejeu || (depuisZero && !ev.isEmpty)
             // Un fil lu à moitié (plus de 500 évènements) ferait reculer l'écran : on attend la suite.
+            if filLu && recusHote.isEmpty { curseurApplique = curseur }
             guard filLu, !recusHote.isEmpty else { return }
+            defer { curseurApplique = curseur }
             let recus = recusHote, aFaire = rejeu || recus.contains { $0.acteur != moi }
             recusHote = []; rejeu = false
             guard aFaire else { return }

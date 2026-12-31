@@ -520,3 +520,22 @@ compter un second cycle) et le déduisait d'un temps écoulé non nul au départ
 poignet et chez l'invité d'un partage, à tous les cycles. Désormais `avancer` l'écrit (`EtatMinuteur.toursSeuls`, facultatif, local), toute relance
 l'efface, une pause le garde ; il ne voyage pas (règle 15), l'invité le lit au numéro qui avance. Une pause posée juste après une échéance garde donc
 l'analyse à dire, sans la compter deux fois.
+
+## A2105 — Le partage survit à l'arrêt de l'app
+
+La PWA le faisait (« Hôte silencieux », A323 ; reprise après rechargement, A332) ; l'app native ne l'avait jamais porté. L'app de l'hôte tuée par iOS
+pendant un soin : l'hôte ne partageait plus et n'en savait rien, l'invité restait devant un écran figé qui se disait relié. Désormais :
+
+- l'invité lit « Hôte silencieux » (ambre) après 45 s sans nouvelles, un participant est « Absent » après trois minutes et ne compte plus ;
+- au lancement, l'app reprend le partage de son billet (hôte : réglages de l'appareil ; invité : dossier temporaire) en relisant le fil ; ce qui a
+  été fait entre-temps est appliqué une fois. L'invité ne reprend pas au-delà de deux minutes, ni par-dessus une session à soi ;
+- héberger ou rejoindre pendant un partage vivant est refusé (le premier était remplacé sans un mot) ; un partage fini laisse la place ;
+- « Annuler » pendant la connexion quitte aussi le partage qui arriverait ensuite ; ce qu'un invité a reçu s'efface au lancement suivant.
+
+Rejoué au noyau devant un faux serveur (`RelaisTests`) ; pas encore entre deux appareils.
+
+## A2106 — Au poignet, sortir d'une complication à plusieurs blocs
+
+Sur l'iPhone, la touche verte ramène au bloc interrompu à tout moment. La montre n'offrait « Reprendre » qu'au dernier bloc : une complication à
+plusieurs blocs ouverte par erreur demandait d'en cocher les étapes. La page des complications commence maintenant par « Reprendre » et le bloc où l'on
+revient. Lu dans le code, compilé ; pas mesuré au poignet.

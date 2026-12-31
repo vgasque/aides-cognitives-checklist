@@ -612,6 +612,21 @@ private struct PageGestes: View {
 
     @ViewBuilder private var complications: some View {
         if let p = session.passageCourant {
+            // En sortir à tout moment, comme la touche verte du téléphone (A2106) : la page des étapes n'offre « Reprendre »
+            // qu'au bout, et une complication à plusieurs blocs ouverte par erreur demandait d'en cocher les étapes.
+            if session.dansUneComplication, let r = session.retours.last.flatMap({ aide.bloc($0.bloc) }) {
+                Button { geste(.reprendre(passage: p)) } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "arrow.uturn.backward").foregroundStyle(Color.Contrat.ok)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text("Reprendre").font(.caption2).foregroundStyle(Color.Contrat.ink2)
+                            Text(r.titre).font(.body.weight(.semibold)).multilineTextAlignment(.leading)
+                        }
+                    }
+                    .carte()
+                }
+                .buttonStyle(.plain)
+            }
             ForEach(aide.excursions, id: \.cible) { x in
                 let ici = p.bloc == x.cible
                 Button { geste(.complication(cible: x.cible, passage: p)) } label: {
