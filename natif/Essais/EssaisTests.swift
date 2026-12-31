@@ -866,7 +866,9 @@ final class EssaisTests: XCTestCase {
     func testFiltresEtTri() throws {
         // Une session laissée par un autre essai peut se dire au bandeau : il cite l'aide, la liste non.
         func acrListee() -> Bool {
-            app.cells.matching(contient(Aide.acr)).allElementsBoundByIndex.contains { $0.exists && $0.isHittable }
+            app.descendants(matching: .any).matching(NSCompoundPredicate(andPredicateWithSubpredicates: [contient(Aide.acr),
+                NSPredicate(format: "elementType IN %@", [XCUIElement.ElementType.cell, .button].map(\.rawValue))]))
+                .allElementsBoundByIndex.contains { $0.exists && $0.isHittable && !$0.label.contains("à la session") && !$0.label.contains("Reprendre") }
         }
         func filtrer(_ entree: String) throws {
             try toucher("Filtrer et trier", exact: true)
@@ -1551,6 +1553,8 @@ final class EssaisTests: XCTestCase {
     func testQuitterUneAideSansTitre() throws {
         try lancer()
         try creer("Aide cognitive")
+        try constater("l'éditeur s'ouvre") { self.present("donnez-lui un titre") }
+        try fermerLeClavier()
         try toucher("Prise en charge")
         try ecrire("Étape", "Sans nom")
         try retourSommaire()
@@ -1610,6 +1614,8 @@ final class EssaisTests: XCTestCase {
             Thread.sleep(forTimeInterval: 1)
         }
         try constater("retour à l'éditeur") { !self.present("Essai · rien n’est enregistré") && self.editeurOuvert }
+        // L'éditeur est resté où on l'avait laissé, au pied du sommaire : remonter pour relire le nom, comme au départ.
+        try commande("Identité")
         try constater("le brouillon est intact") { self.tousLesChamps() == avant }
         try toucher("Mettre à la corbeille…")
         try toucher("Supprimer", exact: true, pause: false)

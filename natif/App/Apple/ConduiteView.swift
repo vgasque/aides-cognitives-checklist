@@ -160,7 +160,7 @@ struct ActionsMinuteur: ViewModifier {
                     bibliotheque.modifier(aide) { $0.remettre(minuteur.id) }
                 }
                 if session.adHoc.minuteurs.contains(where: { $0.id == minuteur.id }) {
-                    Button("Nommer…", systemImage: "pencil") { nommer = true }
+                    Button("Nommer…", systemImage: "pencil") { apresLaFeuille { nommer = true } }
                     Button("Retirer ce minuteur", systemImage: "xmark", role: .destructive) {
                         bibliotheque.modifier(aide) { $0.retirerAdHoc(minuteur.id, t: .now) }
                     }
@@ -270,7 +270,7 @@ struct RangeeGeste: View {
                 bibliotheque.modifier(aide) { $0.decrementer(compteur.id, aide: aide) }
             }
             if adHoc {
-                Button("Nommer…", systemImage: "pencil") { nommer = true }
+                Button("Nommer…", systemImage: "pencil") { apresLaFeuille { nommer = true } }
                 Button("Retirer ce compteur", systemImage: "xmark", role: .destructive) {
                     bibliotheque.modifier(aide) { $0.retirerAdHoc(compteur.id, t: .now) }
                 }

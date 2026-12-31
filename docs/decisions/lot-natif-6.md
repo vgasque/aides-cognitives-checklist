@@ -42,3 +42,7 @@ aperçu — le mode que la PWA garde aussi. Le direct par blocs demande son prop
 **Pas encore** : la mise en forme en direct par blocs et le glisser-déposer (A1246, A1257) ; le collage de Word, Google
 Docs ou d'une page web (`mdFromHtml`, A1527) et l'import Notion (A756, A758) ; largeur, alignement et légende d'un média
 tirés sur l'aperçu (A785, A819) ; les versions précédentes d'un protocole (A1005) ; le Plan dans l'en-tête (A817) ; ⌘K.
+
+**Écart voulu avec la PWA (31/12/2026, complète A2010).** Retirer l'italique d'un mot en gras et italique rend le gras :
+`***mot***` devient `**mot**`. La PWA (`mdWrapSel`) ajoute un quatrième astérisque, et sur `**mot**` sélectionné avec ses
+marques elle retire la moitié du gras ; elle n'a pas été modifiée. Témoin : `grasEtItaliqueSeRetirentChacun`.

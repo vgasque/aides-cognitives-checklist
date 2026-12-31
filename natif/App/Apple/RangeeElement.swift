@@ -166,7 +166,7 @@ struct ActionsElement: ViewModifier {
                     let dedans = !ids.isEmpty && ids.allSatisfy(c.ids.contains)
                     Button(dedans ? "Retirer de « \(c.nom) »" : c.nom) { bibliotheque.basculer(ids, dans: c.id) }
                 }
-                Button("Nouvelle collection…") { nouvelleCollection = true }
+                Button("Nouvelle collection…") { apresLaFeuille { nouvelleCollection = true } }
                 Button("Annuler", role: .cancel) {}
             }
             .modifier(ConfirmationSuppression(ids: ids, presente: $aSupprimer))

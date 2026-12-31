@@ -78,10 +78,15 @@ public enum EditionMarkdown {
         let un = L == 1 && mark == "*"
         let u = Array(v.utf16)
         func car(_ i: Int) -> UInt16? { i >= 0 && i < u.count ? u[i] : nil }
-        if sl(v, a - L, a) == mark && sl(v, b, b + L) == mark && !(un && (car(a - 2) == 42 || car(b + 1) == 42)) {
+        // Autour de la sélection, les astérisques qui se suivent disent ce qui est posé : 1 l'italique, 2 le gras, 3 les deux.
+        // L'italique ne se retire que d'un nombre impair. La PWA (`mdWrapSel`) ne connaît pas le cas de trois : elle en
+        // ajoute un quatrième (« ****mot**** »), que la lecture ne comprend plus. Écart voulu (A2010).
+        func suite(_ i: Int, _ pas: Int) -> Int { var k = 0; while car(i + k * pas) == 42 { k += 1 }; return k }
+        func italique(_ g: Int, _ d: Int) -> Bool { !un || min(g, d) % 2 == 1 }
+        if sl(v, a - L, a) == mark && sl(v, b, b + L) == mark && italique(suite(a - 1, -1), suite(b, 1)) {
             return splice(v, a - L, b + L, sel, a - L, b - L)
         }
-        if n(sel) > 2 * L && sel.hasPrefix(mark) && sel.hasSuffix(mark) {
+        if n(sel) > 2 * L && sel.hasPrefix(mark) && sel.hasSuffix(mark) && italique(suite(a, 1), suite(b - 1, -1)) {
             return splice(v, a, b, sl(sel, L, -L), a, b - 2 * L)
         }
         return splice(v, a, b, mark + sel + mark, a + L, b + L)

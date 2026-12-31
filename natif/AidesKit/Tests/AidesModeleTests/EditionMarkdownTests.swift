@@ -30,6 +30,18 @@ import Testing
         }
     }
 
+    /// Gras puis italique, puis chacun retiré, dans les deux ordres : aucun quatrième astérisque (essai iPhone, 31/12).
+    @Test func grasEtItaliqueSeRetirentChacun() {
+        typealias E = EditionMarkdown
+        #expect(E.entourer("un ***mot*** là", 6, 9, marque: "*") == Saisie(texte: "un **mot** là", a: 5, b: 8))
+        #expect(E.entourer("un ***mot*** là", 6, 9, marque: "**") == Saisie(texte: "un *mot* là", a: 4, b: 7))
+        #expect(E.entourer("un **mot** là", 5, 8, marque: "*").texte == "un ***mot*** là")
+        #expect(E.entourer("un *mot* là", 4, 7, marque: "**").texte == "un ***mot*** là")
+        // Les marques dans la sélection.
+        #expect(E.entourer("***mot***", 0, 9, marque: "*").texte == "**mot**")
+        #expect(E.entourer("**mot**", 0, 7, marque: "*").texte == "***mot***")
+    }
+
     @Test func niveauEtDeplacement() {
         for c in Self.cas("niveau") {
             let e = c["entree"] as! [Any]

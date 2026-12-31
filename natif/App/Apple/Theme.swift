@@ -345,6 +345,15 @@ enum FenetreConnue {
     #endif
 }
 
+/// Ce qu'un choix d'une feuille (`confirmationDialog`) présente à son tour attend qu'elle soit partie : demandée pendant
+/// qu'elle se ferme, l'alerte « Nommer… » ne venait jamais (iPhone, 31/12).
+@MainActor func apresLaFeuille(_ presenter: @escaping @MainActor () -> Void) {
+    Task { @MainActor in
+        try? await Task.sleep(for: .milliseconds(450))
+        presenter()
+    }
+}
+
 // MARK: - La signature
 
 /// La coche d'une étape faite (bouts droits, 24 × 24) : elle se trace en 240 ms quand le geste vient d'être fait.
