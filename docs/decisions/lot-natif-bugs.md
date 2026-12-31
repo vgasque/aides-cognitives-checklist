@@ -211,3 +211,52 @@ Pourquoi cela avait échappé : les essais n'écrivaient que des textes courts, 
 lui-même. Les sondes `SondesEdition` et `SondesBlocs` jouent des suites longues, sur des contenus importés aussi.
 
 **Non mesuré, probable dans la PWA** : `edSnapshot` ne borne pas une étape, `migrate` la coupe à 500.
+
+## A2084 — Audit systématique : ce qui se passe pendant une attente, et ce qui arrive en retard
+Demande de l'auteur : « à chaque passe tu trouves des bugs ; donc il doit y avoir des éléments que tu rates ; sois
+systématique ». Au lieu de relire, on épuise des listes : chaque requête du réseau × chaque panne, chaque écriture × l'app
+tuée, chaque geste × chaque attente, des sessions tirées au hasard jouées par les deux apps. Chaque défaut ci-dessous a été
+reproduit avant d'être corrigé, puis rejoué.
+
+**Perte de données, usage quotidien**
+- **Ouvrir une aide défaisait les collections, épingles et catégories rangées sur un autre appareil** (12 essais sur 12). Le
+  rangement se compare par une empreinte ; un dictionnaire s'écrit dans un ordre tiré au hasard, elle changeait donc toute
+  seule : l'appareil se croyait modifié et renvoyait sa version ancienne. L'empreinte est triée (`sigRangement`), comparée par
+  contenu (`rangementEgal`), et l'usage d'une aide ne la relit plus (`enregistrerPreferences(range:)`).
+- **Une tâche ou une annotation écrite hors ligne n'arrivait jamais aux autres appareils** si elle partait plus de 60 s après
+  avoir été écrite : elle portait l'heure de l'écriture, déjà dépassée par leur curseur. Elle porte l'heure de l'ENVOI. Pour
+  ce qu'une version d'avant ou la PWA a déjà envoyé en retard : une relève entière par jour (`releverEnEntierSiDu`), et une
+  à la première ouverture d'un document. **La PWA a le même défaut** (`_syncSuivi`, `_syncAnn`), non corrigé ici.
+- **Un geste fait pendant un envoi se perdait** : élément effacé ou tâche supprimée qui revenaient, épingle ou collection
+  oubliée. L'empreinte se prend avant l'envoi (`rangementEnvoye`), l'effacement laisse sa tombe (`marquerEnvoyes`).
+- **Première connexion d'un appareil déjà utilisé** : ce qui était rangé ici était remplacé par le rangement du compte. Les
+  deux s'ajoutent (`garderCeQuiEtaitIci`) ; les exemples modifiés ne sont plus retirés.
+- **Une page de l'hôpital (portail) rendue à la place d'une réponse** passait pour une réponse vide : les suppressions et les
+  fichiers en dépendaient. Une réponse illisible est une panne (`Compte.lisible`).
+- **App tuée entre deux écritures** : session perdue en la terminant, élément rangé dans une catégorie disparue, import à
+  moitié rangé. L'ordre des écritures laisse toujours l'ancien ou le nouveau, jamais rien.
+- **Éditeurs** : l'app quittée ou mise en arrière-plan dans la seconde qui suit la frappe écrit d'abord (`enPartant`). Écrit
+  d'après le code, à essayer sur le Mac.
+
+**Session**
+- **Un minuteur relancé par une coche s'arrêtait en quittant la boucle** ; la PWA le laisse tourner. Le geste du soignant
+  l'emporte sur la règle de la boucle (`Grace.arme`).
+
+**Confidentialité** (non reproduit sous Linux, à mesurer sur le Mac)
+- `URLSession.shared` peut garder sur le disque des réponses et leurs demandes, jeton compris, après la déconnexion. L'app
+  parle au serveur sans cache ni cookie, et vide l'ancien cache au premier envoi.
+- Le PDF d'une page d'aide échappait au ménage du dossier temporaire ; il est rangé dans un dossier reconnu.
+
+**Vérifié sans défaut** : 28 fonctions du serveur et leurs paramètres face au schéma ; 142 000 états de session identiques à
+ceux de la PWA. Deux écarts gardés, où l'app native est plus juste : la × du journal rend aussi le minuteur au-delà de dix
+secondes ; « Reprendre » après une complication ouverte sur un bloc déjà visité revient au passage interrompu.
+
+**Pourquoi cela avait échappé** : les essais jouaient chaque geste une fois l'attente finie, sur un réseau qui répond, avec un
+seul appareil modifié à la fois, et une horloge d'essai placée dans le futur qui cachait les retards. Une empreinte instable
+se voyait encore moins : elle ne perd que ce que l'AUTRE appareil a fait.
+
+**Reste connu** : `changerIdentite` interrompue peut détacher une note ou une épingle ; un import « tout remplacer »
+interrompu laisse l'ancien contenu à la corbeille, d'où il se reprend.
+
+Outils gardés : `SondesReseau` (`SONDES=1` pour la série entière), `SondesDisque`, `SondesTransport` (`SONDE_HTTP=1`),
+`natif/outils/hasard-session.mjs` avec `SondesSessionPWA`.

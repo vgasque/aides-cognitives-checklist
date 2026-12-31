@@ -17,6 +17,28 @@ extension View {
     }
 }
 
+/// Ce qui attend encore d'être écrit s'écrit dès que l'app n'est plus au premier plan, ou qu'on la quitte (A2084). Un
+/// éditeur n'écrit qu'après une pause de frappe et `onDisappear` ne vient pas quand l'app se ferme : ⌘Q juste après un mot
+/// le perdait, et la synchro du départ partait sans lui. (La PWA : `edCommit` sur `visibilitychange` et `pagehide`.)
+private struct EnPartant: ViewModifier {
+    @Environment(\.scenePhase) private var phase
+    let action: () -> Void
+    #if os(macOS)
+    private static let fin = NSApplication.willTerminateNotification
+    #else
+    private static let fin = UIApplication.willTerminateNotification
+    #endif
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: phase) { _, p in if p != .active { action() } }
+            .onReceive(NotificationCenter.default.publisher(for: Self.fin)) { _ in action() }
+    }
+}
+
+extension View {
+    func enPartant(_ action: @escaping () -> Void) -> some View { modifier(EnPartant(action: action)) }
+}
+
 #if os(iOS)
 struct FinDeVie: UIViewControllerRepresentable {
     let action: () -> Void

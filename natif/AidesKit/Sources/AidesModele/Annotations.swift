@@ -425,8 +425,10 @@ public struct EtatAnnotations: Sendable, Hashable {
         f.timeZone = TimeZone(identifier: "UTC")
         return f.string(from: Date(timeIntervalSince1970: ms / 1000))
     }
+    /// `le` : l'heure de l'envoi. Datée de l'écriture, une annotation faite hors ligne passait derrière le curseur des autres
+    /// appareils et ne leur arrivait jamais (A2084).
     /// `annEnvoi` : les lignes à envoyer, ce qu'elles soldent, ce qui ne partira pas.
-    public func envoi(att: String, moi: String?, role: (String) -> String?) -> (rows: [EnvoiAnnotation], ids: [String: Double], drop: [String]) {
+    public func envoi(att: String, moi: String?, role: (String) -> String?, le: Double = 0) -> (rows: [EnvoiAnnotation], ids: [String: Double], drop: [String]) {
         var rows: [EnvoiAnnotation] = [], ids: [String: Double] = [:], drop: [String] = []
         for id in d.keys.sorted() {
             guard let x = a[id] else { drop.append(id); continue }
@@ -438,7 +440,7 @@ public struct EtatAnnotations: Sendable, Hashable {
             for k in ["id", "s", "by", "au", "del"] { data[k] = nil }
             let dj = JSON.object(data)
             if dj.ecrire().count > Self.ligneMax { drop.append(id); continue }
-            rows.append(EnvoiAnnotation(id: id, att: att, library: x.s, data: dj, deleted: x.del != nil, updatedAt: Self.iso(d[id]!)))
+            rows.append(EnvoiAnnotation(id: id, att: att, library: x.s, data: dj, deleted: x.del != nil, updatedAt: Self.iso(max(d[id]!, le))))
             ids[id] = d[id]
         }
         return (rows, ids, drop)

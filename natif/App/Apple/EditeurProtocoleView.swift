@@ -129,6 +129,7 @@ struct EditeurProtocoleView: View {
             }
         }
         .onDisappear { ed.enregistrer() }
+        .enPartant { ed.enregistrer() }
     }
 
     // MARK: - Les feuilles

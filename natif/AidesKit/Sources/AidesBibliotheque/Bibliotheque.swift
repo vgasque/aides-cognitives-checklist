@@ -23,7 +23,7 @@ public final class Bibliotheque {
     public private(set) var epingles: [String] = []
     public private(set) var collections: [CollectionPerso] = []
     public private(set) var usages: [String: Rangement.Usage] = [:]
-    public var tri: Tri = .alphabetique { didSet { enregistrerPreferences() } }
+    public var tri: Tri = .alphabetique { didSet { enregistrerPreferences(range: false) } }
     public private(set) var joursCorbeille = Corbeille.joursParDefaut
     /// Le suivi (A613) : les tâches posées sur une aide ou un protocole, pour moi (sans compte).
     public private(set) var suivi: [ElementSuivi] = []
@@ -182,7 +182,7 @@ public final class Bibliotheque {
     /// Une ouverture compte pour le tri de RECHERCHE et la rangée « Récents » (`bumpUsage`).
     public func ouvert(_ id: String) {
         Rangement.ouvrir(id, dans: &usages, maintenant: Self.maintenant)
-        enregistrerPreferences()
+        enregistrerPreferences(range: false)
     }
 
     // MARK: - Accès direct
@@ -280,9 +280,9 @@ public final class Bibliotheque {
 
     /// Supprimer une catégorie ne supprime rien d'autre : ses éléments passent « sans catégorie ».
     public func supprimerCategorie(_ id: String) {
-        categories.removeAll { $0.id == id }
-        enregistrerCategories()
         ranger(aides.filter { $0.commun.categorie == id }.map(\.id) + protocoles.filter { $0.commun.categorie == id }.map(\.id), dans: "")
+        categories.removeAll { $0.id == id }   // en dernier : jamais un élément rangé dans une catégorie disparue (A2084)
+        enregistrerCategories()
     }
 
     /// Déplace des éléments dans une catégorie ("" = sans catégorie). Une catégorie appartient à une bibliothèque : chaque
@@ -446,7 +446,9 @@ public final class Bibliotheque {
         historique.removeAll { $0.id == s.id }
         historique.insert(s, at: 0)
         if historique.count > Self.historiqueMax { historique.removeLast(historique.count - Self.historiqueMax) }
-        enregistrerSessions(); enregistrerHistorique()
+        // L'historique D'ABORD (A2084) : app tuée entre les deux écritures, la session est dans les deux fichiers et le
+        // lancement la rend vive ; dans l'autre ordre, elle n'était plus dans aucun.
+        enregistrerHistorique(); enregistrerSessions()
     }
 
     // MARK: - Édition (lot natif 4)
@@ -825,6 +827,9 @@ public final class Bibliotheque {
 
     private func charger() {
         for nom in Self.ordreChargement { chargerFichier(nom) }
+        // App tuée au milieu d'un « Terminer » ou d'un « Rouvrir » : la même session dans les deux fichiers. Elle est vive.
+        let vives = Set(sessions.values.map(\.id))
+        historique.removeAll { vives.contains($0.id) }
         rangerSessionsSansAide()
     }
 
@@ -883,7 +888,7 @@ public final class Bibliotheque {
                 joursCorbeille = Corbeille.jours(p["trashDays"].nombre.map { GardeFous.entierSur($0) })
                 tri = Tri(rawValue: p["sort"].chaine ?? "") ?? .alphabetique   // en dernier : le poser réécrit le fichier
             case .bloque: break
-            case .absent: enregistrerPreferences()
+            case .absent: enregistrerPreferences(range: false)
             case .illisible: mettreDeCote(nom)
             }
         case "suivi.json": if let j = lire(nom) { suivi = Suivi.lire(j) }
@@ -916,11 +921,13 @@ public final class Bibliotheque {
         let j = Corbeille.jours(n.isFinite ? GardeFous.entierSur(n.rounded()) : nil)
         guard j != joursCorbeille else { return }
         joursCorbeille = j
-        enregistrerPreferences()
+        enregistrerPreferences(range: false)
     }
 
-    private func enregistrerPreferences() {
-        rangementTouche()
+    /// `range` : faux pour ce qui n'est pas du rangement (une aide ouverte, le tri). Un rangement modifié hors ligne à 10 h et
+    /// pas encore parti garde alors cette heure : redaté à chaque ouverture, il battait celui fait ailleurs à 11 h (A2084).
+    private func enregistrerPreferences(range: Bool = true) {
+        if range { rangementTouche() }
         ecrire(["pins": .array(epingles.map(JSON.string)), "colls": Rangement.json(collections),
                 "usage": Rangement.json(usages), "sort": .string(tri.rawValue),
                 "trashDays": .number(Double(joursCorbeille))], "preferences.json")
@@ -1250,9 +1257,9 @@ extension Bibliotheque {
             if !r.ajoutees.contains(p.id) { r.ajoutees.append(p.id) }
         }
         r.videosEcartees = _videosEcartees; _videosEcartees = 0
+        enregistrerCategories()   // d'abord (A2084) : jamais un élément rangé dans une catégorie pas encore écrite
         enregistrerAides()
         if r.protocoles > 0 || (remplacerTout && avecProtos) { enregistrerProtocoles() }
-        enregistrerCategories()
         return r
     }
 
@@ -1509,6 +1516,19 @@ extension Bibliotheque {
     public func marquerEnvoyes(_ els: [Element]) {
         for e in els { envoi.envoye[e.id] = e.commun.modifieLe }
         enregistrerEnvoi()
+        // Supprimé définitivement pendant qu'il partait : le serveur l'a maintenant, sa tombe part à son tour (A2084).
+        let ici = Set(aides.map(\.id) + protocoles.map(\.id))
+        noterTombes(els.filter { !ici.contains($0.id) }) { _ in true }
+    }
+
+    /// Des lignes du serveur à la date même de la copie d'ici : c'est la même version, elle n'est plus « à envoyer ». App
+    /// tuée entre la copie reçue et sa note d'envoi (A2084), un lecteur voyait sinon chaque élément reçu recopié au Perso.
+    public func dejaAuServeur(_ lignes: [(id: String, maj: Double)], table: String) {
+        let els: [Element] = table == "protocols" ? protocoles.map(Element.protocole) : aides.map(Element.aide)
+        let ici = Dictionary(els.map { ($0.id, $0.commun.modifieLe) }, uniquingKeysWith: { a, _ in a })
+        var ch = false
+        for l in lignes where ici[l.id] == l.maj && envoi.envoye[l.id] != l.maj { envoi.envoye[l.id] = l.maj; ch = true }
+        if ch { enregistrerEnvoi() }
     }
 
     public func tombesEnvoyees(_ ids: [String]) {
@@ -1710,14 +1730,29 @@ extension Bibliotheque {
     public func poserCurseur(_ table: String, _ iso: String) { envoi.curseurs[table] = iso; enregistrerEnvoi() }
 
     /// `_initIfNeeded` : la première synchro de ce compte ici. Serveur vide : tout le Perso part (il est déjà « à
-    /// envoyer ») ; sinon rien de local ne part — on adopte le serveur, et les exemples ne le polluent pas.
+    /// envoyer ») ; sinon on adopte le serveur, et les exemples d'ici ne le polluent pas. Ce que l'utilisateur a écrit sans
+    /// compte, ou avant ce premier passage, part toujours : la PWA le marque `dirty` dès l'écriture. Noté « envoyé » ici, il
+    /// restait sur ce seul appareil, sans un mot.
     public func premiereSynchro(serveurVide: Bool) {
         if !serveurVide {
-            for e in aides.map(Element.aide) + protocoles.map(Element.protocole) where e.commun.bibliotheque == nil {
+            for e in aides.map(Element.aide) + protocoles.map(Element.protocole) where e.commun.bibliotheque == nil && Exemples.intact(e.commun) {
                 envoi.envoye[e.id] = e.commun.modifieLe
             }
         }
         envoi.initFait = true
+        envoi.persoRevu = Set(Synchro.tables)
+        enregistrerEnvoi()
+    }
+
+    /// Réparation, une fois par table : jusqu'au build 49cac56, la première synchro notait « envoyé » ce qui n'était jamais
+    /// parti. Un élément vivant du Perso que la liste ENTIÈRE du serveur ne contient pas repart.
+    public func revoirPerso(table: String, presents: Set<String>) {
+        guard !envoi.persoRevu.contains(table) else { return }
+        let els: [Element] = table == "protocols" ? protocoles.map(Element.protocole) : aides.map(Element.aide)
+        for e in els where e.commun.bibliotheque == nil && e.commun.supprimeLe == nil && !presents.contains(e.id) && !Exemples.intact(e.commun) {
+            envoi.envoye[e.id] = nil
+        }
+        envoi.persoRevu.insert(table)
         enregistrerEnvoi()
     }
 
@@ -1763,10 +1798,20 @@ extension Bibliotheque {
     }
 
     /// L'empreinte de ce qui compte pour le serveur (l'usage change à chaque ouverture : il voyage, il ne rend pas sale).
-    func sigRangement(_ cle: String) -> String {
+    public func sigRangement(_ cle: String) -> String {
         var d = docRangement(cle).objet ?? [:]
         d["usage"] = nil
-        return String(decoding: JSON.object(d).ecrire(), as: UTF8.self)
+        return String(decoding: JSON.object(d).ecrire(trie: true), as: UTF8.self)
+    }
+
+    /// Le CONTENU est-il celui de l'empreinte ? Écrite dans l'ordre d'un dictionnaire, que Swift tire au hasard, l'empreinte
+    /// changeait d'un appel à l'autre (A2084) : le rangement passait toujours pour modifié, la moindre aide ouverte le redatait
+    /// de maintenant, et les collections, épingles et catégories faites sur un autre appareil étaient défaites. Triée
+    /// désormais ; une empreinte d'avant, dans un autre ordre, se compare par son contenu.
+    private func rangementEgal(_ cle: String, _ sig: String?) -> Bool {
+        guard let sig else { return false }
+        let ici = sigRangement(cle)
+        return sig == ici || (!sig.isEmpty && JSON.lire(Data(sig.utf8)) == JSON.lire(Data(ici.utf8)))
     }
 
     /// À chaque écriture du rangement : un espace qui diffère de ce que le serveur a devient « à envoyer », daté de
@@ -1776,13 +1821,13 @@ extension Bibliotheque {
         var ch = false
         // Un espace jamais reçu ni envoyé n'est pas daté : sa date battrait celle du serveur, et le document de
         // l'appareil (exemples, catégories par défaut, liste vide d'une équipe) écraserait celui du compte (relecture).
-        for k in espacesRangement where envoi.catsSig[k] != nil && sigRangement(k) != envoi.catsSig[k] {
+        for k in espacesRangement where envoi.catsSig[k] != nil && !rangementEgal(k, envoi.catsSig[k]) {
             envoi.catsMaj[k] = max(Self.maintenant, (envoi.catsMaj[k] ?? 0) + 1); ch = true   // la date ne recule jamais
         }
         if ch { enregistrerEnvoiRangement() }
     }
 
-    public func rangementSale(_ cle: String) -> Bool { sigRangement(cle) != envoi.catsSig[cle] }
+    public func rangementSale(_ cle: String) -> Bool { !rangementEgal(cle, envoi.catsSig[cle]) }
 
     /// Le document à envoyer : celui reçu, mis à jour de ce que l'app tient (le reste, préférences de la PWA, intact).
     public func rangementAEnvoyer(_ cle: String) -> JSON {
@@ -1796,9 +1841,12 @@ extension Bibliotheque {
         return .object(d)
     }
 
-    public func rangementEnvoye(_ cle: String, doc: JSON, le: Double) {
-        envoi.catsDoc[cle] = doc; envoi.catsSig[cle] = sigRangement(cle); envoi.catsMaj[cle] = le
-        if cle.isEmpty { envoi.prefsAttente = [:] }   // parties avec ce document (`rangementAEnvoyer`)
+    /// `sig` : l'empreinte de ce qui est PARTI, prise avant l'envoi. Prise après (jusqu'à A2084), une épingle ou une
+    /// collection faite pendant l'envoi passait pour envoyée : jamais partie, puis défaite au tirage suivant.
+    public func rangementEnvoye(_ cle: String, doc: JSON, sig: String, le: Double) {
+        envoi.catsDoc[cle] = doc; envoi.catsSig[cle] = sig
+        envoi.catsMaj[cle] = sig == sigRangement(cle) ? le : max(Self.maintenant, le + 1)
+        if cle.isEmpty { envoi.prefsAttente = envoi.prefsAttente.filter { doc["prefs"][$0.key] != $0.value } }   // celles parties
         enregistrerEnvoiRangement()
     }
 
@@ -1808,11 +1856,16 @@ extension Bibliotheque {
         let lib: String? = cle.isEmpty ? nil : cle
         var entrants = Migration.categories(doc["categories"])
         for i in entrants.indices { entrants[i].bibliotheque = lib }
+        let premier = lib == nil && envoi.catsSig[cle] == nil, avant = (categories.filter { $0.bibliotheque == nil }, collections, epingles)
         categories = categories.filter { $0.bibliotheque != lib } + entrants
         ecrire(.array(categories.map(\.json)), "categories.json")
         if lib == nil {
             if doc["pins"].tableau != nil { epingles = Rangement.epingles(doc["pins"]) }
             if doc["colls"].tableau != nil { collections = Rangement.collections(doc["colls"]) }
+        }
+        let recu = lib == nil ? sigRangement(cle) : ""
+        if premier { garderCeQuiEtaitIci(avant.0, avant.1, avant.2) }
+        if lib == nil {
             if doc["usage"].objet != nil { usages = Rangement.fusionner(usages, Rangement.usages(doc["usage"])) }
             ecrire(["pins": .array(epingles.map(JSON.string)), "colls": Rangement.json(collections),
                     "usage": Rangement.json(usages), "sort": .string(tri.rawValue),
@@ -1829,7 +1882,40 @@ extension Bibliotheque {
             envoi.catsSig[""] = ""
             envoi.catsMaj[""] = max(Self.maintenant, le + 1)
         }
+        // Ce qui était ici s'y est ajouté : le document repart de même.
+        if premier, recu != sigRangement(cle) { envoi.catsSig[""] = ""; envoi.catsMaj[""] = max(Self.maintenant, le + 1) }
         enregistrerEnvoiRangement()
+    }
+
+    /// Le PREMIER document du compte arrive sur un appareil déjà rangé (A2084) : il ne remplace pas ce que l'utilisateur y
+    /// a fait avant de se connecter, il s'y ajoute. Une catégorie ou une collection du même nom n'est pas doublée. Ce que
+    /// l'app avait posé d'elle-même (catégories par défaut inutilisées, exemples intacts) ne va pas au compte.
+    private func garderCeQuiEtaitIci(_ cats: [Categorie], _ colls: [CollectionPerso], _ pins: [String]) {
+        let miens = (aides.map(Element.aide) + protocoles.map(Element.protocole)).filter { $0.commun.bibliotheque == nil && !Exemples.intact($0.commun) }
+        let utilisees = Set(miens.map(\.commun.categorie)), defaut = Set(Self.categoriesParDefaut.map { "c-" + Self.slug($0.0) })
+        var vers: [String: String] = [:], n = 0
+        for c in cats where !categories.contains(where: { $0.id == c.id }) && (utilisees.contains(c.id) || !defaut.contains(c.id)) {
+            if let k = categories.first(where: { $0.bibliotheque == nil && Texte.compare($0.nom, c.nom) == .orderedSame }) { vers[c.id] = k.id }
+            else { categories.append(c); n += 1 }
+        }
+        if n > 0 { ecrire(.array(categories.map(\.json)), "categories.json") }
+        if !vers.isEmpty {
+            func change(_ c: inout Commun) {
+                guard c.bibliotheque == nil, let v = vers[c.categorie] else { return }
+                c.categorie = v; if !Exemples.intact(c) { c.modifieLe = max(Self.maintenant, c.modifieLe + 1) }
+            }
+            for i in aides.indices { change(&aides[i].commun) }
+            for i in protocoles.indices { change(&protocoles[i].commun) }
+            enregistrerAides(); enregistrerProtocoles()
+        }
+        for c in colls where !collections.contains(where: { $0.id == c.id }) {
+            if let i = collections.firstIndex(where: { Texte.compare($0.nom, c.nom) == .orderedSame }) {
+                collections[i].ids += c.ids.filter { !collections[i].ids.contains($0) }
+            } else if collections.count < Rangement.collectionsMax { collections.append(c) }
+        }
+        collections = Rangement.trier(collections)
+        let ici = Set(miens.map(\.id))
+        epingles += pins.filter { ici.contains($0) && !epingles.contains($0) }
     }
 }
 
@@ -1845,7 +1931,9 @@ extension Bibliotheque {
     public func suiviEnvoyes(_ xs: [(ElementSuivi, supprime: Bool)]) {
         for (x, sup) in xs {
             if sup { if envoi.suiviTombes[x.id]?["at"].nombre == x.a { envoi.suiviTombes[x.id] = nil } }
-            else if suivi.first(where: { $0.id == x.id })?.a == x.a { envoi.suiviEnvoye[x.id] = x.a }
+            else if let i = suivi.first(where: { $0.id == x.id }) { if i.a == x.a { envoi.suiviEnvoye[x.id] = x.a } }
+            // Supprimée pendant qu'elle partait : le serveur l'a maintenant, la suppression part à son tour (A2084).
+            else if envoi.suiviTombes[x.id] == nil { var y = x; y.a = max(Self.maintenant, x.a + 1); envoi.suiviTombes[x.id] = y.json }
         }
         enregistrerEnvoi()
     }
@@ -1859,6 +1947,9 @@ extension Bibliotheque {
             if let t = envoi.suiviTombes[x.id], (t["at"].nombre ?? 0) >= x.a { continue }
             let i = suivi.firstIndex { $0.id == x.id }
             if let i {
+                // La même version : la note d'envoi manquait (app tuée entre les deux écritures, A2084) ; sans elle, la
+                // tâche d'une bibliothèque lue seulement ne se mettait plus jamais à jour.
+                if x.a == suivi[i].a, !sup { if envoi.suiviEnvoye[x.id] != x.a { envoi.suiviEnvoye[x.id] = x.a; ch = true }; continue }
                 let sale = envoi.suiviEnvoye[x.id] != suivi[i].a
                 guard !sale, x.a > suivi[i].a else { continue }
                 if sup { suivi.remove(at: i) } else { suivi[i] = x }
@@ -1871,6 +1962,15 @@ extension Bibliotheque {
         let n0 = suivi.count
         suivi.removeAll { $0.lib.map { !libs.contains($0) } ?? false }
         if ch || suivi.count != n0 { enregistrerSuivi(); enregistrerEnvoi() }
+    }
+
+    /// Une fois par jour, le suivi et les annotations se relisent en entier (A2084). Une ligne porte l'heure de l'appareil qui
+    /// l'a écrite : écrite hors ligne à 10 h et envoyée à 11 h, elle arrive derrière le curseur des autres, qui ne la
+    /// recevaient jamais.
+    public func releverEnEntierSiDu() {
+        let maintenant = Self.maintenant
+        guard abs(maintenant - envoi.releveLe) > 86_400_000 else { return }
+        envoi.suiviCurseur = ""; envoi.annCurseur = ""; envoi.releveLe = maintenant; enregistrerEnvoi()
     }
 
     public func poserCurseurSuivi(_ iso: String) { envoi.suiviCurseur = iso; enregistrerEnvoi() }

@@ -48,14 +48,24 @@ public struct ErreurServeur: Error, Sendable, Equatable {
 
 public struct TransportURLSession: Transport {
     public init() {}
+    /// A2084 : ni cache ni cookie. `URLSession.shared` garde sur le disque les réponses qu'un serveur dit réutilisables, avec
+    /// leur demande : une copie des documents et du jeton y resterait après la déconnexion, hors du coffre et de l'effacement.
+    private static let session: URLSession = {
+        let c = URLSessionConfiguration.ephemeral
+        c.urlCache = nil; c.httpCookieStorage = nil; c.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration: c)
+    }()
+    /// Ce qu'une version d'avant y a laissé part au premier envoi.
+    private static let menage: Void = URLCache.shared.removeAllCachedResponses()
     public func envoyer(_ r: Requete, a serveur: Serveur) async throws -> Reponse {
+        _ = Self.menage
         guard let u = URL(string: serveur.url.absoluteString + r.chemin) else { throw ErreurServeur(statut: nil, message: "adresse") }
         var q = URLRequest(url: u, timeoutInterval: r.delai)
         q.httpMethod = r.methode
         q.httpBody = r.corps
         for (k, v) in r.entetes { q.setValue(v, forHTTPHeaderField: k) }
         do {
-            let (d, rep) = try await URLSession.shared.data(for: q)
+            let (d, rep) = try await Self.session.data(for: q)
             return Reponse(statut: (rep as? HTTPURLResponse)?.statusCode ?? 0, corps: d)
         } catch {
             throw ErreurServeur(statut: nil, message: (error as NSError).localizedDescription)
@@ -239,10 +249,36 @@ public final class Compte {
         if r.statut == 401 && !rejeu && session != nil, await rafraichir() {
             return try await rest(methode, chemin, corps, entetes: plus, delai: delai, rejeu: true)
         }
-        guard (200..<300).contains(r.statut) else {
-            throw ErreurServeur(statut: r.statut, message: String(decoding: r.corps.prefix(200), as: UTF8.self))
+        guard (200..<300).contains(r.statut) else { throw Self.erreur(r) }
+        let j = r.json
+        guard Self.lisible(methode, chemin, r, j, plus) else { throw Self.illisible }
+        return (j, r.corps.count)
+    }
+
+    /// Le serveur dit ses refus en JSON. Une page web rendue en 400, 403 ou 404 vient d'un filtre : tenue pour un refus, elle
+    /// faisait renoncer pour de bon à envoyer une annotation, un PDF. Un 413 reste un refus (la porte d'entrée le dit en HTML).
+    static func erreur(_ r: Reponse) -> ErreurServeur {
+        let page = r.corps.first { !($0 == 32 || (9...13).contains($0)) } == UInt8(ascii: "<")
+        let refus = (400..<500).contains(r.statut) && r.statut != 413
+        return ErreurServeur(statut: page && refus ? nil : r.statut, message: String(decoding: r.corps.prefix(200), as: UTF8.self))
+    }
+
+    /// Un 200 n'est pas toujours le serveur : un portail Wi-Fi ou le filtre d'un hôpital rend sa page sous ce statut. Prise
+    /// pour une réponse, elle faisait noter « envoyée » une session ou une tâche jamais arrivée. Une lecture de table est
+    /// un tableau, une écriture `return=minimal` est vide, le reste est vide ou du JSON.
+    public static let illisible = ErreurServeur(statut: nil, message: "Réponse illisible du serveur")
+    static func lisible(_ methode: String, _ chemin: String, _ r: Reponse, _ j: JSON?, _ entetes: [String: String]) -> Bool {
+        if chemin.hasPrefix("/rest/v1/"), !chemin.hasPrefix("/rest/v1/rpc/") {
+            if methode == "GET" { return j?.tableau != nil }
+            if entetes["Prefer"]?.contains("return=minimal") == true { return blanc(r.corps) }
         }
-        return (r.json, r.corps.count)
+        return blanc(r.corps) || j != nil
+    }
+    private static func blanc(_ d: Data) -> Bool { d.allSatisfy { $0 == 32 || (9...13).contains($0) } }
+    /// Un fichier reçu : ni vide, ni une page web, ni un message d'erreur.
+    static func estUnFichier(_ d: Data) -> Bool {
+        guard let c = d.first(where: { !($0 == 32 || (9...13).contains($0) || $0 == 0xEF || $0 == 0xBB || $0 == 0xBF) }) else { return false }
+        return c != UInt8(ascii: "<") && c != UInt8(ascii: "{")
     }
 
     /// Le stockage des fichiers (bucket `attachments`, `storageReq`) : octets bruts, délai à la taille (`fileTimeout`).
@@ -256,9 +292,8 @@ public final class Compte {
         if r.statut == 401 && !rejeu && session != nil, await rafraichir() {
             return try await stockage(methode, chemin, corps: corps, type: type, rejeu: true)
         }
-        guard (200..<300).contains(r.statut) else {
-            throw ErreurServeur(statut: r.statut, message: String(decoding: r.corps.prefix(200), as: UTF8.self))
-        }
+        guard (200..<300).contains(r.statut) else { throw Self.erreur(r) }
+        guard methode == "GET" ? Self.estUnFichier(r.corps) : (Self.blanc(r.corps) || r.json != nil) else { throw Self.illisible }
         return r.corps
     }
 

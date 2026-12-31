@@ -17,8 +17,13 @@ final class EssaisAnnotations: EssaisCommuns {
         try ecrire("Texte du bloc", "Voir ")
         // Le témoin a manqué une fois en 6 s alors que « Voir » était à l'écran (iPhone, 31/12) : plus long, même constat, et
         // l'échec dit ce qu'il a lu.
-        do { try constater("le texte est écrit", delai: 20) { self.texteDuProtocole().hasPrefix("Voir") } }
-        catch { throw echec("le texte est écrit : témoin lu « \(texteDuProtocole()) »") }
+        do { try constater("le texte est écrit", delai: 20) { self.texteDuProtocole().hasPrefix("Voir")
+            // iPad, 31/12 : « Voir » était à l'écran et le témoin absent de l'arbre. Le champ fait foi aussi.
+            || self.app.textViews.allElementsBoundByIndex.contains { ($0.value as? String)?.hasPrefix("Voir") == true } } }
+        catch {
+            let la = app.descendants(matching: .any)["temoinProtocole"].firstMatch.exists
+            throw echec(la ? "le texte est écrit : témoin lu « \(texteDuProtocole()) »" : "le texte est écrit : témoin introuvable dans l'écran")
+        }
         try toucher("Lier", exact: true)
         try entree("Joindre un PDF…")
         try constater("le document est joint et lié") { self.texteDuProtocole().contains("](att:") }

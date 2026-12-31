@@ -64,6 +64,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         var t: Date
         var minuteur: String
         var avant: EtatMinuteur
+        var arme: String?          // le bloc qui avait armé ce minuteur, rendu avec lui
     }
 
     public struct EtapeArchivee: Sendable, Hashable, Codable {
@@ -183,8 +184,9 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         coches.insert(k)
         textesEtapes[k] = EtapeArchivee(bloc: bloc.titre.isEmpty ? "Étapes" : bloc.titre, texte: Etape.texte(it))
         if let m = it.lance, minuteurs[m] != nil {
-            grace[k] = Grace(t: t, minuteur: m, avant: minuteurs[m]!)
+            grace[k] = Grace(t: t, minuteur: m, avant: minuteurs[m]!, arme: armes[m])
             relancer(m, t: t)
+            armes[m] = nil   // lancé par un geste, plus par son bloc (`linkArm(…, '')`) : quitter la boucle ne l'arrête plus (A2084)
         } else if let id = it.compte, let c = aide.compteurs.first(where: { $0.id == id }) {
             if !c.relance.isEmpty, let avant = minuteurs[c.relance] { grace[k] = Grace(t: t, minuteur: c.relance, avant: avant) }
             incrementer(id, aide: aide, t: t, coche: k)
@@ -195,6 +197,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     private mutating func decocher(_ it: Item, cle k: String, aide: Aide, t: Date) {
         if let g = grace.removeValue(forKey: k), t.timeIntervalSince(g.t) < Self.delaiDeGrace, minuteurs[g.minuteur] != nil {
             minuteurs[g.minuteur] = g.avant
+            if it.lance != nil { armes[g.minuteur] = g.arme }
         }
         if sansLien.remove(k) != nil { return }
         guard it.lance == nil, let id = it.compte, let c = aide.compteurs.first(where: { $0.id == id }) else { return }

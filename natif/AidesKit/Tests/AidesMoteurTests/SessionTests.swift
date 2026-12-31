@@ -34,6 +34,26 @@ struct SessionTests {
         #expect(s.minuteurs[m]?.enMarche == true)   // rendu à son état d'avant la coche : il tournait
     }
 
+    /// A2084 : un minuteur que son bloc a armé, puis relancé par une coche, n'est plus à son bloc : quitter la boucle ne
+    /// l'arrête plus (la PWA : `linkArm(…, '')`). Décoché aussitôt, il lui revient.
+    @Test func relanceParUneCocheIlSurvitALaSortieDeLaBoucle() throws {
+        let a = Migration.aide(["id": "f1", "title": "T", "start": "b1", "timers": [["id": "t1", "label": "T", "type": "interval", "seconds": 300]],
+            "items": [["id": "i1", "role": "do", "do": "Lancer", "starts": "t1"]],
+            "blocks": [["id": "b1", "kind": "do", "title": "Boucle", "items": ["i1"], "timer": "t1", "next": "b2"],
+                       ["id": "b2", "kind": "decision", "title": "Encore ?", "options": [["label": "Oui", "target": "b1"], ["label": "Non", "target": "b3"]]],
+                       ["id": "b3", "kind": "do", "title": "Suite", "items": []]]])
+        for (coche, decoche, tourne) in [(false, false, false), (true, false, true), (true, true, false)] {
+            var s = Session(aide: a, debut: t0)
+            if s.minuteurs["t1"]?.enMarche != true { s.demarrer("t1", t: t0) }
+            s.continuer(aide: a, t: t(1)); s.choisir(0, aide: a, t: t(2))   // le bloc l'arme à l'entrée
+            if coche { s.basculer(0, aide: a, t: t(3)) }
+            if decoche { s.basculer(0, aide: a, t: t(4)) }
+            s.continuer(aide: a, t: t(5)); s.choisir(1, aide: a, t: t(6))
+            #expect(s.passageCourant?.bloc == "b3")
+            #expect(s.minuteurs["t1"]?.enMarche == tourne, "coche \(coche), décoche \(decoche)")
+        }
+    }
+
     @Test func cycleQuiBoucleCompteSesCycles() throws {
         var s = Session(aide: acr, debut: t0)
         let cycle = try #require(acr.minuteurs.first { $0.boucle })

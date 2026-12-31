@@ -308,6 +308,7 @@ public final class Synchronisation {
                     else { directes.append(j) }
                 } else if locales[r.id].map({ r.maj > $0.maj }) ?? true { aPrendre.append(r.id) }
             }
+            bibliotheque.dejaAuServeur(page.compactMap(legere).filter { !$0.supprimee }.map { ($0.id, $0.maj) }, table: table)
             if !directes.isEmpty { conflits += bibliotheque.appliquerLignes(directes, table: table) }
             try await rapatrier(aPrendre)
             for j in page { if let t = j["updated_at"].chaine.flatMap(Horodatage.ms), t > maxTs { maxTs = t } }
@@ -325,6 +326,7 @@ public final class Synchronisation {
                 guard let rows = try await compte.rest("GET", "/rest/v1/\(table)?select=\(leger)&order=id.asc" + (apres.isEmpty ? "" : "&id=gt." + Self.enc(apres)) + "&limit=1000").json?.tableau else { break }
                 let L = rows.compactMap(legere)
                 for j in rows { if let id = j["id"].chaine { presents.insert(id) } }
+                bibliotheque.dejaAuServeur(L.filter { !$0.supprimee }.map { ($0.id, $0.maj) }, table: table)
                 let brut = Dictionary(rows.compactMap { j in j["id"].chaine.map { ($0, j) } }, uniquingKeysWith: { a, _ in a })
                 manquees += Synchro.manquees(L, locales: bibliotheque.locales(table)) { r in self.corbeille(r, ligne: brut[r.id] ?? .null) }
                 if rows.count < 1000 { complet = true; break }
@@ -339,6 +341,7 @@ public final class Synchronisation {
             if complet, !(presents.isEmpty && !bibliotheque.envoi.rangs.isEmpty) {
                 try memeCompte()   // une liste lue avec le jeton d'un autre compte n'est pas la mienne : le passage s'arrête
                 bibliotheque.retirerAbsents(table: table, presents: presents)
+                bibliotheque.revoirPerso(table: table, presents: presents)
             }
         }
         return conflits
@@ -369,13 +372,13 @@ public final class Synchronisation {
             // plus ancienne que le serveur, et le geste suivant (une collection supprimée) était défait par son retour.
             let date = bibliotheque.envoi.catsMaj[cle] ?? 0
             let le = date > 0 ? date : Date.now.timeIntervalSince1970 * 1000
-            let doc = bibliotheque.rangementAEnvoyer(cle)
+            let doc = bibliotheque.rangementAEnvoyer(cle), sig = bibliotheque.sigRangement(cle)
             let ligne: JSON = ["scope_key": .string(scope), "owner": .string(moi), "library_id": cle.isEmpty ? .null : .string(cle),
                                "data": doc, "updated_at": .string(Horodatage.iso(le))]
             do {
                 _ = try await compte.rest("POST", "/rest/v1/category_sets", .array([ligne]),
                                           entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
-                bibliotheque.rangementEnvoye(cle, doc: doc, le: le)
+                bibliotheque.rangementEnvoye(cle, doc: doc, sig: sig, le: le)
             } catch where Self.refus(error) { if premiere == nil { premiere = error } }   // les autres espaces continuent
         }
         if let premiere { throw premiere }
@@ -386,6 +389,7 @@ public final class Synchronisation {
     /// Volume minuscule : tiré depuis le curseur (moins une minute), puis l'envoi de ce qui a changé ici. Une panne du
     /// suivi n'arrête pas la synchro (la PWA l'attrape de même).
     func suivi() async throws {
+        bibliotheque.releverEnEntierSiDu()
         let cur = bibliotheque.envoi.suiviCurseur
         let rows = try await compte.rest("GET", "/rest/v1/aid_followups?select=id,library_id,entity_id,kind,body,task,author,deleted,updated_at&order=updated_at.asc&limit=1000"
                                          + (cur.isEmpty ? "" : "&updated_at=gte." + Self.enc(cur))).json?.tableau ?? []
@@ -535,7 +539,7 @@ public final class Synchronisation {
         let maintenant = Date.now.timeIntervalSince1970 * 1000
         var lignes: [(JSON, String, Double?)] = env.map { (Bibliotheque.ligneHistorique($0, proprietaire: moi, maintenant: maintenant), $0.id,
                                                            ($0.enregistreeLe.timeIntervalSince1970 * 1000).rounded()) }
-        lignes += tombes.map { (Bibliotheque.tombeHistorique($0.key, le: $0.value, proprietaire: moi), $0.key, nil) }
+        lignes += tombes.map { (Bibliotheque.tombeHistorique($0.key, le: max($0.value, maintenant), proprietaire: moi), $0.key, nil) }
         _ = try await parLots(lignes, "/rest/v1/sessions?on_conflict=id", lot: 50, ligne: \.0) { lot in
             var v: [String: Double] = [:], t: [String] = []
             for (_, id, ver) in lot { if let ver { v[id] = ver } else { t.append(id) } }
@@ -605,7 +609,7 @@ public final class Synchronisation {
     private func envoyerAnnotations(_ att: String, moi: String, roles: [String: String]) async throws {
         var st = bibliotheque.annotations(de: att)
         guard !st.d.isEmpty else { return }
-        let p = st.envoi(att: att, moi: moi, role: { roles[$0] })
+        let p = st.envoi(att: att, moi: moi, role: { roles[$0] }, le: Date.now.timeIntervalSince1970 * 1000)
         if !p.drop.isEmpty { for id in p.drop { st.d[id] = nil }; bibliotheque.enregistrerAnnotations(st, de: att) }
         guard !p.rows.isEmpty else { return }
         var partis: [EnvoiAnnotation] = []
@@ -641,8 +645,8 @@ public final class Synchronisation {
             let roles = Dictionary(partagees.map { ($0.id, $0.role.rawValue) }, uniquingKeysWith: { a, _ in a })
             try? await envoyerAnnotations(att, moi: moi, roles: roles)
         }
-        var cu = annCu[att] ?? ""
-        if cu.isEmpty, bibliotheque.envoi.annLibs == sig { cu = bibliotheque.envoi.annCurseur }
+        // La première relève d'un document le lit en entier : ce qui est arrivé derrière le curseur du compte compris (A2084).
+        let cu = annCu[att] ?? ""
         let depuis = cu.isEmpty ? "" : Horodatage.iso((Horodatage.ms(cu) ?? 0) - 60_000)
         var dernier = cu
         var rows: [LigneAnnotation] = []

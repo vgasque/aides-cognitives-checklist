@@ -23,6 +23,8 @@ public struct EtatEnvoi: Sendable, Equatable {
     public var curseurs: [String: String] = [:]
     /// `ac-sync-init-<uid>` : la première synchro de ce compte sur cet appareil a eu lieu.
     public var initFait = false
+    /// Les tables dont le Perso a été comparé au serveur (`revoirPerso`).
+    public var persoRevu: Set<String> = []
     /// `ac-lib-roles` : le rang du rôle par bibliothèque, au dernier profil lu (A796).
     public var rangs: [String: Int] = [:]
     public var partagees: [BibliothequePartagee] = []
@@ -53,6 +55,8 @@ public struct EtatEnvoi: Sendable, Equatable {
     /// `ac-ann-sync` : le curseur des annotations et les bibliothèques pour lesquelles il vaut.
     public var annCurseur = ""
     public var annLibs = ""
+    /// La dernière relecture entière du suivi et des annotations (`releverEnEntierSiDu`).
+    public var releveLe: Double = 0
     /// L'historique de sessions (`sessions`, opt-in) : la version (`enregistreeLe`, en ms) que le serveur a de chaque
     /// session, les suppressions faites ici à envoyer (id → heure), le curseur de tirage (`ac-sync-cursor-sess`).
     public var sessEnvoye: [String: Double] = [:]
@@ -65,7 +69,7 @@ public struct EtatEnvoi: Sendable, Equatable {
         var t: [String: JSON] = [:]
         for (k, v) in tombes { t[k] = ["t": .string(v.table), "l": v.bibliotheque.map(JSON.string) ?? .null, "at": .number(v.le)] }
         return ["envoye": .object(envoye.mapValues(JSON.number)), "tombes": .object(t),
-                "curseurs": .object(curseurs.mapValues(JSON.string)), "init": .bool(initFait),
+                "curseurs": .object(curseurs.mapValues(JSON.string)), "init": .bool(initFait), "persoRevu": .array(persoRevu.sorted().map(JSON.string)),
                 "rangs": .object(rangs.mapValues { .number(Double($0)) }),
                 "libs": .array(partagees.map(\.json)),
                 "catsSig": .object(catsSig.mapValues(JSON.string)), "catsMaj": .object(catsMaj.mapValues(JSON.number)),
@@ -74,7 +78,7 @@ public struct EtatEnvoi: Sendable, Equatable {
                 "suiviCurseur": .string(suiviCurseur),
                 "etatSale": .array(etatSale.sorted().map(JSON.string)), "etatCurseur": .string(etatCurseur),
                 "fichiers": .object(fichiers.mapValues(JSON.string)), "imgCarte": .object(imgCarte.mapValues(JSON.string)),
-                "annCu": .string(annCurseur), "annLibs": .string(annLibs),
+                "annCu": .string(annCurseur), "annLibs": .string(annLibs), "releveLe": .number(releveLe),
                 "sessEnvoye": .object(sessEnvoye.mapValues(JSON.number)), "sessTombes": .object(sessTombes.mapValues(JSON.number)),
                 "sessCu": .string(sessCurseur)]
     }
@@ -88,6 +92,7 @@ public struct EtatEnvoi: Sendable, Equatable {
         }
         for (k, v) in j["curseurs"].objet ?? [:] { if let s = v.chaine { e.curseurs[k] = s } }
         e.initFait = j["init"] == .bool(true)
+        e.persoRevu = Set((j["persoRevu"].tableau ?? []).compactMap(\.chaine).filter(Synchro.tables.contains))
         for (k, v) in j["rangs"].objet ?? [:] where GardeFous.idSur(k) { if let n = v.nombre { e.rangs[k] = GardeFous.entierSur(n) } }
         e.partagees = (j["libs"].tableau ?? []).compactMap(BibliothequePartagee.lue)
         let cle: (String) -> Bool = { $0.isEmpty || (GardeFous.idSur($0) && !GardeFous.cleInterdite($0)) }
@@ -104,6 +109,7 @@ public struct EtatEnvoi: Sendable, Equatable {
         for (k, v) in j["sessEnvoye"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) { if let n = v.nombre { e.sessEnvoye[k] = n } }
         for (k, v) in j["sessTombes"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) { if let n = v.nombre { e.sessTombes[k] = n } }
         e.sessCurseur = String((j["sessCu"].chaine ?? "").prefix(40))
+        e.releveLe = j["releveLe"].nombre ?? 0
         e.annCurseur = String((j["annCu"].chaine ?? "").prefix(40)); e.annLibs = String((j["annLibs"].chaine ?? "").prefix(4000))
         for (k, v) in j["imgCarte"].objet ?? [:] where Synchro.cheminSur(k) { if let f = v.chaine { e.imgCarte[k] = f } }
         for (k, v) in j["fichiers"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) {
@@ -381,10 +387,12 @@ extension Synchro {
     }
 
     /// La ligne envoyée (`_syncSuivi`) : une tâche porte `task`, une note non.
+    /// Datée de l'ENVOI, jamais de l'écriture : le curseur des autres appareils a pu la dépasser (A2084). Qui a raison entre
+    /// deux versions est déjà tranché, le tirage précède l'envoi.
     public static func suiviLigne(_ x: ElementSuivi, supprime: Bool = false) -> JSON {
         ["id": .string(x.id), "library_id": x.lib.map(JSON.string) ?? .null, "entity_id": .string(x.ent),
          "kind": .string(x.k.rawValue), "body": .string(x.corps), "task": x.k == .tache ? x.json["t"] : .null,
          "author": .string(x.auteur), "deleted": .bool(supprime),
-         "updated_at": .string(Horodatage.iso(x.a > 0 ? x.a : Date.now.timeIntervalSince1970 * 1000))]
+         "updated_at": .string(Horodatage.iso(max(x.a, Date.now.timeIntervalSince1970 * 1000)))]
     }
 }

@@ -216,7 +216,7 @@ final class EssaisEditeurAide: EssaisCommuns {
         // (essai iPhone : swipeDown ne referme pas le clavier, et un swipeUp saute un écran entier, donc le critère).
         let masquer = app.keyboards.buttons.matching(NSPredicate(format: "label IN %@",
             ["Masquer le clavier", "Hide keyboard", "Terminé", "OK", "Done"])).firstMatch
-        if masquer.exists { masquer.tap(); Thread.sleep(forTimeInterval: 0.5) }
+        if masquer.exists && masquer.isHittable { masquer.tap(); Thread.sleep(forTimeInterval: 0.5) }
         func demiEcran(versLeHaut: Bool) {
             let w = app.windows.firstMatch
             let (a, b) = versLeHaut ? (0.35, 0.65) : (0.65, 0.35)

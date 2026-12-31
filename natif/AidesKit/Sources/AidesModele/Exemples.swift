@@ -24,4 +24,11 @@ public enum Exemples {
             return a
         }
     }
+
+    /// Un exemple posé au premier lancement et jamais modifié depuis : son code, et la date de sa pose (`aInstaller`). Toute
+    /// écriture de l'utilisateur le redate.
+    public static func intact(_ c: Commun) -> Bool {
+        codes.contains(c.code) && (0...Double(codes.count)).contains(c.ordre - c.modifieLe)
+    }
+    private static let codes = Set(aides().map(\.commun.code))
 }

@@ -831,6 +831,7 @@ struct RangeeCategorie: View {
                 .onChange(of: focus) { _, f in if !f { enregistrer() } }
                 .onAppear { nom = categorie.nom }
                 .onDisappear(perform: enregistrer)
+                .enPartant(enregistrer)
         }
     }
 

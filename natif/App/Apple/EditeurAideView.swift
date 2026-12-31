@@ -181,6 +181,7 @@ struct EditeurAideView: View {
         }
         .modifier(ConfirmationSuppression(ids: [ed.brouillon.id], presente: $aSupprimer, apres: { ed.abandonner(); fermer() }))
         .onDisappear { ed.enregistrer() }
+        .enPartant { ed.enregistrer() }
     }
 
     // MARK: Les pages

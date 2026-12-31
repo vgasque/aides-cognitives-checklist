@@ -63,6 +63,30 @@ struct AdministrationTests {
         return (s, a)
     }
 
+    /// Troisième audit (A2084) : les gestes que rien n'exécutait. Chacun appelle SA fonction, et un refus se dit.
+    @Test func chaqueGesteAppelleSaFonction() async throws {
+        let (s, a) = try await pret()
+        let c = a.comptes!.first { $0.id == "p1" }!
+        func appel(_ n: String, _ g: () async -> Administration.Issue) async {
+            s.appels = []
+            let r = await g()
+            #expect(s.appels.first == n, "\(n) : \(s.appels)")
+            guard case .fait(let m) = r else { Issue.record("\(n) : \(r)"); return }
+            #expect(!m.isEmpty)
+        }
+        await appel("delete_rejected_user") { await a.supprimer(c) }
+        await appel("set_library_creator") { await a.poserCreateur(c, true) }
+        await appel("set_library_creator") { await a.poserCreateur(c, false) }
+        for m in ModeCreation.allCases { await appel("set_library_creation") { await a.poserModeCreation(m) } }
+        for k in Quotas.Cle.allCases { await appel("set_quotas") { await a.poserQuota(k, 50) }; #expect(!Quotas.libelle(k).nom.isEmpty) }
+        await appel("set_quotas") { await a.poserCorbeille(30) }
+        s.appels = []
+        #expect(await a.poserCorbeille(0) == .refus("Entre 1 et 365 jours."))
+        #expect(await a.poserCorbeille(366) == .refus("Entre 1 et 365 jours."))
+        #expect(await a.supprimerOrphelins(["x"]) == .refus("Aucun fichier à supprimer."))
+        #expect(s.appels.isEmpty, "un refus d'ici n'appelle rien")
+    }
+
     @Test func laFileDitLesPlusAnciennesDabordEtEcarteLesIdsDouteux() async throws {
         let (_, a) = try await pret()
         #expect(a.comptes?.count == 3, "l'id douteux est écarté")

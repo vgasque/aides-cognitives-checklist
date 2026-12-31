@@ -1081,7 +1081,10 @@ extension PDFPapier {
         let k = papier.width / F.largeur, pleine = papier.height / k
         let coupes = CoupesPage()
         let rendu = ImageRenderer(content: FeuillesAide(aide: aide, plan: plan, categorie: categorie, coupes: coupes).environment(\.colorScheme, .light))
-        let url = FileManager.default.temporaryDirectory
+        // Un dossier à nous, reconnu par le ménage du lancement (`Temporaires`, A2084) : le nom seul ne l'est pas.
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent("copie-" + UUID().uuidString, isDirectory: true)
+        guard (try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)) != nil else { return nil }
+        let url = d
             .appendingPathComponent(Echange.nomDeFichier(aide.commun.code.isEmpty ? "aide" : aide.commun.code) + ".pdf")
         var boite = CGRect(origin: .zero, size: papier)
         guard let ctx = CGContext(url as CFURL, mediaBox: &boite, nil) else { return nil }

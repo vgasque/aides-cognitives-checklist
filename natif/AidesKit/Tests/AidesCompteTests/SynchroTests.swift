@@ -301,9 +301,9 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
 
     @Test func premiereSynchroEtRoles() {
         let b = Bibliotheque(dossier: dossierNeuf())
-        _ = aide(b, "ACR")
+        let mienne = aide(b, "ACR")
         b.premiereSynchro(serveurVide: false)
-        #expect(b.aEnvoyer.filter { $0.commun.bibliotheque == nil }.isEmpty, "le serveur a déjà un Perso : on l'adopte")
+        #expect(b.aEnvoyer.map(\.id) == [mienne.id], "les exemples intacts restent ici, ce qui a été écrit part")
         b.poserCurseur("cognitive_aids", "2026-12-01T00:00:00.000Z")
         let lect = BibliothequePartagee(id: "L1", nom: "SAMU", role: .lecteur, sansIA: false)
         #expect(b.poserBibliotheques([lect]), "rejointe : tout reprendre")
