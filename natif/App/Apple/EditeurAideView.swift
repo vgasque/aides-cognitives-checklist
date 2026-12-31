@@ -268,11 +268,14 @@ struct BarreAnnuler: ToolbarContent {
 
 /// L'état de l'enregistrement, en mots, sous le titre du sommaire.
 struct EtatEnregistrement: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
     let ed: EditeurAide
     var body: some View {
         let (mot, couleur): (String, Color) = switch ed.etat {
         case .aJour: (ed.neuve ? "Nouvelle aide\u{00A0}· donnez-lui un titre" : "", Color.Contrat.ink2)
         case .aEnregistrer: ("Enregistrement…", Color.Contrat.ink2)
+        // Jamais « Enregistré » si l'écriture n'a pas eu lieu : elle est gardée en mémoire et rejouée.
+        case .enregistre where !bibliotheque.aidesEcrites: ("△ Pas encore enregistré\u{00A0}· nouvel essai au retour dans l’app", Color.Contrat.warn)
         case .enregistre: ("✓ Enregistré sur cet appareil", Color.Contrat.ink2)
         case .sansTitre: ("△ Sans titre : rien n’est enregistré", Color.Contrat.warn)
         }
@@ -558,10 +561,28 @@ struct PresenterEditeur: ViewModifier {
 
     func body(content: Content) -> some View {
         #if os(iOS)
-        content.fullScreenCover(item: $aide) { a in EditeurAideView(aide: a, bibliotheque: bibliotheque).couvreLaFenetre() }
+        content.fullScreenCover(item: $aide) { a in editeur(a).couvreLaFenetre() }
         #else
-        content.sheet(item: $aide) { a in EditeurAideView(aide: a, bibliotheque: bibliotheque).couvreLaFenetre().frame(minWidth: 720, minHeight: 640) }
+        content.sheet(item: $aide) { a in editeur(a).couvreLaFenetre().frame(minWidth: 720, minHeight: 640) }
         #endif
+    }
+
+    /// Aides pas encore relues : ce qui s'écrirait ici serait perdu. L'éditeur s'ouvre dès qu'elles le sont.
+    @ViewBuilder private func editeur(_ a: Aide) -> some View {
+        if bibliotheque.aidesFermees { DisqueFerme { aide = nil } } else { EditeurAideView(aide: a, bibliotheque: bibliotheque) }
+    }
+}
+
+/// À la place d'un éditeur, tant que l'appareil n'a pas rendu les aides ou les protocoles (A2052).
+struct DisqueFerme: View {
+    static let mot = "Déverrouillez l’appareil d’abord. Rien n’est effacé."
+    let fermer: () -> Void
+    var body: some View {
+        NavigationStack {
+            ContentUnavailableView("Création impossible pour le moment", systemImage: "lock",
+                                   description: Text("Vos aides et vos protocoles ne sont pas encore lisibles. " + Self.mot))
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", action: fermer) } }
+        }
     }
 }
 
@@ -634,8 +655,8 @@ struct FeuilleCreer: View {
         NavigationStack {
             List {
                 Section {
-                    rangee("Aide cognitive", "Un parcours à cocher en situation, avec minuteurs et compteurs", "list.bullet.rectangle", .aide)
-                    rangee("Protocole", "Un texte à lire : procédures, consignes de service", "doc.text", .protocole)
+                    rangee("Aide cognitive", "Un parcours à cocher en situation, avec minuteurs et compteurs", "list.bullet.rectangle", .aide, ferme: bib.aidesFermees)
+                    rangee("Protocole", "Un texte à lire : procédures, consignes de service", "doc.text", .protocole, ferme: bib.protocolesFermes)
                 } header: {
                     if !bib.envoi.partagees.isEmpty {
                         Text("Dans « \(bib.nomBibliotheque(bibliotheque)) ». Vous pourrez changer ensuite.")
@@ -643,7 +664,7 @@ struct FeuilleCreer: View {
                     }
                 }
                 .rangeePWA()
-                Section { rangee("Importer un fichier…", "Un export de l’application, .json ou .zip", "square.and.arrow.down", .importer) }.rangeePWA()
+                Section { rangee("Importer un fichier…", "Un export de l’application, .json ou .zip", "square.and.arrow.down", .importer, ferme: bib.aidesFermees || bib.protocolesFermes) }.rangeePWA()
             }
             .pageDeReglages("Créer")
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Annuler") { fermer() } } }
@@ -652,8 +673,9 @@ struct FeuilleCreer: View {
         .presentationDetents([.medium, .large])
     }
 
-    private func rangee(_ titre: String, _ sous: String, _ icone: String, _ c: Choix) -> some View {
-        Button { choisir(c) } label: {
+    private func rangee(_ titre: String, _ sous: String, _ icone: String, _ c: Choix, ferme: Bool) -> some View {
+        let sous = ferme ? DisqueFerme.mot : sous
+        return Button { choisir(c) } label: {
             HStack(spacing: 14) {
                 Image(systemName: icone).font(.system(size: 22)).foregroundStyle(Color.Contrat.act).frame(width: 30).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
@@ -666,6 +688,7 @@ struct FeuilleCreer: View {
             .frame(minHeight: 56).contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .disabled(ferme)
         .accessibilityLabel(titre).accessibilityHint(sous)
     }
 }

@@ -86,6 +86,7 @@ struct FichierExport: FileDocument {
 
 /// « Importer un fichier… » (A1012) : un .json ou un .zip de l'app (PWA comprise), lu SANS rien écrire, puis l'atelier.
 struct PorteImport: ViewModifier {
+    @Environment(Bibliotheque.self) private var bibliotheque
     @Binding var presente: Bool
     /// La bibliothèque d'où l'on importe : la destination proposée.
     var espace: String? = nil
@@ -120,6 +121,7 @@ extension PorteImport {
     static let fichierEssai: Data? = ProcessInfo.processInfo.environment["AIDES_ESSAI_IMPORT"].flatMap { Data(base64Encoded: $0) }
 
     private func lire(_ d: Data, nom: String) {
+        guard !bibliotheque.aidesFermees, !bibliotheque.protocolesFermes else { refus = DisqueFerme.mot; return }
         switch Echange.lire(d) {
         case .success(let l): lot = LotImport(lot: l, nom: nom)
         case .failure(let e): refus = e.phrase

@@ -673,7 +673,9 @@ struct PresenterEditeurProtocole: ViewModifier {
     /// Un texte reçu plus long que la borne a été coupé à la lecture : modifié ici, il repartirait coupé et perdrait sa
     /// fin partout (`_mdCoupes`, lot 8). Il se modifie là où il est entier.
     @ViewBuilder private func editeur(_ c: ProtocoleAEditer) -> some View {
-        if !c.neuf && bibliotheque.protocoleCoupe(c.protocole.id) {
+        if bibliotheque.protocolesFermes {
+            DisqueFerme { cible = nil }
+        } else if !c.neuf && bibliotheque.protocoleCoupe(c.protocole.id) {
             NavigationStack {
                 ContentUnavailableView("Texte trop long pour être modifié ici", systemImage: "text.badge.xmark",
                                        description: Text("Ce protocole dépasse \(Migration.texteProtocoleMax.formatted()) caractères : cet appareil n’en lit que le début. Modifiez-le dans l’application web, où il est entier."))

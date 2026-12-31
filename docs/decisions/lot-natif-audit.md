@@ -268,4 +268,7 @@ le filet de la mise de côté.
   retiendrait des écritures que la classe C permet ; c'est l'échec de la lecture ou de l'écriture qui décide.
 - **Affiché** (à la fusion avec le dessin d'iOS) : sur l'accueil, hors session, là où se dit un fichier illisible — « Déverrouillez
   l'appareil pour retrouver vos aides » au lieu d'une bibliothèque vide (et dans la bibliothèque), les écritures retenues avec une croix
-  pour les masquer. « Ma signature » passe par `Disque` comme le reste (`laSignatureParLaMemePorte`).
+  pour les masquer. Tant que les aides ou les protocoles ne sont pas relus, rien ne s'y crée, ne s'y importe ni ne s'y duplique
+  (`aidesFermees`, `protocolesFermes`, `DisqueFerme`), la synchro attend (`attendLeDisque` : son curseur avancerait sur des lignes
+  non écrites), et l'éditeur d'aide ne dit « Enregistré » que si l'écriture a eu lieu (`aidesEcrites`) — une aide créée pendant le
+  blocage disparaissait sans un mot, rejoué au simulateur le 31/12. Une session reste toujours possible. « Ma signature » passe par `Disque` comme le reste (`laSignatureParLaMemePorte`).

@@ -46,6 +46,15 @@ public final class Bibliotheque {
     /// A2052) : leur contenu en mémoire n'est qu'une place vide, donc ils ne sont JAMAIS réécrits avant d'avoir été
     /// relus (`relire`, au déverrouillage et au retour au premier plan).
     public private(set) var bloques: Set<String> = []
+    /// Aides ou protocoles pas encore relus : rien ne s'y crée, ne s'y importe ni ne s'y duplique avant (l'app ferme ces portes).
+    /// Une session reste toujours possible.
+    public var aidesFermees: Bool { bloques.contains("aides.json") }
+    public var protocolesFermes: Bool { bloques.contains("protocoles.json") }
+    /// Un des fichiers de la bibliothèque attend d'être relu : la synchro attend aussi. Ce qu'elle recevrait ne s'écrirait
+    /// pas, et son curseur aurait avancé : les lignes ne reviendraient plus.
+    public var attendLeDisque: Bool { !bloques.isDisjoint(with: Self.ordreChargement) }
+    /// Les aides sont-elles vraiment sur le disque ? « Enregistré » ne se dit que si oui.
+    public var aidesEcrites: Bool { !aidesFermees && !ecrituresRetenues.contains("aides.json") }
     /// Les fichiers dont la dernière écriture a échoué ou attend que l'appareil soit lisible : leur dernier état est
     /// gardé en mémoire et rejoué par `relire`.
     public private(set) var ecrituresRetenues: Set<String> = []
@@ -553,7 +562,7 @@ public final class Bibliotheque {
     /// quand on n'est pas éditeur de sa bibliothèque — sans compte, la bibliothèque est gardée. Rend la copie.
     @discardableResult
     public func dupliquer(_ id: String) -> Aide? {
-        guard let src = aide(id), peutDupliquer(id) else { return nil }
+        guard !aidesFermees, let src = aide(id), peutDupliquer(id) else { return nil }
         guard var o = src.json.objet else { return nil }
         o["id"] = .string(Identifiant.nouveau("f"))
         o["title"] = .string(src.commun.titre + " (copie)")
@@ -577,7 +586,7 @@ public final class Bibliotheque {
     /// qui porte des PDF ou des vidéos n'est pas copié (rien, plutôt qu'une copie aux liens morts).
     @discardableResult
     public func dupliquerProtocole(_ id: String) -> Protocole? {
-        guard let src = protocole(id), peutDupliquerProtocole(id), var o = src.json.objet else { return nil }
+        guard !protocolesFermes, let src = protocole(id), peutDupliquerProtocole(id), var o = src.json.objet else { return nil }
         o["id"] = .string(Identifiant.nouveau("p"))
         o["title"] = .string(src.commun.titre + " (copie)")
         o["status"] = .string(Statut.brouillon.rawValue)
@@ -682,6 +691,7 @@ public final class Bibliotheque {
         let avant = bloques
         if !avant.isEmpty {
             let sessionsMem = sessions, historiqueMem = historique
+            let aidesMem = aidesFermees ? aides : [], protocolesMem = protocolesFermes ? protocoles : []
             for nom in Self.ordreChargement where avant.contains(nom) { chargerFichier(nom) }
             if avant.contains("sessions.json") && !bloques.contains("sessions.json") && !sessionsMem.isEmpty {
                 sessions.merge(sessionsMem) { _, m in m }
@@ -692,6 +702,9 @@ public final class Bibliotheque {
                 historique = historiqueMem.filter { !lus.contains($0.id) } + historique
                 enregistrerHistorique()
             }
+            // Filet : ce qui serait entré pendant le blocage s'ajoute à ce que le disque gardait, jamais par-dessus.
+            if !aidesFermees, case let n = aidesMem.filter({ aide($0.id) == nil }), !n.isEmpty { aides += n; enregistrerAides() }
+            if !protocolesFermes, case let n = protocolesMem.filter({ protocole($0.id) == nil }), !n.isEmpty { protocoles += n; enregistrerProtocoles() }
             if avant.contains("aides.json") && !bloques.contains("aides.json") { purgerCorbeille() }
         }
         for (nom, d) in enAttente.sorted(by: { $0.key < $1.key }) where enAttente[nom] != nil { ecrireOctets(d, nom) }

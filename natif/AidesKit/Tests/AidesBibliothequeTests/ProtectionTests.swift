@@ -80,6 +80,43 @@ struct ProtectionTests {
         #expect(b.epingles.contains(neuve))
     }
 
+    /// Aides illisibles : la création est fermée, « Enregistré » ne se dit pas, une session reste possible ; ce qui serait
+    /// entré quand même s'ajoute au relire, sans rien remplacer.
+    @Test func rienDeCreeNEstPerduPendantLeBlocage() {
+        let d = dossier(); let (_, neuve) = preparer(d)
+        let disque = DisqueSimule(); disque.refusLecture = ["aides.json", "protocoles.json"]
+        Bibliotheque(dossier: d).enregistrer(Protocole.vierge())   // un vrai protocoles.json à relire
+        let b = Bibliotheque(dossier: d, disque: disque)
+        #expect(b.aidesFermees && b.protocolesFermes && b.attendLeDisque && !b.aidesEcrites)
+        var y = Aide.vierge(); y.commun.titre = "Créée trop tôt"
+        b.enregistrer(y)
+        var p = Protocole.vierge(); p.commun.titre = "Écrit trop tôt"
+        b.enregistrer(p)
+        #expect(b.dupliquer(y.id) == nil && b.dupliquerProtocole(p.id) == nil)
+        _ = b.demarrer(y)
+        #expect(b.sessions[y.id] != nil)
+        disque.refusLecture = []
+        b.relire()
+        #expect(!b.aidesFermees && !b.protocolesFermes && !b.attendLeDisque && b.aidesEcrites)
+        let relue = Bibliotheque(dossier: d)
+        #expect(relue.aide(y.id) != nil && relue.aide(neuve) != nil && relue.aides.count == 4)
+        #expect(relue.protocole(p.id) != nil && relue.protocoles.count == 2)
+    }
+
+    /// Une écriture refusée n'est pas « enregistrée » : c'est dit, jusqu'à ce qu'elle passe.
+    @Test func enregistreSeulementSiEcrit() {
+        let d = dossier(); _ = preparer(d)
+        let disque = DisqueSimule(); disque.refusEcriture = ["aides.json"]
+        let b = Bibliotheque(dossier: d, disque: disque)
+        #expect(b.aidesEcrites)
+        var x = Aide.vierge(); x.commun.titre = "Refusée"
+        b.enregistrer(x)
+        #expect(!b.aidesEcrites)
+        disque.refusEcriture = []
+        b.relire()
+        #expect(b.aidesEcrites)
+    }
+
     @Test func indisponibleRienNEstDecideNiEcrit() throws {
         let d = dossier(); _ = preparer(d)
         let avant = try FileManager.default.contentsOfDirectory(atPath: d.path).sorted()

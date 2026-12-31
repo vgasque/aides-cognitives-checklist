@@ -84,6 +84,7 @@ public final class Synchronisation {
 
     public func passer() async {
         guard let s = compte.session else { etat = .repos; return }
+        guard !bibliotheque.attendLeDisque else { return }   // relu au déverrouillage ; le passage suivant tirera tout
         if enVol { encore = true; return }
         enVol = true
         compteDuPassage = s.utilisateur
