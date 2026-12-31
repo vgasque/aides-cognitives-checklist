@@ -80,3 +80,8 @@ l'éditeur enregistre à chaque geste et quand il disparaît.
   n'importe quel ordre. Un fichier manquant est nommé avant toute écriture (« Il manque le fichier 2 sur 3 »).
 - **Reste** : l'app native écrit toujours un seul fichier, préparé en mémoire. Un très gros export (plusieurs centaines de
   mégaoctets) peut donc échouer sur un iPhone ; et des fichiers d'exports différents s'importent un par un.
+
+## A2077 — Supprimer une tâche de suivi pose la question
+
+Dans l'app native, une tâche partait au premier toucher, sans question ni retour, pour toute l'équipe quand elle était
+partagée. La question de la PWA est reprise : elle nomme la tâche et dit si l'équipe la perd (liste, menu et feuille).

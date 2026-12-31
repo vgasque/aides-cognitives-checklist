@@ -12,6 +12,7 @@ struct SuiviView: View {
     @State private var aModifier: ElementSuivi?
     @State private var nouvelle: ElementSuivi?
     @State private var surQuoi = false
+    @State private var aSupprimer: ElementSuivi?
     /// L'élément choisi pour une tâche neuve : sa feuille s'ouvre quand celle du choix est partie.
     @State private var choisi: String?
     @State private var plusTard = false
@@ -63,6 +64,7 @@ struct SuiviView: View {
             .sheet(item: $aModifier) { t in FeuilleTache(tache: t, neuve: false).couvreLaFenetre() }
             .sheet(item: $nouvelle) { t in FeuilleTache(tache: t, neuve: true).couvreLaFenetre() }
         }
+        .modifier(SuppressionTache(tache: $aSupprimer))
         .sheet(isPresented: $surQuoi, onDismiss: {
             if let c = choisi { choisi = nil; nouvelle = ElementSuivi(ent: c, corps: "") }
         }) {
@@ -143,10 +145,10 @@ struct SuiviView: View {
         .listRowInsets(EdgeInsets(top: 4, leading: 6, bottom: 4, trailing: 6))
         .rangeePWA()
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            if peut { Button("Supprimer la tâche", systemImage: "trash", role: .destructive) { bibliotheque.supprimerSuivi(t.id) } }
+            if peut { Button("Supprimer la tâche", systemImage: "trash") { aSupprimer = t }.tint(Color.Contrat.crit) }   // sans rôle : la rangée reste jusqu’à la réponse
         }
         .contextMenu {
-            if peut { Button("Supprimer la tâche", systemImage: "trash", role: .destructive) { bibliotheque.supprimerSuivi(t.id) } }
+            if peut { Button("Supprimer la tâche", systemImage: "trash", role: .destructive) { aSupprimer = t } }
         }
     }
 
@@ -215,6 +217,26 @@ struct ChoixElement: View {
     }
 }
 
+/// « Supprimer la tâche « … » ? » : la question de la PWA, qui dit si l'équipe la perd aussi. Rien ne la rend ensuite.
+private struct SuppressionTache: ViewModifier {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @Binding var tache: ElementSuivi?
+    var apres: () -> Void = {}
+
+    func body(content: Content) -> some View {
+        content.alert(titre, isPresented: Binding(get: { tache != nil }, set: { if !$0 { tache = nil } }), presenting: tache) { t in
+            Button("Supprimer", role: .destructive) { bibliotheque.supprimerSuivi(t.id); apres() }
+            Button("Annuler", role: .cancel) {}
+        } message: { t in
+            Text("La tâche disparaît" + (t.lib == nil ? "." : " pour toute l’équipe."))
+        }
+    }
+    private var titre: String {
+        let l = (tache?.corps.split(separator: "\n").first.map(String.init) ?? "").prefix(60).trimmingCharacters(in: .whitespaces)
+        return "Supprimer la tâche" + (l.isEmpty ? "" : " «\u{00A0}\(l)\u{00A0}»") + "\u{00A0}?"
+    }
+}
+
 /// La feuille d'une tâche (`#suiviEdModal`) : son type, son texte, sa priorité, son échéance. Neuve ou modifiée.
 struct FeuilleTache: View {
     @Environment(Bibliotheque.self) private var bibliotheque
@@ -227,6 +249,7 @@ struct FeuilleTache: View {
     @State private var base: ElementSuivi?
     @State private var reprise: Double?
     @State private var choixCible = false
+    @State private var aSupprimer: ElementSuivi?
 
     /// L'endroit de la tâche commencée : l'élément modifié, ou la tâche neuve de son aide.
     private var cle: String { neuve ? "s:\(tache.ent).task" : "s:" + tache.id }
@@ -302,7 +325,7 @@ struct FeuilleTache: View {
                 }
                 if !neuve {
                     Section {
-                        Button("Supprimer la tâche", role: .destructive) { bibliotheque.supprimerSuivi(tache.id); fermer() }
+                        Button("Supprimer la tâche", role: .destructive) { aSupprimer = base ?? tache }
                     }
                 }
             }
@@ -354,6 +377,7 @@ struct FeuilleTache: View {
                 if b == base { bibliotheque.oterEbauche(cle) } else { bibliotheque.garderEbauche(cle, b) }
             }
         }
+        .modifier(SuppressionTache(tache: $aSupprimer) { bibliotheque.oterEbauche(cle); fermer() })
         .presentationDetents([.medium, .large])
     }
 

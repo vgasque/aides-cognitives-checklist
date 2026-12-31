@@ -1934,6 +1934,8 @@ final class EssaisTests: XCTestCase {
         try constater("on revient à la liste") { self.present(texte) || self.aideOuverte }
         if !present(texte) { try retour(a: "Suivi") }
         try menu(texte, "Supprimer la tâche")
+        guard app.alerts.buttons["Supprimer"].waitForExistence(timeout: 5) else { throw echec("supprimer une tâche ne pose pas la question") }
+        app.alerts.buttons["Supprimer"].tap()
         try constater("la tâche est supprimée") { !self.present(texte) }
         // Depuis « Suivi » (A2047) : l'élément d'abord, puis la tâche.
         try toucher("Ajouter une tâche", exact: true)
@@ -1946,6 +1948,8 @@ final class EssaisTests: XCTestCase {
         try toucher("Ajouter", exact: true, pause: false)
         try constater("la tâche ajoutée depuis Suivi y est") { self.present(texte) && self.app.buttons["Marquer comme fait"].exists }
         try menu(texte, "Supprimer la tâche")
+        guard app.alerts.buttons["Supprimer"].waitForExistence(timeout: 5) else { throw echec("supprimer une tâche ne pose pas la question") }
+        app.alerts.buttons["Supprimer"].tap()
         try constater("elle est supprimée aussi") { !self.present(texte) }
     }
 
