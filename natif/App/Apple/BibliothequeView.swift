@@ -194,6 +194,7 @@ struct RacineBibliotheques: View {
         }
         .listeDeLieu()
         .champPartout($requete)
+        .hautDeLieu()
         .titreDeLieu("Bibliothèques")
         .toolbar {
             ToolbarItem(placement: .primaryAction) { BoutonCreer(etat: $creation) }
@@ -288,6 +289,9 @@ struct ListeBibliotheque: View {
     // MARK: Le lieu
 
     private var une: Bool { bibliotheque.envoi.partagees.isEmpty }
+    /// La seule bibliothèque EST la page du lieu (A2054) : titre sur la ligne des boutons, sans « Vous seul » dessous.
+    private var estLieu: Bool { une && contexte == Filtre() }
+    @Environment(\.dynamicTypeSize) private var tailleTexte
     private var laCollection: CollectionPerso? { bibliotheque.collection(contexte.collection) }
     /// La bibliothèque du lieu ("" = Perso) ; nil dans « Tout » et dans une collection.
     private var cle: String? { contexte.collection != nil ? nil : contexte.bibliotheque ?? (une ? "" : nil) }
@@ -351,12 +355,13 @@ struct ListeBibliotheque: View {
         .champPartout($requete)
         .navigationTitle(enSelection ? (selection.isEmpty ? "Choisissez" : "\(selection.count) choisi\(selection.count > 1 ? "s" : "")") : titre)
         #if os(iOS)
-        .navigationBarTitleDisplayMode(enSelection ? .inline : .large)
+        .toolbarTitleDisplayMode(enSelection ? .inline : estLieu && !tailleTexte.isAccessibilitySize ? .inlineLarge : .large)
+        .contentMargins(.top, estLieu ? 8 : nil, for: .scrollContent)
         .navigationBarBackButtonHidden(enSelection)
         // En sélection, la barre d'onglets cède la place aux actes (comme Photos).
         .toolbar(enSelection && etroit ? .hidden : .automatic, for: .tabBar)
         #endif
-        .navigationSubtitle(enSelection ? "" : avecQui)
+        .navigationSubtitle(enSelection || estLieu ? "" : avecQui)
         .toolbar { barre(res, groupes.map { $0.categorie?.id ?? "" }) }
         .safeAreaInset(edge: .bottom, spacing: 0) { if enSelection { barreSelection } }
         .onChange(of: enSelection) { _, s in masquerOnglets(s) }
@@ -693,6 +698,14 @@ extension View {
         listStyle(.insetGrouped).listSectionSpacing(.compact).listePWA()
         #else
         listStyle(.inset).listePWA().largeurBornee()
+        #endif
+    }
+    /// Une liste sous un titre de lieu commence à 8 pt, comme l'accueil : le système laissait 47 pt vides (A2054).
+    func hautDeLieu() -> some View {
+        #if os(iOS)
+        contentMargins(.top, 8, for: .scrollContent)
+        #else
+        self
         #endif
     }
     /// Une rangée sans matière, au bord de la liste.

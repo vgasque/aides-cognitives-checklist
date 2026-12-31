@@ -51,6 +51,7 @@ struct SuiviView: View {
                 }
             }
             .listeDeLieu()
+            .hautDeLieu()
             .titreDeLieu("Suivi")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {

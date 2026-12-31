@@ -135,6 +135,7 @@ struct MoiView: View {
             }
             .font(.ui(Mesure.tItem, .regular))
             .listeDeLieu()
+            .hautDeLieu()
             .titreDeLieu("Moi")
             .navigationDestination(for: String.self) { DetailElement(id: $0) }
         }

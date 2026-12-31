@@ -630,7 +630,14 @@ enum PDFPapier {
         var boite = CGRect(origin: .zero, size: page)
         guard let ctx = CGContext(url as CFURL, mediaBox: &boite, nil) else { return nil }
         var hauts: [Int] = []
+        // À peine plus long qu'une page (6 % au plus), il est réduit pour y tenir : pas de seconde page pour deux lignes.
+        var reduit: CGFloat = 1
         repere.render { taille, dessiner in
+            if taille.height > hauteurUtile, taille.height <= hauteurUtile / 0.94 {
+                reduit = hauteurUtile / taille.height
+                hauts = [0, Int(taille.height.rounded(.up))]
+                return
+            }
             // Le document dessiné une fois en gris, au point : on y cherche les vides où couper, jamais au milieu d'une ligne.
             let L = Int(largeur.rounded(.up)), H = max(1, Int(taille.height.rounded(.up)))
             var gris = [UInt8](repeating: 255, count: L * H)
@@ -646,11 +653,12 @@ enum PDFPapier {
         }
         rendu.render { taille, dessiner in
             for (i, (haut, bas)) in zip(hauts, hauts.dropFirst()).enumerated() {
-                let h = CGFloat(bas - haut)
+                let h = CGFloat(bas - haut) * reduit
                 ctx.beginPDFPage(nil)
                 ctx.saveGState()
                 ctx.clip(to: CGRect(x: marge, y: marge + hauteurUtile - h, width: largeur, height: h))
-                ctx.translateBy(x: marge, y: marge + hauteurUtile - taille.height + CGFloat(haut))
+                ctx.translateBy(x: marge + largeur * (1 - reduit) / 2, y: marge + hauteurUtile - (taille.height - CGFloat(haut)) * reduit)
+                ctx.scaleBy(x: reduit, y: reduit)
                 dessiner(ctx)
                 ctx.restoreGState()
                 // Mélangées, les feuilles disent encore de quel document elles viennent, et leur ordre.

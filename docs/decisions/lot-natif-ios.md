@@ -367,6 +367,8 @@ boutons (Bibliothèques, Suivi).
 - Aux tailles de texte d'accessibilité, le titre reprend sa ligne sous les boutons : à côté d'eux, il n'y tiendrait pas entier.
 - iPad : les quatre lieux font comme Bibliothèques le faisait déjà. Mac : rien ne change.
 - Les pages ouvertes depuis un lieu gardent leur titre sous la barre : le bouton de retour en occupe la gauche.
+- Après mesure (iPhone, iPad) : une seule bibliothèque est elle aussi un lieu, sans « Vous seul » sous son titre ; une liste commence
+  à 8 pt sous le titre (`hautDeLieu`), le système en laissait 47 ; sur iPad, la page ouverte à côté de « Moi » a son titre sur la même ligne.
 
 ## A2055 — Le compte rendu de session se lit
 

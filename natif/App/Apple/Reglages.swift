@@ -22,7 +22,12 @@ extension EnvironmentValues {
 #if os(iOS)
 private struct TitreDeReglages: ViewModifier {
     @Environment(\.grandTitre) private var grand
-    func body(content: Content) -> some View { content.navigationBarTitleDisplayMode(grand ? .large : .inline) }
+    @Environment(\.dynamicTypeSize) private var taille
+    /// Le même dessin que « Moi », à sa gauche : les deux titres sont sur la même ligne.
+    func body(content: Content) -> some View {
+        if grand { content.hautDeLieu().toolbarTitleDisplayMode(taille.isAccessibilitySize ? .large : .inlineLarge) }
+        else { content.navigationBarTitleDisplayMode(.inline) }
+    }
 }
 #endif
 

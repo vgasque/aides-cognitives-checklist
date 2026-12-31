@@ -191,6 +191,8 @@ struct PageCompteRendu: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(Duree.enUnites(r.duree)).monospacedDigit().temps().font(.ui(tresGrand ? Mesure.tLieu : Mesure.tD1, .bold))
+                        // Sans hauteur imposée : elle rétrécissait sous les comptes, dans les deux colonnes de l'iPad.
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityLabel("Durée totale, \(Duree.enUnites(r.duree))")
                     Text(r.deA).monospacedDigit().font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.ink2)
                 }
@@ -286,7 +288,7 @@ struct PageCompteRendu: View {
             .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Self.bande(l) ? Color.Contrat.amb2 : .clear)
+        .background { Rectangle().fill(Self.bande(l) ? Color.Contrat.amb2 : .clear) }
     }
     nonisolated static func bande(_ l: CompteRendu.Ligne) -> Bool { l.cycle && l.retireLe == nil }
 
@@ -495,8 +497,12 @@ struct PapierCompteRendu: View {
             etapes
             if !r.compteurs.isEmpty { tableau("Autres compteurs", r.compteurs) }
             if !r.minuteurs.isEmpty { tableau("Minuteurs", r.minuteurs) }
-            tableau("L’aide suivie", r.suivie)
-            Text(r.mention).font(.uiFixe(9.5, .regular)).foregroundStyle(Color.Contrat.ink2)
+            // La mention ne part jamais seule sur une page.
+            VStack(alignment: .leading, spacing: 16) {
+                tableau("L’aide suivie", r.suivie)
+                Text(r.mention).font(.uiFixe(9.5, .regular)).foregroundStyle(Color.Contrat.ink2)
+            }
+            .tenuAuSuivant(130)
         }
         .font(.uiFixe(corps, .regular)).foregroundStyle(Color.Contrat.ink)
     }
