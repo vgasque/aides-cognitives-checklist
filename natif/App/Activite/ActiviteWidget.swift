@@ -25,16 +25,16 @@ struct ActiviteSessionWidget: Widget {
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) { AnneauTemps(v: v, taille: 44).padding(.leading, 4) }
                 DynamicIslandExpandedRegion(.trailing) {
-                    TempsActivite(v: v, corps: 38).frame(maxWidth: 112, alignment: .trailing).padding(.trailing, 4)
+                    TempsActivite(v: v, corps: 30, depuis: true).padding(.trailing, 4)
                 }
-                DynamicIslandExpandedRegion(.center) { MotsActivite(v: v).frame(maxWidth: .infinity, alignment: .leading) }
+                DynamicIslandExpandedRegion(.center) { MotsActivite(v: v, bas: 14).frame(maxWidth: .infinity, alignment: .leading) }
                 DynamicIslandExpandedRegion(.bottom) {
-                    if v.o.gestes.isEmpty { FilActivite(v: v).padding(.horizontal, 4) } else { GestesActivite(v: v, haut: 72).padding(.top, 4) }
+                    if v.o.gestes.isEmpty { FilActivite(v: v).padding(.horizontal, 4) } else { GestesActivite(v: v, haut: 58).padding(.top, 4) }
                 }
             } compactLeading: {
                 AnneauTemps(v: v, taille: 26)
             } compactTrailing: {
-                TempsActivite(v: v, corps: 15, signe: true).frame(maxWidth: v.du == nil ? 46 : 58)
+                TempsActivite(v: v, corps: 15, signe: true)
             } minimal: {
                 AnneauTemps(v: v, taille: 26)
             }
@@ -75,7 +75,7 @@ struct VueActivite: View {
             HStack(spacing: 11) {
                 AnneauTemps(v: v, taille: 50)
                 MotsActivite(v: v).frame(maxWidth: .infinity, alignment: .leading)
-                TempsActivite(v: v, corps: 42).frame(maxWidth: 124, alignment: .trailing)
+                TempsActivite(v: v, corps: 42, depuis: true)
             }
             .padding(.horizontal, 7)
             if v.o.gestes.isEmpty {
@@ -115,12 +115,13 @@ struct VueActivite: View {
 
 private struct MotsActivite: View {
     let v: Lu
+    var bas: CGFloat = 16
     var body: some View {
         let l = v.o.gestes.isEmpty && v.du == nil ? sansGeste : v.o.lignes(du: v.du)
         VStack(alignment: .leading, spacing: 1) {
             Text(aide + l.haut).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.85)
                 .foregroundStyle(v.du != nil ? Color.Contrat.warnLine : v.o.phase == .marche || v.o.phase == .arrete ? Color.Contrat.ok : Color.Contrat.ink2)
-            Text(l.bas).font(.system(size: 16, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
+            Text(l.bas).font(.system(size: bas, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
                 .foregroundStyle(v.du != nil ? Color.Contrat.warnLine : Color.Contrat.ink)
         }
         .accessibilityElement(children: .combine)
@@ -143,24 +144,39 @@ private struct MotsActivite: View {
 }
 
 /// Le temps qui mène. À l'échéance, il monte : « △ 0:12 » en compact, sous « depuis » en grand.
+///
+/// Sa largeur est RÉSERVÉE par un gabarit invisible : un `Text` qui compte prend toute la place offerte, et s'écrit
+/// « 1:… » quand un voisin la lui prend (îlot déplié). Avec des heures, le corps baisse au lieu d'élargir.
 private struct TempsActivite: View {
     let v: Lu
     let corps: CGFloat
     var signe = false
+    var depuis = false
     var aligne: TextAlignment = .trailing
 
     var body: some View {
         let encre = v.du != nil ? Color.Contrat.warnLine : v.o.phase == .pause || v.o.phase == .pret ? Color.Contrat.ink2 : Color.Contrat.ink
-        VStack(alignment: aligne == .leading ? .leading : .trailing, spacing: 0) {
-            if v.du != nil && !signe && corps > 34 { Text("depuis").font(.system(size: 13, weight: .semibold)) }
+        let bord: HorizontalAlignment = aligne == .leading ? .leading : .trailing
+        VStack(alignment: bord, spacing: 0) {
+            if v.du != nil && depuis { Text("depuis").font(.system(size: 13, weight: .semibold)).fixedSize() }
             HStack(spacing: 2) {
-                if v.du != nil && signe { Text("△") }
-                TempsOeil(o: v.o, du: v.du).monospacedDigit().multilineTextAlignment(aligne)
+                if v.du != nil && signe { Text("△").fixedSize() }
+                Text(heures ? "0:00:00" : "00:00").monospacedDigit().fixedSize().hidden()
+                    .overlay(alignment: Alignment(horizontal: bord, vertical: .center)) {
+                        TempsOeil(o: v.o, du: v.du).monospacedDigit().multilineTextAlignment(aligne)
+                    }
             }
-            .font(.system(size: v.du != nil && corps > 34 ? corps - 8 : corps, weight: .bold))
+            .font(.system(size: (v.du != nil && corps > 34 ? corps - 8 : corps) * (heures ? 0.74 : 1), weight: .bold))
         }
         .lineLimit(1).minimumScaleFactor(0.6)
         .foregroundStyle(encre)
+        .layoutPriority(1)
+    }
+
+    /// Un temps qui monte garde de l'avance : la carte peut rester dix minutes sans être redessinée.
+    private var heures: Bool {
+        if let d = v.du ?? ([.echu, .arrete, .chrono].contains(v.o.phase) ? v.o.depuis : nil) { return Date.now.timeIntervalSince(d) >= 3000 }
+        return (v.o.phase == .marche ? v.o.duree : v.o.fige) >= 3600
     }
 }
 
@@ -188,12 +204,21 @@ private struct GestesActivite: View {
         }
     }
 
+    private func compte(_ x: CoupDOeil.Geste, _ corps: CGFloat) -> some View {
+        Text("\(x.compte)").font(.system(size: corps, weight: .bold)).monospacedDigit().foregroundStyle(Color.Contrat.ink)
+    }
+
     private func tuile(_ x: CoupDOeil.Geste) -> some View {
         HStack(spacing: 4) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(x.nom).font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.Contrat.ink)
-                Text("\(x.compte)").font(.system(size: haut > 80 ? 27 : 24, weight: .bold)).monospacedDigit().foregroundStyle(Color.Contrat.ink)
-                EtatGeste(g: x)
+                if haut > 80 {
+                    compte(x, 27)
+                    EtatGeste(g: x)
+                } else {
+                    // L'îlot déplié n'a pas trois lignes de haut : le compte et l'état se partagent la seconde.
+                    HStack(alignment: .firstTextBaseline, spacing: 5) { compte(x, 20).fixedSize(); EtatGeste(g: x) }
+                }
             }
             .lineLimit(1).minimumScaleFactor(0.75)
             Spacer(minLength: 0)
