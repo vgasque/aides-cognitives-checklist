@@ -47,7 +47,7 @@ jobs:
         working-directory: natif
         run: |
           set -o pipefail
-          LESQUELS=$(grep -oE 'func test[A-Za-z]+' Essais/EssaisTests.swift | awk -v m=${{ matrix.moitie }} 'NR % 2 == m % 2 {print "-only-testing:AidesEssais/EssaisTests/" $2}')
+          LESQUELS=$(grep -oE 'func test[A-Za-z]+' Essais/*.swift | sed -E 's|^Essais/([A-Za-z]+)\.swift:func (.*)$|-only-testing:AidesEssais/\1/\2|' | awk -v m=${{ matrix.moitie }} 'NR % 2 == m % 2')
           xc() {
             xcodebuild "$1" -project AidesCognitives.xcodeproj -scheme Essais -destination "id=$SIM" \
               -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= "${@:2}" \
@@ -56,7 +56,7 @@ jobs:
           xcrun simctl boot "$SIM" || true
           xc build-for-testing
           xcrun simctl bootstatus "$SIM" -b   # le simulateur prêt avant les essais : à froid, leur lanceur s'arrêtait
-          essayer() { rm -rf "$RUNNER_TEMP/Essais.xcresult"; xc test-without-building -resultBundlePath "$RUNNER_TEMP/Essais.xcresult" $LESQUELS; }
+          essayer() { rm -rf "$RUNNER_TEMP/Essais.xcresult"; xc test-without-building -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/Essais.xcresult" $LESQUELS; }
           # Une seconde chance seulement si AUCUN essai n'a commencé (panne du simulateur) ; un essai rouge le reste.
           essayer || { grep -q "Test Case .* started" "$RUNNER_TEMP/essais.log" && exit 1; essayer; }
       - name: Le bilan, en clair
@@ -64,9 +64,9 @@ jobs:
         run: |
           {
             echo "### ${{ matrix.appareil }}"
-            grep -E "Test Case .*(passed|failed|skipped)" "$RUNNER_TEMP/essais.log" | sed -E "s/^.*EssaisTests (test[A-Za-z]+)\]' ([a-z]+).*/- \2 · \1/" | sort | uniq
+            grep -E "Test Case .*(passed|failed|skipped)" "$RUNNER_TEMP/essais.log" | sed -E "s/^.*Essais[A-Za-z]* (test[A-Za-z]+)\]' ([a-z]+).*/- \2 · \1/" | sort | uniq
             echo; echo "**Ce qui ne va pas**"
-            grep -oE "EssaisTests.swift:[0-9]+: error: .*" "$RUNNER_TEMP/essais.log" | sed 's/^/- /' | sort -u || echo "- rien"
+            grep -oE "Essais[A-Za-z]*\.swift:[0-9]+: error: .*" "$RUNNER_TEMP/essais.log" | sed 's/^/- /' | sort -u || echo "- rien"
           } | tee -a "$GITHUB_STEP_SUMMARY"
           mkdir -p images; xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Essais.xcresult" --output-path images || true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2

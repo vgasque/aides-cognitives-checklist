@@ -1,0 +1,133 @@
+import XCTest
+
+/// Le suivi, Moi, le compte ; l'audit d'accessibilité, à la demande.
+@MainActor
+final class EssaisSuiviEtMoi: EssaisCommuns {
+    // MARK: - L'accessibilité, écran par écran (mesure, à la demande)
+
+    /// L'audit d'accessibilité d'Apple sur chaque écran principal, en clair, en sombre puis en très grand texte. C'est une
+    /// MESURE, pas une règle : elle ne joue qu'à la demande (`TEST_RUNNER_AUDIT_ACCES=1`), et sa liste se trie à la main.
+    func testAccesClair() throws { try auditerLAcces("clair", []) }
+
+    func testAccesSombre() throws { try auditerLAcces("sombre", [], sombre: true) }
+
+    func testAccesGrandTexte() throws {
+        try auditerLAcces("grand texte", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"])
+    }
+
+    /// Les pages de Moi (A2048), sans compte : chacune s'ouvre, dit ce qu'elle règle, et revient.
+    func testLesPagesDeMoi() throws {
+        try lancer()
+        try aller("Moi")
+        try toucher("Affichage et alarmes")
+        try constater("l'affichage, la session et les alarmes") { self.present("Taille du texte") && self.present("Une session s’ouvre sur") }
+        try toucher("Tester l’alarme")
+        try retourMoi()
+        try toucher("Données")
+        try constater("les données s'exportent, s'importent, se reprennent") {
+            self.present("Exporter mes données") && self.present("Importer un fichier") && self.present("Corbeille")
+        }
+        try retourMoi()
+        try toucher("Prendre en main")
+        try toucher("S’exercer sur une aide")
+        try constater("on choisit l'aide sur laquelle s'exercer") { self.present(Aide.acr) }
+        try retour(a: "Prendre en main")
+        try retourMoi()
+        try constater("sans compte, ni bibliothèques ni administration") { !self.present("Administration") }
+    }
+
+    /// « Reprendre » (A1539-A1540) : deux protocoles lus jusqu'au milieu, la carte de l'accueil les dit ; elle ramène à
+    /// la ligne lue (« Vous étiez ici »), « Revenir au début » retire la lecture ; la croix aussi.
+    /// Lot 8 (A2013) : Moi › Compte sans serveur — le formulaire se tient, rien ne part tant qu'on ne demande pas de
+    /// code (l'essai n'envoie aucun e-mail réel).
+    func testCompteSeConnecterSansEnvoyer() throws {
+        try lancer()
+        try aller("Moi")
+        try toucher("Se connecter ou créer un compte", pause: false)
+        try constater("le formulaire dit l'absence de mot de passe") { self.present("Aucun mot de passe") }
+        try constater("« Recevoir un code » attend une adresse") { !self.app.buttons["Recevoir un code"].isEnabled }
+        try ecrire("Adresse e-mail", "essai@exemple.invalid")
+        try constater("l'adresse saisie, la commande s'ouvre") { self.app.buttons["Recevoir un code"].isEnabled }
+    }
+
+    // MARK: - Suivi
+
+    /// A1545 : une tâche commencée survit à l'app fermée ; rouverte, elle le dit ; « Repartir de zéro » la vide.
+    func testUneTacheCommenceeEstGardee() throws {
+        let texte = "Tâche gardée"
+        try lancer()
+        try toucher(Aide.ana, pause: false)
+        try constater("l'aide s'ouvre") { self.aideOuverte }
+        try toucher("Plus d’actions")
+        try entree("Ajouter une tâche…")
+        try ecrire("Ce qu’il faut faire", texte)
+        try lancer(garde: true)   // l'app quittée en pleine frappe
+        try toucher(Aide.ana, pause: false)
+        try constater("l'aide s'ouvre") { self.aideOuverte }
+        try toucher("Plus d’actions")
+        try entree("Ajouter une tâche…")
+        try constater("la tâche commencée revient et le dit") { self.present("Tâche commencée à") && self.tousLesChamps().contains(texte) }
+        try toucher("Repartir de zéro")
+        try constater("repartie de zéro") { !self.tousLesChamps().contains(texte) && !self.present("Tâche commencée à") }
+        try toucher("Annuler", exact: true)
+    }
+
+    /// Une tâche naît d'une aide, se retrouve dans « Suivi », se modifie, se coche, se rouvre, se supprime.
+    func testSuivi() throws {
+        let texte = "Essai tâche \(Int(Date.now.timeIntervalSince1970) % 100_000)", suite = " relue"   // un nom par passage
+        try ouvrirHorsSession(Aide.ana)
+        try toucher("Plus d’actions")
+        try entree("Ajouter une tâche…")
+        let corps = app.descendants(matching: .any).matching(NSPredicate(
+            format: "elementType IN %@ AND placeholderValue BEGINSWITH 'Ce qu'",
+            [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue])).firstMatch
+        guard corps.waitForExistence(timeout: 5) else { throw echec("la feuille de la tâche ne s'ouvre pas") }
+        corps.tap()
+        corps.typeText(texte)
+        let echeance = app.switches["Échéance"].firstMatch
+        if !echeance.isHittable { app.swipeUp() }
+        echeance.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        try constater("l'échéance se choisit") { self.present("Avant le") }
+        try toucher("Ajouter", exact: true)
+        try aller("Suivi")
+        try constater("la tâche est dans « Suivi », avec sa date") { self.present(texte) && self.present("avant le") }
+        try toucherDansLaRangee("Modifier la tâche", de: texte)
+        // Rempli, le champ ne dit plus son invite : on le retrouve à ce qu'il contient.
+        let rempli = app.descendants(matching: .any).matching(NSPredicate(
+            format: "elementType IN %@ AND value BEGINSWITH %@",
+            [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue], texte)).firstMatch
+        guard rempli.waitForExistence(timeout: 5) else { throw echec("le crayon n'ouvre pas la tâche") }
+        rempli.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        rempli.typeText(suite)
+        try toucher("Enregistrer", exact: true, pause: false)
+        try constater("la tâche est modifiée") { self.present(texte + suite) }
+        try toucherDansLaRangee("Marquer comme fait", de: texte)
+        try constater("elle passe dans « Fait », replié") { !self.present(texte) && self.present("Afficher") }
+        try toucher("Afficher")
+        try toucherDansLaRangee("Rouvrir", de: texte)
+        try constater("elle est de nouveau à faire") { self.app.buttons["Marquer comme fait"].exists }
+        try toucher(texte, pause: false)
+        try constater("son texte ouvre l'aide") { self.aideOuverte }
+        try aller("Suivi")
+        try constater("on revient à la liste") { self.present(texte) || self.aideOuverte }
+        if !present(texte) { try retour(a: "Suivi") }
+        try menu(texte, "Supprimer la tâche")
+        guard app.alerts.buttons["Supprimer"].waitForExistence(timeout: 5) else { throw echec("supprimer une tâche ne pose pas la question") }
+        app.alerts.buttons["Supprimer"].tap()
+        try constater("la tâche est supprimée") { !self.present(texte) }
+        // Depuis « Suivi » (A2047) : l'élément d'abord, puis la tâche.
+        try toucher("Ajouter une tâche", exact: true)
+        try toucher(Aide.ana)
+        let neuf = app.descendants(matching: .any).matching(NSPredicate(
+            format: "elementType IN %@ AND placeholderValue BEGINSWITH 'Ce qu'",
+            [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue])).firstMatch
+        guard neuf.waitForExistence(timeout: 5) else { throw echec("la feuille de la tâche ne s'ouvre pas depuis Suivi") }
+        neuf.tap(); neuf.typeText(texte)
+        try toucher("Ajouter", exact: true, pause: false)
+        try constater("la tâche ajoutée depuis Suivi y est") { self.present(texte) && self.app.buttons["Marquer comme fait"].exists }
+        try menu(texte, "Supprimer la tâche")
+        guard app.alerts.buttons["Supprimer"].waitForExistence(timeout: 5) else { throw echec("supprimer une tâche ne pose pas la question") }
+        app.alerts.buttons["Supprimer"].tap()
+        try constater("elle est supprimée aussi") { !self.present(texte) }
+    }
+}

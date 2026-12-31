@@ -49,4 +49,25 @@ import AidesModele
         var a = b.aides.last!
         ms("enregistrer une aide", 7) { a.commun.titre += "x"; b.enregistrer(a) }
     }
+
+    /// Un document très annoté : 10 images au plafond, 400 traits de 150 points. Chaque geste récrit le calque.
+    @Test func calqueLourd() throws {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent("vitesse-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: d) }
+        let b = Bibliotheque(dossier: d)
+        var st = EtatAnnotations()
+        let im = "data:image/png;base64," + String(repeating: "iVBORw0KGgoAAAAN", count: 11_000)
+        for i in 0..<410 {
+            var x = Annotation(id: "an\(i)", t: i < 10 ? "img" : "pen", p: i % 20, c: "bleu", w: 1, at: Double(i + 1))
+            if i < 10 { x.r = [10, 10, 100, 100]; x.im = im }
+            else { x.ps = [(0..<300).map { Double(($0 * 37 + i) % 59_000) / 100 }] }
+            st.faire([.init(id: x.id, b: nil, x: x)], ts: Double(i + 1))
+        }
+        ms("calque lourd : écrire après un geste", 9) { b.enregistrerAnnotations(st, de: "doc") }
+        var lu = EtatAnnotations()
+        ms("calque lourd : relire", 9) { lu = b.annotations(de: "doc") }
+        #expect(lu.a.count == 410)
+        ms("calque lourd : gomme, un déplacement", 9) { _ = lu.vues(image: nil).filter { Annotations.touche($0, 3, 3, tol: 8) } }
+        print("VITESSE calque \(st.json.ecrire().count / 1024) Ko")
+    }
 }

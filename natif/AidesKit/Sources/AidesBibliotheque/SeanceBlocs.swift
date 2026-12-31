@@ -149,6 +149,16 @@ public final class SeanceBlocs {
         return vide && i > o.rang ? i - 1 : i
     }
     public func termine() { fermer(); choisis = []; plusieurs = false; lacher() }
+    /// Le vide de la page, touché en `p` (repère « ecrire ») : il referme le bloc ouvert (A1252) — sauf un toucher tombé sur
+    /// ce bloc, ou, tant qu'il est vide, à un demi-doigt de lui. Sa ligne ne fait qu'une vingtaine de points : visée d'un
+    /// peu trop bas, elle disparaissait sous le doigt.
+    public func toucherLeVide(_ p: CGPoint) {
+        if let o = ouvert {
+            let c = releve("ouvert").bloc, m: CGFloat = o.champ.isEmpty ? 24 : 0
+            if !c.isEmpty, c.insetBy(dx: -m, dy: -m).contains(p) { prendre(); return }
+        }
+        termine()
+    }
     public func prendre() { veutClavier = true; clavier += 1 }
     public func lacher() { veutClavier = false; clavier += 1 }
 

@@ -1,0 +1,200 @@
+import XCTest
+
+/// Annoter un PDF, une image.
+@MainActor
+final class EssaisAnnotations: EssaisCommuns {
+    /// Annoter un PDF (A2011) : le document d'essai joint au protocole (le panneau de fichiers du système, hors de l'app,
+    /// est remplacé par lui), ouvert depuis son lien ; un trait, ↶ ↷, une forme, un texte, une note et sa réponse, un
+    /// tampon, la gomme, la liste ; le texte sélectionné surligné, souligné, barré ; la copie avec et sans annotations.
+    func testAnnoterUnPDF() throws {
+        rapide = true
+        let nom = "Essai annoter \(Int(Date.now.timeIntervalSince1970) % 100_000)"
+        app.launchEnvironment["AIDES_ESSAI_PDF"] = "1"
+        try lancer()
+        try creer("Protocole")
+        try ecrire("Nom du protocole", nom)
+        try ajouterBloc("Texte")
+        try ecrire("Texte du bloc", "Voir ")
+        try constater("le texte est écrit") { self.texteDuProtocole().hasPrefix("Voir") }
+        try toucher("Lier", exact: true)
+        try entree("Joindre un PDF…")
+        try constater("le document est joint et lié") { self.texteDuProtocole().contains("](att:") }
+        try toucher("Terminé", exact: true)
+        // Audit U24 : les documents joints se renomment et se retirent depuis l'éditeur.
+        try toucher("Réglages du protocole", exact: true)
+        try toucher("Documents joints")
+        try constater("la fenêtre liste le document") { !self.champs("Nom du document").isEmpty }
+        try toucher("Terminé", exact: true)
+        try toucher("Terminé", exact: true)
+        try toucher("Enregistrer", exact: true)
+        try aller("Bibliothèque")
+        try toucher(nom)
+        try toucher("Document d’essai", pause: false)
+        try constater("le document s'ouvre, « Annoter » proposé") { self.present("Annoter") }
+
+        try toucher("Annoter", exact: true, pause: false)
+        // Tout est visible d'emblée, sans rien faire glisser (essai iPhone : hors de l'écran, à droite).
+        try constater("↶, ↷ et tous les outils sont à l'écran") {
+            ["Annuler", "Rétablir", "Choisir", "Marquer le texte", "Dessiner", "Écrire", "Note", "Ajouter", "Gomme"].allSatisfy { m in
+                let b = self.app.buttons[m].firstMatch
+                return b.exists && self.app.frame.contains(CGPoint(x: b.frame.midX, y: b.frame.midY)) && b.frame.maxX <= self.app.frame.maxX
+            }
+        }
+        try toucher("Dessiner", exact: true)
+        try toucher("Stylo", exact: true)
+        glisserSurLaPage(CGVector(dx: 0.3, dy: 0.55), CGVector(dx: 0.7, dy: 0.6))
+        try listeDesAnnotations()
+        try constater("la liste a le trait") { self.present("Pour vous seul, page 1") }
+        // Le trait tiré sur 40 % de la largeur en fait au moins 30 % (essai iPhone : 30 points sur 160, la feuille
+        // prenait le doigt).
+        try constater("le trait a toute sa longueur") {
+            let r = self.app.buttons.matching(self.contient("Pour vous seul, page 1")).firstMatch
+            let v = (r.value as? String) ?? ""
+            let pc = Int(v.filter(\.isNumber)) ?? 0
+            return pc >= 30
+        }
+        try toucher("Fermer", exact: true)
+        // L'histoire suit le document : fermé puis rouvert, le trait s'annule encore (V, 30/12).
+        try toucher("Fermer", exact: true)
+        try toucher("Document d’essai", pause: false)
+        try toucher("Annoter", exact: true)
+        // Des états qui durent, pas l'accusé de 3 s (essai iPad : « Rétabli : trait » passé avant d'être lu).
+        let retablir = app.buttons["Rétablir"].firstMatch
+        try toucher("Annuler", exact: true, pause: false)
+        try constater("↶ retire le trait d'avant la fermeture : ↷ devient possible") { retablir.exists && retablir.isEnabled }
+        try toucher("Terminé", exact: true)
+        try constater("plus rien : la liste quitte le pied") { !self.app.buttons["Liste des annotations"].firstMatch.exists }
+        try toucher("Annoter", exact: true)
+        try toucher("Rétablir", exact: true)
+        try constater("↷ le rend : plus rien à rétablir") { retablir.exists && !retablir.isEnabled }
+
+        try toucher("Ajouter", exact: true)
+        try entree("Rectangle")
+        // Au-dessus de la palette, loin du trait de la gomme.
+        glisserSurLaPage(CGVector(dx: 0.6, dy: 0.5), CGVector(dx: 0.85, dy: 0.57))
+        try toucher("Écrire", exact: true)
+        toucherLaPage(CGVector(dx: 0.3, dy: 0.45))
+        try ecrire("Texte", "Vu ce jour")
+        try toucher("Poser", exact: true)
+        try toucher("Note", exact: true)
+        toucherLaPage(CGVector(dx: 0.86, dy: 0.4))
+        try ecrire("Écrire la note…", "À revoir")
+        // Audit U11 : fermer une note commencée demande, au lieu de la perdre.
+        try toucher("Fermer", exact: true, pause: false)
+        try constater("la note commencée n'est pas jetée") { self.present("Poser cette note") }
+        try toucher("Continuer d’écrire")
+        try toucher("Poser la note")
+        try toucher("Ajouter", exact: true)
+        try entree("Validé le")
+        try listeDesAnnotations()
+        try constater("la liste a la forme, le texte, la note et le tampon") {
+            self.present("Rectangle") && self.present("Vu ce jour") && self.present("À revoir") && self.present("Validé le")
+        }
+        try toucher("Fermer", exact: true)
+
+        // La signature : tracée une fois, posée, gardée.
+        try toucher("Annoter", exact: true)
+        try toucher("Ajouter", exact: true)
+        try entree("Signature…")
+        let cadre = app.descendants(matching: .any)["Cadre de signature"].firstMatch
+        try constater("le cadre de signature") { cadre.exists }
+        cadre.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.6)).press(forDuration: 0.05, thenDragTo: cadre.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.4)))
+        try toucher("Poser sur la page", exact: true)
+        try toucher("Supprimer l’annotation", exact: true)
+
+        // La note s'ouvre d'un toucher, et l'on se répond (A1509).
+        try toucher("Choisir", exact: true)
+        toucherLaPage(CGVector(dx: 0.86, dy: 0.4))
+        if champs("Répondre…").isEmpty {   // une invite de champ, pas un libellé
+            try toucher("Ouvrir la note")
+        }
+        try ecrire("Répondre…", "Fait")
+        try toucher("Répondre", exact: true, pause: false)
+        try constater("la réponse rejoint le fil") { self.present("Fait") }
+        // Audit U11 : une réponse commencée reste pour ce fil quand la feuille se ferme.
+        try ecrire("Répondre…", "Plus tard")
+        try toucher("Fermer", exact: true)
+        toucherLaPage(CGVector(dx: 0.86, dy: 0.4))
+        // La feuille « Note » peut être restée ouverte : un champ rempli ne porte plus son invite, on le reconnaît à sa valeur.
+        if champs("Répondre…").isEmpty && !champRempli("Plus tard") { try toucher("Ouvrir la note") }
+        try constater("la réponse commencée est rendue") { self.champRempli("Plus tard") }
+        try toucher("Fermer", exact: true)
+
+        try toucher("Gomme", exact: true)
+        glisserSurLaPage(CGVector(dx: 0.45, dy: 0.5), CGVector(dx: 0.55, dy: 0.65))
+        try toucher("Terminé", exact: true)
+
+        // Le texte du document se sélectionne (appui long), puis se marque.
+        for geste in ["Surligner", "Souligner", "Barrer"] {
+            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25)).press(forDuration: 1.2)
+            try toucher(geste, exact: true)
+        }
+        try toucher("Liste des annotations", pause: false)
+        try constater("le passage est surligné") { self.present("Surlignage") }
+        try toucher("Fermer", exact: true)
+
+        // Chercher : au pied, au-dessus du clavier, avec le compte.
+        try toucher("Chercher", exact: true)
+        try ecrire("Chercher dans le document", "mg")
+        try constater("la recherche compte") { self.present("Occurrence 1 sur") }
+        try toucher("Occurrence suivante", exact: true)
+        try toucher("Fermer la recherche", exact: true)
+
+        // Les pages : la seconde s'ouvre d'un toucher, le titre la dit.
+        try toucher("Sommaire et pages", exact: true)
+        try toucher("Page 2", exact: true)
+        try constater("la page 2 est à l'écran") { self.present("Page 2 sur 2") }
+
+        for copie in ["Avec les annotations", "Sans les annotations"] {
+            try toucher("Partager une copie", exact: true)
+            try entree(copie)
+            try fermerLePartage()
+        }
+        try toucher("Fermer", exact: true)
+        try toucher("Plus", exact: true)
+        try entree("Supprimer…")
+        try toucher("Supprimer", exact: true)
+    }
+
+    /// Annoter l'image d'un protocole (A2045), au repère de la PWA (A1563) : un trait, visible dans la page une fois l'image
+    /// refermée, annulable après l'avoir rouverte ; la copie annotée se partage.
+    func testAnnoterUneImage() throws {
+        rapide = true
+        let nom = "Essai image \(Int(Date.now.timeIntervalSince1970) % 100_000)"
+        app.launchEnvironment["AIDES_ESSAI_IMAGE"] = "1"
+        try lancer()
+        try creer("Protocole")
+        try ecrire("Nom du protocole", nom)
+        try ajouterBloc("Photo")
+        try constater("la photo est dans le texte") { self.texteDuProtocole().contains("](img:") }
+        try toucher("Enregistrer", exact: true)
+        try aller("Bibliothèque")
+        try toucher(nom)
+        let image = app.buttons["Image"].firstMatch
+        try constater("l'image est dans le protocole") { image.exists }
+        image.tap()
+        try toucher("Annoter", exact: true)
+        try constater("on dessine d'emblée, pas de marquage de texte") { self.app.buttons["Dessiner"].firstMatch.isSelected && !self.app.buttons["Marquer le texte"].exists }
+        glisserSurLaPage(CGVector(dx: 0.3, dy: 0.45), CGVector(dx: 0.7, dy: 0.5))
+        try listeDesAnnotations()
+        try constater("la liste a le trait, sans numéro de page") { self.present("Pour vous seul") && !self.present("page 1") }
+        try toucher("Fermer", exact: true)
+        try toucher("Partager une copie", exact: true)
+        try entree("Avec les annotations")
+        try fermerLePartage()
+        try toucher("Fermer", exact: true)
+
+        try constater("le protocole est revenu") { image.exists }
+        image.tap()
+        try toucher("Annoter", exact: true)
+        let annuler = app.buttons["Annuler"].firstMatch
+        try constater("rouverte, l'image garde son histoire") { annuler.exists && annuler.isEnabled }
+        try toucher("Annuler", exact: true)
+        try toucher("Terminé", exact: true)
+        try constater("le trait est retiré") { !self.app.buttons["Liste des annotations"].firstMatch.exists }
+        try toucher("Fermer", exact: true)
+        try toucher("Plus", exact: true)
+        try entree("Supprimer…")
+        try toucher("Supprimer", exact: true)
+    }
+}

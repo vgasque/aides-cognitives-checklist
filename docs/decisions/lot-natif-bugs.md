@@ -159,3 +159,16 @@ sont ceux d'un contenu déjà illisible (un bloc qui est une liste, un titre qui
 
 **Reste, sans effet mesuré** : une app suspendue dans le quart de seconde qui suit un départ ne rattrape pas les débuts de
 cycle de la Frise.
+
+## A2081 — Un bloc vide touché un peu trop bas reste ouvert ; les essais se répartissent
+- **Un bloc de texte neuf disparaissait quand on le touchait** (essai iPad, vu deux fois sur le Mac). Le fond de la page
+  referme le bloc ouvert, et un bloc vide refermé est retiré : une ligne haute de 20 pt se perdait pour un toucher à
+  côté. `toucherLeVide` garde ouvert un bloc touché, ou un bloc VIDE touché à moins de 24 pt ; plus loin, le vide referme
+  comme avant. La règle est essayée dans le noyau ; que ce toucher soit bien celui de l'iPad reste à confirmer sur le Mac.
+- **Le texte d'une annotation qu'on n'a pas le droit de modifier ne s'ouvre plus en modification** (outils Choisir et
+  Écrire). Constat de lecture, non reproduit : il faut un compte et une bibliothèque partagée.
+- **Les 72 essais de l'écran sont rangés en neuf classes** (`Essais*.swift`, outils dans `EssaisCommuns`) : Xcode ne
+  répartit que des classes entre simulateurs. Aucun essai retiré ni renommé. Deux plans dans le schéma « Essais » :
+  `Tout` par défaut, `Surete` (15 essais : session, alarmes, minuteurs).
+- **`TEST_RUNNER_ESSAIS_RAPIDES=1`** étend la lecture rapide à tous les essais et remplace les pauses fixes par l'attente
+  de l'effet, bornée par la même durée. Éteinte tant qu'une même série, avec et sans, n'a pas donné les mêmes résultats.

@@ -1,0 +1,223 @@
+import XCTest
+
+/// Une session : cocher, continuer, compliquer, terminer, reprendre.
+@MainActor
+final class EssaisSession: EssaisCommuns {
+    // MARK: - Session
+
+    func testUneEtapeSeCocheEtSeDecoche() throws {
+        try demarrer(Aide.acr)
+        let etape = "Vérifier conscience"
+        try toucher(etape, pause: false)
+        try constater("« \(etape) » est cochée") { self.coche(etape) }
+        try toucher(etape)
+        try constater("« \(etape) » n'est plus cochée") { !self.coche(etape) }
+    }
+
+    /// Tant qu'une étape nécessaire reste à faire, « Continuer » ne doit pas faire avancer.
+    func testContinuerNeLaissePasserAucuneEtape() throws {
+        try demarrer(Aide.acr)
+        try toucher("Vérifier conscience")
+        if let c = visible("Continuer : "), c.isEnabled {
+            throw echec("« Continuer » est proposé alors qu'il reste des étapes critiques")
+        }
+        try cocherPremierBloc()
+        try toucher("Continuer : ", pause: false)
+        try constater("la décision s'affiche") { self.present("Rythme choquable") }
+        try constater("le bloc neuf s'affiche par son haut") { self.hautDuBlocVisible }
+    }
+
+    func testVoirLaSuivanteNeCocheRien() throws {
+        try demarrer(Aide.acr)
+        try toucher("Voir la suivante", pause: false)
+        try constater("la première étape à faire est à l'écran") { self.visible("Vérifier conscience") != nil }
+        for e in Self.premierBloc where coche(e) { throw echec("« Voir la suivante » a coché « \(e) »") }
+    }
+
+    func testChaqueReponseMeneASonBloc() throws {
+        for (reponse, arrivee) in [("Oui — choquable", "Choc immédiat"), ("Non — non choquable", "RCP 2 min sans interruption"),
+                                   ("RACS — pouls repris", "Confirmer le pouls")] {
+            try demarrer(Aide.acr)
+            try cocherPremierBloc()
+            try toucher("Continuer : ")
+            try toucher(reponse, pause: false)
+            try constater("« \(reponse) » mène à « \(arrivee) »") { self.present(arrivee) }
+        }
+    }
+
+    /// Le dernier bloc a une issue écrite dans la page, pas seulement le menu ⋯.
+    func testLeDernierBlocATerminer() throws {
+        try demarrer(Aide.acr)
+        try cocherPremierBloc()
+        try toucher("Continuer : ")
+        try toucher("RACS — pouls repris")
+        for e in ["Confirmer le pouls", "Ventilation", "Pression artérielle", "ECG 12"] { try toucher(e) }
+        try commande("Terminer l", dansLaPage: true).tap()
+        try constater("l'algorithme est dit terminé, la session continue") {
+            self.present("Algorithme terminé") && self.present("Horodater")
+        }
+    }
+
+    /// Une aide qui n'a qu'une complication l'ouvre d'un seul toucher ; « Reprendre » ramène au bloc interrompu.
+    func testComplicationEtReprendre() throws {
+        try demarrer(Aide.acr)
+        let etape = Self.premierBloc[0]
+        if !coche(etape) { try toucher(etape) }
+        try constater("l'étape est cochée") { self.coche(etape) }
+        try toucher("FV réfractaire", quai: true, pause: false)
+        try constater("la complication s'ouvre d'un toucher") { self.present("Changer la position des pads") }
+        try toucher("Reprendre", pause: false)
+        try constater("on revient au bloc interrompu") { self.present(etape) }
+        // Le MÊME passage, pas un second passage vide (A333) : ce qui était fait reste fait.
+        try constater("l'étape cochée avant la complication l'est encore") { self.coche(etape) }
+
+        try toucher("FV réfractaire", quai: true, pause: false)
+        try constater("la complication s'ouvre de nouveau") { self.present("Changer la position des pads") }
+        // Dedans, la touche devient le retour, en vert : elle ne rouvre jamais la complication.
+        try constater("la touche porte le retour") { self.visible("Retour bloc 1", quai: true) != nil }
+        try toucher("Retour bloc 1", quai: true, pause: false)
+        try constater("un seul « Retour » ramène au bloc, coches comprises") { self.present(etape) && self.coche(etape) }
+    }
+
+    func testHorodater() throws {
+        try demarrer(Aide.acr)
+        try toucher("Horodater", quai: true)
+        try ouvrirConduite()
+        try constater("l'heure est au journal") { self.present("Heure notée") }
+        try fermerConduite()
+        try constater("on revient au bloc") { self.present("Vérifier conscience") }
+    }
+
+    func testRevueEtReperes() throws {
+        try demarrer(Aide.acr)
+        try cocherPremierBloc()
+        try toucher("Continuer : ")
+        try toucher("Oui — choquable")
+        try toucher("causes réversibles")
+        try toucher("Hypoxie", pause: false)
+        try constater("l'hypothèse compte dans la revue") { self.present("1/8") }
+        try toucher("Fermer", exact: true)
+        try toucher("Plus", exact: true)
+        try entree("Nouvelle revue · ")
+        try constater("la revue repart de zéro") { !self.present("1/8") }
+        try toucher("causes réversibles")
+        try toucher("Hypoxie", pause: false)
+        try constater("l'hypothèse se coche de nouveau") { self.present("1/8") }
+        try toucher("Nouvelle revue", exact: true)
+        try constater("« Nouvelle revue », sous la grille, remet aussi à zéro") { !self.present("1/8") }
+        try toucher("Fermer", exact: true)
+        try amener("Repères de ce bloc")
+    }
+
+    /// Une étape constatée se coche, un écart ne coche rien ; « Quitter » sort sans rien changer.
+    func testRelireAVoixHaute() throws {
+        try demarrer(Aide.acr)
+        try toucher("Relire à voix haute", pause: false)
+        try constater("la passe s'annonce") { self.present("lisez chaque étape à voix haute") }
+        try toucher("Quitter", exact: true)
+        try constater("« Quitter » rend le bloc") { !self.present("lisez chaque étape à voix haute") && !self.coche("Vérifier conscience") }
+        try toucher("Relire à voix haute")
+        for geste in ["Constaté ✓", "△ Écart", "Constaté ✓", "Constaté ✓"] { try toucher(geste) }
+        try constater("le bilan dit l'écart") { self.present("3/4 vérifiées") }
+        try toucher("Revenir au bloc", exact: true)
+        try constater("les étapes constatées sont cochées, l'écart ne l'est pas") {
+            self.coche("Vérifier conscience") && !self.coche("Alerter, appeler")
+        }
+    }
+
+    func testLesListesSousLeBloc() throws {
+        try demarrer(Aide.acr)
+        try toucher("Ne pas oublier", pause: false)
+        try constater("« Ne pas oublier » s'ouvre") { self.present("Minimiser les interruptions") }
+        try toucher("Fermer", exact: true)
+        try toucher("À vérifier", pause: false)
+        try constater("« À vérifier » s'ouvre") { self.present("Plan dur sous le thorax") }
+    }
+
+    // MARK: - Fin de session
+
+    func testFinDemandePuisTermine() throws {
+        try demarrer(Aide.acr)
+        try toucher("Plus", exact: true)
+        try entree("Terminer la session")
+        _ = try commande("maintenir 1,2 s")
+        try toucher("Poursuivre", exact: true, pause: false)
+        try constater("la session continue") { self.present("Vérifier conscience") }
+        try toucher("Plus", exact: true)
+        try entree("Nommer la session")
+        try nommer("Essai nommé", puis: "Enregistrer")
+        try toucher("Plus", exact: true)
+        try entree("Terminer la session")
+        try terminerSiDemande()
+        try constater("le compte rendu s'affiche") { self.present("Compte rendu") }
+        try toucher("Enregistrer…", pause: false)
+        try constater("la feuille de partage s'ouvre", delai: 25) { self.app.otherElements["ActivityListView"].exists || self.present("PDF") }
+        fermerFeuille()
+        try toucher("Fermer", exact: true)
+        _ = try commande("Démarrer", exact: true)
+        try aller("Moi")
+        try toucher("Données")
+        try toucher("Sessions terminées", pause: false)
+        try constater("la session est dans l'historique, avec son nom") { self.present("Essai nommé") }
+        try toucher("Essai nommé", pause: false)   // d'autres essais ont pu laisser des sessions de la même aide
+        try constater("son compte rendu se relit, avec son nom") { self.present("Durée totale") && self.present("Essai nommé") }
+    }
+
+    /// Le partage de session (A2015), sans compte et sans serveur : rejoindre dit ce qui est enregistré avant tout envoi ;
+    /// partager demande d'abord un compte. Ce qui parle au serveur est essayé par le noyau (RelaisTests).
+    func testPartageSansCompte() throws {
+        try lancer()
+        try aller("Moi")
+        try toucher("Rejoindre une session", pause: false)
+        try constater("l'écran d'entrée dit ce qui est enregistré, avant tout envoi") {
+            self.present("Ce qui est enregistré, et par qui") && self.present("Rejoindre la session")
+        }
+        try toucher("Annuler", exact: true)
+        try demarrer(Aide.acr)
+        try toucher("Plus", exact: true)
+        try entree("Partager la session")
+        try constater("sans compte, la feuille dit d'abord de se connecter") { self.present("Connectez-vous") }
+        try toucher("Terminé", exact: true, pause: false)
+        try constater("la session continue") { self.enSession }
+    }
+
+    /// Quitter l'écran puis tuer l'app : la session et ses coches reviennent.
+    func testLaSessionSurvitALaFermeture() throws {
+        try demarrer(Aide.acr)
+        try toucher("Vérifier conscience", pause: false)
+        try constater("l'étape est cochée") { self.coche("Vérifier conscience") }
+        try toucher("Ranger la session", exact: true)
+        Thread.sleep(forTimeInterval: 1)
+        app.terminate()
+        // La relance garde ce qui a été écrit (c'est le témoin) : la même racine d'essai, sans la vider.
+        app.launchArguments = app.launchArguments.map { $0 == "-essaiNeuf" ? "-essaiGarde" : $0 }
+        app.launch()
+        try toucher(Aide.acr)
+        try toucher("Reprendre la session", pause: false)
+        try constater("la coche est toujours là") { self.coche("Vérifier conscience") }
+    }
+
+    /// Bloqués, les appuis ne cochent rien ; maintenir rend la main.
+    func testBloquerLesAppuis() throws {
+        try demarrer(Aide.acr)
+        try toucher("Plus", exact: true)
+        try entree("Bloquer les appuis")
+        try constater("l'écran le dit") { self.present("Appuis bloqués") }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap()
+        for e in Self.premierBloc where coche(e) { throw echec("un appui a coché « \(e) » malgré le blocage") }
+        try commande("Débloquer").press(forDuration: 2)
+        try constater("maintenir rend la main") { !self.present("Appuis bloqués") }
+    }
+
+    func testGarderLEcranAllume() throws {
+        try demarrer(Aide.ana)
+        let etat: () throws -> Bool = {
+            try self.toucher("Plus", exact: true)
+            let b = try self.entreeDeMenu("Garder l’écran allumé")
+            defer { b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); Thread.sleep(forTimeInterval: 1) }
+            return b.isSelected || (b.value as? String) == "1"
+        }
+        let avant = try etat()
+        if try etat() == avant { throw echec("« Garder l'écran allumé » ne change pas d'état") }
+    }
+}

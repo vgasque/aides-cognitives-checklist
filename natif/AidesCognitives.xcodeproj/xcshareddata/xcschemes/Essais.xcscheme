@@ -53,19 +53,15 @@
             ReferencedContainer = "container:AidesCognitives.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
-      <Testables>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "85FC7FBE286EA3E10ACE0295"
-               BuildableName = "AidesEssais.xctest"
-               BlueprintName = "AidesEssais"
-               ReferencedContainer = "container:AidesCognitives.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-      </Testables>
+      <TestPlans>
+         <TestPlanReference
+            reference = "container:Plans/Tout.xctestplan"
+            default = "YES">
+         </TestPlanReference>
+         <TestPlanReference
+            reference = "container:Plans/Surete.xctestplan">
+         </TestPlanReference>
+      </TestPlans>
       <CommandLineArguments>
       </CommandLineArguments>
    </TestAction>

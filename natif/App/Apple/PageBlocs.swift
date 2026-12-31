@@ -60,7 +60,7 @@ struct PageBlocs<Barre: View>: View {
                 // touchers du champ.
                 .background {
                     Color.clear.contentShape(.rect).onTapGesture(coordinateSpace: .global) { p in
-                        if glisser.enCours?.tenu == true { glisser.toucher(p) } else { seance.termine() }
+                        if glisser.enCours?.tenu == true { glisser.toucher(p) } else { seance.toucherLeVide(CGPoint(x: p.x - glisser.origine.x, y: p.y - glisser.origine.y)) }
                     }
                     .accessibilityHidden(true)
                 }

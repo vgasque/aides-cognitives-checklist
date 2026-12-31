@@ -288,7 +288,7 @@ final class AnnotateurPDF {
         case .sel:
             if let o = origine, let y = provisoire?.x, bouge, y != o { faire([.init(id: o.id, b: o, x: y)]) }
             else if let o = origine, !bouge, o.t == "note" { noteOuverte = o.id }
-            else if let o = origine, !bouge, o.t == "txt", etaitChoisie, poignee == nil { aEcrire = (page, CGPoint(x: pt[0], y: pt[1]), o) }
+            else if let o = origine, !bouge, o.t == "txt", etaitChoisie, poignee == nil, droit(o).modifier { aEcrire = (page, CGPoint(x: pt[0], y: pt[1]), o) }
         case .hl:
             if let x = provisoire?.x { faire([.init(id: x.id, b: nil, x: x)]) }
             else { annonce = "Passez le doigt sur le texte à marquer." }
@@ -306,7 +306,7 @@ final class AnnotateurPDF {
             faire(gommees); gommees = []
         case .txt:
             if !bouge {
-                let x = vues(page: page).first { $0.t == "txt" && Annotations.touche($0, pt[0], pt[1], tol: tol, plein: true) }
+                let x = vues(page: page).first { $0.t == "txt" && droit($0).modifier && Annotations.touche($0, pt[0], pt[1], tol: tol, plein: true) }
                 aEcrire = (page, CGPoint(x: pt[0], y: pt[1]), x)
             }
         case .note:

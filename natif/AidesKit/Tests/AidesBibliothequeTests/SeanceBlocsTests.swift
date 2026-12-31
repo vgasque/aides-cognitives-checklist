@@ -83,4 +83,17 @@ import AidesModele
         s.ouvrir(1, 0)
         #expect(s.touche(.effacer) && s.texte == "![](img:a)\n\nDeux" && s.ouvert != nil)
     }
+
+    /// Un bloc vide qu'on vise d'un peu trop bas reste ouvert ; le vide de la page referme toujours un bloc.
+    @Test func leVideTouchePresDUnBlocVide() {
+        let s = seance("Un")
+        s.ajouter(.p)
+        s.releve("ouvert").bloc = CGRect(x: 0, y: 40, width: 300, height: 22)
+        s.toucherLeVide(CGPoint(x: 150, y: 51)); #expect(s.ouvert != nil, "sur sa ligne")
+        s.toucherLeVide(CGPoint(x: 150, y: 80)); #expect(s.ouvert != nil && s.veutClavier, "à un demi-doigt")
+        s.toucherLeVide(CGPoint(x: 150, y: 200)); #expect(s.ouvert == nil, "loin de lui")
+        s.ouvrir(0)
+        s.releve("ouvert").bloc = CGRect(x: 0, y: 0, width: 300, height: 22)
+        s.toucherLeVide(CGPoint(x: 150, y: 40)); #expect(s.ouvert == nil && s.texte == "Un", "un bloc écrit se referme d'un toucher à côté")
+    }
 }

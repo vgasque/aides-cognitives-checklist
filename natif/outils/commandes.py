@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chaque commande écrite dans l'app iPhone/iPad/Mac est-elle touchée par l'essai (Essais/EssaisTests.swift) ?
+"""Chaque commande écrite dans l'app iPhone/iPad/Mac est-elle touchée par l'essai (Essais/*.swift) ?
 
 Lit les Button, Toggle, Menu, Tab, ShareLink et accessibilityLabel du code, et échoue sur ceux dont l'essai ne cite
 pas le libellé. Une commande sans libellé littéral (son texte vient de l'aide) ne se voit pas ici.
@@ -107,7 +107,7 @@ def libelles(source):
             if len(long) > 1: yield long
 
 
-essai = (NATIF / 'Essais/EssaisTests.swift').read_text()
+essai = '\n'.join(f.read_text() for f in sorted((NATIF / 'Essais').glob('*.swift')))
 cites = [c.strip() for c in re.findall(r'"((?:[^"\\]|\\.)*)"', essai) if len(c) > 1]
 manque, vus = [], set()
 for f in sorted((NATIF / 'App/Apple').glob('*.swift')):
