@@ -366,3 +366,22 @@ boutons (Bibliothèques, Suivi).
 - Aux tailles de texte d'accessibilité, le titre reprend sa ligne sous les boutons : à côté d'eux, il n'y tiendrait pas entier.
 - iPad : les quatre lieux font comme Bibliothèques le faisait déjà. Mac : rien ne change.
 - Les pages ouvertes depuis un lieu gardent leur titre sous la barre : le bouton de retour en occupe la gauche.
+
+## A2055 — Le compte rendu de session se lit
+
+Demande de l'auteur (31/12) : « pas assez lisible », en s'inspirant de la PWA. Maquette validée le même jour (arrêt cardiaque fictif).
+
+**À l'écran** (`PageCompteRendu`)
+- Le bilan d'abord : la durée en grand, « de … à … », puis les compteurs (quatre au plus, zéro compris).
+- « En un coup d'œil » : la frise d'A700, que l'app native n'avait pas. Un couloir par compteur, les heures notées, les complications (carré
+  ambre), et en gris la période qui va de l'arrêt du cycle à sa reprise, sous le mot de l'auteur (« RACS »). Graduations rondes, à leur place vraie.
+- La chronologie en deux colonnes au lieu de quatre : l'heure et le temps depuis le début, puis l'action. L'écart devient une phrase (« 2:04 après
+  le précédent », « 4:14 après « RACS » »). Une complication y est à son heure ; sa section à part disparaît.
+- Les étapes par bloc, la réponse attendue dessous. Les compteurs que le bilan dit déjà ne sont pas redits.
+- « Enregistrer… » au pouce sur iPhone, dans la barre en large ; deux colonnes à partir de 900 pt.
+
+**Sur papier** (`PapierCompteRendu`) : corps fixes, tableau à quatre colonnes (« Depuis le début », « Depuis le précédent »), étapes par deux
+blocs de front.
+
+**Ce qui ne change pas** : les heures, leur ordre, les libellés entiers des compteurs, les repères annulés (barrés, avec l'heure). A700 tient : la frise
+recopie, aucune cible, aucune moyenne, aucun écart coloré. `chronologie` porte désormais les complications (`complication`, `pendant`).

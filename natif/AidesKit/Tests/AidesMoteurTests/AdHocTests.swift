@@ -82,7 +82,7 @@ struct AdHocTests {
         for a in [acr, acr.avec(s)] {
             let r = CompteRendu(session: s, aide: a, maintenant: t0)
             #expect(r.chronologie.contains { $0.libelle == "Compteur 1 n° 1" })
-            #expect(r.compteurs.filter { $0.libelle == "Compteur 1" }.count == 1)
+            #expect((r.chiffres.map(\.libelle) + r.compteurs.map(\.libelle)).filter { $0 == "Compteur 1" }.count == 1)
         }
     }
 
