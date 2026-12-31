@@ -26,6 +26,9 @@ struct MontreDeroule: View {
     @State private var echeancier = Echeancier()
     /// « Bloquer les appuis » (A2062) : des gouttes, du sang. Le temps et les alarmes continuent, l'écran ne répond plus.
     @State private var bloque = false
+    /// Juste après le déblocage : la couronne tourne encore. Une seule page, déjà utilisable, pour qu'elle n'ait rien à
+    /// tourner ; les autres reviennent 1,5 s après.
+    @State private var sortie = false
 
     struct Annonce: Equatable { let echeance: Echeancier.Echeance; let vueLe: Date }
 
@@ -38,7 +41,12 @@ struct MontreDeroule: View {
             // Bloqué, une seule page, sans rien à toucher : dans la pile de pages, c'est elle qui prend la couronne.
             if bloque { verrouille(o, du) } else { pages(o, du) }
         }
-        .onChange(of: bloque) { _, v in if v && o.phase != .sans { page = .temps } }
+        .onChange(of: bloque) { _, _ in page = o.phase == .sans ? .etapes : .temps }
+        .task(id: sortie) {
+            guard sortie else { return }
+            try? await Task.sleep(for: .milliseconds(1500))
+            if !Task.isCancelled { sortie = false }
+        }
         .navigationTitle(aide.commun.code.isEmpty ? aide.titre : aide.commun.code)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
@@ -60,10 +68,10 @@ struct MontreDeroule: View {
             if o.phase != .sans {
                 PageTemps(o: o, du: du, horsPortee: horsPortee, minuteur: minuteur, vu: { vu(o) }).tag(Page.temps)
             }
-            PageEtapes(aide: aide, session: session, o: o, du: du, geste: geste).tag(Page.etapes)
-            PageGestes(aide: aide, session: session, o: o, du: du, geste: geste, minuteur: minuteur, bloquer: { Poignet.jouer(.click); bloque = true }).tag(Page.gestes)
+            if !sortie || o.phase == .sans { PageEtapes(aide: aide, session: session, o: o, du: du, geste: geste).tag(Page.etapes) }
+            if !sortie { PageGestes(aide: aide, session: session, o: o, du: du, geste: geste, minuteur: minuteur, bloquer: { Poignet.jouer(.click); bloque = true }).tag(Page.gestes) }
             // Un bloc seul n'a pas de parcours ; la page ne va et ne vient jamais pendant une session.
-            if aide.blocs.count > 1 { PageParcours(p: Parcours(session, aide: aide), o: o, du: du).tag(Page.parcours) }
+            if !sortie && aide.blocs.count > 1 { PageParcours(p: Parcours(session, aide: aide), o: o, du: du).tag(Page.parcours) }
         }
         .tabViewStyle(.verticalPage)
     }
@@ -77,7 +85,7 @@ struct MontreDeroule: View {
             }
         }
         .disabled(true)
-        .safeAreaInset(edge: .bottom, spacing: 4) { Verrou { bloque = false } }
+        .safeAreaInset(edge: .bottom, spacing: 4) { Verrou { sortie = true; bloque = false } }
         .background((du == nil ? Color.black : Color.Contrat.warnSoft).ignoresSafeArea())
     }
 
@@ -375,6 +383,7 @@ private struct Verrou: View {
 private struct BandeauTemps: View {
     let o: CoupDOeil
     let du: Date?
+    private var droite: String { o.phase == .arrete ? o.arret : o.phase == .pret ? "prêt" : o.phase == .pause ? "en pause" : o.tete }
 
     var body: some View {
         if o.phase != .sans {
@@ -389,8 +398,14 @@ private struct BandeauTemps: View {
                 }
                 Spacer(minLength: 0)
                 if du == nil {
-                    Text(o.phase == .arrete ? o.arret : o.phase == .pret ? "prêt" : o.phase == .pause ? "en pause" : o.tete)
-                        .font(.caption2.weight(.semibold)).foregroundStyle(Color.Contrat.ink2).lineLimit(1)
+                    // Le nom entier, sinon le nom court, sinon deux lignes : jamais « Réévaluati… ».
+                    ViewThatFits(in: .horizontal) {
+                        Text(droite).lineLimit(1)
+                        Text(Libelle.court(droite)).lineLimit(1)
+                        Text(Libelle.deuxLignes(Libelle.court(droite))).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.trailing)
+                    }
+                    .font(.caption2.weight(.semibold)).foregroundStyle(Color.Contrat.ink2)
+                    .accessibilityLabel(droite)
                 }
             }
             .foregroundStyle(du != nil ? Color.Contrat.warnLine : o.phase == .marche || o.phase == .arrete ? Color.Contrat.ok : Color.Contrat.ink)
@@ -513,7 +528,7 @@ private struct PageGestes: View {
                     Button { geste(.compter(compteur: g.id, avant: g.compte)) } label: {
                         HStack(spacing: 6) {
                             VStack(alignment: .leading, spacing: 0) {
-                                Text(g.nom).font(.body.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.8)
+                                NomGeste(nom: g.nom)
                                 quand(g)
                             }
                             Spacer(minLength: 0)
@@ -603,6 +618,23 @@ private struct PageGestes: View {
     }
 }
 
+/// Le nom d'un geste : un cran plus petit plutôt qu'un mot coupé (« Adréna-line », essai 42 mm).
+private struct NomGeste: View {
+    let nom: String
+
+    var body: some View {
+        let deux = Libelle.deuxLignes(nom)
+        ViewThatFits(in: .horizontal) {
+            Text(nom).font(.body.weight(.semibold)).lineLimit(1)
+            Text(deux).font(.body.weight(.semibold)).lineLimit(2)
+            Text(deux).font(.callout.weight(.semibold)).lineLimit(2)
+            Text(deux).font(.footnote.weight(.semibold)).lineLimit(2)
+            Text(nom).font(.footnote.weight(.semibold)).lineLimit(3).minimumScaleFactor(0.8)
+        }
+        .accessibilityLabel(nom)
+    }
+}
+
 // MARK: - Le parcours
 
 /// Le petit schéma (A2063) : le bloc d'avant, celui où l'on est, et chaque suite avec la réponse qui y mène. Il se lit et
@@ -639,7 +671,7 @@ private struct PageParcours: View {
                     branches(L)
                 }
             }
-            .padding(.horizontal, 2).padding(.bottom, 8)
+            .padding(.horizontal, 2).padding(.top, 8).padding(.bottom, 8)   // en haut : le bloc bleu ne touche pas la ligne du temps
         }
         .safeAreaInset(edge: .top, spacing: 4) { BandeauTemps(o: o, du: du) }
     }

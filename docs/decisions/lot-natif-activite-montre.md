@@ -38,6 +38,8 @@ fidèlement), et rappelé l'usage sous stress, avec des gants et un écran mouil
   l'iPhone a comptée le premier se sent aussi, « Cycle suivant » n'en est pas une, et l'heure dite est celle de l'échéance.
 - **Dans l'anneau, un mot court** (« Cycle 2 », « en pause ») ; les mots de l'auteur sont en entier sur le bouton du cycle, ou sous
   l'anneau. « Analyse du rythme » y débordait sur l'arc.
+- **Un nom ne se coupe pas dans un mot** : un geste descend d'un cran de taille (`NomGeste`, `Libelle.deuxLignes`) ; la ligne du
+  temps prend le nom entier, sinon le nom court, sinon deux lignes.
 
 ## A2062 — Gants, véhicule, eau : mesuré, puis ajusté
 
@@ -60,6 +62,8 @@ session). C'est un calcul de géométrie, pas un essai avec de vrais gants.
   Bloqué, l'écran n'est plus qu'une page, sans bouton : dans la pile de pages, la couronne tournait les pages derrière. Le focus se
   demande 300 ms après l'apparition, puis deux fois encore. **Maintenir 3 s débloque aussi, toujours, et c'est écrit** : si la
   couronne ne répond pas, personne ne reste enfermé.
+  Débloqué, on revient toujours au Temps, et les autres pages ne reviennent que 1,5 s après : la couronne qui venait de débloquer
+  tournait encore et menait aux gestes, loin de « Vu ». Pendant ce temps, les boutons du Temps répondent déjà.
 
 ## A2063 — Un petit schéma du parcours, là où il y a la place
 

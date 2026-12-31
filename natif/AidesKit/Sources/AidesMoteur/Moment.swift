@@ -263,6 +263,14 @@ public enum Libelle {
         return (t, "")
     }
 
+    /// Le nom sur deux lignes, coupé entre deux mots là où elles sont le plus égales ; un mot seul reste entier.
+    public static func deuxLignes(_ nom: String) -> String {
+        let L = nom.split(separator: " ").map(String.init)
+        let coupes = (1..<max(L.count, 1)).map { (L[..<$0].joined(separator: " "), L[$0...].joined(separator: " ")) }
+        guard let c = coupes.min(by: { max($0.0.count, $0.1.count) < max($1.0.count, $1.1.count) }) else { return nom }
+        return c.0 + "\n" + c.1
+    }
+
     /// Budgets du nom court d'office (`SHORT_TM`, `SHORT_CX`).
     public static let budgetMinuteur = 14, budgetComplication = 20
     private static let mots_vides: Set<String> = ["après", "avant", "de", "du", "des", "la", "le", "les", "en", "pour",

@@ -70,3 +70,11 @@ struct EcheancierTests {
         #expect(n == 1)
     }
 }
+
+@Test("Un nom sur deux lignes se coupe entre deux mots, jamais dedans")
+func nomSurDeuxLignes() {
+    #expect(Libelle.deuxLignes("Adrénaline") == "Adrénaline")
+    #expect(Libelle.deuxLignes("") == "")
+    #expect(Libelle.deuxLignes("Adrénaline IM") == "Adrénaline\nIM")
+    #expect(Libelle.deuxLignes("Bolus de remplissage") == "Bolus de\nremplissage")
+}
