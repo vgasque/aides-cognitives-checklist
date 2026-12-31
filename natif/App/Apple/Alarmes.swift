@@ -45,52 +45,42 @@ final class EtatAlarmes {
     var assureJusqua: Date?
 }
 
-/// La ligne de l'écran de session quand un minuteur tourne et que son alarme ne sonnera pas app fermée : sur place, en
-/// ambre (là où l'on risque de se tromper, règle 8), un glyphe et des mots ; jamais une fenêtre (règle 11).
+/// Ce que l'écran de session dit quand un minuteur tourne et que son alarme ne sonnera pas app fermée : sur place, en ambre
+/// (là où l'on risque de se tromper, règle 8), un glyphe et des mots ; jamais une fenêtre (règle 11).
+/// SANS RIEN POUSSER (A2085) : le bandeau, sous l'en-tête, descendait la page de 50 points au moment du refus, et « Continuer »
+/// passait derrière le panneau, 3 points visibles (mesuré sur iPhone). `court` prend la ligne « Session · mm:ss » de l'en-tête ;
+/// `phrase` se déplie d'un toucher.
 struct NoticeAlarmes: View {
-    let session: Session
-    var aide: Aide? = nil
-    /// L'heure jusqu'à laquelle tout sonnera app fermée tient en une ligne ; la phrase entière au toucher (essai du 30/12 : à
-    /// taille normale, ses deux lignes poussaient une étape sous le panneau). Un refus, lui, garde toujours sa phrase.
-    @State private var entier = false
-    /// Un seul bandeau (essai du 30/12 : deux bandeaux empilés prenaient 120 points) : le refus des alarmes
-    /// d'abord, puis le problème des notifications ou l'heure jusqu'à laquelle tout sonnera app fermée.
-    private var mots: [String] {
-        let enMarche = session.minuteurs.values.contains(where: { $0.enMarche })
-        guard enMarche else { return [] }
-        var m: [String] = []
-        if EtatAlarmes.partage.vitalesRefusees, let aide,
-           aide.minuteurs.contains(where: { $0.vital && session.minuteurs[$0.id]?.enMarche == true }) {
+    let phrase: String
+
+    @MainActor static func etat(_ session: Session, _ aide: Aide) -> (court: String, phrase: String)? {
+        guard session.minuteurs.values.contains(where: { $0.enMarche }) else { return nil }
+        let e = EtatAlarmes.partage
+        // Un seul message : le refus des alarmes d'abord, puis celui des notifications ou l'heure jusqu'à laquelle tout sonnera.
+        var m: [String] = [], court = ""
+        if e.vitalesRefusees, aide.minuteurs.contains(where: { $0.vital && session.minuteurs[$0.id]?.enMarche == true }) {
             m.append("△ Alarmes refusées (Réglages › Aides cognitives) : en silencieux, le minuteur vital ne sonnera pas app fermée.")
+            court = "△ Alarmes refusées"
         }
-        if let p = EtatAlarmes.partage.probleme {
-            let t = Self.mot(p)
+        if let p = e.probleme {
+            let t = mot(p)
             m.append(m.isEmpty ? t : String(t.dropFirst(2)))
-        } else if let fin = EtatAlarmes.partage.assureJusqua {
+            court = p == .reessai ? "△ Alarmes pas encore posées" : "△ Sans alarme app fermée"
+        } else if let fin = e.assureJusqua {
             let h = fin.formatted(date: .omitted, time: .shortened)
             m.append(m.isEmpty ? "△ App fermée\u{00A0}: les alarmes sont programmées jusqu’à \(h) : rouvrez l’app avant."
                                : "Rien n’est programmé après \(h) : rouvrez l’app avant.")
+            if court.isEmpty { court = "△ Alarmes jusqu’à " + h }
         }
-        return m
+        return m.isEmpty ? nil : (court, m.joined(separator: " "))
     }
     var body: some View {
-        let m = mots
-        if !m.isEmpty {
-            let phrase = m.joined(separator: " ")
-            let court = m.count == 1 && EtatAlarmes.partage.probleme == nil && !EtatAlarmes.partage.vitalesRefusees
-                ? EtatAlarmes.partage.assureJusqua.map { "△ App fermée\u{00A0}: alarmes jusqu’à " + $0.formatted(date: .omitted, time: .shortened) } : nil
-            Text(entier ? phrase : court ?? phrase)
-                .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
-                // Il grandit avec le texte jusqu'à un cran d'accessibilité, pas plus, pour que le bloc reste visible.
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .foregroundStyle(Color.Contrat.warn)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(Color.Contrat.warnSoft, in: .rect(cornerRadius: Mesure.r1))
-                .contentShape(.rect)
-                .onTapGesture { if court != nil { withAnimation(Mouvement.moyen) { entier.toggle() } } }
-                .accessibilityLabel(phrase)
-        }
+        Text(phrase)
+            .font(.ui(Mesure.tMeta, .semibold, relativeTo: .caption))
+            .foregroundStyle(Color.Contrat.warn)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(Color.Contrat.warnSoft, in: .rect(cornerRadius: Mesure.r1))
     }
 }
 
@@ -168,13 +158,16 @@ enum Alarmes {
         enCours = true
         eveil(true)
         Task { @MainActor in
-            var ok = true
+            var ok = true, statut = UNAuthorizationStatus.notDetermined
+            // L'autorisation se lit DANS la passe (A2085) : lue après, dans sa propre tâche, la suite d'une passe réussie
+            // pouvait passer après celle d'une passe refusée partie entre-temps, et annuler sa reprise sans rien dire.
             repeat {
                 encore = false
                 ok = await passe(b)
+                statut = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
             } while encore
             enCours = false
-            apres(ok, b)
+            apres(ok, statut, b)
         }
     }
 
@@ -213,40 +206,35 @@ enum Alarmes {
         }
     }
 
-    private static func apres(_ ok: Bool, _ b: Bibliotheque) {
-        Task { @MainActor in
-            let statut = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
-            let rienAPoser = voulues(b, t: .now).isEmpty
-            if statut == .denied || statut == .notDetermined {
-                // Refusées, ou demande restée sans réponse : aucune reprise n'y changera rien ; l'écran le dit. Le retour
-                // au premier plan (réponse donnée, Réglages) relance une passe.
-                repriseTache?.cancel(); repriseTache = nil; reprise = 0
-                EtatAlarmes.partage.probleme = rienAPoser ? nil : (statut == .denied ? .refusees : .sansReponse)
-                if statut == .notDetermined && !rienAPoser { journal.notice("alarmes : autorisation sans réponse") }
-                eveil(false)
-                return
-            }
-            if ok {
-                repriseTache?.cancel(); repriseTache = nil; reprise = 0
-                EtatAlarmes.partage.probleme = nil
-                eveil(false)
-                return
-            }
-            guard reprise < reprises.count else {
-                EtatAlarmes.partage.probleme = .echec
-                journal.error("alarmes : reprises épuisées")
-                eveil(false)
-                return
-            }
-            // L'ambre dès le premier refus, tant que la pose n'a pas réussi.
-            EtatAlarmes.partage.probleme = .reessai
-            let attente = reprises[reprise]
-            reprise += 1
-            repriseTache?.cancel()
-            repriseTache = Task { @MainActor in
-                try? await Task.sleep(for: .seconds(attente))
-                if !Task.isCancelled { repriseTache = nil; reconcilier(b) }
-            }
+    private static func apres(_ ok: Bool, _ statut: UNAuthorizationStatus, _ b: Bibliotheque) {
+        let rienAPoser = voulues(b, t: .now).isEmpty
+        if statut == .denied || statut == .notDetermined {
+            // Refusées, ou demande restée sans réponse : aucune reprise n'y changera rien ; l'écran le dit. Le retour
+            // au premier plan (réponse donnée, Réglages) relance une passe.
+            repriseTache?.cancel(); repriseTache = nil; reprise = 0
+            EtatAlarmes.partage.probleme = rienAPoser ? nil : (statut == .denied ? .refusees : .sansReponse)
+            if statut == .notDetermined && !rienAPoser { journal.notice("alarmes : autorisation sans réponse") }
+            eveil(false)
+            return
+        }
+        if ok {
+            repriseTache?.cancel(); repriseTache = nil; reprise = 0
+            EtatAlarmes.partage.probleme = nil
+            eveil(false)
+            return
+        }
+        // Reprises rapides épuisées : l'écran le dit, et l'app continue d'essayer toutes les 30 s tant qu'il reste une
+        // alarme à poser (A2085) — le refus peut n'être que passager, et personne ne touche l'écran pendant un massage.
+        let epuisees = reprise >= reprises.count
+        if epuisees { journal.error("alarmes : reprises rapides épuisées, une toutes les 30 s"); eveil(false) }
+        // L'ambre dès le premier refus, tant que la pose n'a pas réussi.
+        EtatAlarmes.partage.probleme = epuisees ? .echec : .reessai
+        let attente = epuisees ? 30 : reprises[reprise]
+        if !epuisees { reprise += 1 }
+        repriseTache?.cancel()
+        repriseTache = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(attente))
+            if !Task.isCancelled { repriseTache = nil; reconcilier(b) }
         }
     }
 

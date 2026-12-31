@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import AidesModele
 @testable import AidesCompte
+import AidesMoteur
 import AidesBibliotheque
 
 /// Un faux serveur d'administration : les RPC d'`admLoad` et des gestes d'`admBind`, rien d'autre.
@@ -174,6 +175,17 @@ struct AdministrationTests {
         #expect(L[0].dit(bibliotheques: bibs, comptes: [], moi: "moi") == ("Document PDF", "Bibliothèque « SMUR »"))
         #expect(L[1].dit(bibliotheques: [], comptes: [], moi: "moi") == ("Vidéo", "Votre espace Perso"))
         #expect(L[2].dit(bibliotheques: [], comptes: [], moi: "moi") == ("Image", "Compte supprimé"))
+    }
+
+    /// Les dates de Postgres telles qu'il les écrit : six décimales, moins quand elles finissent par zéro, aucune à la
+    /// seconde juste, le fuseau en « +00:00 » (A2085). Mal lues, un code de partage paraîtrait périmé dès l'ouverture.
+    @Test(arguments: [("2026-12-31T13:11:47.246123+00:00", 246.0), ("2026-12-31T13:11:47.24612+00:00", 246), ("2026-12-31T13:11:47.2+00:00", 200),
+                      ("2026-12-31T13:11:47+00:00", 0)])
+    func lesDatesDePostgresSeLisent(_ d: (texte: String, ms: Double)) throws {
+        let base = 1_798_722_707_000.0
+        #expect(abs(Partage.heure(.string(d.texte)) - base - d.ms) <= 1)
+        let f = try #require(FichierOrphelin.lus([["name": "u/moi/a.pdf", "created_at": .string(d.texte)]]).first?.depose)
+        #expect(abs(f.timeIntervalSince1970 * 1000 - base - d.ms) <= 1)
     }
 
     @Test func chaqueModeDitSonEffet() {

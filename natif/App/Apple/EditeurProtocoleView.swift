@@ -178,7 +178,7 @@ struct EditeurProtocoleView: View {
         case .tableau: suite = .tableau(FeuilleTableauCible(tableau: .vide(colonnes: 2, rangees: 2), neuf: true), bloc: nil)
         case .photo:
             but = .bloc
-            if let d = DocumentEssai.image { Task { await ajouterImage(d) } } else { apres { photos = true } }
+            if DocumentEssai.imageDemandee { Task { await ajouterImage(DocumentEssai.image ?? Data()) } } else { apres { photos = true } }
         case .image: but = .bloc; apres { fichier = .image }
         case .video: but = .bloc; apres { fichier = .video }
         case .pdf: joindre()

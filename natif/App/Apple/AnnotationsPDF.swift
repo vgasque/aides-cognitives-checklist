@@ -982,10 +982,12 @@ enum ImageAnnotation {
 /// panneau de fichiers du système, hors de l'app, ne se pilote pas.
 enum DocumentEssai {
     static let pdf: Data? = ProcessInfo.processInfo.environment["AIDES_ESSAI_PDF"] == nil ? nil : fabriquer()
-    /// L'image des mêmes essais (`AIDES_ESSAI_IMAGE`), à la place de la photothèque.
+    /// L'image des mêmes essais (`-essaiImage`), à la place de la photothèque. Demandée et non fabriquée, l'essai le lit à
+    /// l'écran : la photothèque du système ne s'ouvre jamais à sa place.
+    static let imageDemandee = ProcessInfo.processInfo.arguments.contains("-essaiImage")
+        || ProcessInfo.processInfo.environment["AIDES_ESSAI_IMAGE"] != nil
     static let image: Data? = {
-        guard ProcessInfo.processInfo.environment["AIDES_ESSAI_IMAGE"] != nil,
-              let c = CGContext(data: nil, width: 900, height: 600, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+        guard imageDemandee, let c = CGContext(data: nil, width: 900, height: 600, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
                                 bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
         c.setFillColor(CGColor(srgbRed: 0.85, green: 0.92, blue: 0.98, alpha: 1)); c.fill(CGRect(x: 0, y: 0, width: 900, height: 600))
         c.setFillColor(CGColor(srgbRed: 0.1, green: 0.3, blue: 0.5, alpha: 1)); c.fillEllipse(in: CGRect(x: 300, y: 150, width: 300, height: 300))

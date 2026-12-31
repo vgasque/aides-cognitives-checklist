@@ -1071,6 +1071,8 @@ public struct RangeeImport: Identifiable, Sendable {
     public let doublon: Bool
     /// Le nom de la catégorie du fichier, s'il en a une.
     public let categorieFichier: String?
+    /// Un texte du fichier est trop long : la fin n'entrera pas (A754 ; la PWA ne le dit pas d'une étape).
+    public var coupe = false
     public var id: String { cle }
 }
 
@@ -1109,11 +1111,11 @@ extension Bibliotheque {
         // A1008 : le même élément deux fois dans le fichier compte aussi comme doublon (`heurts`).
         let ra = lot.fiches.enumerated().map { i, x -> RangeeImport in
             let a = Migration.aide(x)
-            return RangeeImport(cle: "f:\(i)", element: .aide(a), doublon: lot.memeEspace && (idsA.contains(a.id) || !vusA.insert(a.id).inserted), categorieFichier: nom(a.commun))
+            return RangeeImport(cle: "f:\(i)", element: .aide(a), doublon: lot.memeEspace && (idsA.contains(a.id) || !vusA.insert(a.id).inserted), categorieFichier: nom(a.commun), coupe: Migration.coupera(x))
         }
         let rp = lot.protocoles.enumerated().map { i, x -> RangeeImport in
             let p = Migration.protocole(x)
-            return RangeeImport(cle: "p:\(i)", element: .protocole(p), doublon: lot.memeEspace && (idsP.contains(p.id) || !vusP.insert(p.id).inserted), categorieFichier: nom(p.commun))
+            return RangeeImport(cle: "p:\(i)", element: .protocole(p), doublon: lot.memeEspace && (idsP.contains(p.id) || !vusP.insert(p.id).inserted), categorieFichier: nom(p.commun), coupe: Migration.coupera(x))
         }
         return ra + rp
     }

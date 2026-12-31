@@ -14,9 +14,10 @@ public struct ProblemeSynchro: Sendable, Equatable {
         let s = (e as? ErreurServeur)?.statut
         let tech = String(((e as? ErreurServeur)?.message ?? String(describing: e)).prefix(300))
         let (t, d): (String, String)
+        if let q = quota(tech) { return ProblemeSynchro(titre: "Quota atteint", detail: q, etape: etape, technique: tech) }
         switch s {
         case 401?: (t, d) = ("Session expirée", "Votre connexion au compte a expiré. Reconnectez-vous depuis Moi › Compte pour reprendre la synchronisation.")
-        case 403?: (t, d) = ("Écriture refusée", "Le serveur a refusé d’enregistrer certaines données. Cause la plus fréquente : vos droits sur une bibliothèque partagée ont changé — ces données restent lisibles, mais vos modifications n’y sont plus publiées.")
+        case 403?: (t, d) = ("Écriture refusée", "Le serveur a refusé d’enregistrer certaines données. Cause la plus fréquente : vos droits sur une bibliothèque partagée ont changé — ces données restent lisibles, mais vos modifications n’y sont plus publiées. Pour un document, ce peut aussi être le quota de documents de l’espace (Administration › Règles › Quotas).")
         case 413?: (t, d) = ("Contenu trop volumineux", "Une aide ou un protocole contient des images trop lourdes, ou un document dépasse la taille maximale autorisée. Réduisez ou supprimez des images, puis réessayez.")
         case 409?: (t, d) = ("Conflit de données", "Une incohérence a été détectée en enregistrant vos données. Nouvelle tentative automatique en cours.")
         case let x? where x >= 500: (t, d) = ("Service indisponible", "Le service de synchronisation rencontre un problème de son côté. Nouvelle tentative automatique en cours.")
@@ -24,6 +25,18 @@ public struct ProblemeSynchro: Sendable, Equatable {
         default: (t, d) = ("Erreur inattendue", "Détail technique : " + tech)
         }
         return ProblemeSynchro(titre: t, detail: d, etape: etape, technique: tech)
+    }
+
+    /// `quotaErrInfo` (A688) : la limite d'un espace, tenue par le serveur, se dit en mots — l'app montrait son JSON (A2085).
+    static func quota(_ corps: String) -> String? {
+        guard corps.contains("quota_exceeded") else { return nil }
+        let j = JSON.lire(Data(corps.utf8)) ?? .null, cle = j["details"].chaine ?? ""
+        let mots = ["aids": ("aide", "aides"), "protocols": ("protocole", "protocoles"), "sessions": ("session enregistrée", "sessions enregistrées"),
+                    "docs": ("document", "documents")][cle] ?? ("élément", "éléments")
+        let lim = j["hint"].chaine.flatMap(Int.init).map { " de \($0) \($0 > 1 ? mots.1 : mots.0)" } ?? ""
+        return "Le serveur a refusé un ajout : la limite" + lim + (cle == "sessions" ? " par compte" : " par espace (vos éléments personnels, ou une bibliothèque)")
+            + " est atteinte. Rien n’est perdu : ce qui n’a pas pu partir reste sur cet appareil et repartira dès qu’une place se libère"
+            + " (en supprimant des éléments) ou qu’un administrateur relève la limite (Administration › Règles › Quotas)."
     }
 }
 
@@ -63,8 +76,21 @@ public final class Synchronisation {
     @ObservationIgnored var premiereReprise: Double = 5
     /// Serveur dont le schéma n'a pas été rejoué (404 sur la table, 400 sur la clé `repr`) : plus d'essai de la session.
     @ObservationIgnored private var etatKo = false
-    /// Un fichier introuvable partout n'est plus cherché pendant 30 min (`attAbsentRecent`, A770).
-    @ObservationIgnored private var absents: [String: Date] = [:]
+    /// Un fichier introuvable partout (`attAbsentRecent`, A770).
+    @ObservationIgnored private var absents: [String: (fois: Int, jusqua: Double)] = [:]
+    /// Introuvable partout : on le recherche au passage d'après, puis de moins en moins souvent, jusqu'à une demi-heure
+    /// (A770). L'élément part avant son fichier : un collègue qui passait pendant l'envoi d'un gros document l'attendait
+    /// trente minutes (A2085).
+    private func absent(_ id: String) {
+        let n = (absents[id]?.fois ?? 0) + 1
+        absents[id] = (n, compte.horloge() + min(1800, 50 * pow(2, Double(n - 1))))
+    }
+    private func enRepit(_ id: String) -> Bool {
+        guard let a = absents[id] else { return false }
+        return (0...1800).contains(a.jusqua - compte.horloge())   // une horloge reculée ne fait pas attendre davantage
+    }
+    /// Une synchro demandée à la main recherche tout ce qui manque, tout de suite.
+    public func passerSansRepit() async { absents = [:]; refuses = [:]; await passer() }
 
     public init(compte: Compte, bibliotheque: Bibliotheque) {
         self.compte = compte; self.bibliotheque = bibliotheque
@@ -435,7 +461,7 @@ public final class Synchronisation {
     // MARK: Fichiers (`_syncAttachments`)
 
     /// Les fichiers que le serveur a refusés (taille, type, droit) : plus renvoyés pendant ce lancement.
-    @ObservationIgnored private var refuses: Set<String> = []
+    @ObservationIgnored private var refuses: [String: ErreurServeur] = [:]
     /// Les dossiers du stockage déjà vérifiés pendant ce lancement (`_attVu`, A767).
     @ObservationIgnored private var dossiersVus: Set<String> = []
 
@@ -462,7 +488,10 @@ public final class Synchronisation {
     /// qui le citent, bibliothèques d'abord. Rien ne s'efface sur le serveur d'ici (première passe).
     func fichiers(_ moi: String) async throws {
         var premiere: Error?
-        for f in bibliotheque.fichiersCites where !refuses.contains(f.id) {
+        for f in bibliotheque.fichiersCites {
+            // Refusé, il ne se renvoie pas de la session, mais il se dit tant qu'il est cité : sans un mot, on croyait le
+            // document chez ses collègues (A2085).
+            if let e = refuses[f.id] { if premiere == nil { premiere = e }; continue }
             let ext = Synchro.extension_(f.mime)
             let connu = bibliotheque.envoi.fichiers[f.id]
             if bibliotheque.fichierPresent(f) {
@@ -475,10 +504,10 @@ public final class Synchronisation {
                     _ = try await compte.stockage("POST", chemin, corps: d, type: f.mime ?? "application/pdf")
                     bibliotheque.fichierEnvoye(f.id, chemin: chemin)
                 } catch let e as ErreurServeur where [400, 403, 413, 415].contains(e.statut ?? 0) {
-                    refuses.insert(f.id)   // trop lourd, type refusé, droit perdu : plus renvoyé de cette session
+                    refuses[f.id] = e; if premiere == nil { premiere = e }   // trop lourd, type refusé, espace plein, droit perdu
                 } catch { if await reseauMort(error) { throw error }; if premiere == nil { premiere = error } }
             } else {
-                if let t = absents[f.id], Date.now.timeIntervalSince(t) < 1800 { continue }
+                if enRepit(f.id) { continue }
                 let chemins = (f.espaces.filter { $0 != nil } + f.espaces.filter { $0 == nil })
                     .map { Synchro.chemin(espace: $0, moi: moi, id: f.id, ext: ext) }
                 var trouve = false
@@ -490,7 +519,7 @@ public final class Synchronisation {
                         continue
                     } catch { if await reseauMort(error) { throw error }; if premiere == nil { premiere = error }; trouve = true; break }
                 }
-                if !trouve { absents[f.id] = .now }
+                if !trouve { absent(f.id) }
             }
         }
         if let premiere { throw premiere }
@@ -699,11 +728,11 @@ public final class Synchronisation {
 
     /// Une image arrivée en référence seule (son fichier sur le serveur, A766) se cherche dans l'espace de son élément,
     /// puis au Perso, puis dans les autres bibliothèques qu'on lit (A1560 : copié dans Perso avant d'avoir reçu ses images,
-    /// un élément les cherchait là où elles n'ont jamais été) ; introuvable partout, elle attend 30 min (A781). Une panne n'arrête rien : elle reviendra.
+    /// un élément les cherchait là où elles n'ont jamais été) ; introuvable partout, elle attend (`absent`). Une panne n'arrête rien : elle reviendra.
     func images(_ moi: String) async {
         let ext: [String: String] = ["image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif"]
         for x in bibliotheque.imagesAttendues {
-            if let t = absents[x.image.id], Date.now.timeIntervalSince(t) < 1800 { continue }
+            if enRepit(x.image.id) { continue }
             let e = ext[x.image.mime] ?? "webp"
             let autres = bibliotheque.envoi.partagees.map(\.id).filter { $0 != x.espace }
             let chemins = ([x.espace] + (x.espace == nil ? [] : [nil]) + autres).map { Synchro.chemin(espace: $0, moi: moi, id: x.image.id, ext: e) }
@@ -730,7 +759,7 @@ public final class Synchronisation {
                 } catch let er as ErreurServeur where [400, 404].contains(er.statut ?? 0) { continue }
                 catch { trouve = true; break }
             }
-            if !trouve { absents[x.image.id] = .now }
+            if !trouve { absent(x.image.id) }
         }
     }
 

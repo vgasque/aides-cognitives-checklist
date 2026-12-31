@@ -36,8 +36,6 @@ struct PageBlocs<Barre: View>: View {
     let conv: Set<String>
     @ViewBuilder let barre: Barre
     @State private var position = ScrollPosition()
-    /// Un protocole neuf : le curseur se pose sur son nom, une seule fois.
-    @State private var aNommer = true
     @Environment(\.accessibilityReduceMotion) private var calme
 
     var body: some View {
@@ -125,7 +123,7 @@ struct PageBlocs<Barre: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             ChampUneLigne(invite: "Nom du protocole", texte: Binding(
                 get: { ed.brouillon.commun.titre },
-                set: { v in ed.modifier("titre") { $0.commun.titre = String(uneLigne(v).prefix(200)) } }), focusAuDebut: ed.neuf ? $aNommer : nil)
+                set: { v in ed.modifier("titre") { $0.commun.titre = String(uneLigne(v).prefix(200)) } }), neuf: ed.neuf && ed.brouillon.commun.titre.isEmpty ? ed.brouillon.id : nil)
                 .textFieldStyle(.plain)
                 .font(.ui(large ? 28 : Mesure.tLieu, .bold)).foregroundStyle(Color.Contrat.ink)
             Button(action: reglages) {

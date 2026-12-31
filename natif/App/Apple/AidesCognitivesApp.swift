@@ -30,7 +30,14 @@ struct AidesCognitivesApp: App {
         #endif
         let restes = Temporaires.restes()
         Task.detached(priority: .background) { Temporaires.effacer(restes) }
+        #if targetEnvironment(simulator)
+        // `-essaiServeur` : un compte sur le serveur d'essai de cette machine, avec une racine d'essai seulement (A2085).
+        let c = if let s = ServeurEssai.adresse, let r = Espaces.racineEssai {
+            Compte(serveur: s, transport: TransportEssai(), coffre: CoffreEssai(r))
+        } else { Compte(coffre: Trousseau()) }
+        #else
         let c = Compte(coffre: Trousseau())
+        #endif
         // Un espace par compte (A2013) : celui du compte connecté, ce qui était sans compte adopté à la 1ʳᵉ connexion.
         Espaces.preparer(c.session?.utilisateur)
         let b = Bibliotheque(dossier: Espaces.dossier(c.session?.utilisateur))

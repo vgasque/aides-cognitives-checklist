@@ -278,6 +278,14 @@ public enum Migration {
         return aide
     }
 
+    /// Un texte de ce contenu dépasse ce que la relecture garde : elle le coupe, l'import doit le dire (A2085). `x` : l'élément
+    /// tel que le fichier le porte.
+    public static func coupera(_ x: JSON) -> Bool {
+        func long(_ v: JSON, _ max: Int) -> Bool { (v.chaine?.utf16.count ?? 0) > max }
+        if long(x["body"], texteProtocoleMax) { return true }
+        return (x["items"].tableau ?? []).contains { long($0["do"], 500) || long($0["expect"], 200) || long($0["note"], 500) }
+    }
+
     // MARK: - Item
 
     /// `v4SanItem`.

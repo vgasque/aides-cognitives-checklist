@@ -25,6 +25,15 @@ import AidesModele
         return (Bibliotheque(dossier: d), d)
     }
 
+    /// A2085 : une étape de plus de 500 caractères, un protocole de plus de 50 000 entrent coupés ; la rangée le dit.
+    @Test func unTexteTropLongSeDitAvantDEntrer() throws {
+        let (b, d) = biblio(); defer { try? FileManager.default.removeItem(at: d) }
+        func aide(_ n: Int) -> JSON { ["title": "A", "items": [["id": "i1", "role": "do", "do": .string(String(repeating: "x", count: n))]]] }
+        func proto(_ n: Int) -> JSON { ["title": "P", "body": .string(String(repeating: "x", count: n))] }
+        let lot = Echange.Lot(fiches: [aide(500), aide(501)], protocoles: [proto(50_000), proto(50_001)], categories: [], memeEspace: false, documents: [:])
+        #expect(b.rangeesImport(lot).map(\.coupe) == [false, true, false, true])
+    }
+
     @Test func unExportSeReimporteAilleursSousDesIdentifiantsNeufs() throws {
         let (a, da) = biblio(); defer { try? FileManager.default.removeItem(at: da) }
         let aide = try #require(a.aides.first)

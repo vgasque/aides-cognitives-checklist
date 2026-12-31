@@ -206,7 +206,7 @@ struct CompteView: View {
         .rangeePWA()
         Section {
             RangeeReglage(titre: motSynchro, icone: signeSynchro, sous: detailSynchro, valeur: quandSynchro)
-            GesteReglage(titre: "Synchroniser maintenant", icone: "arrow.triangle.2.circlepath") { Task { await synchro.passer() } }
+            GesteReglage(titre: "Synchroniser maintenant", icone: "arrow.triangle.2.circlepath") { Task { await synchro.passerSansRepit() } }
                 .disabled(enSoin || synchro.etat == .enCours("Synchro en cours"))
                 .opacity(enSoin ? 0.45 : 1)
         } header: { TeteReglages("Synchronisation") } footer: {

@@ -123,6 +123,7 @@ final class EssaisEditeurAide: EssaisCommuns {
         try constater("l'accueil montre le brouillon") { ligne.exists && ligne.label.contains("Sans nom") }
         ligne.tap()
         try constater("l'éditeur se rouvre sur ce qu'on avait écrit") { self.editeurOuvert }
+        try constater("repris, il s'ouvre sans clavier") { !self.app.keyboards.firstMatch.exists }
         try toucher("Prise en charge", pause: false)
         try constater("l'étape est là") { self.tousLesChamps().contains("Sans nom") }
         try retourSommaire()

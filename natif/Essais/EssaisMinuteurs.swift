@@ -23,6 +23,23 @@ final class EssaisMinuteurs: EssaisCommuns {
         try constater("le minuteur est revenu au départ") { self.temps() == depart }
     }
 
+    /// Le menu d'un minuteur EN MARCHE tient ouvert : l'écran se redessine deux fois par seconde sous lui (non prouvé du
+    /// troisième audit).
+    func testLeMenuDUnMinuteurTientOuvert() throws {
+        try demarrer(Aide.acr)
+        try ouvrirConduite()
+        try toucher("Démarrer", exact: true, pause: false)
+        guard let grand = grandTemps() else { throw echec("le temps n'est pas à l'écran") }
+        grand.press(forDuration: 1.2)
+        try constater("le menu s'ouvre") { self.app.buttons["Remettre à zéro"].firstMatch.exists }
+        for s in 1...8 {   // horloge : 8 s, au-delà de tout rafraîchissement
+            Thread.sleep(forTimeInterval: 1)
+            guard app.buttons["Remettre à zéro"].firstMatch.exists else { throw echec("le menu s'est fermé seul après \(s) s") }
+        }
+        try entree("Remettre à zéro")
+        try constater("le minuteur est revenu au départ") { self.app.buttons["Démarrer"].firstMatch.exists }
+    }
+
     /// Audit U5 : une session en cours a, sur l'accueil, « Reprendre » (la session d'un toucher) et « Terminer… ».
     func testLaSessionSeReprendDeLAccueil() throws {
         func enSessionSansEntree() -> Bool {

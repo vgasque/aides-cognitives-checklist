@@ -302,8 +302,6 @@ struct SommaireEditeur: View {
     let dupliquer: () -> Void
     let supprimer: () -> Void
     @State private var nomSousLaBarre = false
-    /// Une aide neuve : le curseur se pose sur son nom, une seule fois.
-    @State private var aNommer = true
     @State private var reordonne = false
 
     var body: some View {
@@ -313,7 +311,7 @@ struct SommaireEditeur: View {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
                     ChampUneLigne(invite: "Nom de l’aide", texte: ed.texte("titre", { $0.commun.titre }, { $0.commun.titre = String(uneLigne($1).prefix(200)) }),
-                                  focusAuDebut: a.titre.isEmpty ? $aNommer : nil)   // A1273 : une aide neuve, le curseur dans son titre
+                                  neuf: a.titre.isEmpty ? a.id : nil)   // A1273 : une aide neuve, le curseur dans son titre
                         .font(.ui(choisi == nil ? Mesure.tLieu : Mesure.tVal, .bold, relativeTo: .largeTitle))
                         .foregroundStyle(Color.Contrat.ink)
                     EtatEnregistrement(ed: ed)

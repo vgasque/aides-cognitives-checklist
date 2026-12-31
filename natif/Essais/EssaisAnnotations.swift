@@ -170,7 +170,7 @@ final class EssaisAnnotations: EssaisCommuns {
         rapide = true
         let nom = "Essai image \(Int(Date.now.timeIntervalSince1970) % 100_000)"
         app.launchEnvironment["AIDES_ESSAI_IMAGE"] = "1"
-        try lancer()
+        try lancer(enPlus: ["-essaiImage"])
         try creer("Protocole")
         try ecrire("Nom du protocole", nom)
         try ajouterBloc("Photo")

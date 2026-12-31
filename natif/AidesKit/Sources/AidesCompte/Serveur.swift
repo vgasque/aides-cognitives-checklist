@@ -292,7 +292,13 @@ public final class Compte {
         if r.statut == 401 && !rejeu && session != nil, await rafraichir() {
             return try await stockage(methode, chemin, corps: corps, type: type, rejeu: true)
         }
-        guard (200..<300).contains(r.statut) else { throw Self.erreur(r) }
+        guard (200..<300).contains(r.statut) else {
+            // Le stockage rend ses refus d'envoi sous un 400 et met le vrai statut dans le corps (`statusCode`) : lu tel quel,
+            // un droit perdu ou un espace plein se disait « Erreur inattendue ».
+            var e = Self.erreur(r)
+            if methode != "GET", e.statut == 400, let s = r.json?["statusCode"].chaine.flatMap(Int.init), (400..<600).contains(s) { e.statut = s }
+            throw e
+        }
         guard methode == "GET" ? Self.estUnFichier(r.corps) : (Self.blanc(r.corps) || r.json != nil) else { throw Self.illisible }
         return r.corps
     }

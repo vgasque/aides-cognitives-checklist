@@ -238,6 +238,7 @@ struct LigneEtape: View {
     @State private var selection: TextSelection?
     /// La coupe différée d'Entrée (`EditeurAide.lignesEnAttente`) : faite à la première pause de la frappe.
     @State private var coupe: Task<Void, Never>?
+    @State private var trop: String?
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -334,7 +335,8 @@ struct LigneEtape: View {
     /// (`couperEtape`) ; un collage de plusieurs lignes en fait une étape par ligne (`stepLignes`).
     private var texte: Binding<String> {
         let id = item.id, bloc = blocId, i = rang
-        return Binding(get: { ed.texteDe(id) }, set: { v in
+        return Binding(get: { trop ?? ed.texteDe(id) }, set: { v in
+            recalerTrop(v, $trop)
             // Entrée ne change pas de champ pendant la frappe : la coupe et le focus d'un coup, à la première pause
             // (`differer`, essai iPad « Posvoie »). Le filet de `ecrireLigne` reste pour la touche qui tombe sur la coupe.
             let neuf = ed.ecrireLigne(id, v, cle: "e:" + id, differer: true) { a, lignes in

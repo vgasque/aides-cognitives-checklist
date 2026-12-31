@@ -100,7 +100,16 @@ struct VisionneusePDF: View {
                     .opacity(0).frame(width: 0, height: 0).accessibilityHidden(true)
             }
         }
-        .task(id: doc.id) { charger() }
+        // Ouvert avant que le fichier soit arrivé, ou pas encore lisible : relu tant qu'il manque (A2085). Rien ne disait
+        // ici son arrivée, le lecteur restait sur « pas sur cet appareil », ou sur son attente, jusqu'à le rouvrir.
+        .task(id: doc.id) {
+            charger()
+            while charge == nil, !illisible {
+                try? await Task.sleep(for: .seconds(2))
+                if Task.isCancelled { return }
+                charger()
+            }
+        }
         .onChange(of: cherche) { _, _ in rang = 0 }
         .onDisappear {
             relever(); envoyerCeQuiAttend()

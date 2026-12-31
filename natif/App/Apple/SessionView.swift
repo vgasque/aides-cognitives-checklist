@@ -38,6 +38,7 @@ struct SessionView: View {
     @State private var retoursVus = 0
     /// Le panneau du bas, déplié : la Conduite sur place (téléphone, tablette debout).
     @State private var deplie = false
+    @State private var noticeOuverte = false
     /// La place que prend le panneau replié sous le bloc. Partie de la dernière mesurée : la première mise en page est juste.
     @State private var reserve: CGFloat = SessionView.derniereReserve
     nonisolated(unsafe) static var derniereReserve: CGFloat = 210
@@ -310,7 +311,10 @@ struct SessionView: View {
         VStack(spacing: 6) {
             enTete(aide, s).dynamicTypeSize(...plafondTete)
             if !troisColonnes && !lateral { fil(aide, s).padding(.horizontal, 16).dynamicTypeSize(...plafondTete) }
-            NoticeAlarmes(session: s, aide: aide).padding(.horizontal, 16).dynamicTypeSize(...DynamicTypeSize.xLarge)
+            // Dépliée d'un toucher sur l'en-tête, jamais d'elle-même : la page ne bouge pas sous le doigt.
+            if noticeOuverte, let n = NoticeAlarmes.etat(s, aide) {
+                NoticeAlarmes(phrase: n.phrase).padding(.horizontal, 16).dynamicTypeSize(...DynamicTypeSize.xLarge)
+            }
             if let g = leGuide, let e = g.courante {
                 CarteGuide(guide: g, consigne: g.consigne(e, s, aide), etape: e,
                            suivant: { leGuide?.suivant(); leGuide?.suivre(s, aide: aide, volet: deplie) },
@@ -365,6 +369,7 @@ struct SessionView: View {
                 .accessibilityLabel("Ranger la session")
                 .accessibilityHint("Elle continue ; vous la retrouvez en bas de l’écran")
             // Sur grand écran, le titre et la durée sur une ligne, à gauche ; ailleurs, l'un sous l'autre au milieu.
+            let notice = NoticeAlarmes.etat(s, aide)
             let pose = troisColonnes ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10)) : AnyLayout(VStackLayout(spacing: 0))
             pose {
                 Text(aide.titre + (aide.commun.discriminant.isEmpty ? "" : "\u{00A0}· " + aide.commun.discriminant))
@@ -373,17 +378,23 @@ struct SessionView: View {
                 TimelineView(.periodic(from: s.debut, by: 1)) { ctx in
                     HStack(spacing: 5) {
                         if s.exercice { Image(systemName: "graduationcap.fill").font(.system(size: 13)).foregroundStyle(Color.Contrat.act) }
-                        Text((s.exercice ? "Exercice, pas un vrai patient" : "Session") + "\u{00A0}· " + mmss(ctx.date.timeIntervalSince(s.debut)))
-                            .foregroundStyle(s.exercice ? Color.Contrat.act : Color.Contrat.ink2).monospacedDigit().lineLimit(1)
+                        // L'alarme qui ne sonnera pas app fermée prend la place du mot, sur la même ligne : rien ne descend.
+                        Text((notice?.court ?? (s.exercice ? "Exercice, pas un vrai patient" : "Session")) + "\u{00A0}· " + mmss(ctx.date.timeIntervalSince(s.debut)))
+                            .foregroundStyle(notice != nil ? Color.Contrat.warn : s.exercice ? Color.Contrat.act : Color.Contrat.ink2)
+                            .monospacedDigit().lineLimit(1).minimumScaleFactor(notice == nil ? 1 : 0.8)
                     }
-                    .font(.ui(Mesure.tBody, .regular))
+                    .font(.ui(Mesure.tBody, notice == nil ? .regular : .semibold))
                     .accessibilityElement(children: .combine)
+                    .accessibilityHint(notice?.phrase ?? "")
+                    .accessibilityAddTraits(notice == nil ? [] : .isButton)
                 }
                 // Règle 15 : le réseau ne change, chez l'hôte, qu'un mot ici.
                 EtatPartage(aideId: aide.id)
             }
             .frame(maxWidth: lateral ? 230 : .infinity, alignment: troisColonnes ? .leading : .center)
             .padding(.leading, troisColonnes ? 4 : 0)
+            .contentShape(.rect)
+            .onTapGesture { if notice != nil { withAnimation(calme ? Mouvement.calme : Mouvement.moyen) { noticeOuverte.toggle() } } }
             if lateral { fil(aide, s) }
             menuPlus(aide, s)
         }

@@ -284,7 +284,8 @@ struct AtelierImport: View {
         } label: {
             HStack(spacing: 8) {
                 RangeeReglage(titre: titre, icone: proto ? "doc.text" : "list.bullet.rectangle",
-                              sous: ["Catégorie : " + categorieMots(r), r.doublon ? "△ déjà sur l’appareil" : ""].filter { !$0.isEmpty }.joined(separator: "\n"),
+                              sous: ["Catégorie : " + categorieMots(r), r.doublon ? "△ déjà sur l’appareil" : "",
+                                     r.coupe ? "△ texte trop long : la fin sera coupée" : ""].filter { !$0.isEmpty }.joined(separator: "\n"),
                               valeur: s == .ajouter ? "Ajouter" : s == .remplacer ? "Remplacer" : "Ignorer")
                 Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.Contrat.rowChevC).accessibilityHidden(true)
             }

@@ -21,9 +21,9 @@ func uneLigne(_ v: String) -> String {
 struct ChampUneLigne: View {
     let invite: String
     @Binding var texte: String
-    /// Le curseur s'y pose à l'arrivée, UNE fois : le parent garde le témoin. Tenu ici, il revenait chaque fois que la
-    /// rangée reparaissait dans la liste, et la frappe d'une étape partait dans le nom (essai iPad, 31/12).
-    var focusAuDebut: Binding<Bool>?
+    /// Le brouillon neuf dont le curseur se pose ici à l'arrivée, UNE fois : tenu par la rangée, il revenait chaque fois
+    /// qu'elle reparaissait dans la liste, et la frappe d'une étape partait dans le nom (essai iPad, 31/12).
+    var neuf: String?
     @State private var local = ""
     @FocusState private var actif: Bool
 
@@ -33,7 +33,7 @@ struct ChampUneLigne: View {
             .submitLabel(.done)
             .onAppear {
                 local = texte
-                if focusAuDebut?.wrappedValue == true { focusAuDebut?.wrappedValue = false; actif = true }
+                if let neuf, TitreDejaVise.premiereFois(neuf) { actif = true }
             }
             .onChange(of: local) { avant, v in
                 if v.contains(where: \.isNewline) {
@@ -48,6 +48,13 @@ struct ChampUneLigne: View {
             }
             .onChange(of: texte) { _, v in if v != local { local = v } }
     }
+}
+
+/// `_edTitreFoc` (A1273) : le brouillon dont le titre a déjà reçu le curseur. Repris depuis l'accueil, il s'ouvre sans clavier :
+/// celui-ci couvrait la suite de l'aide (essai iPhone, 31/12).
+@MainActor enum TitreDejaVise {
+    private static var dernier: String?
+    static func premiereFois(_ id: String) -> Bool { defer { dernier = id }; return dernier != id }
 }
 
 struct IdFeuille: Identifiable, Hashable { let id: String }
@@ -122,6 +129,15 @@ struct LongueurMax: View {
     }
 }
 
+/// Un champ qui a reçu plus que ce qui est gardé montre ce qui est gardé (A2085). La liaison rend la même valeur qu'avant la
+/// frappe : le champ, qui ne voit rien changer, gardait 588 caractères à l'écran pour 500 enregistrés. Il passe donc par ce
+/// qu'il a reçu, le temps d'un tour, puis revient au texte gardé.
+@MainActor func recalerTrop(_ v: String, _ trop: Binding<String?>, max: Int = Aide.etapeMax) {
+    guard v.utf16.count > max, !v.contains(where: \.isNewline) else { if trop.wrappedValue != nil { trop.wrappedValue = nil }; return }
+    trop.wrappedValue = v
+    Task { @MainActor in await Task.yield(); trop.wrappedValue = nil }
+}
+
 /// Une ligne d'une liste hors bloc : le texte sur place, Entrée ouvre la ligne suivante.
 struct LigneListe: View {
     let ed: EditeurAide
@@ -131,6 +147,7 @@ struct LigneListe: View {
     var avecValeur = false
     @State private var coupe: Task<Void, Never>?
     @State private var selection: TextSelection?
+    @State private var trop: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -171,7 +188,8 @@ struct LigneListe: View {
     }
 
     private var texte: Binding<String> {
-        Binding(get: { ed.texteDe(id) }, set: { [liste, id] v in
+        Binding(get: { trop ?? ed.texteDe(id) }, set: { [liste, id] v in
+            recalerTrop(v, $trop)
             // Comme une étape : Entrée coupe à la première pause de la frappe (`differer`), jamais au milieu.
             let neuf = ed.ecrireLigne(id, v, cle: "l:" + id, differer: true) { a, lignes in
                 guard let k = a.items(de: liste).firstIndex(where: { $0.id == id }) else { return nil }

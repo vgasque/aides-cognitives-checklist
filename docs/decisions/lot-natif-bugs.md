@@ -260,3 +260,34 @@ interrompu laisse l'ancien contenu à la corbeille, d'où il se reprend.
 
 Outils gardés : `SondesReseau` (`SONDES=1` pour la série entière), `SondesDisque`, `SondesTransport` (`SONDE_HTTP=1`),
 `natif/outils/hasard-session.mjs` avec `SondesSessionPWA`.
+
+## A2085 — L'app devant le vrai schéma, et les écrans d'un compte connecté
+Demande de l'auteur : couvrir ce que l'audit d'A2084 n'avait pas pu jouer. `natif/outils/serveur/` est un Supabase de poche :
+le vrai `supabase/schema.sql` dans un Postgres local (PGlite, installé hors du dépôt), et devant lui ce que l'app appelle.
+Il ne touche ni à la production, ni à un compte réel. `SondesServeur` y joue le noyau, `EssaisCompteConnecte` les écrans
+(simulateur seulement, `-essaiServeur` : `ServeurEssai` n'est pas compilé dans l'app livrée).
+
+**Reproduits, puis corrigés**
+- **Un document encore en route manquait trente minutes.** L'élément part avant son fichier ; un collègue qui se synchronisait
+  entre les deux notait le fichier introuvable et ne le redemandait plus d'une demi-heure (A770), même à la main. Le répit
+  part de 50 s et double jusqu'à 30 min (`absent`) ; « Synchroniser maintenant » et tirer la liste l'oublient
+  (`passerSansRepit`). La PWA a la même construction (`attAbsentRecent`), non mesurée.
+- **Espace plein** : l'app montrait le JSON du serveur sous « Erreur inattendue ». Elle dit le quota, comme la PWA (A688).
+- **Un document refusé par le serveur ne se disait pas** : on le croyait chez ses collègues. Il se dit à chaque passage tant
+  qu'il est cité ; le vrai statut d'un refus du stockage est dans son corps (`statusCode`), sous un 400.
+- **Deux demandes d'alarme qui se croisent** pouvaient laisser une alarme non reposée, sans un mot (course jouée sur un modèle) :
+  l'autorisation est lue dans la passe, `apres` est synchrone ; une alarme non posée se retente toutes les 30 s, et l'en-tête
+  de session le dit.
+- **Un lecteur ouvert avant l'arrivée du document** attendait sans fin : il relit toutes les 2 s.
+- **Un brouillon repris** rouvrait le clavier sur le titre à chaque fois ; une fois par brouillon, comme la PWA (`TitreDejaVise`).
+- **À l'import, un texte trop long** (étape de plus de 500 caractères, protocole de plus de 50 000) était coupé sans le dire : sa
+  rangée l'annonce (`Migration.coupera`). La PWA ne le dit pas d'une étape.
+
+**Vérifié sans défaut** : trois appareils et deux comptes au hasard, avec coupures, erreurs et pages de portail ; un compte en
+attente, refusé, supprimé ; le dernier administrateur ; une bibliothèque supprimée pendant une session (la session tient) ;
+un jeton expiré ; les dates de Postgres.
+
+**À arbitrer** : quand « Valider chaque nouveau compte » est désactivé, « Suspendre » un compte n'a pas d'effet sur son Perso
+(`my_status`, `is_approved`), dans la PWA aussi.
+
+**Reste connu** : `changerIdentite` interrompue (une réparation rare, une fraction de seconde) ; l'export en un seul fichier.

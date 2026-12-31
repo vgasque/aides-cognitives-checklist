@@ -70,7 +70,7 @@ struct MesBibliothequesView: View {
             .rangeePWA()
         }
         .pageDeReglages("Bibliothèques")
-        .refreshable { await synchro.passer(); await creation?.charger() }
+        .refreshable { await synchro.passerSansRepit(); await creation?.charger() }
         .task {
             if creation == nil { creation = CreationBibliotheque(compte: compte) }
             await creation?.charger()
