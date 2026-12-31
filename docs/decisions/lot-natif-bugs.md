@@ -287,7 +287,8 @@ Il ne touche ni à la production, ni à un compte réel. `SondesServeur` y joue 
 attente, refusé, supprimé ; le dernier administrateur ; une bibliothèque supprimée pendant une session (la session tient) ;
 un jeton expiré ; les dates de Postgres.
 
-**À arbitrer** : quand « Valider chaque nouveau compte » est désactivé, « Suspendre » un compte n'a pas d'effet sur son Perso
-(`my_status`, `is_approved`), dans la PWA aussi.
+**Voulu (décision de l'auteur, 31/12/2026)** : quand « Valider chaque nouveau compte » est désactivé, « Suspendre » un compte ne
+bloque pas l'accès à son Perso (`my_status`, `is_approved`), dans l'app comme dans la PWA. L'app est hors ligne avant tout, la
+synchronisation est optionnelle. Ne plus le relever comme un défaut.
 
 **Reste connu** : `changerIdentite` interrompue (une réparation rare, une fraction de seconde) ; l'export en un seul fichier.
