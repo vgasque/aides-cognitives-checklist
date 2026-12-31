@@ -23,7 +23,7 @@ struct ActiviteSessionWidget: Widget {
         } dynamicIsland: { ctx in
             let v = Lu(ctx)
             return DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) { AnneauTemps(v: v, taille: 44).padding(.leading, 4) }
+                DynamicIslandExpandedRegion(.leading) { BoutonVu(v: v) { TeteTemps(v: v, taille: 44) }.padding(.leading, 4) }
                 DynamicIslandExpandedRegion(.trailing) {
                     TempsActivite(v: v, corps: 30, depuis: true).padding(.trailing, 4)
                 }
@@ -38,7 +38,7 @@ struct ActiviteSessionWidget: Widget {
             } minimal: {
                 AnneauTemps(v: v, taille: 26)
             }
-            .keylineTint(v.du == nil ? Color.Contrat.ok : Color.Contrat.warnLine)
+            .keylineTint(!v.ambre ? Color.Contrat.ok : Color.Contrat.warnLine)
         }
         // L'Apple Watch (lot 12, A2021) : la même activité dans la Smart Stack du poignet, en petit.
         .supplementalActivityFamilies([.small, .medium])
@@ -49,13 +49,41 @@ struct ActiviteSessionWidget: Widget {
 struct Lu {
     let o: CoupDOeil
     let attributs: ActiviteSession
-    /// L'échéance à dire, nil sinon.
+    /// L'échéance passée d'un minuteur simple, nil sinon : le temps monte depuis elle.
     let du: Date?
+    /// L'heure où un cycle est reparti seul (A2064) : ce qu'il fallait faire se dit en ambre, mais le temps est celui du NOUVEAU
+    /// cycle. Vrai aussi longtemps que la carte reste affichée : l'app endormie ne la redessine pas.
+    let relance: Date?
     let bloque: Bool
+    /// « RACS » touché une fois : la carte demande confirmation (A2065).
+    let demande: Date?
+    /// Une échéance à voir.
+    var ambre: Bool { du != nil || relance != nil }
+    /// L'heure que « Vu » acquitte.
+    var aVoir: Date? { du ?? relance }
 
     init(_ c: ActivityViewContext<ActiviteSession>) {
-        o = c.state.oeil; attributs = c.attributes; bloque = c.state.bloque
-        du = o.echeance ?? c.state.annonce ?? (c.isStale && o.phase == .marche ? o.fin : nil)
+        var x = c.state.oeil, r = c.state.annonce
+        var passe: Date?
+        // Périmée : l'échéance est passée (à une seconde près : le système peut dessiner juste avant), ou la demande a expiré.
+        if c.isStale, x.phase == .marche, let fin = x.fin, Date.now > fin.addingTimeInterval(-1) {
+            if x.boucle {
+                x = x.rattrape(max(.now, fin))
+                r = x.fin?.addingTimeInterval(-x.duree)
+            } else { passe = fin }
+        }
+        o = x; attributs = c.attributes; bloque = c.state.bloque
+        du = x.echeance ?? passe
+        relance = du == nil && x.phase == .marche && x.boucle ? r : nil
+        demande = c.isStale || c.state.bloque || !x.peutArreter ? nil : c.state.demande
+    }
+
+    var lignes: (haut: String, bas: String) {
+        if let relance { return ("△ \(o.tete) depuis \(relance.formatted(date: .omitted, time: .shortened))", o.mot.isEmpty ? "Cycle terminé" : o.mot) }
+        return o.lignes(du: du)
+    }
+    func agir(_ q: AgirMinuteur.Quoi, _ heure: Date? = nil) -> AgirMinuteur {
+        AgirMinuteur(q, aide: attributs.aideId, session: attributs.sessionId, minuteur: o.minuteur ?? "", heure: heure)
     }
 }
 
@@ -72,40 +100,50 @@ struct VueActivite: View {
 
     private func grande(_ v: Lu) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 11) {
-                AnneauTemps(v: v, taille: 50)
-                MotsActivite(v: v).frame(maxWidth: .infinity, alignment: .leading)
-                TempsActivite(v: v, corps: 42, depuis: true)
+            BoutonVu(v: v) {
+                HStack(spacing: 11) {
+                    TeteTemps(v: v, taille: 50)
+                    MotsActivite(v: v).frame(maxWidth: .infinity, alignment: .leading)
+                    TempsActivite(v: v, corps: 42, depuis: true)
+                }
+                .padding(.horizontal, 7)
+                .contentShape(.rect)
             }
-            .padding(.horizontal, 7)
-            if v.o.gestes.isEmpty {
-                FilActivite(v: v).padding(.horizontal, 7)
+            if let d = v.demande {
+                ConfirmerArret(v: v, demande: d)
             } else {
-                GestesActivite(v: v, haut: 84)
+                HStack(spacing: 8) {
+                    if v.o.gestes.isEmpty {
+                        FilActivite(v: v).padding(.horizontal, 7)
+                    } else {
+                        GestesActivite(v: v, haut: 84)
+                    }
+                    CaseCycle(v: v)
+                }
             }
         }
         .padding(.horizontal, 6).padding(.top, 10).padding(.bottom, v.o.gestes.isEmpty ? 12 : 6)
         .dynamicTypeSize(...DynamicTypeSize.large)
-        .activityBackgroundTint(v.du == nil ? Color.Contrat.work : Color.Contrat.warnSoft)
+        .activityBackgroundTint(!v.ambre ? Color.Contrat.work : Color.Contrat.warnSoft)
         .activitySystemActionForegroundColor(Color.Contrat.ink)
     }
 
     private func petite(_ v: Lu) -> some View {
         let pret = v.o.gestes.first(where: \.pret)
-        let l = v.o.lignes(du: v.du)
+        let l = v.lignes
         return VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 8) {
                 AnneauTemps(v: v, taille: 32)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(l.haut).font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(v.du == nil ? Color.Contrat.ink2 : Color.Contrat.warnLine).lineLimit(1).minimumScaleFactor(0.85)
+                        .foregroundStyle(!v.ambre ? Color.Contrat.ink2 : Color.Contrat.warnLine).lineLimit(1).minimumScaleFactor(0.85)
                     TempsActivite(v: v, corps: 30, aligne: .leading)
                 }
             }
             // Une échéance passe avant un geste : c'est elle qu'il faut lire.
-            Text(v.du == nil ? pret.map { $0.nom + "\u{00A0}: maintenant" } ?? l.bas : l.bas)
+            Text(!v.ambre ? pret.map { $0.nom + "\u{00A0}: maintenant" } ?? l.bas : l.bas)
                 .font(.system(size: 14, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                .foregroundStyle(v.du != nil ? Color.Contrat.warnLine : pret != nil ? Color.Contrat.act : Color.Contrat.ink)
+                .foregroundStyle(v.ambre ? Color.Contrat.warnLine : pret != nil ? Color.Contrat.act : Color.Contrat.ink)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 4)
@@ -117,12 +155,12 @@ private struct MotsActivite: View {
     let v: Lu
     var bas: CGFloat = 16
     var body: some View {
-        let l = v.o.gestes.isEmpty && v.du == nil ? sansGeste : v.o.lignes(du: v.du)
+        let l = v.o.gestes.isEmpty && !v.ambre ? sansGeste : v.lignes
         VStack(alignment: .leading, spacing: 1) {
             Text(aide + l.haut).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.85)
-                .foregroundStyle(v.du != nil ? Color.Contrat.warnLine : v.o.phase == .marche || v.o.phase == .arrete ? Color.Contrat.ok : Color.Contrat.ink2)
+                .foregroundStyle(v.ambre ? Color.Contrat.warnLine : v.o.phase == .marche || v.o.phase == .arrete ? Color.Contrat.ok : Color.Contrat.ink2)
             Text(l.bas).font(.system(size: bas, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
-                .foregroundStyle(v.du != nil ? Color.Contrat.warnLine : Color.Contrat.ink)
+                .foregroundStyle(v.ambre ? Color.Contrat.warnLine : Color.Contrat.ink)
         }
         .accessibilityElement(children: .combine)
     }
@@ -139,7 +177,7 @@ private struct MotsActivite: View {
 
     /// « ACR · » : le code de l'aide, s'il est court ; un titre entier prendrait la place du cycle.
     private var aide: String {
-        (v.o.exercice ? "Exercice · " : "") + (v.du == nil && !v.o.gestes.isEmpty && v.attributs.titre.count <= 8 ? v.attributs.titre + " · " : "")
+        (v.o.exercice ? "Exercice · " : "") + (!v.ambre && !v.o.gestes.isEmpty && v.attributs.titre.count <= 8 ? v.attributs.titre + " · " : "")
     }
 }
 
@@ -160,7 +198,7 @@ private struct TempsActivite: View {
         VStack(alignment: bord, spacing: 0) {
             if v.du != nil && depuis { Text("depuis").font(.system(size: 13, weight: .semibold)).fixedSize() }
             HStack(spacing: 2) {
-                if v.du != nil && signe { Text("△").fixedSize() }
+                if v.ambre && signe { Text("△").fixedSize() }
                 Text(heures ? "0:00:00" : "00:00").monospacedDigit().fixedSize().hidden()
                     .overlay(alignment: Alignment(horizontal: bord, vertical: .center)) {
                         TempsOeil(o: v.o, du: v.du).monospacedDigit().multilineTextAlignment(aligne)
@@ -186,11 +224,13 @@ private struct TempsActivite: View {
 private struct GestesActivite: View {
     let v: Lu
     let haut: CGFloat
+    /// À côté de « RACS », les tuiles sont plus étroites : le nom d'abord ; toute la tuile se touche de toute façon.
+    private var rond: CGFloat { haut > 80 && v.o.gestes.count > 1 && CaseCycle.montree(v) ? 36 : 44 }
     var body: some View {
         if !v.o.gestes.isEmpty {
             // L'ordre de l'aide, toujours le même : une tuile qui changerait de place se toucherait par erreur.
             let g = Array(v.o.gestes.prefix(2))
-            HStack(spacing: 10) {
+            HStack(spacing: CaseCycle.montree(v) && haut > 80 ? 8 : 10) {
                 ForEach(g) { x in
                     if v.bloque {
                         tuile(x).accessibilityElement(children: .combine).accessibilityHint("Appuis bloqués dans l’app")
@@ -226,13 +266,98 @@ private struct GestesActivite: View {
                 Image(systemName: "lock.fill").font(.system(size: 17)).foregroundStyle(Color.Contrat.ink2).padding(.trailing, 6)
             } else {
                 Image(systemName: "plus").font(.system(size: 21, weight: .bold)).foregroundStyle(Color.Contrat.onPrimary)
-                    .frame(width: 44, height: 44).background(Color.Contrat.act, in: .circle)
+                    .frame(width: rond, height: rond).background(Color.Contrat.act, in: .circle)
             }
         }
         .padding(.leading, 12).padding(.trailing, 9)
         .frame(maxWidth: .infinity, minHeight: haut, maxHeight: haut)
         .background(x.pret ? Color.Contrat.primarySoft : Color.Contrat.amb2, in: .rect(cornerRadius: 20))
         .contentShape(.rect(cornerRadius: 20))
+    }
+}
+
+/// « Vu » (A2064) : à l'échéance, tout le haut de la carte se touche, et le dit à gauche. Appuis bloqués : rien.
+private struct BoutonVu<Contenu: View>: View {
+    let v: Lu
+    @ViewBuilder let contenu: Contenu
+    var body: some View {
+        if let h = v.aVoir, !v.bloque {
+            Button(intent: v.agir(.vu, h)) { contenu }.buttonStyle(.plain)
+                .accessibilityLabel("Vu : \(v.lignes.bas)").accessibilityHint("Arrête l’alarme de ce minuteur")
+        } else { contenu }
+    }
+}
+
+/// L'anneau, et à l'échéance le « ✓ Vu » à sa place.
+private struct TeteTemps: View {
+    let v: Lu
+    let taille: CGFloat
+    var body: some View {
+        if v.ambre, !v.bloque {
+            VStack(spacing: 0) {
+                Image(systemName: "checkmark").font(.system(size: taille * 0.34, weight: .bold))
+                Text("Vu").font(.system(size: taille * 0.3, weight: .bold))
+            }
+            .foregroundStyle(Color.Contrat.warnSoft)
+            .frame(width: taille, height: taille)
+            .background(Color.Contrat.warnLine, in: .circle)
+        } else { AnneauTemps(v: v, taille: taille) }
+    }
+}
+
+/// La case du cycle, à droite des gestes (A2065) : le mot d'arrêt de l'auteur (« RACS »), qui demande confirmation, ou celui de
+/// reprise (« Nouvel arrêt ») une fois le cycle arrêté : au même endroit, d'un seul toucher.
+private struct CaseCycle: View {
+    let v: Lu
+    static func montree(_ v: Lu) -> Bool { !v.bloque && (v.o.peutArreter || v.o.phase == .arrete) }
+    var body: some View {
+        if Self.montree(v) {
+            let arrete = v.o.phase == .arrete
+            Button(intent: v.agir(arrete ? .reprendre : .demander)) {
+                VStack(spacing: 4) {
+                    Image(systemName: arrete ? "arrow.counterclockwise" : "stop.fill").font(.system(size: 17, weight: .bold))
+                    Text(mot).font(.system(size: 14, weight: .bold)).lineLimit(3).minimumScaleFactor(0.7).multilineTextAlignment(.center)
+                }
+                .foregroundStyle(Color.Contrat.ink)
+                .padding(.horizontal, 4)
+                .frame(width: 66, height: 84)
+                .background(Color.Contrat.amb2, in: .rect(cornerRadius: 20))
+                .contentShape(.rect(cornerRadius: 20))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(arrete ? mot : "\(mot), à confirmer")
+        }
+    }
+    private var mot: String { v.o.phase == .arrete ? (v.o.reprise.isEmpty ? "Reprise" : v.o.reprise) : v.o.arret }
+}
+
+/// La confirmation prend toute la rangée. « Annuler » est là où était « RACS », sous le doigt : un double appui n'arrête rien.
+private struct ConfirmerArret: View {
+    let v: Lu
+    let demande: Date
+    var body: some View {
+        HStack(spacing: 10) {
+            Button(intent: v.agir(.confirmer, demande)) {
+                VStack(spacing: 6) {
+                    Text("Confirmer\u{00A0}: \(v.o.arret)").font(.system(size: 19, weight: .bold)).lineLimit(2).minimumScaleFactor(0.7)
+                    ProgressView(timerInterval: demande...demande.addingTimeInterval(DemandeArret.duree), countsDown: true) { EmptyView() } currentValueLabel: { EmptyView() }
+                        .progressViewStyle(.linear).tint(Color.Contrat.onPrimary).frame(maxWidth: 130)
+                }
+                .foregroundStyle(Color.Contrat.onPrimary)
+                .padding(.horizontal, 10)
+                .frame(maxWidth: .infinity, minHeight: 84, maxHeight: 84)
+                .background(Color.Contrat.act, in: .rect(cornerRadius: 20))
+                .contentShape(.rect(cornerRadius: 20))
+            }
+            .accessibilityLabel("Confirmer : \(v.o.arret)")
+            Button(intent: v.agir(.annuler)) {
+                Text("Annuler").font(.system(size: 16, weight: .semibold)).foregroundStyle(Color.Contrat.ink)
+                    .frame(width: 100, height: 84)
+                    .background(Color.Contrat.amb2, in: .rect(cornerRadius: 20))
+                    .contentShape(.rect(cornerRadius: 20))
+            }
+        }
+        .buttonStyle(.plain)
     }
 }
 

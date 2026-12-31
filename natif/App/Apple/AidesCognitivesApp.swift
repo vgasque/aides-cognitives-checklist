@@ -90,7 +90,11 @@ struct AidesCognitivesApp: App {
         #if os(iOS)
         // iOS peut relancer l'app en fond pour l'activité affichée : aucun écran ne s'ouvre, donc aucun `.task`. Une activité
         // sans session se ferme d'ici (sinon elle restait jusqu'au retour au premier plan).
-        Task { @MainActor in ActiviteEnDirect.reprendre(b); ActiviteEnDirect.suivre(b) }
+        Task { @MainActor in
+            ActiviteEnDirect.reprendre(b); ActiviteEnDirect.suivre(b)
+            // Même raison pour la montre (A2066) : sa demande réveille l'app en fond, et n'y trouvait personne pour répondre.
+            PontMontre.partage.brancher(b); PontMontre.partage.activer()
+        }
         #endif
         Raccourcis.partage.bibliotheque = b   // Spotlight et Raccourcis (A2024) : lisible dès un lancement à froid
         _compte = State(initialValue: c)

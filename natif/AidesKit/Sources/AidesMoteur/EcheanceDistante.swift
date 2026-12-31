@@ -1,0 +1,49 @@
+import Foundation
+import AidesModele
+
+// L'ÉCHÉANCE VUE HORS DE L'APP (A2064) : la carte de l'écran verrouillé et l'alarme du système vivent pendant que l'app dort.
+// La session, elle, n'a pas avancé : on la fait avancer d'abord, on juge ensuite.
+
+extension Session {
+    /// « Vu » touché sur la carte, ou « Arrêter » sur l'alarme du système. Un cycle qui repart seul n'est jamais échu : il a
+    /// avancé, il n'y a rien à acquitter. `echeance` : l'heure affichée au toucher ; une autre échéance venue depuis ne se
+    /// tait pas. Rend vrai si une échéance vient d'être marquée vue.
+    @discardableResult
+    public mutating func vuADistance(_ minuteur: String, echeance: Date? = nil, aide: Aide, t: Date) -> Bool {
+        avancer(aide: aide, t: t)
+        guard estEchu(minuteur, aide: aide), let m = minuteurs[minuteur], !m.vu else { return false }
+        if let echeance, let a = m.arreteDepuis, abs(a.timeIntervalSince(echeance)) > 1.5 { return false }
+        acquitter(minuteur)
+        return true
+    }
+}
+
+extension CoupDOeil {
+    /// Un cycle qui repart seul, relu après son échéance par une carte que personne n'a mise à jour : le cycle où l'on est
+    /// vraiment, et sa fin. Même calcul que `Session.avancer` : la phase ne bouge pas.
+    public func rattrape(_ t: Date) -> CoupDOeil {
+        guard phase == .marche, boucle, duree > 0, let fin, t >= fin else { return self }
+        var o = self
+        let n = Int(min((t.timeIntervalSince(fin) / duree).rounded(.down), 1_000_000)) + 1
+        o.fin = fin.addingTimeInterval(Double(n) * duree)
+        o.cycle += n
+        o.tete = "Cycle \(o.cycle)"
+        return o
+    }
+
+    /// Le cycle tourne, et l'auteur lui a écrit un bouton d'arrêt (« RACS »).
+    public var peutArreter: Bool { phase == .marche && boucle && !arret.isEmpty }
+}
+
+/// « RACS » EN DEUX TOUCHERS sur l'écran verrouillé (A2065), où rien ne se maintient : le premier demande, le second, ailleurs
+/// sur la carte, confirme. Moins d'une seconde après, c'est un doigt qui tremble ; après huit, la demande n'existe plus.
+public enum DemandeArret {
+    public static let duree: TimeInterval = 8
+    public static func vive(_ d: Date?, t: Date) -> Bool { d.map { t.timeIntervalSince($0) >= 0 && t.timeIntervalSince($0) < duree } ?? false }
+    /// `affichee` : la demande que montrait la carte touchée ; `encours` : celle que l'app tient.
+    public static func confirme(affichee: Date, encours: Date?, t: Date) -> Bool {
+        guard let encours, abs(encours.timeIntervalSince(affichee)) < 0.01 else { return false }
+        let age = t.timeIntervalSince(encours)
+        return age >= 1 && age < duree
+    }
+}

@@ -615,11 +615,26 @@ struct MontreTests {
         #expect(MiroirMontre.lu(Data("{}".utf8)).entrees.isEmpty)
     }
 
-    @Test func unExerciceNeVaPasAuPoignet() {
+    /// A2066 : l'activité en direct s'affichait pour un exercice, et la montre disait qu'aucune session n'était en cours.
+    @Test func unExerciceVaAuPoignetEtSeDit() throws {
         let b = biblio()
-        let a = b.aides[0]
-        _ = b.demarrer(a, exercice: true)
-        #expect(b.miroirMontre.entrees.isEmpty)
+        _ = b.demarrer(b.aides[0], exercice: true)
+        let e = try #require(MiroirMontre.lu(b.miroirMontre.donnees()).entrees.first)
+        #expect(e.session.exercice && CoupDOeil(e.session, aide: e.aideLue, t: .now).exercice)
+    }
+
+    /// A2066 : une longue aide part comprimée au lieu de partir vide ; ce qui ne part pas, ou ne se lit pas, se dit.
+    @Test func uneLongueAideArriveAuPoignet() throws {
+        var a = Aide.vierge(); a.commun.titre = "Longue"
+        let id = a.ajouterBloc()
+        for k in 0..<900 { a.ajouterEtape(id, 0, String(repeating: "Étape \(k) longue ", count: 8)) }
+        let m = MiroirMontre.de([(Session(aide: a, debut: .now), a)])
+        let nue = try #require(m.envoi())
+        #expect(nue.lourd && MiroirMontre.lu(nue.octets).entrees.isEmpty)
+        let z = try #require(m.envoi(comprimer: { _ in Data([1, 2, 3]) }))
+        #expect(z.cle == "z" && !z.lourd && z.octets.count == 3)
+        #expect(MiroirMontre.lisible(Data("{}".utf8)) == nil)
+        #expect(MiroirMontre.lisible(MiroirMontre(entrees: []).donnees())?.entrees.isEmpty == true)
     }
 
     @Test func uneCocheRejoueeDeuxFoisNeDecochePas() throws {

@@ -6,7 +6,7 @@
 
 1. **L'iPhone tient la session, la montre en a une copie.** L'iPhone publie le MIROIR de ses sessions vives
    (`MiroirMontre`, `AidesBibliotheque/Montre.swift`) : chaque session, et l'aide telle que sa session la voit, sans
-   images ni documents. Un exercice n'y va pas. Par WatchConnectivity (`App/Commun/PontMontre.swift`) : le contexte
+   images ni documents. Un exercice y va aussi (amendé par A2066). Par WatchConnectivity (`App/Commun/PontMontre.swift`) : le contexte
    d'application, pour qu'une montre lancée plus tard retrouve le dernier état, et un message direct quand elle est
    joignable, pour qu'elle suive sans attendre. Aucun serveur : la montre appairée et son iPhone seulement. Relu, le
    miroir repasse par la migration (règle 5) ; une version inconnue donne un miroir vide.

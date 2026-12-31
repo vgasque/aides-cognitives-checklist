@@ -47,7 +47,7 @@ struct MontreDeroule: View {
             try? await Task.sleep(for: .milliseconds(1500))
             if !Task.isCancelled { sortie = false }
         }
-        .navigationTitle(aide.commun.code.isEmpty ? aide.titre : aide.commun.code)
+        .navigationTitle(session.exercice ? "Exercice" : aide.commun.code.isEmpty ? aide.titre : aide.commun.code)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             guard !posee else { return }

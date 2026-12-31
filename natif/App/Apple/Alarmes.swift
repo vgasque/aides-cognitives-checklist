@@ -473,6 +473,17 @@ enum AlarmesVitales {
         #endif
     }
 
+    /// « Vu » touché sur la carte de l'écran verrouillé (A2064) : l'alarme de ce minuteur se tait. Celle d'un autre minuteur
+    /// connu sonne encore ; une alarme que l'app ne connaît plus (elle a été relancée) se tait aussi.
+    static func taire(session: String, minuteur: String) {
+        #if os(iOS) && canImport(AlarmKit)
+        let autres = Set(posees.filter { !$0.key.hasPrefix("\(session)|\(minuteur)|") }.values.map(\.id))
+        for a in (try? AlarmManager.shared.alarms) ?? [] where a.state == .alerting && !autres.contains(a.id) {
+            try? AlarmManager.shared.cancel(id: a.id)
+        }
+        #endif
+    }
+
     /// Retire toutes les alarmes de l'app (au retour au premier plan, au lancement au premier plan).
     static func retirer() {
         #if os(iOS) && canImport(AlarmKit)
@@ -502,8 +513,9 @@ struct ArreterAlarmeVitale: LiveActivityIntent {
         let m = AlarmManager.shared
         for a in (try? m.alarms) ?? [] where a.state == .alerting { try? m.cancel(id: a.id) }
         if let b = Raccourcis.partage.bibliotheque, let a = b.aideEnSession(aide), b.session(pour: a) != nil {
-            b.modifier(a) { $0.acquitter(minuteur) }
-            AlarmesVitales.apresArret(b)
+            // A2064 : la session avance d'abord (l'app dormait), puis la carte, la montre et les alarmes suivent, et on l'attend.
+            b.modifier(a) { $0.vuADistance(minuteur, aide: a, t: .now) }
+            await ActiviteEnDirect.suite(b, annoncer: false)
         }
         return .result()
     }
