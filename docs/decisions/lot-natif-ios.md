@@ -385,3 +385,9 @@ blocs de front.
 
 **Ce qui ne change pas** : les heures, leur ordre, les libellés entiers des compteurs, les repères annulés (barrés, avec l'heure). A700 tient : la frise
 recopie, aucune cible, aucune moyenne, aucun écart coloré. `chronologie` porte désormais les complications (`complication`, `pendant`).
+
+**Corrigé après le premier essai sur iPhone (31/12/2026).** `motsEntiers` MESURE une police, il ne la pose pas : il faut
+`.font(…)` devant, sinon le corps par défaut s'affiche. Papier : la durée garde sa largeur, les comptes se partagent le reste ;
+la colonne de l'heure se mesure sur l'heure en gras ; un filet d'un demi-point se dessine dans un cadre d'un point
+(`FiletPapier`), sinon l'arrondi l'efface ; un titre reste avec son contenu (`tenuAuSuivant`, attaches dessinées dans la seule
+image qui choisit les coupes). « RACS » et « Nouvel arrêt » qui se suivent font une seule bande.

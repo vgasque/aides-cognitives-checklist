@@ -586,6 +586,37 @@ struct CarteGuide: View {
     }
 }
 
+/// Un filet fin pour le papier : un cadre d'un point, le trait dessiné dedans. Un cadre d'un demi-point était arrondi au
+/// point, donc parfois à zéro : le filet manquait entre deux lignes (essai du 31/12).
+struct FiletPapier: Shape {
+    var trait: CGFloat = 0.5
+    func path(in r: CGRect) -> Path { Path(CGRect(x: r.minX, y: r.midY - trait / 2, width: r.width, height: trait)) }
+}
+
+extension EnvironmentValues {
+    @Entry var attachesVisibles = false
+}
+
+/// Un titre ne finit jamais une page sans son contenu : sur `hauteur` points, aucune rangée n'est un vide où couper. Les
+/// points ne sont dessinés que dans l'image qui sert à choisir les coupes, jamais sur le papier. Un point sur trois
+/// rangées : chacune diffère d'une voisine, même posée entre deux points.
+private struct Attache: ViewModifier {
+    let hauteur: CGFloat
+    @Environment(\.attachesVisibles) private var visibles
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .topLeading) {
+            if visibles {
+                Path { p in for y in stride(from: 0, to: hauteur, by: 3) { p.addRect(CGRect(x: 0, y: y, width: 3, height: 1)) } }
+                    .fill(.black).frame(width: 3, height: hauteur)
+            }
+        }
+    }
+}
+
+extension View {
+    func tenuAuSuivant(_ hauteur: CGFloat) -> some View { modifier(Attache(hauteur: hauteur)) }
+}
+
 /// L'écriture d'une vue en PDF A4, découpée en pages (le compte rendu, la Page d'une aide).
 enum PDFPapier {
     @MainActor
@@ -593,10 +624,13 @@ enum PDFPapier {
         let page = CGSize(width: 595, height: 842), marge: CGFloat = 40
         let largeur = page.width - 2 * marge, hauteurUtile = page.height - 2 * marge
         let rendu = ImageRenderer(content: vue.frame(width: largeur).environment(\.colorScheme, .light))
+        // Le même document avec ses attaches visibles (`tenuAuSuivant`) : il ne sert qu'à choisir les coupes.
+        let repere = ImageRenderer(content: vue.frame(width: largeur).environment(\.colorScheme, .light).environment(\.attachesVisibles, true))
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(nom + ".pdf")
         var boite = CGRect(origin: .zero, size: page)
         guard let ctx = CGContext(url as CFURL, mediaBox: &boite, nil) else { return nil }
-        rendu.render { taille, dessiner in
+        var hauts: [Int] = []
+        repere.render { taille, dessiner in
             // Le document dessiné une fois en gris, au point : on y cherche les vides où couper, jamais au milieu d'une ligne.
             let L = Int(largeur.rounded(.up)), H = max(1, Int(taille.height.rounded(.up)))
             var gris = [UInt8](repeating: 255, count: L * H)
@@ -608,7 +642,9 @@ enum PDFPapier {
                 dessiner(g)
                 return true
             }
-            let hauts = CoupePages.hauts(gris: vu ? gris : [UInt8](repeating: 0, count: L * H), largeur: L, hauteur: H, page: Int(hauteurUtile))
+            hauts = CoupePages.hauts(gris: vu ? gris : [UInt8](repeating: 0, count: L * H), largeur: L, hauteur: H, page: Int(hauteurUtile))
+        }
+        rendu.render { taille, dessiner in
             for (i, (haut, bas)) in zip(hauts, hauts.dropFirst()).enumerated() {
                 let h = CGFloat(bas - haut)
                 ctx.beginPDFPage(nil)
@@ -638,7 +674,7 @@ enum PDFPapier {
                 Spacer(minLength: 0)
                 Text(droite).monospacedDigit().fixedSize()
             }
-            if filet { Rectangle().fill(Color.Contrat.ink2).frame(height: 0.5) }
+            if filet { FiletPapier().fill(Color.Contrat.ink2).frame(height: 1) }
         }
         .font(.uiFixe(corps, .regular)).foregroundStyle(Color.Contrat.ink2)
         .frame(width: largeur).environment(\.colorScheme, .light)

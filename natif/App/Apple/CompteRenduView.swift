@@ -175,7 +175,7 @@ struct PageCompteRendu: View {
     private var bilan: some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(r.titre).motsEntiers(r.titre, .ui(Mesure.tLieu, .bold)).accessibilityAddTraits(.isHeader)
+                Text(r.titre).font(.ui(Mesure.tLieu, .bold)).motsEntiers(r.titre, .ui(Mesure.tLieu, .bold)).accessibilityAddTraits(.isHeader)
                 Text([r.discriminant, r.jour].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· "))
                     .font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.ink2)
             }
@@ -202,7 +202,7 @@ struct PageCompteRendu: View {
                         ForEach(Array(r.chiffres.enumerated()), id: \.offset) { _, c in
                             VStack(alignment: .leading, spacing: 0) {
                                 Text("\(c.valeur)").monospacedDigit().font(.ui(Mesure.tLieu, .bold))
-                                Text(c.libelle).motsEntiers(c.libelle, .ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                                Text(c.libelle).font(.ui(Mesure.tBody, .regular)).motsEntiers(c.libelle, .ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             .accessibilityElement(children: .combine)
@@ -225,7 +225,11 @@ struct PageCompteRendu: View {
             section("Chronologie") {
                 VStack(spacing: 0) {
                     borne(r.debut, "Début de la session")
-                    ForEach(Array(r.chronologie.enumerated()), id: \.offset) { _, l in filet; ligne(l) }
+                    ForEach(Array(r.chronologie.enumerated()), id: \.offset) { i, l in
+                        // L'arrêt et la reprise du cycle qui se suivent font une seule bande.
+                        if !(Self.bande(l) && i > 0 && Self.bande(r.chronologie[i - 1])) { filet }
+                        ligne(l)
+                    }
                     if !r.partiel { filet; borne(r.fin, "Fin de la session") }
                 }
             }
@@ -259,6 +263,7 @@ struct PageCompteRendu: View {
 
     private func ligne(_ l: CompteRendu.Ligne) -> some View {
         let retire = l.retireLe != nil, nom = CompteRendu.numero(l.libelle)
+        let police = Font.ui(l.cycle ? Mesure.tStep : Mesure.tItem, retire ? .regular : l.cycle ? .bold : .semibold)
         return rangee {
             VStack(alignment: .leading, spacing: 2) {
                 Text(CompteRendu.heure(l.heure)).strikethrough(retire).font(.ui(Mesure.tItem, retire ? .regular : .semibold))
@@ -271,7 +276,7 @@ struct PageCompteRendu: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     if l.complication { Image(systemName: "bolt.fill").font(.ui(Mesure.tBody, .semibold)).accessibilityHidden(true) }
-                    Text(nom).strikethrough(retire).motsEntiers(nom, .ui(l.cycle ? Mesure.tStep : Mesure.tItem, retire ? .regular : l.cycle ? .bold : .semibold))
+                    Text(nom).strikethrough(retire).font(police).motsEntiers(nom, police)
                 }
                 .foregroundStyle(retire ? Color.Contrat.ink2 : l.complication ? Color.Contrat.warn : Color.Contrat.ink)
                 if let d = Self.dessous(l) {
@@ -280,8 +285,10 @@ struct PageCompteRendu: View {
             }
             .fixedSize(horizontal: false, vertical: true)
         }
-        .background(l.cycle && !retire ? Color.Contrat.amb2 : .clear)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Self.bande(l) ? Color.Contrat.amb2 : .clear)
     }
+    nonisolated static func bande(_ l: CompteRendu.Ligne) -> Bool { l.cycle && l.retireLe == nil }
 
     /// Ce que la ligne dit de plus, en une phrase : annulée, complication, ou le temps depuis la précédente du même nom.
     nonisolated static func dessous(_ l: CompteRendu.Ligne) -> String? {
@@ -309,7 +316,7 @@ struct PageCompteRendu: View {
                                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                                     Image(systemName: "checkmark").font(.ui(Mesure.tBody, .bold)).foregroundStyle(Color.Contrat.ok).accessibilityHidden(true)
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(Markdown.attribue(e.faire)).motsEntiers(e.faire, .ui(Mesure.tItem, .semibold))
+                                        Text(Markdown.attribue(e.faire)).font(.ui(Mesure.tItem, .semibold)).motsEntiers(e.faire, .ui(Mesure.tItem, .semibold))
                                         if !e.dessous.isEmpty { Text(Markdown.attribue(e.dessous)).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2) }
                                     }
                                     .fixedSize(horizontal: false, vertical: true)
@@ -475,11 +482,12 @@ struct PapierCompteRendu: View {
             }
             if r.exercice { Text("Exercice : répétition sans patient, aucune trace clinique.").fontWeight(.semibold) }
             if r.partiel { Text("△ Compte rendu partiel : la session est encore en cours.").fontWeight(.semibold) }
-            HStack(alignment: .top, spacing: 14) {
-                chiffre(Duree.enUnites(r.duree), "Durée totale").layoutPriority(1)
+            // La durée garde sa largeur ; les comptes se partagent le reste.
+            HStack(alignment: .top, spacing: r.chiffres.count > 3 ? 10 : 14) {
+                chiffre(Duree.enUnites(r.duree), "Durée totale").fixedSize()
                 ForEach(Array(r.chiffres.enumerated()), id: \.offset) { _, c in
-                    Rectangle().fill(Color.Contrat.lineStrong).frame(width: 0.75, height: 40)
-                    chiffre("\(c.valeur)", c.libelle)
+                    Rectangle().fill(Color.Contrat.lineStrong).frame(width: 1, height: 40)
+                    chiffre("\(c.valeur)", c.libelle).frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             if let f = r.frise { FriseVue(f: f, papier: true) }
@@ -494,18 +502,22 @@ struct PapierCompteRendu: View {
     }
 
     private func titre(_ t: String) -> some View { Text(t).font(.uiFixe(14, .bold)) }
-    private func filet(_ fort: Bool = false) -> some View { Rectangle().fill(fort ? Color.Contrat.ink : Color.Contrat.lineStrong).frame(height: fort ? 1 : 0.5) }
+    private func filet(_ fort: Bool = false) -> some View { FiletPapier(trait: fort ? 1 : 0.5).fill(fort ? Color.Contrat.ink : Color.Contrat.lineStrong).frame(height: 1) }
     private func chiffre(_ v: String, _ l: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(v).font(.uiFixe(24, .bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+            Text(v).font(.uiFixe(r.chiffres.count > 3 ? 20 : 24, .bold)).monospacedDigit().lineLimit(1)
             Text(l).font(.uiFixe(second, .regular)).foregroundStyle(Color.Contrat.ink2).fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func rang<A: View>(_ heure: String, _ depuis: String, _ ecart: String, @ViewBuilder _ action: () -> A) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(heure).frame(width: 52, alignment: .leading)
+            // Mesurée sur l'heure la plus large ET la plus grasse : une seule ligne, toujours.
+            ZStack(alignment: .leading) {
+                Text(CompteRendu.heure(r.debut)).font(.uiFixe(corps, .bold)).hidden()
+                Text(heure)
+            }
+            .lineLimit(1).fixedSize()
             Text(depuis).frame(width: 78, alignment: .leading)
             action().frame(maxWidth: .infinity, alignment: .leading)
             Text(ecart).frame(width: 98, alignment: .leading)
@@ -539,6 +551,7 @@ struct PapierCompteRendu: View {
                 filet()
             }
         }
+        .tenuAuSuivant(64)
     }
 
     /// Deux blocs de front, alignés par le haut : entre deux rangs, un vide sur toute la largeur, où la page peut se couper.
@@ -554,6 +567,7 @@ struct PapierCompteRendu: View {
                 }
             }
         }
+        .tenuAuSuivant(84)
     }
 
     private func bloc(_ g: (bloc: String, etapes: [String])) -> some View {
@@ -587,6 +601,7 @@ struct PapierCompteRendu: View {
                 filet()
             }
         }
+        .tenuAuSuivant(44)
     }
 }
 
