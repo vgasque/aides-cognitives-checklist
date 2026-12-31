@@ -21,7 +21,9 @@ func uneLigne(_ v: String) -> String {
 struct ChampUneLigne: View {
     let invite: String
     @Binding var texte: String
-    var focusAuDebut = false
+    /// Le curseur s'y pose à l'arrivée, UNE fois : le parent garde le témoin. Tenu ici, il revenait chaque fois que la
+    /// rangée reparaissait dans la liste, et la frappe d'une étape partait dans le nom (essai iPad, 31/12).
+    var focusAuDebut: Binding<Bool>?
     @State private var local = ""
     @FocusState private var actif: Bool
 
@@ -31,7 +33,7 @@ struct ChampUneLigne: View {
             .submitLabel(.done)
             .onAppear {
                 local = texte
-                if focusAuDebut { actif = true }
+                if focusAuDebut?.wrappedValue == true { focusAuDebut?.wrappedValue = false; actif = true }
             }
             .onChange(of: local) { avant, v in
                 if v.contains(where: \.isNewline) {

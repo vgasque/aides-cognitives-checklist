@@ -336,6 +336,15 @@ enum FenetreConnue {
     nonisolated(unsafe) static var taille: CGSize = .zero
 }
 
+/// Le champ actif, quel qu'il soit, rend le clavier (son `@FocusState` suit).
+@MainActor func rendreLeClavier() {
+    #if canImport(UIKit)
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    #elseif canImport(AppKit)
+    NSApp.keyWindow?.makeFirstResponder(nil)
+    #endif
+}
+
 // MARK: - La signature
 
 /// La coche d'une étape faite (bouts droits, 24 × 24) : elle se trace en 240 ms quand le geste vient d'être fait.

@@ -227,6 +227,9 @@ PWA (A1199 à A1203) ne changent pas.
 - **La feuille d'un minuteur** commence par ce que la session montrera.
 - **Grande fenêtre (980 points et plus)** : le sommaire à gauche, la page à droite.
 
+- **Le curseur ne se pose sur le nom qu'une fois**, à l'arrivée sur une aide ou un protocole neuf ; ouvrir une page depuis le
+  sommaire rend le clavier. Sur iPad, le nom gardait le curseur et recevait la frappe de l'étape (essai du 31/12).
+
 Défaut corrigé au passage : un brouillon sans titre rouvert puis refermé sans changement était effacé (protocole) ; il reste.
 
 Formes écartées : le registre choisi dans un menu à gauche de chaque étape (une cible de plus par ligne, touchée par erreur) ;

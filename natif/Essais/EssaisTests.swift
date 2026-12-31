@@ -55,6 +55,7 @@ final class EssaisTests: XCTestCase {
         try lancer()
         try creer("Aide cognitive")
         try constater("l'éditeur s'ouvre") { self.present("donnez-lui un titre") }   // le clavier monte sur le titre
+        try fermerLeClavier()   // il couvre « Prise en charge » au téléphone
         try toucher("Prise en charge")
         try ecrire("Étape", "Raccourci tenu")
         app.typeKey("j", modifierFlags: .command)   // pas de chiffre : en AZERTY, ⌘2 partirait en ⌘⇧2
@@ -574,10 +575,13 @@ final class EssaisTests: XCTestCase {
         try constater("la frise s'affiche") { self.present("Cycles") || self.present("Cycle 1 en cours") }
         try toucher("Cartes", exact: true, pause: false)
         try constater("les cartes reviennent") { self.present("Noter — Chocs") }
+        // Comptés, pas « touchables » : l'outil juge caché un bouton du bas qui répond, et les trois colonnes sont derrière.
+        func gestes() -> Int { app.buttons.matching(contient("Noter — Chocs")).count }
+        let tous = gestes()
         try toucher("Lecture seule")
-        try constater("aucun geste ne se touche") { self.present("aucun geste ne se touche") && self.visible("Noter — Chocs") == nil }
+        try constater("aucun geste ne se touche") { self.present("aucun geste ne se touche") && gestes() < tous }
         try toucher("Rendre la main", pause: false)
-        try constater("les gestes répondent de nouveau") { self.visible("Noter — Chocs") != nil }
+        try constater("les gestes reviennent") { gestes() == tous }
         try toucher("Côte à côte")
         try constater("les colonnes reviennent") { self.present("Vérifier conscience") }
     }
@@ -595,7 +599,8 @@ final class EssaisTests: XCTestCase {
         try toucher("Largeur", exact: true, pause: false)
         try constater("« Largeur » montre la feuille entière") { self.grandEcran || self.echelle() != lecture }
         let entiere = echelle()
-        app.pinch(withScale: 2, velocity: 1)
+        // Sur la planche : à l'échelle de l'app, sur iPad, les doigts partent hors de la feuille, qui n'occupe que le milieu.
+        app.scrollViews["planche"].firstMatch.pinch(withScale: 2, velocity: 1)
         try constater("écarter deux doigts agrandit la Page") { self.echelle() != entiere }
         try toucher("Mon bloc", exact: true, pause: false)
         try toucher("Schéma", exact: true, pause: false)
@@ -608,7 +613,7 @@ final class EssaisTests: XCTestCase {
         try toucher("Largeur", exact: true, pause: false)
         try constater("« Largeur » revient à l'échelle ajustée") { self.echelle() == zoom }
         // Le même geste que `testPincerOuvreToutVoir`, là où il ne fait que zoomer : il dit si l'essai sait pincer.
-        app.pinch(withScale: 2, velocity: 1)
+        app.scrollViews["planche"].firstMatch.pinch(withScale: 2, velocity: 1)
         try constater("écarter deux doigts agrandit le Schéma") { self.echelle() != zoom }
         try toucher("Liste", exact: true)
         try toucher("Reprendre à 2")
@@ -618,7 +623,13 @@ final class EssaisTests: XCTestCase {
         try constater("l'aperçu se ferme") { !self.present("Regarder ne coche rien") }
         try constater("on revient au bloc") { self.app.buttons.matching(self.contient("Horodater")).firstMatch.isHittable }
         try toucher("Plus", exact: true)
-        try entree("Vue d’ensemble", exact: true)   // la touche du panneau dit « Vue d’ensemble — … » : sans `exact`, c'est elle qui était visée
+        // Trois « Vue d’ensemble » dans l'arbre : la touche du panneau, l'écran de l'aide derrière la session, et l'entrée du
+        // menu, qu'on reconnaît à sa colonne : la même que « Bloquer les appuis ».
+        let voisine = try entreeDeMenu("Bloquer les appuis", exact: true).frame
+        guard let duMenu = app.buttons.matching(egal("Vue d’ensemble")).allElementsBoundByIndex.last(where: {
+            abs($0.frame.minX - voisine.minX) < 3 && abs($0.frame.width - voisine.width) < 3
+        }) else { throw echec("le menu n'a pas « Vue d’ensemble »") }
+        duMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         _ = try commande("Schéma", exact: true)
     }
 
@@ -641,7 +652,7 @@ final class EssaisTests: XCTestCase {
         }
         try constater("l'aperçu montre le bloc suivant") { self.present("Rythme choquable") }
         try toucher("Revenir au bloc 1")
-        try constater("l'aperçu se ferme, rien n'a avancé") { self.present("Vérifier conscience") && !self.present("Rythme choquable") }
+        try constater("l'aperçu se ferme, rien n'a avancé") { self.present("Vérifier conscience") && !self.present("Regarder ne coche rien") }   // le schéma de la colonne cite aussi la question
     }
 
     func testToutVoirHorsSession() throws {
@@ -675,7 +686,7 @@ final class EssaisTests: XCTestCase {
 
     func testExercice() throws {
         try demarrer(Aide.ana, par: "Exercice")
-        try constater("la session se dit « exercice »") { self.present("répétition sans patient") }
+        try constater("la session se dit « exercice »") { self.present("Exercice, pas un vrai patient") }
     }
 
     func testExerciceGuide() throws {
@@ -687,7 +698,7 @@ final class EssaisTests: XCTestCase {
         if visible("Suivant", exact: true) != nil { try toucher("Suivant", exact: true) } else { try toucher("Passer", exact: true) }
         try constater("le guide avance") { self.app.staticTexts.matching(self.contient("Exercice guidé, ")).firstMatch.label != avant }
         try toucher("Quitter le guide")
-        try constater("le guide se ferme, l'exercice continue") { !carte.exists && self.present("répétition sans patient") }
+        try constater("le guide se ferme, l'exercice continue") { !carte.exists && self.present("Exercice, pas un vrai patient") }
     }
 
     func testGarderLEcranAllume() throws {
@@ -1027,7 +1038,9 @@ final class EssaisTests: XCTestCase {
         try toucher("Dernière")
         try constater("le bloc s'ouvre") { self.app.textViews["bloc-ouvert"].firstMatch.exists }
         try toucher("Mise en forme", exact: true)
-        for (choix, attendu) in [("Grand titre", "\n# Dernière"), ("Titre", "\n## Dernière"), ("Sous-titre", "\n### Dernière"), ("Texte", "\nDernière"), ("Liste numérotée", "1. Dernière"), ("Liste à puces", "- Dernière"), ("Encadré Alerte", "> [!CAUTION]\n> Dernière")] {
+        for (choix, attendu) in [("Grand titre", "\n# Dernière"), ("Titre", "\n## Dernière"), ("Sous-titre", "\n### Dernière"), ("Texte", "\nDernière"), ("Liste numérotée", "1. Dernière"), ("Liste à puces", "- Dernière"),
+                                 // Un encadré garde la liste qu'il entoure (A726) ; ici, on part d'un paragraphe.
+                                 ("Encadré Alerte", "> [!CAUTION]\n> - Dernière"), ("Encadré Alerte", "\n- Dernière"), ("Texte", "\nDernière"), ("Encadré Alerte", "> [!CAUTION]\n> Dernière")] {
             try toucher(choix, exact: true)
             try constater("« \(choix) » pose « \(attendu) »") { self.texteDuProtocole().hasSuffix(attendu) }
         }
@@ -1448,6 +1461,7 @@ final class EssaisTests: XCTestCase {
         try constater("l'éditeur s'ouvre et dit qu'il faut un titre") { self.present("donnez-lui un titre") }
         try ecrire("Nom de l’aide", nom)
         try constater("la frappe est enregistrée", delai: 10) { self.present("Enregistré sur cet appareil") }
+        try fermerLeClavier()
         try toucher("Prise en charge")
         try ecrire("Étape", "Appeler le renfort\nPoser une voie")
         try constater("Entrée ouvre l'étape suivante") {
@@ -2191,6 +2205,16 @@ final class EssaisTests: XCTestCase {
             }
             Thread.sleep(forTimeInterval: 0.3)
         } while Date.now < fin
+        // Conduite ouverte : l'outil dit « intouchables » des boutons du bas qui répondent au doigt. Un bouton actif, à l'écran et
+        // dans ce que son défileur montre est accepté ; `presser` vise son milieu, et l'effet constaté ensuite tranche.
+        if !quai, colonne || app.buttons["Replier la Conduite"].firstMatch.exists, let vus = lecture() {
+            let page = cadreDeLaPage()
+            for v in vus.reversed() where v.type == .button && v.enabled && !v.frame.isEmpty && v.montre
+                && (exact ? Self.vuEgal(v.label, mot) : Self.vuContient(v.label, mot)) {
+                let c = CGPoint(x: v.frame.midX, y: v.frame.midY)
+                if page.contains(c), app.frame.contains(c), let e = element(v) { return e }
+            }
+        }
         // Lecture rapide : avant de faire défiler, la voie d'avant tranche (une absence sur la photographie n'est pas crue seule).
         if rapide, let e = visible(mot, exact: exact, quai: quai, dansLaPage: dansLaPage, voieLente: true) { return e }
         var x = colonne ? 0.9 : 0.6
