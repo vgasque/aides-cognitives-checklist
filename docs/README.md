@@ -1191,6 +1191,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2091 | `lot-natif-bugs.md` | L'app native : se connecter synchronise tout de suite, plus au bout d'une minute |
 | A2092 | `lot-natif-bugs.md` | L'app native : dans un menu, l'icône d'une action destructrice est rouge comme son texte |
 | A2093 | `lot-natif-bugs.md` | L'app native, le compte joué contre un serveur d'essai : messages qui s'effacent, réponse d'un administrateur dite sur la page ouverte, dix champs nommés pour VoiceOver |
+| A2094 | `lot-natif-bugs.md` | L'app native, une image a son fichier : recevoir 274 images ne réécrit plus tous les protocoles à chaque fois (37 s → 0,7 s) ; reprise de l'existant sans perte |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |
 | A2016 | `lot-natif-8.md` | L'app native : l'historique des sessions au format de la PWA (comparé, clé `natif` gardée par la PWA) et sa synchro au choix (`prefs.syncSessions`) ; la durée de la corbeille du serveur ; l'envoi des fichiers relu (chemins oubliés, `_attVu`, fichier refusé) |
 | A2017 | `lot-natif-11.md` | L'app native : les liens d'application par le schéma `aidescognitives://` (`#a=`, `APP_LINKS`, `#bibliotheque=`, `#collection=`, `#j=`), jamais pendant une session ; « Lien direct… » ; pas de lien universel |

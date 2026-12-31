@@ -386,3 +386,20 @@ Les 15 essais du compte ont tourné sur le Mac (iPhone et iPad, serveur Supabase
 - **Dix champs ne disaient que leur exemple à VoiceOver** (« Facultatif », « XXXX-XXXX ») : ils portent leur nom.
 
 Et le refus « touchez « Créer la bibliothèque » » nommait un bouton qui s'appelle « Créer ».
+
+## A2094 — Une image a son fichier, elle n'est plus réécrite avec tous les protocoles
+
+Mesuré sur un compte de 161 protocoles et 274 images (70 Mo), iPhone simulé, serveur local : 40 s de réception, 13,8 Go écrits, le fil
+principal pris 37 s. Chaque image reçue réécrivait `protocoles.json` en entier, toutes les images en base64 dedans ; modifier un seul
+protocole aussi. Reproduit au noyau (Linux, « release ») : 37,2 s, 300 ms au pire par image, 13,3 Go. Après : 0,7 s, 13 ms, 97 Mo ;
+un protocole modifié, 300 ms → 11 ms.
+
+- **`MagasinImages`** : dans `aides.json`, `protocoles.json`, `versions.json` et `brouillons.json`, une image de plus de 4 Ko est remplacée par
+  le nom de son fichier (`images/<uuid>.txt`, la data-URL à l'octet près). Le modèle en mémoire, l'export et la synchro ne changent pas.
+- **Rien ne se perd** : l'image s'écrit avant le JSON qui la nomme ; refusée par le disque, elle reste dans le JSON ; un fichier d'avant se lit tel
+  quel et se convertit à son prochain enregistrement ; tuée au milieu, l'app retrouve l'ancien fichier intact. Une image présente mais
+  illisible fait attendre son fichier (`bloques`, A2052) ; absente ou tronquée, elle redevient une image en attente du serveur.
+- **Le ménage se fait au lancement**, jamais si un fichier est bloqué, retenu ou mis de côté : il nomme peut-être l'image.
+- **Des images reçues à la suite** s'enregistrent toutes les deux secondes (`ecrireSerie`), puis à la fin.
+- **Limite** : une version antérieure à celle-ci, réinstallée par-dessus, ne saurait pas lire ces renvois ; l'image reviendrait du serveur
+  avec un compte, pas sans.

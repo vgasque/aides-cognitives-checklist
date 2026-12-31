@@ -41,6 +41,8 @@ public final class Bibliotheque {
 
     public let dossier: URL
     @ObservationIgnored let disque: Disque
+    @ObservationIgnored private let magasin: MagasinImages
+    @ObservationIgnored private var serieImages: (aides: Bool, protocoles: Bool, a: Double) = (false, false, 0)
 
     /// Les fichiers présents mais pas lisibles au chargement (appareil pas encore déverrouillé depuis son démarrage,
     /// A2052) : leur contenu en mémoire n'est qu'une place vide, donc ils ne sont JAMAIS réécrits avant d'avoir été
@@ -72,10 +74,20 @@ public final class Bibliotheque {
             .appendingPathComponent("AidesCognitives", isDirectory: true)
         self.dossier = base
         self.disque = disque
+        magasin = MagasinImages(dossier: base, disque: disque)
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         if disque.disponible { disque.proteger(base) }
         charger()
         purgerCorbeille()
+        rangerImages()
+    }
+
+    /// Jamais au moindre doute : un fichier pas encore relu ou mis de côté nomme peut-être des images qu'on croirait oubliées.
+    private func rangerImages() {
+        guard bloques.isEmpty, enAttente.isEmpty, illisibles.isEmpty,
+              let l = try? FileManager.default.contentsOfDirectory(atPath: dossier.path), !l.contains(where: { $0.contains(".illisible-") })
+        else { return }
+        magasin.ranger()
     }
 
     static var maintenant: Double { Date.now.timeIntervalSince1970 * 1000 }
@@ -697,7 +709,11 @@ public final class Bibliotheque {
         switch octets(nom) {
         case .absent: return .absent
         case .bloque, .illisible: return .bloque
-        case .lu(let d): return JSON.lire(d).map(Lecture.lu) ?? .illisible
+        case .lu(let d):
+            guard let j = JSON.lire(d) else { return .illisible }
+            guard MagasinImages.fichiers.contains(nom) else { return .lu(j) }
+            guard let r = try? magasin.rentrer(j) else { bloques.insert(nom); return .bloque }
+            return .lu(r)
         }
     }
 
@@ -792,7 +808,10 @@ public final class Bibliotheque {
         illisibles.append(nom)
     }
 
-    private func ecrire(_ j: JSON, _ nom: String) { ecrireOctets(j.ecrire(), nom) }
+    private func ecrire(_ j: JSON, _ nom: String) {
+        guard !bloques.contains(nom) else { return }
+        ecrireOctets((MagasinImages.fichiers.contains(nom) ? magasin.sortir(j) : j).ecrire(), nom)
+    }
 
     /// Les catégories par défaut de la PWA (`defaultCats`), id déterministe `c-<slug>` (`detCatId`).
     static let categoriesParDefaut: [(String, String)] = [
@@ -2121,7 +2140,7 @@ extension Bibliotheque {
     /// Reçue : elle passe de l'attente à la galerie, le bloc qui la nommait l'affiche (`imgResolve`) ; ni date ni « à
     /// envoyer » — rien n'a changé pour le serveur. Rend faux si les octets ne sont pas une image sûre.
     @discardableResult
-    public func imageRecue(_ x: ImageAttendue, _ d: Data) -> Bool {
+    public func imageRecue(_ x: ImageAttendue, _ d: Data, enSerie: Bool = false) -> Bool {
         guard let mime = Self.typeImage(d) else { return false }
         let url = "data:" + mime + ";base64," + d.base64EncodedString()
         guard GardeFous.image(.string(url)) != nil else { return false }
@@ -2137,13 +2156,24 @@ extension Bibliotheque {
                 aides[i].blocs[k].image = url; aides[i].blocs[k].imageL = x.image.l; aides[i].blocs[k].imageH = x.image.h
                 aides[i].blocs[k].imageRef = nil
             }
-            enregistrerAides(); return true
+            if !enSerie { enregistrerAides() } else { serieImages.aides = true; ecrireSerie() }
+            return true
         }
         if let i = protocoles.firstIndex(where: { $0.id == x.element }) {
             guard poser(&protocoles[i].commun) else { return false }
-            enregistrerProtocoles(); return true
+            if !enSerie { enregistrerProtocoles() } else { serieImages.protocoles = true; ecrireSerie() }
+            return true
         }
         return false
+    }
+
+    /// Des images reçues à la suite (A2094) s'enregistrent toutes les deux secondes, et `fin` à la dernière. App tuée entre
+    /// deux : les images pas encore nommées dans le fichier se redemandent, rien d'autre n'attend.
+    public func ecrireSerie(fin: Bool = false) {
+        guard serieImages.aides || serieImages.protocoles, fin || Self.maintenant - serieImages.a >= 2000 else { return }
+        if serieImages.aides { enregistrerAides() }
+        if serieImages.protocoles { enregistrerProtocoles() }
+        serieImages = (false, false, Self.maintenant)
     }
 }
 

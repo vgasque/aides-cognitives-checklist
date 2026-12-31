@@ -35,7 +35,8 @@ public enum Espaces {
         try? fm.createDirectory(at: cible, withIntermediateDirectories: true)
         let items = (try? fm.contentsOfDirectory(atPath: racine.path)) ?? []
         var adopte = false
-        for n in items where n != sousDossier {
+        // Les images d'abord (A2094) : interrompu ici, aucun fichier n'est passé sans celles qu'il nomme.
+        for n in items.sorted(by: { a, b in a == MagasinImages.dossierImages && b != a }) where n != sousDossier {
             if (try? fm.moveItem(at: racine.appendingPathComponent(n), to: cible.appendingPathComponent(n))) != nil { adopte = true }
         }
         return adopte

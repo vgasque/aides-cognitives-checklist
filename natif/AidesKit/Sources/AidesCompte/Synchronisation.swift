@@ -731,6 +731,7 @@ public final class Synchronisation {
     /// un élément les cherchait là où elles n'ont jamais été) ; introuvable partout, elle attend (`absent`). Une panne n'arrête rien : elle reviendra.
     func images(_ moi: String) async {
         let ext: [String: String] = ["image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif"]
+        defer { bibliotheque.ecrireSerie(fin: true) }
         for x in bibliotheque.imagesAttendues {
             if enRepit(x.image.id) { continue }
             let e = ext[x.image.mime] ?? "webp"
@@ -741,7 +742,7 @@ public final class Synchronisation {
                 do {
                     let d = try await compte.stockage("GET", c)
                     trouve = true
-                    if bibliotheque.imageRecue(x, d),
+                    if bibliotheque.imageRecue(x, d, enSerie: true),
                        let el = bibliotheque.aide(x.element).map(Element.aide) ?? bibliotheque.protocole(x.element).map(Element.protocole),
                        let im = el.commun.images.first(where: { $0.id == x.image.id }) {
                         let fp = Synchro.empreinteImage(im.donnees)
