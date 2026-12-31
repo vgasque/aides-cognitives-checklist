@@ -521,11 +521,20 @@ final class EssaisTests: XCTestCase {
         try demarrer(Aide.ana)
         try ouvrirConduite()
         try toucher("Minuteur", exact: true)
+        // Les durées s'amènent entières au-dessus des trois touches, sans défiler (elles s'ouvraient sous le bas du panneau).
+        try constater("les six durées se voient") {
+            let d = self.app.buttons["15:00"], h = self.app.buttons.matching(self.contient("Horodater")).firstMatch
+            return d.exists && d.isHittable && (!h.isHittable || d.frame.intersection(h.frame).isEmpty)
+        }
         try toucher("02:00", exact: true)
         let tuile = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", "Minuteur de 2[ \\u00A0]min, 0[0-9:]+")).firstMatch
         try constater("le minuteur de 2 minutes tourne") { tuile.exists && !tuile.label.hasSuffix("02:00") }
         try amener("Minuteur de 2 min").press(forDuration: 1.2)
         try entree("Nommer…")
+        // Elle reste ouverte : portée par la tuile, l'horloge la refermait en une seconde et demie.
+        guard app.alerts.textFields.firstMatch.waitForExistence(timeout: 5) else { throw echec("la fenêtre du nom ne s'ouvre pas") }
+        Thread.sleep(forTimeInterval: 4)
+        try constater("la fenêtre du nom reste ouverte") { self.app.alerts.textFields.firstMatch.exists }
         try nommer("Garrot", puis: "Enregistrer")
         try constater("le minuteur porte son nom") { self.present("Garrot dans") }
         try amener("Garrot dans").press(forDuration: 1.2)

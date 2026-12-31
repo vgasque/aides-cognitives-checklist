@@ -57,7 +57,9 @@ la PWA n'ajoute pas de chronomètre.
 - Autour de minuit, l'heure va au jour le plus proche (A661). **Une heure pas encore passée se refuse** (la PWA l'accepte).
 - **Corriger une heure ne bouge aucun minuteur**, comme dans la PWA : le journal se range, « il y a … » suit.
 - « Tout le journal · n » : le journal n'en montrait que quatre, un repère plus ancien n'était pas corrigeable.
-- **« Ajouter pour cette session »** : Minuteur (la durée ensuite), Compteur.
+- **« Ajouter pour cette session »** : Minuteur (la durée ensuite), Compteur. Les durées ouvertes s'amènent entières au-dessus
+  du bas du panneau (`DefileurConduite`) ; « Nommer… » est une alerte portée par l'écran de session (`NommerInstruments`), jamais
+  par la tuile, que l'horloge redessine deux fois par seconde (elle se refermait seule, iPhone, 31/12).
   Maintenir l'un d'eux : « Nommer… », « Retirer ». Le nom reste sur l'appareil (règle 15).
 - **Mis de côté par l'auteur (30/12)** : ajouter un CHRONOMÈTRE pendant la session. Écrit, puis retiré le soir même : la PWA
   n'ajoute que des minuteurs en session et relirait celui de l'iPhone comme un minuteur de 5 min. À reprendre dans les deux

@@ -101,21 +101,32 @@ struct RepereFeuille: View {
     }
 }
 
-/// « Nommer… » un minuteur ou un compteur ajouté pendant la session.
-struct NommerInstrument: ViewModifier {
+/// Le minuteur ou le compteur ajouté pendant la session qu'on est en train de nommer.
+@MainActor @Observable
+final class Nommage {
+    struct Cible: Equatable { let id: String; let actuel: String }
+    var cible: Cible?
+    /// Demandé depuis une feuille de choix : elle part d'abord.
+    func demander(_ id: String, _ actuel: String) { apresLaFeuille { self.cible = Cible(id: id, actuel: actuel) } }
+}
+
+/// « Nommer… » un minuteur ou un compteur ajouté pendant la session. L'alerte est portée par l'ÉCRAN, jamais par la tuile :
+/// la Conduite se redessine deux fois par seconde, et l'alerte se refermait toute seule (iPhone, 31/12).
+struct NommerInstruments: ViewModifier {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
-    let id: String
-    let actuel: String
-    @Binding var ouvert: Bool
+    @State private var nommage = Nommage()
     @State private var nom = ""
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: ouvert) { _, o in if o { nom = actuel } }
-            .alert("Nommer pour cette session", isPresented: $ouvert) {
+            .environment(nommage)
+            .onChange(of: nommage.cible) { _, c in if let c { nom = c.actuel } }
+            .alert("Nommer pour cette session",
+                   isPresented: Binding(get: { nommage.cible != nil }, set: { if !$0 { nommage.cible = nil } }),
+                   presenting: nommage.cible) { c in
                 TextField("Nom", text: $nom)
-                Button("Enregistrer") { bibliotheque.modifier(aide) { $0.nommerAdHoc(id, nom, t: .now) } }
+                Button("Enregistrer") { bibliotheque.modifier(aide) { $0.nommerAdHoc(c.id, nom, t: .now) } }
                 Button("Annuler", role: .cancel) {}
             }
     }

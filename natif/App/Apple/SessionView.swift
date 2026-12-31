@@ -79,6 +79,7 @@ struct SessionView: View {
                 }
                 .modifier(FeuillesSession(aide: aide, session: s, toutVoir: $toutVoir, partager: $partager,
                                           conduite: $conduite, apercu: $apercu, invite: invite))
+                .modifier(NommerInstruments(aide: aide))
                 .alert("Nommer la session", isPresented: $nommer) {
                     TextField("Nom", text: $nomSession)
                     Button("Enregistrer") {
@@ -444,7 +445,7 @@ private struct FeuillesSession: ViewModifier {
             }
             .sheet(isPresented: $partager) { PartageFeuille(aide: aide, session: session) }
             #if os(macOS)
-            .sheet(isPresented: $conduite) { ConduiteView(aideId: aide.id).frame(minWidth: 760, minHeight: 680) }
+            .sheet(isPresented: $conduite) { ConduiteView(aideId: aide.id).modifier(NommerInstruments(aide: aide)).frame(minWidth: 760, minHeight: 680) }
             .sheet(item: $apercu) { a in
                 ApercuView(aideId: aide.id, apercu: a)
                     .presentationSizing(.form.fitted(horizontal: false, vertical: true))

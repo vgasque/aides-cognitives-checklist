@@ -29,7 +29,7 @@ struct ConduiteView: View {
     var body: some View {
         if let aide = bibliotheque.aideEnSession(aideId), let s = bibliotheque.session(pour: aide) {
             TimelineView(.periodic(from: s.debut, by: 0.5)) { ctx in
-                ScrollView {
+                DefileurConduite {
                     Group {
                         if vue == .frise {
                             VStack(alignment: .leading, spacing: 16) {
@@ -149,7 +149,7 @@ struct ActionsMinuteur: ViewModifier {
     let minuteur: Minuteur
     var actif = true
     @State private var menu = false
-    @State private var nommer = false
+    @Environment(Nommage.self) private var nommage: Nommage?
 
     func body(content: Content) -> some View {
         content
@@ -160,14 +160,13 @@ struct ActionsMinuteur: ViewModifier {
                     bibliotheque.modifier(aide) { $0.remettre(minuteur.id) }
                 }
                 if session.adHoc.minuteurs.contains(where: { $0.id == minuteur.id }) {
-                    Button("Nommer…", systemImage: "pencil") { apresLaFeuille { nommer = true } }
+                    Button("Nommer…", systemImage: "pencil") { nommage?.demander(minuteur.id, minuteur.libelle) }
                     Button("Retirer ce minuteur", systemImage: "xmark", role: .destructive) {
                         bibliotheque.modifier(aide) { $0.retirerAdHoc(minuteur.id, t: .now) }
                     }
                 }
                 Button("Annuler", role: .cancel) {}
             }
-            .modifier(NommerInstrument(aide: aide, id: minuteur.id, actuel: minuteur.libelle, ouvert: $nommer))
             .accessibilityAction(named: "Remettre à zéro") { if actif { bibliotheque.modifier(aide) { $0.remettre(minuteur.id) } } }
     }
 }
@@ -230,8 +229,7 @@ struct RangeeGeste: View {
     /// Les « + n » touchés ici : le compte fait le `cnPop` de la PWA et la main sent le pas (audit F9) — jamais quand le
     /// compte change par une étape cochée ou un partage.
     @State private var notes = 0
-
-    @State private var nommer = false
+    @Environment(Nommage.self) private var nommage: Nommage?
 
     private var adHoc: Bool { session.adHoc.compteurs.contains { $0.id == compteur.id } }
 
@@ -270,14 +268,13 @@ struct RangeeGeste: View {
                 bibliotheque.modifier(aide) { $0.decrementer(compteur.id, aide: aide) }
             }
             if adHoc {
-                Button("Nommer…", systemImage: "pencil") { apresLaFeuille { nommer = true } }
+                Button("Nommer…", systemImage: "pencil") { nommage?.demander(compteur.id, compteur.libelle) }
                 Button("Retirer ce compteur", systemImage: "xmark", role: .destructive) {
                     bibliotheque.modifier(aide) { $0.retirerAdHoc(compteur.id, t: .now) }
                 }
             }
             Button("Annuler", role: .cancel) {}
         }
-        .modifier(NommerInstrument(aide: aide, id: compteur.id, actuel: compteur.libelle, ouvert: $nommer))
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: "Retirer \(compteur.pas)") { if !lecture { bibliotheque.modifier(aide) { $0.decrementer(compteur.id, aide: aide) } } }
     }

@@ -52,7 +52,7 @@ struct ColonneConduite: View {
 
     var body: some View {
         TimelineView(.periodic(from: session.debut, by: 0.5)) { ctx in
-            ScrollView {
+            DefileurConduite {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 8) {
                         Text("Conduite").font(.ui(Mesure.tStep, .bold)).foregroundStyle(Color.Contrat.ink)

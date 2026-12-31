@@ -52,7 +52,7 @@ struct PanneauSession: View {
             .padding(.horizontal, 14)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hTete = 180 + $0 }
             if ouvert {
-                ScrollView {
+                DefileurConduite {
                     TimelineView(.periodic(from: session.debut, by: 0.5)) { ctx in
                         ConduiteGestes(aide: aide, session: session, t: ctx.date)
                     }
@@ -536,7 +536,7 @@ struct PanneauLateral: View {
     @State private var ouverte = false
 
     var body: some View {
-        ScrollView {
+        DefileurConduite {
             VStack(spacing: 10) {
                 TimelineView(.periodic(from: session.debut, by: 0.5)) { ctx in
                     VStack(spacing: 0) {

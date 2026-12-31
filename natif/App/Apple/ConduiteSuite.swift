@@ -3,6 +3,26 @@ import AidesBibliotheque
 import AidesModele
 import AidesMoteur
 
+extension EnvironmentValues {
+    /// Amener à l'écran une partie de la Conduite, par son nom.
+    @Entry var amener: Amener? = nil
+}
+
+/// Ce qui défile la Conduite, où qu'elle soit : panneau, colonne, plein écran.
+struct Amener {
+    let defileur: ScrollViewProxy
+    @MainActor func callAsFunction(_ nom: String) { defileur.scrollTo(nom, anchor: .bottom) }
+}
+
+/// Le défilement de la Conduite : ce qui s'ouvre sous le bord s'amène à l'écran (« Minuteur » ouvrait ses durées sous le bas
+/// du panneau — iPhone, 31/12).
+struct DefileurConduite<Contenu: View>: View {
+    @ViewBuilder let contenu: Contenu
+    var body: some View {
+        ScrollViewReader { p in ScrollView { contenu.environment(\.amener, Amener(defileur: p)) } }
+    }
+}
+
 /// Le bas de la Conduite : les autres minuteurs (ceux qui ne sont pas le cycle, et
 /// ceux ajoutés pendant la session), « Ajouter pour cette session » : minuteur (la durée se choisit ensuite), compteur (créé à 1), puis
 /// les jalons de l'aide et où l'on en est (« ○○● 1/3 »). Ce qu'on ajoute vit dans la SESSION, jamais dans l'aide.
@@ -11,6 +31,8 @@ struct ConduiteSuite: View {
     let aide: Aide
     let session: Session
     @State private var durees = false
+    @Environment(\.amener) private var amener
+    @Environment(\.accessibilityReduceMotion) private var calme
     @Environment(\.lectureSeule) private var lecture
     @Environment(\.dynamicTypeSize) private var corps
     private var grand: Bool { corps.isAccessibilitySize }
@@ -33,7 +55,7 @@ struct ConduiteSuite: View {
                 let rang = grand ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
                 Text("Ajouter pour cette session").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2).padding(.horizontal, 4).padding(.top, 6)
                 rang {
-                    Button { withAnimation(.snappy) { durees.toggle() } } label: { ajout("Minuteur", "timer") }
+                    Button(action: basculerDurees) { ajout("Minuteur", "timer") }
                         .accessibilityHint("La durée se choisit ensuite")
                     Button { bibliotheque.modifier(aide) { _ = $0.ajouterCompteur(aide: aide, t: .now) } } label: { ajout("Compteur", "plus.forwardslash.minus") }
                         .accessibilityHint("Créé à 1 : le premier geste est déjà compté")
@@ -58,6 +80,7 @@ struct ConduiteSuite: View {
                     }
                 }
                 .padding(.horizontal, 4)
+                .id("durees")
             }
             let jalons = session.jalonsSuivis(aide)
             if !jalons.isEmpty {
@@ -72,6 +95,17 @@ struct ConduiteSuite: View {
                 .padding(.horizontal, Mesure.cardPad)
                 .carte()
             }
+        }
+    }
+
+    /// Le panneau grandit d'abord, puis les durées viennent se poser entières au-dessus de son bord.
+    private func basculerDurees() {
+        let ouvre = !durees
+        withAnimation(.snappy) { durees = ouvre }
+        guard ouvre else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(120))
+            if let amener { withAnimation(calme ? Mouvement.calme : Mouvement.moyen) { amener("durees") } }
         }
     }
 
