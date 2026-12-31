@@ -648,7 +648,10 @@ public final class Bibliotheque {
     private func octets(_ nom: String) -> LectureDisque {
         let u = fichier(nom)
         guard disque.disponible else { bloques.insert(nom); return .bloque }
-        guard disque.existe(u) else { return .absent }
+        guard disque.existe(u) else {
+            if bloques.contains(nom) { bloques.remove(nom) }   // on a pu regarder : resté « bloqué », il ne se serait plus jamais écrit
+            return .absent
+        }
         guard let d = try? disque.lire(u) else { bloques.insert(nom); return .bloque }
         if bloques.contains(nom) { bloques.remove(nom) }   // une lecture ordinaire ne réveille pas les vues
         return .lu(d)
@@ -684,15 +687,46 @@ public final class Bibliotheque {
 
     /// Au déverrouillage et au retour au premier plan : relit ce qui était bloqué, puis rejoue les écritures retenues.
     /// Ce qui a été fait pendant le blocage n'est pas perdu : les sessions et l'historique en mémoire sont fusionnés
-    /// avec ceux relus (la mémoire gagne pour une même aide) ; les autres fichiers reprennent ce que le disque gardait.
+    /// avec ceux relus (la mémoire gagne pour une même aide) ; ailleurs, ce qui a été créé s'ajoute à ce que le disque gardait.
     public func relire() {
         guard disque.disponible else { return }
         disque.proteger(dossier)
         let avant = bloques
         if !avant.isEmpty {
             let sessionsMem = sessions, historiqueMem = historique
-            let aidesMem = aidesFermees ? aides : [], protocolesMem = protocolesFermes ? protocoles : []
+            let aidesMem = aides, protocolesMem = protocoles, categoriesMem = categories, suiviMem = suivi, notesMem = notes
+            let ebauchesMem = ebauches, gardesMem = brouillons.gardes, collectionsMem = collections, epinglesMem = epingles
             for nom in Self.ordreChargement where avant.contains(nom) { chargerFichier(nom) }
+            // Bloqué au lancement, un fichier n'avait en mémoire que ce qui s'y est ajouté depuis : cela S'AJOUTE à ce que le
+            // disque gardait, jamais par-dessus (la copie du disque gagne pour un même identifiant).
+            func relu(_ nom: String) -> Bool { avant.contains(nom) && !bloques.contains(nom) }
+            func ajoutes<T: Identifiable>(_ mem: [T], a disque: [T]) -> [T] {
+                let la = Set(disque.map(\.id))
+                return disque + mem.filter { !la.contains($0.id) }
+            }
+            if relu("categories.json"), !categoriesMem.isEmpty { categories = ajoutes(categoriesMem, a: categories); enregistrerCategories() }
+            if relu("aides.json"), !aidesMem.isEmpty { aides = ajoutes(aidesMem, a: aides); enregistrerAides() }
+            if relu("protocoles.json"), !protocolesMem.isEmpty { protocoles = ajoutes(protocolesMem, a: protocoles); enregistrerProtocoles() }
+            if relu("suivi.json"), !suiviMem.isEmpty { suivi = ajoutes(suiviMem, a: suivi); enregistrerSuivi() }
+            if relu("notes.json"), !notesMem.isEmpty {
+                // Une note est un seul texte par aide : écrite des deux côtés, les deux textes se suivent.
+                for (id, n) in notesMem {
+                    guard let d = notes[id], !d.texte.isEmpty, d.texte != n.texte else { notes[id] = n; continue }
+                    if !n.texte.isEmpty { notes[id] = NotePerso(texte: String((d.texte + "\n\n" + n.texte).prefix(10_000)), a: max(d.a, n.a) + 1, sale: true) }
+                }
+                enregistrerNotes()
+            }
+            if relu("ebauches.json"), !ebauchesMem.isEmpty { ebauches.merge(ebauchesMem) { d, _ in d }; enregistrerEbauches() }
+            if relu("brouillons.json"), !gardesMem.isEmpty {
+                let la = Set(brouillons.gardes.map(\.id))
+                brouillons.gardes += gardesMem.filter { !la.contains($0.id) }
+                enregistrerBrouillons()
+            }
+            if relu("preferences.json"), !(collectionsMem.isEmpty && epinglesMem.isEmpty) {
+                collections = Rangement.trier(ajoutes(collectionsMem, a: collections))
+                epingles += epinglesMem.filter { !epingles.contains($0) }
+                enregistrerPreferences()
+            }
             if avant.contains("sessions.json") && !bloques.contains("sessions.json") && !sessionsMem.isEmpty {
                 sessions.merge(sessionsMem) { _, m in m }
                 enregistrerSessions()
@@ -702,9 +736,6 @@ public final class Bibliotheque {
                 historique = historiqueMem.filter { !lus.contains($0.id) } + historique
                 enregistrerHistorique()
             }
-            // Filet : ce qui serait entré pendant le blocage s'ajoute à ce que le disque gardait, jamais par-dessus.
-            if !aidesFermees, case let n = aidesMem.filter({ aide($0.id) == nil }), !n.isEmpty { aides += n; enregistrerAides() }
-            if !protocolesFermes, case let n = protocolesMem.filter({ protocole($0.id) == nil }), !n.isEmpty { protocoles += n; enregistrerProtocoles() }
             if avant.contains("aides.json") && !bloques.contains("aides.json") { purgerCorbeille() }
         }
         for (nom, d) in enAttente.sorted(by: { $0.key < $1.key }) where enAttente[nom] != nil { ecrireOctets(d, nom) }
@@ -806,8 +837,8 @@ public final class Bibliotheque {
                 epingles = Rangement.epingles(p["pins"])
                 collections = Rangement.collections(p["colls"])
                 usages = Rangement.usages(p["usage"])
-                tri = Tri(rawValue: p["sort"].chaine ?? "") ?? .alphabetique
                 joursCorbeille = Corbeille.jours(p["trashDays"].nombre.map { Int($0) })
+                tri = Tri(rawValue: p["sort"].chaine ?? "") ?? .alphabetique   // en dernier : le poser réécrit le fichier
             case .bloque: break
             case .absent, .illisible: enregistrerPreferences()
             }
