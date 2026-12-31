@@ -46,6 +46,7 @@ final class EssaisSession: EssaisCommuns {
     }
 
     /// A2099 : un doigt pressé touche deux fois. Ce qui prend la place du premier bouton ne reçoit pas le second appui.
+    /// Il tient la règle, il ne la prouve pas : `doubleTap` part avant que l'écran ait changé, et passait déjà avant A2099.
     func testUnDoubleAppuiNeCompteQuUneFois() throws {
         try demarrer(Aide.acr)
         let etape = Self.premierBloc[0]

@@ -511,3 +511,12 @@ Pourquoi chaque passe trouvait encore des bugs : les essais suivent des chemins 
 (session, éditeurs, blocs), l'écran non. `EssaisAuHasard` : une graine, l'écran lu, un geste parmi ce qui est touchable (toucher, deux fois,
 maintenir, glisser, écrire, tourner, quitter et revenir) ; un départ sur trois en session, un sur trois au très grand texte. L'app doit rester
 ouverte, répondre, et se rouvrir sur ce que le hasard a écrit. À la demande (`TEST_RUNNER_HASARD=1-6`). Ne touche rien qui parle à un serveur.
+
+## A2104 — « Pause », « Relancer », « Analyse du rythme » : le cycle n'était pas compté
+
+Vu au Mac deux fois sur deux par le fil Xcode : cycle 2, « Pause », « Relancer », « Analyse du rythme » dans les trente premières secondes ; le temps
+repartait à deux minutes, l'écran restait sur « Cycle 2 ». Présent depuis A2089. L'app devait reconnaître un tour reparti SEUL (l'analyse s'y dit sans
+compter un second cycle) et le déduisait d'un temps écoulé non nul au départ, qu'une pause laisse aussi. Le noyau a rejoué le défaut dans l'app, au
+poignet et chez l'invité d'un partage, à tous les cycles. Désormais `avancer` l'écrit (`EtatMinuteur.toursSeuls`, facultatif, local), toute relance
+l'efface, une pause le garde ; il ne voyage pas (règle 15), l'invité le lit au numéro qui avance. Une pause posée juste après une échéance garde donc
+l'analyse à dire, sans la compter deux fois.

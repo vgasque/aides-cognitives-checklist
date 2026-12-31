@@ -110,6 +110,54 @@ import AidesMoteur
         #expect(!pris && s.minuteurs["b"]?.cycles == 2)
     }
 
+    /// A2104 : « Pause », « Relancer », « ✓ Analyse ». Le temps écoulé gardé par la pause faisait croire le tour reparti seul :
+    /// l'analyse relançait le temps sans compter le cycle. Vu au Mac deux fois sur deux, à l'écran « Cycle 2 » au lieu de 3.
+    @Test func uneAnalyseApresUnePauseCompteLeCycle() throws {
+        let a = aide()
+        for deja in 0...3 { for ecoule in [2.0, 20, 29, 40, 90] { for relue in [false, true] {
+            var s = Session(aide: a, debut: t0), t = t0
+            s.demarrer("b", t: t)
+            for _ in 0..<deja { t += 60; s.analyseFaite("b", aide: a, t: t) }
+            t += ecoule; s.avancer(aide: a, t: t); s.pause("b", t: t)
+            if relue { s = try JSONDecoder().decode(Session.self, from: JSONEncoder().encode(s)) }
+            t += 3; s.demarrer("b", t: t)
+            t += 2.5; s.avancer(aide: a, t: t)
+            var poignet = s
+            s.analyseFaite("b", aide: a, t: t)
+            #expect(s.minuteurs["b"]?.cycles == deja + 1 && s.restant("b", aide: a, t: t) == 120, "cycle \(deja + 1), pause à \(ecoule) s, relue \(relue)")
+            let pris = poignet.appliquer(.cycleSuivant(minuteur: "b", vu: poignet.empreinte(minuteur: "b", aide: a)), aide: a, t: t)
+            #expect(pris)
+            #expect(poignet.minuteurs["b"]?.cycles == deja + 1, "au poignet, pause à \(ecoule) s")
+        } } }
+        // La pause tombe après un tour reparti SEUL : l'analyse de ce tour-là reste à dire, elle ne compte pas deux fois.
+        var s = Session(aide: a, debut: t0); s.demarrer("b", t: t0); s.avancer(aide: a, t: t0 + 120.2)
+        s.pause("b", t: t0 + 125); s.demarrer("b", t: t0 + 130)
+        #expect(s.analyseAttendue("b", aide: a, t: t0 + 132))
+        s.analyseFaite("b", aide: a, t: t0 + 132)
+        #expect(s.minuteurs["b"]?.cycles == 1 && s.restant("b", aide: a, t: t0 + 132) == 120)
+        // Et l'analyse suivante, après une autre pause, compte.
+        s.pause("b", t: t0 + 140); s.demarrer("b", t: t0 + 143); s.analyseFaite("b", aide: a, t: t0 + 146)
+        #expect(s.minuteurs["b"]?.cycles == 2)
+        // « RACS » puis « Nouvel arrêt » : le cycle repart de zéro, une pause dedans ne change rien au compte.
+        s.arreterCycle("b", aide: a, t: t0 + 150); s.reprendreCycle("b", aide: a, t: t0 + 200)
+        let c = try #require(s.minuteurs["b"]?.cycles)
+        s.pause("b", t: t0 + 210); s.demarrer("b", t: t0 + 213); s.analyseFaite("b", aide: a, t: t0 + 216)
+        #expect(s.minuteurs["b"]?.cycles == c + 1)
+    }
+
+    /// A2104 : chez l'invité d'un partage, même règle : le tour reparti seul chez l'hôte se reconnaît à son numéro.
+    @Test func leTourRepartiSeulSeReconnaitAuPartage() {
+        let a = aide()
+        var hote = Session(aide: a, debut: t0), invite = Session(aide: a, debut: t0)
+        hote.demarrer("b", t: t0); invite.appliquer(PliPartage(session: hote))
+        hote.avancer(aide: a, t: t0 + 120.2); invite.appliquer(PliPartage(session: hote))
+        #expect(invite.analyseAttendue("b", aide: a, t: t0 + 122))
+        hote.analyseFaite("b", aide: a, t: t0 + 125); invite.appliquer(PliPartage(session: hote))
+        #expect(!invite.analyseAttendue("b", aide: a, t: t0 + 127))
+        hote.pause("b", t: t0 + 130); invite.appliquer(PliPartage(session: hote)); hote.demarrer("b", t: t0 + 133); invite.appliquer(PliPartage(session: hote))
+        #expect(!invite.analyseAttendue("b", aide: a, t: t0 + 135))
+    }
+
     /// A2089 : les boutons du cycle restent après l'échéance, et « ✓ Analyse » touché là ne compte pas un second cycle.
     @Test func lAnalyseDiteApresLEcheanceNeComptePasDeux() {
         let a = aide()
