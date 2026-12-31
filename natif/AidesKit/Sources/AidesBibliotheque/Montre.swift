@@ -68,6 +68,8 @@ extension Session {
             avancer(aide: aide, t: t)
             guard minuteurs[id] != nil, empreinte(minuteur: id, aide: aide) == vu else { return false }
             // A2080 : reçu en retard, le geste trouve un cycle déjà reparti ; il s'applique au cycle où il a été fait.
+            // A2099 : jugé avant de revenir au cycle du geste, qui refait le départ.
+            if case .cycleSuivant = g, secondAppui(id, aide: aide, t: t) { return false }
             if case .cycleSuivant = g { revenirAuCycle(de: id, aide: aide, t: t, numero: true) }
             else { revenirAuCycle(de: id, aide: aide, t: t, numero: false) }
             let m = minuteurs[id]!
@@ -84,7 +86,7 @@ extension Session {
                 remettre(id)
             case .cycleSuivant, .arreterCycle:
                 guard m.enMarche, let def = aide.minuteurs.first(where: { $0.id == id }), def.nature == .cycle, def.boucle else { return false }
-                if case .cycleSuivant = g { analyseFaite(id, aide: aide, t: t) } else {
+                if case .cycleSuivant = g { if analyseAttendue(id, aide: aide, t: t) { relancer(id, t: t) } else { cycleSuivant(id, t: t) } } else {
                     guard def.arret != nil else { return false }
                     arreterCycle(id, aide: aide, t: t)
                 }

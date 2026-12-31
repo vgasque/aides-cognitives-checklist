@@ -333,7 +333,7 @@ struct SessionView: View {
         FilView(fil: Fil(session: s, aide: aide), regarde: apercu, compte: s.etapesFaites(aide),
                 apercu: { apercu = $0 },
                 ici: { apercu = nil },
-                reprendre: { bibliotheque.modifier(aide) { _ = $0.reprendre(aide: aide, t: .now) } },
+                reprendre: { Appui.change { bibliotheque.modifier(aide) { _ = $0.reprendre(aide: aide, t: .now) } } },
                 toutVoir: { toutVoir = true })
     }
 
@@ -580,7 +580,7 @@ struct BlocView: View {
             Spacer(minLength: 0)
             if !j.renvoi.isEmpty && session.passageCourant?.bloc != j.renvoi {
                 Button {
-                    bibliotheque.modifier(aide) { _ = $0.ouvrirComplication(j.renvoi, aide: aide, t: .now) }
+                    Appui.change { bibliotheque.modifier(aide) { _ = $0.ouvrirComplication(j.renvoi, aide: aide, t: .now) } }
                 } label: {
                     Label("Ouvrir", systemImage: "bolt.fill").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.warn)
                         .padding(.horizontal, 14).frame(minHeight: 44)
@@ -626,15 +626,19 @@ struct BlocView: View {
             if vi < n {
                 HStack(spacing: 10) {
                     Button {
-                        Retour.jouer(.selection)
-                        bibliotheque.modifier(aide) { $0.constater(vi, aide: aide, t: .now) }
-                        withAnimation(Mouvement.moyen) { relue = vi + 1 }
+                        Appui.change {
+                            Retour.jouer(.selection)
+                            bibliotheque.modifier(aide) { $0.constater(vi, aide: aide, t: .now) }
+                            withAnimation(Mouvement.moyen) { relue = vi + 1 }
+                        }
                     } label: { Text("Constaté ✓").frame(maxWidth: .infinity) }
                     .buttonStyle(.pwaPlein)
                     Button {
-                        Retour.jouer(.selection)
-                        bibliotheque.modifier(aide) { $0.signalerEcart(vi, aide: aide, t: .now) }
-                        withAnimation(Mouvement.moyen) { relue = vi + 1 }
+                        Appui.change {
+                            Retour.jouer(.selection)
+                            bibliotheque.modifier(aide) { $0.signalerEcart(vi, aide: aide, t: .now) }
+                            withAnimation(Mouvement.moyen) { relue = vi + 1 }
+                        }
                     } label: { Text("△ Écart").foregroundStyle(Color.Contrat.warn).frame(maxWidth: .infinity) }
                     .buttonStyle(.pwaContour)
                 }
@@ -692,7 +696,7 @@ struct BlocView: View {
             ForEach(Array((bloc.options ?? []).enumerated()), id: \.offset) { i, o in
                 Button {
                     // Une réponse sans suite ne mène nulle part (`ovAnswer`) ; elle reste nette et dit « Fin » (U25).
-                    if o.cible != nil { Retour.jouer(.selection); bibliotheque.modifier(aide) { _ = $0.choisir(i, aide: aide, t: .now) } }
+                    if o.cible != nil { Appui.change { Retour.jouer(.selection); bibliotheque.modifier(aide) { _ = $0.choisir(i, aide: aide, t: .now) } } }
                 } label: {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 3) {
@@ -789,7 +793,7 @@ struct BlocView: View {
         } else {
             let (mot, points) = etiquette(i, it)
             EtapeRangee(item: it, cochee: session.estCochee(i), etiquette: mot, points: points, liens: liens(it)) {
-                bibliotheque.modifier(aide) { $0.basculer(i, aide: aide, t: .now) }
+                Appui.surPlace(it.id) { bibliotheque.modifier(aide) { $0.basculer(i, aide: aide, t: .now) } }
             }
         }
     }
@@ -883,7 +887,7 @@ struct BlocView: View {
     }
 
     private func plein(_ t: String, symbole: String?, action: @escaping () -> Void) -> some View {
-        Button { Retour.jouer(.selection); action() } label: {
+        Button { Appui.change { Retour.jouer(.selection); action() } } label: {
             HStack(spacing: 8) {
                 if let symbole { Image(systemName: symbole) }
                 Text(t).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
@@ -1278,7 +1282,8 @@ struct FinSession: View {
             }
             .clipShape(.capsule)
         }
-        .onLongPressGesture(minimumDuration: 1.2) { terminer() } onPressingChanged: { p in
+        // A2099 : un doigt ganté ou pressé glisse ; le système lâchait l'appui au-delà de 10 points, sans rien faire.
+        .onLongPressGesture(minimumDuration: 1.2, maximumDistance: 44) { terminer() } onPressingChanged: { p in
             appui = p
             if p { withAnimation(.linear(duration: 1.2)) { rempli = 1 } } else { withAnimation(Mouvement.court) { rempli = 0 } }
         }

@@ -37,8 +37,16 @@ extension Session {
 
     /// « ✓ Analyse du rythme ». Avant l'échéance : un cycle de plus (`cycleSuivant`, comme la PWA). Juste après, le cycle suivant
     /// est déjà compté : son temps repart d'ici, son numéro ne bouge pas (la PWA en compte un second, de quelques secondes).
+    ///
+    /// A2099 : le bouton prend la place de « Démarrer », et reste sous le doigt après lui-même. Moins d'une seconde après un
+    /// départ, c'est le second appui d'un doigt pressé, pas un cycle : rien ne change.
     public mutating func analyseFaite(_ id: String, aide: Aide, t: Date) {
+        guard !secondAppui(id, aide: aide, t: t) else { return }
         if analyseAttendue(id, aide: aide, t: t) { relancer(id, t: t) } else { cycleSuivant(id, t: t) }
+    }
+    public func secondAppui(_ id: String, aide: Aide, t: Date) -> Bool {
+        guard let m = minuteurs[id], m.enMarche, let d = m.depuis, !analyseAttendue(id, aide: aide, t: t) else { return false }
+        return (0..<1).contains(t.timeIntervalSince(d))
     }
 }
 

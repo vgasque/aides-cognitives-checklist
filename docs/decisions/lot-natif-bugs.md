@@ -467,3 +467,17 @@ Trois restes mesurés au Mac sur une mise à jour, un retour à la version d'ava
 
 Et la sonde du premier jour d'un compte de l'app web (`SondesPremiereConnexion`, 800 éléments, éditeur et lecteur) : aucune ligne réécrite à la
 connexion, et un titre changé partout laisse tout le reste identique.
+
+## A2099 — Un doigt pressé touche deux fois, et glisse
+
+Aucune passe n'avait joué un double appui ni un doigt qui bouge ; en mode crise, c'est l'ordinaire.
+
+- **« ✓ Analyse du rythme » touché deux fois comptait deux cycles, et trois en venant de « Démarrer »**, qui est à la même place (mesuré au
+  noyau : 3 au lieu de 1). Moins d'une seconde après un départ, c'est le second appui : rien ne change (`secondAppui`), dans l'app et au poignet.
+- **Ce qui change le bloc met autre chose sous le doigt.** Le second appui refermait une complication à peine ouverte, répondait à la décision
+  suivante, cochait une étape pas encore lue, disait « Constaté » de la suivante, ou mettait en pause au poignet le minuteur qu'on lançait.
+  Une demi-seconde de silence après un tel geste (`Appui.change`) ; une case ou un minuteur ne bascule pas deux fois de suite (`Appui.surPlace`).
+  Les boutons du cycle redeviennent sourds après chaque appui, et quand un autre minuteur prend leur place.
+- **« RACS » et « Terminer » se lâchaient dès que le doigt glissait de dix points**, la limite par défaut du système : 44 points, 30 au poignet.
+
+« ＋ 1 » garde ses appuis rapprochés dans l'app : on rattrape ainsi un compte, et le journal le montre.

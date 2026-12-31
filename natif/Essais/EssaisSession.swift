@@ -45,6 +45,23 @@ final class EssaisSession: EssaisCommuns {
         }
     }
 
+    /// A2099 : un doigt pressé touche deux fois. Ce qui prend la place du premier bouton ne reçoit pas le second appui.
+    func testUnDoubleAppuiNeCompteQuUneFois() throws {
+        try demarrer(Aide.acr)
+        let etape = Self.premierBloc[0]
+        try commande("FV réfractaire", quai: true).doubleTap()
+        try constater("la complication s'ouvre et reste ouverte") { self.present("Changer la position des pads") }
+        try toucher("Reprendre")
+        try commande(etape, dansLaPage: true).doubleTap()
+        try constater("l'étape touchée deux fois est cochée") { self.coche(etape) }
+        try cocherPremierBloc()
+        try commande("Continuer : ", dansLaPage: true).doubleTap()
+        try constater("la décision s'affiche, et attend") { self.present("Oui — choquable") }
+        try commande("Oui — choquable", dansLaPage: true).doubleTap()
+        try constater("le choc s'affiche") { self.present("Choc immédiat") }
+        if coche("Choc immédiat") { throw echec("un double appui sur la réponse a coché la première étape du bloc suivant") }
+    }
+
     /// Le dernier bloc a une issue écrite dans la page, pas seulement le menu ⋯.
     func testLeDernierBlocATerminer() throws {
         try demarrer(Aide.acr)

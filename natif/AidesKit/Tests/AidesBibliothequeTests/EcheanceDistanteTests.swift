@@ -93,6 +93,23 @@ import AidesMoteur
         #expect(s.minuteurs["s"]?.vu == true)
     }
 
+    /// A2099 : un doigt pressé touche deux fois. « ✓ Analyse » prend la place de « Démarrer » et reste sous le doigt après
+    /// lui-même : le second appui ne compte pas un cycle de plus, dans l'app comme au poignet.
+    @Test func unDoubleAppuiNeComptePasUnCycleDePlus() {
+        let a = aide()
+        var s = Session(aide: a, debut: t0)
+        s.demarrer("b", t: t0); s.analyseFaite("b", aide: a, t: t0 + 0.3)
+        #expect(s.minuteurs["b"]?.cycles == 0)
+        s.analyseFaite("b", aide: a, t: t0 + 100); s.analyseFaite("b", aide: a, t: t0 + 100.3)
+        #expect(s.minuteurs["b"]?.cycles == 1)
+        // Juste après l'échéance : le premier appui recale, le second se tait.
+        s.avancer(aide: a, t: t0 + 220.2); s.analyseFaite("b", aide: a, t: t0 + 220.4); s.analyseFaite("b", aide: a, t: t0 + 220.7)
+        #expect(s.minuteurs["b"]?.cycles == 2 && s.ecoule("b", t: t0 + 221.4) == 1)
+        let vu = s.empreinte(minuteur: "b", aide: a)
+        let pris = s.appliquer(.cycleSuivant(minuteur: "b", vu: vu), aide: a, t: t0 + 220.9)
+        #expect(!pris && s.minuteurs["b"]?.cycles == 2)
+    }
+
     /// A2089 : les boutons du cycle restent après l'échéance, et « ✓ Analyse » touché là ne compte pas un second cycle.
     @Test func lAnalyseDiteApresLEcheanceNeComptePasDeux() {
         let a = aide()
