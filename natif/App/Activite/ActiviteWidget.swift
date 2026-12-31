@@ -427,7 +427,7 @@ private struct EtatGeste: View {
             if g.pret {
                 Text("maintenant").fontWeight(.semibold).foregroundStyle(Color.Contrat.act)
             } else if let a = g.attendu, a > .now {
-                Text("dans \(Text(timerInterval: Date.now...a, countsDown: true))").foregroundStyle(Color.Contrat.ink2)
+                Text("dans \(Text(timerInterval: min(Date.now, a)...a, countsDown: true))").foregroundStyle(Color.Contrat.ink2)
             } else if let d = g.dernier {
                 Text("il y a \(Text(d, style: .timer))").foregroundStyle(Color.Contrat.ink2)
             } else {

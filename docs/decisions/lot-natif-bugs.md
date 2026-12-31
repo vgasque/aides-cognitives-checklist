@@ -447,3 +447,8 @@ A653, A733, A734, A761, A764 et A887 de la PWA n'avaient jamais été portés : 
 - **Ce qu'on venait d'écrire pouvait ne pas partir si l'on quittait l'app aussitôt** : la synchro du départ demande au système le temps de finir.
 
 Une interruption ne promet jamais que les données sont gardées (A762) : elle dit la reprise.
+
+**Relevé aussi, en cherchant tout ce qui peut arrêter l'app** (indices, conversions, dépliages forcés, dictionnaires à clés uniques, 230 endroits
+relus) : « dans 2:10 », sur la carte de l'écran verrouillé et sur la montre, lisait l'heure deux fois. Dessiné à l'instant même de l'échéance, son
+intervalle pouvait s'inverser, et le système arrête alors la vue. L'heure se borne à l'échéance. Non reproduit : la fenêtre est de l'ordre de la
+microseconde. Les autres endroits sont gardés.
