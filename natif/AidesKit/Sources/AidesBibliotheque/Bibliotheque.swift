@@ -625,9 +625,13 @@ public final class Bibliotheque {
     /// Ce que le disque a rendu pour un fichier : absent (premier lancement), bloqué (pas lisible maintenant), illisible, ou lu.
     private enum Lecture { case absent, bloque, illisible, lu(JSON) }
 
+    /// Le contenu d'un fichier ; illisible, il est mis de côté avant d'être réécrit par l'état vide.
     private func lire(_ nom: String) -> JSON? {
-        if case .lu(let j) = lecture(nom) { return j }
-        return nil
+        switch lecture(nom) {
+        case .lu(let j): return j
+        case .illisible: mettreDeCote(nom); return nil
+        case .absent, .bloque: return nil
+        }
     }
 
     /// Les octets d'un fichier. Tant que les données protégées ne sont pas lisibles, tout est « bloqué », même un
