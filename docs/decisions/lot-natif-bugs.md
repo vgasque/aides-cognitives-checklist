@@ -358,3 +358,10 @@ Vus sur le Mac, en taille d'accessibilité. « Enregistrer… » du compte rendu
 l'appui long l'agrandit. « Vue d'ensemble », au bas de la session, passait sur deux lignes : une seule. Une rangée de liste dont le titre
 passe sur deux lignes (« Sessions passées ») touchait le bord de sa carte : 8 pt au-dessus et au-dessous, sans effet sur une ligne.
 L'essai `testAccesGrandTexte` ne voyait pas les entrées de menu de plus de 120 pt : sa borne passe à 320 pt en grand texte.
+
+## A2091 — Se connecter synchronise tout de suite
+
+Mesuré sur 075eff0, iPhone et iPad, serveur local : après la connexion, aucune requête pendant au moins 30 s, « Pas encore
+synchronisé ». La boucle de synchro partait avant que l'espace du compte soit ouvert ; la garde qui interdit d'envoyer l'espace d'un
+autre rendait la main, et la boucle dormait 60 s. L'ouverture de l'espace (`basculer`) lance maintenant la synchro elle-même : à la
+connexion, en passant d'un compte à un autre, et à la fin d'une session vive qui retenait la bascule. À la déconnexion, rien ne part.

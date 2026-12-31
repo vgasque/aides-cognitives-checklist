@@ -113,9 +113,11 @@ struct AidesCognitivesApp: App {
 
     /// Le compte a changé (connexion, déconnexion, session refusée par le serveur) : son espace s'ouvre — jamais pendant
     /// une session vive, qui finit dans l'espace où elle a commencé ; la bascule attend sa fin.
-    private func basculer() {
+    /// L'espace ouvert, sa synchro part d'ici (A2091) : la boucle, partie au même instant que la connexion, trouvait encore
+    /// l'espace d'avant et se rendormait soixante secondes. Rend vrai si un espace s'est ouvert.
+    @discardableResult private func basculer() -> Bool {
         let u = compte.session?.utilisateur
-        guard bibliotheque.dossier != Espaces.dossier(u), bibliotheque.sessions.isEmpty else { return }
+        guard bibliotheque.dossier != Espaces.dossier(u), bibliotheque.sessions.isEmpty else { return false }
         Espaces.preparer(u)
         let b = Bibliotheque(dossier: Espaces.dossier(u))
         UserDefaults.standard.set(u ?? "", forKey: Self.cleEspace)
@@ -123,6 +125,8 @@ struct AidesCognitivesApp: App {
         Raccourcis.partage.bibliotheque = b
         synchro = Synchronisation(compte: compte, bibliotheque: b)
         horloge.changer(b)
+        Task { await synchroniser() }
+        return true
     }
 
     /// A2052 : au déverrouillage et au retour au premier plan, ce qui n'a pas pu être lu (appareil pas encore
@@ -179,8 +183,7 @@ struct AidesCognitivesApp: App {
                 #endif
                 .onChange(of: bibliotheque.sessions.isEmpty) { _, vide in
                     guard vide else { return }
-                    basculer()
-                    Task { await synchroniser() }
+                    if !basculer() { Task { await synchroniser() } }
                 }
                 // L'autorisation des notifications se demande au lancement, hors de toute session : demandée au
                 // démarrage d'une aide, sa feuille système tombait par-dessus le mode crise ou le compte rendu (essai
