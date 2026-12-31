@@ -481,3 +481,10 @@ Aucune passe n'avait joué un double appui ni un doigt qui bouge ; en mode crise
 - **« RACS » et « Terminer » se lâchaient dès que le doigt glissait de dix points**, la limite par défaut du système : 44 points, 30 au poignet.
 
 « ＋ 1 » garde ses appuis rapprochés dans l'app : on rattrape ainsi un compte, et le journal le montre.
+
+## A2100 — L'app se fermait à chaque lancement (jamais proposé en build)
+
+La veille d'écran d'une grosse réception (A2096-A2097) était un fond posé APRÈS les `.environment(…)` de la racine : une vue posée au-dessus d'un
+`.environment` ne reçoit pas l'objet, et la lire ferme l'app. Mesuré au Mac par le fil Xcode : installée neuve, deux lancements, deux fermetures en
+moins de cinq secondes. Le fond passe avant. Ici, sous Linux, l'app ne s'ouvre pas et rien ne pouvait le voir : `outils/commandes.py` cherche
+désormais toute vue posée après le `.environment` qu'elle lit (rouge sur l'ancienne ligne, vert ensuite ; aucune autre dans l'app ni la montre).

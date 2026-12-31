@@ -142,6 +142,8 @@ struct AidesCognitivesApp: App {
     var body: some Scene {
         WindowGroup {
             RacineView()
+                // Avant les `.environment` : posée après, cette vue ne les reçoit pas et l'app se ferme au lancement (A2100).
+                .background { VeilleReception() }
                 .environment(bibliotheque)
                 .environment(horloge)
                 .environment(compte)
@@ -152,7 +154,6 @@ struct AidesCognitivesApp: App {
                 .font(.ui(Mesure.tItem, .regular))
                 // Une seule horloge pour toutes les sessions vives : elle sonne où que l'on soit dans l'app.
                 .task { horloge.lancer(bibliotheque) }
-                .background { VeilleReception() }
                 // Ce que la recherche lira se prépare en fond, une fois l'accueil posé — jamais pendant une session (règle 11).
                 .task(id: ObjectIdentifier(bibliotheque)) {
                     try? await Task.sleep(for: .seconds(2))

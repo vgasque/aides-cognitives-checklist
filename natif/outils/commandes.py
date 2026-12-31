@@ -112,3 +112,27 @@ for f in sorted((NATIF / 'App/Apple').glob('*.swift')):
         if not s.startswith('.tint(Color.Contrat.crit)', e): bleues.append(f"{f.name}:{s.count(chr(10), 0, m.start()) + 1}")
 if not rouges: sys.exit("aucun bouton destructeur à icône trouvé : le motif ne lit plus le code")
 if bleues: sys.exit('Icône d\'une action destructrice sans « .tint(Color.Contrat.crit) » :\n  ' + '\n  '.join(bleues))
+
+# A2100 : une vue posée au-dessus d'un `.environment(objet)` ne reçoit pas cet objet. Si elle le lit, l'app se ferme dès
+# qu'elle s'affiche — au lancement, le 31/12/2026, sans qu'aucun essai d'ici ne le voie : ils n'ouvrent pas l'app.
+sources = {f: f.read_text() for d in ('Apple', 'Montre') for f in sorted((NATIF / 'App' / d).glob('*.swift'))}
+lisent = {}
+for s in sources.values():
+    for m in re.finditer(r'^(?:\w+ )*struct (\w+)[^\n]*\n(.*?)^\}', s, re.M | re.S):
+        if o := set(re.findall(r'@Environment\((\w+)\.self\)(?: private)? var \w+(?!: ?\w+\?)', m[2])): lisent[m[1]] = o
+hors, poses = [], 0
+for f, s in sources.items():
+    ls = s.split('\n')
+    for n, l in enumerate(ls):
+        if not (m := re.match(r'( *)\.environment\([a-z]\w*\)$', l)): continue
+        poses += 1; dans = False
+        for k in range(n + 1, len(ls)):
+            t = ls[k]
+            if not t.strip() or t.lstrip().startswith(('//', '#')): continue
+            retrait = len(t) - len(t.lstrip())
+            if retrait < len(m[1]): break
+            if retrait > len(m[1]) and not dans: continue
+            if retrait == len(m[1]) and t.strip()[0] not in '})': dans = bool(re.match(r'\.(background|overlay|sheet|fullScreenCover|popover|safeAreaInset|inspector|modifier)\b', t.strip()))
+            if dans: hors += [f"{f.name}:{k + 1} : {v}" for v in re.findall(r'\b([A-Z]\w+)\(', t) if v in lisent]
+if not poses or not lisent: sys.exit("aucun `.environment(objet)` trouvé : le motif ne lit plus le code")
+if hors: sys.exit('Vue posée après le « .environment(…) » qu\'elle lit (la placer avant) :\n  ' + '\n  '.join(sorted(set(hors))))
