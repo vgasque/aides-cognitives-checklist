@@ -742,6 +742,19 @@ struct MontreTests {
         return (ap, s, try #require(Conduite.cycle(ap)))
     }
 
+    /// A2118 : remis à zéro, un minuteur est prêt, pas « en pause », à l'écran, sur la carte et au poignet.
+    @Test func remisAZeroRienNEstEnPause() throws {
+        let b = biblio()
+        let (a, _, m) = try arret(b)
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        func phase(_ t: Double) -> CoupDOeil.Phase { CoupDOeil(b.session(pour: a)!, aide: a, t: t0.addingTimeInterval(t)).phase }
+        b.modifier(a) { $0.demarrer(m.id, t: t0) }
+        b.modifier(a) { $0.pause(m.id, t: t0.addingTimeInterval(20)) }
+        #expect(phase(21) == .pause)
+        b.modifier(a) { $0.remettre(m.id) }
+        #expect(phase(22) == .pret && b.session(pour: a)?.minuteurs[m.id]?.premierLancement == t0)
+    }
+
     @Test func leCycleSeConduitAuPoignet() throws {
         let b = biblio()
         let (a, s, m) = try arret(b)

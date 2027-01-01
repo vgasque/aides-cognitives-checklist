@@ -267,7 +267,9 @@ class EssaisCommuns: XCTestCase {
               let panneau = vus.last(where: { $0.type == .other && $0.label == "Conduite" && !$0.frame.isEmpty }),
               let fil = vus.first(where: { $0.type == .staticText && $0.label.range(of: "^[0-9]+ étapes? faites? sur [0-9]+$", options: .regularExpression) != nil && !$0.frame.isEmpty })
         else { return nil }
-        let haut = fil.frame.maxY + 4
+        // Les cases du fil sont plus hautes que son compte : « Suite : Bloc 2 » passait pour coupée par le bord de la page.
+        let cases = vus.filter { $0.type == .button && ($0.label.hasPrefix("Suite") || $0.label.hasPrefix("Ici : ")) && $0.frame.minY < fil.frame.midY && $0.frame.maxY > fil.frame.midY }
+        let haut = ([fil.frame.maxY + 4] + cases.map(\.frame.maxY)).max()!
         return panneau.frame.minY > haut ? (haut, panneau.frame.minY) : nil
     }
 
@@ -529,6 +531,16 @@ class EssaisCommuns: XCTestCase {
             let auDessus = horsDeVue.map { app.frame.height > 0 && $0.maxY < app.frame.height * sommet } ?? false
             let passes = auDessus ? Array(repeating: (sommet, bas), count: 10) + Array(repeating: (bas, sommet), count: 8)
                                   : Array(repeating: (bas, sommet), count: 8) + Array(repeating: (sommet, bas), count: 10)
+            // À cheval sur le panneau : un glisser entier le faisait passer sous la tête, puis revenir au même endroit. On le
+            // remonte d'abord d'un peu plus que sa hauteur.
+            if horsDeVue == nil, let p = pageDuTelephone(), dansLArbre.exists, case let f = dansLArbre.frame, f.minY < p.bas, f.maxY > p.bas, app.frame.height > 0 {
+                let de = (p.haut + p.bas) / 2 / app.frame.height
+                app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: de))
+                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: de - (f.maxY - p.bas + 40) / app.frame.height)),
+                           withVelocity: .slow, thenHoldForDuration: 0.2)
+                Thread.sleep(forTimeInterval: 0.6)
+                if let e = visible(mot, exact: exact, dansLaPage: dansLaPage) { return e }
+            }
             for (de, a) in passes {
                 app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: de))
                     .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: a)))

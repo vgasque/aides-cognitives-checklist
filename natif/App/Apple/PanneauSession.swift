@@ -270,8 +270,9 @@ struct LigneMeneur: View {
             if !boucle { return m.nommeParSaDuree ? fort(nom) : Text("\(fort(nom)) dans") }
             return Text("\(fort(tete))\u{00A0}· \(ech.isEmpty ? "fin dans" : ech + " dans")")
         }
-        if e.premierLancement != nil { return Text("\(fort(tete))\u{00A0}· en pause") }
-        let parGeste = aide.items.contains { $0.lance == m.id }
+        if e.entame { return Text("\(fort(tete))\u{00A0}· en pause") }
+        // Remis à zéro : l'étape qui le lance est peut-être déjà cochée, elle ne le relancera pas.
+        let parGeste = e.premierLancement == nil && aide.items.contains { $0.lance == m.id }
         return Text("\(fort(boucle ? "Cycle prêt" : nom))\(parGeste ? ", part avec le geste coché" : boucle ? "" : ", prêt")")
     }
 }
@@ -395,7 +396,7 @@ struct ControlesCycle: View {
                         s.demarrer(minuteur.id, t: .now)
                     }
                 } label: {
-                    Label(e.premierLancement == nil ? "Démarrer" : "Relancer", systemImage: "play.fill").frame(maxWidth: .infinity)
+                    Label(e.entame ? "Relancer" : "Démarrer", systemImage: "play.fill").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.pwaContour)
             } else if minuteur.boucle {
@@ -519,7 +520,7 @@ struct TouchesSession: View {
             }
             .buttonStyle(.appui(0.96))
         } else if aide.excursions.count == 1, let cx = aide.excursions.first {
-            Button { ouvrir(cx) } label: { touche(court(cx), "bolt.fill", encre: Color.Contrat.warn) }
+            Button { ouvrir(cx) } label: { touche(court(cx), "bolt.fill", encre: Color.Contrat.warn, lignes: court(cx).contains(where: \.isWhitespace) ? 2 : 1) }
                 .buttonStyle(.appui(0.96))
                 .accessibilityLabel("Complication — \(cx.libelle)")
         } else if !aide.excursions.isEmpty {

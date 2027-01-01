@@ -705,6 +705,8 @@ public struct EtatMinuteur: Sendable, Hashable, Codable {
     public var arreteDepuis: Date?
     /// L'échéance a été vue (`ack`) : l'alarme se tait.
     public var vu: Bool = false
+    /// Arrêté en cours de route. Remis à zéro, rien n'est en pause : « Démarrer », comme `timerStarted` de la PWA (A2118).
+    public var entame: Bool { !enMarche && ecouleMs > 0 }
     /// L'heure de début de chaque cycle d'un minuteur qui boucle (`deb`, A1234) : la Frise y lit le passé. Locale, comme
     /// `premierLancement` : le partage ne la transmet pas (règle 15). Facultative : une session d'avant n'en a pas.
     public var debuts: [DebutCycle]?

@@ -106,7 +106,7 @@ public struct CoupDOeil: Codable, Hashable, Sendable {
                     phase = .chrono; depuis = t.addingTimeInterval(-s.ecoule(m.id, t: t))
                 }
             } else {
-                phase = e.premierLancement == nil ? .pret : .pause
+                phase = e.entame ? .pause : .pret
                 fige = s.restant(m.id, aide: aide, t: t) ?? s.ecoule(m.id, t: t)
             }
         }

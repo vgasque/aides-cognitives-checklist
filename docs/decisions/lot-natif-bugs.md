@@ -654,3 +654,13 @@ allait bien. Le défaut est au croisement : `unEnvoiRateNEcrasePersonne` joue le
 
 Vu par le fil Xcode (taille normale) : « Horoda- / ter » et « Vue d'en… ». Le signe se mettait à côté du mot dès que l'écran était
 large, alors que le quai suit la colonne du milieu. La place de chaque touche est mesurée : 180 points, sinon le signe passe dessus.
+
+## A2118 — Remis à zéro, un minuteur n'est plus « en pause »
+
+Mesuré (fil Xcode, « Tout » sur 9d149073, iPhone et iPad) : après « Remettre à zéro », l'écran disait « Cycle 1 · en pause » et
+« Relancer ». La PWA lit le temps écoulé (`timerStarted`), nous lisions l'heure du premier lancement, qui reste pour le compte
+rendu. `EtatMinuteur.entame` (arrêté avec du temps écoulé) décide partout : Conduite, carte de l'écran verrouillé, montre.
+
+Même lot : une complication d'un seul mot (« Bronchospasme ») tient sur une ligne dans sa touche, resserrée au besoin, au lieu
+d'être coupée en deux. Deux essais se trompaient (« Suite : Bloc 2 » jugée cachée par le bord de la page ; un glisser qui
+passait par-dessus « Relire à voix haute ») : corrigés dans `EssaisCommuns`, l'app n'y était pour rien.

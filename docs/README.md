@@ -1216,6 +1216,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2115 | `lot-natif-bugs.md` | L'envoi conditionné vaut pour tout ce que le serveur connaît, quel qu'en soit le nombre |
 | A2116 | `lot-natif-bugs.md` | Un envoi qui échoue sans réponse nette ne repart jamais sans condition |
 | A2117 | `lot-natif-bugs.md` | iPad debout : les trois touches de session gardent leurs mots entiers |
+| A2118 | `lot-natif-bugs.md` | Remis à zéro, un minuteur est prêt, plus « en pause » ; une complication d'un mot tient sur une ligne |
 | A2120 | `lot-natif-ios.md` | L’app native, la première ouverture : ce que fait l’app et pour qui, puis les autorisations expliquées avant d’être demandées ; « Partir de zéro », « Ajouter les 2 exemples » ; « Rôle et limites » dans Moi |
 | A2121 | `lot-natif-11.md` | L'app native : « Connecter un appareil » (viseur, nombre de contrôle, heure de fin) et « Connexions temporaires » (prolonger, déconnecter, fins de garde) ; l'accord de la caméra se demande en visant |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |

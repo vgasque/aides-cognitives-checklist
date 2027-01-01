@@ -238,7 +238,7 @@ enum ActiviteEnDirect {
                 // Déjà parti (second appui, ou lancé dans l'app ou au poignet) : la carte le montre, il n'y a rien à redire.
                 if b.session(pour: a)?.minuteurs[m]?.enMarche == true { await montrer(b); return }
                 // « RACS » prend cette place : sourde une seconde, la carte ne demande pas à confirmer au second appui.
-                if b.session(pour: a)?.minuteurs[m]?.premierLancement == nil, rejouer(.lancer(minuteur: m, vu: vu(m))) { sourdJusqua = t + 1; expiree = false; refus = nil }
+                if b.session(pour: a)?.minuteurs[m]?.entame == false, rejouer(.lancer(minuteur: m, vu: vu(m))) { sourdJusqua = t + 1; expiree = false; refus = nil }
                 else { refuser("Le minuteur a changé") }
             }
             await suite(b, annoncer: annoncer)
