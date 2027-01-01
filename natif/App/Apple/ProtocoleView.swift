@@ -126,7 +126,7 @@ struct ProtocoleView: View {
                                 Image(systemName: "arrow.down").font(.system(size: 15, weight: .bold)).foregroundStyle(Color.Contrat.act)
                             }
                             .padding(.horizontal, Mesure.cardPad).padding(.vertical, 8).frame(minHeight: Mesure.rowH)
-                            .carte()
+                            .carte(rayon: Mesure.r3, fond: Color.Contrat.primarySoft)   // bleu doux, comme la PWA : elle se touche (A2146)
                         }
                         .buttonStyle(.appui())
                     }

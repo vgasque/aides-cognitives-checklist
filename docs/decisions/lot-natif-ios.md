@@ -543,3 +543,13 @@ liste, la page et la barre latérale lisaient toutes : chaque écriture les rede
 - **Les dates du serveur** se lisent et s'écrivent par le calcul (`Horodatage`), sans `DateFormatter` : un passage en lisait une par élément.
 
 Témoin : `SynchroCalmeTests`.
+
+## A2148 — Les cartes « Reprendre » au dessin de la PWA (amende A2124, A2040)
+
+V trouvait celles de la PWA mieux dessinées. Maquette validée le 01/01/2027 (« Oui, les trois changements »).
+
+1. **Accueil, au téléphone** : une seule entrée, la plus récente, brouillon compris, puis « n autres » (« n lectures » sous un brouillon). Repliée, un
+   chevron ; la croix paraît dépliée, ou sur une entrée seule. Icône de 40 pt, tout au milieu de la rangée. En large, les cartes côte à côte restent.
+2. **En tête d'un protocole** : la ligne « Reprendre à « … » » est sur bleu doux. Sur un PDF elle flotte et garde le verre.
+3. **Sessions en cours** (plusieurs) : la carte sombre d'A590 — durée, bloc en cours, alarme, « Reprendre » plein clair, « Terminer… » en contour ;
+   couleurs `sess…`, bord vert la nuit. Une seule session reste portée par le bandeau du bas (A2040).
