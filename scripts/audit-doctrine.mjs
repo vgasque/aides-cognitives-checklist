@@ -1860,16 +1860,17 @@ await sec('T13 · les fiches d\'exemple exercent la doctrine qu\'elles enseignen
    rangée. Le témoin garde ce que J0-D6 protégeait (rien ne recouvre l'écran qu'on vient d'obtenir) et mesure la
    bienvenue A908 : trois portes, la deuxième « Me connecter » dit qu'elle est facultative. */
 {
-  const page = await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  const page = await br.newPage({viewport:{width:375,height:667},hasTouch:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);
   await page.waitForFunction(()=>!document.querySelector('.boot-load'));
   /* PAS `amorce()` ici, à dessein : cette sonde MESURE le trajet d'accueil lui-même (paragraphes, portes,
      ce qui suit l'ajout) — l'amorçage est son SUJET, pas sa mise en condition. */
+  await calme(page, 300);
   const r0 = await page.evaluate(()=>{
     const m=document.getElementById('welcomeModal');
     const sec=document.getElementById('welcomeLogin');
-    const o={paras:m.querySelectorAll('p').length,portes:{login:sec?sec.textContent.replace(/\s+/g,' ').trim():'',
+    const o={paras:m.querySelectorAll('p').length,faits:[...m.querySelectorAll('.wl-facts b')].map(x=>x.textContent).join('|'),dessins:m.querySelectorAll('.wl-ic>svg').length,haut:document.getElementById('welcomeModalTitle').getBoundingClientRect().top,portes:{login:sec?sec.textContent.replace(/\s+/g,' ').trim():'',
       liens:[...m.querySelectorAll('.wl-lnk')].map(x=>x.textContent.trim())}};
     document.getElementById('welcomeSeed').click();return o;});
   await page.waitForFunction(()=>typeof fiches!=='undefined'&&fiches.length>=2);
@@ -1882,6 +1883,8 @@ await sec('T13 · les fiches d\'exemple exercent la doctrine qu\'elles enseignen
       acces:[...document.querySelectorAll('.dir-book.pinned .card-open')].map(x=>x.textContent.trim().slice(0,12)),
       repertoire:!!document.querySelector('.dir-book.tout')};},r0);
   t(`l'écran de bienvenue ne fait plus le tour du produit (≤ 2 paragraphes)`, r.paras<=2, `${r.paras}`);
+  t(`A1569 : les quatre faits de l’app iOS, dans l’ordre, chacun son dessin ; ouverte en haut, le titre à l’écran sur un petit téléphone`,
+    r.faits==='Un outil professionnel|Vous restez maître du contenu|Jamais de données patient|Hors ligne d’abord'&&r.dessins===4&&r.haut>=0, JSON.stringify({faits:r.faits,dessins:r.dessins,haut:r.haut}));
   t(`A908 : la deuxième porte est « Me connecter », et elle se dit facultative`, /^Me connecter/.test(r.portes.login)&&/facultatif/.test(r.portes.login), JSON.stringify(r.portes));
   t(`A908 : « Partir de zéro » et « Rejoindre une session » en liens`, r.portes.liens.join('|')==='Partir de zéro|Rejoindre une session', JSON.stringify(r.portes.liens));
   t(`A908 : après l'ajout des exemples, ni bandeau, ni snackbar, ni notice sur l'accueil`, r.bandeau===false&&r.toasts===0&&r.notices===0,
@@ -18008,7 +18011,7 @@ await sec('A1025-A1026 · installation neuve : zéro requête hors de l’origin
   await page.route(/^https:\/\//,r=>r.fulfill({status:404,headers:cors,body:'nf'}));   // rien ne dépend du réseau : toute demande sortante est comptée, puis éconduite
   await page.goto(`http://localhost:${port}/index.html`);
   await page.waitForFunction(()=>!document.querySelector('.boot-load'));
-  const b0=await page.evaluate(()=>({promesse:/Hors ligne d’abord\. Vos aides restent sur cet appareil, sauf si vous vous connectez\./.test(document.getElementById('welcomeModal').textContent),
+  const b0=await page.evaluate(()=>({promesse:/Hors ligne d’abord\s*Vos aides restent sur cet appareil, sauf si vous vous connectez\./.test(document.getElementById('welcomeModal').textContent),
     croix:!!document.querySelector('#welcomeModal .ai-x'),aix:!!document.querySelector('#welcomeGo[data-aix]')}));
   t('A1031, A1568 · la bienvenue dit ce qui reste sur l’appareil, « Partir de zéro » reste et le ✕ est parti',b0.promesse&&!b0.croix&&b0.aix,JSON.stringify(b0));
   await page.click('#welcomeSeed');

@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-6E+EmR0Cwb9ma39L2IS1KsGJ1oK5nos4Ev6MD48b+BU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-/Z9jLDtdhewNwLA+TIHp8cKHpwwECzFa/d7EZRBNdj8='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -10186,29 +10186,34 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                              
                                                                                                  
                                                                                                    
-  .wl-card{background:linear-gradient(180deg,var(--primary-soft) 0%,var(--amb) 55%)}
+  #welcomeModal .wl-card{background:var(--amb)}   /* A1569 : le fond uni de l’app iOS */
                                                                                                                         
                                                                                                                         
                                                                                                                 
-  .wl-mark{display:flex;align-items:center;gap:10px;margin:24px 0 28px;color:var(--ink)}
-  .wl-mark .brand-logo,.boot-brand .brand-logo{display:block;width:40px;height:40px}
-  .wl-mark-t,.boot-brand-t{font-family:var(--f-title);font-size:var(--t-step-l);font-weight:600;letter-spacing:-.01em;color:var(--ink)}
-  .wl-card .wl-t{flex:none;margin:0 0 16px;font-family:var(--f-ui);font-size:38px;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
-  .wl-p{margin:0 0 12px;font-size:var(--t-step);line-height:1.45;color:var(--ink-2);text-wrap:pretty}
-  .wl-p2{font-size:var(--t-item)}
-  .wl-p strong{color:var(--ink)}
+  .wl-mark{display:flex;margin:24px 0 14px;color:var(--ink)}
+  .boot-brand .brand-logo{display:block;width:40px;height:40px}
+  .wl-mark .brand-logo{display:block;width:44px;height:44px}
+  .boot-brand-t{font-family:var(--f-title);font-size:var(--t-step-l);font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+  .wl-card .wl-t{flex:none;margin:0 0 12px;font-family:var(--f-ui);font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+  .wl-card .wl-p{margin:0;font-size:var(--t-step);line-height:1.45;color:var(--ink);text-wrap:pretty}
+  .wl-facts{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px}
+  .wl-facts li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px}
+  .wl-ic{color:var(--act);line-height:1}
+  .wl-facts b,.wl-facts b+span{display:block}
+  .wl-facts b{font-size:var(--t-step);font-weight:700;line-height:1.3;color:var(--ink)}
+  .wl-facts b+span{margin-top:2px;font-size:var(--t-item);line-height:1.45;color:var(--ink-2);text-wrap:pretty}
   .wl-act{display:flex;flex-direction:column;gap:10px;margin-top:20px}
-  .wl-btn{min-height:56px;border-radius:var(--r-4);font-size:var(--t-step);font-weight:800;box-shadow:var(--shadow-cur)}
-  .wl-sec{min-height:56px;background:var(--work);border:1px solid var(--work-line);color:var(--ink);font-weight:700;box-shadow:var(--shadow-up)}
-  .wl-links{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;color:var(--ink-2);font-size:var(--t-item)}
-  html.zw360 .wl-links{flex-direction:column;gap:0}html.zw360 .wl-links>span{display:none}   /* A1474 (H15) : l'un sous l'autre, sans « · » pendu */
+  .wl-btn{min-height:56px;border-radius:999px;font-size:var(--t-step);font-weight:700;box-shadow:none}
+  .wl-sec{min-height:56px;background:var(--work);border:1px solid var(--work-line);color:var(--act)}
+  .wl-links{display:flex;justify-content:center;align-items:center;gap:0 4px;flex-wrap:wrap}
+  html.zw360 .wl-links{flex-direction:column}   /* A1474 (H15) : l'un sous l'autre */
                                                                                                                     
   .wl-sec#welcomeLogin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;padding-block:6px}                                                                                   
-  .wl-sub{font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
-  .wl-lnk{min-height:44px;padding:0 10px;border:0;background:none;font-family:inherit;font-size:var(--t-item);font-weight:700;color:var(--act);cursor:pointer}
+  .wl-sub{font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}
+  .wl-lnk{min-height:44px;padding:0 10px;border:0;background:none;font-family:inherit;font-size:var(--t-item);font-weight:600;color:var(--act);cursor:pointer}
   .wl-lnk:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
                                                                                                                 
-  #welcomeModal [hidden],.wl-lnk[hidden]+span{display:none}
+  #welcomeModal [hidden]{display:none}
   @media (max-width:779.98px){
     #welcomeModal .ai-card{display:flex;flex-direction:column;padding-top:24px}
     #welcomeModal .wl-act{margin-top:auto;padding-top:14px}
@@ -13572,7 +13577,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   <p class="ai-note" id="trashNote"></p>
   <div id="trashBody" class="ai-body"></div>
 </div></div>
-<!-- Accueil première ouverture : 3 repères, une seule fois (localStorage ac-onboarded). -->
 <!-- FENÊTRE D'APPARIEMENT DE L'HÔTE (v4.47.0). `sheet-live` = fenêtre qui NE VERROUILLE PAS le fond :
      toute `.ai-modal` fige le défilement de la page derrière elle au pointeur grossier, et celle-ci
      reste ouverte pendant toute la fenêtre d'admission — la checklist de crise de l'hôte
@@ -13660,19 +13664,25 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
 <!-- A1031 : plus de ✕ — « Partir de zéro » fermait déjà, comme lui (A908) : un seul des deux reste, le bouton, qui dit
      ce qu'il fait. Il porte `data-aix` : Échap, le retour système et le tirer-vers-le-bas passent par lui (`modalX`). -->
 <div class="ai-modal" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle"><div class="ai-card dlg-480 wl-card">
-  <div class="wl-mark"><span class="brand-logo" aria-hidden="true"></span><span class="wl-mark-t">Aides cognitives</span></div>   <!-- A1387 (D3) : le logo et le nom, plus un « ✓ » de police -->
+  <!-- A1569 : la bienvenue de l'app iOS (son A2120), mot pour mot : un seul texte pour les deux. Ce qui ne se déduit pas de l'usage
+       (J0-D5) y reste : pour qui, la responsabilité du contenu (§ 2), jamais de données patient, ce qui reste sur l'appareil. -->
+  <div class="wl-mark"><span class="brand-logo" role="img" aria-label="Aides cognitives"></span></div>
   <h3 id="welcomeModalTitle" class="wl-t">Les bons gestes, cochés au bon moment.</h3>
-  <p class="wl-p">Parcours de crise à cocher, protocoles à relire : vos aides se déroulent avec le chrono et les minuteurs sous les yeux. Hors ligne, sur cet appareil.</p>
-  <!-- Ce qui ne se déduit pas de l'usage (J0-D5) : la responsabilité du contenu (§ 2) et la promesse de confidentialité. -->
-  <p class="wl-p wl-p2"><strong>Vous rédigez, vous validez.</strong> L’application ne contient aucun protocole imposé : vous restez responsable du contenu clinique. <strong>Hors ligne d’abord.</strong> Vos aides restent sur cet appareil, sauf si vous vous connectez.</p>
+  <p class="wl-p">Votre aide-mémoire clinique : en urgence, vos aides se déroulent étape par étape, chrono et minuteurs sous les yeux, à côté de vos protocoles.</p>
+  <ul class="wl-facts">
+    <li><span class="wl-ic"><svg class="tic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></span><span><b>Un outil professionnel</b><span>Réservé aux professionnels de santé. Il ne remplace ni votre jugement, ni les recommandations, ni l’avis d’un confrère.</span></span></li>
+    <li><span class="wl-ic"><svg class="tic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 014 4L7.5 20.5 2 22l1.5-5.5z"/></svg></span><span><b>Vous restez maître du contenu</b><span>Vous le validez et en êtes responsable. Exemples à relire avant tout usage.</span></span></li>
+    <li><span class="wl-ic"><svg class="tic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20.5v-1a5 5 0 015-5H12"/><path d="M15.5 15.5l5 5M20.5 15.5l-5 5"/></svg></span><span><b>Jamais de données patient</b><span>N’écrivez rien qui identifie un patient.</span></span></li>
+    <li><span class="wl-ic" id="welcomeDev"><svg class="tic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span><b>Hors ligne d’abord</b><span>Vos aides restent sur cet appareil, sauf si vous vous connectez.</span></span></li>
+  </ul>
   <div class="wl-act">
     <button class="btn primary wl-btn" id="welcomeSeed">Découvrir avec 2 exemples</button>
     <!-- A908 : « Me connecter » devient la deuxième porte, et dit qu'elle est facultative — sans ce mot, un bouton plein
          laisserait croire qu'un compte est exigé.
          A1568 : la phrase du dessus disait « Sans compte, rien ne quitte cet appareil » — faux pour qui rejoint une session
          (rôle et gestes cochés passent par le serveur). Elle ne promet plus que ce qui est vrai des aides. -->
-    <button class="btn wl-btn wl-sec" id="welcomeLogin">Me connecter<span class="wl-sub">facultatif · retrouver mes aides et mon équipe</span></button>
-    <div class="wl-links"><button type="button" class="wl-lnk" id="welcomeGo" data-aix>Partir de zéro</button><span aria-hidden="true">·</span><button type="button" class="wl-lnk" id="welcomeJoin">Rejoindre une session</button></div>
+    <button class="btn wl-btn wl-sec" id="welcomeLogin">Me connecter<span class="wl-sub">facultatif · mes aides et mon équipe</span></button>
+    <div class="wl-links"><button type="button" class="wl-lnk" id="welcomeGo" data-aix>Partir de zéro</button><button type="button" class="wl-lnk" id="welcomeJoin">Rejoindre une session</button></div>
   </div>
 </div></div>
 <!-- Aperçu de compte-rendu de session : visualisation DANS l'app, puis sortie PDF ou fichier .html.
@@ -21278,7 +21288,8 @@ async function load(){
   ixLoadAll();
   // A690 : la réparation des documents partagés entre deux espaces — hors du chemin de démarrage, jamais en soin.
   setTimeout(()=>{attRepairShared().catch(()=>{});},4000);
-  // Accueil (3 repères) à la toute première ouverture seulement.
+  // Bienvenue, à la toute première ouverture seulement. A1569 : « Hors ligne d'abord » porte le dessin de CET appareil.
+  try{document.getElementById('welcomeDev').innerHTML=uiIcon(linkDevIcon(linkUaLabel(navigator.userAgent)+(navigator.maxTouchPoints>1&&/Mac OS X/.test(navigator.userAgent)?' iPad':'')),24);}catch(e){}
   try{if(!localStorage.getItem('ac-onboarded'))welcomeModal.classList.add('on');}catch(e){}
   // Reprise après un « Se déconnecter » AVEC effacement, ou un retour des fiches « hors
   // compte » depuis la confirmation de déconnexion (passés par un reload, cf. doSignOut et
@@ -55539,7 +55550,8 @@ document.addEventListener('keydown',e=>{if(!['Shift','Control','Alt','Meta'].inc
 const DLG_DECIDE='.dlg-confirm,#newLibModal,#mdToolModal,#shareModal';
 function _dlgEnter(el){
   // A793 : la grille d'un tableau, au doigt, se PARCOURT d'abord — focus sur son titre, aucune case, pas de clavier.
-  if(_ptrNav){const tt=(!el.matches(DLG_DECIDE)||(el.matches('#mdToolModal.mdt-tbl')&&matchMedia('(pointer:coarse)').matches))&&document.getElementById(el.getAttribute('aria-labelledby')||'');
+  // A1569 : la bienvenue se lit AVANT les choix — ouverte sur son bouton, elle défilait, titre hors de l'écran sur un petit téléphone.
+  if(_ptrNav||el.id==='welcomeModal'){const tt=(!el.matches(DLG_DECIDE)||(el.matches('#mdToolModal.mdt-tbl')&&matchMedia('(pointer:coarse)').matches))&&document.getElementById(el.getAttribute('aria-labelledby')||'');
     if(tt){tt.setAttribute('tabindex','-1');tt.classList.add('dlg-anchor');tt.focus({preventScroll:true});return;}
     _dlgFocus(el).focus();return;}
   const f=_dlgFocus(el);if(f!==el)_ringFocus(f);else f.focus();}

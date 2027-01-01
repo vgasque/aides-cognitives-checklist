@@ -9,7 +9,9 @@ Ce qu'un collègue vient d'écrire n'est plus remplacé sans un mot. Rien à rej
 - **Une modification enregistrée pendant une synchronisation n'est plus remplacée** par la copie d'avant.
 - **Bienvenue** : « Hors ligne d'abord. Vos aides restent sur cet appareil, sauf si vous vous connectez. » L'ancienne phrase promettait
   que rien ne quittait l'appareil, ce qui est faux pour qui rejoint une session sans compte.
-- **Décisions** : A1567 et A1568 (`docs/decisions/lot-v6-72-2.md`).
+- **La bienvenue a la présentation de l'app iOS** : mêmes textes, mêmes icônes, même ordre. Elle dit aussi que l'application est réservée
+  aux professionnels de santé, et de ne jamais écrire de données patient. Sur un petit téléphone, elle s'ouvre en haut.
+- **Décisions** : A1567 à A1569 (`docs/decisions/lot-v6-72-2.md`).
 - **Vérifié** : 2 668 tests (Chromium), 36 garde-fous, audit complet ; deux comptes devant un serveur simulé, défaut reproduit sur la
   v6.72.1. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un iPhone.
 - **Onze témoins d'audit restent rouges, les mêmes sur la v6.72.1** : depuis le 01/01/2027, les aides d'exemple (validées en 01/2025)
