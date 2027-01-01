@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.84.0] — 2027-01-01
+« Suivi » devient « Travail » : tout ce qui s'écrit et se met à jour y est, et l'Accueil reste pour la crise et la lecture. Rien à rejouer sur
+le serveur pour cette version.
+
+- **« Travail »** remplace « Suivi » dans la barre du téléphone et la colonne. À faire, Veille et Apprendre n'ont pas bougé.
+- **« Commencer »** : partir d'un PDF, d'un tableau blanc, ou sans source. L'application demande ensuite ce que vous créez, ou quel protocole ou
+  quelle aide vous mettez à jour. Un protocole s'ouvre avec le PDF ou le tableau à côté ; une aide reçoit le PDF dans son éditeur.
+- **« En cours »** réunit les mises à jour commencées, les brouillons et la séance d'« Apprendre » interrompue.
+- **L'Accueil** ne montre plus les brouillons ni « Créer ». « Reprendre » n'y propose que vos lectures. « Créer » reste aux Bibliothèques, et sur
+  l'Accueil quand une collection ou une catégorie est ouverte.
+- **Limites** : le tableau blanc ne sert qu'aux protocoles ; un PDF ne s'affiche pas à côté d'une aide.
+- **Décisions** : A1602-A1604 (`docs/decisions/lot-v6-84.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone.
+
 ## [6.83.0] — 2027-01-01
 L'atelier, suite et fin de ce lot : les PDF scannés, les schémas et les tableaux. Rien à rejouer sur le serveur pour cette version.
 
@@ -267,15 +281,3 @@ Ce qu'un import, un export ou un déplacement perdait sans le dire. Rien à rejo
 - **Décisions** : A1557 à A1561 (`docs/decisions/lot-v6-70-2.md`).
 - **Vérifié** : 2 653 tests (Chromium), 36 garde-fous, audit complet ; un compte et ses fichiers sur un serveur simulé. WebKit est joué
   par la CI. **Non vérifié** : un vrai serveur, un iPhone.
-
-## [6.70.1] — 2026-12-29
-Un compte supprimé perd tout accès, sur tous ses appareils. **À rejouer sur le serveur : `supabase/schema.sql`** (sans cela, rien ne
-change). L'application elle-même ne change pas.
-
-- **Un appareil resté connecté à un compte supprimé n'écrit plus rien en ligne.** Il était encore tenu pour « approuvé » le temps que sa
-  connexion expire (15 minutes), et pouvait écrire dans l'espace Perso du compte disparu.
-- **Une suppression de compte qui n'aboutit pas le dit** : « Le compte n'a pas été supprimé. » Elle s'annonçait réussie.
-- **Vérifié aussi** : un compte recréé avec la même adresse repart en attente de validation, sans aucune bibliothèque.
-- **Décision** : A1556 (`docs/decisions/lot-v6-70-1.md`).
-- **Vérifié** : `supabase/rls-tests.sql` (§ 30 nouveau) sur une base PostgreSQL de test, 36 garde-fous, 2 649 tests (Chromium).
-  **Non vérifié** : l'instance de production ; l'audit complet est joué par la CI.

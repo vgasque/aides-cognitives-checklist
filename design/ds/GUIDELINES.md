@@ -44,7 +44,7 @@ touche une surface — c'est la seule protection dont il dispose.
 >   (A498), un brouillon ne s'épingle pas et une seule étoile s'anime (A487) — § Ranger.
 > - **l'architecture « lanceur + catalogue »** (A600-A606, v5.100-v5.103 ; A911, v6.3 : dès le premier élément, sans
 >   seuil, les exemples arrivent épinglés) : l'accueil est un
->   LANCEUR (En cours, Reprendre [A1539, A1546 : lectures, et le dernier brouillon], Accès direct, Vos collections, Ouvertes récemment, porte « Toutes les aides et protocoles ») ; le
+>   LANCEUR (En cours, Reprendre [A1539, A1604 : des lectures seulement], Accès direct, Vos collections, Ouvertes récemment, porte « Toutes les aides et protocoles ») ; le
 >   CATALOGUE (onglet / rangée « Bibliothèques ») porte bibliothèque › SES catégories › éléments, « Tout » filtrable et
 >   les portes de gestion ; la colonne ne filtre plus (navigation + collections) ; la barre de sélection est en
 >   matière système (A599) ; la pastille du dock se découpe (`clip-path`, A605). Ces paragraphes PRIMENT sur les
@@ -54,8 +54,8 @@ touche une surface — c'est la seule protection dont il dispose.
 >   menu ⋯ sans « Complication » avant la session, gestion repliée sous « L'aide › » ; « Tout voir » à onglets au
 >   segmenté `.seg` ; l'éditeur d'aide dans l'ordre de la lecture, sommaire collant `.ed-secs`.
 > - **v6.5 (A985-A993) — QUATRE LIEUX, les mêmes au téléphone (barre d'onglets) et en large (colonne)** : Accueil ·
->   Bibliothèques · Suivi · Moi. « Suivi » est une page à sélecteur segmenté `.seg.sv-lieu` (À faire · Veille ·
->   Apprendre), à toutes les largeurs. « Sessions » n'est plus un onglet ni une entrée : c'est une rangée du lanceur
+>   Bibliothèques · Travail (ex-« Suivi », A1602) · Moi. « Travail » est une page à sélecteur segmenté `.seg.sv-lieu` (À faire · Veille ·
+>   Apprendre), à toutes les largeurs ; « À faire » s'ouvre sur « Commencer » (trois cartes `.trav-p`, un bouton au téléphone) puis « En cours » (A1603). « Sessions » n'est plus un onglet ni une entrée : c'est une rangée du lanceur
 >   (`.hc-row.hc-sess`, « historique, rejoindre ») qui ouvre une page à « ‹ Accueil ». Au téléphone la recherche est un
 >   vrai champ en tête de l'accueil et des Bibliothèques (`#q` posé sur `.hm-slot`, il y reste pendant la saisie) ; le bouton rond de la barre d'onglets est purgé.
 >   « Moi » : cinq rangées sur UNE ligne, sans intertitre (compte · Affichage et alarmes · Veille et IA · Données ·
@@ -361,7 +361,7 @@ Le **logo de marque** (accueil seulement) est posé en **masque CSS** sur un apl
   plutôt que par relecture. `scripts/check-space.mjs`.
 - **DEUX MATIÈRES DE FENÊTRE** (A352) : les DESTINATIONS (Moi, Sessions…) sont des page-fenêtres
   (`.ai-modal.page`, fond d'ambiance, cartes ; form-sheet dès 780) ; les DIALOGUES sont des cartes
-  blanches. Sessions, Suivi et Moi sont des VUES de l'accueil à toutes les largeurs (A365, A985) ; leurs fenêtres ne
+  blanches. Sessions, Travail et Moi sont des VUES de l'accueil à toutes les largeurs (A365, A985) ; leurs fenêtres ne
   servent plus qu'ouvertes depuis une aide.
 - Fenêtres : gabarit unique `dlg-480` (480 px, titre 17/800, croix 44 px) ; plein écran
   < 640 px SAUF les confirmations `dlg-confirm` (420 px, toujours centrées) ; la ZONE
@@ -479,7 +479,7 @@ chose qu'on applique APRÈS avoir vu, jamais avant. **Ordre du rail de filtres :
 Type, Catégorie** — du plus large au plus étroit ; on choisit d'abord OÙ l'on cherche.
 
 **Au téléphone (A517, maquette Natif)** : pas de rangée d'en-tête — une rangée du haut collante (« Sélectionner » ·
-petit titre au défilement · « ＋ Créer »), le **grand titre de 34 px** dans le contenu, qui **est le sélecteur**
+petit titre au défilement · « ＋ Créer », aux Bibliothèques seulement depuis A1604), le **grand titre de 34 px** dans le contenu, qui **est le sélecteur**
 (A545) : « Aides ⌄ » ouvre la feuille « Afficher » (A556 : en tête, le **Type** — Tout · Aides · Protocoles · À
 relire — et la bibliothèque s'il y en a plusieurs, réglages en direct ; puis Tout afficher, Accès direct, Mes
 collections, Catégories et « Gérer » — listes groupées, compte par rangée, un tap = appliqué et fermé), et devient le
@@ -505,7 +505,7 @@ petit titre de la barre collée au téléphone (une seule bande, A542), et l'int
 large. **La tuile d'Accès direct dit sa bibliothèque** (ligne au-dessus de la catégorie) dès qu'une bibliothèque est
 partagée ; le « · » qui précède la pastille de provenance est posé hors d'elle ; rangée par catégorie, la rangée ne
 redit pas sa catégorie.
-En bas, une **barre d'onglets flottante en verre** : les quatre lieux (Accueil · Bibliothèques · Suivi · Moi, A985) ;
+En bas, une **barre d'onglets flottante en verre** : les quatre lieux (Accueil · Bibliothèques · Travail · Moi, A985, A1602) ;
 la recherche est le champ sous le grand titre (`.hm-slot`, A988 — jamais un leurre), plus un rond dans la barre. Un onglet n'est
 jamais un niveau de retour ; la page « Sessions », ouverte par sa rangée de l'accueil, en est un (A987). En large, le titre fait 28 px et ouvre la ligne du compte.
 
