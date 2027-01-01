@@ -88,5 +88,5 @@ jobs:
           [ -f /tmp/aides-trace.txt ] || exit 0
           wc -l /tmp/aides-trace.txt; sort /tmp/aides-trace.txt | uniq -c | sort -rn | head -25; echo "— la fin"; tail -60 /tmp/aides-trace.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
-        if: failure()
+        if: failure() || inputs.lesquels   # un passage ciblé rend aussi ses images quand tout est vert
         with: { name: 'essais-${{ matrix.appareil }}-${{ matrix.moitie }}', path: images }

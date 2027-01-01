@@ -20,7 +20,7 @@ struct MoiView: View {
     @Environment(\.horizontalSizeClass) private var classe
     #endif
 
-    enum PageMoi: Hashable { case compte, affichage, bibliotheques, donnees, liens, administration, prendreEnMain }
+    enum PageMoi: Hashable { case compte, affichage, bibliotheques, donnees, liens, administration, prendreEnMain, role }
 
     private var cote: Bool {
         #if os(iOS)
@@ -49,6 +49,7 @@ struct MoiView: View {
         case .liens: LiensView()
         case .administration: AdministrationView()
         case .prendreEnMain: PrendreEnMainView()
+        case .role: RoleView()
         }
     }
 
@@ -132,6 +133,7 @@ struct MoiView: View {
                 }
                 Section {
                     porte(.prendreEnMain) { RangeeReglage(titre: "Prendre en main", icone: "questionmark.circle") }
+                    porte(.role) { RangeeReglage(titre: "Rôle et limites", icone: "shield") }
                 } footer: {
                     NoteReglages("Aides cognitives, version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
                 }

@@ -45,6 +45,24 @@ import Foundation
     #expect(Bibliotheque.slug("Réanimation") == "reanimation")
 }
 
+@MainActor @Test("« Partir de zéro » retire les exemples intacts, jamais une aide touchée ; « Ajouter les 2 exemples » les rend (A2120)") func partirDeZero() throws {
+    let d = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let b = Bibliotheque(dossier: d)
+    #expect(b.premierLancement)
+    b.retirerExemples()
+    #expect(b.aides.isEmpty && b.epingles.isEmpty && b.corbeille.isEmpty)
+    let b2 = Bibliotheque(dossier: d)
+    #expect(!b2.premierLancement && b2.aides.isEmpty && b2.categories.count == 8)   // relancée, elle reste vide
+    b2.ajouterExemples()
+    #expect(b2.aides.map(\.commun.statut) == [.aRelire, .aRelire] && b2.epingles == b2.aides.map(\.id))
+    #expect(b2.aides.map { b2.categorie($0.commun.categorie)?.nom } == ["Urgences", "SMUR"])
+    var mien = b2.aides[0]; mien.commun.titre = "Mon anaphylaxie"
+    b2.enregistrer(mien)
+    b2.retirerExemples()
+    #expect(b2.aides.map(\.commun.titre) == ["Mon anaphylaxie"] && b2.epingles == [mien.id])
+    #expect(Bibliotheque(dossier: d).aides.count == 1)
+}
+
 @MainActor @Test("Un fichier d'aides illisible n'est jamais remplacé par les exemples") func illisibleGarde() throws {
     let d = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
