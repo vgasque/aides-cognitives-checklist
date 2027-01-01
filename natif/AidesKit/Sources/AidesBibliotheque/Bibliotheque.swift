@@ -36,6 +36,11 @@ public final class Bibliotheque {
     /// « Apprendre » (A2201) : les résultats de révision, sur l'appareil seulement.
     public internal(set) var apprendre = EtatApprendre()
     @ObservationIgnored let memoExercices = MemoExercices()
+    /// La veille (A2202) : réglages, termes, parutions et ce qu'on en a fait ; elle suit le compte.
+    public internal(set) var veille = EtatVeille()
+    /// « Lu » partagé avec les éditeurs d'une bibliothèque (A892).
+    public internal(set) var equipeVeille = EquipeVeille()
+    @ObservationIgnored let memoVeille = MemoVeille()
     /// Les brouillons (A2020) : sur l'appareil seulement.
     public internal(set) var brouillons = EtatBrouillons()
     /// Ce que la synchro retient (lot 8, A2013).
@@ -927,6 +932,7 @@ public final class Bibliotheque {
     /// L'ordre du chargement : les catégories avant les aides (premier lancement), les aides avant les sessions.
     static let ordreChargement = ["categories.json", "aides.json", "protocoles.json", "preferences.json", "suivi.json",
                                   "ebauches.json", "notes.json", "synchro.json", "brouillons.json", "reprendre.json", "apprendre.json",
+                                  "veille.json", "veille-equipe.json",
                                   "sessions.json", "historique.json", "versions.json"]
 
     private func charger() {
@@ -997,6 +1003,8 @@ public final class Bibliotheque {
         case "brouillons.json": if let j = lire(nom) { brouillons = EtatBrouillons.lu(j) }
         case "reprendre.json": if let j = lire(nom) { reprendre = EtatReprendre.lu(j, maintenant: Date.now.timeIntervalSince1970 * 1000) }
         case "apprendre.json": if let j = lire(nom) { apprendre = EtatApprendre.lu(j) }
+        case "veille.json": if let j = lire(nom) { veille = EtatVeille.lu(j) }
+        case "veille-equipe.json": if let j = lire(nom) { equipeVeille = EquipeVeille.lu(j) }
         case "sessions.json":
             if case .lu(let d) = octets(nom) {
                 if let s = try? JSONDecoder().decode([String: Session].self, from: d) {
@@ -1044,6 +1052,8 @@ public final class Bibliotheque {
     func enregistrerBrouillons() { ecrire(brouillons.json, "brouillons.json") }
 
     func enregistrerApprendre() { ecrire(apprendre.json, "apprendre.json") }
+    func enregistrerVeille() { ecrire(veille.json, "veille.json") }
+    func enregistrerEquipeVeille() { ecrire(equipeVeille.json, "veille-equipe.json") }
     private func enregistrerReprendre() { ecrire(reprendre.json, "reprendre.json") }
 
     private func enregistrerNotes() { ecrire(NotePerso.json(notes), "notes.json") }
@@ -2231,7 +2241,7 @@ extension Bibliotheque {
     }
 
     public func etatEnvoye(_ k: String, _ envoye: JSON) {
-        if k == "repr", reprendre.json == envoye { envoi.etatSale.remove(k); enregistrerEnvoi() }
+        if k == "repr" ? reprendre.json == envoye : k == "veille" && veille.aEnvoyer == envoye { envoi.etatSale.remove(k); enregistrerEnvoi() }
     }
 
     public func poserCurseurEtat(_ iso: String) { envoi.etatCurseur = iso; enregistrerEnvoi() }
