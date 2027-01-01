@@ -61,6 +61,8 @@ struct SessionView: View {
     @State private var largeurEcran: CGFloat = FenetreConnue.taille.width
     /// La fenêtre entière (hors insets de session).
     @State private var fenetre: CGSize = FenetreConnue.taille
+    /// Un repère du journal ouvert : la Conduite ne change pas de place sous lui (A2142).
+    @State private var feuilles = FeuillesOuvertes()
 
     /// Une tablette couchée ou un ordinateur : le parcours à gauche, le bloc au centre, la Conduite à droite.
     private var troisColonnes: Bool { largeurEcran >= 1000 }
@@ -79,7 +81,8 @@ struct SessionView: View {
                 .overlay(alignment: .bottom) { if bloque { Deblocage { bloque = false } } }
                 .onChange(of: bloque) { _, v in if !essai { ActiviteEnDirect.bloquer(v, s, aide: aide) } }
                 .onDisappear { if bloque && !essai { ActiviteEnDirect.bloquer(false, s, aide: aide) } }
-                .onGeometryChange(for: CGSize.self) { $0.size } action: { n in
+                .environment(\.feuillesOuvertes, feuilles)
+                .mesureTenue(CGSize.self, feuilles: feuilles) { $0.size } action: { n in
                     if abs(fenetre.width - n.width) > 0.5 || abs(fenetre.height - n.height) > 0.5 { fenetre = n }
                 }
                 .modifier(FeuillesSession(aide: aide, session: s, toutVoir: $toutVoir, partager: $partager,
@@ -173,7 +176,7 @@ struct SessionView: View {
                 }
             }
             .background(Color.Contrat.amb)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { if abs(largeurEcran - $0) > 0.5 { largeurEcran = $0 } }
+            .mesureTenue(CGFloat.self, feuilles: feuilles) { $0.size.width } action: { if abs(largeurEcran - $0) > 0.5 { largeurEcran = $0 } }
             .safeAreaInset(edge: .top, spacing: 0) { haut(aide, s) }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 // La place du panneau REPLIÉ : le déplier ne refait pas la mise en page du bloc.

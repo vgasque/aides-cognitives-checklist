@@ -40,13 +40,11 @@ struct BibliothequeView: View {
     /// La liste s'efface pendant la lecture (A2136), comme dans la PWA où un élément prend toute la page. Le choix est gardé ; la
     /// liste revient quand l'élément se ferme.
     @AppStorage("listeMasquee") private var seul = false
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var classe
-    #endif
+    @Environment(\.etroitTenu) private var etroit
 
     private var cote: Bool {
         #if os(iOS)
-        if classe == .compact { return false }
+        if etroit { return false }
         return large ?? (FenetreConnue.taille.width - 320 >= Self.deux)
         #else
         // Mac : deux piles de navigation dans une fenêtre se disputent son titre et sa barre, l'app s'y figeait (A2056).
@@ -102,7 +100,8 @@ struct BibliothequeView: View {
                 }
             }
         }
-        .onGeometryChange(for: Bool.self) { $0.size.width >= Self.deux } action: { large = $0 }
+        // Un iPad de 11 pouces passe de deux colonnes à une quand on le tourne : jamais sous une session ou un PDF (A2142).
+        .mesureTenue(Bool.self, sousCouvert: true) { $0.size.width >= Self.deux } action: { large = $0 }
         .onChange(of: cote) { _, c in
             guard !c else { return }
             // De côté à parcours : le même lieu, et l'élément ouvert par-dessus.

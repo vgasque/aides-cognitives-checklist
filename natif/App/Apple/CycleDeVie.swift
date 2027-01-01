@@ -40,6 +40,88 @@ extension View {
     func enPartant(_ action: @escaping () -> Void) -> some View { modifier(EnPartant(action: action)) }
 }
 
+/// CE QUI EST OUVERT LE RESTE (A2142). En passant en fond, le système redimensionne l'app pour en prendre des images, dans
+/// l'autre sens aussi ; un iPad qu'on tourne change de largeur pour de bon. Une page qui passe alors d'une colonne à deux est
+/// refaite, et ce qu'elle présentait (un PDF, une session, un éditeur) se refermait. Une mesure dont dépend la STRUCTURE d'une
+/// page attend donc que l'app soit de retour et, avec `sousCouvert`, que ce qui la couvre soit refermé ; la dernière est
+/// alors prise. La toute première passe toujours.
+private struct MesureTenue<T: Equatable & Sendable>: ViewModifier {
+    let sousCouvert: Bool
+    let mesure: @Sendable (GeometryProxy) -> T
+    let action: (T) -> Void
+    @Environment(\.scenePhase) private var phase
+    /// Les feuilles ouvertes depuis les pages d'un éditeur, qui est lui-même ce qui couvre la fenêtre.
+    let feuilles: FeuillesOuvertes?
+    @Environment(Aiguillage.self) private var aig: Aiguillage?
+    @State private var tenue = Retenue<T>()
+    private var libre: Bool { phase != .background && !(sousCouvert && aig?.pris == true) && (feuilles?.n ?? 0) == 0 }
+    func body(content: Content) -> some View {
+        let libre = libre
+        content
+            .onGeometryChange(for: T.self, of: mesure) { n in
+                if tenue.connue && (!libre || AppEnFond.oui) { tenue.attend = n }
+                else { tenue.connue = true; tenue.attend = nil; action(n) }
+            }
+            .onChange(of: libre) { _, l in
+                if l, let n = tenue.attend { tenue.attend = nil; action(n) }
+            }
+    }
+}
+@MainActor @Observable final class FeuillesOuvertes { var n = 0 }
+private struct TientLaPage: ViewModifier {
+    let feuilles: FeuillesOuvertes
+    @State private var compte = false
+    func body(content: Content) -> some View {
+        content.onAppear { if !compte { compte = true; feuilles.n += 1 } }
+            .aLaFermeture { if compte { compte = false; feuilles.n = max(0, feuilles.n - 1) } }
+    }
+}
+@MainActor private final class Retenue<T> { var connue = false; var attend: T? }
+
+/// Lu à l'instant même : la phase de la scène n'est pas encore passée à « fond » quand la première image se prend.
+@MainActor enum AppEnFond {
+    static var oui: Bool {
+        #if os(iOS)
+        UIApplication.shared.applicationState == .background
+        #else
+        false
+        #endif
+    }
+}
+
+extension View {
+    func mesureTenue<T: Equatable & Sendable>(_ type: T.Type, sousCouvert: Bool = false, feuilles: FeuillesOuvertes? = nil,
+                                              de mesure: @escaping @Sendable (GeometryProxy) -> T, action: @escaping (T) -> Void) -> some View {
+        modifier(MesureTenue(sousCouvert: sousCouvert, mesure: mesure, action: action, feuilles: feuilles))
+    }
+    /// Une feuille ouverte depuis la page d'un éditeur : la page reste telle quelle tant qu'elle est là.
+    @ViewBuilder func tientLaPage(_ f: FeuillesOuvertes?) -> some View {
+        if let f { modifier(TientLaPage(feuilles: f)) } else { self }
+    }
+}
+
+#if os(iOS)
+/// La même retenue pour la classe de taille : posée par la racine, lue par les lieux (`\.etroitTenu`).
+struct ClasseTenue: ViewModifier {
+    @Binding var etroit: Bool?
+    let aig: Aiguillage
+    @Environment(\.horizontalSizeClass) private var classe
+    @Environment(\.scenePhase) private var phase
+    private struct Cle: Equatable { let etroit: Bool; let libre: Bool }
+    func body(content: Content) -> some View {
+        content.onChange(of: Cle(etroit: classe == .compact, libre: phase != .background && !aig.pris), initial: true) { _, c in
+            if etroit == nil || (c.libre && !AppEnFond.oui && etroit != c.etroit) { etroit = c.etroit }
+        }
+    }
+}
+#endif
+
+extension EnvironmentValues {
+    /// La fenêtre est-elle étroite (une colonne) ? Ne change pas tant que l'app est en fond ou qu'un écran couvre la page.
+    @Entry var etroitTenu = false
+    @Entry var feuillesOuvertes: FeuillesOuvertes? = nil
+}
+
 #if os(iOS)
 struct FinDeVie: UIViewControllerRepresentable {
     let action: () -> Void

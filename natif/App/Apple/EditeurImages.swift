@@ -117,6 +117,7 @@ struct SectionImages: View {
 
 /// À poser une fois sur la page qui porte `SectionImages` : ses feuilles et ses panneaux, et l'image qu'ils ajoutent.
 struct PresenterImages: ViewModifier {
+    @Environment(\.feuillesOuvertes) private var feuilles
     let ed: EditeurAide
     @Binding var etat: EtatImages
     @State private var choix: PhotosPickerItem?
@@ -135,7 +136,7 @@ struct PresenterImages: ViewModifier {
                 defer { if acces { url.stopAccessingSecurityScopedResource() } }
                 if let d = try? Data(contentsOf: url) { Task { await ajouter(d) } } else { etat.refus = "△ Ce fichier n’a pas pu être lu." }
             }
-            .sheet(item: $etat.ouverte) { im in FeuilleImage(ed: ed, id: im.id) }
+            .sheet(item: $etat.ouverte) { im in FeuilleImage(ed: ed, id: im.id).tientLaPage(feuilles) }
             .sheet(isPresented: $etat.compresser) {
                 FeuilleCompression(ed: ed, place: etat.enAttente.map { Images.poids($0.donnees) } ?? 0) {
                     guard let r = etat.enAttente else { return }

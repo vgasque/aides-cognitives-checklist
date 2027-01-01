@@ -785,3 +785,20 @@ deux sur le serveur. `premiereSynchro` notait les exemples locaux « envoyés »
 la PWA n'a pas le cas, elle ne pose un exemple qu'à la demande. Dès que la liste du serveur est lue en entier et qu'elle n'est pas vide,
 ils quittent l'appareil. Restent ceux qui ont servi (à l'écran, session, compte rendu, note, suivi, collection, brouillon) et tout exemple
 modifié, qui est une aide de l'utilisateur. Un appareil qui les a déjà en double se répare au passage suivant.
+
+## A2142 — Ce qui est ouvert le reste : quitter l'app, la retrouver, tourner l'iPad
+
+Signalé par V (01/01) : un PDF ouvert se referme quand on passe à une autre app. Cause, lue dans le code : la bibliothèque et « Moi »
+passent d'une à deux colonnes à 840 points, les onglets se refont selon la classe de taille, et la page remplacée emporte tout ce qu'elle
+présentait : un PDF, mais aussi **la session de crise** et un éditeur. Un iPad de 11 pouces franchit ce seuil en tournant ; un grand iPhone
+couché change de classe ; et le système redimensionne l'app dans les deux sens, pour ses images, au passage en fond. Les audits tournaient
+sur un iPad de 13 pouces et un iPhone moyen, qui ne franchissent rien.
+
+Une mesure dont dépend la STRUCTURE d'une page attend donc que l'app soit de retour et que ce qui la couvre soit refermé
+(`MesureTenue`, `ClasseTenue`, `\.etroitTenu`) ; la dernière mesure est alors prise. `CouvreLaFenetre` se décompte à la vraie fermeture. Les
+éditeurs et la session suivent la rotation, sauf sous une feuille ouverte depuis une de leurs pages (`FeuillesOuvertes`, `tientLaPage`).
+« Moi » garde la page ouverte d'une forme à l'autre. L'adresse et l'heure d'un code demandé sont gardées une heure : aller lire son
+e-mail ne ramène plus à « Recevoir un code ».
+
+Règle : aucune vue qui présente un écran ne choisit entre deux structures d'après une mesure non tenue. Essais `…AuRetour`.
+À la charge de l'auteur : rouvrir de soi-même ce qu'on lisait quand le système a fermé l'app (aujourd'hui « Reprendre » et le bandeau).
