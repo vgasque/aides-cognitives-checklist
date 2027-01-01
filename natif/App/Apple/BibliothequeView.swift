@@ -49,6 +49,7 @@ struct BibliothequeView: View {
     }
 
     var body: some View {
+        let _ = TraceEssai.active ? Self._printChanges() : ()
         let groupes = bibliotheque.catalogue.groupes(partagees: bibliotheque.envoi.partagees)
         let ouvert = choix.flatMap { bibliotheque.element($0)?.commun.supprimeLe == nil ? bibliotheque.element($0)?.id : nil }
         Group {
@@ -324,7 +325,10 @@ struct ListeBibliotheque: View {
 
     // MARK: La page
 
-    var body: some View { questions(feuilles(liste)) }
+    var body: some View {
+        let _ = TraceEssai.active ? Self._printChanges() : ()
+        questions(feuilles(liste))
+    }
 
     private var liste: some View {
         let cat = bibliotheque.catalogue

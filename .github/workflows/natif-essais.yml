@@ -14,7 +14,7 @@ on:
         description: "Motif des essais à jouer (vide : tous), par exemple testConduite|testPartage"
         default: ''
       hasard:
-        description: "Gestes au hasard (A2103) : graines par machine, par exemple 6 ; vide : non joués"
+        description: "Gestes au hasard (A2103) : graines par machine, par exemple 6 (ou 4-4 : celle-là seule) ; vide : non joués"
         default: ''
       appareil:
         description: "iPhone ou iPad ; vide : les deux"
@@ -59,6 +59,7 @@ jobs:
           set -o pipefail
           # Chaque machine a ses graines : 1 à n, puis n+1 à 2n.
           if [[ "$HASARD" =~ ^[0-9]+$ ]]; then export TEST_RUNNER_HASARD="$(( (${{ matrix.moitie }} - 1) * HASARD + 1 ))-$(( ${{ matrix.moitie }} * HASARD ))"; fi
+          if [[ "$HASARD" =~ ^[0-9]+-[0-9]+$ ]]; then export TEST_RUNNER_HASARD="$HASARD"; fi   # une graine à rejouer : « 4-4 »
           LESQUELS=$(grep -oE 'func test[A-Za-z]+' Essais/*.swift | sed -E 's|^Essais/([A-Za-z]+)\.swift:func (.*)$|-only-testing:AidesEssais/\1/\2|' | grep -E -- "${MOTIF:-.}" | awk -v h="${TEST_RUNNER_HASARD:-}" -v m=${{ matrix.moitie }} 'h != "" || NR % 2 == m % 2')
           xc() {
             xcodebuild "$1" -project AidesCognitives.xcodeproj -scheme Essais -destination "id=$SIM" \
@@ -81,6 +82,11 @@ jobs:
             grep -oE "Essais[A-Za-z]*\.swift:[0-9]+: error: .*" "$RUNNER_TEMP/essais.log" | sed 's/^/- /' | sort -u || echo "- rien"
           } | tee -a "$GITHUB_STEP_SUMMARY"
           mkdir -p images; xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Essais.xcresult" --output-path images || true
+      - name: Ce qui redessine (A2110)
+        if: always()
+        run: |
+          [ -f /tmp/aides-trace.txt ] || exit 0
+          wc -l /tmp/aides-trace.txt; sort /tmp/aides-trace.txt | uniq -c | sort -rn | head -25; echo "— la fin"; tail -60 /tmp/aides-trace.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         if: failure() || inputs.lesquels   # un passage ciblé rend aussi ses images quand tout est vert
         with: { name: 'essais-${{ matrix.appareil }}-${{ matrix.moitie }}', path: images }

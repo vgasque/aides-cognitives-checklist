@@ -34,6 +34,7 @@ struct RacineView: View {
     enum Onglet: Hashable { case accueil, bibliotheque, suivi, moi, recherche, collection(String) }
 
     var body: some View {
+        let _ = TraceEssai.active ? Self._printChanges() : ()
         let une = bibliotheque.envoi.partagees.isEmpty
         let enRetard = bibliotheque.aFaire.enRetard.count + bibliotheque.aRevalider.count
         VStack(spacing: 0) {

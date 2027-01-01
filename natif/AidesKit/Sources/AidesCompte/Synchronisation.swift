@@ -821,9 +821,24 @@ public final class Synchronisation {
     /// isoler la fautive. Une ligne trop lourde attend (A1091).
     func envoyer(_ table: String, proprietaire: String) async throws {
         await rendreAuServeur(table)
-        let els = bibliotheque.aEnvoyer.filter { ($0.estAide ? "cognitive_aids" : "protocols") == table }
+        func sales() -> [Element] { bibliotheque.aEnvoyer.filter { ($0.estAide ? "cognitive_aids" : "protocols") == table } }
+        var els = sales()
         let tombes = bibliotheque.envoi.tombes.filter { $0.value.table == table && bibliotheque.peutModifier($0.value.bibliotheque) }
         for e in els { await envoyerImages(e, moi: proprietaire) }
+        // A2109 : juste avant l'envoi, ce qu'un collègue a écrit entre-temps est relu. Plus récent, il remplace (et la copie
+        // d'ici est gardée) ; plus ancien, il est gardé avant de céder. Sans cette lecture, rien ne part.
+        let ids = Set(els.map(\.id)), liste = els.map(\.id)
+        for i in stride(from: 0, to: liste.count, by: 100) {
+            let lot = liste[i..<min(i + 100, liste.count)].joined(separator: ",")
+            guard let l = try await compte.rest("GET", "/rest/v1/\(table)?select=id,updated_at,deleted_at,library_id&id=in.(\(lot))").json?.tableau
+            else { throw ErreurServeur(statut: nil, message: "Réponse illisible du serveur") }
+            for id in bibliotheque.ecraserait(l.compactMap(legere), table: table) {   // une à une : rare, et une ligne peut peser
+                let r = try await compte.rest("GET", "/rest/v1/\(table)?select=*&id=in.(\(id))", delai: 120).json?.tableau ?? []
+                try memeCompte()
+                conflits += bibliotheque.garderAvantEnvoi(r, table: table) + bibliotheque.appliquerLignes(r, table: table)
+            }
+        }
+        els = sales().filter { ids.contains($0.id) }
         typealias Ligne = (JSON, Element?, String)
         func ligne(_ e: Element) -> Ligne? {
             let l = Synchro.ligne(e, proprietaire: proprietaire, carte: bibliotheque.envoi.imgCarte)
@@ -832,10 +847,12 @@ public final class Synchronisation {
         var lignes: [Ligne] = els.compactMap(ligne)
         for (id, t) in tombes { lignes.append((Synchro.ligneTombe(id: id, t, proprietaire: proprietaire), nil, id)) }
         guard !lignes.isEmpty else { return }
-        let entetes = ["Prefer": "resolution=merge-duplicates,return=minimal"]
+        let entetes = ["Prefer": "resolution=merge-duplicates,return=representation"]
         func envoi(_ lot: [Ligne]) async throws {
-            _ = try await compte.rest("POST", "/rest/v1/\(table)", .array(lot.map(\.0)), entetes: entetes, delai: 120)
-            bibliotheque.marquerEnvoyes(lot.compactMap(\.1))
+            bibliotheque.partent(lot.compactMap(\.1))
+            let r = try await compte.rest("POST", "/rest/v1/\(table)?select=id,updated_at", .array(lot.map(\.0)), entetes: entetes, delai: 120)
+            let dates = Dictionary((r.json?.tableau ?? []).compactMap { j in j["id"].chaine.flatMap { id in j["updated_at"].chaine.flatMap(Horodatage.ms).map { (id, $0) } } }, uniquingKeysWith: { $1 })
+            bibliotheque.marquerEnvoyes(lot.compactMap(\.1), dates: dates)
             let tb = lot.filter { $0.1 == nil }.map(\.2)
             if !tb.isEmpty { bibliotheque.tombesEnvoyees(tb) }
         }

@@ -285,6 +285,65 @@ fileprivate final class ReseauDur: Transport, @unchecked Sendable {
     }
 
     /// Une note écrite ici hors ligne, une autre plus tard ailleurs : la plus ancienne écrasait la plus récente, sans un mot.
+    /// A2109 (perte vue au Mac) : deux personnes modifient le même élément, la seconde sans avoir reçu la première. La plus
+    /// récente reste, l'autre est gardée et dite. `pendant` : le collègue écrit entre la réception et l'envoi.
+    @Test(arguments: [(false, false), (true, false), (false, true), (true, true)])
+    func leTextedUnCollegueNeDisparaitJamaisSansUnMot(_ c: (protocole: Bool, pendant: Bool)) async throws {
+        let srv = FauxServeur(); srv.membres = ["l1"]
+        let x = try await Appareil(srv), y = try await Appareil(srv)
+        await x.s.passer(); await y.s.passer()
+        func ecrire(_ d: Appareil, _ id: String, _ t: String) async throws {
+            try await Task.sleep(for: .milliseconds(3))   // horloge : deux dates différentes
+            let m = Date.now.timeIntervalSince1970 * 1000
+            if var p = d.b.protocole(id) { p.commun.titre = t; p.commun.modifieLe = m; d.b.enregistrer(p) }
+            if var a = d.b.aide(id) { a.commun.titre = t; a.commun.modifieLe = m; d.b.enregistrer(a) }
+        }
+        var id = ""
+        if c.protocole { var p = Protocole.vierge(); p.commun.titre = "base"; p.commun.bibliotheque = "l1"; id = p.id; x.b.enregistrer(p) }
+        else { var a = Aide.vierge(); a.commun.titre = "base"; a.commun.bibliotheque = "l1"; id = a.id; x.b.enregistrer(a) }
+        await x.s.passer(); await y.s.passer()
+        #expect(y.b.element(id)?.commun.titre == "base")
+        await x.s.passer()   // un curseur : la liste entière se lit désormais
+        let i = id
+        try await ecrire(y, id, "collègue")
+        if c.pendant {
+            try await ecrire(x, id, "moi")
+            srv.sous { srv.apresMotif = (c.protocole ? "protocols" : "cognitive_aids") + "?select=id,updated_at,deleted_at,library_id&order=id.asc"
+                srv.apresListe = { srv.sous { srv.apresListe = nil }; await y.s.passer() } }
+        } else {
+            await y.s.passer()
+            try await ecrire(x, id, "moi")
+        }
+        await x.s.passer()
+        #expect(x.b.element(i)?.commun.titre == "moi")
+        #expect(x.b.versions(de: i).contains { $0.donnees["title"].chaine == "collègue" }, "la version du collègue a disparu")
+        #expect(x.s.conflits == ["moi"], "non dit : \(x.s.conflits)")
+        await x.s.passer(); await y.s.passer()
+        #expect(y.b.element(i)?.commun.titre == "moi" && x.s.conflits.count == 1)
+        #expect(y.b.aEnvoyer.isEmpty && x.b.aEnvoyer.isEmpty)
+    }
+
+    /// Nos propres envois ne passent jamais pour ceux d'un collègue : réponse perdue, puis date corrigée par le serveur
+    /// (horloge de l'appareil en avance).
+    @Test func sesPropresEnvoisNeSontPasUnConflit() async throws {
+        let srv = FauxServeur(), x = try await Appareil(srv)
+        await x.s.passer()
+        var p = Protocole.vierge(); p.commun.titre = "un"; x.b.enregistrer(p); p = x.b.protocole(p.id)!
+        func ecrire(_ t: String, _ m: Double) { var q = x.b.protocole(p.id)!; q.commun.titre = t; q.commun.modifieLe = m; x.b.enregistrer(q) }
+        await x.s.passer()
+        ecrire("deux", p.commun.modifieLe + 10)
+        srv.sous { srv.postPerdu = true }
+        await x.s.passer(); srv.sous { srv.horsLigne = false }
+        #expect(x.s.conflits.isEmpty, "réponse perdue")
+        ecrire("trois", p.commun.modifieLe + 20); await x.s.passer()
+        #expect(x.s.conflits.isEmpty, "après la réponse perdue")
+        srv.sous { srv.maintenant = p.commun.modifieLe + 500 }
+        ecrire("quatre", p.commun.modifieLe + 90_000); await x.s.passer()
+        ecrire("cinq", p.commun.modifieLe + 95_000); await x.s.passer()
+        #expect(x.s.conflits.isEmpty && x.b.versions(de: p.id).isEmpty, "\(x.s.conflits)")
+        #expect(srv.tables["protocols"]?[p.id]?["data"]["title"].chaine == "cinq")
+    }
+
     @Test func deuxNotesEcritesHorsLigneSeGardent() async throws {
         let srv = FauxServeur()
         let a = try await Appareil(srv), b = try await Appareil(srv)

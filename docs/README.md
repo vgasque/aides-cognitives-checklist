@@ -1206,6 +1206,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2106 | `lot-natif-bugs.md` | La montre : « Reprendre » à tout moment dans une complication à plusieurs blocs |
 | A2107 | `lot-natif-bugs.md` | La montre : une complication ouverte montre ses étapes |
 | A2108 | `lot-natif-bugs.md` | Import « Remplacer » : les versions écrites une fois, l'écran ne fige plus |
+| A2109 | `lot-natif-bugs.md` | Deux personnes modifient le même élément : la version écrasée est gardée et dite |
 | A2120 | `lot-natif-ios.md` | L’app native, la première ouverture : ce que fait l’app et pour qui, puis les autorisations expliquées avant d’être demandées ; « Partir de zéro », « Ajouter les 2 exemples » ; « Rôle et limites » dans Moi |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |
 | A2016 | `lot-natif-8.md` | L'app native : l'historique des sessions au format de la PWA (comparé, clé `natif` gardée par la PWA) et sa synchro au choix (`prefs.syncSessions`) ; la durée de la corbeille du serveur ; l'envoi des fichiers relu (chemins oubliés, `_attVu`, fichier refusé) |

@@ -19,6 +19,9 @@ public struct EtatEnvoi: Sendable, Equatable {
     }
 
     public var envoye: [String: Double] = [:]
+    /// La date, AU SERVEUR, de la dernière version que l'appareil en connaît : reçue, ou la nôtre (`clamp_updated_at` peut
+    /// l'avoir redatée). Une autre date là-bas au moment d'envoyer : quelqu'un a écrit entre-temps (A2109).
+    public var vu: [String: Double] = [:]
     public var tombes: [String: Tombe] = [:]
     public var curseurs: [String: String] = [:]
     /// `ac-sync-init-<uid>` : la première synchro de ce compte sur cet appareil a eu lieu.
@@ -68,7 +71,7 @@ public struct EtatEnvoi: Sendable, Equatable {
     public var json: JSON {
         var t: [String: JSON] = [:]
         for (k, v) in tombes { t[k] = ["t": .string(v.table), "l": v.bibliotheque.map(JSON.string) ?? .null, "at": .number(v.le)] }
-        return ["envoye": .object(envoye.mapValues(JSON.number)), "tombes": .object(t),
+        return ["envoye": .object(envoye.mapValues(JSON.number)), "vu": .object(vu.mapValues(JSON.number)), "tombes": .object(t),
                 "curseurs": .object(curseurs.mapValues(JSON.string)), "init": .bool(initFait), "persoRevu": .array(persoRevu.sorted().map(JSON.string)),
                 "rangs": .object(rangs.mapValues { .number(Double($0)) }),
                 "libs": .array(partagees.map(\.json)),
@@ -86,6 +89,7 @@ public struct EtatEnvoi: Sendable, Equatable {
     public static func lu(_ j: JSON) -> EtatEnvoi {
         var e = EtatEnvoi()
         for (k, v) in j["envoye"].objet ?? [:] where GardeFous.idSur(k) { if let n = v.nombre { e.envoye[k] = n } }
+        for (k, v) in j["vu"].objet ?? [:] where GardeFous.idSur(k) { if let n = v.nombre { e.vu[k] = n } }
         for (k, v) in j["tombes"].objet ?? [:] where GardeFous.idSur(k) {
             guard let t = v["t"].chaine, Synchro.tables.contains(t), let at = v["at"].nombre else { continue }
             e.tombes[k] = Tombe(table: t, bibliotheque: v["l"].chaine.flatMap { GardeFous.idSur($0) ? $0 : nil }, le: at)

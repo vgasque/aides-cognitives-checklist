@@ -223,6 +223,8 @@ public final class Bibliotheque {
     /// Les éléments à l'écran (posés par l'app, jamais enregistrés) : une bibliothèque quittée ne les retire qu'une fois
     /// refermés (A2026).
     public var aLEcran: Set<String> = []
+    /// Les dates des envois partis pendant ce lancement, par élément, dont la réponse a pu se perdre (A2109).
+    @ObservationIgnored fileprivate var partis: [String: [Double]] = [:]
 
     /// Une ouverture compte pour le tri de RECHERCHE et la rangée « Récents » (`bumpUsage`).
     public func ouvert(_ id: String) {
@@ -1606,8 +1608,9 @@ extension Bibliotheque {
     }
 
     /// Le serveur a maintenant ces copies (envoi réussi).
-    public func marquerEnvoyes(_ els: [Element]) {
-        for e in els { envoi.envoye[e.id] = e.commun.modifieLe }
+    /// `dates` : celles que le serveur leur a données.
+    public func marquerEnvoyes(_ els: [Element], dates: [String: Double] = [:]) {
+        for e in els { envoi.envoye[e.id] = e.commun.modifieLe; envoi.vu[e.id] = dates[e.id] ?? e.commun.modifieLe }
         enregistrerEnvoi()
         // Supprimé définitivement pendant qu'il partait : le serveur l'a maintenant, sa tombe part à son tour (A2084).
         let ici = Set(aides.map(\.id) + protocoles.map(\.id))
@@ -1620,7 +1623,7 @@ extension Bibliotheque {
         let els: [Element] = table == "protocols" ? protocoles.map(Element.protocole) : aides.map(Element.aide)
         let ici = Dictionary(els.map { ($0.id, $0.commun.modifieLe) }, uniquingKeysWith: { a, _ in a })
         var ch = false
-        for l in lignes where ici[l.id] == l.maj && envoi.envoye[l.id] != l.maj { envoi.envoye[l.id] = l.maj; ch = true }
+        for l in lignes where ici[l.id] == l.maj && envoi.envoye[l.id] != l.maj { envoi.envoye[l.id] = l.maj; envoi.vu[l.id] = l.maj; ch = true }
         if ch { enregistrerEnvoi() }
     }
 
@@ -1663,7 +1666,7 @@ extension Bibliotheque {
                 } else if local != nil {
                     if estAide { aides.removeAll { $0.id == id }; ta = true } else { protocoles.removeAll { $0.id == id }; tp = true }
                 }
-                envoi.envoye[id] = maj
+                envoi.envoye[id] = maj; envoi.vu[id] = maj
                 continue
             }
             if let l = local {
@@ -1682,12 +1685,50 @@ extension Bibliotheque {
                 if (d["body"].chaine?.utf16.count ?? 0) > Migration.texteProtocoleMax { envoi.coupes.insert(id) } else { envoi.coupes.remove(id) }
                 remplacer(p); tp = true
             }
-            envoi.envoye[id] = maj
+            envoi.envoye[id] = maj; envoi.vu[id] = maj
         }
         if ta { enregistrerAides() }
         if tp { enregistrerProtocoles() }
         enregistrerEnvoi()
         return conflits
+    }
+
+    /// A2109. Ce que le serveur a changé depuis la version que l'on en connaissait, et qu'un envoi écraserait sans un mot :
+    /// à relire avant d'envoyer. Une version écrite par nous dont la réponse s'est perdue n'en est pas une (`partis`).
+    public func ecraserait(_ lignes: [Synchro.Legere], table: String) -> [String] {
+        let L = locales(table)
+        return lignes.filter { r in
+            guard let l = L[r.id], l.aEnvoyer, sessions[r.id] == nil, !Self.memeDate(r.maj, l.maj) else { return false }
+            return r.maj > l.maj || (!r.supprimee && !Self.memeDate(r.maj, envoi.vu[r.id] ?? envoi.envoye[r.id])
+                                     && !(partis[r.id] ?? []).contains { Self.memeDate($0, r.maj) })
+        }.map(\.id)
+    }
+    /// Le serveur reçoit des millisecondes entières, l'appareil en garde la fraction.
+    private static func memeDate(_ a: Double, _ b: Double?) -> Bool { b.map { abs(a - $0) < 1 } ?? false }
+    /// Les dates qu'un envoi emporte : si la réponse se perd, la ligne trouvée là-bas est la nôtre.
+    public func partent(_ els: [Element]) { for e in els { partis[e.id, default: []].append(e.commun.modifieLe) } }
+
+    /// Ces lignes, plus anciennes que la copie d'ici, vont céder (le plus récent gagne, comme dans la PWA) : chacune est
+    /// gardée dans « Versions précédentes ». Rend les titres à dire ; une version qu'on n'a jamais connue (premier
+    /// rattachement au compte) est gardée sans rien dire.
+    public func garderAvantEnvoi(_ rows: [JSON], table: String) -> [String] {
+        var dits: [String] = []
+        for row in rows {
+            guard let d = Synchro.donnees(row), let id = d["id"].chaine, d["deletedAt"].nombre == nil else { continue }
+            let maj = d["updatedAt"].nombre ?? 0
+            let avant = envoi.vu[id] ?? envoi.envoye[id]
+            guard let l = table != "protocols" ? aide(id).map(Element.aide) : protocole(id).map(Element.protocole), maj < l.commun.modifieLe, !Self.memeDate(maj, avant) else { continue }
+            func corps(_ e: Element) -> [String: JSON] { var o = e.json.objet ?? [:]; for k in ["updatedAt", "order"] { o[k] = nil }; return o }
+            let sien: Element
+            if table != "protocols" { var a = Migration.aide(d); a.commun.modifieLe = maj; Self.porterImages(&a.commun, de: l.commun); a.resoudreImages(); sien = .aide(a) }
+            else { var p = Migration.protocole(d); p.commun.modifieLe = maj; Self.porterImages(&p.commun, de: l.commun); sien = .protocole(p) }
+            envoi.vu[id] = maj
+            guard corps(sien) != corps(l) else { continue }
+            garder(sien)
+            if avant != nil { dits.append(l.commun.titre.isEmpty ? id : l.commun.titre) }
+        }
+        enregistrerEnvoi()
+        return dits
     }
 
     /// `_reconcileTable` (A710, A796) : ce que le serveur ne me renvoie plus part de l'appareil — accès à une bibliothèque

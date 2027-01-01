@@ -227,7 +227,7 @@ struct CompteView: View {
                 ForEach(synchro.conflits, id: \.self) { Text($0).font(.ui(Mesure.tItem, .regular)) }
                 GesteReglage(titre: "Compris") { synchro.oublierConflits() }
             } header: { TeteReglages("Modifiées ailleurs", synchro.conflits.count) } footer: {
-                NoteReglages("Une version plus récente est arrivée d’un autre appareil. Votre version est gardée sur cet appareil ; celle d’une aide se reprend dans « Versions précédentes ».")
+                NoteReglages("Modifiées ici et ailleurs en même temps. La plus récente reste ; l’autre est gardée sur cet appareil, dans « Versions précédentes » de l’éditeur.")
             }
             .rangeePWA()
         }

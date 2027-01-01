@@ -555,3 +555,18 @@ l'iPhone ne déplace jamais la page : on lit peut-être le temps.
 
 Import « Remplacer » de 169 éléments : écran figé 1,2 s (mesuré au Mac). Le fichier des versions était réécrit en entier à chaque élément remplacé.
 Il l'est une fois, avant les éléments : tuée entre les deux, l'app garde l'ancien et sa version. 160 protocoles sous Linux en Release : 702 → 84 ms.
+
+## A2109 — Deux personnes modifient le même élément : aucune version ne disparaît sans un mot
+
+Vu au Mac par le fil Xcode, sur un vrai serveur : un collègue ajoute une ligne à un protocole partagé ; ici on ajoute la sienne juste après, sans avoir
+reçu la première. La copie d'ici, plus récente, partait et la ligne du collègue n'existait plus nulle part. La PWA fait de même (`applyRow` ne garde et ne
+dit que si la version distante est la plus récente).
+
+Qui gagne ne change pas (le plus récent). L'appareil retient la date AU SERVEUR de la dernière version connue (`vu`) ; juste avant d'envoyer, il relit la
+date des lignes qu'il va écraser. Une autre date : la ligne est téléchargée, gardée dans « Versions précédentes » et dite dans « Modifiées ailleurs ». Sans
+cette lecture, rien ne part. Nos propres envois ne comptent pas : réponse perdue (`partis`), date corrigée par le serveur (rendue par l'envoi,
+`return=representation`). Rejoué à deux appareils, aide et protocole, avant et pendant la synchro. Pourquoi les sondes ne l'avaient pas vu : elles
+tenaient pour sauvé tout titre passé par le serveur, même écrasé avant que personne ne l'ait lu.
+
+Reste voulu : une suppression d'un collègue, plus ancienne que la copie d'ici, cède sans être dite (rien n'est perdu) ; « Effacer définitivement » efface
+aussi ce qu'un collègue venait d'écrire.
