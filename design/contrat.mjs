@@ -157,7 +157,7 @@ export const ECHELLES = {
   /* A1473 (S13) : les grands chiffres de la Conduite ne sont plus des exemptions — ils lisent l'échelle d'affichage (--t-d1 à --t-d6). */
   corpsExemptions: [
     { rx: 'input|textarea|select|\\.auth-field|\\.tg-row|\\.join-sel|coarse', flags: 'i', val: 16, motif: 'plancher de 16 px des champs sur écran tactile (règle 9)' },
-    { rx: '\\.wl-t', val: 38, motif: 'titre de l’écran de bienvenue (exception assumée, maquette v5)' },
+    { rx: '\\.wl-t', val: 28, motif: 'titre de la bienvenue, comme dans l’app iOS (A1569)' },
     { rx: '\\.pg-ttl', val: 34, motif: 'grand titre de page, téléphone (A505)' },
     { rx: '\\.pg-ttl', val: 28, motif: 'grand titre de page, large et titre d’aide (A505)' },
     { rx: '\\.hv-title', val: 28, motif: 'titre d’un lieu au bureau, comme celui de l’accueil (A1482)' },

@@ -14,9 +14,28 @@ Cinq défauts corrigés, dont un qui effaçait des collections. Rien à rejouer 
 - **Un élément dont l'identifiant est déjà pris dans un autre compte** garde ses liens, son suivi, ses épingles, ses collections et ses
   versions.
 - **À savoir** : à la première synchronisation de cette version, une épingle ou une collection retirée juste avant peut revenir une fois.
-- **Décisions** : A1569 à A1573 (`docs/decisions/lot-v6-72-3.md`).
-- **Vérifié** : 2 673 tests (Chromium), 36 garde-fous, audit complet ; sept témoins rouges sur la v6.72.1. WebKit est joué par la CI.
+- **Décisions** : A1571 à A1575 (`docs/decisions/lot-v6-72-3.md`).
+- **Vérifié** : 2 677 tests (Chromium), 36 garde-fous, audit complet ; sept témoins rouges sur la v6.72.1. WebKit est joué par la CI.
   **Non vérifié** : un vrai serveur, un iPhone.
+
+## [6.72.2] — 2027-01-01
+Ce qu'un collègue vient d'écrire n'est plus remplacé sans un mot. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Deux personnes modifient la même aide ou le même protocole presque en même temps** : la version la plus récente reste, comme avant,
+  mais l'autre est gardée dans « Versions » et l'application le dit. Elle disparaissait sans avis.
+- **De même si l'élément est supprimé d'un côté et modifié de l'autre** : l'avis dit où retrouver la version modifiée.
+- **Une modification enregistrée pendant une synchronisation n'est plus remplacée** par la copie d'avant.
+- **Même si l'autre écrit à l'instant de l'envoi** : l'application vérifie que personne n'a écrit entre-temps, sinon elle relit et recommence.
+- **Un envoi dont la réponse s'est perdue** n'ajoute plus de version inutile dans « Versions ».
+- **Bienvenue** : « Hors ligne d'abord. Vos aides restent sur cet appareil, sauf si vous vous connectez. » L'ancienne phrase promettait
+  que rien ne quittait l'appareil, ce qui est faux pour qui rejoint une session sans compte.
+- **La bienvenue a la présentation de l'app iOS** : mêmes textes, mêmes icônes, même ordre. Elle dit aussi que l'application est réservée
+  aux professionnels de santé, et de ne jamais écrire de données patient. Sur un petit téléphone, elle s'ouvre en haut.
+- **Décisions** : A1567 à A1570 (`docs/decisions/lot-v6-72-2.md`).
+- **Vérifié** : 2 668 tests (Chromium), 36 garde-fous, audit complet ; deux comptes devant un serveur simulé, défaut reproduit sur la
+  v6.72.1. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un iPhone.
+- **Onze témoins d'audit restent rouges, les mêmes sur la v6.72.1** : depuis le 01/01/2027, les aides d'exemple (validées en 01/2025)
+  sont à revérifier, et ces témoins ne l'attendaient pas. L'application n'est pas en cause ; ils ne sont pas corrigés ici.
 
 ## [6.72.1] — 2026-12-31
 Ce qu'on écrit hors ligne arrive sur les autres appareils. Rien à rejouer sur le serveur, rien ne change dans le modèle.
@@ -261,20 +280,3 @@ Le texte d'un protocole prend toute la largeur de son cadre. Rien à rejouer sur
 - **Vérifié** : 2 565 tests (Chromium), 36 garde-fous ; un protocole de 26 blocs comparé dans les deux modes sous Firefox 162 :
   mêmes positions, largeurs et retours à la ligne. Audit complet : deux contrôles du partage rouges sous charge, verts
   rejoués seuls. **Non vérifié** : WebKit (la CI joue les tests), un Firefox sous Windows réel.
-
-## [6.64.6] — 2026-12-23
-La veille est la même sur tous les appareils d'un compte. Rien à rejouer sur le serveur.
-
-- **Les mêmes termes de recherche partout** : chaque appareil trouvait les siens, si bien qu'un appareil neuf pouvait
-  chercher autre chose que l'ancien et ne ramener aucune parution en commun. Les termes trouvés suivent maintenant le
-  compte ; entre deux appareils qui diffèrent, le plus ancien terme est gardé.
-- **Les parutions classées suivent aussi** : lues, à confronter, écartées ou en avant, elles s'affichent sur un nouvel
-  appareil même si sa recherche ne les ramène pas. Seule la marque arrivait, pas l'article.
-- **La recherche va jusqu'au bout** : elle s'arrêtait à 40 éléments sans le dire. Elle écrit « Recherche en cours…
-  12 sur 57 » et reprend où elle en était si l'app est fermée en route.
-- **À savoir** : mettre à jour les deux appareils. Au premier passage, l'un des deux peut changer de termes et refaire
-  sa recherche. De petits écarts restent possibles : chaque appareil cherche une fois par semaine, à sa propre date.
-- **Registre RGPD** : § 3.4 et § 3.8 disent ce qui part de plus vers le serveur de l'application.
-- **Décisions** : A1523 (`docs/decisions/lot-v6-64-6.md`).
-- **Vérifié** : 2 565 tests (Chromium), 36 garde-fous, audit complet ; deux appareils simulés. **Non vérifié** :
-  WebKit (la CI joue les tests), le vrai PubMed, un vrai compte à deux appareils.

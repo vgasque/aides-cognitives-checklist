@@ -556,8 +556,8 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    ok('… et arrive chez un collègue avec son texte et sa portée', f.a.t2&&f.a.t2.tx==='À aligner'&&f.a.t2.s==='lib-e');
    const g=A.annVide();A.annFusion(g,[{id:'t3',lib:null,owner:'me',at:9,data:{t:'txt',p:0,c:'noir',w:0,at:1,r:[0,0,4,4],tx:'Note'}}]);
    ok('« pour moi » aussi : la synchro ne perd plus le texte', g.a.t3&&g.a.t3.tx==='Note');}
- // ── A1569-A1570 — joindre le document personnel, partie par partie ──
- {group('document personnel joint partie par partie (A1569, A1570)');
+ // ── A1571-A1572 — joindre le document personnel, partie par partie ──
+ {group('document personnel joint partie par partie (A1571, A1572)');
   const s1=A.persoSigs({cats:[{id:'a',name:'N'}],pins:['x'],colls:[],prefs:{zoom:100,theme:'dark'}}),s2=A.persoSigs({cats:[{name:'N',id:'a'}],pins:['x'],colls:[],prefs:{theme:'dark',zoom:100}});
   eq('l’empreinte ne dépend pas de l’ordre des clés (le serveur les réordonne)',s1,s2);
   ok('… et change avec une épingle, elle seule',A.persoSigs({pins:['y']}).pins!==s1.pins&&A.persoSigs({pins:['x']}).pins===s1.pins);
@@ -572,6 +572,13 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   eq('notes : la plus récente de chaque aide',Object.entries(A.notesJoint({a:{t:'vieux',at:1},b:{t:'b',at:1}},{a:{t:'neuf',at:2}})).map(([k,v])=>k+':'+v.t),['a:neuf','b:b']);}
   group('écrit hors ligne, envoyé plus tard (A1566)');
   {const S=A.SYNC_RELIRE_MS,n=1e12;
+   {const D=n=>new Date(n).toISOString(),o={updatedAt:5000};
+    eq('vuDecide (A1567) : connue, la nôtre, supprimée → rien ; plus récente → cède ; plus ancienne et inconnue → garde',
+      [A.vuDecide({updated_at:D(4000)},o,[4000]),A.vuDecide({updated_at:D(5000)},o,[1]),A.vuDecide({updated_at:D(4000),deleted_at:D(4000)},o,[1]),A.vuDecide({updated_at:D(6000)},o,[1]),A.vuDecide({updated_at:D(4000)},o,[1]),A.vuDecide({updated_at:D(4000)},o,undefined)].join(),',,,cede,garde,garde');
+    eq('vuPart, vuRecu (A1567) : trois derniers envois au plus, la date vue à part',JSON.stringify([A.vuPart(undefined,9),A.vuPart([1,4,3,2],5),A.vuPart([1,5,4],5),A.vuRecu([1,5],7),A.vuRecu(undefined,7)]),'[[0,9],[1,5,4,3],[1,5,4],[7,5],[7]]');
+    eq('vuCorps (A1567) : ni les dates, ni l’auteur, ni l’ordre des clés ne font une différence ; le texte, si',
+      [A.vuCorps({a:1,b:{c:1,d:2},updatedAt:1,updatedBy:'x'})===A.vuCorps({b:{d:2,c:1},a:1,updatedAt:2}),A.vuCorps({body:'x'})===A.vuCorps({body:'y'}),A.vuCorps({l:[1,2]})===A.vuCorps({l:[2,1]})].join(),'true,false,false');
+    eq('versOrigine (A1567) : la version d’un autre, que la nôtre a remplacée, le dit',A.versOrigine('ecrase',true)+'|'+A.versOrigine('ecrase'),'écrite par un coéquipier ou un autre appareil, remplacée par la vôtre|écrite sur un autre appareil, remplacée par celle d’ici');}
    eq('syncRelire : jamais faite, illisible, dans le futur ou vieille d’une semaine → oui ; récente → non',[null,'x',n+1,n-S,String(n-S+1),n].map(v=>A.syncRelire(v,n)).join(),'true,true,true,true,false,false');
    const e=A.annVide();e.a.z=A.annClean({id:'z',t:'txt',p:0,r:[1,1,9,9],tx:'x',at:5});e.d.z=5000;
    const P=A.annEnvoi(e,'att1','me',()=>null,900000);

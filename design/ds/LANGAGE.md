@@ -1,7 +1,7 @@
 # Langage de design — Aides cognitives
 
 > **FICHIER GÉNÉRÉ** depuis `design/contrat.mjs` par `npm run design:build` — ne pas l’éditer : `npm run check` échoue
-> s’il diffère du contrat. Empreinte du contrat : `b2435982ffecfd72`.
+> s’il diffère du contrat. Empreinte du contrat : `ad5b30ee66063acd`.
 
 Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lecture : **primitives** (valeurs brutes) →
 **rôles** (les tokens CSS, qui ne lisent qu’une primitive) → **composants** (qui ne lisent que des rôles).
@@ -236,7 +236,7 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 
 - **Corps** (px) : 24 · 21 · 17.5 · 15 · 13.5 · 12 — tokens `--t-cap` … `--t-val` ; un corps s’écrit par son token.
   - hors échelle, 16 px : plancher de 16 px des champs sur écran tactile (règle 9)
-  - hors échelle, 38 px : titre de l’écran de bienvenue (exception assumée, maquette v5)
+  - hors échelle, 28 px : titre de la bienvenue, comme dans l’app iOS (A1569)
   - hors échelle, 34 px : grand titre de page, téléphone (A505)
   - hors échelle, 28 px : grand titre de page, large et titre d’aide (A505)
   - hors échelle, 28 px : titre d’un lieu au bureau, comme celui de l’accueil (A1482)

@@ -87,7 +87,7 @@ for (const m of net.matchAll(/font-family\s*:\s*([^;}"']+)/g)) {
    (cartouche de la Page et du protocole imprimé, titre du compte rendu, signature de la bienvenue, du chargement et de
    l'écran « Rejoindre une session ») — jamais le contenu clinique ni la session. Liste NOMMÉE des sélecteurs autorisés
    à lire `--f-title` : un nouveau lecteur se discute ici, il ne s'ajoute pas en silence. */
-const SERIF_OK = ['.brand .brand-name', '#brandTitle', '.sv-ctitle', '.wl-mark-t,.boot-brand-t', '.hs-brand-t', '#joinScreen .join-eye'];
+const SERIF_OK = ['.brand .brand-name', '#brandTitle', '.sv-ctitle', '.boot-brand-t', '.hs-brand-t', '#joinScreen .join-eye'];
 for (const m of net.matchAll(/([^{}]+)\{([^{}]*var\(--f-title\)[^{}]*)\}/g)) {
   const sel = m[1].trim().replace(/\s+/g, ' ');
   if (sel.startsWith('--') || /^:root|@font-face/.test(sel) || m[2].trim().startsWith('--')) continue;
