@@ -47,10 +47,12 @@ final class EssaisPremiereOuverture: EssaisCommuns {
         try toucher("Partir de zéro")
         image("autorisations")
         try passerLesAutorisations()
-        try constater("l'accueil est vide et dit quoi faire") { self.present("Votre bibliothèque est vide") && !self.present(Aide.acr) }
+        try constater("l'accueil est vide et dit quoi faire") { self.present("Commencez votre bibliothèque") && !self.present(Aide.acr) }
         image("accueil-vide")
         try toucher("Ajouter les 2 exemples")
         try constater("les exemples arrivent") { self.present(Aide.acr) && self.present(Aide.ana) }
+        try constater("la suite se propose") { self.present("Faites-en votre bibliothèque") && self.present("Importer un fichier") }
+        image("accueil-deux-exemples")
     }
 
     func testBienvenueMeConnecter() throws {

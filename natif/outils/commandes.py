@@ -16,7 +16,6 @@ EXEMPTS = {
     'Lire le QR de son écran': "caméra d'un iPhone réel seulement (VisionKit n'existe pas dans le simulateur) ; le code lu est essayé par PartageTests.codeDuLien",
     'Prolonger jusqu’à': "n'existe que si une fin de garde suit de peu, selon l'heure de l'essai ; même geste que « Prolonger d’une heure », essayé",
     'Ouvrir les réglages': "caméra refusée, sur un iPhone réel seulement ; ouvre les réglages du système",
-    'autres': "« Reprendre » à plus de deux lectures au téléphone ; « 1 autre » est essayé",
     'Chercher dans le document': "raccourci ⌘F du lecteur PDF, invisible ; il met au clavier le champ `.searchable` du lecteur, rien de plus",
     'Annuler': "referme une question sans rien faire",
     'Nouvelle collection…': "même fenêtre que « Nouvelle collection », essayée",

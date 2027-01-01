@@ -158,6 +158,25 @@ public struct Catalogue: Sendable {
         return out
     }
 
+    /// « Par catégorie » de l'accueil (A1150) : par NOM, toutes bibliothèques réunies ; `id` = le nom replié. Ce qui n'a pas
+    /// de catégorie n'y est pas.
+    public var categoriesParNom: [GroupeCategorie] {
+        let noms = Dictionary(categories.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        var par: [String: GroupeCategorie] = [:]
+        for e in visibles {
+            guard let c = noms[e.commun.categorie], !c.nom.isEmpty else { continue }
+            let k = Texte.replie(c.nom)
+            par[k, default: GroupeCategorie(id: k, nom: c.nom, couleur: c.couleur, nombre: 0)].nombre += 1
+        }
+        return par.values.sorted { Texte.compare($0.nom, $1.nom) == .orderedAscending }
+    }
+
+    /// Ce que mène une de ces catégories, par titre.
+    public func elements(categorieNommee cle: String) -> [Element] {
+        let ids = Set(categories.filter { Texte.replie($0.nom) == cle }.map(\.id))
+        return visibles.filter { ids.contains($0.commun.categorie) }.sorted { Texte.compare($0.titre, $1.titre) == .orderedAscending }
+    }
+
     public func passe(_ e: Element, _ f: Filtre, maintenant: Date = .now) -> Bool {
         switch f.type {
         case .tout: break

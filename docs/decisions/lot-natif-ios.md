@@ -460,3 +460,20 @@ diagnostic, ni calcul de dose » : un seul texte (`RoleApp`).
 Formes refusées ou écartées par l'auteur, sur maquette : trois écrans ; « demandez un avis médical » (c'est un outil de professionnel : « l'avis d'un
 confrère ») ; « tout reste sur cet appareil » sans dire « sauf si vous vous connectez ». Écartés par les règles d'Apple : « Plus tard » ou
 « Autoriser » sur la page qui précède une demande. Essais : `EssaisPremiereOuverture` (`-essaiBienvenue`) ; les autres passent la bienvenue.
+
+## A2124 — L'accueil : un même contenu sur iPhone, iPad, Mac et PWA (amende A2040, A2056)
+
+V trouvait l'accueil de l'app « triste » à côté de celui de la PWA, et a demandé le même contenu partout, en gardant la barre latérale translucide du
+système. Maquettes validées le 01/01/2027.
+
+1. **L'ordre, partout** : Reprendre, Accès direct (avec son nombre), Collections, Ouvertes récemment, Par catégorie, Sessions. « Récents » et « Sessions
+   passées » prennent les mots de la PWA ; la rangée « À faire » part (son nombre est à côté de « Suivi »).
+2. **En large** : une recherche et « ＋ Créer » en tête (le champ est une porte vers la recherche, curseur dedans) ; « Reprendre » en cartes côte à côte,
+   brouillon compris ; les collections et les éléments récents sur une même ligne. Les colonnes suivent la largeur de la PAGE, pas l'appareil.
+3. **Par catégorie** : par NOM, toutes bibliothèques réunies, et seulement si l'écran ne montre pas déjà tout (A1150, A1367) —
+   `Catalogue.categoriesParNom`, `elements(categorieNommee:)`, `ListeCategorie`.
+4. **Une tuile** porte son étoile, sa catégorie et sa date de validation (« Validée 09/2026 ») ; une carte de l'accueil a un bord fin (`workLine`).
+5. **Rien encore** : un dessin, « Commencez votre bibliothèque », trois portes (Créer, Importer un fichier, Ajouter les 2 exemples), puis « Vous avez déjà
+   un compte ? ». Deux éléments au plus et aucune collection : les portes restent, sous « Faites-en votre bibliothèque ».
+
+Formes écartées : une barre latérale opaque aux couleurs de la PWA ; les collections en tuiles (elles doublaient l'Accès direct).
