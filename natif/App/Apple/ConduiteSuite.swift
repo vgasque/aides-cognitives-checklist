@@ -30,7 +30,7 @@ struct ConduiteSuite: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let aide: Aide
     let session: Session
-    /// La Conduite en plein écran se regarde de loin : les seuls minuteurs lancés, et rien à ajouter.
+    /// La Conduite en plein écran : les seuls minuteurs lancés ; « Ajouter » y tient sur une ligne basse (A2056).
     var pleinEcran = false
     @State private var durees = false
     @Environment(\.amener) private var amener
@@ -53,7 +53,7 @@ struct ConduiteSuite: View {
                 }
                 .animation(Mouvement.moyen, value: autres.map(\.id))   // F14
             }
-            if !lecture && !pleinEcran {
+            if !lecture {
                 let rang = grand ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
                 Text("Ajouter pour cette session").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2).padding(.horizontal, 4).padding(.top, 6)
                 rang {
@@ -64,7 +64,7 @@ struct ConduiteSuite: View {
                 }
                 .buttonStyle(.appui())
             }
-            if durees {
+            if durees && !lecture {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Choisir la durée").font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 72), spacing: 8)], spacing: 8) {
@@ -112,13 +112,14 @@ struct ConduiteSuite: View {
     }
 
     private func ajout(_ mot: String, _ signe: String) -> some View {
-        VStack(spacing: 4) {
-            Image(systemName: signe).font(.system(size: 18, weight: .semibold)).accessibilityHidden(true)
+        let pose = pleinEcran ? AnyLayout(HStackLayout(spacing: 8)) : AnyLayout(VStackLayout(spacing: 4))
+        return pose {
+            Image(systemName: signe).font(.system(size: pleinEcran ? 16 : 18, weight: .semibold)).accessibilityHidden(true)
             Text(mot).font(.ui(Mesure.tBody, .semibold)).lineLimit(1).minimumScaleFactor(0.85)
         }
         .foregroundStyle(Color.Contrat.act)
         .padding(.vertical, 8).padding(.horizontal, 4)
-        .frame(maxWidth: .infinity, minHeight: 60)
+        .frame(maxWidth: .infinity, minHeight: pleinEcran ? 48 : 60)
         .carte()
         .contentShape(.rect)
     }
