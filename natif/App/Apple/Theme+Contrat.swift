@@ -61,6 +61,22 @@ extension Color {
         static let act = Color.hex(0x17477F, 0x8FB8E8)
         /// la sélection de la barre latérale : le système y écrit en blanc, la nuit `act` le rendait illisible (2,1:1 ; ici 4,5:1)
         static let actColonne = Color.hex(0x17477F, 0x3F78BE)
+        /// la carte d'une session en cours sur l'accueil : sombre de jour comme de nuit, bordée la nuit (A590, A2148)
+        static let sess = Color.hex(0x1D232B, 0x2B2D33)
+        /// son bord
+        static let sessBord = Color.hex(0x1D232B, 0x6FD596)
+        /// son encre, et le fond de « Reprendre »
+        static let sessInk = Color.hex(0xE6EAF0, 0xE6EAF0)
+        /// son texte second
+        static let sessInk2 = Color.hex(0xA7B0BD, 0xA7B0BD)
+        /// en cours
+        static let sessOk = Color.hex(0x6FD596, 0x6FD596)
+        /// son alarme
+        static let sessWarn = Color.hex(0xFBBF24, 0xFBBF24)
+        /// le bord de « Terminer… »
+        static let sessCtl = Color.hex(0x8B95A3, 0x8B95A3)
+        /// le mot de « Reprendre »
+        static let sessSurClair = Color.hex(0x14181D, 0x14181D)
         /// teinte bleue
         static let primarySoft = Color.hex(0xE3ECF6, 0x1C2C3F)
         /// bord bleu doux

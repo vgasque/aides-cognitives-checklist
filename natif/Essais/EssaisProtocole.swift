@@ -306,6 +306,9 @@ final class EssaisProtocole: EssaisCommuns {
             try collerMarkdown(texte)
             try toucher("Enregistrer", exact: true)
         }
+        // Un protocole neuf est un brouillon : tu, il laisse la carte aux seules lectures.
+        try aller("Accueil")
+        try toucher("Ne plus montrer ce brouillon ici", exact: true)
         for nom in noms {
             try aller("Bibliothèque")
             try toucher(nom)
