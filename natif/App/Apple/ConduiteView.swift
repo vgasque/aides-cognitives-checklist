@@ -38,8 +38,8 @@ struct ConduiteView: View {
                         } else {
                             HStack(alignment: .top, spacing: 16) {
                                 VStack(spacing: 14) {
-                                    CarteCycle(aide: aide, session: s, maintenant: ctx.date, corps: Mesure.tD5)
-                                    GrilleGestes(aide: aide, session: s, t: ctx.date, corps: Mesure.tD3)
+                                    CarteCycle(aide: aide, session: s, maintenant: ctx.date, corps: Mesure.tD3, boutonsMax: 360)
+                                    GrilleGestes(aide: aide, session: s, t: ctx.date, enLigne: true)
                                 }
                                 .frame(maxWidth: .infinity)
                                 VStack(spacing: 14) {
@@ -49,10 +49,11 @@ struct ConduiteView: View {
                                         BoutonMetronome(minuteur: cy.id, bpm: bpm, actif: s.minuteurs[cy.id]?.enMarche == true)
                                     }
                                 }
-                                .frame(maxWidth: 420)
+                                .frame(maxWidth: 340)
                             }
                         }
                     }
+                    .frame(maxWidth: 1100).frame(maxWidth: .infinity)   // la colonne des autres pages (A2056)
                     .padding(20)
                 }
                 .background(Color.Contrat.amb)
@@ -110,6 +111,7 @@ struct CarteCycle: View {
     let session: Session
     let maintenant: Date
     var corps: CGFloat = Mesure.tD2
+    var boutonsMax: CGFloat = .infinity
 
     var body: some View {
         if let m = Meneur.minuteur(aide, session, t: maintenant) {
@@ -124,7 +126,7 @@ struct CarteCycle: View {
                 .modifier(ActionsMinuteur(aide: aide, session: session, minuteur: m, actif: !lecture))
                 JaugeMeneur(aide: aide, session: session, minuteur: m, t: maintenant)
                 if !lecture && ControlesCycle.utile(m, aide: aide, session: session) {
-                    ControlesCycle(aide: aide, session: session, minuteur: m).padding(.top, 4)
+                    ControlesCycle(aide: aide, session: session, minuteur: m).frame(maxWidth: boutonsMax).padding(.top, 4)
                 }
             }
             .padding(16)
@@ -218,6 +220,8 @@ struct RangeeGeste: View {
     let compteur: Compteur
     let maintenant: Date
     var corps: CGFloat = Mesure.tD1
+    /// Conduite en plein écran : le bouton à droite du compte, à sa largeur.
+    var enLigne = false
     @State private var menu = false
     /// Les « + n » touchés ici : le compte fait le `cnPop` de la PWA et la main sent le pas (audit F9) — jamais quand le
     /// compte change par une étape cochée ou un partage.
@@ -231,24 +235,29 @@ struct RangeeGeste: View {
         let nom = parts.nom.isEmpty ? "Compteur" : parts.nom
         let etat = session.etatGeste(compteur.id, aide: aide)
         let pret = etat?.pret == true
-        VStack(alignment: .leading, spacing: 4) {
-            Text(nom).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
-                .lineLimit(2).motsEntiers(nom, .ui(Mesure.tBody, .semibold))
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Text("\(session.compteurs[compteur.id] ?? compteur.depart)")
-                .font(.system(size: corps, weight: .bold)).monospacedDigit()
-                .foregroundStyle(Color.Contrat.ink)
-                .contentTransition(.numericText())
-                .animation(Mouvement.moyen, value: session.compteurs[compteur.id])
-                .modifier(PopCompte(coups: notes))
-            VStack(alignment: .leading, spacing: 1) {
-                Text("\(Text(etat?.mot ?? "").fontWeight(.semibold).foregroundStyle(pret ? Color.Contrat.act : Color.Contrat.ink))\(rappel(pret, seul: (etat?.mot ?? "").isEmpty))")
-                    .lineLimit(2)
-                Text(session.dernierGeste(compteur.id).map { "il y a " + mmss(maintenant.timeIntervalSince($0)) } ?? " ").monospacedDigit()
+        HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(nom).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                    .lineLimit(2).motsEntiers(nom, .ui(Mesure.tBody, .semibold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text("\(session.compteurs[compteur.id] ?? compteur.depart)")
+                    .font(.system(size: corps, weight: .bold)).monospacedDigit()
+                    .foregroundStyle(Color.Contrat.ink)
+                    .contentTransition(.numericText())
+                    .animation(Mouvement.moyen, value: session.compteurs[compteur.id])
+                    .modifier(PopCompte(coups: notes))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("\(Text(etat?.mot ?? "").fontWeight(.semibold).foregroundStyle(pret ? Color.Contrat.act : Color.Contrat.ink))\(rappel(pret, seul: (etat?.mot ?? "").isEmpty))")
+                        .lineLimit(2)
+                    Text(session.dernierGeste(compteur.id).map { "il y a " + mmss(maintenant.timeIntervalSince($0)) } ?? " ").monospacedDigit()
+                }
+                .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                if !enLigne {
+                    Spacer(minLength: 6)
+                    if !lecture { bouton(parts.precision, pret) }
+                }
             }
-            .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
-            Spacer(minLength: 6)
-            if !lecture { bouton(parts.precision, pret) }
+            if enLigne && !lecture { bouton(parts.precision, pret).fixedSize() }
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -285,7 +294,7 @@ struct RangeeGeste: View {
             bibliotheque.modifier(aide) { $0.noterGeste(compteur.id, aide: aide, t: .now) }
         } label: {
             Text("＋ \(compteur.pas)\(unite.isEmpty || unite.count > 6 ? "" : " " + unite)")
-                .lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
+                .lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: enLigne ? nil : .infinity)
         }
         .buttonStyle(BoutonPWA(plein: false, trait: true, teinte: pret))
         .accessibilityLabel("Noter — \(compteur.libelle)")

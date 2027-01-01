@@ -413,8 +413,10 @@ d'un lieu s'étiraient sur 1 550 pt ; celles de l'accueil restaient à 1 100, à
 - **Moi** : la valeur de « Données » est un nombre seul (« 14 éléments » était tronqué).
 - **Éditeurs** : un seul bord gauche par colonne ; une étape nue est centrée sur sa rangée ; le sommaire et le plan s'effacent en bas (`finFondue`)
   au lieu de couper une ligne ; en large, « Ajouter » est en contour et prend la largeur du texte (un seul bouton plein, « Enregistrer »).
-- **Conduite plein écran** (retiré le 01/01/2027 : trop grosse, dit l'auteur ; des tailles mesurées suivent) : les cartes des gestes vont jusqu'en bas, le compte à la taille du cycle (132 pt) sur un grand
-  iPad, et la place qui reste va d'abord au bouton du geste (88 pt).
+- **Conduite plein écran** : dans la colonne de 1 100 pt ; le temps du cycle à 76 pt, le compte d'un geste à 38, des cartes basses dont le bouton
+  (44 pt au moins) est à droite du compte, à sa largeur ; les boutons du cycle font 360 pt au plus. **Forme refusée par l'auteur** (« beaucoup trop
+  gros les boutons etc ») : cartes étirées jusqu'en bas, compte à 132 pt, boutons de 88. « Ajouter pour cette session » (Minuteur, Compteur) y est
+  aussi, sur une ligne de 48 pt sous les minuteurs, sauf en lecture seule : il n'existait que dans le panneau (demande de l'auteur, 01/01/2027).
 - **Rejoindre** : la feuille s'arrête à son contenu. **Accueil** : l'état suit la catégorie sur sa ligne, marge de 20 en large.
 - **Tableau d'un protocole** : la carte prend la largeur du tableau. **Bandeau de session** : verre teinté, la page s'efface dessous. En large, il est
   SOUS la page et non par-dessus : il couvrait « Démarrer » sur un iPad debout.
