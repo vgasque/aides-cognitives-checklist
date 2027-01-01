@@ -206,7 +206,8 @@ struct TexteRedigeVue: View {
     }
 
     private func liste(_ l: MiniMarkdown.Liste, chemin: String, taches: [String: Int]) -> AnyView {
-        AnyView(VStack(alignment: .leading, spacing: 7) {
+        let P = puces
+        return AnyView(VStack(alignment: .leading, spacing: 7) {
             ForEach(Array(l.items.enumerated()), id: \.offset) { i, it in
                 let c = chemin + "/\(i)"
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -221,8 +222,9 @@ struct TexteRedigeVue: View {
                     }
                 }
                 .relever(releve) { r, cadre in
-                    if let k = puces[c] { r.puces[k] = .init(k: k, rect: cadre, derniere: i == l.items.count - 1) }
+                    if let k = P[c] { r.puces[k] = .init(k: k, rect: cadre, derniere: i == l.items.count - 1) }
                 }
+                .ancrerPuce(P[c])
             }
         })
     }

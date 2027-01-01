@@ -23,6 +23,8 @@ struct DocOuvert: Identifiable {
     var reprise = false
     /// Une image (sa data-URL) au lieu d'un PDF.
     var image: String? = nil
+    /// Ouvert depuis la source d'une ligne (A2211) : le passage, encadré un instant.
+    var passage: Provenance? = nil
     /// Un PDF, ou l'image d'un protocole qu'on lit ; celle d'une aide se regarde seulement (A1563).
     var annotable: Bool { image == nil || (!id.isEmpty && element != nil) }
 }
@@ -232,6 +234,10 @@ struct VisionneusePDF: View {
         let a = AnnotateurPDF(attId: doc.id, empreinte: pdf.empreinteAnnotations(d), bib: bib, moi: compte.session?.utilisateur)
         a.pdf = pdf
         charge = (pdf, d); annot = a
+        if let s = doc.passage, a.memeFichier(s) {
+            a.sources = SourcesSurPDF(cadre: s)
+            Task { try? await Task.sleep(for: .seconds(3.2)); a.sources = nil }
+        }
         repris = doc.reprise
         // Ouvert à son début alors qu'une page attend : la même proposition que pour un protocole (`reprPdfLigne`).
         if !doc.reprise, doc.page == nil, doc.element != nil { proposee = bib.lectureAReprendre(.pdf, doc.id) }

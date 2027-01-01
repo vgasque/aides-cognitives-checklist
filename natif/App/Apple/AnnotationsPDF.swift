@@ -23,6 +23,9 @@ typealias CouleurPlateforme = NSColor
 
 // MARK: - Le modèle
 
+/// Ce qu'un document montre du protocole qu'on écrit à côté de lui (A2211).
+struct SourcesSurPDF { var passages: [OrigineLigne] = []; var cadre: Provenance? }
+
 @MainActor @Observable
 final class AnnotateurPDF {
     enum Outil: String, CaseIterable, Identifiable {
@@ -96,6 +99,12 @@ final class AnnotateurPDF {
     /// Une image de protocole (A2045) : le même calque, sans empreinte ni marquage de texte. Ce qui est « pour l'équipe »
     /// ne se montre que dans la bibliothèque de l'élément ouvert — une image dupliquée garde son identifiant (A1563).
     let surImage: Bool
+    /// À côté d'un protocole (A2211) : les passages déjà pris, en crochets dans la marge, et celui qu'on montre, encadré.
+    var sources: SourcesSurPDF? { didSet { rafraichir() } }
+    /// Un crochet touché : sa ligne dans le protocole.
+    @ObservationIgnored var touchePassage: ((OrigineLigne) -> Void)?
+    /// Le fichier est-il celui où le passage a été pris ? Sinon sa place ne veut plus rien dire (`srcIci`).
+    func memeFichier(_ s: Provenance) -> Bool { s.empreinte == nil || empreinte == nil || s.empreinte == empreinte }
     /// Le document affiché : « Marquer le texte » y cherche les mots.
     @ObservationIgnored weak var pdf: PDFDocument?
 
@@ -868,6 +877,7 @@ final class CalquePage: VuePlateforme {
         // le corps suit la hauteur affichée, devenait un pavé. On dessine donc dans le repère de l'ÉCRAN.
         let R = versEcran, T = versVue.concatenating(R)
         ctx.concatenate(R.inverted())
+        if annot.sources != nil { peindreLesSources(ctx, T, annot, page: n) }
         for x in annot.vues(page: n).sorted(by: { $0.at < $1.at }) where !annot.gommee(x.id) && !annot.enCours(x.id) {
             DessinAnnotation.dessiner(x, ctx: ctx, vers: T, basEnBas: basEnBas, choisie: annot.actif && x.id == annot.selection)
         }
@@ -876,10 +886,59 @@ final class CalquePage: VuePlateforme {
         }
     }
 
+    // MARK: les passages pris (A2211)
+
+    /// La boîte d'un passage dans le repère de l'écran (`srcBoite`).
+    private func boite(_ s: Provenance, _ T: CGAffineTransform) -> CGRect? {
+        guard let g = s.places, g.count >= 2 else { return nil }
+        var r = CGRect.null
+        for i in stride(from: 0, to: g.count - 1, by: 2) {
+            r = r.union(CGRect(origin: CGPoint(x: g[i], y: g[i + 1]).applying(T), size: .zero))
+        }
+        return r.isNull ? nil : r
+    }
+    /// Le crochet, juste à gauche du passage, jamais hors de la page.
+    private func crochet(_ b: CGRect, _ T: CGAffineTransform) -> CGRect {
+        let bord = (page?.bounds(for: .cropBox).applying(T).minX ?? 0) + 4
+        return CGRect(x: max(bord, b.minX - 13), y: b.minY, width: 5, height: b.height)
+    }
+    private func peindreLesSources(_ ctx: CGContext, _ T: CGAffineTransform, _ annot: AnnotateurPDF, page n: Int) {
+        guard let s = annot.sources else { return }
+        // Le papier est blanc de jour comme de nuit : le bleu du jour.
+        let bleu = CGColor(srgbRed: 0.09, green: 0.28, blue: 0.50, alpha: 1)
+        ctx.saveGState()
+        ctx.setStrokeColor(bleu); ctx.setLineWidth(2.5); ctx.setLineCap(.round); ctx.setLineJoin(.round)
+        for o in s.passages where o.source.page == n && annot.memeFichier(o.source) {
+            guard let c = boite(o.source, T).map({ crochet($0, T) }) else { continue }
+            ctx.move(to: CGPoint(x: c.maxX, y: c.minY)); ctx.addLine(to: CGPoint(x: c.minX, y: c.minY))
+            ctx.addLine(to: CGPoint(x: c.minX, y: c.maxY)); ctx.addLine(to: CGPoint(x: c.maxX, y: c.maxY))
+            ctx.strokePath()
+        }
+        if let m = s.cadre, m.page == n, annot.memeFichier(m), let b = boite(m, T) {
+            let r = CGPath(roundedRect: b.insetBy(dx: -5, dy: -4), cornerWidth: 6, cornerHeight: 6, transform: nil)
+            ctx.setFillColor(bleu.copy(alpha: 0.10) ?? bleu); ctx.addPath(r); ctx.fillPath()
+            ctx.addPath(r); ctx.strokePath()
+        }
+        ctx.restoreGState()
+    }
+    /// Le passage dont on touche le crochet : un doigt de large, un demi-doigt de haut au moins.
+    private func passageSous(_ q: CGPoint) -> OrigineLigne? {
+        guard let annot, !annot.actif, let s = annot.sources, !s.passages.isEmpty, let n = numero else { return nil }
+        let R = versEcran, T = versVue.concatenating(R), e = q.applying(R)
+        return s.passages.first { o in
+            guard o.source.page == n, annot.memeFichier(o.source), let b = boite(o.source, T) else { return false }
+            let c = crochet(b, T)
+            return e.x >= c.minX - 22 && e.x <= c.maxX + 6 && e.y >= min(c.minY, c.midY - 16) && e.y <= max(c.maxY, c.midY + 16)
+        }
+    }
+    private var presse: OrigineLigne?
+
     /// Le calque prend le geste en mode « Annoter » avec un outil qui dessine, ou sur une annotation à sélectionner ;
     /// hors du mode, seulement une note (qui s'ouvre). Sinon le geste passe à PDFKit (défiler, sélectionner le texte).
     func prend(_ q: CGPoint) -> Bool {
         guard let annot, annot.visibles, let n = numero else { return false }
+        // À côté d'un protocole, on lit et on prend des passages : une note ne s'ouvre pas, son texte se sélectionne.
+        if annot.sources != nil, !annot.actif { return passageSous(q) != nil }
         let pt = versPage(q), tol = tolerance
         if annot.actif {
             if annot.outil.dessine { return true }
@@ -900,6 +959,8 @@ final class CalquePage: VuePlateforme {
 
     private func debut(_ q: CGPoint) {
         guard let annot, let n = numero else { return }
+        presse = passageSous(q)
+        if presse != nil { return }
         if !annot.actif {   // hors du mode : une note s'ouvre
             let pt = versPage(q)
             if let note = annot.vues(page: n).first(where: { $0.t == "note" && Annotations.touche($0, pt[0], pt[1], tol: tolerance, plein: true) }) {
@@ -910,7 +971,14 @@ final class CalquePage: VuePlateforme {
         annot.debut(page: n, versPage(q), tol: tolerance)
     }
     private func glisse(_ q: CGPoint, maj: Bool) { if let annot, annot.actif, let n = numero { annot.glisse(page: n, versPage(q), tol: tolerance, maj: maj) } }
-    private func fin(_ q: CGPoint, maj: Bool) { if let annot, annot.actif, let n = numero { annot.fin(page: n, versPage(q), tol: tolerance, maj: maj) } }
+    private func fin(_ q: CGPoint, maj: Bool) {
+        if let p = presse {
+            presse = nil
+            if passageSous(q)?.id == p.id { annot?.touchePassage?(p) }
+            return
+        }
+        if let annot, annot.actif, let n = numero { annot.fin(page: n, versPage(q), tol: tolerance, maj: maj) }
+    }
 
     #if canImport(UIKit)
     private var ignore = false
@@ -944,6 +1012,7 @@ final class CalquePage: VuePlateforme {
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         // Comme la PWA (`annCancel`) : un geste interrompu est abandonné, jamais posé à moitié (essai iPhone : un trait
         // arrêté à 30 points sur 160 quand la feuille du document prenait le doigt).
+        presse = nil
         if !ignore { annot?.abandonner() }
     }
     #else

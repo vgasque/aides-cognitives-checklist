@@ -21,6 +21,8 @@ struct ProtocoleView: View {
     @State private var nouvelleTache: ElementSuivi?
     @State private var exporter = false
     @State private var aEditer: ProtocoleAEditer?
+    @State private var choixModifier = false
+    @State private var choisi: FeuilleModifier.Choix?
     @State private var aSupprimer = false
     @State private var nouvelleCollection = false
     @State private var nomCollection = ""
@@ -109,6 +111,7 @@ struct ProtocoleView: View {
                     .padding(.horizontal, 4)
                     .id("haut")
                     etat
+                    miseAJour
                     if let perdu {
                         Label(perdu, systemImage: "exclamationmark.triangle.fill")
                             .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.warn)
@@ -252,6 +255,11 @@ struct ProtocoleView: View {
         }
         .sheet(item: $nouvelleTache) { t in FeuilleTache(tache: t, neuve: true).couvreLaFenetre() }
         .modifier(ExportAides(ids: [protocole.id], presente: $exporter))
+        // Le choix attend la fermeture de la feuille : un plein écran ne se présente pas par-dessus elle.
+        .sheet(isPresented: $choixModifier, onDismiss: {
+            defer { choisi = nil }
+            switch choisi { case .texte: editer(nil); case .cote(let d): editer(d); case nil: break }
+        }) { FeuilleModifier(protocole: protocole) { choisi = $0; choixModifier = false } }
         .modifier(PresenterEditeurProtocole(cible: $aEditer))
         .modifier(ConfirmationSuppression(ids: [protocole.id], presente: $aSupprimer, apres: { fermer() }))
         .alert("Accès direct", isPresented: Binding(get: { refusEpingle != nil }, set: { if !$0 { refusEpingle = nil } })) {
@@ -316,7 +324,28 @@ struct ProtocoleView: View {
         }
     }
 
-    private func modifier() { aEditer = ProtocoleAEditer(protocole: protocole, neuf: false) }
+    /// Un PDF joint : le texte seul, ou le document à côté (A2211). Une mise à jour commencée se reprend sans rien demander.
+    private func modifier() {
+        if protocole.commun.documents.isEmpty || enCours || bibliotheque.atelierRefuse != nil || bibliotheque.protocoleCoupe(protocole.id) { editer(nil) } else { choixModifier = true }
+    }
+    private func editer(_ d: DepartAtelier?) { aEditer = ProtocoleAEditer(protocole: protocole, neuf: false, depuis: d) }
+    private var enCours: Bool { bibliotheque.atelier(protocole.id)?.aPart == true }
+
+    /// La mise à jour gardée à part : ce qu'on lit ici est toujours le protocole enregistré.
+    @ViewBuilder private var miseAJour: some View {
+        if enCours, bibliotheque.ecrit(protocole.id), bibliotheque.atelierRefuse == nil {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Une mise à jour est en cours").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
+                    Text("Gardée à part jusqu’à «\u{00A0}Terminer\u{00A0}»").font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                Button("Reprendre") { editer(nil) }.buttonStyle(.pwaPlein).controlSize(.small)
+            }
+            .padding(.horizontal, Mesure.cardPad).padding(.vertical, 12)
+            .background(Color.Contrat.primarySoft, in: .rect(cornerRadius: Mesure.r3))
+        }
+    }
 
     typealias Titres = [(niveau: Int, texte: String, ln: Int)]
 

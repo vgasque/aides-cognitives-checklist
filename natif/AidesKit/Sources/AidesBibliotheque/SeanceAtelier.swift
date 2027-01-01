@@ -6,10 +6,12 @@ import AidesModele
 /// `atlCible` : une ligne du texte. `touchee` : l'auteur l'a choisie, elle peut donc être remplacée ou complétée.
 public struct CibleAtelier: Equatable, Sendable {
     public var ligne: Int, texte: String, touchee: Bool
+    public init(ligne: Int, texte: String, touchee: Bool) { self.ligne = ligne; self.texte = texte; self.touchee = touchee }
 }
-/// Une source à montrer au bout d'une ligne. `dansLeBloc` : son rang dans le bloc.
+/// Une source à montrer au bout d'une ligne. `dansLeBloc` : son rang dans le bloc ; `puce` : celui de la puce qui la porte, toutes
+/// profondeurs, dans l'ordre du texte.
 public struct OrigineLigne: Equatable, Sendable, Identifiable {
-    public var id: String, dansLeBloc: Int, ligne: Int, texte: String, source: Provenance, reformulee: Bool
+    public var id: String, dansLeBloc: Int, puce: Int?, ligne: Int, texte: String, source: Provenance, reformulee: Bool
     /// « p. 3 » ou « p. 3 · reformulée ».
     public var mot: String { (source.page.map { "p.\u{00A0}\($0 + 1)" } ?? "PDF") + (reformulee ? "\u{00A0}· reformulée" : "") }
 }
@@ -71,9 +73,9 @@ extension SeanceBlocs {
         var par: [Int: [OrigineLigne]] = [:]
         for l in S {
             guard let n = loc[l.id], let i = R.firstIndex(where: { n >= $0.a && n < $0.e }) else { continue }
-            let nue = MD.nue(L[n])
+            let nue = MD.nue(L[n]), puce = puceA(n, R[i])
             for (j, s) in l.provenances.enumerated() where s.sorte == "pdf" {
-                par[i, default: []].append(OrigineLigne(id: "\(l.id)-\(j)", dansLeBloc: n - R[i].a, ligne: n, texte: nue, source: s,
+                par[i, default: []].append(OrigineLigne(id: "\(l.id)-\(j)", dansLeBloc: n - R[i].a, puce: puce, ligne: n, texte: nue, source: s,
                                                         reformulee: s.citation.map { !MD.fidele(nue, $0) } ?? false))
             }
         }
@@ -81,6 +83,18 @@ extension SeanceBlocs {
         origines = (cle, par)
         return par
     }
+    private func puceA(_ n: Int, _ r: MD.Plage) -> Int? {
+        guard r.genre.liste else { return nil }
+        return MD.elementA(MD.source(texte, r), n - r.a).map { $0.rang - 1 }
+    }
+    /// Où va le prochain passage, pour le marquer dans la page : le bloc, et la puce si c'en est une. Rien quand un bloc est
+    /// ouvert, son curseur le dit.
+    public var placeDeLaCible: (bloc: Int, puce: Int?)? {
+        guard ouvert == nil, case let c = cible, c.ligne >= 0, case let R = MD.plages(texte),
+              let i = R.firstIndex(where: { c.ligne >= $0.a && c.ligne < $0.e }) else { return nil }
+        return (i, puceA(c.ligne, R[i]))
+    }
+
     /// Les passages de ce document qui sont dans le protocole, et leur ligne : les crochets de la marge (`srcCrochets`).
     public func passagesPris(_ document: String) -> [OrigineLigne] {
         var vus = Set<[Double]>()

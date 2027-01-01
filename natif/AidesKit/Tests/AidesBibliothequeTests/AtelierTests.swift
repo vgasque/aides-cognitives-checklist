@@ -28,7 +28,8 @@ struct AtelierTests {
         #expect(s.prendre(.poser(.puce), "• Adrénaline en première\nintention", source) == .posee(lignes: [3], sansSource: false))
         #expect(e.brouillon.texte == "## Traitement\n\n- Oxygène\n- Adrénaline en première intention\n- Remplissage\n\nFin.")
         let o = try #require(s.originesParBloc[1]?.first)
-        #expect(o.mot == "p.\u{00A0}3" && o.dansLeBloc == 1 && !o.reformulee)
+        #expect(o.mot == "p.\u{00A0}3" && o.dansLeBloc == 1 && o.puce == 1 && !o.reformulee)
+        #expect(s.placeDeLaCible?.bloc == 1 && s.placeDeLaCible?.puce == 1)
         // Le passage suivant va sous celui-là, qui n'a pas été choisi par l'auteur.
         #expect(s.cible == CibleAtelier(ligne: 3, texte: "Adrénaline en première intention", touchee: false))
         s.annuler()

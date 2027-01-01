@@ -195,6 +195,23 @@ final class CapturesTests: XCTestCase {
         image("protocole")
         defiler()
         image("protocole-suite")
+        // Écrire à côté de son PDF (A2211) : le choix, le document, un passage choisi, le protocole et la page de la ligne.
+        toucher("Modifier", exact: true)
+        image("atelier-choix")
+        if let d = app.buttons.matching(NSPredicate(format: "label == 'Inventaire du chariot'")).allElementsBoundByIndex.last { d.tap() }
+        Thread.sleep(forTimeInterval: 2)
+        image("atelier-document")
+        let fenetre = app.windows.firstMatch
+        for y in [0.25, 0.3, 0.35, 0.22, 0.4, 0.45, 0.5, 0.55] {
+            fenetre.coordinate(withNormalizedOffset: CGVector(dx: fenetre.frame.width > fenetre.frame.height ? 0.14 : 0.3, dy: y)).press(forDuration: 1.2)
+            if app.buttons["Puce"].firstMatch.waitForExistence(timeout: 2) { break }
+        }
+        image("atelier-passage")
+        toucher("Puce", exact: true)
+        toucher("Protocole", exact: true, attente: 2)
+        image("atelier-protocole")
+        toucher("Fermer", exact: true)
+        image("atelier-en-cours")
         app.launchArguments.removeAll { $0 == "-essaiProtocole" }
         app.launchEnvironment["AIDES_ESSAI_PDF"] = nil
 
