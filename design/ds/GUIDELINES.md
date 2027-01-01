@@ -1358,6 +1358,13 @@ Le mouvement est un signal, pas une décoration. En situation de soin :
 - Taille des images réglée **par image dans le modèle** (jeu fermé), jamais dans la syntaxe,
   et rendue par une CLASSE — jamais un nombre interpolé dans un style.
 
+## L'atelier — le PDF à côté du protocole (A1585-A1587, lot v6.76)
+- Dès 900 px de mise en page, le PDF tient la moitié gauche et l'éditeur l'autre ; en dessous, plein écran et une carte en bas.
+- La bulle d'une sélection : « Titre · Texte · Puce · Attention » ; une ligne touchée avant ajoute « Remplacer la ligne · Compléter ».
+- La pastille « p. 1 » est grise, au bout de la ligne, **dans l'éditeur seulement**. Un crochet bleu dans la marge du PDF marque ce qui est pris.
+- Une pastille dit d'où vient une ligne, jamais qu'elle est juste : ni vert, ni coche, ni compte de lignes sourcées.
+- « Terminer » est le seul bouton plein de la barre ; avant lui, la lecture montre la version publiée.
+
 ## La cascade — dix-huit pièges, et ce qu'ils ont en commun
 
 Dix-huit fois, une règle a été silencieusement annulée par une autre. La majorité par

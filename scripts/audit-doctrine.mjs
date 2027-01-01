@@ -23100,6 +23100,51 @@ await sec('v6.75 · A1582 — les documents à tout moment de la lecture', async
     t(`A1582 · ${w} px : une aide les a dans son menu ⋯, avant la session et pendant ; sans document, pas de rangée`,!s.sans&&s.avant&&s.sess&&s.ouvre===1,JSON.stringify(s));
     await p.close();}
 });
+await sec('A1584-A1588 · l’atelier : le PDF à côté du protocole, un passage pris, la ligne suivie', async () => {
+  for(const [w,h] of [[1180,820],[390,844]]){
+    const page=await br.newPage({viewport:{width:w,height:h},hasTouch:w<700});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    await page.evaluate(async()=>{
+      const P=[['Anaphylaxie : protocole de service','1. Traitement immediat','Adrenaline IM 0,5 mg, face antero-laterale','de la cuisse, a renouveler a 5 minutes.','Remplissage : cristalloides 20 ml/kg.','Ne jamais injecter en voie sous-','cutanee.'],['2. Surveillance','Scope, tension toutes les 5 minutes.','Hospitalisation 24 heures.']];
+      const ob=['<< /Type /Catalog /Pages 2 0 R >>',''],kids=[];
+      P.forEach(L=>{const t=L.map((l,i)=>`BT /F1 ${i?13:18} Tf 72 ${740-i*28} Td (${l}) Tj ET`).join('\n');ob.push(`<< /Length ${t.length} >>\nstream\n${t}\nendstream`);const c=ob.length;ob.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents ${c} 0 R >>`);kids.push(ob.length+' 0 R');});
+      ob[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
+      let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});const xr=o.length;
+      o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer << /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+      const buf=new TextEncoder().encode(o).buffer;await attPut({id:'docA',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+      const p=blankProtocol();Object.assign(p,{id:'pA',title:'Anaphylaxie',status:'validated',body:'# Traitement\n\n- Oxygène 15 L/min\n- Adrénaline IM\n\n# Surveillance\n\nScope.',docs:[{id:'docA',name:'Anaphylaxie-2026.pdf',size:buf.byteLength}]});
+      const m=migrateProtocol(p);await persistProtocol(m);protocols.push(m);});
+    // Une sélection dans le PDF, par son vrai écouteur (`annSelBulle`), puis un bouton de la bulle.
+    const prend=async(txt,k)=>{await page.waitForSelector('.pdf-tl span');const b=await page.evaluate(T=>{const sp=[...document.querySelectorAll('.pdf-tl span')].filter(x=>T.some(y=>x.textContent.includes(y)));
+        document.getElementById('pdfScroll').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const r=document.createRange(),l=sp[sp.length-1];r.setStart(sp[0].firstChild,0);r.setEnd(l.firstChild,l.textContent.length);
+        const s=getSelection();s.removeAllRanges();s.addRange(r);annSelBulle();return [...document.querySelectorAll('.pdf-selpop button')].map(x=>x.dataset.atl).join();},txt);
+      await page.click(`.pdf-selpop [data-atl="${k}"]`);await calme(page,700);return b;};
+    const cote=w>=900,W=w+' px';
+    await page.evaluate(async()=>{openProtocolRead('pA');await __acCalme(200);await atlLecture(protocols.find(x=>x.id==='pA'));});await calme(page,900);
+    const b1=await prend(['Adrenaline IM 0,5','de la cuisse'],'puce');
+    const r1=await page.evaluate(()=>{const P=document.querySelector('.pdf-card').getBoundingClientRect(),m=document.getElementById('main').getBoundingClientRect(),d=state.pdraft,l=d.lines[0];
+      return {cote:atlCote(),libre:P.right<=m.left+1,plein:P.width>=innerWidth-1,body:d.body,t:l.t,q:l.s[0].q,p:l.s[0].p,d:l.s[0].d,pub:protocols.find(x=>x.id==='pA').body,det:!document.querySelector('.ai-modal.on:not(.atl-pane):not(.pdf-modal)')};});
+    t(`${W} · A1585 : ${cote?'le PDF tient la moitié gauche, l’éditeur l’autre':'le PDF est en plein écran'}`,r1.cote===cote&&(cote?r1.libre:r1.plein)&&r1.det,JSON.stringify(r1));
+    t(`${W} · A1584 : un passage pris devient une puce, sa source porte la page, le document et le texte d’origine`,b1==='titre,texte,puce,attention'&&/\n- Adrenaline IM 0,5 mg, face antero-laterale de la cuisse, a renouveler a 5 minutes\.$/.test(r1.body)&&r1.p===0&&r1.d==='docA'&&/^Adrenaline/.test(r1.q),JSON.stringify([b1,r1]));
+    t(`${W} · A1586 : le protocole validé ne change pas pendant le travail`,!/Adrenaline/.test(r1.pub),r1.pub);
+    if(!cote){await page.click('.atl-bas button');await calme(page,500);}
+    await page.click('#mdDoc .mdb li:nth-child(2)');await calme(page,300);if(!cote){await page.click('#hdrDocs');await calme(page,700);}
+    const b2=await prend(['Remplissage'],'change');if(!cote){await page.click('.atl-bas button');await calme(page,500);}
+    const r2=await page.evaluate(()=>({b:state.pdraft.body,n:state.pdraft.lines.length,chips:[...document.querySelectorAll('#mdDoc .src-p')].map(x=>x.textContent).join()}));
+    t(`${W} · A1587 : une ligne touchée puis un passage — « Remplacer la ligne », et elle seule change`,/change,plus$/.test(b2)&&/\n- Oxygène 15 L\/min\n- Remplissage : cristalloides 20 ml\/kg\.\n/.test(r2.b)&&!/Adrénaline IM\n/.test(r2.b)&&r2.n===2,JSON.stringify([b2,r2]));
+    const r3=await page.evaluate(async()=>{const ta=document.getElementById('p-body');ta.value=ta.value.replace('20 ml/kg.','20 mL/kg en 10 minutes');ta.dispatchEvent(new Event('input'));await __acCalme(300);const l=state.pdraft.lines.find(x=>/^Rempl/.test(x.s[0].q));return [state.pdraft.lines.length,l&&l.s[0].q];});
+    t(`${W} · A1584 : la ligne retouchée à la main garde sa source, le texte d’origine intact`,r3[0]===2&&/20 ml\/kg\./.test(r3[1]||''),JSON.stringify(r3));
+    const dans=await page.evaluate(()=>{const e=[...document.querySelectorAll('header button')].filter(b=>b.offsetParent).filter(b=>{const r=b.getBoundingClientRect();return r.right>innerWidth+1||r.left<-1;});return e.map(b=>b.id).join();});
+    t(`${W} · A1585 : aucune commande de l’en-tête ne sort de l’écran`,dans==='',dans);
+    await page.evaluate(async()=>{document.querySelector('.mdb.on .mdb-ta')?.blur();document.getElementById('hdrBack').click();await __acCalme(600);});
+    const r4=await page.evaluate(()=>({v:state.view,pub:protocols.find(x=>x.id==='pA').body,note:!!document.querySelector('[data-atlrep]'),pane:pdfModal.classList.contains('on'),w:document.documentElement.className}));
+    t(`${W} · A1586 : quitté, le protocole se lit comme avant et propose « Reprendre » ; le volet suit`,r4.v==='protocolRead'&&!/Remplissage/.test(r4.pub)&&r4.note&&!r4.pane&&!/\batl-w\b/.test(r4.w),JSON.stringify(r4));
+    await page.reload();await page.waitForFunction(()=>typeof protocols!=='undefined'&&protocols.some(x=>x.id==='pA'));await page.evaluate(async()=>{openProtocolRead('pA');await __acCalme(300);document.querySelector('[data-atlrep]').click();await __acCalme(900);});
+    const r5=await page.evaluate(async()=>{const o={b:/Remplissage/.test(state.pdraft.body),n:(state.pdraft.lines||[]).length};document.getElementById('hdrFin').click();await __acCalme(800);const p=protocols.find(x=>x.id==='pA');
+      o.v=state.view;o.pub=/Remplissage/.test(p.body);o.l=(p.lines||[]).length;o.vers=(await Data.getBackups(versKey('pA','p'))).length;o.ac=atlHeld(p);o.w=/\batl\b/.test(document.documentElement.className);return o;});
+    t(`${W} · A1586 : rechargé puis repris, tout est là ; « Terminer » publie le texte et ses sources, la version d’avant est gardée`,r5.b&&r5.n===2&&r5.v==='protocolRead'&&r5.pub&&r5.l===2&&r5.vers===1&&!r5.ac&&!r5.w,JSON.stringify(r5));
+    await page.close();}
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

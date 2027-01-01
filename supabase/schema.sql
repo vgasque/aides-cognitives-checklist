@@ -1120,6 +1120,71 @@ drop trigger if exists protocols_stamp_updated_by on public.protocols;
 create trigger fiches_stamp_updated_by    before insert or update on public.cognitive_aids    for each row execute function public.stamp_updated_by();
 create trigger protocols_stamp_updated_by before insert or update on public.protocols for each row execute function public.stamp_updated_by();
 
+-- ---------- A1588 : UN APPAREIL ANCIEN N'EFFACE PAS LES SOURCES -------------------------------
+-- D'où vient chaque ligne (`lines` d'un protocole, `src` d'une étape, d'un bloc, d'un minuteur, d'un compteur —
+-- docs/formats/sources-lignes.md) est gardé par l'app depuis la v6.75.1. Une version plus ancienne enregistre l'élément
+-- ENTIER sans cette clé : sans cette garde, elle effaçait les sources de toute l'équipe. La règle :
+--   • clé ABSENTE (ou `null`) = « je ne connais pas les sources » : l'ancienne valeur est remise ;
+--   • liste VIDE = « retirées exprès » : elles s'en vont, et la clé est rangée absente ;
+--   • un élément VIDÉ de son contenu (suppression définitive : `{id}`, `{}`) ne retrouve rien ;
+--   • une valeur remise avance la date d'une milliseconde : l'appareil qui vient d'écrire la relit.
+-- Sur UPDATE seulement : un envoi groupé (`insert … on conflict do update`) passe d'abord par les déclencheurs
+-- d'INSERT, et y retirer la liste vide la ferait prendre pour une clé absente. Le nom range ce déclencheur APRÈS
+-- `*_clamp_updated` (ordre alphabétique) : la date qu'il avance est déjà bornée.
+create or replace function public.src_garde_liste(p_neuf jsonb, p_vieux jsonb)
+returns jsonb language sql immutable set search_path = public, pg_temp as $$
+  select coalesce(jsonb_agg(
+           case when jsonb_typeof(n.v) <> 'object' then n.v
+                when n.v->'src' = '[]'::jsonb then n.v - 'src'
+                when coalesce(jsonb_typeof(n.v->'src'), 'null') <> 'null' then n.v
+                when a.src is not null then jsonb_set(n.v, '{src}', a.src)
+                else n.v - 'src' end order by n.o), '[]'::jsonb)
+    from jsonb_array_elements(p_neuf) with ordinality as n(v, o)
+    left join (select distinct on (x->>'id') x->>'id' as id, x->'src' as src
+                 from jsonb_array_elements(case when jsonb_typeof(p_vieux) = 'array' then p_vieux else '[]'::jsonb end) as x
+                where jsonb_typeof(x) = 'object' and jsonb_typeof(x->'src') = 'array' and x->'src' <> '[]'::jsonb
+                order by x->>'id') as a
+      on jsonb_typeof(n.v) = 'object' and a.id = n.v->>'id';
+$$;
+revoke execute on function public.src_garde_liste(jsonb, jsonb) from public, anon;
+grant execute on function public.src_garde_liste(jsonb, jsonb) to authenticated;   -- le déclencheur tourne avec les droits de l'appelant
+
+create or replace function public.src_garde()
+returns trigger language plpgsql set search_path = public, pg_temp as $$
+declare v_cle text; v_l jsonb; v_remis boolean := false;
+begin
+  if new.data is null or jsonb_typeof(new.data) <> 'object' or old.data is null or jsonb_typeof(old.data) <> 'object' then return new; end if;
+  if tg_table_name = 'protocols' then
+    if not (new.data ? 'body') then return new; end if;          -- vidé : rien ne revient
+    if new.data->'lines' = '[]'::jsonb then new.data := new.data - 'lines';
+    elsif coalesce(jsonb_typeof(new.data->'lines'), 'null') = 'null' then
+      if jsonb_typeof(old.data->'lines') = 'array' and old.data->'lines' <> '[]'::jsonb then
+        new.data := jsonb_set(new.data, '{lines}', old.data->'lines'); v_remis := true;
+      else new.data := new.data - 'lines'; end if;
+    end if;
+  else
+    if not (new.data ? 'blocks' or new.data ? 'items') then return new; end if;
+    foreach v_cle in array array['items','blocks','timers','counters'] loop
+      if jsonb_typeof(new.data->v_cle) is distinct from 'array' then continue; end if;
+      -- Rien à remettre ni à retirer : la liste n'est pas relue (le cas de presque tous les enregistrements).
+      if position('"src"' in (new.data->v_cle)::text) = 0 and position('"src"' in coalesce((old.data->v_cle)::text, '')) = 0 then continue; end if;
+      v_l := public.src_garde_liste(new.data->v_cle, old.data->v_cle);
+      if v_l is distinct from new.data->v_cle then
+        -- Retirer une liste vide n'est pas « remettre » : seule une source revenue avance la date.
+        if (select count(*) from jsonb_array_elements(v_l) x where jsonb_typeof(x->'src') = 'array')
+           > (select count(*) from jsonb_array_elements(new.data->v_cle) x where jsonb_typeof(x->'src') = 'array' and x->'src' <> '[]'::jsonb) then v_remis := true; end if;
+        new.data := jsonb_set(new.data, array[v_cle], v_l);
+      end if;
+    end loop;
+  end if;
+  if v_remis then new.updated_at := new.updated_at + interval '1 millisecond'; end if;
+  return new;
+end; $$;
+drop trigger if exists fiches_sources_garde on public.cognitive_aids;
+create trigger fiches_sources_garde before update on public.cognitive_aids for each row execute function public.src_garde();
+drop trigger if exists protocols_sources_garde on public.protocols;
+create trigger protocols_sources_garde before update on public.protocols for each row execute function public.src_garde();
+
 -- ---------- 7. Documents PDF joints : bucket Storage 'attachments' (4.0.0) ------------------
 -- Les fiches ne transportent que des MÉTADONNÉES ({id,name,size} dans data.attachments) ; le
 -- fichier PDF lui-même vit dans ce bucket PRIVÉ. LE CHEMIN ENCODE LE PÉRIMÈTRE DE SÉCURITÉ :
@@ -1603,7 +1668,7 @@ create or replace function public.share_open(p_id text, p_session_id text, p_fic
                                              p_fiche_snap jsonb, p_guest_role text, p_ttl_min int)
 returns jsonb language plpgsql volatile security definer
 set search_path = public, extensions, pg_temp as $$
-declare v_code text; v_ttl int; v_win int := 120; v_snap jsonb; v_live int;
+declare v_code text; v_ttl int; v_win int := 120; v_snap jsonb; v_live int; v_cle text;
 begin
   perform public.share_purge();
   -- A663 : `link_dead()` — un poste DÉCONNECTÉ (ou à l'heure de fin passée) n'ouvre plus de partage. Son
@@ -1642,6 +1707,13 @@ begin
     select jsonb_set(v_snap, '{blocks}', coalesce(jsonb_agg(b - 'image' - 'images'), '[]'::jsonb))
       into v_snap from jsonb_array_elements(v_snap->'blocks') as b;
   end if;
+  -- A1588 : la source d'une ligne (texte d'origine, nom d'un document) ne part jamais chez un invité (règle 15).
+  foreach v_cle in array array['blocks','items','timers','counters'] loop
+    if jsonb_typeof(v_snap->v_cle) = 'array' then
+      select jsonb_set(v_snap, array[v_cle], coalesce(jsonb_agg(case when jsonb_typeof(b) = 'object' then b - 'src' else b end order by o), '[]'::jsonb))
+        into v_snap from jsonb_array_elements(v_snap->v_cle) with ordinality as e(b, o);
+    end if;
+  end loop;
   /* PLAFOND DE PARTAGES VIVANTS PAR PROPRIÉTAIRE. Il n'en existait AUCUN : un compte — qui coûte
      une adresse jetable, l'approbation étant désactivée par défaut — pouvait ouvrir des partages
      en boucle et remplir la base. Ce plafond ne gêne aucun usage réel (on ne conduit pas cinq
@@ -3350,15 +3422,16 @@ create policy memberships_temp_del on public.memberships as restrictive for dele
 -- L'HEURE EST CELLE DU SERVEUR : `updated_at` n'est jamais lue du client (le curseur de chaque appareil s'y fie).
 create table if not exists public.user_state (
   user_id    uuid not null references auth.users on delete cascade,
-  k          text not null check (k in ('veille','ia','repr')),
+  k          text not null check (k in ('veille','ia','repr','atelier')),
   data       jsonb not null default '{}'::jsonb
              check (jsonb_typeof(data) = 'object' and length(data::text) <= 400000),
   updated_at timestamptz not null default now(),
   primary key (user_id, k)
 );
 -- A1553 (v6.69) : la clé `repr` (les lectures à reprendre) entre dans le jeu fermé d'une table déjà créée.
+-- A1588 : la clé `atelier` (où l'on en est d'un support à l'autre) y entre aussi ; aucune version ne l'écrit encore.
 alter table public.user_state drop constraint if exists user_state_k_check;
-alter table public.user_state add constraint user_state_k_check check (k in ('veille','ia','repr'));
+alter table public.user_state add constraint user_state_k_check check (k in ('veille','ia','repr','atelier'));
 alter table public.user_state enable row level security;
 revoke all on public.user_state from public, anon, authenticated;
 grant select, insert, update on public.user_state to authenticated;   -- pas de suppression : le compte l'emporte (cascade)

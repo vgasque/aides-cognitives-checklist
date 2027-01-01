@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## [6.76.0] — 2027-01-01
+L'atelier, premier lot visible : écrire ou mettre à jour un protocole à côté de son PDF. **Le serveur est à rejouer**
+(`supabase/schema.sql`) avant de s'en servir en équipe.
+
+- **Le PDF à côté du protocole** : moitié d'écran sur tablette et ordinateur, plein écran au téléphone avec une carte qui ramène au texte.
+  On y entre par le menu ⋯ (« Écrire à côté du PDF »), la carte des documents, ou « Partir d'un PDF… » d'un protocole vide.
+- **Un passage sélectionné devient une ligne** : titre, texte, puce ou encadré « Attention ». Le texte pris se modifie librement.
+- **Mettre à jour un protocole existant** : toucher une ligne, puis un passage, propose « Remplacer la ligne » ou « Compléter ».
+- **Chaque ligne dit d'où elle vient**, dans l'éditeur : « p. 1 » ramène au passage, et la marge du PDF montre ce qui est déjà pris. Une ligne
+  retouchée garde sa source et se dit « reformulée ».
+- **Quitter et revenir** : un protocole publié ne change pas avant « Terminer ». Sa lecture propose « Reprendre », à la page et à la ligne
+  où l'on était. La version d'avant reste dans « Versions ».
+- **Un appareil resté sur une ancienne version n'efface plus les sources** : le serveur les garde (c'est l'objet de la mise à jour).
+- **Limites** : une mise à jour en cours reste sur l'appareil où on l'a commencée ; un PDF scanné n'a pas de texte à sélectionner.
+- **Décisions** : A1584-A1588 (`docs/decisions/lot-v6-76.md`).
+- **Vérifié** : 2 746 tests (Chromium), 36 garde-fous, audit complet (un contrôle sans lien rouge sous charge, vert rejoué seul) ; le schéma
+  et ses tests joués sur un PostgreSQL 16 local. WebKit est joué par la CI. **Non vérifié** : un iPhone et un iPad réels.
+
 ## [6.75.1] — 2027-01-01
 Premier pas de l'atelier : l'application sait lire et garder d'où vient chaque ligne. Rien ne change à l'écran, rien à rejouer sur le
 serveur.
@@ -264,15 +282,3 @@ Un minuteur marqué « vital » dans l'app native garde son marquage dans l'app 
 - **Aucun réglage ici** : une page web ne peut pas forcer le son d'un iPhone.
 - **Décisions** : A1543 (`docs/decisions/lot-v6-66-2.md`), choix de l'auteur.
 - **Vérifié** : 2 608 tests (Chromium), 36 garde-fous ; l'audit complet et WebKit sont joués par la CI avant la mise en ligne.
-
-## [6.66.1] — 2026-12-28
-Comparer deux versions d'une aide dit aussi ce qui change dans l'algorithme. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **« Comparer »** (dans « Versions précédentes » et dans l'atelier d'import) montre maintenant une suite redirigée vers un
-  autre bloc, une réponse qui mène ailleurs, une complication, un jalon, le bloc de départ ou le réglage d'une étape, d'un
-  minuteur ou d'un compteur. Jusqu'ici, la fenêtre disait « Aucune différence de contenu », juste avant de restaurer ou de
-  remplacer.
-- **Mêmes textes, autre ordre** : quand seuls l'ordre des étapes ou un réglage diffèrent, la fenêtre le dit.
-- **Inchangé** : la comparaison des protocoles, et ce qui est donné à lire à une IA.
-- **Décisions** : A1542 (`docs/decisions/lot-v6-66-1.md`).
-- **Vérifié** : 2 606 tests (Chromium), 36 garde-fous ; l'audit complet et WebKit sont joués par la CI avant la mise en ligne.

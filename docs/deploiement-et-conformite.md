@@ -1562,6 +1562,19 @@ exercices (ou les questions et le cas fictif écrits par une IA), les réponses 
 effacée quand la séance se termine ou qu'on l'abandonne, écartée après sept jours, et n'est pas écrite sur un appareil connecté
 temporairement.
 
+### 3.14 L'atelier : d'où vient chaque ligne d'un protocole (v6.76, A1584-A1588)
+
+Quand une ligne est prise dans un PDF joint, le protocole garde, dans **sa propre ligne** et aux mêmes droits : l'identifiant du document et
+l'empreinte du fichier, la page et la place du passage, le **texte d'origine** (600 caractères au plus), le nom du document et la date. Un
+membre de la bibliothèque qui reçoit le protocole les reçoit, comme il reçoit le document lui-même. Elles partent avec un export du protocole, et disparaissent avec lui. Aucune ne dit
+**qui** a pris le passage. Elles ne sont **jamais** transmises dans une session partagée (le serveur les retire aussi, § 3.1).
+
+Sur l'appareil seulement (`ac-atl`, effacé avec l'espace) : pour chaque protocole retravaillé, le document ouvert, la page, la ligne et
+l'heure. La mise à jour commencée et pas encore terminée est un brouillon (§ 3.13) : elle ne quitte pas l'appareil avant « Terminer ».
+
+Statut (§ 2) : l'application recopie un passage que l'utilisateur a choisi et dit d'où il vient. Elle ne lit pas le document à sa place, ne
+propose aucune valeur et ne dit jamais qu'une ligne est juste.
+
 ## 4. Modèle — conditions d'utilisation
 
 > Modèle court à adapter et faire valider (référent qualité / juridique).

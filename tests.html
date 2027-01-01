@@ -3140,6 +3140,8 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    V.lignes.forEach(c=>{const r=A.linesSan(jeu(c.lu)),pris=new Set();
      r.forEach((l,i)=>{const refait=c.garde[i]&&c.garde[i].id==='~',neuf=A.safeId(l.id)&&!pris.has(l.id);pris.add(l.id);if(refait&&neuf)l.id='~';});
      eq('ligne — '+c.dit, tri(r), tri(c.garde));});
+   V.retrouver.forEach(c=>eq('retrouver — '+c.dit, tri(Object.fromEntries(A.srcLoc(c.body,jeu(c.lignes)))), tri(c.ou)));
+   V.suivre.forEach(c=>eq('suivre — '+c.dit, tri(A.srcSuivre(jeu(c.lignes),c.avant,c.apres)), tri(c.garde)));
    ok('relire deux fois ne change rien', V.source.every(c=>{const r=A.srcSan(jeu(c.lu));return !r||tri(A.srcSan(jeu(r)))===tri(r);}));
    eq('600 lignes au plus', A.linesSan(Array.from({length:700},(_,i)=>({id:'l'+i,t:'x',s:[{k:'note',n:'n'}]}))).length, 600);
    {const n=JSON.stringify(A.linesSan(Array.from({length:600},(_,i)=>({id:'l'+i,t:'x',s:Array(5).fill({k:'note',q:'a'.repeat(600)})})))).length;
@@ -3147,7 +3149,8 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    const S={k:'pdf',d:'a1',p:2,q:'Adrénaline 0,5 mg IM',n:'Anaphylaxie.pdf'};
    const p=A.migrateProtocol({id:'p1',title:'P',body:'x',lines:Array.from({length:40},(_,i)=>({id:'l'+i,t:'Ligne '+i,s:[S]}))});
    eq('un protocole garde ses lignes, même au-delà de 2 000 caractères', p.lines.length, 40);
-   eq('sans source, un protocole ne gagne aucune clé', ['lines' in A.migrateProtocol({id:'p2'}),'lines' in A.migrateProtocol({id:'p2',lines:[]})], [false,false]);
+   eq('sans source, un protocole ne gagne aucune clé', ['lines' in A.migrateProtocol({id:'p2'}),'lines' in A.migrateProtocol({id:'p2',lines:null}),'lines' in A.migrateProtocol({id:'p2',lines:[{t:'x'}]})], [false,false,false]);
+   eq('une liste vide reçue reste vide : le retrait était voulu (A1584)', [A.migrateProtocol({id:'p2',lines:[]}).lines,A.srcField({src:[]}).src,'src' in A.srcField({src:null}),'src' in A.srcField({src:[{k:'pdf'}]})], [[],[],false,false]);
    const f0=A.blankFiche();f0.items=[{id:'i1',role:'do',do:'Adrénaline',src:[S]},{id:'i2',role:'do',do:'O2'}];f0.blocks[0].items=['i1','i2'];
    const f=A.migrate(f0),i1=()=>f.items.find(x=>x.id==='i1');
    eq('une étape garde ses sources ; une autre n’en gagne pas la clé', [i1().src.length,'src' in f.items.find(x=>x.id==='i2')], [1,false]);
@@ -3162,6 +3165,33 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    A.entRelink(q,id=>id==='p9'?'P9':undefined);eq('un élément renommé est suivi', q.lines[0].s[3].e, 'P9');
    eq('les sources d’une aide et d’un protocole se lisent ensemble', [A.srcTous(f).length,A.srcTous(q).length,A.srcTous(null).length,A.srcsSan('x').length], [4,4,0,0]);
    ok('une source ne retient pas un document retiré', !A.attCiteIds([p]).has('a1'));}
+  group('A1584 : l’atelier — prendre un passage, le poser, suivre sa source');
+  {const im=A.srcSans({protocols:[{id:'p',body:'a',lines:[{t:'a'}]}],fiches:[{id:'f',items:[{id:'i',src:[1]}],blocks:[{id:'b',src:[1]}],timers:null,counters:[{id:'c'}]}]});
+   ok('une réponse d’IA n’apporte aucune source (A1587)', !/"(lines|src)"/.test(JSON.stringify(im))&&im.fiches[0].items[0].id==='i');
+   const T=1000,ro={updated_at:new Date(T).toISOString(),lines:[{id:'l'}]},lo={updatedAt:T};
+   eq('relecture unique : même date, sans source ici, rien à envoyer (A1588)', [A.srcManque(lo,ro),A.srcManque({updatedAt:T,dirty:true},ro),A.srcManque({updatedAt:T+1},ro),A.srcManque({updatedAt:T,lines:[{id:'x'}]},ro),A.srcManque({updatedAt:T,deletedAt:1},ro),A.srcManque(null,ro),A.srcManque(lo,{updated_at:ro.updated_at,lines:[]})], [true,false,false,false,false,false,false]);}
+  {eq('un passage redevient une ligne : retours, césure, puce', [A.atlTexte('• Réani-\nmation  pré-\ncoce'),A.atlTexte('voie sous-\ncutanée'),A.atlTexte('1\u00a0mg/ml\n– puis')], ['Réanimation pré-coce','voie sous-cutanée','1 mg/ml – puis']);
+   eq('plusieurs puces du PDF deviennent plusieurs puces', A.atlPuces('• Oxygène\nau masque\n• Voie veineuse'), ['Oxygène au masque','Voie veineuse']);
+   eq('un seul passage reste une ligne', A.atlPuces('Appeler\nle 15'), ['Appeler le 15']);
+   const P=(b,ln,k,t)=>{const r=A.atlPose(b,ln,k,t);return [r.v,r.lns];};
+   eq('dans un texte vide', P('',-1,'titre','Traitement'), ['## Traitement',[0]]);
+   eq('une puce sous une puce : même niveau, sans ligne vide, après ses sous-puces', P('# A\n- un\n  - deux\n- trois',1,'puce','neuf'), ['# A\n- un\n  - deux\n- neuf\n- trois',[3]]);
+   eq('une liste numérotée se renumérote', P('1. un\n2. deux',0,'puce','neuf'), ['1. un\n2. neuf\n3. deux',[1]]);
+   eq('une puce sous un titre, devant une liste : elle la rejoint', P('# A\n\n- un',0,'puce','neuf'), ['# A\n\n- neuf\n- un',[2]]);
+   eq('un texte ne coupe pas une liste à une sous-puce : il va après', P('- un\n  - deux\n- trois',1,'texte','neuf'), ['- un\n  - deux\n\nneuf\n\n- trois',[3]]);
+   eq('une attention est un encadré', P('Texte',0,'attention','Ne pas'), ['Texte\n\n> [!WARNING]\n> Ne pas',[3]]);
+   eq('après un tableau, jamais dedans', P('|a|b|\n|---|---|\n|c|d|',1,'texte','x'), ['|a|b|\n|---|---|\n|c|d|\n\nx',[4]]);
+   eq('remplacer garde la puce, la case et le reste', [A.atlChange('- [ ] vieux\n- deux',0,'neuf').v,A.atlChange('## Vieux',0,'Neuf').v], ['- [ ] neuf\n- deux','## Neuf']);
+   eq('compléter s’écrit à la suite', A.atlChange('- Oxygène',0,'15 L/min',true).v, '- Oxygène\u00a0; 15 L/min');
+   eq('une ligne de tableau ou une image ne se remplace pas', [A.atlChange('|a|b|',0,'x'),A.atlChange('![x](img:i1)',0,'x')], [null,null]);
+   const s1={k:'pdf',d:'a1',p:0,q:'Oxygène 15 L/min'},s2={k:'pdf',d:'a1',p:3,q:'Voie veineuse'},b='# A\n- Oxygène 15 L/min';
+   let L=A.srcMet(b,[],1,s1,true);eq('poser note la source, avec sa section', [L.length,L[0].t,L[0].h,L[0].s.length], [1,'Oxygène 15 L/min','A',1]);
+   eq('compléter ajoute une source, remplacer la change', [A.srcMet(b,L,1,s2).map(l=>l.s.map(s=>s.p)),A.srcMet(b,L,1,s2,true).map(l=>l.s.map(s=>s.p))], [[[0,3]],[[3]]]);
+   eq('« reformulée » : le texte d’origine reste', [A.srcFidele('Oxygène 15 L/min','•  oxygène 15 l/min'),A.srcFidele('Oxygène à fort débit','Oxygène 15 L/min')], [true,false]);
+   eq('une ligne supprimée puis l’éditeur quitté : sa source part, la liste vide reste', [A.srcPurge('# A',L),A.srcPurge(b,L).length], [[],1]);
+   const av=b,coupe='# A\n',L2=A.srcSuivre(L,av,coupe);eq('couper puis coller garde la source', A.srcSuivre(L2,coupe,'# A\n\n# B\n- Oxygène 15 L/min').map(l=>l.h), ['B']);
+   {const gros=Array.from({length:600},(_,i)=>'- Ligne numéro '+i+' du protocole de service').join('\n'),LL=gros.split('\n').map((l,i)=>({id:'l'+i,t:l.slice(2),s:[s1]})),t0=performance.now();A.srcSuivre(LL,gros,gros+'x');
+    ok('600 lignes se suivent sans ralentir la frappe', performance.now()-t0<400, Math.round(performance.now()-t0)+' ms');}}
   group('zipBuild / zipParse — aller-retour et bornes anti-« zip bomb »');
   {const enc=new TextEncoder(),dec=new TextDecoder();
    const files=[{name:'donnees.json',data:enc.encode('{"version":3}')},
