@@ -156,7 +156,7 @@ struct SuiviView: View {
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     Button("Abandonner la séance", systemImage: "xmark") { withAnimation { bibliotheque.oublierSeance() } }.tint(Color.Contrat.crit)
                 }
-                .contextMenu { Button("Abandonner la séance", systemImage: "xmark", role: .destructive) { withAnimation { bibliotheque.oublierSeance() } } }
+                .contextMenu { Button("Abandonner la séance", systemImage: "xmark", role: .destructive) { withAnimation { bibliotheque.oublierSeance() } }.tint(Color.Contrat.crit) }
             }
             ForEach(B.prefix(3)) { b in
                 Button { ouvrirBrouillon(b) } label: {
