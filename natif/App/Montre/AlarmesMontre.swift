@@ -128,6 +128,8 @@ final class AlarmesMontre {
                       // Le titre aussi : « Dernière alarme programmée » ne l'est plus quand d'autres ont suivi.
                       r.content.title == v.titre {
                 gardees.insert(r.identifier)
+                // Connue, même si l'app a été tuée avant de l'écrire : sinon `perimee` ferait taire une alerte juste.
+                posees[r.identifier] = v.due.timeIntervalSince1970
             }
         }
         if !aRetirer.isEmpty { centre.removePendingNotificationRequests(withIdentifiers: aRetirer) }
