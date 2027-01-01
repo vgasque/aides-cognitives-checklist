@@ -65,7 +65,8 @@ import AidesBibliotheque
         await Synchronisation(compte: c, bibliotheque: b).passer()
         let ordre = s.sous { s.appels }.filter { $0.contains("GET") && $0.contains("/attachments/") }.map { String($0.split(separator: "/").last!) }
         #expect(ordre.count == 10, "\(ordre)")
-        #expect(Set(ordre[2..<5]) == ["lu1.png", "lu2.png", "joint.pdf"], "\(ordre)")
+        // Deux éléments de même date arrivent dans un ordre quelconque : « joint » a pu venir avant l'ouverture.
+        #expect(Set(ordre[2..<4]) == ["lu1.png", "lu2.png"] && ordre.prefix(5).contains("joint.pdf"), "\(ordre)")
         #expect(b.imagesAttendues.isEmpty)
     }
 }
