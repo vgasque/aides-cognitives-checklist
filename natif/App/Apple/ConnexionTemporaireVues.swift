@@ -113,7 +113,7 @@ struct ConnecterAppareilFeuille: View {
 
     @ViewBuilder private func demande(_ d: DemandePoste) -> some View {
         Section {
-            RangeeReglage(titre: d.nom, icone: signe(d.nom), sous: "Code visé il y a \(d.secondes)\u{A0}s")
+            RangeeReglage(titre: d.nom, icone: signe(d.nom), sous: "Code affiché il y a \(d.secondes)\u{A0}s")
         } footer: { NoteReglages(Text("Ne confirmez que pour **un écran que vous avez devant vous**.")) }
         .rangeePWA()
         if !nombreVu {
