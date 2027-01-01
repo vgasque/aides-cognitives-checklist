@@ -23145,6 +23145,68 @@ await sec('A1584-A1588 · l’atelier : le PDF à côté du protocole, un passag
     t(`${W} · A1586 : rechargé puis repris, tout est là ; « Terminer » publie le texte et ses sources, la version d’avant est gardée`,r5.b&&r5.n===2&&r5.v==='protocolRead'&&r5.pub&&r5.l===2&&r5.vers===1&&!r5.ac&&!r5.w,JSON.stringify(r5));
     await page.close();}
 });
+await sec('A1589 · une mise à jour commencée sur un appareil se reprend sur un autre : texte, sources, place et image suivent le compte, rien n’est écrasé, « Terminer » la range partout', async () => {
+  // LE FAUX SERVEUR : `atelier` (une ligne par protocole, heure posée par lui, écriture conditionnée) et les fichiers de l'espace Perso.
+  const cors={'access-control-allow-origin':'*'},srv={rows:{},t:0,ko:false,fic:{}},vus=[],heure=()=>'2026-12-01T10:00:'+String(++srv.t).padStart(2,'0')+'.000000+00:00';
+  const ouvre=async()=>{const page=await br.newPage({viewport:{width:1180,height:820}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.route(/\/(rest|auth|storage)\/v1\//,async route=>{const q=route.request(),u=decodeURIComponent(q.url()),J=(o,s=200)=>route.fulfill({status:s,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+      const f=u.match(/\/storage\/v1\/object\/(?:authenticated\/)?attachments\/(.+)$/);
+      if(f){if(q.method()==='GET')return srv.fic[f[1]]?route.fulfill({status:200,headers:cors,contentType:'image/png',body:srv.fic[f[1]]}):J({message:'Object not found'},404);if(q.method()!=='DELETE')srv.fic[f[1]]=q.postDataBuffer();return J({});}
+      if(/\/rest\/v1\/atelier/.test(u)){if(srv.ko)return J({message:'not found'},404);const L=Object.values(srv.rows);
+        if(q.method()==='GET'){const g=u.match(/updated_at=gt\.([^&]+)/),n=u.match(/ent=in\.\(([^)]*)\)/);return J(L.filter(r=>(!g||r.updated_at>g[1])&&(!n||n[1].split(',').includes(r.ent))).sort((a,b)=>a.updated_at<b.updated_at?-1:1));}
+        const b=JSON.parse(q.postData()||'null');vus.push({m:q.method(),b});
+        if(q.method()==='POST'){const r=b[0];if(srv.rows[r.ent])return J({message:'duplicate'},409);srv.rows[r.ent]={ent:r.ent,data:r.data,updated_at:heure()};return J([{updated_at:srv.rows[r.ent].updated_at}],201);}
+        const id=u.match(/ent=eq\.([^&]+)/)[1],v=u.match(/updated_at=eq\.([^&]+)/)[1],r=srv.rows[id];if(!r||r.updated_at!==v)return J([]);r.data=b.data;r.updated_at=heure();return J([{updated_at:r.updated_at}]);}
+      J([]);});
+    await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    // La synchro générale est tenue à l'écart (`Sync.running`) : l'étape est appelée seule, comme elle l'est dans `full`.
+    await page.evaluate(async()=>{for(let i=0;i<50&&Sync.running;i++)await __acCalme(100);Sync.running=true;
+      const p=blankProtocol();Object.assign(p,{id:'pA',title:'Anaphylaxie',status:'validated',body:'# Traitement\n\n- Oxygène\n- Adrénaline IM'});const m=migrateProtocol(p);await persistProtocol(m);protocols.push(m);});
+    return page;};
+  const A=await ouvre(),B=await ouvre(),sync=p=>p.evaluate(()=>Sync._syncAtl());
+  const ecrit=(p,b,l)=>p.evaluate(async([b,l])=>{if(state.view!=='protocolEdit')await openProtocolEdit('pA');atlNote('pA',{d:'docA',p:3,on:true});if(!atlHeld(state.pdraft))atlNote('pA',{hold:true,b:atlEmp(protocols.find(x=>x.id==='pA'))});
+    state.pdraft.body=b;if(l)state.pdraft.lines=l;await parkDraftNow('p');},[b,l]);
+  const lit=p=>p.evaluate(async()=>{const v=await parkDe('p','pA'),x=atlDe('pA');return {b:v&&v.draft.body,src:v&&(v.draft.lines||[]).length,im:v&&(v.draft.images||[]).length,na:v&&v.newAtts,p:x&&x.p,d:x&&x.d,hold:x&&x.hold,pub:protocols.find(y=>y.id==='pA').body,vers:(await Data.getBackups(versKey('pA','p'))).filter(y=>/^(sync|ecrase)$/.test(y.src)).map(y=>y.src+':'+y.data.body.split('\n').pop()),etat:localStorage.getItem(spaceKey('ac-atl-sync'))};});
+  const T0='# Traitement\n\n- Oxygène\n- ';
+  // 1. Commencé sur A, repris sur B.
+  await ecrit(A,T0+'Adrénaline IM 0,5 mg',[{t:'Adrénaline IM 0,5 mg',n:0,s:[{k:'pdf',d:'docA',p:3,q:'Adrénaline IM 0,5 mg'}]}]);await sync(A);await sync(B);
+  const a1=await lit(A),b1=await lit(B),n1=vus.length;
+  await sync(A);await sync(B);
+  t('A1589 · commencé sur un appareil, le travail arrive sur l’autre avec ses sources et sa page ; le protocole lu ne change pas ; relire ne renvoie rien',
+    b1.b===a1.b&&/0,5 mg/.test(b1.b)&&b1.src===1&&b1.p===3&&b1.d==='docA'&&b1.hold&&!/0,5/.test(b1.pub)&&n1===1&&vus.length===1,JSON.stringify({a1,b1,n:vus.length}));
+  const r1=await B.evaluate(async()=>{openProtocolRead('pA');await __acCalme(300);const o={rep:!!document.querySelector('[data-atlrep]')};await openProtocolEdit('pA');await __acCalme(300);o.b=state.pdraft.body;return o;});
+  t('A1589 · sur l’autre appareil, la lecture propose « Reprendre » et l’éditeur s’ouvre sur ce qui a été écrit',r1.rep&&/0,5 mg/.test(r1.b),JSON.stringify(r1));
+  // 2. B écrit, A (éditeur ouvert, rien touché depuis) suit ; un champ actif fait attendre.
+  await ecrit(B,T0+'Adrénaline IM 0,5 mg, cuisse');await sync(B);
+  await A.bringToFront();await calme(A,300);await A.click('#mdDoc .mdb li');await calme(A,200);
+  const a2=await A.evaluate(async()=>{const o={};o.foc=document.activeElement.tagName;await Sync._syncAtl();o.att=/cuisse/.test(state.pdraft.body);o.w=Object.keys(atlSLire().w).join();document.activeElement.blur();await Sync._syncAtl();await __acCalme(300);o.b=/cuisse/.test(state.pdraft.body);o.v=state.view;return o;});
+  t('A1589 · un éditeur où l’on écrit n’est pas remplacé (la ligne attend) ; laissé, il reprend ce qui a été écrit ailleurs',a2.foc==='TEXTAREA'&&!a2.att&&a2.w==='pA'&&a2.b&&a2.v==='protocolEdit',JSON.stringify(a2));
+  // 3. Les deux écrivent sans se voir : le plus récent reste, l'autre est dans « Versions ».
+  await ecrit(A,T0+'version de A');await calme(A,30);await ecrit(B,T0+'version de B');
+  await sync(A);await sync(B);await sync(A);const a3=await lit(A),b3=await lit(B);
+  t('A1589 · écrit des deux côtés : le plus récent reste partout, l’autre est gardé dans « Versions »',/version de B$/.test(a3.b)&&/version de B$/.test(b3.b)&&b3.vers.join()==='ecrase:- version de A',JSON.stringify({a3,b3}));
+  // 4. Une place qui bouge ne l'emporte pas sur un texte.
+  await ecrit(A,T0+'texte de A');await B.evaluate(()=>{atlNote('pA',{p:7});});await sync(A);await sync(B);const b4=await lit(B);
+  t('A1589 · tourner une page du PDF ici ne fait pas perdre le texte écrit là-bas',/texte de A$/.test(b4.b)&&b4.vers.length===1,JSON.stringify(b4));
+  // 5. Une image ajoutée pendant le travail : rien ne part sans elle, puis elle arrive.
+  await B.evaluate(()=>{document.getElementById('hdrBack').click();});await calme(B,400);await sync(A);
+  const a5=await A.evaluate(async()=>{const c=document.createElement('canvas');c.width=c.height=8;c.getContext('2d').fillRect(0,0,8,8);state.pdraft.images.push({id:'imgN',data:c.toDataURL('image/png'),w:8,h:8,caption:''});state.pdraft.body+='\n\n![](img:imgN)';await parkDraftNow('p');const r=await Sync._syncAtl();await Sync._syncImages();return {r,r2:await Sync._syncAtl()};});
+  await sync(B);const b5=await lit(B);
+  t('A1589 · une image ajoutée monte d’abord, puis le texte part ; l’autre appareil la reçoit',!!a5.r&&!a5.r2&&b5.im===1&&/img:imgN/.test(b5.b)&&Object.keys(srv.fic).join()==='u/u1/imgN.png'&&!/base64/.test(JSON.stringify(srv.rows)),JSON.stringify({a5,b5,f:Object.keys(srv.fic)}));
+  // 5 bis. Un PDF joint pendant le travail : aucun élément enregistré ne le cite encore, il monte dans l'espace Perso et se retrouve là-bas.
+  const f5=await A.evaluate(async()=>{const buf=new TextEncoder().encode('%PDF-1.4 x').buffer;await attPut({id:'docN',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:1});
+    state.pdraft.docs=(state.pdraft.docs||[]).concat({id:'docN',name:'Nouveau.pdf',size:buf.byteLength});draftNewAtts=['docN'];await parkDraftNow('p');await Sync._syncAttachments();await Sync._syncAtl();return true;});
+  await sync(B);const g5=await B.evaluate(async()=>{await Sync._syncAttachments();for(let i=0;i<30&&Sync._attDl;i++)await __acCalme(100);const r=await Data.getAtt('docN').catch(()=>null);return {la:!!(r&&r.buf),pub:(protocols.find(x=>x.id==='pA').docs||[]).length};}),n5=(await lit(B)).na;
+  t('A1589 · un PDF joint pendant le travail arrive sur l’autre appareil avant même « Terminer »',f5&&!!srv.fic['u/u1/docN.pdf']&&g5.la&&!g5.pub&&n5.join()==='docN',JSON.stringify({g5,n5,f:Object.keys(srv.fic)}));
+  // 6. « Terminer » sur A : B range son brouillon, sans version inutile.
+  await A.evaluate(async()=>{document.getElementById('hdrFin').click();await __acCalme(800);});await sync(A);await sync(B);const b6=await lit(B),a6=await lit(A);
+  t('A1589 · « Terminer » ici range le travail partout, sans version de trop',/texte de A/.test(a6.pub)&&!b6.hold&&!b6.b&&b6.vers.length===1&&srv.rows.pA.data.fin===1&&!srv.rows.pA.data.draft,JSON.stringify({a6,b6}));
+  // 7. Serveur pas à jour, sans compte : rien ne part.
+  srv.ko=true;const n7=vus.length;const a7=await A.evaluate(async()=>{await openProtocolEdit('pA');atlNote('pA',{d:'docA',p:1,hold:true});state.pdraft.body+=' x';await parkDraftNow('p');await Sync._syncAtl();const o={ko:!!Sync._atlKo,d:!!atlSLire().d.pA};Sync._atlKo=false;const s=Auth.session;Auth.session=null;o.nul=atlSuit();Auth.session=s;return o;});
+  t('A1589 · serveur pas encore à jour : le travail reste ici et partira plus tard ; sans compte, rien ne part',a7.ko&&a7.d&&!a7.nul&&vus.length===n7,JSON.stringify(a7));
+  await A.close();await B.close();
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## [6.77.0] — 2027-01-01
+L'atelier, suite : une mise à jour commencée sur un appareil se reprend sur un autre. **Le serveur est à rejouer** (`supabase/schema.sql`) ;
+une seule fois suffit pour cette version et la 6.76.0.
+
+- **Commencer ici, reprendre là-bas** : avec un compte, le texte en cours, ses sources, la page du PDF et la ligne suivent sur vos autres
+  appareils. Le protocole publié ne change toujours qu'à « Terminer », et personne d'autre ne voit votre travail avant.
+- **Rien n'est écrasé** : retravaillé sur deux appareils sans réseau, le plus récent reste et l'autre est dans « Versions ». L'application le dit.
+- **« Terminer » sur un appareil** range le travail sur les autres.
+- **Une image ou un PDF ajouté pendant le travail** arrive aussi sur l'autre appareil.
+- **Un travail commencé sans compte** reste gardé à part quand on l'emporte dans un compte.
+- **Limites** : sans compte ou sur un appareil temporaire, le travail reste où il est. Une aide en cours d'écriture ne suit pas encore.
+- **Décisions** : A1589-A1590 (`docs/decisions/lot-v6-77.md`).
+- **Vérifié** : 2 760 tests (Chromium), 36 garde-fous, audit complet vert ; le schéma et ses tests joués sur un PostgreSQL 16 local. WebKit est joué
+  par la CI. **Non vérifié** : deux appareils réels sur un vrai serveur.
+
 ## [6.76.0] — 2027-01-01
 L'atelier, premier lot visible : écrire ou mettre à jour un protocole à côté de son PDF. **Le serveur est à rejouer**
 (`supabase/schema.sql`) avant de s'en servir en équipe.
@@ -272,13 +287,3 @@ Les brouillons : aucun ne se perd, et « Reprendre » montre le dernier. Rien à
   retour dans l'application l'apportait avant la relève du document.
 - **Décisions** : A1544 à A1547 (`docs/decisions/lot-v6-67.md`).
 - **Vérifié** : 2 616 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
-
-## [6.66.2] — 2026-12-28
-Un minuteur marqué « vital » dans l'app native garde son marquage dans l'app web. Rien à rejouer sur le serveur, rien ne change à l'écran.
-
-- **Minuteur vital** : dans l'app native, un minuteur que l'auteur marque « vital » sonnera même quand l'iPhone est en
-  silencieux. L'app web réécrivait chaque minuteur avec ses seuls réglages connus : une aide marquée sur l'iPhone, puis
-  ouverte ou synchronisée ici, aurait perdu ce marquage sans un mot. Elle le garde maintenant.
-- **Aucun réglage ici** : une page web ne peut pas forcer le son d'un iPhone.
-- **Décisions** : A1543 (`docs/decisions/lot-v6-66-2.md`), choix de l'auteur.
-- **Vérifié** : 2 608 tests (Chromium), 36 garde-fous ; l'audit complet et WebKit sont joués par la CI avant la mise en ligne.

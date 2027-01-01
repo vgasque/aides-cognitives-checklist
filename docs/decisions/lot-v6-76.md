@@ -29,8 +29,8 @@ toujours la version publiée et dit « Une mise à jour est en cours, gardée à
 d'avant dans « Versions », et demande seulement si le protocole a changé entre-temps (`v.b`, empreinte du contenu au départ).
 - **Un brouillon**, lui, s'enregistre au fil de l'eau comme avant : il n'y a rien à protéger.
 - **Ce qui est retenu** (`ac-atl`, par protocole, sur l'appareil) : le document, la page, la ligne, et si le travail est gardé à part.
-- **Limite, dite à l'auteur** : la mise à jour en cours reste sur l'appareil où on l'a commencée, comme tout brouillon (A1553). La clé
-  `atelier` de `user_state` est prête sur le serveur pour la faire suivre ; rien ne l'écrit encore.
+- **Limite, dite à l'auteur** : la mise à jour en cours reste sur l'appareil où on l'a commencée, comme tout brouillon (A1553). **Levée en
+  v6.77 (A1589)** : elle suit le compte, par une table à part.
 
 ## A1587 — Du passage à la ligne, et de la ligne au passage
 - **Une sélection dans le PDF** propose « Titre · Texte · Puce · Attention » : le passage arrive sous la ligne courante, retours et césures
@@ -56,7 +56,7 @@ Une version d'avant la v6.75.1 enregistre l'élément entier sans `lines` ni `sr
 
 **Formes refusées.** Un protocole publié modifié au fil de la prise de notes ; un second lecteur de PDF ; une pastille de source en lecture.
 
-**Reste ouvert.** « Travail » à la place de « Suivi » (décidé, pas dans ce lot) ; le travail en cours d'un appareil à l'autre ; un PDF scanné
+**Reste ouvert.** « Travail » à la place de « Suivi » (décidé, pas dans ce lot) ; un PDF scanné
 n'a pas de texte à sélectionner (lot 5) ; un tableau du PDF arrive en texte (lot 5).
 
 **Témoins.** `tests.html`, groupes « A1583 » et « A1584 » ; `audit-doctrine`, section « A1584-A1588 » (deux largeurs) ; `supabase/rls-tests.sql`

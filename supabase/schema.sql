@@ -687,13 +687,27 @@ create index if not exists pdf_annotations_updated_idx on public.pdf_annotations
 create index if not exists pdf_annotations_library_idx on public.pdf_annotations (library_id);
 create index if not exists pdf_annotations_owner_idx   on public.pdf_annotations (owner);
 alter table public.pdf_annotations enable row level security;
+-- A1590 — UN TABLEAU DE TRAVAIL N'EST PAS LU PAR LES LECTEURS. Un tableau blanc est un document créé par l'app, dont
+-- l'identifiant commence par `tb_` ; ce qu'on y écrit sont des annotations. Dans une bibliothèque, un lecteur n'en
+-- reçoit ni le fichier (`att_lisible`) ni les annotations : il sait seulement qu'un tableau de travail existe.
+create or replace function public.att_tableau(p_id text)
+returns boolean language sql immutable set search_path = pg_temp as $$
+  select coalesce(p_id, '') ~ '^tb_';
+$$;
+create or replace function public.an_membre(lib text, p_att text)
+returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select case when public.att_tableau(p_att) then coalesce(public.member_role(lib) in ('editor','admin'), false)
+              else public.is_member(lib) end;
+$$;
+revoke execute on function public.an_membre(text, text) from public, anon;
+grant execute on function public.an_membre(text, text) to authenticated;
 drop policy if exists an_perso on public.pdf_annotations;
 create policy an_perso on public.pdf_annotations for all
   using      (library_id is null and owner = auth.uid() and public.is_approved())
   with check (library_id is null and owner = auth.uid() and public.is_approved());
 drop policy if exists an_shared_read on public.pdf_annotations;
 create policy an_shared_read on public.pdf_annotations for select
-  using (library_id is not null and public.is_member(library_id));
+  using (library_id is not null and public.an_membre(library_id, att_id));
 drop policy if exists an_shared_ins on public.pdf_annotations;
 create policy an_shared_ins on public.pdf_annotations for insert
   with check (library_id is not null and public.member_role(library_id) in ('editor','admin'));
@@ -707,11 +721,11 @@ create policy an_shared_upd on public.pdf_annotations for update
 -- propres réponses ; la garde ci-dessous exige qu'elle réponde à une note du même document.
 drop policy if exists an_shared_rep_ins on public.pdf_annotations;
 create policy an_shared_rep_ins on public.pdf_annotations for insert
-  with check (library_id is not null and public.is_member(library_id) and data ->> 't' = 'rep');
+  with check (library_id is not null and public.an_membre(library_id, att_id) and data ->> 't' = 'rep');
 drop policy if exists an_shared_rep_upd on public.pdf_annotations;
 create policy an_shared_rep_upd on public.pdf_annotations for update
-  using      (library_id is not null and owner = auth.uid() and public.is_member(library_id) and data ->> 't' = 'rep')
-  with check (library_id is not null and public.is_member(library_id) and data ->> 't' = 'rep');
+  using      (library_id is not null and owner = auth.uid() and public.an_membre(library_id, att_id) and data ->> 't' = 'rep')
+  with check (library_id is not null and public.an_membre(library_id, att_id) and data ->> 't' = 'rep');
 revoke delete on public.pdf_annotations from anon, authenticated;
 grant select, insert, update on public.pdf_annotations to authenticated;
 drop trigger if exists pdf_annotations_clamp_updated on public.pdf_annotations;
@@ -1268,11 +1282,25 @@ begin
   return n;
 end; $$;
 revoke execute on function public.trash_days() from public, anon, authenticated;
+-- A1589 — LE TRAVAIL EN COURS D'UN COMPTE (« l'atelier ») : une ligne par élément qu'il retravaille — où il en est
+-- (document, page, ligne) et, pour un élément validé, sa mise à jour pas encore terminée. Déclarée ICI parce que
+-- `att_cite` la lit : un fichier joint pendant ce travail n'est cité par aucun élément avant « Terminer » ; il ne doit
+-- pas passer pour « sans élément ». Ses droits et sa garde sont au § 12bis.
+create table if not exists public.atelier (
+  user_id    uuid not null references auth.users on delete cascade,
+  ent        text not null check (char_length(ent) between 1 and 64 and ent !~ '[^A-Za-z0-9_-]'),
+  data       jsonb not null default '{}'::jsonb
+             check (jsonb_typeof(data) = 'object' and length(data::text) <= 1000000),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, ent)
+);
+alter table public.atelier enable row level security;
 create or replace function public.att_cite(p_id text) returns boolean
 language sql stable security definer set search_path = public, pg_temp as $$
   select p_id is null
       or exists (select 1 from public.cognitive_aids f where (f.deleted_at is null or f.deleted_at > now() - make_interval(days => public.trash_days())) and strpos(f.data::text, p_id) > 0)
-      or exists (select 1 from public.protocols p where (p.deleted_at is null or p.deleted_at > now() - make_interval(days => public.trash_days())) and strpos(p.data::text, p_id) > 0);
+      or exists (select 1 from public.protocols p where (p.deleted_at is null or p.deleted_at > now() - make_interval(days => public.trash_days())) and strpos(p.data::text, p_id) > 0)
+      or exists (select 1 from public.atelier a where strpos(a.data::text, p_id) > 0);
 $$;
 revoke execute on function public.att_cite(text) from public, anon, authenticated;   -- interroge toutes les bibliothèques : jamais exposée
 -- A1170 (v6.15) — LA CORBEILLE. Une aide ou un protocole supprimé garde sa ligne (`deleted_at` posé) ET son contenu
@@ -1299,6 +1327,7 @@ end; $$;
 revoke execute on function public.trash_purge() from public, anon;
 grant execute on function public.trash_purge() to authenticated;
 
+-- (`att_tableau`, lue ci-dessous : définie avec les annotations, A1590.)
 -- A796 — UN FICHIER DE BIBLIOTHÈQUE, POUR UN LECTEUR, SEULEMENT S'IL SERT À UN ÉLÉMENT QU'IL PEUT LIRE. Le chemin
 -- (`l/<bibliothèque>/<id>.<ext>`) ne disait que la bibliothèque : tout membre lisait aussi les images, vidéos et PDF des
 -- BROUILLONS (le texte, lui, lui est caché par fiches/prot_shared_read). Lisible : par l'éditeur et l'administrateur de la
@@ -1312,7 +1341,7 @@ language sql stable security definer set search_path = public, pg_temp as $$
   select public.is_member(lib) and (select
        p_id is null
     or public.member_role(lib) in ('editor','admin')
-    or (p_id ~ '^[A-Za-z0-9_-]{1,64}$' and (
+    or (p_id ~ '^[A-Za-z0-9_-]{1,64}$' and not public.att_tableau(p_id) and (
           exists (select 1 from public.cognitive_aids f where f.library_id = lib and f.deleted_at is null
                     and coalesce(f.data->>'status','') <> 'draft' and strpos(f.data::text, p_id) > 0)
        or exists (select 1 from public.protocols p where p.library_id = lib and p.deleted_at is null
@@ -3422,16 +3451,15 @@ create policy memberships_temp_del on public.memberships as restrictive for dele
 -- L'HEURE EST CELLE DU SERVEUR : `updated_at` n'est jamais lue du client (le curseur de chaque appareil s'y fie).
 create table if not exists public.user_state (
   user_id    uuid not null references auth.users on delete cascade,
-  k          text not null check (k in ('veille','ia','repr','atelier')),
+  k          text not null check (k in ('veille','ia','repr')),
   data       jsonb not null default '{}'::jsonb
              check (jsonb_typeof(data) = 'object' and length(data::text) <= 400000),
   updated_at timestamptz not null default now(),
   primary key (user_id, k)
 );
 -- A1553 (v6.69) : la clé `repr` (les lectures à reprendre) entre dans le jeu fermé d'une table déjà créée.
--- A1588 : la clé `atelier` (où l'on en est d'un support à l'autre) y entre aussi ; aucune version ne l'écrit encore.
 alter table public.user_state drop constraint if exists user_state_k_check;
-alter table public.user_state add constraint user_state_k_check check (k in ('veille','ia','repr','atelier'));
+alter table public.user_state add constraint user_state_k_check check (k in ('veille','ia','repr'));
 alter table public.user_state enable row level security;
 revoke all on public.user_state from public, anon, authenticated;
 grant select, insert, update on public.user_state to authenticated;   -- pas de suppression : le compte l'emporte (cascade)
@@ -3465,6 +3493,45 @@ end; $$;
 drop trigger if exists user_state_touch on public.user_state;
 create trigger user_state_touch before insert or update on public.user_state
   for each row execute function public.etat_touch();
+
+-- ---------- 12bis. L'ATELIER SUIT LE COMPTE (A1589) ------------------------------------------
+-- La table est déclarée avant `att_cite`. Mêmes droits que l'état personnel (`etat_ok`) : le compte, et lui seul ;
+-- jamais un appareil temporaire ; aucune bibliothèque, aucun administrateur ne lit un travail pas terminé.
+-- Pas de suppression par un client : « terminé » ou « abandonné » est une ligne sans contenu (`fin`), que les autres
+-- appareils du compte doivent apprendre ; elle part d'elle-même au bout de 60 jours. Cent lignes au plus par compte.
+revoke all on public.atelier from public, anon, authenticated;
+grant select, insert, update on public.atelier to authenticated;
+drop policy if exists atelier_sel on public.atelier;
+create policy atelier_sel on public.atelier for select to authenticated
+  using (user_id = (select auth.uid()) and (select public.etat_ok()));
+drop policy if exists atelier_ins on public.atelier;
+create policy atelier_ins on public.atelier for insert to authenticated
+  with check (user_id = (select auth.uid()) and (select public.etat_ok()));
+drop policy if exists atelier_upd on public.atelier;
+create policy atelier_upd on public.atelier for update to authenticated
+  using (user_id = (select auth.uid()) and (select public.etat_ok()))
+  with check (user_id = (select auth.uid()) and (select public.etat_ok()));
+drop trigger if exists atelier_touch on public.atelier;
+create trigger atelier_touch before insert or update on public.atelier
+  for each row execute function public.etat_touch();
+create or replace function public.atelier_borne()
+returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  delete from public.atelier where user_id = new.user_id and data ? 'fin' and updated_at < now() - interval '60 days';
+  if not exists (select 1 from public.atelier where user_id = new.user_id and ent = new.ent)
+     and (select count(*) from public.atelier where user_id = new.user_id) >= 100 then
+    delete from public.atelier where user_id = new.user_id and ent in
+      (select ent from public.atelier where user_id = new.user_id and data ? 'fin' order by updated_at limit 10);
+    if (select count(*) from public.atelier where user_id = new.user_id) >= 100 then
+      raise exception 'atelier : trop de travaux en cours' using errcode = '23514';
+    end if;
+  end if;
+  return new;
+end; $$;
+revoke execute on function public.atelier_borne() from public, anon, authenticated;
+drop trigger if exists atelier_borne on public.atelier;
+create trigger atelier_borne before insert on public.atelier
+  for each row execute function public.atelier_borne();
 
 -- ============================================================================================
 -- ---------- 13. « LU » PARTAGÉ AVEC LA BIBLIOTHÈQUE (v5.185, A892) ---------------------------
@@ -3555,7 +3622,7 @@ grant execute on function public.link_dead() to authenticated;
 do $$ declare t text; begin
   foreach t in array array['libraries','memberships','cognitive_aids','category_sets','aid_notes','aid_followups',
                            'protocols','sessions','library_requests','user_status','user_state','veille_lu',
-                           'pdf_annotations'] loop
+                           'pdf_annotations','atelier'] loop
     execute format('drop policy if exists %I on public.%I', t || '_link_dead', t);
     execute format('create policy %I on public.%I as restrictive for all to authenticated '
                    'using (not (select public.link_dead())) with check (not (select public.link_dead()))', t || '_link_dead', t);

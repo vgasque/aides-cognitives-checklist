@@ -3165,6 +3165,26 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    A.entRelink(q,id=>id==='p9'?'P9':undefined);eq('un élément renommé est suivi', q.lines[0].s[3].e, 'P9');
    eq('les sources d’une aide et d’un protocole se lisent ensemble', [A.srcTous(f).length,A.srcTous(q).length,A.srcTous(null).length,A.srcsSan('x').length], [4,4,0,0]);
    ok('une source ne retient pas un document retiré', !A.attCiteIds([p]).has('a1'));}
+  group('A1589 : le travail en cours suit le compte');
+  {const now=Date.now();
+   eq('ce qui n’est pas une ligne n’est pas lu',[A.atlIn(null),A.atlIn([]),A.atlIn('x')],[null,null,null]);
+   eq('une fin se lit, même avec un reste',A.atlIn({fin:1,at:5,hold:true,draft:{}}),{at:5,fin:true});
+   const x=A.atlIn({v:1,at:now,ts:now-50,hold:true,d:'docA',p:3,draft:{body:'a'},na:['docN','__proto__',4]});
+   eq('une mise à jour gardée à part : place, texte, fichiers joints aux identifiants sûrs',[x.v.d,x.v.p,x.v.hold,x.d.body,x.ts,x.na.length,x.na[0]],['docA',3,true,'a',now-50,1,'docN']);
+   ok('sans travail gardé à part, aucun texte n’est lu',A.atlIn({at:1,draft:{body:'a'}}).d===null);
+   ok('une date lointaine est bornée à demain',A.atlIn({at:now*10,fin:1}).at<=now+864e5+1000);
+   const S=(c,d)=>({c:c?{p:c}:{},d:d?{p:d}:{}});
+   eq('rien changé ici : ce qui arrive est pris',A.atlQui({d:{},ts:5,at:5},S(0,0),'p',true),'prend');
+   eq('un texte écrit ici plus tard reste',A.atlQui({d:{},ts:5,at:99},S(9,9),'p',true),'garde');
+   eq('un texte écrit là-bas plus tard est pris',A.atlQui({d:{},ts:15,at:15},S(9,9),'p',true),'prend');
+   eq('une page tournée ici ne retient pas le texte qui arrive',A.atlQui({d:{},ts:5,at:5},S(0,50),'p',true),'prend');
+   eq('« Terminer » ici après son texte : la fin reste',A.atlQui({d:{},ts:5,at:5},S(0,9),'p',false),'garde');
+   eq('« Terminer » là-bas avant notre dernier texte : notre travail reste',A.atlQui({fin:true,at:5},S(9,9),'p',true),'garde');
+   const px='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+   ok('une image neuve pas encore montée retient l’envoi',A.atlDraftOut({body:'x',images:[{id:'i1',data:px}]},{},'u1')===null);
+   const o=A.atlDraftOut({body:'x',images:[{id:'i1',data:px}],lines:[{t:'parti',s:[{k:'note'}]}]},{'u/u1/i1.png':{fp:A.imgFp(px)}},'u1');
+   ok('montée, elle part en fiche, jamais en binaire ; la source d’une ligne disparue ne part pas',!!o&&o.images[0].id==='i1'&&!o.images[0].data&&!o.lines.length);
+   ok('même texte, même image : identique, quel que soit l’ordre des champs',A.atlMeme({body:'a',images:[{id:'i'}]},{images:[{id:'i'}],body:'a'})&&!A.atlMeme({body:'a'},{body:'b'}));}
   group('A1584 : l’atelier — prendre un passage, le poser, suivre sa source');
   {const im=A.srcSans({protocols:[{id:'p',body:'a',lines:[{t:'a'}]}],fiches:[{id:'f',items:[{id:'i',src:[1]}],blocks:[{id:'b',src:[1]}],timers:null,counters:[{id:'c'}]}]});
    ok('une réponse d’IA n’apporte aucune source (A1587)', !/"(lines|src)"/.test(JSON.stringify(im))&&im.fiches[0].items[0].id==='i');
