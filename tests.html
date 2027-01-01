@@ -543,7 +543,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    const runs=[{str:'Adrénaline 1 mg',n:15},{str:'IV après le 3e choc.',n:20}];
    eq('le passage couvert, d’une ligne à l’autre', A.annTexte(runs,{i:0,k:11},{i:1,k:8}), '1 mg IV après');
    eq('tiré à l’envers : le même passage', A.annTexte(runs,{i:1,k:8},{i:0,k:11}), '1 mg IV après');
-   ok('passage gardé, borné à 300 caractères', A.annClean({...hl('q',0,0),qt:'x'.repeat(400)}).qt.length===300);}
+   ok('passage gardé, borné à 1 200 caractères (A1591)', A.annClean({...hl('q',0,0),qt:'x'.repeat(1400)}).qt.length===1200);}
   group('annotations des PDF : le texte d’une annotation « Texte » n’est plus sa portée (A1495)');
   {const role=l=>({'lib-e':'editor'})[l]||null;
    const vieux=A.annClean({id:'t1',t:'txt',p:0,c:'rouge',w:1,at:1,r:[0,0,40,12],s:'Vu'});
@@ -3165,6 +3165,18 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    A.entRelink(q,id=>id==='p9'?'P9':undefined);eq('un élément renommé est suivi', q.lines[0].s[3].e, 'P9');
    eq('les sources d’une aide et d’un protocole se lisent ensemble', [A.srcTous(f).length,A.srcTous(q).length,A.srcTous(null).length,A.srcsSan('x').length], [4,4,0,0]);
    ok('une source ne retient pas un document retiré', !A.attCiteIds([p]).has('a1'));}
+  group('A1591-A1592 : surlignages à placer, valeurs absentes du passage');
+  {const q=t=>({k:'pdf',d:'a1',p:0,q:t});
+   eq('une valeur que le passage n’écrit pas',A.srcAbs('- Renouveler à **20 min** (0,5 mg)',[q('0,5 mg, renouveler a 30 min')]),['20 min']);
+   eq('toutes y sont : rien n’est dit',A.srcAbs('- 0,5 mg',[q('Adrenaline 0,5 mg')]),[]);
+   eq('une valeur plus longue ne vaut pas la plus courte',A.srcAbs('5 mg',[q('0,5 mg')]),['5 mg']);
+   eq('aucune conversion',A.srcAbs('500 µg',[q('0,5 mg')]),['500 µg']);
+   eq('deux passages : l’un des deux suffit',A.srcAbs('5 mg puis 10 min',[q('5 mg'),q('10 min')]),[]);
+   eq('sans passage, ou passage coupé : rien n’est dit',[A.srcAbs('5 mg',[]),A.srcAbs('5 mg',[q('')]),A.srcAbs('5 mg',[q('x'.repeat(600))])],[[],[],[]]);
+   eq('césure et puces rendues',A.atlLignes('voie sous- cutanee • admi- nistrer'),'voie sous-\ncutanee\n• admi-\nnistrer');
+   eq('posés à la suite, chacun son rang',A.atlPoseTous('Un',0,[{k:'titre',q:'T'},{k:'puce',q:'a'},{k:'puce',q:'b'}]).lns.map(x=>x[1]),[0,1,2]);
+   const h=(id,y,o)=>({id,p:0,t:'hl',c:'j',at:1,q:[0,y,9,y,0,y-9,9,y-9],qt:id,...o}),st={a:{b:h('b',50),a:h('a',90),c:h('c',20,{by:'autre',s:'lib'}),d:h('d',10,{qt:''})}};
+   eq('les siens, dans l’ordre de la page ; déjà pris reconnu',A.atlSurl(st,[{id:'l',t:'x',s:[{k:'pdf',a:'b'}]}],'moi',null).map(x=>[x.id,x.pris]),[['a',false],['b',true]]);}
   group('A1589 : le travail en cours suit le compte');
   {const now=Date.now();
    eq('ce qui n’est pas une ligne n’est pas lu',[A.atlIn(null),A.atlIn([]),A.atlIn('x')],[null,null,null]);

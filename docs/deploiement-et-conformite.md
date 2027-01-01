@@ -792,6 +792,20 @@ casse et les deux caractères « µ » — rien d'autre : « µg », « ug » et
 n'est pas dans le document joint » : une tolérance d'unité, un intervalle, une valeur proposée, une pastille
 « contrôlé » sur le protocole, le contrôle montré en lecture ou pendant un soin.
 
+#### Le cas de l'atelier : une ligne et le passage d'où elle vient (v6.78.0, A1592)
+
+> Écrite AVANT le code. Dessin validé par l'auteur avec la cible de l'atelier (planche « D'où vient ce texte »).
+
+Une ligne de protocole garde le passage de PDF où elle a été prise (§ 3.14). Retouchée, elle peut porter une valeur que ce passage
+n'écrit pas. L'application le dit : « 20 min » n'est pas dans ce passage. C'est la recherche d'A900, à l'identique (le nombre et son
+unité, tels qu'ils sont écrits), dans un texte plus court : le passage que l'utilisateur a lui-même choisi.
+
+Les lignes d'A900 tiennent toutes : aucun calcul, aucune conversion, aucune valeur proposée, aucune coche quand la valeur est retrouvée. **Les
+deux nombres ne sont pas rapprochés** : la planche teintait « 30 min » dans le passage en face de « 20 min » dans la ligne ; c'est une
+déduction, elle n'a pas été construite. Le passage est montré en entier, l'utilisateur lit. La phrase « L'application ne corrige rien, c'est à
+vous de vérifier » l'accompagne. Un passage incomplet (coupé à 600 caractères) ne permet pas de dire qu'une valeur manque : rien n'est dit.
+Le signal n'existe que dans l'éditeur, jamais en lecture ni pendant un soin. La qualification ne bouge pas.
+
 #### Le cas de la création d'une aide avec l'IA, et de sa revue avant intégration (v6.41.0 → v6.43.0) — tranché par l'auteur le 15/12/2026
 
 > Écrite AVANT le code, d'après les planches « Créer des aides avec l'IA » que l'auteur a validées le 15/12/2026
@@ -1512,7 +1526,7 @@ et il n'y a ni empreinte de fichier, ni passage de texte recopié. L'image elle-
 
 | Ce qui part | Vers | Contenu |
 |---|---|---|
-| Une annotation | le serveur de l'application (`pdf_annotations`), une ligne par annotation | son identifiant, celui du document PDF ou de l'image du protocole, la bibliothèque (vide pour « moi »), sa nature (surlignage, soulignement, texte barré, trait, marqueur, texte, forme — rectangle, ellipse, ligne, flèche —, note, réponse à une note), la page, les coordonnées dans la page, la couleur, l'épaisseur, la date de création ; pour les outils « Texte » et « Note », et pour une réponse, **le texte tapé** (2 000 caractères au plus) ; pour une réponse, l'identifiant de la note à laquelle elle répond ; pour un surlignage, un soulignement ou un texte barré, **le passage du document** qu'il couvre (300 caractères au plus, recopié du PDF, pour la liste des annotations) ; pour une **image** (v6.60, A1499), l'image elle-même, réduite sur l'appareil (1 200 pixels de côté au plus, 180 Ko au plus) ; pour un **tampon**, son mot, pris dans une liste fermée (« Vu », « À revoir », « Validé le ‹date› ») ; pour une **signature** posée dans la page, son tracé (une annotation « trait » comme une autre) ; l'**empreinte du fichier** sur lequel l'annotation a été posée (identifiant calculé par pdf.js d'après le PDF, pour reconnaître un document remplacé — A1501) ; une ligne pèse 256 Ko au plus |
+| Une annotation | le serveur de l'application (`pdf_annotations`), une ligne par annotation | son identifiant, celui du document PDF ou de l'image du protocole, la bibliothèque (vide pour « moi »), sa nature (surlignage, soulignement, texte barré, trait, marqueur, texte, forme — rectangle, ellipse, ligne, flèche —, note, réponse à une note), la page, les coordonnées dans la page, la couleur, l'épaisseur, la date de création ; pour les outils « Texte » et « Note », et pour une réponse, **le texte tapé** (2 000 caractères au plus) ; pour une réponse, l'identifiant de la note à laquelle elle répond ; pour un surlignage, un soulignement ou un texte barré, **le passage du document** qu'il couvre (1 200 caractères au plus, recopié du PDF, pour la liste des annotations) ; pour une **image** (v6.60, A1499), l'image elle-même, réduite sur l'appareil (1 200 pixels de côté au plus, 180 Ko au plus) ; pour un **tampon**, son mot, pris dans une liste fermée (« Vu », « À revoir », « Validé le ‹date› ») ; pour une **signature** posée dans la page, son tracé (une annotation « trait » comme une autre) ; l'**empreinte du fichier** sur lequel l'annotation a été posée (identifiant calculé par pdf.js d'après le PDF, pour reconnaître un document remplacé — A1501) ; une ligne pèse 256 Ko au plus |
 | Qui l'a posée | idem | l'identifiant du compte (colonne `owner`, posée par le serveur) et, pour une annotation « pour la bibliothèque », l'**adresse e-mail** du compte qui l'a créée (colonne `author`, posée par le serveur à la création, jamais par l'appareil — elle ne change plus ensuite) |
 
 **Ce qui ne part pas** : le document lui-même (il suit déjà la synchronisation ordinaire des documents, § 3), l'histoire

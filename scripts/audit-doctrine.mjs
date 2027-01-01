@@ -23117,7 +23117,7 @@ await sec('A1584-A1588 · l’atelier : le PDF à côté du protocole, un passag
     // Une sélection dans le PDF, par son vrai écouteur (`annSelBulle`), puis un bouton de la bulle.
     const prend=async(txt,k)=>{await page.waitForSelector('.pdf-tl span');const b=await page.evaluate(T=>{const sp=[...document.querySelectorAll('.pdf-tl span')].filter(x=>T.some(y=>x.textContent.includes(y)));
         document.getElementById('pdfScroll').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const r=document.createRange(),l=sp[sp.length-1];r.setStart(sp[0].firstChild,0);r.setEnd(l.firstChild,l.textContent.length);
-        const s=getSelection();s.removeAllRanges();s.addRange(r);annSelBulle();return [...document.querySelectorAll('.pdf-selpop button')].map(x=>x.dataset.atl).join();},txt);
+        const s=getSelection();s.removeAllRanges();s.addRange(r);annSelBulle();return [...document.querySelectorAll('.pdf-selpop [data-atl]')].map(x=>x.dataset.atl).join();},txt);
       await page.click(`.pdf-selpop [data-atl="${k}"]`);await calme(page,700);return b;};
     const cote=w>=900,W=w+' px';
     await page.evaluate(async()=>{openProtocolRead('pA');await __acCalme(200);await atlLecture(protocols.find(x=>x.id==='pA'));});await calme(page,900);
@@ -23206,6 +23206,50 @@ await sec('A1589 · une mise à jour commencée sur un appareil se reprend sur u
   srv.ko=true;const n7=vus.length;const a7=await A.evaluate(async()=>{await openProtocolEdit('pA');atlNote('pA',{d:'docA',p:1,hold:true});state.pdraft.body+=' x';await parkDraftNow('p');await Sync._syncAtl();const o={ko:!!Sync._atlKo,d:!!atlSLire().d.pA};Sync._atlKo=false;const s=Auth.session;Auth.session=null;o.nul=atlSuit();Auth.session=s;return o;});
   t('A1589 · serveur pas encore à jour : le travail reste ici et partira plus tard ; sans compte, rien ne part',a7.ko&&a7.d&&!a7.nul&&vus.length===n7,JSON.stringify(a7));
   await A.close();await B.close();
+});
+await sec('A1591-A1592 · les surlignages placés d’un coup, et la valeur que le passage n’écrit pas', async () => {
+  for(const [w,h] of [[1180,820],[390,844]]){const page=await br.newPage({viewport:{width:w,height:h},hasTouch:w<700});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    await page.evaluate(async()=>{
+      const P=[['Anaphylaxie : protocole de service','1. Traitement immediat','Adrenaline IM 0,5 mg, face antero-laterale','de la cuisse, a renouveler a 5 minutes.','Remplissage : cristalloides 20 ml/kg.','Ne jamais injecter en voie sous-','cutanee.'],['2. Surveillance','Scope, tension toutes les 5 minutes.','Hospitalisation 24 heures.']];
+      const ob=['<< /Type /Catalog /Pages 2 0 R >>',''],kids=[];
+      P.forEach(L=>{const t=L.map((l,i)=>`BT /F1 ${i?13:18} Tf 72 ${740-i*28} Td (${l}) Tj ET`).join('\n');ob.push(`<< /Length ${t.length} >>\nstream\n${t}\nendstream`);const c=ob.length;ob.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents ${c} 0 R >>`);kids.push(ob.length+' 0 R');});
+      ob[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
+      let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});const xr=o.length;
+      o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer << /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+      const buf=new TextEncoder().encode(o).buffer;await attPut({id:'docA',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+      const p=blankProtocol();Object.assign(p,{id:'pA',title:'Anaphylaxie',status:'validated',body:'# Traitement\n\n- Oxygène 15 L/min\n- Adrénaline IM\n\n# Surveillance\n\nScope.',docs:[{id:'docA',name:'Anaphylaxie-2026.pdf',size:buf.byteLength}]});
+      const m=migrateProtocol(p);await persistProtocol(m);protocols.push(m);});
+    const W=w+' px',cote=w>=900,surl=async txt=>{await page.waitForSelector('.pdf-tl span');await page.evaluate(T=>{const sp=[...document.querySelectorAll('.pdf-tl span')].filter(x=>T.some(y=>x.textContent.includes(y)));
+        document.getElementById('pdfScroll').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const r=document.createRange(),l=sp[sp.length-1];r.setStart(sp[0].firstChild,0);r.setEnd(l.firstChild,l.textContent.length);
+        const s=getSelection();s.removeAllRanges();s.addRange(r);annSelBulle();},txt);await page.click('.pdf-selpop [data-slt="hl"]');await calme(page,300);};
+    await page.evaluate(async()=>{openProtocolRead('pA');await __acCalme(200);await atlLecture(protocols.find(x=>x.id==='pA'));});await calme(page,900);
+    const b0=await page.evaluate(()=>!!document.querySelector('.atl-sur'));
+    await surl(['Remplissage']);await surl(['Traitement immediat']);await surl(['Ne jamais','cutanee']);
+    const r1=await page.evaluate(()=>({b:document.querySelector('.atl-sur span').textContent,por:annVives(_pa.st).some(x=>x.s),body:state.pdraft.body}));
+    t(`${W} · A1591 : surligner ne change pas le protocole, reste « pour moi », et la barre compte ce qui reste à placer`,!b0&&r1.b==='3 surlignages à placer'&&!r1.por&&!/Remplissage/.test(r1.body),JSON.stringify(r1));
+    await page.click('.atl-sur button');await calme(page,400);
+    const r2=await page.evaluate(()=>{const R=[...document.querySelectorAll('.sur-r')],c=document.querySelector('#surModal .ai-card').getBoundingClientRect();return {t:R.map(x=>x.querySelector('.sur-t').textContent.slice(0,12)),go:document.getElementById('surGo').textContent,
+      dans:R.every(x=>x.scrollWidth<=x.clientWidth+1)&&c.right<=innerWidth+1,cible:Math.min(...[...document.querySelectorAll('.sur-r button,.sur-r label')].map(x=>x.getBoundingClientRect().height))};});
+    t(`${W} · A1591 : la liste suit l’ordre du document, rien ne déborde`,r2.t.join('|')==='1. Traitemen|Remplissage |Ne jamais in'&&r2.go==='Mettre 3 passages dans le protocole'&&r2.dans&&r2.cible>=32,JSON.stringify(r2));
+    await page.click('[data-surk="0"]');await calme(page,300);await page.click('[data-pickopt="titre"]');await calme(page,200);await page.click('[data-surk="2"]');await calme(page,300);await page.click('[data-pickopt="attention"]');await calme(page,200);
+    if(process.env.AC_VUE)await page.screenshot({path:'/tmp/surl-'+w+'.png'});
+    await page.click('#surGo');await calme(page,600);
+    const r3=await page.evaluate(()=>({b:state.pdraft.body,n:state.pdraft.lines.length,a:state.pdraft.lines.every(l=>l.s[0].a),bar:!!document.querySelector('.atl-sur'),on:!!_sur}));
+    t(`${W} · A1591 : un seul geste pose titre, puce et attention dans l’ordre, chacun avec sa source ; la barre s’en va`,/\n## 1\. Traitement immediat\n\n- Remplissage : cristalloides 20 ml\/kg\.\n\n> \[!WARNING\]\n> Ne jamais injecter en voie sous-cutanee\./.test(r3.b)&&r3.n===3&&r3.a&&!r3.bar&&!r3.on,JSON.stringify(r3));
+    const r4=await page.evaluate(async()=>{const o={};edUndoDo();await __acCalme(200);o.b=/Remplissage/.test(state.pdraft.body);edRedoDo();await __acCalme(300);o.b2=/Remplissage/.test(state.pdraft.body)&&state.pdraft.lines.length;return o;});
+    t(`${W} · A1591 : un seul ↶ les retire tous, ↷ les rend avec leurs sources`,!r4.b&&r4.b2===3,JSON.stringify(r4));
+    if(!cote){await page.click('.atl-bas [data-atlpro]');await calme(page,500);}
+    await page.evaluate(async()=>{const ta=document.getElementById('p-body');ta.value=ta.value.replace('20 ml/kg','30 ml/kg');ta.dispatchEvent(new Event('input'));await __acCalme(300);});
+    const r5=await page.evaluate(()=>[...document.querySelectorAll('#mdDoc .src-p')].map(x=>x.textContent));
+    t(`${W} · A1592 : la valeur que le passage n’écrit pas est dite sur la ligne, les autres ne reçoivent aucune coche`,r5.length===3&&r5.filter(x=>/△ 30 ml\/kg/.test(x)).length===1&&!r5.some(x=>/✓/.test(x)),JSON.stringify(r5));
+    await page.click('#mdDoc .src-p.ko');await calme(page,500);
+    const r6=await page.evaluate(()=>{const m=document.querySelector('[data-pickopt="ote"]').closest('.popmenu'),r=m.getBoundingClientRect();return {t:m.innerText.replace(/\s+/g,' '),dans:r.right<=innerWidth+1&&r.bottom<=innerHeight+1};});
+    t(`${W} · A1592 : « D’où vient cette ligne » montre le passage entier, sans rapprocher les deux nombres ni proposer de valeur`,/cristalloides 20 ml\/kg/.test(r6.t)&&/« 30 ml\/kg » n’est pas dans ce passage\. L’application ne corrige rien/.test(r6.t)&&r6.dans,JSON.stringify(r6));
+    if(process.env.AC_VUE)await page.screenshot({path:'/tmp/sur-'+w+'.png'});
+    await page.click('[data-pickopt="ote"]');await calme(page,300);const r7=await page.evaluate(()=>[state.pdraft.lines.length,/30 ml/.test(state.pdraft.body),document.querySelectorAll('.src-p.ko').length]);
+    t(`${W} · A1592 : « Détacher » retire la source et laisse la ligne`,r7.join()==='2,true,0',JSON.stringify(r7));
+    await page.close();}
 });
 const bilanSec=sec.bilan();
 await br.close();srv.close();

@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## [6.78.0] — 2027-01-01
+L'atelier, suite : surligner en lisant, puis tout placer d'un coup ; et une ligne dit la valeur que son passage n'écrit pas.
+Rien à rejouer sur le serveur pour cette version.
+
+- **Surligner pour plus tard** : à côté du protocole, un passage sélectionné peut être surligné au lieu d'être pris tout de suite. Au pied du
+  PDF, « Les placer… » ouvre la liste dans l'ordre du document : vous dites ce que chacun devient, un seul geste les met dans le protocole.
+  Vos surlignages d'avant y sont aussi. Ceux posés pendant ce travail restent pour vous.
+- **« D'où vient cette ligne »** : toucher « p. 2 » montre le passage d'origine, ouvre le PDF à cette page, ou détache la ligne de sa source.
+- **Une valeur absente du passage se signale** : une ligne retouchée à « 20 min » alors que son passage ne l'écrit pas affiche « △ 20 min ».
+  L'application ne corrige rien et ne propose aucune valeur.
+- **Limites** : un surlignage de plus de 300 caractères posé avant cette version n'a gardé que son début. Un passage de plus de 600
+  caractères n'est pas comparé.
+- **Décisions** : A1591-A1592 (`docs/decisions/lot-v6-78.md`) ; registre réglementaire § 2 complété avant le code.
+- **Vérifié** : 2 769 tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone.
+
 ## [6.77.0] — 2027-01-01
 L'atelier, suite : une mise à jour commencée sur un appareil se reprend sur un autre. **Le serveur est à rejouer** (`supabase/schema.sql`) ;
 une seule fois suffit pour cette version et la 6.76.0.
@@ -269,21 +284,3 @@ Quatre défauts trouvés par la passe d'audit du 28 décembre. Rien à rejouer s
   d'ordre. La fenêtre annonçait « Aucune différence de contenu ».
 - **Décisions** : A1548 à A1551 (`docs/decisions/lot-v6-67-1.md`).
 - **Vérifié** : 2 619 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI avant la mise en ligne.
-
-## [6.67.0] — 2026-12-28
-Les brouillons : aucun ne se perd, et « Reprendre » montre le dernier. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Corrigé : une aide ou un protocole sans titre était effacé** dès qu'on en commençait un autre, ou qu'on modifiait un
-  élément existant. Chaque brouillon a maintenant sa place, sans limite de durée. « Créer » propose le dernier et ouvre la
-  liste des autres.
-- **Corrigé : un PDF joint à une aide sans titre** disparaissait à la relance de l'application.
-- **Une note ou une tâche de suivi commencée** est gardée quand la fenêtre se ferme, comme une réponse dans un PDF :
-  rouverte, elle dit « Note commencée à 6 h 31 · Repartir de zéro ». Seul « Annuler » l'abandonne.
-- **Sur l'accueil, « Reprendre » montre un seul brouillon**, le dernier qu'on écrivait ; « 6 autres brouillons », sur une
-  ligne, ouvre leur liste, ceux sans titre en tête. Une lecture ne le chasse pas. La croix le retire de la carte sans rien
-  supprimer.
-- **Sur l'appareil seulement** (registre § 3.13). Les textes écrits par une IA restent dans Suivi › « À traiter ».
-- **Corrigé : l'annotation d'un collègue sur un PDF ouvert** pouvait apparaître sans être annoncée, quand la synchronisation du
-  retour dans l'application l'apportait avant la relève du document.
-- **Décisions** : A1544 à A1547 (`docs/decisions/lot-v6-67.md`).
-- **Vérifié** : 2 616 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
