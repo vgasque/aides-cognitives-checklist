@@ -311,42 +311,56 @@ public enum Synchro {
 
 /// Les horodatages du serveur (`timestamptz` de PostgreSQL) et ceux de la PWA (`toISOString`).
 public enum Horodatage {
+    // Le calendrier se calcule (A2147) : un `DateFormatter` neuf par date, des centaines par passage, arrêtait l'écran.
+
     /// `new Date(ms).toISOString()` : « 2026-12-28T13:05:00.000Z ».
     public static func iso(_ ms: Double) -> String {
         let s = (ms / 1000).rounded(.down), frac = GardeFous.entierSur(ms - s * 1000, borne: 999)
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = TimeZone(identifier: "UTC")
-        f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
-        return f.string(from: Date(timeIntervalSince1970: s)) + "." + String(format: "%03d", frac) + "Z"
+        let n = s.isFinite ? Int(min(max(s, -62_135_596_800), 253_402_300_799)) : 0   // de l'an 1 à l'an 9999
+        let j = Int((Double(n) / 86400).rounded(.down)), r = n - j * 86400
+        // Jours depuis le 1er mars de l'an 0 : le jour bissextile tombe en fin d'année.
+        let z = j + 719_468, ere = (z >= 0 ? z : z - 146_096) / 146_097, de = z - ere * 146_097
+        let ae = (de - de / 1460 + de / 36_524 - de / 146_096) / 365
+        let da = de - (365 * ae + ae / 4 - ae / 100), mp = (5 * da + 2) / 153
+        let mois = mp < 10 ? mp + 3 : mp - 9, an = ae + ere * 400 + (mois <= 2 ? 1 : 0)
+        func p(_ v: Int, _ l: Int) -> String { let t = String(v); return String(repeating: "0", count: max(0, l - t.count)) + t }
+        return p(an, 4) + "-" + p(mois, 2) + "-" + p(da - (153 * mp + 2) / 5 + 1, 2)
+            + "T" + p(r / 3600, 2) + ":" + p(r / 60 % 60, 2) + ":" + p(r % 60, 2) + "." + p(frac, 3) + "Z"
     }
 
     /// `Date.parse` d'un `timestamptz` : « 2026-12-28T13:05:00.123456+00:00 », « …Z », ou sans fraction ; au millième.
     public static func ms(_ s: String) -> Double? {
-        let t = s.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: " ", with: "T")
-        guard t.count >= 19 else { return nil }
-        let base = String(t.prefix(19))
-        var reste = Substring(t.dropFirst(19))
-        var frac = 0.0
-        if reste.first == "." {
-            reste = reste.dropFirst()
-            let ch = reste.prefix { $0.isNumber }
-            reste = reste.dropFirst(ch.count)
-            let m = String((String(ch) + "000").prefix(3))
-            frac = Double(m) ?? 0
+        let u = Array(s.trimmingCharacters(in: .whitespaces).utf8)
+        guard u.count >= 19 else { return nil }
+        func nb(_ i: Int, _ l: Int) -> Int? {
+            var v = 0
+            for k in i..<(i + l) { guard (48...57).contains(u[k]) else { return nil }; v = v * 10 + Int(u[k] - 48) }
+            return v
+        }
+        guard u[4] == 45, u[7] == 45, u[10] == 84 || u[10] == 32, u[13] == 58, u[16] == 58,
+              let an = nb(0, 4), let mois = nb(5, 2), let jour = nb(8, 2), let h = nb(11, 2), let mi = nb(14, 2), let se = nb(17, 2),
+              an >= 1, (1...12).contains(mois), h < 24, mi < 60, se < 60 else { return nil }
+        let bis = an % 4 == 0 && (an % 100 != 0 || an % 400 == 0)
+        guard jour >= 1, jour <= [31, bis ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mois - 1] else { return nil }
+        var i = 19, frac = 0.0
+        if i < u.count, u[i] == 46 {
+            i += 1; var poids = 100.0
+            while i < u.count, (48...57).contains(u[i]) { frac += Double(u[i] - 48) * poids.rounded(.down); poids /= 10; i += 1 }
         }
         var decal = 0.0
-        if reste == "Z" || reste.isEmpty { decal = 0 }
-        else if let sg = reste.first, sg == "+" || sg == "-" {
-            let n = reste.dropFirst().filter(\.isNumber)
-            guard n.count >= 2 else { return nil }
-            let h = Double(n.prefix(2)) ?? 0, mi = n.count >= 4 ? Double(n.dropFirst(2).prefix(2)) ?? 0 : 0
-            decal = (h * 60 + mi) * 60000 * (sg == "+" ? 1 : -1)
+        if i == u.count || (i == u.count - 1 && u[i] == 90) { decal = 0 }
+        else if u[i] == 43 || u[i] == 45 {
+            let c = u[(i + 1)...].filter { (48...57).contains($0) }.map { Double($0 - 48) }
+            guard c.count >= 2 else { return nil }
+            let m = c.count >= 4 ? c[2] * 10 + c[3] : 0
+            decal = ((c[0] * 10 + c[1]) * 60 + m) * 60_000 * (u[i] == 43 ? 1 : -1)
         } else { return nil }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = TimeZone(identifier: "UTC")
-        f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
-        guard let d = f.date(from: base) else { return nil }
-        return d.timeIntervalSince1970 * 1000 + frac - decal
+        let a = mois <= 2 ? an - 1 : an, ere = a / 400, ae = a - ere * 400
+        let da = (153 * (mois > 2 ? mois - 3 : mois + 9) + 2) / 5 + jour - 1
+        let avant: Int = ae * 365 + ae / 4 - ae / 100 + da
+        let j: Int = ere * 146_097 + avant - 719_468
+        let secondes: Int = j * 86400 + h * 3600 + mi * 60 + se   // à part : en une expression, le compilateur renonçait
+        return Double(secondes) * 1000 + frac - decal
     }
 }
 

@@ -27,10 +27,7 @@ struct ProtocoleView: View {
     @State private var refusEpingle: String?
     /// La place de la page et des blocs : tenue hors de l'état, sinon chaque image du défilement relisait tout le texte.
     @State private var lu = EtatLecture()
-    @State private var largeurPage = LargeurPage()
-    /// Le nom est passé sous la barre ; la section lue, par sa ligne.
-    @State private var passe = false
-    @State private var section: Int?
+    @State private var barre = EtatBarre()
     @State private var pdf: DocOuvert?
     @State private var pourquoi = false
     @State private var proposee: LectureAReprendre?
@@ -45,14 +42,50 @@ struct ProtocoleView: View {
     @State private var apparue = false
 
     struct GeoLecture: Equatable { var haut: CGFloat; var visible: CGFloat; var contenu: CGFloat }
-    /// La largeur de la page, lue par le seul titre de la barre : dans l'état de la page, elle refaisait tout le texte à chaque image
-    /// de l'ouverture de la barre latérale (A2136).
-    @Observable @MainActor final class LargeurPage { var v: CGFloat = 0 }
-    private struct DansLaBarre: ViewModifier {
-        let page: LargeurPage
+    /// Ce que le seul titre de la barre lit : la largeur de la page, le nom passé sous la barre, la section lue (par sa ligne). Dans
+    /// l'état de la page, chaque image de l'ouverture de la barre latérale et chaque section franchie refaisaient tout le texte (A2136).
+    @Observable @MainActor final class EtatBarre { var largeur: CGFloat = 0; var passe = false; var section: Int? }
+    #if os(iOS)
+    private struct TitreDeBarre: View {
+        let barre: EtatBarre
+        let nom: String
+        let som: Titres
         /// Le trombone et son nombre, quand le protocole a des documents (A2141).
         let trombone: Bool
-        func body(content: Content) -> some View { content.frame(width: page.v > 0 ? max(96, page.v - (trombone ? 318 : 262)) : nil) }
+        let aller: (Int) -> Void
+        /// La place entre « ‹ » et « Modifier · ⋯ » : la barre ne la borne pas, un long nom passait dessous (A2113).
+        private var place: CGFloat? { barre.largeur > 0 ? max(96, barre.largeur - (trombone ? 318 : 262)) : nil }
+        var body: some View {
+            if som.count > 1 {
+                let ici = som.first { $0.ln == barre.section }?.texte
+                Menu { Sommaire(barre: barre, som: som, aller: aller) } label: {
+                    HStack(spacing: 5) {
+                        Text(ici ?? nom).font(.headline).lineLimit(1)
+                        Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold)).foregroundStyle(Color.Contrat.ink2)
+                    }
+                    .foregroundStyle(Color.Contrat.ink).frame(width: place).frame(minHeight: 44).contentShape(.rect)
+                }
+                .accessibilityLabel("Sommaire")
+                .accessibilityValue(ici ?? "")
+                .opacity(barre.passe ? 1 : 0).disabled(!barre.passe).accessibilityHidden(!barre.passe)
+            } else {
+                Text(nom).font(.headline).lineLimit(1).frame(width: place).opacity(barre.passe ? 1 : 0).accessibilityHidden(true)
+            }
+        }
+    }
+    #endif
+    private struct Sommaire: View {
+        let barre: EtatBarre
+        let som: Titres
+        let aller: (Int) -> Void
+        var body: some View {
+            ForEach(som, id: \.ln) { t in
+                Button { aller(t.ln) } label: {
+                    let mot = (t.niveau == 2 ? "    " : "") + t.texte
+                    if t.ln == barre.section { Label(mot, systemImage: "checkmark") } else { Text(mot) }
+                }
+            }
+        }
     }
     @MainActor final class EtatLecture {
         var geo: GeoLecture?
@@ -115,9 +148,9 @@ struct ProtocoleView: View {
                            contenu: g.contentSize.height)
             } action: { _, n in
                 lu.geo = n
-                if passe != (n.haut > 44) { withAnimation(Mouvement.court) { passe = n.haut > 44 } }
-                let s = som.last { (lu.reperes.hauts[$0.ln] ?? .infinity) <= n.haut + 24 }?.ln
-                if section != s { section = s }
+                if barre.passe != (n.haut > 44) { withAnimation(Mouvement.court) { barre.passe = n.haut > 44 } }
+                let s = lu.reperes.ligne(n.haut + 24).flatMap { l in som.last { $0.ln <= l }?.ln }
+                if barre.section != s { barre.section = s }
                 // La bande s'en va dès qu'on reprend la lecture (160 points).
                 if bande != nil, let y0 = bandeY, abs(n.haut - y0) > 160 { bande = nil }
             }
@@ -142,31 +175,17 @@ struct ProtocoleView: View {
                     .accessibilityElement(children: .contain)
                 }
             }
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeurPage.v = $0 }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barre.largeur = $0 }
             .background { FinDeTransition { apparue = true }.frame(width: 0, height: 0) }
             .task(id: protocole.id) { await arriver(defile) }
             .toolbar {
                 #if os(iOS)
                 ToolbarItem(placement: .principal) {
-                    if som.count > 1 {
-                        Menu { sommaire(som, defile) } label: {
-                            HStack(spacing: 5) {
-                                Text(som.first { $0.ln == section }?.texte ?? nom).font(.headline).lineLimit(1)
-                                Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold)).foregroundStyle(Color.Contrat.ink2)
-                            }
-                            // La place entre « ‹ » et « Modifier · ⋯ » : la barre ne la borne pas, un long nom passait dessous (A2113).
-                            .foregroundStyle(Color.Contrat.ink).modifier(DansLaBarre(page: largeurPage, trombone: !protocole.commun.documents.isEmpty)).frame(minHeight: 44).contentShape(.rect)
-                        }
-                        .accessibilityLabel("Sommaire")
-                        .accessibilityValue(som.first { $0.ln == section }?.texte ?? "")
-                        .opacity(passe ? 1 : 0).disabled(!passe).accessibilityHidden(!passe)
-                    } else {
-                        Text(nom).font(.headline).lineLimit(1).modifier(DansLaBarre(page: largeurPage, trombone: !protocole.commun.documents.isEmpty)).opacity(passe ? 1 : 0).accessibilityHidden(true)
-                    }
+                    TitreDeBarre(barre: barre, nom: nom, som: som, trombone: !protocole.commun.documents.isEmpty) { versSection($0, defile) }
                 }
                 #else
                 ToolbarItem(placement: .primaryAction) {
-                    if som.count > 1 { Menu("Sommaire", systemImage: "list.bullet.indent") { sommaire(som, defile) } }
+                    if som.count > 1 { Menu("Sommaire", systemImage: "list.bullet.indent") { Sommaire(barre: barre, som: som) { versSection($0, defile) } } }
                 }
                 #endif
             }
@@ -301,7 +320,13 @@ struct ProtocoleView: View {
 
     typealias Titres = [(niveau: Int, texte: String, ln: Int)]
 
-    private func versSection(_ ln: Int, _ defile: ScrollViewProxy) { withAnimation { defile.scrollTo("md-\(ln)", anchor: .top) } }
+    private func versSection(_ ln: Int, _ defile: ScrollViewProxy) {
+        let attendre = lu.reperes.pose.jusqua(ln, protocole.texte)
+        Task {
+            if attendre { try? await Task.sleep(for: .milliseconds(60)) }
+            withAnimation { defile.scrollTo("md-\(ln)", anchor: .top) }
+        }
+    }
 
     /// Les sections en puces, d'un bord à l'autre : on voit de quoi parle le protocole, et on y va d'un toucher.
     private func puces(_ som: Titres, _ defile: ScrollViewProxy) -> some View {
@@ -319,18 +344,17 @@ struct ProtocoleView: View {
             .padding(.horizontal, 16)
         }
         .scrollIndicators(.hidden)
+        // La rangée continue sous ses bords : elle s'y fond, elle n'est plus coupée net au bord de la colonne (A2136).
+        .mask {
+            HStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: 16)
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 32)
+            }
+        }
         .padding(.horizontal, -16)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Sections")
-    }
-
-    private func sommaire(_ som: Titres, _ defile: ScrollViewProxy) -> some View {
-        ForEach(som, id: \.ln) { t in
-            Button { versSection(t.ln, defile) } label: {
-                let mot = (t.niveau == 2 ? "    " : "") + t.texte
-                if t.ln == section { Label(mot, systemImage: "checkmark") } else { Text(mot) }
-            }
-        }
     }
 
     /// Les PDF joints, AVANT le texte, comme dans la PWA (A2138) : sous un long protocole, on ne les trouvait qu'en
@@ -424,7 +448,9 @@ struct ProtocoleView: View {
 
     private func aller(_ e: LectureAReprendre, _ defile: ScrollViewProxy) {
         guard let ln = cible(e) else { return }
+        _ = lu.reperes.pose.jusqua(ln, protocole.texte)
         defile.scrollTo("md-\(ln)", anchor: .top)
+        Task { try? await Task.sleep(for: .milliseconds(60)); defile.scrollTo("md-\(ln)", anchor: .top) }
     }
 
     /// L'arrivée (`reprTransition`) : par la carte, la ligne lue ; autrement, la proposition en haut.
@@ -460,17 +486,15 @@ struct ProtocoleView: View {
             if revenuParCarte { bibliotheque.reprendreRetirer(.protocole, protocole.id) }
             return
         }
-        let reperes = lu.reperes.hauts
-        let blocs = reperes.sorted { $0.value < $1.value }
-        guard let an = blocs.last(where: { $0.value <= g.haut + 1 }) else { return }
-        let seuil = g.haut + g.visible / 4
-        let T = titres.compactMap { t in reperes[t.ln].map { (t.ln, t.texte, $0) } }
-        let cur = T.last { $0.2 <= seuil }
-        let h = cur?.1 ?? ""
-        let hi = cur.map { c in T.filter { $0.1 == c.1 }.firstIndex { $0.0 == c.0 } ?? 0 } ?? 0
-        let haut = blocs.first?.value ?? 0
+        guard let ligne = lu.reperes.ligne(g.haut + 1), let y = lu.reperes.hauts[ligne] else { return }
+        // Les sections se suivent dans l'ordre du texte : la ligne lue suffit à dire la sienne.
+        let T = titres, seuil = lu.reperes.ligne(g.haut + g.visible / 4) ?? ligne
+        let cur = T.last { $0.ln <= seuil }
+        let h = cur?.texte ?? ""
+        let hi = cur.map { c in T.filter { $0.texte == c.texte }.firstIndex { $0.ln == c.ln } ?? 0 } ?? 0
+        let haut = lu.reperes.hauts.min { $0.key < $1.key }?.value ?? 0
         let pc = Int((100 * (g.haut - haut) / max(1, g.contenu - haut)).rounded())
-        bibliotheque.reprendrePoser(LectureAReprendre(protocole: protocole.id, ligne: an.key, hauteur: Int((an.value - g.haut).rounded()),
+        bibliotheque.reprendrePoser(LectureAReprendre(protocole: protocole.id, ligne: ligne, hauteur: Int((y - g.haut).rounded()),
                                                        section: h, rang: hi, pourcent: pc, empreinte: EtatReprendre.empreinte(protocole.texte)))
     }
 }
