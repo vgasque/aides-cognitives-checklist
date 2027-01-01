@@ -1,6 +1,6 @@
 import XCTest
 
-/// La première ouverture (A2107), sur un appareil neuf : `-essaiBienvenue`. Les autres essais la passent (`-essaiNeuf` seul).
+/// La première ouverture (A2109), sur un appareil neuf : `-essaiBienvenue`. Les autres essais la passent (`-essaiNeuf` seul).
 @MainActor
 final class EssaisPremiereOuverture: EssaisCommuns {
     private static let titre = "Les bons gestes, cochés au bon moment."

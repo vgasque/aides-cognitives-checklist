@@ -432,7 +432,7 @@ piles, l'app se figeait en ouvrant Moi › Données (reproduit à 1 100 et à 1 
 
 **Gardé** : la largeur de lecture d'une aide (820) et d'un protocole (738) dans une grande fenêtre.
 
-## A2107 — La première ouverture : ce que fait l'app et pour qui, puis pourquoi elle demande à sonner
+## A2109 — La première ouverture : ce que fait l'app et pour qui, puis pourquoi elle demande à sonner
 
 L'app s'ouvrait sur un accueil déjà rempli, et la question du système tombait aussitôt dessus, sans explication. Deux écrans, sur un appareil neuf
 seulement (`Bibliotheque.premierLancement`), une seule fois ; ce qui reste à montrer survit à l'app fermée (`PremiereOuverture`).

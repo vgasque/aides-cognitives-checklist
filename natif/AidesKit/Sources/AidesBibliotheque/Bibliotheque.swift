@@ -20,7 +20,7 @@ public final class Bibliotheque {
     public private(set) var sessions: [String: Session] = [:]   // une session vive par aide (A707)
 
     // Le rangement PERSONNEL (document perso de la PWA : `pins`, `colls`, `usage`).
-    /// Ce dossier vient de naître : rien n'y avait été écrit avant ce lancement (A2107 : la première ouverture).
+    /// Ce dossier vient de naître : rien n'y avait été écrit avant ce lancement (A2109 : la première ouverture).
     public private(set) var premierLancement = false
     public private(set) var epingles: [String] = []
     public private(set) var collections: [CollectionPerso] = []
@@ -887,7 +887,7 @@ public final class Bibliotheque {
         }
     }
 
-    /// « Ajouter les 2 exemples », depuis une bibliothèque vide (A2107) : les mêmes qu'au premier lancement, épinglés en tête.
+    /// « Ajouter les 2 exemples », depuis une bibliothèque vide (A2109) : les mêmes qu'au premier lancement, épinglés en tête.
     public func ajouterExemples() {
         let x = exemplesRanges()
         aides += x
@@ -895,7 +895,7 @@ public final class Bibliotheque {
         enregistrerAides(); enregistrerCategories(); enregistrerPreferences()
     }
 
-    /// « Partir de zéro » (A2107) : les exemples posés au premier lancement s'en vont, sans corbeille. Jamais un exemple que
+    /// « Partir de zéro » (A2109) : les exemples posés au premier lancement s'en vont, sans corbeille. Jamais un exemple que
     /// l'utilisateur a modifié, ni une aide à lui.
     public func retirerExemples() {
         let part = Set(aides.filter { $0.commun.bibliotheque == nil && Exemples.intact($0.commun) && sessions[$0.id] == nil }.map(\.id))

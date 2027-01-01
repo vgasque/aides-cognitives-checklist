@@ -5,7 +5,7 @@ import AidesCompte
 import UIKit
 #endif
 
-/// LA PREMIÈRE OUVERTURE (A2107) : ce que fait l'app et pour qui, puis pourquoi elle demande deux autorisations. Deux écrans,
+/// LA PREMIÈRE OUVERTURE (A2109) : ce que fait l'app et pour qui, puis pourquoi elle demande deux autorisations. Deux écrans,
 /// une seule fois, sur un appareil neuf seulement. Ce qui reste à montrer survit à l'app fermée.
 @MainActor @Observable
 final class PremiereOuverture {
