@@ -471,10 +471,19 @@ struct ProtocoleView: View {
         guard !Task.isCancelled else { return }
         marge = 56   // la bande (44) et son air : la ligne lue se pose dessous
         try? await Task.sleep(for: .milliseconds(30))
+        let avant = lu.geo?.haut ?? 0
         aller(e, defile)
         bande = e
-        try? await Task.sleep(for: .milliseconds(400))
-        bandeY = lu.geo?.haut
+        // Le repère se prend une fois la page ARRIVÉE et posée, pas après une durée devinée : sur un appareil lent, il était
+        // pris encore en haut, et le saut d'arrivée passait pour une lecture reprise, la bande s'en allait (A2148).
+        var pose = avant
+        for _ in 0..<100 {
+            try? await Task.sleep(for: .milliseconds(100))
+            guard !Task.isCancelled, bande != nil else { return }
+            let y = lu.geo?.haut ?? 0
+            if abs(y - avant) > 44, abs(y - pose) < 1 { bandeY = y; return }
+            pose = y
+        }
     }
 
     /// `reprRelever` : allé au bout, rien à reprendre ; resté en haut, rien ; au milieu, la ligne lue, la section, la part.

@@ -556,3 +556,4 @@ V trouvait celles de la PWA mieux dessinées. Maquette validée le 01/01/2027 (�
 4. **Relever une lecture** : tant que le texte se pose encore (A2136), le bas de la page n'est pas la fin du texte ; un protocole quitté vite
    n'est plus tenu pour lu jusqu'au bout (`Pose.entiere`).
 5. **Un protocole ne se dit qu'une fois** : lu alors qu'il est le brouillon montré, sa lecture s'efface devant lui, comme dans `reprAccueil`.
+6. **« Vous étiez ici » reste à l'arrivée** : la bande part après 160 points de lecture, comptés depuis la page arrivée et posée, plus 400 ms après l'ordre de défiler ; sur un appareil lent, le saut d'arrivée la faisait partir aussitôt.
