@@ -1,6 +1,6 @@
 /* LOT 7 — volet DOCTRINE : ECAM / QRH / FAA AC 120-71B, mesuré sur l'app réelle.
    Chaque contrôle traduit une règle de sûreté en invariant observable. */
-import { serveApp, moteur, NOM_MOTEUR, ROOT , items, amorce, ouvrirFiche, demarrerSession, secRunner, ouvrirRecherche, remplir, ouvrirBloc, calme, acrEcheance, voletCapsule } from './harness.mjs';
+import { serveApp, moteur, NOM_MOTEUR, ROOT , items, amorce, ouvrirFiche, demarrerSession, secRunner, ouvrirRecherche, remplir, ouvrirBloc, calme, acrEcheance, voletCapsule, exemplesDunAn } from './harness.mjs';
 /* ATTENDRE QUE L'ÉCRAN SE POSE, PAS UNE DURÉE (A564). Une pause de RENDU (moins de 700 ms : après une ouverture, un
    clic, une frappe, un re-rendu) s'écrit `__acCalme(N)` dans la page et `calme(page, N)` côté Node : elle rend la
    main dès que l'écran est posé, au plus N ms — jamais plus tard qu'avant (cf. installeCalme, harness.mjs).
@@ -1866,6 +1866,7 @@ await sec('T13 · les fiches d\'exemple exercent la doctrine qu\'elles enseignen
   await page.waitForFunction(()=>!document.querySelector('.boot-load'));
   /* PAS `amorce()` ici, à dessein : cette sonde MESURE le trajet d'accueil lui-même (paragraphes, portes,
      ce qui suit l'ajout) — l'amorçage est son SUJET, pas sa mise en condition. */
+  await exemplesDunAn(page);   // la date des exemples, elle, est une mise en condition : échus depuis le 01/01/2027
   const r0 = await page.evaluate(()=>{
     const m=document.getElementById('welcomeModal');
     const sec=document.getElementById('welcomeLogin');
