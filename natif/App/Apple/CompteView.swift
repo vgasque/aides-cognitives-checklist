@@ -76,9 +76,13 @@ struct CompteView: View {
     @Environment(Compte.self) private var compte
     @Environment(Synchronisation.self) private var synchro
     @Environment(Bibliotheque.self) private var bibliotheque
-    @State private var email = ""
+    /// L'adresse et l'heure du code demandé survivent à la page et à l'app fermée par le système (A2142) : on quitte l'app pour
+    /// lire son e-mail, on revient au champ du code. Effacées une fois connecté ; une heure au plus.
+    @AppStorage(CompteView.cleAdresse) private var email = ""
+    @AppStorage(CompteView.cleCode) private var codeLe = 0.0
+    static let cleAdresse = "connexionAdresse", cleCode = "connexionCodeLe"
     @State private var code = ""
-    @State private var codeEnvoye = false
+    private var codeEnvoye: Bool { codeLe > 0 && Date.now.timeIntervalSince1970 - codeLe < 3600 }
     @State private var occupe = false
     @FocusState private var codeFocalise: Bool
     @State private var erreur: String?
@@ -91,6 +95,7 @@ struct CompteView: View {
             if let s = compte.session { connecte(s) } else { connexion }
         }
         .pageDeReglages(compte.connecte ? "Compte" : "Se connecter")
+        .onAppear { if codeLe > 0 && !codeEnvoye { codeLe = 0; email = "" } }   // demande périmée : l'adresse ne traîne pas ici
         .alert("Se déconnecter de cet appareil ?", isPresented: $deconnecter) {
             Button("Se déconnecter", role: .destructive) { Task { await compte.deconnecter() } }
             Button("Annuler", role: .cancel) {}
@@ -161,7 +166,7 @@ struct CompteView: View {
                 if codeEnvoye {
                     Button { verifier() } label: { Text("Se connecter").frame(maxWidth: .infinity) }
                         .buttonStyle(.pwaPlein).disabled(occupe || code.filter(\.isNumber).count < 6)
-                    Button("Changer d’adresse") { codeEnvoye = false; code = ""; erreur = nil }
+                    Button("Changer d’adresse") { codeLe = 0; code = ""; erreur = nil }
                         .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.act).buttonStyle(.plain)
                         .multilineTextAlignment(.center).frame(maxWidth: .infinity, minHeight: 44)
                 } else {
@@ -179,7 +184,7 @@ struct CompteView: View {
         occupe = true; erreur = nil
         Task {
             defer { occupe = false }
-            do { try await compte.envoyerCode(email.trimmingCharacters(in: .whitespaces).lowercased()); codeEnvoye = true; codeFocalise = true }
+            do { try await compte.envoyerCode(email.trimmingCharacters(in: .whitespaces).lowercased()); codeLe = Date.now.timeIntervalSince1970; codeFocalise = true }
             catch { erreur = Compte.message(error, code: false) }
         }
     }
@@ -191,7 +196,7 @@ struct CompteView: View {
             do {
                 try await compte.verifierCode(email.trimmingCharacters(in: .whitespaces).lowercased(),
                                               code.filter(\.isNumber))
-                code = ""; codeEnvoye = false   // l'espace du compte s'ouvre, puis sa synchro passe (App)
+                code = ""; codeLe = 0; email = ""   // l'espace du compte s'ouvre, puis sa synchro passe (App)
             } catch { erreur = Compte.message(error, code: true) }
         }
     }

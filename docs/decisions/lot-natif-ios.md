@@ -195,7 +195,7 @@ on ferme puis rouvre l'image ». Amende le dessin d'A2011 ; le calque, ses droit
   surligne, se souligne ou se barre d'un toucher (A1500).
 - **Ajouter** : forme, photo, signature (tracée une fois, gardée sur l'appareil seulement), tampon. Ce qui ne se tire pas se pose au
   milieu de ce qu'on regarde, choisi, prêt à déplacer.
-- **Un doigt annote, deux doigts déplacent la page** ; sur iPad, « Annoter au doigt » s'éteint pour ne garder que l'Apple Pencil.
+- **Un doigt annote, deux doigts déplacent la page** ; sur iPad, dès qu'un Apple Pencil touche la page, il dessine et le doigt défile (amendé par A2140). « Annoter au doigt » le rallume.
 - **Une image est une page de 600 points de large**, le repère de la PWA (A1563) : ce qu'on annote ici se lit là-bas, et l'inverse.
   Seules les images d'un protocole s'annotent, celles d'une aide se regardent. Les annotations se voient sur l'image dans le
   protocole. L'équipe ne voit les siennes que dans la bibliothèque de l'élément. Pas de « Marquer le texte », pas de page, pas de
@@ -460,3 +460,53 @@ diagnostic, ni calcul de dose » : un seul texte (`RoleApp`).
 Formes refusées ou écartées par l'auteur, sur maquette : trois écrans ; « demandez un avis médical » (c'est un outil de professionnel : « l'avis d'un
 confrère ») ; « tout reste sur cet appareil » sans dire « sauf si vous vous connectez ». Écartés par les règles d'Apple : « Plus tard » ou
 « Autoriser » sur la page qui précède une demande. Essais : `EssaisPremiereOuverture` (`-essaiBienvenue`) ; les autres passent la bienvenue.
+
+## A2138 — Les PDF d'un protocole avant son texte
+
+V : « sur un très long protocole devoir scroller tout en bas c'est galère ». Les documents joints, ajoutés par A2043 avec « Voir aussi » et
+« Références », s'étaient rangés avec eux, en fin de page : aucune décision ne le voulait, et la PWA les montre avant le texte. Ils y sont
+maintenant aussi (`documentsJoints`, après les puces de section). « Voir aussi » et « Références » restent à la fin, comme dans la PWA.
+Témoin : `testDocumentsAvantLeTexte`.
+
+## A2139 — Un PDF se réduit sous la largeur de la page
+
+V : « le bouton moins ne dézoome pas plus que largeur de page ». `LienPDF.zoomer` prenait la largeur ajustée pour plancher. Le zoom va
+maintenant de 25 à 400 % de la largeur, comme dans la PWA (`pdfZoom`, `pinchBind`, déjà à 25 %), aux boutons et au pincement : la page
+entière, puis plusieurs à la suite. Les bornes suivent la largeur de la vue et la part choisie est gardée quand elle change
+(`VuePDFZoom`). Une image, déjà entière à l'écran, garde son plancher. Témoin : `testDocumentsAvantLeTexte` (`temoinZoom`).
+
+## A2141 — Les documents à tout moment, avec leur aperçu
+
+V : « il faut pouvoir y accéder à tout moment et avoir un endroit où les trouver unifié entre pwa et iOS », puis « l'avantage de la pwa, on
+avait un petit aperçu du pdf ».
+
+- **L'aperçu** : la rangée d'un document montre sa première page (40 × 52, le haut de la page), son nom, son poids, comme `attListHtml` ; un
+  fichier absent le dit, et sa vignette se pose quand il arrive (`RangeePDF`). Elle est dessinée une fois par lancement, hors du fil principal,
+  au format affiché (`VignettesPDF`) : rien n'est refait au défilement. Mêmes rangées pour un protocole et pour une aide.
+- **Le trombone** : dans la barre d'un protocole, à gauche de « ⋯ », avec le nombre de documents (`BoutonDocuments`). Un seul document s'ouvre
+  tout de suite ; plusieurs ouvrent la liste, avec les mêmes aperçus. Sans document, pas de trombone. Au téléphone, « Modifier » est un crayon.
+- **Une aide** : « Documents » dans son menu ⋯, avant la session et pendant (`MenuDocuments`). En session, rien ne s'ajoute à l'écran ; l'app
+  n'offrait alors aucun chemin vers les documents.
+
+Forme écartée sur maquette : un bouton « Documents » flottant en bas à droite, qui couvre un coin du texte. Témoin : `testDocumentsATousMoments`.
+
+## A2124 — L'accueil : un même contenu sur iPhone, iPad, Mac et PWA (amende A2040, A2056)
+
+V trouvait l'accueil de l'app « triste » à côté de celui de la PWA, et a demandé le même contenu partout, en gardant la barre latérale translucide du
+système. Maquettes validées le 01/01/2027.
+
+1. **L'ordre, partout** : Reprendre, Accès direct (avec son nombre), Collections, Ouvertes récemment, Par catégorie, Sessions. « Récents » et « Sessions
+   passées » prennent les mots de la PWA ; la rangée « À faire » part (son nombre est à côté de « Suivi »).
+2. **En large** : une recherche et « ＋ Créer » en tête (le champ est une porte vers la recherche, curseur dedans) ; « Reprendre » en cartes côte à côte,
+   brouillon compris ; les collections et les éléments récents sur une même ligne. Les colonnes suivent la largeur de la PAGE, pas l'appareil.
+3. **Par catégorie** : par NOM, toutes bibliothèques réunies, et seulement si l'écran ne montre pas déjà tout (A1150, A1367) —
+   `Catalogue.categoriesParNom`, `elements(categorieNommee:)`, `ListeCategorie`.
+4. **Une tuile** porte son étoile, sa catégorie et sa date de validation (« Validée 09/2026 ») ; au téléphone, pas d'étoile : elle coupait le titre ; une carte de l'accueil a un bord fin (`workLine`).
+5. **Rien encore** : un dessin, « Commencez votre bibliothèque », trois portes (Créer, Importer un fichier, Ajouter les 2 exemples), puis « Vous avez déjà
+   un compte ? ». « Sessions » ferme la page, là aussi : on peut rejoindre un collègue sans rien avoir. Deux éléments au plus et aucune collection : les portes restent, sous « Faites-en votre bibliothèque ».
+
+La nuit, la sélection de la barre latérale prend `actColonne` (#3F78BE) : le texte blanc du système y est à 4,5:1, contre 2,1:1 sur
+`act` ; les pages gardent `act`.
+
+Formes écartées : une barre latérale opaque aux couleurs de la PWA ; la sélection bleu pâle dans la barre translucide (essayée de trois façons le
+01/01/2027 : le système garde le texte sélectionné en blanc, illisible) ; les collections en tuiles (elles doublaient l'Accès direct).

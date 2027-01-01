@@ -176,8 +176,8 @@ final class EssaisEditeurAide: EssaisCommuns {
             !self.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Session en cours, ' OR label BEGINSWITH 'Alarme — '")).firstMatch.exists
         }
         try aller("Accueil")
-        if present("Sessions passées") {
-            try toucher("Sessions passées")
+        if present("historique, rejoindre") {
+            try toucher("Sessions")
             try constater("l'historique n'a pas l'essai") { !self.present("(copie)") }
         }
     }

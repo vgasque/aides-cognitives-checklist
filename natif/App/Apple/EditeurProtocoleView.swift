@@ -77,7 +77,7 @@ struct EditeurProtocoleView: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
+        .mesureTenue(CGFloat.self) { $0.size.width } action: { largeur = $0 }
         .tint(Color.Contrat.act)
         .interactiveDismissDisabled()
         .alert("Le titre est vide", isPresented: $titrePerdu) {

@@ -20,7 +20,9 @@ struct RacineView: View {
     @State private var derniere = DernierResume()
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var largeur
-    fileprivate var etroit: Bool { largeur == .compact }
+    /// Tenue (A2142) : suivie aussitôt, la classe de taille refaisait les onglets, et fermait ce qu'ils présentaient.
+    @State private var etroitTenu: Bool?
+    fileprivate var etroit: Bool { etroitTenu ?? (largeur == .compact) }
     #else
     fileprivate let etroit = false
     #endif
@@ -58,7 +60,10 @@ struct RacineView: View {
             if o == .recherche { aig.contexteRecherche = avant == .bibliotheque ? aig.bibliothequeVue : nil }
         }
         // Lue par les écrans plein écran à leur ouverture ; non observée, elle ne redessine rien.
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { FenetreConnue.taille = $0 }
+        .mesureTenue(CGSize.self) { $0.size } action: { FenetreConnue.taille = $0 }
+        #if os(iOS)
+        .modifier(ClasseTenue(etroit: $etroitTenu, aig: aig))
+        #endif
         .onOpenURL { suivre($0) }
         // Le Mac peut remettre un lien https par cette voie-ci ; suivi deux fois, il ne change rien (A2122).
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { if let u = $0.webpageURL { suivre(u) } }
@@ -109,6 +114,7 @@ struct RacineView: View {
         // petite (L et XL ne font que relever le plancher, comme le zoom de la PWA s'ajoute à celle du navigateur).
         .preferredColorScheme(bibliotheque.theme == "dark" ? .dark : bibliotheque.theme == "light" ? .light : nil)
         .modifier(PlancherTexte(zoom: bibliotheque.zoom))
+        .environment(\.etroitTenu, etroit)
         // En dernier : les feuilles et les écrans plein écran posés au-dessus en héritent aussi.
         .environment(aig)
     }
@@ -181,6 +187,7 @@ private struct OngletsRacine: View {
         .defaultAdaptableTabBarPlacement(colonneAuDepart ? .sidebar : .tabBar)
         #endif
         .modifier(ColonneDuMac())
+        .tint(etroit ? Color.Contrat.act : Color.Contrat.actColonne)   // la sélection de la barre ; `lieu` rend `act` aux pages
         .tabViewSidebarHeader { enTeteColonne }
         // Sans aucune collection, la section et son bouton ne se montrent pas : la porte reste au pied.
         .tabViewSidebarFooter {
@@ -206,6 +213,7 @@ private struct OngletsRacine: View {
             v
             if !etroit { PiedDeSession() }
         }
+        .tint(Color.Contrat.act)
         #if os(iOS)
         .scrollEdgeEffectHidden(false, for: .top)   // `ColonneDuMac` ne vise que la barre latérale
         #endif

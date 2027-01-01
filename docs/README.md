@@ -1221,6 +1221,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2118 | `lot-natif-bugs.md` | Remis à zéro, un minuteur est prêt, plus « en pause » ; une complication d'un mot tient sur une ligne |
 | A2119 | `lot-natif-bugs.md` | La recherche ne compte plus les fichiers joints à chaque dessin ; titre d'une tuile entier en très grand texte |
 | A2123 | `lot-natif-bugs.md` | Très grand texte : la fin de session grossit, le champ du code se voit, titre et invite entiers |
+| A2124 | `lot-natif-ios.md` | L'app native : l'accueil au même contenu que la PWA sur iPhone, iPad et Mac — recherche et « Créer » en tête en large, « Par catégorie », accueil vide dessiné |
 | A2125 | `lot-natif-bugs.md` | « Continuer : … » centré, sur une ou plusieurs lignes |
 | A2128 | `lot-natif-bugs.md` | Cocher puis décocher ne laisse plus de trace : « Déjà faite » à tort, coche verte sur une étape à faire, minuteur d'un geste décoché |
 | A2129 | `lot-natif-bugs.md` | « Algorithme terminé » à la place de « Continuer », à côté du haut-parleur |
@@ -1233,7 +1234,13 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2137 | `lot-natif-bugs.md` | Trier la bibliothèque ne coûte plus plusieurs images à chaque dessin : 17,8 ms → 0,6 ms pour 507 éléments |
 | A2200 | `lot-natif-suivi.md` | L’app native : « À faire » complet — Moi · Équipe · Tout, par élément, notes et bloc « Suivi », « Revalider » en large, collections converties |
 | A2201 | `lot-natif-suivi.md` | L’app native : « Apprendre » sans IA — la révision de la PWA, la séance qui s’interrompt et se reprend, rien pendant une session, rien hors de l’appareil |
+| A2143 | `lot-natif-bugs.md` | Un appareil neuf n'ajoute plus ses deux exemples à ceux du compte |
+| A2142 | `lot-natif-bugs.md` | Ce qui est ouvert (PDF, session, éditeur) le reste quand on quitte l'app, qu'on revient ou qu'on tourne l'iPad |
 | A2120 | `lot-natif-ios.md` | L’app native, la première ouverture : ce que fait l’app et pour qui, puis les autorisations expliquées avant d’être demandées ; « Partir de zéro », « Ajouter les 2 exemples » ; « Rôle et limites » dans Moi |
+| A2138 | `lot-natif-ios.md` | L’app native, les PDF joints d’un protocole avant son texte, comme dans la PWA |
+| A2139 | `lot-natif-ios.md` | L’app native, un PDF se réduit jusqu’à 25 % de la largeur, aux boutons et au pincement, comme dans la PWA |
+| A2141 | `lot-natif-ios.md` | L’app native, les documents à tout moment : aperçu de la première page, trombone d’un protocole, menu ⋯ d’une aide |
+| A2140 | `lot-natif-stylet.md` | L’app native, l’Apple Pencil : il dessine, le doigt fait défiler, reconnu à la première pointe (A1489 de la PWA) ; la paume et les deux doigts |
 | A2121 | `lot-natif-11.md` | L'app native : « Connecter un appareil » (viseur, nombre de contrôle, heure de fin) et « Connexions temporaires » (prolonger, déconnecter, fins de garde) ; l'accord de la caméra se demande en visant |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |
 | A2016 | `lot-natif-8.md` | L'app native : l'historique des sessions au format de la PWA (comparé, clé `natif` gardée par la PWA) et sa synchro au choix (`prefs.syncSessions`) ; la durée de la corbeille du serveur ; l'envoi des fichiers relu (chemins oubliés, `_attVu`, fichier refusé) |

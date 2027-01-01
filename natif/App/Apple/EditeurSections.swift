@@ -488,6 +488,7 @@ struct EditeurAToutMoment: View {
 // MARK: - Minuteurs et compteurs
 
 struct EditeurOutils: View {
+    @Environment(\.feuillesOuvertes) private var feuilles
     let ed: EditeurAide
     @State private var minuteur: IdFeuille?
     @State private var compteur: IdFeuille?
@@ -532,8 +533,8 @@ struct EditeurOutils: View {
         }
             .rangeePWA()
         }
-        .sheet(item: $minuteur) { f in FeuilleMinuteur(ed: ed, id: f.id) }
-        .sheet(item: $compteur) { f in FeuilleCompteur(ed: ed, id: f.id) }
+        .sheet(item: $minuteur) { f in FeuilleMinuteur(ed: ed, id: f.id).tientLaPage(feuilles) }
+        .sheet(item: $compteur) { f in FeuilleCompteur(ed: ed, id: f.id).tientLaPage(feuilles) }
     }
 
     private func ouvrirNeuf(_ n: Minuteur.Nature) {

@@ -358,6 +358,7 @@ public final class Synchronisation {
         let leger = "id,updated_at,deleted_at,library_id"
         var fait = 0, total = 0
         let quoi = table == "protocols" ? "protocoles" : "aides"
+        var lus = Set<String>(), entier = false   // le premier tirage lit tout : sa liste vaut celle de la relecture
         defer { progres = nil }
         func rapatrier(_ ids: [String]) async throws {
             var i = 0
@@ -372,7 +373,9 @@ public final class Synchronisation {
             }
         }
         for _ in 0..<50 {
-            let page = try await compte.rest("GET", "/rest/v1/\(table)?select=\(leger)&updated_at=gt.\(Self.enc(since))&order=updated_at.asc&limit=1000").json?.tableau ?? []
+            let recue = try await compte.rest("GET", "/rest/v1/\(table)?select=\(leger)&updated_at=gt.\(Self.enc(since))&order=updated_at.asc&limit=1000").json?.tableau
+            let page = recue ?? []
+            for j in page { if let id = j["id"].chaine { lus.insert(id) } }
             let locales = bibliotheque.locales(table)
             var aPrendre: [String] = [], directes: [JSON] = []
             for j in page {
@@ -387,10 +390,14 @@ public final class Synchronisation {
             try await rapatrier(aPrendre)
             for j in page { if let t = j["updated_at"].chaine.flatMap(Horodatage.ms), t > maxTs { maxTs = t } }
             if maxTs > 0 { bibliotheque.poserCurseur(table, Horodatage.iso(maxTs)) }
-            if page.count < 1000 { break }
+            if page.count < 1000 { entier = recue != nil; break }
             let next = Horodatage.iso(maxTs)
             if next == since { break }
             since = next
+        }
+        if cur == nil, entier, table == "cognitive_aids", !lus.isEmpty {
+            try memeCompte()
+            bibliotheque.retirerExemplesDIci(presents: lus)
         }
         if cur != nil {
             var manquees: [String] = [], apres = "", presents = Set<String>(), complet = false
@@ -416,6 +423,7 @@ public final class Synchronisation {
                 try memeCompte()   // une liste lue avec le jeton d'un autre compte n'est pas la mienne : le passage s'arrête
                 bibliotheque.retirerAbsents(table: table, presents: presents)
                 bibliotheque.revoirPerso(table: table, presents: presents)
+                if table == "cognitive_aids", !presents.isEmpty { bibliotheque.retirerExemplesDIci(presents: presents) }
             }
         }
         return conflits

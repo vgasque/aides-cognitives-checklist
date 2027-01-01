@@ -34,6 +34,8 @@ final class Aiguillage {
     /// Le nombre de présentations (éditeur, PDF, « Tout voir », feuille) qui couvrent la fenêtre : les menus s'y grisent,
     /// car ils vident le chemin de l'accueil, ce qui fermerait l'éditeur en pleine frappe (relecture de d94f9e6).
     var couvert = 0
+    /// Un écran couvre la page : ce qui est dessous ne change pas de structure, il l'emporterait (A2142).
+    var pris: Bool { couvert > 0 || enSession > 0 }
     /// Les pages à l'écran qui prennent la place des onglets (`PageSansOnglets`).
     var sansOnglets = 0
     /// La bibliothèque partagée ouverte dans l'onglet Bibliothèques, et celle que la recherche montre d'abord (A934).
@@ -52,14 +54,15 @@ final class Aiguillage {
 struct CibleSessions: Hashable {}
 
 /// Posé à la racine de ce qui couvre la fenêtre (éditeur, PDF, feuille) : compté par l'aiguillage tant qu'il est à
-/// l'écran. Une feuille ouverte depuis une présentation déjà comptée n'a pas besoin de lui.
+/// l'écran. Une feuille ouverte depuis une présentation déjà comptée n'a pas besoin de lui. Rendu à la vraie fermeture
+/// (A2142) : sous un second plein écran (« Essayer » depuis l'éditeur), `onDisappear` disait la fenêtre libre.
 struct CouvreLaFenetre: ViewModifier {
     @Environment(Aiguillage.self) private var aig: Aiguillage?
     @State private var compte = false
     func body(content: Content) -> some View {
         content
             .onAppear { if !compte, let aig { compte = true; aig.couvert += 1 } }
-            .onDisappear { if compte, let aig { compte = false; aig.couvert = max(0, aig.couvert - 1) } }
+            .aLaFermeture { if compte, let aig { compte = false; aig.couvert = max(0, aig.couvert - 1) } }
     }
 }
 

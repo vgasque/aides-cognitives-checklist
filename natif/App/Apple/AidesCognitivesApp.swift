@@ -28,7 +28,10 @@ struct AidesCognitivesApp: App {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-essaiNeuf") || args.contains("-essaiGarde") {
             let r = FileManager.default.temporaryDirectory.appendingPathComponent("essais-interface", isDirectory: true)
-            if args.contains("-essaiNeuf") { try? FileManager.default.removeItem(at: r) }
+            if args.contains("-essaiNeuf") {
+                try? FileManager.default.removeItem(at: r)
+                for c in [CompteView.cleAdresse, CompteView.cleCode] { UserDefaults.standard.removeObject(forKey: c) }
+            }
             Espaces.racineEssai = r
         }
         #endif
@@ -70,6 +73,20 @@ struct AidesCognitivesApp: App {
             p.commun.titre = "Ranger le chariot"
             p.commun.statut = .aRelire
             p.texte = "# Avant de commencer\n\nUn paragraphe d’exemple, avec un mot en **gras**, un autre ==surligné== et un lien vers [une adresse](https://example.org).\n\n- Première ligne d’une liste\n- Deuxième ligne, plus longue, qui passe à la ligne pour montrer comment la puce tient sa place\n    - Une sous-ligne\n    - Une autre\n\n> [!attention] Vérifier deux fois\n> Ce qui se vérifie à deux se dit à voix haute.\n\n## Le contenu\n\n| Tiroir | Contenu | Date |\n| --- | --- | --- |\n| Un | Compresses | Janvier |\n| Deux | Tubulures | Mars |\n\n1. Ouvrir\n2. Compter\n3. Refermer\n\n### À deux\n\n- [ ] Plombs posés\n- [x] Liste signée\n\n> [!alerte] Ne pas oublier\n> Le plomb se note au cahier.\n\n## Ensuite\n\n" + String(repeating: "Un dernier paragraphe, pour que la page défile et que la barre dise la section lue. ", count: 12)
+            // Son PDF, quand l'essai en demande un (`AIDES_ESSAI_PDF`) : il s'affiche avant le texte (A2138).
+            if let d = DocumentEssai.pdf, case .success(let doc) = b.joindreDocument(d, nom: "Inventaire du chariot.pdf", deja: 0) {
+                p.commun.documents = [doc]
+            }
+            // « 2 » : un second document, et une aide qui en porte deux (le trombone et le menu de session, A2141).
+            if ProcessInfo.processInfo.environment["AIDES_ESSAI_PDF"] == "2", let d = DocumentEssai.pdf {
+                if case .success(let doc) = b.joindreDocument(d, nom: "Plan du service.pdf", deja: 1) { p.commun.documents.append(doc) }
+                if let acr = b.aides.first(where: { $0.commun.titre.contains("Arrêt cardiaque") }), var a = b.dupliquer(acr.id),
+                   case .success(let un) = b.joindreDocument(d, nom: "Fiche du service.pdf", deja: 0),
+                   case .success(let deux) = b.joindreDocument(d, nom: "Numéros utiles.pdf", deja: 1) {
+                    a.commun.titre = "Aide à deux documents"; a.commun.documents = [un, deux]
+                    b.enregistrer(a)
+                }
+            }
             b.enregistrer(p)
         }
         // `-essaiMinuteursCourts` (essais d'alarme, simulateur seulement) : les minuteurs de l'arrêt cardiaque d'exemple

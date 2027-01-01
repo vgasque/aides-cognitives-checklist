@@ -1403,6 +1403,10 @@ extension Bibliotheque {
     public func documentPresent(_ id: String) -> Bool {
         GardeFous.idSur(id) && FileManager.default.fileExists(atPath: dossierDocuments.appendingPathComponent(id + ".pdf").path)
     }
+    /// Où est le fichier, pour le lire hors du fil principal (la vignette d'un PDF, A2141) ; `nil` s'il n'est pas là.
+    public func adresseDocument(_ id: String) -> URL? {
+        documentPresent(id) ? dossierDocuments.appendingPathComponent(id + ".pdf") : nil
+    }
     public func document(_ id: String) -> Data? {
         guard GardeFous.idSur(id) else { return nil }
         return try? disque.lire(dossierDocuments.appendingPathComponent(id + ".pdf"))
@@ -1900,6 +1904,21 @@ extension Bibliotheque {
         envoi.initFait = true
         envoi.persoRevu = Set(Synchro.tables)
         enregistrerEnvoi()
+    }
+
+    /// A2143 : les exemples posés ici au premier lancement quittent un appareil relié à un compte déjà rempli. Le compte a les
+    /// siens, ou s'en est passé ; gardés, chaque appareil neuf montrait deux aides d'exemple de plus. `presents` : tous les
+    /// identifiants du serveur, lus en ENTIER. Reste ce qui a servi : à l'écran, session,
+    /// compte rendu, note, suivi, collection, brouillon.
+    public func retirerExemplesDIci(presents: Set<String>) {
+        let servis = Set(collections.flatMap(\.ids)).union(suivi.flatMap { [$0.ent, $0.ref] }).union(historique.map(\.aideId))
+            .union(notes.keys).union(sessions.keys).union(aLEcran).union(brouillons.gardes.map(\.id))
+        let part = exemplesDIci.subtracting(presents).subtracting(servis).filter { id in !ebauches.keys.contains { $0.contains(id) } }
+        guard !part.isEmpty else { return }
+        aides.removeAll { part.contains($0.id) }
+        epingles.removeAll { part.contains($0) }
+        for id in part { envoi.envoye[id] = nil }
+        enregistrerAides(); enregistrerPreferences(); enregistrerEnvoi()
     }
 
     /// Réparation, une fois par table : jusqu'au build 49cac56, la première synchro notait « envoyé » ce qui n'était jamais

@@ -111,6 +111,8 @@ struct VisionneusePDF: View {
             }
         }
         .onChange(of: cherche) { _, _ in rang = 0 }
+        // Le stylet ouvre le mode sans passer par « Annoter » : la recherche se referme aussi.
+        .onChange(of: actif) { _, a in if a { cherchant = false; chercheAuClavier = false } }
         .onDisappear {
             relever(); envoyerCeQuiAttend()
             if surImage { NotificationCenter.default.post(name: .annotationsFermees, object: doc.id) }
@@ -145,10 +147,17 @@ struct VisionneusePDF: View {
 
     @ViewBuilder private var contenu: some View {
         if let charge, let annot {
-            VuePDF(pdf: charge.pdf, page: doc.page, cherche: cherchant ? cherche : "", rang: rang, allerA: allerA, annot: annot, lien: lien, entiere: surImage)
+            VuePDF(pdf: charge.pdf, page: doc.page, cherche: cherchant ? cherche : "", rang: rang, allerA: allerA, annot: annot, lien: lien, entiere: surImage,
+                   stylet: doc.annotable && !enSession)
                 .ignoresSafeArea(edges: .bottom)
                 .safeAreaInset(edge: .bottom, spacing: 0) { pied(charge.pdf, annot) }
                 .overlay(alignment: .top) { messages(annot) }
+                .overlay(alignment: .topLeading) {
+                    if TemoinsEssai.actif {
+                        Text("\(Int((lien.zoom * 100).rounded()))").font(.system(size: 1)).opacity(0.02).allowsHitTesting(false)
+                            .accessibilityIdentifier("temoinZoom")
+                    }
+                }
                 .sheet(item: $feuille) { f in
                     switch f {
                     case .liste:
@@ -650,9 +659,14 @@ struct VignettePage: View {
 
     func zoomer(_ k: CGFloat) {
         guard let v = vue else { return }
+        let f = v.scaleFactorForSizeToFit
+        guard f > 0 else { return }
+        let n = min(max(v.scaleFactor * k, f * VuePDFZoom.plancher(v)), f * VuePDFZoom.plafond)
         v.autoScales = false
-        v.scaleFactor = min(max(v.scaleFactor * k, v.scaleFactorForSizeToFit), max(v.maxScaleFactor, 5))
+        v.scaleFactor = n
     }
+    /// Le zoom, 1 à la largeur de la page (le témoin des essais).
+    var zoom: CGFloat = 1
     /// Le milieu de ce qu'on regarde, au-dessus de la palette, en points de sa page.
     func centre() -> (page: Int, point: CGPoint)? {
         guard let v = vue, let d = v.document else { return nil }
@@ -712,6 +726,32 @@ struct CopieDocument: FileDocument, Identifiable {
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: donnees) }
 }
 
+/// Le zoom va de 25 à 400 % de la largeur, comme dans la PWA, aux boutons et au pincement (A2139) : il s'arrêtait à la
+/// largeur, et une page haute ne se voyait jamais entière. Les bornes dépendent de la largeur de la vue : elles se reposent
+/// quand elle change, et la part choisie est gardée (fenêtre du Mac, iPad tourné).
+final class VuePDFZoom: PDFView {
+    static let plafond: CGFloat = 4
+    static func plancher(_ v: PDFView) -> CGFloat { (v as? VuePDFZoom)?.entiere == true ? 1 : 0.25 }
+    /// Une image tient déjà entière dans l'écran : rien à gagner en dessous.
+    var entiere = false
+    private var ajustee: CGFloat = 0
+    private func borner() {
+        let f = scaleFactorForSizeToFit
+        guard f > 0, f.isFinite, abs(f - ajustee) > f * 0.01 else { return }
+        let auto = autoScales, part = ajustee > 0 && !auto ? scaleFactor / ajustee : 1
+        ajustee = f
+        // Poser une borne éteint `autoScales` : on le rend à qui n'a pas encore zoomé.
+        minScaleFactor = f * Self.plancher(self); maxScaleFactor = f * Self.plafond
+        scaleFactor = f * part
+        if auto { autoScales = true }
+    }
+    #if canImport(UIKit)
+    override func layoutSubviews() { super.layoutSubviews(); borner() }
+    #else
+    override func layout() { super.layout(); borner() }
+    #endif
+}
+
 #if canImport(UIKit)
 /// La feuille de partage du système : AirDrop, Fichiers, Imprimer.
 struct FeuilleDePartage: UIViewControllerRepresentable {
@@ -730,15 +770,19 @@ struct VuePDF: UIViewRepresentable {
     var lien: LienPDF? = nil
     /// Une image tient entière dans l'écran, centrée ; un document remplit la largeur.
     var entiere = false
-    func makeUIView(context: Context) -> PDFView { let v = PDFView(); regler(v, context.coordinator); return v }
+    /// L'Apple Pencil annote ici (jamais en session).
+    var stylet = false
+    func makeUIView(context: Context) -> PDFView { let v = VuePDFZoom(); v.entiere = entiere; regler(v, context.coordinator); return v }
     func updateUIView(_ v: PDFView, context: Context) {
         surligner(v, cherche, context.coordinator); aller(v, context.coordinator)
         // Un outil qui dessine prend un doigt ; deux doigts défilent et zooment (A1489).
-        // « Annoter au doigt » éteint : un doigt défile, l'Apple Pencil annote, jamais pris par le défilement.
+        // « Annoter au doigt » éteint : un doigt défile. L'Apple Pencil annote, jamais pris par le défilement (`GesteStylet`).
         let dessine = annot?.actif == true && annot?.outil.dessine == true, doigt = annot?.reglages.auDoigt != false
+        context.coordinator.pointe?.isEnabled = stylet
+        annot?.styletPermis = stylet
         for g in Self.defileurs(v) {
             g.panGestureRecognizer.minimumNumberOfTouches = dessine && doigt ? 2 : 1
-            g.panGestureRecognizer.allowedTouchTypes = (dessine && !doigt ? [UITouch.TouchType.direct, .indirectPointer] : [.direct, .indirectPointer, .pencil]).map { NSNumber(value: $0.rawValue) }
+            g.panGestureRecognizer.allowedTouchTypes = (stylet ? [UITouch.TouchType.direct, .indirectPointer] : [.direct, .indirectPointer, .pencil]).map { NSNumber(value: $0.rawValue) }
         }
     }
     static func defileurs(_ v: UIView) -> [UIScrollView] {
@@ -757,7 +801,8 @@ struct VuePDF: NSViewRepresentable {
     var lien: LienPDF? = nil
     /// Une image tient entière dans l'écran, centrée ; un document remplit la largeur.
     var entiere = false
-    func makeNSView(context: Context) -> PDFView { let v = PDFView(); regler(v, context.coordinator); return v }
+    var stylet = false
+    func makeNSView(context: Context) -> PDFView { let v = VuePDFZoom(); v.entiere = entiere; regler(v, context.coordinator); return v }
     func updateNSView(_ v: PDFView, context: Context) { surligner(v, cherche, context.coordinator); aller(v, context.coordinator) }
     func makeCoordinator() -> Suivi { Suivi() }
 }
@@ -778,6 +823,11 @@ extension VuePDF {
             #endif
             vide.delegate = s
             v.addGestureRecognizer(vide)
+            #if canImport(UIKit)
+            let pointe = GesteStylet(s.calques)
+            s.pointe = pointe
+            v.addGestureRecognizer(pointe)
+            #endif
         }
         v.document = pdf
         v.displayMode = entiere ? .singlePage : .singlePageContinuous
@@ -791,6 +841,7 @@ extension VuePDF {
             Task { @MainActor in if lien.page == nil { lien.page = i; lien.pages = n } }
             NotificationCenter.default.addObserver(s, selector: #selector(Suivi.selection(_:)), name: .PDFViewSelectionChanged, object: v)
             NotificationCenter.default.addObserver(s, selector: #selector(Suivi.pageChangee(_:)), name: .PDFViewPageChanged, object: v)
+            if TemoinsEssai.actif { NotificationCenter.default.addObserver(s, selector: #selector(Suivi.echelle(_:)), name: .PDFViewScaleChanged, object: v) }
         }
     }
     /// Le sommaire mène à sa page une fois par choix ; on défile ensuite librement.
@@ -803,6 +854,9 @@ extension VuePDF {
         var montre: Int?
         let calques = FournisseurCalques()
         weak var lien: LienPDF?
+        #if canImport(UIKit)
+        weak var pointe: GesteStylet?
+        #endif
         @objc func vide() { calques.annot?.quitterLeChoix() }
         private func estVide(_ q: CGPoint, _ v: PDFView) -> Bool {
             guard let p = v.page(for: q, nearest: true), let n = v.document?.index(for: p) else { return false }
@@ -823,6 +877,11 @@ extension VuePDF {
         @objc func selection(_ n: Notification) {
             let t = (n.object as? PDFView)?.currentSelection?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             lien?.texteChoisi = !t.isEmpty
+        }
+        @objc func echelle(_ n: Notification) {
+            guard let v = n.object as? PDFView, v.scaleFactorForSizeToFit > 0 else { return }
+            let z = v.scaleFactor / v.scaleFactorForSizeToFit
+            Task { @MainActor [weak self] in self?.lien?.zoom = z }
         }
         @objc func pageChangee(_ n: Notification) {
             guard let v = n.object as? PDFView, let d = v.document, let p = v.currentPage else { return }
