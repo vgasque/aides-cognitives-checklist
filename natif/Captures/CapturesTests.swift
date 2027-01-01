@@ -153,8 +153,16 @@ final class CapturesTests: XCTestCase {
         etBas("moi")
         toucher("Affichage et alarmes")
         image("moi-affichage")
-        toucher("Suivi", exact: true)
-        image("suivi")
+        toucher("Travail", exact: true)
+        image("travail")
+        // Apprendre (A2201) : la page, un exercice, sa correction.
+        segment("Apprendre")
+        image("apprendre")
+        toucher("Réviser", exact: true)
+        image("apprendre-exercice")
+        if !toucher("Vérifier", exact: true) { toucher("Voir le texte", exact: true) }
+        image("apprendre-correction")
+        toucher("Arrêter", exact: true)
         toucher("Accueil", exact: true)
         toucher("Recherche")
         let champ = app.searchFields.firstMatch
@@ -184,6 +192,55 @@ final class CapturesTests: XCTestCase {
         complication("Bronchospasme")
         image("anaphylaxie-complication")
         finirSession("anaphylaxie")
+
+        // La veille (A2202) : éteinte, puis avec des parutions inventées ; ses réglages et un élément.
+        app.terminate(); app.launch()
+        toucher("Travail", exact: true)
+        segment("Veille")
+        image("veille-eteinte")
+        app.terminate()
+        app.launchArguments += ["-essaiVeille"]
+        app.launch()
+        toucher("Travail", exact: true)
+        toucher("Veille")
+        image("veille")
+        toucher("Moi", exact: true)
+        toucher("Veille et IA")
+        image("veille-et-ia")
+        toucher("Réglages de veille")
+        image("veille-reglages")
+        toucher("Éléments suivis")
+        image("veille-elements")
+        toucher("Anaphylaxie")
+        image("veille-un-element")
+        toucher("Annuler", exact: true)
+        // L'IA (A2203) : ses réglages, un cas relu, une parution lue — compte et réponses inventés.
+        app.terminate()
+        app.launchArguments += ["-essaiIA"]
+        app.launch()
+        toucher("Moi", exact: true)
+        toucher("Veille et IA")
+        defiler()
+        image("ia-reglages")
+        toucher("Consommation")
+        image("ia-consommation")
+        toucher("Travail", exact: true)
+        toucher("Veille")
+        toucher("Lire avec votre IA")
+        image("ia-lire")
+        toucher("Lire le résumé")
+        _ = app.staticTexts["Lecture par une IA, à vérifier"].waitForExistence(timeout: 8)
+        image("ia-lecture")
+        toucher("Fermer", exact: true)
+        segment("Apprendre")
+        image("ia-apprendre")
+        app.buttons["casSemaine-Urgences"].firstMatch.tap()
+        let reponse = app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue BEGINSWITH 'Votre réponse'")).firstMatch
+        if reponse.waitForExistence(timeout: 8) { image("ia-cas"); reponse.tap(); reponse.typeText("Une réponse d’essai") }
+        toucher("Faire relire par l’IA")
+        _ = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Relu par une IA'")).firstMatch.waitForExistence(timeout: 8)
+        image("ia-correction")
+        app.launchArguments.removeAll { $0 == "-essaiVeille" || $0 == "-essaiIA" }
 
         // Un protocole en lecture (A2043) : le haut, puis la page défilée.
         app.terminate()
@@ -231,6 +288,34 @@ final class CapturesTests: XCTestCase {
         image("editeur-anaphylaxie")
         toucher("Quand l’utiliser")
         image("editeur-criteres")
+
+        // « Travail » (A2204) : un brouillon sans titre et une révision laissés en plan, en tête d'« À faire ».
+        app.terminate()
+        app.launch()
+        toucher("Travail", exact: true)
+        segment("Apprendre")
+        toucher("Réviser", exact: true)
+        if !toucher("Vérifier", exact: true) { toucher("Voir le texte", exact: true) }
+        toucher("Arrêter", exact: true)
+        toucher("Bibliothèque", exact: true)
+        toucher("Créer", exact: true)
+        toucher("Aide cognitive")
+        toucher("Prise en charge")
+        ecrire("Étape", "Préparer le plateau d’intubation")
+        sansClavier()
+        let arriere = app.navigationBars.buttons["BackButton"].firstMatch
+        if arriere.exists && arriere.isHittable && !app.buttons["Fermer"].firstMatch.exists { arriere.tap(); Thread.sleep(forTimeInterval: 1) }
+        toucher("Fermer", exact: true)
+        toucher("Garder en brouillon")
+        toucher("Travail", exact: true)
+        toucher("À faire")
+        image("travail-en-cours")
+        toucher("Ajouter une tâche", exact: true)
+        image("travail-tache")
+        app.terminate()
+        app.launch()
+        toucher("Accueil", exact: true)
+        image("accueil-sans-brouillon")
 
         // Arrêt cardiaque : la Conduite.
         app.terminate()

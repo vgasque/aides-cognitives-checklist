@@ -183,7 +183,14 @@ final class EssaisProtocole: EssaisCommuns {
         // Un toucher un peu trop bas tombe sur le fond de la page : le bloc vide disparaissait sous le doigt (iPad, 31/12).
         let vide = app.textViews["bloc-ouvert"].firstMatch
         try constater("le bloc vide s'ouvre") { vide.exists }
-        vide.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1)).withOffset(CGVector(dx: 0, dy: 12)).tap()
+        // Sur iPad, la barre d'outils est collée sous le bloc : le milieu tombait sur « Liste » et le paragraphe devenait une
+        // puce (Mac, 01/01). On vise au même écart du bloc, à l'endroit où aucun bouton ne se trouve ; sinon, sous la barre.
+        let f = vide.frame, boutons = app.buttons.allElementsBoundByIndex.map(\.frame)
+        func sousUnBouton(_ x: CGFloat, _ y: CGFloat) -> CGRect? { boutons.first { $0.insetBy(dx: -4, dy: -4).contains(CGPoint(x: x, y: y)) } }
+        let y = f.maxY + 12
+        let libre = [0.5, 0.98, 0.02, 0.75, 0.25].map { f.minX + f.width * $0 }.first { sousUnBouton($0, y) == nil }
+        let cible = CGPoint(x: libre ?? f.midX, y: libre != nil ? y : (sousUnBouton(f.midX, y)?.maxY ?? y) + 16)
+        vide.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: cible.x - f.minX, dy: cible.y - f.minY)).tap()
         Thread.sleep(forTimeInterval: 1)   // horloge : un témoin négatif, rien ne doit se passer
         try constater("touché juste dessous, le bloc vide reste ouvert") { vide.exists }
         try ecrire("Texte du bloc", "Suite")
@@ -306,9 +313,6 @@ final class EssaisProtocole: EssaisCommuns {
             try collerMarkdown(texte)
             try toucher("Enregistrer", exact: true)
         }
-        // Un protocole neuf est un brouillon : tu, il laisse la carte aux seules lectures.
-        try aller("Accueil")
-        try toucher("Ne plus montrer ce brouillon ici", exact: true)
         for nom in noms {
             try aller("Bibliothèque")
             try toucher(nom)

@@ -471,6 +471,18 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('une image d’histoire sans annotation qui la porte reste refusée', A.annNorm({a:{},h:[{t:1,c:[{id:'zz',b:null,x:{id:'zz',t:'img',p:0,r:[0,0,1,1]}}]}]}).h.length, 0);
    ok('annImSans : un geste sans image reste le même objet', (()=>{const op={t:1,c:[{id:'q',b:null,x:{id:'q',t:'pen'}}]};return A.annImSans(op,{})===op;})());
    eq('annImRend laisse un geste malformé tel quel', A.annImRend({c:'x'},{}).c, 'x');}
+  group('annoter une image de protocole (A1563-A1565)');
+  {const v=A.imgVp(800,400);
+   eq('le repère : 600 de large, la hauteur suit la proportion', v.width+' '+v.height, '600 300');
+   eq('l’origine est en bas à gauche', A.imgVp(100,100).convertToViewportPoint(10,20).join(), '10,580');
+   eq('compressée (moitié moins de pixels), l’image garde son repère', A.imgVp(400,200).height, 300);
+   ok('dimensions inconnues : un repère quand même', A.imgVp(0,0).height===450);
+   ok('image : la bibliothèque du protocole et « pour moi » se montrent, une autre non', A.annIci({s:'l1'},'@l1')&&A.annIci({s:null},'@l1')&&!A.annIci({s:'l2'},'@l1')&&!A.annIci({s:'l2'},'@'));
+   ok('PDF : l’empreinte décide, comme avant', A.annIci({f:'aa',s:'l2'},'aa')&&!A.annIci({f:'aa'},'bb'));
+   const p={images:[{id:'i1',data:'x',w:1,h:1,caption:'c'},{id:'i11',data:'y'}]},n=A.pImgRempl(p,p.images[0],{data:'z',w:2,h:3});
+   ok('remplacée : identifiant neuf, même place, même légende', n!=='i1'&&p.images[0].id===n&&p.images[0].data==='z'&&p.images[0].caption==='c'&&p.images[1].id==='i11');
+   eq('toutes les références suivent, celle d’une autre image non', A.pImgRef('![a](img:i1){width=50%}\n![](img:i11)\n![b](img:i1)','i1','N'), '![a](img:N){width=50%}\n![](img:i11)\n![b](img:N)');
+   ok('imgAtt : une image pas encore reçue ne s’ouvre pas', A.imgAtt({images:[{id:'q',data:''}]},'q')===null&&A.imgAtt({images:[{id:'q',data:'d',caption:'L'}]},'q').name==='L');}
   group('annotations des PDF : formes et redressement (A1496)');
   {const ok2=(v,w)=>JSON.stringify(v)===JSON.stringify(w);
    eq('un trait presque horizontal devient horizontal, à sa hauteur moyenne', A.annDroite([0,10,50,11,100,9,150,10],2), [0,10,150,10]);
@@ -544,6 +556,33 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    ok('… et arrive chez un collègue avec son texte et sa portée', f.a.t2&&f.a.t2.tx==='À aligner'&&f.a.t2.s==='lib-e');
    const g=A.annVide();A.annFusion(g,[{id:'t3',lib:null,owner:'me',at:9,data:{t:'txt',p:0,c:'noir',w:0,at:1,r:[0,0,4,4],tx:'Note'}}]);
    ok('« pour moi » aussi : la synchro ne perd plus le texte', g.a.t3&&g.a.t3.tx==='Note');}
+ // ── A1571-A1572 — joindre le document personnel, partie par partie ──
+ {group('document personnel joint partie par partie (A1571, A1572)');
+  const s1=A.persoSigs({cats:[{id:'a',name:'N'}],pins:['x'],colls:[],prefs:{zoom:100,theme:'dark'}}),s2=A.persoSigs({cats:[{name:'N',id:'a'}],pins:['x'],colls:[],prefs:{theme:'dark',zoom:100}});
+  eq('l’empreinte ne dépend pas de l’ordre des clés (le serveur les réordonne)',s1,s2);
+  ok('… et change avec une épingle, elle seule',A.persoSigs({pins:['y']}).pins!==s1.pins&&A.persoSigs({pins:['x']}).pins===s1.pins);
+  const b={l:{cats:1,pins:1,colls:1,prefs:1},r:{cats:5,pins:5,colls:5,prefs:5}},ch=(l,r,n)=>A.persoChoix(b,{...b.l,...l},{...b.r,...r},n);
+  eq('sans accord connu : les listes se joignent, les réglages du compte gagnent',A.persoChoix(null,{},{},false),{cats:'union',pins:'union',colls:'union',prefs:'la'});
+  eq('changé ici seulement → ici ; changé là seulement → le serveur, même si le geste d’ici est plus récent',[ch({pins:2},{},true).pins,ch({},{pins:6},false).pins],['ici','la']);
+  eq('changé des deux côtés → le plus récent',[ch({colls:2},{colls:6},true).colls,ch({colls:2},{colls:6},false).colls],['la','ici']);
+  eq('épingles jointes sans doublon',A.pinsJoint(['a','b'],['b','c']),['a','b','c']);
+  eq('collections jointes : même collection, ses éléments réunis ; une autre s’ajoute',A.collsJoint([{id:'c1',name:'G',ids:['a']}],[{id:'c1',name:'G',ids:['a','b']},{id:'c2',name:'H',ids:[]}]).map(c=>c.id+':'+c.ids),['c1:a,b','c2:']);
+  const C=(id,name)=>({id,name,color:'#226a71',library:null});
+  eq('catégories : celles du compte, plus celles d’ici qui servent ou qu’on a créées — pas tout le jeu de départ',A.catsUtilesJoint([C('c-neonat','Néonat')],[C('c-smur','SMUR'),C('c-crise','Crise'),C('c-urgences','Urgences')],['c-smur']).map(c=>c.id),['c-neonat','c-smur','c-crise']);
+  eq('notes : la plus récente de chaque aide',Object.entries(A.notesJoint({a:{t:'vieux',at:1},b:{t:'b',at:1}},{a:{t:'neuf',at:2}})).map(([k,v])=>k+':'+v.t),['a:neuf','b:b']);}
+  group('écrit hors ligne, envoyé plus tard (A1566)');
+  {const S=A.SYNC_RELIRE_MS,n=1e12;
+   {const D=n=>new Date(n).toISOString(),o={updatedAt:5000};
+    eq('vuDecide (A1567) : connue, la nôtre, supprimée → rien ; plus récente → cède ; plus ancienne et inconnue → garde',
+      [A.vuDecide({updated_at:D(4000)},o,[4000]),A.vuDecide({updated_at:D(5000)},o,[1]),A.vuDecide({updated_at:D(4000),deleted_at:D(4000)},o,[1]),A.vuDecide({updated_at:D(6000)},o,[1]),A.vuDecide({updated_at:D(4000)},o,[1]),A.vuDecide({updated_at:D(4000)},o,undefined)].join(),',,,cede,garde,garde');
+    eq('vuPart, vuRecu (A1567) : trois derniers envois au plus, la date vue à part',JSON.stringify([A.vuPart(undefined,9),A.vuPart([1,4,3,2],5),A.vuPart([1,5,4],5),A.vuRecu([1,5],7),A.vuRecu(undefined,7)]),'[[0,9],[1,5,4,3],[1,5,4],[7,5],[7]]');
+    eq('vuCorps (A1567) : ni les dates, ni l’auteur, ni l’ordre des clés ne font une différence ; le texte, si',
+      [A.vuCorps({a:1,b:{c:1,d:2},updatedAt:1,updatedBy:'x'})===A.vuCorps({b:{d:2,c:1},a:1,updatedAt:2}),A.vuCorps({body:'x'})===A.vuCorps({body:'y'}),A.vuCorps({l:[1,2]})===A.vuCorps({l:[2,1]})].join(),'true,false,false');
+    eq('versOrigine (A1567) : la version d’un autre, que la nôtre a remplacée, le dit',A.versOrigine('ecrase',true)+'|'+A.versOrigine('ecrase'),'écrite par un coéquipier ou un autre appareil, remplacée par la vôtre|écrite sur un autre appareil, remplacée par celle d’ici');}
+   eq('syncRelire : jamais faite, illisible, dans le futur ou vieille d’une semaine → oui ; récente → non',[null,'x',n+1,n-S,String(n-S+1),n].map(v=>A.syncRelire(v,n)).join(),'true,true,true,true,false,false');
+   const e=A.annVide();e.a.z=A.annClean({id:'z',t:'txt',p:0,r:[1,1,9,9],tx:'x',at:5});e.d.z=5000;
+   const P=A.annEnvoi(e,'att1','me',()=>null,900000);
+   eq('annEnvoi : la ligne porte l’heure de l’envoi, le solde celle du geste, l’annotation sa date',[Date.parse(P.rows[0].updated_at),P.ids.z,P.rows[0].data.at].join(),'900000,5000,5');}
   group('annotations des PDF : pour moi, pour la bibliothèque, synchro (A1492)');
   {const hl={id:'a1',t:'hl',p:0,c:'jaune',w:1,at:1,q:[10,20,50,20,10,10,50,10]};
    const role=l=>({'lib-e':'editor','lib-a':'admin','lib-v':'viewer'})[l]||null;
@@ -2938,7 +2977,8 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('momentOf : à l’échéance, minuteur échu — retient', M({repeat:'due'},0,'due',0,'t1'), {st:'due',req:1});
     eq('momentOf : à l’échéance, minuteur jamais lancé — la 1ʳᵉ fois retient', M({from:fr,repeat:'due'},3,'',0,'t1'), {st:'met',req:1});
     eq('momentOf : « à l’échéance » sans minuteur — repli « à chaque passage »', M({repeat:'due'},0,'run'), null);
-    eq('momentOf : une seule fois, déjà faite — plus de case', M({from:fr,repeat:'once'},5,'',1), {st:'gone'});
+    eq('momentOf : une seule fois, déjà faite — « Déjà faite »', M({from:fr,repeat:'once'},5,'',1), {st:'gone'});
+    eq('momentOf : … avant même son seuil (A1577)', M({from:fr,repeat:'once'},1,'',1), {st:'gone'});
     eq('momentOf : une seule fois, pas encore faite — retient', M({repeat:'once'},0,''), null);
     eq('momentOf : au besoin — jamais attendue', M({repeat:'need'},0,''), {st:'need'});}
    // A1173 — « un passage sur N » : jamais retenue, comptée sur la boucle depuis la dernière coche du groupe.

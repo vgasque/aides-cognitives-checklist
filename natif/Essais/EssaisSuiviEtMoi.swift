@@ -62,6 +62,12 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try entree("Ajouter une tâche…")
         try ecrire("Ce qu’il faut faire", texte)
         try lancer(garde: true)   // l'app quittée en pleine frappe
+        try aller("Travail")
+        let commencee = app.buttons["commenceeLigne"].firstMatch
+        try constater("« En cours » la montre") { commencee.exists && commencee.label.contains(texte) }
+        commencee.tap()
+        try constater("elle se rouvre sur ce qu'on avait écrit") { self.present("Tâche commencée à") && self.tousLesChamps().contains(texte) }
+        try lancer(garde: true)
         try toucher(Aide.ana, pause: false)
         try constater("l'aide s'ouvre") { self.aideOuverte }
         try toucher("Plus d’actions")
@@ -89,7 +95,7 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         echeance.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
         try constater("l'échéance se choisit") { self.present("Avant le") }
         try toucher("Ajouter", exact: true)
-        try aller("Suivi")
+        try aller("Travail")
         try constater("la tâche est dans « Suivi », avec sa date") { self.present(texte) && self.present("avant le") }
         try toucherDansLaRangee("Modifier la tâche", de: texte)
         // Rempli, le champ ne dit plus son invite : on le retrouve à ce qu'il contient.
@@ -108,9 +114,9 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try constater("elle est de nouveau à faire") { self.app.buttons["Marquer comme fait"].exists }
         try toucher(texte, pause: false)
         try constater("son texte ouvre l'aide") { self.aideOuverte }
-        try aller("Suivi")
+        try aller("Travail")
         try constater("on revient à la liste") { self.present(texte) || self.aideOuverte }
-        if !present(texte) { try retour(a: "Suivi") }
+        if !present(texte) { try retour(a: "Travail") }
         try menu(texte, "Supprimer la tâche")
         guard app.alerts.buttons["Supprimer"].waitForExistence(timeout: 5) else { throw echec("supprimer une tâche ne pose pas la question") }
         app.alerts.buttons["Supprimer"].tap()
@@ -129,5 +135,253 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         guard app.alerts.buttons["Supprimer"].waitForExistence(timeout: 5) else { throw echec("supprimer une tâche ne pose pas la question") }
         app.alerts.buttons["Supprimer"].tap()
         try constater("elle est supprimée aussi") { !self.present(texte) }
+        // « Commencer » (A2204) : un bouton au téléphone, une porte en tête de page en large.
+        try toucher(visible("Créer sans source") != nil ? "Créer sans source" : "Commencer", pause: false)
+        try constater("« Créer » s'ouvre") { self.present("Aide cognitive") }
+    }
+
+    /// A2201 : une révision de la semaine — un exercice corrigé, « Arrêter », reprise depuis l'accueil, finie, comptée.
+    func testReviserDuDebutALaFin() throws {
+        try lancer()
+        try aller("Travail")
+        try toucher("Apprendre", exact: true)
+        try constater("le sujet de la semaine est proposé") { self.present("Cette semaine") && self.present("Les résultats restent sur cet appareil") }
+        try toucher("Réviser", exact: true)
+        try constater("la séance s'ouvre sur un exercice") { self.app.buttons["Vérifier"].exists || self.app.buttons["Voir le texte"].exists }
+        try repondreUnExercice()
+        try toucher("Arrêter", exact: true)
+        try constater("la séance arrêtée se reprend") { self.app.buttons["reprendreSeance"].exists }
+        try aller("Accueil")
+        try constater("l'accueil n'en parle pas (A2204)") { !self.app.buttons["repriseLigne"].exists }
+        try aller("Travail")
+        try toucher("À faire")
+        try constater("« En cours » la propose aussi") { self.app.buttons["repriseLigne"].firstMatch.exists }
+        app.buttons["repriseLigne"].firstMatch.tap()
+        for _ in 0..<8 where !present("Révision terminée") { try repondreUnExercice() }
+        try constater("la fin dit le compte") { self.present("Révision terminée") && self.app.buttons["Terminé"].exists }
+        try toucher("Ne plus me le proposer")
+        try toucher("Me le proposer de nouveau")
+        try toucher("Terminé", exact: true)
+        try aller("Travail")
+        try constater("la séance est dans « Mes séances », plus dans « Reprendre »") { self.present("Mes séances") && !self.app.buttons["reprendreSeance"].exists }
+        try toucher("Réviser une aide ou un protocole")
+        try toucher("Au hasard")
+        try constater("au hasard ouvre une séance") { self.app.buttons["Vérifier"].exists || self.app.buttons["Voir le texte"].exists }
+        try repondreUnExercice()
+        try toucher("Arrêter", exact: true)
+        try toucher("À faire")
+        let laissee = app.buttons["repriseLigne"].firstMatch
+        try constater("la séance laissée est dans « En cours »") { laissee.exists }
+        laissee.press(forDuration: 1.2)
+        try toucher("Abandonner la séance")
+        try constater("abandonnée, elle n'y est plus") { !laissee.exists }
+    }
+
+    /// Répond à l'exercice affiché, sans rien saisir, puis passe au suivant.
+    private func repondreUnExercice() throws {
+        if app.buttons["Vérifier"].waitForExistence(timeout: 3) {
+            try toucher("Vérifier", exact: true)
+            try toucher(app.buttons["Terminer"].waitForExistence(timeout: 1) ? "Terminer" : "Suivant", exact: true)
+        } else {
+            try toucher("Voir le texte", exact: true)
+            try constater("le texte de l'utilisateur est la correction") { self.present("Votre texte") }
+            let juger = ["Je l’avais", "En partie", "Non"]
+            try toucher(juger[1], exact: true)
+        }
+    }
+
+    /// A2200 : une note s'écrit au pied de l'aide, s'y lit, se modifie, se supprime ; « Regrouper par élément » et retour.
+    func testNotesEtRegroupement() throws {
+        let texte = "Note essai \(Int(Date.now.timeIntervalSince1970) % 100_000)", tache = "Tâche groupée"
+        try ouvrirHorsSession(Aide.ana)
+        try toucher("Ajouter une note", exact: true)
+        try ecrire("Votre note", texte)
+        try toucher("Ajouter", exact: true, pause: false)
+        try constater("la note se lit au pied de l'aide") { self.present(texte) && self.present("Moi · privée") }
+        try toucher("Ajouter", exact: true)
+        try entree("Ajouter une tâche", exact: true)
+        try ecrire("Ce qu’il faut faire", tache)
+        try toucher("Ajouter", exact: true, pause: false)
+        try constater("la tâche aussi") { self.present(tache) }
+        // La section « Suivi » de l'aide porte le nom de l'onglet : on sort de l'aide d'abord.
+        try retour(a: "Accueil")
+        try aller("Travail")
+        try constater("une note n'est pas à faire") { self.present(tache) && !self.present(texte) }
+        try toucher("Regrouper par élément")
+        try constater("rangé par élément") { self.present("Ranger par urgence") && self.present(tache) }
+        try toucher("Ranger par urgence")
+        try constater("rangé par urgence") { self.present("Regrouper par élément") }
+        try menu(tache, "Supprimer la tâche")
+        guard app.alerts.buttons["Supprimer"].waitForExistence(timeout: 5) else { throw echec("supprimer une tâche ne pose pas la question") }
+        app.alerts.buttons["Supprimer"].tap()
+        try lancer(garde: true)   // et la note survit à l'app fermée
+        try toucher(Aide.ana, pause: false)
+        try constater("l'aide s'ouvre") { self.aideOuverte }
+        try toucher("Modifier la note")
+        try toucher("Supprimer la note")
+        guard app.alerts.buttons["Supprimer"].waitForExistence(timeout: 5) else { throw echec("supprimer une note ne pose pas la question") }
+        app.alerts.buttons["Supprimer"].tap()
+        try constater("la note est supprimée") { !self.present(texte) }
+    }
+
+    // MARK: - Veille (A2202)
+
+    /// Éteinte, elle dit ce qui partirait ; active (parutions inventées), une parution se lit, se remet, se confronte, s'écarte.
+    func testLaVeille() throws {
+        try lancer()
+        try aller("Travail")
+        try toucher("Veille", exact: true)
+        try constater("éteinte, rien n'est envoyé") { self.present("Rien n’est envoyé tant que vous n’activez pas.") && self.app.buttons["Activer la veille"].exists }
+        try lancer(enPlus: ["-essaiVeille"])
+        try aller("Travail")
+        try toucher("Veille")
+        let titre = "Recommandation d’exemple, mise à jour"
+        try constater("les recommandations sont en tête") { self.present(titre) }
+        try amener("Afficher")
+        try constater("les essais attendent qu'on les ouvre") { !self.present("Premier essai d’exemple") }
+        try toucherDansLaRangee("Mettre en avant", de: titre)
+        try constater("le drapeau la dit en avant") { self.app.buttons["Ne plus mettre en avant"].exists }
+        try toucherDansLaRangee("Lu", de: titre)
+        try constater("lue, elle quitte la liste") { !self.present(titre) }
+        try toucher("Lues", exact: true)
+        try constater("elle est dans « Lues », avec sa date") { self.present(titre) && self.present("lue le") }
+        try toucher("Remettre à lire")
+        try constater("remise, elle quitte « Lues »") { self.present("Rien ici") }
+        try toucher("À lire")
+        try toucherDansLaRangee("À confronter", de: titre)
+        try constater("la tâche est annoncée") { self.present("créée dans le suivi de") }
+        try toucherDansLaRangee("Écarter", de: "Recommandation d’exemple, annexe")
+        try constater("écartée, elle quitte la liste") { !self.present("annexe") }
+        try toucher("Écartées", exact: true)
+        try constater("elle se retrouve") { self.present("écartée le") }
+        try toucher("Réglages de la veille")
+        try constater("« Réglages » mène à Veille et IA") { self.present("Réglages de veille") }
+        try retour(a: "Travail")
+        try toucher("À faire")
+        try constater("la parution à confronter est à faire") { self.present(titre) }
+    }
+
+    /// Les réglages : la pause, un élément sans veille puis à la main avec un terme MeSH, plusieurs d'un coup, une source.
+    func testReglerLaVeille() throws {
+        try lancer(enPlus: ["-essaiVeille"])
+        try aller("Moi")
+        try toucher("Veille et IA")
+        try toucher("En pause", exact: true)
+        try constater("la veille est en pause") { self.app.segmentedControls.buttons["En pause"].firstMatch.isSelected }
+        try toucher("Active", exact: true)
+        try toucher("Réglages de veille")
+        try toucher("Éléments suivis")
+        try constater("les éléments sont rangés par état") { self.present("À la main") && self.present(Aide.ana) }
+        try toucher(Aide.ana)
+        try toucher("Pas de veille", exact: true)
+        try constater("on dit ce que cela change") { self.present("Cet élément ne reçoit aucune parution.") }
+        try toucher("À la main", exact: true)
+        try ecrire("leg injury", "emergency")
+        try toucher("Chercher dans MeSH")
+        try toucher("Emergencies")
+        try toucher("Enregistrer", exact: true)
+        try toucher("Sélectionner", exact: true)
+        try toucher("Tout cocher")
+        try toucher("Pas de veille", exact: true)
+        try constater("le lot est passé") { self.present("0 suivi sur") }   // le mot bref, lui, a pu passer
+        try toucher("Sélectionner", exact: true)
+        try toucher("Tout cocher")
+        try toucher("Passer en automatique", exact: true)
+        try constater("et revenu") { !self.present("0 suivi sur") && self.present("suivi") }
+        try retour(a: "Réglages de veille")
+        try toucher("Ajouter une revue ou une société")
+        try ecrire("EUSEM", "Société d’essai")
+        try ecrire("https://", "https://exemple.invalid")
+        try toucher("Ajouter", exact: true)
+        try constater("la société est suivie") { self.present("Société d’essai") }
+    }
+
+    // MARK: - IA (A2203) : un compte et des réponses inventés, joués dans le simulateur (`-essaiIA`)
+
+    /// Brancher une clé, choisir un modèle, un niveau, une consigne ; lire sa consommation ; retirer la clé.
+    func testBrancherSonIA() throws {
+        try lancer(enPlus: ["-essaiIASansCle"])
+        try aller("Moi")
+        try toucher("Veille et IA")
+        try toucher("Brancher votre IA")
+        try constater("l'écran de la clé dit chez qui elle part") { self.present("Votre clé Claude") }
+        let champ = app.secureTextFields.firstMatch
+        guard champ.waitForExistence(timeout: 5) else { throw echec("le champ de la clé manque") }
+        champ.tap(); champ.typeText("essai-invente-0000-0000")
+        try toucher("Brancher", exact: true)
+        try constater("la clé est gardée, et plus montrée") { self.present("Elle n’est plus jamais montrée") }
+        try toucher("Modèle")
+        try toucher("claude-exemple-2", exact: true)
+        try retour(a: "Veille et IA")
+        try basculer("Utiliser l’IA")
+        try toucher("Soutenu")
+        try constater("le niveau dit ce qu'il permet") { self.present("jusqu’à 60 demandes par jour") }
+        try toucher("Réglages détaillés")
+        try toucher("Consignes")
+        try toucher("Écrire un cas clinique")
+        try toucher("Enregistrer", exact: true)
+        for _ in 0..<2 where visible("Consommation") == nil { try retour(a: "Veille et IA") }   // des consignes aux réglages détaillés, puis à la page
+        try toucher("Consommation")
+        try constater("la semaine se lit en nombres, sans prix") { self.present("7 jours") && self.present("tokens") }
+        try retour(a: "Veille et IA")
+        try toucher("Claude")
+        try toucher("Retirer la clé…")
+        try toucher("Retirer la clé", exact: true)
+        try constater("la clé est retirée") { self.app.secureTextFields.firstMatch.exists }
+        try retour(a: "Veille et IA")
+        try basculer("Révision")
+        try aller("Travail")
+        try constater("« Apprendre » s'éteint avec la révision") { !self.app.segmentedControls.buttons["Apprendre"].exists }
+    }
+
+    /// Un cas de la semaine écrit, relu, jugé, revu ; puis des questions de l'IA, et un cas choisi.
+    func testUnCasCliniqueAvecIA() throws {
+        try lancer(enPlus: ["-essaiIA"])
+        try aller("Travail")
+        try toucher("Apprendre", exact: true)
+        try constater("les cas de la semaine sont proposés") { self.present("Cas de la semaine") && self.app.buttons["casSemaine-Urgences"].exists }
+        app.buttons["casSemaine-Urgences"].firstMatch.tap()
+        try constater("le cas s'ouvre") { self.present("Situation d’exemple") && self.app.buttons["Faire relire par l’IA"].exists }
+        try toucher("Faire relire par l’IA")
+        try constater("une réponse vide ne part pas") { self.present("Écrivez d’abord votre réponse") }
+        try ecrire("Votre réponse, de mémoire", "Une réponse d’essai")
+        try toucher("Faire relire par l’IA")
+        try constater("la relecture se lit au-dessus du texte") { self.present("Relu par une IA") && self.present("Votre texte") }
+        try toucher("En partie", exact: true)
+        try constater("la fin d'un cas n'est pas un score") { self.present("Vous l’aviez en partie") && self.app.buttons["Un autre cas"].exists }
+        try toucher("Terminé", exact: true)
+        try aller("Travail")
+        try constater("le cas est fait cette semaine") { self.present("fait cette semaine") }
+        try toucher("Questions de votre IA")
+        try constater("les questions écrites s'ouvrent") { self.present("question d’exemple") }
+        try toucher("Arrêter", exact: true)
+        try toucher("Un cas clinique")
+        try toucher("SMUR", exact: true)
+        try toucher("Un sujet hors de vos aides")
+        try toucher("Sans source")
+        try constater("un cas libre s'ouvre") { self.present("Cas libre") || self.present("Situation d’exemple") }
+        try toucher("Voir la correction")
+        try constater("sa correction dit qu'elle est à vérifier") { self.present("non sourcée, à vérifier") }
+    }
+
+    /// Lire une parution sur son résumé, et la confronter : la tâche et la lecture entrent dans le suivi.
+    func testLireUneParutionAvecIA() throws {
+        try lancer(enPlus: ["-essaiVeille", "-essaiIA"])
+        try aller("Travail")
+        try toucher("Veille")
+        // Le niveau « Normal » en lit cinq d'office, par importance : la lecture se demande sur la dernière.
+        try constater("les recommandations sont lues d'office") { self.present("Lu d’office par votre IA") }
+        try toucher("Afficher")   // les essais, repliés
+        try toucher("Lire avec votre IA")
+        try constater("on sait ce qui part") { self.present("lit le résumé de PubMed") && self.present("L’article, si vous l’avez") }
+        try toucher("Coller le texte…")
+        try ecrire("Texte de l’article", "trop court")
+        try toucher("Utiliser ce texte")
+        try constater("un texte trop court est refusé") { self.present("trop court pour être un article") }
+        try toucher("Ne pas coller de texte")
+        try toucher("Lire le résumé")
+        try constater("la lecture est étiquetée, et ses citations retrouvées") { self.present("Lecture par une IA, à vérifier") && self.present("Retrouvées mot pour mot") }
+        try toucher("À confronter", exact: true)
+        try constater("la tâche garde la lecture en note") { self.present("avec la lecture en note") }
     }
 }

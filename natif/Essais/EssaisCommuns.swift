@@ -46,7 +46,7 @@ class EssaisCommuns: XCTestCase {
         }
         ecran("Accueil") {}
         ecran("Bibliothèque") { try aller("Bibliothèque") }
-        ecran("Suivi") { try aller("Suivi") }
+        ecran("Travail") { try aller("Travail") }
         ecran("Moi") { try aller("Moi") }
         ecran("Affichage et alarmes") { try aller("Moi"); try toucher("Affichage et alarmes") }
         ecran("Une aide") { try toucher(Aide.acr, pause: false) }
