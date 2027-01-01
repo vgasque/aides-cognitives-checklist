@@ -125,9 +125,9 @@ struct ProtocoleView: View {
             .overlay(alignment: .top) {
                 if let e = bande {
                     HStack(spacing: 12) {
-                        Text(e.s != EtatReprendre.empreinte(protocole.texte) ? "△ " + modifTxt
-                             : "Vous étiez ici " + EtatReprendre.quand(e.at, maintenant: Date.now.timeIntervalSince1970 * 1000, court: true))
-                            .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(e.s != EtatReprendre.empreinte(protocole.texte) ? Color.Contrat.warn : Color.Contrat.ink2)
+                        let change: Bool = e.s != EtatReprendre.empreinte(protocole.texte)
+                        Text(bandeMot(e.at, change))
+                            .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(change ? Color.Contrat.warn : Color.Contrat.ink2)
                         Spacer(minLength: 0)
                         Button("Revenir au début") {
                             bande = nil
@@ -393,6 +393,13 @@ struct ProtocoleView: View {
     }
 
     // MARK: Reprendre
+
+    /// Le mot de la bande, hors du corps : en une seule expression, Xcode renonçait à en deviner le type.
+    private func bandeMot(_ at: Double, _ change: Bool) -> String {
+        if change { return "△ " + modifTxt }
+        let quand: String = EtatReprendre.quand(at, maintenant: Date.now.timeIntervalSince1970 * 1000, court: true)
+        return "Vous étiez ici " + quand
+    }
 
     /// `reprModTxt`.
     private var modifTxt: String {

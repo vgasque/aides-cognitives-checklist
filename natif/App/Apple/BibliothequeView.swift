@@ -36,7 +36,7 @@ struct BibliothequeView: View {
     /// Assez large pour deux colonnes, et non la largeur : elle change à chaque image quand la barre latérale s'ouvre, et tout se
     /// redessinait (A2136).
     @State private var large: Bool?
-    private static let deux: CGFloat = 840
+    nonisolated private static let deux: CGFloat = 840
     /// La liste s'efface pendant la lecture (A2136), comme dans la PWA où un élément prend toute la page. Le choix est gardé ; la
     /// liste revient quand l'élément se ferme.
     @AppStorage("listeMasquee") private var seul = false
