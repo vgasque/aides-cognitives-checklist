@@ -378,6 +378,7 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try ecrire("Texte de l’article", "trop court")
         try toucher("Utiliser ce texte")
         try constater("un texte trop court est refusé") { self.present("trop court pour être un article") }
+        try toucher("Ne pas coller de texte")
         try toucher("Lire le résumé")
         try constater("la lecture est étiquetée, et ses citations retrouvées") { self.present("Lecture par une IA, à vérifier") && self.present("Retrouvées mot pour mot") }
         try toucher("À confronter", exact: true)

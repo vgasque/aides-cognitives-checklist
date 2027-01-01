@@ -30,6 +30,7 @@ struct FeuilleLecture: View {
     @State private var joint: Joint?
     @State private var avecPDF = false
     @State private var choisir = false
+    @FocusState private var auClavier: Bool
     @State private var coller = false
     @State private var colle = ""
     @State private var erreur: String?
@@ -75,6 +76,8 @@ struct FeuilleLecture: View {
             }
             .rangeePWA()
             Section {
+                // Au-dessus du champ : dessous, le clavier la cachait.
+                if let erreur { Text("△ " + erreur).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.warn) }
                 if let j = joint {
                     RangeeReglage(titre: j.nom, icone: "doc.richtext", sous: j.dit)
                     if j.pdf != nil, f?.litPDF == true {
@@ -82,14 +85,13 @@ struct FeuilleLecture: View {
                     }
                     GesteReglage(titre: "Retirer l’article", retire: true) { withAnimation(Mouvement.moyen) { joint = nil; avecPDF = false } }
                 } else if coller {
-                    TextField("Le texte de l’article, par exemple celui d’un convertisseur de PDF", text: $colle, axis: .vertical).lineLimit(5...12).accessibilityLabel("Texte de l’article")
-                    GesteReglage(titre: "Utiliser ce texte") { utiliser() }.disabled(colle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    TextField("Le texte de l’article, par exemple celui d’un convertisseur de PDF", text: $colle, axis: .vertical).lineLimit(5...12).focused($auClavier).accessibilityLabel("Texte de l’article")
+                    GesteReglage(titre: "Ne pas coller de texte", retire: true) { withAnimation(Mouvement.moyen) { coller = false; colle = ""; erreur = nil } }
                 } else {
                     GesteReglage(titre: "Joindre le PDF…", icone: "paperclip") { choisir = true }.disabled(lit)
                     GesteReglage(titre: "Coller le texte…", icone: "text.page") { withAnimation(Mouvement.moyen) { coller = true; erreur = nil } }.disabled(lit)
                 }
                 if lit { HStack(spacing: 12) { ProgressView().controlSize(.small); Text("Lecture du PDF sur cet appareil…").font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2) } }
-                if let erreur { Text("△ " + erreur).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.warn) }
             } header: { TeteReglages("L’article, si vous l’avez") } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     if let j = joint {
@@ -104,7 +106,12 @@ struct FeuilleLecture: View {
         .listePWA().scrollDismissesKeyboard(.interactively)
         .navigationTitle("Lire avec " + nom).petitTitre()
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if joint != nil || pm {
+            // Un texte commencé : le bouton du bas le prend. « Lire le résumé » l'aurait laissé de côté sans le dire.
+            if joint == nil && coller && !colle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Button { utiliser() } label: { Text("Utiliser ce texte").frame(maxWidth: .infinity) }
+                    .buttonStyle(.pwaPlein).frame(maxWidth: 698)
+                    .padding(.horizontal, 20).padding(.vertical, 10).frame(maxWidth: .infinity).background(Color.Contrat.amb)
+            } else if joint != nil || pm {
                 Button { envoyer() } label: { Text(joint != nil ? "Lire l’article" : "Lire le résumé").frame(maxWidth: .infinity) }
                     .buttonStyle(.pwaPlein).disabled(lit).frame(maxWidth: 698)
                     .padding(.horizontal, 20).padding(.vertical, 10).frame(maxWidth: .infinity).background(Color.Contrat.amb)
@@ -113,6 +120,7 @@ struct FeuilleLecture: View {
     }
 
     private func utiliser() {
+        auClavier = false   // ce qui suit (le refus, ou le texte retenu) se lit en entier
         let a = IA.article(colle)
         guard a.texte.utf16.count >= IA.articleMin else { erreur = "Ce texte est trop court pour être un article."; return }
         withAnimation(Mouvement.moyen) {
