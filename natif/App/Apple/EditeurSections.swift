@@ -104,6 +104,7 @@ struct EditeurIdentite: View {
                 Picker("À revérifier", selection: ed.valeur({ $0.commun.revoirTousLes }, { $0.commun.revoirTousLes = $1 })) {
                     ForEach(EditeurOutils.avec([12, 24, 36], c.revoirTousLes), id: \.self) { Text("tous les \($0) mois").tag($0) }
                 }
+                RangeeVeilleEditeur(id: ed.brouillon.id)
             } header: { Text("Validation") } footer: {
                 Text("Une aide à relire ou en brouillon le dit quand on l’ouvre.")
             }

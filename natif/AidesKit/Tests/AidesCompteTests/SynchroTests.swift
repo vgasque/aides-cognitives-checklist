@@ -48,7 +48,7 @@ final class FauxServeur: Transport, @unchecked Sendable {
     var approuve = true
     var listes = 0
     var joursCorbeille: Int?
-    var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:], "aid_followups": [:], "user_state": [:], "aid_notes": [:], "pdf_annotations": [:], "sessions": [:]]
+    var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:], "aid_followups": [:], "user_state": [:], "aid_notes": [:], "pdf_annotations": [:], "sessions": [:], "veille_lu": [:]]
     var appels: [String] = []
     var horloge: Double = 1_800_000_000_000
     var rafraichissements = 0
@@ -158,7 +158,7 @@ final class FauxServeur: Transport, @unchecked Sendable {
                 return rep(["message": "new row violates row-level security policy"], 403)
             }
             for l in corps.tableau ?? [] {
-                guard let id = l["id"].chaine ?? l["scope_key"].chaine ?? l["k"].chaine.map({ "u1:" + $0 }) ?? l["fiche_id"].chaine else { continue }
+                guard let id = l["pub"].chaine.map({ (l["library_id"].chaine ?? "") + "|" + $0 }) ?? l["id"].chaine ?? l["scope_key"].chaine ?? l["k"].chaine.map({ "u1:" + $0 }) ?? l["fiche_id"].chaine else { continue }
                 var o = l.objet ?? [:]
                 horloge += 1000
                 o["updated_at"] = l["updated_at"] == .null || l["updated_at"].chaine == nil ? .string(Horodatage.iso(horloge)) : l["updated_at"]   // le client fait foi (la PWA aussi), sinon now()
@@ -695,6 +695,80 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         await s2.passer()
         await s1.passer()
         #expect(b1.lectureAReprendre(.protocole, p.id) == nil, "finie ici, retirée partout")
+    }
+
+    @Test func laVeilleSuitLeCompte() async throws {
+        let s = FauxServeur()
+        let (b1, s1) = try await appareil(s)
+        await s1.passer()
+        var p = Protocole.vierge(); p.commun.titre = "Hyperkaliémie"; b1.enregistrer(p)
+        b1.reglerVeille { $0.active = true; $0.toutes = true; $0.reglages[p.id] = .aLaMain(["hyperkalemia"])
+            $0.parutions["pm:123"] = Parution(titre: "Étude", revue: "BMJ", date: "2026-10", rang: .essai)
+            var t = EtatVeille.Trouve(); t.ids = ["pm:123"]; $0.trouves[p.id] = t }
+        let x = try #require(b1.calculVeille.toutes.first { $0.id == "pm:123" })
+        b1.ecarter(x)
+        await s1.passer()
+        #expect(s.tables["user_state"]?["u1:veille"]?["data"]["on"] == .bool(true) && b1.envoi.etatSale.isEmpty)
+        let (b2, s2) = try await appareil(s)
+        await s2.passer()
+        #expect(b2.veille.active && b2.veille.toutes, "activée et réglée sur un appareil, sur les deux")
+        #expect(b2.veille.marques["pm:123"]?.s == .ecartee, "écartée ici, écartée là")
+        b2.reglerVeille { $0.toutes = false }
+        b2.remettre(x)
+        await s2.passer(); await s1.passer()
+        #expect(b1.veille.active && !b1.veille.toutes, "le réglage le plus récent gagne")
+        #expect(b1.veille.marques["pm:123"]?.s != .ecartee)
+        let n = s.appels.count
+        await s1.passer(); await s2.passer(); await s1.passer()
+        #expect(!s.appels[n...].contains { $0.hasPrefix("POST /rest/v1/user_state") }, "rien ne fait la navette")
+    }
+
+    /// A2203 : les réglages de l'IA suivent le compte, jamais ce qui est branché.
+    @Test func lesReglagesDeLIASuiventLeCompte() async throws {
+        let s = FauxServeur()
+        let (b1, s1) = try await appareil(s)
+        await s1.passer()
+        #expect(s.tables["user_state"]?["u1:ia"] == nil, "jamais réglée : rien ne part")
+        b1.reglerIA { $0.poser(.normal); $0.cle = CleIA(f: .claude, modele: "m", fin: "WXYZ"); $0.consignes[.cas] = "Courte." }
+        await s1.passer()
+        let d = try #require(s.tables["user_state"]?["u1:ia"]?["data"])
+        #expect(d["on"] == true && d["srv"].estNul && !String(decoding: d.ecrire(), as: UTF8.self).contains("WXYZ"))
+        let (b2, s2) = try await appareil(s)
+        await s2.passer()
+        #expect(b2.ia.active && b2.ia.niveau == .normal && b2.ia.consignes[.cas] == "Courte." && b2.ia.cle == nil)
+        b2.reglerIA { $0.revision = false }
+        await s2.passer(); await s1.passer()
+        #expect(!b1.ia.revision && b1.ia.cle != nil, "ce qui est branché reste")
+        let n = s.appels.count
+        await s1.passer(); await s2.passer(); await s1.passer()
+        #expect(!s.appels[n...].contains { $0.hasPrefix("POST /rest/v1/user_state") }, "rien ne fait la navette")
+    }
+
+    /// A892 : un geste sur la parution d'un protocole de l'équipe vaut pour l'équipe ; le serveur ne reçoit ni nom ni compte.
+    @Test func luVautPourLaBibliotheque() async throws {
+        let s = FauxServeur(); s.membres = ["libA"]
+        let (b1, s1) = try await appareil(s)
+        await s1.passer()
+        var p = Protocole.vierge(); p.commun.titre = "Hyperkaliémie"; p.commun.bibliotheque = "libA"; b1.enregistrer(p)
+        b1.reglerVeille { $0.active = true; $0.reglages[p.id] = .aLaMain(["hyperkalemia"])
+            $0.parutions["pm:77"] = Parution(titre: "Étude", revue: "BMJ", date: "2026-10", rang: .essai)
+            var t = EtatVeille.Trouve(); t.ids = ["pm:77"]; $0.trouves[p.id] = t }
+        b1.marquerLue([try #require(b1.calculVeille.toutes.first { $0.id == "pm:77" })])
+        await s1.passer()
+        let l = try #require(s.tables["veille_lu"]?["libA|pm:77"])
+        #expect(l["s"].chaine == "lu" && Set((l.objet ?? [:]).keys) == ["library_id", "pub", "s", "updated_at"])
+        #expect(b1.equipeVeille.aEnvoyer.isEmpty)
+        let (b2, s2) = try await appareil(s)
+        await s2.passer()
+        #expect(b2.equipeVeille.st["libA"]?["pm:77"]?.s == .lue)
+        let n = s.appels.count
+        await s2.passer()
+        #expect(!s.appels[n...].contains { $0.hasPrefix("POST /rest/v1/veille_lu") })
+        // Un lecteur n'envoie rien, ne lit rien.
+        let s3 = FauxServeur(); s3.membres = ["libA"]; s3.role = "viewer"
+        let (_, k3) = try await appareil(s3)
+        await k3.passer()
+        #expect(!s3.appels.contains { $0.contains("veille_lu") })
     }
 
     @Test func unDocumentPDFVaDUnAppareilALAutre() async throws {

@@ -43,7 +43,9 @@ public protocol Transport: Sendable {
 public struct ErreurServeur: Error, Sendable, Equatable {
     public var statut: Int?
     public var message: String
-    public init(statut: Int?, message: String) { self.statut = statut; self.message = message }
+    /// Le serveur n'a pas répondu dans le délai (une demande à une IA le dit autrement qu'une panne).
+    public var horsDelai = false
+    public init(statut: Int?, message: String, horsDelai: Bool = false) { self.statut = statut; self.message = message; self.horsDelai = horsDelai }
 }
 
 public struct TransportURLSession: Transport {
@@ -68,7 +70,7 @@ public struct TransportURLSession: Transport {
             let (d, rep) = try await Self.session.data(for: q)
             return Reponse(statut: (rep as? HTTPURLResponse)?.statusCode ?? 0, corps: d)
         } catch {
-            throw ErreurServeur(statut: nil, message: (error as NSError).localizedDescription)
+            throw ErreurServeur(statut: nil, message: (error as NSError).localizedDescription, horsDelai: (error as? URLError)?.code == .timedOut)
         }
     }
 }

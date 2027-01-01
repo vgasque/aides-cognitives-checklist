@@ -405,6 +405,7 @@ struct ProtocoleView: View {
             }
             .frame(maxWidth: .infinity).padding(.vertical, 40)
         }
+        BlocSuivi(ent: protocole.id).padding(.top, 12)
     }
 
     private func groupe<C: View>(_ titre: String, @ViewBuilder _ contenu: () -> C) -> some View {

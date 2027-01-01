@@ -274,6 +274,18 @@ export async function calme(page, max) {
   catch (e) { await page.waitForTimeout(max); }
 }
 
+/* LES DEUX EXEMPLES ONT UN AN, QUEL QUE SOIT LE JOUR DU BANC : livrés « validés 2025-01 » pour 24 mois, ils sont échus
+   depuis le 1er janvier 2027, et neuf témoins qui comptent les échéances sont passés au rouge ce jour-là sans qu'une
+   ligne ait changé. La date est posée À LA SOURCE (`seed`, `seed2`), donc elle est aussi celle du disque après un
+   rechargement ; les témoins de « À revérifier » datent eux-mêmes leur aide. À appeler AVANT d'ajouter les exemples. */
+export async function exemplesDunAn(page) {
+  await page.evaluate(() => {
+    const d = new Date(), an = (d.getFullYear() - 1) + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    const date = f => { f.validatedAt = an; return f; }, s1 = seed, s2 = seed2;
+    seed = c => date(s1(c)); seed2 = c => date(s2(c));
+  });
+}
+
 /* Traverser l'écran de bienvenue et poser les fiches d'exemple. Prérequis : `page.goto` déjà
    fait par le harnais (les URL et viewports varient). Rendu final attendu : l'accueil avec au
    moins une rangée ouvrable. */
@@ -283,6 +295,7 @@ export async function amorce(page) {
   try { await page.evaluate(() => { window.__acNetOk = true; }); } catch (e) {}
   await poserCalme(page);
   await page.waitForFunction(() => !document.querySelector('.boot-load'));
+  await exemplesDunAn(page);
   const parExemples = await page.evaluate(() => {
     /* v5.30 : l'écran de bienvenue propose « Découvrir avec 2 exemples » (ajoute les fiches
        d'exemple et ferme) ; l'ancienne porte « Commencer » reste comprise. */
