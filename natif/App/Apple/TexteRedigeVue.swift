@@ -18,6 +18,19 @@ import AidesCompte
     var hauts: [Int: CGFloat] = [:]
 }
 
+/// Les derniers textes découpés en blocs : la page lisait tout le texte deux fois à chaque changement de section (A2135).
+@MainActor enum BlocsLus {
+    struct Lu { let texte: String; let blocs: [MiniMarkdown.Bloc]; let sommaire: [(niveau: Int, texte: String, ln: Int)] }
+    private static var gardes: [Lu] = []
+    static func de(_ t: String) -> Lu {
+        if let i = gardes.firstIndex(where: { $0.texte == t }) { return gardes[i] }
+        let b = MiniMarkdown.blocs(t), x = Lu(texte: t, blocs: b, sommaire: TexteRedigeVue.sommaire(de: b))
+        gardes.insert(x, at: 0); if gardes.count > 4 { gardes.removeLast() }
+        return x
+    }
+    static func blocs(_ t: String) -> [MiniMarkdown.Bloc] { de(t).blocs }
+}
+
 /// Le texte d'un protocole, rendu.
 struct TexteRedigeVue: View {
     let texte: String
@@ -38,7 +51,7 @@ struct TexteRedigeVue: View {
     @Environment(Bibliotheque.self) private var bib: Bibliotheque?
     @State private var ouvert: DocOuvert?
 
-    private var blocs: [MiniMarkdown.Bloc] { MiniMarkdown.blocs(texte) }
+    private var blocs: [MiniMarkdown.Bloc] { BlocsLus.blocs(texte) }
 
     var body: some View {
         let b = blocs
@@ -106,7 +119,10 @@ struct TexteRedigeVue: View {
 
     /// Le sommaire : les titres `#` et `##`, leur ligne pour y aller.
     static func sommaire(_ texte: String) -> [(niveau: Int, texte: String, ln: Int)] {
-        MiniMarkdown.blocs(texte).compactMap { b in
+        BlocsLus.de(texte).sommaire
+    }
+    fileprivate static func sommaire(de b: [MiniMarkdown.Bloc]) -> [(niveau: Int, texte: String, ln: Int)] {
+        b.compactMap { b in
             if case .titre(let n, let t, let ln) = b, n <= 2 { return (n, MiniMarkdown.brut(MiniMarkdown.enLigne(t)), ln) }
             return nil
         }

@@ -24,10 +24,10 @@ struct ProtocoleView: View {
     @State private var refusEpingle: String?
     /// La place de la page et des blocs : tenue hors de l'état, sinon chaque image du défilement relisait tout le texte.
     @State private var lu = EtatLecture()
+    @State private var largeurPage = LargeurPage()
     /// Le nom est passé sous la barre ; la section lue, par sa ligne.
     @State private var passe = false
     @State private var section: Int?
-    @State private var largeur: CGFloat = 0
     @State private var pdf: DocOuvert?
     @State private var pourquoi = false
     @State private var proposee: LectureAReprendre?
@@ -42,6 +42,13 @@ struct ProtocoleView: View {
     @State private var apparue = false
 
     struct GeoLecture: Equatable { var haut: CGFloat; var visible: CGFloat; var contenu: CGFloat }
+    /// La largeur de la page, lue par le seul titre de la barre : dans l'état de la page, elle refaisait tout le texte à chaque image
+    /// de l'ouverture de la barre latérale (A2135).
+    @Observable @MainActor final class LargeurPage { var v: CGFloat = 0 }
+    private struct DansLaBarre: ViewModifier {
+        let page: LargeurPage
+        func body(content: Content) -> some View { content.frame(width: page.v > 0 ? max(96, page.v - 262) : nil) }
+    }
     @MainActor final class EtatLecture {
         var geo: GeoLecture?
         let reperes = ReperesLecture()
@@ -129,7 +136,7 @@ struct ProtocoleView: View {
                     .accessibilityElement(children: .contain)
                 }
             }
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeurPage.v = $0 }
             .background { FinDeTransition { apparue = true }.frame(width: 0, height: 0) }
             .task(id: protocole.id) { await arriver(defile) }
             .toolbar {
@@ -142,13 +149,13 @@ struct ProtocoleView: View {
                                 Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold)).foregroundStyle(Color.Contrat.ink2)
                             }
                             // La place entre « ‹ » et « Modifier · ⋯ » : la barre ne la borne pas, un long nom passait dessous (A2113).
-                            .foregroundStyle(Color.Contrat.ink).frame(width: largeur > 0 ? max(96, largeur - 262) : nil).frame(minHeight: 44).contentShape(.rect)
+                            .foregroundStyle(Color.Contrat.ink).modifier(DansLaBarre(page: largeurPage)).frame(minHeight: 44).contentShape(.rect)
                         }
                         .accessibilityLabel("Sommaire")
                         .accessibilityValue(som.first { $0.ln == section }?.texte ?? "")
                         .opacity(passe ? 1 : 0).disabled(!passe).accessibilityHidden(!passe)
                     } else {
-                        Text(nom).font(.headline).lineLimit(1).frame(width: largeur > 0 ? max(96, largeur - 262) : nil).opacity(passe ? 1 : 0).accessibilityHidden(true)
+                        Text(nom).font(.headline).lineLimit(1).modifier(DansLaBarre(page: largeurPage)).opacity(passe ? 1 : 0).accessibilityHidden(true)
                     }
                 }
                 #else

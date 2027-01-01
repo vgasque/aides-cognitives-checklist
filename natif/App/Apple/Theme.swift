@@ -251,10 +251,27 @@ struct MotsEntiersVue: ViewModifier {
     /// Une liste qui pose `motsEntiersReference` (tous ses titres) : chaque rangée prend le cran du mot le plus long
     /// de la LISTE, une même taille pour tous les noms (« Anaphylaxie » plus petite qu'« Arrêt cardiaque », essai iPhone).
     @Environment(\.motsEntiersReference) private var reference
-    private var plusLong: String {
-        let propre = ((reference.map { $0 + " " } ?? "") + texte).filter { !"*_`=#>".contains($0) }
-        let mots: [Substring] = propre.split(whereSeparator: { (c: Character) -> Bool in c.isWhitespace || c == "/" })
-        return mots.max(by: { $0.count < $1.count }).map { String($0) } ?? ""
+    private var plusLong: String { Self.plusLong([reference ?? "", texte]) }
+    /// Le mot le plus long, lu par scalaires : par caractères, la liste entière (160 titres) se relisait à CHAQUE dessin de chaque
+    /// rangée, donc à chaque image d'une animation de largeur (A2135). Une liste pose dans `motsEntiersReference` ce seul mot.
+    static func plusLong(_ textes: [String]) -> String {
+        var meilleur = "", n = 0
+        for t in textes {
+            let u = t.unicodeScalars
+            var debut = u.startIndex, k = 0, i = u.startIndex
+            while true {
+                let fin = i == u.endIndex
+                if fin || u[i].properties.isWhitespace || u[i] == "/" {
+                    if k > n { n = k; meilleur = String(u[debut..<i]) }
+                    if fin { break }
+                    i = u.index(after: i); debut = i; k = 0
+                } else {
+                    switch u[i] { case "*", "_", "`", "=", "#", ">": break; default: k += 1 }
+                    i = u.index(after: i)
+                }
+            }
+        }
+        return meilleur.filter { !"*_`=#>".contains($0) }
     }
 
     private var plafond: DynamicTypeSize {

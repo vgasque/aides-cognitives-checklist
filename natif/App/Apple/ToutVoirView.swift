@@ -129,7 +129,7 @@ struct ListeAide: View {
                 .frame(maxWidth: .infinity)
             }
             // Une même taille pour tous les noms, réglée sur le mot le plus long de la liste (« Cho-quable » se coupait).
-            .environment(\.motsEntiersReference, aide.blocs.map(\.titre).joined(separator: " "))
+            .environment(\.motsEntiersReference, MotsEntiersVue.plusLong(aide.blocs.map(\.titre)))
             .background(Color.Contrat.amb)
             .onAppear { if let p = session?.passageCourant { defiler.scrollTo("b-" + p.bloc, anchor: .center) } }
             // Le bloc où l'on est reste en vue dans la colonne : elle suit le parcours, pas l'écran de soin.
