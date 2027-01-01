@@ -393,13 +393,14 @@ struct ProtocoleView: View {
 
     // MARK: Reprendre
 
-    /// `reprModTxt`.
     /// Le mot de la bande, hors du corps : en une seule expression, Xcode renonçait à en deviner le type.
     private func bandeMot(_ at: Double, _ change: Bool) -> String {
         if change { return "△ " + modifTxt }
         let quand: String = EtatReprendre.quand(at, maintenant: Date.now.timeIntervalSince1970 * 1000, court: true)
         return "Vous étiez ici " + quand
     }
+
+    /// `reprModTxt`.
     private var modifTxt: String {
         let par = protocole.commun.modifiePar.split(separator: "@").first.map(String.init) ?? ""
         return "Modifié" + (par.isEmpty ? "" : " par " + par) + " depuis votre lecture"
