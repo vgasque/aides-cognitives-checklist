@@ -321,8 +321,11 @@ struct ProtocoleView: View {
     typealias Titres = [(niveau: Int, texte: String, ln: Int)]
 
     private func versSection(_ ln: Int, _ defile: ScrollViewProxy) {
-        // La page connaît la hauteur exacte de ce qu'elle a posé : arrivée près du titre, elle s'y cale.
-        withAnimation { defile.scrollTo("md-\(ln)", anchor: .top) } completion: { defile.scrollTo("md-\(ln)", anchor: .top) }
+        let attendre = lu.reperes.pose.jusqua(ln, protocole.texte)
+        Task {
+            if attendre { try? await Task.sleep(for: .milliseconds(60)) }
+            withAnimation { defile.scrollTo("md-\(ln)", anchor: .top) }
+        }
     }
 
     /// Les sections en puces, d'un bord à l'autre : on voit de quoi parle le protocole, et on y va d'un toucher.
@@ -444,6 +447,7 @@ struct ProtocoleView: View {
 
     private func aller(_ e: LectureAReprendre, _ defile: ScrollViewProxy) {
         guard let ln = cible(e) else { return }
+        _ = lu.reperes.pose.jusqua(ln, protocole.texte)
         defile.scrollTo("md-\(ln)", anchor: .top)
         Task { try? await Task.sleep(for: .milliseconds(60)); defile.scrollTo("md-\(ln)", anchor: .top) }
     }
@@ -481,7 +485,7 @@ struct ProtocoleView: View {
             if revenuParCarte { bibliotheque.reprendreRetirer(.protocole, protocole.id) }
             return
         }
-        guard let ligne = lu.reperes.ligne(g.haut + 1), let y = lu.reperes.ici[ligne] else { return }
+        guard let ligne = lu.reperes.ligne(g.haut + 1), let y = lu.reperes.hauts[ligne] else { return }
         // Les sections se suivent dans l'ordre du texte : la ligne lue suffit à dire la sienne.
         let T = titres, seuil = lu.reperes.ligne(g.haut + g.visible / 4) ?? ligne
         let cur = T.last { $0.ln <= seuil }

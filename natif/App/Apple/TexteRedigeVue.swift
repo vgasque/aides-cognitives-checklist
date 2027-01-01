@@ -16,23 +16,33 @@ import AidesCompte
 /// Où est chaque bloc du texte, dans la page : relevé par le rendu, lu par « Reprendre » et par le titre de la barre.
 @MainActor final class ReperesLecture {
     var hauts: [Int: CGFloat] = [:]
-    /// Les blocs posés en ce moment : la page ne pose que ce qui approche de l'écran, la place des autres est ancienne (A2136).
-    var poses: Set<Int> = []
-    /// Les vidéos lancées : sortie de l'écran, une vidéo s'arrête et reprend où elle en était.
-    var lecteurs: [String: AVPlayer] = [:]
-    var ici: [Int: CGFloat] { let p = hauts.filter { poses.contains($0.key) }; return p.isEmpty ? hauts : p }
     /// La ligne du dernier bloc commencé à cette hauteur.
-    func ligne(_ y: CGFloat) -> Int? {
-        let p = ici
-        return p.filter { $0.value <= y }.max { ($0.value, $0.key) < ($1.value, $1.key) }?.key
-            ?? p.keys.min().flatMap { m in hauts.keys.filter { $0 < m }.max() }
+    func ligne(_ y: CGFloat) -> Int? { hauts.filter { $0.value <= y }.max { ($0.value, $0.key) < ($1.value, $1.key) }?.key }
+    let pose = Pose()
+
+    /// LE TEXTE SE POSE PAR TRANCHES : de quoi remplir l'écran à l'ouverture, la suite pendant qu'on lit (A2136). Ce qui est posé le
+    /// reste : une page qui ne gardait que les blocs proches de l'écran changeait de hauteur en défilant, et saccadait.
+    @Observable @MainActor final class Pose {
+        static let pas = 6
+        fileprivate(set) var n = 2
+        func suite(_ total: Int) async {
+            guard n < total else { return }
+            try? await Task.sleep(for: .milliseconds(400))   // la page finit d'arriver
+            while n < total, !Task.isCancelled { n += 1; try? await Task.sleep(for: .milliseconds(32)) }
+        }
+        /// Jusqu'à cette ligne comprise ; vrai s'il a fallu en poser.
+        func jusqua(_ ligne: Int, _ texte: String) -> Bool {
+            let k = (BlocsLus.de(texte).rangs.lastIndex { $0.bloc.ligne <= ligne } ?? 0) / Self.pas + 2
+            guard n < k else { return false }
+            n = k; return true
+        }
     }
 }
 
 /// Les derniers textes découpés en blocs : la page lisait tout le texte deux fois à chaque changement de section (A2136).
 @MainActor enum BlocsLus {
     struct Rang: Identifiable { let id: String; let i: Int; let bloc: MiniMarkdown.Bloc }
-    struct Lu { let texte: String; let blocs: [MiniMarkdown.Bloc]; let rangs: [Rang]; let sommaire: [(niveau: Int, texte: String, ln: Int)] }
+    struct Lu { let texte: String; let blocs: [MiniMarkdown.Bloc]; let rangs: [Rang]; let taches: [String: Int]; let sommaire: [(niveau: Int, texte: String, ln: Int)] }
     private static var gardes: [Lu] = []
     static func de(_ t: String) -> Lu {
         if let i = gardes.firstIndex(where: { $0.texte == t }) { return gardes[i] }
@@ -40,7 +50,7 @@ import AidesCompte
         var vus: Set<Int> = []
         // « md-ligne » : le sommaire et « Reprendre » y mènent.
         let rangs = b.enumerated().map { i, x in Rang(id: "md-\(x.ligne)" + (vus.insert(x.ligne).inserted ? "" : "-\(i)"), i: i, bloc: x) }
-        let x = Lu(texte: t, blocs: b, rangs: rangs, sommaire: TexteRedigeVue.sommaire(de: b))
+        let x = Lu(texte: t, blocs: b, rangs: rangs, taches: TexteRedigeVue.numeros(b), sommaire: TexteRedigeVue.sommaire(de: b))
         gardes.insert(x, at: 0); if gardes.count > 4 { gardes.removeLast() }
         return x
     }
@@ -62,6 +72,8 @@ struct TexteRedigeVue: View {
     /// titre), et la place de ses puces, images et cases pour le glisser (A2044).
     var premierDeLaPage = true
     var releve: ReleveBloc? = nil
+    /// Une tranche du texte ; nil : la page, qui pose ses tranches, ou l'éditeur, qui rend un bloc.
+    var tranche: Int? = nil
     @State private var coches: [Int: Bool] = [:]
     @State private var agrandie: Agrandie?
     @Environment(Bibliotheque.self) private var bib: Bibliotheque?
@@ -70,14 +82,25 @@ struct TexteRedigeVue: View {
     private var blocs: [MiniMarkdown.Bloc] { BlocsLus.blocs(texte) }
 
     var body: some View {
-        let lu = BlocsLus.de(texte)
-        let taches = Self.numeros(lu.blocs)
-        // En lecture, seuls les blocs proches de l'écran se posent : un long protocole posé d'un coup arrêtait l'app à l'ouverture et à
-        // chaque changement de largeur (A2136). L'éditeur, qui rend un bloc à la fois, pose tout.
-        Group {
-            if reperes != nil { LazyVStack(alignment: .leading, spacing: 0) { rangs(lu.rangs, taches) } }
-            else { VStack(alignment: .leading, spacing: 0) { rangs(lu.rangs, taches) } }
+        if let reperes, tranche == nil { page(reperes) } else { rendu }
+    }
+
+    private func page(_ r: ReperesLecture) -> some View {
+        let n = BlocsLus.de(texte).rangs.count, pas = ReperesLecture.Pose.pas, total = (n + pas - 1) / pas, posees = min(total, r.pose.n)
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(0..<posees, id: \.self) { k in
+                TexteRedigeVue(texte: texte, images: images, videos: videos, documents: documents, element: element, reperes: r, tranche: k).equatable()
+            }
+            if posees < total { Color.clear.frame(height: CGFloat(n - posees * pas) * 64) }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .task(id: total) { await r.pose.suite(total) }
+    }
+
+    private var rendu: some View {
+        let lu = BlocsLus.de(texte), pas = ReperesLecture.Pose.pas
+        let l = tranche.map { Array(lu.rangs.dropFirst($0 * pas).prefix(pas)) } ?? lu.rangs
+        return VStack(alignment: .leading, spacing: 0) { rangs(l, lu.taches) }
         .frame(maxWidth: .infinity, alignment: .leading)
         .environment(\.openURL, OpenURLAction { url in
             guard url.scheme == "aides-doc" else { return .systemAction }
@@ -100,8 +123,6 @@ struct TexteRedigeVue: View {
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("lecture")).minY } action: { y in
                     reperes?.hauts[x.bloc.ligne] = y
                 }
-                .onAppear { reperes?.poses.insert(x.bloc.ligne) }
-                .onDisappear { reperes?.poses.remove(x.bloc.ligne) }
         }
     }
 
@@ -312,7 +333,7 @@ struct TexteRedigeVue: View {
         VStack(alignment: .leading, spacing: 4) {
             Group {
             if m.video {
-                if let v = videos.first(where: { $0.id == m.id }) { LecteurVideo(video: v, garde: reperes) } else { Receptacle(mots: "△ Vidéo absente") }
+                if let v = videos.first(where: { $0.id == m.id }) { LecteurVideo(video: v) } else { Receptacle(mots: "△ Vidéo absente") }
             } else if let im = images.first(where: { $0.id == m.id }) {
                 Button { agrandie = Agrandie(donnees: im.donnees, legende: m.legende.isEmpty ? im.legende : m.legende, imageId: im.id, element: element) } label: {
                     VueImage(donnees: im.donnees, l: im.l, h: im.h)
@@ -488,7 +509,6 @@ extension View {
 /// (`videos/<id>`) ; absent, son réceptacle le dit (A781).
 struct LecteurVideo: View {
     let video: Video
-    var garde: ReperesLecture? = nil
     @Environment(Bibliotheque.self) private var bib
     @State private var lecteur: AVPlayer?
 
@@ -510,7 +530,6 @@ struct LecteurVideo: View {
             }
         }
         .clipShape(.rect(cornerRadius: Mesure.r2))
-        .onAppear { if lecteur == nil { lecteur = garde?.lecteurs[video.id] } }
         .onDisappear { lecteur?.pause() }
     }
 
@@ -518,13 +537,21 @@ struct LecteurVideo: View {
         let ext = video.mime.contains("webm") ? "webm" : video.mime.contains("quicktime") ? "mov" : "mp4"
         guard let url = bib.videoALire(video.id, ext) else { return }
         let p = AVPlayer(url: url)
-        lecteur = p; garde?.lecteurs[video.id] = p
+        lecteur = p
         p.play()
     }
 }
 
+/// Une tranche déjà posée n'est pas refaite quand la suivante arrive.
+extension TexteRedigeVue: Equatable {
+    nonisolated static func == (a: Self, b: Self) -> Bool {
+        a.texte == b.texte && a.images == b.images && a.videos == b.videos && a.documents == b.documents && a.element == b.element
+            && a.reperes === b.reperes && a.premierDeLaPage == b.premierDeLaPage && a.tranche == b.tranche
+    }
+}
+
 /// Le cadre d'un média : sa largeur est une part de la place offerte, jamais d'une largeur supposée ; la hauteur suit la proportion
-/// du média (U15). Calculée à la pose, sans mesure gardée : un bloc revenu à l'écran a d'emblée sa hauteur, la page ne saute pas (A2136).
+/// du média (U15). Calculée à la pose, sans mesure gardée : la hauteur est juste d'emblée, la page ne saute pas (A2136).
 struct CadreMedia: Layout {
     let part: CGFloat
     let align: Alignment
