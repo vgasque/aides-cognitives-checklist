@@ -5703,7 +5703,7 @@ await sec('v5.32 · A382 — le moment d’une étape', async () => {
     o.now=!!Object.keys(state.checked).find(k=>state.checked[k]&&rang(/300 mg/)&&rang(/300 mg/).dataset.ck===k);
     {const c=Runtime.fiche.counters[0];Runtime.counters[c.id]=3;}await w(1300);   // le tick voit le compte changer
     a=rang(/Adrénaline/);
-    o.seuil={ck:a.hasAttribute('data-ck'),tag:a.querySelector('.stp-mks').textContent,coche:!!a.querySelector('.stp-mks .mo-ok svg.mk-ck'),cont:cont(cur())};
+    o.seuil={ck:a.hasAttribute('data-ck'),tag:a.querySelector('.stp-mks').textContent,coche:!!a.querySelector('.stp-mks .mo-go svg.mk-ck'),cont:cont(cur())};
     a.click();await __acCalme(400);
     await tout();cur().querySelector('[data-ovnext]').click();await __acCalme(300);await oui();
     a=rang(/Adrénaline/);
@@ -5717,10 +5717,10 @@ await sec('v5.32 · A382 — le moment d’une étape', async () => {
   t('A382 · … et « Continuer » ne l’attend pas', r.p1.cont===true);
   t('A570 · au repos, l’étape en attente n’offre aucun bouton ; sa case arme et la ligne du dessous dit ce qui reste (« Prévue dans 2 chocs délivrés. »)', r.repos===true&&r.arme===true, JSON.stringify({repos:r.repos,arme:r.arme}));
   t('A382 · « Cocher quand même » coche l’étape (une coche comme une autre)', r.now===true);
-  t('A382 · au seuil, la case revient sur place (règle cochée, icône d’A570) et « Continuer » l’attend', r.seuil.ck&&r.seuil.coche&&/≥ 3/.test(r.seuil.tag)&&r.seuil.cont===false, JSON.stringify(r.seuil));
+  t('A382 · au seuil, la case revient sur place (règle bleue et fléchée, A1577) et « Continuer » l’attend', r.seuil.ck&&r.seuil.coche&&/≥ 3/.test(r.seuil.tag)&&r.seuil.cont===false, JSON.stringify(r.seuil));
   t('A382 · après la dose : attend l’échéance, le minuteur en cours sous l’étape', r.p2.wait&&/échéance/i.test(r.p2.tag)&&r.p2.run&&r.p2.cont, JSON.stringify(r.p2));
   t('A382 · « une seule fois », faite : plus de case', r.p2.gone===true);
-  t('A382 · à l’échéance, la case revient (« ✓ À l’échéance », A570 §8) et « Continuer » l’attend — rien ne repart seul', r.echu.ck&&/À l’échéance/.test(r.echu.tag)&&r.echu.cont===false, JSON.stringify(r.echu));
+  t('A382 · à l’échéance, la case revient (« C’est le moment », A1577) et « Continuer » l’attend — rien ne repart seul', r.echu.ck&&/C’est le moment/.test(r.echu.tag)&&r.echu.cont===false, JSON.stringify(r.echu));
   t('A382 · A9 — attendre ou retenir ne change pas la hauteur de la rangée', Math.abs(r.p2.h-r.echu.h)<=4&&Math.abs(r.p1.h-r.echu.h)<=4, `${r.p1.h} / ${r.p2.h} / ${r.echu.h} px`);
   await page.close();
 }
@@ -5902,7 +5902,7 @@ await sec('v5.88 · A570 — liste à filets, tête en mots, pied court', async 
     const ad2=rang(/Adrénaline/);
     o.coches=[...cur().querySelectorAll('ol.steps:not(.rev)>li')].filter(li=>{const t=li.querySelector('.txt');const b=t&&t.querySelector('.stp-r');
       return /✓/.test(t?t.textContent:'')||(b&&/✓/.test(getComputedStyle(b,'::before').content));}).length;
-    o.echu={tete:/À l’échéance/.test((ad2.querySelector('.stp-mks .mo-ok')||{}).textContent||'')&&!!ad2.querySelector('.stp-mks .mo-ok svg.mk-ck'),pied:[...ad2.querySelectorAll('.txt>.wt')].map(e=>e.textContent).join('|')};
+    o.echu={tete:/C’est le moment/.test((ad2.querySelector('.stp-mks .mo-go')||{}).textContent||'')&&!ad2.querySelector('.stp-mks .mo-ok'),pied:[...ad2.querySelectorAll('.txt>.wt')].map(e=>e.textContent).join('|')};
     return o;});
   t('A570 · les étapes sont une liste à filets : un filet qui commence au texte entre deux rangées', r.filets, JSON.stringify(r.filets));
   t('A570 · aucune rangée n’a de fond ni de cadre (faite, attente, revue comprises)', r.fonds.length===0, JSON.stringify(r.fonds));
@@ -5914,7 +5914,7 @@ await sec('v5.88 · A570 — liste à filets, tête en mots, pied court', async 
   t('A570 · A9 — une étape à seuil seul garde sa hauteur quand le seuil est franchi', Math.abs(r.h300a-r.h300b)<=1, `${r.h300a} → ${r.h300b} px`);
   t('A570 · « à l’échéance » : le minuteur attendu se lit dans la tête ; le pied dit ce que fera la coche (« 04:00 »), sans horloge ; la case arme', r.echeance.tete&&!r.echeance.pied&&r.echeance.effet&&r.echeance.bouton, JSON.stringify(r.echeance));
   t('A570 · une étape en attente SANS lien n’a pas de ligne vide sous elle', r.sansLigne, String(r.sansLigne));
-  t('A570 · échéance atteinte : « ✓ À l’échéance » en vert dans la tête (comme un seuil atteint), le pied ne dit pas « Échu »', r.echu.tete&&!/Échu/.test(r.echu.pied), JSON.stringify(r.echu));
+  t('A570 · échéance atteinte : « C’est le moment » dans la tête, sans coche (A1577), le pied ne dit pas « Échu »', r.echu.tete&&!/Échu/.test(r.echu.pied), JSON.stringify(r.echu));
   t('A570 · une seule coche : aucun « ✓ » texte dans la liste (ni devant la réponse, ni dans la tête)', r.coches===0, String(r.coches));
   await page.close();
 });
@@ -5937,7 +5937,7 @@ await sec('v5.87 · A569 — étapes complexes à plat, étiquettes au registre'
     const enc=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c;};
     const mk=li=>{const m=li&&li.querySelector(':scope>.txt>.stp-mks .stp-mk.mo');if(!m)return null;const c=getComputedStyle(m);return {tx:m.textContent.replace(/\s+/g,' ').trim().slice(0,24),c:c.color,tt:c.textTransform,coche:!!m.querySelector('svg.mk-ck')};};
     const alpha=bg=>{const m=bg.match(/[\d.]+/g)||[];return bg==='transparent'?0:(m.length>=4?+m[3]:1);};
-    const o={ok:enc('--ok'),warn:enc('--warn')};
+    const o={ok:enc('--ok'),warn:enc('--warn'),act:enc('--act')};
     await tout();cur().querySelector('[data-ovnext]').click();await __acCalme(300);
     [...cur().querySelectorAll('[data-ovopt]')][0].click();await __acCalme(300);
     const c=Runtime.fiche.counters[0];Runtime.counters[c.id]=2;await w(3000);   // horloge : le tick resynchronise le compte posé
@@ -5953,11 +5953,11 @@ await sec('v5.87 · A569 — étapes complexes à plat, étiquettes au registre'
     o.echu=mk(rang(/Adrénaline/));
     return o;});
   t('A569/A570 · une règle en attente : mot nu en capitales, à l’encre neutre', r.attente&&r.attente.tt==='uppercase'&&r.attente.c!==r.ok&&r.attente.c!==r.warn, JSON.stringify(r.attente));
-  t('A569/A570 · au seuil, « ✓ … ≥ 3 » est VERT (A474), en capitales, et sa coche est l’icône de la case', r.seuil&&r.seuil.coche&&!/✓/.test(r.seuil.tx)&&r.seuil.c===r.ok&&r.seuil.tt==='uppercase', JSON.stringify(r.seuil)+' ok='+r.ok);
+  t('A569/A570 · au seuil, « … ≥ 3 » est BLEU et fléché (A1577), en capitales', r.seuil&&r.seuil.coche&&!/✓/.test(r.seuil.tx)&&r.seuil.c===r.act&&r.seuil.tt==='uppercase', JSON.stringify(r.seuil)+' ok='+r.ok);
   t('A569 · l’instant du seuil finit à plat (aucun retour de l’ancienne tuile grise)', r.finAlpha<0.2, 'alpha à 1,1 s : '+r.finAlpha);
   t('A569/A570 · « Déjà faite » (une seule fois) est un mot d’état : vert, en capitales', r.gone&&r.faite&&/Déjà faite/.test(r.faite.tx)&&r.faite.c===r.ok&&r.faite.tt==='uppercase', JSON.stringify(r.faite));
   t('A569 · la rangée « faite une fois » vit à plat, sans contour', r.gone&&r.contour.ombre==='none'&&r.contour.trait==='none', JSON.stringify(r.contour));
-  t('A569/A570 · l’échéance atteinte s’écrit « ✓ À l’échéance », VERTE et cochée comme un seuil atteint (§8), jamais à fond ambre', r.echu&&/À l’échéance/.test(r.echu.tx)&&r.echu.c===r.ok&&r.echu.coche&&r.echu.tt==='uppercase', JSON.stringify(r.echu)+' ok='+r.ok);
+  t('A569/A570 · l’échéance atteinte s’écrit « C’est le moment », bleue et fléchée comme un seuil atteint (A1577), jamais à fond ambre', r.echu&&/C’est le moment/.test(r.echu.tx)&&r.echu.c===r.act&&r.echu.coche&&r.echu.tt==='uppercase', JSON.stringify(r.echu)+' ok='+r.ok);
   await page.close();
 });
 
@@ -22963,6 +22963,89 @@ await sec('Données · A1575 un identifiant déjà pris ailleurs : l’élément
     return {neuf:np.id!=='pvieux',pins:m(pins),coll:m(colls[0].ids),liens:m(fiches.find(f=>f.id==='aautre').links),suivi:m([suivi[0].ent,suivi[0].t.ref]),vers:(await Data.getBackups(versKey(np.id,'p'))).length};});
   t('A1575 · épingles, collections, liens, suivi et versions suivent l’identifiant neuf',r.neuf&&r.pins==='Cloud,Vieille,Proto'&&r.coll===r.pins&&r.liens==='Proto,Vieille'&&r.suivi==='Proto,Vieille'&&r.vers===1,JSON.stringify(r));
   await p.context().close();
+});
+/* ══ v6.73.1 · A1577 — COCHER PUIS DÉCOCHER NE LAISSE PLUS DE TRACE ═════════════════════════════════════════════
+   Mêmes règles que l'app native (A2128). `vieillir` recule d'un coup minuteurs, gestes et délai de grâce : le temps
+   passe sans qu'on l'attende. */
+await sec('v6.73.1 · A1577 — cocher puis décocher ne laisse plus de trace', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);
+  await amorce(page);await ouvrirFiche(page,'Arrêt cardiaque');await demarrerSession(page);
+  const r=await page.evaluate(async()=>{const o={},cur=()=>document.querySelector('.ov-block.cur');
+    const rang=re=>[...cur().querySelectorAll('ol.steps:not(.rev)>li')].find(x=>re.test(x.textContent)),am=()=>rang(/300 mg/);
+    /* L'élément est CHERCHÉ, pas passé : sous charge, le rendu du passage suivant peut finir après la pause. */
+    const tap=async q=>{let el;for(let n=0;n<40&&!(el=q());n++)await __acCalme(50);if(!el)throw Error('introuvable : '+q);el.click();await __acCalme(250);};
+    const tout=async()=>{for(let g=0;g<8;g++){const li=[...cur().querySelectorAll('li[data-ck]:not([data-cko])')].find(x=>!x.classList.contains('done'));if(!li)break;await tap(()=>li);}};
+    const passe=async()=>{await tout();await tap(()=>cur().querySelector('[data-ovnext]'));await tap(()=>cur().querySelector('[data-ovopt]'));};
+    const enc=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c;};
+    const vu=()=>{const a=am(),m=a.querySelector('.stp-mks .stp-mk.mo'),c=m&&getComputedStyle(m).color;return {gone:a.classList.contains('mo-gone'),wait:a.classList.contains('mo-wait'),ck:a.hasAttribute('data-ck'),
+      fait:a.classList.contains('done'),tx:m?m.textContent:'',vert:c===enc('--ok'),bleu:c===enc('--act'),glyphe:!!m&&!!m.querySelector('svg')};};
+    const pose=async()=>{await new Promise(x=>setTimeout(x,700));return vu();};   // horloge : le battement des minuteurs (~0,3 s) repose la carte après une coche
+    const chocs=async n=>{const c=Runtime.fiche.counters.find(x=>/Chocs/.test(x.label));while((Runtime.counters[c.id]||0)<n)cnBump(c.id,1);setCounterVal(c.id);momWatch();await __acCalme(250);};
+    await passe();
+    await tap(()=>am().querySelector('[data-ckarm]'));Runtime.lastActAt=0;await tap(()=>am().querySelector('[data-cknow]'));o.garde=Runtime.lastActAt>0;
+    await tap(()=>am());o.decoche=await pose();                       // cochée puis décochée au même passage : elle attend toujours
+    await tap(()=>am().querySelector('[data-ckarm]'));await tap(()=>am().querySelector('[data-cknow]'));
+    await passe();o.avant=await pose();                           // passage suivant, avant 3 chocs
+    await chocs(3);o.seuil=await pose();
+    await tap(()=>am());o.q=am().querySelector('.mo-line').textContent;
+    await tap(()=>am().querySelector('[data-cknow]'));o.refaite=await pose();
+    await tap(()=>am());o.defaite=await pose();                       // « Refaire » puis décocher : la première coche tient toujours
+    await tap(()=>am());await tap(()=>am().querySelector('[data-ckundo]'));o.pasFaite=await pose();
+    {const n=cur().querySelector('[data-ovnext]');o.attend=!n||n.getAttribute('aria-disabled')==='true';}
+    await tap(()=>am());o.cochee=await pose();await tap(()=>am());o.sec=vu();o.redue=await pose();
+    return o;});
+  t('A1577 · décochée au même passage, l’étape attend toujours son seuil',r.decoche.wait&&!r.decoche.gone,JSON.stringify(r.decoche));
+  t('A1577 · cochée à un passage antérieur, elle se dit « Déjà faite » avant même son seuil',r.avant.gone&&/Déjà faite/.test(r.avant.tx)&&r.avant.vert,JSON.stringify(r.avant));
+  t('A1577 · … la toucher ouvre « Refaire · Pas faite »',r.seuil.gone&&/passage précédent.*Refaire.*Pas faite/.test(r.q),r.q);
+  t('A1577 · « Refaire » coche ; décochée, la première coche tient toujours',r.refaite.fait&&r.defaite.gone,JSON.stringify([r.refaite,r.defaite]));
+  t('A1577 · « Pas faite » : l’étape redevient à faire, le seuil la redemande et « Continuer » l’attend',r.pasFaite.ck&&!r.pasFaite.fait&&/≥ 3/.test(r.pasFaite.tx)&&r.attend,JSON.stringify(r.pasFaite));
+  t('A1577 · seuil atteint, étape à faire : bleu et fléché, jamais vert ; la coche verte vient avec la case',r.pasFaite.bleu&&r.pasFaite.glyphe&&r.cochee.fait&&r.cochee.vert,JSON.stringify([r.pasFaite,r.cochee]));
+  t('A1577 · cochée puis décochée au seuil : de nouveau demandée',r.redue.ck&&!r.redue.fait&&r.redue.bleu&&!r.redue.vert&&!r.sec.vert,JSON.stringify(r.redue));
+  t('A1577 · une étape cochée avant son moment est enregistrée aussitôt',r.garde===true);
+  await page.close();
+});
+await sec('v6.73.1 · A1577 — un minuteur ne court pas depuis un geste décoché', async () => {
+  const p2=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  p2.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await p2.goto(`http://localhost:${port}/index.html`);
+  await amorce(p2);await ouvrirFiche(p2,'Anaphylaxie');await demarrerSession(p2);
+  const q=await p2.evaluate(async()=>{const o={},R=Runtime,f=R.fiche,cn=f.counters.find(c=>c.timerId),T=()=>R.timers[cn.timerId];
+    const li=()=>[...document.querySelectorAll('.ov-block.cur li[data-ck]')].find(x=>{const c=ckItem(f,x.dataset.ck);return c&&c.it&&c.it.counts===cn.id;});
+    for(let g=0;g<12&&!li();g++){const c=document.querySelector('.ov-block.cur');(c.querySelector('li[data-ck]:not(.done):not([data-cko])')||c.querySelector('[data-ovnext]')||c.querySelector('[data-ovopt]')).click();await __acCalme(200);}
+    const tap=async()=>{li().click();await __acCalme(200);};
+    const vieillir=ms=>{Object.values(R.timers).forEach(t=>{if(t.running)t.lastStart-=ms;else if(t.endAt)t.endAt-=ms;});R.events.forEach(e=>{e.t-=ms;});Object.values(R.linkGrace||{}).forEach(g=>{g.real-=ms;});};
+    const etat=()=>({n:R.counters[cn.id]||0,run:T().running,ms:T().running?Date.now()-T().lastStart:T().elapsedMs});
+    await tap();o.coche=etat();vieillir(12000);await tap();o.apres12=etat();
+    await tap();vieillir(400000);tickAll();o.echu=timerDue(T());await tap();o.apresEchu=etat();
+    cnBump(cn.id,1);vieillir(60000);await tap();vieillir(30000);await tap();o.reste=etat();   // une vraie dose, 90 s plus tôt
+    await tap();vieillir(20000);tmRestart(T());await tap();o.main=etat();                      // relancé à la main : à personne
+    await tap();vieillir(20000);toggleTimer(T());await tap();o.pause=etat();
+    o.avant=etat().n;await tap();evRetire(cnEvents(cn.id).pop());await tap();o.journal=[etat().n,cnEvents(cn.id).length];   // retiré au journal, puis décoché
+    /* Une heure corrigée AVANT celle d'une autre dose réelle : les deux ordres (saisie, heure) se séparent. */
+    const net=()=>{R.events.forEach(e=>{if(e.ref&&e.ref.type==='counter'&&!e.voidAt)evRetire(e);});R.ckNoLink=Object.create(null);tmRestart(T());vieillir(1000);};
+    const corrige=(e,ms)=>{if(typeof e.origT!=='number')e.origT=e.t;e.t+=ms;R.events.sort((a,b)=>a.t-b.t);};
+    const deux=async()=>{net();cnBump(cn.id,1);vieillir(60000);await tap();const e=cnEvents(cn.id).find(x=>x.ck);vieillir(20000);return e;};
+    {const e=await deux();corrige(e,-120000);await tap();o.corr=etat();}
+    {const e=await deux();corrige(e,-120000);evRetire(e);o.corrJ=etat();evRetire(e);o.corrR=etat();await tap();}
+    {await deux();const a=cnEvents(cn.id)[0];corrige(a,-30000);await tap();o.corrA=etat();evRetire(a);o.corrA2=etat();}   // l'autre dose corrigée, puis retirée à son tour
+    {await deux();const a=cnEvents(cn.id)[0];evRetire(a);o.vieille=etat();await tap();}
+    /* La dose cochée, corrigée, redevient la dernière après le retrait d'une plus récente ; la décocher arrête le minuteur. */
+    {net();await tap();const e=cnEvents(cn.id)[0];vieillir(60000);corrige(e,-30000);cnBump(cn.id,1);vieillir(20000);evRetire(cnEvents(cn.id).pop());o.revenu=etat();await tap();o.revenu2=etat();}   // une dose plus ancienne retirée : rien ne bouge
+    return o;});
+  t('A1577 · décochée après 12 s : le compte revient à 0 et le minuteur s’arrête',q.coche.run&&q.apres12.n===0&&!q.apres12.run&&q.apres12.ms===0,JSON.stringify([q.coche,q.apres12]));
+  t('A1577 · … échu aussi',q.echu&&q.apresEchu.n===0&&!q.apresEchu.run&&q.apresEchu.ms===0,JSON.stringify(q.apresEchu));
+  t('A1577 · s’il reste une vraie dose, le minuteur repart d’elle',q.reste.n===1&&q.reste.run&&Math.abs(q.reste.ms-90000)<2500,JSON.stringify(q.reste));
+  t('A1577 · relancé ou mis en pause à la main depuis, il n’est pas touché',q.main.run&&q.main.ms<2500&&!q.pause.run&&q.pause.ms>=19000,JSON.stringify([q.main,q.pause]));
+  t('A1577 · une dose retirée au journal, puis sa case décochée : la vraie dose reste comptée',q.avant===1&&q.journal.join()==='1,1',JSON.stringify([q.avant,q.journal]));
+  const a80=e=>e.n===1&&e.run&&Math.abs(e.ms-80000)<2500;
+  t('A1577 · heure corrigée avant celle d’une autre dose, puis décochée : le minuteur va à la dose qui reste',a80(q.corr),JSON.stringify(q.corr));
+  t('A1577 · … retirée au journal aussi ; rétablie, le minuteur reste à la dose la plus récente',a80(q.corrJ)&&q.corrR.n===2&&q.corrR.run&&Math.abs(q.corrR.ms-80000)<2500,JSON.stringify([q.corrJ,q.corrR]));
+  t('A1577 · l’heure corrigée est celle de la dose qui reste : le minuteur la suit, et s’arrête quand elle est retirée',q.corrA.n===1&&q.corrA.run&&Math.abs(q.corrA.ms-110000)<2500&&q.corrA2.n===0&&!q.corrA2.run&&q.corrA2.ms===0,JSON.stringify([q.corrA,q.corrA2]));
+  t('A1577 · une dose plus ancienne retirée : le minuteur tient à la plus récente',q.vieille.n===1&&q.vieille.run&&Math.abs(q.vieille.ms-20000)<2500,JSON.stringify(q.vieille));
+  t('A1577 · revenu à une dose corrigée, le minuteur s’arrête quand on la décoche',q.revenu.n===1&&Math.abs(q.revenu.ms-110000)<2500&&q.revenu2.n===0&&!q.revenu2.run&&q.revenu2.ms===0,JSON.stringify([q.revenu,q.revenu2]));
+  await p2.close();
 });
 const bilanSec=sec.bilan();
 await br.close();srv.close();

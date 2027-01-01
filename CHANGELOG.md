@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [6.73.1] — 2027-01-01
+Cocher puis décocher une étape ne laisse plus de trace. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **« Déjà faite » ne surprend plus au moment d'agir.** Une étape à faire une seule fois, cochée en avance à un passage précédent, se
+  disait encore à venir, puis « Déjà faite » une fois le seuil atteint. Elle le dit maintenant tout de suite.
+- **« Déjà faite » se corrige** : touchez l'étape, puis « Pas faite ». Elle redevient à faire, et le seuil la redemande. « Refaire » la
+  coche de nouveau.
+- **La coche verte est réservée à ce qui est fait.** « Chocs délivrés ≥ 3 » est en bleu, avec une flèche, tant que l'étape reste à faire ;
+  une échéance atteinte dit « C'est le moment ».
+- **Une dose décochée arrête son minuteur**, même après 10 secondes. S'il reste une dose, il repart d'elle. Relancé ou mis en pause à la
+  main, il n'est pas touché. Cela vaut aussi quand l'heure d'une dose a été corrigée avant celle d'une autre.
+- **Une dose retirée au journal ne se retire plus deux fois** quand on décoche ensuite sa case : une vraie dose disparaissait du compte.
+- **Une étape cochée avant son moment** est enregistrée et partagée aussitôt, plus au geste suivant.
+- **Décision** : A1577 (`docs/decisions/lot-v6-73-1.md`), mêmes règles que l'app native.
+- **Vérifié** : 2 678 tests (Chromium), 36 garde-fous, audit complet (un contrôle rouge, A829, éditeur de protocole : il l'est déjà sur la v6.72.3) ; défauts reproduits sur la v6.72.3. WebKit est joué par la CI.
+  **Non vérifié** : un iPhone, une session partagée entre deux vrais appareils.
+
 ## [6.73.0] — 2027-01-01
 L'accueil vide est un départ, le même que dans l'application pour iPhone, iPad et Mac. Rien à rejouer sur le serveur, rien ne change
 dans le modèle, et l'accueil d'une bibliothèque déjà remplie ne change pas.
@@ -259,22 +276,3 @@ Un tableau de plus de 12 colonnes prévient. Rien à rejouer sur le serveur, rie
 - **Décisions** : A1528 (`docs/decisions/lot-v6-65.md`), choix de l'auteur.
 - **Vérifié** : 2 589 tests (Chromium), 36 garde-fous, contrôlé à 1 280 et 390 px. **Non vérifié** : WebKit (la CI joue
   les tests).
-
-## [6.64.8] — 2026-12-25
-Chasse aux bugs : le texte rédigé d'un protocole. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Coller depuis Google Docs** : titres, listes et tableaux sont gardés. Tout arrivait en un seul paragraphe en gras.
-- **Coller un tableau à cases fusionnées** : chaque valeur reste sous son intitulé. Les cases suivantes glissaient d'une
-  colonne, une dose pouvait se lire sous « Âge ». Une case couverte par la fusion reste vide.
-- **Coller sans rien perdre** : exposants (« 10⁹/L » devenait « 109/L »), texte barré, listes à plus de deux niveaux, liste
-  ou paragraphes dans une case, citation sur plusieurs lignes, adresse de lien à parenthèses.
-- **Numérotation** : une liste reprise à 3 après un paragraphe affiche 3 ; elle repartait à 1. Vaut aussi à l'import de
-  Notion.
-- **Lignes très longues** : au-delà de 4 000 caractères d'un seul tenant, la fin ne s'affichait pas. Le texte enregistré
-  était entier.
-- **Recherche** : sous un protocole trouvé, l'extrait est la ligne qui répond le mieux, sans code d'image.
-- **À vérifier de votre côté** : un tableau à cases fusionnées ou des exposants déjà collés avant cette version ne se
-  corrigent pas seuls. Relisez ces protocoles face à leur source.
-- **Décisions** : A1525-A1527 (`docs/decisions/lot-v6-64-8.md`).
-- **Vérifié** : 2 581 tests (Chromium), 36 garde-fous, audit complet vert ; les nouveaux témoins sont rouges sur la v6.64.7. **Non vérifié** :
-  WebKit (la CI joue les tests).

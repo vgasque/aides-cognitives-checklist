@@ -5001,19 +5001,18 @@
   .stp-mk.mo-n{background:var(--amb-2);box-shadow:none;color:var(--ink-2)}
                                                                                                                           
                                                                                                                                
-  ol.steps li:is(.mo-wait,.mo-gone){background:none;cursor:default}
-  ol.steps li.mo-wait{cursor:pointer}                                                                 
+  ol.steps li:is(.mo-wait,.mo-gone){background:none;cursor:pointer}                                                                 
   ol.steps li.mo-wait{outline:1.5px dashed var(--ctl-line);outline-offset:-2px}
                                                                                                                         
                                                                                                                           
   ol.steps li.mo-wait .box{border-color:color-mix(in srgb,var(--ctl-line) 50%,transparent);background:var(--work)}
                                                                                                                        
                                                                                              
-  @keyframes moOpen{0%,25%{background-color:var(--ok-soft)}100%{background-color:transparent}}                                                                                                                      
+  @keyframes moOpen{0%,25%{background-color:var(--primary-soft)}100%{background-color:transparent}}                                                                                                                      
   @media (prefers-reduced-motion:no-preference){
     ol.steps li.mo-open{animation:moOpen 1.2s ease-out}
-    ol.steps li.mo-open :is(.box,.stp-mk.mo-ok){animation:pop var(--dur-2) var(--ease-pop)}
-    ol.steps li.mo-open .stp-mk.mo-ok{transform-origin:left center}
+    ol.steps li.mo-open :is(.box,.stp-mk.mo-go){animation:pop var(--dur-2) var(--ease-pop)}
+    ol.steps li.mo-open .stp-mk.mo-go{transform-origin:left center}
   }
   ol.steps li.mo-gone .box{background:var(--ink-2);border-color:transparent}
   ol.steps li:is(.mo-wait,.mo-gone) .txt{color:var(--ink-2)}
@@ -5228,6 +5227,7 @@
   ol.steps li.mo-gone .txt{padding-top:6px;font-weight:600}                                                                                                                           
   ol.steps li .stp-mks .stp-mk.mo{color:var(--ink-2)}
   ol.steps li .stp-mks .stp-mk.mo-ok{color:var(--ok)}
+  ol.steps li.done .stp-mks .stp-mk.mo-go{visibility:hidden}   /* A1577 : « C’est le moment » ne se dit plus d’une étape cochée ; sa place reste, rien ne bouge */
   ol.steps li .stp-mks .stp-mk.mo-go{color:var(--act);font-weight:800}                                                                                            
   ol.steps li .stp-mks .stp-mk.mk-dual{color:var(--ink-2)}
                                                                                                                           
@@ -5267,8 +5267,8 @@
                                                                                                                       
                                                                                                     
                                                                                                                            
-  ol.steps li.mo-wait>button.box{padding:0;font:inherit;cursor:pointer}
-  ol.steps li.mo-wait>button.box:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
+  ol.steps li:is(.mo-wait,.mo-gone)>button.box{padding:0;font:inherit;cursor:pointer}
+  ol.steps li:is(.mo-wait,.mo-gone)>button.box:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   ol.steps li.mo-wait.armed>.box{border-color:var(--ink)}
   ol.steps li .mo-line{flex-wrap:wrap;gap:4px 10px;height:auto;min-height:24px}
   .mo-ask{font-size:var(--t-body);font-weight:500;color:var(--ink-2)}
