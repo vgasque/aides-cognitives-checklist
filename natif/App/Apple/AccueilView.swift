@@ -417,6 +417,7 @@ struct RangeeLien<C: View>: View {
 struct TuileElement: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(Horloge.self) private var horloge
+    @Environment(\.dynamicTypeSize) private var corps
     let element: Element
 
     var body: some View {
@@ -424,7 +425,7 @@ struct TuileElement: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(element.titre.isEmpty ? "Sans titre" : element.titre)
                 .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
-                .lineLimit(3).multilineTextAlignment(.leading)
+                .lineLimit(corps.isAccessibilitySize ? 8 : 3).multilineTextAlignment(.leading)
             Spacer(minLength: 0)
             if case .aide(let a) = element, let s = bibliotheque.session(pour: a) {
                 // L'échéance qui sonne : l'horloge commune sonne où que l'on soit, et sans ce mot on entendait une alarme

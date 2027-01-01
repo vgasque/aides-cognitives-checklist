@@ -206,6 +206,11 @@ public struct Catalogue: Sendable {
                 if Task.isCancelled { return }
                 _ = meule(e)
             }
+            // Une recherche à blanc : les types et les expressions que Swift prépare à leur premier usage (une seconde
+            // mesurée à la première lettre tapée, A2119), et le vocabulaire des corrections.
+            guard !Task.isCancelled, let t = visibles.first?.titre else { return }
+            _ = liste(requete: t).first?.extrait
+            _ = correction(t)
         }
         await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }
     }

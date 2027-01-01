@@ -172,8 +172,7 @@ struct ActionsElement: ViewModifier {
                 Button("Annuler", role: .cancel) {}
             }
             .modifier(ConfirmationSuppression(ids: ids, presente: $aSupprimer))
-            .modifier(ExportAides(ids: ids, base: Echange.nomDeFichier(ids.first.flatMap { bibliotheque.element($0)?.titre } ?? ""),
-                                  presente: $exporter))
+            .modifier(ExportAides(ids: ids, presente: $exporter))
             .alert("Accès direct", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(refus ?? "") }

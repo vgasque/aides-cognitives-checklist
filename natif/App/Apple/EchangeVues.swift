@@ -13,9 +13,13 @@ struct ExportAides: ViewModifier {
     @Environment(Bibliotheque.self) private var bibliotheque
     /// `nil` : tout ce qui n'est pas à la corbeille.
     let ids: [String]?
-    let base: String
+    /// `nil` : le titre du premier élément, lu au moment d'exporter.
+    var base: String?
     @Binding var presente: Bool
     @State private var question = false
+    /// Compté quand on exporte, jamais au dessin : chaque rangée d'une recherche porte ce modificateur, et compter les images
+    /// relit leurs octets (0,47 s pendant une recherche, A2119).
+    @State private var joints = Echange.Joints()
     @State private var fichier: FichierExport?
     @State private var manquants = 0
 
@@ -24,6 +28,8 @@ struct ExportAides: ViewModifier {
             .onChange(of: presente) { _, oui in
                 guard oui else { return }
                 presente = false
+                let (a, p) = bibliotheque.elementsAExporter(ids)
+                joints = Echange.joints(a, p)
                 if joints.total > 0 { question = true } else { preparer(avec: true) }
             }
             .alert("Exporter", isPresented: $question) {
@@ -56,10 +62,6 @@ struct ExportAides: ViewModifier {
     @State private var prepare = false
     @State private var echecExport: String?
 
-    private var joints: Echange.Joints {
-        let (a, p) = bibliotheque.elementsAExporter(ids)
-        return Echange.joints(a, p)
-    }
     private var avecMots: String { joints.documents + joints.videos > 0 ? "Avec les fichiers joints (.zip)" : "Avec les fichiers joints" }
     private var questionMots: String {
         let j = joints
@@ -70,7 +72,8 @@ struct ExportAides: ViewModifier {
 
     private func preparer(avec: Bool) {
         guard !prepare else { return }
-        let x = bibliotheque.preparerExport(ids, base: base, avecJoints: avec)
+        let nom = base ?? Echange.nomDeFichier(ids?.first.flatMap { bibliotheque.element($0)?.titre } ?? "")
+        let x = bibliotheque.preparerExport(ids, base: nom, avecJoints: avec)
         prepare = true
         Task {
             let r = await Task.detached(priority: .userInitiated) { Result { try x.ecrire() } }.value

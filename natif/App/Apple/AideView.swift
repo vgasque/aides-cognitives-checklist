@@ -375,7 +375,7 @@ struct AideView: View {
         .modifier(ConfirmationSuppression(ids: [aide.id], presente: $aSupprimer, apres: { fermer() }))
         .sheet(item: $nouvelleTache) { t in FeuilleTache(tache: t, neuve: true).couvreLaFenetre() }
         .modifier(PresenterEditeur(aide: $aEditer))
-        .modifier(ExportAides(ids: [aide.id], base: Echange.nomDeFichier(aide.titre), presente: $exporter))
+        .modifier(ExportAides(ids: [aide.id], presente: $exporter))
         .alert("Accès direct", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(refus ?? "") }

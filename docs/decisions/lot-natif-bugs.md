@@ -664,3 +664,13 @@ rendu. `EtatMinuteur.entame` (arrêté avec du temps écoulé) décide partout :
 Même lot : une complication d'un seul mot (« Bronchospasme ») tient sur une ligne dans sa touche, resserrée au besoin, au lieu
 d'être coupée en deux. Deux essais se trompaient (« Suite : Bloc 2 » jugée cachée par le bord de la page ; un glisser qui
 passait par-dessus « Relire à voix haute ») : corrigés dans `EssaisCommuns`, l'app n'y était pour rien.
+
+## A2119 — La recherche ne fige plus l'écran une seconde
+
+Mesuré (fil Xcode, 9d149073, iPhone simulé, 47 images, 3 passages) : 0,99 s au pire, de la première lettre à l'ouverture. Chaque
+rangée porte la question « Avec ou sans les fichiers joints ? » ; son texte se calculait à chaque dessin, même question fermée, et
+compter les images relit leurs octets (0,47 s). Le compte se fait maintenant quand on exporte, une fois ; le nom du fichier aussi.
+La préparation en fond de la recherche se termine par une recherche à blanc : ce que Swift prépare à son premier usage ne tombe
+plus sur la première lettre. À remesurer au Mac.
+
+En très grand texte, le titre d'une tuile de l'accueil n'est plus coupé à trois lignes.

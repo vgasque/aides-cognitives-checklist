@@ -208,7 +208,7 @@ struct ProtocoleView: View {
             }
         }
         .sheet(item: $nouvelleTache) { t in FeuilleTache(tache: t, neuve: true).couvreLaFenetre() }
-        .modifier(ExportAides(ids: [protocole.id], base: Echange.nomDeFichier(protocole.titre), presente: $exporter))
+        .modifier(ExportAides(ids: [protocole.id], presente: $exporter))
         .modifier(PresenterEditeurProtocole(cible: $aEditer))
         .modifier(ConfirmationSuppression(ids: [protocole.id], presente: $aSupprimer, apres: { fermer() }))
         .alert("Accès direct", isPresented: Binding(get: { refusEpingle != nil }, set: { if !$0 { refusEpingle = nil } })) {
