@@ -511,7 +511,7 @@ La nuit, la sélection de la barre latérale prend `actColonne` (#3F78BE) : le t
 Formes écartées : une barre latérale opaque aux couleurs de la PWA ; la sélection bleu pâle dans la barre translucide (essayée de trois façons le
 01/01/2027 : le système garde le texte sélectionné en blanc, illisible) ; les collections en tuiles (elles doublaient l'Accès direct).
 
-## A2146 — Les cartes « Reprendre » au dessin de la PWA (amende A2124, A2040)
+## A2148 — Les cartes « Reprendre » au dessin de la PWA (amende A2124, A2040)
 
 V trouvait celles de la PWA mieux dessinées. Maquette validée le 01/01/2027 (« Oui, les trois changements »).
 

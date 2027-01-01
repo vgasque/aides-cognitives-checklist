@@ -417,7 +417,7 @@ struct AccueilView: View {
     }
 
     /// « Reprendre » (A1539), avant l'Accès direct : les lectures arrêtées au milieu et le dernier brouillon (A1546). En large,
-    /// une carte chacun, côte à côte. Au téléphone (A2146, le dessin de la PWA) : l'entrée la plus récente, les autres derrière
+    /// une carte chacun, côte à côte. Au téléphone (A2148, le dessin de la PWA) : l'entrée la plus récente, les autres derrière
     /// « n autres » ; la croix paraît dépliée, ou sur une entrée seule.
     @ViewBuilder private func reprendre(_ L: [AReprendre], _ bro: Brouillon?) -> some View {
         let now = Date.now.timeIntervalSince1970 * 1000
@@ -886,7 +886,7 @@ struct ListeBrouillons: View {
 
 /// La bande de session de l'accueil (A590, `homeSessRowHtml`) : une rangée par session vive, « Reprendre » qui rouvre
 /// la session d'un toucher et « Terminer… » qui pose la question de fin — plus l'écran d'entrée de l'aide (audit U5).
-/// La carte sombre de la PWA (A2146) : le seul aplat sombre de l'accueil, sa rareté la fait voir ; elle dit le bloc en cours.
+/// La carte sombre de la PWA (A2148) : le seul aplat sombre de l'accueil, sa rareté la fait voir ; elle dit le bloc en cours.
 /// Rien n'est présenté d'ici : la session s'ouvre depuis la racine, la question de fin depuis l'accueil, deux vues qui
 /// restent quand la dernière rangée part.
 private struct RangeesSessions: View {

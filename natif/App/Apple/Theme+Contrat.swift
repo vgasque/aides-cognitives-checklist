@@ -61,7 +61,7 @@ extension Color {
         static let act = Color.hex(0x17477F, 0x8FB8E8)
         /// la sélection de la barre latérale : le système y écrit en blanc, la nuit `act` le rendait illisible (2,1:1 ; ici 4,5:1)
         static let actColonne = Color.hex(0x17477F, 0x3F78BE)
-        /// la carte d'une session en cours sur l'accueil : sombre de jour comme de nuit, bordée la nuit (A590, A2146)
+        /// la carte d'une session en cours sur l'accueil : sombre de jour comme de nuit, bordée la nuit (A590, A2148)
         static let sess = Color.hex(0x1D232B, 0x2B2D33)
         /// son bord
         static let sessBord = Color.hex(0x1D232B, 0x6FD596)
