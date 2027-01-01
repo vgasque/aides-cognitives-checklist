@@ -5,6 +5,14 @@ import XCTest
 final class EssaisConduite: EssaisCommuns {
     // MARK: - Conduite
 
+    /// Le bouton du cycle, à la hauteur de « RACS » : sur iPad, le fil affiché à côté porte un bloc du même nom.
+    private func analyse() throws -> XCUIElement {
+        let y = try commande("RACS", exact: true).frame.midY
+        guard let b = app.buttons.matching(egal("Analyse du rythme")).allElementsBoundByIndex
+            .first(where: { $0.isHittable && abs($0.frame.midY - y) < 30 }) else { throw echec("« Analyse du rythme » manque à côté de « RACS »") }
+        return b
+    }
+
     func testConduiteCycle() throws {
         try demarrer(Aide.acr)
         try ouvrirConduite()
@@ -12,7 +20,7 @@ final class EssaisConduite: EssaisCommuns {
         let depart = temps()
         try constater("le cycle décompte") { self.temps() != depart }
         // A2099 : un doigt pressé touche deux fois ; un seul cycle passe.
-        try commande("Analyse du rythme", exact: true).doubleTap()
+        try analyse().doubleTap()
         try constater("un double appui passe au cycle 2") { self.present("Cycle 2") }
         Thread.sleep(forTimeInterval: 1)
         if present("Cycle 3") { throw echec("un double appui sur « Analyse du rythme » a compté deux cycles") }
@@ -22,7 +30,7 @@ final class EssaisConduite: EssaisCommuns {
         if temps() != pause { throw echec("« Pause » n'arrête pas le cycle") }
         try toucher("Relancer", exact: true, pause: false)
         try constater("« Relancer » relance le cycle") { self.temps() != pause }
-        try toucher("Analyse du rythme", exact: true, pause: false)
+        try analyse().tap()
         try constater("le cycle 3 commence") { self.present("Cycle 3") }
 
         let racs = try commande("RACS", exact: true)
