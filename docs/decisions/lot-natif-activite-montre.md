@@ -1,4 +1,4 @@
-# L'app native : la session sur l'écran verrouillé et au poignet (A2060-A2069, A2126-A2127)
+# L'app native : la session sur l'écran verrouillé et au poignet (A2060-A2069, A2126-A2127, A2144)
 
 Demande de l'auteur (30/12/2026) : l'activité en direct et l'app Apple Watch « plus belles, plus informatives, plus intuitives ».
 Maquette interactive d'abord ; il a retenu les boutons ＋ sur l'écran verrouillé, le logo qui sert de minuteur (à redessiner
@@ -191,3 +191,26 @@ autre aide ouverte, et l'app encore en mémoire, le toucher la montrait telle qu
   répondu, elle s'ouvre dès qu'il répond. Plusieurs sessions : la dernière démarrée.
 - **Au retour à l'écran**, après que l'app l'a quitté, la liste ou une session finie cède aussi la place à la session en cours. Une aide
   ouverte sur la montre reste. Revenir à la liste sans quitter l'app y laisse, comme avant.
+
+## A2144 — Une session démarrée sur la montre prévient sans l'écran de la session (complète A2126)
+
+Mesuré par l'essai sur simulateur (01/01) : arrêt cardiaque démarré sur la montre seule, revenu à la liste, la fin du cycle ne se disait
+nulle part. L'échéance n'était surveillée que par l'écran de la session, et la montre ne posait aucune notification : d'après le code,
+poignet baissé ou app quittée, rien ne prévenait non plus.
+
+- **La montre pose ses notifications**, pour ses propres sessions seulement (`AlarmesMontre`, le plan de l'iPhone : `PlanAlarmes`, sans
+  alarme du système, AlarmKit n'existant pas au poignet). Pause, « Vu », relance, arrêt, fin : la file suit. Les sessions de l'iPhone
+  restent annoncées par lui seul.
+- **Une horloge pour tous les écrans** : une session qui n'est pas affichée avance et se sent aussi. Dans la liste, sa ligne dit le temps
+  restant, puis « △ C'est l'heure ». Liste à l'écran, la vibration de l'app et celle de la bannière peuvent se suivre : gardé, une
+  vibration de trop vaut mieux qu'une échéance perdue si les alertes sont refusées.
+- **Poignet baissé, la session à l'écran sonne aussi** : l'app est encore « au premier plan » pour le système, et taisait la notification.
+- **Toucher la notification ouvre sa session.**
+- **La permission** se demande au calme (aucune session, ni ici ni sur l'iPhone). Refusée ou pas encore donnée : dit dans la liste et sous
+  le temps, « △ Poignet levé seulement ».
+- **« Terminer », maintenu, en bas de la page des gestes** : une session de la montre ne pouvait pas se finir au poignet ; elle aurait
+  vibré sans fin. Et une session que personne n'a ouverte depuis trois heures ne prévient plus (`PlanAlarmes.suivie`), sa ligne le dit.
+
+**Écarté : une session d'exécution prolongée** (`WKExtendedRuntimeSession`). Apple les réserve à des usages nommés (méditation,
+rééducation, réveil, soin de soi), une heure au plus. Un mode Concentration peut retenir ces notifications : les passer demande de cocher
+« Time Sensitive Notifications » sur l'App ID de la montre, pas fait.

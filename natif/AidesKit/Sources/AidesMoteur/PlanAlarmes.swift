@@ -30,6 +30,10 @@ public enum PlanAlarmes {
     /// A2126 : une notification posée dont l'heure est là (à la seconde près, ou passée depuis peu sans être encore affichée) n'est
     /// plus dans le plan, mais elle n'est pas à retirer : app réveillée à cet instant, on l'annulait juste avant qu'elle paraisse.
     public static func part(_ date: Date, t: Date) -> Bool { let d = date.timeIntervalSince(t); return d <= 1 && d > -10 }
+    /// A2144 : une session de la montre que personne n'a ouverte depuis trois heures ne prévient plus ; jamais ouverte depuis que la
+    /// montre pose ses notifications, non plus (une aide d'exemple laissée en cours ne se met pas à vibrer après la mise à jour).
+    public static let oubli: TimeInterval = 3 * 3600
+    public static func suivie(vue: Date?, t: Date) -> Bool { vue.map { t.timeIntervalSince($0) < oubli } ?? false }
     public static let motDerniere = "Dernière alarme programmée : rouvrez l’app"
 
     public struct Echeance: Hashable, Sendable {

@@ -1,5 +1,4 @@
 import SwiftUI
-import UserNotifications
 import WatchKit
 import WidgetKit
 import AidesBibliotheque
@@ -13,6 +12,8 @@ import AidesMoteur
 struct AidesMontreApp: App {
     @State private var bibliotheque = Bibliotheque()
     @State private var pont = PontMontre.partage
+    @State private var alarmes = AlarmesMontre.partage
+    @State private var notifications = NotificationsMontre.partage
     @State private var chemin: [CibleMontre] = []
     /// La session de l'iPhone déjà ouverte d'office : si l'on en revient, on n'y est pas renvoyé tant que l'app reste à l'écran.
     @State private var ouverte: String?
@@ -50,18 +51,19 @@ struct AidesMontreApp: App {
                             NavigationLink(value: CibleMontre.iphone(e.session.id)) {
                                 VStack(alignment: .leading) {
                                     Text(e.aideLue.titre).font(.headline).lineLimit(3)
-                                    Label(e.session.exercice ? "Exercice en cours" : "En cours", systemImage: "circle.fill").font(.caption2).foregroundStyle(Color.Contrat.ok)
+                                    EtatSession(session: e.session, aide: e.aideLue)
                                 }
                             }
                         }
                     }
                     Section("Sur la montre") {
+                        AlertesMontre(etat: alarmes.etat) { Task { await alarmes.demander(bibliotheque) } }
                         ForEach(bibliotheque.visibles) { aide in
                             NavigationLink(value: CibleMontre.montre(aide.id)) {
                                 VStack(alignment: .leading) {
                                     Text(aide.titre).font(.headline).lineLimit(3)
-                                    if bibliotheque.session(pour: aide) != nil {
-                                        Label("En cours", systemImage: "circle.fill").font(.caption2).foregroundStyle(Color.Contrat.ok)
+                                    if let a = bibliotheque.aideEnSession(aide.id), let s = bibliotheque.session(pour: a) {
+                                        EtatSession(session: s, aide: a, oubliee: !alarmes.suivie(s))
                                     }
                                 }
                             }
@@ -87,7 +89,39 @@ struct AidesMontreApp: App {
                 if p == .active, partie { partie = false; ouvrirSession(touchee: false) }
             }
             .onChange(of: phase == .active ? chemin.last : nil, initial: true) { _, c in
-                if case .iphone(let id)? = c { NotificationsMontre.partage.aEcran = id } else { NotificationsMontre.partage.aEcran = nil }
+                NotificationsMontre.partage.aEcran = switch c {
+                case .iphone(let id)?: id
+                case .montre(let id)?: bibliotheque.sessions[id]?.id
+                case nil: nil
+                }
+            }
+            // La notification touchée ouvre sa session, pas la liste (A2144).
+            .onChange(of: notifications.touchee, initial: true) { _, id in
+                guard let id else { return }
+                notifications.touchee = nil
+                if let s = bibliotheque.sessions.values.first(where: { $0.id == id }) { chemin = [.montre(s.aideId)] }
+                else if pont.miroir.entrees.contains(where: { $0.session.id == id }) { ouverte = id; chemin = [.iphone(id)] }
+                else { ouvrirSession(touchee: true) }
+            }
+            // L'horloge de la montre, sur tous les écrans (A2144).
+            .task(id: phase) {
+                guard phase != .background else { return }
+                if phase == .active { alarmes.reconcilier(bibliotheque) }
+                while !Task.isCancelled {
+                    let t = Date.now
+                    var ici: String?
+                    if case .montre(let id)? = chemin.last { ici = id; NotificationsMontre.partage.aEcran = bibliotheque.sessions[id]?.id }
+                    alarmes.battre(bibliotheque, aEcran: ici, t: t)
+                    // Les lignes de l'iPhone disent l'heure juste ; lui seul prévient.
+                    if chemin.isEmpty { for e in pont.miroir.entrees { _ = pont.battre(session: e.session.id, t: t) } }
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
+            }
+            // La permission se demande au calme : aucune session nulle part, et l'iPhone a dit ce qu'il en est (règle 11).
+            .task(id: "\(alarmes.etat)\(pont.etat)\(phase)") {
+                guard phase == .active, alarmes.etat == .aDemander, pont.etat != .cherche, chemin.isEmpty,
+                      pont.miroir.entrees.isEmpty, bibliotheque.sessions.isEmpty else { return }
+                await alarmes.demander(bibliotheque)
             }
             // À l'ouverture et à chaque retour à l'écran, la montre demande ; tant qu'elle n'a pas de réponse, elle redemande.
             .task(id: phase) {
@@ -107,20 +141,51 @@ struct AidesMontreApp: App {
     }
 }
 
-/// iPhone verrouillé, montre au poignet : le système envoie la notification à la montre. App de la montre à l'écran, sans réponse de
-/// sa part, il ne la montrait nulle part (A2126). La session affichée, elle, dit déjà son échéance en plein écran et vibre.
-@MainActor
-final class NotificationsMontre: NSObject, UNUserNotificationCenterDelegate {
-    static let partage = NotificationsMontre()
-    /// La session de l'iPhone à l'écran du poignet.
-    var aEcran: String?
+/// L'état d'une session dans la liste : son temps, et son échéance dès qu'elle tombe.
+private struct EtatSession: View {
+    let session: Session
+    let aide: Aide
+    /// Pas ouverte depuis trois heures : elle ne prévient plus.
+    var oubliee = false
 
-    func brancher() { UNUserNotificationCenter.current().delegate = self }
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            let o = CoupDOeil(session, aide: aide, t: ctx.date)
+            let heure = o.echeance != nil || aide.minuteurs.contains { $0.boucle && AnnonceCycle.vive(session.derniereEcheance($0.id, aide: aide), t: ctx.date) }
+            if oubliee {
+                Text("△ Ne prévient plus. Ouvrez-la.").foregroundStyle(Color.Contrat.warnLine)
+            } else if heure {
+                Text("△ C’est l’heure").fontWeight(.semibold).foregroundStyle(Color.Contrat.warnLine)
+            } else {
+                HStack(spacing: 4) {
+                    Label(session.exercice ? "Exercice en cours" : "En cours", systemImage: "circle.fill")
+                    if o.phase == .marche { Text("·"); TempsOeil(o: o).monospacedDigit() }
+                }
+                .foregroundStyle(Color.Contrat.ok)
+            }
+        }
+        .font(.caption2)
+    }
+}
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification)
-        async -> UNNotificationPresentationOptions {
-        let id = notification.request.identifier   // « ac|session|minuteur|cycle » (`PlanAlarmes`)
-        return await MainActor.run { aEcran.map { id.hasPrefix("ac|\($0)|") } ?? false } ? [] : [.banner, .list, .sound]
+/// Poignet baissé, rien ne préviendrait : dit dans la liste, avec ce qu'il y a à faire.
+private struct AlertesMontre: View {
+    let etat: AlarmesMontre.Etat
+    let demander: () -> Void
+    var body: some View {
+        switch etat {
+        case .aDemander:
+            Button(action: demander) { mots("△ Alertes à autoriser", "Sans elles, poignet baissé, la montre ne prévient pas.") }
+        case .refusees: mots("△ Alertes refusées", "Poignet baissé, la montre ne prévient pas. Réglages, puis Notifications.")
+        case .echec: mots("△ Alertes en échec", "La montre réessaie. Gardez l’app à l’écran.")
+        case .inconnu, .ok: EmptyView()
+        }
+    }
+    private func mots(_ a: String, _ b: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(a).font(.headline).foregroundStyle(Color.Contrat.warnLine)
+            Text(b).font(.footnote).foregroundStyle(.secondary)
+        }
     }
 }
 
@@ -175,11 +240,18 @@ struct MontreMiroirView: View {
 /// Une aide déroulée sur la montre seule (sans iPhone).
 struct MontreSessionView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(\.dismiss) private var fermer
+    @State private var finie = false
     let aideId: String
 
     var body: some View {
-        if let aide = bibliotheque.aideEnSession(aideId), let s = bibliotheque.session(pour: aide) {
-            MontreDeroule(aide: aide, session: s,
+        if finie {
+            // Sans cet écran, la vue sans session en redémarrait une le temps de se fermer.
+            ContentUnavailableView("Session terminée", systemImage: "checkmark")
+                .task { try? await Task.sleep(for: .seconds(1)); fermer() }
+        } else if let aide = bibliotheque.aideEnSession(aideId), let s = bibliotheque.session(pour: aide) {
+            MontreDeroule(aide: aide, session: s, sansAlerte: AlarmesMontre.partage.muettes,
+                          terminer: { finie = true; bibliotheque.terminer(aide) },
                           battement: { t in bibliotheque.battre(aideId, t: t) },
                           empreinte: { m, t in
                               var x = bibliotheque.session(pour: aide) ?? s
