@@ -11,7 +11,7 @@ import AidesCompte
 // Lire d'abord : la page occupe l'écran, « Annoter » et trois commandes flottent en bas, sous le pouce. En annotant, la
 // tête ne garde que « Terminé » ; les outils prennent leur place, sur une rangée (`PiedDocument`, A2211). Un passage ou une
 // annotation va de là au protocole, qui s'ouvre à côté, à la même page. En session, on lit seulement (A1491) et le temps qui
-// mène reste au pied. Une image est une page de 600 points de large.
+// mène se pose au-dessus de la rangée. Une image est une page de 600 points de large.
 
 struct DocOuvert: Identifiable {
     let id: String
@@ -277,6 +277,8 @@ struct VisionneusePDF: View {
 
     @ViewBuilder private func pied(_ pdf: PDFDocument, _ annot: AnnotateurPDF) -> some View {
         VStack(spacing: 8) {
+            // Au-dessus de la rangée, comme dans la PWA (A1607) : « Annoter » et les commandes restent au même endroit.
+            if enSession { TempsDeSession() }
             if legendeLongue {
                 Text(doc.nom).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -289,7 +291,6 @@ struct VisionneusePDF: View {
             else {
                 PiedDocument(annot: annot, lien: lien, lecture: enSession || !doc.annotable, protocole: versProtocole) { commandes(pdf, annot) }
             }
-            if enSession { TempsDeSession() }
         }
         .frame(maxWidth: .infinity)
     }
@@ -617,6 +618,12 @@ struct VignettePage: View {
     // MARK: le texte choisi
 
     func lacher() { if texteChoisi { vue?.clearSelection(); texteChoisi = false } }
+    /// Ce qu'on prend est toujours fait de mots entiers, et se voit : la sélection s'élargit au moment du geste, jamais sous les poignées.
+    func entier() {
+        guard let v = vue, let sel = v.currentSelection else { return }
+        let e = sel.enMotsEntiers()
+        if e.string != sel.string { v.setCurrentSelection(e, animate: false) }
+    }
     /// Les lignes choisies : la page, la place, le texte.
     func lignes() -> [(page: Int, rect: CGRect, texte: String)] {
         guard let v = vue, let sel = v.currentSelection, let d = v.document else { return [] }
@@ -624,6 +631,7 @@ struct VignettePage: View {
     }
     /// Le passage choisi et sa source (`atlPrendre`) : la première page seulement, celle qu'on montrera.
     func passage(_ annot: AnnotateurPDF) -> PassagePret? {
+        entier()
         guard let v = vue, let sel = v.currentSelection, let p = sel.pages.first, let n = v.document?.index(for: p) else { return nil }
         let L = lignes()
         let mots = L.map { $0.texte.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }

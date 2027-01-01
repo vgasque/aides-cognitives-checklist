@@ -62,7 +62,7 @@ final class EssaisAtelier: EssaisCommuns {
         try toucher("Inventaire du chariot", pause: false)
         try toucher("Annoter", exact: true)
         try constater("« Surligner » est en main") { self.app.buttons["Surligner"].firstMatch.isSelected }
-        for y in [0.25, 0.3, 0.35, 0.4, 0.45, 0.5] where !app.buttons["Au protocole"].firstMatch.exists {
+        for y in [0.25, 0.3, 0.35, 0.4, 0.45, 0.5] where !app.buttons["Au protocole"].firstMatch.waitForExistence(timeout: 2.5) {
             glisserSurLaPage(CGVector(dx: 0.15, dy: y), CGVector(dx: 0.8, dy: y))
         }
         try auProtocole("Puce")

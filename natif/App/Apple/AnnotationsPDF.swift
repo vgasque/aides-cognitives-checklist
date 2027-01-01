@@ -21,6 +21,21 @@ typealias CouleurPlateforme = NSColor
 // gardé à côté (`Bibliotheque.annotations(de:)`). Le stylet dessine et le doigt défile ; sans stylet, un doigt dessine et deux défilent (A1489, A2140). Jamais en
 // session (A1491, règle 11) : la visionneuse ne propose pas « Annoter » quand une session est en cours.
 
+extension PDFSelection {
+    /// Le même passage, aux mots entiers (`PassagesPDF.entiers`, A1609) : ni un mot ni une dose coupés.
+    func enMotsEntiers() -> PDFSelection {
+        guard let d = pages.first?.document else { return self }
+        let s = PDFSelection(document: d)
+        for p in pages {
+            let m = (0..<numberOfTextRanges(on: p)).map { range(at: $0, on: p) }
+            for r in PassagesPDF.entiers((p.string ?? "") as NSString, m) { if let x = p.selection(for: r) { s.add(x) } }
+        }
+        // Le texte d'une page et ses rangs ne s'accordent pas toujours : jamais moins que ce qui était choisi.
+        let n = { (x: PDFSelection) in (x.string ?? "").filter { !$0.isWhitespace }.count }
+        return n(s) >= n(self) ? s : self
+    }
+}
+
 // MARK: - Le modèle
 
 /// Ce qu'un document montre du protocole qu'on écrit à côté de lui (A2211).
@@ -78,7 +93,7 @@ final class AnnotateurPDF {
         switch outil { case .sel: "sel"; case .gom: "gom"; default: nature }
     }
     func prendreOutil(_ cle: String) {
-        selection = nil; offre = nil
+        attente?.cancel(); selection = nil; offre = nil
         switch cle {
         case "sel": outil = .sel
         case "hl", "ul", "st": reglages.marque = cle; outil = .hl
@@ -229,7 +244,7 @@ final class AnnotateurPDF {
         guard let op = retablir ? etat.retablir(ts: ts) : etat.annuler(ts: ts) else { return }
         etat.sale(op, ts: ts)
         gestes &+= 1
-        selection = nil; offre = nil
+        attente?.cancel(); selection = nil; offre = nil
         enregistrer()
         if let e = op.c.first, let x = e.x ?? e.b {
             annonce = (retablir ? "Rétabli : " : "Annulé : ") + (Annotation.mot[x.t] ?? "annotation")
@@ -267,7 +282,16 @@ final class AnnotateurPDF {
         proposer(c.first?.x)
         return c.first?.x
     }
-    private func proposer(_ x: Annotation?) { offre = offrir ? x?.id : nil }
+    /// Un instant après le geste (A1607) : un doigt qui enchaîne ne trouve rien sous lui. Le geste suivant l'annule.
+    private func proposer(_ x: Annotation?) {
+        attente?.cancel(); offre = nil
+        guard offrir, let id = x?.id else { return }
+        attente = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(1200))
+            if !Task.isCancelled, let self, self.depart == nil, self.noteOuverte == nil, self.aEcrire == nil { self.offre = id }
+        }
+    }
+    @ObservationIgnored private var attente: Task<Void, Never>?
 
     // MARK: vers le protocole (A2211)
 
@@ -290,7 +314,7 @@ final class AnnotateurPDF {
             let l = stride(from: 0, to: q.count - 7, by: 8).compactMap { i -> String? in
                 let X = stride(from: i, to: i + 8, by: 2).map { q[$0] }, Y = stride(from: i + 1, to: i + 8, by: 2).map { q[$0] }
                 let r = CGRect(x: X.min()!, y: Y.min()!, width: X.max()! - X.min()!, height: Y.max()! - Y.min()!)
-                return p.selection(for: r.insetBy(dx: 0, dy: r.height * 0.25))?.string
+                return p.selection(for: r.insetBy(dx: 0, dy: r.height * 0.25))?.enMotsEntiers().string
             }
             let entier = l.joined(separator: "\n")
             if entier.count > t.count { t = entier }
@@ -320,7 +344,7 @@ final class AnnotateurPDF {
 
     /// Le premier contact, en points de page ; `tol` : la tolérance d'un toucher, en points de page.
     func debut(page: Int, _ pt: [Double], tol: Double) {
-        offre = nil
+        attente?.cancel(); offre = nil
         depart = pt; trace = [pt[0], pt[1]]; origine = nil; poignee = nil; gommees = []; etaitChoisie = false
         switch outil {
         case .sel:
@@ -426,8 +450,9 @@ final class AnnotateurPDF {
     private func passage(_ page: Int, _ a: [Double], _ b: [Double]) -> Annotation? {
         guard let p = pdf?.page(at: page) else { return nil }
         let A = CGPoint(x: a[0], y: a[1]), B = CGPoint(x: b[0], y: b[1])
-        let sel = PDFSelection(document: p.document ?? PDFDocument())
+        var sel = PDFSelection(document: p.document ?? PDFDocument())
         for s in [A == B ? nil : p.selection(from: A, to: B), p.selectionForWord(at: A), p.selectionForWord(at: B)] { if let s { sel.add(s) } }
+        sel = sel.enMotsEntiers()
         let lignes = sel.selectionsByLine().map { $0.bounds(for: p) }.filter { $0.width > 0.5 && $0.height > 0.5 }
         guard !lignes.isEmpty else { return nil }
         var x = provisoire?.x ?? nouvelle(nature, page: page)
@@ -531,6 +556,7 @@ final class AnnotateurPDF {
         x.tx = t; x.pt = reglages.corps; x.w = Annotation.cran(reglages.corps)
         x.r = Self.boiteTexte(t, x: Double(point.x), haut: Double(point.y), corps: reglages.corps, quart: quart(page))
         faire([.init(id: x.id, b: nil, x: x)])
+        proposer(x)
     }
     /// La boîte d'un texte, en points de page : une largeur estimée au corps, une ligne par ligne écrite.
     static func boiteTexte(_ t: String, x: Double, haut: Double, corps: Int, quart q: Int) -> [Double] {

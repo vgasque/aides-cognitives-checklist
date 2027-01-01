@@ -13,7 +13,10 @@ protocole c’est une continuité de l’annotation je ne veux pas un mode annot
 - **Les sources suivent le texte** pendant qu'on écrit ; une ligne trop changée perd la sienne, une ligne reformulée le dit.
 - **Un protocole publié se travaille à part** : rien de ce que lisent les autres ne change avant « Terminer ». ✕ ne demande rien, la mise à
   jour attend sur l'appareil ; « Reprendre » la rend, avec le document et la page. Une écriture par geste (`ateliers.json`).
-- **Le paragraphe sous le doigt** (`PassagesPDF.bloc`) : même colonne, même corps, même pas de ligne ; règle commune avec la PWA (A1602).
+- **Le paragraphe sous le doigt** (`PassagesPDF.bloc`) : même colonne, même corps, même pas de ligne ; règle commune avec la PWA (A1609).
+- **Jamais un mot ni une dose coupés** (`PassagesPDF.entiers`, `enMotsEntiers`) : un passage choisi ou un surlignage s'élargit aux mots
+  entiers, « 0, » devient « 0,5 », « ml/k » « ml/kg ». Le texte gardé, le surlignage et la source disent la même chose ; la sélection
+  s'élargit à l'écran au moment du geste. Mêmes exemples que la PWA (`docs/formats/passages-pdf.json`, liste `mots`).
 
 ## A2211 — Les écrans : une seule rangée au pied, « Au protocole » est la suite de l'annotation
 
@@ -25,15 +28,15 @@ Amende A2045 (la palette et ses deux rangées) et la barre du texte choisi.
   couleurs et son épaisseur au-dessus. On arrive avec « Surligner » en main ; sur une image, avec le stylo.
 - **Le texte choisi** prend la même place : Surligner, Note, Copier, Au protocole. Le menu du système, qui s'ouvrait par-dessus et ailleurs,
   ne paraît plus. Avec « Choisir », un toucher prend le paragraphe ; un second le rend.
-- **Après un surlignage ou une note**, la rangée propose sa suite (couleur, Note, Au protocole, ✕) ; l'outil reste en main, et le geste
-  suivant la referme. Seulement si le document est à un protocole qu'on peut écrire.
+- **Après un surlignage, une note ou un texte**, 1,2 s après, la rangée propose sa suite (✕, couleur, Note, Au protocole) ; l'outil reste en
+  main, et le geste suivant la referme. Jamais après un trait : on dessine en plusieurs fois. Seulement si le document est à un protocole qu'on peut écrire.
 - **« Au protocole »** dit d'abord où le passage ira, puis ce qu'il devient. Depuis le lecteur, l'éditeur s'ouvre à côté sans glissement, le
   document à la même page et l'outil gardé.
 - **Au téléphone**, « Document · Protocole » en tête, l'un ou l'autre à sa place ; un passage posé se dit et s'annule de là. Sur un grand
   écran couché, les deux côte à côte.
 - **Une rangée qui vient d'arriver sous le doigt** n'écoute pas pendant 0,6 s : le toucher visait la précédente.
 - **Le stylet** : l'outil, puis le mode, puis le trait ; la recherche se ferme une fois la pointe levée (amende A2140).
-- **Jamais pendant une session** (règle 11) : on lit et on copie. **Aucune source ne part** dans un partage ni sur la montre (règle 15).
+- **Jamais pendant une session** (règle 11) : on lit et on copie ; le temps qui mène se pose au-dessus de la rangée. **Aucune source ne part** dans un partage ni sur la montre (règle 15).
 - À côté d'un protocole, ⌘Z et ⌘C sont au texte qu'on écrit.
 
 **Gardé à la demande de l'auteur** : le bouton bleu « Annoter », en bas à gauche, et « Terminé » en haut à droite.

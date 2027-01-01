@@ -14,5 +14,13 @@
   {"dit":"deux colonnes dont les lignes arrivent alternées : chaque ligne reste seule","lignes":[{"x0":72,"x1":290,"y":100,"h":11,"t":"Dans la colonne de gauche, le texte"},{"x0":320,"x1":540,"y":100,"h":11,"t":"Dans la colonne de droite, un autre"},{"x0":72,"x1":285,"y":114,"h":11,"t":"continue sur une deuxième ligne"},{"x0":320,"x1":530,"y":114,"h":11,"t":"texte suit son propre fil"}],"touche":2,"garde":[2,2]},
   {"dit":"une seule ligne dans la page","lignes":[{"x0":72,"x1":300,"y":100,"h":11,"t":"Hospitalisation 24 heures"}],"touche":0,"garde":[0,0]},
   {"dit":"une ligne qui n’existe pas","lignes":[{"x0":72,"x1":300,"y":100,"h":11,"t":"Seule"}],"touche":4,"garde":null}
+ ],
+ "mots": [
+  {"dit": "un bout posé au milieu d’une dose la prend entière", "lignes": ["Adrénaline 0,5 mg IM"], "de": [0, 0], "a": [0, 13], "texte": "Adrénaline 0,5"},
+  {"dit": "une unité composée n’est pas coupée", "lignes": ["Remplissage : 20 ml/kg."], "de": [0, 14], "a": [0, 20], "texte": "20 ml/kg."},
+  {"dit": "le début recule au bord de son mot", "lignes": ["Adrénaline 0,5 mg IM"], "de": [0, 4], "a": [0, 17], "texte": "Adrénaline 0,5 mg"},
+  {"dit": "un bout posé sur une espace n’emporte pas le mot d’à côté", "lignes": ["Adrénaline 0,5 mg IM"], "de": [0, 10], "a": [0, 18], "texte": "0,5 mg"},
+  {"dit": "les bouts donnés à l’envers sont remis dans l’ordre", "lignes": ["Adrénaline 0,5 mg IM"], "de": [0, 13], "a": [0, 2], "texte": "Adrénaline 0,5"},
+  {"dit": "deux lignes : le premier mot et le dernier sont entiers", "lignes": ["de la cuisse, à renouveler", "à 5 minutes si besoin"], "de": [0, 8], "a": [1, 6], "texte": "cuisse, à renouveler\nà 5 minutes"}
  ]
 }

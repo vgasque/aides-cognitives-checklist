@@ -6,10 +6,12 @@ import XCTest
 final class CapturesTests: XCTestCase {
     @MainActor func testClair() { parcourir("clair") }
     @MainActor func testSombre() { parcourir("sombre") }
+    /// Annoter un PDF et compléter le protocole, seulement (A2211) : quelques minutes.
+    @MainActor func testDocument() { parcourir("clair", document: true) }
     /// L'iPhone couché (l'iPad debout) : l'orientation qu'aucune capture n'avait encore montrée.
     @MainActor func testCouche() { parcourir("couche", tourne: true) }
 
-    @MainActor private func parcourir(_ suffixe: String, tourne: Bool = false) {
+    @MainActor private func parcourir(_ suffixe: String, tourne: Bool = false, document: Bool = false) {
         continueAfterFailure = true
         let tablette = UIDevice.current.userInterfaceIdiom == .pad
         XCUIDevice.shared.orientation = tablette != tourne ? .landscapeLeft : .portrait
@@ -142,7 +144,63 @@ final class CapturesTests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.8)
         }
 
+        func leDocument() {
+            // Un protocole en lecture (A2043) : le haut, puis la page défilée.
+            app.terminate()
+            app.launchArguments += ["-essaiProtocole"]
+            app.launchEnvironment["AIDES_ESSAI_PDF"] = "1"
+            app.launch()
+            toucher("Bibliothèque", exact: true)
+            toucher("Ranger le chariot")
+            image("protocole")
+            defiler()
+            image("protocole-suite")
+            // Écrire à côté de son PDF (A2211) : le choix, le document, un passage choisi, le protocole et la page de la ligne.
+            toucher("Modifier", exact: true)
+            image("atelier-choix")
+            if let d = app.buttons.matching(NSPredicate(format: "label == 'Inventaire du chariot'")).allElementsBoundByIndex.last { d.tap() }
+            Thread.sleep(forTimeInterval: 2)
+            image("atelier-document")
+            let fenetre = app.windows.firstMatch
+            func toucherLaPage(_ bouton: String) {
+                for y in [0.25, 0.3, 0.35, 0.22, 0.4, 0.45, 0.5, 0.55] {
+                    fenetre.coordinate(withNormalizedOffset: CGVector(dx: fenetre.frame.width > fenetre.frame.height ? 0.14 : 0.3, dy: y)).tap()
+                    if app.buttons[bouton].firstMatch.waitForExistence(timeout: 2) { break }
+                }
+                Thread.sleep(forTimeInterval: 0.8)
+            }
+            toucherLaPage("Au protocole")
+            image("atelier-passage")
+            toucher("Au protocole", exact: true)
+            image("atelier-prises")
+            toucher("Puce", exact: true)
+            image("atelier-pose")
+            toucher("Protocole", exact: true, attente: 2)
+            image("atelier-protocole")
+            toucher("Fermer", exact: true)
+            image("atelier-en-cours")
+            // Le lecteur : « Annoter », la rangée, les réglages d'un outil, le surlignage et sa suite, « ⋯ ».
+            toucher("Inventaire du chariot")
+            image("document-lecture")
+            toucher("Annoter", exact: true)
+            Thread.sleep(forTimeInterval: 3.5)   // la consigne du premier lancement s'efface
+            image("document-outils")
+            toucher("Surligner", exact: true)
+            image("document-reglages")
+            for y in [0.25, 0.3, 0.35, 0.4, 0.45, 0.5] where !app.buttons["Au protocole"].firstMatch.exists {
+                fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: y)).press(forDuration: 0.1, thenDragTo: fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: y)))
+                Thread.sleep(forTimeInterval: 2.5)   // la suite est proposée 1,2 s après le geste
+            }
+            image("document-surligne")
+            toucher("Garder l’annotation", exact: true)
+            toucher("Plus d’outils", exact: true)
+            image("document-plus")
+            app.launchArguments.removeAll { $0 == "-essaiProtocole" }
+            app.launchEnvironment["AIDES_ESSAI_PDF"] = nil
+        }
+
         autoriser()   // demandée par le système au premier lancement
+        if document { leDocument(); return }
         image("accueil")
         etBas("accueil")
         toucher("Bibliothèque", exact: true)
@@ -185,58 +243,7 @@ final class CapturesTests: XCTestCase {
         image("anaphylaxie-complication")
         finirSession("anaphylaxie")
 
-        // Un protocole en lecture (A2043) : le haut, puis la page défilée.
-        app.terminate()
-        app.launchArguments += ["-essaiProtocole"]
-        app.launchEnvironment["AIDES_ESSAI_PDF"] = "1"
-        app.launch()
-        toucher("Bibliothèque", exact: true)
-        toucher("Ranger le chariot")
-        image("protocole")
-        defiler()
-        image("protocole-suite")
-        // Écrire à côté de son PDF (A2211) : le choix, le document, un passage choisi, le protocole et la page de la ligne.
-        toucher("Modifier", exact: true)
-        image("atelier-choix")
-        if let d = app.buttons.matching(NSPredicate(format: "label == 'Inventaire du chariot'")).allElementsBoundByIndex.last { d.tap() }
-        Thread.sleep(forTimeInterval: 2)
-        image("atelier-document")
-        let fenetre = app.windows.firstMatch
-        func toucherLaPage(_ bouton: String) {
-            for y in [0.25, 0.3, 0.35, 0.22, 0.4, 0.45, 0.5, 0.55] {
-                fenetre.coordinate(withNormalizedOffset: CGVector(dx: fenetre.frame.width > fenetre.frame.height ? 0.14 : 0.3, dy: y)).tap()
-                if app.buttons[bouton].firstMatch.waitForExistence(timeout: 2) { break }
-            }
-            Thread.sleep(forTimeInterval: 0.8)
-        }
-        toucherLaPage("Au protocole")
-        image("atelier-passage")
-        toucher("Au protocole", exact: true)
-        image("atelier-prises")
-        toucher("Puce", exact: true)
-        image("atelier-pose")
-        toucher("Protocole", exact: true, attente: 2)
-        image("atelier-protocole")
-        toucher("Fermer", exact: true)
-        image("atelier-en-cours")
-        // Le lecteur : « Annoter », la rangée, les réglages d'un outil, le surlignage et sa suite, « ⋯ ».
-        toucher("Inventaire du chariot")
-        image("document-lecture")
-        toucher("Annoter", exact: true)
-        Thread.sleep(forTimeInterval: 3.5)   // la consigne du premier lancement s'efface
-        image("document-outils")
-        toucher("Surligner", exact: true)
-        image("document-reglages")
-        for y in [0.25, 0.3, 0.35, 0.4, 0.45, 0.5] where !app.buttons["Au protocole"].firstMatch.exists {
-            fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: y)).press(forDuration: 0.1, thenDragTo: fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: y)))
-            Thread.sleep(forTimeInterval: 1)
-        }
-        image("document-surligne")
-        toucher("Garder l’annotation", exact: true)
-        toucher("Plus d’outils", exact: true)
-        image("document-plus")
-        app.launchArguments.removeAll { $0 == "-essaiProtocole" }
-        app.launchEnvironment["AIDES_ESSAI_PDF"] = nil
+        leDocument()
 
         // L'éditeur d'aide : créer, écrire deux étapes, régler l'une ; puis les critères de l'anaphylaxie.
         app.terminate()

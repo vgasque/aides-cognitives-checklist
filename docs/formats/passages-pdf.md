@@ -1,4 +1,4 @@
-# Règle commune : le paragraphe sous le doigt (A1602)
+# Règle commune : le paragraphe sous le doigt (A1609)
 
 Dans l'écriture d'un protocole à côté d'un PDF, un simple toucher prend **le paragraphe entier**. Cette règle dit où il commence et où il
 finit. Elle est la même dans l'application web et dans l'application native, tenue par les mêmes exemples :
@@ -36,3 +36,9 @@ Depuis la ligne touchée, on monte puis on descend tant que deux lignes voisines
 7. la seconde commence par une majuscule, un chiffre ou un guillemet, et la première laisse plus du **quart** de la colonne vide.
 
 Le bord de la colonne est le bord droit le plus à droite parmi les lignes de même colonne et de même corps que la première.
+
+## Jamais un mot ni une dose coupés
+Un passage choisi en glissant, ou ajusté par ses poignées, prend toujours des mots entiers : un bout posé au milieu de « 0,5 » prend
+« 0,5 », « ml/k » donne « ml/kg ». Un mot s'arrête à une espace, rien d'autre. Un bout posé sur une espace n'emporte pas le mot d'à côté, et
+deux bouts donnés à l'envers sont remis dans l'ordre. Le texte gardé, le surlignage et la source disent la même chose. Exemples : liste
+`mots`, où `de` et `a` donnent le rang de la ligne et la place du caractère, et `texte` ce qui est pris, une ligne de la page par ligne.

@@ -119,8 +119,8 @@ struct PiedDocument<Repos: View>: View {
                     .padding(.horizontal, 12).frame(minHeight: 34)
                 if c.choisie {
                     HStack(spacing: 0) {
-                        mot("Remplacer la ligne", Color.Contrat.act) { poser(.remplacer) }
-                        mot("Compléter", Color.Contrat.act) { poser(.completer) }
+                        air; mot("Remplacer la ligne", Color.Contrat.act) { poser(.remplacer) }
+                        air; mot("Compléter", Color.Contrat.act) { poser(.completer) }; air
                     }
                 }
             }
@@ -131,10 +131,13 @@ struct PiedDocument<Repos: View>: View {
     // MARK: le texte choisi
 
     @ViewBuilder private var passage: some View {
+        air
         if !lecture {
             mot("Surligner") { _ = marquer() }
+            air
             mot("Note") { if let x = marquer() { annot.noteACote(x) } }
         }
+        air
         mot("Copier") {
             guard let t = lien.passage(annot)?.texte else { return }
             #if canImport(UIKit)
@@ -146,9 +149,13 @@ struct PiedDocument<Repos: View>: View {
             annot.annonce = "Copié"
         }
         .keyboardShortcut(touche("c", .command))
-        if !lecture, protocole != nil { mot("Au protocole", Color.Contrat.act) { pret = lien.passage(annot) } }
+        if !lecture, protocole != nil { air; mot("Au protocole", Color.Contrat.act) { pret = lien.passage(annot) } }
+        air
     }
+    /// L'air entre deux mots : chacun garde sa largeur, le plus long ne se coupe pas.
+    private var air: some View { Spacer(minLength: 0) }
     private func marquer() -> Annotation? {
+        lien.entier()
         let l = lien.lignes()
         let x = annot.marquer("hl", lignes: l.map { ($0.page, $0.rect) }, passage: lien.vue?.currentSelection?.string ?? "")
         lien.lacher()
@@ -159,10 +166,10 @@ struct PiedDocument<Repos: View>: View {
 
     @ViewBuilder private var prises: some View {
         geste("Revenir", "chevron.left", Color.Contrat.ink2) { pret = nil }
-        mot("Titre", Color.Contrat.act) { poser(.poser(.titre)) }
-        mot("Texte", Color.Contrat.act) { poser(.poser(.texte)) }
-        mot("Puce", Color.Contrat.act) { poser(.poser(.puce)) }
-        mot("Attention", Color.Contrat.act) { poser(.poser(.attention)) }
+        air; mot("Titre", Color.Contrat.act) { poser(.poser(.titre)) }
+        air; mot("Texte", Color.Contrat.act) { poser(.poser(.texte)) }
+        air; mot("Puce", Color.Contrat.act) { poser(.poser(.puce)) }
+        air; mot("Attention", Color.Contrat.act) { poser(.poser(.attention)) }
     }
     private func poser(_ k: EditeurProtocole.Prise) {
         guard let p = pret, let v = protocole else { return }
@@ -258,7 +265,8 @@ struct PiedDocument<Repos: View>: View {
         if couleurs, d.modifier {
             pastilles(x.c) { annot.recolorer(x.id, $0); couleurs = false }.frame(maxWidth: .infinity)
         } else {
-            if !offre { geste("Revenir aux outils", "chevron.left", Color.Contrat.ink2) { annot.quitterLeChoix() } }
+            if offre { geste("Garder l’annotation", "xmark", Color.Contrat.ink2) { annot.offre = nil } }
+            else { geste("Revenir aux outils", "chevron.left", Color.Contrat.ink2) { annot.quitterLeChoix() } }
             if d.modifier {
                 if x.t != "img" {
                     Button { couleurs = true } label: { pastille(x.c, 24).frame(width: 44, height: hauteurPied).contentShape(.rect) }
@@ -275,8 +283,7 @@ struct PiedDocument<Repos: View>: View {
             else if x.q != nil { mot("Note") { annot.noteACote(x) } }
             Spacer(minLength: 0)
             if protocole != nil, let p = annot.passage(x) { mot("Au protocole", Color.Contrat.act) { pret = p } }
-            if offre { geste("Garder l’annotation", "xmark", Color.Contrat.ink2) { annot.offre = nil } }
-            else {
+            if !offre {
                 if d.supprimer {
                     geste("Supprimer l’annotation", "trash", Color.Contrat.crit) { annot.supprimer(x.id) }.keyboardShortcut(touche(.delete, .command))
                 }
@@ -311,7 +318,7 @@ struct PiedDocument<Repos: View>: View {
     private func mot(_ nom: String, _ encre: Color = Color.Contrat.ink, _ agir: @escaping () -> Void) -> some View {
         Button(action: agir) {
             Text(nom).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(encre).lineLimit(1).minimumScaleFactor(0.8)
-                .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 46).contentShape(.rect)
+                .padding(.horizontal, 8).frame(minWidth: 44, minHeight: 46).contentShape(.rect)
         }
         .buttonStyle(.appui())
     }
