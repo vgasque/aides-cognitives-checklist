@@ -203,7 +203,13 @@ final class EssaisSession: EssaisCommuns {
     /// pendant une session, il attend qu'on en sorte, sans rien poser dessus (règle 11).
     func testLienDInvitation() throws {
         try lancer()
-        func lien(_ c: String) { app.open(URL(string: "aidescognitives://#j=" + c)!) }
+        // Par le système, comme un lien touché dans Messages : `app.open` tue l'app et la relance (vu à son numéro de processus).
+        func lien(_ c: String) {
+            XCUIDevice.shared.system.open(URL(string: "aidescognitives://#j=" + c)!)
+            let b = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons
+                .matching(NSPredicate(format: "label IN {'Ouvrir', 'Open'}")).firstMatch
+            if b.waitForExistence(timeout: 2) { b.tap() }
+        }
         func code(_ c: String) -> Bool { app.textFields.allElementsBoundByIndex.contains { $0.value as? String == c } }
         lien("ABCD2345")
         try constater("le code du lien est dans le champ") { self.present("Rejoindre la session") && code("ABCD-2345") }
