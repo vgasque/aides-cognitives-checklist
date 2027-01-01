@@ -25,8 +25,8 @@ private struct TitreDeReglages: ViewModifier {
     @Environment(\.dynamicTypeSize) private var taille
     /// Le même dessin que « Moi », à sa gauche : les deux titres sont sur la même ligne.
     func body(content: Content) -> some View {
-        if grand { content.hautDeLieu().toolbarTitleDisplayMode(taille.isAccessibilitySize ? .large : .inlineLarge) }
-        else { content.navigationBarTitleDisplayMode(.inline) }
+        if grand { content.hautDeLieu().modifier(BordDeBarre()).toolbarTitleDisplayMode(taille.isAccessibilitySize ? .large : .inlineLarge) }
+        else { content.modifier(BordDeBarre()).navigationBarTitleDisplayMode(.inline) }
     }
 }
 #endif

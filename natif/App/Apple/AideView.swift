@@ -50,10 +50,16 @@ struct AideView: View {
             Button("Exercice", systemImage: "graduationcap") { lancer(exercice: true, guide: false) }
             Button("Exercice guidé", systemImage: "hand.point.up.left") { lancer(exercice: true, guide: true) }
         } label: {
-            // Pas un `Label` : la barre n'en garde que le signe, et le mot dit la porte (maquette 03).
-            HStack(spacing: 6) {
-                Image(systemName: "triangle").font(.system(size: 14, weight: .semibold)).accessibilityHidden(true)
-                Text("S’exercer").font(.ui(Mesure.tBody, .semibold))
+            // Pas un `Label` : la barre n'en garde que le signe, et le mot dit la porte (maquette 03). Sur un Mac, elle ne gardait
+            // que l'image de cette rangée aussi : là, le signe est un caractère du texte, rien ne peut le garder seul.
+            Group {
+                if SurMac.oui { Text("△\u{FE0E}\u{00A0}S’exercer").font(.ui(Mesure.tBody, .semibold)) }
+                else {
+                    HStack(spacing: 6) {
+                        Image(systemName: "triangle").font(.system(size: 14, weight: .semibold)).accessibilityHidden(true)
+                        Text("S’exercer").font(.ui(Mesure.tBody, .semibold))
+                    }
+                }
             }
             .foregroundStyle(Color.Contrat.act).padding(.horizontal, 4).fixedSize()
         }
@@ -95,7 +101,7 @@ struct AideView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if auPied {
                     boutonDemarrer
-                        .frame(maxWidth: 820)
+                        .frame(maxWidth: large ? 772 : 820)   // la largeur des cartes : 820 moins leurs deux marges de 24
                         .accessibilityIdentifier(large ? "entreeAideBas" : "entreeAide")
                         .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 8)
                         .background {
