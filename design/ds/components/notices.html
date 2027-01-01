@@ -11691,9 +11691,12 @@
   .pdf-anpop.dessous,.pdf-selpop.dessous{transform:translateY(8px)}
   /* A1509 : la bulle ne sort jamais de la page — elle passe à la ligne entre ses boutons ; au téléphone, ses couleurs
      redisaient la barre du bas (qui les porte pour l'annotation choisie) et la poussaient hors de l'écran. */
-  .pdf-anpop{max-width:100%;flex-wrap:wrap}
+  .pdf-anpop{width:max-content;max-width:100%;flex-wrap:wrap}   /* A1605 : sans sa largeur propre, elle s'empilait en colonne près du bord droit */
   html.zw700 .pdf-anpop .pan-c{display:none}
   .pan-sep{flex:none;width:1px;height:24px;margin:0 2px;background:var(--line)}
+  /* A1605 : la bulle d'un texte sélectionné aussi ; au téléphone ses boutons se touchent, pour tenir sur une rangée à 390 px. */
+  .pdf-selpop:not(.atl){width:max-content;max-width:100%;flex-wrap:wrap}
+  html.zw430 .pdf-selpop:not(.atl){gap:0}
   .pdf-selpop u,.pdf-selpop s{font-weight:700}
   /* A1585 — L'ATELIER : le PDF à côté du protocole. Dès 900 px de mise en page, la visionneuse devient un volet à gauche
      (`atl-pane`), la page prend la moitié droite (`html.atl-w`) ; en dessous, le PDF est en plein écran et une carte en bas

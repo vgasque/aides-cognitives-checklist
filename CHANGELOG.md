@@ -13,6 +13,17 @@ Une échéance reste visible quand vous n'êtes pas dans la session. Rien à rej
 - **Décision** : A1620 (`docs/decisions/lot-v6-85.md`).
 - **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone.
 
+## [6.84.1] — 2027-01-01
+Deux défauts signalés à l'usage. Rien à rejouer sur le serveur.
+
+- **Le défilement revient** : une tablette tournée pendant qu'un PDF était ouvert laissait la page figée, même une fois le PDF fermé.
+- **Les menus s'ouvrent contre leur bouton** quand on annote un PDF ou une image (« À qui va », taille du texte, image ou tampon, plus
+  d'outils). Ils partaient au bas de l'écran et emportaient la barre d'outils.
+- **La bulle d'une annotation** près du bord droit tient sur une rangée, et reste dans ce qu'on voit quand le document est agrandi.
+- **Au téléphone, « Copier » n'est plus coupé** dans la bulle d'un texte sélectionné.
+- **Décisions** : A1605-A1606 (`docs/decisions/lot-v6-84-1.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPad.
+
 ## [6.84.0] — 2027-01-01
 « Suivi » devient « Travail » : tout ce qui s'écrit et se met à jour y est, et l'Accueil reste pour la crise et la lecture. Rien à rejouer sur
 le serveur pour cette version.
@@ -269,13 +280,3 @@ Les images d'un protocole s'annotent, comme les PDF. Rien à rejouer sur le serv
 - **Décisions** : A1563 à A1565 (`docs/decisions/lot-v6-72.md`) ; registre § 3.12.
 - **Vérifié** : 2 662 tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un
   iPhone ou un stylet, l'échange avec l'app native.
-
-## [6.71.0] — 2026-12-30
-Compléter un protocole avec un autre reprend aussi ses PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **« Dans un protocole existant », à l'import, joint les documents PDF** avec le texte, les images et les vidéos ; les liens du texte
-  mènent au bon document, à la bonne page.
-- **Ce qui ne peut pas suivre est dit** : au-delà de 10 documents par protocole, ou quand le PDF n'est pas dans le fichier. Son lien
-  devient alors du texte.
-- **Décision** : A1562 (`docs/decisions/lot-v6-71.md`).
-- **Vérifié** : 2 653 tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un iPhone.

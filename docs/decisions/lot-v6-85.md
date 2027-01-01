@@ -3,7 +3,7 @@
 Trouvé en comparant l'app web aux maquettes iOS validées par l'auteur, qui a choisi « Oui, par étapes » pour un dessin commun aux deux apps.
 Serveur : rien à rejouer. Modèle : rien ne change.
 
-## A1620 — Hors de son écran, une session garde une ligne au bas de la page (A1605-A1619 non attribués)
+## A1620 — Hors de son écran, une session garde une ligne au bas de la page (A1607-A1619 non attribués)
 **Mesuré sur la v6.83.0** (Anaphylaxie, minuteur de réévaluation, 390 × 844) : échu pendant qu'on est sur l'accueil, le minuteur sonnait, sa
 banderole restait 10 s, puis plus rien à l'écran ne le disait. Sur « Moi » ou un protocole, rien ne disait même qu'une session tournait.
 
