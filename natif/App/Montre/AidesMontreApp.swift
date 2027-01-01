@@ -87,6 +87,7 @@ struct AidesMontreApp: App {
             .onContinueUserActivity(NSUserActivityTypeLiveActivity) { _ in ouvrirSession(touchee: true) }
             .onChange(of: phase, initial: true) { _, p in
                 if p == .background { partie = true }
+                if p != .active { alarmes.poignetBaisse(bibliotheque) }
                 if p == .active, partie { partie = false; ouvrirSession(touchee: false) }
             }
             .onChange(of: phase == .active ? chemin.last : nil, initial: true) { _, c in

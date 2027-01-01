@@ -217,6 +217,27 @@ poignet baissé ou app quittée, rien ne prévenait non plus.
 - **« Terminer », maintenu, en bas de la page des gestes** : une session de la montre ne pouvait pas se finir au poignet ; elle aurait
   vibré sans fin. Et une session que personne n'a ouverte depuis trois heures ne prévient plus (`PlanAlarmes.suivie`), sa ligne le dit.
 
-**Écarté : une session d'exécution prolongée** (`WKExtendedRuntimeSession`). Apple les réserve à des usages nommés (méditation,
+**Écarté : une session d'exécution prolongée** (`WKExtendedRuntimeSession` ; revu en A2150). Apple les réserve à des usages nommés (méditation,
 rééducation, réveil, soin de soi), une heure au plus. Un mode Concentration peut retenir ces notifications : les passer demande de cocher
 « Time Sensitive Notifications » sur l'App ID de la montre, pas fait.
+
+## A2150 — L'alerte de la montre part quinze secondes avant l'heure, et la dit (amende A2144)
+
+V (01/01) : « 14 s de retard, ça semble dangereux ». Le retard n'est pas propre au simulateur : des développeurs le rapportent sur de vraies
+montres, 13 s, dès qu'une app de montre a son app iPhone ([fil 765669](https://developer.apple.com/forums/thread/765669),
+[fil 696280](https://developer.apple.com/forums/thread/696280)). Le système attend de savoir si l'iPhone annonce la même chose. Apple ne
+l'écrit pas dans sa documentation. Poser la même notification sur l'iPhone ne règle rien : doublons et même retard rapportés.
+
+- **Posée 15 s avant** (`PlanAlarmes.avanceMontre`), pour les sessions de la montre seulement. Elle arrive entre 15 s avant et l'heure.
+  Son titre dit l'heure exacte, « Analyse du rythme à 18:42:10 » (`heureExacte`) : arrivée tôt, elle ne trompe pas.
+- **Jamais deux fois** : déjà partie, elle ne se repose pas dans les secondes qui restent (`posees`). Reprise à moins de 15 s, ou minuteur
+  plus court : elle part tout de suite.
+- **Poignet levé, rien ne change** : la session à l'écran vibre à la seconde juste. L'alerte tue parce qu'on la regardait est redite si le
+  poignet se baisse avant l'heure (`tues`, `poignetBaisse`).
+- **Ce qui reste** : poignet baissé dans les quinze dernières secondes, l'alerte peut encore suivre l'heure de 14 s. Deux sessions qui
+  échoient ensemble font attendre la seconde. Une mesure sur sept a dépassé 20 s.
+
+**Ce qui tiendrait la seconde, poignet baissé** : que l'app reste éveillée et vibre elle-même. Apple ne le permet qu'à quatre sessions
+prolongées, à choisir « d'après l'usage de l'app, pas d'après ce que la session permet » : soin de soi (10 min, app au premier plan),
+méditation (1 h, app au premier plan), rééducation (1 h, en arrière-plan), réveil (30 min). Aucune ne décrit une aide d'urgence ; une séance
+de sport (`HKWorkoutSession`) s'écrirait dans Santé. AlarmKit n'existe pas sur la montre. Choix laissé à V.

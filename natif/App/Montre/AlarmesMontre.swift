@@ -22,6 +22,9 @@ final class AlarmesMontre {
     /// qui l'a oubliée. Écrit sur le disque, l'app peut être tuée.
     private(set) var vues: [String: Double] = (UserDefaults.standard.dictionary(forKey: "ac-montre-vues") as? [String: Double]) ?? [:]
 
+    /// Ce qui a été posé, et pour quelle heure : annoncée en avance (A2150), une alerte déjà partie ne se repose pas dans les secondes
+    /// qui restent. Sur le disque aussi, l'app peut être tuée entre les deux.
+    @ObservationIgnored private var posees: [String: Double] = (UserDefaults.standard.dictionary(forKey: "ac-montre-posees") as? [String: Double]) ?? [:]
     @ObservationIgnored private var echeanciers: [String: Echeancier] = [:]
     @ObservationIgnored private var signature: String?
     @ObservationIgnored private var enCours = false
@@ -30,6 +33,16 @@ final class AlarmesMontre {
 
     func suivie(_ s: Session, t: Date = .now) -> Bool {
         PlanAlarmes.suivie(vue: vues[s.id].map { Date(timeIntervalSince1970: $0) }, t: t)
+    }
+
+    /// Tue parce que sa session était regardée, 15 s avant l'heure : si le poignet se baisse avant l'échéance, elle est à redire (A2150).
+    @ObservationIgnored private var tues: Set<String> = []
+    func tue(_ id: String) { tues.insert(id) }
+    func poignetBaisse(_ b: Bibliotheque) {
+        guard !tues.isEmpty else { return }
+        for id in tues { posees[id] = nil }
+        tues = []
+        reconcilier(b)
     }
 
     func demander(_ b: Bibliotheque) async {
@@ -97,7 +110,8 @@ final class AlarmesMontre {
         let vives = b.sessions.compactMap { id, s in suivie(s, t: t) ? b.aideEnSession(id).map { (s, $0) } : nil }
         // Pas d'alarme du système (AlarmKit) sur la montre : un minuteur vital y est une notification comme les autres. Pas de
         // « bientôt » non plus : la montre traite ses notifications une par une, et il retardait l'échéance (mesuré, iPhone absent).
-        let voulues = PlanAlarmes.plan(PlanAlarmes.echeances(vives, t: t), t: t, vitalesOk: false, signal: false).notifications
+        let voulues = PlanAlarmes.plan(PlanAlarmes.echeances(vives, t: t), t: t, vitalesOk: false, signal: false,
+                                         avance: PlanAlarmes.avanceMontre).notifications
         let ids = Set(voulues.map(\.id))
         var gardees = Set<String>(), aRetirer: [String] = []
         for r in await centre.pendingNotificationRequests() {
@@ -105,7 +119,7 @@ final class AlarmesMontre {
             if !ids.contains(r.identifier) {
                 if let at, PlanAlarmes.part(at, t: t) { continue }   // elle part à l'instant (A2126)
                 aRetirer.append(r.identifier)
-            } else if let at, let v = voulues.first(where: { $0.id == r.identifier }), abs(at.timeIntervalSince(v.date)) < 1.5,
+            } else if let at, let v = voulues.first(where: { $0.id == r.identifier }), abs(at.timeIntervalSince(v.due)) < 1.5,
                       // Le titre aussi : « Dernière alarme programmée » ne l'est plus quand d'autres ont suivi.
                       r.content.title == v.titre {
                 gardees.insert(r.identifier)
@@ -124,16 +138,23 @@ final class AlarmesMontre {
         case .notDetermined: etat = .aDemander; return true
         default: break
         }
+        posees = posees.filter { ids.contains($0.key) }
+        defer { UserDefaults.standard.set(posees, forKey: "ac-montre-posees") }
         for v in voulues where !gardees.contains(v.id) {
-            let dans = v.date.timeIntervalSinceNow
-            guard dans > 0.5 else { continue }
+            guard v.due.timeIntervalSinceNow > 0.5 else { continue }
+            var dans = v.date.timeIntervalSinceNow
+            if dans < 1 {
+                // Il reste moins que l'avance : déjà partie, on la laisse ; sinon (reprise, minuteur court) elle part tout de suite.
+                if let d = posees[v.id], abs(d - v.due.timeIntervalSince1970) < 1.5 { continue }
+                dans = 1
+            }
             let c = UNMutableNotificationContent()
             c.title = v.titre
             c.body = v.corps
             c.sound = .default
-            c.userInfo = ["at": v.date.timeIntervalSince1970]
+            c.userInfo = ["at": v.due.timeIntervalSince1970]
             let d = UNNotificationRequest(identifier: v.id, content: c, trigger: UNTimeIntervalNotificationTrigger(timeInterval: dans, repeats: false))
-            do { try await centre.add(d) } catch { etat = .echec; return false }
+            do { try await centre.add(d); posees[v.id] = v.due.timeIntervalSince1970 } catch { etat = .echec; return false }
         }
         etat = .ok
         return true
@@ -166,6 +187,7 @@ final class NotificationsMontre: NSObject, UNUserNotificationCenterDelegate {
             // Poignet baissé, l'app est encore « au premier plan » mais endormie : personne ne la regarde, la notification sonne.
             let regardee = WKApplication.shared().applicationState == .active
             let affichee = self.aEcran.map { id.hasPrefix("ac|\($0)|") } ?? false
+            if regardee && affichee { AlarmesMontre.partage.tue(id) }
             r.rendre(regardee && affichee ? [] : [.banner, .list, .sound])
         }
     }
