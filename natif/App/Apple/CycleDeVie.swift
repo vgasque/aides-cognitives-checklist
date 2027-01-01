@@ -142,16 +142,22 @@ struct LigneReception: View {
     @Environment(Synchronisation.self) private var synchro
     let vide: Bool
 
-    private var coupe: ProblemeSynchro? {
-        guard synchro.premierChargement, case .erreur(let p) = synchro.etat else { return nil }
-        return p
+    /// Le titre et la phrase d'une interruption : les lignes du compte, ou ses images et ses documents (A2111).
+    private var coupe: (String, String)? {
+        if synchro.premierChargement, case .erreur(let p) = synchro.etat {
+            return ("Chargement de votre compte interrompu", p.titre + ". " + (vide ? "" : "La liste n’est pas encore complète. ") + "Nouvelle tentative automatique.")
+        }
+        if let c = synchro.coupee, synchro.progres == nil {
+            return ("Réception des \(c.quoi) interrompue", "\(c.reste) à recevoir. Nouvelle tentative automatique.")
+        }
+        return nil
     }
     var body: some View {
         if let p = coupe {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Chargement de votre compte interrompu").fontWeight(.semibold)
-                    Text(p.titre + ". " + (vide ? "" : "La liste n’est pas encore complète. ") + "Nouvelle tentative automatique.")
+                    Text(p.0).fontWeight(.semibold)
+                    Text(p.1)
                 }
             } icon: { Image(systemName: "exclamationmark.triangle.fill") }
                 .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.warn)

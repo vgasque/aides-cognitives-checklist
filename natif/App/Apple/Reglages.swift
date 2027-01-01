@@ -76,7 +76,6 @@ struct RangeeReglage: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(titre).font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.ink)
-                    .motsEntiers(titre, .ui(Mesure.tItem, .regular))
                 if tailleTexte.isAccessibilitySize && !valeur.isEmpty {
                     Text(valeur).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
                 }
@@ -85,6 +84,7 @@ struct RangeeReglage: View {
                         .foregroundStyle(alerte ? Color.Contrat.warn : Color.Contrat.ink2)
                 }
             }
+            .motsEntiers(titre, .ui(Mesure.tItem, .regular))
             .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             if !tailleTexte.isAccessibilitySize && !valeur.isEmpty {
                 Spacer(minLength: 8)

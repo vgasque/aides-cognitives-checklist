@@ -425,7 +425,6 @@ struct TuileElement: View {
             Text(element.titre.isEmpty ? "Sans titre" : element.titre)
                 .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
                 .lineLimit(3).multilineTextAlignment(.leading)
-                .motsEntiers(element.titre, .ui(Mesure.tItem, .semibold))
             Spacer(minLength: 0)
             if case .aide(let a) = element, let s = bibliotheque.session(pour: a) {
                 // L'échéance qui sonne : l'horloge commune sonne où que l'on soit, et sans ce mot on entendait une alarme
@@ -459,6 +458,7 @@ struct TuileElement: View {
                 .font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2)
             }
         }
+        .motsEntiers(element.titre, .ui(Mesure.tItem, .semibold))   // la tuile entière (A2111)
         .padding(Mesure.cardPad)
         .frame(maxWidth: .infinity, minHeight: 104, maxHeight: .infinity, alignment: .topLeading)
         .carte()

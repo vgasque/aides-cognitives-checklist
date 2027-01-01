@@ -24,7 +24,6 @@ struct RangeeElement: View {
                 Text(element.titre.isEmpty ? "Sans titre" : element.titre)
                     .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
                     .lineLimit(tailleTexte.isAccessibilitySize ? nil : 2).multilineTextAlignment(.leading)
-                    .motsEntiers(element.titre, .ui(Mesure.tItem, .semibold))
                 if let info = Self.information(element, categorie: cat, bibliotheque: montrerBibliotheque ? nomBib(c) : nil,
                                                session: vive) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -38,7 +37,8 @@ struct RangeeElement: View {
                         .lineLimit(2).multilineTextAlignment(.leading)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // Le titre ET ce qui le suit : au très grand texte, le titre seul rapetissait et passait sous ses sous-lignes (A2111).
+            .motsEntiers(element.titre, .ui(Mesure.tItem, .semibold))
             if bibliotheque.estEpingle(element.id) {
                 Image(systemName: "star.fill").font(.system(size: 13)).foregroundStyle(Color.Contrat.ink3)
                     .accessibilityLabel("En accès direct")
@@ -321,7 +321,6 @@ struct RangeeListe: View {
                 // Très grand texte : jamais un mot coupé à la lettre (« Donné/es », « Afficha/ge », essai iPhone) ; la
                 // valeur passe sous le titre plutôt que de lui prendre sa place ou d'être tronquée (« Sélection… »).
                 Text(titre).font(.ui(Mesure.tItem, .semibold, relativeTo: .body)).foregroundStyle(Color.Contrat.ink)
-                    .motsEntiers(titre, .ui(Mesure.tItem, .semibold, relativeTo: .body))
                 if tailleTexte.isAccessibilitySize && !valeur.isEmpty {
                     Text(valeur).font(.ui(Mesure.tBody, .semibold, relativeTo: .subheadline)).foregroundStyle(Color.Contrat.ink2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -331,6 +330,7 @@ struct RangeeListe: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .motsEntiers(titre, .ui(Mesure.tItem, .semibold, relativeTo: .body))
             .padding(.vertical, 8)   // sans effet sur une ligne (`minHeight`) ; deux lignes en grand texte touchaient le bord
             Spacer(minLength: 8)
             if !valeur.isEmpty && !tailleTexte.isAccessibilitySize {

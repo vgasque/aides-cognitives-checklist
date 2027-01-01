@@ -570,3 +570,19 @@ tenaient pour sauvé tout titre passé par le serveur, même écrasé avant que 
 
 Reste voulu : une suppression d'un collègue, plus ancienne que la copie d'ici, cède sans être dite (rien n'est perdu) ; « Effacer définitivement » efface
 aussi ce qu'un collègue venait d'écrire.
+
+## A2111 — Un réseau coupé pendant les images s'arrête et se dit ; un compte qui arrive, aussi dans les Bibliothèques
+
+**Mesuré** (fil Xcode, iPhone simulé, compte à la taille de celui de l'auteur, réseau coupé pendant les images) : le compteur
+montait à « 273 / 274 images » puis disparaissait, 139 manquaient, l'accueil se taisait 37 s. Rejoué dans le noyau
+(`SondesImagesCoupees`, 12 images, coupure après la quatrième) : 8 requêtes lancées dans le vide, état « à jour ». **Cause** :
+`images(_:)` comptait une image en échec comme faite et ne regardait pas si le réseau était mort ; `fichiers(_:)`, si.
+
+- La réception des images s'arrête sur une coupure, comme celle des documents ; une panne d'un seul fichier laisse passer les
+  autres et se dit à la fin. Seul le reçu compte ; ce qui n'est nulle part sort du total.
+- `Synchronisation.coupee` : une grosse réception arrêtée en route. L'accueil dit « Réception des images interrompue · n à
+  recevoir. Nouvelle tentative automatique. » jusqu'à la reprise.
+- Pendant le premier chargement, la page Bibliothèques et ses listes portent la même ligne que l'accueil : « Tout · 41 » se
+  lisait comme un nombre définitif.
+- Au très grand texte, un nom rapetissé pour garder ses mots entiers (`motsEntiers`) passait sous la taille de ses
+  sous-lignes, restées à la taille choisie : le réglage vaut maintenant pour la rangée entière (listes, tuiles, réglages).

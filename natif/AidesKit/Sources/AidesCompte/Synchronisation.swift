@@ -79,6 +79,10 @@ public final class Synchronisation {
         }
     }
     public private(set) var progres: Progres?
+    /// Une grosse réception de fichiers arrêtée en route (A2111) : ce qui manquait alors. L'accueil le dit jusqu'à la reprise ;
+    /// avant, le compteur montait à « 273 / 274 » dans le vide, disparaissait, et 139 images manquaient sans un mot.
+    public struct Coupee: Sendable, Equatable { public var quoi: String, reste: Int }
+    public private(set) var coupee: Coupee?
     /// Le PREMIER chargement d'un compte sur cet appareil (A653, A733, A887) : vrai tant que les aides et les protocoles ne
     /// sont pas tous arrivés. L'accueil le dit, au lieu d'annoncer une bibliothèque vide. Repris après une interruption.
     public private(set) var premierChargement: Bool
@@ -200,7 +204,8 @@ public final class Synchronisation {
             // Un fichier qui ne passe pas n'empêche pas les images d'arriver : l'erreur se dit après elles.
             etape = "fichiers"
             do { try await fichiers(s.utilisateur) } catch { try await retenir(error, "fichiers") }
-            etape = "images"; await images(s.utilisateur)
+            etape = "images"
+            do { try await images(s.utilisateur) } catch { try await retenir(error, "images") }
             bibliotheque.oublierFichiersSansElement()
             if let (e, nom) = retenue { etape = nom; throw e }
             delaiReprise = 0
@@ -530,10 +535,13 @@ public final class Synchronisation {
         let attendus = cites.filter { !bibliotheque.fichierPresent($0) && !enRepit($0.id) && refuses[$0.id] == nil }
         let ids = Set(attendus.map(\.id))
         var p = Progres(quoi: "documents", fait: 0, total: attendus.count, octets: 0, octetsTotal: attendus.reduce(0) { $0 + $1.taille })
+        let grosse = p.gros
+        coupee = nil
         if p.total > 0 { progres = p }
         defer { progres = nil }
         for f in cites {
-            defer { if ids.contains(f.id) { p.fait += 1; p.octets += f.taille; progres = p } }
+            var recu = false   // seul le reçu compte ; ce qui n'est nulle part sort du total (A2111)
+            defer { if ids.contains(f.id) { if recu { p.fait += 1; p.octets += f.taille } else { p.total -= 1; p.octetsTotal -= f.taille }; progres = p } }
             // Refusé, il ne se renvoie pas de la session, mais il se dit tant qu'il est cité : sans un mot, on croyait le
             // document chez ses collègues (A2085).
             if let e = refuses[f.id] { if premiere == nil { premiere = e }; continue }
@@ -559,10 +567,10 @@ public final class Synchronisation {
                 for c in chemins {
                     do {
                         let d = try await compte.stockage("GET", c)
-                        bibliotheque.fichierRecu(f, d, chemin: c); trouve = true; break
+                        bibliotheque.fichierRecu(f, d, chemin: c); trouve = true; recu = true; break
                     } catch let e as ErreurServeur where [400, 404].contains(e.statut ?? 0) {
                         continue
-                    } catch { if await reseauMort(error) { throw error }; if premiere == nil { premiere = error }; trouve = true; break }
+                    } catch { if await reseauMort(error) { if grosse { coupee = .init(quoi: "documents", reste: p.total - p.fait) }; throw error }; if premiere == nil { premiere = error }; trouve = true; break }
                 }
                 if !trouve { absent(f.id) }
             }
@@ -774,17 +782,21 @@ public final class Synchronisation {
     /// Une image arrivée en référence seule (son fichier sur le serveur, A766) se cherche dans l'espace de son élément,
     /// puis au Perso, puis dans les autres bibliothèques qu'on lit (A1560 : copié dans Perso avant d'avoir reçu ses images,
     /// un élément les cherchait là où elles n'ont jamais été) ; introuvable partout, elle attend (`absent`). Une panne n'arrête rien : elle reviendra.
-    func images(_ moi: String) async {
+    func images(_ moi: String) async throws {
+        var premiere: Error?
         let ext: [String: String] = ["image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif"]
         defer { bibliotheque.ecrireSerie(fin: true) }
         var file = bibliotheque.imagesAttendues.filter { !enRepit($0.image.id) }
         var p = Progres(quoi: "images", fait: 0, total: file.count, octets: 0, octetsTotal: file.reduce(0) { $0 + $1.image.taille })
+        let grosse = p.gros
+        coupee = nil
         if p.total > 0 { progres = p }
         defer { progres = nil }
         // A781 (`rxPrio`) : les images de ce qui est ouvert, ou en session, passent devant — la place se choisit à chaque tour.
         while !file.isEmpty {
             let x = file.remove(at: file.firstIndex { bibliotheque.aLEcran.contains($0.element) || bibliotheque.sessions[$0.element] != nil } ?? 0)
-            defer { p.fait += 1; p.octets += x.image.taille; progres = p }
+            var recue = false
+            defer { if recue { p.fait += 1; p.octets += x.image.taille } else { p.total -= 1; p.octetsTotal -= x.image.taille }; progres = p }
             let e = ext[x.image.mime] ?? "webp"
             let autres = bibliotheque.envoi.partagees.map(\.id).filter { $0 != x.espace }
             let chemins = ([x.espace] + (x.espace == nil ? [] : [nil]) + autres).map { Synchro.chemin(espace: $0, moi: moi, id: x.image.id, ext: e) }
@@ -792,7 +804,7 @@ public final class Synchronisation {
             for c in chemins {
                 do {
                     let d = try await compte.stockage("GET", c)
-                    trouve = true
+                    trouve = true; recue = true
                     if bibliotheque.imageRecue(x, d, enSerie: true),
                        let el = bibliotheque.aide(x.element).map(Element.aide) ?? bibliotheque.protocole(x.element).map(Element.protocole),
                        let im = el.commun.images.first(where: { $0.id == x.image.id }) {
@@ -809,10 +821,16 @@ public final class Synchronisation {
                     }
                     break
                 } catch let er as ErreurServeur where [400, 404].contains(er.statut ?? 0) { continue }
-                catch { trouve = true; break }
+                catch {
+                    // Le réseau est tombé : on s'arrête, comme les documents ; la reprise retrouvera ce qui manque (A2111).
+                    if await reseauMort(error) { if grosse { coupee = .init(quoi: "images", reste: p.total - p.fait) }; throw error }
+                    if premiere == nil { premiere = error }
+                    trouve = true; break
+                }
             }
             if !trouve { absent(x.image.id) }
         }
+        if let premiere { throw premiere }
     }
 
     // MARK: Envoi

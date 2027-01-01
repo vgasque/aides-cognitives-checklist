@@ -26,12 +26,10 @@ final class EssaisPremiereOuverture: EssaisCommuns {
     func testBienvenueDecouvrir() throws {
         try ouvrir()
         image("bienvenue")
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
-        image("bienvenue-sombre")
         // App fermée avant d'avoir choisi : la bienvenue attend.
-        try lancer(garde: true, enPlus: ["-alarmesAcceptees"])
+        try lancer(garde: true, enPlus: ["-alarmesAcceptees", "-essaiSombre"])
         try constater("fermée sans choisir, la bienvenue revient") { self.present(Self.titre) }
+        image("bienvenue-sombre")
         try toucher("Découvrir avec 2 exemples")
         image("autorisations-sombre")
         try passerLesAutorisations()
@@ -41,7 +39,7 @@ final class EssaisPremiereOuverture: EssaisCommuns {
         try aller("Moi")
         try toucher("Rôle et limites")
         try constater("le rôle se relit en entier dans Moi") { self.present("Ni diagnostic, ni calcul de dose") }
-        image("role-sombre")
+        image("role")
     }
 
     func testBienvenuePartirDeZero() throws {

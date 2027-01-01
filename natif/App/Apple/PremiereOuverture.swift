@@ -60,6 +60,15 @@ struct PorteDEntree: View {
         }
         .animation(Mouvement.court, value: premiere.etape)
         .onChange(of: partage.invitee != nil, initial: true) { _, suivie in if suivie { premiere.sessionSuivie() } else { rendre() } }
+        #if targetEnvironment(simulator)
+        // `-essaiSombre` : sur les simulateurs de GitHub, `XCUIDevice.appearance` ne change rien à l'écran.
+        .onAppear {
+            guard ProcessInfo.processInfo.arguments.contains("-essaiSombre") else { return }
+            for s in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+                for f in s.windows { f.overrideUserInterfaceStyle = .dark }
+            }
+        }
+        #endif
     }
 
     /// Le temps que l'écran de la session se referme.
