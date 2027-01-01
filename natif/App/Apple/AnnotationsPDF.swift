@@ -129,14 +129,14 @@ final class AnnotateurPDF {
     // MARK: la portée (A1492-A1494, A1522)
 
     func droit(_ x: Annotation) -> DroitAnnotation {
-        let roles = Dictionary(bib.envoi.partagees.map { ($0.id, $0.role.rawValue) }, uniquingKeysWith: { a, _ in a })
+        let roles = Dictionary(bib.partagees.map { ($0.id, $0.role.rawValue) }, uniquingKeysWith: { a, _ in a })
         return Annotations.droit(x, moi: moi, role: { roles[$0] })
     }
     /// `annPeutLib` : connecté, document d'une bibliothèque où l'on écrit.
     var peutLib: Bool { moi != nil && lib != nil && bib.peutModifier(lib) }
     /// `annPortee` : la bibliothèque, sauf si l'on a choisi « Pour moi » dans ce document.
     var portee: String? { peutLib && !etat.pourMoi ? lib : nil }
-    var nomBibliotheque: String { bib.envoi.partagees.first { $0.id == lib }?.nom ?? "la bibliothèque" }
+    var nomBibliotheque: String { bib.partagees.first { $0.id == lib }?.nom ?? "la bibliothèque" }
     /// `annScChoisir` : retenu pour ce document, sur cet appareil.
     func choisirPortee(pourMoi: Bool) {
         guard etat.pourMoi != pourMoi else { return }

@@ -143,7 +143,7 @@ struct PageBlocs<Barre: View>: View {
     private var rangement: String {
         let c = ed.brouillon.commun
         var m: [String] = []
-        if !bibliotheque.envoi.partagees.isEmpty { m.append(bibliotheque.nomBibliotheque(c.bibliotheque)) }
+        if !bibliotheque.partagees.isEmpty { m.append(bibliotheque.nomBibliotheque(c.bibliotheque)) }
         m.append(bibliotheque.categories.first { $0.id == c.categorie }?.nom ?? "Sans catégorie")
         return "Dans " + m.joined(separator: ", ") + (c.statut == .validee ? "" : "\u{00A0}· " + c.statut.mot)
     }

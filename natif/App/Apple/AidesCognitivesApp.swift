@@ -59,7 +59,7 @@ struct AidesCognitivesApp: App {
         #if targetEnvironment(simulator)
         // `-essaiPartagee` (essais d'interface, simulateur seulement) : une bibliothèque partagée posée sans serveur, pour
         // voir l'onglet par bibliothèque (A2027) ; rien n'est envoyé (aucun compte).
-        if ProcessInfo.processInfo.arguments.contains("-essaiPartagee"), b.envoi.partagees.isEmpty {
+        if ProcessInfo.processInfo.arguments.contains("-essaiPartagee"), b.partagees.isEmpty {
             b.poserBibliotheques([BibliothequePartagee(id: "essai-smur", nom: "SMUR", role: .editeur)])
             if let c = b.creerCategorie("Voies aériennes", bibliotheque: "essai-smur") {
                 var x = Aide.neuve(categorie: c.id, bibliotheque: "essai-smur"); x.commun.titre = "Intubation difficile"

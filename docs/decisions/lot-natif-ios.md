@@ -510,3 +510,36 @@ La nuit, la sélection de la barre latérale prend `actColonne` (#3F78BE) : le t
 
 Formes écartées : une barre latérale opaque aux couleurs de la PWA ; la sélection bleu pâle dans la barre translucide (essayée de trois façons le
 01/01/2027 : le système garde le texte sélectionné en blanc, illisible) ; les collections en tuiles (elles doublaient l'Accès direct).
+
+## A2136 — La page d'un protocole se pose par tranches ; la liste de gauche se masque
+
+V, sur iPad Pro 11 pouces et sur iPhone : « ça saccade à la lecture du protocole », « les animations d'affichage masquages barre latérale
+lag », « pourquoi on ne peut pas masquer la barre à gauche ? ».
+
+- **La lecture** : le texte était posé d'un coup, et l'app s'arrêtait à l'ouverture. Il se pose par tranches de six blocs
+  (`ReperesLecture.Pose`) : de quoi remplir l'écran, puis la suite pendant qu'on lit ; une tranche posée n'est pas refaite
+  (`TexteRedigeVue: Equatable`). Aller à une section pose d'abord jusqu'à elle. Le texte est découpé une fois (`BlocsLus`).
+- **La barre** : la largeur de la page, le nom passé dessous et la section lue sont dans `EtatBarre`, lu par le seul titre et le sommaire.
+  Dans l'état de la page, chaque image de l'ouverture de la barre latérale refaisait tout le texte.
+- **Un média** calcule sa hauteur à la pose (`CadreMedia` en `Layout`), sans mesure gardée.
+- **« Masquer la liste »** : un bouton à côté de la croix ; la lecture prend toute la page, comme dans la PWA. La liste garde sa place et ses
+  filtres, elle revient quand l'élément se ferme, et le choix est retenu sur l'appareil (`listeMasquee`).
+- **Une rangée de liste est UNE vue** (`RangeeDeListe`) : un `if` directement dans un `ForEach` fait fabriquer toutes les rangées pour les compter
+  (même cause qu'A2146). Le choix entre ses formes se fait dedans ; en sélection, ni menu, ni balayage, ni glisser.
+- **L'accessoire de la barre d'onglets** n'existe plus que sur iPhone (`AccessoireDuTelephone`).
+
+Forme écartée, mesurée : une pile paresseuse (`LazyVStack`), qui ne garde que les blocs proches de l'écran. La hauteur de la page y est estimée
+et change en défilant : 1,4 s de retard sur 5 s de défilement, contre aucun quand tout est posé (iPad Pro 11 simulé).
+
+## A2147 — Un passage de la synchro sans rien de neuf ne redessine rien et n'écrit rien
+
+V : la saccade diminue en mode avion. Toutes les 60 secondes, un passage réécrivait une dizaine de fois l'état de la synchro (`envoi`), que la
+liste, la page et la barre latérale lisaient toutes : chaque écriture les redessinait, sur le fil principal.
+
+- **Ce que les vues lisent est à part** : `partagees` et `reflet` (`Bibliotheque`), changés seulement quand leur valeur change. `envoi` n'est
+  plus observé. Une vue ne lit jamais `envoi` ; un champ dont une vue a besoin s'ajoute au `Reflet`.
+- **`synchro.json`** n'est réécrit que si son contenu a changé depuis la dernière écriture RÉUSSIE (`envoiEcrit`) ; une écriture ratée se refait.
+  Rien n'est retardé : les aides et les protocoles sont toujours écrits avant le curseur.
+- **Les dates du serveur** se lisent et s'écrivent par le calcul (`Horodatage`), sans `DateFormatter` : un passage en lisait une par élément.
+
+Témoin : `SynchroCalmeTests`.

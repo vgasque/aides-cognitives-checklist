@@ -136,7 +136,7 @@ private extension RacineView {
     /// (`ForEach`) recréent l'écran qu'ils présentent, et la frappe de l'éditeur s'y perd (A2110, mesuré sur iPad).
     var resume: ResumeRacine {
         if aig.couvert > 0 || aig.enSession > 0, let r = derniere.r { return r }
-        let r = ResumeRacine(une: bibliotheque.envoi.partagees.isEmpty,
+        let r = ResumeRacine(une: bibliotheque.partagees.isEmpty,
                              enRetard: bibliotheque.aFaire.enRetard.count + bibliotheque.aRevalider.count,
                              collections: bibliotheque.collections.map { .init(id: $0.id, nom: $0.nom, n: bibliotheque.catalogue.elements(de: $0).count) })
         derniere.r = r
@@ -202,9 +202,15 @@ private struct OngletsRacine: View {
         // iOS 27 range l'onglet de recherche parmi les autres ; ceci lui rend son bouton rond à part (maquette 01), et le
         // toucher met aussitôt le curseur dans le champ.
         .tabViewSearchActivation(.searchTabSelection)
-        .tabViewBottomAccessory(isEnabled: etroit && !bibliotheque.sessions.isEmpty && aig.sansOnglets == 0) { BandeauSession() }
+        .modifier(AccessoireDuTelephone(montre: etroit && !bibliotheque.sessions.isEmpty && aig.sansOnglets == 0))
         #endif
     }
+
+    #if os(iOS)
+    private static let ipad = !AccessoireDuTelephone.ici
+    #else
+    private static let ipad = false
+    #endif
 
     /// En large, le bandeau de session est au pied de la PAGE : sous toute la fenêtre, il coupait la barre latérale.
     /// À sa place SOUS la page, pas en `safeAreaInset` : les barres du bas d'une page poussée (« Démarrer », la sélection)
@@ -212,7 +218,7 @@ private struct OngletsRacine: View {
     private func lieu<V: View>(_ v: V) -> some View {
         VStack(spacing: 0) {
             v
-            if !etroit { PiedDeSession() }
+            if !etroit || Self.ipad { PiedDeSession(etroit: etroit, aig: aig) }
         }
         .tint(Color.Contrat.act)
         #if os(iOS)
@@ -251,9 +257,24 @@ private struct ColonneDuMac: ViewModifier {
 }
 
 private struct PiedDeSession: View {
+    let etroit: Bool
+    let aig: Aiguillage
     @Environment(Bibliotheque.self) private var bibliotheque
-    var body: some View { if !bibliotheque.sessions.isEmpty { BandeauFlottant() } }
+    /// Étroit, une page sans onglets pose son propre bandeau (`PageSansOnglets`).
+    var body: some View { if !bibliotheque.sessions.isEmpty && (!etroit || aig.sansOnglets == 0) { BandeauFlottant() } }
 }
+
+#if os(iOS)
+/// Le bandeau de session dans la barre d'onglets : sur iPhone seulement. Sur iPad, même éteint, le système gardait sa capsule de
+/// verre, écrasée au-dessus des onglets : un trait gris en haut de l'écran (A2136).
+private struct AccessoireDuTelephone: ViewModifier {
+    static let ici = UIDevice.current.userInterfaceIdiom == .phone
+    let montre: Bool
+    func body(content: Content) -> some View {
+        if Self.ici { content.tabViewBottomAccessory(isEnabled: montre) { BandeauSession() } } else { content }
+    }
+}
+#endif
 
 /// La fenêtre publie ses ordres, grisés pendant une session et sous ce qui la couvre ; un fichier de l'app glissé dessus
 /// ouvre l'atelier d'import (A2024), jamais en session ni sous une feuille.
@@ -331,7 +352,7 @@ extension RacineView {
             case .bibliotheques: onglet = .bibliotheque
             }
         case .bibliotheque(let id):
-            if let id, !bibliotheque.envoi.partagees.contains(where: { $0.id == id }) {
+            if let id, !bibliotheque.partagees.contains(where: { $0.id == id }) {
                 aig.refus = "Ce lien vise une bibliothèque dont vous n’êtes pas membre sur cet appareil (connectez-vous, ou demandez l’accès)."; return
             }
             onglet = .bibliotheque

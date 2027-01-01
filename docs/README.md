@@ -1223,6 +1223,8 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2118 | `lot-natif-bugs.md` | Remis à zéro, un minuteur est prêt, plus « en pause » ; une complication d'un mot tient sur une ligne |
 | A2119 | `lot-natif-bugs.md` | La recherche ne compte plus les fichiers joints à chaque dessin ; titre d'une tuile entier en très grand texte |
 | A2123 | `lot-natif-bugs.md` | Très grand texte : la fin de session grossit, le champ du code se voit, titre et invite entiers |
+| A2147 | `lot-natif-ios.md` | L’app native : une synchro sans rien de neuf ne redessine plus rien et n’écrit plus rien |
+| A2136 | `lot-natif-ios.md` | L’app native, la lecture sur iPad : la page d’un protocole se pose par tranches, « Masquer la liste », une vue par rangée |
 | A2124 | `lot-natif-ios.md` | L'app native : l'accueil au même contenu que la PWA sur iPhone, iPad et Mac — recherche et « Créer » en tête en large, « Par catégorie », accueil vide dessiné |
 | A2125 | `lot-natif-bugs.md` | « Continuer : … » centré, sur une ou plusieurs lignes |
 | A2128 | `lot-natif-bugs.md` | Cocher puis décocher ne laisse plus de trace : « Déjà faite » à tort, coche verte sur une étape à faire, minuteur d'un geste décoché |
@@ -1235,6 +1237,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2135 | `lot-natif-bugs.md` | Suivi : tâche d’équipe sur un élément de sa bibliothèque seulement, « fait par » écrit, rien à revalider pour un lecteur |
 | A2137 | `lot-natif-bugs.md` | Trier la bibliothèque ne coûte plus plusieurs images à chaque dessin : 17,8 ms → 0,6 ms pour 507 éléments |
 | A2146 | `lot-natif-bugs.md` | Une boucle de rangées n'a pas de condition à l'intérieur : la première lettre d'une recherche figeait l'écran |
+| A2149 | `lot-natif-bugs.md` | Un lot reçu par la synchro n’écrit les versions remplacées qu’une fois, avant les éléments |
 | A2143 | `lot-natif-bugs.md` | Un appareil neuf n'ajoute plus ses deux exemples à ceux du compte |
 | A2142 | `lot-natif-bugs.md` | Ce qui est ouvert (PDF, session, éditeur) le reste quand on quitte l'app, qu'on revient ou qu'on tourne l'iPad |
 | A2145 | `lot-natif-bugs.md` | L'app fermée par le système se rouvre là où l'on était, dans l'heure : session, aide, protocole à la ligne lue, PDF à sa page |

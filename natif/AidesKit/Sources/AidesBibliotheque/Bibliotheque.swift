@@ -36,7 +36,26 @@ public final class Bibliotheque {
     /// Les brouillons (A2020) : sur l'appareil seulement.
     public internal(set) var brouillons = EtatBrouillons()
     /// Ce que la synchro retient (lot 8, A2013).
-    public internal(set) var envoi = EtatEnvoi()
+    /// Hors de l'observation (A2147) : chaque passage y écrit une dizaine de fois (curseurs, dates, chemins), et toute vue
+    /// qui demande « puis-je modifier ? » se refaisait à chaque écriture. Les vues lisent `partagees` et `reflet`, qui ne
+    /// changent que si ce qu'elles montrent change.
+    @ObservationIgnored public internal(set) var envoi = EtatEnvoi() { didSet { refleter() } }
+    /// Les bibliothèques partagées du compte, pour les vues.
+    public private(set) var partagees: [BibliothequePartagee] = []
+    /// Le reste de l'état d'envoi que des vues montrent : les préférences du compte, une réception coupée, les textes coupés.
+    public struct Reflet: Sendable, Equatable {
+        public var prefsAttente: [String: JSON] = [:], prefs: JSON = .null
+        public var coupureQuoi = "", coupureReste = 0, coupes: Set<String> = []
+    }
+    public private(set) var reflet = Reflet()
+    private func refleter() {
+        if partagees != envoi.partagees { partagees = envoi.partagees }
+        let r = Reflet(prefsAttente: envoi.prefsAttente, prefs: envoi.catsDoc[""]?["prefs"] ?? .null,
+                       coupureQuoi: envoi.coupureQuoi, coupureReste: envoi.coupureReste, coupes: envoi.coupes)
+        if r != reflet { reflet = r }
+    }
+    /// Ce que `synchro.json` contient déjà : un passage sans rien de neuf n'écrit pas.
+    @ObservationIgnored private var envoiEcrit: EtatEnvoi?
     /// Une bibliothèque jetable d'« Essayer » (A2006) : rien n'y touche à ce que le système tient pour l'utilisateur.
     public private(set) var estEssai = false
     @ObservationIgnored private var _videosEcartees = 0
@@ -861,9 +880,9 @@ public final class Bibliotheque {
         illisibles.append(nom)
     }
 
-    private func ecrire(_ j: JSON, _ nom: String) {
-        guard !bloques.contains(nom) else { return }
-        ecrireOctets((MagasinImages.fichiers.contains(nom) ? magasin.sortir(j) : j).ecrire(), nom)
+    @discardableResult private func ecrire(_ j: JSON, _ nom: String) -> Bool {
+        guard !bloques.contains(nom) else { return false }
+        return ecrireOctets((MagasinImages.fichiers.contains(nom) ? magasin.sortir(j) : j).ecrire(), nom)
     }
 
     /// Les catégories par défaut de la PWA (`defaultCats`), id déterministe `c-<slug>` (`detCatId`).
@@ -1029,7 +1048,10 @@ public final class Bibliotheque {
                 "trashDays": .number(Double(joursCorbeille))], "preferences.json")
     }
 
-    private func enregistrerEnvoi() { ecrire(envoi.json, "synchro.json") }
+    private func enregistrerEnvoi() {
+        guard envoi != envoiEcrit else { return }
+        envoiEcrit = ecrire(envoi.json, "synchro.json") ? envoi : nil
+    }
     /// Une grosse réception coupée en route, gardée : relancée sans réseau, l'app ne disait plus qu'il manquait 176 images (A2131).
     public func noterCoupure(_ quoi: String?, reste: Int = 0) {
         guard envoi.coupureQuoi != (quoi ?? "") || envoi.coupureReste != reste else { return }
@@ -1578,7 +1600,7 @@ extension Bibliotheque {
     /// `canEditScope` : Perso toujours ; une bibliothèque, éditeur ou administrateur.
     public func peutModifier(_ bibliotheque: String?) -> Bool {
         guard let b = bibliotheque else { return true }
-        return envoi.partagees.first { $0.id == b }?.peutModifier ?? false
+        return partagees.first { $0.id == b }?.peutModifier ?? false
     }
 
     /// Ce qu'un geste local peut changer (`canEditFiche`) : Perso, une bibliothèque où l'on est éditeur ; sans compte
@@ -1586,7 +1608,7 @@ extension Bibliotheque {
     /// modifie pas ici : rien n'en partirait, et la copie divergerait en silence de celle de l'équipe (audit U1).
     public func ecritDans(_ bibliotheque: String?) -> Bool {
         guard let b = bibliotheque else { return true }
-        return envoi.partagees.first { $0.id == b }?.peutModifier ?? envoi.partagees.isEmpty
+        return partagees.first { $0.id == b }?.peutModifier ?? partagees.isEmpty
     }
 
     public func ecrit(_ id: String) -> Bool { element(id).map { ecritDans($0.commun.bibliotheque) } ?? false }
@@ -1596,7 +1618,7 @@ extension Bibliotheque {
 
     public func nomBibliotheque(_ id: String?) -> String {
         guard let id else { return "Perso" }
-        return envoi.partagees.first { $0.id == id }?.nom ?? ""
+        return partagees.first { $0.id == id }?.nom ?? ""
     }
 
     /// Ce qui est à envoyer : modifié depuis la copie du serveur, et dans un espace où l'on écrit. L'aide d'une session
@@ -1653,7 +1675,7 @@ extension Bibliotheque {
     public func appliquerLignes(_ rows: [JSON], table: String) -> [String] {
         var conflits: [String] = []
         let estAide = table != "protocols"
-        var ta = false, tp = false
+        var ta = false, tp = false, gardees = false
         for row in rows {
             guard let d = Synchro.donnees(row), let id = d["id"].chaine else { continue }
             // L'aide d'une session vive ne change pas sous elle (règle 11) : la ligne reste plus récente que la copie
@@ -1670,7 +1692,7 @@ extension Bibliotheque {
                 // Plus ancienne que la copie d'ici (une restauration ici, `undel`) : ignorée.
                 if let l = local, maj <= l.commun.modifieLe { continue }
                 if let l = local, localAEnvoyer, l.commun.supprimeLe == nil {
-                    garder(l)
+                    garder(l, ecrire: false); gardees = true
                     conflits.append(l.commun.titre.isEmpty ? id : l.commun.titre)
                 }
                 // Supprimé ailleurs : gardé en corbeille ici (A1170) quand la ligne porte son contenu.
@@ -1701,7 +1723,7 @@ extension Bibliotheque {
             // La même à la date près (notre envoi, redaté par le serveur) : ni conflit, ni copie de plus (A2116).
             if let l = local, Self.corps(l) != Self.corps(neuf) {
                 if localAEnvoyer { conflits.append(l.commun.titre.isEmpty ? id : l.commun.titre) }
-                garder(l)
+                garder(l, ecrire: false); gardees = true
             }
             switch neuf {
             case .aide(let a): remplacer(a); ta = true
@@ -1709,6 +1731,7 @@ extension Bibliotheque {
             }
             envoi.envoye[id] = maj; envoi.vu[id] = maj
         }
+        if gardees { enregistrerVersions() }   // avant ce qui remplace : un arrêt ici ne perd aucune copie (A2149)
         if ta { enregistrerAides() }
         if tp { enregistrerProtocoles() }
         enregistrerEnvoi()
@@ -1736,7 +1759,7 @@ extension Bibliotheque {
     /// gardée dans « Versions précédentes ». Rend les titres à dire ; une version qu'on n'a jamais connue (premier
     /// rattachement au compte) est gardée sans rien dire.
     public func garderAvantEnvoi(_ rows: [JSON], table: String) -> [String] {
-        var dits: [String] = []
+        var dits: [String] = [], gardees = false
         for row in rows {
             guard let d = Synchro.donnees(row), let id = d["id"].chaine, d["deletedAt"].nombre == nil else { continue }
             let maj = d["updatedAt"].nombre ?? 0
@@ -1747,9 +1770,10 @@ extension Bibliotheque {
             else { var p = Migration.protocole(d); p.commun.modifieLe = maj; Self.porterImages(&p.commun, de: l.commun); sien = .protocole(p) }
             envoi.vu[id] = maj
             guard Self.corps(sien) != Self.corps(l) else { continue }
-            garder(sien)
+            garder(sien, ecrire: false); gardees = true
             if avant != nil { dits.append(l.commun.titre.isEmpty ? id : l.commun.titre) }
         }
+        if gardees { enregistrerVersions() }   // une fois pour tout le lot (A2149)
         enregistrerEnvoi()
         return dits
     }
@@ -1785,11 +1809,10 @@ extension Bibliotheque {
     }
 
     /// La copie d'ici, écrasée par la synchro, est gardée (« Versions » d'une aide ; un protocole aussi).
-    private func garder(_ l: Element) {
-        switch l {
-        case .aide(let a): garderVersion(a, origine: .synchro)
-        case .protocole(let p): garderVersion(p, origine: .synchro)
-        }
+    /// `ecrire` faux : un lot écrit les versions UNE fois, à sa fin — le fichier entier se réécrivait à chaque ligne
+    /// reçue (A2149, 2,8 s de gel pour quarante protocoles).
+    private func garder(_ l: Element, ecrire: Bool = true) {
+        garderVersion(id: l.id, json: l.json, origine: .synchro, ecrire: ecrire)
     }
 
     /// `imgCarry` : une ligne revenue allégée (l'image en référence, son fichier sur le serveur) garde l'image que
@@ -1811,7 +1834,7 @@ extension Bibliotheque {
     public static func porterImagesPourEssai(_ c: inout Commun, de l: Commun) { porterImages(&c, de: l) }
 
     /// Le texte de ce protocole a été coupé à la réception : il ne se modifie pas ici (il repartirait coupé).
-    public func protocoleCoupe(_ id: String) -> Bool { envoi.coupes.contains(id) }
+    public func protocoleCoupe(_ id: String) -> Bool { reflet.coupes.contains(id) }
 
     private func remplacer(_ a: Aide) {
         if let i = aides.firstIndex(where: { $0.id == a.id }) { aides[i] = a } else { aides.append(a) }
@@ -2190,7 +2213,8 @@ extension Bibliotheque {
         }
         let libs = Set(envoi.partagees.map(\.id))
         let n0 = suivi.count
-        suivi.removeAll { $0.lib.map { !libs.contains($0) } ?? false }
+        // Retirer « rien » réveillait quand même chaque vue du suivi, à chaque passage (A2147).
+        if suivi.contains(where: { $0.lib.map { !libs.contains($0) } ?? false }) { suivi.removeAll { $0.lib.map { !libs.contains($0) } ?? false } }
         if ch || suivi.count != n0 { enregistrerSuivi(); enregistrerEnvoi() }
     }
 
@@ -2331,9 +2355,12 @@ extension Bibliotheque {
     }
 
     /// Ce qui attend, éléments vivants seulement (une tombe n'a pas besoin de ses images à l'écran).
-    public var imagesAttendues: [ImageAttendue] {
-        (aides.map(Element.aide) + protocoles.map(Element.protocole)).filter { $0.commun.supprimeLe == nil }.flatMap { e in
-            e.commun.imagesEnAttente.map { ImageAttendue(element: e.id, espace: e.commun.bibliotheque, image: $0) }
+    public var imagesAttendues: [ImageAttendue] { Self.attendues(aides.map(\.commun) + protocoles.map(\.commun)) }
+    /// Celles de quelques éléments seulement (ce qui est ouvert).
+    public func imagesAttendues(de ids: Set<String>) -> [ImageAttendue] { Self.attendues(ids.compactMap { element($0)?.commun }) }
+    private static func attendues(_ cs: [Commun]) -> [ImageAttendue] {
+        cs.filter { $0.supprimeLe == nil }.flatMap { c in
+            c.imagesEnAttente.map { ImageAttendue(element: c.id, espace: c.bibliotheque, image: $0) }
         }
     }
 

@@ -84,7 +84,7 @@ public final class Synchronisation {
     public struct Coupee: Sendable, Equatable { public var quoi: String, reste: Int }
     /// Gardée avec l'état d'envoi : elle se dit encore après une relance sans réseau (A2131).
     public private(set) var coupee: Coupee? {
-        get { let e = bibliotheque.envoi; return e.coupureQuoi.isEmpty || e.coupureReste == 0 ? nil : .init(quoi: e.coupureQuoi, reste: e.coupureReste) }
+        get { let e = bibliotheque.reflet; return e.coupureQuoi.isEmpty || e.coupureReste == 0 ? nil : .init(quoi: e.coupureQuoi, reste: e.coupureReste) }
         set { bibliotheque.noterCoupure(newValue?.quoi, reste: newValue?.reste ?? 0) }
     }
     /// Le PREMIER chargement d'un compte sur cet appareil (A653, A733, A887) : vrai tant que les aides et les protocoles ne
@@ -815,7 +815,7 @@ public final class Synchronisation {
     /// `ouvertes` (A2113) : seulement celles de ce qui est à l'écran ou en session, une tentative chacune, entre deux documents.
     func images(_ moi: String, ouvertes: Bool = false) async throws {
         func devant(_ x: Bibliotheque.ImageAttendue) -> Bool { bibliotheque.aLEcran.contains(x.element) || bibliotheque.sessions[x.element] != nil }
-        var file = bibliotheque.imagesAttendues.filter { !enRepit($0.image.id) && (!ouvertes || (devant($0) && !imagesTentees.contains($0.image.id))) }
+        var file = (ouvertes ? bibliotheque.imagesAttendues(de: bibliotheque.aLEcran.union(bibliotheque.sessions.keys)) : bibliotheque.imagesAttendues).filter { !enRepit($0.image.id) && (!ouvertes || (devant($0) && !imagesTentees.contains($0.image.id))) }
         if ouvertes { guard !file.isEmpty else { return }; imagesTentees.formUnion(file.map(\.image.id)) }
         var premiere: Error?
         let ext: [String: String] = ["image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif"]

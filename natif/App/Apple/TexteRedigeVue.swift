@@ -16,15 +16,41 @@ import AidesCompte
 /// Où est chaque bloc du texte, dans la page : relevé par le rendu, lu par « Reprendre » et par le titre de la barre.
 @MainActor final class ReperesLecture {
     var hauts: [Int: CGFloat] = [:]
+    /// La ligne du dernier bloc commencé à cette hauteur.
+    func ligne(_ y: CGFloat) -> Int? { hauts.filter { $0.value <= y }.max { ($0.value, $0.key) < ($1.value, $1.key) }?.key }
+    let pose = Pose()
+
+    /// LE TEXTE SE POSE PAR TRANCHES : de quoi remplir l'écran à l'ouverture, la suite pendant qu'on lit (A2136). Ce qui est posé le
+    /// reste : une page qui ne gardait que les blocs proches de l'écran changeait de hauteur en défilant, et saccadait.
+    @Observable @MainActor final class Pose {
+        static let pas = 6
+        fileprivate(set) var n = 2
+        func suite(_ total: Int) async {
+            guard n < total else { return }
+            try? await Task.sleep(for: .milliseconds(400))   // la page finit d'arriver
+            while n < total, !Task.isCancelled { n += 1; try? await Task.sleep(for: .milliseconds(32)) }
+        }
+        /// Jusqu'à cette ligne comprise ; vrai s'il a fallu en poser.
+        func jusqua(_ ligne: Int, _ texte: String) -> Bool {
+            let k = (BlocsLus.de(texte).rangs.lastIndex { $0.bloc.ligne <= ligne } ?? 0) / Self.pas + 2
+            guard n < k else { return false }
+            n = k; return true
+        }
+    }
 }
 
 /// Les derniers textes découpés en blocs : la page lisait tout le texte deux fois à chaque changement de section (A2136).
 @MainActor enum BlocsLus {
-    struct Lu { let texte: String; let blocs: [MiniMarkdown.Bloc]; let sommaire: [(niveau: Int, texte: String, ln: Int)] }
+    struct Rang: Identifiable { let id: String; let i: Int; let bloc: MiniMarkdown.Bloc }
+    struct Lu { let texte: String; let blocs: [MiniMarkdown.Bloc]; let rangs: [Rang]; let taches: [String: Int]; let sommaire: [(niveau: Int, texte: String, ln: Int)] }
     private static var gardes: [Lu] = []
     static func de(_ t: String) -> Lu {
         if let i = gardes.firstIndex(where: { $0.texte == t }) { return gardes[i] }
-        let b = MiniMarkdown.blocs(t), x = Lu(texte: t, blocs: b, sommaire: TexteRedigeVue.sommaire(de: b))
+        let b = MiniMarkdown.blocs(t)
+        var vus: Set<Int> = []
+        // « md-ligne » : le sommaire et « Reprendre » y mènent.
+        let rangs = b.enumerated().map { i, x in Rang(id: "md-\(x.ligne)" + (vus.insert(x.ligne).inserted ? "" : "-\(i)"), i: i, bloc: x) }
+        let x = Lu(texte: t, blocs: b, rangs: rangs, taches: TexteRedigeVue.numeros(b), sommaire: TexteRedigeVue.sommaire(de: b))
         gardes.insert(x, at: 0); if gardes.count > 4 { gardes.removeLast() }
         return x
     }
@@ -46,6 +72,8 @@ struct TexteRedigeVue: View {
     /// titre), et la place de ses puces, images et cases pour le glisser (A2044).
     var premierDeLaPage = true
     var releve: ReleveBloc? = nil
+    /// Une tranche du texte ; nil : la page, qui pose ses tranches, ou l'éditeur, qui rend un bloc.
+    var tranche: Int? = nil
     @State private var coches: [Int: Bool] = [:]
     @State private var agrandie: Agrandie?
     @Environment(Bibliotheque.self) private var bib: Bibliotheque?
@@ -54,17 +82,25 @@ struct TexteRedigeVue: View {
     private var blocs: [MiniMarkdown.Bloc] { BlocsLus.blocs(texte) }
 
     var body: some View {
-        let b = blocs
-        let taches = Self.numeros(b)
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(b.enumerated()), id: \.offset) { i, bloc in
-                vue(bloc, premier: i == 0 && premierDeLaPage, taches: taches)
-                    .id("md-\(bloc.ligne)")   // le sommaire et « Reprendre » y mènent
-                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("lecture")).minY } action: { y in
-                        reperes?.hauts[bloc.ligne] = y
-                    }
+        if let reperes, tranche == nil { page(reperes) } else { rendu }
+    }
+
+    private func page(_ r: ReperesLecture) -> some View {
+        let n = BlocsLus.de(texte).rangs.count, pas = ReperesLecture.Pose.pas, total = (n + pas - 1) / pas, posees = min(total, r.pose.n)
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(0..<posees, id: \.self) { k in
+                TexteRedigeVue(texte: texte, images: images, videos: videos, documents: documents, element: element, reperes: r, tranche: k).equatable()
             }
+            if posees < total { Color.clear.frame(height: CGFloat(n - posees * pas) * 64) }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .task(id: total) { await r.pose.suite(total) }
+    }
+
+    private var rendu: some View {
+        let lu = BlocsLus.de(texte), pas = ReperesLecture.Pose.pas
+        let l = tranche.map { Array(lu.rangs.dropFirst($0 * pas).prefix(pas)) } ?? lu.rangs
+        return VStack(alignment: .leading, spacing: 0) { rangs(l, lu.taches) }
         .frame(maxWidth: .infinity, alignment: .leading)
         .environment(\.openURL, OpenURLAction { url in
             guard url.scheme == "aides-doc" else { return .systemAction }
@@ -79,6 +115,16 @@ struct TexteRedigeVue: View {
     }
 
     // MARK: Blocs
+
+    private func rangs(_ l: [BlocsLus.Rang], _ taches: [String: Int]) -> some View {
+        ForEach(l) { x in
+            vue(x.bloc, premier: x.i == 0 && premierDeLaPage, taches: taches)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("lecture")).minY } action: { y in
+                    reperes?.hauts[x.bloc.ligne] = y
+                }
+        }
+    }
 
     @ViewBuilder private func vue(_ b: MiniMarkdown.Bloc, premier: Bool, taches: [String: Int]) -> some View {
         switch b {
@@ -496,19 +542,32 @@ struct LecteurVideo: View {
     }
 }
 
-/// Le cadre d'un média : sa largeur est une part de la place réelle (mesurée), jamais d'une largeur supposée ; la
-/// hauteur suit la proportion du média (U15).
-struct CadreMedia<Contenu: View>: View {
+/// Une tranche déjà posée n'est pas refaite quand la suivante arrive.
+extension TexteRedigeVue: Equatable {
+    nonisolated static func == (a: Self, b: Self) -> Bool {
+        a.texte == b.texte && a.images == b.images && a.videos == b.videos && a.documents == b.documents && a.element == b.element
+            && a.reperes === b.reperes && a.premierDeLaPage == b.premierDeLaPage && a.tranche == b.tranche
+    }
+}
+
+/// Le cadre d'un média : sa largeur est une part de la place offerte, jamais d'une largeur supposée ; la hauteur suit la proportion
+/// du média (U15). Calculée à la pose, sans mesure gardée : la hauteur est juste d'emblée, la page ne saute pas (A2136).
+struct CadreMedia: Layout {
     let part: CGFloat
     let align: Alignment
-    @ViewBuilder let contenu: Contenu
-    @State private var largeur: CGFloat = 0
-
-    var body: some View {
-        contenu
-            .frame(width: largeur > 0 ? max(80, largeur * part) : nil)
-            .frame(maxWidth: .infinity, alignment: align)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
+    private func taille(_ p: ProposedViewSize, _ v: Subviews) -> CGSize {
+        guard let m = v.first else { return .zero }
+        guard let l = p.width, l.isFinite else { return m.sizeThatFits(.unspecified) }
+        return m.sizeThatFits(.init(width: min(l, max(80, l * part)), height: nil))
+    }
+    func sizeThatFits(proposal p: ProposedViewSize, subviews v: Subviews, cache: inout ()) -> CGSize {
+        let t = taille(p, v)
+        return CGSize(width: p.width.flatMap { $0.isFinite ? $0 : nil } ?? t.width, height: t.height)
+    }
+    func placeSubviews(in b: CGRect, proposal p: ProposedViewSize, subviews v: Subviews, cache: inout ()) {
+        let t = taille(.init(width: b.width, height: nil), v)
+        let x = align == .center ? b.midX - t.width / 2 : align == .trailing ? b.maxX - t.width : b.minX
+        v.first?.place(at: CGPoint(x: x, y: b.minY), proposal: .init(t))
     }
 }
 

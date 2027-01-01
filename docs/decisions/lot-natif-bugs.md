@@ -824,3 +824,12 @@ ni la session d'un autre (A2105 s'en charge) ; un lien, Spotlight ou un raccourc
 ferait tomber l'app ne se rouvre pas en boucle. Un éditeur ne se rouvre pas : sa page revient, et un élément neuf est dans « Reprendre ».
 Balayer l'app pour la fermer compte comme une fermeture du système : l'app ne peut pas les distinguer de façon sûre. Pas sur le Mac.
 Essais `…SeRouvreAppFermeeAuRetour`.
+
+## A2149 — Un lot reçu n'écrit les versions remplacées qu'une fois
+
+Mesuré sur le Mac de V (509 éléments, protocole ouvert qui défile) : quarante protocoles changés ailleurs et reçus dans la même
+synchro arrêtaient l'écran jusqu'à 2,8 s, trente secondes en tout. Chaque ligne reçue garde la copie d'ici dans « Versions précédentes »,
+et réécrivait `versions.json` en entier (13,5 Mo) : quarante fois. Le lot l'écrit maintenant une seule fois, **avant** les éléments : une
+app tuée entre les deux garde l'ancien élément, ou le nouveau avec sa copie, jamais un remplacement sans copie.
+
+Règle : dans une boucle de la synchro, rien ne s'écrit par ligne ; ce qui sauve s'écrit avant ce qui remplace. Essais `LotRemplace`.
