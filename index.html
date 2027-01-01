@@ -340,7 +340,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-e63Pt2VYWqEE6Robwfc1Y+VOmslxvCepnZNpyiD9+bo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-1+N2mhygFfEI18hlJX5j6aRcEiNDxpbMvUeLwMTziaA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12076,9 +12076,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pdf-anpop.dessous,.pdf-selpop.dessous{transform:translateY(8px)}
   /* A1509 : la bulle ne sort jamais de la page — elle passe à la ligne entre ses boutons ; au téléphone, ses couleurs
      redisaient la barre du bas (qui les porte pour l'annotation choisie) et la poussaient hors de l'écran. */
-  .pdf-anpop{max-width:100%;flex-wrap:wrap}
+  .pdf-anpop{width:max-content;max-width:100%;flex-wrap:wrap}   /* A1605 : sans sa largeur propre, elle s'empilait en colonne près du bord droit */
   html.zw700 .pdf-anpop .pan-c{display:none}
   .pan-sep{flex:none;width:1px;height:24px;margin:0 2px;background:var(--line)}
+  /* A1605 : la bulle d'un texte sélectionné aussi ; au téléphone ses boutons se touchent, pour tenir sur une rangée à 390 px. */
+  .pdf-selpop:not(.atl){width:max-content;max-width:100%;flex-wrap:wrap}
+  html.zw430 .pdf-selpop:not(.atl){gap:0}
   .pdf-selpop u,.pdf-selpop s{font-weight:700}
   /* A1585 — L'ATELIER : le PDF à côté du protocole. Dès 900 px de mise en page, la visionneuse devient un volet à gauche
      (`atl-pane`), la page prend la moitié droite (`html.atl-w`) ; en dessous, le PDF est en plein écran et une carte en bas
@@ -13939,7 +13942,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.84.0';
+const APP_VERSION='6.84.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -43329,6 +43332,7 @@ let _pvAtt=null; // métadonnées {id,name} du document affiché — posées dè
                  // confirmé présent (AVANT pdf.js : ⤓ marche même si le rendu échoue)
 function closePdfViewer(){const im=!!(_pvAtt&&_pvAtt.img);
   reprPdf();   // A1541
+  if(_pickClose)_pickClose(false);   // A1605 : un menu flottant ne survit pas à sa visionneuse
   annClose();   // A1487 : un texte en cours d'écriture est gardé, le mode « Annoter » se ferme
   if(_pv){pdfTileCancel();clearTimeout(_pdfTileT);try{_pv.observer&&_pv.observer.disconnect();}catch(e){}try{_pv.doc.destroy();}catch(e){}_pv=null;}
   _pvAtt=null;
@@ -44423,9 +44427,9 @@ function annPaint(s){if(!_pa||!s||!s.vp||!s.el.isConnected)return;
   let g=s.el.querySelector('.pdf-ann');
   if(!g){g=annEl('svg',{class:'pdf-ann','aria-hidden':'true',preserveAspectRatio:'none'});s.el.appendChild(g);}
   g.setAttribute('viewBox','0 0 '+s.vp.width+' '+s.vp.height);g.textContent='';
-  /* A1561 : la bulle dont un menu est ouvert (« À qui va ») RESTE — au bureau le menu vit dedans, et un redessin (l'envoi, 3 s
-     après le geste, ou la relève) l'emportait sous le doigt. Son annotation partie ou lâchée, le menu se ferme avec elle. */
-  const y=_pa.sel&&_pa.st.a[_pa.sel],men=s.el.querySelector('.pdf-anpop .popmenu'),
+  /* A1561 : la bulle dont un menu est ouvert (« À qui va ») RESTE — un redessin (l'envoi, 3 s après le geste,
+     ou la relève) emportait le menu, ou son déclencheur (A1605), sous le doigt. Son annotation partie ou lâchée, le menu se ferme avec elle. */
+  const y=_pa.sel&&_pa.st.a[_pa.sel],men=s.el.querySelector('.pdf-anpop [data-ansc][aria-expanded="true"]'),
     tient=!!men&&!_pa.hide&&!_pa.drag&&!!y&&!y.del&&men.closest('.pdf-anpop').dataset.id===_pa.sel;
   if(!tient){if(men&&_pickClose)_pickClose(false);s.el.querySelectorAll('.pdf-anpop').forEach(e=>e.remove());}
   if(_pa.hide)return;
@@ -44503,6 +44507,8 @@ function annBarSync(){annLstSync();if(_pa&&_pa.lst)annLstPeins();const bar=docum
 const ANN_PLUS=['ul','st','img'];
 const annSansTexte=()=>!!(_pv&&_pv.img)||tbEst(_pvAtt&&_pvAtt.id);   // A1593 : ni une image, ni un tableau
 const ANN_TEXTE=['hl','ul','st'];   // A1563 : ils suivent le texte d'un PDF — une image n'en a pas, le marqueur les remplace
+/* A1605 — LES MENUS DE LA VISIONNEUSE FLOTTENT (`deskFlot`) : ancrés dans la barre d'outils, qui n'est pas positionnée, ils se
+   posaient au bas de la carte, hors de l'écran ; leur focus la faisait défiler et la barre disparaissait avec eux. */
 function annPlusMenu(b){if(!_pa)return;const pa=_pa,O=[];
   for(const k of ANN_PLUS){if(annSansTexte()&&ANN_TEXTE.includes(k))continue;const t=ANN_OUTILS.find(o=>o.k===k);O.push({val:'t:'+k,name:t.l,ic:uiIcon(t.ic,18)});}
   const x=pa.sel&&pa.st.a[pa.sel]&&!pa.st.a[pa.sel].del?pa.st.a[pa.sel]:null;
@@ -44510,7 +44516,7 @@ function annPlusMenu(b){if(!_pa)return;const pa=_pa,O=[];
     ['Fin','Moyen','Épais'].forEach((l,w)=>O.push({val:'w:'+w,name:'Épaisseur\u00a0: '+l.toLowerCase(),ic:'<i class="pan-ep '+['pan-ep0','pan-ep1','pan-ep2'][w]+'"></i>'}));
   const hr=pa.st.r[pa.st.r.length-1];if(hr)O.push({val:'redo',name:'Rétablir\u00a0: '+annOpLbl(hr),ic:uiIcon('redo',18)});
   const cur=ANN_PLUS.includes(pa.tool)?'t:'+pa.tool:'w:'+(x?x.w:pa.w);
-  openPickMenu(b.parentNode,{aria:'Plus d’outils',title:'Outils',trigger:b,value:cur,options:O,onPick:v=>{
+  openPickMenu(b.parentNode,{...deskFlot(),aria:'Plus d’outils',title:'Outils',trigger:b,value:cur,options:O,onPick:v=>{
     if(v==='redo')annAnnuler(true);
     else if(v.startsWith('w:'))annEpais(+v.slice(2));
     else if(v==='t:img'){annOutil('img');setTimeout(()=>{const m=document.querySelector('#pdfAnb [data-anmore]');if(m&&_pa)annImgMenu(m);},0);}
@@ -44557,7 +44563,7 @@ function annCorpsMenu(b){if(!_pa)return;const ed=_pa.ed,x=ed?null:annTxtCible(),
   /* A1509 : douze tailles — ni champ « Filtrer… », ni pastille de couleur vide (la feuille d'origine portait les deux) ;
      ouverte pendant qu'on écrit, elle ne termine pas le texte : le choix fait, le champ reprend le clavier. */
   if(ed)ed.tient=true;
-  openPickMenu(b.parentNode,{aria:'Taille du texte',title:'Taille du texte',trigger:b,value:'p:'+cur,seuilFiltre:99,keep:!!ed,
+  openPickMenu(b.parentNode,{...deskFlot(),aria:'Taille du texte',title:'Taille du texte',trigger:b,value:'p:'+cur,seuilFiltre:99,keep:!!ed,
     options:ANN_PT.map(v=>({val:'p:'+v,name:v+'\u00a0pt',dot:false})),onPick:v=>annCorps(+v.slice(2)),
     onClose:()=>{const e2=_pa&&_pa.ed;if(e2&&e2===ed){e2.tient=false;e2.ta.focus({preventScroll:true});}}});}
 /* A1509 — DUPLIQUER : la copie se pose un peu en bas à droite de l'original (12 points de la page), choisie, prête à
@@ -44586,7 +44592,7 @@ const annQui=x=>(x.by&&x.by===attMe())?'vous':(attAvant(x.au)||'un membre');
 function annScOptions(){const nom=libName(_pa.lib)||'la bibliothèque';
   return [{val:'l',name:'Pour la bibliothèque',sub:'Visible par les membres de «\u00a0'+nom+'\u00a0», sur tous leurs appareils.',ic:uiIcon('users',18)},
     {val:'m',name:'Pour moi',sub:'Sur mes appareils seulement.',ic:uiIcon('lock',18)}];}
-function annScMenu(b,val,fn){openPickMenu(b.parentNode,{aria:'À qui va l’annotation',title:'Ce que vous posez va',trigger:b,value:val,options:annScOptions(),onPick:v=>fn(v)});}
+function annScMenu(b,val,fn){openPickMenu(b.parentNode,{...deskFlot(),aria:'À qui va l’annotation',title:'Ce que vous posez va',trigger:b,value:val,options:annScOptions(),onPick:v=>fn(v)});}
 function annScChoisir(v){if(!_pa)return;if(v==='m')_pa.st.sc='m';else delete _pa.st.sc;annSave();annBarSync();}
 // Changer la portée d'une annotation posée : elle part d'un espace et naît dans l'autre (une ligne par espace au serveur).
 /* A1522 — UNE NOTE QUI A DES RÉPONSES PRÉVIENT D'ABORD : elle renaît sous un autre identifiant, ses réponses restent liées à
@@ -44625,6 +44631,11 @@ function annScHtml(v){return uiIcon(v==='m'?'lock':'users',18)+'<span class="pan
     else if(b.hasAttribute('data-anmore'))annPlusMenu(b);
     else if(b.hasAttribute('data-anr'))annAnnuler(true);});
   const btn=document.getElementById('pdfAnn');if(btn)btn.onclick=()=>{if(_pa)annMode(!_pa.on);};}
+// A1605 : une bulle tient dans la part VISIBLE de la page — document agrandi, le bord de la page est hors de l'écran.
+function annPopCale(pop,s){const P=s.el.getBoundingClientRect(),v=document.getElementById('pdfScroll').getBoundingClientRect(),W=s.el.offsetWidth,k=P.width/W||1;
+  const g=Math.max(0,(v.left-P.left)/k),d=Math.min(W,(v.right-P.left)/k);if(d-g<80)return;
+  if(!pop.matches('.atl'))pop.style.maxWidth=Math.floor(d-g)+'px';   // elle passe à la ligne ; celle de l'atelier est une colonne
+  const l=pop.offsetLeft,x=Math.max(g,Math.min(l,d-pop.offsetWidth));if(Math.abs(x-l)>=1)pop.style.left=x+'px';}
 // La bulle d'une annotation choisie : sa couleur, « Modifier » (un texte), « Supprimer ».
 function annPopPose(s,x){const b=annCadre(s.vp,annBox(x)),p=[b[0],b[1]],D=annDroitDe(x);
   const pop=document.createElement('div');pop.className='pdf-anpop';pop.dataset.id=x.id;
@@ -44648,8 +44659,8 @@ function annPopPose(s,x){const b=annCadre(s.vp,annBox(x)),p=[b[0],b[1]],D=annDro
     else if(t.hasAttribute('data-annote')){const y=_pa.st.a[_pa.sel];if(y)annNoteAcote(s,y);}});
   s.el.appendChild(pop);
   // jamais hors de la page : la bulle se recale à son bord droit, et sous l'annotation si elle n'a pas la place au-dessus
-  {const W=s.el.offsetWidth,l=pop.offsetLeft,w=pop.offsetWidth;if(l+w>W)pop.style.left=Math.max(0,W-w)+'px';
-   if(pop.offsetTop-pop.offsetHeight-8<0){pop.style.top=pdfPct(b[1]+b[3],s.vp.height);pop.classList.add('dessous');}}}
+  annPopCale(pop,s);
+  {if(pop.offsetTop-pop.offsetHeight-8<0){pop.style.top=pdfPct(b[1]+b[3],s.vp.height);pop.classList.add('dessous');}}}
 
 /* ——— A1498 · La liste des annotations (planche E) ———
    Le compte « n » dans la barre du document ; touché, un volet à droite (au bureau) ou une feuille du bas (au téléphone) :
@@ -44772,8 +44783,8 @@ function annSelBulle(){document.querySelectorAll('#pdfScroll .pdf-selpop').forEa
   pop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();annSelAgit(b);});
   pop.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();getSelection().removeAllRanges();annSelBulle();}});
   s.el.appendChild(pop);
-  {const W=s.el.offsetWidth;if(pop.offsetLeft+pop.offsetWidth>W)pop.style.left=Math.max(0,W-pop.offsetWidth)+'px';
-   if(!_annSelTouch&&pop.offsetTop-pop.offsetHeight-8<0){pop.style.top=pdfPct(bas[1],s.vp.height);pop.classList.add('dessous');}}}
+  annPopCale(pop,s);
+  {if(!_annSelTouch&&pop.offsetTop-pop.offsetHeight-8<0){pop.style.top=pdfPct(bas[1],s.vp.height);pop.classList.add('dessous');}}}
 /* AUDIT DE ROBUSTESSE (v6.60.1) — CE QUI EST POSÉ EN PIXELS SUIT LE ZOOM. Les calques sont en pourcentage de la page
    (A744), mais trois objets ouverts ne l'étaient pas : le fil d'une note (placé en pixels à côté de sa pastille), le
    champ d'une annotation « Texte » (ramené à la taille du texte par une échelle mesurée à l'ouverture) et la bulle de
@@ -45588,7 +45599,7 @@ function annNoteBind(el){
     else if(b.dataset.ntmore){const m=_pa.st.a[b.dataset.ntmore];if(!m)return;const D=annDroitDe(m),O=[];
       if(D.mod)O.push({val:'ed',name:'Modifier',ic:uiIcon('pen',18)});
       if(D.sup)O.push({val:'del',name:m.t==='note'?'Supprimer la note':'Supprimer',ic:uiIcon('trash',18),danger:true});
-      openPickMenu(el,{aria:'Actions sur ce message',trigger:b,value:'',options:O,onPick:v=>{
+      openPickMenu(el,{...deskFlot(),aria:'Actions sur ce message',trigger:b,value:'',options:O,onPick:v=>{
         if(v==='ed'){nt.ed=m.id;annNotePeins(true);}else if(v==='del')annNoteSuppr(m);}});}});
   el.addEventListener('keydown',e=>{e.stopPropagation();const t=e.target;
     if(e.key==='Escape'){e.preventDefault();if(_pa&&_pa.nt&&_pa.nt.ed){_pa.nt.ed=null;annNotePeins();}else annNoteFerme();return;}
@@ -45636,7 +45647,7 @@ function annImgMenu(b){if(!_pa)return;const sig=annSigLire(),O=[{val:'file',name
   if(sig)O.push({val:'sig',name:'Ma signature',ic:uiIcon('annSig',18)});
   O.push({val:'sign',name:sig?'Nouvelle signature…':'Créer ma signature…',sub:'Gardée sur cet appareil',ic:uiIcon('pen',18)});
   const v=_pa.pose?(_pa.pose.t==='stp'?'t:'+_pa.pose.tx:_pa.pose.t==='sig'?'sig':''):'';
-  openPickMenu(b.parentNode,{aria:'Image ou tampon',title:'Poser dans la page',trigger:b,value:v,options:O,onPick:k=>{
+  openPickMenu(b.parentNode,{...deskFlot(),aria:'Image ou tampon',title:'Poser dans la page',trigger:b,value:v,options:O,onPick:k=>{
     if(k==='file')pickFile('image',async f=>{const im=f&&f[0]&&await annImgPrepare(f[0]);
       if(!im){toast('⚠ Image illisible ou trop lourde, même réduite.',6000,true);return;}annPoseAttend({t:'img',...im});});
     else if(k==='sig')annPoseAttend({t:'sig'});
@@ -56970,7 +56981,10 @@ new MutationObserver(muts=>{muts.forEach(m=>{
   if(el.classList.contains('ai-modal')||_H_WATCH.has(el.id))_histSync();
   if(m.attributeName!=='class'||!el.classList.contains('ai-modal'))return;
   const wasOn=/\bon\b/.test(m.oldValue||''),isOn=el.classList.contains('on');
-  if(el.classList.contains('atl-pane')||/\batl-pane\b/.test(m.oldValue||''))return;   // A1585 : ni focus pris, ni fond figé
+  if(el.classList.contains('atl-pane')||/\batl-pane\b/.test(m.oldValue||'')){   // A1585 : ni focus pris, ni fond figé
+    /* A1606 : la fenêtre devenue volet dans le même geste (tablette tournée, fenêtre élargie) n'a jamais été vue se fermer —
+       son verrou restait, et plus rien ne défilait, même le PDF rangé. */
+    if(!_topModal()&&!_layerTop())_bgUnlock();return;}
   if(isOn&&!wasOn&&el.classList.contains('aim-out')){el.classList.remove('aim-out');el.inert=false;}
   if(!isOn&&wasOn)_modalSortie(el);
   /* `sheet-live` : fenêtre qui NE VERROUILLE PAS le fond. Une `.ai-modal` fige le défilement de la
