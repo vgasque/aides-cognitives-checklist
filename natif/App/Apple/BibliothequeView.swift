@@ -270,6 +270,47 @@ struct RangeeBib: View {
     }
 }
 
+/// Une rangée de la liste. UNE vue par élément, quelle que soit sa forme : avec un `if` directement dans la boucle, la liste
+/// fabriquait toutes les rangées pour les compter, à chaque changement (A2136 ; la même cause qu'A2146 dans la recherche).
+private struct RangeeDeListe: View {
+    let element: Element
+    let montrerCategorie: Bool
+    let montrerBibliotheque: Bool
+    /// En sélection, cochée ou non ; nil hors sélection.
+    let choisie: Bool?
+    let cote: ChoixCote?
+    let basculer: @MainActor () -> Void
+
+    var body: some View {
+        let r = RangeeElement(element: element, montrerCategorie: montrerCategorie, montrerBibliotheque: montrerBibliotheque)
+        let ici = choisie == nil && cote?.id == element.id
+        HStack(spacing: 0) {
+            if let choisie {
+                Button(action: basculer) {
+                    HStack(spacing: 12) {
+                        Image(systemName: choisie ? "checkmark.circle.fill" : "circle").font(.system(size: 24))
+                            .foregroundStyle(choisie ? Color.Contrat.act : Color.Contrat.ctlLine).accessibilityHidden(true)
+                        r
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(choisie ? .isSelected : [])
+            } else if let cote {
+                Button { cote.ouvrir(element.id) } label: { r.frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(ici ? .isSelected : [])
+                    .glissable(element.id)
+            } else {
+                NavigationLink(value: element.id) { r }.glissable(element.id)
+            }
+        }
+        .listRowBackground(ici ? Color.Contrat.act.opacity(0.12) : Color.Contrat.work)
+        // En sélection, ni menu ni balayage.
+        .actionsElement([element.id], actives: choisie == nil)
+    }
+}
+
 /// LA LISTE D'UN LIEU : une bibliothèque, « Tout », une collection. En tête, ce qu'on montre (Tout · Aides · Protocoles) et
 /// le bouton des filtres ; un filtre est toujours DIT, en puce qui se retire. Dans une bibliothèque, les catégories sont des
 /// groupes qui se replient ; ailleurs, une liste où chaque rangée dit sa bibliothèque.
@@ -544,32 +585,9 @@ struct ListeBibliotheque: View {
         .accessibilityAddTraits([.isHeader, .isButton])
     }
 
-    @ViewBuilder private func rangee(_ e: Element, sansCategorie: Bool) -> some View {
-        let r = RangeeElement(element: e, montrerCategorie: !sansCategorie, montrerBibliotheque: cle == nil)
-        if enSelection {
-            let on = selection.contains(e.id)
-            Button { if on { selection.remove(e.id) } else { selection.insert(e.id) } } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.system(size: 24))
-                        .foregroundStyle(on ? Color.Contrat.act : Color.Contrat.ctlLine).accessibilityHidden(true)
-                    r
-                }
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(on ? .isSelected : [])
-        } else if let cote {
-            Button { cote.ouvrir(e.id) } label: { r.contentShape(.rect) }
-                .buttonStyle(.plain)
-                .listRowBackground(cote.id == e.id ? Color.Contrat.act.opacity(0.12) : Color.Contrat.work)
-                .accessibilityAddTraits(cote.id == e.id ? .isSelected : [])
-                .actionsElement([e.id])
-                .glissable(e.id)
-        } else {
-            NavigationLink(value: e.id) { r }
-                .actionsElement([e.id])
-                .glissable(e.id)
-        }
+    private func rangee(_ e: Element, sansCategorie: Bool) -> some View {
+        RangeeDeListe(element: e, montrerCategorie: !sansCategorie, montrerBibliotheque: cle == nil,
+                      choisie: enSelection ? selection.contains(e.id) : nil, cote: cote) { selection.formSymmetricDifference([e.id]) }
     }
 
     /// Deux états vides séparés (A1107, A1149) : rien ne correspond, ou rien n'est encore là.

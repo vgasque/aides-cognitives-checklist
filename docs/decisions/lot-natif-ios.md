@@ -527,6 +527,8 @@ lag », « pourquoi on ne peut pas masquer la barre à gauche ? ».
   vidéo lancée est gardée par la page (`lecteurs`).
 - **« Masquer la liste »** : un bouton à côté de la croix ; la lecture prend toute la page, comme dans la PWA. La liste garde sa place et ses
   filtres, elle revient quand l'élément se ferme, et le choix est retenu sur l'appareil (`listeMasquee`).
+- **Une rangée de liste est UNE vue** (`RangeeDeListe`) : un `if` directement dans un `ForEach` fait fabriquer toutes les rangées pour les compter
+  (même cause qu'A2146). Le choix entre ses formes se fait dedans ; en sélection, ni menu, ni balayage, ni glisser.
 - **L'accessoire de la barre d'onglets** n'existe plus que sur iPhone (`AccessoireDuTelephone`).
 
 ## A2147 — Un passage de la synchro sans rien de neuf ne redessine rien et n'écrit rien

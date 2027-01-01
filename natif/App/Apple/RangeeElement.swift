@@ -141,6 +141,7 @@ extension Color {
 struct ActionsElement: ViewModifier {
     @Environment(Bibliotheque.self) private var bibliotheque
     let ids: [String]
+    var actives = true
     @State private var aSupprimer = false
     @State private var refus: String?
     @State private var choixCollection = false
@@ -150,18 +151,20 @@ struct ActionsElement: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .contextMenu { menu }
+            .contextMenu { if actives { menu } }
             // Vers la gauche : ce qu'on fait souvent, et qui se défait. La suppression reste au menu, avec sa question.
             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                if ids.count == 1 {
-                    Button(bibliotheque.estEpingle(ids[0]) ? "Retirer" : "Accès direct",
-                           systemImage: bibliotheque.estEpingle(ids[0]) ? "star.slash" : "star") {
-                        refus = bibliotheque.basculerEpingle(ids[0])
+                if actives {
+                    if ids.count == 1 {
+                        Button(bibliotheque.estEpingle(ids[0]) ? "Retirer" : "Accès direct",
+                               systemImage: bibliotheque.estEpingle(ids[0]) ? "star.slash" : "star") {
+                            refus = bibliotheque.basculerEpingle(ids[0])
+                        }
+                        .tint(Color.Contrat.act)
                     }
-                    .tint(Color.Contrat.act)
+                    Button("Collection", systemImage: "folder.badge.plus") { choixCollection = true }
+                        .tint(Color.Contrat.ink2)
                 }
-                Button("Collection", systemImage: "folder.badge.plus") { choixCollection = true }
-                    .tint(Color.Contrat.ink2)
             }
             .confirmationDialog("Collections", isPresented: $choixCollection, titleVisibility: .visible) {
                 ForEach(bibliotheque.collections) { c in
@@ -206,7 +209,7 @@ struct ActionsElement: ViewModifier {
 }
 
 extension View {
-    func actionsElement(_ ids: [String]) -> some View { modifier(ActionsElement(ids: ids)) }
+    func actionsElement(_ ids: [String], actives: Bool = true) -> some View { modifier(ActionsElement(ids: ids, actives: actives)) }
 }
 
 struct MenuCollections: View {
