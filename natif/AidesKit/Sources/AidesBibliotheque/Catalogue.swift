@@ -204,7 +204,12 @@ public struct Catalogue: Sendable {
         let t = Task.detached(priority: .utility) {
             for e in visibles {
                 if Task.isCancelled { return }
+                // Les chaînes de passage du système partent à chaque élément, au lieu de s'empiler jusqu'à la fin.
+                #if canImport(ObjectiveC)
+                autoreleasepool { _ = meule(e) }
+                #else
                 _ = meule(e)
+                #endif
             }
             // Une recherche à blanc : les types et les expressions que Swift prépare à leur premier usage (une seconde
             // mesurée à la première lettre tapée, A2119), et le vocabulaire des corrections.

@@ -141,10 +141,13 @@ struct CompteView: View {
                     .frame(minHeight: 32)
             }
         } header: {
-            // Pourquoi un compte, avant de demander quoi que ce soit.
-            Text("Un compte sert à retrouver vos aides sur vos autres appareils et à les partager avec votre équipe.")
-                .font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.ink2).textCase(nil)
-                .fixedSize(horizontal: false, vertical: true).padding(.bottom, 8)
+            // Pourquoi un compte, avant de demander quoi que ce soit. Le code envoyé, la raison est donnée : en très grand texte
+            // elle poussait le champ du code derrière la barre d'onglets (A2123).
+            if !codeEnvoye {
+                Text("Un compte sert à retrouver vos aides sur vos autres appareils et à les partager avec votre équipe.")
+                    .font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.ink2).textCase(nil)
+                    .fixedSize(horizontal: false, vertical: true).padding(.bottom, 8)
+            }
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 NoteReglages(codeEnvoye ? "Un code a été envoyé à \(adresseSecable(email)). Il vaut quelques minutes."
@@ -159,7 +162,8 @@ struct CompteView: View {
                     Button { verifier() } label: { Text("Se connecter").frame(maxWidth: .infinity) }
                         .buttonStyle(.pwaPlein).disabled(occupe || code.filter(\.isNumber).count < 6)
                     Button("Changer d’adresse") { codeEnvoye = false; code = ""; erreur = nil }
-                        .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.act).buttonStyle(.plain).frame(minHeight: 44)
+                        .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.act).buttonStyle(.plain)
+                        .multilineTextAlignment(.center).frame(maxWidth: .infinity, minHeight: 44)
                 } else {
                     Button { envoyer() } label: { Text("Recevoir un code").frame(maxWidth: .infinity) }
                         .buttonStyle(.pwaPlein).disabled(!pretAEnvoyer)

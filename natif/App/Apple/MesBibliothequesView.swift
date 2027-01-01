@@ -147,6 +147,7 @@ struct NouvelleBibliothequeView: View {
     @State private var sansInvite = false
     @State private var abandon = false
     @FocusState private var focus: Bool
+    @Environment(\.dynamicTypeSize) private var corps
 
     private var demande: Bool { creation.peutCreer == false }
     private var nomNet: String { nom.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -163,7 +164,7 @@ struct NouvelleBibliothequeView: View {
                 }
                 .rangeePWA()
                 Section {
-                    TextField("Adresses e-mail", text: $qui, prompt: Text("Adresses e-mail"), axis: .vertical)
+                    TextField("Adresses e-mail", text: $qui, prompt: Text(corps.isAccessibilitySize ? "E-mails" : "Adresses e-mail"), axis: .vertical)
                         #if os(iOS)
                         .keyboardType(.emailAddress).textInputAutocapitalization(.never)
                         #endif
@@ -181,6 +182,12 @@ struct NouvelleBibliothequeView: View {
             }
             .pageDeReglages(demande ? "Demander une bibliothèque" : "Nouvelle bibliothèque")
             .toolbar {
+                // Entre « Annuler » et « Créer » grossis, le titre se resserre au lieu d'être coupé.
+                ToolbarItem(placement: .principal) {
+                    Text(demande ? "Demander une bibliothèque" : "Nouvelle bibliothèque").font(.ui(Mesure.tItem, .semibold))
+                        .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.5)
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge).accessibilityAddTraits(.isHeader)
+                }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Annuler") { if nomNet.isEmpty && qui.isEmpty { fermer() } else { abandon = true } }.disabled(occupe)
                 }

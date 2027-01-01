@@ -674,3 +674,13 @@ La préparation en fond de la recherche se termine par une recherche à blanc : 
 plus sur la première lettre. À remesurer au Mac.
 
 En très grand texte, le titre d'une tuile de l'accueil n'est plus coupé à trois lignes.
+
+## A2123 — Très grand texte : la fin de session grossit, le champ du code se voit
+
+Mesuré (fil Xcode, f1e8b4a2, iPhone simulé, sombre, plus grande taille). « Terminer la session ? » gardait petits la durée, la
+phrase et les boutons : la phrase grossit sans borne et défile, sous ce qui reste ouvert ; les boutons montent jusqu'à
+« accessibilité 2 » ; « maintenir 1,2 s » prend la taille du corps. Connexion : le code envoyé, la raison d'un compte s'efface, et le
+champ du code remonte. Nouvelle bibliothèque : titre resserré au lieu de coupé, invite « E-mails ». « Changer d'adresse » centré.
+
+Recherche à 507 éléments : 273 Mo au plus haut, contre 126. L'index gardé ne l'explique pas (le texte, trois fois) ; la préparation en
+fond vide maintenant ses chaînes de passage à chaque élément. Cause supposée, à remesurer.

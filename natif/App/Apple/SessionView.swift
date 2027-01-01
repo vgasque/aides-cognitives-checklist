@@ -1196,9 +1196,8 @@ struct FinSession: View {
                 Text(session.exercice ? "Terminer l’exercice ?" : "Terminer la session ?")
                     .font(.ui(Mesure.tStepL, .bold)).foregroundStyle(Color.Contrat.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                // En très grand texte, ce qui reste ouvert (l'étape vitale) passe AVANT le nom et la durée, et ceux-ci
-                // comme la phrase d'explication sont bornés : l'étape était coupée au-dessus des boutons, sans signe
-                // de défilement (essai iPhone). Elle se voit sans défiler.
+                // En très grand texte, ce qui reste ouvert (l'étape vitale) passe AVANT le nom et la durée : elle se voit sans
+                // défiler. La suite grossit comme le reste et défile (A2123) ; seuls les boutons restent bornés.
                 if !r.vide {
                     VStack(alignment: .leading, spacing: 8) {
                         if r.critiques > 0 {
@@ -1222,12 +1221,10 @@ struct FinSession: View {
                 Text("\(aide.titre) — durée \(Text(mmss(Date.now.timeIntervalSince(session.debut))).font(.mono(Mesure.tBody, .bold)))")
                     .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
                     .fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 Text(essai ? "Rien n’est enregistré : c’est un essai. Maintenez « Terminer » pour confirmer."
                      : "Tout s’arrête ; le compte rendu horodaté reste dans l’historique. Maintenez « Terminer » pour confirmer.")
                     .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2)
                     .fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
             .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, 8)
             .frame(maxWidth: 420, alignment: .leading)
@@ -1242,7 +1239,7 @@ struct FinSession: View {
             }
             .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 16)
             // Les boutons bornés comme le quai : en taille d'accessibilité ils prenaient la moitié de la feuille.
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .frame(maxWidth: 420)
             .frame(maxWidth: .infinity)
             .background(Color.Contrat.work)
@@ -1269,7 +1266,7 @@ struct FinSession: View {
     private var terminerBouton: some View {
         VStack(spacing: 0) {
             Text("Terminer").font(.ui(Mesure.tItem, .heavy)).lineLimit(1)
-            Text("maintenir 1,2 s").font(.ui(Mesure.tMeta, .semibold)).lineLimit(1)
+            Text("maintenir 1,2 s").font(.ui(Mesure.tBody, .semibold)).lineLimit(1)
         }
         .foregroundStyle(Color.Contrat.onPrimary)
         .padding(.vertical, 4)
