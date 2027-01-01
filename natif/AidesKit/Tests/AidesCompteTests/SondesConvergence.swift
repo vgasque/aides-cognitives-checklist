@@ -286,9 +286,10 @@ fileprivate final class ReseauDur: Transport, @unchecked Sendable {
 
     /// Une note écrite ici hors ligne, une autre plus tard ailleurs : la plus ancienne écrasait la plus récente, sans un mot.
     /// A2109 (perte vue au Mac) : deux personnes modifient le même élément, la seconde sans avoir reçu la première. La plus
-    /// récente reste, l'autre est gardée et dite. `pendant` : le collègue écrit entre la réception et l'envoi.
-    @Test(arguments: [(false, false), (true, false), (false, true), (true, true)])
-    func leTextedUnCollegueNeDisparaitJamaisSansUnMot(_ c: (protocole: Bool, pendant: Bool)) async throws {
+    /// récente reste, l'autre est gardée et dite. `quand` : le collègue a écrit avant ; entre la réception
+    /// et l'envoi ; entre la relecture d'avant l'envoi et l'envoi lui-même (A2112, vu une fois au Mac).
+    @Test(arguments: [(false, 0), (true, 0), (false, 1), (true, 1), (false, 2), (true, 2)])
+    func leTextedUnCollegueNeDisparaitJamaisSansUnMot(_ c: (protocole: Bool, quand: Int)) async throws {
         let srv = FauxServeur(); srv.membres = ["l1"]
         let x = try await Appareil(srv), y = try await Appareil(srv)
         await x.s.passer(); await y.s.passer()
@@ -306,9 +307,9 @@ fileprivate final class ReseauDur: Transport, @unchecked Sendable {
         await x.s.passer()   // un curseur : la liste entière se lit désormais
         let i = id
         try await ecrire(y, id, "collègue")
-        if c.pendant {
+        if c.quand > 0 {
             try await ecrire(x, id, "moi")
-            srv.sous { srv.apresMotif = (c.protocole ? "protocols" : "cognitive_aids") + "?select=id,updated_at,deleted_at,library_id&order=id.asc"
+            srv.sous { srv.apresMotif = (c.protocole ? "protocols" : "cognitive_aids") + "?select=id,updated_at,deleted_at,library_id&" + (c.quand == 1 ? "order=id.asc" : "id=in.")
                 srv.apresListe = { srv.sous { srv.apresListe = nil }; await y.s.passer() } }
         } else {
             await y.s.passer()

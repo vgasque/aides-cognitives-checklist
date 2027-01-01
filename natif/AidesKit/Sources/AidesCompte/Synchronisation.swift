@@ -846,13 +846,17 @@ public final class Synchronisation {
         // A2109 : juste avant l'envoi, ce qu'un collègue a écrit entre-temps est relu. Plus récent, il remplace (et la copie
         // d'ici est gardée) ; plus ancien, il est gardé avant de céder. Sans cette lecture, rien ne part.
         let ids = Set(els.map(\.id)), liste = els.map(\.id)
+        var connues: [String: String] = [:]   // la date là-bas, telle qu'écrite par le serveur
+        func retenir(_ rows: [JSON]) { for r in rows { if let id = r["id"].chaine, let u = r["updated_at"].chaine { connues[id] = u } } }
         for i in stride(from: 0, to: liste.count, by: 100) {
             let lot = liste[i..<min(i + 100, liste.count)].joined(separator: ",")
             guard let l = try await compte.rest("GET", "/rest/v1/\(table)?select=id,updated_at,deleted_at,library_id&id=in.(\(lot))").json?.tableau
             else { throw ErreurServeur(statut: nil, message: "Réponse illisible du serveur") }
+            retenir(l)
             for id in bibliotheque.ecraserait(l.compactMap(legere), table: table) {   // une à une : rare, et une ligne peut peser
                 let r = try await compte.rest("GET", "/rest/v1/\(table)?select=*&id=in.(\(id))", delai: 120).json?.tableau ?? []
                 try memeCompte()
+                retenir(r)
                 conflits += bibliotheque.garderAvantEnvoi(r, table: table) + bibliotheque.appliquerLignes(r, table: table)
             }
         }
@@ -874,9 +878,41 @@ public final class Synchronisation {
             let tb = lot.filter { $0.1 == nil }.map(\.2)
             if !tb.isEmpty { bibliotheque.tombesEnvoyees(tb) }
         }
+        // A2112 : un collègue peut écrire entre cette lecture et l'envoi. Quelques éléments (le cas de tous les jours) partent
+        // un par un, à la condition que la ligne n'ait pas bougé ; rien n'est pris : elle est relue, gardée, et l'on recommence.
+        func siInchange(_ depart: Element) async throws -> Bool {
+            var e = depart
+            for _ in 0..<4 {
+                guard let u = connues[e.id], let l = ligne(e) else { return false }
+                bibliotheque.partent([e])
+                let r = try await compte.rest("PATCH", "/rest/v1/\(table)?select=id,updated_at&id=eq.\(e.id)&updated_at=eq." + Self.enc(u),
+                                              l.0, entetes: ["Prefer": "return=representation"], delai: 120).json?.tableau ?? []
+                if let d = r.first?["updated_at"].chaine.flatMap(Horodatage.ms) { bibliotheque.marquerEnvoyes([e], dates: [e.id: d]); return true }
+                let la = try await compte.rest("GET", "/rest/v1/\(table)?select=*&id=in.(\(e.id))", delai: 120).json?.tableau ?? []
+                try memeCompte()
+                // Pas bougée, ou plus lisible : c'est un refus, que l'envoi ordinaire dira.
+                guard let v = la.first?["updated_at"].chaine, v != u else { return false }
+                retenir(la)
+                let notre = Horodatage.ms(v).map { abs($0 - e.commun.modifieLe) < 1 } ?? false   // déjà pris, réponse perdue
+                if notre { bibliotheque.marquerEnvoyes([e]); return true }
+                conflits += bibliotheque.garderAvantEnvoi(la, table: table) + bibliotheque.appliquerLignes(la, table: table)
+                guard let n = sales().first(where: { $0.id == e.id }) else { return true }   // la sienne, plus récente, l'a remplacée
+                e = n
+            }
+            return false
+        }
+        var partisSeuls = Set<String>(), persoSeul = false
+        if els.count <= 8 {
+            for e in els where connues[e.id] != nil {
+                do { if try await siInchange(e) { partisSeuls.insert(e.id); if e.commun.bibliotheque == nil { persoSeul = true } } }
+                catch { if await reseauMort(error) { throw error } }   // le reste se dit à l'envoi ordinaire, juste après
+            }
+            lignes.removeAll { $0.1 != nil && partisSeuls.contains($0.2) }
+            if lignes.isEmpty { return }
+        }
         let lots = Synchro.decoupe(lignes, cible: Synchro.lotOctets, max: 200) { $0.0.ecrire().count }
         var reste: [Ligne] = []
-        var premiere: Error?, persoPris = false, autreCompte: [Ligne] = []
+        var premiere: Error?, persoPris = persoSeul, autreCompte: [Ligne] = []
         func auPerso(_ l: Ligne) -> Bool { l.1.map { $0.commun.bibliotheque == nil } ?? (tombes.first { $0.key == l.2 }?.value.bibliotheque == nil) }
         for l in lots {
             do { try await envoi(l); if l.contains(where: auPerso) { persoPris = true } }

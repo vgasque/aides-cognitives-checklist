@@ -599,3 +599,11 @@ collections, faits par un `ForEach` → l'éditeur qu'ils présentent, recréé 
 - **Règle** : rien de ce qu'un écran présenté modifie en paraissant ne se lit dans `RacineView.body`.
 - `testSessionDepuisUneCollectionIPad` : la même porte avec une session.
 - Pourquoi les passes d'avant ne l'avaient pas vu : tous les essais créaient depuis l'accueil ou la bibliothèque.
+
+## A2112 — L'envoi part à la condition que personne n'ait écrit entre-temps
+
+**Mesuré** (fil Xcode, vrai serveur, une fois ; rejoué dans le noyau, aide et protocole) : le collègue écrit entre la relecture
+d'A2109 et l'envoi, un aller-retour. Son texte disparaissait sans un mot. Jusqu'à huit éléments modifiés, chacun part par un
+`PATCH` qui exige la date lue au serveur ; rien n'est pris : la ligne est relue, gardée, dite, et l'on recommence (quatre fois
+au plus). Ligne pas bougée mais refusée (droits) : l'envoi ordinaire suit et dit le refus. Au-delà de huit (retour d'une longue
+absence), l'envoi groupé d'A2109 reste : sa fenêtre est celle d'un aller-retour.
