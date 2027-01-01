@@ -83,7 +83,7 @@ final class EssaisProtocole: EssaisCommuns {
         try constater("le PDF est au-dessus du texte") { texte.exists && pdf.frame.maxY <= texte.frame.minY }
         pdf.tap()
         try constater("le PDF s'ouvre") { self.present("Annoter") }
-        // Plus petit que la largeur (A2139) : au bouton là où il y en a un (iPad), au pincement partout.
+        // Plus petit que la largeur (A2139), au bouton là où il y en a un (iPad).
         func zoom() -> Int { Int(app.descendants(matching: .any)["temoinZoom"].firstMatch.label) ?? 0 }
         try constater("le document s'ouvre à la largeur") { (95...105).contains(zoom()) }
         if grandEcran {
@@ -92,8 +92,13 @@ final class EssaisProtocole: EssaisCommuns {
             for _ in 0..<5 { try toucher("Agrandir", exact: true, pause: false) }
             try constater("« Agrandir » remonte au-delà de la largeur") { zoom() > 110 }
         }
-        app.windows.firstMatch.pinch(withScale: 0.2, velocity: -2)
-        try constater("pincer voit la page entière") { zoom() < 75 && zoom() >= 24 }
+        // Le pincement : `pinch()` n'atteint pas le document sur iPad, et n'y réduit nulle part, même posé sur lui ; deux vrais doigts
+        // y réduisent et agrandissent (mesuré le 01/01, iPad et iPhone). On garde ici ce que l'outil sait faire ; les bornes sont les
+        // mêmes qu'aux boutons (`VuePDFZoom.borner`).
+        if !grandEcran {
+            app.windows.firstMatch.pinch(withScale: 3, velocity: 2)
+            try constater("pincer agrandit le document") { zoom() > 110 }
+        }
     }
 
     /// A2141 : les documents à tout moment de la lecture — le trombone d'un protocole, page défilée, et le menu ⋯ d'une aide,
@@ -106,7 +111,13 @@ final class EssaisProtocole: EssaisCommuns {
         try aller("Bibliothèque")
         try toucher("Ranger le chariot")
         _ = try commande("Inventaire du chariot")
-        for _ in 0..<3 { app.swipeUp() }
+        for _ in 0..<3 {
+            // iPad : la liste est à gauche, c'est la page qui défile.
+            if grandEcran {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.75))
+                    .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.25)))
+            } else { app.swipeUp() }
+        }
         try constater("la page a défilé") { self.visible("Inventaire du chariot") == nil }
         try toucher("Documents du protocole")
         let rangee = try commande("Plan du service")
@@ -116,7 +127,14 @@ final class EssaisProtocole: EssaisCommuns {
         try toucher("Fermer")
         try constater("on retrouve sa place") { self.present("Documents du protocole") && self.visible("Inventaire du chariot") == nil }
 
-        try demarrer("Aide à deux documents")
+        // Par la bibliothèque : l'accueil ne montre pas toujours cette aide (iPad).
+        if grandEcran { try toucher("Fermer", exact: true) }
+        try aller("Bibliothèque")
+        try toucher("Aide à deux documents")
+        try constater("l'aide s'ouvre") { self.aideOuverte }
+        try toucher("Démarrer", exact: true)
+        autoriser(attente: 2)
+        try constater("la session s'ouvre") { self.enSession }
         try toucher("Plus", exact: true)
         try entree("Documents · ")
         try entree("Fiche du service")
