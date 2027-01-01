@@ -253,7 +253,7 @@ struct MotsEntiersVue: ViewModifier {
     @Environment(\.motsEntiersReference) private var reference
     private var plusLong: String { Self.plusLong([reference ?? "", texte]) }
     /// Le mot le plus long, lu par scalaires : par caractères, la liste entière (160 titres) se relisait à CHAQUE dessin de chaque
-    /// rangée, donc à chaque image d'une animation de largeur (A2135). Une liste pose dans `motsEntiersReference` ce seul mot.
+    /// rangée, donc à chaque image d'une animation de largeur (A2136). Une liste pose dans `motsEntiersReference` ce seul mot.
     static func plusLong(_ textes: [String]) -> String {
         var meilleur = "", n = 0
         for t in textes {

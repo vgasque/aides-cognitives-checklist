@@ -43,7 +43,7 @@ struct ProtocoleView: View {
 
     struct GeoLecture: Equatable { var haut: CGFloat; var visible: CGFloat; var contenu: CGFloat }
     /// La largeur de la page, lue par le seul titre de la barre : dans l'état de la page, elle refaisait tout le texte à chaque image
-    /// de l'ouverture de la barre latérale (A2135).
+    /// de l'ouverture de la barre latérale (A2136).
     @Observable @MainActor final class LargeurPage { var v: CGFloat = 0 }
     private struct DansLaBarre: ViewModifier {
         let page: LargeurPage

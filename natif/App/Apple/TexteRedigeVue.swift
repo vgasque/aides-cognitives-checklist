@@ -18,7 +18,7 @@ import AidesCompte
     var hauts: [Int: CGFloat] = [:]
 }
 
-/// Les derniers textes découpés en blocs : la page lisait tout le texte deux fois à chaque changement de section (A2135).
+/// Les derniers textes découpés en blocs : la page lisait tout le texte deux fois à chaque changement de section (A2136).
 @MainActor enum BlocsLus {
     struct Lu { let texte: String; let blocs: [MiniMarkdown.Bloc]; let sommaire: [(niveau: Int, texte: String, ln: Int)] }
     private static var gardes: [Lu] = []

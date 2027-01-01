@@ -34,9 +34,12 @@ struct BibliothequeView: View {
     /// L'élément ouvert.
     @State private var choix: String?
     /// Assez large pour deux colonnes, et non la largeur : elle change à chaque image quand la barre latérale s'ouvre, et tout se
-    /// redessinait (A2135).
+    /// redessinait (A2136).
     @State private var large: Bool?
     private static let deux: CGFloat = 840
+    /// La liste s'efface pendant la lecture (A2136), comme dans la PWA où un élément prend toute la page. Le choix est gardé ; la
+    /// liste revient quand l'élément se ferme.
+    @AppStorage("listeMasquee") private var seul = false
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var classe
     #endif
@@ -55,6 +58,7 @@ struct BibliothequeView: View {
         let _ = TraceEssai.active ? Self._printChanges() : ()
         let groupes = bibliotheque.catalogue.groupes(partagees: bibliotheque.envoi.partagees)
         let ouvert = choix.flatMap { bibliotheque.element($0)?.commun.supprimeLe == nil ? bibliotheque.element($0)?.id : nil }
+        let masquee = ouvert != nil && seul
         Group {
             if cote {
                 HStack(spacing: 0) {
@@ -64,15 +68,24 @@ struct BibliothequeView: View {
                     }
                     .environment(\.choixCote, ChoixCote(id: ouvert) { choix = $0 })
                     .colonneDeLieu(ouvert == nil ? 1100 : .infinity)
-                    .frame(maxWidth: ouvert == nil ? .infinity : 360)
+                    .frame(minWidth: ouvert == nil ? nil : 360, maxWidth: ouvert == nil ? .infinity : 360)
+                    // Masquée, elle garde sa largeur et sort par la gauche : rien n'y est refait, sa place et ses filtres restent.
+                    .frame(width: masquee ? 0 : nil, alignment: .trailing)
+                    .opacity(masquee ? 0 : 1).allowsHitTesting(!masquee).accessibilityHidden(masquee)
                     if let ouvert {
-                        Rectangle().fill(Color.Contrat.line).frame(width: 1).ignoresSafeArea()
+                        Rectangle().fill(Color.Contrat.line).frame(width: masquee ? 0 : 1).ignoresSafeArea()
                         NavigationStack {
                             DetailElement(id: ouvert)
                                 .navigationDestination(for: String.self) { DetailElement(id: $0) }
                                 .toolbar {
                                     ToolbarItem(placement: .cancellationAction) {
                                         Button("Fermer", systemImage: "xmark") { choix = nil }
+                                    }
+                                    ToolbarItem(placement: .cancellationAction) {
+                                        Button(seul ? "Montrer la liste" : "Masquer la liste",
+                                               systemImage: seul ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right") {
+                                            withAnimation(Mouvement.long) { seul.toggle() }
+                                        }
                                     }
                                 }
                         }
