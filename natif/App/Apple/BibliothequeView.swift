@@ -163,6 +163,7 @@ func sousLigne(_ g: GroupeBibliotheque) -> String {
 /// La page des bibliothèques (A1147) : « Tout », « À traiter », puis chacune, qui dit avec qui.
 struct RacineBibliotheques: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(Synchronisation.self) private var synchro
     @Environment(Compte.self) private var compte
     let groupes: [GroupeBibliotheque]
     @State private var creation = EtatCreation()
@@ -177,6 +178,8 @@ struct RacineBibliotheques: View {
             if cherche {
                 ResultatsRecherche(requete: requete, contexte: nil)
             } else {
+                // Le compte arrive : ces nombres ne sont pas encore les bons (A2111).
+                if synchro.arrive { LigneReception(vide: false).rangeeNue() }
                 Section {
                     NavigationLink(value: LieuBib.tout(aTraiter: false)) {
                         RangeeBib(titre: "Tout", icone: "list.bullet", sous: "Aides et protocoles", n: groupes.reduce(0) { $0 + $1.nombre })
@@ -238,9 +241,9 @@ struct RangeeBib: View {
                 .frame(width: 28).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
-                    .motsEntiers(titre, .ui(Mesure.tItem, .semibold))
                 if !sous.isEmpty { Text(sous).font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2) }
             }
+            .motsEntiers(titre, .ui(Mesure.tItem, .semibold))   // le nom et sa sous-ligne ensemble (A2111)
             .multilineTextAlignment(.leading)
             Text("\(n)").font(.mono(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
         }
@@ -341,6 +344,7 @@ struct ListeBibliotheque: View {
             if cherche {
                 ResultatsRecherche(requete: requete, contexte: une ? nil : contexte.bibliotheque)
             } else {
+                if synchro.arrive && !tous.isEmpty { LigneReception(vide: false).rangeeNue() }
                 if !tous.isEmpty { filtres(tous.map(\.element)) }
                 if res.isEmpty { vide(tous.isEmpty) }
                 else if parCat {
