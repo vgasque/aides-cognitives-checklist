@@ -3033,11 +3033,20 @@ await sec('ACCUEIL · un geste de chrome ne change pas de vue', async () => {
      bibliothèque vide, l'invite « ＋ Créer » est là, seule, et aucune notice ne la précède. */
   await page.evaluate(()=>{fiches.length=0;protocols.length=0;state.section='all';render();});
   await calme(page, 450);
-  const c0=await page.evaluate(()=>({n:document.querySelectorAll('.emp-intro').length,
+  const c0=await page.evaluate(()=>({n:document.querySelectorAll('.emp-intro,.emp-start').length,
     k:document.querySelectorAll('[data-emptynew]').length,notices:document.querySelectorAll('main .notice:not([hidden])').length,
     x:!!document.getElementById('noticeX')}));
   t('A908 : bibliothèque vide — aucune notice, aucune croix de bandeau, l\'invite « ＋ Créer » est là',
     c0.n===1&&c0.k===1&&c0.notices===0&&!c0.x, JSON.stringify(c0));
+  /* A1576 : les trois portes et le compte MÈNENT où elles le disent. */
+  const c1=await page.evaluate(async()=>{const p=[...document.querySelectorAll('.emp-start .emp-p')],ou={};const h=Math.min(...p.map(b=>b.getBoundingClientRect().height));
+    for(const [k] of [['data-emptyimp'],['data-emptyauth']]){
+      document.querySelector('.emp-start ['+k+']').click();await __acCalme(300);const m=document.querySelector('.ai-modal.on');ou[k]=m?m.id:state.homeTab;
+      if(m)(m.querySelector('[data-aix],.ai-x')||m).click();else{state.homeTab='aides';render();}await __acCalme(300);}
+    document.querySelector('.emp-start [data-emptyseed]').click();await __acCalme(300);
+    return {n:p.length,h,ou,ex:fiches.length,reste:document.querySelectorAll('.emp-start').length};});
+  t('A1576 : accueil vide — trois portes et le compte, chacune mène à ce qu\'elle dit',
+    c1.n===4&&c1.h>=44&&c1.ou['data-emptyimp']==='createModal'&&!!c1.ou['data-emptyauth']&&c1.ou['data-emptyauth']!=='aides'&&c1.ex===2&&c1.reste===0, JSON.stringify(c1));
   await page.close();
 }
 });
@@ -3061,7 +3070,7 @@ await sec('ACCUEIL · l\'état vide n\'offre que ce qu\'on peut créer ici', asy
     .find(x=>/Commencer/.test(x.textContent))||document.querySelector('#welcomeModal.on [data-aix]');if(b)b.click();});
   await page.waitForFunction(()=>document.body.classList.contains('view-home'));
   const lire=()=>page.evaluate(()=>({
-    cartes:document.querySelectorAll('.emp-intro').length,
+    cartes:document.querySelectorAll('.emp-intro,.emp-start').length,
     kinds:[...document.querySelectorAll('[data-emptynew]')].map(b=>b.dataset.emptynew),
     /* Chaque ligne d'anatomie se lit d'un TRAIT : `.empty b{display:block}` la coupait en deux
        (nom sur une ligne, glose sur la suivante) — mesuré par la hauteur de la ligne. */
@@ -7586,8 +7595,8 @@ await sec('Accueil · A653 le compte se charge (premier tirage)', async () => {
   await page.waitForFunction(()=>typeof state!=='undefined'&&!document.querySelector('.boot-load')&&state.view==='library');
   await calme(page,600);
   const lire=()=>page.evaluate(()=>{const m=document.querySelector('.acc-load');
-    return {load:!!m,role:m&&m.getAttribute('role'),vide:/Rien ici pour l’instant/.test(document.body.innerText),   // A1148 : l'accueil vide en une carte
-      exemples:/Voir les 2 exemples/.test(document.body.innerText)};});
+    return {load:!!m,role:m&&m.getAttribute('role'),vide:/Commencez votre bibliothèque/.test(document.body.innerText),   // A1576 : l'accueil vide est un départ
+      exemples:/Ajouter les 2 exemples/.test(document.body.innerText)};});
   const a=await lire();
   t('A653 : pendant le premier tirage, l’accueil dit « Chargement de votre compte… » (role=status)',a.load&&a.role==='status',JSON.stringify(a));
   t('A653 : … et ne se dit ni « vide » ni n’invite aux exemples',!a.vide&&!a.exemples,JSON.stringify(a));
