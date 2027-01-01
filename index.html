@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-ZCAmxnoryPtFwaUlBMMqG7O5QE0jW0QPmUsTaI9S2BU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-Bvme8jyZhJPPMk72n2gzoYKvCK9BVjhlrpFFTeh/q4U='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -13813,7 +13813,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.72.2';
+const APP_VERSION='6.72.3';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -14209,8 +14209,8 @@ async function moveLocalDataTo(space){
     const db=await openSpaceDb(dbNameFor(space,owner));
     await new Promise((res,rej)=>{const tx=db.transaction(['fiches','meta','sessions','backups','attachments','protocols','attidx'],'readwrite');
       fs.forEach(f=>tx.objectStore('fiches').put(f));
-      if(cats)tx.objectStore('meta').put(cats,'categories');
-      tx.objectStore('meta').put(nts||{},'notes');
+      {const M=tx.objectStore('meta'),joint=(k,v,f)=>{const q=M.get(k);q.onsuccess=()=>{M.put(f(q.result,v),k);};};   // A1572 : avec ce que l'espace d'arrivée porte déjà, jamais à sa place
+       if(cats)joint('categories',cats,catsJoint);joint('notes',nts||{},notesJoint);}
       ss.forEach(s=>tx.objectStore('sessions').put(s));
       bks.forEach(b=>tx.objectStore('backups').put(b));
       atts.forEach(a=>tx.objectStore('attachments').put(a));
@@ -14225,13 +14225,16 @@ async function moveLocalDataTo(space){
     /* A661 : PLUS DE `catch` ICI — un quota dépassé était avalé, puis la source VIDÉE plus bas : le déménagement
        détruisait ce qu'il n'avait pas copié. L'exception remonte (les appelants gardent alors l'espace d'origine). */
     const w=(base,v)=>{localStorage.setItem(spaceKeyFor(base,space,owner),JSON.stringify(v));};
-    w('fiches_v1',fs);if(cats)w('cats_v1',cats);w('notes_v1',nts||{});w('sessions_v1',ss);w('backups_v1',bks);w('protocols_v1',prots);
+    const lu=base=>{try{return JSON.parse(localStorage.getItem(spaceKeyFor(base,space,owner))||'null');}catch(e){return null;}},plus=(base,v,id)=>{const ids=new Set(v.map(x=>x&&x[id]));w(base,(Array.isArray(lu(base))?lu(base):[]).filter(x=>x&&!ids.has(x[id])).concat(v));};   // A1572
+    plus('fiches_v1',fs,'id');if(cats)w('cats_v1',catsJoint(lu('cats_v1'),cats));w('notes_v1',notesJoint(lu('notes_v1'),nts||{}));plus('sessions_v1',ss,'id');plus('backups_v1',bks,'bid');plus('protocols_v1',prots,'id');
     if(parks.length)w('draftpark_v1',Object.fromEntries(parks.map(v=>[v.forId,v])));
   }
   // Épingles + marqueur « catégories à pousser » suivent dans l'espace cible (poussés au 1er sync).
-  try{localStorage.setItem(spaceKeyFor('ac-pins',space,owner),JSON.stringify(pins));
-      localStorage.setItem(spaceKeyFor('ac-colls',space,owner),JSON.stringify(colls));
-      localStorage.setItem(spaceKeyFor('ac-suivi',space,owner),JSON.stringify(suivi.filter(x=>!x.lib).map(x=>Object.assign({},x,{dirty:true}))));}catch(e){}   // A613 : le suivi perso déménage (et repartira au premier envoi)
+  // A1572 : ajoutés à ceux de l'espace d'arrivée (le compte a pu servir sur cet appareil) ; sans `ac-cats-base`, la synchro les joindra aussi à ceux du serveur.
+  try{const lu=k=>{try{return JSON.parse(localStorage.getItem(spaceKeyFor(k,space,owner))||'null');}catch(e){return null;}},pose=(k,v)=>localStorage.setItem(spaceKeyFor(k,space,owner),JSON.stringify(v));
+      pose('ac-pins',pinsJoint(lu('ac-pins'),pins));pose('ac-colls',collsJoint(lu('ac-colls'),colls));
+      const S0=sanitizeSuivi(lu('ac-suivi')),S1=suivi.filter(x=>!x.lib).map(x=>Object.assign({},x,{dirty:true})),ids=new Set(S1.map(x=>x.id));
+      pose('ac-suivi',S0.filter(x=>!ids.has(x.id)).concat(S1));localStorage.removeItem(spaceKeyFor(CATS_BASE,space,owner));}catch(e){}   // A613 : le suivi perso déménage (et repartira au premier envoi)
   /* A875 : la veille et les réglages d'IA suivent — FUSIONNÉS avec ce que l'espace du compte porte déjà sur cet appareil
      (il a pu y servir avant), et marqués à envoyer. Les résultats de révision restent où ils sont. */
   try{const lis=k=>{try{return JSON.parse(localStorage.getItem(spaceKeyFor(k,space,owner))||'null');}catch(e){return null;}},cv=lis(VEILLE_KEY),ci=lis(IA_KEY);
@@ -14300,10 +14303,10 @@ async function anonFicheCount(){
   // les clés KV, qui peuvent donc être périmées) ; le repli KV ne sert que si l'ouverture échoue.
   let n=0,idbOk=false;
   try{const db=await openSpaceDb(dbNameFor('',owner));
-    n=await new Promise((res,rej)=>{const r=db.transaction('fiches','readonly').objectStore('fiches').getAll();r.onsuccess=()=>res(liveFicheCount(r.result));r.onerror=()=>rej(r.error);});
+    for(const st of ['fiches','protocols'])n+=await new Promise((res,rej)=>{const r=db.transaction(st,'readonly').objectStore(st).getAll();r.onsuccess=()=>res(liveFicheCount(r.result));r.onerror=()=>rej(r.error);});   // A1574
     idbOk=true;db.close();
   }catch(e){}
-  if(!idbOk){try{n=liveFicheCount(JSON.parse(localStorage.getItem(spaceKeyFor('fiches_v1','',owner))||'[]'));}catch(e){}}
+  if(!idbOk){n=0;for(const k of ['fiches_v1','protocols_v1'])try{n+=liveFicheCount(JSON.parse(localStorage.getItem(spaceKeyFor(k,'',owner))||'[]'));}catch(e){}}
   return n;}
 // Bascule EXPLICITE vers l'espace « sans compte » (lien de l'écran de connexion) — l'espace
 // étant collant au dernier compte connecté, ces fiches seraient sinon inaccessibles pour
@@ -20606,8 +20609,9 @@ async function remapCatsDeterministic(){const map={};const byNew={};const kept=[
     byNew[nid]=true;if(c.id!==nid)map[c.id]=nid;c.id=nid;kept.push(c);}
   categories=kept;
   if(!Object.keys(map).length)return;
-  const changed=[];fiches.forEach(f=>{if(f.category&&map[f.category]){f.category=map[f.category];changed.push(f);}});
-  await saveCats(null);for(const f of changed)await persist(f);}
+  // A1573 : les PROTOCOLES aussi — une catégorie renommée change d'identifiant ici, au lancement suivant ; ils la perdaient. Perso seulement (`catOf`).
+  const suit=L=>L.filter(x=>!x.library&&x.category&&map[x.category]&&(x.category=map[x.category],true)),cf=suit(fiches),cp=suit(protocols);
+  await saveCats(null);for(const f of cf)await persist(f);for(const p of cp)await persistProtocol(p);}
 /* Les couleurs par défaut suivent la PALETTE re-résolue (v5.1.1) : une nouvelle installation
    reçoit les teintes corrigées ; une installation existante garde les siennes (la couleur est
    STOCKÉE dans la catégorie — c'est la propriété qui rend la correction sans rupture).
@@ -49135,7 +49139,7 @@ let _authStep={mode:'email',email:'',msg:'',msgcls:''};let _authDelete=false;
    un `@`. Prouvé à la sonde deux moteurs, corrigé par construction (A290, v5.20.3). */
 const TEMP_PENDING_KEY='ac-temp-pending';   // A672
 const WIPE_SPACE_KEYS=['ac-vu-fiches','ac-vu-protocols','ac-repr','ac-repr-x','ac-appr-run','ac-eb','ac-bro','draftpark_v1','ac-pdf-ann','ac-ann-sig','ac-ann-sync','ac-ia-atraiter','ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-de','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-suivi-releve','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
-  'ac-tags','ac-sync-sessions','ac-sync-cursor-sess','ac-sync-first-pending','ac-sess-backfilled','ac-accent','ac-read-mode','ac-home-group','ac-wake','ac-fold','ac-boot-log','ac-att-split'];   // A660 : quatre clés lues par `spaceKey`, oubliées ; A671 : dix autres (dont `ac-tags`, du texte saisi)
+  'ac-cats-base','ac-tags','ac-sync-sessions','ac-sync-cursor-sess','ac-sync-first-pending','ac-sess-backfilled','ac-accent','ac-read-mode','ac-home-group','ac-wake','ac-fold','ac-boot-log','ac-att-split'];   // A660 : quatre clés lues par `spaceKey`, oubliées ; A671 : dix autres (dont `ac-tags`, du texte saisi)
 async function wipeLocal(){
   // SCELLÉ : la reprise automatique d'IDB (_try) ne doit surtout pas rouvrir — elle recréerait la
   // base qu'on efface, ou bloquerait le deleteDatabase. Aucun `sealed=false` : l'appelant recharge.
@@ -50012,7 +50016,7 @@ function renderAuth0(){const body=document.getElementById('meView')||document.ge
     // compte » avant de partir. Sinon elles resteraient dans l'espace local de ce compte,
     // invisible depuis tout autre compte (parcours « refusé -> réessayer avec un autre e-mail » :
     // sans ce retour, les fiches emportées à la connexion seraient échouées là).
-    const offerReturn=!offerWipe&&canReturnToAnon(myAccountStatus,accountEverSynced(),fiches.length);
+    const offerReturn=!offerWipe&&canReturnToAnon(myAccountStatus,accountEverSynced(),fiches.length+protocols.length);
     const confirmLeave=async(title,msg,yes)=>{
       const opts=offerWipe?{title:title,yes:yes,check:'Effacer aussi les données de ce compte sur cet appareil (ce qui est synchronisé reste disponible dans votre espace en ligne ; le reste vous est signalé avant)'}
         :offerReturn?{title:title,yes:yes,checkSafe:true,check:'Ramener d’abord les données de ce compte « hors compte » sur cet appareil (recommandé : ce compte n’étant pas validé, elles n’existent nulle part ailleurs)'}
@@ -50067,7 +50071,7 @@ function renderAuthDelete(body,u){
             // (OTP) ne mènera à son espace local -> il deviendrait un orphelin inaccessible. On
             // RAMÈNE donc automatiquement les fiches « hors compte » (sauf effacement demandé).
             // Évalué AVANT la suppression : resetAuthState() efface le statut ensuite.
-            const goAnon=!wipe&&canReturnToAnon(myAccountStatus,accountEverSynced(),fiches.length);
+            const goAnon=!wipe&&canReturnToAnon(myAccountStatus,accountEverSynced(),fiches.length+protocols.length);
             await Auth.deleteAccount();await Auth.signOut();resetAuthState();
             if(wipe){await wipeLocal();location.reload();return;}
             if(goAnon){persistAllLive();let moved=true;try{await moveLocalDataTo('');}catch(e){moved=false;}
@@ -50087,7 +50091,7 @@ function renderAuthDelete(body,u){
       // compte » (cf. goAnon à l'étape 2) et on avertit que la case d'effacement détruit alors la
       // SEULE copie existante (un compte approuvé, lui, garde sa copie en ligne jusqu'à la
       // suppression effective — et la perd avec elle, ce que le texte standard dit déjà).
-      const delReturn=canReturnToAnon(myAccountStatus,accountEverSynced(),fiches.length);
+      const delReturn=canReturnToAnon(myAccountStatus,accountEverSynced(),fiches.length+protocols.length);
       body.innerHTML=`<div class="auth-del"><div class="auth-hero-ic danger">${uiIcon('warn',26)}</div>
         <h4>Supprimer le compte ?</h4>
         <p class="auth-sub">${delReturn?"Cette action est <b>irréversible</b>. Ce compte n’a jamais été synchronisé : vos données n’existent <b>que sur cet appareil</b>. Après la suppression, elles redeviendront des données locales « hors compte », consultables sans connexion.":"Cette action est <b>irréversible</b>. Votre compte et votre bibliothèque « Perso » synchronisée seront définitivement supprimés du cloud. Les aides et protocoles que vous avez ajoutés à des bibliothèques partagées y resteront."}</p>
@@ -50136,15 +50140,15 @@ function renderAuthPending(body,u,doOut){
       // le chemin RETOUR vers l'espace « hors compte » — surtout avant de « réessayer avec une
       // autre adresse » (sinon elles resteraient dans l'espace local de ce compte, invisible
       // depuis tout autre compte). Cf. canReturnToAnon (garde anti-collision d'ids cloud).
-      const canReturn=canReturnToAnon(myAccountStatus,accountEverSynced(),fiches.length);
+      const canReturn=canReturnToAnon(myAccountStatus,accountEverSynced(),fiches.length+protocols.length);
       body.innerHTML=`<div class="auth-card-in"><div class="auth-avatar">${esc(ini)}</div><div class="auth-id"><div class="auth-email">${esc(u.email||'')}</div><div class="auth-state ${rejected?'err':'pending'}"><span class="auth-dot"></span>${rejected?'Demande refusée':'En attente de validation'}</div></div></div>
         <p class="auth-sub">${rejected?"Votre demande de compte a été refusée par un administrateur. Vous pouvez supprimer cette demande ci-dessous, ou réessayer avec une autre adresse e-mail.":"Votre e-mail est vérifié. Un administrateur doit maintenant approuver votre compte avant que vos données ne soient synchronisées dans le cloud. En attendant, l’application reste pleinement utilisable en local, sur cet appareil."}${canReturn?" Vos données ne sont enregistrées que sur cet appareil : vous pouvez les ramener « hors compte » pour les garder accessibles sans ce compte.":""}</p>
         <div class="auth-actions"><button class="btn primary" id="authRecheck">Vérifier maintenant</button>${canReturn?'<button class="btn" id="authReturnLocal">Ramener mes données hors compte</button>':''}<button class="btn" id="authOut">Se déconnecter</button></div>
         <div class="mem-danger"><p class="mem-section-h">Zone sensible</p>
         <button class="btn outline-danger" id="authDelete">Supprimer cette demande de compte…</button></div>`;
       {const rb=body.querySelector('#authReturnLocal');if(rb)rb.onclick=async()=>{
-        const n=fiches.length;
-        const msg=(n>1?'Vos '+n+' aides et protocoles (avec notes et sessions) redeviendront des données locales « hors compte » sur cet appareil, consultables sans connexion.':'Votre aide (avec notes et sessions) redeviendra une donnée locale « hors compte » sur cet appareil, consultable sans connexion.')+' Vous serez déconnecté de ce compte ; une connexion ultérieure proposera à nouveau de '+(n>1?'les ':'l\'')+'emporter.';
+        const n=fiches.length+protocols.length;
+        const msg=(n>1?'Vos '+n+' aides et protocoles (avec notes et sessions) redeviendront des données locales « hors compte » sur cet appareil, consultables sans connexion.':(fiches.length?'Votre aide (avec notes et sessions)':'Votre protocole')+' redeviendra une donnée locale « hors compte » sur cet appareil, consultable sans connexion.')+' Vous serez déconnecté de ce compte ; une connexion ultérieure proposera à nouveau de '+(n>1?'les ':'l\'')+'emporter.';
         if(!await confirmDlg(msg,{title:'Ramener les données hors compte',yes:'Ramener hors compte'}))return;
         returnLocalDataToAnon(false);};}
       body.querySelector('#authRecheck').onclick=async()=>{const b=body.querySelector('#authRecheck');b.disabled=true;b.textContent='Vérification…';
@@ -50593,11 +50597,12 @@ function renderAuthLogin(body){
         // Depuis l'espace « sans compte » avec du contenu : proposer d'EMPORTER les fiches
         // (parcours d'accueil : créer hors compte puis se connecter). Entre deux comptes :
         // jamais de transfert (chacun retrouve exactement sa bibliothèque).
-        if(currentSpace()===''&&fiches.length){
+        if(currentSpace()===''&&fiches.length+protocols.length){   // A1574 : des protocoles seuls aussi — ils restaient hors compte sans un mot
           // Les TITRES sont listés : sur un appareil partagé, adopter ce contenu l'envoie dans le
           // cloud du compte — l'utilisateur doit pouvoir reconnaître ce qu'il emporte avant d'accepter.
-          const names=fiches.slice(0,5).map(f=>'« '+(sstr(f.title,48).trim()||'sans titre')+' »').join(', ')+(fiches.length>5?' et '+(fiches.length-5)+' autre'+(fiches.length>6?'s':''):'');
-          const take=await confirmDlg(fiches.length+' aide'+(fiches.length>1?'s':'')+' (avec notes et sessions) '+(fiches.length>1?'sont enregistrées':'est enregistrée')+' sur cet appareil hors compte : '+names+'. Les emporter dans ce compte ? Elles y seront synchronisées (une fois le compte validé, si l’établissement exige une validation). Laissées hors compte, elles resteront consultables sans connexion, via le lien « hors compte » de l’écran de connexion.',{title:'Aides locales',yes:'Les emporter dans ce compte',no:'Les laisser hors compte'});
+          const L=fiches.concat(protocols),n=L.length,names=L.slice(0,5).map(f=>'« '+(sstr(f.title,48).trim()||'sans titre')+' »').join(', ')+(n>5?' et '+(n-5)+' autre'+(n>6?'s':''):'');
+          const quoi=[fiches.length?nb(fiches.length,'aide')+' (avec notes et sessions)':'',protocols.length?nb(protocols.length,'protocole'):''].filter(Boolean).join(' et ');
+          const take=await confirmDlg(quoi+' sur cet appareil hors compte : '+names+'. Les emporter dans ce compte ? Tout y sera synchronisé (une fois le compte validé, si l’établissement exige une validation). Laissé hors compte, tout restera consultable sans connexion, via le lien « hors compte » de l’écran de connexion.',{title:'Aides et protocoles locaux',yes:'Les emporter dans ce compte',no:'Les laisser hors compte'});
           // Échec du déménagement : la bascule d'espace aura lieu de toute façon (le garde-fou de
           // load() force l'espace du compte au prochain chargement) — mais qui a répondu « Les
           // emporter » ne doit PAS découvrir un espace vide sans explication. Un drapeau fait
@@ -51369,6 +51374,42 @@ const champActif=()=>{try{const a=document.activeElement;if(!a||a===document.bod
 if(window.matchMedia){try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if((localStorage.getItem(spaceKey('ac-theme'))||localStorage.getItem('ac-theme')||'auto')==='auto')applyTheme('auto');});}catch(e){}}
 applyTheme(localStorage.getItem(spaceKey('ac-theme'))||localStorage.getItem('ac-theme')||'auto');
 
+/* ===== Le document personnel, partie par partie (A1571) ===== */
+const CATS_BASE='ac-cats-base',PERSO_PARTS=['cats','pins','colls','prefs'];
+// Préférences par utilisateur (V5) : voyagent avec le document perso.
+const persoPrefs=()=>({theme:localStorage.getItem(spaceKey('ac-theme'))||'auto',zoom:currentZoom(),accent:currentAccent(),readMode:currentReadMode(),
+  // Vocabulaire personnel du journal (v4.52.0) : des MOTS, mais des mots que l'utilisateur
+  // écrit À FROID pour lui-même — ce ne sont pas des données de soin, et ils ne partent
+  // jamais dans un partage : seule la RÉFÉRENCE voyage, le mot est rendu localement.
+  tags:myTags(),
+  /* LE RÉGLAGE LUI-MÊME VOYAGE. Il ne le faisait pas : activé sur un appareil, il restait
+     éteint sur l'autre — bascule verte d'un côté, grise de l'autre, et rien pour
+     l'expliquer. C'est une préférence par UTILISATEUR, au même titre que le thème : elle
+     suit le compte, pas la machine. */
+  syncSessions:sessSyncOn(),
+  linkFins:linkFins(),   // A643 : « Mes fins de garde », comme le thème
+  homeGroup:homeGroupKey(),   // rangement de l'accueil (v5.18) — suit le compte
+  homeColls:state.homeColls!==false});   // A587 : « Vos collections » en tête, suit le compte comme le rangement
+const persoDoc=()=>({cats:catsForScope(null).map(c=>({id:c.id,name:c.name,color:c.color,library:null})),pins:sanitizePins(pins),colls:sanitizeColls(colls),prefs:persoPrefs()});
+const persoDist=d=>({cats:d.categories,pins:d.pins,colls:d.colls,prefs:d.prefs});
+// L'empreinte de chaque partie, quel que soit l'ordre des clés (le serveur les réordonne) — PURE (testée).
+function persoSigs(o){const tri=v=>Array.isArray(v)?v.map(tri):v&&typeof v==='object'?Object.keys(v).sort().map(k=>[k,tri(v[k])]):v;
+  const out={};PERSO_PARTS.forEach(k=>{out[k]=protoSig(JSON.stringify(o[k]==null?null:tri(o[k])));});return out;}
+function persoBase(){try{const b=JSON.parse(localStorage.getItem(spaceKey(CATS_BASE))||'null');return b&&b.l&&b.r?b:null;}catch(e){return null;}}
+function persoBasePose(ici,la){try{localStorage.setItem(spaceKey(CATS_BASE),JSON.stringify({l:persoSigs(ici),r:persoSigs(la)}));}catch(e){}}
+/* Que garder de chaque partie ? 'ici', 'la' (le serveur) ou 'union'. `b` : le dernier accord ; `neuf` : le serveur est plus
+   récent que le dernier geste d'ici, ce qui départage une partie changée des deux côtés — PURE (testée). */
+function persoChoix(b,loc,rem,neuf){const out={};
+  PERSO_PARTS.forEach(k=>{out[k]=!b?(k==='prefs'?'la':'union'):rem[k]===b.r[k]?'ici':loc[k]===b.l[k]?'la':neuf?'la':'ici';});return out;}
+// Joindre deux listes sans rien perdre : `a` d'abord, puis ce que `b` a de plus — PURES (testées).
+const pinsJoint=(a,b)=>sanitizePins([...new Set(sanitizePins(a).concat(sanitizePins(b)))]);
+function collsJoint(a,b){const A=sanitizeColls(a),par=new Map(A.map(c=>[c.id,c]));
+  sanitizeColls(b).forEach(c=>{const d=par.get(c.id);if(d)d.ids=[...new Set(d.ids.concat(c.ids))];else A.push(c);});return sanitizeColls(A);}
+function catsJoint(a,b){const A=sanitizeCats(a),cle=c=>(c.library||'')+'|'+c.id,vu=new Set(A.map(cle));return A.concat(sanitizeCats(b).filter(c=>!vu.has(cle(c))));}
+// Les catégories du serveur, plus celles d'ici qui servent ou qu'on a créées — pas le jeu de départ, que le compte a pu réduire.
+function catsUtilesJoint(a,b,utiles){const vu=new Set(a.map(c=>c.id)),def=new Set(defaultCats().map(c=>c.id)),u=new Set(utiles);
+  return a.concat(b.filter(c=>!vu.has(c.id)&&(u.has(c.id)||!def.has(c.id))));}
+function notesJoint(a,b){const A=sanitizeNotes(a),B=sanitizeNotes(b);Object.keys(B).forEach(k=>{if(!A[k]||(B[k].at||0)>=(A[k].at||0))A[k]=B[k];});return A;}
 /* ===== Synchronisation (local-first) =====
    IndexedDB reste la SOURCE DE VÉRITÉ ; le cloud est un miroir asynchrone. Stratégie :
    PULL d'abord (réconciliation last-write-wins par `updatedAt`, sauvegarde de la version locale
@@ -51642,17 +51683,23 @@ async function reassignFicheId(f){
   await Data.put(f);try{await Data.del(oldId);}catch(e){}
   const i=fiches.findIndex(x=>x.id===oldId);if(i>=0)fiches[i]=f;
   if(notes[oldId]){notes[f.id]=notes[oldId];delete notes[oldId];try{await Data.setNotes(notes);}catch(e){}}
-  const p=pins.indexOf(oldId);if(p>=0){pins[p]=f.id;
-    // Épingles rangées dans le document de catégories PERSO -> à pousser.
-    try{localStorage.setItem(spaceKey('ac-pins'),JSON.stringify(pins));}catch(e){}
-    markPrefsDirty();}
-  colls.forEach(c=>{const k=c.ids.indexOf(oldId);if(k>=0){c.ids[k]=f.id;collsSave();}});
   for(const s of sessions.filter(s=>s.ficheId===oldId)){s.ficheId=f.id;_putSessionSafe(s);}
   try{for(const b of await Data.getBackups(oldId)){await Data.delBackup(b.bid);b.ficheId=f.id;await Data.putBackup(b);}}catch(e){}
   if(liveSessions[oldId]){liveSessions[f.id]=liveSessions[oldId];delete liveSessions[oldId];liveSessions[f.id].ficheId=f.id;liveSessions[f.id].fiche=f;}
   if(state.fiche&&state.fiche.id===oldId)state.fiche=f;
   if(state.draft&&state.draft.id===oldId)state.draft.id=f.id;   // brouillon ouvert : il ré-enregistrera sous l'id neuf
+  await idSuivi(oldId,f.id);
   return f;}
+/* A1575 : ce qui, sur cet appareil, désigne un élément dont l'id vient de changer (aide OU protocole) — épingle, collections,
+   liens des autres éléments, suivi personnel, lecture à reprendre. L'épingle et les collections partent avec le document perso. */
+async function idSuivi(a,b){
+  const p=pins.indexOf(a);if(p>=0){pins[p]=b;try{localStorage.setItem(spaceKey('ac-pins'),JSON.stringify(pins));}catch(e){}markPrefsDirty();}
+  colls.forEach(c=>{const k=c.ids.indexOf(a);if(k>=0){c.ids[k]=b;collsSave();}});
+  for(const L of [fiches,protocols])for(const x of L){if(x.id===b||!canEditFiche(x))continue;
+    const cite=(x.links||[]).includes(a)||(x.excursions||[]).some(c=>c&&c.target===a)||(x.srcP&&x.srcP.id===a);if(!cite)continue;
+    entRelink(x,id=>id===a?b:null);if(L===protocols)await persistProtocol(x);else await persist(x);}
+  for(const x of suivi.filter(y=>!y.lib&&!y.del&&(y.ent===a||(y.t&&y.t.ref===a)))){const o=JSON.parse(JSON.stringify(x));if(o.ent===a)o.ent=b;if(o.t&&o.t.ref===a)o.t.ref=b;suiviPut(o);}
+  const r=reprLire();if(r.some(e=>e.id===a||e.e===a))reprEcrire(r.map(e=>({...e,id:e.k==='p'&&e.id===a?b:e.id,...(e.e===a?{e:b}:{})})));}
 // Toast NON BLOQUANT : informe sans jamais interrompre l'usage (principe app critique).
 /* Confirmation asynchrone : `await confirmDlg(msg)` -> true (bouton principal), false (bouton
    secondaire), null (✕ / Échap / clic sur le fond = abandon). Pour les cas simples,
@@ -52421,14 +52468,15 @@ const Sync={
   async _pushProtocols(){
     return this._pushTable({table:'protocols',store:'protocols',vu:'ac-vu-protocols',garder:p=>versEcrasee(p,'p'),trash:true,getAllLocal:()=>this._disque('protocols'),dataPut:p=>Data.putProtocol(p),dataDel:id=>Data.delProtocol(id),toRow:protocolToRow,
       skip:linkSkip,   // A693
-      // Réparation 403 : contrairement aux fiches (reassignFicheId), aucun rattachement local à
-      // déplacer (pas de sessions/notes/épingles sur un protocole), les documents PDF étant
+      // Réparation 403, comme `reassignFicheId` : versions, puis tout ce qui le désigne (A1575). Les documents PDF sont
       // référencés par des ids indépendants de celui du protocole.
       repair:async p=>{const oldId=p.id;p.id=uid('p');p.dirty=true;
         await Data.putProtocol(p);try{await Data.delProtocol(oldId);}catch(e){}
         const i=protocols.findIndex(x=>x.id===oldId);if(i>=0)protocols[i]=p;
         if(state.protocol&&state.protocol.id===oldId)state.protocol=p;
-        if(state.pdraft&&state.pdraft.id===oldId)state.pdraft.id=p.id;},
+        if(state.pdraft&&state.pdraft.id===oldId)state.pdraft.id=p.id;
+        try{for(const b of await Data.getBackups(versKey(oldId,'p'))){await Data.delBackup(b.bid);b.ficheId=versKey(p.id,'p');await Data.putBackup(b);}}catch(e){}
+        await idSuivi(oldId,p.id);},
       clone:x=>migrateProtocol(JSON.parse(JSON.stringify(x))),idPrefix:'p',fromRow:protocolFromRow,...memOps(protocols)});},
   /* ===== Sync · annexes — documents PDF, catégories, notes (_syncAttachments/_syncCats/_syncNotes) ===== */
   // ----- Documents PDF : synchronisation avec le bucket Storage 'attachments' -----
@@ -52660,6 +52708,11 @@ const Sync={
     }finally{this._imgDl=false;if(ailleurs)Sync.schedule();   // A1560 : le fichier part au chemin de l'élément
       if(dit&&_syncProg.quoi==='images'&&_syncProg.sens==='in'){syncProg('',0,0,'');if(!this.running&&Auth.signedIn())setSyncChip('ok','Synchronisé');}
       if(recus&&aRendre&&!document.body.classList.contains('crisis-live')&&!enEdition())try{render();}catch(e){}}})();},
+  /* A1571 — LE DOCUMENT PERSONNEL (catégories, épingles, collections, préférences) NE S'ÉCRASE PLUS EN ENTIER. Il partait d'un
+     bloc dès qu'une SEULE chose l'avait marqué — ouvrir une aide suffit (fréquences d'usage) —, avec l'heure du geste :
+     un appareil qui ne savait pas encore ce qu'un autre y avait rangé l'effaçait, sur tous les appareils. L'appareil retient
+     maintenant l'empreinte de chaque partie au dernier accord (`ac-cats-base`) ; seule une partie modifiée ICI part, ce qui
+     a changé AILLEURS est pris. Sans accord connu (appareil neuf, « Les emporter dans ce compte ») : les deux se joignent. */
   async _syncCats(){
     const uidv=Auth.user().id;
     // Un document de catégories PAR BIBLIOTHÈQUE : Perso (clé '') + chaque bibliothèque (clé = id).
@@ -52668,25 +52721,31 @@ const Sync={
       .concat(myLibraries.map(l=>({key:l.id,scopeKey:'lib:'+l.id,library:l.id,canPush:(l.role==='editor'||l.role==='admin')})));
     let changed=false;
     for(const s of scopes){
+      let remote=null;try{const rows=await rest('GET','/rest/v1/category_sets?select=*&scope_key=eq.'+encodeURIComponent(s.scopeKey))||[];remote=rows[0];}catch(e){continue;}
+      // Relus APRÈS l'attente : un geste fait pendant la lecture compte.
       const localTs=+(localStorage.getItem(spaceKey('ac-cats-updated:'+s.key))||0);
       const dirty=localStorage.getItem(spaceKey('ac-cats-dirty:'+s.key))==='1';
-      let remote=null;try{const rows=await rest('GET','/rest/v1/category_sets?select=*&scope_key=eq.'+encodeURIComponent(s.scopeKey))||[];remote=rows[0];}catch(e){continue;}
-      if(remote&&(Date.parse(remote.updated_at)||0)>localTs){
+      const rTs=remote?Date.parse(remote.updated_at)||0:0,rd=remote&&remote.data&&typeof remote.data==='object'?remote.data:{};
+      const joint=!s.library&&remote&&dirty?persoChoix(persoBase(),persoSigs(persoDoc()),persoSigs(persoDist(rd)),rTs>localTs):null;
+      const prend=k=>!joint||joint[k]!=='ici';
+      if(remote&&!dirty&&!s.library&&rTs<=localTs&&!persoBase())persoBasePose(persoDoc(),persoDist(rd));   // première fois : ce qui est déjà d'accord
+      if(remote&&(joint||rTs>localTs)){
         // Distant plus récent -> on remplace les catégories DE CETTE BIBLIOTHÈQUE par le set distant.
-        const incoming=sanitizeCats(remote.data&&remote.data.categories).map(c=>{c.library=s.library;return c;});
-        categories=categories.filter(c=>(c.library||null)!==(s.library||null)).concat(incoming);
+        let incoming=sanitizeCats(rd.categories).map(c=>{c.library=s.library;return c;});
+        if(joint&&joint.cats==='union')incoming=catsUtilesJoint(incoming,catsForScope(null),fiches.concat(protocols).filter(x=>!x.library).map(x=>x.category));
+        if(prend('cats'))categories=categories.filter(c=>(c.library||null)!==(s.library||null)).concat(incoming);
         // Document PERSO : il transporte aussi les épingles (data.pins) et les PRÉFÉRENCES
         // par utilisateur (data.prefs : thème + taille du texte + couleur d'accent, v4.5) — appliquées à l'arrivée.
-        if(!s.library&&remote.data&&Array.isArray(remote.data.pins)){pins=sanitizePins(remote.data.pins);try{localStorage.setItem(spaceKey('ac-pins'),JSON.stringify(pins));}catch(e){}}
+        if(!s.library&&Array.isArray(rd.pins)&&prend('pins')){pins=joint&&joint.pins==='union'?pinsJoint(rd.pins,pins):sanitizePins(rd.pins);try{localStorage.setItem(spaceKey('ac-pins'),JSON.stringify(pins));}catch(e){}}
         // Collections (A475) : remplacées comme les épingles ; un document SANS le champ (client antérieur) ne les efface pas.
-        if(!s.library&&remote.data&&Array.isArray(remote.data.colls)){colls=sanitizeColls(remote.data.colls);try{localStorage.setItem(spaceKey('ac-colls'),JSON.stringify(colls));}catch(e){}
+        if(!s.library&&Array.isArray(rd.colls)&&prend('colls')){colls=joint&&joint.colls==='union'?collsJoint(rd.colls,colls):sanitizeColls(rd.colls);try{localStorage.setItem(spaceKey('ac-colls'),JSON.stringify(colls));}catch(e){}
           if(state.coll&&!collById(state.coll))state.coll=null;}
         // Frecency (v4.4.7) : FUSIONNÉE, jamais remplacée — chaque appareil compte ses propres
         // ouvertures ; un remplacement en bloc (comme les épingles) perdrait les comptes locaux.
         if(!s.library&&remote.data&&remote.data.usage){_frecency=mergeUsage(_frecency,sanitizeUsage(remote.data.usage));
           try{localStorage.setItem(spaceKey('ac-usage'),JSON.stringify(_frecency));}catch(e){}}
-        if(!s.library&&remote.data&&remote.data.prefs&&typeof remote.data.prefs==='object'){const pr=remote.data.prefs;
-          linkPrefsKeep(pr);   // A643 : ce que le compte porte, pour qu'un poste partagé le renvoie tel quel
+        if(!s.library&&rd.prefs&&typeof rd.prefs==='object')linkPrefsKeep(rd.prefs);   // A643 : ce que le compte porte, pour qu'un poste partagé le renvoie tel quel
+        if(!s.library&&rd.prefs&&typeof rd.prefs==='object'&&prend('prefs')){const pr=rd.prefs;
           const th=(pr.theme==='light'||pr.theme==='dark'||pr.theme==='auto')?pr.theme:null;
           const z=ZOOM_STEPS.indexOf(+pr.zoom)>=0?+pr.zoom:null;
           const ac=(typeof pr.accent==='string'&&ACCENT_IDS.indexOf(pr.accent)>=0)?pr.accent:null;
@@ -52714,33 +52773,25 @@ const Sync={
           /* A587 : même doctrine que le rangement — la préférence s'écrit, l'écran ouvert ne se re-range pas. */
           if(typeof pr.homeColls==='boolean'){try{localStorage.setItem(spaceKey('ac-home-colls'),pr.homeColls?'1':'0');}catch(e){}
             if(state.view!=='library')state.homeColls=pr.homeColls;}}
-        try{localStorage.setItem(spaceKey('ac-cats-updated:'+s.key),String(Date.parse(remote.updated_at)));localStorage.removeItem(spaceKey('ac-cats-dirty:'+s.key));}catch(e){}
-        changed=true;continue;
+        changed=true;
+        if(!joint){try{localStorage.setItem(spaceKey('ac-cats-updated:'+s.key),String(rTs));localStorage.removeItem(spaceKey('ac-cats-dirty:'+s.key));}catch(e){}
+          if(!s.library)persoBasePose(persoDoc(),persoDist(rd));continue;}
       }
-      if(s.canPush&&(dirty||!remote)){const now=localTs||Date.now();
+      if(s.canPush&&(dirty||!remote)){const now=joint?Math.max(Date.now(),rTs+1):localTs||Date.now();   // A1571 : ce qui part vient d'être joint, il est donc le plus récent
+        const ici=s.library?null:persoDoc();
         const data={categories:catsForScope(s.library).map(c=>({id:c.id,name:c.name,color:c.color,library:s.library}))};
-        if(!s.library){data.pins=sanitizePins(pins);data.colls=sanitizeColls(colls);}   // épingles et collections : uniquement dans le document perso
+        if(ici){data.pins=ici.pins;data.colls=ici.colls;}   // épingles et collections : uniquement dans le document perso
         if(!s.library)data.usage=sanitizeUsage(_frecency);   // frecency (v4.4.7) : idem, fusionnée côté lecteur
         // Préférences par utilisateur (V5) : voyagent avec le document perso.
-        if(!s.library)data.prefs={theme:localStorage.getItem(spaceKey('ac-theme'))||'auto',zoom:currentZoom(),accent:currentAccent(),readMode:currentReadMode(),
-          // Vocabulaire personnel du journal (v4.52.0) : des MOTS, mais des mots que l'utilisateur
-          // écrit À FROID pour lui-même — ce ne sont pas des données de soin, et ils ne partent
-          // jamais dans un partage : seule la RÉFÉRENCE voyage, le mot est rendu localement.
-          tags:myTags(),
-          /* LE RÉGLAGE LUI-MÊME VOYAGE. Il ne le faisait pas : activé sur un appareil, il restait
-             éteint sur l'autre — bascule verte d'un côté, grise de l'autre, et rien pour
-             l'expliquer. C'est une préférence par UTILISATEUR, au même titre que le thème : elle
-             suit le compte, pas la machine. */
-          syncSessions:sessSyncOn(),
-          linkFins:linkFins(),   // A643 : « Mes fins de garde », comme le thème
-          homeGroup:homeGroupKey(),   // rangement de l'accueil (v5.18) — suit le compte
-          homeColls:state.homeColls!==false};   // A587 : « Vos collections » en tête, suit le compte comme le rangement
+        if(ici)data.prefs=ici.prefs;
         /* A643 : sur un POSTE PARTAGÉ, les réglages valent pour CE poste seulement — un thème choisi
            sur l'ordinateur d'un service ne doit pas changer les autres appareils du compte. Le
            document part avec les préférences REÇUES du compte, inchangées. */
         if(!s.library&&linkShared()){const rp=linkPrefsKept();if(rp)data.prefs=rp;else delete data.prefs;}
         try{await rest('POST','/rest/v1/category_sets',[{scope_key:s.scopeKey,owner:uidv,library_id:s.library,data:data,updated_at:new Date(now).toISOString()}],{'Prefer':'resolution=merge-duplicates,return=minimal'});
-          try{localStorage.removeItem(spaceKey('ac-cats-dirty:'+s.key));}catch(e){}}catch(e){}
+          if(ici)persoBasePose(ici,persoDist(data));
+          // Un geste fait pendant l'envoi garde sa marque : il part au passage suivant.
+          try{const k=spaceKey('ac-cats-updated:'+s.key);if(+(localStorage.getItem(k)||0)===localTs){localStorage.setItem(k,String(now));localStorage.removeItem(spaceKey('ac-cats-dirty:'+s.key));}}catch(e){}}catch(e){}
       }
     }
     if(changed){await Data.setCats(categories);if(!syncCalme())render();}},   // A661 : jamais pendant un soin (J214)
@@ -55879,7 +55930,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={vuDecide,vuRecu,vuPart,vuCorps,syncRelire,SYNC_RELIRE_MS,imgVp,imgAtt,pImgRempl,pImgRef,impIds,entRelink,attDelie,imgDeNorm,reprSan,reprMerge,reprXSan,apprRunOut,apprRunIn,apprRunVaut,apprRunSg,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={vuDecide,vuRecu,vuPart,vuCorps,persoSigs,persoChoix,pinsJoint,collsJoint,catsUtilesJoint,notesJoint,syncRelire,SYNC_RELIRE_MS,imgVp,imgAtt,pImgRempl,pImgRef,impIds,entRelink,attDelie,imgDeNorm,reprSan,reprMerge,reprXSan,apprRunOut,apprRunIn,apprRunVaut,apprRunSg,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdTblLarges,mdTblLargeTxt,mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatLg,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,flattenAide,diffReste,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
