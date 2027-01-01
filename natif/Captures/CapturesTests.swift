@@ -119,13 +119,14 @@ final class CapturesTests: XCTestCase {
 
         // « Terminer » se maintient 1,2 s.
         func maintenirTerminer() {
-            let t = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Terminer'")).allElementsBoundByIndex.last { $0.exists && $0.isHittable }
+            let t = app.buttons.matching(NSPredicate(format: "label CONTAINS 'maintenir 1,2 s'")).allElementsBoundByIndex.last { $0.exists && $0.isHittable }
             if let t { t.press(forDuration: 2) } else { print("CAPTURES · introuvable : Terminer") }
         }
-        func terminer() { toucher("Fin", exact: true); maintenirTerminer() }
+        func demanderLaFin() { toucher("Plus", exact: true); toucher("Terminer la session") }
+        func terminer() { demanderLaFin(); maintenirTerminer() }
 
         func finirSession(_ nom: String) {
-            toucher("Fin", exact: true)
+            demanderLaFin()
             image("\(nom)-terminer")
             maintenirTerminer()
             image("\(nom)-compte-rendu")
@@ -289,7 +290,7 @@ final class CapturesTests: XCTestCase {
         image("anaphylaxie-bloc-coche")
         // « Continuer » n'apparaît qu'une fois toutes les étapes nécessaires cochées.
         for e in ["Adrénaline IM, face", "Allonger, jambes", "O₂ fort débit"] { toucher(e, page: true) }
-        toucher("Continuer — ", page: true)
+        toucher("Continuer : ", page: true)
         image("anaphylaxie-decision")
         complication("Bronchospasme")
         image("anaphylaxie-complication")
@@ -353,7 +354,7 @@ final class CapturesTests: XCTestCase {
         autoriser()
         image("acr-bloc")
         for e in ["Vérifier conscience", "Alerter, appeler", "Relais du masseur", "RCP immédiate"] { toucher(e, page: true) }
-        toucher("Continuer — ", page: true)
+        toucher("Continuer : ", page: true)
         image("acr-decision")
         toucher("Oui — choquable", page: true)
         image("acr-choquable")
