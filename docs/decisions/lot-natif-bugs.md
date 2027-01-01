@@ -748,3 +748,10 @@ repousse donc les étapes sous le premier écran.
 Vu sur la capture d'un essai iPhone (52752f42) : « Amiodarone, 150 mg », dernière étape du bloc, touchée avant son moment ; la phrase
 « Prévue dans 5 chocs délivrés » se voyait, ses deux boutons étaient sous le panneau de la Conduite. La page défile maintenant du strict
 nécessaire pour les montrer, et de rien s'ils se voient déjà. C'est la réponse à un toucher, pas un défilement automatique (règle 11).
+
+## A2133 — Décocher une dose dont l'heure a été corrigée arrête aussi son minuteur
+
+Comparaison avec la PWA (PR 316, A1577). Son défaut de la « seconde dose » (retirée au journal, puis décochée : deux doses en moins)
+n'existe pas ici : la case suit le repère retiré, et un repère déjà barré ne rend rien (trois cas mesurés, gardés par un essai). Deux cas
+d'A2128 manquaient : l'heure du repère corrigée avant de décocher, et un minuteur échu dont l'heure d'arrêt est perdue. Le minuteur
+continuait depuis un geste qui n'a pas eu lieu. Il se rattache maintenant à l'heure d'ORIGINE du repère.

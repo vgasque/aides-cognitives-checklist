@@ -216,9 +216,11 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
             // « Délai écoulé »). Il revient au geste qui reste, comme quand on retire la ligne du journal (A1196) ; relancé
             // ou mis en pause à la main depuis, il n'est pas touché.
             if !rendu, let m = minuteurs[c.relance], let def = aide.minuteurs.first(where: { $0.id == c.relance }) {
-                let t0 = journal[i].t, fin = t0.addingTimeInterval(Double(def.secondes))
-                let sien = m.enMarche ? m.depuis.map { abs($0.timeIntervalSince(t0)) < 0.01 } : m.arreteDepuis.map { abs($0.timeIntervalSince(fin)) < 0.3 }
-                if sien == true { recaler(i, compteur: c, aide: aide, t: t) }
+                // L'heure d'origine : corriger le repère ne déplace pas le minuteur. Échu, sans heure d'arrêt (A1549) : le sien. A2133.
+                let t0 = journal[i].tOrigine ?? journal[i].t, periode = Double(def.secondes)
+                let depart = m.enMarche ? m.depuis?.addingTimeInterval(-m.ecouleMs / 1000)
+                    : m.ecouleMs >= periode * 1000 ? m.arreteDepuis?.addingTimeInterval(-periode) ?? t0 : nil
+                if let depart, abs(depart.timeIntervalSince(t0)) < 1 { recaler(i, compteur: c, aide: aide, t: t, sien: true) }
             }
         }
     }
@@ -671,7 +673,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
     }
 
     /// Le minuteur simple qu'un geste relance repart du dernier geste VIVANT, ou revient à l'arrêt s'il n'en reste aucun.
-    private mutating func recaler(_ i: Int, compteur c: Compteur, aide: Aide, t: Date) {
+    private mutating func recaler(_ i: Int, compteur c: Compteur, aide: Aide, t: Date, sien: Bool = false) {
         let id = c.id
         guard let def = aide.minuteurs.first(where: { $0.id == c.relance }), def.nature == .cycle, !def.boucle,
               var m = minuteurs[def.id] else { return }
@@ -679,7 +681,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
             let cy = m.cycles; m = EtatMinuteur(); m.cycles = cy; m.premierLancement = minuteurs[def.id]?.premierLancement
             minuteurs[def.id] = m; return
         }
-        if journal[i].t < dernier.t { return }   // un geste plus ancien : le minuteur tient déjà au plus récent
+        if !sien, journal[i].t < dernier.t { return }   // un geste plus ancien : le minuteur tient déjà au plus récent
         let t0 = Swift.min(t, dernier.t), periode = Double(def.secondes)
         m.vu = false
         if periode > 0, t.timeIntervalSince(t0) >= periode {   // déjà échu : posé échu, sans sonner
