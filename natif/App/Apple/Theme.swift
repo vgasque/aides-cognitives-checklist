@@ -184,6 +184,11 @@ extension ButtonStyle where Self == BoutonPWA {
     static var pwaPage: BoutonPWA { BoutonPWA(plein: false, page: true) }
 }
 
+/// Le signe contre son mot : dans une liste, le système réserve au signe une colonne entière, et un bouton s'écrivait « ✓      Lu ».
+struct EtiquetteSerree: LabelStyle {
+    func makeBody(configuration c: Configuration) -> some View { HStack(spacing: 6) { c.icon; c.title } }
+}
+extension LabelStyle where Self == EtiquetteSerree { static var serree: EtiquetteSerree { EtiquetteSerree() } }
 
 extension Niveau {
     /// La teinte du contrat pour un registre (règle 8) — celle du bloc en session : `--crit`, `--warn`. Le
