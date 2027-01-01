@@ -36,6 +36,7 @@ struct AccueilView: View {
                 .navigationDestination(for: CibleSessions.self) { _ in SessionsView() }
                 .navigationDestination(for: CibleCollection.self) { ListeBibliotheque(contexte: Filtre(collection: $0.id)) }
                 .navigationDestination(for: CibleCollections.self) { _ in CollectionsView() }
+                .navigationDestination(for: CibleSeance.self) { SeanceView(cible: $0) }
                 .navigationDestination(for: CibleReprise.self) { c in
                     if let p = bibliotheque.protocole(c.id) {
                         ProtocoleView(protocole: p, parCarte: true).id(p.id)
@@ -72,7 +73,7 @@ struct AccueilView: View {
         let enCours = bibliotheque.visibles.filter { bibliotheque.session(pour: $0) != nil }
         let direct = cat.accesDirect
         let recents = cat.recents(12).filter { !bibliotheque.estEpingle($0.id) }.prefix(6)
-        let repr = bibliotheque.aReprendre
+        let repr = entreesReprise
         let bro = bibliotheque.brouillonCourant
         return ScrollView {
             VStack(alignment: .leading, spacing: Mesure.gapSection) {
@@ -281,9 +282,16 @@ struct AccueilView: View {
         }
     }
 
+    /// Les lectures et, à sa place dans le temps, la révision interrompue (A1552 ; A2201).
+    private var entreesReprise: [EntreeReprise] {
+        var L = bibliotheque.aReprendre.map(EntreeReprise.lecture)
+        if let v = bibliotheque.seanceInterrompue { L.append(.seance(v.seance, v.a, v.element)) }
+        return L.sorted { $0.at > $1.at }
+    }
+
     /// « Reprendre » (A1539), avant l'Accès direct : les lectures arrêtées au milieu, la plus récente d'abord. Au téléphone
     /// une seule, les autres derrière « n autres » ; en large, trois côte à côte. Chacune se retire d'une croix.
-    private func reprendre(_ L: [AReprendre], _ bro: Brouillon?) -> some View {
+    private func reprendre(_ L: [EntreeReprise], _ bro: Brouillon?) -> some View {
         let vus = repriseOuverte ? L.count : (large ? 3 : 1)
         let reste = L.count - (large ? 3 : 1)
         let now = Date.now.timeIntervalSince1970 * 1000
@@ -302,9 +310,14 @@ struct AccueilView: View {
                     if i > 0 { Rectangle().fill(Color.Contrat.line).frame(height: 1) }
                     HStack(spacing: 0) {
                         Group {
-                            if x.lecture.k == .protocole {
+                            switch x {
+                            case .seance(let s, let a, _):
+                                NavigationLink(value: CibleSeance.reprise) {
+                                    rangeeReprise(x.titre, s.ou, "Révision\u{00A0}· " + EtatReprendre.quand(a, maintenant: now))
+                                }
+                            case .lecture(let x) where x.lecture.k == .protocole:
                                 NavigationLink(value: CibleReprise(id: x.lecture.id)) { rangeeReprise(x, now) }
-                            } else {
+                            case .lecture(let x):
                                 Button {
                                     if let d = x.document {
                                         pdfRepris = DocOuvert(id: d.id, nom: Bibliotheque.nomPDF(d.nom), page: x.lecture.p,
@@ -316,7 +329,12 @@ struct AccueilView: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("repriseLigne")   // l'essai vise la carte, pas la tuile « Récents » du même nom
                         Button {
-                            withAnimation { bibliotheque.reprendreRetirer(x.lecture.k, x.lecture.id) }
+                            withAnimation {
+                                switch x {
+                                case .lecture(let x): bibliotheque.reprendreRetirer(x.lecture.k, x.lecture.id)
+                                case .seance: bibliotheque.oublierSeance()
+                                }
+                            }
                         } label: {
                             Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.Contrat.ink2)
                                 .frame(width: 44, height: 44).contentShape(.rect)
@@ -335,14 +353,18 @@ struct AccueilView: View {
     }
 
     private func rangeeReprise(_ x: AReprendre, _ now: Double) -> some View {
+        rangeeReprise(x.titre, EtatReprendre.ou(x.lecture),
+                      (x.lecture.k == .pdf ? "PDF" : "Protocole") + "\u{00A0}· " + EtatReprendre.quand(x.lecture.at, maintenant: now), modifie: x.modifie)
+    }
+
+    private func rangeeReprise(_ titre: String, _ ou: String, _ meta: String, modifie: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(x.titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink).lineLimit(2)
-            Text(EtatReprendre.ou(x.lecture)).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act).lineLimit(2)
-            if x.modifie {
+            Text(titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink).lineLimit(2)
+            Text(ou).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act).lineLimit(2)
+            if modifie {
                 Text("△ Modifié depuis votre lecture").font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.warn)
             } else {
-                Text((x.lecture.k == .pdf ? "PDF" : "Protocole") + "\u{00A0}· " + EtatReprendre.quand(x.lecture.at, maintenant: now))
-                    .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+                Text(meta).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
             }
         }
         .multilineTextAlignment(.leading)
@@ -382,6 +404,13 @@ struct AccueilView: View {
 /// Une collection ouverte depuis l'accueil (iPhone), et la page de toutes.
 struct CibleCollection: Hashable { let id: String }
 struct CibleCollections: Hashable {}
+/// Ce que la carte « Reprendre » propose : une lecture, ou la révision interrompue.
+enum EntreeReprise: Identifiable {
+    case lecture(AReprendre), seance(SeanceRevision, Double, Element)
+    var id: String { if case .lecture(let x) = self { return x.id }; return "seance" }
+    var at: Double { switch self { case .lecture(let x): x.lecture.at; case .seance(_, let a, _): a } }
+    var titre: String { switch self { case .lecture(let x): x.titre; case .seance(_, _, let e): e.titre.isEmpty ? "Sans titre" : e.titre } }
+}
 /// La carte « Reprendre » ouvre un protocole à la ligne lue (et non en haut, comme une ouverture ordinaire).
 struct CibleReprise: Hashable { let id: String }
 

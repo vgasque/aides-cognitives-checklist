@@ -7,11 +7,14 @@ import AidesModele
 /// (tâches en retard et éléments à revalider), puis D'abord, Ensuite, Plus tard replié, Fait replié. Le texte d'une rangée
 /// ouvre son élément (c'est là qu'on fait le travail) ; le rond la coche ; le crayon la modifie ; glisser la supprime.
 /// A2200 : Moi · Équipe · Tout, « Regrouper par élément », « Revalider » en large, les collections à convertir.
-/// « Veille » et « Apprendre » viendront avec le lot 10.
+/// A2201 : « À faire · Apprendre », les onglets de la PWA (A986). « Veille » viendra avec la suite du lot 10.
 struct SuiviView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(Compte.self) private var compte
-    @State private var chemin: [String] = []
+    enum Onglet: Hashable { case aFaire, apprendre }
+    /// Gardé le temps du lancement, comme la PWA (`state.suiviTab`).
+    @State private var onglet = Onglet.aFaire
+    @State private var chemin = NavigationPath()
     @State private var aModifier: ElementSuivi?
     @State private var nouvelle: ElementSuivi?
     @State private var surQuoi = false
@@ -33,41 +36,24 @@ struct SuiviView: View {
 
     var body: some View {
         NavigationStack(path: $chemin) {
-            let enEquipe = bibliotheque.suiviEnEquipe
-            let filtre = enEquipe ? qui : .tout
-            let r = bibliotheque.aFaire(filtre)
-            let rev = bibliotheque.aRevalider(filtre)
-            let ouvertes = r.enRetard.count + r.parPrio.values.reduce(0) { $0 + $1.count }
-            List {
-                if enEquipe { filtres.rangeeNue() }
-                if ouvertes == 0 && rev.isEmpty {
-                    CarteVide(titre: "Rien à faire", phrase: "Une tâche s’ajoute ici, ou depuis une aide ou un protocole.") {
-                        Button("Ajouter une tâche") { surQuoi = true }.buttonStyle(.pwaContour).controlSize(.small).padding(.top, 8)
-                            .disabled(bibliotheque.catalogue.elements.isEmpty)
-                    }
-                    .rangeeNue()
+            Group {
+                switch onglet {
+                case .aFaire: aFaire
+                case .apprendre: PageApprendre(large: large) { chemin.append($0) }
                 }
-                if parElement { groupesParElement(r, rev) } else { groupesParUrgence(r, rev) }
-                if !r.faites.isEmpty {
-                    Section { if faites { ForEach(r.faites.prefix(200)) { rangee($0) } } } header: { repli("Fait", r.faites.count, $faites) }
-                }
-                if ouvertes > 0 {
-                    Button(parElement ? "Ranger par urgence" : "Regrouper par élément") { withAnimation(Mouvement.moyen) { parElement.toggle() } }
-                        .buttonStyle(.plain).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
-                        .padding(.horizontal, 4).frame(minHeight: 44).contentShape(.rect)
-                        .rangeeNue()
-                }
-                conversions
             }
-            .listeDeLieu()
-            .hautDeLieu()
+            .safeAreaInset(edge: .top, spacing: 0) { segments }
             .titreDeLieu("Suivi")
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Ajouter une tâche", systemImage: "plus") { surQuoi = true }.disabled(bibliotheque.catalogue.elements.isEmpty)
+                if onglet == .aFaire {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Ajouter une tâche", systemImage: "plus") { surQuoi = true }.disabled(bibliotheque.catalogue.elements.isEmpty)
+                    }
                 }
             }
             .navigationDestination(for: String.self) { DetailElement(id: $0) }
+            .navigationDestination(for: CibleSeance.self) { SeanceView(cible: $0) }
+            .navigationDestination(for: CibleSeances.self) { _ in ToutesSeances() }
             .sheet(item: $aModifier) { t in FeuilleTache(tache: t, neuve: false).couvreLaFenetre() }
             .sheet(item: $nouvelle) { t in FeuilleTache(tache: t, neuve: true).couvreLaFenetre() }
         }
@@ -90,6 +76,75 @@ struct SuiviView: View {
             }
             .couvreLaFenetre()
         }
+    }
+
+    /// Rien à faire : le sujet de la semaine, à un toucher (A1580).
+    @ViewBuilder private var porteApprendre: some View {
+        if !bibliotheque.apprendreAttend, let e = bibliotheque.sujetDeLaSemaine(parmi: bibliotheque.revisables) {
+            let n = min(8, bibliotheque.exercices(de: e).count)
+            Section {
+                Button { withAnimation(Mouvement.moyen) { onglet = .apprendre } } label: {
+                    RangeeLien {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(e.titre.isEmpty ? "Sans titre" : e.titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                            Text("Révision\u{a0}· \(n) exercice\(n > 1 ? "s" : "")").font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .buttonStyle(.plain).listRowInsets(EdgeInsets()).rangeePWA()
+                .accessibilityIdentifier("porteApprendre")
+            } header: { Intertitre("Apprendre").teteDeListe() }
+        }
+    }
+
+    private var segments: some View {
+        let n = bibliotheque.aFaire(.tout), ouvertes = n.enRetard.count + n.parPrio.values.reduce(0) { $0 + $1.count }
+        return Picker("Suivi", selection: $onglet) {
+            Text(ouvertes > 0 ? "À faire\u{a0}· \(ouvertes)" : "À faire").tag(Onglet.aFaire)
+            Text("Apprendre").tag(Onglet.apprendre)
+        }
+        .pickerStyle(.segmented).labelsHidden().controlSize(.large)
+        #if os(macOS)
+        .fixedSize()
+        #else
+        .frame(maxWidth: 480)
+        #endif
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 8)
+        .background(Color.Contrat.amb)
+    }
+
+    @ViewBuilder private var aFaire: some View {
+        let enEquipe = bibliotheque.suiviEnEquipe
+        let filtre = enEquipe ? qui : .tout
+        let r = bibliotheque.aFaire(filtre)
+        let rev = bibliotheque.aRevalider(filtre)
+        let ouvertes = r.enRetard.count + r.parPrio.values.reduce(0) { $0 + $1.count }
+        List {
+            if enEquipe { filtres.rangeeNue() }
+            if ouvertes == 0 && rev.isEmpty {
+                CarteVide(titre: "Rien à faire", phrase: "Une tâche s’ajoute ici, ou depuis une aide ou un protocole.") {
+                    Button("Ajouter une tâche") { surQuoi = true }.buttonStyle(.pwaContour).controlSize(.small).padding(.top, 8)
+                        .disabled(bibliotheque.catalogue.elements.isEmpty)
+                }
+                .rangeeNue()
+                porteApprendre
+            }
+            if parElement { groupesParElement(r, rev) } else { groupesParUrgence(r, rev) }
+            if !r.faites.isEmpty {
+                Section { if faites { ForEach(r.faites.prefix(200)) { rangee($0) } } } header: { repli("Fait", r.faites.count, $faites) }
+            }
+            if ouvertes > 0 {
+                Button(parElement ? "Ranger par urgence" : "Regrouper par élément") { withAnimation(Mouvement.moyen) { parElement.toggle() } }
+                    .buttonStyle(.plain).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
+                    .padding(.horizontal, 4).frame(minHeight: 44).contentShape(.rect)
+                    .rangeeNue()
+            }
+            conversions
+        }
+        .listeDeLieu()
+        .hautDeLieu()
     }
 
     private var filtres: some View {

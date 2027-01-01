@@ -33,6 +33,9 @@ public final class Bibliotheque {
     public private(set) var notes: [String: NotePerso] = [:]
     /// Les lectures arrêtées au milieu (A1539, A1553), quatre places, sept jours.
     public private(set) var reprendre = EtatReprendre()
+    /// « Apprendre » (A2201) : les résultats de révision, sur l'appareil seulement.
+    public internal(set) var apprendre = EtatApprendre()
+    @ObservationIgnored let memoExercices = MemoExercices()
     /// Les brouillons (A2020) : sur l'appareil seulement.
     public internal(set) var brouillons = EtatBrouillons()
     /// Ce que la synchro retient (lot 8, A2013).
@@ -923,7 +926,7 @@ public final class Bibliotheque {
 
     /// L'ordre du chargement : les catégories avant les aides (premier lancement), les aides avant les sessions.
     static let ordreChargement = ["categories.json", "aides.json", "protocoles.json", "preferences.json", "suivi.json",
-                                  "ebauches.json", "notes.json", "synchro.json", "brouillons.json", "reprendre.json",
+                                  "ebauches.json", "notes.json", "synchro.json", "brouillons.json", "reprendre.json", "apprendre.json",
                                   "sessions.json", "historique.json", "versions.json"]
 
     private func charger() {
@@ -993,6 +996,7 @@ public final class Bibliotheque {
         case "synchro.json": if let j = lire(nom) { envoi = EtatEnvoi.lu(j) }
         case "brouillons.json": if let j = lire(nom) { brouillons = EtatBrouillons.lu(j) }
         case "reprendre.json": if let j = lire(nom) { reprendre = EtatReprendre.lu(j, maintenant: Date.now.timeIntervalSince1970 * 1000) }
+        case "apprendre.json": if let j = lire(nom) { apprendre = EtatApprendre.lu(j) }
         case "sessions.json":
             if case .lu(let d) = octets(nom) {
                 if let s = try? JSONDecoder().decode([String: Session].self, from: d) {
@@ -1039,6 +1043,7 @@ public final class Bibliotheque {
     func enregistrerEnvoiHistorique() { enregistrerEnvoi() }
     func enregistrerBrouillons() { ecrire(brouillons.json, "brouillons.json") }
 
+    func enregistrerApprendre() { ecrire(apprendre.json, "apprendre.json") }
     private func enregistrerReprendre() { ecrire(reprendre.json, "reprendre.json") }
 
     private func enregistrerNotes() { ecrire(NotePerso.json(notes), "notes.json") }

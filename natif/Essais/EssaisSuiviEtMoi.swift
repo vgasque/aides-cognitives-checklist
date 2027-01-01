@@ -131,6 +131,45 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try constater("elle est supprimée aussi") { !self.present(texte) }
     }
 
+    /// A2201 : une révision de la semaine — un exercice corrigé, « Arrêter », reprise depuis l'accueil, finie, comptée.
+    func testReviserDuDebutALaFin() throws {
+        try lancer()
+        try aller("Suivi")
+        try toucher("Apprendre", exact: true)
+        try constater("le sujet de la semaine est proposé") { self.present("Cette semaine") && self.present("Les résultats restent sur cet appareil") }
+        try toucher("Réviser", exact: true)
+        try constater("la séance s'ouvre sur un exercice") { self.app.buttons["Vérifier"].exists || self.app.buttons["Voir le texte"].exists }
+        try repondreUnExercice()
+        try toucher("Arrêter", exact: true)
+        try constater("la séance arrêtée se reprend") { self.app.buttons["reprendreSeance"].exists }
+        try aller("Accueil")
+        try constater("l'accueil la propose aussi") { self.app.buttons["Abandonner la séance"].exists || self.app.buttons["repriseLigne"].exists }
+        app.buttons["repriseLigne"].firstMatch.tap()
+        for _ in 0..<8 where !present("Révision terminée") { try repondreUnExercice() }
+        try constater("la fin dit le compte") { self.present("Révision terminée") && self.app.buttons["Terminé"].exists }
+        try toucher("Ne plus me le proposer")
+        try toucher("Me le proposer de nouveau")
+        try toucher("Terminé", exact: true)
+        try aller("Suivi")
+        try constater("la séance est dans « Mes séances », plus dans « Reprendre »") { self.present("Mes séances") && !self.app.buttons["reprendreSeance"].exists }
+        try toucher("Réviser une aide ou un protocole")
+        try toucher("Au hasard")
+        try constater("au hasard ouvre une séance") { self.app.buttons["Vérifier"].exists || self.app.buttons["Voir le texte"].exists }
+    }
+
+    /// Répond à l'exercice affiché, sans rien saisir, puis passe au suivant.
+    private func repondreUnExercice() throws {
+        if app.buttons["Vérifier"].waitForExistence(timeout: 3) {
+            try toucher("Vérifier", exact: true)
+            try toucher(app.buttons["Terminer"].waitForExistence(timeout: 1) ? "Terminer" : "Suivant", exact: true)
+        } else {
+            try toucher("Voir le texte", exact: true)
+            try constater("le texte de l'utilisateur est la correction") { self.present("Votre texte") }
+            let juger = ["Je l’avais", "En partie", "Non"]
+            try toucher(juger[1], exact: true)
+        }
+    }
+
     /// A2200 : une note s'écrit au pied de l'aide, s'y lit, se modifie, se supprime ; « Regrouper par élément » et retour.
     func testNotesEtRegroupement() throws {
         let texte = "Note essai \(Int(Date.now.timeIntervalSince1970) % 100_000)", tache = "Tâche groupée"

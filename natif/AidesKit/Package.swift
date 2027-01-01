@@ -20,7 +20,7 @@ let package = Package(
         .target(name: "AidesBibliotheque", dependencies: ["AidesModele", "AidesMoteur"]),
         .target(name: "AidesCompte", dependencies: ["AidesModele", "AidesMoteur", "AidesBibliotheque"]),
         .testTarget(name: "AidesCompteTests", dependencies: ["AidesCompte"], exclude: ["vecteurs-lien.json"]),
-        .testTarget(name: "AidesBibliothequeTests", dependencies: ["AidesBibliotheque"], resources: [.process("vecteurs-pwa.json"), .process("vecteurs-echange.json"), .process("vecteurs-reprendre.json")]),
+        .testTarget(name: "AidesBibliothequeTests", dependencies: ["AidesBibliotheque"], resources: [.process("vecteurs-pwa.json"), .process("vecteurs-echange.json"), .process("vecteurs-reprendre.json"), .process("vecteurs-apprendre.json")]),
         .testTarget(name: "AidesModeleTests", dependencies: ["AidesModele"], exclude: ["vecteurs-edition.json", "vecteurs-markdown.json", "vecteurs-md-edition.json", "vecteurs-annotations.json"]),
         .testTarget(name: "AidesMoteurTests", dependencies: ["AidesMoteur"], resources: [.process("vecteurs-moment.json"), .process("vecteurs-fil.json"), .process("vecteurs-partage.json"), .process("vecteurs-historique.json")]),
     ],

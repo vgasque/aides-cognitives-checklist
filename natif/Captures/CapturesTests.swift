@@ -155,6 +155,14 @@ final class CapturesTests: XCTestCase {
         image("moi-affichage")
         toucher("Suivi", exact: true)
         image("suivi")
+        // Apprendre (A2201) : la page, un exercice, sa correction.
+        segment("Apprendre")
+        image("apprendre")
+        toucher("Réviser", exact: true)
+        image("apprendre-exercice")
+        if !toucher("Vérifier", exact: true) { toucher("Voir le texte", exact: true) }
+        image("apprendre-correction")
+        toucher("Arrêter", exact: true)
         toucher("Accueil", exact: true)
         toucher("Recherche")
         let champ = app.searchFields.firstMatch
