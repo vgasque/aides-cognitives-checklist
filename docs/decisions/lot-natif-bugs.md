@@ -801,4 +801,17 @@ Une mesure dont dépend la STRUCTURE d'une page attend donc que l'app soit de re
 e-mail ne ramène plus à « Recevoir un code ».
 
 Règle : aucune vue qui présente un écran ne choisit entre deux structures d'après une mesure non tenue. Essais `…AuRetour`.
-À la charge de l'auteur : rouvrir de soi-même ce qu'on lisait quand le système a fermé l'app (aujourd'hui « Reprendre » et le bandeau).
+Quand le système a fermé l'app entre-temps : A2145.
+
+## A2145 — L'app fermée par le système se rouvre là où l'on était
+
+Choix de V (01/01) : « Tout rouvrir là où tu étais ». Le système ferme une app en fond quand il manque de mémoire ; elle repartait de
+l'accueil, à charge de retrouver la session dans le bandeau ou la lecture dans « Reprendre ». En partant, l'app note l'écran
+(`EcranLaisse`, `.seRouvre`) ; au lancement suivant, s'il a moins d'une heure, elle rouvre la session vive, l'aide, le protocole à la ligne
+lue (A2012) ou le PDF à sa page, avec la page dessous, sans animation. « ‹ » mène à l'accueil.
+
+Bornes : des identifiants seulement, sur l'appareil, pour l'espace du compte ouvert ; jamais une session finie, un élément supprimé, un essai
+ni la session d'un autre (A2105 s'en charge) ; un lien, Spotlight ou un raccourci passe devant ; la note s'efface à la lecture, un écran qui
+ferait tomber l'app ne se rouvre pas en boucle. Un éditeur ne se rouvre pas : sa page revient, et un élément neuf est dans « Reprendre ».
+Balayer l'app pour la fermer compte comme une fermeture du système : l'app ne peut pas les distinguer de façon sûre. Pas sur le Mac.
+Essais `…SeRouvreAppFermeeAuRetour`.
