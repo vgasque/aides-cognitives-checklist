@@ -161,16 +161,13 @@ private struct PageTemps: View {
 
     private func echeance(_ du: Date) -> some View {
         VStack(spacing: 4) {
-            Text("△ C’est l’heure").font(.footnote.weight(.semibold))
-            Spacer(minLength: 0)
-            // Les marges : les bords arrondis de l'écran, et les points de page à droite.
-            Text(o.mot.isEmpty ? o.tete : o.mot).font(.title3.weight(.bold)).multilineTextAlignment(.center)
-                .minimumScaleFactor(0.7).lineLimit(3).padding(.horizontal, 14)
-            if !o.suite.isEmpty { Text(o.suite).font(.footnote).multilineTextAlignment(.center).lineLimit(2).padding(.horizontal, 14) }
-            HStack(spacing: 4) { Text("depuis"); Text(du, style: .timer).monospacedDigit().fixedSize() }
-                .font(.footnote.weight(.semibold))
-            if horsPortee { IPhoneLoin(court: true) }
-            Spacer(minLength: 0)
+            // « C'est l'heure » et « Vu » d'abord : le bouton prend sa place, les mots se partagent le reste. En très grand texte, la
+            // taille se borne à la place qui reste ; les mots de l'auteur ne se retirent jamais.
+            ViewThatFits(in: .vertical) {
+                mots(du)
+                mots(du).dynamicTypeSize(...DynamicTypeSize.large)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             if !veille && !bloque {
                 Button(action: vu) { 
                     Label("Vu", systemImage: "checkmark").font(.title3.weight(.bold)).foregroundStyle(.black)
@@ -179,9 +176,28 @@ private struct PageTemps: View {
                     .buttonStyle(.plain)
                     .handGestureShortcut(.primaryAction)
                     .accessibilityHint("L’échéance est vue : l’alarme se tait")
+                    .layoutPriority(1)
             }
         }
         .foregroundStyle(Color.Contrat.warnLine)
+    }
+
+    private func mots(_ du: Date) -> some View {
+        VStack(spacing: 4) {
+            Text("△ C’est l’heure").font(.footnote.weight(.semibold))
+            Spacer(minLength: 0)
+            // Les marges : les bords arrondis de l'écran, et les points de page à droite.
+            Text(o.mot.isEmpty ? o.tete : o.mot).font(.title3.weight(.bold)).multilineTextAlignment(.center)
+                .minimumScaleFactor(0.7).lineLimit(3).padding(.horizontal, 14)
+            if !o.suite.isEmpty { Text(o.suite).font(.footnote).multilineTextAlignment(.center).lineLimit(2).padding(.horizontal, 14) }
+            HStack(spacing: 4) {
+                Text("depuis"); Text(du, style: .timer).monospacedDigit().fixedSize()
+                // Le signe seul, sur une ligne qui existe déjà.
+                if horsPortee { Image(systemName: "iphone.slash").accessibilityLabel(IPhoneLoin.dit) }
+            }
+            .font(.footnote.weight(.semibold))
+            Spacer(minLength: 0)
+        }
     }
 
     private var enCours: some View {
@@ -192,16 +208,20 @@ private struct PageTemps: View {
                     ZStack {
                         AnneauSession(part: part(ctx.date), taille: d, logo: true, vide: true)
                         VStack(spacing: 0) {
-                            // Dans l'anneau, au-dessus du temps : une ligne de plus sous l'anneau le rétrécissait, et le temps avec (40 mm).
-                            if horsPortee {
-                                Text("iPhone loin").font(.system(size: max(11, d * 0.085), weight: .semibold)).foregroundStyle(Color.Contrat.warnLine)
-                                    .lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: d * 0.56)
-                                    .accessibilityLabel(IPhoneLoin.dit)
-                            } else if o.phase == .arrete { Text("depuis").font(.caption2).foregroundStyle(Color.Contrat.ink2) }
+                            if o.phase == .arrete && !horsPortee { Text("depuis").font(.caption2).foregroundStyle(Color.Contrat.ink2) }
                             TempsOeil(o: o).font(.system(size: d * 0.27, weight: .bold)).monospacedDigit()
                                 .multilineTextAlignment(.center).lineLimit(1).minimumScaleFactor(0.5)
                                 .frame(maxWidth: d * 0.62)
                                 .foregroundStyle(o.phase == .pause || o.phase == .pret ? Color.Contrat.ink2 : Color.Contrat.ink)
+                                // iPhone loin : le signe au-dessus du temps, posé sans rien pousser. Les mots n'y tiennent pas sur
+                                // 40 mm ; les autres pages et la liste les disent.
+                                .overlay(alignment: .top) {
+                                    if horsPortee {
+                                        Image(systemName: "iphone.slash").font(.system(size: max(11, d * 0.1), weight: .semibold))
+                                            .foregroundStyle(Color.Contrat.warnLine).offset(y: -d * 0.085)
+                                            .accessibilityLabel(IPhoneLoin.dit)
+                                    }
+                                }
                             Text(sous).font(.system(size: max(11, d * 0.085), weight: .semibold)).foregroundStyle(Color.Contrat.ink2)
                                 .lineLimit(1).minimumScaleFactor(0.7)
                                 // Plus bas que le temps, l'arc se resserre : la ligne tient dans sa corde.
