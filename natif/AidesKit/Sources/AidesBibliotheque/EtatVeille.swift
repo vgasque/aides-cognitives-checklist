@@ -9,6 +9,8 @@ public struct EtatVeille: Sendable, Equatable {
         public var s: Issue = .rien, a: Double = 0, u: Double = 0, enAvant = false
         /// Une lecture d'office par l'IA (A893), gardée telle quelle : elle voyage avec la marque.
         var ia: JSON?
+        /// Ce que la lecture d'office a dit (A893).
+        public var lueParIA: IA.Verdict? { ia?["v"].chaine.flatMap(IA.Verdict.init) }
         public init() {}
         var classee: Bool { s != .rien || enAvant }
     }
@@ -48,6 +50,8 @@ public struct EtatVeille: Sendable, Equatable {
     public var parutions: [String: Parution] = [:]  // `pub`
     public var trouves: [String: Trouve] = [:]      // `ca`
     public var flux: [String] = [], fluxLe = 0.0    // `fx`
+    /// `lec` : les quarante dernières lectures d'office, entières, sur cet appareil (A893).
+    public var lectures: [String: IA.Gardee] = [:]
     /// `tc` : cet appareil a déjà confronté ses termes à ceux du compte (A1523).
     public var confronte = false
 
@@ -162,7 +166,13 @@ public struct EtatVeille: Sendable, Equatable {
             o.trouves[k] = t
         }
         o.confronte = x["tc"].nombre == 1
+        for (k, v) in x["lec"].objet ?? [:] where k.hasPrefix("pm:") && Veille.cle(k) { if let g = IA.Gardee.lue(v) { o.lectures[k] = g } }
+        o.bornerLectures()
         return o
+    }
+
+    mutating func bornerLectures() {
+        while lectures.count > 40, let k = lectures.min(by: { ($0.value.a, $0.key) < ($1.value.a, $1.key) })?.key { lectures[k] = nil }
     }
 
     // MARK: - Écrire
@@ -206,6 +216,7 @@ public struct EtatVeille: Sendable, Equatable {
         o["at"] = .number(at); o["pub"] = .object(parutions.mapValues(Self.j)); o["ca"] = .object(trouves.mapValues(Self.j))
         o["fx"] = ["at": .number(fluxLe), "ids": Self.t(flux)]
         if confronte { o["tc"] = .number(1) }
+        if !lectures.isEmpty { o["lec"] = .object(lectures.mapValues(\.json)) }
         return .object(o)
     }
 

@@ -399,6 +399,34 @@ public enum Veille {
         return (termesSurs(pres, n), n, propositions(pres, n))
     }
 
+    /// Un article et son résumé, tels que PubMed les donne.
+    public struct Resume: Sendable, Equatable {
+        public var pmid: String, titre: String, revue: String, annee: String, resume: String
+        /// Ce sur quoi les phrases d'un cas sont vérifiées, et la ligne « Source : ».
+        public var texte: String { titre + "\n\n" + resume }
+        public var source: String { "PMID " + pmid + " · " + titre + (revue.isEmpty ? "" : " · " + revue) + (annee.isEmpty ? "" : ", " + annee) }
+    }
+    private static let parasites = Rx(#"<(CommentsCorrectionsList|ReferenceList)\b.*?</\1>"#, .dotMatchesLineSeparators)
+    private static let resumeRx = Rx(#"<Abstract(?:\s[^>]*)?>(.*?)</Abstract>"#, .dotMatchesLineSeparators)
+    private static let partieRx = Rx(#"<AbstractText([^>]*)>(.*?)</AbstractText>"#, .dotMatchesLineSeparators)
+    private static let etiquetteRx = Rx(#"\bLabel="([^"]*)""#), anneeRx = Rx("[0-9]{4}"), numeroRx = Rx(#"^[0-9]{1,9}\z"#)
+    /// `apprPmParse` : sous 600 caractères de résumé, il n'y a pas de quoi corriger un cas.
+    public static func resumes(_ d: Data) -> [Resume] {
+        func net(_ s: String) -> String { Apprendre.trim(Apprendre.blancs.rep(entites(balises.rep(s, "")), " ")) }
+        func bloc(_ n: String, _ s: String) -> String { captures(Rx("<\(n)(?:\\s[^>]*)?>(.*?)</\(n)>", .dotMatchesLineSeparators), s).first?[1] ?? "" }
+        return captures(articleRx, String(decoding: d, as: UTF8.self)).compactMap { m in
+            let a = parasites.rep(m[1], ""), j = bloc("Journal", a), pd = bloc("PubDate", bloc("JournalIssue", j))
+            let r = captures(partieRx, captures(resumeRx, a).first?[1] ?? "").map { p in
+                let e = entites(captures(etiquetteRx, p[1]).first?[1] ?? "")
+                return (e.isEmpty ? "" : e + ": ") + net(p[2])
+            }.joined(separator: "\n")
+            let an = net(bloc("Year", pd)), jr = net(bloc("ISOAbbreviation", j))
+            let x = Resume(pmid: net(bloc("PMID", a)), titre: Apprendre.prefixe(net(bloc("ArticleTitle", a)), 300), revue: jr.isEmpty ? net(bloc("Title", j)) : jr,
+                           annee: an.isEmpty ? captures(anneeRx, bloc("MedlineDate", pd)).first?[0] ?? "" : an, resume: Apprendre.prefixe(r, 12000))
+            return numeroRx.t(x.pmid) && !x.titre.isEmpty && Apprendre.long(x.resume) >= 600 ? x : nil
+        }
+    }
+
     private static func descripteur(_ id: String, _ v: JSON) -> Bool {
         let ui = v["ds_meshui"].texteJS
         return ui.isEmpty ? uid.t(id) : du.t(ui)

@@ -494,12 +494,12 @@ public final class Synchronisation {
 
     // MARK: État personnel (`_syncEtat`)
 
-    /// Les clés lues et écrites ici : « Reprendre » (`repr`, A1553) et la veille (`veille`, A875, A1523). `ia` n'est jamais
-    /// touchée. Au premier passage, ce que l'appareil a déjà part.
+    /// Les clés lues et écrites ici : « Reprendre » (`repr`, A1553), la veille (`veille`, A875, A1523) et les réglages de l'IA
+    /// (`ia`, A2203 : jamais la clé, que seul le serveur garde). Au premier passage, ce que l'appareil a déjà part.
     func etatPersonnel(_ moi: String) async throws {
         guard !etatKo else { return }
         // Une fois par appareil, tout est relu : ses versions d'avant passaient le curseur sur une veille qu'elles ne lisaient pas.
-        let cur = bibliotheque.veille.confronte ? bibliotheque.envoi.etatCurseur : ""
+        let cur = bibliotheque.veille.confronte && bibliotheque.ia.confronte ? bibliotheque.envoi.etatCurseur : ""
         let rows: [JSON]
         do {
             rows = try await compte.rest("GET", "/rest/v1/user_state?select=k,data,updated_at&order=updated_at.asc"
@@ -512,19 +512,21 @@ public final class Synchronisation {
             switch k {
             case "repr": vues.insert(k); bibliotheque.etatReprendreRecu(r["data"])
             case "veille": vues.insert(k); if bibliotheque.veilleRecue(r["data"]) { termes = true }
+            case "ia": vues.insert(k); bibliotheque.iaRecue(r["data"])
             default: break
             }
         }
         if cur.isEmpty {
             if !vues.contains("repr") && bibliotheque.aDesLectures { bibliotheque.etatSali("repr") }
             if !vues.contains("veille") && bibliotheque.veille.aContenu { bibliotheque.etatSali("veille") }
+            if !vues.contains("ia") && bibliotheque.ia.cu > 0 { bibliotheque.etatSali("ia") }
         }
         if last != bibliotheque.envoi.etatCurseur { bibliotheque.poserCurseurEtat(last) }
-        bibliotheque.veilleConfrontee()
+        bibliotheque.veilleConfrontee(); bibliotheque.iaConfrontee()
         if termes { surTermesVeille?() }
         // Chacune à part : un serveur dont le schéma n'a pas été rejoué refuse une clé (400), l'autre partirait avec elle.
-        for k in ["veille", "repr"] where bibliotheque.envoi.etatSale.contains(k) && !etatRefuse.contains(k) {
-            let d = k == "repr" ? bibliotheque.etatReprendre : bibliotheque.veille.aEnvoyer
+        for k in ["veille", "ia", "repr"] where bibliotheque.envoi.etatSale.contains(k) && !etatRefuse.contains(k) {
+            let d = k == "repr" ? bibliotheque.etatReprendre : k == "ia" ? bibliotheque.ia.aEnvoyer : bibliotheque.veille.aEnvoyer
             do {
                 _ = try await compte.rest("POST", "/rest/v1/user_state?on_conflict=user_id,k",
                                           .array([["user_id": .string(moi), "k": .string(k), "data": d]]),

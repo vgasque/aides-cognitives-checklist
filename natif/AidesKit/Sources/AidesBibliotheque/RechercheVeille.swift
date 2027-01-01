@@ -311,6 +311,19 @@ public final class RechercheVeille {
             return n.isEmpty ? .rien : .trouve(n)
         } catch { return .muet }
     }
+    /// Une recommandation récente pour un cas libre (`apprPmReco`), prise au hasard parmi les plus pertinentes, jamais une déjà
+    /// jouée tant qu'il en reste. La requête est fixe par lieu : rien de l'utilisateur ne part.
+    public func recommandation(_ l: IA.Lieu) async -> Reponse<Veille.Resume> {
+        do {
+            let q = Apprendre.requetePubMed(l, annee: Calendar.current.gregorien.component(.year, from: horloge()))
+            let tous = Veille.identifiants(try await json("esearch.fcgi?db=pubmed&retmode=json&retmax=80&sort=relevance&term=" + Veille.enc(q)), max: 80).ids
+            let neufs = tous.filter { !bib.apprendre.pubmedJoues.contains($0) }
+            let L = (neufs.isEmpty ? tous : neufs).shuffled().prefix(6)
+            guard !L.isEmpty else { return .rien }
+            await attendre(350)
+            return Veille.resumes(try await pubmed("efetch.fcgi?db=pubmed&retmode=xml&id=" + L.joined(separator: ","))).first.map(Reponse.trouve) ?? .rien
+        } catch { return .muet }
+    }
     public struct Revue: Sendable, Equatable { public var ta: String, nom: String, articles: Int }
     /// `veilleAddCherche` : c'est PubMed qui écrit l'abréviation d'une revue, pas l'utilisateur.
     public func revue(_ nom: String) async -> Reponse<Revue> {

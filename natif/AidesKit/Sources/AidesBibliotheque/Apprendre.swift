@@ -29,6 +29,9 @@ public struct Exercice: Sendable, Hashable, Identifiable {
     public var etapes: [String] = []
     public var melange: [Int] = []
     public var tronque = false
+    /// Écrit par l'IA (A878), ou un cas clinique fictif (A855).
+    public var ia = false
+    public var cas: InfoCas?
 
     public init(k: Sorte, id: String, ctx: String) { self.k = k; self.id = id; self.ctx = ctx }
 
@@ -75,10 +78,10 @@ public enum Apprendre {
     static let dieses = Rx(#"^#{1,6}\s+"#)
     static let teteNum = Rx(#"^[0-9]+(?:\.[0-9]+)?(?:-[0-9]+(?:\.[0-9]+)?)?"#)
 
-    static func trim(_ s: String) -> String { bords.rep(s, "") }
+    public static func trim(_ s: String) -> String { bords.rep(s, "") }
     static func long(_ s: String) -> Int { s.utf16.count }
     /// Les `n` premières unités UTF-16, sans couper une paire.
-    static func prefixe(_ s: String, _ n: Int) -> String {
+    public static func prefixe(_ s: String, _ n: Int) -> String {
         guard long(s) > n else { return s }
         var u = Array(s.utf16.prefix(n))
         if let d = u.last, UTF16.isLeadSurrogate(d) { u.removeLast() }
@@ -239,7 +242,7 @@ public enum Apprendre {
             }
             lignes = []
         }
-        for l in p.texte.components(separatedBy: "\n") {
+        for l in decoupe(p.texte) {
             guard l.hasPrefix("#"), let m = titreRx.dans(l).first else { lignes.append(l); continue }
             clos(); n += 1
             let d = m.range(at: 1).length, tx = trim(nu((l as NSString).substring(with: m.range(at: 2))))
@@ -352,9 +355,11 @@ public enum Apprendre {
                 if !its.isEmpty { L += ["", nom] + its.map { "- " + ligne($0) } }
             }
         case .protocole(let p):
-            L += ["", trim(Self.troisLignes.rep(p.texte.components(separatedBy: "\n").map { trim(nu($0)) }.joined(separator: "\n"), "\n\n"))]
+            L += ["", trim(Self.troisLignes.rep(decoupe(p.texte).map { trim(nu($0)) }.joined(separator: "\n"), "\n\n"))]
         }
         return prefixe(L.joined(separator: "\n"), 24000)
     }
+    /// Un texte collé de Windows : « \r\n » est UN caractère pour Swift, et ne se coupe pas à « \n ».
+    static func decoupe(_ s: String) -> [String] { s.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n") }
     static let troisLignes = Rx("\n{3,}")
 }

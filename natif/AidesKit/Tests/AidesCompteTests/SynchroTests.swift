@@ -689,6 +689,27 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(!s.appels[n...].contains { $0.hasPrefix("POST /rest/v1/user_state") }, "rien ne fait la navette")
     }
 
+    /// A2203 : les réglages de l'IA suivent le compte, jamais ce qui est branché.
+    @Test func lesReglagesDeLIASuiventLeCompte() async throws {
+        let s = FauxServeur()
+        let (b1, s1) = try await appareil(s)
+        await s1.passer()
+        #expect(s.tables["user_state"]?["u1:ia"] == nil, "jamais réglée : rien ne part")
+        b1.reglerIA { $0.poser(.normal); $0.cle = CleIA(f: .claude, modele: "m", fin: "WXYZ"); $0.consignes[.cas] = "Courte." }
+        await s1.passer()
+        let d = try #require(s.tables["user_state"]?["u1:ia"]?["data"])
+        #expect(d["on"] == true && d["srv"].estNul && !String(decoding: d.ecrire(), as: UTF8.self).contains("WXYZ"))
+        let (b2, s2) = try await appareil(s)
+        await s2.passer()
+        #expect(b2.ia.active && b2.ia.niveau == .normal && b2.ia.consignes[.cas] == "Courte." && b2.ia.cle == nil)
+        b2.reglerIA { $0.revision = false }
+        await s2.passer(); await s1.passer()
+        #expect(!b1.ia.revision && b1.ia.cle != nil, "ce qui est branché reste")
+        let n = s.appels.count
+        await s1.passer(); await s2.passer(); await s1.passer()
+        #expect(!s.appels[n...].contains { $0.hasPrefix("POST /rest/v1/user_state") }, "rien ne fait la navette")
+    }
+
     /// A892 : un geste sur la parution d'un protocole de l'équipe vaut pour l'équipe ; le serveur ne reçoit ni nom ni compte.
     @Test func luVautPourLaBibliotheque() async throws {
         let s = FauxServeur(); s.membres = ["libA"]

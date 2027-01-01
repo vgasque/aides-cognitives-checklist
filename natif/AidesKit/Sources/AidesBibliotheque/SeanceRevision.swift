@@ -17,6 +17,13 @@ public struct SeanceRevision: Sendable, Equatable {
     public var ordre: [Int] = []
     /// La correction est montrée.
     public var vu = false
+    /// Un cas clinique : le lieu dont il est le cas de la semaine, le chapitre joué, et le sujet d'un cas libre (`el` est alors vide).
+    public var semaine: IA.Lieu?
+    public struct ChapitreJoue: Sendable, Equatable { public var i: Int, lieu: IA.Lieu, hebdo: Bool }
+    public var chapitre: ChapitreJoue?
+    public var sujet = ""
+    /// Ce que l'IA a relu de la réponse montrée.
+    public var relue: IA.Relecture?
 
     public init(debut: Double, el: String, empreinte: String, exercices: [Exercice]) {
         self.debut = debut; self.el = el; self.empreinte = empreinte; self.exercices = exercices
@@ -28,7 +35,7 @@ public struct SeanceRevision: Sendable, Equatable {
     public var sues: Int { notes.filter { $0 == .ok }.count }
 
     mutating func preparer() {
-        vu = false
+        vu = false; relue = nil
         saisies = Array(repeating: "", count: exercice.map { $0.k == .trou ? $0.vals.count : 1 } ?? 0)
         ordre = exercice?.melange ?? []
     }
@@ -36,7 +43,8 @@ public struct SeanceRevision: Sendable, Equatable {
     /// Y a-t-il quelque chose à reprendre ? (`apprRunVaut`) Rien de répondu ni de tapé : non.
     public var vaut: Bool {
         guard !finie, let x = exercice else { return false }
-        return i > 0 || vu || x.k == .ordre && ordre != x.melange || saisies.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        if x.cas != nil { return !vu }   // un cas dont la correction est montrée est fini (A1038)
+        return x.ia || i > 0 || vu || x.k == .ordre && ordre != x.melange || saisies.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
 
     // MARK: - La correction
@@ -79,15 +87,30 @@ public struct SeanceRevision: Sendable, Equatable {
 
     /// Un exercice n'est gardé que par son identifiant : il se refait depuis l'élément.
     func json(a: Double) -> JSON {
-        .object(["r": .number(debut), "el": .string(el), "sg": .string(empreinte), "i": .number(Double(i)), "at": .number(a), "vu": .bool(vu),
+        var o: [String: JSON] = ["r": .number(debut), "el": .string(el), "sg": .string(empreinte), "i": .number(Double(i)), "at": .number(a), "vu": .bool(vu),
                  "sco": .array(notes.map { .string($0.rawValue) }), "dr": .array(saisies.map(JSON.string)), "ord": .array(ordre.map { .number(Double($0)) }),
-                 "X": .array(exercices.map { ["id": .string($0.id), "mix": .array($0.melange.map { .number(Double($0)) })] })])
+                 "sem": .string(semaine?.rawValue ?? ""), "w": .string(Apprendre.semaine()), "sj": .string(sujet),
+                 "X": .array(exercices.map(Self.json))]
+        if let c = chapitre { o["ch"] = ["i": .number(Double(c.i)), "l": .string(c.lieu.rawValue), "hebdo": .bool(c.hebdo)] }
+        if let relue { o["ia"] = relue.json }
+        return .object(o)
+    }
+    /// Un exercice tiré du texte n'est gardé que par son identifiant ; ce qu'une IA a écrit l'est en entier.
+    private static func json(_ x: Exercice) -> JSON {
+        func t(_ l: [String]) -> JSON { .array(l.map(JSON.string)) }
+        if let c = x.cas {
+            return ["k": "c", "lieu": .string(c.lieu.rawValue), "ctx": .string(x.ctx), "q": .string(x.q), "libre": .bool(c.libre), "cible": .bool(c.cible),
+                    "rep": t(c.libre || c.cible ? x.rep : []), "src": t(c.phrases), "so": .string(c.source)]
+        }
+        if x.ia { return ["k": "q", "q": .string(x.q), "rep": t(x.rep)] }
+        return ["id": .string(x.id), "mix": .array(x.melange.map { .number(Double($0)) })]
     }
 
     /// `apprRunIn` : la séance prête à jouer, ou rien — périmée (sept jours), malformée, texte changé, exercice disparu.
     static func lue(_ o: JSON, element: Element?, maintenant now: Double) -> (seance: SeanceRevision, a: Double)? {
-        guard let e = element, let at = o["at"].nombre, at <= now + 864e5, now - at < EtatReprendre.dureeMs, let r = o["r"].nombre, r.isFinite,
-              o["el"].chaine == e.id, e.commun.supprimeLe == nil, o["sg"].chaine == empreinte(e),
+        let libre = o["el"].chaine == ""
+        guard let at = o["at"].nombre, at <= now + 864e5, now - at < EtatReprendre.dureeMs, let r = o["r"].nombre, r.isFinite,
+              libre || element.map({ o["el"].chaine == $0.id && $0.commun.supprimeLe == nil && o["sg"].chaine == empreinte($0) }) == true,
               let X = o["X"].tableau, (1...8).contains(X.count), let id = o["i"].nombre, id >= 0, id < Double(X.count), id == id.rounded(),
               let sco = o["sco"].tableau, sco.count == Int(id) else { return nil }
         let notes = sco.compactMap { $0.chaine.flatMap(Jugement.init) }
@@ -96,19 +119,54 @@ public struct SeanceRevision: Sendable, Equatable {
             let l = (j.tableau ?? []).compactMap { $0.nombre.map { Int(max(-1, min(99, $0))) } }
             return l.sorted() == Array(0..<n) ? l : nil
         }
-        let par = Dictionary(Apprendre.exercices(e).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        if libre, X.count != 1 || X[0]["k"] != "c" || X[0]["libre"] != .bool(true) { return nil }
+        let e = libre ? nil : element, w = o["w"].chaine == Apprendre.semaine()
+        let C: [Chapitre] = if case .protocole(let p)? = e { Apprendre.chapitres(p.texte) } else { [] }
+        var chap: ChapitreJoue?
+        if !C.isEmpty, let l = IA.Lieu(rawValue: o["ch"]["l"].chaine ?? "") {
+            let i = o["ch"]["i"].nombre.flatMap { n in C.indices.first { Double($0) == n } }
+            chap = .init(i: i ?? -1, lieu: l, hebdo: o["ch"]["hebdo"] == .bool(true) && w)
+        }
+        func txt(_ v: JSON) -> [String] { (v.tableau ?? []).compactMap(\.chaine).filter { !Apprendre.trim($0).isEmpty }.prefix(60).map { Apprendre.prefixe($0, 400) } }
+        let par = Dictionary((e.map(Apprendre.exercices) ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         var exos: [Exercice] = []
-        for x in X {
+        for (j, x) in X.enumerated() {
+            if x["k"] == "q" || x["k"] == "c" {
+                let q = Apprendre.prefixe(x["q"].chaine ?? "", 2400), rep = txt(x["rep"])
+                if Apprendre.trim(q).isEmpty { return nil }
+                if x["k"] == "q" {
+                    if rep.isEmpty { return nil }
+                    var y = Exercice(k: .libre, id: "qia\(j)", ctx: "Question écrite par votre IA")
+                    y.ia = true; y.q = q; y.rep = rep; y.md = rep.map { "- " + $0 }.joined(separator: "\n")
+                    exos.append(y); continue
+                }
+                guard let l = IA.Lieu(rawValue: x["lieu"].chaine ?? "") else { return nil }
+                let cible = x["cible"] == .bool(true)
+                if (libre || cible) && rep.isEmpty { return nil }
+                var y = Exercice(k: .libre, id: "cas", ctx: Apprendre.prefixe(x["ctx"].chaine ?? "", 240)), c = InfoCas(lieu: l)
+                y.q = q
+                if let e {
+                    let t = Apprendre.casTexte(e, chap.flatMap { C.indices.contains($0.i) ? C[$0.i] : nil })
+                    c.cible = cible; y.rep = cible ? rep : t.lignes; y.md = t.md
+                } else {
+                    let s = txt(x["src"])
+                    c.libre = true; c.phrases = s.count == rep.count ? s : []; c.source = Apprendre.prefixe(x["so"].chaine ?? "", 240); y.rep = rep
+                }
+                y.cas = c; exos.append(y); continue
+            }
             guard var y = x["id"].chaine.flatMap({ par[$0] }) else { return nil }
             if y.k == .ordre { guard let m = perm(x["mix"], y.etapes.count) else { return nil }; y.melange = m }
             exos.append(y)
         }
-        var s = SeanceRevision(debut: r, el: e.id, empreinte: empreinte(e), exercices: exos)
+        var s = SeanceRevision(debut: r, el: e?.id ?? "", empreinte: e.map(empreinte) ?? "", exercices: exos)
         s.i = Int(id); s.notes = notes; s.preparer()
         let dr = (o["dr"].tableau ?? []).map { Apprendre.prefixe($0.chaine ?? "", 2000) }
         if dr.count == s.saisies.count { s.saisies = dr }
         if s.exercice?.k == .ordre, let m = perm(o["ord"], s.ordre.count) { s.ordre = m }
         s.vu = o["vu"] == .bool(true)
+        s.semaine = w ? IA.Lieu(rawValue: o["sem"].chaine ?? "") : nil; s.chapitre = chap; s.sujet = Apprendre.prefixe(o["sj"].chaine ?? "", 80)
+        // La relecture d'une IA est recontrôlée contre le texte.
+        if s.vu, o["ia"].objet != nil, let x = s.exercice { s.relue = .relue(o["ia"], texte: x.rep.joined(separator: "\n"), reponse: s.saisies.first ?? "") }
         return (s, at)
     }
 
@@ -131,6 +189,12 @@ public struct EtatApprendre: Sendable, Equatable {
     public var resultats: [String: Resultat] = [:]
     public var faites: [Faite] = []
     public var ecartes: Set<String> = []
+    /// La façon de réviser retenue : avec votre IA (A1484).
+    public var modeIA = false
+    /// Les derniers cas joués, ceux de la semaine, les chapitres, ce qu'un texte ne dit pas d'un lieu (`id|lieu`).
+    public var casJoues: [String] = [], semaine = SemaineCas(), chapitres: [String: ChoixChapitre] = [:], horsLieu: Set<String> = []
+    /// Les cas libres : leurs sujets, leur source, les recommandations déjà jouées ; et le lieu retenu.
+    public var sujetsLibres: [String] = [], source = SourceLibre.aucune, pubmedJoues: [String] = [], lieu = IA.Lieu.urgences
     /// La séance gardée, telle qu'écrite : relue contre le texte d'aujourd'hui au moment de la proposer.
     var seance: JSON?
 
@@ -142,7 +206,7 @@ public struct EtatApprendre: Sendable, Equatable {
             "his": .array(faites.map { ["el": .string($0.el), "at": .number($0.a), "n": .number(Double($0.n)), "ok": .number(Double($0.ok))] }),
             "non": .object(Dictionary(uniqueKeysWithValues: ecartes.map { ($0, .number(1)) }))]
         if let seance { o["run"] = seance }
-        return .object(o)
+        return .object(o.merging(jsonIA) { a, _ in a })
     }
 
     private static func idSur(_ s: String) -> Bool { GardeFous.idSur(s) && !GardeFous.cleInterdite(s) }
@@ -164,6 +228,7 @@ public struct EtatApprendre: Sendable, Equatable {
         }
         o.ecartes = Set((x["non"].objet ?? [:]).keys.filter(idSur).prefix(500))
         if x["run"].objet != nil { o.seance = x["run"] }
+        o.lireIA(x)
         return o
     }
 
@@ -189,6 +254,14 @@ public struct EtatApprendre: Sendable, Equatable {
         let x = Apprendre.exercices(e)
         par[e.id] = (e.commun.modifieLe, n, x)
         return x
+    }
+    private var riches: [String: (a: Double, n: Int, r: Int)] = [:]
+    func richesse(_ e: Element) -> Int {
+        let n: Int = switch e { case .aide(let a): a.items.count; case .protocole(let p): p.texte.utf8.count }
+        if let m = riches[e.id], m.a == e.commun.modifieLe, m.n == n { return m.r }
+        let r = Apprendre.richesse(e)
+        riches[e.id] = (e.commun.modifieLe, n, r)
+        return r
     }
 }
 
@@ -230,15 +303,18 @@ extension Bibliotheque {
     public func derniereRevision(de id: String) -> EtatApprendre.Faite? { apprendre.faites.last { $0.el == id } }
 
     /// Une séance neuve (`apprStartTexte`) : huit exercices au plus, ce qui a été manqué d'abord.
-    public func seance(sur id: String, _ d: Date = .now) -> SeanceRevision? {
+    /// `ouvertes` : seulement des questions ouvertes, que l'IA relira (A866).
+    public func seance(sur id: String, ouvertes: Bool = false, _ d: Date = .now) -> SeanceRevision? {
         guard !apprendreAttend, let e = element(id), e.commun.supprimeLe == nil else { return nil }
-        let x = Apprendre.seance(exercices(de: e), resultats: apprendre.resultats(de: id).mapValues(\.r), graine: Apprendre.semaine(d) + id)
+        let x = Apprendre.seance(tirage(e, ouvertes: ouvertes), resultats: apprendre.resultats(de: id).mapValues(\.r), graine: Apprendre.semaine(d) + id)
         return x.isEmpty ? nil : SeanceRevision(debut: ms, el: id, empreinte: SeanceRevision.empreinte(e), exercices: x)
     }
 
     /// `apprRunVive` : la séance interrompue à proposer, et quand on l'a laissée.
-    public var seanceInterrompue: (seance: SeanceRevision, a: Double, element: Element)? {
-        guard !apprendreAttend, let o = apprendre.seance, let e = element(o["el"].chaine), let r = SeanceRevision.lue(o, element: e, maintenant: ms), r.seance.vaut else { return nil }
+    public var seanceInterrompue: (seance: SeanceRevision, a: Double, element: Element?)? {
+        guard !apprendreAttend, let o = apprendre.seance else { return nil }
+        let e = element(o["el"].chaine)
+        guard let r = SeanceRevision.lue(o, element: e, maintenant: ms), r.seance.vaut else { return nil }
         return (r.seance, r.a, e)
     }
 
@@ -259,10 +335,11 @@ extension Bibliotheque {
     /// Juger l'exercice en cours : le résultat est gardé, et la séance avance ; finie, elle entre dans « Mes séances ».
     public func juger(_ s: inout SeanceRevision, _ j: Jugement) {
         guard let x = s.exercice else { return }
-        apprendre.resultats[s.el + "|" + x.id] = .init(r: j, a: ms); apprendre.borner()
+        // Une question ou un cas écrits par l'IA ne reviennent jamais : leur résultat n'est pas gardé (A878).
+        if !x.ia, x.cas == nil { apprendre.resultats[s.el + "|" + x.id] = .init(r: j, a: ms); apprendre.borner() }
         s.noter(j)
         if s.finie {
-            apprendre.faites = (apprendre.faites + [.init(el: s.el, a: ms, n: s.exercices.count, ok: s.sues)]).suffix(30)
+            if x.cas == nil { apprendre.faites = (apprendre.faites + [.init(el: s.el, a: ms, n: s.exercices.count, ok: s.sues)]).suffix(30) }   // un cas n'est pas une révision de l'élément (A855)
             if apprendre.seance?["r"].nombre == s.debut { apprendre.seance = nil }
         }
         enregistrerApprendre()
