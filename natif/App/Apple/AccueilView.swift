@@ -105,6 +105,7 @@ struct AccueilView: View {
                     CarteVide(titre: "Votre bibliothèque est vide",
                               phrase: "Créez une aide ou un protocole, ou importez un fichier.") {
                         BoutonCreer(etat: $creation, mot: true).padding(.top, 8)
+                        Button("Ajouter les 2 exemples") { bibliotheque.ajouterExemples() }.buttonStyle(.pwaContour)
                     }
                 } else {
                     groupe("Accès direct") {

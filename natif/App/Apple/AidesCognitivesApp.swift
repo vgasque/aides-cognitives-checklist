@@ -51,6 +51,7 @@ struct AidesCognitivesApp: App {
         }
         let b = Bibliotheque(dossier: ou)
         _bibliotheque = State(initialValue: b)
+        PremiereOuverture.partage.auLancement(neuf: b.premierLancement, connecte: c.connecte)
         #if targetEnvironment(simulator)
         // `-essaiPartagee` (essais d'interface, simulateur seulement) : une bibliothèque partagée posée sans serveur, pour
         // voir l'onglet par bibliothèque (A2027) ; rien n'est envoyé (aucun compte).
@@ -141,7 +142,7 @@ struct AidesCognitivesApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RacineView()
+            PorteDEntree()
                 #if os(macOS)
                 .frame(minWidth: 900, minHeight: 640)
                 #endif
@@ -195,11 +196,16 @@ struct AidesCognitivesApp: App {
                 // démarrage d'une aide, sa feuille système tombait par-dessus le mode crise ou le compte rendu (essai
                 // iPad) — règle 11, rien n'interrompt une session. Le système ne la repose plus une fois répondue.
                 // Une fois la réponse connue, les notifications d'une session reprise sont posées.
-                .task { await Alarmes.demander(); Alarmes.reconcilier(bibliotheque) }
+                // Sur un appareil neuf, c'est la page des autorisations qui la pose, après en avoir dit la raison (A2107).
+                .task(id: PremiereOuverture.partage.etape) {
+                    Alarmes.brancher()
+                    guard PremiereOuverture.partage.etape == nil else { return }
+                    await Alarmes.demander(); Alarmes.reconcilier(bibliotheque)
+                }
                 // A2003 : l'autorisation des alarmes du système, au lancement aussi (jamais au démarrage d'une session),
                 // dès qu'une aide porte un minuteur vital.
-                .task {
-                    if bibliotheque.aides.contains(where: { $0.minuteurs.contains(where: \.vital) }) { await AlarmesVitales.demander() }
+                .task(id: PremiereOuverture.partage.etape) {
+                    if PremiereOuverture.partage.etape == nil, bibliotheque.aides.contains(where: { $0.minuteurs.contains(where: \.vital) }) { await AlarmesVitales.demander() }
                 }
         }
         .onChange(of: phase, initial: true) { _, p in partage.arrierePlan = p == .background }

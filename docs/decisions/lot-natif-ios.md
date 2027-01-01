@@ -431,3 +431,24 @@ largeur de la colonne). Ailleurs celui d'iOS reste : fondu partout, le titre se 
 piles, l'app se figeait en ouvrant Moi › Données (reproduit à 1 100 et à 1 440 pt). L'iPad, et l'app de l'iPad sur un Mac, gardent leurs deux colonnes.
 
 **Gardé** : la largeur de lecture d'une aide (820) et d'un protocole (738) dans une grande fenêtre.
+
+## A2107 — La première ouverture : ce que fait l'app et pour qui, puis pourquoi elle demande à sonner
+
+L'app s'ouvrait sur un accueil déjà rempli, et la question du système tombait aussitôt dessus, sans explication. Deux écrans, sur un appareil neuf
+seulement (`Bibliotheque.premierLancement`), une seule fois ; ce qui reste à montrer survit à l'app fermée (`PremiereOuverture`).
+
+1. **Bienvenue et rôle** : l'usage en une phrase, puis quatre faits — outil pour professionnels de santé, l'utilisateur maître du contenu, jamais de
+   données patient, hors ligne d'abord. Les choix sont DANS la page, sous les rappels : en grand texte on passe devant eux avant de choisir.
+   « Découvrir avec 2 exemples », « Me connecter » (facultatif), « Partir de zéro » (retire les exemples intacts, jamais une aide touchée), « Rejoindre
+   une session » (le code tout de suite ; les autorisations viennent quand la session suivie se referme).
+2. **Les autorisations** : la raison, un seul bouton « Continuer », puis les deux demandes du système (notifications, alarmes). Elles ne se posent plus
+   au lancement sur un appareil neuf ; un appareil déjà installé ne change pas. Sur Mac, les notifications seules, et l'app n'attend pas la réponse
+   (c'est une bannière, qu'on peut laisser).
+
+Une invitation touchée sur un appareil neuf mène au code ; un autre lien attend l'accueil. App réinstallée, compte resté au trousseau : les
+autorisations seules. Une bibliothèque vide propose « Ajouter les 2 exemples ». Le rôle se relit en entier dans Moi, « Rôle et limites », avec « Ni
+diagnostic, ni calcul de dose » : un seul texte (`RoleApp`).
+
+Formes refusées ou écartées par l'auteur, sur maquette : trois écrans ; « demandez un avis médical » (c'est un outil de professionnel : « l'avis d'un
+confrère ») ; « tout reste sur cet appareil » sans dire « sauf si vous vous connectez ». Écartés par les règles d'Apple : « Plus tard » ou
+« Autoriser » sur la page qui précède une demande. Essais : `EssaisPremiereOuverture` (`-essaiBienvenue`) ; les autres passent la bienvenue.
