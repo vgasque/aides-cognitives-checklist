@@ -234,6 +234,8 @@ l'écrit pas dans sa documentation. Poser la même notification sur l'iPhone ne 
   plus court : elle part tout de suite.
 - **Poignet levé, rien ne change** : la session à l'écran vibre à la seconde juste. L'alerte tue parce qu'on la regardait est redite si le
   poignet se baisse avant l'heure (`tues`, `poignetBaisse`).
+- **Pause, arrêt ou relance pendant ces quinze secondes** : l'alerte en attente est retirée ; celle que le système retenait déjà est tue
+  (`perimee`) tant que l'app est en vie pour répondre. Déjà affichée, elle quitte la liste au retour sur la session.
 - **Ce qui reste** : poignet baissé dans les quinze dernières secondes, l'alerte peut encore suivre l'heure de 14 s. Deux sessions qui
   échoient ensemble font attendre la seconde. Une mesure sur sept a dépassé 20 s.
 

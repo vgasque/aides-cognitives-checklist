@@ -38,6 +38,11 @@ final class AlarmesMontre {
     /// Tue parce que sa session était regardée, 15 s avant l'heure : si le poignet se baisse avant l'échéance, elle est à redire (A2150).
     @ObservationIgnored private var tues: Set<String> = []
     func tue(_ id: String) { tues.insert(id) }
+    /// Mis en pause, arrêté ou relancé pendant l'avance : l'alerte que le système retenait encore dit une heure qui n'existe plus.
+    func perimee(_ id: String, due: Double?, t: Date = .now) -> Bool {
+        guard let due, due > t.timeIntervalSince1970 else { return false }
+        return posees[id].map { abs($0 - due) >= 1.5 } ?? true
+    }
     func poignetBaisse(_ b: Bibliotheque) {
         guard !tues.isEmpty else { return }
         for id in tues { posees[id] = nil }
@@ -138,7 +143,8 @@ final class AlarmesMontre {
         case .notDetermined: etat = .aDemander; return true
         default: break
         }
-        posees = posees.filter { ids.contains($0.key) }
+        // Une échéance passée y reste une minute : son alerte peut encore être retenue par le système.
+        posees = posees.filter { k, d in ids.contains(k) || (d <= t.timeIntervalSince1970 && d > t.timeIntervalSince1970 - 60) }
         defer { UserDefaults.standard.set(posees, forKey: "ac-montre-posees") }
         for v in voulues where !gardees.contains(v.id) {
             guard v.due.timeIntervalSinceNow > 0.5 else { continue }
@@ -182,8 +188,10 @@ final class NotificationsMontre: NSObject, UNUserNotificationCenterDelegate {
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                             withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         let id = notification.request.identifier   // « ac|session|minuteur|cycle » (`PlanAlarmes`)
+        let due = notification.request.content.userInfo["at"] as? Double
         let r = Reponse(rendre: completionHandler)
         Task { @MainActor in
+            if AlarmesMontre.partage.perimee(id, due: due) { r.rendre([]); return }
             // Poignet baissé, l'app est encore « au premier plan » mais endormie : personne ne la regarde, la notification sonne.
             let regardee = WKApplication.shared().applicationState == .active
             let affichee = self.aEcran.map { id.hasPrefix("ac|\($0)|") } ?? false
