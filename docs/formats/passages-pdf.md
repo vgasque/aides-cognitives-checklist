@@ -14,8 +14,15 @@ lecture de la page. Deux morceaux de texte à la même hauteur sont deux lignes 
 cases d'un tableau. Une page tournée est d'abord remise droite. Les morceaux vides sont écartés.
 
 **La même colonne** : deux lignes qui se recouvrent en largeur d'au moins la moitié de la plus courte.
-**Le pas** : le plus petit écart entre deux lignes qui se suivent, de la même colonne et du même corps que la ligne touchée (à 15 % près),
-sans compter les écarts sous 0,8 h (exposants).
+**Deux lignes qui se suivent** : deux lignes de rangs consécutifs dans la liste, donc dans l'ordre de lecture. Jamais « la plus proche en
+dessous sur la page ». « Voisines », plus bas, a le même sens.
+**Le pas** : le plus petit écart de `y` entre deux lignes qui se suivent, toutes deux du corps de la ligne touchée (à 15 % près) et dans la
+même colonne l'une que l'autre, sans compter les écarts sous 0,8 h (exposants, h étant le corps de la ligne touchée). Aucun écart de ce
+genre : pas de pas, et seule la limite de 1,8 h s'applique.
+
+**L'ordre de lecture est celui du lecteur de PDF**, et la règle en dépend : pdf.js et PDFKit peuvent en rendre un différent. Quand deux
+colonnes arrivent alternées (gauche, droite, gauche, droite), chaque ligne reste seule : on prend trop peu, et les poignées étendent. Un
+lecteur qui rend deux colonnes en une seule ligne la recoupe d'abord au blanc de plus de 2 h.
 
 ## La règle
 Depuis la ligne touchée, on monte puis on descend tant que deux lignes voisines sont liées. Elles **ne** le sont **pas** si :

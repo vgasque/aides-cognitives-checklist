@@ -14,7 +14,7 @@ public enum PassagesPDF {
         guard L.indices.contains(i) else { return nil }
         let moi = L[i]
         var pas = Double.infinity
-        for k in L.indices.dropLast() where pareilles(L[k], moi) && pareilles(L[k + 1], moi) {
+        for k in L.indices.dropLast() where memeColonne(L[k], L[k + 1]) && memeCorps(L[k], moi) && memeCorps(L[k + 1], moi) {
             let e = L[k + 1].y - L[k].y
             if e >= 0.8 * moi.h { pas = min(pas, e) }
         }

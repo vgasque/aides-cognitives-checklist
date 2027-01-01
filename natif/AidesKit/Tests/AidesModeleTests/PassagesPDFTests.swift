@@ -7,7 +7,7 @@ import Testing
     @Test func commeLaPWA() throws {
         let u = (0..<5).reduce(URL(fileURLWithPath: #filePath)) { u, _ in u.deletingLastPathComponent() }.appendingPathComponent("docs/formats/passages-pdf.json")
         let l = try #require(JSON.lire(Data(contentsOf: u))?["bloc"].tableau)
-        #expect(l.count >= 12)
+        #expect(l.count >= 13)
         for x in l {
             let L = (x["lignes"].tableau ?? []).map { PassagesPDF.Ligne(x0: $0["x0"].nombre ?? 0, x1: $0["x1"].nombre ?? 0, y: $0["y"].nombre ?? 0, h: $0["h"].nombre ?? 0, t: $0["t"].chaine ?? "") }
             let r = PassagesPDF.bloc(L, Int(x["touche"].nombre ?? -1))
