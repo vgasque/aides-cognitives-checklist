@@ -9777,29 +9777,34 @@
                                                                              
                                                                                                  
                                                                                                    
-  .wl-card{background:linear-gradient(180deg,var(--primary-soft) 0%,var(--amb) 55%)}
+  #welcomeModal .wl-card{background:var(--amb)}   /* A1569 : le fond uni de l’app iOS */
                                                                                                                         
                                                                                                                         
                                                                                                                 
-  .wl-mark{display:flex;align-items:center;gap:10px;margin:24px 0 28px;color:var(--ink)}
-  .wl-mark .brand-logo,.boot-brand .brand-logo{display:block;width:40px;height:40px}
-  .wl-mark-t,.boot-brand-t{font-family:var(--f-title);font-size:var(--t-step-l);font-weight:600;letter-spacing:-.01em;color:var(--ink)}
-  .wl-card .wl-t{flex:none;margin:0 0 16px;font-family:var(--f-ui);font-size:38px;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
-  .wl-p{margin:0 0 12px;font-size:var(--t-step);line-height:1.45;color:var(--ink-2);text-wrap:pretty}
-  .wl-p2{font-size:var(--t-item)}
-  .wl-p strong{color:var(--ink)}
+  .wl-mark{display:flex;margin:24px 0 14px;color:var(--ink)}
+  .boot-brand .brand-logo{display:block;width:40px;height:40px}
+  .wl-mark .brand-logo{display:block;width:44px;height:44px}
+  .boot-brand-t{font-family:var(--f-title);font-size:var(--t-step-l);font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+  .wl-card .wl-t{flex:none;margin:0 0 12px;font-family:var(--f-ui);font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+  .wl-card .wl-p{margin:0;font-size:var(--t-step);line-height:1.45;color:var(--ink);text-wrap:pretty}
+  .wl-facts{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px}
+  .wl-facts li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px}
+  .wl-ic{color:var(--act);line-height:1}
+  .wl-facts b,.wl-facts b+span{display:block}
+  .wl-facts b{font-size:var(--t-step);font-weight:700;line-height:1.3;color:var(--ink)}
+  .wl-facts b+span{margin-top:2px;font-size:var(--t-item);line-height:1.45;color:var(--ink-2);text-wrap:pretty}
   .wl-act{display:flex;flex-direction:column;gap:10px;margin-top:20px}
-  .wl-btn{min-height:56px;border-radius:var(--r-4);font-size:var(--t-step);font-weight:800;box-shadow:var(--shadow-cur)}
-  .wl-sec{min-height:56px;background:var(--work);border:1px solid var(--work-line);color:var(--ink);font-weight:700;box-shadow:var(--shadow-up)}
-  .wl-links{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;color:var(--ink-2);font-size:var(--t-item)}
-  html.zw360 .wl-links{flex-direction:column;gap:0}html.zw360 .wl-links>span{display:none}   /* A1474 (H15) : l'un sous l'autre, sans « · » pendu */
+  .wl-btn{min-height:56px;border-radius:999px;font-size:var(--t-step);font-weight:700;box-shadow:none}
+  .wl-sec{min-height:56px;background:var(--work);border:1px solid var(--work-line);color:var(--act)}
+  .wl-links{display:flex;justify-content:center;align-items:center;gap:0 4px;flex-wrap:wrap}
+  html.zw360 .wl-links{flex-direction:column}   /* A1474 (H15) : l'un sous l'autre */
                                                                                                                     
   .wl-sec#welcomeLogin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;padding-block:6px}                                                                                   
-  .wl-sub{font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
-  .wl-lnk{min-height:44px;padding:0 10px;border:0;background:none;font-family:inherit;font-size:var(--t-item);font-weight:700;color:var(--act);cursor:pointer}
+  .wl-sub{font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}
+  .wl-lnk{min-height:44px;padding:0 10px;border:0;background:none;font-family:inherit;font-size:var(--t-item);font-weight:600;color:var(--act);cursor:pointer}
   .wl-lnk:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
                                                                                                                 
-  #welcomeModal [hidden],.wl-lnk[hidden]+span{display:none}
+  #welcomeModal [hidden]{display:none}
   @media (max-width:779.98px){
     #welcomeModal .ai-card{display:flex;flex-direction:column;padding-top:24px}
     #welcomeModal .wl-act{margin-top:auto;padding-top:14px}

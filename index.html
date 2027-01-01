@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-fItcw+jE2Oa5/YCGWdq/wKwZ23OML/irF9wC6ybFqwo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-ZCAmxnoryPtFwaUlBMMqG7O5QE0jW0QPmUsTaI9S2BU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -10186,29 +10186,34 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                              
                                                                                                  
                                                                                                    
-  .wl-card{background:linear-gradient(180deg,var(--primary-soft) 0%,var(--amb) 55%)}
+  #welcomeModal .wl-card{background:var(--amb)}   /* A1569 : le fond uni de l’app iOS */
                                                                                                                         
                                                                                                                         
                                                                                                                 
-  .wl-mark{display:flex;align-items:center;gap:10px;margin:24px 0 28px;color:var(--ink)}
-  .wl-mark .brand-logo,.boot-brand .brand-logo{display:block;width:40px;height:40px}
-  .wl-mark-t,.boot-brand-t{font-family:var(--f-title);font-size:var(--t-step-l);font-weight:600;letter-spacing:-.01em;color:var(--ink)}
-  .wl-card .wl-t{flex:none;margin:0 0 16px;font-family:var(--f-ui);font-size:38px;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
-  .wl-p{margin:0 0 12px;font-size:var(--t-step);line-height:1.45;color:var(--ink-2);text-wrap:pretty}
-  .wl-p2{font-size:var(--t-item)}
-  .wl-p strong{color:var(--ink)}
+  .wl-mark{display:flex;margin:24px 0 14px;color:var(--ink)}
+  .boot-brand .brand-logo{display:block;width:40px;height:40px}
+  .wl-mark .brand-logo{display:block;width:44px;height:44px}
+  .boot-brand-t{font-family:var(--f-title);font-size:var(--t-step-l);font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+  .wl-card .wl-t{flex:none;margin:0 0 12px;font-family:var(--f-ui);font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+  .wl-card .wl-p{margin:0;font-size:var(--t-step);line-height:1.45;color:var(--ink);text-wrap:pretty}
+  .wl-facts{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px}
+  .wl-facts li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px}
+  .wl-ic{color:var(--act);line-height:1}
+  .wl-facts b,.wl-facts b+span{display:block}
+  .wl-facts b{font-size:var(--t-step);font-weight:700;line-height:1.3;color:var(--ink)}
+  .wl-facts b+span{margin-top:2px;font-size:var(--t-item);line-height:1.45;color:var(--ink-2);text-wrap:pretty}
   .wl-act{display:flex;flex-direction:column;gap:10px;margin-top:20px}
-  .wl-btn{min-height:56px;border-radius:var(--r-4);font-size:var(--t-step);font-weight:800;box-shadow:var(--shadow-cur)}
-  .wl-sec{min-height:56px;background:var(--work);border:1px solid var(--work-line);color:var(--ink);font-weight:700;box-shadow:var(--shadow-up)}
-  .wl-links{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;color:var(--ink-2);font-size:var(--t-item)}
-  html.zw360 .wl-links{flex-direction:column;gap:0}html.zw360 .wl-links>span{display:none}   /* A1474 (H15) : l'un sous l'autre, sans « · » pendu */
+  .wl-btn{min-height:56px;border-radius:999px;font-size:var(--t-step);font-weight:700;box-shadow:none}
+  .wl-sec{min-height:56px;background:var(--work);border:1px solid var(--work-line);color:var(--act)}
+  .wl-links{display:flex;justify-content:center;align-items:center;gap:0 4px;flex-wrap:wrap}
+  html.zw360 .wl-links{flex-direction:column}   /* A1474 (H15) : l'un sous l'autre */
                                                                                                                     
   .wl-sec#welcomeLogin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;padding-block:6px}                                                                                   
-  .wl-sub{font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
-  .wl-lnk{min-height:44px;padding:0 10px;border:0;background:none;font-family:inherit;font-size:var(--t-item);font-weight:700;color:var(--act);cursor:pointer}
+  .wl-sub{font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}
+  .wl-lnk{min-height:44px;padding:0 10px;border:0;background:none;font-family:inherit;font-size:var(--t-item);font-weight:600;color:var(--act);cursor:pointer}
   .wl-lnk:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
                                                                                                                 
-  #welcomeModal [hidden],.wl-lnk[hidden]+span{display:none}
+  #welcomeModal [hidden]{display:none}
   @media (max-width:779.98px){
     #welcomeModal .ai-card{display:flex;flex-direction:column;padding-top:24px}
     #welcomeModal .wl-act{margin-top:auto;padding-top:14px}
@@ -13572,7 +13577,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   <p class="ai-note" id="trashNote"></p>
   <div id="trashBody" class="ai-body"></div>
 </div></div>
-<!-- Accueil première ouverture : 3 repères, une seule fois (localStorage ac-onboarded). -->
 <!-- FENÊTRE D'APPARIEMENT DE L'HÔTE (v4.47.0). `sheet-live` = fenêtre qui NE VERROUILLE PAS le fond :
      toute `.ai-modal` fige le défilement de la page derrière elle au pointeur grossier, et celle-ci
      reste ouverte pendant toute la fenêtre d'admission — la checklist de crise de l'hôte
@@ -13660,17 +13664,25 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
 <!-- A1031 : plus de ✕ — « Partir de zéro » fermait déjà, comme lui (A908) : un seul des deux reste, le bouton, qui dit
      ce qu'il fait. Il porte `data-aix` : Échap, le retour système et le tirer-vers-le-bas passent par lui (`modalX`). -->
 <div class="ai-modal" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle"><div class="ai-card dlg-480 wl-card">
-  <div class="wl-mark"><span class="brand-logo" aria-hidden="true"></span><span class="wl-mark-t">Aides cognitives</span></div>   <!-- A1387 (D3) : le logo et le nom, plus un « ✓ » de police -->
+  <!-- A1569 : la bienvenue de l'app iOS (son A2120), mot pour mot : un seul texte pour les deux. Ce qui ne se déduit pas de l'usage
+       (J0-D5) y reste : pour qui, la responsabilité du contenu (§ 2), jamais de données patient, ce qui reste sur l'appareil. -->
+  <div class="wl-mark"><span class="brand-logo" role="img" aria-label="Aides cognitives"></span></div>
   <h3 id="welcomeModalTitle" class="wl-t">Les bons gestes, cochés au bon moment.</h3>
-  <p class="wl-p">Parcours de crise à cocher, protocoles à relire : vos aides se déroulent avec le chrono et les minuteurs sous les yeux. Hors ligne, sur cet appareil.</p>
-  <!-- Ce qui ne se déduit pas de l'usage (J0-D5) : la responsabilité du contenu (§ 2) et la promesse de confidentialité. -->
-  <p class="wl-p wl-p2"><strong>Vous rédigez, vous validez.</strong> L’application ne contient aucun protocole imposé : vous restez responsable du contenu clinique. <strong>Sans compte, rien ne quitte cet appareil.</strong></p>
+  <p class="wl-p">Votre aide-mémoire clinique : en urgence, vos aides se déroulent étape par étape, chrono et minuteurs sous les yeux, à côté de vos protocoles.</p>
+  <ul class="wl-facts">
+    <li><span class="wl-ic"><svg class="tic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></span><span><b>Un outil professionnel</b><span>Réservé aux professionnels de santé. Il ne remplace ni votre jugement, ni les recommandations, ni l’avis d’un confrère.</span></span></li>
+    <li><span class="wl-ic"><svg class="tic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 014 4L7.5 20.5 2 22l1.5-5.5z"/></svg></span><span><b>Vous restez maître du contenu</b><span>Vous le validez et en êtes responsable. Exemples à relire avant tout usage.</span></span></li>
+    <li><span class="wl-ic"><svg class="tic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20.5v-1a5 5 0 015-5H12"/><path d="M15.5 15.5l5 5M20.5 15.5l-5 5"/></svg></span><span><b>Jamais de données patient</b><span>N’écrivez rien qui identifie un patient.</span></span></li>
+    <li><span class="wl-ic" id="welcomeDev"><svg class="tic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span><b>Hors ligne d’abord</b><span>Vos aides restent sur cet appareil, sauf si vous vous connectez.</span></span></li>
+  </ul>
   <div class="wl-act">
     <button class="btn primary wl-btn" id="welcomeSeed">Découvrir avec 2 exemples</button>
     <!-- A908 : « Me connecter » devient la deuxième porte, et dit qu'elle est facultative — sans ce mot, un bouton plein
-         laisserait croire qu'un compte est exigé, contre « Sans compte, rien ne quitte cet appareil » juste au-dessus. -->
-    <button class="btn wl-btn wl-sec" id="welcomeLogin">Me connecter<span class="wl-sub">facultatif · retrouver mes aides et mon équipe</span></button>
-    <div class="wl-links"><button type="button" class="wl-lnk" id="welcomeGo" data-aix>Partir de zéro</button><span aria-hidden="true">·</span><button type="button" class="wl-lnk" id="welcomeJoin">Rejoindre une session</button></div>
+         laisserait croire qu'un compte est exigé.
+         A1568 : la phrase du dessus disait « Sans compte, rien ne quitte cet appareil » — faux pour qui rejoint une session
+         (rôle et gestes cochés passent par le serveur). Elle ne promet plus que ce qui est vrai des aides. -->
+    <button class="btn wl-btn wl-sec" id="welcomeLogin">Me connecter<span class="wl-sub">facultatif · mes aides et mon équipe</span></button>
+    <div class="wl-links"><button type="button" class="wl-lnk" id="welcomeGo" data-aix>Partir de zéro</button><button type="button" class="wl-lnk" id="welcomeJoin">Rejoindre une session</button></div>
   </div>
 </div></div>
 <!-- Aperçu de compte-rendu de session : visualisation DANS l'app, puis sortie PDF ou fichier .html.
@@ -13801,7 +13813,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.72.1';
+const APP_VERSION='6.72.2';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -13947,6 +13959,10 @@ const KV={
     const out=a.filter(x=>!del.has(x.id)).map(x=>rep.has(x.id)?rep.get(x.id):x);
     const seen=new Set(out.map(x=>x.id));puts.forEach(o=>{if(!seen.has(o.id))out.push(o);});
     await this._w(key,out);},
+  // A1567 : mêmes signatures que IDB.
+  async getUn(store,id){return (await this._r(kvStoreKey(store),[])).find(x=>x&&x.id===id)||null;},
+  async poseSi(store,id,maj,o){const key=kvStoreKey(store),a=await this._r(key,[]),i=a.findIndex(x=>x&&x.id===id);
+    if(i<0||(a[i].updatedAt||0)!==(maj||0))return false;if(o)a[i]=o;else a.splice(i,1);await this._w(key,a);return true;},
   async getSessions(){return this._r('sessions_v1',[]);},
   async putSession(s){const a=await this._r('sessions_v1',[]);const i=a.findIndex(x=>x.id===s.id);if(i>=0)a[i]=s;else a.push(s);await this._w('sessions_v1',a);},
   async delSession(id){const a=await this._r('sessions_v1',[]);await this._w('sessions_v1',a.filter(x=>x.id!==id));},
@@ -14065,6 +14081,13 @@ const IDB={
     const tx=this._tx(store,'readwrite');const st=tx.objectStore(store);
     puts.forEach(o=>st.put(o));dels.forEach(id=>st.delete(id));
     tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new DOMException('transaction avortée','AbortError'));});},   // A661
+  /* A1567 : un seul élément, relu au moment d'agir ; et l'écriture de fin d'envoi, qui ne se fait QUE si l'élément n'a pas
+     été modifié pendant l'envoi (même `updatedAt`) — `o` nul : le retirer. Lecture et écriture dans la même transaction. */
+  getUn(store,id){return req2p(this._s(store,'readonly').get(id),null);},
+  poseSi(store,id,maj,o){return new Promise((res,rej)=>{if(store in this._gen)this._gen[store]++;
+    const tx=this._tx(store,'readwrite'),st=tx.objectStore(store),q=st.get(id);let fait=false;
+    q.onsuccess=()=>{const c=q.result;if(!c||(c.updatedAt||0)!==(maj||0))return;fait=true;if(o)st.put(o);else st.delete(id);};
+    tx.oncomplete=()=>res(fait);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new DOMException('transaction avortée','AbortError'));});},
   getSessions(){return req2p(this._s('sessions','readonly').getAll(),[]);},
   putSession(s){return req2p(this._s('sessions','readwrite').put(s));},
   delSession(id){return req2p(this._s('sessions','readwrite').delete(id));},
@@ -16699,8 +16722,8 @@ const collItems=c=>{const by=new Map((fiches||[]).concat(protocols||[]).filter(x
    de la documentation E-utilities ; l'audit joue des réponses simulées. Si le navigateur refuse l'appel (CORS), l'écran
    le dit (« PubMed n'a pas répondu ») et la recherche passera par le serveur.
    A1025 (v6.5) — ÉTEINTE TANT QU'ON NE L'A PAS ACTIVÉE : aucune requête (PubMed, HAS, Crossref) avant « Activer la
-   veille », sur la page qui dit ce qui part (`veille.on`, `veilleActive`). « Sans compte, rien ne quitte cet appareil »
-   — la bienvenue — en dépend : ne jamais rétablir une recherche d'office. */
+   veille », sur la page qui dit ce qui part (`veille.on`, `veilleActive`). La bienvenue (« Vos aides restent sur cet
+   appareil, sauf si vous vous connectez ») en dépend : ne jamais rétablir une recherche d'office. */
 const VEILLE_KEY='ac-veille',VEILLE_API='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/',VEILLE_AGE=7*864e5;
 /* Le catalogue de départ (A850). `ta` : l'abréviation NLM de la revue de la société, pour PubMed ; vide = la société
    n'a pas de revue indexée, elle se suit par lien. `url` : sa page d'accueil (constante livrée, jamais une adresse reçue). */
@@ -21265,7 +21288,8 @@ async function load(){
   ixLoadAll();
   // A690 : la réparation des documents partagés entre deux espaces — hors du chemin de démarrage, jamais en soin.
   setTimeout(()=>{attRepairShared().catch(()=>{});},4000);
-  // Accueil (3 repères) à la toute première ouverture seulement.
+  // Bienvenue, à la toute première ouverture seulement. A1569 : « Hors ligne d'abord » porte le dessin de CET appareil.
+  try{document.getElementById('welcomeDev').innerHTML=uiIcon(linkDevIcon(linkUaLabel(navigator.userAgent)+(navigator.maxTouchPoints>1&&/Mac OS X/.test(navigator.userAgent)?' iPad':'')),24);}catch(e){}
   try{if(!localStorage.getItem('ac-onboarded'))welcomeModal.classList.add('on');}catch(e){}
   // Reprise après un « Se déconnecter » AVEC effacement, ou un retour des fiches « hors
   // compte » depuis la confirmation de déconnexion (passés par un reload, cf. doSignOut et
@@ -49110,7 +49134,7 @@ let _authStep={mode:'email',email:'',msg:'',msgcls:''};let _authDelete=false;
    que wipeCurrentSpace la retirait — sa forme nue échappe aussi à la boucle générique, qui exige
    un `@`. Prouvé à la sonde deux moteurs, corrigé par construction (A290, v5.20.3). */
 const TEMP_PENDING_KEY='ac-temp-pending';   // A672
-const WIPE_SPACE_KEYS=['ac-repr','ac-repr-x','ac-appr-run','ac-eb','ac-bro','draftpark_v1','ac-pdf-ann','ac-ann-sig','ac-ann-sync','ac-ia-atraiter','ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-de','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-suivi-releve','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
+const WIPE_SPACE_KEYS=['ac-vu-fiches','ac-vu-protocols','ac-repr','ac-repr-x','ac-appr-run','ac-eb','ac-bro','draftpark_v1','ac-pdf-ann','ac-ann-sig','ac-ann-sync','ac-ia-atraiter','ac-trash-days','ac-vjob','ac-pdf-rec','ac-ia','ac-appr','ac-veille','ac-veille-ko','ac-vlu','ac-etat-dirty','ac-etat-cursor','ac-lib-roles','ac-vpo-ko','ac-tbl-col','ac-all-tab','ac-img-up','ac-img-de','ac-img-ext','fiches_v1','cats_v1','sessions_v1','backups_v1','notes_v1','protocols_v1','ac-sync-cursor','ac-sync-cursor-prot','ac-lib-usage','ac-seeds-hidden','ac-pins','ac-colls','ac-suivi','ac-suivi-cursor','ac-suivi-releve','ac-held-edits','ac-att-del','ac-section','ac-home-colls','ac-home-fold','ac-link-fins','ac-prefs-remote','ac-temp-rules','ac-usage','ac-usage-pushmark','ac-home-sort','ac-home-compact',
   'ac-tags','ac-sync-sessions','ac-sync-cursor-sess','ac-sync-first-pending','ac-sess-backfilled','ac-accent','ac-read-mode','ac-home-group','ac-wake','ac-fold','ac-boot-log','ac-att-split'];   // A660 : quatre clés lues par `spaceKey`, oubliées ; A671 : dix autres (dont `ac-tags`, du texte saisi)
 async function wipeLocal(){
   // SCELLÉ : la reprise automatique d'IDB (_try) ne doit surtout pas rouvrir — elle recréerait la
@@ -51746,9 +51770,15 @@ function syncFlushLater(){const d=Sync._later;if(!d)return;Sync._later=null;
   if(d.ac!=null&&d.ac!==currentAccent())applyAccent(d.ac);}
 function notifyConflicts(list){if(!list.length)return;
   // A661 : deux avis — une modification écrasée se retrouve dans « Versions » ; une suppression, non (plus de menu).
-  const gone=list.filter(x=>x&&x.del),n=list.length-gone.length;
+  // A1567 : un troisième — la version d'un autre, plus ancienne, que la nôtre a remplacée (`ecr`).
+  const ecr=list.filter(x=>x&&x.ecr),gone=list.filter(x=>x&&x.del),n=list.length-gone.length-ecr.length;
+  const noms=L=>'«\u00a0'+L[0].t+'\u00a0»'+(L.length>1?' et '+(L.length-1)+' autre'+(L.length>2?'s':''):'');
+  for(const sup of [false,true]){const L=ecr.filter(x=>!!x.sup===sup),p=L.length>1?'s':'';if(!L.length)continue;
+    if(sup)toast('⚠ '+noms(L)+'\u00a0: supprimé'+p+' ici, modifié'+p+' ailleurs. L’autre version est gardée\u00a0: corbeille, puis «\u00a0Versions\u00a0».',12000);
+    else toast('⚠ '+noms(L)+'\u00a0: modifié'+p+' aussi ailleurs. Votre version reste, l’autre est gardée dans «\u00a0Versions\u00a0» (menu •••).',12000);}
   if(n)toast('⚠ '+n+' élément'+(n>1?'s':'')+' modifié'+(n>1?'s':'')+' sur un autre appareil. Version la plus récente appliquée ; votre version précédente est conservée (« Versions », dans le menu ••• de l’aide ou du protocole).',9000);
-  if(gone.length)toast('⚠ « '+gone[0].t+' »'+(gone.length>1?' et '+(gone.length-1)+' autre'+(gone.length>2?'s':''):'')+' : supprimé'+(gone.length>1?'s':'')+' sur un autre appareil. Votre modification non envoyée n’a pas pu être appliquée.',9000);}
+  if(gone.length)toast('⚠ « '+gone[0].t+' »'+(gone.length>1?' et '+(gone.length-1)+' autre'+(gone.length>2?'s':''):'')+'\u00a0: supprimé'+(gone.length>1?'s':'')+' sur un autre appareil. Votre modification non envoyée n’a pas pu être appliquée'
+    +(gone.every(x=>x.garde&&x.corb)?', mais elle est gardée\u00a0: restaurez l’élément depuis la corbeille, puis ouvrez «\u00a0Versions\u00a0».':'.'),12000);}
 // Traduit l'erreur brute d'une synchro échouée en message compréhensible pour un soignant non
 // informaticien (fenêtre ouverte au clic sur la pastille « Erreur de synchro »). Un statut HTTP
 // absent (ex. TypeError "Failed to fetch") = la requête n'a même pas atteint le serveur -> réseau.
@@ -51825,6 +51855,39 @@ function pullMissedIds(rows,byId,corb){const out=[];
    entière : au premier passage, puis une fois par semaine. PURE : `re` = la dernière relecture entière. */
 const SYNC_RELIRE_MS=7*86400000;
 const syncRelire=(re,now)=>{re=+re||0;return !re||re>now||now-re>=SYNC_RELIRE_MS;};
+/* ═══ A1567 — CE QU'ON SAIT DE LA VERSION DU SERVEUR ═══════════════════════════════════════════════════════════════════
+   Deux personnes modifient le même élément presque en même temps : la copie la plus récente gagne (rien n'a changé là),
+   mais quand c'était celle d'ICI, l'envoi remplaçait la version de l'autre sans la garder ni le dire — `_pullTable` ne
+   parle que lorsque la version DISTANTE gagne. L'appareil retient donc, par élément, la date AU SERVEUR de la dernière
+   version qu'il en connaît (reçue, ou la sienne), et les dernières dates qu'il a envoyées (une réponse peut se perdre) :
+   `{id:[vue, envoyée, …]}`, par table et par espace. Une autre date là-bas au moment d'envoyer = quelqu'un a écrit.
+   Une note perdue ou jamais prise ne coûte qu'une version gardée de trop, jamais une version perdue. */
+const VU_ENVOIS=3;
+function vuLire(cle){const out=Object.create(null);let o=null;try{o=JSON.parse(localStorage.getItem(spaceKey(cle))||'null');}catch(e){}
+  if(o&&typeof o==='object')for(const k of Object.keys(o))if(SAFE_ID.test(k)&&!badKey(k)&&Array.isArray(o[k]))out[k]=o[k].slice(0,1+VU_ENVOIS).map(x=>+x||0);
+  return out;}
+// Relue avant d'écrire (un autre onglet a pu noter) : seuls les éléments de `chg` bougent ; `garde` oublie les disparus.
+function vuEcrire(cle,chg,garde){const ids=Object.keys(chg);if(!ids.length&&!garde)return;const o=vuLire(cle);let n=ids.length;
+  for(const k of ids)o[k]=chg[k];
+  if(garde)for(const k of Object.keys(o))if(!garde(k)){delete o[k];n++;}
+  if(n)try{localStorage.setItem(spaceKey(cle),JSON.stringify(o));}catch(e){}}
+const vuRecu=(e,d)=>[d].concat((e||[]).slice(1));
+const vuPart=(e,d)=>[(e&&e[0])||0,d].concat((e||[]).slice(1).filter(x=>x!==d)).slice(0,1+VU_ENVOIS);
+/* Que faire d'une ligne qu'on va remplacer ? '' : rien à dire (c'est celle qu'on connaît, ou elle est supprimée : la nôtre
+   la remplace, rien ne se perd) ; 'cede' : elle est plus récente que la nôtre, arrivée depuis le tirage — elle gagne, le
+   tirage suivant l'applique ; 'garde' : plus ancienne, inconnue — à garder avant de la remplacer. PURE. */
+function vuDecide(r,o,e){const d=Date.parse(r&&r.updated_at)||0;
+  if(!d||r.deleted_at||(e&&e[0]===d)||d===(o.updatedAt||0))return '';
+  return d>(o.updatedAt||0)?'cede':'garde';}
+// Deux lignes disent-elles la même chose ? (dates, auteur et rang à part, ordre des clés indifférent). PURE.
+const VU_HORS=['updatedAt','updatedBy','ownerId','order','deletedAt'];
+function vuCorps(d){const tri=v=>Array.isArray(v)?v.map(tri):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,tri(v[k])])):v;
+  const c=Object.assign({},d);VU_HORS.forEach(k=>delete c[k]);return JSON.stringify(tri(c));}
+/* A1570 : la ligne du serveur est-elle NOTRE envoi, dont la réponse s'est perdue ? Même contenu, même espace. */
+const vuEcho=(cfg,row,o,uidv)=>{try{const m=cfg.toRow(o,uidv);return !o.deletedAt&&!row.deleted_at&&!!row.data&&(row.library_id||null)===(m.library_id||null)&&vuCorps(row.data)===vuCorps(JSON.parse(JSON.stringify(m.data)));}catch(e){return false;}};
+/* L'élément ouvert dans un éditeur : la version reçue pendant ce temps n'est PAS notée comme connue — le brouillon est
+   fondé sur l'ancienne, et son prochain enregistrement la remplacerait sans un mot. */
+const vuOuvert=id=>(state.view==='edit'&&!!state.draft&&state.draft.id===id)||(state.view==='protocolEdit'&&!!state.pdraft&&state.pdraft.id===id);
 // Fermetures MÉMOIRE d'une table synchronisée (fiches, sessions, protocoles — pull ET push) :
 // l'invariant « replaceMem ne ré-insère JAMAIS un supprimé (deletedAt) » vivait en six copies.
 const memOps=arr=>({
@@ -52044,11 +52107,19 @@ const Sync={
     const localAll=await cfg.getAllLocal();const byId=Object.create(null);localAll.forEach(f=>byId[f.id]=f);
     // Application d'UNE ligne distante (LWW, idempotente) — partagée entre le pull incrémental et
     // le repêchage de complétude ci-dessous ; alimente les tampons puts/dels de la page en cours.
+    const vu=cfg.vu?vuLire(cfg.vu):null;let vuChg=Object.create(null);   // A1567
+    const vuNote=(id,d)=>{if(!vu||vuOuvert(id)||(vu[id]&&vu[id][0]===d))return;vuChg[id]=vu[id]=vuRecu(vu[id],d);};
+    const vuSolde=garde=>{if(!vu)return;vuEcrire(cfg.vu,vuChg,garde);vuChg=Object.create(null);};
+    // Une ligne légère d'un élément sans modification en attente : c'est la version qu'on a, sa date se note.
+    const vuVoit=r=>{const l=r&&typeof r.id==='string'?byId[r.id]:null;if(!vu||!l||l.dirty)return;
+      const d=Date.parse(r.updated_at)||0;if(d&&(d===(l.updatedAt||0)||(!vu[r.id]&&d<(l.updatedAt||0))))vuNote(r.id,d);};
     const applyRow=async(row,puts,dels)=>{
       /* A664 : une ligne dont l'id n'est pas un id sûr est ignorée (comme `pullMissedIds`). `migrate` lui en
          frappait un NEUF à chaque tirage, que la réconciliation supprimait aussitôt — un cycle par synchro. */
       if(!row||typeof row.id!=='string'||!SAFE_ID.test(row.id)||badKey(row.id))return;
-      const local=byId[row.id];
+      /* A1567 : la liste date du début du tirage ; un enregistrement fait depuis serait remplacé sans être gardé. */
+      if(byId[row.id])try{const frais=await Data.getUn(store,row.id);if(frais)byId[row.id]=frais;}catch(e){}
+      const local=byId[row.id],dRow=Date.parse(row.updated_at)||0;
       if(row.deleted_at){
         /* A661 — UNE SUPPRESSION DISTANTE N'ÉCRASE PLUS EN SILENCE : une modification locale pas encore envoyée
            disparaissait sans trace ni avis. Même circuit que le conflit d'édition — archive quand la table en a
@@ -52062,25 +52133,28 @@ const Sync={
         /* …et un élément RESTAURÉ ICI, pas encore renvoyé, ne se fait pas re-supprimer par la suppression même qu'il
            annule (`undel` = la date de cette suppression) : la ligne supprimée repasse au tirage, qui précède l'envoi. */
         if(local&&!local.deletedAt&&local.dirty&&local.undel&&Date.parse(row.deleted_at)===local.undel)return;
-        if(local&&local.dirty&&!local.deletedAt){if(cfg.backup)try{await cfg.backup(local);}catch(e){}
-          conflicts.push({del:true,t:local.title||local.id});}
+        let avis=null;
+        if(local&&local.dirty&&!local.deletedAt){let garde=false;if(cfg.backup)try{await cfg.backup(local);garde=true;}catch(e){}
+          avis={del:true,t:local.title||local.id,garde};conflicts.push(avis);}
+        vuNote(row.id,dRow);
         /* A1170 — LA CORBEILLE SUIT SUR CHAQUE APPAREIL : supprimé ailleurs depuis moins de 30 jours, l'élément est GARDÉ
            ici en tombe (avec son contenu — la ligne entière a été demandée), par celui qui peut le modifier. Ses images
            déjà sur l'appareil restent (`imgCarry`) ; sa note personnelle aussi. */
         if(cfg.trash&&row.data&&trashRowIn(row.deleted_at)){let t=null;try{t=cfg.fromRow(row);}catch(e){}
-          if(t&&trashKeeps(t)){if(local)imgCarry(t,local);puts.push(t);byId[row.id]=t;cfg.dropMem(row.id);return;}}
+          if(t&&trashKeeps(t)){if(local)imgCarry(t,local);puts.push(t);byId[row.id]=t;cfg.dropMem(row.id);if(avis)avis.corb=true;return;}}
         if(local){dels.push(row.id);delete byId[row.id];cfg.dropMem(row.id);}
         if(cfg.onRemoteDelete)await cfg.onRemoteDelete(row.id);
         return;}
-      if(!local){const nf=cfg.fromRow(row);puts.push(nf);byId[row.id]=nf;if(!nf.deletedAt)cfg.addMem(nf);return;}
-      if((Date.parse(row.updated_at)||0)>(local.updatedAt||0)||(local.deletedAt&&!local.dirty)){   // A1170 : une tombe déjà envoyée cède toujours à la ligne vivante (restaurée ailleurs)
+      if(!local){const nf=cfg.fromRow(row);puts.push(nf);byId[row.id]=nf;vuNote(row.id,dRow);if(!nf.deletedAt)cfg.addMem(nf);return;}
+      if(dRow>(local.updatedAt||0)||(local.deletedAt&&!local.dirty)){   // A1170 : une tombe déjà envoyée cède toujours à la ligne vivante (restaurée ailleurs)
         // La version LOCALE est archivée avant remplacement quand la table le prévoit (fiches :
         // bouton « Versions », borné à BACKUP_MAX). Le toast « conflit », lui, reste réservé
         // aux vraies divergences (modification locale non poussée écrasée).
-        if(cfg.backup&&!local.deletedAt)try{await cfg.backup(local);}catch(e){}
-        if(local.dirty)conflicts.push(local.title||local.id);
+        const echo=!!cfg.vu&&local.dirty&&!!Auth.user()&&vuEcho(cfg,row,local,Auth.user().id);   // A1570 : notre envoi, redaté par le serveur — ni version, ni avis
+        if(cfg.backup&&!local.deletedAt&&!echo)try{await cfg.backup(local);}catch(e){}
+        if(local.dirty&&!echo)conflicts.push(local.title||local.id);
         const nf=cfg.fromRow(row);imgCarry(nf,local);   // A766 : les images déjà sur l'appareil, de même empreinte, restent — rien à télécharger
-        puts.push(nf);byId[row.id]=nf;cfg.replaceMem(nf);
+        puts.push(nf);byId[row.id]=nf;cfg.replaceMem(nf);vuNote(row.id,dRow);
       }}; // sinon local plus récent/identique -> on garde (sera poussé si dirty)
     // PAGINATION : PostgREST plafonne une réponse (1000 lignes par défaut) -> on boucle par pages
     // (limit explicite + curseur updated_at croissant) jusqu'à une page incomplète, pour qu'une très
@@ -52108,10 +52182,11 @@ const Sync={
       while(i<list.length){const lot=[],puts=[],dels=[];let j=i;
         while(j<list.length&&lot.length<k){const row=list[j++];
           if(!row||typeof row.id!=='string'||!SAFE_ID.test(row.id)||badKey(row.id))continue;
+          vuVoit(row);
           if(row.deleted_at){if(corb(row))lot.push(row.id);else await applyRow(row,puts,dels);}else if(besoin(row))lot.push(row.id);}
         if(lot.length){const R=await restRows('/rest/v1/'+cfg.table+'?select=*&id=in.('+lot.join(',')+')');
           for(const row of R.rows)await applyRow(row,puts,dels);k=syncLot(k,R.taille,SYNC_LOT_OCTETS,60);}
-        await Data.applyRows(store,puts,dels);applied+=puts.length+dels.length;
+        await Data.applyRows(store,puts,dels);applied+=puts.length+dels.length;vuSolde();
         for(let x=i;x<j;x++){const rts=Date.parse(list[x]&&list[x].updated_at)||0;if(rts>maxTs)maxTs=rts;}
         curseur();i=j;
         if(lot.length&&_syncProg.total)syncProg('in',_syncProg.fait+lot.length,_syncProg.total,quoi);}
@@ -52129,7 +52204,7 @@ const Sync={
       let missed=[],after='';const vus=new Set();let entier=false;
       for(let p=0;p<50;p++){
         const rows=await rest('GET','/rest/v1/'+cfg.table+'?select='+leger+'&order=id.asc'+(after?'&id=gt.'+encodeURIComponent(after):'')+'&limit='+PAGE)||[];
-        rows.forEach(r=>{if(r&&typeof r.id==='string')vus.add(r.id);});
+        rows.forEach(r=>{if(r&&typeof r.id==='string')vus.add(r.id);vuVoit(r);});
         missed=missed.concat(pullMissedIds(rows,byId,cfg.trash?corb:null));
         if(rows.length<PAGE){entier=true;break;}after=String(rows[rows.length-1].id);
       }
@@ -52144,6 +52219,7 @@ const Sync={
         await Data.applyRows(store,puts,dels);
         applied+=puts.length+dels.length;
       }
+      vuSolde(entier?id=>vus.has(id)||!!byId[id]:null);
     }
     if(maxTs)localStorage.setItem(spaceKey(cfg.cursorKey),new Date(maxTs).toISOString());
     if(_syncProg.total){syncProg('',0,0,'');setSyncChip('busy','Synchro en cours');}   // A761 : cette table est reçue
@@ -52155,8 +52231,8 @@ const Sync={
     // Détail : doctrine-js.md J214.
     if(applied&&!syncCalme())render();   // A1253
     return conflicts;},
-  async _pull(){return this._pullTable({table:'cognitive_aids',store:'fiches',cursorKey:this._cursorKey,
-    getAllLocal:()=>this._disque('fiches'),fromRow:ficheFromRow,trash:true,...memOps(fiches),
+  async _pull(){return this._pullTable({table:'cognitive_aids',store:'fiches',cursorKey:this._cursorKey,vu:'ac-vu-fiches',
+    getAllLocal:()=>this._disque('fiches'),fromRow:ficheFromRow,toRow:ficheToRow,trash:true,...memOps(fiches),
     backup:local=>Data.putBackup({bid:uid('bk'),ficheId:local.id,at:Date.now(),src:'sync',data:JSON.parse(JSON.stringify(local))}),   // A1004 : l'origine se dit
     // Fiche supprimée (ailleurs, ou par un éditeur de la bibliothèque) : ma note personnelle
     // attachée est effacée aussi (t:'' poussé -> propagation à mes autres appareils).
@@ -52174,17 +52250,17 @@ const Sync={
        envoyée serait perdue) — sans toucher au RÉGLAGE, qui voyage dans les préférences du compte :
        forcer `sessSyncOn()` l'aurait activé sur tous les appareils de l'utilisateur. */
     if(!sessSyncOn()&&!linkShared())return false;
-    return this._pushTable({table:'sessions',
+    return this._pushTable({table:'sessions',store:'sessions',
       // SEULES LES ARCHIVÉES. `live` marque une session EN COURS : la pousser reviendrait à
       // ouvrir un second canal de partage, sans code, sans rôle et sans péremption.
       getAllLocal:async()=>(await Data.getSessions()).filter(x=>!x.live),
       dataPut:x=>Data.putSession(x),dataDel:id=>Data.delSession(id),toRow:sessionToRow,
       clone:x=>JSON.parse(JSON.stringify(x)),idPrefix:'s',fromRow:sessionFromRow,...memOps(sessions)});},
-  async _pullProtocols(){return this._pullTable({table:'protocols',cursorKey:'ac-sync-cursor-prot',
+  async _pullProtocols(){return this._pullTable({table:'protocols',cursorKey:'ac-sync-cursor-prot',vu:'ac-vu-protocols',
     /* A661 : l'avis de conflit promettait une version conservée, et un protocole n'en gardait aucune. Même store
        que les aides (`backups`, borné à BACKUP_MAX par élément), sous une clé DISTINCTE (`versKey`). */
     backup:local=>Data.putBackup({bid:uid('bk'),ficheId:versKey(local.id,'p'),at:Date.now(),src:'sync',data:JSON.parse(JSON.stringify(local))}),
-    getAllLocal:()=>this._disque('protocols'),fromRow:protocolFromRow,trash:true,...memOps(protocols)});},
+    getAllLocal:()=>this._disque('protocols'),toRow:protocolToRow,fromRow:protocolFromRow,trash:true,...memOps(protocols)});},
   /* ===== Sync · PUSH — le local-first vers le cloud (_reclaimBlocked/_pushTable/_push…) ===== */
   // PUSH GÉNÉRIQUE (patron _pullTable, spécificités par cfg{table,getAllLocal,dataPut,dataDel,
   // toRow,skip?,repair}) : 1. cas nominal en UNE requête PostgREST atomique ; 2. lot refusé →
@@ -52217,6 +52293,65 @@ const Sync={
         (copies.length?' Votre version a été copiée dans « Perso ».':'')+
         (restoredDel?' La suppression a été annulée (version de l\u2019équipe restaurée).':''),12000);}
     return {done,copies};},
+  /* A1567 — JUSTE AVANT D'ENVOYER, LES DATES DU SERVEUR SE RELISENT. Ce qu'un autre a écrit et qu'on ne connaît pas encore :
+     plus récent que notre copie, il gagne (l'élément n'est pas envoyé, le passage suivant le reçoit et garde la nôtre) ;
+     plus ancien, il est gardé dans « Versions » avant d'être remplacé, et dit. Une lecture qui échoue fait échouer l'envoi :
+     rien ne part sans elle. Rend ce qui peut partir (`part`), la date lue de ce que le serveur connaît (`lu`, telle
+     quelle : c'est la condition de l'envoi, A1570), et ce qui y est déjà (`deja` : un envoi dont la réponse s'est perdue). */
+  async _avantEnvoi(cfg,batch,uidv){
+    const par=new Map(batch.map(o=>[o.id,o])),vu=vuLire(cfg.vu),chg=Object.create(null),cede=new Set(),dits=[],lu=new Map(),deja=new Map();
+    const lg=o=>vuCorps(cfg.toRow(cfg.fromRow(cfg.toRow(o,uidv)),uidv).data);
+    try{const ids=[...par.keys()];
+      for(let i=0;i<ids.length;i+=60){
+        const L=await rest('GET','/rest/v1/'+cfg.table+'?select=id,updated_at,deleted_at&id=in.('+ids.slice(i,i+60).join(',')+')')||[];
+        for(const r of L){const o=r&&par.get(r.id);if(!o)continue;const e=vu[r.id],q=vuDecide(r,o,e),d0=Date.parse(r.updated_at)||0;
+          lu.set(r.id,r.updated_at);
+          const sansRep=!q&&!r.deleted_at&&!o.deletedAt&&d0===(o.updatedAt||0)&&!(e&&e[0]===d0);   // notre date, sans réponse reçue
+          if(!q&&!sansRep)continue;
+          if(o.deletedAt===TRASH_GONE){if(q==='cede')cede.add(r.id);continue;}   // « Supprimer définitivement » efface tout, c'est ce qui a été demandé
+          const R=await restRows('/rest/v1/'+cfg.table+'?select=*&id=in.('+r.id+')'),row=R.rows[0];   // une à une : rare, et une ligne peut peser
+          if(!row||row.deleted_at){if(q==='cede')cede.add(r.id);continue;}
+          const d=Date.parse(row.updated_at)||0;lu.set(r.id,row.updated_at);
+          if(d>=(o.updatedAt||0)&&vuEcho(cfg,row,o,uidv)){deja.set(r.id,row.updated_at);continue;}
+          if(d>(o.updatedAt||0)){cede.add(r.id);continue;}
+          if(q!=='garde')continue;
+          // `data.updatedAt` est la date que l'appareil a donnée, même quand le serveur l'a corrigée : la nôtre, sans réponse reçue
+          const nous=(e||[]).slice(1).includes(+(row.data&&row.data.updatedAt)||-1);
+          if(!nous){const nf=cfg.fromRow(row);imgCarry(nf,o);
+            if(lg(nf)!==lg(o)){await cfg.garder(nf);if(e&&e[0])dits.push({ecr:true,sup:!!o.deletedAt,t:o.title||nf.title||o.id});}}
+          chg[r.id]=vu[r.id]=vuRecu(e,d);}}
+    }finally{vuEcrire(cfg.vu,chg);notifyConflicts(dits);}   // gardée = connue et dite, même si la suite de l'envoi échoue
+    if(cede.size)this._again=true;   // le passage suivant la reçoit (`_pullTable`)
+    const part=batch.filter(o=>!cede.has(o.id)&&!deja.has(o.id)),env=Object.create(null);
+    part.forEach(o=>{env[o.id]=vuPart(vu[o.id],o.updatedAt||0);});vuEcrire(cfg.vu,env);
+    return {part,lu,deja};},
+  /* A1570 — L'ENVOI EXIGE QUE PERSONNE N'AIT ÉCRIT ENTRE-TEMPS. Entre la relecture des dates et l'envoi, il restait un
+     aller-retour : ce qu'un collègue écrivait là disparaissait sans un mot. Tout élément que le serveur connaît part donc
+     par un `PATCH` qui porte la date LUE (`updated_at=eq.…`), quatre à la fois ; aucune ligne rendue = elle a bougé : on
+     relit, on garde, on dit, on recommence, quatre tours au plus. Seuls les éléments NEUFS partent groupés. Un envoi sans
+     réponse nette ne repart jamais sans relecture (`_pushTable` rappelle cette fonction). */
+  async _envoiSur(cfg,batch,uidv,fini){
+    const q='/rest/v1/'+cfg.table+'?select=id,updated_at',rep={'Prefer':'return=representation'};let avant=new Map();
+    for(let tour=0;tour<4&&batch.length;tour++){
+      const {part,lu,deja}=await this._avantEnvoi(cfg,batch,uidv);
+      if(deja.size)await fini(batch.filter(o=>deja.has(o.id)),deja);
+      const neufs=part.filter(o=>!lu.has(o.id)),connus=part.filter(o=>lu.has(o.id)),bouge=[];
+      if(neufs.length){const L=await rest('POST',q,neufs.map(o=>cfg.toRow(o,uidv)),{'Prefer':'resolution=merge-duplicates,return=representation'},false,NET_TIMEOUT_BLOB_MS);   // A760 : un lot lourd a le délai long
+        await fini(neufs,new Map((Array.isArray(L)?L:[]).map(r=>[r&&r.id,r&&r.updated_at])));}
+      let i=0,err=null,nErr=0;
+      const un=async()=>{while(i<connus.length&&nErr<3){const o=connus[i++],d=lu.get(o.id);
+        try{
+          /* La ligne n'a pas bougé et pourtant rien n'a été pris : c'est un refus (droits). L'ajout seul, qui ne remplace
+             jamais rien, rend l'erreur exacte du serveur ; s'il se tait, le refus se dit quand même. */
+          if(avant.get(o.id)===d){await rest('POST','/rest/v1/'+cfg.table,[cfg.toRow(o,uidv)],{'Prefer':'resolution=ignore-duplicates,return=minimal'},false,NET_TIMEOUT_BLOB_MS);
+            throw new Error('REST 403 (modification refusée par le serveur)');}
+          const L=await rest('PATCH',q+'&id=eq.'+encodeURIComponent(o.id)+'&updated_at=eq.'+encodeURIComponent(d),cfg.toRow(o,uidv),rep,false,NET_TIMEOUT_BLOB_MS);
+          if(Array.isArray(L)&&L[0])await fini([o],new Map([[o.id,L[0].updated_at]]));else bouge.push(o);
+        }catch(e){nErr++;if(!err)err=e;}}};
+      await Promise.all([un(),un(),un(),un()]);
+      if(err)throw err;
+      avant=lu;batch=bouge;}
+    if(batch.length)throw new Error('REST 409 (modifié ailleurs au même moment : renvoyé à la prochaine synchro)');},
   async _pushTable(cfg){
     // On pousse Perso + les bibliothèques où l'on peut éditer (la RLS refuserait sinon).
     const all=await cfg.getAllLocal();
@@ -52229,16 +52364,27 @@ const Sync={
        un protocole dont les fichiers ne sont pas encore partis (réseau coupé à l'envoi des images) la dépasserait. Elle
        n'est pas envoyée : elle reste « à envoyer » ici, intacte, et repart allégée quand ses images seront confirmées. */
     const lourds=[];dirty=dirty.filter(o=>{if(o.deletedAt)return true;const t=syncLigneTrop(cfg.toRow(o,uidv));if(t)lourds.push(o);return !t;});
-    const send=async batch=>{
-      await rest('POST','/rest/v1/'+cfg.table,batch.map(o=>cfg.toRow(o,uidv)),{'Prefer':'resolution=merge-duplicates,return=minimal'},false,NET_TIMEOUT_BLOB_MS);   // A760 : un lot lourd a le délai long
+    const partis=new Set();
+    const fini=async(batch,dates)=>{
+      if(cfg.vu){const vu=vuLire(cfg.vu),chg=Object.create(null);   // A1567 : le serveur a pu corriger la date (`clamp_updated_at`)
+        batch.forEach(o=>{chg[o.id]=vuRecu(vu[o.id],Date.parse(dates.get(o.id))||o.updatedAt||0);});vuEcrire(cfg.vu,chg);}
       {const vus=this._ids&&this._ids[cfg.table];if(vus)batch.forEach(o=>vus.add(o.id));}   // A1486 : écrit sur le serveur, donc dans la liste
-      for(const o of batch){if(o.deletedAt&&!(cfg.trash&&trashKeeps(o))){await cfg.dataDel(o.id);} // tombstone poussé -> purge locale (espace récupéré)
-        else{o.dirty=false;await cfg.dataPut(o);}}};   // A1170 : une tombe de moins de 30 jours reste — c'est la corbeille
+      /* A1567 : `o` a été lu AVANT l'envoi — réécrit tel quel, il remplaçait sur le disque ce qu'on venait d'enregistrer
+         pendant que la requête était en vol. Modifié entre-temps : il reste à envoyer, tel qu'il est. */
+      for(const o of batch){const maj=o.updatedAt;
+        if(o.deletedAt&&!(cfg.trash&&trashKeeps(o))){await Data.poseSi(cfg.store,o.id,maj,null);} // tombstone poussé -> purge locale (espace récupéré)
+        else{const d=cfg.vu?Date.parse(dates.get(o.id))||0:0;if(d>(maj||0))o.updatedAt=d;   // A1570 : redatée plus tard par le serveur, elle reviendrait au tirage comme une autre version
+          o.dirty=false;await Data.poseSi(cfg.store,o.id,maj,o);}
+        partis.add(o);}};   // A1170 : une tombe de moins de 30 jours reste — c'est la corbeille
+    const send=async batch=>{
+      if(cfg.vu)return this._envoiSur(cfg,batch,uidv,fini);   // A1570
+      await rest('POST','/rest/v1/'+cfg.table,batch.map(o=>cfg.toRow(o,uidv)),{'Prefer':'resolution=merge-duplicates,return=minimal'},false,NET_TIMEOUT_BLOB_MS);   // A760 : un lot lourd a le délai long
+      await fini(batch,new Map());};
     /* A760 : par lots bornés en octets (tout partait d'un coup — des dizaines de Mo d'images en une requête — avant de
        retomber, en cas d'échec, sur l'envoi un par un) ; un lot qui échoue repasse ligne par ligne, comme avant. */
     const lots=syncDecoupe(dirty,SYNC_LOT_OCTETS,200,o=>JSON.stringify(cfg.toRow(o,uidv)).length);
     const quoi=SYNC_QUOI[cfg.table]||'éléments',n=dirty.length;let fait=0;
-    const reste=[];for(const l of lots){if(n>1)syncProg('out',fait,n,quoi);try{await send(l);}catch(e){reste.push(...l);}fait+=l.length;}   // A761
+    const reste=[];for(const l of lots){if(n>1)syncProg('out',fait,n,quoi);try{await send(l);}catch(e){reste.push(...l.filter(o=>!partis.has(o)));}fait+=l.length;}   // A761 ; A1570 : ce qui est déjà parti ne repart pas
     if(n>1){syncProg('',0,0,'');setSyncChip('busy','Synchro en cours');}
     const retenu=()=>lourds.length?new Error(nb(lourds.length,quoi.replace(/s$/,''))+' en attente de '+(lourds.length>1?'leurs':'ses')+' images (ligne de plus de '+Math.round(SYNC_LIGNE_MAX/1048576)+'\u00a0Mo) : renvoyé'+(lourds.length>1?'s':'')+' dès qu’elles seront parties'):null;
     if(!reste.length){const r=retenu();if(r)throw r;return;}
@@ -52266,14 +52412,14 @@ const Sync={
     // Les modifications faites pendant une déconnexion (heldEdits) restent RETENUES tant que le
     // titulaire du compte n'a pas tranché (confirmHeldEdits) — appareil partagé.
     const held=new Set(heldEdits());
-    return this._pushTable({table:'cognitive_aids',trash:true,getAllLocal:()=>this._disque('fiches'),dataPut:f=>Data.put(f),dataDel:id=>Data.del(id),toRow:ficheToRow,
+    return this._pushTable({table:'cognitive_aids',store:'fiches',vu:'ac-vu-fiches',garder:f=>versEcrasee(f,''),trash:true,getAllLocal:()=>this._disque('fiches'),dataPut:f=>Data.put(f),dataDel:id=>Data.del(id),toRow:ficheToRow,
       skip:f=>held.has(f.id)||linkSkip(f),   // A693
       repair:f=>reassignFicheId(f),
       // Réconciliation « droits perdus » (cf. _reclaimBlocked) : clonage via migrate + accès
       // au tableau mémoire, mêmes briques que le pull.
       clone:f=>migrate(JSON.parse(JSON.stringify(f))),idPrefix:'f',fromRow:ficheFromRow,...memOps(fiches)});},
   async _pushProtocols(){
-    return this._pushTable({table:'protocols',trash:true,getAllLocal:()=>this._disque('protocols'),dataPut:p=>Data.putProtocol(p),dataDel:id=>Data.delProtocol(id),toRow:protocolToRow,
+    return this._pushTable({table:'protocols',store:'protocols',vu:'ac-vu-protocols',garder:p=>versEcrasee(p,'p'),trash:true,getAllLocal:()=>this._disque('protocols'),dataPut:p=>Data.putProtocol(p),dataDel:id=>Data.delProtocol(id),toRow:protocolToRow,
       skip:linkSkip,   // A693
       // Réparation 403 : contrairement aux fiches (reassignFicheId), aucun rattachement local à
       // déplacer (pas de sessions/notes/épingles sur un protocole), les documents PDF étant
@@ -55065,12 +55211,14 @@ async function openVersions(ficheId,kind){_versFiche=ficheId;_versKind=kind==='p
      versions, sur cet appareil, pas l'historique de l'équipe. */
   versModal.classList.add('on');await renderVersions();}
 function versNoteTxt(shared){return shared
-  ?'Une version est gardée avant chaque séance de modification, et quand un coéquipier ou un autre appareil remplace la vôtre. Elles restent sur cet appareil : ce n’est pas l’historique partagé de l’équipe.'
-  :'Une version est gardée avant chaque séance de modification, et quand un autre appareil remplace la vôtre. Elles restent sur cet appareil.';}
+  ?'Une version est gardée avant chaque séance de modification, et quand un coéquipier ou un autre appareil remplace la vôtre, ou l’inverse. Elles restent sur cet appareil : ce n’est pas l’historique partagé de l’équipe.'
+  :'Une version est gardée avant chaque séance de modification, et quand un autre appareil remplace la vôtre, ou l’inverse. Elles restent sur cet appareil.';}
 /* A1004 — D'OÙ VIENT LA LIGNE. `src` est posé à l'écriture ('edit' : point de l'éditeur ; 'sync' : version locale
    remplacée par la synchro ; 'rest' : état remplacé par une restauration). Une version d'avant ce champ n'en porte
    pas : la ligne ne dit alors que sa date — on n'invente pas une origine. PURES, testées. */
-function versOrigine(src,shared){return src==='edit'?'avant modification':src==='sync'?(shared?'remplacée par un coéquipier ou un autre appareil':'remplacée par un autre appareil'):src==='rest'?'avant restauration':'';}
+// A1567 ('ecrase') : la version d'un autre, que la nôtre a remplacée à l'envoi.
+const versEcrasee=(o,kind)=>Data.putBackup({bid:uid('bk'),ficheId:versKey(o.id,kind),at:Date.now(),src:'ecrase',data:JSON.parse(JSON.stringify(o))});
+function versOrigine(src,shared){return src==='ecrase'?(shared?'écrite par un coéquipier ou un autre appareil, remplacée par la vôtre':'écrite sur un autre appareil, remplacée par celle d’ici'):src==='edit'?'avant modification':src==='sync'?(shared?'remplacée par un coéquipier ou un autre appareil':'remplacée par un autre appareil'):src==='rest'?'avant restauration':'';}
 function versDate(at,now){const d=new Date(at),n=new Date(now==null?Date.now():now);
   let j='';try{j=d.toLocaleDateString('fr-FR',Object.assign({day:'numeric',month:'short'},d.getFullYear()!==n.getFullYear()?{year:'numeric'}:{}));}catch(e){j=d.toLocaleDateString();}
   const z=x=>(x<10?'0':'')+x;return j+' · '+z(d.getHours())+':'+z(d.getMinutes());}
@@ -55442,7 +55590,8 @@ document.addEventListener('keydown',e=>{if(!['Shift','Control','Alt','Meta'].inc
 const DLG_DECIDE='.dlg-confirm,#newLibModal,#mdToolModal,#shareModal';
 function _dlgEnter(el){
   // A793 : la grille d'un tableau, au doigt, se PARCOURT d'abord — focus sur son titre, aucune case, pas de clavier.
-  if(_ptrNav){const tt=(!el.matches(DLG_DECIDE)||(el.matches('#mdToolModal.mdt-tbl')&&matchMedia('(pointer:coarse)').matches))&&document.getElementById(el.getAttribute('aria-labelledby')||'');
+  // A1569 : la bienvenue se lit AVANT les choix — ouverte sur son bouton, elle défilait, titre hors de l'écran sur un petit téléphone.
+  if(_ptrNav||el.id==='welcomeModal'){const tt=(!el.matches(DLG_DECIDE)||(el.matches('#mdToolModal.mdt-tbl')&&matchMedia('(pointer:coarse)').matches))&&document.getElementById(el.getAttribute('aria-labelledby')||'');
     if(tt){tt.setAttribute('tabindex','-1');tt.classList.add('dlg-anchor');tt.focus({preventScroll:true});return;}
     _dlgFocus(el).focus();return;}
   const f=_dlgFocus(el);if(f!==el)_ringFocus(f);else f.focus();}
@@ -55730,7 +55879,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={syncRelire,SYNC_RELIRE_MS,imgVp,imgAtt,pImgRempl,pImgRef,impIds,entRelink,attDelie,imgDeNorm,reprSan,reprMerge,reprXSan,apprRunOut,apprRunIn,apprRunVaut,apprRunSg,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={vuDecide,vuRecu,vuPart,vuCorps,syncRelire,SYNC_RELIRE_MS,imgVp,imgAtt,pImgRempl,pImgRef,impIds,entRelink,attDelie,imgDeNorm,reprSan,reprMerge,reprXSan,apprRunOut,apprRunIn,apprRunVaut,apprRunSg,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdTblLarges,mdTblLargeTxt,mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatLg,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,flattenAide,diffReste,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
