@@ -84,21 +84,32 @@ final class EssaisSession: EssaisCommuns {
 
     /// A2128 : avant son moment, une étape demande d'être confirmée ; annuler ne la coche pas, cocher puis décocher ne la dit pas faite.
     func testUneEtapeEnAttenteDemande() throws {
+        let amio = "Amiodarone, 300 mg"   // l'aide en a deux
         try demarrer(Aide.acr)
         try cocherPremierBloc()
         try toucher("Continuer : ")
         try toucher("Oui — choquable")
-        try toucher("Amiodarone", pause: false)
+        try toucher(amio, pause: false)
+        // La dernière étape du bloc, juste au-dessus du panneau : ses boutons naissaient dessous (A2132).
+        try toucher("Amiodarone, 150 mg", pause: false)
+        try constater("les boutons de la question sont au-dessus du panneau") {
+            let b = self.app.buttons.matching(self.contient("Cocher quand même")).firstMatch
+            let p = self.app.buttons.matching(self.contient("Ouvrir la Conduite")).firstMatch
+            return b.exists && (!p.exists || p.frame.minX > b.frame.maxX || b.frame.maxY <= p.frame.minY)
+        }
+        montrer("Question au-dessus du panneau")
+        try toucher("Annuler", exact: true, pause: false)
+        try toucher(amio, pause: false)
         try constater("la question s'affiche sous l'étape") { self.present("Prévue dans 3") }
         montrer("Étape en attente")
         try toucher("Annuler", exact: true, pause: false)
         try constater("la question se referme") { !self.present("Prévue dans 3") }
-        if coche("Amiodarone") { throw echec("« Annuler » a coché l'étape") }
-        try toucher("Amiodarone", pause: false)
+        if coche(amio) { throw echec("« Annuler » a coché l'étape") }
+        try toucher(amio, pause: false)
         try toucher("Cocher quand même", pause: false)
-        try constater("l'étape est cochée") { self.coche("Amiodarone") }
-        try toucher("Amiodarone", pause: false)
-        try constater("l'étape se décoche") { !self.coche("Amiodarone") }
+        try constater("l'étape est cochée") { self.coche(amio) }
+        try toucher(amio, pause: false)
+        try constater("l'étape se décoche") { !self.coche(amio) }
         if present("Déjà faite") { throw echec("une étape décochée est dite « Déjà faite »") }
     }
 

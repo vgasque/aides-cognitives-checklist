@@ -237,6 +237,9 @@ struct SessionView: View {
                                 TitreBloc(aide: aide, session: s, bloc: bloc)
                                 BlocView(aide: aide, session: s, bloc: bloc, montrer: { i in
                                     withAnimation { defiler.scrollTo(i, anchor: .center) }
+                                }, decouvrir: { q in
+                                    // Le strict défilement qu'il faut, et rien si tout se voit déjà.
+                                    withAnimation(calme ? Mouvement.calme : Mouvement.moyen) { defiler.scrollTo(q) }
                                 }, fin: invite ? nil : { confirmerFin = true })
                             }
                             // Le bloc neuf entre en glissant de 14 pt (depuis la gauche au retour d'une complication),
@@ -553,6 +556,8 @@ struct BlocView: View {
     let session: Session
     let bloc: Bloc
     let montrer: (Int) -> Void
+    /// Découvre la question ouverte sous une étape, quand le panneau la couvre.
+    let decouvrir: (String) -> Void
     /// « Terminer la session… », au bout de l'algorithme ; nil pour l'invité d'un partage.
     var fin: (() -> Void)? = nil
     /// « Relire à voix haute » : l'étape lue dans la passe, nil hors de la passe (`state.ovVerify`, local à l'écran).
@@ -571,6 +576,12 @@ struct BlocView: View {
             if bloc.nature == .decision { decision } else if let relue { verification(relue) } else { etapes }
         }
         .onChange(of: bloc.id) { relue = nil; armee = nil }
+        // Étape touchée en bas de l'écran : ses deux boutons naissaient sous le panneau (A2132). Un tour plus tard, la question
+        // a sa place dans la page.
+        .onChange(of: armee) { _, a in
+            guard let a else { return }
+            Task { @MainActor in if armee == a { decouvrir("question-\(a)") } }
+        }
     }
 
     private func jalon(_ j: Jalon) -> some View {
@@ -819,7 +830,7 @@ struct BlocView: View {
                         else { cocher(i) }
                     }
                 }
-                if demande, armee == it.id { question(i, it, faite: mo?.etat == .faite) }
+                if demande, armee == it.id { question(i, it, faite: mo?.etat == .faite).id("question-\(it.id)") }
             }
         }
     }
