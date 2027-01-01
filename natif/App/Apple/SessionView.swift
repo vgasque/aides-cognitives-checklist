@@ -23,6 +23,7 @@ struct SessionView: View {
     @Environment(PartageApp.self) private var partage
     @Environment(Aiguillage.self) private var aig: Aiguillage?
     @State private var partager = false
+    @State private var pdf: DocOuvert?
     @State private var montee = false
     let aideId: String
     /// L'exercice guidé (A467) : lancé depuis l'écran d'entrée.
@@ -83,6 +84,7 @@ struct SessionView: View {
                 }
                 .modifier(FeuillesSession(aide: aide, session: s, toutVoir: $toutVoir, partager: $partager,
                                           apercu: $apercu, invite: invite))
+                .pleinEcranPDF(item: $pdf)
                 .modifier(NommerInstruments(aide: aide))
                 .alert("Nommer la session", isPresented: $nommer) {
                     TextField("Nom", text: $nomSession)
@@ -407,6 +409,7 @@ struct SessionView: View {
     private func menuPlus(_ aide: Aide, _ s: Session) -> some View {
         Menu {
             Button("Vue d’ensemble", systemImage: "list.bullet.rectangle") { toutVoir = true }
+            MenuDocuments(documents: aide.commun.documents, element: aide.id, pdf: $pdf)
             ForEach(Session.revues(aide)) { rv in
                 let e = s.etatRevue(rv.id, aide: aide)
                 Button("Nouvelle revue\u{00A0}· \(rv.titre)", systemImage: "square.grid.3x3") {
@@ -774,7 +777,7 @@ struct BlocView: View {
                 }
                 // Une même taille pour TOUTES les étapes du bloc : chacune prenait le cran de son propre mot le plus long, et
                 // « appeler du renfort » s'écrivait plus petit que l'étape au-dessus (très grand texte, 30/12).
-                .environment(\.motsEntiersReference, items.flatMap { [$0.faire, $0.attendu] }.joined(separator: " "))
+                .environment(\.motsEntiersReference, MotsEntiersVue.plusLong(items.flatMap { [$0.faire, $0.attendu] }))
                 .carte()
             }
             pied(items)

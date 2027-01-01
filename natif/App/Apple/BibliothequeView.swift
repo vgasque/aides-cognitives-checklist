@@ -33,7 +33,13 @@ struct BibliothequeView: View {
     @State private var pile: [LieuBib] = []
     /// L'élément ouvert.
     @State private var choix: String?
-    @State private var largeur: CGFloat = 0
+    /// Assez large pour deux colonnes, et non la largeur : elle change à chaque image quand la barre latérale s'ouvre, et tout se
+    /// redessinait (A2136).
+    @State private var large: Bool?
+    private static let deux: CGFloat = 840
+    /// La liste s'efface pendant la lecture (A2136), comme dans la PWA où un élément prend toute la page. Le choix est gardé ; la
+    /// liste revient quand l'élément se ferme.
+    @AppStorage("listeMasquee") private var seul = false
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var classe
     #endif
@@ -41,7 +47,7 @@ struct BibliothequeView: View {
     private var cote: Bool {
         #if os(iOS)
         if classe == .compact { return false }
-        return (largeur > 0 ? largeur : FenetreConnue.taille.width - 320) >= 840
+        return large ?? (FenetreConnue.taille.width - 320 >= Self.deux)
         #else
         // Mac : deux piles de navigation dans une fenêtre se disputent son titre et sa barre, l'app s'y figeait (A2056).
         return false
@@ -52,6 +58,7 @@ struct BibliothequeView: View {
         let _ = TraceEssai.active ? Self._printChanges() : ()
         let groupes = bibliotheque.catalogue.groupes(partagees: bibliotheque.envoi.partagees)
         let ouvert = choix.flatMap { bibliotheque.element($0)?.commun.supprimeLe == nil ? bibliotheque.element($0)?.id : nil }
+        let masquee = ouvert != nil && seul
         Group {
             if cote {
                 HStack(spacing: 0) {
@@ -61,15 +68,24 @@ struct BibliothequeView: View {
                     }
                     .environment(\.choixCote, ChoixCote(id: ouvert) { choix = $0 })
                     .colonneDeLieu(ouvert == nil ? 1100 : .infinity)
-                    .frame(maxWidth: ouvert == nil ? .infinity : 360)
+                    .frame(minWidth: ouvert == nil ? nil : 360, maxWidth: ouvert == nil ? .infinity : 360)
+                    // Masquée, elle garde sa largeur et sort par la gauche : rien n'y est refait, sa place et ses filtres restent.
+                    .frame(width: masquee ? 0 : nil, alignment: .trailing)
+                    .opacity(masquee ? 0 : 1).allowsHitTesting(!masquee).accessibilityHidden(masquee)
                     if let ouvert {
-                        Rectangle().fill(Color.Contrat.line).frame(width: 1).ignoresSafeArea()
+                        Rectangle().fill(Color.Contrat.line).frame(width: masquee ? 0 : 1).ignoresSafeArea()
                         NavigationStack {
                             DetailElement(id: ouvert)
                                 .navigationDestination(for: String.self) { DetailElement(id: $0) }
                                 .toolbar {
                                     ToolbarItem(placement: .cancellationAction) {
                                         Button("Fermer", systemImage: "xmark") { choix = nil }
+                                    }
+                                    ToolbarItem(placement: .cancellationAction) {
+                                        Button(seul ? "Montrer la liste" : "Masquer la liste",
+                                               systemImage: seul ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right") {
+                                            withAnimation(Mouvement.long) { seul.toggle() }
+                                        }
                                     }
                                 }
                         }
@@ -86,7 +102,7 @@ struct BibliothequeView: View {
                 }
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
+        .onGeometryChange(for: Bool.self) { $0.size.width >= Self.deux } action: { large = $0 }
         .onChange(of: cote) { _, c in
             guard !c else { return }
             // De côté à parcours : le même lieu, et l'élément ouvert par-dessus.
@@ -364,7 +380,7 @@ struct ListeBibliotheque: View {
         }
         .listeDeLieu()
         // Une même taille pour tous les noms de la liste (motsEntiers lit le mot le plus long de la LISTE).
-        .environment(\.motsEntiersReference, res.map(\.element.titre).joined(separator: " "))
+        .environment(\.motsEntiersReference, MotsEntiersVue.plusLong(res.map(\.element.titre)))
         .champPartout($requete)
         .navigationTitle(enSelection ? (selection.isEmpty ? "Choisissez" : "\(selection.count) choisi\(selection.count > 1 ? "s" : "")") : titre)
         #if os(iOS)

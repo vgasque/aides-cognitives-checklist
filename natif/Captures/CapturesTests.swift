@@ -188,6 +188,7 @@ final class CapturesTests: XCTestCase {
         // Un protocole en lecture (A2043) : le haut, puis la page défilée.
         app.terminate()
         app.launchArguments += ["-essaiProtocole"]
+        app.launchEnvironment["AIDES_ESSAI_PDF"] = "1"
         app.launch()
         toucher("Bibliothèque", exact: true)
         toucher("Ranger le chariot")
@@ -195,6 +196,7 @@ final class CapturesTests: XCTestCase {
         defiler()
         image("protocole-suite")
         app.launchArguments.removeAll { $0 == "-essaiProtocole" }
+        app.launchEnvironment["AIDES_ESSAI_PDF"] = nil
 
         // L'éditeur d'aide : créer, écrire deux étapes, régler l'une ; puis les critères de l'anaphylaxie.
         app.terminate()

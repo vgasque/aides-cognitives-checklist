@@ -15,6 +15,9 @@ struct ProtocoleView: View {
     @Environment(\.dismiss) private var fermer
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.scenePhase) private var phase
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var classe
+    #endif
     @State private var nouvelleTache: ElementSuivi?
     @State private var exporter = false
     @State private var aEditer: ProtocoleAEditer?
@@ -24,10 +27,10 @@ struct ProtocoleView: View {
     @State private var refusEpingle: String?
     /// La place de la page et des blocs : tenue hors de l'état, sinon chaque image du défilement relisait tout le texte.
     @State private var lu = EtatLecture()
+    @State private var largeurPage = LargeurPage()
     /// Le nom est passé sous la barre ; la section lue, par sa ligne.
     @State private var passe = false
     @State private var section: Int?
-    @State private var largeur: CGFloat = 0
     @State private var pdf: DocOuvert?
     @State private var pourquoi = false
     @State private var proposee: LectureAReprendre?
@@ -42,6 +45,15 @@ struct ProtocoleView: View {
     @State private var apparue = false
 
     struct GeoLecture: Equatable { var haut: CGFloat; var visible: CGFloat; var contenu: CGFloat }
+    /// La largeur de la page, lue par le seul titre de la barre : dans l'état de la page, elle refaisait tout le texte à chaque image
+    /// de l'ouverture de la barre latérale (A2136).
+    @Observable @MainActor final class LargeurPage { var v: CGFloat = 0 }
+    private struct DansLaBarre: ViewModifier {
+        let page: LargeurPage
+        /// Le trombone et son nombre, quand le protocole a des documents (A2141).
+        let trombone: Bool
+        func body(content: Content) -> some View { content.frame(width: page.v > 0 ? max(96, page.v - (trombone ? 318 : 262)) : nil) }
+    }
     @MainActor final class EtatLecture {
         var geo: GeoLecture?
         let reperes = ReperesLecture()
@@ -86,6 +98,7 @@ struct ProtocoleView: View {
                         .buttonStyle(.appui())
                     }
                     if som.count > 1 { puces(som, defile) }
+                    documentsJoints
                     TexteRedigeVue(texte: protocole.texte, images: protocole.commun.images, videos: protocole.videos,
                                    documents: protocole.commun.documents, element: protocole.id, reperes: lu.reperes)
                         .padding(.horizontal, 4)
@@ -129,7 +142,7 @@ struct ProtocoleView: View {
                     .accessibilityElement(children: .contain)
                 }
             }
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeurPage.v = $0 }
             .background { FinDeTransition { apparue = true }.frame(width: 0, height: 0) }
             .task(id: protocole.id) { await arriver(defile) }
             .toolbar {
@@ -142,13 +155,13 @@ struct ProtocoleView: View {
                                 Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold)).foregroundStyle(Color.Contrat.ink2)
                             }
                             // La place entre « ‹ » et « Modifier · ⋯ » : la barre ne la borne pas, un long nom passait dessous (A2113).
-                            .foregroundStyle(Color.Contrat.ink).frame(width: largeur > 0 ? max(96, largeur - 262) : nil).frame(minHeight: 44).contentShape(.rect)
+                            .foregroundStyle(Color.Contrat.ink).modifier(DansLaBarre(page: largeurPage, trombone: !protocole.commun.documents.isEmpty)).frame(minHeight: 44).contentShape(.rect)
                         }
                         .accessibilityLabel("Sommaire")
                         .accessibilityValue(som.first { $0.ln == section }?.texte ?? "")
                         .opacity(passe ? 1 : 0).disabled(!passe).accessibilityHidden(!passe)
                     } else {
-                        Text(nom).font(.headline).lineLimit(1).frame(width: largeur > 0 ? max(96, largeur - 262) : nil).opacity(passe ? 1 : 0).accessibilityHidden(true)
+                        Text(nom).font(.headline).lineLimit(1).modifier(DansLaBarre(page: largeurPage, trombone: !protocole.commun.documents.isEmpty)).opacity(passe ? 1 : 0).accessibilityHidden(true)
                     }
                 }
                 #else
@@ -173,10 +186,20 @@ struct ProtocoleView: View {
             // l'un ni l'autre, et on le dit (`canEditFiche`, audit U1).
             let ecrit = bibliotheque.ecrit(protocole.id)
             if ecrit {
-                ToolbarItem(placement: .primaryAction) { Button("Modifier") { modifier() } }
+                ToolbarItem(placement: .primaryAction) {
+                    // Au téléphone, un crayon : le trombone prend la place du mot (A2141).
+                    #if os(iOS)
+                    if classe == .compact { Button("Modifier", systemImage: "pencil") { modifier() } } else { Button("Modifier") { modifier() } }
+                    #else
+                    Button("Modifier") { modifier() }
+                    #endif
+                }
                 #if os(iOS)
                 ToolbarSpacer(.fixed, placement: .primaryAction)
                 #endif
+            }
+            if !protocole.commun.documents.isEmpty {
+                ToolbarItem(placement: .primaryAction) { BoutonDocuments(documents: protocole.commun.documents, element: protocole.id, pdf: $pdf) }
             }
             ToolbarItem(placement: .primaryAction) {
                 Menu("Plus", systemImage: "ellipsis") {
@@ -310,23 +333,23 @@ struct ProtocoleView: View {
         }
     }
 
-    /// Ce que le texte ne porte pas forcément : les documents joints (un protocole peut n'être qu'un PDF), les liens
-    /// croisés, les références ; et le protocole vide, qui le dit.
+    /// Les PDF joints, AVANT le texte, comme dans la PWA (A2138) : sous un long protocole, on ne les trouvait qu'en
+    /// faisant défiler toute la page.
+    @ViewBuilder private var documentsJoints: some View {
+        let docs = protocole.commun.documents
+        if !docs.isEmpty {
+            groupe("Documents") {
+                RangeesPDF(documents: docs) { pdf = DocOuvert(id: $0.id, nom: Bibliotheque.nomPDF($0.nom), page: nil, element: protocole.id) }
+            }
+            .padding(.bottom, 12)
+        }
+    }
+
+    /// Ce que le texte ne porte pas forcément : les liens croisés, les références ; et le protocole vide, qui le dit.
     @ViewBuilder private var annexes: some View {
         let c = protocole.commun
         let liens = c.liens.compactMap { bibliotheque.element($0) }.filter { $0.commun.supprimeLe == nil }
         let sources = c.sources.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-        if !c.documents.isEmpty {
-            groupe("Documents") {
-                ForEach(Array(c.documents.enumerated()), id: \.element.id) { k, d in
-                    if k > 0 { FiletRangee(retrait: Mesure.cardPad + 36) }
-                    Button { pdf = DocOuvert(id: d.id, nom: Bibliotheque.nomPDF(d.nom), page: nil, element: protocole.id) } label: {
-                        RangeeListe(titre: Bibliotheque.nomPDF(d.nom), icone: "doc.richtext")
-                    }
-                    .buttonStyle(.appui())
-                }
-            }
-        }
         if !liens.isEmpty {
             groupe("Voir aussi") {
                 ForEach(Array(liens.enumerated()), id: \.element.id) { k, e in

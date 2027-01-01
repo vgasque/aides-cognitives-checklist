@@ -460,3 +460,32 @@ diagnostic, ni calcul de dose » : un seul texte (`RoleApp`).
 Formes refusées ou écartées par l'auteur, sur maquette : trois écrans ; « demandez un avis médical » (c'est un outil de professionnel : « l'avis d'un
 confrère ») ; « tout reste sur cet appareil » sans dire « sauf si vous vous connectez ». Écartés par les règles d'Apple : « Plus tard » ou
 « Autoriser » sur la page qui précède une demande. Essais : `EssaisPremiereOuverture` (`-essaiBienvenue`) ; les autres passent la bienvenue.
+
+## A2138 — Les PDF d'un protocole avant son texte
+
+V : « sur un très long protocole devoir scroller tout en bas c'est galère ». Les documents joints, ajoutés par A2043 avec « Voir aussi » et
+« Références », s'étaient rangés avec eux, en fin de page : aucune décision ne le voulait, et la PWA les montre avant le texte. Ils y sont
+maintenant aussi (`documentsJoints`, après les puces de section). « Voir aussi » et « Références » restent à la fin, comme dans la PWA.
+Témoin : `testDocumentsAvantLeTexte`.
+
+## A2139 — Un PDF se réduit sous la largeur de la page
+
+V : « le bouton moins ne dézoome pas plus que largeur de page ». `LienPDF.zoomer` prenait la largeur ajustée pour plancher. Le zoom va
+maintenant de 25 à 400 % de la largeur, comme dans la PWA (`pdfZoom`, `pinchBind`, déjà à 25 %), aux boutons et au pincement : la page
+entière, puis plusieurs à la suite. Les bornes suivent la largeur de la vue et la part choisie est gardée quand elle change
+(`VuePDFZoom`). Une image, déjà entière à l'écran, garde son plancher. Témoin : `testDocumentsAvantLeTexte` (`temoinZoom`).
+
+## A2141 — Les documents à tout moment, avec leur aperçu
+
+V : « il faut pouvoir y accéder à tout moment et avoir un endroit où les trouver unifié entre pwa et iOS », puis « l'avantage de la pwa, on
+avait un petit aperçu du pdf ».
+
+- **L'aperçu** : la rangée d'un document montre sa première page (40 × 52, le haut de la page), son nom, son poids, comme `attListHtml` ; un
+  fichier absent le dit, et sa vignette se pose quand il arrive (`RangeePDF`). Elle est dessinée une fois par lancement, hors du fil principal,
+  au format affiché (`VignettesPDF`) : rien n'est refait au défilement. Mêmes rangées pour un protocole et pour une aide.
+- **Le trombone** : dans la barre d'un protocole, à gauche de « ⋯ », avec le nombre de documents (`BoutonDocuments`). Un seul document s'ouvre
+  tout de suite ; plusieurs ouvrent la liste, avec les mêmes aperçus. Sans document, pas de trombone. Au téléphone, « Modifier » est un crayon.
+- **Une aide** : « Documents » dans son menu ⋯, avant la session et pendant (`MenuDocuments`). En session, rien ne s'ajoute à l'écran ; l'app
+  n'offrait alors aucun chemin vers les documents.
+
+Forme écartée sur maquette : un bouton « Documents » flottant en bas à droite, qui couvre un coin du texte. Témoin : `testDocumentsATousMoments`.

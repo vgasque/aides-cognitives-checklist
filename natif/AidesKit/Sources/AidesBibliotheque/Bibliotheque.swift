@@ -1398,6 +1398,10 @@ extension Bibliotheque {
     public func documentPresent(_ id: String) -> Bool {
         GardeFous.idSur(id) && FileManager.default.fileExists(atPath: dossierDocuments.appendingPathComponent(id + ".pdf").path)
     }
+    /// Où est le fichier, pour le lire hors du fil principal (la vignette d'un PDF, A2141) ; `nil` s'il n'est pas là.
+    public func adresseDocument(_ id: String) -> URL? {
+        documentPresent(id) ? dossierDocuments.appendingPathComponent(id + ".pdf") : nil
+    }
     public func document(_ id: String) -> Data? {
         guard GardeFous.idSur(id) else { return nil }
         return try? disque.lire(dossierDocuments.appendingPathComponent(id + ".pdf"))
