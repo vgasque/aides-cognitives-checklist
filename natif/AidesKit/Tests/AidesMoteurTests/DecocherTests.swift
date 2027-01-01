@@ -90,4 +90,71 @@ struct DecocherTests {
         s.compteurs[chocs] = 2
         #expect(s.resteAvant(it, aide: acr) == "1\u{00A0}choc délivré")
     }
+
+    /// PWA A1577 : une dose retirée au journal, sa case revenue cochée (partage, reprise) ou recochée, n'en retire jamais une seconde.
+    @Test(arguments: [0, 1, 2]) func uneDoseRetireeNEnRetirePasDeux(_ cas: Int) throws {
+        let cn = "ex-ana-n40"
+        var s = Session(aide: ana, debut: t0); s.allerA("ex-ana-b2", aide: ana, t: t0)
+        s.incrementer(cn, aide: ana, t: t0 + 10)
+        s.basculer(0, aide: ana, t: t0 + 60)
+        let k = try #require(s.journal.last { $0.coche != nil }?.coche), e = try #require(s.journal.last { $0.coche != nil }?.id)
+        s.annuler(e, aide: ana, t: t0 + 90)
+        #expect(s.compteurs[cn] == 1)
+        switch cas {
+        case 0: #expect(!s.estCochee(0))                       // la case a suivi : rien à décocher
+        case 1: s.coches.insert(k); s.basculer(0, aide: ana, t: t0 + 100)   // la case revient d'ailleurs
+        default: s.basculer(0, aide: ana, t: t0 + 100); #expect(s.compteurs[cn] == 2); s.basculer(0, aide: ana, t: t0 + 130)
+        }
+        #expect(s.compteurs[cn] == 1)
+        #expect(s.journal.filter { $0.ref == .compteur(cn) && $0.annuleLe == nil }.count == 1)
+        #expect(s.minuteurs["ex-ana-t41"]?.depuis == t0 + 10)
+    }
+
+    /// A2133 : l'heure du repère corrigée, ou un minuteur échu dont l'heure d'arrêt est perdue : il est toujours celui du geste.
+    @Test func lHeureCorrigeeNeLeLaissePasCourir() throws {
+        var s = Session(aide: ana, debut: t0); s.allerA("ex-ana-b2", aide: ana, t: t0)
+        s.basculer(0, aide: ana, t: t0 + 200)
+        let e = try #require(s.journal.last { $0.coche != nil }?.id)
+        var perdue = s
+        s.corrigerHeure(e, a: t0 + 100, maintenant: t0 + 220)
+        s.basculer(0, aide: ana, t: t0 + 230)
+        #expect(s.minuteurs["ex-ana-t41"]?.enMarche == false)
+        // Corrigée avant une autre dose, réelle : le minuteur va quand même à celle qui reste.
+        var deux = Session(aide: ana, debut: t0); deux.allerA("ex-ana-b2", aide: ana, t: t0)
+        deux.incrementer("ex-ana-n40", aide: ana, t: t0 + 150); deux.basculer(0, aide: ana, t: t0 + 200)
+        deux.corrigerHeure(try #require(deux.journal.last { $0.coche != nil }?.id), a: t0 + 100, maintenant: t0 + 220)
+        deux.basculer(0, aide: ana, t: t0 + 230)
+        #expect(deux.minuteurs["ex-ana-t41"]?.depuis == t0 + 150)
+        _ = perdue.avancer(aide: ana, t: t0 + 900)
+        perdue.minuteurs["ex-ana-t41"]?.arreteDepuis = nil
+        perdue.basculer(0, aide: ana, t: t0 + 905)
+        #expect(perdue.minuteurs["ex-ana-t41"]?.ecouleMs == 0)
+    }
+
+    /// A2134 : A cochée, son heure corrigée, B donnée puis retirée : le minuteur est revenu à A, à son heure corrigée. Décocher A l'arrête.
+    /// Et retirer au journal une dose corrigée AVANT une autre rend le minuteur à celle qui reste.
+    @Test func lHeureCorrigeePuisUneAutreDoseRetiree() throws {
+        let cn = "ex-ana-n40", tm = "ex-ana-t41"
+        var s = Session(aide: ana, debut: t0); s.allerA("ex-ana-b2", aide: ana, t: t0)
+        s.basculer(0, aide: ana, t: t0 + 100)
+        let a = try #require(s.journal.last { $0.coche != nil }?.id)
+        s.corrigerHeure(a, a: t0 + 40, maintenant: t0 + 110)
+        #expect(s.minuteurs[tm]?.depuis == t0 + 100)   // corriger ne déplace pas un minuteur qui court
+        s.incrementer(cn, aide: ana, t: t0 + 150)
+        let b = try #require(s.journal.last { $0.ref == .compteur(cn) }?.id)
+        s.annuler(b, aide: ana, t: t0 + 160)
+        #expect(s.minuteurs[tm]?.depuis == t0 + 40)
+        for tard in [170.0, 900] {
+            var x = s; _ = x.avancer(aide: ana, t: t0 + tard)
+            x.basculer(0, aide: ana, t: t0 + tard)
+            #expect(x.compteurs[cn] == 0)
+            #expect(x.minuteurs[tm]?.enMarche == false && x.minuteurs[tm]?.ecouleMs == 0, "à \(tard) s")
+        }
+        var d = Session(aide: ana, debut: t0); d.allerA("ex-ana-b2", aide: ana, t: t0)
+        d.incrementer(cn, aide: ana, t: t0 + 50); d.incrementer(cn, aide: ana, t: t0 + 100)
+        let e = try #require(d.journal.last?.id)
+        d.corrigerHeure(e, a: t0 + 20, maintenant: t0 + 110)
+        d.annuler(e, aide: ana, t: t0 + 120)
+        #expect(d.minuteurs[tm]?.depuis == t0 + 50)
+    }
 }

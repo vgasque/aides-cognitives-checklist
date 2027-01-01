@@ -742,3 +742,23 @@ d'envoi (`noterCoupure`), effacé au passage suivant qui atteint les fichiers.
 
 Laissé tel quel : l'image d'un bloc est à pleine largeur, sans borne de hauteur, comme dans la PWA (`.node-img`) ; une image en hauteur
 repousse donc les étapes sous le premier écran.
+
+## A2132 — La question d'une étape touchée en bas de l'écran ne naît plus sous le panneau
+
+Vu sur la capture d'un essai iPhone (52752f42) : « Amiodarone, 150 mg », dernière étape du bloc, touchée avant son moment ; la phrase
+« Prévue dans 5 chocs délivrés » se voyait, ses deux boutons étaient sous le panneau de la Conduite. La page défile maintenant du strict
+nécessaire pour les montrer, et de rien s'ils se voient déjà. C'est la réponse à un toucher, pas un défilement automatique (règle 11).
+
+## A2133 — Décocher une dose dont l'heure a été corrigée arrête aussi son minuteur
+
+Comparaison avec la PWA (PR 316, A1577). Son défaut de la « seconde dose » (retirée au journal, puis décochée : deux doses en moins)
+n'existe pas ici : la case suit le repère retiré, et un repère déjà barré ne rend rien (trois cas mesurés, gardés par un essai). Deux cas
+d'A2128 manquaient : l'heure du repère corrigée avant de décocher, et un minuteur échu dont l'heure d'arrêt est perdue. Le minuteur
+continuait depuis un geste qui n'a pas eu lieu. Il se rattache maintenant à l'heure d'ORIGINE du repère.
+
+## A2134 — Le minuteur d'une dose dont l'heure a été corrigée, suite : ses deux heures sont les siennes
+
+Cas signalé par le fil PWA, reproduit ici : A cochée, son heure corrigée, B donnée puis retirée ; le minuteur revient à A, à son heure
+CORRIGÉE, et décocher A ne l'arrêtait plus. Voisin, trouvé en l'écrivant : retirer au JOURNAL une dose corrigée avant une autre laissait le
+minuteur courir depuis elle. `courtDepuis` reconnaît l'heure d'origine et l'heure corrigée, à la coche comme au journal. Corriger une heure
+ne déplace toujours pas, à soi seul, un minuteur qui court.
