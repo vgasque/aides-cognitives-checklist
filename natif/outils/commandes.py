@@ -19,6 +19,7 @@ EXEMPTS = {
     'Prolonger jusqu’à': "n'existe que si une fin de garde suit de peu, selon l'heure de l'essai ; même geste que « Prolonger d’une heure », essayé",
     'Ouvrir les réglages': "caméra refusée, sur un iPhone réel seulement ; ouvre les réglages du système",
     'Chercher dans le document': "raccourci ⌘F du lecteur PDF, invisible ; il met au clavier le champ `.searchable` du lecteur, rien de plus",
+    'Écrire ce bloc': "raccourci vers une page du sommaire, que l'essai ouvre depuis la liste des blocs ; pas essayé par ce chemin",
     'Annuler': "referme une question sans rien faire",
     'Nouvelle collection…': "même fenêtre que « Nouvelle collection », essayée",
     'suites ›': "n'existe qu'au-delà de trois réponses : aucune dans les aides d'exemple",

@@ -1,6 +1,5 @@
 import SwiftUI
 import PDFKit
-import PhotosUI
 import ImageIO
 import UniformTypeIdentifiers
 import AidesModele
@@ -10,8 +9,9 @@ import AidesCompte
 
 // LIRE ET ANNOTER UN DOCUMENT OU UNE IMAGE (A2045) — un seul écran, comme dans la PWA (`openPdfViewer`, `openImgViewer`).
 // Lire d'abord : la page occupe l'écran, « Annoter » et trois commandes flottent en bas, sous le pouce. En annotant, la
-// tête ne garde que « à qui », ↶ ↷ et « Terminé » ; les outils tiennent dans une palette qui ne défile pas. En session,
-// on lit seulement (A1491) et le temps qui mène reste au pied. Une image est une page de 600 points de large.
+// tête ne garde que « Terminé » ; les outils prennent leur place, sur une rangée (`PiedDocument`, A2211). Un passage ou une
+// annotation va de là au protocole, qui s'ouvre à côté, à la même page. En session, on lit seulement (A1491) et le temps qui
+// mène reste au pied. Une image est une page de 600 points de large.
 
 struct DocOuvert: Identifiable {
     let id: String
@@ -46,7 +46,7 @@ struct VisionneusePDF: View {
     private var large: Bool { true }
     #endif
 
-    enum Feuille: String, Identifiable { case liste, pages, signature; var id: String { rawValue } }
+    enum Feuille: String, Identifiable { case liste, pages; var id: String { rawValue } }
 
     @State private var envoyes = 0
     @State private var cherchant = false
@@ -63,8 +63,8 @@ struct VisionneusePDF: View {
     @State private var annot: AnnotateurPDF?
     @State private var lien = LienPDF()
     @State private var copie: CopieDocument?
-    @State private var photos = false
-    @State private var photo: PhotosPickerItem?
+    /// « Au protocole » : l'éditeur, le document à côté, à la même page.
+    @State private var aEditer: ProtocoleAEditer?
     /// Ouvert par la carte, ou repris depuis la proposition : revenir en haut retire la lecture (`_pvAtt.rep`).
     @State private var repris = false
     @State private var proposee: LectureAReprendre?
@@ -86,8 +86,8 @@ struct VisionneusePDF: View {
                 contenu.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .background(Color.Contrat.amb2)
-            .navigationTitle(actif ? "" : titre)
-            .navigationSubtitle(actif ? "" : sousTitre)
+            .navigationTitle(titre)
+            .navigationSubtitle(sousTitre)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -114,8 +114,15 @@ struct VisionneusePDF: View {
         }
         .seRouvre(surImage ? nil : doc.element.map { EcranLaisse.Quoi.pdf(id: doc.id, element: $0) }) { [lien] in lien.page.map { $0 + 1 } }
         .onChange(of: cherche) { _, _ in rang = 0 }
-        // Le stylet ouvre le mode sans passer par « Annoter » : la recherche se referme aussi.
-        .onChange(of: actif) { _, a in if a { cherchant = false; chercheAuClavier = false } }
+        // Le stylet ouvre le mode sans passer par « Annoter » : la recherche se referme aussi, une fois la pointe levée (fermer
+        // le clavier pendant le trait déplacerait la page sous elle).
+        .onChange(of: actif) { _, a in
+            guard a else { return }
+            lien.lacher()
+            Task { while annot?.auStylet == true { try? await Task.sleep(for: .milliseconds(80)) }; cherchant = false; chercheAuClavier = false }
+        }
+        // L'éditeur refermé, on retrouve le protocole : le document était à côté, il n'y a plus rien à y revenir.
+        .modifier(PresenterEditeurProtocole(cible: $aEditer, apres: { fermer() }))
         .onDisappear {
             relever(); envoyerCeQuiAttend()
             if surImage { NotificationCenter.default.post(name: .annotationsFermees, object: doc.id) }
@@ -165,7 +172,7 @@ struct VisionneusePDF: View {
                     switch f {
                     case .liste:
                         ListeAnnotations(annot: annot, nombreDePages: charge.pdf.pageCount, ouvrir: { r in
-                            if !enSession { annot.actif = true; annot.outil = .sel; annot.selection = r.x.id }
+                            if !enSession { annot.actif = true; annot.prendreOutil("sel"); annot.selection = r.x.id }
                             annot.visibles = true
                             if r.x.t == "note" { annot.noteOuverte = r.x.id }
                             allerA = SautPDF(page: r.x.p)
@@ -183,28 +190,9 @@ struct VisionneusePDF: View {
                         }
                         .presentationDetents([.medium, .large])
                         .modifier(AvecLeTemps())
-                    case .signature:
-                        FeuilleSignature { s in bib.signature = s; poser(.signature(s)) }
                     }
                 }
-                // Par l'élément, et le brouillon vidé à la fermeture réelle (essai iPhone : vidé par `onDisappear`
-                // dès l'ouverture, la note neuve s'ouvrait en « Répondre… »).
-                .sheet(item: Binding(get: { feuille == nil ? annot.noteOuverte.map(IdNote.init) : nil }, set: { if $0 == nil { annot.fermerNote() } }),
-                       onDismiss: { annot.fermerNote() }) { n in
-                    FeuilleNote(annot: annot, id: n.id, lecture: enSession).modifier(AvecLeTemps())
-                }
-                .sheet(isPresented: Binding(get: { annot.aEcrire != nil }, set: { if !$0 { annot.aEcrire = nil } })) {
-                    if let e = annot.aEcrire { FeuilleTexteAnnotation(annot: annot, page: e.page, point: e.point, ancienne: e.ancienne) }
-                }
-                .photosPicker(isPresented: $photos, selection: $photo, matching: .images)
-                .onChange(of: photo) { _, item in
-                    guard let item else { return }
-                    Task {
-                        if let d = try? await item.loadTransferable(type: Data.self), let im = ImageAnnotation.reduite(d) { poser(.image(im)) }
-                        else { annot.annonce = "△ Image illisible ou trop lourde." }
-                        photo = nil
-                    }
-                }
+                .modifier(SaisiesAnnotation(annot: annot, lien: lien, lecture: enSession, occupe: feuille != nil))
                 #if os(iOS)
                 .sheet(item: $copie) { FeuilleDePartage(url: $0.url).presentationDetents([.medium, .large]) }
                 #else
@@ -233,6 +221,7 @@ struct VisionneusePDF: View {
         guard let pdf = PDFDocument(data: d) else { illisible = true; return }
         let a = AnnotateurPDF(attId: doc.id, empreinte: pdf.empreinteAnnotations(d), bib: bib, moi: compte.session?.utilisateur)
         a.pdf = pdf
+        a.nom = doc.nom; a.offrir = versProtocole != nil
         charge = (pdf, d); annot = a
         if let s = doc.passage, a.memeFichier(s) {
             a.sources = SourcesSurPDF(cadre: s)
@@ -256,13 +245,6 @@ struct VisionneusePDF: View {
 
     @ToolbarContentBuilder private var barre: some ToolbarContent {
         if let annot, annot.actif {
-            if annot.peutLib { ToolbarItem(placement: .cancellationAction) { MenuPortee(annot: annot) } }
-            ToolbarItemGroup(placement: .primaryAction) {
-                Button("Annuler", systemImage: "arrow.uturn.backward") { annot.annuler() }
-                    .disabled(!annot.peutAnnuler).keyboardShortcut("z", modifiers: .command)
-                Button("Rétablir", systemImage: "arrow.uturn.forward") { annot.annuler(true) }
-                    .disabled(!annot.peutRetablir).keyboardShortcut("z", modifiers: [.command, .shift])
-            }
             ToolbarItem(placement: .confirmationAction) { Button("Terminé") { bouger { annot.actif = false } } }
         } else {
             ToolbarItem(placement: .cancellationAction) {
@@ -295,7 +277,7 @@ struct VisionneusePDF: View {
 
     @ViewBuilder private func pied(_ pdf: PDFDocument, _ annot: AnnotateurPDF) -> some View {
         VStack(spacing: 8) {
-            if legendeLongue, !annot.actif {
+            if legendeLongue {
                 Text(doc.nom).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 16).padding(.vertical, 10)
@@ -303,15 +285,9 @@ struct VisionneusePDF: View {
                     .verreDeLecture(RoundedRectangle(cornerRadius: 22))
                     .padding(.horizontal, 12)
             }
-            if annot.actif {
-                PaletteAnnotations(annot: annot, pageDe: { x in pdf.page(at: x.p)?.bounds(for: .cropBox) }, ajouter: ajouter)
-                    .transition(calme ? .opacity : .move(edge: .bottom).combined(with: .opacity))
-            } else if cherchant {
-                barreRecherche
-            } else if lien.texteChoisi, !surImage, !enSession {
-                barreTexte(annot)
-            } else {
-                commandes(pdf, annot)
+            if cherchant { barreRecherche }
+            else {
+                PiedDocument(annot: annot, lien: lien, lecture: enSession || !doc.annotable, protocole: versProtocole) { commandes(pdf, annot) }
             }
             if enSession { TempsDeSession() }
         }
@@ -321,7 +297,7 @@ struct VisionneusePDF: View {
     private func commandes(_ pdf: PDFDocument, _ annot: AnnotateurPDF) -> some View {
         HStack(spacing: 12) {
             if doc.annotable, !enSession {
-                Button { bouger { if surImage, annot.outil == .hl { annot.outil = .pen }; cherchant = false; annot.actif = true }; premiereFois(annot) } label: {
+                Button { cherchant = false; annot.actif = true; premiereFois(annot) } label: {
                     Label("Annoter", systemImage: "pencil.tip")
                 }
                 .buttonStyle(.pwaPlein).controlSize(.small)
@@ -351,8 +327,7 @@ struct VisionneusePDF: View {
                 .verreDeLecture(Capsule())
             }
         }
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .padding(.horizontal, 16).padding(.bottom, 8)
+        .padding(.horizontal, 4)
     }
     private func bouton(_ nom: String, _ symbole: String, _ agir: @escaping () -> Void) -> some View {
         Button(action: agir) {
@@ -404,51 +379,25 @@ struct VisionneusePDF: View {
         .padding(.leading, 16).padding(.trailing, 6)
         .frame(maxWidth: 580)
         .verreDeLecture(RoundedRectangle(cornerRadius: 26))
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .padding(.horizontal, 12).padding(.bottom, 8)
+        .rangeeDuPied()
     }
 
-    // MARK: le texte sélectionné
+    // MARK: au protocole
 
-    /// Le texte sélectionné dans le document : le surligner, le souligner, le barrer (A1500).
-    private func barreTexte(_ annot: AnnotateurPDF) -> some View {
-        HStack(spacing: 4) {
-            ForEach([("hl", "Surligner"), ("ul", "Souligner"), ("st", "Barrer")], id: \.0) { t, nom in
-                Button(nom) { marquer(t, annot) }
-                    .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
-                    .padding(.horizontal, 12).frame(minHeight: 46).contentShape(.rect)
-                    .buttonStyle(.appui())
-            }
-        }
-        .padding(.horizontal, 8)
-        .verreDeLecture(Capsule())
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .padding(.bottom, 8)
-    }
-    private func marquer(_ t: String, _ annot: AnnotateurPDF) {
-        guard let v = lien.vue, let sel = v.currentSelection, let d = v.document else { return }
-        var lignes: [(page: Int, rect: CGRect)] = []
-        for l in sel.selectionsByLine() { for p in l.pages { lignes.append((d.index(for: p), l.bounds(for: p))) } }
-        annot.marquer(t, lignes: lignes, passage: sel.string ?? "")
-        v.clearSelection()
-        lien.texteChoisi = false
-    }
-
-    // MARK: ajouter, partager
-
-    private func ajouter(_ a: PaletteAnnotations.Ajout) {
-        switch a {
-        case .photo: photos = true
-        case .tampon(let t): poser(.tampon(t))
-        case .signature: if let s = bib.signature { poser(.signature(s)) } else { feuille = .signature }
-        case .nouvelleSignature: feuille = .signature
+    /// Le protocole qui porte ce document, quand on peut l'écrire ; jamais pendant une session.
+    private var versProtocole: VersProtocole? {
+        guard !surImage, bib.atelierRefuse == nil, !bib.protocolesFermes, let el = doc.element, let p = bib.protocole(el), bib.ecrit(el),
+              !bib.protocoleCoupe(el), p.commun.documents.contains(where: { $0.id == doc.id }) else { return nil }
+        return VersProtocole(ou: { (bib.atelier(el)?.texte ?? "", false) }) { k, passage in
+            let suite = ProtocoleAEditer(protocole: p, neuf: false, depuis: .document(doc.id),
+                                         prise: PriseEnAttente(prise: k, passage: passage, page: lien.page ?? 0, outil: actif ? annot?.enMain ?? "sel" : "sel"))
+            // Sans glissement : la même page, au même endroit, le protocole en plus.
+            var t = Transaction(); t.disablesAnimations = true
+            withTransaction(t) { aEditer = suite }
         }
     }
-    private func poser(_ a: AnnotateurPDF.Ajout) {
-        guard let annot, let c = lien.centre(), let b = charge?.pdf.page(at: c.page)?.bounds(for: .cropBox) else { return }
-        annot.poser(a, page: c.page, centre: c.point, boite: b)
-        Retour.jouer(.selection)
-    }
+
+    // MARK: partager
 
     private func partager(_ c: (pdf: PDFDocument, donnees: Data), avec annot: AnnotateurPDF?) {
         let vues = annot?.vues ?? []
@@ -479,16 +428,7 @@ struct VisionneusePDF: View {
                 }
                 .buttonStyle(.appui()).foregroundStyle(Color.Contrat.act)
             }
-            if let a = annot.annonce {
-                Text(a).font(.ui(Mesure.tBody, .medium)).multilineTextAlignment(.center)
-                    .padding(.horizontal, 18).padding(.vertical, 10)
-                    .verreDeLecture(RoundedRectangle(cornerRadius: 22)).padding(.horizontal, 16)
-                    .transition(.opacity).allowsHitTesting(false)
-                    .task(id: a) {
-                        AccessibilityNotification.Announcement(a).post()
-                        try? await Task.sleep(for: .seconds(3)); if annot.annonce == a { annot.annonce = nil }
-                    }
-            }
+            AnnonceAnnotation(annot: annot)
         }
         .padding(.top, 8)
         .animation(Mouvement.calme, value: annot.annonce)
@@ -674,6 +614,73 @@ struct VignettePage: View {
     }
     /// Le zoom, 1 à la largeur de la page (le témoin des essais).
     var zoom: CGFloat = 1
+    // MARK: le texte choisi
+
+    func lacher() { if texteChoisi { vue?.clearSelection(); texteChoisi = false } }
+    /// Les lignes choisies : la page, la place, le texte.
+    func lignes() -> [(page: Int, rect: CGRect, texte: String)] {
+        guard let v = vue, let sel = v.currentSelection, let d = v.document else { return [] }
+        return sel.selectionsByLine().flatMap { l in l.pages.map { (d.index(for: $0), l.bounds(for: $0), l.string ?? "") } }
+    }
+    /// Le passage choisi et sa source (`atlPrendre`) : la première page seulement, celle qu'on montrera.
+    func passage(_ annot: AnnotateurPDF) -> PassagePret? {
+        guard let v = vue, let sel = v.currentSelection, let p = sel.pages.first, let n = v.document?.index(for: p) else { return nil }
+        let L = lignes()
+        let mots = L.map { $0.texte.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        let t = mots.isEmpty ? sel.string ?? "" : mots.joined(separator: "\n")
+        guard !t.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        let g = L.filter { $0.page == n && $0.rect.width > 0.5 }.flatMap { l in
+            Annotations.coins(l.rect.minX, l.rect.minY, l.rect.maxX, l.rect.maxY, quart: p.rotation / 90).map { ($0 * 100).rounded() / 100 }
+        }
+        return annot.source(page: n, places: g, citation: t).map { PassagePret(texte: t, source: $0) }
+    }
+    /// « Choisir » : un toucher prend le paragraphe (`PassagesPDF.bloc`) ; le même, retouché, le rend.
+    func prendreParagraphe(_ q: CGPoint) {
+        guard let v = vue, let d = v.document else { return }
+        let rien = { v.clearSelection(); self.texteChoisi = false }
+        guard let p = v.page(for: q, nearest: false) else { return rien() }
+        let pt = v.convert(q, to: p)
+        if texteChoisi, let s = v.currentSelection, s.pages.contains(p), s.selectionsByLine().contains(where: { $0.bounds(for: p).contains(pt) }) { return rien() }
+        let quart = ((p.rotation / 90) % 4 + 4) % 4
+        let L = (p.selection(for: p.bounds(for: .cropBox))?.selectionsByLine() ?? []).filter { $0.bounds(for: p).width > 0.5 }
+        // La page remise droite : x vers la droite, y vers le bas, comme on la lit.
+        func droit(_ r: CGRect) -> CGRect {
+            switch quart {
+            case 1: CGRect(x: r.minY, y: r.minX, width: r.height, height: r.width)
+            case 2: CGRect(x: -r.maxX, y: r.minY, width: r.width, height: r.height)
+            case 3: CGRect(x: -r.maxY, y: -r.maxX, width: r.height, height: r.width)
+            default: CGRect(x: r.minX, y: -r.maxY, width: r.width, height: r.height)
+            }
+        }
+        let lignes = L.map { l -> PassagesPDF.Ligne in
+            let b = droit(l.bounds(for: p))
+            let corps = (l.attributedString?.length ?? 0) > 0 ? (l.attributedString?.attribute(.font, at: 0, effectiveRange: nil) as? PolicePlateforme)?.pointSize : nil
+            return .init(x0: b.minX, x1: b.maxX, y: b.maxY, h: corps.map { Double($0) } ?? Double(b.height) / 1.2, t: l.string ?? "")
+        }
+        guard let i = L.firstIndex(where: { $0.bounds(for: p).insetBy(dx: -4, dy: -3).contains(pt) }), let bloc = PassagesPDF.bloc(lignes, i) else { return rien() }
+        let s = PDFSelection(document: d)
+        for k in bloc { s.add(L[k]) }
+        v.setCurrentSelection(s, animate: false)
+        texteChoisi = true
+    }
+    /// Où est le texte choisi dans la vue.
+    func cadreChoisi() -> CGRect? {
+        guard let v = vue, let sel = v.currentSelection else { return nil }
+        var r = CGRect.null
+        for p in sel.pages { r = r.union(v.convert(sel.bounds(for: p), from: p)) }
+        return r.isNull || !r.intersects(v.bounds) ? nil : r
+    }
+    /// Le texte choisi remonte s'il est sous la rangée du pied : on voit toujours ce qu'on a pris.
+    func degager(_ bas: CGFloat) {
+        #if canImport(UIKit)
+        guard let v = vue, let c = cadreChoisi(), let s = VuePDF.defileurs(v).first(where: { $0.contentSize.height > $0.bounds.height }) else { return }
+        let trop = min(c.maxY - (v.bounds.height - bas), c.minY - 60)
+        guard trop > 0 else { return }
+        let fin = s.contentSize.height + s.adjustedContentInset.bottom - s.bounds.height + bas
+        s.setContentOffset(CGPoint(x: s.contentOffset.x, y: min(fin, s.contentOffset.y + trop + 12)), animated: true)
+        #endif
+    }
+
     /// Le milieu de ce qu'on regarde, au-dessus de la palette, en points de sa page.
     func centre() -> (page: Int, point: CGPoint)? {
         guard let v = vue, let d = v.document else { return nil }
@@ -695,8 +702,12 @@ struct SautPDF: Equatable {
 }
 
 #if canImport(UIKit)
+typealias PolicePlateforme = UIFont
+typealias GestePlateforme = UIGestureRecognizer
 typealias GestePlateformeDelegue = UIGestureRecognizerDelegate
 #else
+typealias PolicePlateforme = NSFont
+typealias GestePlateforme = NSGestureRecognizer
 typealias GestePlateformeDelegue = NSGestureRecognizerDelegate
 #endif
 
@@ -754,6 +765,14 @@ final class VuePDFZoom: PDFView {
     }
     #if canImport(UIKit)
     override func layoutSubviews() { super.layoutSubviews(); borner() }
+    /// Le texte choisi n'a qu'un menu, la rangée du pied : celui du système s'ouvrait par-dessus, à une autre place.
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        sender is UIKeyCommand && super.canPerformAction(action, withSender: sender)   // ⌘C, au clavier
+    }
+    override func buildMenu(with builder: any UIMenuBuilder) {
+        super.buildMenu(with: builder)
+        if builder.system == .context { for m in [UIMenu.Identifier.standardEdit, .lookup, .learn, .share, .replace] { builder.remove(menu: m) } }
+    }
     #else
     override func layout() { super.layout(); borner() }
     #endif
@@ -820,12 +839,13 @@ extension VuePDF {
         if let annot {   // le fournisseur des calques, posé AVANT le document
             s.calques.annot = annot
             v.pageOverlayViewProvider = s.calques
-            // Le calque ne prend que les touchers posés sur une annotation : celui du vide arrive à PDFKit.
+            // « Choisir » : le calque ne prend que les touchers posés sur une annotation. Ailleurs, le toucher rend l'annotation
+            // choisie, sinon prend le paragraphe.
             #if canImport(UIKit)
-            let vide = UITapGestureRecognizer(target: s, action: #selector(Suivi.vide))
+            let vide = UITapGestureRecognizer(target: s, action: #selector(Suivi.vide(_:)))
             vide.cancelsTouchesInView = false
             #else
-            let vide = NSClickGestureRecognizer(target: s, action: #selector(Suivi.vide))
+            let vide = NSClickGestureRecognizer(target: s, action: #selector(Suivi.vide(_:)))
             vide.delaysPrimaryMouseButtonEvents = false
             #endif
             vide.delegate = s
@@ -864,11 +884,19 @@ extension VuePDF {
         #if canImport(UIKit)
         weak var pointe: GesteStylet?
         #endif
-        @objc func vide() { calques.annot?.quitterLeChoix() }
+        @objc func vide(_ g: GestePlateforme) {
+            guard let a = calques.annot, let v = g.view as? PDFView else { return }
+            if a.choisie != nil { a.quitterLeChoix(); return }
+            guard !a.surImage else { return }
+            a.offre = nil
+            let q = g.location(in: v)
+            // Après PDFKit, qui efface la sélection au même toucher.
+            Task { @MainActor [weak self] in try? await Task.sleep(for: .milliseconds(60)); self?.lien?.prendreParagraphe(q) }
+        }
         private func estVide(_ q: CGPoint, _ v: PDFView) -> Bool {
-            guard let p = v.page(for: q, nearest: true), let n = v.document?.index(for: p) else { return false }
-            let r = v.convert(q, to: p)
-            return calques.annot?.dansLeVide(page: n, [Double(r.x), Double(r.y)], tol: Double(10 / max(v.scaleFactor, 0.01))) ?? false
+            guard let a = calques.annot, a.actif, !a.outil.dessine else { return false }
+            guard let p = v.page(for: q, nearest: true), let c = calques.calque(p) else { return true }
+            return !c.prend(c.convert(q, from: v))
         }
         #if canImport(UIKit)
         func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {

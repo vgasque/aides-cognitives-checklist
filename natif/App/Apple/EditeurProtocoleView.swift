@@ -34,6 +34,7 @@ struct EditeurProtocoleView: View {
     @State private var conv: Set<String> = []
     /// À côté de son PDF (A2211).
     private let depuis: DepartAtelier?
+    private let prise: PriseEnAttente?
     @State private var cote = AtelierCote()
     @State private var commence = false
     @State private var changeEntreTemps = false
@@ -55,8 +56,8 @@ struct EditeurProtocoleView: View {
         }
     }
 
-    init(protocole: Protocole, neuf: Bool, bibliotheque: Bibliotheque, depuis: DepartAtelier? = nil) {
-        self.depuis = depuis
+    init(protocole: Protocole, neuf: Bool, bibliotheque: Bibliotheque, depuis: DepartAtelier? = nil, prise: PriseEnAttente? = nil) {
+        self.depuis = depuis; self.prise = prise
         let e = EditeurProtocole(protocole, neuf: neuf, bibliotheque: bibliotheque), s = SeanceBlocs(e)
         _ed = State(initialValue: e)
         _seance = State(initialValue: s)
@@ -156,10 +157,7 @@ struct EditeurProtocoleView: View {
             }
             PageBlocs(ed: ed, seance: seance, glisser: glisser, large: large, ajouter: { feuille = .ajout },
                       reglages: { feuille = .reglages }, relecture: { feuille = .relecture }, tableau: ouvrirTableau, conv: conv, atelier: pageAtelier) {
-                VStack(spacing: 10) {
-                    BarreBlocs(seance: seance, glisser: glisser, plan: large ? nil : { feuille = .plan }, gestes: gestes)
-                    if cote.document != nil, !aCote { PiedDuProtocole(cote: cote, seance: seance, ouvrir: versLeDocument) }
-                }
+                BarreBlocs(seance: seance, glisser: glisser, plan: large ? nil : { feuille = .plan }, gestes: gestes)
             }
             .opacity(surLeDocument ? 0 : 1).allowsHitTesting(!surLeDocument).accessibilityHidden(surLeDocument)
         }
@@ -169,10 +167,6 @@ struct EditeurProtocoleView: View {
     @ViewBuilder private var documentDevant: some View {
         if cote.document != nil, !aCote {
             volet(nil)
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    PiedDuDocument(seance: seance, ouvrirLaLigne: ouvrirLaLigne, protocole: versLeProtocole)
-                        .background { Color.Contrat.amb2.ignoresSafeArea(edges: .bottom) }
-                }
                 .opacity(surLeDocument ? 1 : 0).allowsHitTesting(surLeDocument).accessibilityHidden(!surLeDocument)
         }
     }
@@ -182,7 +176,9 @@ struct EditeurProtocoleView: View {
         TitreDuPDF(cote: cote, documents: documents, choisir: { d in if let d { ecrireACote(d) } else { choisirUnPDF() } }, ranger: rangerLeDocument)
     }
     private func volet(_ titre: TitreDuPDF?) -> some View {
-        VoletPDF(cote: cote, seance: seance, titre: titre, prendre: prendre, versLigne: versLaLigne)
+        VoletPDF(cote: cote, seance: seance, titre: titre,
+                        protocole: VersProtocole(ou: { (seance.cible.texte, seance.cibleModifiable) }, prendre: prendre),
+                        annuler: { seance.annuler() }, versLigne: versLaLigne)
     }
     private var pageAtelier: PageAtelier {
         PageAtelier(aPart: ed.aPart, ouvert: cote.document != nil, documents: documents,
@@ -195,7 +191,10 @@ struct EditeurProtocoleView: View {
         guard !commence else { return }
         commence = true
         switch depuis {
-        case .document(let id): if let d = documents.first(where: { $0.id == id }) { ecrireACote(d) }
+        case .document(let id):
+            guard let d = documents.first(where: { $0.id == id }) else { break }
+            ecrireACote(d, page: prise?.page)
+            if let prise { cote.outil = prise.outil; prendre(prise.prise, prise.passage) }
         case .choisir: choisirUnPDF()
         case nil:
             if let a = bibliotheque.atelier(ed.brouillon.id), a.ouvert, bibliotheque.atelierRefuse == nil, let d = documents.first(where: { $0.id == a.document }) {
@@ -209,11 +208,11 @@ struct EditeurProtocoleView: View {
         but = .atelier
         if let d = DocumentEssai.pdf { joindreDocument(d, nom: "Document d’essai.pdf") } else { apres { fichier = .pdf } }
     }
-    private func ecrireACote(_ d: AidesModele.Document) {
+    private func ecrireACote(_ d: AidesModele.Document, page lue: Int? = nil) {
         if let r = bibliotheque.atelierRefuse { message = r; return }
         noterLaPage()
         seance.tenirLaCible(); seance.fermer(); seance.lacher()
-        let a = bibliotheque.atelier(ed.brouillon.id), page = a?.document == d.id ? a!.page : 0
+        let a = bibliotheque.atelier(ed.brouillon.id), page = lue ?? (a?.document == d.id ? a!.page : 0)
         if seance.cibleTenue == nil, let a, !a.texte.isEmpty { seance.tenir(CibleAtelier(ligne: a.ligne, texte: a.texte, touchee: false)) }
         ed.commencerAtelier(document: d.id, page: page)
         cote.ouvrir(d, page: page)
@@ -234,20 +233,20 @@ struct EditeurProtocoleView: View {
     }
     private func versLeDocument() { seance.tenirLaCible(); seance.fermer(); seance.lacher(); cote.devant = true }
     private func versLeProtocole() { cote.devant = false; let n = seance.cible.ligne; if n >= 0 { seance.montrerLigne(n) } }
-    /// La carte du pied, touchée : la ligne s'ouvre, prête à être reprise.
-    private func ouvrirLaLigne(_ n: Int) {
-        cote.devant = false
-        if let i = MD.plages(ed.brouillon.texte).firstIndex(where: { n >= $0.a && n < $0.e }) { seance.toucher(i) }
-    }
-    private func prendre(_ k: EditeurProtocole.Prise) {
-        guard let (texte, source) = cote.passage() else { return }
-        switch seance.prendre(k, texte, source) {
+    private func prendre(_ k: EditeurProtocole.Prise, _ p: PassagePret) {
+        let avant = seance.cible.texte
+        cote.annulable = false
+        switch seance.prendre(k, p.texte, p.source) {
         case .posee(_, let sansSource):
-            cote.lacherLaSelection()
             noterLaPage()
             Retour.jouer(.selection)
             if sansSource { cote.annonce = "Ce protocole garde déjà la source de 600 lignes\u{00A0}: le texte est posé, sans sa source." }
-            else if !aCote { cote.annonce = k == .remplacer || k == .completer ? "Ligne mise à jour" : "Passage ajouté au protocole" }
+            else if !aCote {
+                cote.annulable = true
+                let court = avant.count > 40 ? String(avant.prefix(40)) + "…" : avant
+                cote.annonce = k == .remplacer || k == .completer ? "Ligne mise à jour"
+                    : avant.isEmpty ? "Ajouté au protocole" : "Ajouté après «\u{00A0}" + court + "\u{00A0}»"
+            }
         case .vide: cote.annonce = "Ce passage ne contient pas de texte à prendre."
         case .tropLong: cote.annonce = "Le texte dépasserait \(Migration.texteProtocoleMax.formatted()) caractères."
         }
@@ -404,18 +403,26 @@ struct EditeurProtocoleView: View {
                 fermer()
             }
         }
-        if surLeDocument { ToolbarItem(placement: .principal) { titreDuPDF } }
+        if cote.document != nil, !aCote {
+            ToolbarItem(placement: .principal) { SegmentAtelier(devant: cote.devant, document: versLeDocument, protocole: versLeProtocole) }
+        }
+        if surLeDocument {
+            ToolbarItem(placement: .primaryAction) {
+                TitreDuPDF(cote: cote, documents: documents, choisir: { d in if let d { ecrireACote(d) } else { choisirUnPDF() } }, ranger: rangerLeDocument, court: true)
+            }
+        }
+        // Au téléphone, à côté d'un document, la barre a juste la place d'« annuler » ; sur le document, les outils ont le leur.
         ToolbarItemGroup(placement: .primaryAction) {
-            Button { seance.annuler() } label: { Image(systemName: "arrow.uturn.backward") }
+            if !surLeDocument, cote.document == nil || fenetre.width >= 385 { Button { seance.annuler() } label: { Image(systemName: "arrow.uturn.backward") }
                 .disabled(!ed.peutAnnuler).keyboardShortcut("z", modifiers: .command)
-                .accessibilityLabel("Annuler le dernier geste")
-            if !surLeDocument {
+                .accessibilityLabel("Annuler le dernier geste") }
+            if !surLeDocument, cote.document == nil || aCote {
                 Button { seance.refaire() } label: { Image(systemName: "arrow.uturn.forward") }
                     .disabled(!ed.peutRefaire).keyboardShortcut("z", modifiers: [.command, .shift])
                     .accessibilityLabel("Rétablir")
             }
         }
-        // Devant le document, la place va à son nom : « Terminer » est du côté du protocole.
+        // « Terminer » est du côté du protocole.
         if !surLeDocument {
             ToolbarItem(placement: .confirmationAction) {
                 Button { if enAtelier { terminer() } else { enregistrer() } } label: { Text(enAtelier ? "Terminer" : "Enregistrer").fontWeight(.semibold).foregroundStyle(Color.Contrat.onPrimary) }
@@ -825,12 +832,13 @@ struct FeuilleRelectureProtocole: View {
 struct PresenterEditeurProtocole: ViewModifier {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Binding var cible: ProtocoleAEditer?
+    var apres: (() -> Void)? = nil
 
     func body(content: Content) -> some View {
         #if os(iOS)
-        content.fullScreenCover(item: $cible) { c in editeur(c).couvreLaFenetre() }
+        content.fullScreenCover(item: $cible, onDismiss: apres) { c in editeur(c).couvreLaFenetre() }
         #else
-        content.sheet(item: $cible) { c in editeur(c).couvreLaFenetre().fenetreEntiere() }
+        content.sheet(item: $cible, onDismiss: apres) { c in editeur(c).couvreLaFenetre().fenetreEntiere() }
         #endif
     }
 
@@ -846,7 +854,7 @@ struct PresenterEditeurProtocole: ViewModifier {
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Terminé") { cible = nil } } }
             }
         } else {
-            EditeurProtocoleView(protocole: c.protocole, neuf: c.neuf, bibliotheque: bibliotheque, depuis: c.depuis)
+            EditeurProtocoleView(protocole: c.protocole, neuf: c.neuf, bibliotheque: bibliotheque, depuis: c.depuis, prise: c.prise)
         }
     }
 }
@@ -856,6 +864,8 @@ struct ProtocoleAEditer: Identifiable {
     let neuf: Bool
     /// À côté d'un PDF (A2211) : celui-ci, ou un à choisir.
     var depuis: DepartAtelier? = nil
+    /// Un passage à y poser d'emblée (« Au protocole », dans le lecteur).
+    var prise: PriseEnAttente? = nil
     var id: String { protocole.id }
     /// Un protocole neuf (`blankProtocol`), en brouillon, dans la catégorie ouverte (A725).
     static func neuf(categorie: String? = nil, bibliotheque: String? = nil) -> ProtocoleAEditer {

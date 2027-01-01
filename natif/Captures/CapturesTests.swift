@@ -202,16 +202,39 @@ final class CapturesTests: XCTestCase {
         Thread.sleep(forTimeInterval: 2)
         image("atelier-document")
         let fenetre = app.windows.firstMatch
-        for y in [0.25, 0.3, 0.35, 0.22, 0.4, 0.45, 0.5, 0.55] {
-            fenetre.coordinate(withNormalizedOffset: CGVector(dx: fenetre.frame.width > fenetre.frame.height ? 0.14 : 0.3, dy: y)).press(forDuration: 1.2)
-            if app.buttons["Puce"].firstMatch.waitForExistence(timeout: 2) { break }
+        func toucherLaPage(_ bouton: String) {
+            for y in [0.25, 0.3, 0.35, 0.22, 0.4, 0.45, 0.5, 0.55] {
+                fenetre.coordinate(withNormalizedOffset: CGVector(dx: fenetre.frame.width > fenetre.frame.height ? 0.14 : 0.3, dy: y)).tap()
+                if app.buttons[bouton].firstMatch.waitForExistence(timeout: 2) { break }
+            }
+            Thread.sleep(forTimeInterval: 0.8)
         }
+        toucherLaPage("Au protocole")
         image("atelier-passage")
+        toucher("Au protocole", exact: true)
+        image("atelier-prises")
         toucher("Puce", exact: true)
+        image("atelier-pose")
         toucher("Protocole", exact: true, attente: 2)
         image("atelier-protocole")
         toucher("Fermer", exact: true)
         image("atelier-en-cours")
+        // Le lecteur : « Annoter », la rangée, les réglages d'un outil, le surlignage et sa suite, « ⋯ ».
+        toucher("Inventaire du chariot")
+        image("document-lecture")
+        toucher("Annoter", exact: true)
+        Thread.sleep(forTimeInterval: 3.5)   // la consigne du premier lancement s'efface
+        image("document-outils")
+        toucher("Surligner", exact: true)
+        image("document-reglages")
+        for y in [0.25, 0.3, 0.35, 0.4, 0.45, 0.5] where !app.buttons["Au protocole"].firstMatch.exists {
+            fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: y)).press(forDuration: 0.1, thenDragTo: fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: y)))
+            Thread.sleep(forTimeInterval: 1)
+        }
+        image("document-surligne")
+        toucher("Garder l’annotation", exact: true)
+        toucher("Plus d’outils", exact: true)
+        image("document-plus")
         app.launchArguments.removeAll { $0 == "-essaiProtocole" }
         app.launchEnvironment["AIDES_ESSAI_PDF"] = nil
 

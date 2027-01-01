@@ -37,6 +37,8 @@ final class AnnotateurPDF {
     /// Les réglages de chaque outil, gardés d'un document à l'autre le temps de l'app (`ANN_PREF` de la PWA).
     struct Reglages {
         var marque = "hl", trait = "pen", forme = "rect"
+        /// Le dernier outil pris dans « ⋯ » : il reste dans la rangée.
+        var extra: String?
         var couleurs = ["hl": "jaune", "ul": "rouge", "st": "rouge", "pen": "bleu", "mk": "jaune", "txt": "noir", "note": "jaune", "forme": "rouge"]
         var epaisseurs = ["pen": 1, "mk": 1, "forme": 1]
         var corps = 14
@@ -68,8 +70,26 @@ final class AnnotateurPDF {
     let empreinte: String?
     private let bib: Bibliotheque
     private(set) var etat: EtatAnnotations
-    var actif = false { didSet { if actif { visibles = true } else { selection = nil }; rafraichir() } }
-    var outil: Outil = .pen { didSet { if outil != .sel { selection = nil }; rafraichir() } }
+    var actif = false { didSet { if actif { visibles = true } else { selection = nil; offre = nil }; rafraichir() } }
+    /// Surligner d'abord (sur une image, le stylo) : on lit, on marque.
+    var outil: Outil = .hl { didSet { if outil != .sel { selection = nil }; rafraichir() } }
+    /// La clé de l'outil en main : la nature qu'il pose, « sel » ou « gom ».
+    var enMain: String {
+        switch outil { case .sel: "sel"; case .gom: "gom"; default: nature }
+    }
+    func prendreOutil(_ cle: String) {
+        selection = nil; offre = nil
+        switch cle {
+        case "sel": outil = .sel
+        case "hl", "ul", "st": reglages.marque = cle; outil = .hl
+        case "pen", "mk": reglages.trait = cle; outil = .pen
+        case "note": outil = .note
+        case "txt": outil = .txt
+        case "gom": outil = .gom
+        default: reglages.forme = cle; outil = .shp
+        }
+        if !["sel", "hl", "pen", "note"].contains(cle) { reglages.extra = cle }
+    }
     /// « Montrer les annotations » : la page nue, le temps de la lire. Annoter les remontre.
     var visibles = true { didSet { rafraichir() } }
     /// La nature que pose l'outil choisi, et ses réglages.
@@ -89,6 +109,16 @@ final class AnnotateurPDF {
     var aEcrire: (page: Int, point: CGPoint, ancienne: Annotation?)?
     var noteOuverte: String?
     var annonce: String?
+    /// Ce que la palette demande à l'interface.
+    enum Demande: Equatable { case photo, tampon(String), signature, nouvelleSignature }
+    var demande: Demande?
+    /// Le surlignage ou la note qu'on vient de poser : sa suite est proposée au pied, l'outil reste en main (`offrir` : le
+    /// document est à un protocole qu'on écrit).
+    var offre: String?
+    @ObservationIgnored var offrir = false
+    var offerte: Annotation? { offre.flatMap { etat.a[$0] }.flatMap { $0.del == nil ? $0 : nil } }
+    /// Le nom du document, pour la source d'un passage.
+    @ObservationIgnored var nom = ""
     /// Le numéro de version des dessins : chaque vue de page se redessine quand il change.
     private(set) var version = 0
 
@@ -111,6 +141,7 @@ final class AnnotateurPDF {
     init(attId: String, empreinte: String?, bib: Bibliotheque, moi: String? = nil, image element: Element? = nil, surImage: Bool = false) {
         self.attId = attId; self.empreinte = empreinte; self.bib = bib; self.moi = moi; self.surImage = surImage
         lib = surImage ? element?.commun.bibliotheque : bib.fichiersCites.first { $0.id == attId }?.espaces.compactMap { $0 }.first
+        outil = surImage ? .pen : .hl
         etat = bib.annotations(de: attId)
         vuRecu = bib.calquesRecus[attId] ?? 0
     }
@@ -198,7 +229,7 @@ final class AnnotateurPDF {
         guard let op = retablir ? etat.retablir(ts: ts) : etat.annuler(ts: ts) else { return }
         etat.sale(op, ts: ts)
         gestes &+= 1
-        selection = nil
+        selection = nil; offre = nil
         enregistrer()
         if let e = op.c.first, let x = e.x ?? e.b {
             annonce = (retablir ? "Rétabli : " : "Annulé : ") + (Annotation.mot[x.t] ?? "annotation")
@@ -216,7 +247,8 @@ final class AnnotateurPDF {
     private func quart(_ page: Int) -> Int { (pdf?.page(at: page)?.rotation ?? 0) / 90 }
 
     /// Le texte du document sélectionné, surligné, souligné ou barré (A1500) : un quadrilatère par ligne.
-    func marquer(_ t: String, lignes: [(page: Int, rect: CGRect)], passage: String) {
+    @discardableResult
+    func marquer(_ t: String, lignes: [(page: Int, rect: CGRect)], passage: String) -> Annotation? {
         var parPage: [Int: [Double]] = [:]
         for l in lignes where l.rect.width > 0.5 {
             let r = l.rect
@@ -225,13 +257,58 @@ final class AnnotateurPDF {
         var c: [GesteAnnotation.Changement] = []
         for (p, q) in parPage.sorted(by: { $0.key < $1.key }) {
             var x = nouvelle(t, page: p)
-            if t == "hl" && couleur == "rouge" { x.c = "jaune" }
+            x.c = reglages.couleurs[t] ?? "jaune"; x.w = 1
             x.q = q.map { (($0 * 100).rounded()) / 100 }
             let qt = passage.trimmingCharacters(in: .whitespacesAndNewlines)
             if !qt.isEmpty { x.qt = String(qt.prefix(300)) }
             c.append(.init(id: x.id, b: nil, x: x))
         }
         faire(c)
+        proposer(c.first?.x)
+        return c.first?.x
+    }
+    private func proposer(_ x: Annotation?) { offre = offrir ? x?.id : nil }
+
+    // MARK: vers le protocole (A2211)
+
+    func boiteDePage(_ x: Annotation) -> CGRect? { pdf?.page(at: x.p)?.bounds(for: .cropBox) }
+    /// La source d'un passage : le fichier, la page, la place de chaque ligne, le texte mot pour mot (`atlPrendre`).
+    func source(page: Int, places g: [Double], citation: String?, annotation: String? = nil) -> Provenance? {
+        var o: [String: JSON] = ["k": .string("pdf"), "d": .string(attId), "p": .number(Double(page)), "n": .string(nom), "at": .number(maintenant())]
+        if let q = citation?.split(whereSeparator: \.isWhitespace).joined(separator: " "), !q.isEmpty { o["q"] = .string(q) }
+        if !g.isEmpty, g.count % 8 == 0 { o["g"] = .array(g.prefix(Provenance.placesMax).map { .number($0) }) }
+        if let empreinte { o["f"] = .string(empreinte) }
+        if let annotation { o["a"] = .string(annotation) }
+        return Provenance(.object(o))
+    }
+    /// Ce qu'une annotation porte au protocole : le texte qu'elle marque, ou celui qu'on y a écrit.
+    func passage(_ x: Annotation) -> PassagePret? {
+        guard !surImage else { return nil }
+        var t = x.qt ?? x.tx ?? ""
+        // Le texte gardé avec un surlignage s'arrête à 300 caractères : plus long, il se relit dans la page.
+        if let q = x.q, t.count >= 290, let p = pdf?.page(at: x.p) {
+            let l = stride(from: 0, to: q.count - 7, by: 8).compactMap { i -> String? in
+                let X = stride(from: i, to: i + 8, by: 2).map { q[$0] }, Y = stride(from: i + 1, to: i + 8, by: 2).map { q[$0] }
+                let r = CGRect(x: X.min()!, y: Y.min()!, width: X.max()! - X.min()!, height: Y.max()! - Y.min()!)
+                return p.selection(for: r.insetBy(dx: 0, dy: r.height * 0.25))?.string
+            }
+            let entier = l.joined(separator: "\n")
+            if entier.count > t.count { t = entier }
+        }
+        guard !t.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        let g = x.q ?? x.r.map { Annotations.coins($0[0], $0[1], $0[2], $0[3], quart: quart(x.p)) } ?? []
+        return source(page: x.p, places: g, citation: x.q == nil ? nil : t, annotation: x.id).map { PassagePret(texte: t, source: $0) }
+    }
+    /// Une note à côté de ce qu'on vient de marquer (`annNoteAcote`), dans la page.
+    func noteACote(_ x: Annotation) {
+        guard let B = boiteDePage(x) else { return }
+        let b = Annotations.boite(x), h = Annotation.notePt / 2
+        let cx = min(max(b[2] + h + 4, Double(B.minX) + h + 4), Double(B.maxX) - h - 4)
+        let cy = min(max(b[3] - h, Double(B.minY) + h + 4), Double(B.maxY) - h - 4)
+        var n = nouvelle("note", page: x.p)
+        n.c = reglages.couleurs["note"] ?? "jaune"; n.w = 1; n.s = x.s
+        n.r = [cx - h, cy - h, cx + h, cy + h].map { ($0 * 100).rounded() / 100 }
+        brouillonNote = n; noteOuverte = n.id
     }
 
     private var depart: [Double]?
@@ -243,6 +320,7 @@ final class AnnotateurPDF {
 
     /// Le premier contact, en points de page ; `tol` : la tolérance d'un toucher, en points de page.
     func debut(page: Int, _ pt: [Double], tol: Double) {
+        offre = nil
         depart = pt; trace = [pt[0], pt[1]]; origine = nil; poignee = nil; gommees = []; etaitChoisie = false
         switch outil {
         case .sel:
@@ -268,12 +346,6 @@ final class AnnotateurPDF {
             break
         }
         rafraichir()
-    }
-    /// Un toucher à côté de tout, outil « Choisir » : l'annotation choisie ne l'est plus (`annDown` de la PWA).
-    func dansLeVide(page: Int, _ pt: [Double], tol: Double) -> Bool {
-        guard actif, visibles, !outil.dessine, let c = choisie else { return false }
-        if c.p == page, Annotations.poignees(c, cotes: true).contains(where: { hypot($0.x - pt[0], $0.y - pt[1]) <= tol * 1.6 }) { return false }
-        return !vues(page: page).contains { Annotations.touche($0, pt[0], pt[1], tol: tol, plein: true) }
     }
     func quitterLeChoix() { selection = nil }
 
@@ -317,7 +389,7 @@ final class AnnotateurPDF {
             else if let o = origine, !bouge, o.t == "note" { noteOuverte = o.id }
             else if let o = origine, !bouge, o.t == "txt", etaitChoisie, poignee == nil, droit(o).modifier { aEcrire = (page, CGPoint(x: pt[0], y: pt[1]), o) }
         case .hl:
-            if let x = provisoire?.x { faire([.init(id: x.id, b: nil, x: x)]) }
+            if let x = provisoire?.x { faire([.init(id: x.id, b: nil, x: x)]); proposer(x) }
             else { annonce = "Passez le doigt sur le texte à marquer." }
         case .pen:
             guard var x = provisoire?.x else { return }
@@ -385,7 +457,7 @@ final class AnnotateurPDF {
     /// Jamais pendant une session (A1491), ni sur l'image d'une aide : le stylet y fait défiler, comme un doigt.
     @ObservationIgnored var styletPermis = false
     /// Le stylet se pose. La première fois sur cet appareil, le doigt cesse d'annoter et fait défiler (il se rallume dans ⋯).
-    /// En lecture, il dessine aussitôt ; la palette attend qu'il se lève (`leverStylet`) : rien ne bouge sous la pointe.
+    /// En lecture, il dessine aussitôt et la rangée d'outils paraît au contact, à la même hauteur : rien ne bouge sous la pointe.
     func poserStylet() {
         abandonner()
         auStylet = true
@@ -396,13 +468,14 @@ final class AnnotateurPDF {
             annonce = "Apple Pencil reconnu : il dessine, le doigt fait défiler"
         }
         guard !actif else { return }
-        visibles = true
-        if outil == .sel || outil == .gom || (surImage && outil == .hl) { outil = .pen }
+        // L'outil d'abord, le mode ensuite, le trait enfin (`GesteStylet`).
+        outil = .pen
+        actif = true
     }
-    /// Il se lève : le mode « Annoter » s'ouvre. Un trait interrompu par le système est abandonné, comme au doigt.
+    /// Il se lève. Un trait interrompu par le système est abandonné, comme au doigt.
     func leverStylet(interrompu: Bool) {
         auStylet = false
-        if interrompu { abandonner() } else if !actif { actif = true }
+        if interrompu { abandonner() }
     }
 
     func enCours(_ id: String) -> Bool { provisoire?.x.id == id }
@@ -486,6 +559,7 @@ final class AnnotateurPDF {
         if var n = brouillonNote, n.id == id {
             n.tx = t; brouillonNote = nil
             faire([.init(id: n.id, b: nil, x: n)])
+            proposer(n)
         } else if let n = etat.a[id], n.del == nil {
             var r = nouvelle("rep", page: n.p); r.pa = n.id; r.tx = t; r.s = n.s
             faire([.init(id: r.id, b: nil, x: r)])
@@ -923,7 +997,7 @@ final class CalquePage: VuePlateforme {
     }
     /// Le passage dont on touche le crochet : un doigt de large, un demi-doigt de haut au moins.
     private func passageSous(_ q: CGPoint) -> OrigineLigne? {
-        guard let annot, !annot.actif, let s = annot.sources, !s.passages.isEmpty, let n = numero else { return nil }
+        guard let annot, !annot.actif || !annot.outil.dessine, let s = annot.sources, !s.passages.isEmpty, let n = numero else { return nil }
         let R = versEcran, T = versVue.concatenating(R), e = q.applying(R)
         return s.passages.first { o in
             guard o.source.page == n, annot.memeFichier(o.source), let b = boite(o.source, T) else { return false }
@@ -937,8 +1011,7 @@ final class CalquePage: VuePlateforme {
     /// hors du mode, seulement une note (qui s'ouvre). Sinon le geste passe à PDFKit (défiler, sélectionner le texte).
     func prend(_ q: CGPoint) -> Bool {
         guard let annot, annot.visibles, let n = numero else { return false }
-        // À côté d'un protocole, on lit et on prend des passages : une note ne s'ouvre pas, son texte se sélectionne.
-        if annot.sources != nil, !annot.actif { return passageSous(q) != nil }
+        if passageSous(q) != nil { return true }   // à côté d'un protocole : le crochet d'un passage déjà pris
         let pt = versPage(q), tol = tolerance
         if annot.actif {
             if annot.outil.dessine { return true }

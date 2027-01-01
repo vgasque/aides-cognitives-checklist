@@ -3,14 +3,16 @@ import XCTest
 /// Écrire un protocole à côté de son PDF (A2210-A2211).
 @MainActor
 final class EssaisAtelier: EssaisCommuns {
-    /// Sélectionne un mot du document (appui long), jusqu'à ce que ses gestes s'affichent, puis en choisit un.
+    /// Un toucher prend le paragraphe ; « Au protocole », puis ce qu'il devient.
     private func prendrePassage(_ geste: String) throws {
-        let x = grandEcran && app.windows.firstMatch.frame.width > app.windows.firstMatch.frame.height ? 0.14 : 0.3
-        for y in [0.25, 0.3, 0.35, 0.22, 0.4, 0.45, 0.5, 0.55] {
-            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).press(forDuration: 1.2)
-            if app.buttons[geste].firstMatch.waitForExistence(timeout: 2) { break }
-        }
-        app.buttons[geste].firstMatch.tap()
+        toucherUnParagraphe()
+        try auProtocole(geste)
+    }
+    private func auProtocole(_ geste: String) throws {
+        try constater("« Au protocole » est proposé") { self.app.buttons["Au protocole"].firstMatch.exists }
+        Thread.sleep(forTimeInterval: 0.8)   // la rangée qui vient d'arriver n'écoute pas tout de suite
+        try toucher("Au protocole", exact: true)
+        try toucher(geste, exact: true)
     }
     private func ouvrirLeProtocole() throws {
         try lancer(enPlus: ["-essaiProtocole"])
@@ -50,6 +52,28 @@ final class EssaisAtelier: EssaisCommuns {
         try toucher("Modifier", exact: true)
         try toucher("Le texte seul", exact: true)
         try constater("la puce est dans le protocole enregistré") { self.texteDuProtocole() == pose }
+    }
+
+    /// Parti du lecteur : on surligne, et le passage surligné va au protocole, qui s'ouvre à côté, le document à la même page.
+    func testDeLAnnotationAuProtocole() throws {
+        app.launchEnvironment["AIDES_ESSAI_PDF"] = "1"
+        defer { app.launchEnvironment["AIDES_ESSAI_PDF"] = nil }
+        try ouvrirLeProtocole()
+        try toucher("Inventaire du chariot", pause: false)
+        try toucher("Annoter", exact: true)
+        try constater("« Surligner » est en main") { self.app.buttons["Surligner"].firstMatch.isSelected }
+        for y in [0.25, 0.3, 0.35, 0.4, 0.45, 0.5] where !app.buttons["Au protocole"].firstMatch.exists {
+            glisserSurLaPage(CGVector(dx: 0.15, dy: y), CGVector(dx: 0.8, dy: y))
+        }
+        try auProtocole("Puce")
+        try constater("l'éditeur est ouvert à côté du document") { self.app.buttons["Protocole"].firstMatch.exists || self.app.buttons["Terminer"].firstMatch.exists }
+        if app.buttons["Protocole"].firstMatch.exists {
+            try constater("le document est resté devant, ses outils aussi") { self.app.buttons["Stylo"].firstMatch.exists }
+            try toucher("Protocole", exact: true)
+        }
+        try constater("la ligne dit sa page") { self.present("Page 1 de Inventaire du chariot") }
+        try toucher("Terminer", exact: true)
+        try constater("on est revenu au protocole, à jour") { !self.present("Une mise à jour est en cours") && self.present("Modifier") }
     }
 
     func testRepartirEtChangerDeDocument() throws {

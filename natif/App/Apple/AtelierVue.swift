@@ -5,11 +5,14 @@ import AidesBibliotheque
 import AidesCompte
 
 // ÉCRIRE UN PROTOCOLE À CÔTÉ DE SON PDF (A2211) — l'atelier de la PWA (A1585-A1588) au dessin d'iOS. En grand, le document à gauche
-// et la page de l'éditeur à droite ; au téléphone, l'un OU l'autre, et au pied de chacun la porte vers l'autre. On sélectionne un
-// passage, on dit ce qu'il devient : il va sous la ligne où l'on en est, avec sa page. Jamais pendant une session (règle 11).
+// et la page de l'éditeur à droite ; au téléphone, l'un OU l'autre, « Document · Protocole » en tête. On sélectionne un
+// passage ou une annotation, on dit ce qu'il devient : il va sous la ligne où l'on en est, avec sa page. Les outils du document sont
+// ceux du lecteur, tous (`PiedDocument`). Jamais pendant une session (règle 11).
 
 /// Ce qui ouvre l'éditeur à côté d'un document : celui-ci, ou un PDF à choisir dans ses fichiers.
 enum DepartAtelier: Equatable { case document(String), choisir }
+/// « Au protocole », touché dans le lecteur : ce que le passage devient, la page qu'on lisait, l'outil qu'on avait en main.
+struct PriseEnAttente { let prise: EditeurProtocole.Prise; let passage: PassagePret; let page: Int; let outil: String }
 
 /// Le document posé à côté du texte.
 @MainActor @Observable final class AtelierCote {
@@ -23,6 +26,10 @@ enum DepartAtelier: Equatable { case document(String), choisir }
     /// La page où le document s'ouvre, et se rouvre quand la fenêtre change de forme (comptée de 0).
     var page = 0
     var annonce: String?
+    /// L'annonce dit un passage posé : il s'annule de là.
+    var annulable = false
+    /// L'outil en main à l'ouverture du document.
+    var outil = "sel"
     /// Un passage demandé avant que le document soit prêt.
     private var attend: Provenance?
 
@@ -40,39 +47,10 @@ enum DepartAtelier: Equatable { case document(String), choisir }
         let a = AnnotateurPDF(attId: d.id, empreinte: p.empreinteAnnotations(o), bib: bib, moi: moi)
         a.pdf = p
         a.sources = SourcesSurPDF()
+        a.nom = d.nom; a.offrir = true
+        a.prendreOutil(outil); a.actif = true
         annot = a; pdf = p
         return true
-    }
-
-    /// Le passage sélectionné, et sa source : la page, la place de chaque ligne, le texte mot pour mot (`atlPrendre`).
-    func passage() -> (texte: String, source: Provenance)? {
-        guard let d = document, let v = lien.vue, let sel = v.currentSelection, let doc = v.document, let p = sel.pages.first else { return nil }
-        let brut = sel.string ?? ""
-        var g: [Double] = []
-        for l in sel.selectionsByLine() where l.pages.contains(p) && g.count < Provenance.placesMax {
-            let r = l.bounds(for: p)
-            guard r.width > 0.5 else { continue }
-            g += Annotations.coins(r.minX, r.minY, r.maxX, r.maxY, quart: p.rotation / 90).map { ($0 * 100).rounded() / 100 }
-        }
-        let mots = brut.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        var o: [String: JSON] = ["k": .string("pdf"), "d": .string(d.id), "p": .number(Double(doc.index(for: p))), "q": .string(mots),
-                                 "n": .string(d.nom), "at": .number(Date.now.timeIntervalSince1970 * 1000)]
-        if !g.isEmpty { o["g"] = .array(g.map { .number($0) }) }
-        if let e = annot?.empreinte { o["f"] = .string(e) }
-        return Provenance(.object(o)).map { (brut, $0) }
-    }
-    func lacherLaSelection() { lien.vue?.clearSelection(); lien.texteChoisi = false }
-
-    /// Où est la sélection dans la vue, pour poser les gestes à côté d'elle.
-    func cadreChoisi() -> CGRect? {
-        guard let v = lien.vue, let sel = v.currentSelection else { return nil }
-        var r = CGRect.null
-        for p in sel.pages { r = r.union(v.convert(sel.bounds(for: p), from: p)) }
-        guard !r.isNull, r.intersects(v.bounds) else { return nil }
-        #if os(macOS)
-        if !v.isFlipped { r.origin.y = v.bounds.height - r.maxY }
-        #endif
-        return r
     }
 
     /// `atlVersPassage` : la page, le passage au tiers haut de l'écran, encadré un instant. D'un autre fichier que celui où il a
@@ -106,14 +84,13 @@ struct VoletPDF: View {
     let cote: AtelierCote
     let seance: SeanceBlocs
     let titre: TitreDuPDF?
-    let prendre: (EditeurProtocole.Prise) -> Void
+    let protocole: VersProtocole
+    let annuler: () -> Void
     let versLigne: (OrigineLigne) -> Void
     @Environment(Bibliotheque.self) private var bib
     @Environment(Compte.self) private var compte
     @Environment(Synchronisation.self) private var synchro
     @Environment(\.accessibilityReduceMotion) private var calme
-    @State private var place: CGRect?
-    @State private var bulle = CGSize(width: 340, height: 48)
 
     var body: some View {
         VStack(spacing: 0) {
@@ -134,13 +111,14 @@ struct VoletPDF: View {
 
     @ViewBuilder private var page: some View {
         if let pdf = cote.pdf, let annot = cote.annot {
-            VuePDF(pdf: pdf, page: cote.page + 1, cherche: "", allerA: nil, annot: annot, lien: cote.lien)
+            VuePDF(pdf: pdf, page: cote.page + 1, cherche: "", allerA: nil, annot: annot, lien: cote.lien, stylet: true)
                 .id(ObjectIdentifier(pdf))
-                .overlay { gestes }
-                .overlay(alignment: .top) { annonce }
+                .ignoresSafeArea(edges: .bottom)
+                .safeAreaInset(edge: .bottom, spacing: 0) { PiedDocument(annot: annot, lien: cote.lien, protocole: protocole, aCote: true) { Color.clear } }
+                .overlay(alignment: .top) { VStack(spacing: 8) { annonce; AnnonceAnnotation(annot: annot) }.padding(.top, 8) }
+                .modifier(SaisiesAnnotation(annot: annot, lien: cote.lien))
                 // La vue vient d'être faite : PDFKit ne sait aller à une place qu'une fois posé.
                 .task(id: ObjectIdentifier(pdf)) { try? await Task.sleep(for: .milliseconds(350)); cote.estPret() }
-                .task(id: cote.lien.texteChoisi) { await suivreLaSelection() }
         } else if cote.illisible {
             CarteVide(titre: "△ Ce fichier ne peut pas être lu", phrase: "Il est gardé tel quel.") {}.padding(20)
         } else if let d = cote.document, !bib.documentPresent(d.id) {
@@ -150,47 +128,21 @@ struct VoletPDF: View {
         } else { ProgressView() }
     }
 
-    /// Les gestes attendent que la sélection, ou la page, ne bouge plus.
-    private func suivreLaSelection() async {
-        guard cote.lien.texteChoisi else { place = nil; return }
-        var avant: CGRect?
-        while !Task.isCancelled {
-            let r = cote.cadreChoisi()
-            if r == nil || r == avant { if place != r { place = r } } else if place != nil { place = nil }
-            avant = r
-            try? await Task.sleep(for: .milliseconds(140))
-        }
-    }
-    private var gestes: some View {
-        GeometryReader { g in
-            if let r = place {
-                BarrePassage(modifiable: seance.cibleModifiable, prendre: prendre)
-                    .onGeometryChange(for: CGSize.self) { $0.size } action: { bulle = $0 }
-                    .frame(maxWidth: max(200, g.size.width - 16))
-                    .position(x: milieu(r, g.size.width), y: hauteur(r, g.size.height))
-                    .transition(.opacity)
-            }
-        }
-        .animation(Mouvement.ou(Mouvement.court, calme: calme), value: place)
-    }
-    private func milieu(_ r: CGRect, _ l: CGFloat) -> CGFloat {
-        let demi = bulle.width / 2 + 8
-        return l <= demi * 2 ? l / 2 : min(max(r.midX, demi), l - demi)
-    }
-    /// Sous la sélection ; le menu du système se met au-dessus, et dessous quand elle est tout en haut : on lui laisse sa place.
-    private func hauteur(_ r: CGRect, _ h: CGFloat) -> CGFloat {
-        let demi = bulle.height / 2
-        return max(demi + 8, min(h - demi - 8, r.maxY + 18 + demi + (r.minY < 64 ? 56 : 0)))
-    }
     @ViewBuilder private var annonce: some View {
         if let a = cote.annonce {
-            Text(a).font(.ui(Mesure.tBody, .medium)).multilineTextAlignment(.center)
-                .padding(.horizontal, 18).padding(.vertical, 10)
-                .verreDeLecture(RoundedRectangle(cornerRadius: 22)).padding(16)
-                .allowsHitTesting(false)
+            HStack(spacing: 4) {
+                Text(a).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink).lineLimit(2).padding(.vertical, 10)
+                if cote.annulable {
+                    Button("Annuler") { cote.annonce = nil; annuler() }
+                        .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
+                        .padding(.horizontal, 10).frame(minHeight: 44).contentShape(.rect).buttonStyle(.appui())
+                }
+            }
+                .padding(.leading, 18).padding(.trailing, cote.annulable ? 8 : 18)
+                .verreDeLecture(RoundedRectangle(cornerRadius: 22)).padding(.horizontal, 16)
                 .task(id: a) {
                     AccessibilityNotification.Announcement(a).post()
-                    try? await Task.sleep(for: .seconds(3.5)); if cote.annonce == a { cote.annonce = nil }
+                    try? await Task.sleep(for: .seconds(cote.annulable ? 6 : 3.5)); if cote.annonce == a { cote.annonce = nil }
                 }
         }
     }
@@ -209,42 +161,14 @@ private struct SuiviDesPassages: View {
     }
 }
 
-/// « Titre · Texte · Puce · Attention », et pour une ligne qu'on a choisie « Remplacer la ligne » et « Compléter » (`atlBulleHtml`).
-private struct BarrePassage: View {
-    let modifiable: Bool
-    let prendre: (EditeurProtocole.Prise) -> Void
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                geste("Titre", .poser(.titre)); geste("Texte", .poser(.texte)); geste("Puce", .poser(.puce)); geste("Attention", .poser(.attention))
-            }
-            if modifiable {
-                Rectangle().fill(Color.Contrat.line).frame(height: 1)
-                HStack(spacing: 0) { geste("Remplacer la ligne", .remplacer); geste("Compléter", .completer) }
-            }
-        }
-        .fixedSize()
-        .padding(.horizontal, 6)
-        .background(Color.Contrat.work, in: .rect(cornerRadius: 24))
-        .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color.Contrat.line, lineWidth: 1))
-        .shadow(color: .black.opacity(0.18), radius: 14, y: 6)
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-    }
-    private func geste(_ nom: String, _ k: EditeurProtocole.Prise) -> some View {
-        Button { prendre(k) } label: {
-            Text(nom).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
-                .padding(.horizontal, 13).frame(minHeight: 48).frame(maxWidth: .infinity).contentShape(.rect)
-        }
-        .buttonStyle(.appui())
-    }
-}
-
 /// Le nom du document et sa page ; un toucher en change, en joint un autre, ou le range.
 struct TitreDuPDF: View {
     let cote: AtelierCote
     let documents: [AidesModele.Document]
     let choisir: (AidesModele.Document?) -> Void
     let ranger: () -> Void
+    /// Au téléphone, une icône : la barre porte déjà « Document · Protocole ».
+    var court = false
 
     var body: some View {
         Menu {
@@ -254,9 +178,17 @@ struct TitreDuPDF: View {
                 }
                 .pickerStyle(.inline)
             }
-            Button("Un autre PDF…", systemImage: "plus") { choisir(nil) }
-            Button("Ranger le PDF", systemImage: "xmark.rectangle", action: ranger)
+            Section(court ? Self.page(cote) : "") {
+                Button("Un autre PDF…", systemImage: "plus") { choisir(nil) }
+                Button("Ranger le PDF", systemImage: "xmark.rectangle", action: ranger)
+            }
         } label: {
+            if court { Image(systemName: "doc.on.doc") } else { nom }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Document à côté\u{00A0}: " + Bibliotheque.nomPDF(cote.document?.nom ?? "") + ", " + Self.page(cote))
+    }
+    private var nom: some View {
             HStack(spacing: 8) {
                 VStack(spacing: 0) {
                     Text(Bibliotheque.nomPDF(cote.document?.nom ?? "")).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink).lineLimit(1)
@@ -266,9 +198,6 @@ struct TitreDuPDF: View {
             }
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .frame(maxWidth: 260, minHeight: 44).contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Document à côté").accessibilityValue(Bibliotheque.nomPDF(cote.document?.nom ?? "") + ", " + Self.page(cote))
     }
     static func page(_ c: AtelierCote) -> String {
         guard let n = c.pdf?.pageCount else { return "PDF" }
@@ -276,62 +205,19 @@ struct TitreDuPDF: View {
     }
 }
 
-// MARK: - Le pied, au téléphone
+// MARK: - Au téléphone
 
-/// Ce qu'il y a de l'autre côté, et le bouton qui y mène.
-private struct PiedAtelier: View {
-    let petit: String, mot: String, bouton: String, plein: Bool
-    let toucher: () -> Void
-    let aller: () -> Void
-    var body: some View {
-        HStack(spacing: 12) {
-            Button(action: toucher) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(petit).font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2)
-                    Text(mot).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink).lineLimit(1)
-                }
-                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading).contentShape(.rect)
-            }
-            .buttonStyle(.appui())
-            .accessibilityElement(children: .combine)
-            if plein { Button(bouton, action: aller).buttonStyle(.pwaPlein).controlSize(.small) }
-            else { Button(bouton, action: aller).buttonStyle(.pwaContour).controlSize(.small) }
-        }
-        .padding(.leading, 20).padding(.trailing, 10).padding(.vertical, 8)
-        .verreDeLecture(RoundedRectangle(cornerRadius: 32))
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-    }
-}
-
-/// Sous le document : la ligne où ira le passage, et le retour au protocole.
-struct PiedDuDocument: View {
-    let seance: SeanceBlocs
-    let ouvrirLaLigne: (Int) -> Void
+/// « Document · Protocole », en tête : l'un ou l'autre, à sa place quand on y revient.
+struct SegmentAtelier: View {
+    let devant: Bool
+    let document: () -> Void
     let protocole: () -> Void
     var body: some View {
-        let c = seance.cible
-        PiedAtelier(petit: c.texte.isEmpty ? "Le prochain passage" : c.touchee ? "Ligne choisie" : "Après", mot: c.texte.isEmpty ? "ouvre le protocole" : c.texte,
-                    bouton: "Protocole", plein: true, toucher: { ouvrirLaLigne(c.ligne) }, aller: protocole)
-            .padding(.horizontal, 12).padding(.bottom, 8).padding(.top, 6)
-    }
-}
-/// Sous le protocole : le document et sa page. Pendant qu'on écrit, une seule pastille, pour laisser la place au clavier.
-struct PiedDuProtocole: View {
-    let cote: AtelierCote
-    let seance: SeanceBlocs
-    let ouvrir: () -> Void
-    var body: some View {
-        if seance.ouvert != nil {
-            Button(action: ouvrir) {
-                Label(TitreDuPDF.page(cote), systemImage: "doc.richtext").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
-                    .padding(.horizontal, 14).frame(minHeight: 44).flottantPWA(Capsule()).contentShape(.capsule)
-            }
-            .buttonStyle(.appui()).accessibilityLabel("Ouvrir le PDF")
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        } else if seance.choisi == nil, !seance.plusieurs {
-            PiedAtelier(petit: TitreDuPDF.page(cote), mot: Bibliotheque.nomPDF(cote.document?.nom ?? ""), bouton: "Ouvrir le PDF", plein: false, toucher: ouvrir, aller: ouvrir)
+        Picker("Montrer", selection: Binding(get: { devant }, set: { $0 ? document() : protocole() })) {
+            Text("Document").tag(true); Text("Protocole").tag(false)
         }
+        .pickerStyle(.segmented).labelsHidden().frame(width: 176)
+        .dynamicTypeSize(...DynamicTypeSize.large)
     }
 }
 
