@@ -110,6 +110,7 @@ struct VisionneusePDF: View {
                 charger()
             }
         }
+        .seRouvre(surImage ? nil : doc.element.map { EcranLaisse.Quoi.pdf(id: doc.id, element: $0) }) { [lien] in lien.page.map { $0 + 1 } }
         .onChange(of: cherche) { _, _ in rang = 0 }
         // Le stylet ouvre le mode sans passer par « Annoter » : la recherche se referme aussi.
         .onChange(of: actif) { _, a in if a { cherchant = false; chercheAuClavier = false } }

@@ -48,6 +48,8 @@ final class Aiguillage {
     /// « Reprendre » d'une rangée de session de l'accueil : la session s'ouvre depuis la racine, par le chemin de la bande
     /// des alarmes — une présentation posée sur la rangée partait avec elle quand la session se terminait.
     var reprendreSession: String?
+    /// Le PDF qu'on lisait quand le système a fermé l'app (A2145) : l'accueil le présente.
+    var pdfARouvrir: DocOuvert?
 }
 
 /// La destination « Sessions » de l'accueil (`#sessions`).

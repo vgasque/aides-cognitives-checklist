@@ -77,9 +77,21 @@ jobs:
           xcrun simctl boot "$SIM" || true
           xc build-for-testing
           xcrun simctl bootstatus "$SIM" -b   # le simulateur prêt avant les essais : à froid, leur lanceur s'arrêtait
-          essayer() { rm -rf "$RUNNER_TEMP/Essais.xcresult"; xc test-without-building -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/Essais.xcresult" $LESQUELS; }
-          # Une seconde chance seulement si AUCUN essai n'a commencé (panne du simulateur) ; un essai rouge le reste.
-          essayer || { grep -q "Test Case .* started" "$RUNNER_TEMP/essais.log" && exit 1; essayer; }
+          # Lanceur figé (aucun essai commencé en 12 min : 82 min perdues le 01/01) : il s'arrête ici, le simulateur repart, et l'on rejoue.
+          garder() {
+            for _ in $(seq 72); do sleep 10; grep -q "Test Case .* started" "$RUNNER_TEMP/essais.log" && return 0; done
+            echo "ESSAIS · aucun essai commencé en 12 min : lanceur arrêté" | tee -a "$RUNNER_TEMP/essais.log"
+            pkill -f "xcodebuild test-without-building" || true
+            xcrun simctl shutdown "$SIM" || true; xcrun simctl boot "$SIM" || true
+          }
+          essayer() {
+            rm -rf "$RUNNER_TEMP/Essais.xcresult"
+            garder & local garde=$! r=0
+            xc test-without-building -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/Essais.xcresult" $LESQUELS || r=$?
+            kill "$garde" 2>/dev/null || true
+            return $r
+          }
+          essayer || { grep -q "Test Case .* started" "$RUNNER_TEMP/essais.log" && exit 1; sleep 20; xcrun simctl bootstatus "$SIM" -b; essayer; }
       - name: Le bilan, en clair
         if: always()
         run: |

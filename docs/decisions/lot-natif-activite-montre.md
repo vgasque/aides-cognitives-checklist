@@ -205,8 +205,14 @@ poignet baissé ou app quittée, rien ne prévenait non plus.
   restant, puis « △ C'est l'heure ». Liste à l'écran, la vibration de l'app et celle de la bannière peuvent se suivre : gardé, une
   vibration de trop vaut mieux qu'une échéance perdue si les alertes sont refusées.
 - **Poignet baissé, la session à l'écran sonne aussi** : l'app est encore « au premier plan » pour le système, et taisait la notification.
-- **Toucher la notification ouvre sa session.**
-- **La permission** se demande au calme (aucune session, ni ici ni sur l'iPhone). Refusée ou pas encore donnée : dit dans la liste et sous
+- **Toucher la notification ouvre sa session.** La première version fermait l'app, 3 fois sur 3 au simulateur : la méthode `async` du
+  délégué rendait sa réponse sur un fil secondaire, et UIKit arrête alors l'app. Les deux méthodes répondent par `completionHandler`,
+  sur le fil principal ; ne pas revenir aux variantes `async`. Elle s'ouvre sur la page du temps, même laissée sur une autre page
+  (une fois sur cinq, elle restait sur les étapes).
+- **Pas de « bientôt » en notification sur la montre** : au simulateur, iPhone muet, elle attend 14 s avant chaque notification et les
+  traite une par une ; l'échéance paraissait 18 s en retard, derrière « bientôt ». Le signal d'avant se sent encore app ouverte. Le retard
+  restant tient au système ; sur une vraie montre sans iPhone, pas mesuré.
+- **La permission** se demande au calme (aucune session, ni ici ni sur l'iPhone ; un iPhone muet dix secondes ne la retient plus). Refusée ou pas encore donnée : dit dans la liste et sous
   le temps, « △ Poignet levé seulement ».
 - **« Terminer », maintenu, en bas de la page des gestes** : une session de la montre ne pouvait pas se finir au poignet ; elle aurait
   vibré sans fin. Et une session que personne n'a ouverte depuis trois heures ne prévient plus (`PlanAlarmes.suivie`), sa ligne le dit.

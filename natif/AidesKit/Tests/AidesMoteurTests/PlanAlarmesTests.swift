@@ -163,12 +163,13 @@ struct PlanAlarmesTests {
     @Test func laMontreSeuleConfieToutAuxNotifications() throws {
         var a = Exemples.aides().first { $0.commun.code == "ACR" }!
         let i = try #require(a.minuteurs.firstIndex { $0.boucle })
-        a.minuteurs[i].vital = true; a.minuteurs[i].secondes = 120
+        a.minuteurs[i].vital = true; a.minuteurs[i].secondes = 120; a.minuteurs[i].signalAvant = 10
         let t = Date(timeIntervalSince1970: 1_800_000_000)
         var s = Session(aide: a, debut: t)
         s.demarrer(a.minuteurs[i].id, t: t)
-        let p = PlanAlarmes.plan(PlanAlarmes.echeances([(s, a)], t: t), t: t, vitalesOk: false)
+        let p = PlanAlarmes.plan(PlanAlarmes.echeances([(s, a)], t: t), t: t, vitalesOk: false, signal: false)
         #expect(p.vitales.isEmpty)
+        #expect(!p.notifications.contains { $0.id.hasSuffix("|avant") })   // rien ne passe devant l'échéance
         #expect(p.notifications.contains { abs($0.date.timeIntervalSince(t) - 120) < 0.01 && $0.id.hasPrefix("ac|\(s.id)|") })
         s.pause(a.minuteurs[i].id, t: t.addingTimeInterval(30))
         #expect(PlanAlarmes.echeances([(s, a)], t: t.addingTimeInterval(30)).isEmpty)

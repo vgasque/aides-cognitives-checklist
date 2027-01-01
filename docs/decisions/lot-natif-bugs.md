@@ -779,6 +779,14 @@ fois et l'on trie des rangs, pas des éléments entiers ; les échéances de rev
 **0,6 ms** (une bibliothèque 4,1 → 0,3), « à traiter » 3,0 → 0,2, groupes 1,1 → 0,5. L'ordre est celui de `Texte.compare`, vérifié par
 paires au hasard, quel que soit l'ordre d'arrivée des noms. Ce n'est qu'une part : les écrans (`motsEntiers`, lecture) sont au fil iPad.
 
+## A2146 — Une boucle de rangées n'a pas de condition à l'intérieur
+
+Mesuré par le fil Xcode à 507 éléments : la première lettre d'une recherche figeait l'écran 0,4 à 0,6 s, les suivantes 70 ms au plus. Le
+classement n'y est presque pour rien (11 à 20 ms) : les 507 rangées étaient fabriquées d'un coup, extrait compris. Un `if` DANS un
+`ForEach` laisse le nombre de vues par élément inconnu, et la liste doit toutes les construire pour les compter. Le choix entre les deux
+formes se fait avant la boucle, et l'extrait se calcule dans le corps de la rangée (`RangeeResultat`), donc seulement à l'écran.
+Pour trouver d'autres cas : lancer l'app avec `-LogForEachSlowPath YES`, le système les nomme.
+
 ## A2143 — Un appareil neuf n'ajoute plus ses deux exemples à ceux du compte
 
 Mesuré par le fil Xcode sur trois appareils d'essai, reproduit ici : le deuxième et le troisième montraient quatre aides d'exemple pour
@@ -802,4 +810,17 @@ Une mesure dont dépend la STRUCTURE d'une page attend donc que l'app soit de re
 e-mail ne ramène plus à « Recevoir un code ».
 
 Règle : aucune vue qui présente un écran ne choisit entre deux structures d'après une mesure non tenue. Essais `…AuRetour`.
-À la charge de l'auteur : rouvrir de soi-même ce qu'on lisait quand le système a fermé l'app (aujourd'hui « Reprendre » et le bandeau).
+Quand le système a fermé l'app entre-temps : A2145.
+
+## A2145 — L'app fermée par le système se rouvre là où l'on était
+
+Choix de V (01/01) : « Tout rouvrir là où tu étais ». Le système ferme une app en fond quand il manque de mémoire ; elle repartait de
+l'accueil, à charge de retrouver la session dans le bandeau ou la lecture dans « Reprendre ». En partant, l'app note l'écran
+(`EcranLaisse`, `.seRouvre`) ; au lancement suivant, s'il a moins d'une heure, elle rouvre la session vive, l'aide, le protocole à la ligne
+lue (A2012) ou le PDF à sa page, avec la page dessous, sans animation. « ‹ » mène à l'accueil.
+
+Bornes : des identifiants seulement, sur l'appareil, pour l'espace du compte ouvert ; jamais une session finie, un élément supprimé, un essai
+ni la session d'un autre (A2105 s'en charge) ; un lien, Spotlight ou un raccourci passe devant ; la note s'efface à la lecture, un écran qui
+ferait tomber l'app ne se rouvre pas en boucle. Un éditeur ne se rouvre pas : sa page revient, et un élément neuf est dans « Reprendre ».
+Balayer l'app pour la fermer compte comme une fermeture du système : l'app ne peut pas les distinguer de façon sûre. Pas sur le Mac.
+Essais `…SeRouvreAppFermeeAuRetour`.

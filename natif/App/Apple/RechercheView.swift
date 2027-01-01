@@ -104,18 +104,25 @@ struct ResultatsRecherche: View {
         }
     }
 
-    private func rangees(_ L: [Resultat]) -> some View {
-        ForEach(L) { r in
-            let v = RangeeElement(element: r.element, extrait: r.extrait, montrerBibliotheque: true)
-            Group {
-                if let cote {
-                    Button { cote.ouvrir(r.id) } label: { v.contentShape(.rect) }.buttonStyle(.plain)
-                } else {
-                    NavigationLink(value: r.id) { v }
-                }
+    // UNE vue par résultat, le choix entre les deux formes fait AVANT la boucle : un `if` dans la boucle obligeait la liste à
+    // fabriquer toutes les rangées pour les compter, extrait compris (507 résultats : 0,4 à 0,6 s à la première lettre, A2146).
+    @ViewBuilder private func rangees(_ L: [Resultat]) -> some View {
+        if let cote {
+            ForEach(L) { r in
+                Button { cote.ouvrir(r.id) } label: { RangeeResultat(resultat: r).contentShape(.rect) }.buttonStyle(.plain)
+                    .actionsElement([r.id]).glissable(r.id)
             }
-            .actionsElement([r.id])
-            .glissable(r.id)
+        } else {
+            ForEach(L) { r in
+                NavigationLink(value: r.id) { RangeeResultat(resultat: r) }
+                    .actionsElement([r.id]).glissable(r.id)
+            }
         }
     }
+}
+
+/// L'extrait se calcule ici, dans le corps : seulement pour une rangée qui s'affiche.
+private struct RangeeResultat: View {
+    let resultat: Resultat
+    var body: some View { RangeeElement(element: resultat.element, extrait: resultat.extrait, montrerBibliotheque: true) }
 }

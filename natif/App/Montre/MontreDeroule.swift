@@ -46,6 +46,7 @@ struct MontreDeroule: View {
             if bloque { verrouille(o, du) } else { pages(o, du) }
         }
         .onChange(of: bloque) { _, _ in page = o.phase == .sans ? .etapes : .temps }
+        .onChange(of: NotificationsMontre.partage.versTemps) { _, _ in if o.phase != .sans { page = .temps } }
         .task(id: sortie) {
             guard sortie else { return }
             try? await Task.sleep(for: .milliseconds(1500))
