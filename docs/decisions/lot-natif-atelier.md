@@ -17,6 +17,8 @@ protocole c’est une continuité de l’annotation je ne veux pas un mode annot
 - **Jamais un mot ni une dose coupés** (`PassagesPDF.entiers`, `enMotsEntiers`) : un passage choisi ou un surlignage s'élargit aux mots
   entiers, « 0, » devient « 0,5 », « ml/k » « ml/kg ». Le texte gardé, le surlignage et la source disent la même chose ; la sélection
   s'élargit à l'écran au moment du geste. Mêmes exemples que la PWA (`docs/formats/passages-pdf.json`, liste `mots`).
+  Un surlignage d'avant reste tel quel sur le document ; envoyé au protocole, son texte est relu dans la page et élargi de même. S'il ne
+  peut pas l'être, rien ne part, et c'est dit.
 
 ## A2211 — Les écrans : une seule rangée au pied, « Au protocole » est la suite de l'annotation
 

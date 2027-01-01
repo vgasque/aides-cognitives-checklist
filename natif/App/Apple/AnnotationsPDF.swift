@@ -23,8 +23,10 @@ typealias CouleurPlateforme = NSColor
 
 extension PDFSelection {
     /// Le même passage, aux mots entiers (`PassagesPDF.entiers`, A1609) : ni un mot ni une dose coupés.
-    func enMotsEntiers() -> PDFSelection {
-        guard let d = pages.first?.document else { return self }
+    func enMotsEntiers() -> PDFSelection { motsEntiers() ?? self }
+    /// nil : la page ne le permet pas.
+    func motsEntiers() -> PDFSelection? {
+        guard let d = pages.first?.document else { return nil }
         let s = PDFSelection(document: d)
         for p in pages {
             let m = (0..<numberOfTextRanges(on: p)).map { range(at: $0, on: p) }
@@ -32,7 +34,7 @@ extension PDFSelection {
         }
         // Le texte d'une page et ses rangs ne s'accordent pas toujours : jamais moins que ce qui était choisi.
         let n = { (x: PDFSelection) in (x.string ?? "").filter { !$0.isWhitespace }.count }
-        return n(s) >= n(self) ? s : self
+        return n(s) >= n(self) ? s : nil
     }
 }
 
@@ -305,24 +307,40 @@ final class AnnotateurPDF {
         if let annotation { o["a"] = .string(annotation) }
         return Provenance(.object(o))
     }
-    /// Ce qu'une annotation porte au protocole : le texte qu'elle marque, ou celui qu'on y a écrit.
+    /// Ce qu'une annotation peut porter au protocole : le texte qu'elle marque, ou celui qu'on y a écrit.
+    func porteUnTexte(_ x: Annotation) -> Bool {
+        !surImage && (x.q != nil || !(x.tx ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+    }
+    /// Un texte marqué se RELIT toujours dans la page, aux mots entiers : un surlignage d'avant A1609 pouvait couper une dose, et
+    /// le texte gardé s'arrête à 300 caractères. Il ne se relit pas : nil, et rien ne part (`illisible`).
     func passage(_ x: Annotation) -> PassagePret? {
         guard !surImage else { return nil }
-        var t = x.qt ?? x.tx ?? ""
-        // Le texte gardé avec un surlignage s'arrête à 300 caractères : plus long, il se relit dans la page.
-        if let q = x.q, t.count >= 290, let p = pdf?.page(at: x.p) {
-            let l = stride(from: 0, to: q.count - 7, by: 8).compactMap { i -> String? in
-                let X = stride(from: i, to: i + 8, by: 2).map { q[$0] }, Y = stride(from: i + 1, to: i + 8, by: 2).map { q[$0] }
-                let r = CGRect(x: X.min()!, y: Y.min()!, width: X.max()! - X.min()!, height: Y.max()! - Y.min()!)
-                return p.selection(for: r.insetBy(dx: 0, dy: r.height * 0.25))?.enMotsEntiers().string
-            }
-            let entier = l.joined(separator: "\n")
-            if entier.count > t.count { t = entier }
+        guard let q = x.q else {
+            guard let t = x.tx, !t.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+            let g = x.r.map { Annotations.coins($0[0], $0[1], $0[2], $0[3], quart: quart(x.p)) } ?? []
+            return source(page: x.p, places: g, citation: nil, annotation: x.id).map { PassagePret(texte: t, source: $0) }
         }
-        guard !t.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-        let g = x.q ?? x.r.map { Annotations.coins($0[0], $0[1], $0[2], $0[3], quart: quart(x.p)) } ?? []
-        return source(page: x.p, places: g, citation: x.q == nil ? nil : t, annotation: x.id).map { PassagePret(texte: t, source: $0) }
+        guard let p = pdf?.page(at: x.p), let d = p.document, q.count >= 8 else { return nil }
+        let sel = PDFSelection(document: d)
+        for i in stride(from: 0, to: q.count - 7, by: 8) {
+            let X = stride(from: i, to: i + 8, by: 2).map { q[$0] }, Y = stride(from: i + 1, to: i + 8, by: 2).map { q[$0] }
+            let r = CGRect(x: X.min()!, y: Y.min()!, width: X.max()! - X.min()!, height: Y.max()! - Y.min()!)
+            // Un peu en dedans : ni la ligne d'à côté, ni le mot voisin que le bord effleure.
+            let debout = quart(x.p) % 2 == 0, long = debout ? r.width : r.height, haut = debout ? r.height : r.width
+            let e = min(1.5, long / 4), c = haut / 4
+            guard let l = p.selection(for: debout ? r.insetBy(dx: e, dy: c) : r.insetBy(dx: c, dy: e)),
+                  !(l.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+            sel.add(l)
+        }
+        guard let L = sel.motsEntiers()?.selectionsByLine() else { return nil }
+        let t = L.compactMap { $0.string?.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.joined(separator: "\n")
+        guard !t.isEmpty else { return nil }
+        let g = L.map { $0.bounds(for: p) }.filter { $0.width > 0.5 }.flatMap { r in
+            Annotations.coins(r.minX, r.minY, r.maxX, r.maxY, quart: quart(x.p)).map { ($0 * 100).rounded() / 100 }
+        }
+        return source(page: x.p, places: g, citation: t, annotation: x.id).map { PassagePret(texte: t, source: $0) }
     }
+    static let illisible = "△ Le texte sous cette annotation n’a pas pu être relu\u{00A0}: rien n’est parti. Choisissez le passage dans la page."
     /// Une note à côté de ce qu'on vient de marquer (`annNoteAcote`), dans la page.
     func noteACote(_ x: Annotation) {
         guard let B = boiteDePage(x) else { return }

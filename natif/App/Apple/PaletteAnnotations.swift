@@ -282,7 +282,9 @@ struct PiedDocument<Repos: View>: View {
             if x.t == "note" { if !offre { geste("Ouvrir la note", "text.bubble") { annot.noteOuverte = x.id } } }
             else if x.q != nil { mot("Note") { annot.noteACote(x) } }
             Spacer(minLength: 0)
-            if protocole != nil, let p = annot.passage(x) { mot("Au protocole", Color.Contrat.act) { pret = p } }
+            if protocole != nil, annot.porteUnTexte(x) {
+                mot("Au protocole", Color.Contrat.act) { if let p = annot.passage(x) { pret = p } else { annot.annonce = AnnotateurPDF.illisible } }
+            }
             if !offre {
                 if d.supprimer {
                     geste("Supprimer l’annotation", "trash", Color.Contrat.crit) { annot.supprimer(x.id) }.keyboardShortcut(touche(.delete, .command))
