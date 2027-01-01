@@ -792,6 +792,42 @@ casse et les deux caractères « µ » — rien d'autre : « µg », « ug » et
 n'est pas dans le document joint » : une tolérance d'unité, un intervalle, une valeur proposée, une pastille
 « contrôlé » sur le protocole, le contrôle montré en lecture ou pendant un soin.
 
+#### Le cas de l'atelier : une ligne et le passage d'où elle vient (v6.78.0, A1592)
+
+> Écrite AVANT le code. Dessin validé par l'auteur avec la cible de l'atelier (planche « D'où vient ce texte »).
+
+Une ligne de protocole garde le passage de PDF où elle a été prise (§ 3.14). Retouchée, elle peut porter une valeur que ce passage
+n'écrit pas. L'application le dit : « 20 min » n'est pas dans ce passage. C'est la recherche d'A900, à l'identique (le nombre et son
+unité, tels qu'ils sont écrits), dans un texte plus court : le passage que l'utilisateur a lui-même choisi.
+
+Les lignes d'A900 tiennent toutes : aucun calcul, aucune conversion, aucune valeur proposée, aucune coche quand la valeur est retrouvée. **Les
+deux nombres ne sont pas rapprochés** : la planche teintait « 30 min » dans le passage en face de « 20 min » dans la ligne ; c'est une
+déduction, elle n'a pas été construite. Le passage est montré en entier, l'utilisateur lit. La phrase « L'application ne corrige rien, c'est à
+vous de vérifier » l'accompagne. Un passage incomplet (coupé à 600 caractères) ne permet pas de dire qu'une valeur manque : rien n'est dit.
+Le signal n'existe que dans l'éditeur, jamais en lecture ni pendant un soin. La qualification ne bouge pas.
+
+**Les sources d'un protocole déjà écrit, et leur vue en lecture (v6.80.0, A1594-A1595).** L'application cherche, dans les PDF joints, les
+lignes qui s'y lisent mot pour mot, et propose d'y noter le document et la page. C'est une recherche de texte : elle ne rapproche pas deux
+formulations voisines, ne dit pas qu'une ligne est juste ni qu'une autre est fausse, et rien n'est noté sans le geste de l'utilisateur. En
+lecture, la vue « Sources » s'affiche à la demande, jamais pendant une session : elle dit d'où vient chaque ligne, ou « sans source », sans
+note, sans pourcentage et sans couleur d'alerte.
+
+**Une nouvelle version d'un document (v6.81.0, A1596).** Quand une fiche est remplacée, l'application retrouve dans la nouvelle le passage que
+chaque ligne citait. Écrit à l'identique, la ligne suit. Sinon elle montre les deux textes, avant et maintenant, et la ligne : les mots qui ont
+changé sont marqués, comme dans toute comparaison de textes. Elle ne dit pas ce que le changement signifie, ne le classe pas par importance, ne
+propose pas de garder ou de remplacer, et ne change aucune ligne sans le geste de l'utilisateur. Le rapprochement se fait par les mots communs ; il
+peut se tromper de passage : l'écran le montre et laisse en choisir un autre.
+
+**Les étapes d'une aide (v6.82.0, A1597-A1598).** Les mêmes règles valent pour une aide : une étape garde le passage d'où elle vient, ou la ligne
+d'un protocole et, par elle, le passage du document. Prendre un passage écrit son texte dans l'étape, sans rien en déduire : l'importance, le
+minuteur, le compteur et le rythme restent ceux que l'utilisateur a réglés. Rien de tout cela ne s'affiche pendant une session ni ne voyage
+dans une session partagée.
+
+**Prendre une zone d'une page (v6.83.0, A1599-A1600).** L'auteur trace un cadre sur une page d'un PDF joint et le met dans son protocole. En
+image : la zone est recopiée telle quelle, l'application n'en lit rien. En tableau : les mots de la page sont recopiés à la lettre, leurs colonnes
+sont déduites de leur place ; aucun mot, aucune valeur n'est corrigé, converti ni complété, et l'application demande de relire chaque case.
+Aucune reconnaissance de caractères. Rien ne sort de l'appareil pour cela ; l'image suit ensuite le protocole comme toute autre image (§ 3).
+
 #### Le cas de la création d'une aide avec l'IA, et de sa revue avant intégration (v6.41.0 → v6.43.0) — tranché par l'auteur le 15/12/2026
 
 > Écrite AVANT le code, d'après les planches « Créer des aides avec l'IA » que l'auteur a validées le 15/12/2026
@@ -1512,7 +1548,7 @@ et il n'y a ni empreinte de fichier, ni passage de texte recopié. L'image elle-
 
 | Ce qui part | Vers | Contenu |
 |---|---|---|
-| Une annotation | le serveur de l'application (`pdf_annotations`), une ligne par annotation | son identifiant, celui du document PDF ou de l'image du protocole, la bibliothèque (vide pour « moi »), sa nature (surlignage, soulignement, texte barré, trait, marqueur, texte, forme — rectangle, ellipse, ligne, flèche —, note, réponse à une note), la page, les coordonnées dans la page, la couleur, l'épaisseur, la date de création ; pour les outils « Texte » et « Note », et pour une réponse, **le texte tapé** (2 000 caractères au plus) ; pour une réponse, l'identifiant de la note à laquelle elle répond ; pour un surlignage, un soulignement ou un texte barré, **le passage du document** qu'il couvre (300 caractères au plus, recopié du PDF, pour la liste des annotations) ; pour une **image** (v6.60, A1499), l'image elle-même, réduite sur l'appareil (1 200 pixels de côté au plus, 180 Ko au plus) ; pour un **tampon**, son mot, pris dans une liste fermée (« Vu », « À revoir », « Validé le ‹date› ») ; pour une **signature** posée dans la page, son tracé (une annotation « trait » comme une autre) ; l'**empreinte du fichier** sur lequel l'annotation a été posée (identifiant calculé par pdf.js d'après le PDF, pour reconnaître un document remplacé — A1501) ; une ligne pèse 256 Ko au plus |
+| Une annotation | le serveur de l'application (`pdf_annotations`), une ligne par annotation | son identifiant, celui du document PDF ou de l'image du protocole, la bibliothèque (vide pour « moi »), sa nature (surlignage, soulignement, texte barré, trait, marqueur, texte, forme — rectangle, ellipse, ligne, flèche —, note, réponse à une note), la page, les coordonnées dans la page, la couleur, l'épaisseur, la date de création ; pour les outils « Texte » et « Note », et pour une réponse, **le texte tapé** (2 000 caractères au plus) ; pour une réponse, l'identifiant de la note à laquelle elle répond ; pour un surlignage, un soulignement ou un texte barré, **le passage du document** qu'il couvre (1 200 caractères au plus, recopié du PDF, pour la liste des annotations) ; pour une **image** (v6.60, A1499), l'image elle-même, réduite sur l'appareil (1 200 pixels de côté au plus, 180 Ko au plus) ; pour un **tampon**, son mot, pris dans une liste fermée (« Vu », « À revoir », « Validé le ‹date› ») ; pour une **signature** posée dans la page, son tracé (une annotation « trait » comme une autre) ; l'**empreinte du fichier** sur lequel l'annotation a été posée (identifiant calculé par pdf.js d'après le PDF, pour reconnaître un document remplacé — A1501) ; une ligne pèse 256 Ko au plus |
 | Qui l'a posée | idem | l'identifiant du compte (colonne `owner`, posée par le serveur) et, pour une annotation « pour la bibliothèque », l'**adresse e-mail** du compte qui l'a créée (colonne `author`, posée par le serveur à la création, jamais par l'appareil — elle ne change plus ensuite) |
 
 **Ce qui ne part pas** : le document lui-même (il suit déjà la synchronisation ordinaire des documents, § 3), l'histoire
@@ -1577,7 +1613,8 @@ travail, rangés dans son espace Perso. Lisible par ce compte seul : ni la bibli
 Sans compte, ou sur un appareil connecté temporairement, rien n'est envoyé.
 
 **Le tableau de travail (A1590)**, document de préparation joint à un protocole, n'est pas envoyé aux lecteurs d'une bibliothèque, ni ses
-annotations.
+annotations. Ce qui y est écrit ou dessiné suit les règles d'une annotation (§ 3.12) : « pour la bibliothèque » (ses éditeurs) ou « pour moi ». Une
+photo posée dessus est réduite sur l'appareil, sans ses métadonnées. Il ne part ni dans une copie du protocole, ni dans un export.
 
 Statut (§ 2) : l'application recopie un passage que l'utilisateur a choisi et dit d'où il vient. Elle ne lit pas le document à sa place, ne
 propose aucune valeur et ne dit jamais qu'une ligne est juste.

@@ -543,7 +543,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    const runs=[{str:'Adrénaline 1 mg',n:15},{str:'IV après le 3e choc.',n:20}];
    eq('le passage couvert, d’une ligne à l’autre', A.annTexte(runs,{i:0,k:11},{i:1,k:8}), '1 mg IV après');
    eq('tiré à l’envers : le même passage', A.annTexte(runs,{i:1,k:8},{i:0,k:11}), '1 mg IV après');
-   ok('passage gardé, borné à 300 caractères', A.annClean({...hl('q',0,0),qt:'x'.repeat(400)}).qt.length===300);}
+   ok('passage gardé, borné à 1 200 caractères (A1591)', A.annClean({...hl('q',0,0),qt:'x'.repeat(1400)}).qt.length===1200);}
   group('annotations des PDF : le texte d’une annotation « Texte » n’est plus sa portée (A1495)');
   {const role=l=>({'lib-e':'editor'})[l]||null;
    const vieux=A.annClean({id:'t1',t:'txt',p:0,c:'rouge',w:1,at:1,r:[0,0,40,12],s:'Vu'});
@@ -3165,6 +3165,75 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    A.entRelink(q,id=>id==='p9'?'P9':undefined);eq('un élément renommé est suivi', q.lines[0].s[3].e, 'P9');
    eq('les sources d’une aide et d’un protocole se lisent ensemble', [A.srcTous(f).length,A.srcTous(q).length,A.srcTous(null).length,A.srcsSan('x').length], [4,4,0,0]);
    ok('une source ne retient pas un document retiré', !A.attCiteIds([p]).has('a1'));}
+  group('A1591-A1592 : surlignages à placer, valeurs absentes du passage');
+  {const q=t=>({k:'pdf',d:'a1',p:0,q:t});
+   eq('une valeur que le passage n’écrit pas',A.srcAbs('- Renouveler à **20 min** (0,5 mg)',[q('0,5 mg, renouveler a 30 min')]),['20 min']);
+   eq('toutes y sont : rien n’est dit',A.srcAbs('- 0,5 mg',[q('Adrenaline 0,5 mg')]),[]);
+   eq('une valeur plus longue ne vaut pas la plus courte',A.srcAbs('5 mg',[q('0,5 mg')]),['5 mg']);
+   // A1595 : un texte, mot pour mot, dans un PDF
+   const ou=(d,q)=>{const P=A.pdfPli(d),o=A.pdfOu(P,A.pdfPli(q).t);return o&&d.slice(P.m[o[0]],P.m[o[1]-1]+1);};
+   eq('retour à la ligne, accents et césure ne gênent pas',ou('Adrénaline IM 0,5 mg, face antéro-\nlatérale de la cuisse.','adrenaline IM 0,5 mg, face antero-laterale'),'Adrénaline IM 0,5 mg, face antéro-\nlatérale');
+   eq('« 5 mg » n’est ni dans « 15 mg », ni dans « 0,5 mg », ni dans « 5 mg/kg »',['15 mg','0,5 mg','5 mg/kg'].map(d=>ou(d,'5 mg')),[null,null,null]);
+   eq('« 1,5 » ne vaut pas « 15 », « 20 30 » ne vaut pas « 2030 »',[ou('dose 1,5 mg','dose 15 mg'),ou('20 30 min','2030 min')],[null,null]);
+   eq('« PAS < 90 » ne vaut pas « PAS > 90 »',ou('PAS < 90 mmHg','PAS > 90 mmHg'),null);
+   eq('la seconde occurrence, entière, est trouvée',ou('15 mg puis 5 mg','5 mg'),'5 mg');
+   const pg=(t,it)=>({t,it,pli:A.pdfPli(t)});
+   const so=A.pdfSource({f:'F',pages:[pg('Un deux\ntrois',[{a:0,s:'Un deux',x:10,y:100,w:70,h:10},{a:8,s:'trois',x:10,y:80,w:50,h:10}])]},{id:'d',name:'D.pdf'},0,3,13);
+   eq('la source porte le document, la page, le texte et sa place',[so.k,so.d,so.f,so.p,so.q,so.g.length,so.g[0]],['pdf','d','F',0,'deux trois',16,40]);
+   const bi=A.srcBilan({body:'# T\n\n- a b\n- c d\n\ne f',lines:[{id:'1',t:'a b',h:'T',s:[{k:'pdf',d:'x',n:'X.pdf'},{k:'pdf',d:'x',n:'X.pdf'}]},{id:'2',t:'c d',h:'T',s:[{k:'tab',d:'tb_1',n:'Tableau'}]}]});
+   eq('le compte : les titres ne sont pas des lignes sans source, un document compte une fois par ligne',[bi.n,bi.sans,bi.par.map(x=>x.n+x.lg)],[3,1,['X.pdf1','Tableau1']]);
+   // A1596 : d’une version d’un PDF à la suivante
+   eq('une page en passages : puces, phrases, suites de ligne',(t=>A.pdfPassages(t).map(([i,j])=>t.slice(i,j)))('Materiel\nLa poche du haut contient\nles voies aeriennes. Le sac est scelle.\n- un\n- deux'),['Materiel','La poche du haut contient\nles voies aeriennes.','Le sac est scelle.','- un','- deux']);
+   eq('les mots changés, à leur place',A.motsNeufs('Le sac est vérifié chaque semaine.','Le sac est vérifié chaque jour.').filter(x=>x[1]).map(x=>x[0]),['jour.']);
+   eq('un nombre changé est un mot changé',A.motsNeufs('renouveler à 5 minutes','renouveler à 10 minutes').filter(x=>x[1]).map(x=>x[0]),['10']);
+   const PD=ls=>({f:'N',pages:ls.map(L=>{const t=L.join('\n');let a=0;const it=L.map((l,i)=>{const o={a,s:l,x:10,y:700-i*20,w:l.length*6,h:10};a+=l.length+1;return o;});return pg(t,it);})});
+   const nv=PD([['Materiel d’urgence 2027','La poche du milieu contient la ventilation et l’aspiration.','Le sac est verifie chaque jour.'],['Chaque element est a sa place, etiquette vers soi.','La batterie du respirateur est notee au depart.']]),vx=PD([['La poche du milieu contient la ventilation.','Le sac est verifie chaque semaine.','Chaque element est a sa place, etiquette vers soi.','Un tampon numerote ferme la fermeture eclair.']]);
+   const sq=(q,i)=>({id:'l'+i,t:q,s:[{k:'pdf',d:'V',p:0,q}]}),LR=vx.pages[0].t.split('\n').map(sq),RC=A.revCompare(LR,'V',nv,{id:'N1',name:'2027.pdf'},vx);
+   eq('l’ancien document absent : même réponse',A.revCompare(LR,'V',nv,{id:'N1',name:'n'},null).map(x=>x.e),['change','change','meme','parti']);
+   eq('un bout de phrase cité suit tant que sa phrase n’a pas bougé',[A.revCompare([sq('etiquette vers soi',0)],'V',nv,{id:'N1',name:'n'},vx)[0].e,A.revCompare([sq('La poche du milieu',0)],'V',nv,{id:'N1',name:'n'},vx)[0].e],['meme','change']);
+   eq('changé, inchangé ou parti',RC.map(x=>x.e+(x.n?'@'+x.n.p:'')),['change@0','change@0','meme@1','parti']);
+   eq('le passage de maintenant est le bon, en entier',RC.slice(0,2).map(x=>x.n.q),['La poche du milieu contient la ventilation et l’aspiration.','Le sac est verifie chaque jour.']);
+   eq('une source d’un autre document n’est pas regardée',A.revCompare(LR,'autre',nv,{id:'N1',name:'n'}),[]);
+   eq('le passage nouveau est dit, pas ceux qui ont seulement changé',A.revNeufs(vx,nv,{id:'N1',name:'n'}).map(x=>x.q).filter(x=>/batterie|poche|sac/.test(x)),['La batterie du respirateur est notee au depart.']);
+   eq('une source change de document, ou garde son texte sans document',[A.srcChange([LR[0]],'l0',LR[0].s[0],{k:'pdf',d:'N1',q:'z'})[0].s[0].d,Object.keys(A.srcChange([LR[0]],'l0',LR[0].s[0],null)[0].s[0]).join()],['N1','k,p,q']);
+   // A1597-A1598 : les étapes d’une aide
+   const PR={id:'P1',title:'Transport',body:'# Sac\n\n- Contrôler le sac à deux\n- Brancher le respirateur sur secteur',lines:[{id:'li1',t:'Contrôler le sac à deux',h:'Sac',s:[{k:'pdf',d:'D',p:2,q:'x',n:'Fiche.pdf'}]}]};
+   const fa=A.migrate({id:'F1',title:'T',blocks:[{id:'b1',kind:'do',title:'B',items:['e1','e2','e3']}],items:[{id:'e1',role:'do',do:'Contrôler à deux',level:3,src:[{k:'proto',e:'P1',l:'li1',q:'Contrôler le sac à deux'}]},{id:'e2',role:'do',do:'Secteur',level:1,src:[{k:'proto',e:'P1',q:'Brancher le respirateur'}]},{id:'e3',role:'do',do:'Oxygène',level:1,src:[{k:'proto',e:'P1',q:'Tout autre chose ici'}]}]});
+   eq('une étape remonte à la ligne du protocole, puis au document',(L=>[L.t,L.s[0].p])(A.etLigne(fa.items[0].src[0],[PR])),['Contrôler le sac à deux',2]);
+   eq('protocole absent : rien n’est supposé',A.etLigne(fa.items[0].src[0],[]),null);
+   eq('le protocole a changé : inchangée, changée, partie',A.revCompareProto(fa,PR).map(x=>[x.id,x.e,x.n&&x.n.q]),[['e2','change','Brancher le respirateur sur secteur'],['e3','parti',null]]);
+   eq('une ligne sourcée se suit par son identifiant, même récrite',A.revCompareProto(fa,{...PR,body:PR.body.replace('Contrôler le sac à deux','Contrôler le sac à deux, à voix haute')})[0].n.q,'Contrôler le sac à deux, à voix haute');
+   const fl=JSON.parse(JSON.stringify(fa));fl.items.forEach(x=>delete x.src);fl.updatedAt=Date.parse('2027-01-01T00:00:00Z');
+   eq('relecture des aides : même date, rien à envoyer',[A.srcManqueF(fl,{updated_at:'2027-01-01T00:00:00Z',items:fa.items}),A.srcManqueF({...fl,dirty:true},{updated_at:'2027-01-01T00:00:00Z',items:fa.items})],[true,false]);
+   eq('les sources relues reviennent à leurs étapes, sans toucher au reste',[A.srcRendF(fl,fa.items.concat({id:'zz',src:[{k:'pdf',d:'D',q:'z'}]})),fl.items.map(x=>x.src?x.src[0].q:''),A.srcRendF(fl,fa.items)],[true,['Contrôler le sac à deux','Brancher le respirateur','Tout autre chose ici'],false]);
+   // A1601 : ce qui a été écrit, sans la place recalculée d’une source
+   const ec=(b,l)=>A.atlEcrit(JSON.stringify({id:'p',body:b,lines:l})),s1=[{k:'pdf',d:'a',p:1,q:'x'}];
+   eq('la place d’une source recalculée n’est pas un texte écrit',ec('- x',[{t:'x',n:0,s:s1}])===ec('- x',[{t:'x',h:'T',s:s1}]),true);
+   eq('un mot, ou une source, changé est un texte écrit',[ec('- x',[{t:'x',s:s1}])===ec('- y',[{t:'x',s:s1}]),ec('- x',[{t:'x',s:s1}])===ec('- x',[])],[false,false]);
+   // A1600 : un tableau d’un PDF
+   const mo=(y,...c)=>c.map(([s,x0])=>({s,x0,x1:x0+s.length*6,y,h:12}));
+   const zt=A.zoneTable([...mo(100,['Age',50],['Dose',150],['Voie',300]),...mo(124,['Adulte',50],['0,5',150],['mg',171],['IM',300]),...mo(148,['Enfant',50],['0,01 mg/kg',150],['IM',300]),...mo(162,['max 0,5 mg',150])]);
+   eq('les mots d’une page redeviennent des cases, une suite de case reste à la ligne',[zt.head,zt.rows],[['Age','Dose','Voie'],[['Adulte','0,5 mg','IM'],['Enfant','0,01 mg/kg\nmax 0,5 mg','IM']]]);
+   eq('une ligne sans première case, plus bas, reste une ligne à elle : rien n’est deviné',A.zoneTable([...mo(100,['A',50],['B',150]),...mo(124,['c',50],['d',150]),...mo(160,['e',150])]).rows,[['c','d'],['','e']]);
+   eq('du texte courant n’est pas un tableau',A.zoneTable([...mo(100,['Une phrase entiere',50]),...mo(120,['puis une autre',50])]),null);
+   eq('un bloc se pose après la ligne choisie, séparé du reste',A.atlPoseBloc('# T\n\nUn.\n\nDeux.',2,['| a |','|---|']),{v:'# T\n\nUn.\n\n| a |\n|---|\n\nDeux.',lns:[4,5]});
+   eq('aucune conversion',A.srcAbs('500 µg',[q('0,5 mg')]),['500 µg']);
+   eq('deux passages : l’un des deux suffit',A.srcAbs('5 mg puis 10 min',[q('5 mg'),q('10 min')]),[]);
+   eq('sans passage, ou passage coupé : rien n’est dit',[A.srcAbs('5 mg',[]),A.srcAbs('5 mg',[q('')]),A.srcAbs('5 mg',[q('x'.repeat(600))])],[[],[],[]]);
+   eq('césure et puces rendues',A.atlLignes('voie sous- cutanee • admi- nistrer'),'voie sous-\ncutanee\n• admi-\nnistrer');
+   eq('posés à la suite, chacun son rang',A.atlPoseTous('Un',0,[{k:'titre',q:'T'},{k:'puce',q:'a'},{k:'puce',q:'b'}]).lns.map(x=>x[1]),[0,1,2]);
+   const h=(id,y,o)=>({id,p:0,t:'hl',c:'j',at:1,q:[0,y,9,y,0,y-9,9,y-9],qt:id,...o}),st={a:{b:h('b',50),a:h('a',90),c:h('c',20,{by:'autre',s:'lib'}),d:h('d',10,{qt:''})}};
+   eq('les siens, dans l’ordre de la page ; déjà pris reconnu',A.atlSurl(st,[{id:'l',t:'x',s:[{k:'pdf',a:'b'}]}],'moi',null).map(x=>[x.id,x.pris]),[['a',false],['b',true]]);}
+  group('A1593 : le tableau de travail');
+  {const u=A.tbPdf(),t=String.fromCharCode(...u);
+   ok('le fichier est un PDF d’une page, ses adresses justes',t.startsWith('%PDF-1.4')&&t.slice(+/startxref\n(\d+)/.exec(t)[1]).startsWith('xref')&&[1,2,3,4].every(i=>t.slice(+t.slice(t.indexOf('xref\n')).split('\n')[2+i].slice(0,10)).startsWith(i+' 0 obj')));
+   const p={docs:[{id:'a1',name:'f'},{id:'tb_1',name:'Tableau'}],lines:[{id:'l',t:'x',s:[{k:'tab',d:'tb_1',q:'x',n:'Tableau'}]}]},c=A.tbSans(p);
+   eq('une copie et un export partent sans tableau ; la ligne garde son texte d’origine',[c.docs.length,c.lines[0].s[0].d,c.lines[0].s[0].q,p.docs.length],[1,undefined,'x',2]);
+   ok('rien à retirer : le même objet',(x=>A.tbSans(x)===x)({docs:[{id:'a1'}]})&&A.tbEst('tb_1')&&!A.tbEst('a1')&&!A.tbEst(null));
+   eq('un lecteur ne voit pas le tableau, son auteur oui',[A.docsVus({library:'inconnue',docs:p.docs}).length,A.docsVus(p).length,A.docsVus(null).length],[1,2,0]);
+   eq('« Puce » : une puce par ligne écrite ; le reste ne bouge pas',[A.tbTexte('puce','a\nb'),A.tbTexte('puce','- a\n- b'),A.tbTexte('texte','a\nb')],['• a\n• b','- a\n- b','a\nb']);
+   const st={a:{t:{id:'t',p:0,t:'txt',c:'rouge',w:1,at:1,r:[10,80,60,95],tx:'a\nb',by:'autre',s:'lib'},k:{id:'k',p:0,t:'hl',c:'jaune',at:1,q:[0,9,9,9,0,0,9,0],qt:'z'}}};
+   eq('à placer : les textes du tableau, ceux de tous, avec leur boîte',A.atlSurl(st,[],'moi',null,true),[{id:'t',p:0,q:'a\nb',g:[10,95,60,95,10,80,60,80],pris:false}]);}
   group('A1589 : le travail en cours suit le compte');
   {const now=Date.now();
    eq('ce qui n’est pas une ligne n’est pas lu',[A.atlIn(null),A.atlIn([]),A.atlIn('x')],[null,null,null]);
