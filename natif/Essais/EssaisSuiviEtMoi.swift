@@ -354,12 +354,12 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try toucher("Lire avec votre IA")
         try constater("on sait ce qui part") { self.present("lit le résumé de PubMed") && self.present("L’article, si vous l’avez") }
         try toucher("Coller le texte…")
-        try ecrire("Le texte de l’article", "trop court")
+        try ecrire("Texte de l’article", "trop court")
         try toucher("Utiliser ce texte")
         try constater("un texte trop court est refusé") { self.present("trop court pour être un article") }
         try toucher("Lire le résumé")
         try constater("la lecture est étiquetée, et ses citations retrouvées") { self.present("Lecture par une IA, à vérifier") && self.present("Retrouvées mot pour mot") }
-        app.buttons.matching(identifier: "À confronter").allElementsBoundByIndex.last?.tap()
+        try toucher("À confronter", exact: true)
         try constater("la tâche garde la lecture en note") { self.present("avec la lecture en note") }
     }
 }
