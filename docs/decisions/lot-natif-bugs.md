@@ -627,3 +627,8 @@ au départ, 687 Mo à la fin, et toujours 687 vingt secondes après le retour à
 - Le nom de la section, dans la barre d'un protocole, a une largeur : un long nom passait sous « ‹ » et sous « Modifier ».
 
 **Pourquoi c'était resté** : les passes d'avant ouvraient un protocole à la fois, avec une image ou deux, sur un réseau rapide.
+
+## A2114 — iPad et Mac : « Démarrer » revient au pied quand il est sorti de l'écran
+
+Mesuré par le fil Xcode (iPad debout, page défilée de 700 points) : il fallait remonter pour lancer la session. Sa place sous le
+titre ne change pas (A2041) ; dès qu'il passe sous la barre, le même bouton se montre au pied, comme au téléphone.
