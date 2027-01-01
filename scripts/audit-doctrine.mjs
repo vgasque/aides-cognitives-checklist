@@ -23283,6 +23283,45 @@ await sec('A1593 · le tableau de travail : écrire, dessiner, puis prendre ce q
     t(`${W} · fermé, le tableau garde tout`,r7,String(r7));
     await page.close();}
 });
+await sec('A1594-A1595 · les sources en lecture, et les lignes d’un protocole déjà écrit', async () => {
+  for(const [w,h] of [[1180,820],[390,844]]){const page=await br.newPage({viewport:{width:w,height:h},hasTouch:w<700});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);const W=w+' px';
+    await page.evaluate(async()=>{
+      const P=[['Anaphylaxie : protocole de service','1. Traitement immediat','Adrenaline IM 0,5 mg, face antero-laterale','de la cuisse, a renouveler a 5 minutes.','Remplissage : cristalloides 20 ml/kg.','Ne jamais injecter en voie sous-','cutanee.'],['2. Surveillance','Scope, tension toutes les 5 minutes.','Hospitalisation 24 heures.']];
+      const ob=['<< /Type /Catalog /Pages 2 0 R >>',''],kids=[];
+      P.forEach(L=>{const t=L.map((l,i)=>`BT /F1 ${i?13:18} Tf 72 ${740-i*28} Td (${l}) Tj ET`).join('\n');ob.push(`<< /Length ${t.length} >>\nstream\n${t}\nendstream`);const c=ob.length;ob.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents ${c} 0 R >>`);kids.push(ob.length+' 0 R');});
+      ob[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
+      let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});const xr=o.length;
+      o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer << /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+      const buf=new TextEncoder().encode(o).buffer;await attPut({id:'docA',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+      const p=migrateProtocol({id:'pS',title:'Anaphylaxie',status:'validated',body:'# Traitement\n\n- Adrénaline IM 0,5 mg, face antéro-latérale de la cuisse\n- **Remplissage** : cristalloïdes 20 ml/kg\n- Remplissage : cristalloïdes 30 ml/kg\n\n# Surveillance\n\nHospitalisation 24 heures.',docs:[{id:'docA',name:'Anaphylaxie-2026.pdf',size:buf.byteLength}]});
+      protocols.push(p);await persistProtocol(p);openProtocolRead('pS');await __acCalme(300);});
+    const r0=await page.evaluate(()=>document.querySelectorAll('.src-lu').length);
+    const ligne=async()=>{await page.click('#hdrMore');await calme(page,300);return page.evaluate(()=>{const b=[...document.querySelectorAll('#moreMenu button')].find(x=>/^Sources/.test(x.textContent.trim()));if(b)b.click();return b&&b.textContent;});};
+    const l1=await ligne();await calme(page,400);
+    const r1=await page.evaluate(()=>({no:document.querySelectorAll('.src-no').length,bar:document.querySelector('.src-bar').textContent,deb:document.documentElement.scrollWidth<=innerWidth+1}));
+    t(`${W} · A1594 : rien tant qu’on ne demande pas, puis chaque ligne dit « sans source »`,r0===0&&!!l1&&r1.no===4&&/^0 ligne sur 4/.test(r1.bar)&&r1.deb,JSON.stringify([r0,l1,r1]));
+    await page.click('[data-srctt]');await calme(page,300);await page.click('[data-pickopt="rel"]');
+    await page.waitForSelector('#surModal.on .sur-r');await calme(page,300);
+    const r2=await page.evaluate(()=>({l:[...document.querySelectorAll('.sur-r')].map(x=>x.textContent),n:(state.pdraft.lines||[]).length,go:document.getElementById('surGo').textContent}));
+    t(`${W} · A1595 : seules les lignes écrites mot pour mot sont proposées, « 30 ml/kg » ne l’est pas, rien n’est noté d’avance`,r2.l.length===3&&!r2.l.some(x=>/30 ml/.test(x))&&/page.2$/.test(r2.l[2])&&r2.n===0&&r2.go==='Relier 3 lignes',JSON.stringify(r2));
+    if(process.env.AC_VUE)await page.screenshot({path:'/tmp/rel-'+w+'.png'});
+    await page.click('#surGo');await calme(page,500);
+    const r3=await page.evaluate(()=>({c:[...document.querySelectorAll('#mdDoc .src-p')].map(x=>x.textContent).join(),b:state.pdraft.body===protocols.find(x=>x.id==='pS').body,g:state.pdraft.lines.every(l=>l.s[0].g&&l.s[0].f)}));
+    t(`${W} · A1595 : confirmées, elles portent leur page et leur place, le texte n’a pas bougé`,r3.c==='p.\u00a01,p.\u00a01,p.\u00a02'&&r3.b&&r3.g,JSON.stringify(r3));
+    const u=await page.evaluate(async()=>{edUndoDo();await __acCalme(100);const n=(state.pdraft.lines||[]).length;edRedoDo();await __acCalme(100);return [n,state.pdraft.lines.length];});
+    t(`${W} · A1595 : ↶ les retire d’un coup, ↷ les rend`,u.join()==='0,3',u.join());
+    await page.evaluate(async()=>{await edCommit('p');await __acCalme(200);openProtocolRead('pS');await __acCalme(300);});
+    const r4=await page.evaluate(()=>{const T=[...document.querySelectorAll('.md-body .src-p')];return {c:T.map(x=>x.textContent).join(),no:document.querySelectorAll('.src-no').length,bar:document.querySelector('.src-bar span').textContent,deb:document.documentElement.scrollWidth<=innerWidth+1};});
+    t(`${W} · A1594 : en lecture, chaque ligne dit sa page, l’autre « sans source »`,r4.c==='p.\u00a01,p.\u00a01,p.\u00a02'&&r4.no===1&&r4.bar==='3 lignes sur 4 disent d’où elles viennent.'&&r4.deb,JSON.stringify(r4));
+    if(process.env.AC_VUE)await page.screenshot({path:'/tmp/slu-'+w+'.png'});
+    await page.click('.md-body .src-p');await calme(page,300);const o=await page.evaluate(()=>[...document.querySelectorAll('[data-pickopt]')].map(x=>x.dataset.pickopt).join());
+    await page.click('[data-pickopt="voir"]');const vu=await page.waitForFunction(()=>document.querySelector('.pdf-srcf')).then(()=>true,()=>false);
+    t(`${W} · A1594 : toucher une page montre le passage, sans rien pouvoir détacher en lecture`,o==='voir'&&vu,o);
+    await page.evaluate(async()=>{closePdfViewer();await __acCalme(200);});await ligne();await calme(page,200);
+    t(`${W} · A1594 : masquées, il ne reste rien`,await page.evaluate(()=>!document.querySelector('.src-lu')));
+    await page.close();}
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

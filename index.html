@@ -340,7 +340,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-hUmyb6gbibAHlyxpDSAVNo4nRTpLKxjPpU+eorsw5Do='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-yV3rqZcBitDEF75oCjpLaLltUZYkDr7DmrkuMrcV3JA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12121,6 +12121,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sur-r small{display:block;margin-top:4px;color:var(--ink-2);font-size:var(--t-cap);font-weight:500}
   .sur-k{flex:none;gap:4px}
   .sur-chv{display:inline-flex;transform:rotate(90deg);color:var(--ink-3)}
+  /* A1594 : en lecture, à la demande. */
+  .src-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 16px;color:var(--ink-2);font-size:var(--t-meta)}
+  .src-bar>span:last-child{display:flex;gap:8px}
+  .src-no{margin-left:8px;color:var(--ink-2);font-size:var(--t-cap);font-weight:500;font-style:normal;white-space:nowrap}
+  @media print{.src-lu{display:none!important}}
   .src-q{margin:0;color:var(--ink);font-size:var(--t-body);line-height:1.45;overflow-wrap:anywhere}
   .notice.src-abs{background:var(--warn-soft);border-color:var(--warn-line)}
   .src-abs .md-lint-g{color:var(--warn)}
@@ -13910,7 +13915,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.79.0';
+const APP_VERSION='6.80.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -19974,6 +19979,19 @@ const srcFidele=(t,q)=>{const n=s=>srcPli(s).replace(/[^\p{L}\p{N}]+/gu,'');cons
    passage absent, ou coupé à sa borne, ne permet pas de le dire : aucune. PURE (testée). */
 function srcAbs(l,s){const S=(s||[]).filter(x=>x&&x.k!=='note');if(!S.length||S.some(x=>!x.q||x.q.length>=600))return [];
   const T=S.map(x=>valNorm(x.q)).join(' \u0001 ');return [...new Set(valExtrait(mdStrip(l)).filter(x=>!valDans(x.v,T)).map(x=>x.v))];}
+/* ═══ A1595 — RETROUVER UN TEXTE DANS UN PDF, MOT POUR MOT ═══
+   `pdfPli` garde les lettres, les chiffres et ce qui change un sens (décimale, %, /, <, >, ≤, ≥, ±) ; espaces, tirets, retours et
+   ponctuation tombent. « 1,5 » ne vaut jamais « 15 », ni « 20 30 » « 2030 ». Rend {t, m} : le texte plié, et pour chaque caractère
+   sa place dans l'original. PURES, testées. */
+function pdfPli(str){const S=String(str||'');let t='',trou='';const m=[];
+  for(let i=0;i<S.length;i++){const c=S[i];for(const x of c.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase()){
+    if(/[\p{L}\p{N}%/<>\u2264\u2265\u00b1]/u.test(x)){if(trou&&/\d/.test(x)&&/\d$/.test(t)){t+=/^[.,]$/.test(trou)?'.':' ';m.push(i);}t+=x;m.push(i);trou='';}
+    else trou+=x;}}
+  return {t,m};}
+// Où est `q` (plié) dans `P` (plié) ? [début, fin] ou null — jamais au milieu d'un nombre ni d'une unité (« 5 mg » n'est ni dans « 15 mg », ni dans « 5 mg/kg »).
+function pdfOu(P,q){if(!q)return null;for(let i=P.t.indexOf(q);i>=0;i=P.t.indexOf(q,i+1)){const a=P.t[i-1]||'',b=P.t[i+q.length]||'';
+    if(/^\d/.test(q)&&(/[\d.<>\u2264\u2265\u00b1]/.test(a)))continue;if(/\d$/.test(q)&&/[\d.%]/.test(b))continue;if(b==='/'&&/[a-z%]$/.test(q))continue;return [i,i+q.length];}
+  return null;}
 /* Le texte d'un passage, remis en lignes de protocole : les retours du PDF deviennent des espaces, la césure se recolle
    (« réani-↵mation »), sauf après un préfixe qui garde son trait d'union (« sous-↵cutané »). Le texte d'origine, lui, reste dans la source. */
 const ATL_PUCE=/^\s*[•\u25cf\u25cb\u25e6\u2023\u25aa\u25ab\u25a0\u25a1\u27a2\u27a4\u25ba–—·-]\s+/;   // les puces d'un PDF
@@ -27639,6 +27657,7 @@ function renderProtocolRead(){
    mdFoldSyncBtn();
    refTocSpy(hs);}
   reprPeins();   // A1540 : après le corps et ses titres
+  if(!preview)srcLuPeins();   // A1594
   /* A1000 (planche 16) : plus de pastille d'état dans l'en-tête d'un protocole lu — l'état se dit une fois, sous le
      titre (`protoEtatHtml`) ; la date de validation est déjà dans la ligne d'informations. */
   if(preview){
@@ -27662,6 +27681,7 @@ function renderProtocolRead(){
       {label:'Exporter le protocole en PDF',ic:uiIcon('print',16),sub:'par l’impression — le contenu du protocole',act:exportPdfCurrent}]},
     ...((p.docs||[]).length&&canEditFiche(p)?[{label:atlDe(p.id)?'Reprendre à côté du PDF':'Écrire à côté du PDF',ic:uiIcon('doc',16),sub:'prendre des passages du document',act:()=>atlLecture(p)}]:canEditFiche(p)?[{label:'Préparer sur un tableau',ic:uiIcon('annShp',16),sub:'écrire, dessiner, puis prendre ce qui sert',act:()=>atlTableauLire(p)}]:[]),   // A1585
     ...(aideIaProtoPeut(p)?[{label:'Faire une aide avec l’IA…',ic:uiIcon('sparkles',16),sub:'une aide cognitive d’après ce protocole',act:()=>aideDepuisProtocole(p)}]:[]),   // A1277
+    ...(!atlEnSession()&&((p.lines||[]).some(l=>l.s.length)||(canEditFiche(p)&&valDocs(p).length&&String(p.body||'').trim()))?[{label:'Sources',ic:uiIcon('link',16),sub:_srcLu===p.id?'affichées — toucher pour les masquer':'d’où vient chaque ligne',act:()=>{srcLuBasc(p,_srcLu!==p.id);_moreBuild();const h=main.querySelector('.src-bar');if(h)scrollBy(0,(h.getBoundingClientRect().top-mdHautLu()-12)/zoomF());}}]:[]),   // A1594
     {label:'Plus',ic:uiIcon('list',16),sub:(canEditFiche(p)?'versions, ':'')+'dupliquer, lien',fold:[
       ...(canEditFiche(p)?[{label:'Versions',ic:uiIcon('history',16),act:()=>openVersions(p.id,'p')}]:[]),   // A661 : comme une aide
       {label:'Dupliquer dans « Perso »',ic:uiIcon('copy',16),act:()=>dupToPerso('p',p)},
@@ -31278,6 +31298,7 @@ function renderProtocolEdit(){
   // Menu ⋯ d'éditeur (SPEC §4, sans « Modifier ») : agit sur le BROUILLON tel qu'affiché.
   setMoreMenu([
     ...(supportsAttachments()?[{label:'Nouveau tableau…',ic:uiIcon('annShp',16),sub:'écrire, dessiner, puis prendre ce qui sert',act:()=>atlTableau(state.pdraft)}]:[]),   // A1593
+    ...(supportsAttachments()&&valDocs(state.pdraft).length?[{label:'Relier les lignes à leur document…',ic:uiIcon('link',16),sub:'celles qui s’y lisent mot pour mot',act:srcRelier}]:[]),   // A1595
     {label:'Dupliquer dans « Perso »',ic:uiIcon('copy',16),act:()=>dupToPerso('p',state.pdraft,true)},
     {label:'Exporter le protocole…',ic:uiIcon('download',16),sub:'avec ou sans les fichiers joints',act:()=>exportData([],'protocole-'+fileSlug(state.pdraft.title),categories.filter(c=>c.id===state.pdraft.category),[migrateProtocol(JSON.parse(JSON.stringify(state.pdraft)))])},
   ]);
@@ -44965,24 +44986,97 @@ function srcPeins(){const p=state.pdraft,doc=document.getElementById('mdDoc');if
         const b=document.createElement('button');b.type='button';b.className='src-p';b.dataset.srcl=l.id;b.dataset.srci=j;const ref=s.q&&!srcFidele(t,s.q);
         b.textContent=(tb?'tableau':s.p!=null?'p.\u00a0'+(s.p+1):'PDF')+(j===0&&abs.length?' · △ '+abs[0]:ref?' · reformulée':'');if(j===0&&abs.length)b.classList.add('ko');b.title=s.q?'Dans le '+(tb?'tableau':'document')+' : «\u00a0'+s.q.slice(0,300)+'\u00a0»':s.n||'';
         b.setAttribute('aria-label',(s.p!=null&&!tb?'Page '+(s.p+1)+' de ':'Vient de ')+(s.n||'son document')+(j===0&&abs.length?', '+abs.join(', ')+' absent de ce passage':ref?', reformulée':'')+' : d’où vient cette ligne');
-        if(h.tagName==='LI'){const k=h.querySelector(':scope>.md-tktxt')||h,sl=[...k.children].find(x=>/^(UL|OL|FIGURE)$/.test(x.tagName)||x.classList.contains('md-lmed'));k.insertBefore(b,sl||null);}
-        else{const c=[...h.children].filter(x=>!x.matches('button,.mdb-gut')).pop();let e=c;if(c&&!/^(P|H[1-6])$/.test(c.tagName))e=c.matches('.md-tw,table,figure')||c.querySelector('table,figure')?null:[...c.querySelectorAll('p,li')].pop()||(c.tagName==='BLOCKQUOTE'?c:null);(e||h).appendChild(b);}});});}
+        srcPoseEl(h,b);});});}
   if(!atlActif()||!R.length)return;const c=atlCible(),h=c&&c.ln>=0?srcHote(c.ln,R):null;if(h&&!h.classList.contains('on'))h.classList.add('atl-cib');}
 function srcBind(){const doc=document.getElementById('mdDoc'),card=doc&&doc.closest('.md-ed');if(!card)return;
   card.addEventListener('mdpaint',srcPeins);srcPeins();
   for(const t of ['pointerdown','mousedown'])doc.addEventListener(t,e=>{if(e.target.closest('.src-p'))e.stopPropagation();},true);
   doc.addEventListener('click',e=>{const b=e.target.closest('.src-p');if(!b)return;e.stopPropagation();e.preventDefault();
     const l=(state.pdraft.lines||[]).find(x=>x.id===b.dataset.srcl),s=l&&l.s[+b.dataset.srci];if(s)srcMenu(b,l,s);},true);}
+/* ——— A1595 · Le texte d'un PDF et sa place ———
+   Lu à la demande, gardé le temps de la séance. Par page : le texte d'origine, son pli, et les morceaux qui le composent. */
+const _pdfTx=new Map(),PDF_TX_MAX=200;
+function pdfTexte(id){if(_pdfTx.has(id))return _pdfTx.get(id);
+  const r=(async()=>{const buf=await attBuf(await IDB.getAtt(id));if(!buf)return null;const lib=await pdfLib(),doc=await lib.getDocument({data:buf.slice(0)}).promise;
+    try{const pages=[];for(let n=1;n<=Math.min(doc.numPages,PDF_TX_MAX);n++){const pg=await doc.getPage(n),tc=await pg.getTextContent();let t='';const it=[];
+        for(const x of tc.items){if(typeof x.str!=='string')continue;if(x.str)it.push({a:t.length,s:x.str,x:x.transform[4],y:x.transform[5],w:x.width,h:x.height||Math.abs(x.transform[3])||10});t+=x.str+(x.hasEOL?'\n':'');}
+        pages.push({t,it,pli:pdfPli(t)});try{pg.cleanup();}catch(e){}}
+      return {f:(doc.fingerprints||[])[0]||'',pages};}
+    finally{try{doc.destroy();}catch(e){}}})().catch(()=>null);
+  _pdfTx.set(id,r);r.then(v=>{if(!v)_pdfTx.delete(id);});return r;}
+// La source d'un morceau [a, b[ du texte d'une page : ses mots et ses lignes, comme un passage sélectionné. PURE (testée).
+function pdfSource(doc,a,pgN,i,j){const pg=doc.pages[pgN],g=[];let L=null;const pose=()=>{if(L&&g.length+8<=SRC_G_MAX)g.push(...[L.x0,L.y1,L.x1,L.y1,L.x0,L.y0,L.x1,L.y0].map(v=>Math.round(v*100)/100));};
+  for(const x of pg.it){const d=Math.max(i,x.a)-x.a,e=Math.min(j,x.a+x.s.length)-x.a;if(e<=d||!x.s.slice(d,e).trim())continue;const k=x.w/x.s.length,x0=x.x+d*k,x1=x.x+e*k,y0=x.y-x.h*.22,y1=x.y+x.h*.8;
+    if(L&&Math.abs(L.y-x.y)<x.h*.5){L.x0=Math.min(L.x0,x0);L.x1=Math.max(L.x1,x1);}else{pose();L={y:x.y,x0,x1,y0,y1};}}
+  pose();return {k:'pdf',d:a.id,...(doc.f?{f:doc.f}:{}),p:pgN,...(g.length?{g}:{}),q:pg.t.slice(i,j).replace(/\s+/g,' ').trim(),n:a.name,at:Date.now()};}
+// Un texte, mot pour mot, dans un document : sa source, ou null.
+function pdfTrouve(doc,a,txt){const q=pdfPli(txt).t;if(q.length<4)return null;
+  for(let n=0;n<doc.pages.length;n++){const P=doc.pages[n].pli,o=pdfOu(P,q);if(o)return pdfSource(doc,a,n,P.m[o[0]],P.m[o[1]-1]+1);}return null;}
+/* ——— A1595 · Relier un protocole déjà écrit ———
+   Les lignes sans source qui se lisent mot pour mot dans un PDF joint sont PROPOSÉES ; l'auteur confirme. Le texte ne change pas. */
+async function srcRelier(){const p=state.pdraft,ds=valDocs(p);if(!p||!ds.length)return;srcSync(p);
+  toast('Lecture des documents joints…',60000,true);const loc=new Set(srcLoc(p.body,p.lines).values()),B=String(p.body).split('\n'),R=srcLignes(p.body).filter(r=>!loc.has(r.ln)&&!/^#{1,3}\s/.test(B[r.ln])&&pdfPli(r.t).t.length>=10),L=[];let lus=0;
+  for(const a of ds){const d=await pdfTexte(a.id);if(!d)continue;if(d.pages.some(x=>x.pli.t))lus++;
+    for(const r of R){if(L.some(x=>x.ln===r.ln))continue;const s=pdfTrouve(d,a,r.t);if(s)L.push({ln:r.ln,t:r.t,s,on:true});}}
+  document.querySelectorAll('.toast[data-g]').forEach(x=>x.remove());
+  if(state.pdraft!==p||state.view!=='protocolEdit')return;
+  if(!R.length){toast('Toutes les lignes ont déjà leur source.');return;}
+  if(!lus){toast('Pas de texte à lire dans ces documents (scans\u00a0?).',6000);return;}
+  if(!L.length){toast('Aucune ligne ne se retrouve mot pour mot dans les documents joints.',6000);return;}
+  L.sort((a,b)=>a.ln-b.ln);const corps=p.body;_sur=null;
+  const M=i=>document.getElementById(i),peins=()=>{const n=L.filter(x=>x.on).length;M('surTitle').textContent='Relier les lignes à leur document';
+    M('surMsg').textContent='Ces lignes se lisent mot pour mot dans un document joint. Leur texte ne change pas.';
+    M('surAll').textContent=n===L.length?'Tout décocher':'Tout cocher';M('surAll').onclick=()=>{const on=n!==L.length;L.forEach(x=>{x.on=on;});peins();};
+    M('surList').innerHTML=L.map((x,i)=>'<div class="sur-r"><label><input type="checkbox" data-suri="'+i+'"'+(x.on?' checked':'')+'><span><span class="sur-t">'+esc(x.t)+'</span><small>'+esc(x.s.n)+', page\u00a0'+(x.s.p+1)+'</small></span></label></div>').join('');
+    M('surList').querySelectorAll('[data-suri]').forEach(b=>b.onchange=()=>{const i=b.dataset.suri;L[+i].on=b.checked;peins();M('surList').querySelector('[data-suri="'+i+'"]').focus({preventScroll:true});});
+    const go=M('surGo');go.disabled=!n;go.textContent=n?'Relier '+nb(n,'ligne'):'Aucune ligne choisie';
+    go.onclick=()=>{atlSurFerme();if(state.pdraft!==p||p.body!==corps)return;edUndoSolde();edUndoNote();let k=0;L.forEach(x=>{if(!x.on)return;const l=srcMet(p.body,p.lines,x.ln,x.s,true);if(l){p.lines=l;k++;}});
+      edTouch();edUndoPaint();srcPeins();toast(nb(k,'ligne')+(k>1?' reliées':' reliée')+' à '+(k>1?'leur':'son')+' document. ↶ pour revenir.',4000,true);};};
+  peins();M('surModal').classList.add('on');}
+
+/* ——— A1594 · Les sources, en lecture ———
+   Cachées tant qu'on ne les demande pas, jamais en session. Chaque ligne dit d'où elle vient, ou « sans source » ; l'état se dit en
+   mots, sans note ni couleur d'alerte : une ligne sans source n'est pas une faute. */
+let _srcLu=null;
+function srcLuBasc(p,on){_srcLu=on?p.id:null;srcLuPeins();}
+// Ce que disent les lignes d'un protocole : {n, sans, par:[{k, d, n, lg}]} — PURE (testée).
+function srcBilan(p){const loc=srcLoc(p.body,p.lines),par=new Map();let n=0,avec=0;const lus=new Map();(p.lines||[]).forEach(l=>{const ln=loc.get(l.id);if(ln!=null&&l.s.length)lus.set(ln,l);});
+  srcLignes(p.body).forEach(r=>{if(/^#{1,3}\s/.test(String(p.body).split('\n')[r.ln])&&!lus.has(r.ln))return;n++;const l=lus.get(r.ln);if(!l)return;avec++;
+    new Set(l.s.map(s=>s.d||s.u||s.e||s.n||s.k)).forEach(k=>{const s=l.s.find(s=>(s.d||s.u||s.e||s.n||s.k)===k),o=par.get(k)||{k:s.k,d:s.d||'',n:s.n||(s.k==='tab'?'Tableau':'Document'),lg:0};o.lg++;par.set(k,o);});});
+  return {n,sans:n-avec,par:[...par.values()].sort((a,b)=>b.lg-a.lg)};}
+function srcLuHote(ln){let el=null;main.querySelectorAll('.md-body [data-ln]').forEach(b=>{if(+b.dataset.ln<=ln&&b.parentElement.closest('.md-body'))el=b;});if(!el)return null;
+  const it=mdListItemAt(state.protocol.body,ln);return it&&el.querySelectorAll('li')[it.n-1]||el;}
+function srcLuPeins(){const p=state.protocol;main.querySelectorAll('.src-lu').forEach(e=>e.remove());if(!p||state.view!=='protocolRead'||_srcLu!==p.id||atlEnSession())return;
+  const bd=main.querySelector('.md-body');if(!bd)return;const B=srcBilan(p),loc=srcLoc(p.body,p.lines),L=String(p.body).split('\n'),vus=new Set();
+  const h=document.createElement('div');h.className='src-lu src-bar';h.innerHTML='<span>'+nb(B.n-B.sans,'ligne')+' sur '+B.n+(B.n-B.sans>1?' disent':' dit')+' d’où '+(B.n-B.sans>1?'elles viennent':'elle vient')+'.</span><span><button type="button" class="btn sm" data-srctt>Toutes les sources</button><button type="button" class="btn sm" data-srcoff>Masquer</button></span>';
+  h.querySelector('[data-srcoff]').onclick=()=>srcLuBasc(p,false);h.querySelector('[data-srctt]').onclick=e=>srcToutes(p,B,e.currentTarget);bd.before(h);
+  (p.lines||[]).forEach(l=>{const ln=loc.get(l.id);if(ln==null||!l.s.length)return;vus.add(ln);const ho=srcLuHote(ln);if(!ho)return;const t=srcNue(L[ln]);
+    l.s.forEach(s=>{const b=document.createElement('button');b.type='button';b.className='src-p src-lu';b.textContent=srcMot(s)+(s.q&&!srcFidele(t,s.q)?' · reformulée':'');b.setAttribute('aria-label',srcLong(s)+' : d’où vient cette ligne');
+      b.onclick=e=>{e.stopPropagation();srcMenu(b,l,s,p);};srcPoseEl(ho,b);});});
+  srcLignes(p.body).forEach(r=>{if(vus.has(r.ln)||/^#{1,3}\s/.test(L[r.ln]))return;const ho=srcLuHote(r.ln);if(!ho||ho.querySelector('.src-no'))return;const e=document.createElement('span');e.className='src-lu src-no';e.textContent='sans source';srcPoseEl(ho,e);});}
+function srcToutes(p,B,b){openPickMenu(document.body,{aria:'Toutes les sources',title:'Toutes les sources',...deskFlot(),trigger:b,seuilFiltre:99,
+  options:B.par.map((x,i)=>{const la=x.d&&docsVus(p).some(a=>a.id===x.d);return {val:String(i),name:x.n,sub:nb(x.lg,'ligne')+(x.d&&!la?x.k==='tab'&&!canEditFiche(p)?' · tableau de travail des éditeurs':' · document plus joint':''),ic:uiIcon(x.k==='tab'?'annShp':'doc',18)};})
+    .concat(B.sans?[{note:nb(B.sans,'ligne')+' sans source, à relier ou à laisser ainsi.'}]:[]).concat(B.sans&&canEditFiche(p)&&valDocs(p).length?[{val:'rel',name:'Relier ce qui s’y retrouve…',sub:'les lignes écrites mot pour mot dans un PDF joint',ic:uiIcon('link',18)}]:[]),
+  onPick:async k=>{if(k==='rel'){await openProtocolEdit(p.id);if(state.view==='protocolEdit'&&state.pdraft&&state.pdraft.id===p.id)srcRelier();return;}
+    const x=B.par[+k],a=x&&docsVus(p).find(d=>d.id===x.d);if(a)openPdfViewer(a,p);else toast('Ce document n’est plus joint au protocole.',4000);}});}
+// Le mot court d'une source, et sa version lue à voix haute.
+const srcMot=s=>s.k==='tab'?'tableau':s.k==='pdf'?(s.p!=null?'p.\u00a0'+(s.p+1):'PDF'):s.k==='pub'?'article':s.k==='proto'?'protocole':'note';
+const srcLong=s=>(s.k==='pdf'&&s.p!=null?'Page '+(s.p+1)+' de ':'Vient de ')+(s.n||'son document');
+// La pastille au bout de la ligne : dans la puce avant ses sous-puces, dans le paragraphe, sinon après le bloc.
+function srcPoseEl(h,b){if(h.tagName==='LI'){const k=h.querySelector(':scope>.md-tktxt')||h,sl=[...k.children].find(x=>/^(UL|OL|FIGURE)$/.test(x.tagName)||x.classList.contains('md-lmed'));k.insertBefore(b,sl||null);return;}
+  if(/^(P|H[1-6])$/.test(h.tagName)){h.appendChild(b);return;}
+  const c=[...h.children].filter(x=>!x.matches('button,.mdb-gut,.src-no')).pop();let e=c;if(c&&!/^(P|H[1-6])$/.test(c.tagName))e=c.matches('.md-tw,table,figure')||c.querySelector('table,figure')?null:[...c.querySelectorAll('p,li')].pop()||(c.tagName==='BLOCKQUOTE'?c:null);
+  if(e)e.appendChild(b);else if(h.matches('.md-tw,table,figure'))h.after(b);else h.appendChild(b);}
 /* « D'où vient cette ligne » : le passage en entier, ce qu'il n'écrit pas (A1592), y aller, ou s'en détacher. PDF à côté, il s'y place en même temps. */
-function srcMenu(b,l,s){const p=state.pdraft,ln=srcLoc(p.body,p.lines).get(l.id),abs=ln==null?[]:srcAbs(p.body.split('\n')[ln],l.s),la=s.d&&(p.docs||[]).some(x=>x.id===s.d);
-  if(la&&atlCote())atlMontre(s);
+function srcMenu(b,l,s,lu){const p=lu||state.pdraft,ln=srcLoc(p.body,p.lines).get(l.id),abs=lu||ln==null?[]:srcAbs(p.body.split('\n')[ln],l.s),la=s.d&&docsVus(p).some(x=>x.id===s.d),tbL=s.k==='tab'&&lu&&!canEditFiche(p);
+  if(la&&!lu&&atlCote())atlMontre(s);
   openPickMenu(document.body,{aria:'D’où vient cette ligne',title:'D’où vient cette ligne',ctx:(s.n||'Document')+(s.p!=null&&s.k!=='tab'?', page\u00a0'+(s.p+1):''),...deskFlot(),trigger:b,
     head:(s.q?'<p class="src-q">'+esc(s.q)+'</p>':'')+(abs.length?'<div class="notice src-abs"><span class="md-lint-g" aria-hidden="true">'+pic('tri')+'</span><span><b>'+abs.map(v=>'«\u00a0'+esc(v)+'\u00a0»').join(', ')+(abs.length>1?' ne sont pas':' n’est pas')+' dans '+(l.s.length>1?'ces passages':'ce passage')+'.</b> L’application ne corrige rien, c’est à vous de vérifier.</span></div>':''),
-    options:(la?[{val:'voir',name:s.k==='tab'?'Ouvrir le tableau':'Ouvrir le PDF à cette page',ic:uiIcon(s.k==='tab'?'annShp':'doc',18)}]:[{note:(s.k==='tab'?'Ce tableau':'Ce document')+' n’est plus joint au protocole.'}]).concat({val:'ote',name:'Détacher de la source',sub:'La ligne reste telle quelle',ic:uiIcon('x',18)}),
-    onPick:k=>{if(k==='voir')return srcVoir(s);const d=state.pdraft;if(d!==p)return;edUndoSolde();edUndoNote();
+    options:(la?[{val:'voir',name:s.k==='tab'?'Ouvrir le tableau':'Ouvrir le PDF à cette page',ic:uiIcon(s.k==='tab'?'annShp':'doc',18)}]:s.k==='pub'&&s.u&&s.u.startsWith('pm:')?[]:[{note:tbL?'Tableau de travail des éditeurs.':(s.k==='tab'?'Ce tableau':'Ce document')+' n’est plus joint au protocole.'}]).concat(lu?[]:{val:'ote',name:'Détacher de la source',sub:'La ligne reste telle quelle',ic:uiIcon('x',18)}),
+    onPick:k=>{if(k==='voir')return srcVoir(s,p);const d=state.pdraft;if(d!==p)return;edUndoSolde();edUndoNote();
       d.lines=(d.lines||[]).map(x=>x.id!==l.id?x:{...x,s:x.s.filter(y=>y!==s&&JSON.stringify(y)!==JSON.stringify(s))}).filter(x=>x.s.length);edTouch();edUndoPaint();srcPeins();toast('Ligne détachée de sa source. ↶ pour revenir.',4000);}});}
 
-function srcVoir(s){const p=state.pdraft,a=s.d&&(p.docs||[]).find(x=>x.id===s.d);
+function srcVoir(s,p){p=p||state.pdraft;const a=s.d&&(p.docs||[]).find(x=>x.id===s.d);
   if(!a){toast('Ce document n’est plus joint au protocole.'+(s.q?' Il disait : «\u00a0'+s.q.slice(0,200)+'\u00a0».':''),9000);return;}
   if(atlActif())return atlMontre(s);
   openPdfViewer(a,p,(s.p|0)+1).then(()=>atlVersPassage(s));}
@@ -56739,7 +56833,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={tbEst,tbPdf,tbSans,tbTexte,docsVus,srcAbs,atlSurl,atlPoseTous,atlLignes,atlIn,atlDraftOut,atlQui,atlMeme,srcSans,srcManque,srcLoc,srcSuivre,srcMet,srcPurge,srcFidele,atlTexte,atlPuces,atlPose,atlChange,srcField,srcSan,srcsSan,linesSan,srcTous,srcDocs,vuDecide,vuRecu,vuPart,vuCorps,persoSigs,persoChoix,pinsJoint,collsJoint,catsUtilesJoint,notesJoint,syncRelire,SYNC_RELIRE_MS,imgVp,imgAtt,pImgRempl,pImgRef,impIds,entRelink,attDelie,imgDeNorm,reprSan,reprMerge,reprXSan,apprRunOut,apprRunIn,apprRunVaut,apprRunSg,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={pdfPli,pdfOu,pdfSource,srcBilan,tbEst,tbPdf,tbSans,tbTexte,docsVus,srcAbs,atlSurl,atlPoseTous,atlLignes,atlIn,atlDraftOut,atlQui,atlMeme,srcSans,srcManque,srcLoc,srcSuivre,srcMet,srcPurge,srcFidele,atlTexte,atlPuces,atlPose,atlChange,srcField,srcSan,srcsSan,linesSan,srcTous,srcDocs,vuDecide,vuRecu,vuPart,vuCorps,persoSigs,persoChoix,pinsJoint,collsJoint,catsUtilesJoint,notesJoint,syncRelire,SYNC_RELIRE_MS,imgVp,imgAtt,pImgRempl,pImgRef,impIds,entRelink,attDelie,imgDeNorm,reprSan,reprMerge,reprXSan,apprRunOut,apprRunIn,apprRunVaut,apprRunSg,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdTblLarges,mdTblLargeTxt,mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatLg,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,flattenAide,diffReste,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,

@@ -11710,6 +11710,11 @@
   .sur-r small{display:block;margin-top:4px;color:var(--ink-2);font-size:var(--t-cap);font-weight:500}
   .sur-k{flex:none;gap:4px}
   .sur-chv{display:inline-flex;transform:rotate(90deg);color:var(--ink-3)}
+  /* A1594 : en lecture, à la demande. */
+  .src-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 16px;color:var(--ink-2);font-size:var(--t-meta)}
+  .src-bar>span:last-child{display:flex;gap:8px}
+  .src-no{margin-left:8px;color:var(--ink-2);font-size:var(--t-cap);font-weight:500;font-style:normal;white-space:nowrap}
+  @media print{.src-lu{display:none!important}}
   .src-q{margin:0;color:var(--ink);font-size:var(--t-body);line-height:1.45;overflow-wrap:anywhere}
   .notice.src-abs{background:var(--warn-soft);border-color:var(--warn-line)}
   .src-abs .md-lint-g{color:var(--warn)}

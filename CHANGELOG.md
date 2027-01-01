@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## [6.80.0] — 2027-01-01
+L'atelier, suite : voir d'où vient chaque ligne d'un protocole. Rien à rejouer sur le serveur pour cette version.
+
+- **« Sources » en lecture** (menu ⋯) : chaque ligne dit sa page, « tableau » ou « sans source ». Toucher une page montre le passage et ouvre le
+  PDF à cet endroit. « Toutes les sources » les rassemble. Rien ne s'affiche tant qu'on ne le demande pas, ni pendant une session.
+- **Relier un protocole déjà écrit** : l'application propose les lignes qui se lisent mot pour mot dans un PDF joint. Vous confirmez, le texte
+  ne change pas.
+- **Limites** : un PDF scanné n'a pas de texte à lire. Un texte présent plusieurs fois renvoie à sa première place.
+- **Décisions** : A1594-A1595 (`docs/decisions/lot-v6-80.md`) ; § 2 de la conformité complété avant le code.
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone.
+
 ## [6.79.0] — 2027-01-01
 L'atelier, suite : un tableau de travail à côté du protocole. Rien à rejouer sur le serveur pour cette version.
 
@@ -268,17 +279,3 @@ comme avant, chaque appareil gardant ses reprises pour lui).
 - **Restent sur l'appareil** : les textes commencés, et la séance d'« Apprendre » avec ses réponses.
 - **Décision** : A1553 (`docs/decisions/lot-v6-69.md`).
 - **Vérifié** : 2 631 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
-
-## [6.68.0] — 2026-12-28
-Une séance d'« Apprendre » interrompue se reprend. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **L'application fermée pendant une séance ne la fait plus repartir de zéro.** « Reprendre », sur l'accueil et en tête
-  d'« Apprendre », rouvre le même exercice, avec la réponse en cours de frappe. Les questions et les cas écrits par une IA sont
-  gardés aussi : pas de nouvelle demande.
-- **« Arrêter » interrompt la séance** ; c'est la croix de la carte qui l'abandonne. Les réponses déjà jugées restent dans vos
-  résultats dans les deux cas.
-- **Une seule séance, la dernière commencée**, pendant sept jours. Si le texte de l'aide ou du protocole a changé, elle n'est plus
-  proposée : elle serait corrigée contre un texte périmé.
-- **Sur l'appareil seulement** (registre § 3.13). Rien en session, ni sur un appareil connecté temporairement.
-- **Décision** : A1552 (`docs/decisions/lot-v6-68.md`).
-- **Vérifié** : 2 623 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.

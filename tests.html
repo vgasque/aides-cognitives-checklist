@@ -3170,6 +3170,18 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('une valeur que le passage n’écrit pas',A.srcAbs('- Renouveler à **20 min** (0,5 mg)',[q('0,5 mg, renouveler a 30 min')]),['20 min']);
    eq('toutes y sont : rien n’est dit',A.srcAbs('- 0,5 mg',[q('Adrenaline 0,5 mg')]),[]);
    eq('une valeur plus longue ne vaut pas la plus courte',A.srcAbs('5 mg',[q('0,5 mg')]),['5 mg']);
+   // A1595 : un texte, mot pour mot, dans un PDF
+   const ou=(d,q)=>{const P=A.pdfPli(d),o=A.pdfOu(P,A.pdfPli(q).t);return o&&d.slice(P.m[o[0]],P.m[o[1]-1]+1);};
+   eq('retour à la ligne, accents et césure ne gênent pas',ou('Adrénaline IM 0,5 mg, face antéro-\nlatérale de la cuisse.','adrenaline IM 0,5 mg, face antero-laterale'),'Adrénaline IM 0,5 mg, face antéro-\nlatérale');
+   eq('« 5 mg » n’est ni dans « 15 mg », ni dans « 0,5 mg », ni dans « 5 mg/kg »',['15 mg','0,5 mg','5 mg/kg'].map(d=>ou(d,'5 mg')),[null,null,null]);
+   eq('« 1,5 » ne vaut pas « 15 », « 20 30 » ne vaut pas « 2030 »',[ou('dose 1,5 mg','dose 15 mg'),ou('20 30 min','2030 min')],[null,null]);
+   eq('« PAS < 90 » ne vaut pas « PAS > 90 »',ou('PAS < 90 mmHg','PAS > 90 mmHg'),null);
+   eq('la seconde occurrence, entière, est trouvée',ou('15 mg puis 5 mg','5 mg'),'5 mg');
+   const pg=(t,it)=>({t,it,pli:A.pdfPli(t)});
+   const so=A.pdfSource({f:'F',pages:[pg('Un deux\ntrois',[{a:0,s:'Un deux',x:10,y:100,w:70,h:10},{a:8,s:'trois',x:10,y:80,w:50,h:10}])]},{id:'d',name:'D.pdf'},0,3,13);
+   eq('la source porte le document, la page, le texte et sa place',[so.k,so.d,so.f,so.p,so.q,so.g.length,so.g[0]],['pdf','d','F',0,'deux trois',16,40]);
+   const bi=A.srcBilan({body:'# T\n\n- a b\n- c d\n\ne f',lines:[{id:'1',t:'a b',h:'T',s:[{k:'pdf',d:'x',n:'X.pdf'},{k:'pdf',d:'x',n:'X.pdf'}]},{id:'2',t:'c d',h:'T',s:[{k:'tab',d:'tb_1',n:'Tableau'}]}]});
+   eq('le compte : les titres ne sont pas des lignes sans source, un document compte une fois par ligne',[bi.n,bi.sans,bi.par.map(x=>x.n+x.lg)],[3,1,['X.pdf1','Tableau1']]);
    eq('aucune conversion',A.srcAbs('500 µg',[q('0,5 mg')]),['500 µg']);
    eq('deux passages : l’un des deux suffit',A.srcAbs('5 mg puis 10 min',[q('5 mg'),q('10 min')]),[]);
    eq('sans passage, ou passage coupé : rien n’est dit',[A.srcAbs('5 mg',[]),A.srcAbs('5 mg',[q('')]),A.srcAbs('5 mg',[q('x'.repeat(600))])],[[],[],[]]);

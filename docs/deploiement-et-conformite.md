@@ -806,6 +806,12 @@ déduction, elle n'a pas été construite. Le passage est montré en entier, l'u
 vous de vérifier » l'accompagne. Un passage incomplet (coupé à 600 caractères) ne permet pas de dire qu'une valeur manque : rien n'est dit.
 Le signal n'existe que dans l'éditeur, jamais en lecture ni pendant un soin. La qualification ne bouge pas.
 
+**Les sources d'un protocole déjà écrit, et leur vue en lecture (v6.80.0, A1594-A1595).** L'application cherche, dans les PDF joints, les
+lignes qui s'y lisent mot pour mot, et propose d'y noter le document et la page. C'est une recherche de texte : elle ne rapproche pas deux
+formulations voisines, ne dit pas qu'une ligne est juste ni qu'une autre est fausse, et rien n'est noté sans le geste de l'utilisateur. En
+lecture, la vue « Sources » s'affiche à la demande, jamais pendant une session : elle dit d'où vient chaque ligne, ou « sans source », sans
+note, sans pourcentage et sans couleur d'alerte.
+
 #### Le cas de la création d'une aide avec l'IA, et de sa revue avant intégration (v6.41.0 → v6.43.0) — tranché par l'auteur le 15/12/2026
 
 > Écrite AVANT le code, d'après les planches « Créer des aides avec l'IA » que l'auteur a validées le 15/12/2026
