@@ -143,6 +143,12 @@ final class AlarmesMontre {
         case .notDetermined: etat = .aDemander; return true
         default: break
         }
+        // Partie en avance, puis minuteur arrêté ou en pause : elle n'est plus en attente, peut-être encore retenue ou déjà affichée.
+        let fausses = posees.filter { !ids.contains($0.key) && $0.value > t.timeIntervalSince1970 + 1 }.map(\.key)
+        if !fausses.isEmpty {
+            centre.removePendingNotificationRequests(withIdentifiers: fausses)
+            centre.removeDeliveredNotifications(withIdentifiers: fausses)
+        }
         // Une échéance passée y reste une minute : son alerte peut encore être retenue par le système.
         posees = posees.filter { k, d in ids.contains(k) || (d <= t.timeIntervalSince1970 && d > t.timeIntervalSince1970 - 60) }
         defer { UserDefaults.standard.set(posees, forKey: "ac-montre-posees") }
