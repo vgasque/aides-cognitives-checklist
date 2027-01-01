@@ -37,8 +37,6 @@ struct BibliothequeView: View {
     /// redessinait (A2136).
     @State private var large: Bool?
     nonisolated private static let deux: CGFloat = 840
-    /// La barre latérale est masquée : les onglets flottent en haut de la fenêtre (A2154).
-    @State private var ongletsEnHaut = false
     /// La liste s'efface pendant la lecture (A2136), comme dans la PWA où un élément prend toute la page. Le choix est gardé ; la
     /// liste revient quand l'élément se ferme.
     @AppStorage("listeMasquee") private var seul = false
@@ -89,7 +87,6 @@ struct BibliothequeView: View {
                                     }
                                 }
                         }
-                        .sousLesOnglets(ongletsEnHaut && !masquee)
                         .id(ouvert)
                     }
                 }
@@ -105,7 +102,6 @@ struct BibliothequeView: View {
         }
         // Un iPad de 11 pouces passe de deux colonnes à une quand on le tourne : jamais sous une session ou un PDF (A2142).
         .mesureTenue(Bool.self, sousCouvert: true) { $0.size.width >= Self.deux } action: { large = $0 }
-        .mesureOnglets { ongletsEnHaut = $0 }
         .onChange(of: cote) { _, c in
             guard !c else { return }
             // De côté à parcours : le même lieu, et l'élément ouvert par-dessus.

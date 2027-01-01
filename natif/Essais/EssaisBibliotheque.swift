@@ -85,33 +85,6 @@ final class EssaisBibliotheque: EssaisCommuns {
         try constater("l'éditeur n'est pas reparti de zéro") { self.tousLesChamps().contains("Appeler le renfort") }
     }
 
-    /// A2154 : barre latérale masquée, la page ouverte à côté de la liste garde « Fermer » et « Masquer la liste » à découvert,
-    /// sous les onglets qui flottent en haut.
-    func testPageACoteSousLesOngletsIPad() throws {
-        guard grandEcran else { throw XCTSkip("deux colonnes sur iPad seulement") }
-        try lancer(enPlus: ["-essaiProtocole"])
-        try aller("Bibliothèque")
-        for barre in ["ouverte", "masquée"] {
-            if barre == "masquée" {
-                let b = app.buttons.matching(NSPredicate(format: "identifier == 'ToggleSidebar' OR label CONTAINS[c] 'barre latérale' OR label CONTAINS[c] 'sidebar'")).firstMatch
-                guard b.waitForExistence(timeout: 5) else { throw echec("pas de bouton de barre latérale") }
-                b.tap()
-            }
-            try toucher(Aide.acr, pause: false)
-            let fermer = app.buttons["Fermer"].firstMatch, masquer = app.buttons["Masquer la liste"].firstMatch
-            guard fermer.waitForExistence(timeout: 10), masquer.waitForExistence(timeout: 5) else { throw echec("barre \(barre) : pas de liste à côté") }
-            try constater("barre \(barre) : les deux boutons se touchent") { fermer.isHittable && masquer.isHittable }
-            let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-            a.name = "Page à côté, barre \(barre)"; a.lifetime = .keepAlways; add(a)
-            masquer.tap()
-            try constater("barre \(barre) : la liste se masque") { self.app.buttons["Montrer la liste"].firstMatch.isHittable }
-            app.buttons["Montrer la liste"].firstMatch.tap()
-            try constater("barre \(barre) : la liste revient") { masquer.isHittable }
-            fermer.tap()
-            try constater("barre \(barre) : la page se ferme") { !masquer.exists }
-        }
-    }
-
     /// Une session démarrée depuis une collection de la barre latérale : la même page, pendant un arrêt cardiaque (A2110).
     func testSessionDepuisUneCollectionIPad() throws {
         guard grandEcran else { throw XCTSkip("la barre latérale n'existe que sur iPad") }
