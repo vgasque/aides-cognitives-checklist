@@ -54,6 +54,7 @@ struct MontreDeroule: View {
         }
         .navigationTitle(session.exercice ? "Exercice" : aide.commun.code.isEmpty ? aide.titre : aide.commun.code)
         .navigationBarTitleDisplayMode(.inline)
+        .environment(\.iPhoneLoin, horsPortee)
         .onAppear {
             guard !posee else { return }
             posee = true
@@ -168,6 +169,7 @@ private struct PageTemps: View {
             if !o.suite.isEmpty { Text(o.suite).font(.footnote).multilineTextAlignment(.center).lineLimit(2).padding(.horizontal, 14) }
             HStack(spacing: 4) { Text("depuis"); Text(du, style: .timer).monospacedDigit().fixedSize() }
                 .font(.footnote.weight(.semibold))
+            if horsPortee { IPhoneLoin() }
             Spacer(minLength: 0)
             if !veille && !bloque {
                 Button(action: vu) { 
@@ -213,8 +215,7 @@ private struct PageTemps: View {
                     .padding(.horizontal, 12)
             }
             if horsPortee {
-                Label("iPhone hors de portée", systemImage: "iphone.slash").font(.caption2.weight(.semibold)).foregroundStyle(Color.Contrat.warnLine)
-                    .accessibilityHint("Les gestes partiront au retour")
+                IPhoneLoin()
             }
             if sansAlerte {
                 Text("△ Poignet levé seulement").font(.caption2.weight(.semibold)).foregroundStyle(Color.Contrat.warnLine)
@@ -402,14 +403,34 @@ private struct Verrou: View {
     }
 }
 
+/// L'iPhone est hors de portée (A2151) : ce que la montre montre peut dater, et poignet baissé elle ne prévient plus, l'iPhone sonne
+/// seul. Dit sur chaque page et dans la liste, en ambre, sans fenêtre (règle 11).
+struct IPhoneLoin: View {
+    var body: some View {
+        Label("iPhone loin · pas à jour", systemImage: "iphone.slash")
+            .font(.caption2.weight(.semibold)).foregroundStyle(Color.Contrat.warnLine)
+            .accessibilityLabel("iPhone hors de portée. La montre n’est pas à jour. Vos gestes partiront au retour.")
+    }
+}
+
+extension EnvironmentValues { @Entry var iPhoneLoin = false }
+
 // MARK: - Le temps, en haut des autres pages
 
 private struct BandeauTemps: View {
     let o: CoupDOeil
     let du: Date?
+    @Environment(\.iPhoneLoin) private var loin
     private var droite: String { o.phase == .arrete ? o.arret : o.phase == .pret ? "prêt" : o.phase == .pause ? "en pause" : o.tete }
 
     var body: some View {
+        VStack(spacing: 2) {
+            ligne
+            if loin { IPhoneLoin().padding(.horizontal, 8).padding(.vertical, 2).background(.black, in: .capsule) }
+        }
+    }
+
+    @ViewBuilder private var ligne: some View {
         if o.phase != .sans {
             HStack(spacing: 6) {
                 if du != nil {

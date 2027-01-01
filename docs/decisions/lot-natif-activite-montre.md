@@ -1,4 +1,4 @@
-# L'app native : la session sur l'écran verrouillé et au poignet (A2060-A2069, A2126-A2127, A2144)
+# L'app native : la session sur l'écran verrouillé et au poignet (A2060-A2069, A2126-A2127, A2144, A2150-A2151)
 
 Demande de l'auteur (30/12/2026) : l'activité en direct et l'app Apple Watch « plus belles, plus informatives, plus intuitives ».
 Maquette interactive d'abord ; il a retenu les boutons ＋ sur l'écran verrouillé, le logo qui sert de minuteur (à redessiner
@@ -243,3 +243,22 @@ l'écrit pas dans sa documentation. Poser la même notification sur l'iPhone ne 
 prolongées, à choisir « d'après l'usage de l'app, pas d'après ce que la session permet » : soin de soi (10 min, app au premier plan),
 méditation (1 h, app au premier plan), rééducation (1 h, en arrière-plan), réveil (30 min). Aucune ne décrit une aide d'urgence ; une séance
 de sport (`HKWorkoutSession`) s'écrirait dans Santé. AlarmKit n'existe pas sur la montre. Choix laissé à V.
+
+## A2151 — La montre suit les sessions de l'iPhone, elle n'en démarre plus (amende A2021, A2144, A2150)
+
+Choix de V (01/01) : plutôt qu'une alerte posée en avance ou une session prolongée, un seul appareil tient le temps, l'iPhone.
+
+- **Plus d'aides à démarrer au poignet.** À leur place, une phrase demandée par V : « Démarrez sur l'iPhone : seule, la montre peut sonner
+  en retard. » Tout le reste demeure : suivre, cocher, compter, « ✓ Analyse », « RACS », « Vu », parcours, blocage des appuis.
+- **Une session déjà démarrée sur la montre ne se perd pas** : elle reste sous « Démarrée sur la montre », avec ses alertes (A2150), jusqu'à
+  « Terminer ». La montre ne demande plus d'elle-même la permission de notifier : elle ne sert qu'à ces sessions-là. L'alerte d'une
+  session de l'iPhone suit la permission de l'iPhone.
+- **iPhone hors de portée** : « iPhone loin · pas à jour », en ambre, sur chaque page et dans la liste (avant : sur la page du temps seule).
+  Le temps continue au poignet, les gestes partent au retour.
+
+**Ce que ce choix laisse** : iPhone hors de portée, l'alerte sonne sur lui seul ; poignet baissé, la montre ne dit rien. iPhone déverrouillé
+et utilisé, le système garde l'alerte sur l'iPhone. **Pas mesuré** : l'heure à laquelle l'alerte de l'iPhone arrive à la montre, poignet baissé.
+L'attente de 13 s (A2150) tient, d'après les développeurs qui la rapportent, à ce que la montre guette l'alerte de l'iPhone ; ici il la
+donne à l'heure, elle ne devrait donc pas jouer. C'est une déduction.
+
+**Écarté** : la session prolongée de type rééducation (A2150), une heure au plus et un usage qu'Apple ne reconnaîtrait pas.
