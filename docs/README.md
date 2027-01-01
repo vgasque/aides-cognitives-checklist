@@ -1237,6 +1237,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2135 | `lot-natif-bugs.md` | Suivi : tâche d’équipe sur un élément de sa bibliothèque seulement, « fait par » écrit, rien à revalider pour un lecteur |
 | A2137 | `lot-natif-bugs.md` | Trier la bibliothèque ne coûte plus plusieurs images à chaque dessin : 17,8 ms → 0,6 ms pour 507 éléments |
 | A2146 | `lot-natif-bugs.md` | Une boucle de rangées n'a pas de condition à l'intérieur : la première lettre d'une recherche figeait l'écran |
+| A2149 | `lot-natif-bugs.md` | Un lot reçu par la synchro n’écrit les versions remplacées qu’une fois, avant les éléments |
 | A2143 | `lot-natif-bugs.md` | Un appareil neuf n'ajoute plus ses deux exemples à ceux du compte |
 | A2142 | `lot-natif-bugs.md` | Ce qui est ouvert (PDF, session, éditeur) le reste quand on quitte l'app, qu'on revient ou qu'on tourne l'iPad |
 | A2145 | `lot-natif-bugs.md` | L'app fermée par le système se rouvre là où l'on était, dans l'heure : session, aide, protocole à la ligne lue, PDF à sa page |

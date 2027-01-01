@@ -1675,7 +1675,7 @@ extension Bibliotheque {
     public func appliquerLignes(_ rows: [JSON], table: String) -> [String] {
         var conflits: [String] = []
         let estAide = table != "protocols"
-        var ta = false, tp = false
+        var ta = false, tp = false, gardees = false
         for row in rows {
             guard let d = Synchro.donnees(row), let id = d["id"].chaine else { continue }
             // L'aide d'une session vive ne change pas sous elle (règle 11) : la ligne reste plus récente que la copie
@@ -1692,7 +1692,7 @@ extension Bibliotheque {
                 // Plus ancienne que la copie d'ici (une restauration ici, `undel`) : ignorée.
                 if let l = local, maj <= l.commun.modifieLe { continue }
                 if let l = local, localAEnvoyer, l.commun.supprimeLe == nil {
-                    garder(l)
+                    garder(l, ecrire: false); gardees = true
                     conflits.append(l.commun.titre.isEmpty ? id : l.commun.titre)
                 }
                 // Supprimé ailleurs : gardé en corbeille ici (A1170) quand la ligne porte son contenu.
@@ -1723,7 +1723,7 @@ extension Bibliotheque {
             // La même à la date près (notre envoi, redaté par le serveur) : ni conflit, ni copie de plus (A2116).
             if let l = local, Self.corps(l) != Self.corps(neuf) {
                 if localAEnvoyer { conflits.append(l.commun.titre.isEmpty ? id : l.commun.titre) }
-                garder(l)
+                garder(l, ecrire: false); gardees = true
             }
             switch neuf {
             case .aide(let a): remplacer(a); ta = true
@@ -1731,6 +1731,7 @@ extension Bibliotheque {
             }
             envoi.envoye[id] = maj; envoi.vu[id] = maj
         }
+        if gardees { enregistrerVersions() }   // avant ce qui remplace : un arrêt ici ne perd aucune copie (A2149)
         if ta { enregistrerAides() }
         if tp { enregistrerProtocoles() }
         enregistrerEnvoi()
@@ -1758,7 +1759,7 @@ extension Bibliotheque {
     /// gardée dans « Versions précédentes ». Rend les titres à dire ; une version qu'on n'a jamais connue (premier
     /// rattachement au compte) est gardée sans rien dire.
     public func garderAvantEnvoi(_ rows: [JSON], table: String) -> [String] {
-        var dits: [String] = []
+        var dits: [String] = [], gardees = false
         for row in rows {
             guard let d = Synchro.donnees(row), let id = d["id"].chaine, d["deletedAt"].nombre == nil else { continue }
             let maj = d["updatedAt"].nombre ?? 0
@@ -1769,9 +1770,10 @@ extension Bibliotheque {
             else { var p = Migration.protocole(d); p.commun.modifieLe = maj; Self.porterImages(&p.commun, de: l.commun); sien = .protocole(p) }
             envoi.vu[id] = maj
             guard Self.corps(sien) != Self.corps(l) else { continue }
-            garder(sien)
+            garder(sien, ecrire: false); gardees = true
             if avant != nil { dits.append(l.commun.titre.isEmpty ? id : l.commun.titre) }
         }
+        if gardees { enregistrerVersions() }   // une fois pour tout le lot (A2149)
         enregistrerEnvoi()
         return dits
     }
@@ -1807,11 +1809,10 @@ extension Bibliotheque {
     }
 
     /// La copie d'ici, écrasée par la synchro, est gardée (« Versions » d'une aide ; un protocole aussi).
-    private func garder(_ l: Element) {
-        switch l {
-        case .aide(let a): garderVersion(a, origine: .synchro)
-        case .protocole(let p): garderVersion(p, origine: .synchro)
-        }
+    /// `ecrire` faux : un lot écrit les versions UNE fois, à sa fin — le fichier entier se réécrivait à chaque ligne
+    /// reçue (A2149, 2,8 s de gel pour quarante protocoles).
+    private func garder(_ l: Element, ecrire: Bool = true) {
+        garderVersion(id: l.id, json: l.json, origine: .synchro, ecrire: ecrire)
     }
 
     /// `imgCarry` : une ligne revenue allégée (l'image en référence, son fichier sur le serveur) garde l'image que

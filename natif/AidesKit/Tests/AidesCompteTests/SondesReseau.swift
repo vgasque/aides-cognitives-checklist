@@ -485,3 +485,40 @@ extension SondesReseau {
         #expect(srv.sous { srv.tables["category_sets"] } == t)
     }
 }
+
+/// A2149 : quarante éléments changés ailleurs arrivent d'un coup. Les versions remplacées s'écrivent UNE fois, et d'abord.
+@Suite("Synchro · un lot remplacé") @MainActor struct LotRemplace {
+    private func jouer(_ table: String, coupe: Int) -> (DisqueCompte, Bibliotheque) {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent("lot-\(UUID().uuidString)")
+        let disque = DisqueCompte(coupe), b = Bibliotheque(dossier: d, disque: disque)
+        var lignes: [JSON] = []
+        for i in 0..<40 {
+            var j: JSON
+            if table == "protocols" {
+                var p = Protocole.vierge(); p.commun.titre = "Avant \(i)"; b.enregistrer(p); j = b.protocole(p.id)!.json
+            } else {
+                var a = Aide.vierge(); a.commun.titre = "Avant \(i)"; b.enregistrer(a); j = b.aide(a.id)!.json
+            }
+            var o = j.objet!; o["title"] = .string("Après \(i)"); o["updatedAt"] = .number(o["updatedAt"]!.nombre! + 60_000); j = .object(o)
+            lignes.append(.object(["id": o["id"]!, "data": j, "updated_at": o["updatedAt"]!]))
+        }
+        disque.part()
+        _ = b.appliquerLignes(lignes, table: table)
+        return (disque, Bibliotheque(dossier: d))
+    }
+
+    @Test(arguments: ["protocols", "cognitive_aids"]) func uneSeuleEcriture(_ table: String) {
+        let (disque, relu) = jouer(table, coupe: .max)
+        #expect(disque.noms.filter { $0 == "versions.json" }.count == 1, "\(disque.noms.count) écritures")
+        #expect(disque.noms.first == "versions.json")
+        #expect(relu.versions.filter { $0.donnees["title"].chaine?.hasPrefix("Avant") == true }.count == 40)
+    }
+
+    /// L'app tuée à n'importe quelle écriture : ce qui a été remplacé sur le disque a sa copie.
+    @Test(arguments: ["protocols", "cognitive_aids"], 0...3) func coupeNImporteOu(_ table: String, _ k: Int) {
+        let (_, relu) = jouer(table, coupe: k)
+        let els = (table == "protocols" ? relu.protocoles.map(\.commun) : relu.aides.map(\.commun)).filter { $0.titre.hasPrefix("Av") || $0.titre.hasPrefix("Ap") }
+        #expect(els.count == 40)
+        for c in els where c.titre.hasPrefix("Après") { #expect(!relu.versions(de: c.id).isEmpty, "\(c.titre) remplacé sans copie") }
+    }
+}
