@@ -166,6 +166,7 @@ struct ProtocoleView: View {
         .navigationTitle(protocole.titre)
         #if !os(macOS)
         .navigationBarTitleDisplayMode(.inline)
+        .modifier(BordDeBarre())
         #endif
         .toolbar {
             // « Modifier » dans l'en-tête (A1001) ; la suppression, au menu, va à la corbeille (A1170). Lecture seule : ni

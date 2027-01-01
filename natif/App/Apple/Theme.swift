@@ -16,6 +16,24 @@ enum Police {
     static func chiffres(_ g: Font.Weight) -> String { "chiffres-" + (g == .semibold ? "600" : "700") }
 }
 
+/// L'app iPad ouverte sur un Mac (le système la dit « iOS ») et la version macOS.
+enum SurMac {
+    #if os(macOS)
+    static let oui = true
+    #else
+    static let oui = ProcessInfo.processInfo.isiOSAppOnMac
+    #endif
+}
+
+/// Moi › Affichage › « Taille du texte » SUR UN MAC : le système n'y fait pas suivre les styles de texte, le réglage ne changeait
+/// rien. L'échelle est alors dans le corps lui-même. Observée : tout corps écrit par `Font.ui` se refait quand elle change.
+@Observable final class EchelleTexte: @unchecked Sendable {
+    static let partage = EchelleTexte()
+    var facteur: CGFloat = 1
+    /// 1 hors d'un Mac : là, c'est `dynamicTypeSize` qui agrandit.
+    static var ici: CGFloat { SurMac.oui ? partage.facteur : 1 }
+}
+
 /// SF, la police du système, en trois graisses : 400 pour ce qui se lit, 600 pour ce qui se choisit, 700 à partir de
 /// 22 pt. Sur iPhone et iPad, un corps EST un style de texte d’iOS : il suit la taille du texte choisie (Dynamic Type) et
 /// les plafonds posés sur une vue (`dynamicTypeSize`). Au-delà de 34 pt, le corps est fixe : c’est déjà un affichage.
@@ -43,6 +61,8 @@ extension Font {
         }
     }
     static func ui(_ taille: CGFloat, _ graisse: Font.Weight = .semibold, relativeTo _: Font.TextStyle = .body) -> Font {
+        let k = EchelleTexte.ici
+        if k != 1 { return .system(size: taille * (style(taille) == nil ? 1 : k), weight: poids(taille, graisse)) }
         #if os(iOS)
         if let s = style(taille) { return .system(s, weight: poids(taille, graisse)) }
         #endif
@@ -262,11 +282,13 @@ enum Mesureur {
 
     /// Le corps à la taille du texte en cours, comme `Font.ui` : celui du style de texte d'iOS.
     static func echelle(_ corps: CGFloat, style _: Font.TextStyle = .body, taille: DynamicTypeSize) -> CGFloat {
-        #if os(iOS)
         guard let s = Font.style(corps) else { return corps }
+        if EchelleTexte.ici != 1 { return corps * EchelleTexte.ici }
+        #if os(iOS)
         return UIFont.preferredFont(forTextStyle: s.uiStyle,
                                     compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(taille))).pointSize
         #else
+        _ = s
         return corps
         #endif
     }
@@ -413,6 +435,30 @@ struct ColonneDeLieu: ViewModifier {
 }
 #endif
 
+#if os(iOS)
+/// Sous la barre d'un iPad ou d'un Mac, la page s'efface dans le fond de l'app. Le bord du système y posait un bandeau clair à
+/// filet, large comme la seule colonne dans une grande fenêtre, et le texte flou se lisait derrière le titre (A2056).
+struct BordDeBarre: ViewModifier {
+    private static let ici = UIDevice.current.userInterfaceIdiom != .phone
+    @State private var defile = false
+    func body(content: Content) -> some View {
+        if Self.ici {
+            content
+                .scrollEdgeEffectHidden(true, for: .top)
+                .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 2 } action: { _, v in defile = v }
+                .overlay(alignment: .top) {
+                    VStack(spacing: 0) {
+                        Color.clear.frame(height: 0).background(Color.Contrat.amb, ignoresSafeAreaEdges: .top)
+                        LinearGradient(colors: [Color.Contrat.amb, Color.Contrat.amb.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 14)
+                    }
+                    .opacity(defile ? 1 : 0)
+                    .allowsHitTesting(false).accessibilityHidden(true)
+                }
+        } else { content }
+    }
+}
+#endif
+
 /// Le titre d'une page est dans la page ; quand il passe sous la barre, elle le reprend en petit.
 struct TitreEnBarre: ViewModifier {
     let titre: String
@@ -425,6 +471,7 @@ struct TitreEnBarre: ViewModifier {
             .navigationTitle(titre)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
+            .modifier(BordDeBarre())
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text(titre).font(.headline).lineLimit(1).opacity(passe ? 1 : 0).accessibilityHidden(true)
@@ -451,6 +498,7 @@ struct TitreDeLieu: ViewModifier {
             .navigationTitle(titre)
             #if os(iOS)
             .toolbarTitleDisplayMode(taille.isAccessibilitySize ? .large : .inlineLarge)
+            .modifier(BordDeBarre())
             #endif
     }
 }

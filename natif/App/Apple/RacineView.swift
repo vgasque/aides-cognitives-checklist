@@ -180,6 +180,7 @@ private struct OngletsRacine: View {
         #if os(iOS)
         .defaultAdaptableTabBarPlacement(colonneAuDepart ? .sidebar : .tabBar)
         #endif
+        .modifier(ColonneDuMac())
         .tabViewSidebarHeader { enTeteColonne }
         // Sans aucune collection, la section et son bouton ne se montrent pas : la porte reste au pied.
         .tabViewSidebarFooter {
@@ -205,6 +206,9 @@ private struct OngletsRacine: View {
             v
             if !etroit { PiedDeSession() }
         }
+        #if os(iOS)
+        .scrollEdgeEffectHidden(false, for: .top)   // `ColonneDuMac` ne vise que la barre latérale
+        #endif
         .background(Color.Contrat.amb.ignoresSafeArea())
     }
 
@@ -216,12 +220,24 @@ private struct OngletsRacine: View {
         }
         .foregroundStyle(Color.Contrat.ink)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 4).padding(.bottom, 14)
+        .padding(.top, SurMac.oui ? 16 : 4).padding(.bottom, 14)   // sur un Mac, le bord de la barre en rognait le haut
         #if os(macOS)
         // 144 pt par défaut : « Bibliothèques » et la marque y étaient coupées (A2056).
         .background { LargeurColonneMac() }
         #endif
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// L'app iPad sur un Mac : la barre latérale reste. Le bouton du système la changeait en onglets posés sur le titre, et la ramenait
+/// à moitié dessinée pendant une demi-seconde (vidéo de l'auteur, 01/01/2027).
+private struct ColonneDuMac: ViewModifier {
+    func body(content: Content) -> some View {
+        #if os(iOS)
+        if SurMac.oui { content.toolbar(removing: .sidebarToggle).scrollEdgeEffectHidden(true, for: .top) } else { content }
+        #else
+        content
+        #endif
     }
 }
 
@@ -249,11 +265,9 @@ private struct IdAide: Identifiable { let id: String }
 private struct PlancherTexte: ViewModifier {
     let zoom: Int
     func body(content: Content) -> some View {
-        switch zoom {
-        case 130: content.dynamicTypeSize(.xxxLarge...)
-        case 115: content.dynamicTypeSize(.xLarge...)
-        default: content
-        }
+        // Sans branche : trois vues différentes refaisaient toute l'app au changement, et la page Affichage se refermait.
+        content.dynamicTypeSize((zoom == 130 ? DynamicTypeSize.xxxLarge : zoom == 115 ? .xLarge : .xSmall)...)
+            .onChange(of: zoom, initial: true) { EchelleTexte.partage.facteur = CGFloat(zoom) / 100 }
     }
 }
 
