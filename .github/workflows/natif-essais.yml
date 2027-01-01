@@ -50,6 +50,12 @@ jobs:
           tous = [(v(k), e["name"], e["udid"]) for k, l in d.items() if "iOS" in k for e in l
                   if re.search(os.environ["MODELE"], e["name"])]
           x = max(tous); print(x, file=sys.stderr); print("SIM=" + x[2])' >> "$GITHUB_ENV"
+      # Un passage ciblé sur le compte connecté a besoin du serveur d'essai (outils/serveur : le vrai schéma, rien d'extérieur).
+      - name: Le serveur d'essai
+        if: contains(inputs.lesquels, 'EssaisCompteConnecte')
+        run: |
+          npm i --silent --prefix "$RUNNER_TEMP/pg" @electric-sql/pglite@0.6.4
+          PGLITE="$RUNNER_TEMP/pg/node_modules/@electric-sql/pglite" nohup node natif/outils/serveur/serveur.mjs 8770 > "$RUNNER_TEMP/serveur.log" 2>&1 &
       - name: Toucher chaque commande
         working-directory: natif
         env:

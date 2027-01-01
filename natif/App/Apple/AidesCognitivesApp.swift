@@ -13,6 +13,7 @@ struct AidesCognitivesApp: App {
     @State private var compte: Compte
     @State private var synchro: Synchronisation
     @State private var partage: PartageApp
+    @State private var temporaires: ConnexionsTemporaires
     @Environment(\.scenePhase) private var phase
 
     /// Le compte de l'espace ouvert en dernier sur cet appareil ("" : sans compte).
@@ -101,6 +102,7 @@ struct AidesCognitivesApp: App {
         _compte = State(initialValue: c)
         _synchro = State(initialValue: Synchronisation(compte: c, bibliotheque: b))
         _partage = State(initialValue: PartageApp(compte: c))
+        _temporaires = State(initialValue: ConnexionsTemporaires(compte: c))
     }
 
     /// La synchro passe au lancement, au retour au premier plan, puis toutes les minutes — jamais pendant une session
@@ -153,6 +155,7 @@ struct AidesCognitivesApp: App {
                 .environment(compte)
                 .environment(synchro)
                 .environment(partage)
+                .environment(temporaires)
                 .tint(Color.Contrat.act)
                 // Tout texte sans police dite : le corps du système.
                 .font(.ui(Mesure.tItem, .regular))
