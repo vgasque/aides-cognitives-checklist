@@ -53,7 +53,7 @@ struct SuiviView: View {
             .toolbar {
                 // Au téléphone ; en large, les portes sont en tête de la page.
                 if onglet == .aFaire && !portesEnTete {
-                    ToolbarItem(placement: .primaryAction) { Button("Commencer", systemImage: "plus") { creer() } }
+                    ToolbarItem(placement: .primaryAction) { Button("Commencer", systemImage: "plus") { creer() }.labelStyle(.titleAndIcon) }
                 }
             }
             .navigationDestination(for: String.self) { DetailElement(id: $0) }
@@ -85,24 +85,34 @@ struct SuiviView: View {
         }
     }
 
-    /// Rien à faire : le sujet de la semaine, à un toucher (A1580).
-    @ViewBuilder private var porteApprendre: some View {
-        if bibliotheque.ia.revision, !bibliotheque.apprendreAttend, let e = bibliotheque.sujetDeLaSemaine(parmi: bibliotheque.revisables) {
-            let n = min(8, bibliotheque.exercices(de: e).count)
+    /// « Rien à faire » propose une suite (A1580) : la révision de la semaine, et la veille quand elle a quelque chose à lire ou
+    /// qu'elle est éteinte. Jamais un compte à rendre : sans l'une ni l'autre, rien ne s'ajoute.
+    @ViewBuilder private func suites(seance: Bool) -> some View {
+        let e = !seance && bibliotheque.ia.revision && !bibliotheque.apprendreAttend ? bibliotheque.sujetDeLaSemaine(parmi: bibliotheque.revisables) : nil
+        let eteinte = !bibliotheque.veille.active, n = bibliotheque.calculVeille.aLire
+        if e != nil || eteinte || n > 0 {
             Section {
-                Button { withAnimation(Mouvement.moyen) { onglet = .apprendre } } label: {
-                    RangeeLien {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(e.titre.isEmpty ? "Sans titre" : e.titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
-                            Text("Révision\u{a0}· \(n) exercice\(n > 1 ? "s" : "")").font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
+                if let e {
+                    let x = min(8, bibliotheque.exercices(de: e).count)
+                    suite("porteApprendre", e.titre.isEmpty ? "Sans titre" : e.titre, "Révision\u{a0}· \(x) exercice\(x > 1 ? "s" : "")", .apprendre)
                 }
-                .buttonStyle(.plain).listRowInsets(EdgeInsets()).rangeePWA()
-                .accessibilityIdentifier("porteApprendre")
-            } header: { Intertitre("Apprendre").teteDeListe() }
+                if eteinte { suite("porteVeille", "Suivre ce qui paraît", "La veille est éteinte", .veille) }
+                else if n > 0 { suite("porteVeille", "Veille", "\(n) parution\(n > 1 ? "s" : "") à lire", .veille) }
+            } header: { Intertitre("Apprendre et Veille").teteDeListe() }
         }
+    }
+    private func suite(_ id: String, _ titre: String, _ sous: String, _ vers: Onglet) -> some View {
+        Button { withAnimation(Mouvement.moyen) { onglet = vers } } label: {
+            RangeeLien {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                    Text(sous).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .buttonStyle(.plain).listRowInsets(EdgeInsets()).rangeePWA()
+        .accessibilityIdentifier(id)
     }
 
     private var segments: some View {
@@ -135,10 +145,13 @@ struct SuiviView: View {
     private var portesEnTete: Bool { large && !corps.isAccessibilitySize }
 
     private var commencer: some View {
-        HStack(alignment: .top, spacing: 12) {
-            ForEach(portes, id: \.titre) { p in PorteAccueil(titre: p.titre, phrase: p.phrase, icone: p.icone, haute: false, action: p.action) }
+        VStack(alignment: .leading, spacing: 10) {
+            Intertitre("Commencer").accessibilityAddTraits(.isHeader).padding(.horizontal, 4)
+            HStack(alignment: .top, spacing: 12) {
+                ForEach(portes, id: \.titre) { p in PorteAccueil(titre: p.titre, phrase: p.phrase, icone: p.icone, haute: false, action: p.action) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 20).padding(.vertical, 8)
     }
 
@@ -201,7 +214,7 @@ struct SuiviView: View {
                 }
             }
             if L.count > 5 {
-                Button(toutEnCours ? "Réduire" : "Tout afficher\u{00A0}· \(L.count)") { withAnimation(Mouvement.moyen) { toutEnCours.toggle() } }
+                Button(toutEnCours ? "Replier" : "Tout afficher\u{00A0}· \(L.count)") { withAnimation(Mouvement.moyen) { toutEnCours.toggle() } }
                     .buttonStyle(.plain).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
                     .rangeePWA()
@@ -273,12 +286,12 @@ struct SuiviView: View {
         HStack {
             Intertitre("À faire").accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
-            Button { surQuoi = true } label: { Label("Tâche", systemImage: "plus") }
+            Button { surQuoi = true } label: { Label("Tâche", systemImage: "plus").labelStyle(.serree) }
                 .buttonStyle(.pwaContour).controlSize(.small)
                 .disabled(bibliotheque.catalogue.elements.isEmpty)
                 .accessibilityLabel("Ajouter une tâche")
         }
-        .padding(.horizontal, 4).padding(.top, 8)
+        .padding(.horizontal, 4).padding(.top, 8).padding(.bottom, 10)
     }
 
     @ViewBuilder private func taches(_ L: [EnPlan], seance: Bool) -> some View {
@@ -294,7 +307,7 @@ struct SuiviView: View {
             if ouvertes == 0 && rev.isEmpty {
                 CarteVide(titre: "Rien à faire", phrase: "Une tâche s’ajoute ici, ou depuis une aide ou un protocole.") { EmptyView() }
                 .rangeeNue()
-                if !seance { porteApprendre }
+                suites(seance: seance)
             }
             if parElement { groupesParElement(r, rev) } else { groupesParUrgence(r, rev) }
             if !r.faites.isEmpty {

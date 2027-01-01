@@ -94,4 +94,5 @@ Décidé le 1er janvier 2027, pour le build d'après. Amende A2020, A2029, A2040
 - La pastille de l'onglet ne compte toujours que ce qui a dépassé sa date : un brouillon n'est pas un retard.
 - **En attente** : « Partir d'un PDF » et « Partir d'un tableau blanc » passeront devant « Créer sans source » quand l'atelier
   existera dans l'app. Une porte ne s'ouvre pas sur rien.
-- La PWA prépare le même lieu, aux mêmes mots, dans son propre lot.
+- Accordé avec la PWA (v6.84.0, A1602-A1604) : « Commencer » en intertitre, « Replier », et « Rien à faire » qui propose la
+  révision et la veille sous « Apprendre et Veille » (A1580). Écart : tant que l'atelier n'est pas dans l'app, « Commencer » mène à « Créer ».
