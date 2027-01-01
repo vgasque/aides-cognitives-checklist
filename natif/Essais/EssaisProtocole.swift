@@ -70,6 +70,21 @@ final class EssaisProtocole: EssaisCommuns {
         try constater("le protocole quitte la bibliothèque") { !self.present(proto) }
     }
 
+    /// Les PDF joints d'un protocole sont avant son texte, comme dans la PWA (A2138), et s'ouvrent de là.
+    func testDocumentsAvantLeTexte() throws {
+        rapide = true
+        app.launchEnvironment["AIDES_ESSAI_PDF"] = "1"
+        defer { app.launchEnvironment["AIDES_ESSAI_PDF"] = nil }
+        try lancer(enPlus: ["-essaiProtocole"])
+        try aller("Bibliothèque")
+        try toucher("Ranger le chariot")
+        let pdf = try commande("Inventaire du chariot")
+        let texte = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Un paragraphe d’exemple")).firstMatch
+        try constater("le PDF est au-dessus du texte") { texte.exists && pdf.frame.maxY <= texte.frame.minY }
+        pdf.tap()
+        try constater("le PDF s'ouvre") { !pdf.isHittable }
+    }
+
     /// Créer un protocole par blocs (A2044) : le nom, un texte collé, un passage écrit sur place, chaque type de la barre,
     /// un tableau, un lien, un bloc déplacé, supprimé puis repris ; la relecture ; puis « Modifier » et la suppression.
     func testCreerUnProtocole() throws {

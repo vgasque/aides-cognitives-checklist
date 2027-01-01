@@ -86,6 +86,7 @@ struct ProtocoleView: View {
                         .buttonStyle(.appui())
                     }
                     if som.count > 1 { puces(som, defile) }
+                    documentsJoints
                     TexteRedigeVue(texte: protocole.texte, images: protocole.commun.images, videos: protocole.videos,
                                    documents: protocole.commun.documents, element: protocole.id, reperes: lu.reperes)
                         .padding(.horizontal, 4)
@@ -310,15 +311,13 @@ struct ProtocoleView: View {
         }
     }
 
-    /// Ce que le texte ne porte pas forcément : les documents joints (un protocole peut n'être qu'un PDF), les liens
-    /// croisés, les références ; et le protocole vide, qui le dit.
-    @ViewBuilder private var annexes: some View {
-        let c = protocole.commun
-        let liens = c.liens.compactMap { bibliotheque.element($0) }.filter { $0.commun.supprimeLe == nil }
-        let sources = c.sources.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-        if !c.documents.isEmpty {
+    /// Les PDF joints, AVANT le texte, comme dans la PWA (A2138) : sous un long protocole, on ne les trouvait qu'en
+    /// faisant défiler toute la page.
+    @ViewBuilder private var documentsJoints: some View {
+        let docs = protocole.commun.documents
+        if !docs.isEmpty {
             groupe("Documents") {
-                ForEach(Array(c.documents.enumerated()), id: \.element.id) { k, d in
+                ForEach(Array(docs.enumerated()), id: \.element.id) { k, d in
                     if k > 0 { FiletRangee(retrait: Mesure.cardPad + 36) }
                     Button { pdf = DocOuvert(id: d.id, nom: Bibliotheque.nomPDF(d.nom), page: nil, element: protocole.id) } label: {
                         RangeeListe(titre: Bibliotheque.nomPDF(d.nom), icone: "doc.richtext")
@@ -326,7 +325,15 @@ struct ProtocoleView: View {
                     .buttonStyle(.appui())
                 }
             }
+            .padding(.bottom, 12)
         }
+    }
+
+    /// Ce que le texte ne porte pas forcément : les liens croisés, les références ; et le protocole vide, qui le dit.
+    @ViewBuilder private var annexes: some View {
+        let c = protocole.commun
+        let liens = c.liens.compactMap { bibliotheque.element($0) }.filter { $0.commun.supprimeLe == nil }
+        let sources = c.sources.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         if !liens.isEmpty {
             groupe("Voir aussi") {
                 ForEach(Array(liens.enumerated()), id: \.element.id) { k, e in

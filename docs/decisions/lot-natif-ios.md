@@ -460,3 +460,10 @@ diagnostic, ni calcul de dose » : un seul texte (`RoleApp`).
 Formes refusées ou écartées par l'auteur, sur maquette : trois écrans ; « demandez un avis médical » (c'est un outil de professionnel : « l'avis d'un
 confrère ») ; « tout reste sur cet appareil » sans dire « sauf si vous vous connectez ». Écartés par les règles d'Apple : « Plus tard » ou
 « Autoriser » sur la page qui précède une demande. Essais : `EssaisPremiereOuverture` (`-essaiBienvenue`) ; les autres passent la bienvenue.
+
+## A2138 — Les PDF d'un protocole avant son texte
+
+V : « sur un très long protocole devoir scroller tout en bas c'est galère ». Les documents joints, ajoutés par A2043 avec « Voir aussi » et
+« Références », s'étaient rangés avec eux, en fin de page : aucune décision ne le voulait, et la PWA les montre avant le texte. Ils y sont
+maintenant aussi (`documentsJoints`, après les puces de section). « Voir aussi » et « Références » restent à la fin, comme dans la PWA.
+Témoin : `testDocumentsAvantLeTexte`.
