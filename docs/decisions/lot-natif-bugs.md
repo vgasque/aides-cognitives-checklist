@@ -778,7 +778,7 @@ fois et l'on trie des rangs, pas des éléments entiers ; les échéances de rev
 **0,6 ms** (une bibliothèque 4,1 → 0,3), « à traiter » 3,0 → 0,2, groupes 1,1 → 0,5. L'ordre est celui de `Texte.compare`, vérifié par
 paires au hasard, quel que soit l'ordre d'arrivée des noms. Ce n'est qu'une part : les écrans (`motsEntiers`, lecture) sont au fil iPad.
 
-## A2140 — Un appareil neuf n'ajoute plus ses deux exemples à ceux du compte
+## A2143 — Un appareil neuf n'ajoute plus ses deux exemples à ceux du compte
 
 Mesuré par le fil Xcode sur trois appareils d'essai, reproduit ici : le deuxième et le troisième montraient quatre aides d'exemple pour
 deux sur le serveur. `premiereSynchro` notait les exemples locaux « envoyés » pour ne pas polluer le compte, mais les laissait à l'écran ;

@@ -4,7 +4,7 @@ import Testing
 @testable import AidesBibliotheque
 @testable import AidesCompte
 
-/// A2140 : les exemples d'un appareil neuf ne s'ajoutent pas à ceux du compte qu'il rejoint.
+/// A2143 : les exemples d'un appareil neuf ne s'ajoutent pas à ceux du compte qu'il rejoint.
 @MainActor @Suite("Synchro · exemples d'un second appareil") struct ExemplesDeuxiemeAppareilTests {
     private func appareil(_ s: FauxServeur) async throws -> (Bibliotheque, Synchronisation) {
         let b = Bibliotheque(dossier: dossierNeuf()), k = Compte(transport: s, coffre: CoffreMemoire())

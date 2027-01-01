@@ -460,7 +460,7 @@ extension SondesReseau {
             let p = try await Poste(srv)
             for e in p.b.epingles { _ = p.b.basculerEpingle(e) }
             p.b.ajouterExemples()
-            for e in p.b.epingles { _ = p.b.demarrer(p.b.aide(e)!) }   // ils servent : ils restent sur l'appareil (A2140)
+            for e in p.b.epingles { _ = p.b.demarrer(p.b.aide(e)!) }   // ils servent : ils restent sur l'appareil (A2143)
             return p
         }
         let a = try await neuf(), b = try await neuf()

@@ -1231,11 +1231,12 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2134 | `lot-natif-bugs.md` | Le minuteur d'une dose corrigée se reconnaît à ses deux heures, à la coche comme au journal |
 | A2135 | `lot-natif-bugs.md` | Suivi : tâche d’équipe sur un élément de sa bibliothèque seulement, « fait par » écrit, rien à revalider pour un lecteur |
 | A2137 | `lot-natif-bugs.md` | Trier la bibliothèque ne coûte plus plusieurs images à chaque dessin : 17,8 ms → 0,6 ms pour 507 éléments |
-| A2140 | `lot-natif-bugs.md` | Un appareil neuf n'ajoute plus ses deux exemples à ceux du compte |
+| A2143 | `lot-natif-bugs.md` | Un appareil neuf n'ajoute plus ses deux exemples à ceux du compte |
 | A2120 | `lot-natif-ios.md` | L’app native, la première ouverture : ce que fait l’app et pour qui, puis les autorisations expliquées avant d’être demandées ; « Partir de zéro », « Ajouter les 2 exemples » ; « Rôle et limites » dans Moi |
 | A2138 | `lot-natif-ios.md` | L’app native, les PDF joints d’un protocole avant son texte, comme dans la PWA |
 | A2139 | `lot-natif-ios.md` | L’app native, un PDF se réduit jusqu’à 25 % de la largeur, aux boutons et au pincement, comme dans la PWA |
 | A2141 | `lot-natif-ios.md` | L’app native, les documents à tout moment : aperçu de la première page, trombone d’un protocole, menu ⋯ d’une aide |
+| A2140 | `lot-natif-stylet.md` | L’app native, l’Apple Pencil : il dessine, le doigt fait défiler, reconnu à la première pointe (A1489 de la PWA) ; la paume et les deux doigts |
 | A2121 | `lot-natif-11.md` | L'app native : « Connecter un appareil » (viseur, nombre de contrôle, heure de fin) et « Connexions temporaires » (prolonger, déconnecter, fins de garde) ; l'accord de la caméra se demande en visant |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |
 | A2016 | `lot-natif-8.md` | L'app native : l'historique des sessions au format de la PWA (comparé, clé `natif` gardée par la PWA) et sa synchro au choix (`prefs.syncSessions`) ; la durée de la corbeille du serveur ; l'envoi des fichiers relu (chemins oubliés, `_attVu`, fichier refusé) |

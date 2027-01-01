@@ -18,7 +18,7 @@ typealias CouleurPlateforme = NSColor
 // ANNOTER UN PDF (lot natif 6 bis, A2011) — le calque de la PWA (A1487-A1522) dessiné par l'app native : une vue posée
 // sur chaque page par PDFKit (`PDFPageOverlayViewProvider`), en coordonnées de PAGE (celles de PDFKit et de la PWA, points,
 // origine en bas à gauche). Le fichier n'est jamais réécrit ; l'état (annotations, tombes, histoire) est celui de la PWA,
-// gardé à côté (`Bibliotheque.annotations(de:)`). Un doigt ou le stylet dessine, deux doigts défilent (A1489). Jamais en
+// gardé à côté (`Bibliotheque.annotations(de:)`). Le stylet dessine et le doigt défile ; sans stylet, un doigt dessine et deux défilent (A1489, A2140). Jamais en
 // session (A1491, règle 11) : la visionneuse ne propose pas « Annoter » quand une session est en cours.
 
 // MARK: - Le modèle
@@ -39,9 +39,27 @@ final class AnnotateurPDF {
         var corps = 14
         /// Le doigt annote ; sinon il fait défiler, et seul l'Apple Pencil annote (A1489).
         var auDoigt = true
+        /// Un Apple Pencil a déjà touché une page sur cet appareil : on ne change plus `auDoigt` à la place de l'utilisateur.
+        var stylet = false
     }
-    private static var gardes = Reglages()
-    var reglages = AnnotateurPDF.gardes { didSet { Self.gardes = reglages; rafraichir() } }
+    /// Le stylet et le doigt survivent à l'app fermée, comme dans la PWA. Jamais sous un essai : le suivant annote au doigt.
+    private static var gardes: Reglages = {
+        var r = Reglages()
+        guard !TemoinsEssai.actif else { return r }
+        r.stylet = UserDefaults.standard.bool(forKey: "annotStylet")
+        r.auDoigt = UserDefaults.standard.object(forKey: "annotAuDoigt") as? Bool ?? true
+        return r
+    }()
+    var reglages = AnnotateurPDF.gardes {
+        didSet {
+            Self.gardes = reglages
+            if !TemoinsEssai.actif, reglages.auDoigt != oldValue.auDoigt || reglages.stylet != oldValue.stylet {
+                UserDefaults.standard.set(reglages.stylet, forKey: "annotStylet")
+                UserDefaults.standard.set(reglages.auDoigt, forKey: "annotAuDoigt")
+            }
+            rafraichir()
+        }
+    }
 
     let attId: String
     let empreinte: String?
@@ -350,6 +368,34 @@ final class AnnotateurPDF {
         depart = nil; provisoire = nil; gommees = []; origine = nil; poignee = nil
         rafraichir()
     }
+
+    // MARK: l'Apple Pencil (A1489, A2140)
+
+    /// Un trait au stylet est en cours : la paume et les doigts posés à côté ne font rien.
+    @ObservationIgnored private(set) var auStylet = false
+    /// Jamais pendant une session (A1491), ni sur l'image d'une aide : le stylet y fait défiler, comme un doigt.
+    @ObservationIgnored var styletPermis = false
+    /// Le stylet se pose. La première fois sur cet appareil, le doigt cesse d'annoter et fait défiler (il se rallume dans ⋯).
+    /// En lecture, il dessine aussitôt ; la palette attend qu'il se lève (`leverStylet`) : rien ne bouge sous la pointe.
+    func poserStylet() {
+        abandonner()
+        auStylet = true
+        if !reglages.stylet {
+            var r = reglages
+            r.stylet = true; r.auDoigt = false
+            reglages = r
+            annonce = "Apple Pencil reconnu : il dessine, le doigt fait défiler"
+        }
+        guard !actif else { return }
+        visibles = true
+        if outil == .sel || outil == .gom || (surImage && outil == .hl) { outil = .pen }
+    }
+    /// Il se lève : le mode « Annoter » s'ouvre. Un trait interrompu par le système est abandonné, comme au doigt.
+    func leverStylet(interrompu: Bool) {
+        auStylet = false
+        if interrompu { abandonner() } else if !actif { actif = true }
+    }
+
     func enCours(_ id: String) -> Bool { provisoire?.x.id == id }
     func enCoursSur(page: Int) -> Annotation? { provisoire?.page == page ? provisoire?.x : nil }
 
@@ -871,24 +917,34 @@ final class CalquePage: VuePlateforme {
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { prend(point) }
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard touches.count == 1, let t = touches.first else { return }
-        // « Annoter au doigt » éteint : le doigt fait défiler, l'Apple Pencil annote (A1489).
-        ignore = annot?.actif == true && annot?.outil.dessine == true && annot?.reglages.auDoigt == false && t.type != .pencil
+        // Le stylet passe par `GesteStylet`. « Annoter au doigt » éteint : le doigt fait défiler (A1489).
+        ignore = annot?.auStylet == true || (annot?.styletPermis == true && GesteStylet.estStylet(t, dans: pdfView))
+            || (annot?.actif == true && annot?.outil.dessine == true && annot?.reglages.auDoigt == false)
         guard !ignore else { return }
         debut(t.location(in: self))
     }
+    /// Le stylet s'est posé, ou un second doigt (on déplace la page, on zoome) : ce que le doigt traçait est abandonné.
+    private func laisser(_ event: UIEvent?) -> Bool {
+        if ignore { return true }
+        if annot?.auStylet == true { ignore = true; return true }   // déjà abandonné par `poserStylet`
+        guard let v = pdfView, let tous = event?.allTouches, tous.filter({ $0.type == .direct && $0.view?.isDescendant(of: v) == true }).count > 1 else { return false }
+        ignore = true
+        annot?.abandonner()
+        return true
+    }
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard !ignore, let t = touches.first else { return }
+        guard !laisser(event), let t = touches.first else { return }
         let pts = (event?.coalescedTouches(for: t) ?? [t]).map { $0.location(in: self) }
         for q in pts { glisse(q, maj: event?.modifierFlags.contains(.shift) ?? false) }
     }
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard !ignore, let t = touches.first else { return }
+        guard !laisser(event), let t = touches.first else { return }
         fin(t.location(in: self), maj: event?.modifierFlags.contains(.shift) ?? false)
     }
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         // Comme la PWA (`annCancel`) : un geste interrompu est abandonné, jamais posé à moitié (essai iPhone : un trait
         // arrêté à 30 points sur 160 quand la feuille du document prenait le doigt).
-        annot?.abandonner()
+        if !ignore { annot?.abandonner() }
     }
     #else
     override func hitTest(_ point: NSPoint) -> NSView? {
@@ -902,6 +958,73 @@ final class CalquePage: VuePlateforme {
 }
 
 #if canImport(UIKit)
+/// L'APPLE PENCIL (A2140) — il dessine toujours, le doigt défile (A1489 de la PWA). Posé sur toute la vue PDFKit et non sur
+/// le calque : en lecture, le calque laisse passer le toucher, et le stylet doit pourtant entrer seul dans le mode. Reconnu
+/// au premier contact ; le temps du trait, le défilement et le zoom sont coupés : la paume posée ne déplace pas la page.
+final class GesteStylet: UIGestureRecognizer {
+    private let calques: FournisseurCalques
+    private var pointe: UITouch?
+    private weak var calque: CalquePage?
+    private var coupes: [UIGestureRecognizer] = []
+
+    init(_ c: FournisseurCalques) {
+        calques = c
+        super.init(target: nil, action: nil)
+        allowedTouchTypes = (Self.essai ? [.pencil, .direct] : [UITouch.TouchType.pencil]).map { NSNumber(value: $0.rawValue) }
+    }
+    /// Le simulateur n'a pas d'Apple Pencil : sous cet essai, la moitié gauche de la page touche comme un stylet.
+    static let essai = ProcessInfo.processInfo.arguments.contains("-essaiStylet")
+    static func estStylet(_ t: UITouch, dans v: UIView?) -> Bool {
+        if t.type == .pencil { return true }
+        guard essai, let v else { return false }
+        return t.location(in: v).x < v.bounds.midX
+    }
+    override func canBePrevented(by autre: UIGestureRecognizer) -> Bool { false }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        for t in touches where pointe != nil || !Self.estStylet(t, dans: view) { ignore(t, for: event) }
+        guard pointe == nil else { return }
+        guard let t = touches.first(where: { Self.estStylet($0, dans: view) }), let v = view as? PDFView, let a = calques.annot,
+              let p = v.page(for: t.preciseLocation(in: v), nearest: false), let c = calques.calque(p), let n = c.numero else { state = .failed; return }
+        pointe = t; calque = c
+        for s in VuePDF.defileurs(v) {
+            for g in ([s.panGestureRecognizer, s.pinchGestureRecognizer] as [UIGestureRecognizer?]).compactMap({ $0 }) where g.isEnabled { g.isEnabled = false; coupes.append(g) }
+            if s.isDecelerating { s.setContentOffset(s.contentOffset, animated: false) }
+        }
+        state = .began
+        a.poserStylet()
+        a.debut(page: n, c.versPage(t.preciseLocation(in: c)), tol: c.tolerance)
+    }
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+        guard let t = pointe, touches.contains(t), let c = calque, let n = c.numero else { return }
+        let maj = event.modifierFlags.contains(.shift), tol = c.tolerance
+        for q in event.coalescedTouches(for: t) ?? [t] { calques.annot?.glisse(page: n, c.versPage(q.preciseLocation(in: c)), tol: tol, maj: maj) }
+        state = .changed
+    }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+        guard let t = pointe, touches.contains(t) else { return }
+        if let c = calque, let n = c.numero {
+            calques.annot?.fin(page: n, c.versPage(t.preciseLocation(in: c)), tol: c.tolerance, maj: event.modifierFlags.contains(.shift))
+            finir(interrompu: false)
+        } else { finir(interrompu: true) }
+        state = .ended
+    }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+        guard let t = pointe, touches.contains(t) else { return }
+        finir(interrompu: true)
+        state = .cancelled
+    }
+    /// Coupé en plein trait (une session démarre) : rien ne reste pendu, et la page défile de nouveau.
+    override func reset() { super.reset(); finir(interrompu: true) }
+    private func finir(interrompu: Bool) {
+        for g in coupes { g.isEnabled = true }
+        coupes = []
+        guard pointe != nil else { return }
+        pointe = nil; calque = nil
+        calques.annot?.leverStylet(interrompu: interrompu)
+    }
+}
+
 /// Reconnu dès que le doigt se pose sur l'annotation choisie, il retient le défilement et les gestes de PDFKit : sans lui, la
 /// page défilait à un doigt et le calque recevait `touchesCancelled` (essai du 31/12, 3 fois sur 3). Il échoue aussitôt
 /// ailleurs, donc n'y retarde rien ; le calque, lui, garde ses touchers.
@@ -918,7 +1041,7 @@ private final class RetientAnnotation: UIGestureRecognizer, UIGestureRecognizerD
     override func canBePrevented(by autre: UIGestureRecognizer) -> Bool { false }
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
         guard doigt == nil else { for t in touches { ignore(t, for: event) }; return }
-        guard touches.count == 1, let t = touches.first, let calque, calque.tient(t.location(in: calque)) else { state = .failed; return }
+        guard touches.count == 1, let t = touches.first, let calque, calque.annot?.auStylet != true, !GesteStylet.estStylet(t, dans: calque.pdfView), calque.tient(t.location(in: calque)) else { state = .failed; return }
         doigt = t
         state = .began
     }
@@ -932,9 +1055,13 @@ private final class RetientAnnotation: UIGestureRecognizer, UIGestureRecognizerD
 /// Fournit à PDFKit la vue de chaque page.
 @MainActor final class FournisseurCalques: NSObject, @preconcurrency PDFPageOverlayViewProvider {
     var annot: AnnotateurPDF?
+    private let poses = NSMapTable<PDFPage, CalquePage>.weakToWeakObjects()
+    func calque(_ page: PDFPage) -> CalquePage? { poses.object(forKey: page) }
     func pdfView(_ view: PDFView, overlayViewFor page: PDFPage) -> VuePlateforme? {
         guard let annot else { return nil }
-        return CalquePage(pdfView: view, page: page, annot: annot)
+        let c = CalquePage(pdfView: view, page: page, annot: annot)
+        poses.setObject(c, forKey: page)
+        return c
     }
 }
 
