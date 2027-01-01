@@ -199,6 +199,26 @@ final class EssaisSession: EssaisCommuns {
         try constater("la session continue") { self.enSession }
     }
 
+    /// Un lien d'invitation (A2122) : le code déjà saisi, rejoindre reste un geste ; un second lien remplace le code ; reçu
+    /// pendant une session, il attend qu'on en sorte, sans rien poser dessus (règle 11).
+    func testLienDInvitation() throws {
+        try lancer()
+        func lien(_ c: String) { app.open(URL(string: "aidescognitives://#j=" + c)!) }
+        func code(_ c: String) -> Bool { app.textFields.allElementsBoundByIndex.contains { $0.value as? String == c } }
+        lien("ABCD2345")
+        try constater("le code du lien est dans le champ") { self.present("Rejoindre la session") && code("ABCD-2345") }
+        lien("EFGH6789")
+        try constater("un second lien remplace le code") { code("EFGH-6789") }
+        try toucher("Annuler", exact: true)
+        try demarrer(Aide.acr)
+        lien("ABCD2345")
+        Thread.sleep(forTimeInterval: 2)   // un témoin négatif : la feuille aurait le temps de paraître
+        try constater("la session garde l'écran") { self.enSession && !self.present("Rejoindre la session") }
+        try toucher("Ranger la session", exact: true)
+        try constater("sortie de la session, l'invitation s'ouvre") { self.present("Rejoindre la session") && code("ABCD-2345") }
+        try toucher("Annuler", exact: true)
+    }
+
     /// Quitter l'écran puis tuer l'app : la session et ses coches reviennent.
     func testLaSessionSurvitALaFermeture() throws {
         try demarrer(Aide.acr)

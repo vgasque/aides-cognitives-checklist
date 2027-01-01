@@ -53,7 +53,7 @@ Il faut : un abonnement Apple Developer Program actif, Xcode 27, être administr
 
    | App ID | Pour | À cocher |
    |---|---|---|
-   | `fr.aidescognitives.app` | l'app iPhone, iPad et Mac | **Time Sensitive Notifications** : les alarmes passent un mode Concentration ; **App Groups** → `group.fr.aidescognitives.app` (le widget « Accès direct ») |
+   | `fr.aidescognitives.app` | l'app iPhone, iPad et Mac | **Time Sensitive Notifications** : les alarmes passent un mode Concentration ; **App Groups** → `group.fr.aidescognitives.app` (le widget « Accès direct ») ; **Associated Domains** : le lien d'une session partagée ouvre l'app (A2122) — préalable à la build qui le porte |
    | `fr.aidescognitives.app.watchkitapp` | l'app de la montre | rien |
    | `fr.aidescognitives.app.activite` | l'activité en direct et le widget « Accès direct » | **App Groups** → `group.fr.aidescognitives.app` |
 
