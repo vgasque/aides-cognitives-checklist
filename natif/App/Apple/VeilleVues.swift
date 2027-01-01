@@ -1,13 +1,22 @@
 import SwiftUI
 import AidesBibliotheque
+import AidesCompte
 import AidesModele
 
 /// Les pages de « Veille et IA » (A945, A1229).
-enum PageVeille: Hashable { case racine, reglages, elements }
+enum PageVeille: Hashable { case racine, reglages, elements, cle, details, consignes, consommation }
 extension View {
     func destinationsVeille() -> some View {
         navigationDestination(for: PageVeille.self) { p in
-            switch p { case .racine: VeilleEtIAView(); case .reglages: ReglagesVeilleView(); case .elements: ElementsSuivisView() }
+            switch p {
+            case .racine: VeilleEtIAView()
+            case .reglages: ReglagesVeilleView()
+            case .elements: ElementsSuivisView()
+            case .cle: CleIAView()
+            case .details: DetailsIAView()
+            case .consignes: ConsignesIAView()
+            case .consommation: ConsommationIAView()
+            }
         }
     }
 }
@@ -55,6 +64,11 @@ struct PageVeilleView: View {
     @State private var ouverts: Set<String> = []
     @State private var choixElement = false
     @State private var aConfronter: CalculVeille.Ligne?
+    @Environment(ServiceIA.self) private var service
+    /// A2203 : la parution à lire avec l'IA, et d'abord au regard de quel élément.
+    @State private var aLire: CibleLecture?
+    @State private var pourQui: CalculVeille.Ligne?
+    @State private var choisie: CibleLecture?
     @State private var mot: String?
     @State private var ceQuiSort = false
 
@@ -78,7 +92,30 @@ struct PageVeilleView: View {
             }
             .couvreLaFenetre()
         }
+        .sheet(item: $pourQui, onDismiss: { if let c = choisie { choisie = nil; aLire = c } }) { l in
+            ChoixVeille(titre: "Au regard de quel élément\u{a0}?", els: l.els.filter { v in lisibles(l).contains { $0.id == v.id } }) { id in
+                if let e = id.flatMap({ bibliotheque.element($0) }) { choisie = CibleLecture(ligne: l, element: e) }
+            }
+            .couvreLaFenetre()
+        }
+        .sheet(item: $aLire) { c in
+            FeuilleLecture(cible: c) { lecture, d in
+                guard let e = bibliotheque.calculVeille.els.first(where: { $0.id == c.element.id }) else { return }
+                withAnimation(Mouvement.moyen) {
+                    bibliotheque.confronter(c.ligne, e, lecture: lecture, d)
+                    mot = "Tâche «\u{a0}À confronter\u{a0}» créée dans le suivi de «\u{a0}\(titreVeille(e))\u{a0}», avec la lecture en note."
+                }
+            }
+            .couvreLaFenetre()
+        }
     }
+
+    /// Au regard de quel élément ; un seul que l'IA peut lire : sans question.
+    private func lire(_ l: CalculVeille.Ligne) {
+        let E = lisibles(l)
+        if E.count == 1, let e = E.first { aLire = CibleLecture(ligne: l, element: e) } else if !E.isEmpty { pourQui = l }
+    }
+    private func lisibles(_ l: CalculVeille.Ligne) -> [Element] { l.els.compactMap { bibliotheque.element($0.id) }.filter { service.peut(.lire, $0) } }
 
     // MARK: Éteinte (A1025, A1026)
 
@@ -262,7 +299,8 @@ struct PageVeilleView: View {
         .teteDeListe().accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
     }
     private func rangee(_ l: CalculVeille.Ligne, _ C: CalculVeille) -> some View {
-        RangeeParution(ligne: l, calcul: C, large: large) {
+        let gardee = C.v.lectures[l.id].flatMap { g in bibliotheque.element(g.el).map { CibleLecture(ligne: l, element: $0, deja: g.lecture) } }
+        return RangeeParution(ligne: l, calcul: C, large: large, lire: gardee == nil && !lisibles(l).isEmpty ? { lire(l) } : nil, revoir: gardee.map { c in { aLire = c } }) {
             let c = l.els.isEmpty ? C.suivis : l.els
             if c.count == 1 { confronter(l, c[0]) } else if !c.isEmpty { aConfronter = l }
         }
@@ -397,6 +435,9 @@ struct RangeeParution: View {
     let ligne: CalculVeille.Ligne
     let calcul: CalculVeille
     let large: Bool
+    /// « Lire avec votre IA », et « Voir la lecture » d'une lecture d'office (A893) ; nil : rien à proposer.
+    var lire: (() -> Void)?
+    var revoir: (() -> Void)?
     let confronter: () -> Void
 
     var body: some View {
@@ -423,7 +464,7 @@ struct RangeeParution: View {
         let els = ligne.els.prefix(2).map(titreVeille).joined(separator: " · ") + (ligne.els.count > 2 ? " et \(nb(ligne.els.count - 2, "autre"))" : "")
         let cote = large && !corps.isAccessibilitySize
         let mise = cote ? AnyLayout(HStackLayout(alignment: .center, spacing: 16)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-        return mise {
+        return VStack(alignment: .leading, spacing: 8) { mise {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(source).font(.ui(Mesure.tMeta, .semibold)).foregroundStyle(Color.Contrat.ink2)
@@ -445,6 +486,18 @@ struct RangeeParution: View {
             }
             .fixedSize(horizontal: cote, vertical: false)
             if cote { drapeau(on) }
+        }
+            if let v = calcul.v.marques[ligne.id]?.lueParIA {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text("**Lu d’office par votre IA**\u{a0}· \(v.mot)").font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                        .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                    if let revoir { Button("Voir la lecture", action: revoir).modifier(LienVeille()).fixedSize() }
+                }
+                .padding(.horizontal, 12).background(Color.Contrat.amb, in: .rect(cornerRadius: 12))
+            }
+            if let lire {
+                Button(action: lire) { HStack(spacing: 6) { Image(systemName: "sparkles").accessibilityHidden(true); Text("Lire avec votre IA") } }.modifier(LienVeille())
+            }
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .contain)

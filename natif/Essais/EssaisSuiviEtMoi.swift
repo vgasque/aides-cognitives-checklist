@@ -268,4 +268,90 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try toucher("Ajouter", exact: true)
         try constater("la société est suivie") { self.present("Société d’essai") }
     }
+
+    // MARK: - IA (A2203) : un compte et des réponses inventés, joués dans le simulateur (`-essaiIA`)
+
+    /// Brancher une clé, choisir un modèle, un niveau, une consigne ; lire sa consommation ; retirer la clé.
+    func testBrancherSonIA() throws {
+        try lancer(enPlus: ["-essaiIASansCle"])
+        try aller("Moi")
+        try toucher("Veille et IA")
+        try toucher("Brancher votre IA")
+        try constater("l'écran de la clé dit chez qui elle part") { self.present("Votre clé Claude") }
+        let champ = app.secureTextFields.firstMatch
+        guard champ.waitForExistence(timeout: 5) else { throw echec("le champ de la clé manque") }
+        champ.tap(); champ.typeText("essai-invente-0000-0000")
+        try toucher("Brancher", exact: true)
+        try constater("la clé est gardée, et plus montrée") { self.present("Elle n’est plus jamais montrée") }
+        try toucher("Modèle")
+        try toucher("claude-exemple-2", exact: true)
+        try retour(a: "Veille et IA")
+        try toucher("Utiliser l’IA")
+        try toucher("Soutenu")
+        try constater("le niveau dit ce qu'il permet") { self.present("jusqu’à 60 demandes par jour") }
+        try toucher("Réglages détaillés")
+        try toucher("Consignes")
+        try toucher("Écrire un cas clinique")
+        try toucher("Enregistrer", exact: true)
+        try retour(a: "Veille et IA")
+        try toucher("Consommation")
+        try constater("la semaine se lit en nombres, sans prix") { self.present("7 jours") && self.present("tokens") }
+        try retour(a: "Veille et IA")
+        try toucher("Claude")
+        try toucher("Retirer la clé…")
+        try toucher("Retirer la clé", exact: true)
+        try constater("la clé est retirée") { self.app.secureTextFields.firstMatch.exists }
+        try retour(a: "Veille et IA")
+        try toucher("Révision")
+        try aller("Suivi")
+        try constater("« Apprendre » s'éteint avec la révision") { !self.app.segmentedControls.buttons["Apprendre"].exists }
+    }
+
+    /// Un cas de la semaine écrit, relu, jugé, revu ; puis des questions de l'IA, et un cas choisi.
+    func testUnCasCliniqueAvecIA() throws {
+        try lancer(enPlus: ["-essaiIA"])
+        try aller("Suivi")
+        try toucher("Apprendre", exact: true)
+        try constater("les cas de la semaine sont proposés") { self.present("Cas de la semaine") && self.app.buttons["casSemaine-Urgences"].exists }
+        app.buttons["casSemaine-Urgences"].firstMatch.tap()
+        try constater("le cas s'ouvre") { self.present("Situation d’exemple") && self.app.buttons["Faire relire par l’IA"].exists }
+        try toucher("Faire relire par l’IA")
+        try constater("une réponse vide ne part pas") { self.present("Écrivez d’abord votre réponse") }
+        try ecrire("Votre réponse, de mémoire", "Une réponse d’essai")
+        try toucher("Faire relire par l’IA")
+        try constater("la relecture se lit au-dessus du texte") { self.present("Relu par une IA") && self.present("Votre texte") }
+        try toucher("En partie", exact: true)
+        try constater("la fin d'un cas n'est pas un score") { self.present("Vous l’aviez en partie") && self.app.buttons["Un autre cas"].exists }
+        try toucher("Terminé", exact: true)
+        try aller("Suivi")
+        try constater("le cas est fait cette semaine") { self.present("fait cette semaine") }
+        try toucher("Questions de votre IA")
+        try constater("les questions écrites s'ouvrent") { self.present("question d’exemple") }
+        try toucher("Arrêter", exact: true)
+        try toucher("Un cas clinique")
+        try toucher("SMUR", exact: true)
+        try toucher("Un sujet hors de vos aides")
+        try toucher("Sans source")
+        try constater("un cas libre s'ouvre") { self.present("Cas libre") || self.present("Situation d’exemple") }
+        try toucher("Voir la correction")
+        try constater("sa correction dit qu'elle est à vérifier") { self.present("non sourcée, à vérifier") }
+    }
+
+    /// Lire une parution sur son résumé, et la confronter : la tâche et la lecture entrent dans le suivi.
+    func testLireUneParutionAvecIA() throws {
+        try lancer(enPlus: ["-essaiVeille", "-essaiIA"])
+        try aller("Suivi")
+        try toucher("Veille")
+        let titre = "Recommandation d’exemple, mise à jour"
+        try toucherDansLaRangee("Lire avec votre IA", de: titre)
+        try constater("on sait ce qui part") { self.present("lit le résumé de PubMed") && self.present("L’article, si vous l’avez") }
+        try toucher("Coller le texte…")
+        try ecrire("Le texte de l’article", "trop court")
+        try toucher("Utiliser ce texte")
+        try constater("un texte trop court est refusé") { self.present("trop court pour être un article") }
+        try toucher("Lire le résumé")
+        try constater("la lecture est étiquetée, et ses citations retrouvées") { self.present("Lecture par une IA, à vérifier") && self.present("Retrouvées mot pour mot") }
+        app.buttons.matching(identifier: "À confronter").allElementsBoundByIndex.last?.tap()
+        try constater("la tâche garde la lecture en note") { self.present("avec la lecture en note") }
+    }
 }

@@ -471,10 +471,10 @@ struct AccueilView: View {
         switch x {
         case .lecture(let l): ligneLecture(l, now)
         case .seance(let s, let a, let e):
-            let nom = e.titre.isEmpty ? "Sans titre" : e.titre
+            let nom = e.map { $0.titre.isEmpty ? "Sans titre" : $0.titre } ?? "Cas libre"
             HStack(alignment: .top, spacing: 0) {
                 NavigationLink(value: CibleSeance.reprise) {
-                    CarteReprise(icone: "graduationcap", titre: nom, ou: s.ou, sous: "Révision\u{00A0}· " + EtatReprendre.quand(a, maintenant: now), alerte: false)
+                    CarteReprise(icone: "graduationcap", titre: nom, ou: s.ouEnMots, sous: s.nature + "\u{00A0}· " + EtatReprendre.quand(a, maintenant: now), alerte: false)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("repriseLigne")
@@ -702,7 +702,7 @@ struct CibleCollection: Hashable { let id: String }
 struct CibleCollections: Hashable {}
 /// Ce que la carte « Reprendre » propose : une lecture, ou la révision interrompue.
 private enum EntreeReprise: Identifiable {
-    case lecture(AReprendre), seance(SeanceRevision, Double, Element)
+    case lecture(AReprendre), seance(SeanceRevision, Double, Element?)
     var id: String { if case .lecture(let x) = self { return x.id }; return "seance" }
     var at: Double { switch self { case .lecture(let x): return x.lecture.at; case .seance(_, let a, _): return a } }
 }

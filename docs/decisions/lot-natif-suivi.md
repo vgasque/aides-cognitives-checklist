@@ -30,8 +30,7 @@ Cinq ajouts y sont nés et sont partis aussi dans la PWA (v6.74.0, A1578-A1581) 
 - **« Arrêter » interrompt**, chaque geste est gardé ; la séance se reprend depuis « Apprendre » ou l'accueil (A1552).
 - **Rien pendant une session** (règle 11) : ni page, ni reprise. **Rien ne quitte l'appareil** : `apprendre.json`, hors synchro,
   comme la PWA.
-- **Pas encore** : les cas cliniques et les questions écrites par l'IA (avec l'IA par API) ; « Voir sur la Page » sous une
-  correction (« Ouvrir l'aide » y mène).
+- Les cas cliniques et les questions écrites par l'IA sont venus avec A2203.
 
 ## A2202 — « Veille »
 
@@ -50,5 +49,27 @@ Cinq ajouts y sont nés et sont partis aussi dans la PWA (v6.74.0, A1578-A1581) 
   mêmes lignes que la PWA.
 - **Écarts voulus** : retirer une source ajoutée se fait par glissement ou menu, comme partout dans l'app ; une source ajoutée
   puis décochée peut être recochée (dans la PWA, non).
-- **Pas encore** : la veille cherchée app fermée par le serveur, et ce qu'écrit l'IA (A2203).
+- Ce qu'écrit l'IA est venu avec A2203. **Pas encore** : la veille cherchée app fermée par le serveur.
 - Essais : `-essaiVeille` pose des parutions inventées et joue PubMed sur place ; aucun essai n'appelle le réseau.
+
+## A2203 — L'IA branchée (par API), celle de la PWA
+
+- **Une seule voie : la fonction `ia` du serveur**, avec la clé du compte ou celle de l'établissement. Le copier-coller n'est
+  pas repris : il sert, dans la PWA, à qui n'a ni compte ni clé. L'IA locale du téléphone est gardée pour plus tard (auteur).
+- **Mêmes demandes, mêmes contrôles** : les consignes et les contrats sont extraits de la PWA (`natif/outils/vecteurs-ia.mjs`),
+  et la lecture des réponses est comparée à la sienne — citation retrouvée mot pour mot, aucune dose écrite par l'IA, repli
+  sur les questions du texte quand elle ne rend rien d'utilisable.
+- **« Veille et IA »** : Utiliser l'IA, sa clé (jamais remontrée), le niveau d'usage, les réglages détaillés, une consigne par
+  usage, la consommation en demandes et en tokens, sans prix. « Tout mettre en pause » arrête la veille et l'IA. « Révision »
+  éteinte retire « Apprendre » de Suivi.
+- **La demande dit chez qui elle part et ce qu'elle contient** pendant qu'elle est en route ; la quitter l'arrête ; rien n'est
+  réessayé seul.
+- **Apprendre** : Cette semaine en deux rangées (les questions de votre IA, les exercices du texte), les cas de la semaine, un
+  cas au choix (élément, chapitre, sujet libre avec un document, une recommandation de PubMed ou sans source). L'étiquette
+  grise « IA » marque ce qui part. La relecture compare et ne note pas : c'est soi qui juge.
+- **Veille** : « Lire avec votre IA » sur le résumé, ou sur l'article qu'on joint (lu sur l'appareil) ; Lu, À confronter,
+  Écarter au pied de la lecture ; la lecture d'office, éteinte au départ.
+- **Rien pendant une session** (règle 11) ; une bibliothèque fermée à l'IA le reste (A899).
+- **Écarts voulus** : « Voir sur la Page » sous une correction n'est pas repris (« Ouvrir l'aide » y mène). **Pas encore** :
+  écrire une aide ou un protocole avec l'IA, la veille lue app fermée, l'IA de l'établissement dans Administration.
+- Essais : `-essaiIA` et `-essaiIASansCle` jouent un compte et des réponses inventés dans le simulateur ; rien ne sort.

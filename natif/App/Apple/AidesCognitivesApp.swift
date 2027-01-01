@@ -15,6 +15,7 @@ struct AidesCognitivesApp: App {
     @State private var partage: PartageApp
     @State private var temporaires: ConnexionsTemporaires
     @State private var veille: RechercheVeille
+    @State private var ia: ServiceIA
     @Environment(\.scenePhase) private var phase
 
     /// Le compte de l'espace ouvert en dernier sur cet appareil ("" : sans compte).
@@ -42,7 +43,7 @@ struct AidesCognitivesApp: App {
         // `-essaiServeur` : un compte sur le serveur d'essai de cette machine, avec une racine d'essai seulement (A2085).
         let c = if let s = ServeurEssai.adresse, let r = Espaces.racineEssai {
             Compte(serveur: s, transport: TransportEssai(), coffre: CoffreEssai(r))
-        } else { Compte(coffre: Trousseau()) }
+        } else if let c = EssaiIA.compte { c } else { Compte(coffre: Trousseau()) }
         #else
         let c = Compte(coffre: Trousseau())
         #endif
@@ -121,6 +122,7 @@ struct AidesCognitivesApp: App {
         let r = Self.recherche(b), s = Synchronisation(compte: c, bibliotheque: b)
         s.surTermesVeille = { [weak r] in Task { await r?.termesRecus() } }
         _veille = State(initialValue: r)
+        _ia = State(initialValue: Self.service(c, b, r))
         _synchro = State(initialValue: s)
         _partage = State(initialValue: PartageApp(compte: c))
         _temporaires = State(initialValue: ConnexionsTemporaires(compte: c))
@@ -133,6 +135,18 @@ struct AidesCognitivesApp: App {
         #endif
         return RechercheVeille(b)
     }
+
+    /// L'IA branchée (A2203), et les termes de veille qu'elle écrit (A1045, A1090).
+    private static func service(_ c: Compte, _ b: Bibliotheque, _ r: RechercheVeille) -> ServiceIA {
+        let s = ServiceIA(c, b)
+        r.ia = (peut: { [weak s] e in s?.peutTermes(e) ?? false }, termes: { [weak s] e, t in await s?.termes(e, t) })
+        #if targetEnvironment(simulator)
+        EssaiIA.poser(b)
+        #endif
+        return s
+    }
+    /// La veille, puis ce que l'IA lit d'office (A893) : rien pendant une session, rien sans l'avoir choisi.
+    private func veiller() async { await veille.chercher(); await ia.lireDOffice() }
 
     /// La synchro passe au lancement, au retour au premier plan, puis toutes les minutes — jamais pendant une session
     /// (règle 11 : rien ne redessine le mode crise) ; elle reprend dès la session terminée (A2013).
@@ -159,6 +173,7 @@ struct AidesCognitivesApp: App {
         let r = Self.recherche(b)
         synchro.surTermesVeille = { [weak r] in Task { await r?.termesRecus() } }
         veille = r
+        ia = Self.service(compte, b, r)
         horloge.changer(b)
         Task { await synchroniser() }
         return true
@@ -189,6 +204,9 @@ struct AidesCognitivesApp: App {
                 .environment(partage)
                 .environment(temporaires)
                 .environment(veille)
+                .environment(ia)
+                // Ce qui est branché sur le compte se lit une fois par espace ouvert (A903), jamais pendant une session.
+                .task(id: ObjectIdentifier(ia)) { if compte.connecte && bibliotheque.sessions.isEmpty { await ia.relire() } }
                 .tint(Color.Contrat.act)
                 // Tout texte sans police dite : le corps du système.
                 .font(.ui(Mesure.tItem, .regular))
@@ -205,7 +223,7 @@ struct AidesCognitivesApp: App {
                 .task(id: ObjectIdentifier(veille)) {
                     try? await Task.sleep(for: .seconds(8))
                     while !Task.isCancelled {
-                        await veille.chercher()
+                        await veiller()
                         try? await Task.sleep(for: .seconds(1800))
                     }
                 }
@@ -235,7 +253,7 @@ struct AidesCognitivesApp: App {
                 #endif
                 .onChange(of: bibliotheque.sessions.isEmpty) { _, vide in
                     guard vide else { return }
-                    if !basculer() { Task { await synchroniser(); await veille.chercher() } }
+                    if !basculer() { Task { await synchroniser(); await veiller() } }
                 }
                 // L'autorisation des notifications se demande au lancement, hors de toute session : demandée au
                 // démarrage d'une aide, sa feuille système tombait par-dessus le mode crise ou le compte rendu (essai
@@ -255,7 +273,7 @@ struct AidesCognitivesApp: App {
         }
         .onChange(of: phase, initial: true) { _, p in partage.arrierePlan = p == .background }
         .onChange(of: phase) { _, p in
-            if p == .active { relireApresVerrou(); Son.partage.auPremierPlan(); Task { await veille.chercher() } }
+            if p == .active { relireApresVerrou(); Son.partage.auPremierPlan(); Task { await veiller() } }
             horloge.phase(p, bibliotheque)
             // Au retour, et en partant : ce qui vient d'être écrit. En partant, l'app reste éveillée le temps de le finir.
             #if os(iOS)

@@ -1255,6 +1255,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2200 | `lot-natif-suivi.md` | L’app native : « À faire » complet — Moi · Équipe · Tout, par élément, notes et bloc « Suivi », « Revalider » en large, collections converties |
 | A2201 | `lot-natif-suivi.md` | L’app native : « Apprendre » sans IA — la révision de la PWA, la séance qui s’interrompt et se reprend, rien pendant une session, rien hors de l’appareil |
 | A2202 | `lot-natif-suivi.md` | L’app native : « Veille » — éteinte tant qu’on ne l’active pas, le moteur de la PWA, Lu · À confronter · Écarter, « Éléments suivis », la rangée des éditeurs, la synchro |
+| A2203 | `lot-natif-suivi.md` | L’app native : l’IA branchée de la PWA — clé, niveaux et consommation, questions et relecture, cas cliniques, lecture d’une parution ; mêmes demandes et mêmes contrôles ; pas de copier-coller, l’IA locale plus tard |
 | A2143 | `lot-natif-bugs.md` | Un appareil neuf n'ajoute plus ses deux exemples à ceux du compte |
 | A2142 | `lot-natif-bugs.md` | Ce qui est ouvert (PDF, session, éditeur) le reste quand on quitte l'app, qu'on revient ou qu'on tourne l'iPad |
 | A2120 | `lot-natif-ios.md` | L’app native, la première ouverture : ce que fait l’app et pour qui, puis les autorisations expliquées avant d’être demandées ; « Partir de zéro », « Ajouter les 2 exemples » ; « Rôle et limites » dans Moi |

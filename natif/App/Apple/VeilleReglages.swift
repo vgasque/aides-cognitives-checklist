@@ -4,13 +4,14 @@ import AidesModele
 
 private func nb(_ n: Int, _ mot: String) -> String { "\(n)\u{a0}\(mot)\(n > 1 ? "s" : "")" }
 
-/// « VEILLE ET IA » (A865, A945, A1033) : la veille et sa seule pause. L'IA y viendra avec sa clé (A2203).
+/// « VEILLE ET IA » (A865, A945, A1033) : la veille et sa seule pause, la révision, et votre IA (A2203).
 struct VeilleEtIAView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(RechercheVeille.self) private var recherche
+    @Environment(ServiceIA.self) private var service
 
     var body: some View {
-        let v = bibliotheque.veille
+        let v = bibliotheque.veille, tourne = v.active && !v.enPause(Suivi.aujourdhui())
         List {
             Section {
                 if v.active {
@@ -38,8 +39,27 @@ struct VeilleEtIAView: View {
                              : "La recherche envoie à PubMed les mots du titre de chaque aide et, pour un protocole à plusieurs sujets, ses titres de sections. La HAS et la revue de la SFMU ne reçoivent que l’adresse IP de cet appareil. Le texte de vos aides ne part pas.")
             }
             .rangeePWA()
+            Section {
+                Toggle(isOn: Binding(get: { bibliotheque.ia.revision }, set: { o in bibliotheque.reglerIA { $0.revision = o } })) {
+                    RangeeReglage(titre: "Révision", sous: "La page «\u{a0}Apprendre\u{a0}»")
+                }
+            } header: { TeteReglages("Apprendre") }
+            .rangeePWA()
+            SectionsIA()
+            if tourne || bibliotheque.ia.active {
+                Section {
+                    GesteReglage(titre: "Tout mettre en pause") {
+                        withAnimation(Mouvement.moyen) {
+                            if tourne { bibliotheque.reglerVeille { $0.pause = "inf" } }
+                            bibliotheque.reglerIA { $0.active = false }
+                        }
+                    }
+                }
+                .rangeePWA()
+            }
         }
         .pageDeReglages("Veille et IA")
+        .task { await service.relire() }   // un autre appareil a pu changer ce qui est branché
     }
 
     private func etat(_ v: EtatVeille) -> String {

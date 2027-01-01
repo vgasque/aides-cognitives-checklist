@@ -44,6 +44,7 @@ struct SuiviView: View {
                 }
             }
             .safeAreaInset(edge: .top, spacing: 0) { segments }
+            .onChange(of: bibliotheque.ia.revision) { _, r in if !r && onglet == .apprendre { onglet = .aFaire } }
             .titreDeLieu("Suivi")
             .toolbar {
                 if onglet == .aFaire {
@@ -82,7 +83,7 @@ struct SuiviView: View {
 
     /// Rien à faire : le sujet de la semaine, à un toucher (A1580).
     @ViewBuilder private var porteApprendre: some View {
-        if !bibliotheque.apprendreAttend, let e = bibliotheque.sujetDeLaSemaine(parmi: bibliotheque.revisables) {
+        if bibliotheque.ia.revision, !bibliotheque.apprendreAttend, let e = bibliotheque.sujetDeLaSemaine(parmi: bibliotheque.revisables) {
             let n = min(8, bibliotheque.exercices(de: e).count)
             Section {
                 Button { withAnimation(Mouvement.moyen) { onglet = .apprendre } } label: {
@@ -106,7 +107,7 @@ struct SuiviView: View {
         return Picker("Suivi", selection: $onglet) {
             Text(ouvertes > 0 ? "À faire\u{a0}· \(ouvertes)" : "À faire").tag(Onglet.aFaire)
             Text(lire > 0 ? "Veille\u{a0}· \(lire)" : "Veille").tag(Onglet.veille)
-            Text("Apprendre").tag(Onglet.apprendre)
+            if bibliotheque.ia.revision { Text("Apprendre").tag(Onglet.apprendre) }   // l'interrupteur « Révision » (A859)
         }
         .pickerStyle(.segmented).labelsHidden().controlSize(.large)
         #if os(macOS)

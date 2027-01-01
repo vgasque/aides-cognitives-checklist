@@ -1402,6 +1402,11 @@ transmettre cet article à une IA… »), et la responsabilité en reste à l'ut
 est un document publié, sans donnée de patient ; un établissement qui ne veut pas qu'un article sorte vers un
 fournisseur d'IA ferme l'IA branchée, ou la bibliothèque à l'IA (§ 3.11, v5.192).
 
+**L'app native (A2203)** envoie les mêmes demandes, par la même fonction du serveur, avec les mêmes consignes, les mêmes
+plafonds et les mêmes contrôles de la réponse ; elle n'a pas le copier-coller du § 3.6, et n'écrit encore ni aide ni protocole.
+Un PDF joint est lu sur l'appareil (PDFKit). Ce qu'elle garde l'est dans le dossier de l'app (`ia.json`), protégé comme les aides ; la clé n'y
+entre jamais.
+
 ### 3.8 Veille et réglages d'IA synchronisés (v5.179) — ce qui sort de l'appareil
 
 Seulement avec un compte, et jamais depuis un appareil connecté temporairement. Sans compte, rien de ce qui suit ne

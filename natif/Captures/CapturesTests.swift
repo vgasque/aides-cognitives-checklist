@@ -214,7 +214,33 @@ final class CapturesTests: XCTestCase {
         toucher("Anaphylaxie")
         image("veille-un-element")
         toucher("Annuler", exact: true)
-        app.launchArguments.removeAll { $0 == "-essaiVeille" }
+        // L'IA (A2203) : ses réglages, un cas relu, une parution lue — compte et réponses inventés.
+        app.terminate()
+        app.launchArguments += ["-essaiIA"]
+        app.launch()
+        toucher("Moi", exact: true)
+        toucher("Veille et IA")
+        defiler()
+        image("ia-reglages")
+        toucher("Consommation")
+        image("ia-consommation")
+        toucher("Suivi", exact: true)
+        toucher("Veille")
+        toucher("Lire avec votre IA")
+        image("ia-lire")
+        toucher("Lire le résumé")
+        _ = app.staticTexts["Lecture par une IA, à vérifier"].waitForExistence(timeout: 8)
+        image("ia-lecture")
+        toucher("Fermer", exact: true)
+        segment("Apprendre")
+        image("ia-apprendre")
+        app.buttons["casSemaine-Urgences"].firstMatch.tap()
+        let reponse = app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue BEGINSWITH 'Votre réponse'")).firstMatch
+        if reponse.waitForExistence(timeout: 8) { image("ia-cas"); reponse.tap(); reponse.typeText("Une réponse d’essai") }
+        toucher("Faire relire par l’IA")
+        _ = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Relu par une IA'")).firstMatch.waitForExistence(timeout: 8)
+        image("ia-correction")
+        app.launchArguments.removeAll { $0 == "-essaiVeille" || $0 == "-essaiIA" }
 
         // Un protocole en lecture (A2043) : le haut, puis la page défilée.
         app.terminate()

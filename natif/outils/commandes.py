@@ -44,6 +44,17 @@ EXEMPTS = {
     'Ma signature': "la signature gardée ; « Signature… », qui la trace et la pose, est essayée",
     'Le document': "« Sans les annotations » d'un document qui n'en a pas, essayé sous ce nom",
     'L’image': "« Sans les annotations » d'une image qui n'en a pas, même code",
+    'Un autre cas sur un chapitre…': "demande un protocole à plusieurs chapitres ; le choix est essayé par le noyau (IATests)",
+    '1\\u{a0}autre ligne': "replie ou rouvre les lignes non marquées d'une correction ; le découpage est essayé par le noyau (IATests)",
+    '\\u{a0}autres lignes': "même bouton",
+    '+\\u{a0}': "même bouton",
+    'rubrique': "même bouton, pour les rubriques",
+    'sans remarque': "même bouton",
+    'non citée pour ce lieu': "même bouton",
+    'non citées pour ce lieu': "même bouton",
+    'Détail': "déplie le détail d'une relecture, rien d'autre",
+    'Joindre le PDF…': "ouvre le sélecteur de fichiers du système ; ce qui part est essayé par le noyau (ServiceIATests)",
+    'Lui faire lire l’article…': "sous une lecture faite d'office ; ouvre le même écran que « Lire avec votre IA », essayé",
     'Montrer les annotations': "bascule l'affichage du calque, rien d'autre",
 }
 
