@@ -28,6 +28,8 @@ public struct EtatEnvoi: Sendable, Equatable {
     public var initFait = false
     /// Les tables dont le Perso a été comparé au serveur (`revoirPerso`).
     public var persoRevu: Set<String> = []
+    /// Les tables dont les sources ont été relues par une version qui les garde (A2152, `ac-src-relu`).
+    public var srcRelues: Set<String> = []
     /// `ac-lib-roles` : le rang du rôle par bibliothèque, au dernier profil lu (A796).
     public var rangs: [String: Int] = [:]
     public var partagees: [BibliothequePartagee] = []
@@ -75,6 +77,7 @@ public struct EtatEnvoi: Sendable, Equatable {
         for (k, v) in tombes { t[k] = ["t": .string(v.table), "l": v.bibliotheque.map(JSON.string) ?? .null, "at": .number(v.le)] }
         return ["envoye": .object(envoye.mapValues(JSON.number)), "vu": .object(vu.mapValues(JSON.number)), "tombes": .object(t),
                 "curseurs": .object(curseurs.mapValues(JSON.string)), "init": .bool(initFait), "persoRevu": .array(persoRevu.sorted().map(JSON.string)),
+                "srcRelues": .array(srcRelues.sorted().map(JSON.string)),
                 "rangs": .object(rangs.mapValues { .number(Double($0)) }),
                 "libs": .array(partagees.map(\.json)),
                 "catsSig": .object(catsSig.mapValues(JSON.string)), "catsMaj": .object(catsMaj.mapValues(JSON.number)),
@@ -99,6 +102,7 @@ public struct EtatEnvoi: Sendable, Equatable {
         for (k, v) in j["curseurs"].objet ?? [:] { if let s = v.chaine { e.curseurs[k] = s } }
         e.initFait = j["init"] == .bool(true)
         e.persoRevu = Set((j["persoRevu"].tableau ?? []).compactMap(\.chaine).filter(Synchro.tables.contains))
+        e.srcRelues = Set((j["srcRelues"].tableau ?? []).compactMap(\.chaine).filter(Synchro.tables.contains))
         for (k, v) in j["rangs"].objet ?? [:] where GardeFous.idSur(k) { if let n = v.nombre { e.rangs[k] = GardeFous.entierSur(n) } }
         e.partagees = (j["libs"].tableau ?? []).compactMap(BibliothequePartagee.lue)
         let cle: (String) -> Bool = { $0.isEmpty || (GardeFous.idSur($0) && !GardeFous.cleInterdite($0)) }

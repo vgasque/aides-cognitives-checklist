@@ -20,6 +20,30 @@ final class FauxServeur: Transport, @unchecked Sendable {
     /// `now()` du serveur : une date plus tardive y est ramenée (`clamp_updated_at`).
     var maintenant = Double.infinity
     var role = "editor"
+    /// `src_garde` et `stamp_updated_by` (A1588) : une source absente est remise, la date avance d'une milliseconde.
+    var garde = false
+    var refuseProvenances = false
+    private func garder(_ n: [String: JSON], _ v: JSON?) -> [String: JSON] {
+        guard garde, var d = n["data"]?.objet else { return n }
+        let vd = v?["data"] ?? .null
+        var remis = false, n = n
+        d["updatedBy"] = "v@exemple.fr"
+        func remettre(_ o: inout [String: JSON], _ k: String, _ vieux: JSON) {
+            if o[k] == [] { o[k] = nil } else if (o[k] ?? .null) == .null, !(vieux.tableau ?? []).isEmpty { o[k] = vieux; remis = true }
+        }
+        if d["body"] != nil { remettre(&d, "lines", vd["lines"]) }
+        for k in ["items", "blocks", "timers", "counters"] {
+            guard let l = d[k]?.tableau else { continue }
+            d[k] = .array(l.map { x in
+                guard var o = x.objet else { return x }
+                remettre(&o, "src", vd[k].tableau?.first { $0["id"] == x["id"] }?["src"] ?? .null)
+                return .object(o)
+            })
+        }
+        n["data"] = .object(d)
+        if remis, let u = Horodatage.ms(n["updated_at"]?.chaine ?? "") { n["updated_at"] = .string(Horodatage.iso(u + 1)) }
+        return n
+    }
     var refuseTout = false
     var approuve = true
     var listes = 0
@@ -143,7 +167,7 @@ final class FauxServeur: Transport, @unchecked Sendable {
                 if let v = Horodatage.ms(tables[table]![id]?["updated_at"].chaine ?? ""), let u = Horodatage.ms(o["updated_at"]?.chaine ?? ""), u <= v {
                     o["updated_at"] = .string(Horodatage.iso(v + 1))
                 }
-                tables[table]![id] = .object(o)
+                tables[table]![id] = .object(garder(o, tables[table]![id]))
             }
             guard q["select"] != nil else { return Reponse(statut: 201, corps: Data()) }
             return rep(.array((corps.tableau ?? []).compactMap { $0["id"].chaine }.map { ["id": .string($0), "updated_at": tables[table]![$0]?["updated_at"] ?? .null] }), 201)
@@ -155,9 +179,11 @@ final class FauxServeur: Transport, @unchecked Sendable {
             var o = (l.objet ?? [:]).merging(corps.objet ?? [:]) { _, n in n }
             if let n = Horodatage.ms(o["updated_at"]?.chaine ?? ""), n > maintenant { o["updated_at"] = .string(Horodatage.iso(maintenant)) }
             if let v = Horodatage.ms(l["updated_at"].chaine ?? ""), let n = Horodatage.ms(o["updated_at"]?.chaine ?? ""), n <= v { o["updated_at"] = .string(Horodatage.iso(v + 1)) }
+            o = garder(o, l)
             tables[table]![String(id)] = .object(o)
             return rep([["id": .string(String(id)), "updated_at": o["updated_at"] ?? .null]])
         }
+        if refuseProvenances, r.chemin.contains("data-%3E") { return rep(["message": "filtre"], 400) }
         var rows = Array(tables[table]!.values)
         if let v = q["scope_key"], v.hasPrefix("eq.") { rows = rows.filter { $0["scope_key"].chaine == String(v.dropFirst(3)) } }
         if let v = q["att_id"], v.hasPrefix("eq.") { rows = rows.filter { $0["att_id"].chaine == String(v.dropFirst(3)) } }
@@ -176,7 +202,15 @@ final class FauxServeur: Transport, @unchecked Sendable {
         }
         if q["order"] == "id.asc" { rows.sort { ($0["id"].chaine ?? "") < ($1["id"].chaine ?? "") } }
         else { rows.sort { (Horodatage.ms($0["updated_at"].chaine ?? "") ?? 0) < (Horodatage.ms($1["updated_at"].chaine ?? "") ?? 0) } }
+        for (k, v) in q where k.hasPrefix("data->") {
+            let c = String(k.dropFirst(6))
+            rows = rows.filter { r in v == "not.is.null" ? r["data"].objet?[c] != nil : (r["data"][c].tableau ?? []).contains { !($0["src"].tableau ?? []).isEmpty } }
+        }
         if let l = q["limit"].flatMap(Int.init) { rows = Array(rows.prefix(l)) }
+        if let s = q["select"]?.split(separator: ",").first(where: { $0.contains(":data->") }) {
+            let c = String(s.split(separator: ":")[0])
+            rows = rows.map { .object(["id": $0["id"], "updated_at": $0["updated_at"], c: $0["data"][c]]) }
+        }
         return rep(.array(rows))
     }
 

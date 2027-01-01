@@ -183,9 +183,12 @@ public final class Synchronisation {
                 bibliotheque.poserJoursCorbeille(n)
             }
             var conf: [String] = []
+            // Un premier tirage par cette version apporte déjà les sources : rien à relire.
+            for t in Synchro.tables where bibliotheque.curseur(t) == nil { bibliotheque.provenancesRelues(t) }
             etape = "réception des aides"; conf += try await tirer("cognitive_aids")
             etape = "réception des protocoles"; conf += try await tirer("protocols")
             premierChargement = false
+            try await relireProvenances()
             if !conf.isEmpty { conflits += conf }
             etape = "vérification des fichiers"; await verifierDossiers()
             // Un envoi refusé (quota, contrainte) n'arrête pas le reste : il se dit à la fin (la PWA de même, `pushErr`).
@@ -863,6 +866,42 @@ public final class Synchronisation {
             if !trouve { absent(x.image.id) }
         }
         if let premiere, !ouvertes { throw premiere }   // entre deux documents, elle se redira au passage des images
+    }
+
+    // MARK: Sources des lignes (A2152, `_srcRelire`)
+
+    /// Une fois par appareil, avant d'envoyer : les éléments reçus par une version qui ne gardait pas les sources ont la
+    /// même date des deux côtés et ne reviendraient jamais d'eux-mêmes. Seuls ceux qui en portent, seules les listes qui
+    /// en portent. Un refus du serveur n'arrête pas la synchro (le serveur remet lui-même ce qui manque, A1588) ; on
+    /// réessaie aux passages suivants, trois fois par lancement au plus.
+    @ObservationIgnored private var relectures = 0
+    func relireProvenances() async throws {
+        let restent = Synchro.tables.subtracting(bibliotheque.envoi.srcRelues).sorted()
+        guard !restent.isEmpty, relectures < 3 else { return }
+        for table in restent {
+            let porteurs = table == "protocols" ? [("lines", "data-%3Elines=not.is.null")]
+                : ["items", "blocks", "timers", "counters"].map { ($0, "data-%3E\($0)=cs." + Self.enc(#"[{"src":[{}]}]"#)) }
+            var tout = true
+            do {
+                for (cle, filtre) in porteurs {
+                    var apres = ""
+                    for _ in 0..<500 {
+                        guard let rows = try await compte.rest("GET", "/rest/v1/\(table)?select=id,updated_at,\(cle):data-%3E\(cle)&\(filtre)&deleted_at=is.null&order=id.asc"
+                                                               + (apres.isEmpty ? "" : "&id=gt." + Self.enc(apres)) + "&limit=40", delai: 120).json?.tableau
+                        else { throw ErreurServeur(statut: nil, message: "Réponse illisible du serveur") }
+                        try memeCompte()
+                        if !bibliotheque.completerProvenances(rows, table: table) { tout = false }
+                        guard rows.count == 40, let d = rows.last?["id"].chaine else { break }
+                        apres = d
+                    }
+                }
+                if tout { bibliotheque.provenancesRelues(table) }
+            } catch {
+                if await reseauMort(error) { throw error }
+                try memeCompte()
+                relectures += 1
+            }
+        }
     }
 
     // MARK: Envoi
