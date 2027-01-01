@@ -218,6 +218,7 @@ struct AidesCognitivesApp: App {
             // Au retour, et en partant : ce qui vient d'être écrit. En partant, l'app reste éveillée le temps de le finir.
             #if os(iOS)
             if p == .background {
+                ImagesDecodees.vider()   // une app légère en fond est gardée par le système, session comprise (A2113)
                 finirEnFond {
                     await synchroniser()
                     while synchro.enRoute { try? await Task.sleep(for: .milliseconds(200)) }   // un passage déjà en route

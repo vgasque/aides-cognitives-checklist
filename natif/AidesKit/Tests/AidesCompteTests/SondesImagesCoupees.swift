@@ -37,4 +37,35 @@ import AidesBibliotheque
         await sy.passer()
         #expect(b.imagesAttendues.isEmpty && sy.coupee == nil)
     }
+
+    /// A2113, mesuré sur l'iPhone simulé à 1 Mo/s : les images du protocole ouvert attendaient tous les PDF du compte.
+    @Test func ceQuiEstOuvertPasseDevantLesDocuments() async throws {
+        let s = FauxServeur()
+        let b = Bibliotheque(dossier: FileManager.default.temporaryDirectory.appendingPathComponent("devant-" + UUID().uuidString))
+        let c = Compte(transport: s, coffre: CoffreMemoire())
+        try await c.verifierCode("v@exemple.fr", "12345678")
+        func proto(_ id: String, _ ims: [JSON], _ docs: [JSON]) {
+            s.tables["protocols"]![id] = ["id": .string(id), "owner_id": "u1", "library_id": .null, "title": .string(id), "updated_at": "2026-12-30T10:00:00.000Z",
+                                          "deleted_at": .null, "data": ["id": .string(id), "title": .string(id), "body": "x", "images": .array(ims), "attachments": .array(docs)]]
+        }
+        func im(_ i: String) -> JSON {
+            let png = SondesEditionSynchro.png + Data(i.utf8); s.stockage["u/u1/\(i).png"] = png
+            return ["id": .string(i), "w": 10, "h": 10, "mime": "image/png", "size": .number(Double(png.count)), "fp": ""]
+        }
+        func pdf(_ i: String) -> JSON {
+            let d = Data("%PDF-1.4 \(i)".utf8); s.stockage["u/u1/\(i).pdf"] = d
+            return ["id": .string(i), "name": .string(i), "size": .number(Double(d.count)), "pages": 1]
+        }
+        proto("p0", [im("autre")], (0..<6).map { pdf("d\($0)") })
+        proto("p1", [im("lu1"), im("lu2")], [pdf("joint")])
+        // On ouvre « p1 » pendant que le deuxième document arrive.
+        let coupe = Coupe()
+        s.apresMotif = "/storage/v1/object/attachments/"
+        s.apresListe = { coupe.n += 1; if coupe.n == 2 { await MainActor.run { b.aLEcran.insert("p1") } } }
+        await Synchronisation(compte: c, bibliotheque: b).passer()
+        let ordre = s.sous { s.appels }.filter { $0.contains("GET") && $0.contains("/attachments/") }.map { String($0.split(separator: "/").last!) }
+        #expect(ordre.count == 10, "\(ordre)")
+        #expect(Set(ordre[2..<5]) == ["lu1.png", "lu2.png", "joint.pdf"], "\(ordre)")
+        #expect(b.imagesAttendues.isEmpty)
+    }
 }

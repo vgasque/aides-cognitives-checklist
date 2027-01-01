@@ -612,3 +612,18 @@ d'A2109 et l'envoi, un aller-retour. Son texte disparaissait sans un mot. Jusqu'
 `PATCH` qui exige la date lue au serveur ; rien n'est pris : la ligne est relue, gardée, dite, et l'on recommence (quatre fois
 au plus). Ligne pas bougée mais refusée (droits) : l'envoi ordinaire suit et dit le refus. Au-delà de huit (retour d'une longue
 absence), l'envoi groupé d'A2109 reste : sa fenêtre est celle d'un aller-retour.
+
+## A2113 — Les images d'un compte ne s'accumulent plus en mémoire ; ce qui est ouvert se reçoit d'abord
+
+**Mesuré** (iPhone simulé, version de publication, compte de 274 images) : quatre protocoles illustrés puis deux petits, 91 Mo
+au départ, 687 Mo à la fin, et toujours 687 vingt secondes après le retour à l'accueil ; un gel de 0,89 s. La réserve
+(`ImagesDecodees`, 96 Mo) comptait le poids du FICHIER : les 274 images font 67 Mo en fichiers, elle n'était jamais pleine.
+
+- La réserve compte des pixels (64 Mo) et se vide quand l'app passe en fond.
+- `VueImage` ne décode que près de l'écran, hors du fil principal, et rend l'image dès qu'elle s'éloigne. Sa place ne bouge
+  pas : la proportion se lit dans l'en-tête du fichier.
+- Entre deux documents, les images de ce qui est à l'écran ou en session passent devant, et les documents d'un élément ouvert
+  avant les autres (`Synchronisation.fichiers`). À 1 Mo/s, elles attendaient les 69 Mo de PDF du compte.
+- Le nom de la section, dans la barre d'un protocole, a une largeur : un long nom passait sous « ‹ » et sous « Modifier ».
+
+**Pourquoi c'était resté** : les passes d'avant ouvraient un protocole à la fois, avec une image ou deux, sur un réseau rapide.

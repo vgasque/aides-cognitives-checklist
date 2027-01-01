@@ -1210,6 +1210,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2110 | `lot-natif-bugs.md` | iPad : créer depuis une collection de la barre latérale figeait l'app |
 | A2111 | `lot-natif-bugs.md` | Un réseau coupé pendant les images s'arrête et se dit ; un compte qui arrive se dit aussi dans les Bibliothèques ; un nom et ses sous-lignes rapetissent ensemble |
 | A2112 | `lot-natif-bugs.md` | L'envoi d'un élément exige que personne n'ait écrit entre-temps |
+| A2113 | `lot-natif-bugs.md` | Les images d'un compte ne s'accumulent plus en mémoire ; ce qui est ouvert se reçoit d'abord |
 | A2120 | `lot-natif-ios.md` | L’app native, la première ouverture : ce que fait l’app et pour qui, puis les autorisations expliquées avant d’être demandées ; « Partir de zéro », « Ajouter les 2 exemples » ; « Rôle et limites » dans Moi |
 | A2121 | `lot-natif-11.md` | L'app native : « Connecter un appareil » (viseur, nombre de contrôle, heure de fin) et « Connexions temporaires » (prolonger, déconnecter, fins de garde) ; l'accord de la caméra se demande en visant |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |

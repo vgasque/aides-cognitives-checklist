@@ -96,6 +96,7 @@ public final class Synchronisation {
     @ObservationIgnored let bibliotheque: Bibliotheque
     @ObservationIgnored private var enVol = false
     @ObservationIgnored private var encore = false
+    @ObservationIgnored private var imagesTentees: Set<String> = []
     @ObservationIgnored private var delaiReprise: Double = 0
     @ObservationIgnored private var reprise: Task<Void, Never>?
     @ObservationIgnored private var etape = ""
@@ -539,7 +540,20 @@ public final class Synchronisation {
         coupee = nil
         if p.total > 0 { progres = p }
         defer { progres = nil }
-        for f in cites {
+        imagesTentees = []
+        var file = cites
+        while !file.isEmpty {
+            // A2113 : ce qui est ouvert passe devant, TOUTES files confondues. Sur un réseau lent, les images du protocole qu'on
+            // lit attendaient que tous les documents du compte soient arrivés.
+            if !ids.isEmpty {
+                do { try await images(moi, ouvertes: true) }
+                catch { if grosse { coupee = .init(quoi: "documents", reste: p.total - p.fait) }; throw error }
+            }
+            let ouverts = Set(bibliotheque.aLEcran.compactMap { bibliotheque.element($0) }.flatMap { e -> [String] in
+                if case .protocole(let p) = e { return e.commun.documents.map(\.id) + p.videos.map(\.id) }
+                return e.commun.documents.map(\.id)
+            })
+            let f = file.remove(at: file.firstIndex { ouverts.contains($0.id) } ?? 0)
             var recu = false   // seul le reçu compte ; ce qui n'est nulle part sort du total (A2111)
             defer { if ids.contains(f.id) { if recu { p.fait += 1; p.octets += f.taille } else { p.total -= 1; p.octetsTotal -= f.taille }; progres = p } }
             // Refusé, il ne se renvoie pas de la session, mais il se dit tant qu'il est cité : sans un mot, on croyait le
@@ -782,21 +796,23 @@ public final class Synchronisation {
     /// Une image arrivée en référence seule (son fichier sur le serveur, A766) se cherche dans l'espace de son élément,
     /// puis au Perso, puis dans les autres bibliothèques qu'on lit (A1560 : copié dans Perso avant d'avoir reçu ses images,
     /// un élément les cherchait là où elles n'ont jamais été) ; introuvable partout, elle attend (`absent`). Une panne n'arrête rien : elle reviendra.
-    func images(_ moi: String) async throws {
+    /// `ouvertes` (A2113) : seulement celles de ce qui est à l'écran ou en session, une tentative chacune, entre deux documents.
+    func images(_ moi: String, ouvertes: Bool = false) async throws {
+        func devant(_ x: Bibliotheque.ImageAttendue) -> Bool { bibliotheque.aLEcran.contains(x.element) || bibliotheque.sessions[x.element] != nil }
+        var file = bibliotheque.imagesAttendues.filter { !enRepit($0.image.id) && (!ouvertes || (devant($0) && !imagesTentees.contains($0.image.id))) }
+        if ouvertes { guard !file.isEmpty else { return }; imagesTentees.formUnion(file.map(\.image.id)) }
         var premiere: Error?
         let ext: [String: String] = ["image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif"]
         defer { bibliotheque.ecrireSerie(fin: true) }
-        var file = bibliotheque.imagesAttendues.filter { !enRepit($0.image.id) }
         var p = Progres(quoi: "images", fait: 0, total: file.count, octets: 0, octetsTotal: file.reduce(0) { $0 + $1.image.taille })
         let grosse = p.gros
-        coupee = nil
-        if p.total > 0 { progres = p }
-        defer { progres = nil }
+        if !ouvertes { coupee = nil; if p.total > 0 { progres = p } }
+        defer { if !ouvertes { progres = nil } }
         // A781 (`rxPrio`) : les images de ce qui est ouvert, ou en session, passent devant — la place se choisit à chaque tour.
         while !file.isEmpty {
-            let x = file.remove(at: file.firstIndex { bibliotheque.aLEcran.contains($0.element) || bibliotheque.sessions[$0.element] != nil } ?? 0)
+            let x = file.remove(at: file.firstIndex(where: devant) ?? 0)
             var recue = false
-            defer { if recue { p.fait += 1; p.octets += x.image.taille } else { p.total -= 1; p.octetsTotal -= x.image.taille }; progres = p }
+            defer { if recue { p.fait += 1; p.octets += x.image.taille } else { p.total -= 1; p.octetsTotal -= x.image.taille }; if !ouvertes { progres = p } }
             let e = ext[x.image.mime] ?? "webp"
             let autres = bibliotheque.envoi.partagees.map(\.id).filter { $0 != x.espace }
             let chemins = ([x.espace] + (x.espace == nil ? [] : [nil]) + autres).map { Synchro.chemin(espace: $0, moi: moi, id: x.image.id, ext: e) }
@@ -823,14 +839,14 @@ public final class Synchronisation {
                 } catch let er as ErreurServeur where [400, 404].contains(er.statut ?? 0) { continue }
                 catch {
                     // Le réseau est tombé : on s'arrête, comme les documents ; la reprise retrouvera ce qui manque (A2111).
-                    if await reseauMort(error) { if grosse { coupee = .init(quoi: "images", reste: p.total - p.fait) }; throw error }
+                    if await reseauMort(error) { if grosse && !ouvertes { coupee = .init(quoi: "images", reste: p.total - p.fait) }; throw error }
                     if premiere == nil { premiere = error }
                     trouve = true; break
                 }
             }
             if !trouve { absent(x.image.id) }
         }
-        if let premiere { throw premiere }
+        if let premiere, !ouvertes { throw premiere }   // entre deux documents, elle se redira au passage des images
     }
 
     // MARK: Envoi
