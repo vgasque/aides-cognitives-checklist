@@ -45,7 +45,7 @@ import Foundation
     #expect(Bibliotheque.slug("Réanimation") == "reanimation")
 }
 
-@MainActor @Test("« Partir de zéro » retire les exemples intacts, jamais une aide touchée ; « Ajouter les 2 exemples » les rend (A2109)") func partirDeZero() throws {
+@MainActor @Test("« Partir de zéro » retire les exemples intacts, jamais une aide touchée ; « Ajouter les 2 exemples » les rend (A2120)") func partirDeZero() throws {
     let d = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     let b = Bibliotheque(dossier: d)
     #expect(b.premierLancement)

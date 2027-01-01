@@ -196,7 +196,7 @@ struct AidesCognitivesApp: App {
                 // démarrage d'une aide, sa feuille système tombait par-dessus le mode crise ou le compte rendu (essai
                 // iPad) — règle 11, rien n'interrompt une session. Le système ne la repose plus une fois répondue.
                 // Une fois la réponse connue, les notifications d'une session reprise sont posées.
-                // Sur un appareil neuf, c'est la page des autorisations qui la pose, après en avoir dit la raison (A2109).
+                // Sur un appareil neuf, c'est la page des autorisations qui la pose, après en avoir dit la raison (A2120).
                 .task(id: PremiereOuverture.partage.etape) {
                     Alarmes.brancher()
                     guard PremiereOuverture.partage.etape == nil else { return }

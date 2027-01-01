@@ -120,7 +120,7 @@ enum Alarmes {
     private static let prefixe = "ac|"
     private static let delegue = Delegue()
 
-    /// Le délégué se pose au lancement, même quand la demande attend (A2109).
+    /// Le délégué se pose au lancement, même quand la demande attend (A2120).
     static func brancher() { UNUserNotificationCenter.current().delegate = delegue }
 
     static func demander() async {
