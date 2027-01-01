@@ -17,6 +17,7 @@ struct RacineView: View {
     @State private var nomCollection = ""
     @Environment(PartageApp.self) private var partage
     @State private var aig = Aiguillage()
+    @State private var derniere = DernierResume()
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var largeur
     fileprivate var etroit: Bool { largeur == .compact }
@@ -24,62 +25,15 @@ struct RacineView: View {
     fileprivate let etroit = false
     #endif
 
-    #if os(iOS)
-    /// Couché ou sur un Mac, la barre latérale est ouverte au lancement, avec les collections. Debout (1 032 pt au plus), elle
-    /// recouvrait la page : les onglets d'abord, la barre à un toucher (A2056).
-    @State private var colonneAuDepart = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.coordinateSpace.bounds.width }
-        .max().map { $0 >= 1050 } ?? true
-    #endif
-
     enum Onglet: Hashable { case accueil, bibliotheque, suivi, moi, recherche, collection(String) }
 
     var body: some View {
         let _ = TraceEssai.active ? Self._printChanges() : ()
-        let une = bibliotheque.envoi.partagees.isEmpty
-        let enRetard = bibliotheque.aFaire.enRetard.count + bibliotheque.aRevalider.count
         VStack(spacing: 0) {
             // Tant qu'une session a un minuteur en marche dont l'alarme app fermée n'est pas assurée (règle 11 : ceci n'est
             // jamais l'écran de crise). Elle POUSSE la page, elle ne la recouvre pas.
             NoticeAlarmesHorsSession()
-            TabView(selection: $onglet) {
-                Tab("Accueil", systemImage: "house", value: Onglet.accueil) { lieu(AccueilView()) }
-                Tab(une ? "Bibliothèque" : "Bibliothèques", systemImage: "books.vertical", value: Onglet.bibliotheque) { lieu(BibliothequeView()) }
-                Tab("Suivi", systemImage: "checklist", value: Onglet.suivi) { lieu(SuiviView()) }
-                    .badge(enRetard)
-                Tab("Moi", systemImage: "person.crop.circle", value: Onglet.moi) { lieu(MoiView()) }
-                Tab(value: Onglet.recherche, role: .search) { lieu(RechercheView()) }
-                if !etroit {
-                    TabSection("Collections") {
-                        ForEach(bibliotheque.collections) { c in
-                            Tab(c.nom, systemImage: "folder", value: Onglet.collection(c.id)) { lieu(BibliothequeView(collection: c.id)) }
-                                .badge(bibliotheque.catalogue.elements(de: c).count)
-                        }
-                    }
-                    .sectionActions {
-                        Button("Nouvelle collection", systemImage: "plus") { nouvelleCollection = true }
-                            .disabled(bibliotheque.collections.count >= Rangement.collectionsMax)
-                    }
-                }
-            }
-            .tabViewStyle(.sidebarAdaptable)
-            #if os(iOS)
-            .defaultAdaptableTabBarPlacement(colonneAuDepart ? .sidebar : .tabBar)
-            #endif
-            .tabViewSidebarHeader { enTeteColonne }
-            // Sans aucune collection, la section et son bouton ne se montrent pas : la porte reste au pied.
-            .tabViewSidebarFooter {
-                if bibliotheque.collections.isEmpty {
-                    Button("Nouvelle collection", systemImage: "plus") { nouvelleCollection = true }
-                        .font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.act)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                }
-            }
-            #if os(iOS)
-            // iOS 27 range l'onglet de recherche parmi les autres ; ceci lui rend son bouton rond à part (maquette 01), et le
-            // toucher met aussitôt le curseur dans le champ.
-            .tabViewSearchActivation(.searchTabSelection)
-            .tabViewBottomAccessory(isEnabled: etroit && !bibliotheque.sessions.isEmpty && aig.sansOnglets == 0) { BandeauSession() }
-            #endif
+            OngletsRacine(r: resume, etroit: etroit, aig: aig, onglet: $onglet, nouvelleCollection: $nouvelleCollection)
         }
         .background(Color.Contrat.amb)
         .alert("Nouvelle collection", isPresented: $nouvelleCollection) {
@@ -160,17 +114,120 @@ struct RacineView: View {
     }
 }
 
+/// Ce que les onglets montrent, et rien d'autre : comparé, il évite de les refaire pour ce qui ne s'y voit pas.
+struct ResumeRacine: Equatable {
+    struct Collection: Identifiable, Equatable { let id: String; let nom: String; let n: Int }
+    var une = true
+    var enRetard = 0
+    var collections: [Collection] = []
+}
+
+private final class DernierResume { var r: ResumeRacine? }
+
 private extension RacineView {
+    /// Sous un éditeur, une session ou un PDF, les onglets gardent ce qu'ils montraient : refaits, ceux des collections
+    /// (`ForEach`) recréent l'écran qu'ils présentent, et la frappe de l'éditeur s'y perd (A2110, mesuré sur iPad).
+    var resume: ResumeRacine {
+        if aig.couvert > 0 || aig.enSession > 0, let r = derniere.r { return r }
+        let r = ResumeRacine(une: bibliotheque.envoi.partagees.isEmpty,
+                             enRetard: bibliotheque.aFaire.enRetard.count + bibliotheque.aRevalider.count,
+                             collections: bibliotheque.collections.map { .init(id: $0.id, nom: $0.nom, n: bibliotheque.catalogue.elements(de: $0).count) })
+        derniere.r = r
+        return r
+    }
+}
+
+/// Les onglets, et la barre latérale en large. RIEN ici ne lit la bibliothèque ni ce qu'un écran présenté modifie : ce corps ne
+/// se refait que si `r` change.
+private struct OngletsRacine: View {
+    let r: ResumeRacine
+    let etroit: Bool
+    let aig: Aiguillage
+    @Binding var onglet: RacineView.Onglet
+    @Binding var nouvelleCollection: Bool
+    @Environment(Bibliotheque.self) private var bibliotheque
+
+    #if os(iOS)
+    /// Couché ou sur un Mac, la barre latérale est ouverte au lancement, avec les collections. Debout (1 032 pt au plus), elle
+    /// recouvrait la page : les onglets d'abord, la barre à un toucher (A2056).
+    @State private var colonneAuDepart = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.coordinateSpace.bounds.width }
+        .max().map { $0 >= 1050 } ?? true
+    #endif
+
+    var body: some View {
+        let _ = TraceEssai.active ? Self._printChanges() : ()
+        TabView(selection: $onglet) {
+            Tab("Accueil", systemImage: "house", value: RacineView.Onglet.accueil) { lieu(AccueilView()) }
+            Tab(r.une ? "Bibliothèque" : "Bibliothèques", systemImage: "books.vertical", value: RacineView.Onglet.bibliotheque) { lieu(BibliothequeView()) }
+            Tab("Suivi", systemImage: "checklist", value: RacineView.Onglet.suivi) { lieu(SuiviView()) }
+                .badge(r.enRetard)
+            Tab("Moi", systemImage: "person.crop.circle", value: RacineView.Onglet.moi) { lieu(MoiView()) }
+            Tab(value: RacineView.Onglet.recherche, role: .search) { lieu(RechercheView()) }
+            if !etroit {
+                TabSection("Collections") {
+                    ForEach(r.collections) { c in
+                        Tab(c.nom, systemImage: "folder", value: RacineView.Onglet.collection(c.id)) { lieu(BibliothequeView(collection: c.id)) }
+                            .badge(c.n)
+                    }
+                }
+                .sectionActions {
+                    Button("Nouvelle collection", systemImage: "plus") { nouvelleCollection = true }
+                        .disabled(r.collections.count >= Rangement.collectionsMax)
+                }
+            }
+        }
+        .tabViewStyle(.sidebarAdaptable)
+        #if os(iOS)
+        .defaultAdaptableTabBarPlacement(colonneAuDepart ? .sidebar : .tabBar)
+        #endif
+        .tabViewSidebarHeader { enTeteColonne }
+        // Sans aucune collection, la section et son bouton ne se montrent pas : la porte reste au pied.
+        .tabViewSidebarFooter {
+            if r.collections.isEmpty {
+                Button("Nouvelle collection", systemImage: "plus") { nouvelleCollection = true }
+                    .font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.act)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            }
+        }
+        #if os(iOS)
+        // iOS 27 range l'onglet de recherche parmi les autres ; ceci lui rend son bouton rond à part (maquette 01), et le
+        // toucher met aussitôt le curseur dans le champ.
+        .tabViewSearchActivation(.searchTabSelection)
+        .tabViewBottomAccessory(isEnabled: etroit && !bibliotheque.sessions.isEmpty && aig.sansOnglets == 0) { BandeauSession() }
+        #endif
+    }
+
     /// En large, le bandeau de session est au pied de la PAGE : sous toute la fenêtre, il coupait la barre latérale.
     /// À sa place SOUS la page, pas en `safeAreaInset` : les barres du bas d'une page poussée (« Démarrer », la sélection)
     /// n'en tenaient pas compte, et le bandeau les couvrait (iPad debout, A2056).
-    func lieu<V: View>(_ v: V) -> some View {
+    private func lieu<V: View>(_ v: V) -> some View {
         VStack(spacing: 0) {
             v
-            if !etroit && !bibliotheque.sessions.isEmpty { BandeauFlottant() }
+            if !etroit { PiedDeSession() }
         }
         .background(Color.Contrat.amb.ignoresSafeArea())
     }
+
+    /// La marque en tête de la barre latérale.
+    private var enTeteColonne: some View {
+        HStack(spacing: 10) {
+            LogoMarque(taille: 24)
+            Text("Aides cognitives").font(.ui(Mesure.tItem, .semibold))
+        }
+        .foregroundStyle(Color.Contrat.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 4).padding(.bottom, 14)
+        #if os(macOS)
+        // 144 pt par défaut : « Bibliothèques » et la marque y étaient coupées (A2056).
+        .background { LargeurColonneMac() }
+        #endif
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct PiedDeSession: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
+    var body: some View { if !bibliotheque.sessions.isEmpty { BandeauFlottant() } }
 }
 
 /// La fenêtre publie ses ordres, grisés pendant une session et sous ce qui la couvre ; un fichier de l'app glissé dessus
@@ -218,22 +275,6 @@ extension RacineView {
             sessions: { onglet = .accueil; var p = NavigationPath(); p.append(CibleSessions()); aig.accueil = p },
             rejoindre: { aig.rejoindre = "" }
         )
-    }
-
-    /// La marque en tête de la barre latérale.
-    private var enTeteColonne: some View {
-        HStack(spacing: 10) {
-            LogoMarque(taille: 24)
-            Text("Aides cognitives").font(.ui(Mesure.tItem, .semibold))
-        }
-        .foregroundStyle(Color.Contrat.ink)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 4).padding(.bottom, 14)
-        #if os(macOS)
-        // 144 pt par défaut : « Bibliothèques » et la marque y étaient coupées (A2056).
-        .background { LargeurColonneMac() }
-        #endif
-        .accessibilityElement(children: .combine)
     }
 
     /// `applyDeepLink` : un lien ouvre, il n'écrit rien ; ce qu'il vise et qui manque ici se dit en une phrase.

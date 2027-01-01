@@ -48,7 +48,7 @@ final class FauxServeur: Transport, @unchecked Sendable {
 
     func envoyer(_ r: Requete, a serveur: Serveur) async throws -> Reponse {
         if sous({ horsLigne }) { sous { essaisMuets += 1 }; throw ErreurServeur(statut: nil, message: "hors ligne") }
-        if r.methode == "POST", !r.chemin.contains("/rpc/"), !r.chemin.contains("/auth/"), !r.chemin.contains("/list/"), sous({ ecritureMuette }) {
+        if ["POST", "PATCH"].contains(r.methode), !r.chemin.contains("/rpc/"), !r.chemin.contains("/auth/"), !r.chemin.contains("/list/"), sous({ ecritureMuette }) {
             sous { essaisMuets += 1; horsLigne = true }
             throw ErreurServeur(statut: nil, message: "délai dépassé")
         }
@@ -56,7 +56,7 @@ final class FauxServeur: Transport, @unchecked Sendable {
         let (estListe, forcee, apres, motif) = sous { (r.chemin.hasPrefix("/rest/v1/cognitive_aids?") && r.chemin.contains("order=id.asc"), listeAides, apresListe, apresMotif) }
         if estListe, let forcee { return Reponse(statut: 200, corps: forcee) }
         let rep = sous { traiter(r) }
-        if r.methode == "POST", r.chemin.hasPrefix("/rest/v1/protocols"), sous({ postPerdu }) { sous { postPerdu = false; horsLigne = true }; throw ErreurServeur(statut: nil, message: "réponse perdue") }
+        if ["POST", "PATCH"].contains(r.methode), r.chemin.hasPrefix("/rest/v1/protocols"), sous({ postPerdu }) { sous { postPerdu = false; horsLigne = true }; throw ErreurServeur(statut: nil, message: "réponse perdue") }
         if motif.isEmpty ? estListe : r.chemin.contains(motif), let apres { await apres() }
         return rep
     }
@@ -137,6 +137,16 @@ final class FauxServeur: Transport, @unchecked Sendable {
             }
             guard q["select"] != nil else { return Reponse(statut: 201, corps: Data()) }
             return rep(.array((corps.tableau ?? []).compactMap { $0["id"].chaine }.map { ["id": .string($0), "updated_at": tables[table]![$0]?["updated_at"] ?? .null] }), 201)
+        }
+        if r.methode == "PATCH" {   // l'envoi sous condition (A2112) : la ligne, à cette date, sinon rien
+            if refuseTout || refusee != nil { return rep([]) }   // RLS : zéro ligne, sans erreur
+            guard let id = q["id"]?.dropFirst(3), let u = q["updated_at"]?.dropFirst(3), let l = tables[table]![String(id)],
+                  Horodatage.ms(l["updated_at"].chaine ?? "") == Horodatage.ms(String(u)) else { return rep([]) }
+            var o = (l.objet ?? [:]).merging(corps.objet ?? [:]) { _, n in n }
+            if let n = Horodatage.ms(o["updated_at"]?.chaine ?? ""), n > maintenant { o["updated_at"] = .string(Horodatage.iso(maintenant)) }
+            if let v = Horodatage.ms(l["updated_at"].chaine ?? ""), let n = Horodatage.ms(o["updated_at"]?.chaine ?? ""), n <= v { o["updated_at"] = .string(Horodatage.iso(v + 1)) }
+            tables[table]![String(id)] = .object(o)
+            return rep([["id": .string(String(id)), "updated_at": o["updated_at"] ?? .null]])
         }
         var rows = Array(tables[table]!.values)
         if let v = q["scope_key"], v.hasPrefix("eq.") { rows = rows.filter { $0["scope_key"].chaine == String(v.dropFirst(3)) } }

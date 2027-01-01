@@ -37,6 +37,10 @@ struct AideView: View {
     @State private var aEditer: Aide?
     @State private var pdf: DocOuvert?
     /// Dès 720 pt (iPad, Mac) : « Démarrer » sous le titre, sur toute la largeur, et le schéma au bas de la colonne.
+    /// En large, « Démarrer » part avec la page : une fois sorti, il revient au pied (A2114).
+    @State private var demarrerSorti = false
+    @State private var hauteurTete: CGFloat = 0
+    private var auPied: Bool { !large || demarrerSorti }
     private var large: Bool { largeur >= 720 }
     private var vive: Session? { bibliotheque.session(pour: aide) }
 
@@ -82,7 +86,6 @@ struct AideView: View {
         }
         .buttonStyle(.appui(0.98))
         .accessibilityLabel(motDemarrer)
-        .accessibilityIdentifier("entreeAide")   // les essais le distinguent du « Démarrer » d'un cycle (Conduite)
     }
 
     var body: some View {
@@ -90,8 +93,10 @@ struct AideView: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
             .background(Color.Contrat.amb)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !large {
+                if auPied {
                     boutonDemarrer
+                        .frame(maxWidth: 820)
+                        .accessibilityIdentifier(large ? "entreeAideBas" : "entreeAide")
                         .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 8)
                         .background {
                             // Le contenu se fond sous le bouton : rien n'est coupé net, rien ne se lit au travers.
@@ -176,6 +181,10 @@ struct AideView: View {
                 .frame(maxWidth: 820)
                 .frame(maxWidth: .infinity)
             }
+            .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentOffset.y + $0.contentInsets.top).rounded() } action: { _, y in
+                let sorti = hauteurTete > 0 && y > hauteurTete - 12
+                if sorti != demarrerSorti { withAnimation(Mouvement.court) { demarrerSorti = sorti } }
+            }
             .titreEnBarre(aide.titre)
             .onAppear { defiler = proxy }
         }
@@ -192,8 +201,10 @@ struct AideView: View {
         }
         return VStack(alignment: .leading, spacing: 14) {
             t.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
-            if large { boutonDemarrer }
+            // `entreeAide` : les essais le distinguent du « Démarrer » d'un cycle (Conduite).
+            if large { boutonDemarrer.accessibilityIdentifier("entreeAide") }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hauteurTete = $0 }
         .padding(.bottom, -4)
     }
 

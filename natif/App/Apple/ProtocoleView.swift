@@ -27,6 +27,7 @@ struct ProtocoleView: View {
     /// Le nom est passé sous la barre ; la section lue, par sa ligne.
     @State private var passe = false
     @State private var section: Int?
+    @State private var largeur: CGFloat = 0
     @State private var pdf: DocOuvert?
     @State private var pourquoi = false
     @State private var proposee: LectureAReprendre?
@@ -128,6 +129,7 @@ struct ProtocoleView: View {
                     .accessibilityElement(children: .contain)
                 }
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
             .background { FinDeTransition { apparue = true }.frame(width: 0, height: 0) }
             .task(id: protocole.id) { await arriver(defile) }
             .toolbar {
@@ -139,13 +141,14 @@ struct ProtocoleView: View {
                                 Text(som.first { $0.ln == section }?.texte ?? nom).font(.headline).lineLimit(1)
                                 Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold)).foregroundStyle(Color.Contrat.ink2)
                             }
-                            .foregroundStyle(Color.Contrat.ink).frame(minHeight: 44).contentShape(.rect)
+                            // La place entre « ‹ » et « Modifier · ⋯ » : la barre ne la borne pas, un long nom passait dessous (A2113).
+                            .foregroundStyle(Color.Contrat.ink).frame(width: largeur > 0 ? max(96, largeur - 262) : nil).frame(minHeight: 44).contentShape(.rect)
                         }
                         .accessibilityLabel("Sommaire")
                         .accessibilityValue(som.first { $0.ln == section }?.texte ?? "")
                         .opacity(passe ? 1 : 0).disabled(!passe).accessibilityHidden(!passe)
                     } else {
-                        Text(nom).font(.headline).lineLimit(1).opacity(passe ? 1 : 0).accessibilityHidden(true)
+                        Text(nom).font(.headline).lineLimit(1).frame(width: largeur > 0 ? max(96, largeur - 262) : nil).opacity(passe ? 1 : 0).accessibilityHidden(true)
                     }
                 }
                 #else

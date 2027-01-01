@@ -113,7 +113,7 @@ private struct DessinChamp {
         case .media:
             cache(s, m.de + 1, m.ferme)
             let pj = NSTextAttachment()
-            if let im = images.first(where: { $0.id == m.cible }), let d = ImagesDecodees.image(im.donnees) {
+            if let im = images.first(where: { $0.id == m.cible }), let d = ImagesDecodees.image(im.donnees, cote: 480) {
                 let l: CGFloat = 120, h = im.l > 0 && im.h > 0 ? min(160, l * CGFloat(im.h) / CGFloat(im.l)) : 80
                 pj.image = d; pj.bounds = CGRect(x: 0, y: 0, width: l, height: h)
             } else {

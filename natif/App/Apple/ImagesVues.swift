@@ -1,4 +1,5 @@
 import SwiftUI
+import ImageIO
 import AidesCompte
 import AidesModele
 #if canImport(UIKit)
@@ -13,18 +14,72 @@ typealias ImagePlateforme = NSImage
 // (`.gallery` / `.gthumb` / `.gcap`), l'image agrandie (`openLightbox`) et le réceptacle d'une image pas encore sur
 // l'appareil (A781 : « △ pas sur cet appareil », jamais une case vide qui laisserait croire qu'il n'y a rien).
 
-/// Décoder une data-URL coûte : une fois par image et par lancement. La clé évite de hacher des mégaoctets.
+/// Décoder une data-URL coûte : une fois, hors du fil principal, et seulement près de l'écran (A2113). Une image de
+/// 1 180 points de côté tient 5,5 Mo en mémoire quel que soit le poids de son fichier : la réserve se compte en PIXELS.
 enum ImagesDecodees {
     nonisolated(unsafe) private static let cache: NSCache<NSString, ImagePlateforme> = {
-        let c = NSCache<NSString, ImagePlateforme>(); c.totalCostLimit = 96 * 1024 * 1024; return c
+        let c = NSCache<NSString, ImagePlateforme>(); c.totalCostLimit = 64 * 1024 * 1024; return c
     }()
+    nonisolated(unsafe) private static let tailles = NSCache<NSString, NSValue>()
     static func cle(_ d: String) -> NSString { "\(d.utf8.count):\(d.prefix(48)):\(d.suffix(48))" as NSString }
-    static func image(_ d: String) -> ImagePlateforme? {
+    static func enMemoire(_ d: String) -> ImagePlateforme? { cache.object(forKey: cle(d)) }
+    static func vider() { cache.removeAllObjects() }
+
+    /// La taille en pixels, lue dans l'en-tête du fichier : la place exacte est tenue avant que l'image soit décodée.
+    static func taille(_ d: String) -> CGSize? {
         let k = cle(d)
+        if let t = tailles.object(forKey: k) {
+            #if canImport(UIKit)
+            return t.cgSizeValue
+            #else
+            return t.sizeValue
+            #endif
+        }
+        guard let v = d.utf8.firstIndex(of: 0x2C) else { return nil }
+        let debut = Data(d.utf8[d.utf8.index(after: v)...].prefix(64 * 1024))
+        let s = CGImageSourceCreateIncremental(nil)
+        if let o = Data(base64Encoded: debut.prefix(debut.count / 4 * 4)) { CGImageSourceUpdateData(s, o as CFData, false) }
+        var t = mesure(s)
+        if t == nil, let o = Images.octets(d), let e = CGImageSourceCreateWithData(o as CFData, nil) { t = mesure(e) }   // un en-tête très long
+        guard let t else { return nil }
+        #if canImport(UIKit)
+        tailles.setObject(NSValue(cgSize: t), forKey: k)
+        #else
+        tailles.setObject(NSValue(size: t), forKey: k)
+        #endif
+        return t
+    }
+    private static func mesure(_ s: CGImageSource) -> CGSize? {
+        guard let p = CGImageSourceCopyPropertiesAtIndex(s, 0, nil) as? [CFString: Any],
+              let l = (p[kCGImagePropertyPixelWidth] as? NSNumber)?.doubleValue, let h = (p[kCGImagePropertyPixelHeight] as? NSNumber)?.doubleValue,
+              l > 0, h > 0 else { return nil }
+        // Une photo prise debout s'enregistre couchée, avec son sens à part.
+        let couchee = ((p[kCGImagePropertyOrientation] as? NSNumber)?.intValue ?? 1) >= 5
+        return couchee ? CGSize(width: h, height: l) : CGSize(width: l, height: h)
+    }
+
+    /// Décodée, à sa taille, `cote` points au plus sur son grand côté s'il est donné.
+    static func image(_ d: String, cote: Int? = nil) -> ImagePlateforme? {
+        let k = cote == nil ? cle(d) : "\(cote!)|\(cle(d))" as NSString
         if let im = cache.object(forKey: k) { return im }
-        guard let o = Images.octets(d), let im = ImagePlateforme(data: o) else { return nil }
-        cache.setObject(im, forKey: k, cost: o.count)
+        guard let o = Images.octets(d), let s = CGImageSourceCreateWithData(o as CFData, nil), let t = mesure(s) else { return nil }
+        let grand = Int(max(t.width, t.height))
+        let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
+                                        kCGImageSourceShouldCacheImmediately: true, kCGImageSourceThumbnailMaxPixelSize: min(grand, cote ?? grand)]
+        guard let cg = CGImageSourceCreateThumbnailAtIndex(s, 0, options as CFDictionary) else { return nil }
+        #if canImport(UIKit)
+        let im = UIImage(cgImage: cg)
+        #else
+        let im = NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
+        #endif
+        cache.setObject(im, forKey: k, cost: cg.bytesPerRow * cg.height)
         return im
+    }
+
+    /// Ce qui traverse les fils : l'image ne change plus une fois décodée.
+    struct Decodee: @unchecked Sendable { let im: ImagePlateforme? }
+    static func decoder(_ d: String) async -> Decodee {
+        await Task.detached(priority: .userInitiated) { Decodee(im: image(d)) }.value
     }
 }
 
@@ -38,17 +93,41 @@ extension Image {
     }
 }
 
-/// Une image affichée : décodée, ou son réceptacle à sa proportion quand elle est illisible.
+/// Une image affichée, ou son réceptacle quand elle est illisible. Elle n'est décodée que près de l'écran et rendue dès
+/// qu'elle s'en éloigne (A2113) : quatre protocoles illustrés lus à la suite gardaient près de 700 Mo. Sa place, elle, ne
+/// bouge jamais : la proportion vient de l'en-tête du fichier.
 struct VueImage: View {
     let donnees: String
     var l = 0, h = 0
     var remplir = false
+    @State private var im: ImagePlateforme?
+    @State private var proche = false
+    @State private var illisible = false
+    private struct Cle: Hashable { let d: NSString; let proche: Bool }
+
+    private var proportion: CGFloat {
+        if let t = ImagesDecodees.taille(donnees) { return t.width / t.height }
+        return l > 0 && h > 0 ? CGFloat(l) / CGFloat(h) : 4 / 3
+    }
 
     var body: some View {
-        if let im = ImagesDecodees.image(donnees) {
-            Image(plateforme: im).resizable().aspectRatio(contentMode: remplir ? .fill : .fit)
-        } else {
-            Receptacle(l: l, h: h, mots: "△ Image illisible")
+        Group {
+            if illisible {
+                Receptacle(l: l, h: h, mots: "△ Image illisible")
+            } else if let x = im {
+                Image(plateforme: x).resizable().aspectRatio(contentMode: remplir ? .fill : .fit)
+            } else {
+                Color.Contrat.amb2.aspectRatio(proportion, contentMode: remplir ? .fill : .fit)
+            }
+        }
+        // Un écran et demi d'avance, au-dessus comme au-dessous.
+        .onGeometryChange(for: Bool.self) { g in let f = g.frame(in: .global); return f.maxY > -1400 && f.minY < 2800 } action: { proche = $0 }
+        .task(id: Cle(d: ImagesDecodees.cle(donnees), proche: proche)) {
+            guard proche else { im = nil; return }
+            if let deja = ImagesDecodees.enMemoire(donnees) { im = deja; illisible = false; return }
+            let x = await ImagesDecodees.decoder(donnees)
+            guard !Task.isCancelled else { return }
+            im = x.im; illisible = x.im == nil
         }
     }
 }

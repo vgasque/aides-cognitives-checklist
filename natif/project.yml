@@ -57,7 +57,7 @@ targets:
         NSSupportsLiveActivities: true
         NSAlarmKitUsageDescription: "Pour qu’un minuteur marqué vital par l’auteur de l’aide sonne même en silencieux, quand l’app n’est pas à l’écran."
         UIBackgroundModes: [audio]
-        NSCameraUsageDescription: "Pour lire le QR d’une session partagée et la rejoindre. Rien n’est enregistré."
+        NSCameraUsageDescription: "Pour lire le QR d’une session partagée, ou celui d’un appareil à connecter à votre compte. Rien n’est enregistré."
         CFBundleURLTypes:
           - CFBundleURLName: fr.aidescognitives.liens
             CFBundleURLSchemes: [aidescognitives]

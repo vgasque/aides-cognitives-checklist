@@ -1209,8 +1209,13 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2109 | `lot-natif-bugs.md` | Deux personnes modifient le même élément : la version écrasée est gardée et dite |
 | A2110 | `lot-natif-bugs.md` | iPad : créer depuis une collection de la barre latérale figeait l'app |
 | A2122 | `lot-natif-11.md` | L'app native : le lien d'une session partagée — envoyé avec le code, porté par le QR ; reçu, il ouvre l'app où elle est installée, la PWA sinon (amende A2017) |
-| A2120 | `lot-natif-ios.md` | L’app native, la première ouverture : ce que fait l’app et pour qui, puis les autorisations expliquées avant d’être demandées ; « Partir de zéro », « Ajouter les 2 exemples » ; « Rôle et limites » dans Moi |
 | A2111 | `lot-natif-bugs.md` | Un réseau coupé pendant les images s'arrête et se dit ; un compte qui arrive se dit aussi dans les Bibliothèques ; un nom et ses sous-lignes rapetissent ensemble |
+| A2112 | `lot-natif-bugs.md` | L'envoi d'un élément exige que personne n'ait écrit entre-temps |
+| A2113 | `lot-natif-bugs.md` | Les images d'un compte ne s'accumulent plus en mémoire ; ce qui est ouvert se reçoit d'abord |
+| A2114 | `lot-natif-bugs.md` | iPad et Mac : « Démarrer » revient au pied quand il est sorti de l'écran |
+| A2115 | `lot-natif-bugs.md` | L'envoi conditionné vaut pour tout ce que le serveur connaît, quel qu'en soit le nombre |
+| A2120 | `lot-natif-ios.md` | L’app native, la première ouverture : ce que fait l’app et pour qui, puis les autorisations expliquées avant d’être demandées ; « Partir de zéro », « Ajouter les 2 exemples » ; « Rôle et limites » dans Moi |
+| A2121 | `lot-natif-11.md` | L'app native : « Connecter un appareil » (viseur, nombre de contrôle, heure de fin) et « Connexions temporaires » (prolonger, déconnecter, fins de garde) ; l'accord de la caméra se demande en visant |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |
 | A2016 | `lot-natif-8.md` | L'app native : l'historique des sessions au format de la PWA (comparé, clé `natif` gardée par la PWA) et sa synchro au choix (`prefs.syncSessions`) ; la durée de la corbeille du serveur ; l'envoi des fichiers relu (chemins oubliés, `_attVu`, fichier refusé) |
 | A2017 | `lot-natif-11.md` | L'app native : les liens d'application par le schéma `aidescognitives://` (`#a=`, `APP_LINKS`, `#bibliotheque=`, `#collection=`, `#j=`), jamais pendant une session ; « Lien direct… » ; pas de lien universel |

@@ -596,6 +596,45 @@ collections, faits par un `ForEach` → l'éditeur qu'ils présentent, recréé 
 
 - Ce qui dépend de « la fenêtre est couverte » ou « une session est à l'écran » (menus, import glissé) est lu dans
   `PorteOrdres`, plus dans la racine : ouvrir un écran ne redessine plus les onglets.
-- **Règle** : rien de ce qu'un écran présenté modifie en paraissant ne se lit dans `RacineView.body`.
+- Le gel parti, l'essai a montré l'autre moitié du défaut : TOUT redessin des onglets recrée l'écran présenté depuis un onglet
+  de collection. L'enregistrement de la première frappe changeait les aides, donc les nombres de la barre latérale, et
+  l'éditeur repartait de zéro ; une session s'y recréait deux fois en s'ouvrant. Les onglets sont maintenant une vue à part
+  (`OngletsRacine`), nourrie d'un résumé comparé (`ResumeRacine`) qui ne bouge pas tant qu'un écran les couvre ; le bandeau de
+  session lit lui-même la bibliothèque (`PiedDeSession`).
+- **Règle** : `OngletsRacine` ne lit ni la bibliothèque ni ce qu'un écran présenté modifie.
 - `testSessionDepuisUneCollectionIPad` : la même porte avec une session.
 - Pourquoi les passes d'avant ne l'avaient pas vu : tous les essais créaient depuis l'accueil ou la bibliothèque.
+
+## A2112 — L'envoi part à la condition que personne n'ait écrit entre-temps
+
+**Mesuré** (fil Xcode, vrai serveur, une fois ; rejoué dans le noyau, aide et protocole) : le collègue écrit entre la relecture
+d'A2109 et l'envoi, un aller-retour. Son texte disparaissait sans un mot. Jusqu'à huit éléments modifiés, chacun part par un
+`PATCH` qui exige la date lue au serveur ; rien n'est pris : la ligne est relue, gardée, dite, et l'on recommence (quatre fois
+au plus). Ligne pas bougée mais refusée (droits) : l'envoi ordinaire suit et dit le refus. Au-delà de huit (retour d'une longue
+absence), l'envoi groupé d'A2109 reste : sa fenêtre est celle d'un aller-retour.
+
+## A2113 — Les images d'un compte ne s'accumulent plus en mémoire ; ce qui est ouvert se reçoit d'abord
+
+**Mesuré** (iPhone simulé, version de publication, compte de 274 images) : quatre protocoles illustrés puis deux petits, 91 Mo
+au départ, 687 Mo à la fin, et toujours 687 vingt secondes après le retour à l'accueil ; un gel de 0,89 s. La réserve
+(`ImagesDecodees`, 96 Mo) comptait le poids du FICHIER : les 274 images font 67 Mo en fichiers, elle n'était jamais pleine.
+
+- La réserve compte des pixels (64 Mo) et se vide quand l'app passe en fond.
+- `VueImage` ne décode que près de l'écran, hors du fil principal, et rend l'image dès qu'elle s'éloigne. Sa place ne bouge
+  pas : la proportion se lit dans l'en-tête du fichier.
+- Entre deux documents, les images de ce qui est à l'écran ou en session passent devant, et les documents d'un élément ouvert
+  avant les autres (`Synchronisation.fichiers`). À 1 Mo/s, elles attendaient les 69 Mo de PDF du compte.
+- Le nom de la section, dans la barre d'un protocole, a une largeur : un long nom passait sous « ‹ » et sous « Modifier ».
+
+**Pourquoi c'était resté** : les passes d'avant ouvraient un protocole à la fois, avec une image ou deux, sur un réseau rapide.
+
+## A2114 — iPad et Mac : « Démarrer » revient au pied quand il est sorti de l'écran
+
+Mesuré par le fil Xcode (iPad debout, page défilée de 700 points) : il fallait remonter pour lancer la session. Sa place sous le
+titre ne change pas (A2041) ; dès qu'il passe sous la barre, le même bouton se montre au pied, comme au téléphone.
+
+## A2115 — L'envoi conditionné vaut pour tout ce que le serveur connaît
+
+Mesuré (fil Xcode, vrai serveur, 2 sur 2) : au-delà de huit modifications, l'envoi groupé d'A2112 perdait encore le texte du
+collègue, sans un mot. Le nombre ne compte plus : tout élément déjà connu du serveur part par son `PATCH` conditionné, quatre à
+la fois ; seuls les éléments neufs partent groupés, donc le premier envoi d'un appareil plein garde sa durée. Amende A2112.

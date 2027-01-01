@@ -6,6 +6,7 @@ import AidesBibliotheque
 import AidesMoteur
 import AidesCompte
 #if os(iOS)
+import AVFoundation
 import VisionKit
 #endif
 
@@ -411,7 +412,7 @@ struct RejoindreFeuille: View {
                             .onChange(of: code) { _, v in if let c = Partage.codeDuLien(v), c != v { code = c } }
                             .frame(minHeight: 44)
                     #if os(iOS)
-                    if LecteurQR.disponible {
+                    if ViseurQR.possible {
                         GesteReglage(titre: "Lire le QR de son écran", icone: "qrcode.viewfinder") { lireQR = true }
                     }
                     #endif
@@ -505,25 +506,66 @@ struct SessionInviteeView: View {
 }
 
 #if os(iOS)
-/// Le viseur (VisionKit) : le premier QR qui porte un code de session ferme la vue ; un autre QR est ignoré, dit en une
-/// ligne. Rien n'est enregistré, l'image ne quitte pas l'appareil.
+/// Le viseur d'une session partagée : le premier QR qui porte un code ferme la vue.
 struct LecteurQR: View {
-    static var disponible: Bool { DataScannerViewController.isSupported && DataScannerViewController.isAvailable }
     let lu: (String) -> Bool
     @Environment(\.dismiss) private var fermer
-    @State private var autre = false
     var body: some View {
         NavigationStack {
-            Viseur(lu: { s in if !lu(s) { autre = true } })
-                .ignoresSafeArea()
-                .overlay(alignment: .bottom) {
-                    Text(autre ? "Ce QR ne porte pas de code de session." : "Visez le QR affiché sur l’écran du soignant.")
-                        .font(.ui(Mesure.tBody, .semibold))
-                        .padding(12).background(.regularMaterial, in: .rect(cornerRadius: 12)).padding(24)
-                }
+            ViseurQR(consigne: "Visez le QR affiché sur l’écran du soignant.", refus: "Ce QR ne porte pas de code de session.", lu: lu)
                 .navigationTitle("Lire le QR")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Annuler") { fermer() } } }
+        }
+    }
+}
+
+/// L'image de la caméra et sa consigne (VisionKit). Un autre QR est ignoré, dit en une ligne. Rien n'est enregistré, l'image
+/// ne quitte pas l'appareil. L'accord de la caméra se demande ICI, au moment où l'on vise : `isAvailable` est faux tant
+/// qu'il n'a pas été donné, et une commande qui en dépendait ne se montrait jamais sur un iPhone neuf (A2121).
+struct ViseurQR: View {
+    static var possible: Bool { DataScannerViewController.isSupported || essai != nil }
+    /// Le simulateur n'a pas de caméra : `-essaiQR <texte>` y tient lieu de QR visé. N'existe pas sur un appareil.
+    private static var essai: String? {
+        #if targetEnvironment(simulator)
+        return UserDefaults.standard.string(forKey: "essaiQR")
+        #else
+        return nil
+        #endif
+    }
+    let consigne: String
+    let refus: String
+    /// Rend faux si ce QR n'est pas celui qu'on attend.
+    let lu: (String) -> Bool
+    @State private var autre = false
+    @State private var permise: Bool?
+    @Environment(\.openURL) private var ouvrir
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            if permise == true && DataScannerViewController.isAvailable {
+                Viseur(lu: { s in if !lu(s) { autre = true } }).ignoresSafeArea()
+            } else if permise != nil {
+                VStack(spacing: 16) {
+                    Text("La caméra n’est pas autorisée").font(.ui(Mesure.tStep, .semibold))
+                    Text("Autorisez la caméra pour Aides cognitives dans les réglages de l’appareil, puis revenez ici.").font(.ui(Mesure.tItem, .regular))
+                    Button("Ouvrir les réglages") { if let u = URL(string: UIApplication.openSettingsURLString) { ouvrir(u) } }.buttonStyle(.pwaPlein)
+                }
+                .multilineTextAlignment(.center).foregroundStyle(.white).padding(32)
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if permise != false {
+                Text(autre ? refus : consigne)
+                    .font(.ui(Mesure.tBody, .semibold)).multilineTextAlignment(.center)
+                    .padding(12).background(.regularMaterial, in: .rect(cornerRadius: 12)).padding(24)
+            }
+        }
+        .task {
+            if let e = Self.essai { try? await Task.sleep(for: .seconds(1)); if !lu(e) { autre = true }; return }
+            if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined { permise = await AVCaptureDevice.requestAccess(for: .video) }
+            else { permise = AVCaptureDevice.authorizationStatus(for: .video) == .authorized }
         }
     }
 
