@@ -20,6 +20,8 @@ struct MoiView: View {
     /// Assez large pour deux colonnes, et non la largeur : elle change à chaque image quand la barre latérale s'ouvre (A2136).
     @State private var large: Bool?
     nonisolated private static let deux: CGFloat = 840
+    /// La barre latérale est masquée : les onglets flottent en haut de la fenêtre (A2154).
+    @State private var ongletsEnHaut = false
     @Environment(\.etroitTenu) private var etroit
     /// En étroit, les pages poussées ; tenu à part pour qu'un iPad tourné garde la page ouverte (A2142).
     @State private var chemin = NavigationPath()
@@ -95,10 +97,12 @@ struct MoiView: View {
                 }
                 .colonneDeLieu(880)
                 .environment(\.grandTitre, true)
+                .sousLesOnglets(ongletsEnHaut)
                 .id(ouverte)
             }
         }
         .mesureTenue(Bool.self, sousCouvert: true) { $0.size.width >= Self.deux } action: { large = $0 }
+        .mesureOnglets { ongletsEnHaut = $0 }
         .onChange(of: cote) { _, c in
             if c { if let p = poussee { choix = p; touchee = true }; chemin = NavigationPath() }
             else if touchee { var n = NavigationPath(); n.append(ouverte); chemin = n }
