@@ -1201,8 +1201,9 @@ ne part vers PubMed, la HAS ou Crossref** avant que l'utilisateur ait touché «
 « Veille », qui écrit d'abord ce qui partira (« L'app interroge PubMed avec les mots du titre de chaque aide (et, pour
 un protocole à plusieurs sujets, ses titres de sections), et lit les listes de la HAS et de la revue de la SFMU. Le
 texte de vos aides ne part pas. » — phrase complétée en v6.7) et « Rien n'est envoyé tant
-que vous n'activez pas. ». La phrase de l'écran de bienvenue — « Sans compte, rien ne quitte cet appareil » — vaut
-donc pour une installation neuve, sans réserve. Tout ce qui suit dans ce paragraphe, ainsi que la lecture d'office
+que vous n'activez pas. ». La phrase de l'écran de bienvenue — « Vos aides restent sur cet appareil, sauf si vous vous
+connectez » (v6.72.2, A1568) — ne dit rien d'une session rejointe sans compte, qui envoie le rôle choisi et les gestes
+cochés (§ 3.1) ; l'ancienne, « Sans compte, rien ne quitte cet appareil », le niait. Tout ce qui suit dans ce paragraphe, ainsi que la lecture d'office
 (§ 2) et la veille app fermée (§ 3.10), ne décrit que ce qui se passe **après** cette activation. L'activation est un
 réglage : avec un compte, elle suit le compte (§ 3.8) — activée sur un appareil, la veille l'est sur les autres.
 **Installations d'avant la v6.5** : là où la veille avait déjà servi (une recherche faite, une parution reçue ou lue,
