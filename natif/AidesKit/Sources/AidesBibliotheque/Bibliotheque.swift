@@ -207,13 +207,13 @@ public final class Bibliotheque {
     /// Les règles du catalogue, sur l'état courant.
     public var catalogue: Catalogue {
         Catalogue(elements: aides.map(Element.aide) + protocoles.map(Element.protocole),
-                  categories: categories.sorted { Texte.compare($0.nom, $1.nom) == .orderedAscending },
+                  categories: Texte.trier(categories, \.nom),
                   collections: collections, epingles: epingles, usages: usages)
     }
 
     /// Les aides visibles (sans les supprimées), triées par titre — pour la montre.
     public var visibles: [Aide] {
-        aides.filter { $0.commun.supprimeLe == nil }.sorted { Texte.compare($0.titre, $1.titre) == .orderedAscending }
+        Texte.trier(aides.filter { $0.commun.supprimeLe == nil }, \.titre)
     }
 
     public func estEpingle(_ id: String) -> Bool { epingles.contains(id) }
