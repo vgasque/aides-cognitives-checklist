@@ -413,7 +413,7 @@ d'un lieu s'étiraient sur 1 550 pt ; celles de l'accueil restaient à 1 100, à
 - **Moi** : la valeur de « Données » est un nombre seul (« 14 éléments » était tronqué).
 - **Éditeurs** : un seul bord gauche par colonne ; une étape nue est centrée sur sa rangée ; le sommaire et le plan s'effacent en bas (`finFondue`)
   au lieu de couper une ligne ; en large, « Ajouter » est en contour et prend la largeur du texte (un seul bouton plein, « Enregistrer »).
-- **Conduite plein écran** : les cartes des gestes vont jusqu'en bas, le compte à la taille du cycle (132 pt) sur un grand
+- **Conduite plein écran** (retiré le 01/01/2027 : trop grosse, dit l'auteur ; des tailles mesurées suivent) : les cartes des gestes vont jusqu'en bas, le compte à la taille du cycle (132 pt) sur un grand
   iPad, et la place qui reste va d'abord au bouton du geste (88 pt).
 - **Rejoindre** : la feuille s'arrête à son contenu. **Accueil** : l'état suit la catégorie sur sa ligne, marge de 20 en large.
 - **Tableau d'un protocole** : la carte prend la largeur du tableau. **Bandeau de session** : verre teinté, la page s'efface dessous. En large, il est

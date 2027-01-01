@@ -22,8 +22,6 @@ struct ConduiteView: View {
     private func fermer() { if let fermeture { fermeture() } else { dismiss() } }
     @State private var vue: Vue = .cartes
     @State private var lectureSeule = false
-    /// La hauteur entre la tête et le bas de l'écran : les cartes la remplissent.
-    @State private var hauteur: CGFloat = 0
 
     enum Vue: String, CaseIterable { case cartes = "Cartes", frise = "Frise" }
 
@@ -41,7 +39,7 @@ struct ConduiteView: View {
                             HStack(alignment: .top, spacing: 16) {
                                 VStack(spacing: 14) {
                                     CarteCycle(aide: aide, session: s, maintenant: ctx.date, corps: Mesure.tD5)
-                                    GrilleGestes(aide: aide, session: s, t: ctx.date, corps: hauteur >= 780 ? Mesure.tD5 : Mesure.tD3, etiree: true)
+                                    GrilleGestes(aide: aide, session: s, t: ctx.date, corps: Mesure.tD3)
                                 }
                                 .frame(maxWidth: .infinity)
                                 VStack(spacing: 14) {
@@ -53,13 +51,9 @@ struct ConduiteView: View {
                                 }
                                 .frame(maxWidth: 420)
                             }
-                            .frame(minHeight: max(0, hauteur - 40))
                         }
                     }
                     .padding(20)
-                }
-                .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height } action: { _, h in
-                    if abs(hauteur - h) > 0.5 { hauteur = h }
                 }
                 .background(Color.Contrat.amb)
             }
@@ -224,8 +218,6 @@ struct RangeeGeste: View {
     let compteur: Compteur
     let maintenant: Date
     var corps: CGFloat = Mesure.tD1
-    /// Conduite en plein écran : la place qui reste va au bouton, la cible la plus touchée.
-    var grande = false
     @State private var menu = false
     /// Les « + n » touchés ici : le compte fait le `cnPop` de la PWA et la main sent le pas (audit F9) — jamais quand le
     /// compte change par une étape cochée ou un partage.
@@ -293,7 +285,7 @@ struct RangeeGeste: View {
             bibliotheque.modifier(aide) { $0.noterGeste(compteur.id, aide: aide, t: .now) }
         } label: {
             Text("＋ \(compteur.pas)\(unite.isEmpty || unite.count > 6 ? "" : " " + unite)")
-                .lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity, maxHeight: grande ? 88 : nil)
+                .lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
         }
         .buttonStyle(BoutonPWA(plein: false, trait: true, teinte: pret))
         .accessibilityLabel("Noter — \(compteur.libelle)")
