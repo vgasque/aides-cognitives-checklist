@@ -15,7 +15,7 @@ import AppKit
 // doigt ni sous la pointe. Les réglages de l'outil en main s'ouvrent au-dessus, en le retouchant.
 
 /// Un passage prêt à partir dans le protocole, et sa source.
-struct PassagePret { let texte: String; let source: Provenance }
+struct PassagePret { let texte: String; let source: Provenance; var image: Data? = nil }
 
 /// Ce que « Au protocole » fait d'un passage ; nil là où le document n'est pas à un protocole qu'on écrit.
 struct VersProtocole {
@@ -282,6 +282,14 @@ struct PiedDocument<Repos: View>: View {
             if x.t == "note" { if !offre { geste("Ouvrir la note", "text.bubble") { annot.noteOuverte = x.id } } }
             else if x.q != nil { mot("Note") { annot.noteACote(x) } }
             Spacer(minLength: 0)
+            if let v = protocole, annot.porteUnDessin(x) {
+                // Un dessin part tel quel, en image : rien à lui demander.
+                mot("Au protocole", Color.Contrat.act) {
+                    guard let p = annot.dessinEnImage(x) else { annot.annonce = "△ Ce dessin n’a pas pu être mis en image."; return }
+                    annot.selection = nil
+                    v.prendre(.poser(.texte), p)
+                }
+            }
             if protocole != nil, annot.porteUnTexte(x) {
                 mot("Au protocole", Color.Contrat.act) { if let p = annot.passage(x) { pret = p } else { annot.annonce = AnnotateurPDF.illisible } }
             }

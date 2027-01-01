@@ -236,7 +236,17 @@ struct EditeurProtocoleView: View {
     private func prendre(_ k: EditeurProtocole.Prise, _ p: PassagePret) {
         let avant = seance.cible.texte
         cote.annulable = false
-        switch seance.prendre(k, p.texte, p.source) {
+        guard let image = p.image else { dire(seance.prendre(k, p.texte, p.source), k, avant); return }
+        Task {
+            guard let r = await Task.detached(priority: .userInitiated, operation: { Reduction.reduire(image) }).value else {
+                cote.annonce = "△ Ce dessin n’a pas pu être mis en image."; return
+            }
+            let n = p.texte.replacingOccurrences(of: ".pdf", with: "", options: .caseInsensitive)
+            dire(seance.prendreImage(r.donnees, l: r.l, h: r.h, legende: n, p.source), k, avant)
+        }
+    }
+    private func dire(_ r: EditeurProtocole.ResultatPrise, _ k: EditeurProtocole.Prise, _ avant: String) {
+        switch r {
         case .posee(_, let sansSource):
             noterLaPage()
             Retour.jouer(.selection)
@@ -247,6 +257,7 @@ struct EditeurProtocoleView: View {
                 cote.annonce = k == .remplacer || k == .completer ? "Ligne mise à jour"
                     : avant.isEmpty ? "Ajouté au protocole" : "Ajouté après «\u{00A0}" + court + "\u{00A0}»"
             }
+        case .imagesPleines: cote.annonce = "Image non ajoutée\u{00A0}: ce protocole a déjà \(ed.brouillon.commun.images.count) images, \(Images.maxNombre) ou \(Images.mo(Images.maxProtocole)) au plus."
         case .vide: cote.annonce = "Ce passage ne contient pas de texte à prendre."
         case .tropLong: cote.annonce = "Le texte dépasserait \(Migration.texteProtocoleMax.formatted()) caractères."
         }

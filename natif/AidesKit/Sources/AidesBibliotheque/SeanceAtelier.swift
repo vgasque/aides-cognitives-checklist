@@ -48,9 +48,16 @@ extension SeanceBlocs {
 
     /// Pose le passage choisi dans le document. Rend la dernière ligne posée, ou ce qu'il faut dire.
     public func prendre(_ prise: EditeurProtocole.Prise, _ brut: String, _ source: Provenance) -> EditeurProtocole.ResultatPrise {
+        poser { ed.prendre(prise, brut, source, a: $0) }
+    }
+    /// Un dessin du document, en image avec son trait.
+    public func prendreImage(_ donnees: String, l: Int, h: Int, legende: String, _ source: Provenance) -> EditeurProtocole.ResultatPrise {
+        poser { ed.prendreImage(donnees, l: l, h: h, legende: legende, source, a: $0) }
+    }
+    private func poser(_ geste: (Int) -> EditeurProtocole.ResultatPrise) -> EditeurProtocole.ResultatPrise {
         let c = cible
         fermer(); choisis = []; plusieurs = false
-        let r = ed.prendre(prise, brut, source, a: c.ligne)
+        let r = geste(c.ligne)
         if case .posee(let lignes, _) = r, let n = lignes.last {
             cibleTenue = CibleAtelier(ligne: n, texte: MD.nue(MD.decoupe(texte)[n]), touchee: false)
             montrerLigne(n)
@@ -76,7 +83,7 @@ extension SeanceBlocs {
             let nue = MD.nue(L[n]), puce = puceA(n, R[i])
             for (j, s) in l.provenances.enumerated() where s.sorte == "pdf" {
                 par[i, default: []].append(OrigineLigne(id: "\(l.id)-\(j)", dansLeBloc: n - R[i].a, puce: puce, ligne: n, texte: nue, source: s,
-                                                        reformulee: s.citation.map { !MD.fidele(nue, $0) } ?? false))
+                                                        reformulee: !MD.estUnMedia(L[n]) && (s.citation.map { !MD.fidele(nue, $0) } ?? false)))
             }
         }
         for i in par.keys { par[i]!.sort { $0.ligne < $1.ligne } }

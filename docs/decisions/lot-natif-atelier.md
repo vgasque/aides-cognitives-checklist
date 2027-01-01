@@ -34,6 +34,8 @@ Amende A2045 (la palette et ses deux rangées) et la barre du texte choisi.
   main, et le geste suivant la referme. Jamais après un trait : on dessine en plusieurs fois. Seulement si le document est à un protocole qu'on peut écrire.
 - **« Au protocole »** dit d'abord où le passage ira, puis ce qu'il devient. Depuis le lecteur, l'éditeur s'ouvre à côté sans glissement, le
   document à la même page et l'outil gardé.
+- **Un dessin part en image, avec son trait** (`dessinEnImage`, `prendreImage`) : pris par « Choisir », la zone qu'il entoure, la page et lui
+  seul. Il reste sur le document ; l'image est citée à sa place, avec sa page, et un seul « Annuler » rend le tout.
 - **Au téléphone**, « Document · Protocole » en tête, l'un ou l'autre à sa place ; un passage posé se dit et s'annule de là. Sur un grand
   écran couché, les deux côte à côte.
 - **Une rangée qui vient d'arriver sous le doigt** n'écoute pas pendant 0,6 s : le toucher visait la précédente.
@@ -47,4 +49,4 @@ Amende A2045 (la palette et ses deux rangées) et la barre du texte choisi.
 texte choisi, qui s'ouvraient au mauvais endroit ; une palette réduite à côté du protocole ; une carte au pied de chaque volet pour passer de
 l'un à l'autre.
 
-**Pas dans ce lot** : la synchro du travail à part, un dessin envoyé au protocole en image, un document scanné sans texte.
+**Pas dans ce lot** : la synchro du travail à part, un document scanné sans texte.

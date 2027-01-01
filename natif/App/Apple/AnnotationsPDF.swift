@@ -341,6 +341,30 @@ final class AnnotateurPDF {
         return source(page: x.p, places: g, citation: t, annotation: x.id).map { PassagePret(texte: t, source: $0) }
     }
     static let illisible = "△ Le texte sous cette annotation n’a pas pu être relu\u{00A0}: rien n’est parti. Choisissez le passage dans la page."
+    /// Un trait, une forme, une photo, un tampon : ce qu'on y voit, pas un texte.
+    func porteUnDessin(_ x: Annotation) -> Bool { !surImage && (x.ps != nil || x.g != nil || x.t == "img") }
+    /// La zone qu'il entoure, 14 points de marge, la page et lui seul (`piedZone`, `zoneCanvas`).
+    func dessinEnImage(_ x: Annotation) -> PassagePret? {
+        guard !surImage, let p = pdf?.page(at: x.p) else { return nil }
+        let T = p.transform(for: .cropBox), b = Annotations.boite(x), feuille = p.bounds(for: .cropBox).applying(T)
+        let z = CGRect(x: b[0], y: b[1], width: b[2] - b[0], height: b[3] - b[1]).applying(T).insetBy(dx: -14, dy: -14).intersection(feuille)
+        guard !z.isNull, z.width > 1, z.height > 1 else { return nil }
+        let k = min(4, 1600 / max(z.width, z.height))
+        guard let ctx = CGContext(data: nil, width: Int((z.width * k).rounded(.up)), height: Int((z.height * k).rounded(.up)), bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        ctx.setFillColor(CGColor(gray: 1, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: ctx.width, height: ctx.height))
+        ctx.scaleBy(x: k, y: k); ctx.translateBy(x: -z.minX, y: -z.minY)
+        ctx.saveGState(); p.draw(with: .cropBox, to: ctx); ctx.restoreGState()
+        DessinAnnotation.dessiner(x, ctx: ctx, vers: T, basEnBas: false)
+        let sortie = NSMutableData()
+        guard let cg = ctx.makeImage(), let dest = CGImageDestinationCreateWithData(sortie as CFMutableData, UTType.png.identifier as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(dest, cg, nil)
+        guard CGImageDestinationFinalize(dest) else { return nil }
+        let r = z.applying(T.inverted())
+        let g = Annotations.coins(r.minX, r.minY, r.maxX, r.maxY, quart: quart(x.p)).map { ($0 * 100).rounded() / 100 }
+        return source(page: x.p, places: g, citation: p.selection(for: r)?.motsEntiers()?.string, annotation: x.id)
+            .map { PassagePret(texte: nom + ", page \(x.p + 1)", source: $0, image: sortie as Data) }
+    }
     /// Une note à côté de ce qu'on vient de marquer (`annNoteAcote`), dans la page.
     func noteACote(_ x: Annotation) {
         guard let B = boiteDePage(x) else { return }

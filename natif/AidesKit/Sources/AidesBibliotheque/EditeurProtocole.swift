@@ -86,6 +86,8 @@ public final class EditeurProtocole {
         /// Les lignes posées ; `sansSource` : la liste des sources est pleine, le texte est posé sans elle.
         case posee(lignes: [Int], sansSource: Bool)
         case vide, tropLong
+        /// Le protocole ne prend plus d'image : leur nombre, ou leur poids.
+        case imagesPleines
     }
     /// Un passage du document posé dans le texte, sa source notée (`atlPrendre`) : un seul pas de ↶. « Compléter » ajoute la
     /// source à celles de la ligne, le reste les remplace.
@@ -102,6 +104,22 @@ public final class EditeurProtocole {
         var L = MD.suivre(brouillon.lignes, avant, pose.texte), plein = false
         for l in pose.lignes { if let n = MD.noter(pose.texte, L, ligne: l, source, seule: prise != .completer) { L = n } else { plein = true } }
         modifier { $0.texte = pose.texte; $0.lignes = L }
+        return .posee(lignes: pose.lignes, sansSource: plein)
+    }
+
+    /// Un dessin fait sur le document, en image avec son trait (A1607) : l'image entre dans le protocole, citée à sa place, sa source
+    /// notée. Un seul pas de ↶ rend le tout.
+    public func prendreImage(_ donnees: String, l: Int, h: Int, legende: String, _ source: Provenance, a ln: Int) -> ResultatPrise {
+        suivreLesSources(fin: true)
+        var p = brouillon
+        guard let id = p.ajouterImage(donnees, l: l, h: h) else { return .imagesPleines }
+        let dit = String(legende.map { "[]()|".contains($0) ? " " : $0 }).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        guard let pose = MD.poserBloc(p.texte, apres: ln, ["![\(dit)](img:\(id))"]) else { return .vide }
+        guard pose.texte.utf16.count <= Migration.texteProtocoleMax else { return .tropLong }
+        var L = MD.suivre(p.lignes, p.texte, pose.texte), plein = false
+        if let n = MD.noter(pose.texte, L, ligne: pose.lignes[0], source, seule: true) { L = n } else { plein = true }
+        p.texte = pose.texte; p.lignes = L
+        modifier { $0 = p }
         return .posee(lignes: pose.lignes, sansSource: plein)
     }
 

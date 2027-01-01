@@ -254,6 +254,15 @@ public extension EditionMarkdown {
         if liste { renumeroter(&out, [d, d + T.count]) }
         return PassagePose(texte: out.joined(separator: "\n"), lignes: T.indices.map { d + $0 })
     }
+    /// `atlPoseBloc` : des lignes telles quelles (un média), posées comme un texte.
+    static func poserBloc(_ body: String, apres ln: Int, _ T: [String]) -> PassagePose? {
+        guard !T.isEmpty, let r = poserPassage(body, apres: ln, .texte, "zone") else { return nil }
+        var L = lignes(r.texte); let i = r.lignes[0]
+        L.replaceSubrange(i...i, with: T)
+        return PassagePose(texte: L.joined(separator: "\n"), lignes: T.indices.map { i + $0 })
+    }
+    /// La ligne montre un média : son texte n'est que sa légende.
+    static func estUnMedia(_ l: String) -> Bool { mediaOuvrant.t(l) }
     private static let marque = Rx(#"^\s*(?:([-*+])|([0-9]{1,3})([.)]))(\s+\[[ xX]\])?"#)
     private static let marqueNue = Rx(#"^(?:([-*+])|([0-9]{1,3})([.)]))\s"#)
 

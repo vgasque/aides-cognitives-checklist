@@ -17,6 +17,19 @@ struct AtelierTests {
         return (b, e, SeanceBlocs(e))
     }
 
+    @Test("Un dessin du document entre en image, citée à sa place avec sa source, et s'annule d'un coup")
+    func dessinEnImage() throws {
+        let (_, e, s) = ouvrir("# T\n\nUn.\n\nDeux.", dossier())
+        s.tenir(CibleAtelier(ligne: 2, texte: "Un.", touchee: false))
+        #expect(s.prendreImage("data:image/png;base64,iVBORw0KGgo=", l: 40, h: 20, legende: "SFAR [2024] (v2), page 3", source) == .posee(lignes: [4], sansSource: false))
+        let im = try #require(e.brouillon.commun.images.first)
+        #expect(e.brouillon.texte == "# T\n\nUn.\n\n![SFAR 2024 v2 , page 3](img:\(im.id))\n\nDeux.")
+        let o = try #require(s.originesParBloc.values.joined().first)
+        #expect(o.ligne == 4 && !o.reformulee)
+        s.annuler()
+        #expect(e.brouillon.texte == "# T\n\nUn.\n\nDeux." && e.brouillon.commun.images.isEmpty && e.brouillon.lignes == nil)
+    }
+
     @Test("Un passage se pose sous la ligne du curseur, avec sa source, en un seul pas de ↶")
     func poser() throws {
         let (b, e, s) = ouvrir("## Traitement\n\n- Oxygène\n- Remplissage\n\nFin.", dossier())
