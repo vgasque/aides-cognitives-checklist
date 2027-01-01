@@ -153,7 +153,7 @@ struct SuiviView: View {
         }
     }
 
-    /// `suiviDueRowHtml` : un élément validé dont la revérification est échue.
+    /// `suiviDueRowHtml` : un élément dont la revérification est échue.
     private func rangeeRevalider(_ e: Element) -> some View {
         let c = e.commun
         let aide: Bool = { if case .aide = e { return true }; return false }()

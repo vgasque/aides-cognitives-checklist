@@ -1247,6 +1247,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2139 | `lot-natif-ios.md` | L’app native, un PDF se réduit jusqu’à 25 % de la largeur, aux boutons et au pincement, comme dans la PWA |
 | A2141 | `lot-natif-ios.md` | L’app native, les documents à tout moment : aperçu de la première page, trombone d’un protocole, menu ⋯ d’une aide |
 | A2140 | `lot-natif-stylet.md` | L’app native, l’Apple Pencil : il dessine, le doigt fait défiler, reconnu à la première pointe (A1489 de la PWA) ; la paume et les deux doigts |
+| A2153 | `lot-natif-bugs.md` | L’app native : l’échéance de revérification se regarde quel que soit le statut (Suivi, rangées, aide, protocole) ; « Recommencer le parcours » en session ; la place de la complication reste vide au quai, « Horodater » ne bouge plus |
 | A2152 | `lot-natif-sources.md` | L’app native garde les sources des lignes (format commun `docs/formats/sources-lignes.md`), les relit une fois après la mise à jour, et ne garde plus de version de trop quand le serveur redate notre texte |
 | A2121 | `lot-natif-11.md` | L'app native : « Connecter un appareil » (viseur, nombre de contrôle, heure de fin) et « Connexions temporaires » (prolonger, déconnecter, fins de garde) ; l'accord de la caméra se demande en visant |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |

@@ -278,7 +278,7 @@ struct ProtocoleView: View {
     }
 
     private var aReverifier: Bool {
-        protocole.commun.statut == .validee && Revision.aReverifier(valideLe: protocole.commun.valideLe, tousLes: protocole.commun.revoirTousLes)
+        Revision.echue(protocole.commun)
     }
 
     /// L'état, dit une fois et seulement s'il change la confiance (`protoEtatHtml`, A1000) : l'ambre pour ce qu'il faut
@@ -311,7 +311,7 @@ struct ProtocoleView: View {
         let ia = c.parIA && c.statut != .validee ? " Il a été mis en forme par une IA." : ""
         switch c.statut {
         case .brouillon: return "Ce protocole n’est pas encore validé pour l’usage clinique." + ia
-        case .aRelire: return "Il a été signalé à relire avant validation." + ia
+        case .aRelire: return "Il a été signalé à relire avant validation." + (aReverifier ? " Sa dernière validation, " + AideView.valideeTxt(c.valideLe).dropFirst("validée ".count) + ", a dépassé son délai." : "") + ia
         case .validee: return "Il a été " + AideView.valideeTxt(c.valideLe, masculin: true) + ", et devait être revérifié à partir de " + Revision.aPartirDe(valideLe: c.valideLe, tousLes: c.revoirTousLes) + "."
         }
     }

@@ -424,7 +424,7 @@ struct AideView: View {
         if c.statut != .validee { m.append(c.statut.mot.lowercased()) }
         else if !c.valideLe.isEmpty { m.append(Self.valideeTxt(c.valideLe)) }
         let L = Text(m.joined(separator: "\u{00A0}· ")).monospacedDigit()
-        guard c.statut == .validee, Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes) else { return L }
+        guard Revision.echue(c) else { return L }
         return Text("\(L)\u{00A0}· \(Text("△\u{00A0}À revérifier").foregroundStyle(Color.Contrat.warn).fontWeight(.semibold))")
     }
 

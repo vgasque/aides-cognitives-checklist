@@ -77,6 +77,11 @@ import AidesModele
     for l in ["l1", "l2", nil] { var t = ElementSuivi(ent: x.id, corps: l ?? "moi"); t.lib = l; b.ajouterTache(t) }
     #expect(Set(b.taches(de: x.id).map(\.corps)) == ["l1", "moi"])
     #expect(b.aRevalider.map(\.id).contains(x.id))
+    // A2153 (`reviewDue`) : l'échéance se regarde quel que soit le statut ; une rangée de brouillon, elle, dit « brouillon ».
+    for (s, rangee) in [(Statut.aRelire, true), (.brouillon, false)] {
+        x.commun.statut = s; b.enregistrer(x)
+        #expect(b.aRevalider.map(\.id).contains(x.id)); #expect(Revision.rangeeEchue(x.commun) == rangee)
+    }
     b.envoi.partagees = [BibliothequePartagee(id: "l1", nom: "SMUR", role: .lecteur)]
     #expect(!b.aRevalider.map(\.id).contains(x.id))
 }

@@ -154,12 +154,12 @@ public final class Bibliotheque {
 
     public var aFaire: Suivi.AFaire { Suivi.aFaire(suivi, existe: existe) }
 
-    /// `suiviDueEls` : les éléments VALIDÉS dont la revérification est échue (A698, A1111) — « À revalider ». Seulement ceux
+    /// `suiviDueEls` : les éléments dont la revérification est échue, quel que soit leur statut (A698, A1111, A2153) — « À revalider ». Seulement ceux
     /// qu'on peut revalider (`canEditFiche`, A2135) : un lecteur les voyait en retard sans rien pouvoir y faire.
     public var aRevalider: [Element] {
         Texte.trier(catalogue.elements.filter { e in
             let c = e.commun
-            return c.supprimeLe == nil && c.statut == .validee && ecritDans(c.bibliotheque) && Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes)
+            return c.supprimeLe == nil && ecritDans(c.bibliotheque) && Revision.echue(c)
         }, \.titre)
     }
 

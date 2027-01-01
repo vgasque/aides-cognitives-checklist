@@ -833,3 +833,17 @@ et réécrivait `versions.json` en entier (13,5 Mo) : quarante fois. Le lot l'é
 app tuée entre les deux garde l'ancien élément, ou le nouveau avec sa copie, jamais un remplacement sans copie.
 
 Règle : dans une boucle de la synchro, rien ne s'écrit par ligne ; ce qui sauve s'écrit avant ce qui remplace. Essais `LotRemplace`.
+
+## A2153 — L'échéance se regarde quel que soit le statut ; « Recommencer le parcours » ; « Horodater » ne bouge plus
+
+Trois écarts avec la PWA, relevés écran contre écran (audit de cohérence du 01/01/2027) puis vérifiés dans le code.
+
+- **Échéance.** Une aide « à relire » dont la validation date de janvier 2025 disait seulement « à relire », et Suivi « Rien à faire » : l'app
+  exigeait le statut « validée ». `Revision.echue` est désormais la seule règle (`reviewDue`, A933), pour Suivi, la ligne d'une aide et un
+  protocole ; une rangée dit un seul état, et un brouillon reste « brouillon » (`Revision.rangeeEchue`, A1123).
+- **« Recommencer le parcours… »**, dans le menu ⋯ de la session, avec confirmation (`restartCourse`) : le chemin s'efface ; l'heure, les
+  compteurs, les minuteurs et le journal restent. Les numéros de visite continuent : aucune coche d'avant ne revient sur un passage neuf.
+  Chez un invité, la rangée n'existe pas : recommencer est à l'hôte.
+- **Le quai.** Sans complication, sa place reste vide : « Horodater » est au même endroit dans toutes les aides.
+
+Essais `recommencerGardeToutSaufLeChemin`, `suiviBibliotheque`.

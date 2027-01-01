@@ -323,6 +323,18 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         return true
     }
 
+    /// `hasFlow` : plus d'un bloc, ou une décision.
+    public static func aUnParcours(_ aide: Aide) -> Bool { aide.blocs.count > 1 || aide.blocs.contains { $0.nature == .decision } }
+
+    /// « Recommencer le parcours » (`restartCourse`) : le chemin parcouru s'efface, on rentre dans le bloc de départ. L'heure
+    /// de la session, les compteurs, les minuteurs et le journal restent ; les numéros de visite continuent, donc aucune
+    /// coche d'avant ne revient sur un passage neuf. Seul le minuteur du bloc de départ repart, comme à toute entrée (A377).
+    public mutating func recommencer(aide: Aide, t: Date) {
+        guard let d = aide.depart, aide.bloc(d) != nil else { return }
+        chemin = []; retours = []; ancres = [:]
+        aller(d, aide: aide, t: t)
+    }
+
     /// Le bouton d'arrêt d'un cycle (« RACS », A1180, A1185) : note l'heure, arrête le minuteur et, si l'auteur l'a écrit
     /// (`haltTo`), mène à ce bloc comme une réponse à la décision — un passage de plus au bout du fil.
     public mutating func arreterCycle(_ minuteur: String, aide: Aide, t: Date) {
