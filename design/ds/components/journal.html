@@ -8655,6 +8655,7 @@
   .toast .t-life{left:20px;right:20px;width:auto;bottom:5px;height:2px;border-radius:999px;opacity:.35}
   html.tabnav body.view-home .toast{bottom:calc(var(--tb-bot) + 62px + 12px)}
   body.dock-on .toast{bottom:calc(var(--dock-h,64px) + 12px)}
+  body.pied-on .toast{bottom:calc(64px + env(safe-area-inset-bottom))}   /* A1607 : au-dessus de la rangée du document, jamais dessus */
   html body.sband.sband .toast{bottom:calc(var(--band-top,76px) + 10px)}   /* A1620 */
                                                                                               
                                                                                                          
@@ -11516,7 +11517,7 @@
                                                                                                 
                                                                                                
                                                   
-  .pdf-fnav{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--sys);border:1px solid var(--sys-line);border-radius:999px;box-shadow:var(--shadow-work);z-index:3}
+  .pdf-fnav{position:absolute;bottom:calc(14px + var(--pied-h,0px) + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--sys);border:1px solid var(--sys-line);border-radius:999px;box-shadow:var(--shadow-work);z-index:3}
   .pdf-fnav .mini{min-width:32px;min-height:32px;background:transparent;border-color:var(--sys-line);color:var(--sys-ink)}
   .pdf-fnav .mini:hover{background:var(--sys-line);color:var(--sys-ink)}
   .pdf-fnav .mini:focus-visible{outline:2px solid var(--sys-ink);outline-offset:2px}
@@ -11588,15 +11589,21 @@
   .pdf-card{display:flex;flex-direction:column;width:100%;height:calc(100dvh / var(--zf,1));background:var(--amb);position:relative}                                      
   .pdf-bar{display:flex;align-items:center;gap:8px;flex:none;padding:calc(8px + var(--sat)) calc(10px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));background:var(--work);border-bottom:1px solid var(--line)}
   .pdf-title{flex:1;min-width:0;font-size:var(--t-item);font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
-  .pdf-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:none}                                                                                                   
-  html.zw360 .pdf-tools{gap:4px}html.zw360 .pdf-tools .fz-w{display:none}                                                       
+  /* A1607 — UNE SEULE RANGÉE EN HAUT : le retour, le nom et la page, « ⋯ ». Le zoom au bouton ne reste qu'à la souris. */
+  .pdf-id{flex:1;min-width:0}
+  .pdf-pg{display:block;font-size:var(--t-cap);font-weight:500;line-height:1.3;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .pdf-seg{flex:1 1 0;min-width:0;max-width:340px;margin:-4px auto}   /* -4 px : plus haut que le titre qu'il remplace, il ne pousse pas la page */
+  .pdf-bar .fz,.pdf-cap{min-width:44px;height:44px;justify-content:center}
+  .pdf-tools{display:flex;align-items:center;gap:4px;flex:none}
+  html.zw700 .pdf-tools,.atl-pane .pdf-tools,.ai-modal:not(.atl-pane) .pdf-ic-x,.atl-pane .pdf-ic-b{display:none}
+  @media (pointer:coarse){.pdf-tools{display:none}}
   .pdf-bar .ai-x{background:none;border:0;color:var(--ink-2);font-size:var(--t-item);line-height:1;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;flex:none}
   .pdf-bar .ai-x:hover{background:var(--amb-2);color:var(--ink)}
                                                                                                    
                                                                                                     
                                                                                                  
                                                                                                    
-  .pdf-scroll{flex:1;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px calc(10px + env(safe-area-inset-right)) calc(12px + var(--pdfhl-r,0px) + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+  .pdf-scroll{flex:1;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px calc(10px + env(safe-area-inset-right)) calc(12px + var(--pdfhl-r,0px) + var(--pied-h,0px) + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
   .pdf-scroll{overflow-anchor:none}   /* A1516 : l'app tient elle-même le défilement au zoom et à la lecture d'une page */
   .pdf-scroll{touch-action:pan-x pan-y}                                                        
   .pdf-pages{min-width:min-content}                                                                    
@@ -11637,7 +11644,34 @@
   .pdf-pages.ann-doigt .pdf-page{touch-action:none}
   .pdf-pages.ann-on[data-ant="pen"] .pdf-page,.pdf-pages.ann-on[data-ant="mk"] .pdf-page,.pdf-pages.ann-on[data-ant="gom"] .pdf-page{cursor:crosshair}
   .pdf-pages.ann-on[data-ant="hl"] .pdf-page,.pdf-pages.ann-on[data-ant="ul"] .pdf-page,.pdf-pages.ann-on[data-ant="st"] .pdf-page,.pdf-pages.ann-on[data-ant="txt"] .pdf-page{cursor:text}
-  .pdf-anb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;flex:none;padding:4px calc(12px + env(safe-area-inset-right)) 4px calc(12px + env(safe-area-inset-left));background:var(--work);border-bottom:1px solid var(--line)}
+  /* A1607 — UNE SEULE RANGÉE EN BAS, toujours la même place : les outils, le passage choisi, l'annotation choisie, ce qu'on vient
+     d'ajouter. Rien tant qu'on consulte ; rien ne flotte dans la page. */
+  .pdf-pied{position:absolute;z-index:7;left:0;right:0;bottom:0;background:var(--work);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);transition:transform var(--dur-2) var(--ease-out)}
+  .pdf-pied[hidden],.pied-r[hidden]{display:none}
+  .pdf-pied.bas{transform:translateY(100%)}
+  .pied-r{display:flex;align-items:center;justify-content:center;gap:4px;min-height:52px;padding:4px 8px}
+  .pied-r .pan-b{flex:none;gap:8px;min-width:44px;height:44px}
+  .pied-r .pan-pri{flex:0 1 auto;background:var(--act);color:var(--on-primary)}
+  .pied-r .pan-pri:hover{background:var(--act);filter:brightness(1.06)}
+  .pied-t{flex:1 1 0;min-width:0;padding:0 8px;border:0;background:none;color:var(--ink);font:inherit;line-height:1.3;text-align:left;cursor:pointer}
+  .pied-t small{display:block;color:var(--ink-2);font-size:var(--t-cap);font-weight:500}
+  .pied-t b{display:block;font-size:var(--t-body);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pan-reg{display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;min-height:48px;padding:4px 8px;border-bottom:1px solid var(--line)}
+  .reg-on .pan-reg{display:flex}
+  .pan-b i.pan-pt{display:block;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px var(--ctl-line)}
+  .pan-b[data-ant][aria-pressed="true"]{flex-direction:column;gap:4px}
+  .pan-ct{display:block;width:20px;height:3px;border-radius:999px}
+  html.zw700 :is(.pdf-selpop,.pdf-anpop) .pan-mot.pan-o .pan-w{display:none}
+  html.zw360 .pied-r{gap:0;padding:4px}
+  html.zw360 .pied-r .pan-b{min-width:38px;padding:0 4px}
+  html.zw360 .pied-r .pan-b[data-atl]{font-size:var(--t-meta)}
+  html.zw700 .lst-on .pdf-pied{display:none}
+  /* Tant qu'on consulte, deux capsules au pouce : « Annoter » à gauche, le sommaire à droite. Un passage choisi les remplace. */
+  .pdf-cap{position:absolute;z-index:3;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + var(--pied-h,0px) + env(safe-area-inset-bottom));box-shadow:var(--shadow-menu)}
+  .pdf-cap-g{right:auto;left:calc(12px + env(safe-area-inset-left))}
+  .pdf-card:is(.ann-on,.pied-on) .pdf-cap{display:none}
+  .pdf-fnav:not([hidden])~.pdf-cap .fz-w{display:none}
+  .pdf-ann [data-anid="@pas"] .ann-hl{fill:var(--act);fill-opacity:.22}
   .pan-g{display:flex;align-items:center;gap:4px}
   .pan-sp{flex:1}
   .pan-b{min-width:40px;height:40px;padding:0 8px;border:0;border-radius:var(--r-1);background:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;font-size:var(--t-body);font-weight:600}
@@ -11646,64 +11680,18 @@
   .pan-b:disabled{opacity:var(--op-off);cursor:default;background:none}
   .pan-ep{display:block;width:18px;border-radius:999px;background:currentColor}
   .pan-ep0{height:2px}.pan-ep1{height:4px}.pan-ep2{height:8px}
-  /* A1508 : « A− 14 pt A+ », la taille du texte ; au téléphone, à la place des couleurs repliées. */
   .pan-fs{display:block;font-style:normal;font-weight:700;line-height:1;font-family:var(--f-ui)}
   .pan-fs0{font-size:var(--t-cap)}.pan-fs1{font-size:var(--t-step)}
   [data-anptm]{min-width:56px;font-variant-numeric:tabular-nums}
-  html.zw700 .pdf-anb:not(.tx-on) [data-anpg]{display:none}
-  /* Au téléphone, la barre ne grandit pas : en mode Texte, les six couleurs se replient en une pastille (la couleur en
-     cours) et « A− 24 pt A+ » prend leur place sur la rangée du haut ; toucher la pastille déplie les couleurs à la place de
-     la taille, choisir une couleur les replie. Toucher « 24 pt » ouvre la liste des tailles. */
-  .pan-cc{display:none}
-  html.zw700 .pdf-anb.tx-on .pan-cc:not([hidden]){display:inline-flex;order:-1}
-  .pan-cc i{display:block;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1px var(--ctl-line)}
-  .pan-cc[aria-expanded="true"] i{box-shadow:0 0 0 2px var(--work),0 0 0 4px var(--act)}
-  html.zw700 .pdf-anb.tx-on .pan-ac{order:-2}
-  html.zw700 .pdf-anb.tx-on:not(.tx-coul) [data-ancg]{display:none}
-  html.zw700 .pdf-anb.tx-on:not(.tx-coul) [data-anpg]:not([hidden]){display:flex}
-  html.zw700 .pdf-anb.tx-coul [data-ancg]{flex:1 1 0;min-width:0;justify-content:space-around}
-  html.zw700 .pdf-anb.tx-coul [data-anpg]{display:none}
-  html.zw700 .pdf-anb.tx-on [data-anpg] [data-anpt]{border:1px solid var(--line);background:var(--work)}
-  html.zw700 .pdf-anb.tx-on [data-anpg] [data-anpt]:disabled{background:none}
-  html.zw430 .pdf-anb.tx-on [data-anptm]{min-width:48px;padding:0 4px}
   .pan-c{width:32px;height:40px;padding:0;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:var(--r-1)}
   .pan-c:hover{background:var(--amb-2)}
   .pan-c i{display:block;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1px var(--ctl-line)}
   .pan-c[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--work),0 0 0 4px var(--act)}
-  .pdf-card.toc-side.ann-on{grid-template-rows:auto auto minmax(0,1fr)}
-  .pdf-card.toc-side.ann-on>.pdf-anb{grid-column:1/-1;grid-row:2}
-  .pdf-card.toc-side.ann-on>.pdf-toc,.pdf-card.toc-side.ann-on>.pdf-scroll{grid-row:3}
-  /* Au téléphone, la barre descend au pouce : après le document dans la colonne de la carte, jamais par-dessus. */
-  html.zw700 .pdf-anb{order:5;border-bottom:0;border-top:1px solid var(--line);justify-content:center;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
-  html.zw700 .pdf-anb .pan-sp{display:none}
-  /* Planche B1 : au pouce, les outils sur la rangée du bas, les couleurs au-dessus, annuler en haut. */
-  html.zw700 .pdf-anb .pan-ac{order:-1}
-  html.zw700 .pdf-anb .pan-tl{order:9;flex-basis:100%;justify-content:space-between}
-  html.zw700 .pdf-card.ann-on .pdf-scroll{padding-bottom:12px}
-  .pdf-anb .pan-more{display:none}
-  html.zw700 .pdf-anb .pan-more{display:inline-flex}
-  html.zw700 .pdf-anb :is([data-ant="ul"],[data-ant="st"],[data-ant="img"],[data-anr],[data-anwg]){display:none}
-  /* A1502 : neuf boutons sur la rangée des outils au pouce — l'écart part dans `space-between`, la cible garde 36 puis 32 px (règle 9) */
-  html.zw430 .pdf-anb .pan-tl{gap:0}
-  html.zw430 .pdf-anb .pan-tl .pan-b{min-width:36px;padding:0 4px}
-  html.zw360 .pdf-anb .pan-tl .pan-b{min-width:32px;padding:0 4px}
-  .pdf-anpop,.pdf-selpop{position:absolute;z-index:2;display:flex;align-items:center;gap:4px;padding:4px;transform:translateY(calc(-100% - 8px));background:var(--work);border:1px solid var(--line);border-radius:var(--r-3);box-shadow:var(--shadow-menu);white-space:nowrap}
-  .pdf-anpop.dessous,.pdf-selpop.dessous{transform:translateY(8px)}
-  /* A1509 : la bulle ne sort jamais de la page — elle passe à la ligne entre ses boutons ; au téléphone, ses couleurs
-     redisaient la barre du bas (qui les porte pour l'annotation choisie) et la poussaient hors de l'écran. */
-  .pdf-anpop{width:max-content;max-width:100%;flex-wrap:wrap}   /* A1605 : sans sa largeur propre, elle s'empilait en colonne près du bord droit */
-  html.zw700 .pdf-anpop .pan-c{display:none}
-  .pan-sep{flex:none;width:1px;height:24px;margin:0 2px;background:var(--line)}
-  /* A1605 : la bulle d'un texte sélectionné aussi ; au téléphone ses boutons se touchent, pour tenir sur une rangée à 390 px. */
-  .pdf-selpop:not(.atl){width:max-content;max-width:100%;flex-wrap:wrap}
-  html.zw430 .pdf-selpop:not(.atl){gap:0}
-  .pdf-selpop u,.pdf-selpop s{font-weight:700}
   /* A1585 — L'ATELIER : le PDF à côté du protocole. Dès 900 px de mise en page, la visionneuse devient un volet à gauche
      (`atl-pane`), la page prend la moitié droite (`html.atl-w`) ; en dessous, le PDF est en plein écran et une carte en bas
      dit où va le prochain passage. */
   .ai-modal.atl-pane{right:50%;z-index:var(--z-collant);padding:0;background:none}
   .atl-pane .pdf-card{height:100%;border-radius:0 var(--r-4) var(--r-4) 0;overflow:hidden;border-right:1px solid var(--line)}
-  .atl-pane :is([data-pz="page"],#pdfDl,.pdf-tools .fz-w){display:none}
   html.atl-w body{padding-left:50%}
   html.atl .hdr-add,html.atl .mdb-raw-go,html.atl .md-live{display:none!important}
   html.atl .ed-door{background:var(--work);color:var(--act);box-shadow:inset 0 0 0 1.5px var(--act)}
@@ -11716,23 +11704,19 @@
   html.atl.zw560 :is(#hdrPreview,.hdr-saved:not(.err)){display:none}   /* au téléphone : ↶, le PDF, « Terminer » et ⋯ tiennent sur la rangée */
   .hdr-fin{background:var(--act);color:var(--on-primary)}
   .hdr-fin:hover{background:var(--act);filter:brightness(1.06)}
-  .pdf-selpop.atl{flex-direction:column;align-items:stretch;gap:0;white-space:normal}
-  :is(.pdf-selpop,.pdf-anpop) .atl-r{display:flex;gap:4px}
-  :is(.pdf-selpop,.pdf-anpop) .atl-r+.atl-r{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
-  :is(.pdf-selpop,.pdf-anpop) .atl-r .pan-b{flex:1 1 auto;white-space:nowrap}
-  html.zw360 :is(.pdf-selpop,.pdf-anpop) .atl-r .pan-b{padding:0 4px;font-size:var(--t-meta)}
-  .atl-bas{display:flex;align-items:center;gap:12px;flex:none;order:6;padding:8px calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));background:var(--work);border-top:1px solid var(--line)}
-  .atl-bas .atl-ou{flex:1 1 0;min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-  .atl-bas small{display:block;color:var(--ink-2);font-size:var(--t-cap);font-weight:500}
-  .atl-bas b{display:block;font-size:var(--t-body);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .atl-pane .atl-bas,.pdf-card.ann-on:not(.tb) .atl-bas,.pdf-card.ann-on:not(.tb) .atl-sur{display:none}
-  .pdf-card.toc-side>.atl-bas,.pdf-card.toc-side>.atl-sur{grid-column:1/-1}
-  /* A1591 : les surlignages à placer, au pied du PDF ; puis leur liste. */
-  .atl-sur{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;order:5;padding:8px calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));background:var(--work);border-top:1px solid var(--line);font-size:var(--t-body);font-weight:600}
+  /* A1596 : ce qui reste à revoir, au pied du PDF ; A1608 : ce qui reste à placer, sous le texte du protocole. */
+  .atl-sur,.atl-reste{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:var(--t-body);font-weight:600}
+  .atl-sur{flex:none;order:5;margin-bottom:var(--pied-h,0px);padding:8px calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));background:var(--work);border-top:1px solid var(--line)}
+  .pdf-card.toc-side>.atl-sur{grid-column:1/-1}
+  .atl-reste{margin:16px 0;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--work)}
+  .hdr-seg{flex:1 1 0;min-width:0;max-width:340px;margin:-4px 0}
+  html.zw430 :is(.hdr-seg,.pdf-seg) button{padding:0 4px;font-size:var(--t-meta)}
+  html.atl-s .brand{display:none}
+  html.atl-s.zw360 #hdrUndo{display:none}   /* 320 px : les deux mots entiers d'abord, le geste à défaire est dans « ⋯ » */
+  html.atl-s.zw360 .hdr-seg button{padding:0}html.atl-s.zw360 :is(.hdr-back,.hdr-more){min-width:0;width:36px;padding:0}
   .sur-r{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
   .sur-r label{display:flex;align-items:flex-start;gap:12px;flex:1 1 0;min-width:0;cursor:pointer}
   .sur-r label>span{min-width:0}
-  .atl-tb{flex:1 1 100%;padding-bottom:4px;border-bottom:1px solid var(--line)}
   .sur-t{display:block;white-space:pre-line;font-size:var(--t-body);line-height:1.45;overflow-wrap:anywhere}
   .sur-r small{display:block;margin-top:4px;color:var(--ink-2);font-size:var(--t-cap);font-weight:500}
   .sur-k{flex:none;gap:4px}
@@ -11754,9 +11738,7 @@
   /* A1599 : prendre une zone d'une page. */
   .pdf-zn{position:absolute;inset:0;z-index:6;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
   .pdf-znc{position:absolute;border:2px solid var(--act);background:color-mix(in srgb,var(--act) 8%,transparent)}
-  .pdf-znb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--line);font-size:var(--t-meta)}
-  .pdf-znb span{flex:1 1 auto}
-  html.zw430 .pdf-znb span{flex-basis:100%}
+  .pied-r .pied-n{flex:1 1 auto;padding:0 8px;font-size:var(--t-meta)}
   /* A1597 : d'où vient une étape. */
   .et-s{padding:8px 0;border-bottom:1px solid var(--line)}
   .et-b{margin:16px 0 0;font-size:var(--t-body);font-weight:700}
@@ -11790,12 +11772,9 @@
   /* A1492 : à qui va ce qu'on pose — « Bibliothèque ▾ » ou « Pour moi ▾ », dans la barre et dans la bulle ; la bulle de
      l'annotation d'un autre dit « Bibliothèque · de ‹avant l'arobase› », en gris (un renseignement, pas une commande). */
   .pan-mot{gap:6px}   /* A1500 : « Note » de la bulle — l'icône et son mot ne se touchent pas */
-  .pan-sc{gap:6px;color:var(--ink-2)}
-  .pan-sc .pan-chv{transform:rotate(90deg);color:var(--ink-3)}
+  .pan-chv{display:inline-flex;transform:rotate(90deg);color:var(--ink-3)}
   .pan-qui{display:inline-flex;align-items:center;gap:6px;padding:0 8px;height:40px;color:var(--ink-2);font-size:var(--t-meta);font-weight:500}
-  html.zw360 .pdf-anb .pan-scw{display:none}
   #pdfAnn[aria-pressed="true"]{background:var(--act);color:var(--on-primary);border-color:var(--act)}   /* planches A et B1 : « Terminé » est le bouton plein qui rend la lecture */
-  html.zw430 .pdf-tools .fz-w{display:none}   /* A1487 : « Annoter » a rejoint la barre — sous 430 px, « Largeur » et « Annoter » gardent leur signe seul (le nom reste dans l'infobulle et l'étiquette) */
   /* A1496-A1498 : la note (pastille, fil), les formes, la liste des annotations */
   .pdf-ann .ann-pn{font-family:var(--f-ui);font-weight:700}
   .pdf-annote{position:absolute;z-index:3;width:min(300px,calc(100% - 8px));box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:8px 10px 10px;background:var(--work);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-3);box-shadow:var(--shadow-menu);font-size:var(--t-body);text-align:left;cursor:auto;-webkit-user-select:text;user-select:text}
@@ -11813,9 +11792,7 @@
   .pnt-in:focus{outline:var(--focus-w) solid var(--focus-c);outline-offset:0}
   .pnt-f{display:flex;align-items:flex-end;gap:8px}
   .pnt-act{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
-  #pdfLstB{gap:6px}
-  #pdfLstB .fz-n{font-weight:600}
-  html.zw430 .pdf-tools{gap:4px}html.zw430 .pdf-tools .fz{padding:0 8px}html.zw430 #pdfLstB .fz-n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:var(--act);color:var(--on-primary);font-size:var(--t-cap);line-height:20px;text-align:center}   /* A1498 : le compte des annotations rejoint la barre — sous 430 px, la rangée tient sur une ligne au lieu de laisser « Télécharger » seul dessous */
+  html.zw430 .pdf-tools{gap:4px}html.zw430 .pdf-tools .fz{padding:0 8px}   /* A1498 : le compte des annotations rejoint la barre — sous 430 px, la rangée tient sur une ligne au lieu de laisser « Télécharger » seul dessous */
   .pdf-lst{position:absolute;z-index:4;top:var(--lst-top,56px);right:0;bottom:0;width:336px;display:flex;flex-direction:column;background:var(--work);border-left:1px solid var(--line);box-shadow:var(--shadow-menu)}
   .pdf-card.lst-on .pdf-scroll{width:calc(100% - 336px);box-sizing:border-box}
   html.zw700 .pdf-lst{top:auto;left:0;width:auto;height:min(60%,480px);border-left:0;border-top:1px solid var(--line);border-radius:var(--r-4) var(--r-4) 0 0;padding-bottom:env(safe-area-inset-bottom)}
@@ -11833,8 +11810,6 @@
   .pls-t .tic,.pls-t svg{vertical-align:-2px;margin-right:4px}
   .pls-m{display:flex;flex-wrap:wrap;align-items:center;gap:4px;color:var(--ink-2);font-size:var(--t-meta)}
   .pls-v{margin:0;padding:16px 8px;color:var(--ink-2)}
-  html.zw430 .pdf-anb .pan-tl{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}   /* dix outils : la rangée défile au pouce plutôt que de rétrécir sous 40 px */
-  html.zw430 .pdf-anb .pan-tl .pan-b{flex:none}
   textarea.pdf-antx{position:absolute;z-index:2;margin:0;padding:2px;min-width:60px;border:1px dashed var(--act);border-radius:3px;background:none;font-family:var(--f-ui);font-size:16px;font-weight:500;line-height:1.2;resize:none;overflow:hidden;white-space:pre;transform-origin:0 0;outline:none}
   .pdf-lnk{position:absolute;z-index:2;display:block;padding:0;border:0;background:none;cursor:pointer;border-radius:3px}                                                    
   .pdf-lnk:hover{background:var(--primary-soft);mix-blend-mode:multiply}

@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## [6.86.0] — 2027-01-01
+Annoter un PDF et compléter le protocole se font d'un même geste. Rien à rejouer sur le serveur pour cette version.
+
+- **Consulter un PDF** ne montre plus aucune barre. « Annoter », en bas à gauche, fait venir les outils ; la croix les range.
+- **Une seule rangée en bas** : 53 px au téléphone, au lieu de 93 et jusqu'à 246. Elle s'efface quand on descend dans la page.
+- **Toucher un paragraphe** le choisit en entier. On le surligne, on le note, on le copie, ou on le met **« Au protocole »**.
+- **Surlignez, notez, continuez** : après une pause, l'application propose de mettre au protocole ce que vous venez de poser.
+- **Ce qui est ajouté se dit** : où la ligne est allée, sa forme qu'on change d'un toucher, et « Annuler ».
+- **Un dessin** choisi part en image, avec son trait.
+- **Au téléphone**, « Document · Protocole » mène de l'un à l'autre, à la même place des deux côtés.
+- **Jamais un mot coupé** : un passage ou un surlignage arrêté au milieu de « 0,5 » prend « 0,5 ».
+- **Corrigé** : « Remplacer la ligne » manquait au téléphone ; Échap pendant le tracé d'une zone fermait le document.
+- **Décisions** : A1607-A1609 (`docs/decisions/lot-v6-86.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone, un vrai iPad.
+
 ## [6.85.0] — 2027-01-01
 Une échéance reste visible quand vous n'êtes pas dans la session. Rien à rejouer sur le serveur pour cette version.
 
@@ -266,17 +281,3 @@ Ce qu'on écrit hors ligne arrive sur les autres appareils. Rien à rejouer sur 
 - **Décision** : A1566 (`docs/decisions/lot-v6-72-1.md`) ; registre § 3.12.
 - **Vérifié** : 2 664 tests (Chromium), 36 garde-fous, audit complet ; deux appareils devant un serveur simulé, trois témoins rouges
   sur la v6.72.0. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un iPhone.
-
-## [6.72.0] — 2026-12-30
-Les images d'un protocole s'annotent, comme les PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Toucher une image d'un protocole l'ouvre dans la visionneuse**, avec « Annoter » : crayon, marqueur, formes, texte, notes et réponses,
-  tampons, signature, gomme, pour moi ou pour la bibliothèque. Surligner, souligner et barrer suivent le texte d'un PDF : ils ne sont pas
-  proposés sur une image.
-- **Ce qu'on a dessiné se voit aussi dans le protocole**, sur l'image, sans l'ouvrir. L'impression n'en porte pas.
-- **Télécharger l'image** : avec ou sans les annotations. L'image de l'application n'est jamais modifiée ; la compresser ne déplace rien.
-- **« Remplacer… » donne une nouvelle image** : les annotations de l'ancienne ne viennent pas se poser dessus. Annuler les rend.
-- Les images d'une aide gardent leur agrandissement d'avant.
-- **Décisions** : A1563 à A1565 (`docs/decisions/lot-v6-72.md`) ; registre § 3.12.
-- **Vérifié** : 2 662 tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un
-  iPhone ou un stylet, l'échange avec l'app native.
