@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["3RDFM334TJ.fr.aidescognitives.app"],
+        "components": [
+          { "#": "j=*", "comment": "Une session partagée. Rien d'autre : #lier= et les liens d'application restent à la PWA." }
+        ]
+      }
+    ]
+  }
+}
