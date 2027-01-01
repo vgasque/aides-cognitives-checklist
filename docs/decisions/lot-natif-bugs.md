@@ -684,3 +684,6 @@ champ du code remonte. Nouvelle bibliothèque : titre resserré au lieu de coup�
 
 Recherche à 507 éléments : 273 Mo au plus haut, contre 126. L'index gardé ne l'explique pas (le texte, trois fois) ; la préparation en
 fond vide maintenant ses chaînes de passage à chaque élément. Cause supposée, à remesurer.
+
+Contrôle d'accessibilité d'Apple, même jour : « Ouvrir / Replier la Conduite » avait une zone de 18 points, elle en a 44 ; les deux
+groupes du panneau (touches, gestes et journal) portent un nom. La Conduite et le panneau gardent leur plafond de taille, voulu.
