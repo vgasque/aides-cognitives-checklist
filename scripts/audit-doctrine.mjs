@@ -23077,6 +23077,29 @@ await sec('A1578-A1581 · « À faire » ajoute une tâche, revalide, propose un
     t(`${W} px · A1581 : « À revoir » ne compte que les points manqués encore dans le texte, et la séance commence par eux ; trois séances visibles, « Tout voir » au-delà`,ap.r.length===1&&ap.r[0]&&ap.his===3&&ap.tout&&ap.prem,JSON.stringify(ap));
     await page.close();}
 });
+
+await sec('v6.75 · A1582 — les documents à tout moment de la lecture', async () => {
+  for(const [w,h] of [[320,640],[1280,860]]){
+    const p=await br.newPage({viewport:{width:w,height:h},hasTouch:w<700});
+    p.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await p.goto(`http://localhost:${port}/index.html`);await amorce(p);
+    await p.evaluate(async()=>{const d=i=>({id:'dt'+i,name:'Document '+i+'.pdf',size:1000*i}),body=Array(12).fill('# Titre\n\n'+'Un paragraphe assez long pour que la page défile. '.repeat(12)).join('\n\n');
+      protocols.push(migrateProtocol({id:'pt3',title:'Trois documents',body,docs:[1,2,3].map(d)}),migrateProtocol({id:'pt1',title:'Un document',body,docs:[d(1)]}),migrateProtocol({id:'pt0',title:'Sans document',body}));
+      window.__ouv=[];window.openPdfViewer=(a,e)=>{__ouv.push(a.id+'@'+e.id);};openProtocolRead('pt3');await __acCalme(400);scrollTo(0,900);await __acCalme(300);});
+    const r=await p.locator('#hdrDocs').boundingBox(),m=await p.locator('#hdrMore').boundingBox();
+    t(`A1582 · ${w} px, page défilée : le trombone est à l’écran, à gauche de ⋯, et dit combien`,r&&r.y>=0&&r.height>=40&&r.width>=40&&r.x+r.width<=m.x&&/3/.test(await p.locator('#hdrDocs').innerText()),JSON.stringify([r,m]));
+    await p.mouse.click(r.x+r.width/2,r.y+r.height/2);await calme(p,900);
+    const l=await p.evaluate(()=>{const M=document.querySelector('.catmenu.popmenu'),q=M.getBoundingClientRect();return {n:M.querySelectorAll('.mm-doc .att-thumb').length,abs:M.querySelectorAll('.att-cloud:not([hidden])').length,d:q.right<=innerWidth+.5&&q.left>=-.5,y:scrollY};});
+    t(`A1582 · ${w} px : la liste montre les trois documents, dans l’écran, et la page n’a pas bougé`,l.n===3&&l.d&&l.y===900,JSON.stringify(l));
+    await p.locator('.popmenu .mm-doc').nth(1).click();await calme(p,300);
+    const o=await p.evaluate(async()=>{const a=__ouv.slice();openProtocolRead('pt1');await __acCalme(300);document.getElementById('hdrDocs').click();await __acCalme(200);const b=__ouv.slice(a.length),menu=!!document.querySelector('.popmenu .mm-doc');
+      openProtocolRead('pt0');await __acCalme(300);return {a,b,menu,cache:document.getElementById('hdrDocs').hidden};});
+    t(`A1582 · ${w} px : choisi, il s’ouvre ; seul, il s’ouvre sans liste ; sans document, pas de trombone`,o.a.join()==='dt2@pt3'&&o.b.join()==='dt1@pt1'&&!o.menu&&o.cache,JSON.stringify(o));
+    const s=await p.evaluate(async()=>{const f=fiches.find(x=>/Anaphylaxie/.test(x.title));const L=()=>_moreRows.some(x=>x.label==='Documents');openRead(f.id);await __acCalme(300);const sans=L();
+      f.docs=[{id:'dt1',name:'Document 1.pdf',size:1}];render();await __acCalme(200);const avant=L();ensureStarted();render();await __acCalme(300);const n=__ouv.length;_moreRows.find(x=>x.label==='Documents').act();return {sans,avant,sess:Runtime.started&&L(),ouvre:__ouv.length-n};});
+    t(`A1582 · ${w} px : une aide les a dans son menu ⋯, avant la session et pendant ; sans document, pas de rangée`,!s.sans&&s.avant&&s.sess&&s.ouvre===1,JSON.stringify(s));
+    await p.close();}
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 
