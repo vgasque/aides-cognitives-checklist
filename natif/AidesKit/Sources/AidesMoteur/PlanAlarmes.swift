@@ -27,6 +27,9 @@ public enum PlanAlarmes {
     /// permanent se lisait « l'app a été fermée » (retour d'essai du 31/12).
     public static let bientot: TimeInterval = 5 * 60
     public static func aDire(_ fin: Date?, t: Date) -> Date? { fin.flatMap { $0.timeIntervalSince(t) < bientot ? $0 : nil } }
+    /// A2126 : une notification posée dont l'heure est là (à la seconde près, ou passée depuis peu sans être encore affichée) n'est
+    /// plus dans le plan, mais elle n'est pas à retirer : app réveillée à cet instant, on l'annulait juste avant qu'elle paraisse.
+    public static func part(_ date: Date, t: Date) -> Bool { let d = date.timeIntervalSince(t); return d <= 1 && d > -10 }
     public static let motDerniere = "Dernière alarme programmée : rouvrez l’app"
 
     public struct Echeance: Hashable, Sendable {

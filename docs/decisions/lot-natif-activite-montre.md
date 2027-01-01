@@ -1,4 +1,4 @@
-# L'app native : la session sur l'écran verrouillé et au poignet (A2060-A2069)
+# L'app native : la session sur l'écran verrouillé et au poignet (A2060-A2069, A2126-A2127)
 
 Demande de l'auteur (30/12/2026) : l'activité en direct et l'app Apple Watch « plus belles, plus informatives, plus intuitives ».
 Maquette interactive d'abord ; il a retenu les boutons ＋ sur l'écran verrouillé, le logo qui sert de minuteur (à redessiner
@@ -167,3 +167,27 @@ Retour de V, même capture : la notification « Analyse du rythme dans 10 s » s
 - **Forme écartée** : l'alerte portée par la carte elle-même (`AlertConfiguration`). Elle part avec une mise à jour, donc seulement si l'app
   tourne ; aucun moyen de la programmer app endormie n'a été trouvé, hors serveur.
 - Muette en mode silencieux, et c'est attendu (notification « sensible au temps ») : seule l'échéance d'un minuteur « Vital » y sonne (A2003).
+
+## A2126 — La notification d'un minuteur ordinaire ne se perd plus
+
+Retour de V (01/01), iPhone verrouillé, en silencieux : un minuteur non « Vital » se termine, aucune notification. Elle est pourtant posée chez
+le système dès le départ du minuteur, carte affichée ou non. **La cause sur son appareil n'est pas prouvée** ; quatre pertes possibles sont fermées :
+
+- **App réveillée à l'instant de l'échéance** (la montre demande, un bouton de la carte, une synchro) : l'échéance venait de quitter le plan,
+  et la passe retirait sa notification avant qu'elle paraisse. Elle est laissée (`PlanAlarmes.part`, de 1 s avant à 10 s après).
+- **App fermée par le système, relancée en arrière-plan** : elle effaçait les notifications déjà affichées. Seulement à l'écran, désormais.
+- **App inactive, l'écran qui se verrouille** : le système la dit encore au premier plan, et l'app taisait la notification. Elle la montre.
+- **Montre au poignet, notre app ouverte dessus** : iPhone verrouillé, l'alerte va à la montre, qui demande à l'app si elle la montre. L'app ne
+  répondait pas. Elle répond oui, sauf pour la session affichée, qui dit l'échéance en plein écran et vibre (`NotificationsMontre`).
+
+L'iPhone reste éteint quand l'alerte va à la montre : c'est le choix du système. En silencieux, seul un minuteur « Vital » sonne (A2003).
+
+## A2127 — Toucher l'activité en direct au poignet ouvre la session (amende A2061)
+
+Retour de V (01/01) : la montre s'ouvrait parfois sur la liste des aides. Elle n'ouvrait chaque session qu'UNE fois : revenu à la liste, ou une
+autre aide ouverte, et l'app encore en mémoire, le toucher la montrait telle quelle.
+
+- **Le toucher est écouté** (`NSUserActivityTypeLiveActivity`) et ouvre la session, quoi que la montre montrait ; l'iPhone n'a pas encore
+  répondu, elle s'ouvre dès qu'il répond. Plusieurs sessions : la dernière démarrée.
+- **Au retour à l'écran**, après que l'app l'a quitté, la liste ou une session finie cède aussi la place à la session en cours. Une aide
+  ouverte sur la montre reste. Revenir à la liste sans quitter l'app y laisse, comme avant.

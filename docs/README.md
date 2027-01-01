@@ -1167,6 +1167,8 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2067 | `lot-natif-activite-montre.md` | L'app native, la carte de l'écran verrouillé : « Confirmer » confirme tant qu'il se voit, un toucher non pris se dit (amende A2065) |
 | A2068 | `lot-natif-activite-montre.md` | L'app native, la carte de l'écran verrouillé : « Démarrer » lance le premier cycle, dans la case de « RACS » (complète A2065) |
 | A2069 | `lot-natif-activite-montre.md` | L'app native : l'annonce d'avant l'échéance dit « bientôt », sans durée figée |
+| A2126 | `lot-natif-activite-montre.md` | L'app native : la notification d'un minuteur ordinaire ne se perd plus (app réveillée à l'échéance, relancée en fond, inactive ; montre au poignet) |
+| A2127 | `lot-natif-activite-montre.md` | L'app native, l'Apple Watch : toucher l'activité en direct ouvre la session, pas la liste (amende A2061) |
 | A2070 | `lot-natif-bugs.md` | L'app native, chasse aux bugs : « Vu », annuler un geste, compteurs ajoutés, l'activité en direct orpheline se ferme au lancement (`sessionsLues`) |
 | A2071 | `lot-natif-bugs.md` | L'app native : ranger reste dans sa bibliothèque (`categoriesPourRanger`), dates grégoriennes (`gregorien`), synchro et préférences plus sûres |
 | A2072 | `lot-natif-bugs.md` | L'app native : annoter une page PDF tournée, une annotation tirée reste dans sa page (applique A1517, A1519) |

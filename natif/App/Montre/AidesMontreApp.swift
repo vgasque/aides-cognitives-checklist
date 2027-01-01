@@ -1,5 +1,7 @@
 import SwiftUI
+import UserNotifications
 import WatchKit
+import WidgetKit
 import AidesBibliotheque
 import AidesModele
 import AidesMoteur
@@ -12,9 +14,30 @@ struct AidesMontreApp: App {
     @State private var bibliotheque = Bibliotheque()
     @State private var pont = PontMontre.partage
     @State private var chemin: [CibleMontre] = []
-    /// La session de l'iPhone déjà ouverte d'office : si l'on en revient, on n'y est pas renvoyé.
+    /// La session de l'iPhone déjà ouverte d'office : si l'on en revient, on n'y est pas renvoyé tant que l'app reste à l'écran.
     @State private var ouverte: String?
+    /// L'activité en direct a été touchée avant que l'iPhone ait dit quelle session est en cours : elle s'ouvrira dès qu'il répond.
+    @State private var attendue = false
+    /// L'app a quitté l'écran : au retour, c'est la session qu'on vient lire.
+    @State private var partie = false
     @Environment(\.scenePhase) private var phase
+
+    init() { NotificationsMontre.partage.brancher() }
+
+    /// Ouvre la session en cours sur l'iPhone (A2127). `touchee` : depuis l'activité en direct, quoi que la montre montrait ; sinon,
+    /// seulement depuis la liste ou une session finie.
+    private func ouvrirSession(touchee: Bool) {
+        let vives = pont.miroir.entrees.map(\.session)
+        if case .iphone(let id)? = chemin.last, vives.contains(where: { $0.id == id }) { attendue = false; return }
+        // Plusieurs sessions : la dernière démarrée.
+        guard let s = vives.max(by: { $0.debut < $1.debut }) else { attendue = attendue || touchee; return }
+        var libre = chemin.isEmpty
+        if case .iphone? = chemin.last { libre = true }   // « Plus de session ici »
+        guard touchee || libre else { return }
+        attendue = false
+        ouverte = s.id
+        chemin = [.iphone(s.id)]
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -57,6 +80,15 @@ struct AidesMontreApp: App {
             .environment(pont)
             .tint(Color.Contrat.act)
             .task { pont.activer() }
+            // Toucher l'activité en direct (Smart Stack) : le système ouvre l'app en le disant, app déjà en mémoire ou non (A2127).
+            .onContinueUserActivity(NSUserActivityTypeLiveActivity) { _ in ouvrirSession(touchee: true) }
+            .onChange(of: phase, initial: true) { _, p in
+                if p == .background { partie = true }
+                if p == .active, partie { partie = false; ouvrirSession(touchee: false) }
+            }
+            .onChange(of: phase == .active ? chemin.last : nil, initial: true) { _, c in
+                if case .iphone(let id)? = c { NotificationsMontre.partage.aEcran = id } else { NotificationsMontre.partage.aEcran = nil }
+            }
             // À l'ouverture et à chaque retour à l'écran, la montre demande ; tant qu'elle n'a pas de réponse, elle redemande.
             .task(id: phase) {
                 guard phase == .active else { return }
@@ -67,12 +99,28 @@ struct AidesMontreApp: App {
                 }
             }
             // Une session est en cours sur l'iPhone : la montre s'ouvre dessus (A2061).
-            .onChange(of: pont.miroir.entrees.first?.session.id, initial: true) { _, id in
-                guard let id, id != ouverte else { return }
-                ouverte = id
-                if chemin.isEmpty { chemin = [.iphone(id)] }
+            .onChange(of: pont.miroir.entrees.map(\.session.id), initial: true) { _, ids in
+                if attendue { ouvrirSession(touchee: true) }
+                else if let id = ids.first, id != ouverte { ouverte = id; ouvrirSession(touchee: false) }
             }
         }
+    }
+}
+
+/// iPhone verrouillé, montre au poignet : le système envoie la notification à la montre. App de la montre à l'écran, sans réponse de
+/// sa part, il ne la montrait nulle part (A2126). La session affichée, elle, dit déjà son échéance en plein écran et vibre.
+@MainActor
+final class NotificationsMontre: NSObject, UNUserNotificationCenterDelegate {
+    static let partage = NotificationsMontre()
+    /// La session de l'iPhone à l'écran du poignet.
+    var aEcran: String?
+
+    func brancher() { UNUserNotificationCenter.current().delegate = self }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification)
+        async -> UNNotificationPresentationOptions {
+        let id = notification.request.identifier   // « ac|session|minuteur|cycle » (`PlanAlarmes`)
+        return await MainActor.run { aEcran.map { id.hasPrefix("ac|\($0)|") } ?? false } ? [] : [.banner, .list, .sound]
     }
 }
 
