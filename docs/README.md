@@ -1233,6 +1233,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2134 | `lot-natif-bugs.md` | Le minuteur d'une dose corrigée se reconnaît à ses deux heures, à la coche comme au journal |
 | A2135 | `lot-natif-bugs.md` | Suivi : tâche d’équipe sur un élément de sa bibliothèque seulement, « fait par » écrit, rien à revalider pour un lecteur |
 | A2137 | `lot-natif-bugs.md` | Trier la bibliothèque ne coûte plus plusieurs images à chaque dessin : 17,8 ms → 0,6 ms pour 507 éléments |
+| A2146 | `lot-natif-bugs.md` | Une boucle de rangées n'a pas de condition à l'intérieur : la première lettre d'une recherche figeait l'écran |
 | A2143 | `lot-natif-bugs.md` | Un appareil neuf n'ajoute plus ses deux exemples à ceux du compte |
 | A2142 | `lot-natif-bugs.md` | Ce qui est ouvert (PDF, session, éditeur) le reste quand on quitte l'app, qu'on revient ou qu'on tourne l'iPad |
 | A2120 | `lot-natif-ios.md` | L’app native, la première ouverture : ce que fait l’app et pour qui, puis les autorisations expliquées avant d’être demandées ; « Partir de zéro », « Ajouter les 2 exemples » ; « Rôle et limites » dans Moi |

@@ -779,6 +779,14 @@ fois et l'on trie des rangs, pas des éléments entiers ; les échéances de rev
 **0,6 ms** (une bibliothèque 4,1 → 0,3), « à traiter » 3,0 → 0,2, groupes 1,1 → 0,5. L'ordre est celui de `Texte.compare`, vérifié par
 paires au hasard, quel que soit l'ordre d'arrivée des noms. Ce n'est qu'une part : les écrans (`motsEntiers`, lecture) sont au fil iPad.
 
+## A2146 — Une boucle de rangées n'a pas de condition à l'intérieur
+
+Mesuré par le fil Xcode à 507 éléments : la première lettre d'une recherche figeait l'écran 0,4 à 0,6 s, les suivantes 70 ms au plus. Le
+classement n'y est presque pour rien (11 à 20 ms) : les 507 rangées étaient fabriquées d'un coup, extrait compris. Un `if` DANS un
+`ForEach` laisse le nombre de vues par élément inconnu, et la liste doit toutes les construire pour les compter. Le choix entre les deux
+formes se fait avant la boucle, et l'extrait se calcule dans le corps de la rangée (`RangeeResultat`), donc seulement à l'écran.
+Pour trouver d'autres cas : lancer l'app avec `-LogForEachSlowPath YES`, le système les nomme.
+
 ## A2143 — Un appareil neuf n'ajoute plus ses deux exemples à ceux du compte
 
 Mesuré par le fil Xcode sur trois appareils d'essai, reproduit ici : le deuxième et le troisième montraient quatre aides d'exemple pour
