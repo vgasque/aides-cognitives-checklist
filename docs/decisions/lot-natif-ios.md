@@ -467,3 +467,10 @@ V : « sur un très long protocole devoir scroller tout en bas c'est galère ».
 « Références », s'étaient rangés avec eux, en fin de page : aucune décision ne le voulait, et la PWA les montre avant le texte. Ils y sont
 maintenant aussi (`documentsJoints`, après les puces de section). « Voir aussi » et « Références » restent à la fin, comme dans la PWA.
 Témoin : `testDocumentsAvantLeTexte`.
+
+## A2139 — Un PDF se réduit sous la largeur de la page
+
+V : « le bouton moins ne dézoome pas plus que largeur de page ». `LienPDF.zoomer` prenait la largeur ajustée pour plancher. Le zoom va
+maintenant de 25 à 400 % de la largeur, comme dans la PWA (`pdfZoom`, `pinchBind`, déjà à 25 %), aux boutons et au pincement : la page
+entière, puis plusieurs à la suite. Les bornes suivent la largeur de la vue et la part choisie est gardée quand elle change
+(`VuePDFZoom`). Une image, déjà entière à l'écran, garde son plancher. Témoin : `testDocumentsAvantLeTexte` (`temoinZoom`).

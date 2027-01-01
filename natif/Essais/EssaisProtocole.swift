@@ -82,7 +82,18 @@ final class EssaisProtocole: EssaisCommuns {
         let texte = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Un paragraphe d’exemple")).firstMatch
         try constater("le PDF est au-dessus du texte") { texte.exists && pdf.frame.maxY <= texte.frame.minY }
         pdf.tap()
-        try constater("le PDF s'ouvre") { !pdf.isHittable }
+        try constater("le PDF s'ouvre") { self.present("Annoter") }
+        // Plus petit que la largeur (A2139) : au bouton là où il y en a un (iPad), au pincement partout.
+        func zoom() -> Int { Int(app.descendants(matching: .any)["temoinZoom"].firstMatch.label) ?? 0 }
+        try constater("le document s'ouvre à la largeur") { (95...105).contains(zoom()) }
+        if grandEcran {
+            for _ in 0..<6 { try toucher("Réduire", exact: true, pause: false) }
+            try constater("« Réduire » descend à 25 %") { (24...27).contains(zoom()) }
+            for _ in 0..<5 { try toucher("Agrandir", exact: true, pause: false) }
+            try constater("« Agrandir » remonte au-delà de la largeur") { zoom() > 110 }
+        }
+        app.windows.firstMatch.pinch(withScale: 0.2, velocity: -2)
+        try constater("pincer voit la page entière") { zoom() < 75 && zoom() >= 24 }
     }
 
     /// Créer un protocole par blocs (A2044) : le nom, un texte collé, un passage écrit sur place, chaque type de la barre,
