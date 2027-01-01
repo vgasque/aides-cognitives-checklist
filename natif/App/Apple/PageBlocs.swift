@@ -220,7 +220,7 @@ struct PageBlocs<Barre: View>: View {
     /// L'air au-dessus de la première ligne d'un bloc fermé (`TexteRedigeVue`).
     private static func haut(_ r: SeanceBlocs.Rangee) -> CGFloat {
         if r.i == 0, r.genre != .q { return 0 }
-        switch r.genre { case .h1: 30; case .h2: 24; case .h3: 14; case .q: Mesure.cardPad + 4; default: 0 }
+        return switch r.genre { case .h1: 30; case .h2: 24; case .h3: 14; case .q: Mesure.cardPad + 4; default: 0 }
     }
 
     private var invitation: some View {
