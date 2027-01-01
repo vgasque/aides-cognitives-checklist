@@ -23251,6 +23251,38 @@ await sec('A1591-A1592 · les surlignages placés d’un coup, et la valeur que 
     t(`${W} · A1592 : « Détacher » retire la source et laisse la ligne`,r7.join()==='2,true,0',JSON.stringify(r7));
     await page.close();}
 });
+await sec('A1593 · le tableau de travail : écrire, dessiner, puis prendre ce qui sert', async () => {
+  for(const [w,h] of [[1180,820],[390,844]]){const page=await br.newPage({viewport:{width:w,height:h},hasTouch:w<700});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);const W=w+' px',cote=w>=900;
+    await page.evaluate(async()=>{const p=migrateProtocol({id:'pT',title:'Transport',body:'',status:'draft'});protocols.push(p);await persistProtocol(p);await openProtocolEdit('pT');await __acCalme(300);});
+    await page.click('#mdDoc [data-atltb]');await page.waitForFunction(()=>_pv&&_pv.pages[0]&&_pv.pages[0].vp&&_pa&&_pa.on);await calme(page,600);
+    const r1=await page.evaluate(()=>({tab:atlTab(),d:state.pdraft.docs.map(x=>[x.id.slice(0,3),x.name]),on:_pa.on,cote:atlCote(),hl:!document.querySelector('#pdfAnb [data-ant="hl"]').hidden,pen:!document.querySelector('#pdfAnb [data-ant="pen"]').hidden,deb:document.documentElement.scrollWidth<=innerWidth+1}));
+    t(`${W} · « Partir d’un tableau… » crée un tableau joint au protocole et l’ouvre prêt à écrire, sans les outils qui suivent un texte`,r1.tab&&r1.on&&r1.cote===cote&&!r1.hl&&r1.pen&&r1.deb&&r1.d.join()==='tb_,Tableau',JSON.stringify(r1));
+    await page.evaluate(async()=>{annOutil('txt');const s=_pv.pages[0];annEdOuvre(s,60,760);_pa.ed.ta.value='Avant de partir';annEdFin(true);await __acCalme(200);});
+    const r2=await page.evaluate(()=>{const b=document.querySelector('.pdf-anpop .atl-tb'),r=b&&b.closest('.pdf-anpop').getBoundingClientRect(),c=document.getElementById('pdfScroll').getBoundingClientRect();
+      return {t:b&&[...b.querySelectorAll('button')].map(x=>x.textContent).join(),dans:!!r&&r.left>=c.left-1&&r.right<=c.right+1,bar:(document.querySelector('.atl-sur span')||{}).textContent,vue:!!document.querySelector('.atl-sur').offsetHeight};});
+    t(`${W} · un texte écrit se propose aussitôt : Titre, Texte, Puce, Attention ; la barre compte ce qui reste`,r2.t==='Titre,Texte,Puce,Attention'&&r2.dans&&r2.bar==='1 texte à placer'&&r2.vue,JSON.stringify(r2));
+    if(process.env.AC_VUE)await page.screenshot({path:'/tmp/tb-'+w+'.png'});
+    await page.click('.pdf-anpop [data-atl="titre"]');await calme(page,400);
+    await page.evaluate(async()=>{const s=_pv.pages[0];annEdOuvre(s,60,700);_pa.ed.ta.value='Prevenir le service qui recoit\nOxygene : 30 min de plus';annEdFin(true);_pa.sel=null;
+      annCommit([{id:'anT',b:null,x:{id:'anT',t:'pen',p:0,c:'rouge',w:1,at:Date.now(),by:'',ps:[[60,600,120,610,200,590]]}}]);await __acCalme(200);});
+    await page.click('.atl-sur button');await calme(page,400);
+    const r3=await page.evaluate(()=>({h:document.getElementById('surTitle').textContent,n:document.querySelectorAll('.sur-r').length,pris:(document.querySelector('#surList .g-note')||{}).textContent,pg:/Page/.test(document.getElementById('surList').textContent)}));
+    t(`${W} · la liste ne propose que les textes, le dessin reste au tableau ; ce qui est pris est compté`,r3.h==='Les textes du tableau'&&r3.n===1&&r3.pris==='1 texte est déjà dans le protocole.'&&!r3.pg,JSON.stringify(r3));
+    await page.click('#surGo');await calme(page,500);
+    const r4=await page.evaluate(()=>({b:state.pdraft.body,s:state.pdraft.lines.map(l=>l.s[0].k+(l.s[0].a?'a':'')),bar:!!document.querySelector('.atl-sur')}));
+    t(`${W} · deux lignes écrites font deux puces, chaque ligne garde « tableau » pour source`,/## Avant de partir\n\n- Prevenir le service qui recoit\n- Oxygene : 30 min de plus$/.test(r4.b.trim())&&r4.s.join()==='taba,taba,taba'&&!r4.bar,JSON.stringify(r4));
+    if(!cote){await page.click('.atl-bas [data-atlpro]');await calme(page,500);}
+    const r5=await page.evaluate(()=>[...document.querySelectorAll('#mdDoc .src-p')].map(x=>x.textContent).join());
+    t(`${W} · les lignes disent « tableau »`,r5==='tableau,tableau,tableau',r5);
+    await page.click('#mdDoc .src-p');await calme(page,400);const r6=await page.evaluate(()=>{const o=document.querySelector('[data-pickopt="voir"]');const x=o&&o.textContent.trim();if(o)o.click();return x;});
+    await page.waitForFunction(()=>atlTab()&&document.querySelector('.pdf-srcf'));t(`${W} · « Ouvrir le tableau » y ramène`,r6==='Ouvrir le tableau',String(r6));
+    await page.evaluate(()=>{const a=_pa.st;window.__n=Object.keys(a.a).length;closePdfViewer();});
+    const r7=await page.evaluate(async()=>{await new Promise(r=>setTimeout(r,200));   // horloge : l’écriture du tableau sur l’appareil
+      const st=annNorm(await IDB.getAnn(state.pdraft.docs[0].id));return Object.keys(st.a).length===window.__n&&window.__n===3;});
+    t(`${W} · fermé, le tableau garde tout`,r7,String(r7));
+    await page.close();}
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

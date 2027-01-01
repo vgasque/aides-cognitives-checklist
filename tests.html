@@ -3177,6 +3177,16 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('posés à la suite, chacun son rang',A.atlPoseTous('Un',0,[{k:'titre',q:'T'},{k:'puce',q:'a'},{k:'puce',q:'b'}]).lns.map(x=>x[1]),[0,1,2]);
    const h=(id,y,o)=>({id,p:0,t:'hl',c:'j',at:1,q:[0,y,9,y,0,y-9,9,y-9],qt:id,...o}),st={a:{b:h('b',50),a:h('a',90),c:h('c',20,{by:'autre',s:'lib'}),d:h('d',10,{qt:''})}};
    eq('les siens, dans l’ordre de la page ; déjà pris reconnu',A.atlSurl(st,[{id:'l',t:'x',s:[{k:'pdf',a:'b'}]}],'moi',null).map(x=>[x.id,x.pris]),[['a',false],['b',true]]);}
+  group('A1593 : le tableau de travail');
+  {const u=A.tbPdf(),t=String.fromCharCode(...u);
+   ok('le fichier est un PDF d’une page, ses adresses justes',t.startsWith('%PDF-1.4')&&t.slice(+/startxref\n(\d+)/.exec(t)[1]).startsWith('xref')&&[1,2,3,4].every(i=>t.slice(+t.slice(t.indexOf('xref\n')).split('\n')[2+i].slice(0,10)).startsWith(i+' 0 obj')));
+   const p={docs:[{id:'a1',name:'f'},{id:'tb_1',name:'Tableau'}],lines:[{id:'l',t:'x',s:[{k:'tab',d:'tb_1',q:'x',n:'Tableau'}]}]},c=A.tbSans(p);
+   eq('une copie et un export partent sans tableau ; la ligne garde son texte d’origine',[c.docs.length,c.lines[0].s[0].d,c.lines[0].s[0].q,p.docs.length],[1,undefined,'x',2]);
+   ok('rien à retirer : le même objet',(x=>A.tbSans(x)===x)({docs:[{id:'a1'}]})&&A.tbEst('tb_1')&&!A.tbEst('a1')&&!A.tbEst(null));
+   eq('un lecteur ne voit pas le tableau, son auteur oui',[A.docsVus({library:'inconnue',docs:p.docs}).length,A.docsVus(p).length,A.docsVus(null).length],[1,2,0]);
+   eq('« Puce » : une puce par ligne écrite ; le reste ne bouge pas',[A.tbTexte('puce','a\nb'),A.tbTexte('puce','- a\n- b'),A.tbTexte('texte','a\nb')],['• a\n• b','- a\n- b','a\nb']);
+   const st={a:{t:{id:'t',p:0,t:'txt',c:'rouge',w:1,at:1,r:[10,80,60,95],tx:'a\nb',by:'autre',s:'lib'},k:{id:'k',p:0,t:'hl',c:'jaune',at:1,q:[0,9,9,9,0,0,9,0],qt:'z'}}};
+   eq('à placer : les textes du tableau, ceux de tous, avec leur boîte',A.atlSurl(st,[],'moi',null,true),[{id:'t',p:0,q:'a\nb',g:[10,95,60,95,10,80,60,80],pris:false}]);}
   group('A1589 : le travail en cours suit le compte');
   {const now=Date.now();
    eq('ce qui n’est pas une ligne n’est pas lu',[A.atlIn(null),A.atlIn([]),A.atlIn('x')],[null,null,null]);

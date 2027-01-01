@@ -1591,7 +1591,8 @@ travail, rangés dans son espace Perso. Lisible par ce compte seul : ni la bibli
 Sans compte, ou sur un appareil connecté temporairement, rien n'est envoyé.
 
 **Le tableau de travail (A1590)**, document de préparation joint à un protocole, n'est pas envoyé aux lecteurs d'une bibliothèque, ni ses
-annotations.
+annotations. Ce qui y est écrit ou dessiné suit les règles d'une annotation (§ 3.12) : « pour la bibliothèque » (ses éditeurs) ou « pour moi ». Une
+photo posée dessus est réduite sur l'appareil, sans ses métadonnées. Il ne part ni dans une copie du protocole, ni dans un export.
 
 Statut (§ 2) : l'application recopie un passage que l'utilisateur a choisi et dit d'où il vient. Elle ne lit pas le document à sa place, ne
 propose aucune valeur et ne dit jamais qu'une ligne est juste.

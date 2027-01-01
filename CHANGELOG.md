@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.79.0] — 2027-01-01
+L'atelier, suite : un tableau de travail à côté du protocole. Rien à rejouer sur le serveur pour cette version.
+
+- **« Partir d'un tableau… »** : une page blanche s'ouvre à côté du protocole. Vous y écrivez au clavier, au doigt ou au stylet, vous
+  dessinez, vous posez une photo. Seul ce que vous prenez entre dans le protocole.
+- **Un texte écrit se prend d'un toucher** : Titre, Texte, Puce ou Attention. « Les placer… » les met tous d'un seul geste.
+- **La ligne dit « tableau »** et vous y ramène.
+- **En équipe** : les éditeurs de la bibliothèque le partagent, les lecteurs ne le reçoivent pas.
+- **Limites** : l'écriture au stylet reste un dessin. Le tableau ne part ni dans une copie ni dans un export, et l'application le dit.
+- **Décisions** : A1593 (`docs/decisions/lot-v6-79.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai stylet sur iPad.
+
 ## [6.78.0] — 2027-01-01
 L'atelier, suite : surligner en lisant, puis tout placer d'un coup ; et une ligne dit la valeur que son passage n'écrit pas.
 Rien à rejouer sur le serveur pour cette version.
@@ -270,17 +282,3 @@ Une séance d'« Apprendre » interrompue se reprend. Rien à rejouer sur le ser
 - **Sur l'appareil seulement** (registre § 3.13). Rien en session, ni sur un appareil connecté temporairement.
 - **Décision** : A1552 (`docs/decisions/lot-v6-68.md`).
 - **Vérifié** : 2 623 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
-
-## [6.67.1] — 2026-12-28
-Quatre défauts trouvés par la passe d'audit du 28 décembre. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Signal avant la fin d'un minuteur** : il sonne de nouveau après une relance. Un minuteur relancé par un geste après
-  avoir déjà prévenu arrivait au bout du passage suivant sans signal.
-- **Application rouverte, minuteur déjà échu** : la Conduite dit « dernière fois il y a plus de 4:00 ». Elle comptait depuis
-  la dernière sauvegarde et annonçait un délai trop court (4 min 05 pour une dose notée 10 minutes plus tôt).
-- **Compte rendu** : la chronologie nomme un compteur ajouté pendant la session (« Relais masseur »), au lieu de
-  « Compteur n° 1 ».
-- **« Comparer » deux versions d'un protocole**, ou un fichier importé avec le vôtre, dit quand des lignes ont changé
-  d'ordre. La fenêtre annonçait « Aucune différence de contenu ».
-- **Décisions** : A1548 à A1551 (`docs/decisions/lot-v6-67-1.md`).
-- **Vérifié** : 2 619 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI avant la mise en ligne.

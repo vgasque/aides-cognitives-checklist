@@ -11690,22 +11690,23 @@
   .hdr-fin{background:var(--act);color:var(--on-primary)}
   .hdr-fin:hover{background:var(--act);filter:brightness(1.06)}
   .pdf-selpop.atl{flex-direction:column;align-items:stretch;gap:0;white-space:normal}
-  .pdf-selpop .atl-r{display:flex;gap:4px}
-  .pdf-selpop .atl-r+.atl-r{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
-  .pdf-selpop .atl-r .pan-b{flex:1 1 auto;white-space:nowrap}
-  html.zw360 .pdf-selpop .atl-r .pan-b{padding:0 4px;font-size:var(--t-meta)}
+  :is(.pdf-selpop,.pdf-anpop) .atl-r{display:flex;gap:4px}
+  :is(.pdf-selpop,.pdf-anpop) .atl-r+.atl-r{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+  :is(.pdf-selpop,.pdf-anpop) .atl-r .pan-b{flex:1 1 auto;white-space:nowrap}
+  html.zw360 :is(.pdf-selpop,.pdf-anpop) .atl-r .pan-b{padding:0 4px;font-size:var(--t-meta)}
   .atl-bas{display:flex;align-items:center;gap:12px;flex:none;order:6;padding:8px calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));background:var(--work);border-top:1px solid var(--line)}
   .atl-bas .atl-ou{flex:1 1 0;min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
   .atl-bas small{display:block;color:var(--ink-2);font-size:var(--t-cap);font-weight:500}
   .atl-bas b{display:block;font-size:var(--t-body);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .atl-pane .atl-bas,.pdf-card.ann-on .atl-bas,.pdf-card.ann-on .atl-sur{display:none}
+  .atl-pane .atl-bas,.pdf-card.ann-on:not(.tb) .atl-bas,.pdf-card.ann-on:not(.tb) .atl-sur{display:none}
   .pdf-card.toc-side>.atl-bas,.pdf-card.toc-side>.atl-sur{grid-column:1/-1}
   /* A1591 : les surlignages à placer, au pied du PDF ; puis leur liste. */
   .atl-sur{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;order:5;padding:8px calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));background:var(--work);border-top:1px solid var(--line);font-size:var(--t-body);font-weight:600}
   .sur-r{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
   .sur-r label{display:flex;align-items:flex-start;gap:12px;flex:1 1 0;min-width:0;cursor:pointer}
   .sur-r label>span{min-width:0}
-  .sur-t{display:block;font-size:var(--t-body);line-height:1.45;overflow-wrap:anywhere}
+  .atl-tb{flex:1 1 100%;padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .sur-t{display:block;white-space:pre-line;font-size:var(--t-body);line-height:1.45;overflow-wrap:anywhere}
   .sur-r small{display:block;margin-top:4px;color:var(--ink-2);font-size:var(--t-cap);font-weight:500}
   .sur-k{flex:none;gap:4px}
   .sur-chv{display:inline-flex;transform:rotate(90deg);color:var(--ink-3)}
