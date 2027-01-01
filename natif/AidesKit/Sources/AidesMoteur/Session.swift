@@ -194,9 +194,11 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         return true
     }
 
-    private mutating func decocher(_ it: Item, cle k: String, aide: Aide, t: Date) {
+    mutating func decocher(_ it: Item, cle k: String, aide: Aide, t: Date) {
+        var rendu = false
         if let g = grace.removeValue(forKey: k), t.timeIntervalSince(g.t) < Self.delaiDeGrace, minuteurs[g.minuteur] != nil {
             minuteurs[g.minuteur] = g.avant
+            rendu = true
             if it.lance != nil { armes[g.minuteur] = g.arme }
         }
         if sansLien.remove(k) != nil { return }
@@ -210,6 +212,14 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         let vivants = journal.indices.reversed().filter { journal[$0].annuleLe == nil && journal[$0].ref == .compteur(id) }
         if let i = vivants.first(where: { journal[$0].coche == k }) ?? vivants.first(where: { journal[$0].valeur == avant }) {
             journal[i].annuleLe = t
+            // A2128 : passé dix secondes, le minuteur courait toujours depuis un geste qui n'a pas eu lieu (« Pas encore », puis
+            // « Délai écoulé »). Il revient au geste qui reste, comme quand on retire la ligne du journal (A1196) ; relancé
+            // ou mis en pause à la main depuis, il n'est pas touché.
+            if !rendu, let m = minuteurs[c.relance], let def = aide.minuteurs.first(where: { $0.id == c.relance }) {
+                let t0 = journal[i].t, fin = t0.addingTimeInterval(Double(def.secondes))
+                let sien = m.enMarche ? m.depuis.map { abs($0.timeIntervalSince(t0)) < 0.01 } : m.arreteDepuis.map { abs($0.timeIntervalSince(fin)) < 0.3 }
+                if sien == true { recaler(i, compteur: c, aide: aide, t: t) }
+            }
         }
     }
 
@@ -657,6 +667,12 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         }
         guard let aide, case .compteur(let id) = journal[i].ref, let c = aide.compteurs.first(where: { $0.id == id }) else { return }
         compteurs[id] = Swift.max(0, (compteurs[id] ?? c.depart) + (retire ? -c.pas : c.pas))
+        recaler(i, compteur: c, aide: aide, t: t)
+    }
+
+    /// Le minuteur simple qu'un geste relance repart du dernier geste VIVANT, ou revient à l'arrêt s'il n'en reste aucun.
+    private mutating func recaler(_ i: Int, compteur c: Compteur, aide: Aide, t: Date) {
+        let id = c.id
         guard let def = aide.minuteurs.first(where: { $0.id == c.relance }), def.nature == .cycle, !def.boucle,
               var m = minuteurs[def.id] else { return }
         guard let dernier = journal.last(where: { $0.annuleLe == nil && $0.ref == .compteur(id) }) else {

@@ -694,3 +694,26 @@ Capture de V (iPhone, 01/01) : « Continuer : Accès & voies aériennes » sur d
 `motsEntiers` donne au texte toute la largeur en l'alignant à gauche ; dans un bouton, ses lignes étaient centrées entre elles mais le
 bloc restait à gauche. Paramètre `centre`, et le signe de « Reprendre » et de « Terminer l'algorithme » passe dans le texte. Les autres
 emplois de `motsEntiers` sont des titres et des rangées, à gauche, voulus. Les boutons du style commun centrent aussi leurs lignes.
+
+## A2128 — Cocher puis décocher ne laisse plus de trace dans ce que l'app annonce
+
+Question de V (01/01) : une étape cochée avant son échéance, décochée, puis annoncée « déjà faite » à l'échéance. Reproduit (essais
+`DecocherTests`), trois défauts, présents aussi dans la PWA (reproduits sur la 6.72.3, rien n'y est changé) :
+
+1. Cochée à un passage ANTÉRIEUR du bloc, l'étape se disait encore à venir, puis « Déjà faite » au moment d'agir. `Moment.de` lisait le
+   seuil avant la coche : l'ordre est inversé. « Déjà faite » se corrige sur place : « Refaire · Pas faite » (`pasFaite`).
+2. « ✓ Chocs délivrés ≥ 3 », « ✓ À l'échéance » sur une étape À FAIRE se lisaient « faite ». La coche est réservée à ce qui est fait
+   (registre `.faite`) ; le reste est bleu, l'échéance dit « C'est le moment ». Renverse le dessin d'A570 dans l'app native.
+3. Un geste compté puis décoché après 10 s laissait tourner le minuteur qu'il avait relancé. Il revient au geste qui reste, ou s'arrête
+   (`recaler`, comme au journal, A1196) ; relancé ou arrêté à la main depuis, il n'est pas touché. Renverse A377 et A440 pour ce seul cas.
+
+Une étape en attente demande avant de se cocher (« Prévue dans 2 chocs délivrés. » Cocher · Annuler), sur place, comme la PWA (A570 § 9) :
+le guide le promettait, l'app ne le faisait pas. La montre dit maintenant le moment d'une étape ; elle ne demande pas.
+Vérifiés sans défaut : revue, « au besoin », compteurs et minuteurs du panneau, journal. Gardé : un minuteur lancé DIRECTEMENT par une
+étape continue si on la décoche après 10 s (A377), faute de geste à qui le rendre.
+
+## A2129 — « Algorithme terminé » prend la place de « Continuer »
+
+Demande de V (01/01), capture annotée : l'état passait sous le haut-parleur et laissait un vide à sa droite. Il est maintenant à côté,
+sur deux lignes, « Surveillance en cours » plus petit. Un état, pas un bouton : vert pâle, aucune action. Sur un autre bloc que le
+dernier, où « Continuer » a sa place, il reste dessous.

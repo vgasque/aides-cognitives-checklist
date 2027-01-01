@@ -560,6 +560,8 @@ struct BlocView: View {
     /// « Voir la suivante » désigne l'étape d'un anneau bleu de 3 pt, 1,4 s (`.ck-voir`, audit F4).
     @State private var vue: Int?
     @State private var vueJeton = 0
+    /// L'étape touchée avant son moment, qui demande (`momArm`).
+    @State private var armee: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -568,7 +570,7 @@ struct BlocView: View {
             ForEach(session.jalonsAtteints(aide), id: \.self) { j in jalon(j) }
             if bloc.nature == .decision { decision } else if let relue { verification(relue) } else { etapes }
         }
-        .onChange(of: bloc.id) { relue = nil }
+        .onChange(of: bloc.id) { relue = nil; armee = nil }
     }
 
     private func jalon(_ j: Jalon) -> some View {
@@ -766,15 +768,31 @@ struct BlocView: View {
             }
             pied(items)
             if session.algorithmeTermine {
-                Label("Algorithme terminé — surveillance en cours", systemImage: "checkmark.seal.fill")
-                    .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ok)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(16)
-                    .background(Color.Contrat.okSoft, in: .rect(cornerRadius: Mesure.cardR))
+                if !termineAuPied { termine }
                 finBouton
             }
             BandeReperes(reperes: session.reperes(aide)).padding(.top, 14)
         }
+    }
+
+    /// A2129 (V, 01/01) : sur le dernier bloc, l'état prend la place exacte de « Continuer », à côté du haut-parleur.
+    private var termineAuPied: Bool { session.algorithmeTermine && !session.dansUneComplication && bloc.suivant == nil }
+
+    /// Un état, pas un bouton : fond pâle, aucune action.
+    private var termine: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "checkmark.seal.fill").font(.system(size: 20, weight: .semibold)).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Algorithme terminé").font(.ui(Mesure.tItem, .semibold))
+                Text("Surveillance en cours").font(.ui(Mesure.tBody, .regular))
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(Color.Contrat.ok)
+        .padding(.horizontal, 16).padding(.vertical, 6)
+        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+        .background(Color.Contrat.okSoft, in: .rect(cornerRadius: Mesure.cardR))
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private var finBouton: some View {
@@ -791,10 +809,53 @@ struct BlocView: View {
             EtapeRevue(aide: aide, session: session, item: it, revue: rb)
         } else {
             let (mot, points) = etiquette(i, it)
-            EtapeRangee(item: it, cochee: session.estCochee(i), etiquette: mot, points: points, liens: liens(it)) {
-                Appui.surPlace(it.id) { bibliotheque.modifier(aide) { $0.basculer(i, aide: aide, t: .now) } }
+            let cochee = session.estCochee(i), mo = session.moment(i, aide: aide)
+            // A2128 (A570 de la PWA, promis par le guide) : avant son moment, ou déjà faite, la case demande d'abord.
+            let demande = !cochee && ((mo?.etat == .attente && mo?.pourquoi != .passage) || mo?.etat == .faite)
+            VStack(alignment: .leading, spacing: 0) {
+                EtapeRangee(item: it, cochee: cochee, etiquette: mot, points: points, liens: liens(it)) {
+                    Appui.surPlace(it.id) {
+                        if demande { withAnimation(Mouvement.moyen) { armee = armee == it.id ? nil : it.id } }
+                        else { cocher(i) }
+                    }
+                }
+                if demande, armee == it.id { question(i, it, faite: mo?.etat == .faite) }
             }
         }
+    }
+
+    private func cocher(_ i: Int) {
+        armee = nil
+        bibliotheque.modifier(aide) { $0.basculer(i, aide: aide, t: .now) }
+    }
+
+    /// Sur place, sans fenêtre (règle 11) : ce qui manque avant le moment, ou d'où vient « Déjà faite », et les deux issues.
+    private func question(_ i: Int, _ it: Item, faite: Bool) -> some View {
+        let nom = Etape.challengeReponse(it.faire).challenge
+        return VStack(alignment: .leading, spacing: 8) {
+            Group {
+                if faite { Text("Cochée à un passage précédent.") }
+                else if session.moment(i, aide: aide)?.pourquoi == .echeance, let m = Moment.minuteurLie(it, aide: aide) {
+                    TimelineView(.periodic(from: session.debut, by: 1)) { ctx in
+                        Text("Prévue dans \(mmss((session.restant(m, aide: aide, t: ctx.date) ?? 0).rounded(.up))).").monospacedDigit()
+                    }
+                } else { Text("Prévue dans \(session.resteAvant(it, aide: aide) ?? "un moment").") }
+            }
+            .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                Button { Appui.change { Retour.jouer(.selection); cocher(i) } } label: { Text(faite ? "Refaire" : "Cocher").frame(maxWidth: .infinity) }
+                    .buttonStyle(.pwaPlein).accessibilityLabel("\(faite ? "Refaire" : "Cocher quand même") — \(nom)")
+                if faite {
+                    Button { Appui.change { armee = nil; bibliotheque.modifier(aide) { $0.pasFaite(i, aide: aide, t: .now) } } } label: { Text("Pas faite").frame(maxWidth: .infinity) }
+                        .buttonStyle(.pwaContour).accessibilityLabel("Pas faite — \(nom)")
+                } else {
+                    Button { Appui.change { withAnimation(Mouvement.moyen) { armee = nil } } } label: { Text("Annuler").frame(maxWidth: .infinity) }
+                        .buttonStyle(.pwaContour)
+                }
+            }
+        }
+        .padding(.leading, 66).padding(.trailing, 16).padding(.bottom, 14)
+        .transition(.opacity)
     }
 
     /// Le mot du moment ; pour un seuil pas encore atteint, où en est le compte : « Chocs délivrés 3 sur 5 ».
@@ -883,7 +944,7 @@ struct BlocView: View {
             } else {
                 plein("Terminer l’algorithme", symbole: "checkmark") { bibliotheque.modifier(aide) { _ = $0.terminerAlgorithme(aide: aide, t: .now) } }
             }
-        }
+        } else { termine }
     }
 
     private func plein(_ t: String, symbole: String?, action: @escaping () -> Void) -> some View {
@@ -987,7 +1048,7 @@ struct EtapeRangee: View {
         if item.doubleControle {
             Text((reg != nil ? "· " : "") + "Double contrôle").font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
         }
-        if let e = etiquette { PastilleMoment(etiquette: e, points: points) }
+        if let e = etiquette { PastilleMoment(etiquette: e, points: points, cochee: cochee) }
     }
 }
 
@@ -1039,10 +1100,13 @@ struct CaseRonde: View {
 struct PastilleMoment: View {
     let etiquette: Etiquette
     var points: EtapeRangee.Points? = nil
+    /// Une coche devant le mot ne se voit que sur ce qui est fait : « ✓ Chocs ≥ 3 » sur une étape à faire se lisait « faite » (A2128).
+    var cochee = false
     var body: some View {
         let (symbole, couleur): (String, Color) = switch etiquette.registre {
         case .neutre: ("clock", Color.Contrat.ink2)
-        case .atteint: ("checkmark", Color.Contrat.ok)
+        case .faite: ("checkmark", Color.Contrat.ok)
+        case .atteint: cochee ? ("checkmark", Color.Contrat.ok) : ("arrow.right.circle.fill", Color.Contrat.act)
         case .moment: ("arrow.right.circle.fill", Color.Contrat.act)
         case .besoin: ("hand.raised", Color.Contrat.ink2)
         }

@@ -1222,6 +1222,8 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2119 | `lot-natif-bugs.md` | La recherche ne compte plus les fichiers joints à chaque dessin ; titre d'une tuile entier en très grand texte |
 | A2123 | `lot-natif-bugs.md` | Très grand texte : la fin de session grossit, le champ du code se voit, titre et invite entiers |
 | A2125 | `lot-natif-bugs.md` | « Continuer : … » centré, sur une ou plusieurs lignes |
+| A2128 | `lot-natif-bugs.md` | Cocher puis décocher ne laisse plus de trace : « Déjà faite » à tort, coche verte sur une étape à faire, minuteur d'un geste décoché |
+| A2129 | `lot-natif-bugs.md` | « Algorithme terminé » à la place de « Continuer », à côté du haut-parleur |
 | A2120 | `lot-natif-ios.md` | L’app native, la première ouverture : ce que fait l’app et pour qui, puis les autorisations expliquées avant d’être demandées ; « Partir de zéro », « Ajouter les 2 exemples » ; « Rôle et limites » dans Moi |
 | A2121 | `lot-natif-11.md` | L'app native : « Connecter un appareil » (viseur, nombre de contrôle, heure de fin) et « Connexions temporaires » (prolonger, déconnecter, fins de garde) ; l'accord de la caméra se demande en visant |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |

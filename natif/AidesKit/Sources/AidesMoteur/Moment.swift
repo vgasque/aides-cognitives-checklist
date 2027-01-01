@@ -64,12 +64,14 @@ public struct Moment: Sendable, Hashable {
             let n = tousLes(it)
             return ps.depuis < n ? Moment(.attente, .passage, depuis: ps.depuis, n: n) : Moment(.maintenant, .passage, n: n)
         }
+        // A2128 : cochée à un passage antérieur, elle est faite, AVANT même le seuil. La PWA lit le seuil d'abord : l'étape
+        // paraissait encore à venir, puis « Déjà faite » au moment d'agir (question de V, 01/01).
+        if it.repetition == .uneFois, dejaFaite { return Moment(.faite) }
         let fr = it.aPartirDe
         if let fr, compte(fr.compteur) < fr.n { return Moment(.attente, .seuil) }
         if it.repetition == .unPassageSurN {
             return fr != nil ? Moment(.atteint) : Moment(.maintenant, .passage, premier: true, n: tousLes(it))
         }
-        if it.repetition == .uneFois, dejaFaite { return Moment(.faite) }
         if it.repetition == .aEcheance, let lie {   // sans minuteur : repli « à chaque passage »
             switch minuteur(lie) {
             case .enMarche: return Moment(.attente, .echeance)
@@ -136,6 +138,32 @@ extension Session {
         let deja = it.repetition == .uneFois && coches.contains { $0.hasSuffix(suffixe) && !$0.hasPrefix(prefixe) }
         return Moment.de(it, compte: { compteurs[$0] ?? 0 }, minuteur: { etatLu($0, aide: aide) },
                          dejaFaite: deja, lie: Moment.minuteurLie(it, aide: aide), passages: ps)
+    }
+
+    /// Ce qui manque avant le moment d'une étape qui attend un seuil : « 2 chocs délivrés » (`momRestLbl`, A570).
+    public func resteAvant(_ it: Item, aide: Aide) -> String? {
+        guard let fr = it.aPartirDe else { return nil }
+        let c = aide.compteurs.first { $0.id == fr.compteur }
+        let r = Swift.max(1, fr.n - (compteurs[fr.compteur] ?? c?.depart ?? 0))
+        var nom = Libelle.parties(c?.libelle ?? "").nom
+        if nom.isEmpty { nom = "compteur" }
+        // « Chocs » → « chocs », mais un sigle (« CEE ») reste tel quel (A576).
+        let l = Array(nom)
+        if l.count > 1, l[0].isUppercase, l[1].isLowercase { nom = l[0].lowercased() + String(l.dropFirst()) }
+        if r == 1 { nom = nom.split(separator: " ").map { $0.count > 3 && $0.hasSuffix("s") ? String($0.dropLast()) : String($0) }.joined(separator: " ") }
+        return "\(r)\u{00A0}\(nom)"
+    }
+
+    /// « Pas faite » : une étape « une seule fois » cochée par erreur à un passage antérieur redevient à faire (A2128). Sans cela
+    /// « Déjà faite » ne se corrigeait plus : on ne décoche que le passage en cours.
+    public mutating func pasFaite(_ index: Int, aide: Aide, t: Date) {
+        guard let p = passageCourant, let b = aide.bloc(p.bloc), aide.items(du: b).indices.contains(index) else { return }
+        let it = aide.items(du: b)[index]
+        for k in coches.filter({ $0.hasSuffix(":\(p.bloc):\(index)") }).sorted() {
+            coches.remove(k)
+            decocher(it, cle: k, aide: aide, t: t)
+        }
+        enregistreeLe = t
     }
 
     /// `visitNeed` : ce que « Continuer » attend du passage `p` (le courant par défaut). Une étape de revue se fait à
@@ -220,8 +248,9 @@ extension Session {
 public struct Etiquette: Sendable, Hashable {
     public enum Registre: Sendable, Hashable {
         case neutre     // « Pas encore », un seuil à atteindre, « À l'échéance » en attente
-        case atteint    // vert : seuil atteint, échéance atteinte, « Déjà faite »
-        case moment     // vert vif : « C'est le moment »
+        case atteint    // le seuil est atteint : c'est à faire
+        case moment     // « C'est le moment »
+        case faite      // « Déjà faite » : la seule qui porte une coche (A2128)
         case besoin     // « Au besoin »
     }
     public var mot: String
@@ -248,8 +277,8 @@ public struct Etiquette: Sendable, Hashable {
         switch mo.etat {
         case .attente: return Etiquette(mot: mo.pourquoi == .echeance ? "À l’échéance" : seuil(), registre: .neutre, enAttente: true)
         case .atteint: return Etiquette(mot: seuil(), registre: .atteint, enAttente: false)
-        case .maintenant: return Etiquette(mot: "À l’échéance", registre: .atteint, enAttente: false)
-        case .faite: return Etiquette(mot: "Déjà faite", registre: .atteint, enAttente: false)
+        case .maintenant: return Etiquette(mot: "C’est le moment", registre: .moment, enAttente: false)
+        case .faite: return Etiquette(mot: "Déjà faite", registre: .faite, enAttente: false)
         case .auBesoin: return Etiquette(mot: "Au besoin", registre: .besoin, enAttente: false)
         }
     }
