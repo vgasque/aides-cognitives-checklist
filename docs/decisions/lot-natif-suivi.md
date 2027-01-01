@@ -73,3 +73,21 @@ Cinq ajouts y sont nés et sont partis aussi dans la PWA (v6.74.0, A1578-A1581) 
 - **Écarts voulus** : « Voir sur la Page » sous une correction n'est pas repris (« Ouvrir l'aide » y mène). **Pas encore** :
   écrire une aide ou un protocole avec l'IA, la veille lue app fermée, l'IA de l'établissement dans Administration.
 - Essais : `-essaiIA` et `-essaiIASansCle` jouent un compte et des réponses inventés dans le simulateur ; rien ne sort.
+
+## A2204 — « Travail » : l'accueil pour soigner, un lieu pour le reste
+
+Décidé le 1er janvier 2027, pour le build d'après. Amende A2020, A2029, A2040, A2148 (l'accueil) et A2047 (le lieu « Suivi »).
+
+- **L'accueil ne garde que ce qui sert au soin et à la lecture** : les sessions, les lectures à reprendre, l'accès direct, les
+  collections, les récents. Ni brouillon, ni révision interrompue, ni « Créer » en large (il reste sur un accueil vide, et ⌘N).
+- **« Suivi » devient « Travail »** (crayon), dans les onglets, la barre latérale et le menu « Aller ». Ses trois pages ne
+  changent pas : À faire · Veille · Apprendre. La section « Suivi » d'une aide ou d'un protocole garde son nom : là, c'est bien
+  le suivi de cet élément.
+- **« En cours », en tête d'« À faire »** : la révision interrompue (glisser ou menu : « Abandonner la séance »), les trois
+  derniers brouillons, puis « Tous les brouillons · n ». En large, deux colonnes : ce qu'on écrit à gauche, les tâches à droite.
+  Rien à cet endroit tant qu'une session est ouverte (règle 11).
+- **« ＋ »** : « Ajouter une tâche » ou « Créer une aide ou un protocole… ». « Créer » reste aussi dans la bibliothèque.
+- La pastille de l'onglet ne compte toujours que ce qui a dépassé sa date : un brouillon n'est pas un retard.
+- **Écarté pour l'instant** : une entrée « Commencer » vers l'atelier (un PDF, un tableau blanc). Il n'est pas prêt, et une
+  porte ne s'ouvre pas sur rien.
+- La PWA garde « Suivi » et ses brouillons à l'accueil ; l'aligner demande l'accord de l'auteur.

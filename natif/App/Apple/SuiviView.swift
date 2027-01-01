@@ -3,7 +3,8 @@ import AidesBibliotheque
 import AidesCompte
 import AidesModele
 
-/// « SUIVI » (A985, A986, redessiné en A2047) — « À faire », rangé par urgence (A851) : ce qui a dépassé sa date en tête
+/// « TRAVAIL » (A2204, ex-« Suivi » : A985, A986, A2047) — ce qui se fait au calme. En tête, ce qu'on a laissé en plan : la
+/// révision interrompue et les brouillons, que l'accueil ne montre plus. Puis « À faire », rangé par urgence (A851) : ce qui a dépassé sa date en tête
 /// (tâches en retard et éléments à revalider), puis D'abord, Ensuite, Plus tard replié, Fait replié. Le texte d'une rangée
 /// ouvre son élément (c'est là qu'on fait le travail) ; le rond la coche ; le crayon la modifie ; glisser la supprime.
 /// A2200 : Moi · Équipe · Tout, « Regrouper par élément », « Revalider » en large, les collections à convertir.
@@ -27,6 +28,9 @@ struct SuiviView: View {
     @State private var qui = Suivi.Qui.tout
     @State private var parElement = false
     @State private var aRevalider: Element?
+    @State private var creation = EtatCreation()
+    @State private var tousBrouillons = false
+    @Environment(\.dynamicTypeSize) private var corps
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var classe
     private var large: Bool { classe == .regular }
@@ -45,11 +49,14 @@ struct SuiviView: View {
             }
             .safeAreaInset(edge: .top, spacing: 0) { segments }
             .onChange(of: bibliotheque.ia.revision) { _, r in if !r && onglet == .apprendre { onglet = .aFaire } }
-            .titreDeLieu("Suivi")
+            .titreDeLieu("Travail")
             .toolbar {
                 if onglet == .aFaire {
                     ToolbarItem(placement: .primaryAction) {
-                        Button("Ajouter une tâche", systemImage: "plus") { surQuoi = true }.disabled(bibliotheque.catalogue.elements.isEmpty)
+                        Menu("Ajouter", systemImage: "plus") {
+                            Button("Ajouter une tâche", systemImage: "checklist") { surQuoi = true }.disabled(bibliotheque.catalogue.elements.isEmpty)
+                            Button("Créer une aide ou un protocole…", systemImage: "square.and.pencil") { creation.demande = .init(categorie: nil, bibliotheque: nil) }
+                        }
                     }
                 }
             }
@@ -61,6 +68,13 @@ struct SuiviView: View {
             .sheet(item: $nouvelle) { t in FeuilleTache(tache: t, neuve: true).couvreLaFenetre() }
         }
         .colonneDeLieu()
+        .modifier(PresenterCreation(etat: $creation))
+        .sheet(isPresented: $tousBrouillons) {
+            ListeBrouillons { b in
+                tousBrouillons = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { ouvrirBrouillon(b) }   // la feuille d'abord rangée, puis l'éditeur
+            }
+        }
         .modifier(SuppressionTache(tache: $aSupprimer))
         .alert(aRevalider.map { "Revalider «\u{00A0}\($0.commun.titre.isEmpty ? "Sans titre" : $0.commun.titre)\u{00A0}»\u{00A0}?" } ?? "",
                isPresented: Binding(get: { aRevalider != nil }, set: { if !$0 { aRevalider = nil } }), presenting: aRevalider) { e in
@@ -104,7 +118,7 @@ struct SuiviView: View {
     private var segments: some View {
         let n = bibliotheque.aFaire(.tout), ouvertes = n.enRetard.count + n.parPrio.values.reduce(0) { $0 + $1.count }
         let lire = bibliotheque.calculVeille.aLire
-        return Picker("Suivi", selection: $onglet) {
+        return Picker("Travail", selection: $onglet) {
             Text(ouvertes > 0 ? "À faire\u{a0}· \(ouvertes)" : "À faire").tag(Onglet.aFaire)
             Text(lire > 0 ? "Veille\u{a0}· \(lire)" : "Veille").tag(Onglet.veille)
             if bibliotheque.ia.revision { Text("Apprendre").tag(Onglet.apprendre) }   // l'interrupteur « Révision » (A859)
@@ -120,13 +134,82 @@ struct SuiviView: View {
         .background(Color.Contrat.amb)
     }
 
+    // MARK: - En cours (A2204)
+
+    /// Ce qu'on a laissé en plan. Se tait pendant une session, comme « Reprendre » (règle 11).
+    private var enPlan: (seance: (seance: SeanceRevision, a: Double, element: Element?)?, brouillons: [Brouillon]) {
+        if bibliotheque.reprendreTait { return (nil, []) }
+        return (bibliotheque.seanceInterrompue, bibliotheque.tousLesBrouillons.sorted { $0.at > $1.at })
+    }
+
+    /// La révision interrompue, les trois derniers brouillons, puis la liste entière.
+    @ViewBuilder private func enCours(_ v: (seance: SeanceRevision, a: Double, element: Element?)?, _ B: [Brouillon]) -> some View {
+        let now = Date.now.timeIntervalSince1970 * 1000
+        Section {
+            if let v {
+                NavigationLink(value: CibleSeance.reprise) {
+                    LigneEnCours(icone: "graduationcap", titre: v.element.map { $0.titre.isEmpty ? "Sans titre" : $0.titre } ?? "Cas libre", ou: v.seance.ouEnMots,
+                                 sous: v.seance.nature + "\u{00A0}· " + EtatReprendre.quand(v.a, maintenant: now))
+                }
+                .accessibilityIdentifier("repriseLigne")
+                .rangeePWA()
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    Button("Abandonner la séance", systemImage: "xmark") { withAnimation { bibliotheque.oublierSeance() } }.tint(Color.Contrat.crit)
+                }
+                .contextMenu { Button("Abandonner la séance", systemImage: "xmark", role: .destructive) { withAnimation { bibliotheque.oublierSeance() } } }
+            }
+            ForEach(B.prefix(3)) { b in
+                Button { ouvrirBrouillon(b) } label: {
+                    RangeeLien {
+                        LigneEnCours(icone: b.k == .protocole ? "doc.text" : "list.bullet", titre: b.neuf ? (b.extrait.isEmpty ? "Encore vide" : b.extrait) : b.titre,
+                                     ou: nil, sous: ListeBrouillons.sous(b, now))
+                    }
+                }
+                .buttonStyle(.plain).listRowInsets(EdgeInsets()).rangeePWA()
+                .accessibilityIdentifier("brouillonLigne")
+            }
+            if B.count > 3 {
+                Button("Tous les brouillons\u{00A0}· \(B.count)") { tousBrouillons = true }
+                    .buttonStyle(.plain).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
+                    .rangeePWA()
+            }
+        } header: { tete("En cours", B.count + (v == nil ? 0 : 1)) }
+    }
+
+    /// Un brouillon rouvre son éditeur : le sans titre tel qu'on l'avait laissé, l'autre comme « Modifier ».
+    private func ouvrirBrouillon(_ b: Brouillon) {
+        switch b.k {
+        case .aide:
+            creation.aide = b.neuf ? bibliotheque.aideGardee(b.elementId) : bibliotheque.aide(b.elementId)
+        case .protocole:
+            if let p = b.neuf ? bibliotheque.protocoleGarde(b.elementId) : bibliotheque.protocole(b.elementId) {
+                creation.protocole = ProtocoleAEditer(protocole: p, neuf: b.neuf)
+            }
+        }
+    }
+
+    /// En large, deux colonnes dès qu'il y a quelque chose en plan : ce qu'on écrit à gauche, les tâches à droite.
     @ViewBuilder private var aFaire: some View {
+        let e = enPlan, rien = e.seance == nil && e.brouillons.isEmpty
+        if large && !corps.isAccessibilitySize && !rien {
+            HStack(spacing: 0) {
+                List { enCours(e.seance, e.brouillons) }.listeDeLieu().hautDeLieu()
+                taches(e.seance, [], montrer: false)
+            }
+        } else {
+            taches(e.seance, e.brouillons, montrer: !rien)
+        }
+    }
+
+    @ViewBuilder private func taches(_ seance: (seance: SeanceRevision, a: Double, element: Element?)?, _ brouillons: [Brouillon], montrer: Bool) -> some View {
         let enEquipe = bibliotheque.suiviEnEquipe
         let filtre = enEquipe ? qui : .tout
         let r = bibliotheque.aFaire(filtre)
         let rev = bibliotheque.aRevalider(filtre)
         let ouvertes = r.enRetard.count + r.parPrio.values.reduce(0) { $0 + $1.count }
         List {
+            if montrer { enCours(seance, brouillons) }
             if enEquipe { filtres.rangeeNue() }
             if ouvertes == 0 && rev.isEmpty {
                 CarteVide(titre: "Rien à faire", phrase: "Une tâche s’ajoute ici, ou depuis une aide ou un protocole.") {
@@ -134,7 +217,7 @@ struct SuiviView: View {
                         .disabled(bibliotheque.catalogue.elements.isEmpty)
                 }
                 .rangeeNue()
-                porteApprendre
+                if seance == nil { porteApprendre }
             }
             if parElement { groupesParElement(r, rev) } else { groupesParUrgence(r, rev) }
             if !r.faites.isEmpty {
@@ -292,6 +375,25 @@ struct SuiviView: View {
     private static func jourEnMots(_ d: Date) -> String {
         let f = Date.FormatStyle(locale: Locale(identifier: "fr_FR")).day().month(.wide)
         return d.formatted(Calendar.current.isDate(d, equalTo: .now, toGranularity: .year) ? f : f.year())
+    }
+}
+
+/// Une rangée d'« En cours » : le signe de sa nature, son nom, où l'on en était, quand.
+private struct LigneEnCours: View {
+    let icone: String, titre: String, ou: String?, sous: String
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: icone).font(.system(size: 16, weight: .semibold)).foregroundStyle(Color.Contrat.act).frame(width: 22).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink).lineLimit(2).multilineTextAlignment(.leading)
+                if let ou { Text(ou).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink) }
+                Text(sous).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(minHeight: 44)
+        .accessibilityElement(children: .combine)
     }
 }
 

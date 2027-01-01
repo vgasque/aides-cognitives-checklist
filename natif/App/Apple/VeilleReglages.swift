@@ -36,7 +36,7 @@ struct VeilleEtIAView: View {
                     }
                 }
             } header: { TeteReglages("Veille") } footer: {
-                NoteReglages(v.active ? "Ce qui paraît sur vos aides se lit dans Suivi, onglet Veille."
+                NoteReglages(v.active ? "Ce qui paraît sur vos aides se lit dans Travail, onglet Veille."
                              : "La recherche envoie à PubMed les mots du titre de chaque aide et, pour un protocole à plusieurs sujets, ses titres de sections. La HAS et la revue de la SFMU ne reçoivent que l’adresse IP de cet appareil. Le texte de vos aides ne part pas.")
             }
             .rangeePWA()
@@ -625,7 +625,7 @@ struct RangeeVeilleEditeur: View {
             .buttonStyle(.plain)
             .sheet(item: $regler) { FeuilleVeilleElement(id: $0.id).couvreLaFenetre() }
         } else if !v.active {
-            RangeeReglage(titre: "Veille", sous: "Éteinte. Elle s’active dans Suivi, onglet Veille.")
+            RangeeReglage(titre: "Veille", sous: "Éteinte. Elle s’active dans Travail, onglet Veille.")
         }
     }
     private func mot(_ e: ElementVeille, _ C: CalculVeille) -> String {

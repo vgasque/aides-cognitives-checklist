@@ -22,7 +22,6 @@ struct AccueilView: View {
     @State private var creation = EtatCreation()
     @State private var repriseOuverte = false
     @State private var pdfRepris: DocOuvert?
-    @State private var listeBrouillons = false
     @State private var sessionATerminer: String?
     @State private var hauteurFin: CGFloat = 0
     #if os(iOS)
@@ -43,7 +42,6 @@ struct AccueilView: View {
                 .navigationDestination(for: CibleSessions.self) { _ in SessionsView() }
                 .navigationDestination(for: CibleCollection.self) { ListeBibliotheque(contexte: Filtre(collection: $0.id)) }
                 .navigationDestination(for: CibleCollections.self) { _ in CollectionsView() }
-                .navigationDestination(for: CibleSeance.self) { SeanceView(cible: $0) }
                 .navigationDestination(for: CibleCategorie.self) { ListeCategorie(cible: $0) }
                 .navigationDestination(for: CibleReprise.self) { c in
                     if let p = bibliotheque.protocole(c.id) {
@@ -68,9 +66,6 @@ struct AccueilView: View {
                 nomCollection = ""
             }
         }
-        .sheet(isPresented: $listeBrouillons) {
-            ListeBrouillons { b in listeBrouillons = false; ouvrirBrouillon(b) }.couvreLaFenetre()
-        }
         .sheet(item: Binding(get: { sessionATerminer.map(IdSession.init) }, set: { sessionATerminer = $0?.id })) { x in
             // L'aide telle que sa session la voit (minuteurs et compteurs ajoutés en session compris), comme SessionView.
             if let a = bibliotheque.aideEnSession(x.id), let s = bibliotheque.session(pour: a) {
@@ -91,8 +86,7 @@ struct AccueilView: View {
         let cat = bibliotheque.catalogue
         let enCours = bibliotheque.visibles.filter { bibliotheque.session(pour: $0) != nil }
         let visibles = cat.visibles
-        let repr = bibliotheque.aReprendre, entrees = entreesReprise(repr)
-        let bro = bibliotheque.brouillonCourant
+        let repr = bibliotheque.aReprendre
         return ScrollView {
             VStack(alignment: .leading, spacing: Mesure.gapSection) {
                 if large { enTete }
@@ -114,7 +108,7 @@ struct AccueilView: View {
                 if enCours.count > 1 {
                     groupe("Sessions en cours") { RangeesSessions(aides: enCours, large: large, aTerminer: $sessionATerminer) }
                 }
-                if !entrees.isEmpty || bro != nil { reprendre(entrees, bro) }
+                if !repr.isEmpty { reprendre(repr) }
                 if aidesBloquees {
                     // Pas une bibliothèque vide : elle est là, chiffrée jusqu'au déverrouillage.
                     CarteVide(titre: "Déverrouillez l’appareil pour retrouver vos aides",
@@ -185,7 +179,6 @@ struct AccueilView: View {
                 .contentShape(.capsule)
             }
             .buttonStyle(.appui())
-            BoutonCreer(etat: $creation, mot: true).controlSize(.small).fixedSize()
         }
     }
 
@@ -387,31 +380,13 @@ struct AccueilView: View {
         if let aig { aig.accueil.append(v) } else { chemin.append(v) }
     }
 
-    /// Un brouillon rouvre son éditeur : sans titre, depuis ce qui a été gardé (une aide ou un protocole neuf).
-    private func ouvrirBrouillon(_ b: Brouillon) {
-        switch b.k {
-        case .aide:
-            creation.aide = b.neuf ? bibliotheque.aideGardee(b.elementId) : bibliotheque.aide(b.elementId)
-        case .protocole:
-            if let p = b.neuf ? bibliotheque.protocoleGarde(b.elementId) : bibliotheque.protocole(b.elementId) {
-                creation.protocole = ProtocoleAEditer(protocole: p, neuf: b.neuf)
-            }
-        }
-    }
-
-    /// Les lectures et, à sa place dans le temps, la révision interrompue (A1552 ; A2201).
-    private func entreesReprise(_ lectures: [AReprendre]) -> [EntreeReprise] {
-        guard let v = bibliotheque.seanceInterrompue else { return lectures.map(EntreeReprise.lecture) }
-        return (lectures.map(EntreeReprise.lecture) + [.seance(v.seance, v.a, v.element)]).sorted { $0.at > $1.at }
-    }
-
-    /// « Reprendre » (A1539), avant l'Accès direct : les lectures arrêtées au milieu, la révision interrompue et le dernier
-    /// brouillon (A1546). En large, une carte chacun, côte à côte. Au téléphone (A2148, le dessin de la PWA) : l'entrée la plus
-    /// récente, les autres derrière « n autres » ; la croix paraît dépliée, ou sur une entrée seule.
-    @ViewBuilder private func reprendre(_ L: [EntreeReprise], _ bro: Brouillon?) -> some View {
+    /// « Reprendre » (A1539), avant l'Accès direct : les lectures arrêtées au milieu, et elles seules (A2204 : ce qu'on écrit et
+    /// la révision sont dans « Travail »). En large, une carte chacune, côte à côte. Au téléphone (A2148, le dessin de la PWA) :
+    /// la plus récente, les autres derrière « n autres » ; la croix paraît dépliée, ou sur une entrée seule.
+    @ViewBuilder private func reprendre(_ L: [AReprendre]) -> some View {
         let now = Date.now.timeIntervalSince1970 * 1000
         if large {
-            let montrees = bro == nil ? 3 : 2
+            let montrees = 3
             let vues = Array(L.prefix(repriseOuverte ? L.count : montrees))
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
@@ -422,34 +397,26 @@ struct AccueilView: View {
                             .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
                     }
                 }
-                LazyVGrid(columns: colonnesReprise(vues.count + (bro == nil ? 0 : 1)), alignment: .leading, spacing: 12) {
+                LazyVGrid(columns: colonnesReprise(vues.count), alignment: .leading, spacing: 12) {
                     ForEach(vues) { x in
                         ligneReprise(x, now, croix: true).frame(maxHeight: .infinity, alignment: .top).carte(bord: Color.Contrat.workLine)
-                    }
-                    if let bro {
-                        VStack(spacing: 0) { ligneBrouillon(bro, now, croix: true); autresBrouillons }
-                            .frame(maxHeight: .infinity, alignment: .top).carte(bord: Color.Contrat.workLine)
                     }
                 }
             }
         } else {
-            let toutes = (L + (bro.map { [EntreeReprise.brouillon($0)] } ?? [])).sorted { $0.at > $1.at }
-            let vues = Array(toutes.prefix(repriseOuverte ? toutes.count : 1))
-            let reste = toutes.count - 1
+            let vues = Array(L.prefix(repriseOuverte ? L.count : 1))
+            let reste = L.count - 1
             groupe("Reprendre") {
                 VStack(spacing: 0) {
                     ForEach(Array(vues.enumerated()), id: \.element.id) { i, e in
                         if i > 0 { FiletRangee(retrait: 0) }
                         ligneReprise(e, now, croix: repriseOuverte || reste == 0)
-                        if e.estBrouillon { autresBrouillons }
                     }
                     if reste > 0 {
                         FiletRangee(retrait: 0)
                         Button { basculerReprise() } label: {
                             HStack(spacing: 6) {
-                                // Sous un brouillon, « autres » se confondrait avec les autres brouillons.
-                                Text(repriseOuverte ? "Replier" : vues.contains(where: \.estBrouillon) && toutes.allSatisfy { $0.estLecture || $0.estBrouillon }
-                                     ? (reste > 1 ? "\(reste) lectures" : "1 lecture") : (reste > 1 ? "\(reste) autres" : "1 autre"))
+                                Text(repriseOuverte ? "Replier" : reste > 1 ? "\(reste) autres" : "1 autre")
                                 Image(systemName: repriseOuverte ? "chevron.up" : "chevron.down").font(.system(size: 12, weight: .bold)).accessibilityHidden(true)
                             }
                             .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
@@ -470,25 +437,7 @@ struct AccueilView: View {
         return Array(repeating: GridItem(.flexible(), spacing: 12), count: max(1, min(place, n)))
     }
 
-    @ViewBuilder private func ligneReprise(_ x: EntreeReprise, _ now: Double, croix avecCroix: Bool) -> some View {
-        switch x {
-        case .lecture(let l): ligneLecture(l, now, croix: avecCroix)
-        case .brouillon(let b): ligneBrouillon(b, now, croix: avecCroix)
-        case .seance(let s, let a, let e):
-            let nom = e.map { $0.titre.isEmpty ? "Sans titre" : $0.titre } ?? "Cas libre"
-            HStack(alignment: large ? .top : .center, spacing: 0) {
-                NavigationLink(value: CibleSeance.reprise) {
-                    CarteReprise(icone: "graduationcap", titre: nom, ou: s.ouEnMots, sous: s.nature + "\u{00A0}· " + EtatReprendre.quand(a, maintenant: now),
-                                 alerte: false, haut: large, chevron: !avecCroix)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("repriseLigne")
-                if avecCroix { croix("Abandonner la séance") { bibliotheque.oublierSeance() } }
-            }
-        }
-    }
-
-    private func ligneLecture(_ x: AReprendre, _ now: Double, croix avecCroix: Bool) -> some View {
+    private func ligneReprise(_ x: AReprendre, _ now: Double, croix avecCroix: Bool) -> some View {
         let protocole = x.lecture.k == .protocole
         let vue = CarteReprise(icone: protocole ? "doc.text" : "doc.richtext", titre: x.titre, ou: EtatReprendre.ou(x.lecture),
                                sous: x.modifie ? "△\u{00A0}Modifié depuis votre lecture"
@@ -512,18 +461,6 @@ struct AccueilView: View {
         }
     }
 
-    private func ligneBrouillon(_ b: Brouillon, _ now: Double, croix avecCroix: Bool) -> some View {
-        HStack(alignment: large ? .top : .center, spacing: 0) {
-            Button { ouvrirBrouillon(b) } label: {
-                CarteReprise(icone: "square.and.pencil", titre: b.neuf ? (b.extrait.isEmpty ? "encore vide" : "«\u{a0}\(b.extrait)\u{a0}»") : b.titre,
-                             ou: "Continuer à écrire", sous: ListeBrouillons.sous(b, now), alerte: false, haut: large, chevron: !avecCroix)
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("brouillonLigne")
-            if avecCroix { croix("Ne plus montrer ce brouillon ici") { bibliotheque.taireBrouillons() } }
-        }
-    }
-
     private func croix(_ nom: String, _ action: @escaping () -> Void) -> some View {
         Button { withAnimation { action() } } label: {
             Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.Contrat.ink2)
@@ -531,23 +468,6 @@ struct AccueilView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(nom)
-    }
-
-    @ViewBuilder private var autresBrouillons: some View {
-        let n = bibliotheque.tousLesBrouillons.count - 1
-        if n > 0 {
-            FiletRangee(retrait: 0)
-            Button { listeBrouillons = true } label: {
-                HStack {
-                    Text(n > 1 ? "\(n) autres brouillons" : "1 autre brouillon").font(.ui(Mesure.tBody, .semibold))
-                        .foregroundStyle(Color.Contrat.act)
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.Contrat.ink3)
-                }
-                .padding(.horizontal, Mesure.cardPad).frame(minHeight: 44).contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-        }
     }
 
     private func groupe<C: View>(_ titre: String, nombre: Int = 0, @ViewBuilder _ contenu: () -> C) -> some View {
@@ -570,7 +490,7 @@ struct AccueilView: View {
     }
 }
 
-/// Une lecture arrêtée ou un brouillon : son signe dans une pastille, son nom, où l'on en était, quand.
+/// Une lecture arrêtée : son signe dans une pastille, son nom, où l'on en était, quand.
 private struct CarteReprise: View {
     @Environment(\.dynamicTypeSize) private var tailleTexte
     let icone: String, titre: String, ou: String, sous: String
@@ -711,19 +631,6 @@ struct ListeCategorie: View {
 /// Une collection ouverte depuis l'accueil (iPhone), et la page de toutes.
 struct CibleCollection: Hashable { let id: String }
 struct CibleCollections: Hashable {}
-/// Ce que la carte « Reprendre » propose : une lecture, la révision interrompue, ou le dernier brouillon.
-private enum EntreeReprise: Identifiable {
-    case lecture(AReprendre), seance(SeanceRevision, Double, Element?), brouillon(Brouillon)
-    var id: String {
-        switch self { case .lecture(let x): "l:" + x.id; case .seance: "seance"; case .brouillon(let b): "b:" + b.id }
-    }
-    var at: Double {
-        switch self { case .lecture(let x): x.lecture.at; case .seance(_, let a, _): a; case .brouillon(let b): b.at }
-    }
-    var estBrouillon: Bool { if case .brouillon = self { true } else { false } }
-    var estLecture: Bool { if case .lecture = self { true } else { false } }
-}
-
 /// La carte « Reprendre » ouvre un protocole à la ligne lue (et non en haut, comme une ouverture ordinaire).
 struct CibleReprise: Hashable { let id: String }
 

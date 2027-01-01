@@ -153,8 +153,8 @@ final class CapturesTests: XCTestCase {
         etBas("moi")
         toucher("Affichage et alarmes")
         image("moi-affichage")
-        toucher("Suivi", exact: true)
-        image("suivi")
+        toucher("Travail", exact: true)
+        image("travail")
         // Apprendre (A2201) : la page, un exercice, sa correction.
         segment("Apprendre")
         image("apprendre")
@@ -195,13 +195,13 @@ final class CapturesTests: XCTestCase {
 
         // La veille (A2202) : éteinte, puis avec des parutions inventées ; ses réglages et un élément.
         app.terminate(); app.launch()
-        toucher("Suivi", exact: true)
+        toucher("Travail", exact: true)
         segment("Veille")
         image("veille-eteinte")
         app.terminate()
         app.launchArguments += ["-essaiVeille"]
         app.launch()
-        toucher("Suivi", exact: true)
+        toucher("Travail", exact: true)
         toucher("Veille")
         image("veille")
         toucher("Moi", exact: true)
@@ -224,7 +224,7 @@ final class CapturesTests: XCTestCase {
         image("ia-reglages")
         toucher("Consommation")
         image("ia-consommation")
-        toucher("Suivi", exact: true)
+        toucher("Travail", exact: true)
         toucher("Veille")
         toucher("Lire avec votre IA")
         image("ia-lire")
@@ -288,6 +288,34 @@ final class CapturesTests: XCTestCase {
         image("editeur-anaphylaxie")
         toucher("Quand l’utiliser")
         image("editeur-criteres")
+
+        // « Travail » (A2204) : un brouillon sans titre et une révision laissés en plan, en tête d'« À faire ».
+        app.terminate()
+        app.launch()
+        toucher("Travail", exact: true)
+        segment("Apprendre")
+        toucher("Réviser", exact: true)
+        if !toucher("Vérifier", exact: true) { toucher("Voir le texte", exact: true) }
+        toucher("Arrêter", exact: true)
+        toucher("Bibliothèque", exact: true)
+        toucher("Créer", exact: true)
+        toucher("Aide cognitive")
+        toucher("Prise en charge")
+        ecrire("Étape", "Préparer le plateau d’intubation")
+        sansClavier()
+        let arriere = app.navigationBars.buttons["BackButton"].firstMatch
+        if arriere.exists && arriere.isHittable && !app.buttons["Fermer"].firstMatch.exists { arriere.tap(); Thread.sleep(forTimeInterval: 1) }
+        toucher("Fermer", exact: true)
+        toucher("Garder en brouillon")
+        toucher("Travail", exact: true)
+        toucher("À faire")
+        image("travail-en-cours")
+        toucher("Ajouter", exact: true)
+        image("travail-ajouter")
+        app.terminate()
+        app.launch()
+        toucher("Accueil", exact: true)
+        image("accueil-sans-brouillon")
 
         // Arrêt cardiaque : la Conduite.
         app.terminate()
