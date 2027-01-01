@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-/Z9jLDtdhewNwLA+TIHp8cKHpwwECzFa/d7EZRBNdj8='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-ZCAmxnoryPtFwaUlBMMqG7O5QE0jW0QPmUsTaI9S2BU='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -51883,6 +51883,8 @@ function vuDecide(r,o,e){const d=Date.parse(r&&r.updated_at)||0;
 const VU_HORS=['updatedAt','updatedBy','ownerId','order','deletedAt'];
 function vuCorps(d){const tri=v=>Array.isArray(v)?v.map(tri):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,tri(v[k])])):v;
   const c=Object.assign({},d);VU_HORS.forEach(k=>delete c[k]);return JSON.stringify(tri(c));}
+/* A1570 : la ligne du serveur est-elle NOTRE envoi, dont la réponse s'est perdue ? Même contenu, même espace. */
+const vuEcho=(cfg,row,o,uidv)=>{try{const m=cfg.toRow(o,uidv);return !o.deletedAt&&!row.deleted_at&&!!row.data&&(row.library_id||null)===(m.library_id||null)&&vuCorps(row.data)===vuCorps(JSON.parse(JSON.stringify(m.data)));}catch(e){return false;}};
 /* L'élément ouvert dans un éditeur : la version reçue pendant ce temps n'est PAS notée comme connue — le brouillon est
    fondé sur l'ancienne, et son prochain enregistrement la remplacerait sans un mot. */
 const vuOuvert=id=>(state.view==='edit'&&!!state.draft&&state.draft.id===id)||(state.view==='protocolEdit'&&!!state.pdraft&&state.pdraft.id===id);
@@ -52148,8 +52150,9 @@ const Sync={
         // La version LOCALE est archivée avant remplacement quand la table le prévoit (fiches :
         // bouton « Versions », borné à BACKUP_MAX). Le toast « conflit », lui, reste réservé
         // aux vraies divergences (modification locale non poussée écrasée).
-        if(cfg.backup&&!local.deletedAt)try{await cfg.backup(local);}catch(e){}
-        if(local.dirty)conflicts.push(local.title||local.id);
+        const echo=!!cfg.vu&&local.dirty&&!!Auth.user()&&vuEcho(cfg,row,local,Auth.user().id);   // A1570 : notre envoi, redaté par le serveur — ni version, ni avis
+        if(cfg.backup&&!local.deletedAt&&!echo)try{await cfg.backup(local);}catch(e){}
+        if(local.dirty&&!echo)conflicts.push(local.title||local.id);
         const nf=cfg.fromRow(row);imgCarry(nf,local);   // A766 : les images déjà sur l'appareil, de même empreinte, restent — rien à télécharger
         puts.push(nf);byId[row.id]=nf;cfg.replaceMem(nf);vuNote(row.id,dRow);
       }}; // sinon local plus récent/identique -> on garde (sera poussé si dirty)
@@ -52229,7 +52232,7 @@ const Sync={
     if(applied&&!syncCalme())render();   // A1253
     return conflicts;},
   async _pull(){return this._pullTable({table:'cognitive_aids',store:'fiches',cursorKey:this._cursorKey,vu:'ac-vu-fiches',
-    getAllLocal:()=>this._disque('fiches'),fromRow:ficheFromRow,trash:true,...memOps(fiches),
+    getAllLocal:()=>this._disque('fiches'),fromRow:ficheFromRow,toRow:ficheToRow,trash:true,...memOps(fiches),
     backup:local=>Data.putBackup({bid:uid('bk'),ficheId:local.id,at:Date.now(),src:'sync',data:JSON.parse(JSON.stringify(local))}),   // A1004 : l'origine se dit
     // Fiche supprimée (ailleurs, ou par un éditeur de la bibliothèque) : ma note personnelle
     // attachée est effacée aussi (t:'' poussé -> propagation à mes autres appareils).
@@ -52257,7 +52260,7 @@ const Sync={
     /* A661 : l'avis de conflit promettait une version conservée, et un protocole n'en gardait aucune. Même store
        que les aides (`backups`, borné à BACKUP_MAX par élément), sous une clé DISTINCTE (`versKey`). */
     backup:local=>Data.putBackup({bid:uid('bk'),ficheId:versKey(local.id,'p'),at:Date.now(),src:'sync',data:JSON.parse(JSON.stringify(local))}),
-    getAllLocal:()=>this._disque('protocols'),fromRow:protocolFromRow,trash:true,...memOps(protocols)});},
+    getAllLocal:()=>this._disque('protocols'),toRow:protocolToRow,fromRow:protocolFromRow,trash:true,...memOps(protocols)});},
   /* ===== Sync · PUSH — le local-first vers le cloud (_reclaimBlocked/_pushTable/_push…) ===== */
   // PUSH GÉNÉRIQUE (patron _pullTable, spécificités par cfg{table,getAllLocal,dataPut,dataDel,
   // toRow,skip?,repair}) : 1. cas nominal en UNE requête PostgREST atomique ; 2. lot refusé →
@@ -52293,20 +52296,25 @@ const Sync={
   /* A1567 — JUSTE AVANT D'ENVOYER, LES DATES DU SERVEUR SE RELISENT. Ce qu'un autre a écrit et qu'on ne connaît pas encore :
      plus récent que notre copie, il gagne (l'élément n'est pas envoyé, le passage suivant le reçoit et garde la nôtre) ;
      plus ancien, il est gardé dans « Versions » avant d'être remplacé, et dit. Une lecture qui échoue fait échouer l'envoi :
-     rien ne part sans elle. Rend ce qui peut partir. */
+     rien ne part sans elle. Rend ce qui peut partir (`part`), la date lue de ce que le serveur connaît (`lu`, telle
+     quelle : c'est la condition de l'envoi, A1570), et ce qui y est déjà (`deja` : un envoi dont la réponse s'est perdue). */
   async _avantEnvoi(cfg,batch,uidv){
-    const par=new Map(batch.map(o=>[o.id,o])),vu=vuLire(cfg.vu),chg=Object.create(null),cede=new Set(),dits=[];
+    const par=new Map(batch.map(o=>[o.id,o])),vu=vuLire(cfg.vu),chg=Object.create(null),cede=new Set(),dits=[],lu=new Map(),deja=new Map();
     const lg=o=>vuCorps(cfg.toRow(cfg.fromRow(cfg.toRow(o,uidv)),uidv).data);
     try{const ids=[...par.keys()];
       for(let i=0;i<ids.length;i+=60){
         const L=await rest('GET','/rest/v1/'+cfg.table+'?select=id,updated_at,deleted_at&id=in.('+ids.slice(i,i+60).join(',')+')')||[];
-        for(const r of L){const o=r&&par.get(r.id);if(!o)continue;const e=vu[r.id],q=vuDecide(r,o,e);
-          if(q==='cede'){cede.add(r.id);continue;}
-          if(q!=='garde')continue;
-          if(o.deletedAt===TRASH_GONE)continue;   // « Supprimer définitivement » efface tout, c'est ce qui a été demandé
+        for(const r of L){const o=r&&par.get(r.id);if(!o)continue;const e=vu[r.id],q=vuDecide(r,o,e),d0=Date.parse(r.updated_at)||0;
+          lu.set(r.id,r.updated_at);
+          const sansRep=!q&&!r.deleted_at&&!o.deletedAt&&d0===(o.updatedAt||0)&&!(e&&e[0]===d0);   // notre date, sans réponse reçue
+          if(!q&&!sansRep)continue;
+          if(o.deletedAt===TRASH_GONE){if(q==='cede')cede.add(r.id);continue;}   // « Supprimer définitivement » efface tout, c'est ce qui a été demandé
           const R=await restRows('/rest/v1/'+cfg.table+'?select=*&id=in.('+r.id+')'),row=R.rows[0];   // une à une : rare, et une ligne peut peser
-          if(!row||row.deleted_at)continue;
-          const d=Date.parse(row.updated_at)||0;if(d>(o.updatedAt||0)){cede.add(r.id);continue;}
+          if(!row||row.deleted_at){if(q==='cede')cede.add(r.id);continue;}
+          const d=Date.parse(row.updated_at)||0;lu.set(r.id,row.updated_at);
+          if(d>=(o.updatedAt||0)&&vuEcho(cfg,row,o,uidv)){deja.set(r.id,row.updated_at);continue;}
+          if(d>(o.updatedAt||0)){cede.add(r.id);continue;}
+          if(q!=='garde')continue;
           // `data.updatedAt` est la date que l'appareil a donnée, même quand le serveur l'a corrigée : la nôtre, sans réponse reçue
           const nous=(e||[]).slice(1).includes(+(row.data&&row.data.updatedAt)||-1);
           if(!nous){const nf=cfg.fromRow(row);imgCarry(nf,o);
@@ -52314,9 +52322,36 @@ const Sync={
           chg[r.id]=vu[r.id]=vuRecu(e,d);}}
     }finally{vuEcrire(cfg.vu,chg);notifyConflicts(dits);}   // gardée = connue et dite, même si la suite de l'envoi échoue
     if(cede.size)this._again=true;   // le passage suivant la reçoit (`_pullTable`)
-    const part=batch.filter(o=>!cede.has(o.id)),env=Object.create(null);
+    const part=batch.filter(o=>!cede.has(o.id)&&!deja.has(o.id)),env=Object.create(null);
     part.forEach(o=>{env[o.id]=vuPart(vu[o.id],o.updatedAt||0);});vuEcrire(cfg.vu,env);
-    return part;},
+    return {part,lu,deja};},
+  /* A1570 — L'ENVOI EXIGE QUE PERSONNE N'AIT ÉCRIT ENTRE-TEMPS. Entre la relecture des dates et l'envoi, il restait un
+     aller-retour : ce qu'un collègue écrivait là disparaissait sans un mot. Tout élément que le serveur connaît part donc
+     par un `PATCH` qui porte la date LUE (`updated_at=eq.…`), quatre à la fois ; aucune ligne rendue = elle a bougé : on
+     relit, on garde, on dit, on recommence, quatre tours au plus. Seuls les éléments NEUFS partent groupés. Un envoi sans
+     réponse nette ne repart jamais sans relecture (`_pushTable` rappelle cette fonction). */
+  async _envoiSur(cfg,batch,uidv,fini){
+    const q='/rest/v1/'+cfg.table+'?select=id,updated_at',rep={'Prefer':'return=representation'};let avant=new Map();
+    for(let tour=0;tour<4&&batch.length;tour++){
+      const {part,lu,deja}=await this._avantEnvoi(cfg,batch,uidv);
+      if(deja.size)await fini(batch.filter(o=>deja.has(o.id)),deja);
+      const neufs=part.filter(o=>!lu.has(o.id)),connus=part.filter(o=>lu.has(o.id)),bouge=[];
+      if(neufs.length){const L=await rest('POST',q,neufs.map(o=>cfg.toRow(o,uidv)),{'Prefer':'resolution=merge-duplicates,return=representation'},false,NET_TIMEOUT_BLOB_MS);   // A760 : un lot lourd a le délai long
+        await fini(neufs,new Map((Array.isArray(L)?L:[]).map(r=>[r&&r.id,r&&r.updated_at])));}
+      let i=0,err=null,nErr=0;
+      const un=async()=>{while(i<connus.length&&nErr<3){const o=connus[i++],d=lu.get(o.id);
+        try{
+          /* La ligne n'a pas bougé et pourtant rien n'a été pris : c'est un refus (droits). L'ajout seul, qui ne remplace
+             jamais rien, rend l'erreur exacte du serveur ; s'il se tait, le refus se dit quand même. */
+          if(avant.get(o.id)===d){await rest('POST','/rest/v1/'+cfg.table,[cfg.toRow(o,uidv)],{'Prefer':'resolution=ignore-duplicates,return=minimal'},false,NET_TIMEOUT_BLOB_MS);
+            throw new Error('REST 403 (modification refusée par le serveur)');}
+          const L=await rest('PATCH',q+'&id=eq.'+encodeURIComponent(o.id)+'&updated_at=eq.'+encodeURIComponent(d),cfg.toRow(o,uidv),rep,false,NET_TIMEOUT_BLOB_MS);
+          if(Array.isArray(L)&&L[0])await fini([o],new Map([[o.id,L[0].updated_at]]));else bouge.push(o);
+        }catch(e){nErr++;if(!err)err=e;}}};
+      await Promise.all([un(),un(),un(),un()]);
+      if(err)throw err;
+      avant=lu;batch=bouge;}
+    if(batch.length)throw new Error('REST 409 (modifié ailleurs au même moment : renvoyé à la prochaine synchro)');},
   async _pushTable(cfg){
     // On pousse Perso + les bibliothèques où l'on peut éditer (la RLS refuserait sinon).
     const all=await cfg.getAllLocal();
@@ -52329,22 +52364,27 @@ const Sync={
        un protocole dont les fichiers ne sont pas encore partis (réseau coupé à l'envoi des images) la dépasserait. Elle
        n'est pas envoyée : elle reste « à envoyer » ici, intacte, et repart allégée quand ses images seront confirmées. */
     const lourds=[];dirty=dirty.filter(o=>{if(o.deletedAt)return true;const t=syncLigneTrop(cfg.toRow(o,uidv));if(t)lourds.push(o);return !t;});
-    const send=async batch=>{
-      if(cfg.vu){batch=await this._avantEnvoi(cfg,batch,uidv);if(!batch.length)return;}   // A1567
-      // A1567 : `updated_at` revient — le serveur a pu corriger la date (`clamp_updated_at`).
-      const dates=await rest('POST','/rest/v1/'+cfg.table+(cfg.vu?'?select=id,updated_at':''),batch.map(o=>cfg.toRow(o,uidv)),{'Prefer':'resolution=merge-duplicates,return='+(cfg.vu?'representation':'minimal')},false,NET_TIMEOUT_BLOB_MS);   // A760 : un lot lourd a le délai long
-      if(cfg.vu){const D=new Map((Array.isArray(dates)?dates:[]).map(r=>[r&&r.id,Date.parse(r&&r.updated_at)||0])),vu=vuLire(cfg.vu),chg=Object.create(null);
-        batch.forEach(o=>{chg[o.id]=vuRecu(vu[o.id],D.get(o.id)||o.updatedAt||0);});vuEcrire(cfg.vu,chg);}
+    const partis=new Set();
+    const fini=async(batch,dates)=>{
+      if(cfg.vu){const vu=vuLire(cfg.vu),chg=Object.create(null);   // A1567 : le serveur a pu corriger la date (`clamp_updated_at`)
+        batch.forEach(o=>{chg[o.id]=vuRecu(vu[o.id],Date.parse(dates.get(o.id))||o.updatedAt||0);});vuEcrire(cfg.vu,chg);}
       {const vus=this._ids&&this._ids[cfg.table];if(vus)batch.forEach(o=>vus.add(o.id));}   // A1486 : écrit sur le serveur, donc dans la liste
       /* A1567 : `o` a été lu AVANT l'envoi — réécrit tel quel, il remplaçait sur le disque ce qu'on venait d'enregistrer
          pendant que la requête était en vol. Modifié entre-temps : il reste à envoyer, tel qu'il est. */
-      for(const o of batch){if(o.deletedAt&&!(cfg.trash&&trashKeeps(o))){await Data.poseSi(cfg.store,o.id,o.updatedAt,null);} // tombstone poussé -> purge locale (espace récupéré)
-        else{o.dirty=false;await Data.poseSi(cfg.store,o.id,o.updatedAt,o);}}};   // A1170 : une tombe de moins de 30 jours reste — c'est la corbeille
+      for(const o of batch){const maj=o.updatedAt;
+        if(o.deletedAt&&!(cfg.trash&&trashKeeps(o))){await Data.poseSi(cfg.store,o.id,maj,null);} // tombstone poussé -> purge locale (espace récupéré)
+        else{const d=cfg.vu?Date.parse(dates.get(o.id))||0:0;if(d>(maj||0))o.updatedAt=d;   // A1570 : redatée plus tard par le serveur, elle reviendrait au tirage comme une autre version
+          o.dirty=false;await Data.poseSi(cfg.store,o.id,maj,o);}
+        partis.add(o);}};   // A1170 : une tombe de moins de 30 jours reste — c'est la corbeille
+    const send=async batch=>{
+      if(cfg.vu)return this._envoiSur(cfg,batch,uidv,fini);   // A1570
+      await rest('POST','/rest/v1/'+cfg.table,batch.map(o=>cfg.toRow(o,uidv)),{'Prefer':'resolution=merge-duplicates,return=minimal'},false,NET_TIMEOUT_BLOB_MS);   // A760 : un lot lourd a le délai long
+      await fini(batch,new Map());};
     /* A760 : par lots bornés en octets (tout partait d'un coup — des dizaines de Mo d'images en une requête — avant de
        retomber, en cas d'échec, sur l'envoi un par un) ; un lot qui échoue repasse ligne par ligne, comme avant. */
     const lots=syncDecoupe(dirty,SYNC_LOT_OCTETS,200,o=>JSON.stringify(cfg.toRow(o,uidv)).length);
     const quoi=SYNC_QUOI[cfg.table]||'éléments',n=dirty.length;let fait=0;
-    const reste=[];for(const l of lots){if(n>1)syncProg('out',fait,n,quoi);try{await send(l);}catch(e){reste.push(...l);}fait+=l.length;}   // A761
+    const reste=[];for(const l of lots){if(n>1)syncProg('out',fait,n,quoi);try{await send(l);}catch(e){reste.push(...l.filter(o=>!partis.has(o)));}fait+=l.length;}   // A761 ; A1570 : ce qui est déjà parti ne repart pas
     if(n>1){syncProg('',0,0,'');setSyncChip('busy','Synchro en cours');}
     const retenu=()=>lourds.length?new Error(nb(lourds.length,quoi.replace(/s$/,''))+' en attente de '+(lourds.length>1?'leurs':'ses')+' images (ligne de plus de '+Math.round(SYNC_LIGNE_MAX/1048576)+'\u00a0Mo) : renvoyé'+(lourds.length>1?'s':'')+' dès qu’elles seront parties'):null;
     if(!reste.length){const r=retenu();if(r)throw r;return;}

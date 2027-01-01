@@ -15456,6 +15456,8 @@ await sec('A760 · synchro : tirage et envoi par lots bornés, reprise après un
     if(/\/storage\/v1\/object\/attachments\//.test(u)&&q.method()==='GET'){log.recus=(log.recus||0)+1;const b=Buffer.alloc(1600000);b.write('%PDF-1.4\n');return route.fulfill({status:200,contentType:'application/pdf',body:b});}
     if(/\/storage\/v1\/object\/attachments\//.test(u)&&q.method()==='POST'){log.fichiers=(log.fichiers||0)+1;return route.fulfill({status:200,contentType:'application/json',body:'{}'});}
     if(/\/rest\/v1\/protocols/.test(u)&&q.method()==='POST'){const b=q.postData()||'[]';log.posts.push(JSON.parse(b).length);log.postTailles.push(b.length);return route.fulfill({status:201,body:''});}
+    // A1570 : un élément connu du serveur part seul, sous condition de date ; la ligne rendue dit qu'elle a été prise.
+    if(/\/rest\/v1\/protocols/.test(u)&&q.method()==='PATCH'){const b=q.postData()||'{}',x=JSON.parse(b);log.posts.push(1);log.postTailles.push(b.length);return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify([{id:x.id,updated_at:x.updated_at}])});}
     route.fulfill({status:200,contentType:'application/json',body:'[]'});});
   await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
   // A764 : l'API de maintien d'écran simulée (posée avant le chargement : WAKE_OK se lit au démarrage).
@@ -15505,10 +15507,12 @@ await sec('A760 · synchro : tirage et envoi par lots bornés, reprise après un
   // A766 : la carte des fichiers vidée — sinon les images, déjà montées par le `Sync.full` ci-dessus, s'allègent et les
   //        douze lignes tiennent en un lot de quelques Ko (l'effet voulu, qui n'éprouve plus le découpage des lignes lourdes).
   const r3=await page.evaluate(async()=>{imgCarteEcrire(Object.create(null));for(const p of protocols.filter(x=>/^Lourd /.test(x.title))){p.title+=' ·';p.dirty=true;p.updatedAt=Date.now();await Data.putProtocol(p);}
+    // A1570 : seuls les éléments NEUFS partent encore groupés — six copies, neuves, à côté des douze que le serveur connaît.
+    for(const p of protocols.filter(x=>/^Lourd /.test(x.title)).slice(0,6))await Data.putProtocol({...JSON.parse(JSON.stringify(p)),id:uid('p'),title:'Neuf',dirty:true});
     let err='';try{await Sync._pushProtocols();}catch(e){err=String(e.message||e);}
     return {err,restants:(await Data.getProtocols()).filter(p=>p.dirty).length};});
   t('A760 · envoi : plusieurs lots bornés en octets (plus tout d’un coup), tous partis',
-    !r3.err&&r3.restants===0&&log.posts.length>=2&&Math.max(...log.posts)<12&&Math.max(...log.postTailles)<=8*1024*1024,JSON.stringify({...r3,posts:log.posts,tailles:log.postTailles}));
+    !r3.err&&r3.restants===0&&log.posts.length>=14&&Math.max(...log.posts)>=2&&Math.max(...log.posts)<6&&Math.max(...log.postTailles)<=8*1024*1024,JSON.stringify({...r3,posts:log.posts,tailles:log.postTailles}));
   // 4. A763 : des fichiers lourds montent EN SE COMPTANT (pastille « Envoi · n / 2 fichiers · x / 3 Mo »).
   const r4=await page.evaluate(async()=>{for(let i=0;i<50&&Sync.running;i++)await __acCalme(100);
     const by=new Uint8Array(1600000);by.set(new TextEncoder().encode('%PDF-1.4\n'));
@@ -18900,8 +18904,10 @@ await sec('Corbeille · A1170 supprimer se reprend 30 jours : sans compte, puis 
     if(!m){if(/rpc\//.test(u.pathname)){rpc.push(u.pathname.split('rpc/')[1]);return J(/get_quotas/.test(u.pathname)?(Q?{aids:2000,protocols:2000,sessions:5000,docs:1000,trash:Q}:null):/is_app_admin|can_create/.test(u.pathname)?false:null);}
       return J(q.method()==='GET'||/object\/list/.test(u.pathname)?[]:null);}
     const tb=T[m[1]];
-    if(q.method()==='POST'){for(const x of q.postDataJSON()){const old=tb.get(x.id);let ua=Math.min(Date.parse(x.updated_at),Date.now());if(old&&ua<=Date.parse(old.updated_at))ua=Date.parse(old.updated_at)+1;
-        tb.set(x.id,{...x,updated_at:new Date(ua).toISOString()});}return J(null,201);}
+    if(q.method()==='POST'||q.method()==='PATCH'){const out=[];for(const x of [].concat(q.postDataJSON())){const old=tb.get(x.id);
+        if(q.method()==='PATCH'&&!(old&&u.searchParams.get('updated_at')==='eq.'+old.updated_at))continue;   // A1570
+        let ua=Math.min(Date.parse(x.updated_at),Date.now());if(old&&ua<=Date.parse(old.updated_at))ua=Date.parse(old.updated_at)+1;
+        tb.set(x.id,{...x,updated_at:new Date(ua).toISOString()});out.push({id:x.id,updated_at:tb.get(x.id).updated_at});}return J(out,201);}
     let rows=[...tb.values()];const P=u.searchParams,v=P.get('id')||'';
     if(P.get('updated_at'))rows=rows.filter(x=>x.updated_at>P.get('updated_at').replace(/^gt\./,''));
     if(v.startsWith('gt.'))rows=rows.filter(x=>x.id>v.slice(3));else if(v.startsWith('in.'))rows=rows.filter(x=>v.slice(4,-1).split(',').includes(x.id));else if(v.startsWith('eq.'))rows=rows.filter(x=>x.id===v.slice(3));
@@ -22744,6 +22750,7 @@ await sec('Données · A1560 un élément déplacé ou copié avant d’avoir re
    version de B est gardée chez A, et dite. Puis ce qui ne doit RIEN dire : ses propres envois, même sans réponse. */
 await sec('A1567 · deux personnes modifient le même élément : la version remplacée est gardée et dite', async () => {
   const L='00000000-0000-0000-0000-000000000011',T={cognitive_aids:new Map(),protocols:new Map()};
+  let piege=null; // A1570 : ce qui arrive à un élément pendant l'envoi de A
   let panne='';   // '' | 'sans-reponse' (la ligne est écrite, la réponse se perd) | 'lecture' (la relecture d'avant envoi échoue)
   const pose=x=>{const tb=T[x._t],old=tb.get(x.id);let ua=Math.min(Date.parse(x.updated_at),Date.now());if(old&&ua<=Date.parse(old.updated_at))ua=Date.parse(old.updated_at)+1;
     const r={...x,updated_at:new Date(ua).toISOString()};delete r._t;tb.set(x.id,r);return r;};
@@ -22756,9 +22763,16 @@ await sec('A1567 · deux personnes modifient le même élément : la version rem
       if(/\/memberships$/.test(U.pathname))return J([{role:'editor',library_id:L,libraries:{id:L,name:'SMUR',ai_ok:true}}]);
       if(!m)return J(/is_app_admin|can_create/.test(U.pathname)?false:q.method()==='GET'||/object\/list/.test(U.pathname)?[]:null);
       const P=U.searchParams,sel=P.get('select'),choix=x=>sel&&sel!=='*'?Object.fromEntries(sel.split(',').map(k=>[k,x[k]===undefined?null:x[k]])):x;
-      if(q.method()==='POST'){const out=q.postDataJSON().map(x=>{posts.push(u+':'+x.id);return pose({...x,_t:m[1]});});
+      if(q.method()==='POST'||q.method()==='PATCH'){const L1=[].concat(q.postDataJSON()),pr=q.headers().prefer||'';
+        for(const x of L1){posts.push(u+':'+x.id);if(piege)piege.avant(u,m[1],x.id);}
+        const p=piege&&u==='u1'&&L1.some(x=>piege.ids.has(x.id))?piege.panne:'';
+        if(panne==='refus'&&u==='u1')return q.method()==='PATCH'?J([]):J({code:'42501',message:'row-level security'},403);
+        const pris=p==='coupee'||p==='500'?[]:L1.filter(x=>{const c=T[m[1]].get(x.id);
+          if(q.method()==='PATCH')return c&&P.get('updated_at')==='eq.'+c.updated_at;return !(c&&/ignore-duplicates/.test(pr));});
+        const out=pris.map(x=>pose({...x,_t:m[1]}));
+        if(p){for(const x of L1)if(piege.ids.delete(x.id))piege.apres(m[1],x.id);return p==='500'?J({message:'panne'},500):r.abort();}
         if(panne==='sans-reponse')return r.abort();
-        return J(/representation/.test(q.headers().prefer||'')?out.map(choix):null,201);}
+        return J(/representation/.test(pr)?out.map(choix):null,201);}
       const v=P.get('id')||'';if(panne==='lecture'&&v.startsWith('in.'))return J({message:'indisponible'},503);
       let rows=[...T[m[1]].values()];
       if(P.get('updated_at'))rows=rows.filter(x=>x.updated_at>P.get('updated_at').replace(/^gt\./,''));
@@ -22828,9 +22842,33 @@ await sec('A1567 · deux personnes modifient le même élément : la version rem
 
   // A modifie encore pendant que son envoi est en vol : la frappe neuve reste sur le disque et part ensuite.
   {const id=await neuf('p','En vol');await A.W('p',id,'un');
-    await A.pg.evaluate(async id=>{const f=window.fetch;let vu=false;window.fetch=async(...z)=>{const r=await f(...z);if(!vu&&(z[1]||{}).method==='POST'&&/\/rest\/v1\/protocols/.test(String(z[0]))){vu=true;await window.__W('p',id,'deux');}return r;};await window.__S();window.fetch=f;},id);
+    await A.pg.evaluate(async id=>{const f=window.fetch;let vu=false;window.fetch=async(...z)=>{const r=await f(...z);if(!vu&&/^(POST|PATCH)$/.test((z[1]||{}).method)&&/\/rest\/v1\/protocols/.test(String(z[0]))){vu=true;await window.__W('p',id,'deux');}return r;};await window.__S();window.fetch=f;},id);
     const d=await A.pg.evaluate(async id=>{const p=(await Data.getProtocols()).find(x=>x.id===id);return [p.body.replace(/\n+/g,'/'),!!p.dirty].join();},id);await A.S();
     t('A1567 · modifié pendant l’envoi : la modification neuve reste sur l’appareil, et part au passage suivant',d==='base/un/deux,true'&&srvTxt('p',id)==='base/un/deux',JSON.stringify({d,s:srvTxt('p',id)}));}
+
+  // A1570 — le collègue écrit au pire moment : entre la relecture et l'envoi, ou juste après un envoi sans réponse nette.
+  for(const k of ['p','f'])for(const nb of [1,10]){const tb=k==='p'?'protocols':'cognitive_aids';
+    const ids=await A.pg.evaluate(async([k,nb,L])=>{const r=[];for(let i=0;i<nb;i++){const x=k==='p'?blankProtocol():blankFiche();x.title='Lot '+i;x.library=L;x.status='validated';if(k==='p')x.body='base';await (k==='p'?persistProtocol(x):persist(x));(k==='p'?protocols:fiches).push(x);r.push(x.id);}return r;},[k,nb,L]);
+    await A.S();
+    const ecritB=id=>{const c=T[tb].get(id),d=JSON.parse(JSON.stringify(c.data));if(k==='p')d.body+='\n\nligne de B';else d.title+=' ligne de B';d.updatedAt=Date.now();pose({...c,_t:tb,data:d,updated_at:new Date().toISOString()});};
+    for(const [nom,pan,col] of [['collègue entre la relecture et l’envoi','',1],['réponse perdue','sans-reponse',0],['réponse perdue, puis collègue','sans-reponse',1],['connexion coupée, puis collègue','coupee',1],['erreur 500, puis collègue','500',1]]){
+      for(const id of ids){const c=T[tb].get(id);const d=JSON.parse(JSON.stringify(c.data));if(k==='p')d.body='base';else d.title='Lot';d.updatedAt=Date.now();pose({...c,_t:tb,data:d,updated_at:new Date().toISOString()});}
+      await A.S(2);await A.pg.evaluate(async([k,ids])=>{for(const id of ids)for(const b of await Data.getBackups(versKey(id,k==='p'?'p':'')))await Data.delBackup(b.bid);},[k,ids]);
+      await A.pg.evaluate(async([k,ids])=>{for(const id of ids)await window.__W(k,id,'ligne de A');},[k,ids]);await calme(A.pg,10);
+      const vise=new Set(ids),fait=new Set();
+      piege={panne:pan,ids:new Set(pan?ids:[]),avant:(u,t,id)=>{if(!pan&&u==='u1'&&vise.has(id)&&!fait.has(id)){fait.add(id);ecritB(id);}},apres:(t,id)=>{if(col)ecritB(id);}};
+      const dit=await A.S(3);piege=null;
+      const perdus=[];let versions=0;for(const id of ids){const V=await A.V(k,id),s=srvTxt(k,id),tout=s+' '+V.join(' ');versions+=V.length;
+        if(!/ligne de A/.test(tout)||(col&&!/ligne de B/.test(tout))||await A.X(k,id)!==s)perdus.push({s,V,x:await A.X(k,id)});}
+      const sale=await A.pg.evaluate(([k,ids])=>Sync._disque(k==='p'?'protocols':'fiches').then(l=>l.filter(x=>ids.includes(x.id)&&x.dirty).length),[k,ids]);
+      t(`A1570 · ${k==='p'?'protocole':'aide'}, ${nb} élément(s), ${nom} : ${col?'aucun texte perdu, et c’est dit':'ni avis, ni version de trop'}`,
+        !perdus.length&&!sale&&(col?/Versions/.test(dit):!dit&&!versions),JSON.stringify({n:perdus.length,perdus:perdus.slice(0,1),sale,versions,dit}));}}
+
+  // A1570 — refusé (droits retirés) : rien n'est remplacé, l'erreur est celle du serveur, la modification reste à envoyer.
+  {const id=await neuf('p','Refusé');await A.W('p',id,'ligne de A');panne='refus';posts.length=0;
+    const err=await A.pg.evaluate(async()=>{const f=Sync._pushProtocols;let m='';Sync._pushProtocols=async function(){try{return await f.call(Sync);}catch(e){m=e.message;throw e;}};await window.__S();Sync._pushProtocols=f;return m;});
+    const n=posts.length,s=srvTxt('p',id);panne='';await A.S();
+    t('A1570 · envoi refusé par le serveur : rien ne change là-bas, le refus se dit, et la modification part une fois permise',s==='base'&&/^REST 403.*42501/.test(err)&&n<=8&&srvTxt('p',id)==='base/ligne de A',JSON.stringify({s,err,n,fin:srvTxt('p',id)}));}
 
   // La fenêtre « Versions précédentes » dit d'où vient la ligne, et la version de B se restaure.
   {const id=[...T.protocols.values()].find(x=>x.data.title==='Protocole').id;

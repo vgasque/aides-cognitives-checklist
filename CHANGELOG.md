@@ -7,11 +7,13 @@ Ce qu'un collègue vient d'écrire n'est plus remplacé sans un mot. Rien à rej
   mais l'autre est gardée dans « Versions » et l'application le dit. Elle disparaissait sans avis.
 - **De même si l'élément est supprimé d'un côté et modifié de l'autre** : l'avis dit où retrouver la version modifiée.
 - **Une modification enregistrée pendant une synchronisation n'est plus remplacée** par la copie d'avant.
+- **Même si l'autre écrit à l'instant de l'envoi** : l'application vérifie que personne n'a écrit entre-temps, sinon elle relit et recommence.
+- **Un envoi dont la réponse s'est perdue** n'ajoute plus de version inutile dans « Versions ».
 - **Bienvenue** : « Hors ligne d'abord. Vos aides restent sur cet appareil, sauf si vous vous connectez. » L'ancienne phrase promettait
   que rien ne quittait l'appareil, ce qui est faux pour qui rejoint une session sans compte.
 - **La bienvenue a la présentation de l'app iOS** : mêmes textes, mêmes icônes, même ordre. Elle dit aussi que l'application est réservée
   aux professionnels de santé, et de ne jamais écrire de données patient. Sur un petit téléphone, elle s'ouvre en haut.
-- **Décisions** : A1567 à A1569 (`docs/decisions/lot-v6-72-2.md`).
+- **Décisions** : A1567 à A1570 (`docs/decisions/lot-v6-72-2.md`).
 - **Vérifié** : 2 668 tests (Chromium), 36 garde-fous, audit complet ; deux comptes devant un serveur simulé, défaut reproduit sur la
   v6.72.1. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un iPhone.
 - **Onze témoins d'audit restent rouges, les mêmes sur la v6.72.1** : depuis le 01/01/2027, les aides d'exemple (validées en 01/2025)
