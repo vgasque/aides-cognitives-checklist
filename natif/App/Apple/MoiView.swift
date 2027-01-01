@@ -6,8 +6,8 @@ import AidesMoteur
 import AidesCompte
 
 /// MOI, en racine et en pages (A880, A886, A990 ; dessin des Réglages d'iOS, A2048) : le compte, ce qui règle l'app, ses
-/// bibliothèques, ses données, « Veille et IA » (A2202), « Prendre en main », la version en pied : aucune rangée qui ne mène
-/// nulle part (A1160).
+/// bibliothèques, ses données, « Prendre en main », la version en pied. La veille et l'IA viendront avec le lot 10 : aucune
+/// rangée qui ne mène nulle part (A1160).
 struct MoiView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(Compte.self) private var compte
@@ -27,7 +27,7 @@ struct MoiView: View {
     /// Une page touchée, pas celle montrée d'office.
     @State private var touchee = false
 
-    enum PageMoi: Hashable { case compte, affichage, bibliotheques, donnees, liens, veille, temporaires, administration, prendreEnMain, role }
+    enum PageMoi: Hashable { case compte, affichage, bibliotheques, donnees, liens, temporaires, administration, prendreEnMain, role }
 
     private var cote: Bool {
         #if os(iOS)
@@ -54,7 +54,6 @@ struct MoiView: View {
         case .bibliotheques: MesBibliothequesView()
         case .donnees: DonneesView()
         case .liens: LiensView()
-        case .veille: VeilleEtIAView()
         case .temporaires: ConnexionsTemporairesView()
         case .administration: AdministrationView()
         case .prendreEnMain: PrendreEnMainView()
@@ -82,10 +81,6 @@ struct MoiView: View {
         }
     }
 
-    private var motVeille: String {
-        let v = bibliotheque.veille
-        return !v.active ? "éteinte" : v.enPause(Suivi.aujourdhui()) ? "en pause" : "active"
-    }
     private var motTheme: String {
         switch bibliotheque.theme { case "light": "Clair"; case "dark": "Sombre"; default: "Auto" }
     }
@@ -96,7 +91,7 @@ struct MoiView: View {
             if cote {
                 Rectangle().fill(Color.Contrat.line).frame(width: 1).ignoresSafeArea()
                 NavigationStack {
-                    page(ouverte).navigationDestination(for: String.self) { DetailElement(id: $0) }.destinationsVeille()
+                    page(ouverte).navigationDestination(for: String.self) { DetailElement(id: $0) }
                 }
                 .colonneDeLieu(880)
                 .environment(\.grandTitre, true)
@@ -136,7 +131,6 @@ struct MoiView: View {
                         let n = bibliotheque.catalogue.visibles.count
                         RangeeReglage(titre: "Données", icone: "internaldrive", valeur: "\(n)")
                     }
-                    porte(.veille) { RangeeReglage(titre: "Veille et IA", icone: "newspaper", valeur: motVeille) }
                     porte(.liens) { RangeeReglage(titre: "Liens et raccourcis", icone: "link") }
                 }
                 .rangeePWA()
@@ -181,7 +175,6 @@ struct MoiView: View {
             .listeDeLieu()
             .hautDeLieu()
             .titreDeLieu("Moi")
-            .destinationsVeille()
             .navigationDestination(for: PageMoi.self) { p in page(p).onAppear { poussee = p } }
             .navigationDestination(for: String.self) { DetailElement(id: $0) }
         }

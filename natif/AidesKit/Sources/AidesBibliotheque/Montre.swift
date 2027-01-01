@@ -158,7 +158,7 @@ public struct MiroirMontre: Codable, Sendable, Equatable {
         MiroirMontre(entrees: L.filter { $0.0.finLe == nil }
             .sorted { $0.0.debut > $1.0.debut }
             .map { s, a in
-                let a = a.avec(s).sansProvenances.json, j = Echange.leger(["fiches": [a]])["fiches"].tableau?.first ?? a
+                let j = Echange.leger(["fiches": [a.avec(s).json]])["fiches"].tableau?.first ?? a.avec(s).json
                 return Entree(session: s.pourLePoignet(), aide: j)
             })
     }

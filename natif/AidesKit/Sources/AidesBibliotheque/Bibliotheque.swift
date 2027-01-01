@@ -33,16 +33,6 @@ public final class Bibliotheque {
     public private(set) var notes: [String: NotePerso] = [:]
     /// Les lectures arrêtées au milieu (A1539, A1553), quatre places, sept jours.
     public private(set) var reprendre = EtatReprendre()
-    /// « Apprendre » (A2201) : les résultats de révision, sur l'appareil seulement.
-    public internal(set) var apprendre = EtatApprendre()
-    @ObservationIgnored let memoExercices = MemoExercices()
-    /// La veille (A2202) : réglages, termes, parutions et ce qu'on en a fait ; elle suit le compte.
-    public internal(set) var veille = EtatVeille()
-    /// Les réglages de l'IA du compte (A2203).
-    public internal(set) var ia = EtatIA()
-    /// « Lu » partagé avec les éditeurs d'une bibliothèque (A892).
-    public internal(set) var equipeVeille = EquipeVeille()
-    @ObservationIgnored let memoVeille = MemoVeille()
     /// Les brouillons (A2020) : sur l'appareil seulement.
     public internal(set) var brouillons = EtatBrouillons()
     /// Ce que la synchro retient (lot 8, A2013).
@@ -164,12 +154,12 @@ public final class Bibliotheque {
 
     public var aFaire: Suivi.AFaire { Suivi.aFaire(suivi, existe: existe) }
 
-    /// `suiviDueEls` : les éléments dont la revérification est échue, quel que soit leur statut (A698, A1111, A2153) — « À revalider ». Seulement ceux
+    /// `suiviDueEls` : les éléments VALIDÉS dont la revérification est échue (A698, A1111) — « À revalider ». Seulement ceux
     /// qu'on peut revalider (`canEditFiche`, A2135) : un lecteur les voyait en retard sans rien pouvoir y faire.
     public var aRevalider: [Element] {
         Texte.trier(catalogue.elements.filter { e in
             let c = e.commun
-            return c.supprimeLe == nil && ecritDans(c.bibliotheque) && Revision.echue(c)
+            return c.supprimeLe == nil && c.statut == .validee && ecritDans(c.bibliotheque) && Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes)
         }, \.titre)
     }
 
@@ -540,7 +530,6 @@ public final class Bibliotheque {
             var a = aide
             // Une image reçue pendant qu'on écrivait est ici, pas dans la copie de l'éditeur : elle reste (A2096).
             Self.porterImages(&a.commun, de: aides[i].commun); a.resoudreImages()
-            a.completerProvenances(de: aides[i])   // ce que la copie écrite ne connaît pas n'efface rien (A2152)
             // La date ne recule jamais : sur une copie reçue d'un appareil en avance, ou déjà envoyée, ce geste perdrait
             // contre elle à la synchro suivante (LWW). Rendue telle que le serveur l'a, elle garde sa date.
             if a != aides[i], a.commun.modifieLe <= aides[i].commun.modifieLe, envoi.envoye[a.id] != a.commun.modifieLe {
@@ -556,7 +545,6 @@ public final class Bibliotheque {
     public func enregistrer(_ protocole: Protocole) {
         var p = Migration.protocole(protocole.json)
         let i = protocoles.firstIndex { $0.id == p.id }
-        if let i { p.completerProvenances(de: protocoles[i]) }   // A2152
         if let i { Self.porterImages(&p.commun, de: protocoles[i].commun) }   // reçue pendant l'édition (A2096)
         p.commun.modifieLe = max(Self.maintenant, i.map { protocoles[$0].commun.modifieLe + 1 } ?? 0)   // ne recule jamais
         if let i { protocoles[i] = p } else { protocoles.append(p) }
@@ -653,22 +641,10 @@ public final class Bibliotheque {
     /// Plus récent, c'est la version d'un autre appareil ou d'un collègue, reçue pendant qu'on écrivait : elle est gardée
     /// dans « Versions » avant de céder (A2096) — elle disparaissait sans un mot. Rend vrai s'il y en avait une.
     @discardableResult
-    func garderCeQuiEstArrive(_ id: String, depuis vu: Double, ecrit: Element) -> Bool {
-        guard let e = arrivee(id, depuis: vu, ecrit: ecrit) else { return false }
+    func garderCeQuiEstArrive(_ id: String, depuis vu: Double) -> Bool {
+        guard let e = element(id), e.commun.modifieLe != vu else { return false }
         garder(e)
         return true
-    }
-    /// La version d'un autre, en place sous l'éditeur ; nil si c'est la nôtre. Une autre DATE ne suffit pas (A2152) : le
-    /// serveur redate notre propre texte (`clamp_updated_at`, une source remise), et la synchro nous le rend.
-    func arrivee(_ id: String, depuis vu: Double, ecrit: Element) -> Element? {
-        guard let e = element(id), e.commun.modifieLe != vu else { return nil }
-        var n = ecrit
-        switch (n, e) {
-        case (.aide(var a), .aide(let l)): Self.porterImages(&a.commun, de: l.commun); a.resoudreImages(); n = .aide(a)
-        case (.protocole(var p), .protocole(let l)): Self.porterImages(&p.commun, de: l.commun); n = .protocole(p)
-        default: break
-        }
-        return Self.corps(n) == Self.corps(e) ? nil : e
     }
 
     /// Restaurer une version : l'état actuel est gardé à son tour (« avant restauration »), la version repasse par la
@@ -715,8 +691,7 @@ public final class Bibliotheque {
         o["updatedAt"] = .number(Self.maintenant)
         o["deletedAt"] = .null
         if !ecritDans(src.commun.bibliotheque) { o["library"] = .null; o["category"] = .string("") }   // `dupToPerso`
-        var a = Migration.aide(.object(o))
-        if a.commun.bibliotheque != src.commun.bibliotheque { let la = Set(a.commun.documents.map(\.id)); a.suivreDocuments([]) { !la.contains($0) } }
+        let a = Migration.aide(.object(o))
         enregistrer(a)
         return a
     }
@@ -739,8 +714,7 @@ public final class Bibliotheque {
         o["updatedAt"] = .number(Self.maintenant)
         o["deletedAt"] = .null
         if !ecritDans(src.commun.bibliotheque) { o["library"] = .null; o["category"] = .string("") }
-        var p = Migration.protocole(.object(o))
-        if p.commun.bibliotheque != src.commun.bibliotheque { let la = Set(p.commun.documents.map(\.id)); p.suivreDocuments([]) { !la.contains($0) } }
+        let p = Migration.protocole(.object(o))
         enregistrer(p)
         return protocole(p.id) ?? p
     }
@@ -968,8 +942,7 @@ public final class Bibliotheque {
 
     /// L'ordre du chargement : les catégories avant les aides (premier lancement), les aides avant les sessions.
     static let ordreChargement = ["categories.json", "aides.json", "protocoles.json", "preferences.json", "suivi.json",
-                                  "ebauches.json", "notes.json", "synchro.json", "brouillons.json", "reprendre.json", "apprendre.json",
-                                  "veille.json", "veille-equipe.json", "ia.json",
+                                  "ebauches.json", "notes.json", "synchro.json", "brouillons.json", "reprendre.json",
                                   "sessions.json", "historique.json", "versions.json"]
 
     private func charger() {
@@ -1039,10 +1012,6 @@ public final class Bibliotheque {
         case "synchro.json": if let j = lire(nom) { envoi = EtatEnvoi.lu(j) }
         case "brouillons.json": if let j = lire(nom) { brouillons = EtatBrouillons.lu(j) }
         case "reprendre.json": if let j = lire(nom) { reprendre = EtatReprendre.lu(j, maintenant: Date.now.timeIntervalSince1970 * 1000) }
-        case "apprendre.json": if let j = lire(nom) { apprendre = EtatApprendre.lu(j) }
-        case "veille.json": if let j = lire(nom) { veille = EtatVeille.lu(j) }
-        case "ia.json": if let j = lire(nom) { ia = EtatIA.lu(j) }
-        case "veille-equipe.json": if let j = lire(nom) { equipeVeille = EquipeVeille.lu(j) }
         case "sessions.json":
             if case .lu(let d) = octets(nom) {
                 if let s = try? JSONDecoder().decode([String: Session].self, from: d) {
@@ -1092,10 +1061,6 @@ public final class Bibliotheque {
     func enregistrerEnvoiHistorique() { enregistrerEnvoi() }
     func enregistrerBrouillons() { ecrire(brouillons.json, "brouillons.json") }
 
-    func enregistrerApprendre() { ecrire(apprendre.json, "apprendre.json") }
-    func enregistrerIA() { ecrire(ia.json, "ia.json") }
-    func enregistrerVeille() { ecrire(veille.json, "veille.json") }
-    func enregistrerEquipeVeille() { ecrire(equipeVeille.json, "veille-equipe.json") }
     private func enregistrerReprendre() { ecrire(reprendre.json, "reprendre.json") }
 
     private func enregistrerNotes() { ecrire(NotePerso.json(notes), "notes.json") }
@@ -1375,8 +1340,7 @@ extension Bibliotheque {
             // Importer est un geste d'ici (`persist`) : à la date du fichier, la synchro suivante déferait l'import.
             a.commun.modifieLe = max(t, (sur?.commun.modifieLe ?? 0) + 1)
             poser(&a.commun, "f:\(i)", sur: sur?.commun)
-            let chg = documents(&a.commun)
-            if !lot.memeEspace { a.suivreDocuments(chg) { _ in true } }   // pas venu : la source perd le lien (A669, A2152)
+            _ = documents(&a.commun)
             if let sur, let j = aides.firstIndex(where: { $0.id == a.id }) {
                 if sur.commun.supprimeLe == nil { garderVersion(id: sur.id, json: sur.json, origine: .edition, ecrire: false) }
                 aides[j] = a; r.remplacees += 1
@@ -1388,7 +1352,6 @@ extension Bibliotheque {
                     a.excursions[k].cible = idsNeufs[a.excursions[k].cible] ?? a.excursions[k].cible
                 }
                 if let p = a.protocoleSource?.id, let n = idsNeufs[p] { a.protocoleSource?.id = n }
-                a.modifierProvenances { if let n = $0.element.flatMap({ idsNeufs[$0] }) { $0.element = n } }
                 if a.commun.ordre == 0 { a.commun.ordre = t }
                 aides.append(a)
             }
@@ -1404,7 +1367,6 @@ extension Bibliotheque {
             poser(&p.commun, "p:\(i)", sur: sur?.commun)
             let chg = documents(&p.commun)
             if !chg.isEmpty { p.texte = Echange.relier(p.texte, chg) }
-            if !lot.memeEspace { p.suivreDocuments(chg) { _ in true } }
             videos(&p, lot)
             if let sur, let j = protocoles.firstIndex(where: { $0.id == p.id }) {
                 if sur.commun.supprimeLe == nil { garderVersion(id: sur.id, json: sur.json, origine: .edition, ecrire: false) }
@@ -1412,7 +1374,6 @@ extension Bibliotheque {
             } else {
                 if existantsP.contains(p.id) || !lot.memeEspace { p.commun.id = nid["p:\(i)"] ?? Identifiant.nouveau("p") }
                 relier(&p.commun)
-                p.modifierProvenances { if let n = $0.element.flatMap({ idsNeufs[$0] }) { $0.element = n } }
                 if p.commun.ordre == 0 { p.commun.ordre = t }
                 protocoles.append(p)
             }
@@ -1789,48 +1750,8 @@ extension Bibliotheque {
     }
     /// Le serveur reçoit des millisecondes entières, l'appareil en garde la fraction.
     private static func memeDate(_ a: Double, _ b: Double?) -> Bool { b.map { abs(a - $0) < 1 } ?? false }
-    /// Ce qu'un élément DIT, sans sa date ni son rang, ni ce que le serveur réécrit lui-même : qui l'a enregistré
-    /// (`stamp_updated_by`) et d'où viennent ses lignes (`src_garde`, A2152) — une version de plus n'y montrerait rien.
-    private static func corps(_ e: Element) -> [String: JSON] {
-        let j: JSON
-        switch e {
-        case .aide(let a): j = a.sansProvenances.json
-        case .protocole(var p): p.lignes = nil; j = p.json
-        }
-        var o = j.objet ?? [:]
-        for k in ["updatedAt", "updatedBy", "order"] { o[k] = nil }
-        return o
-    }
-
-    /// Les sources d'éléments que la version d'avant avait reçus sans les garder (A2152, `_srcRelire`) : posées sur une copie
-    /// de MÊME date, sans rien à envoyer, et seulement là où elle n'en connaît pas. Ni la date ni l'envoi ne bougent. Rend
-    /// faux si l'aide d'une session vive a été laissée (règle 11) : la relecture se refera.
-    @discardableResult
-    public func completerProvenances(_ rows: [JSON], table: String) -> Bool {
-        var tout = true, ta = false, tp = false
-        for r in rows {
-            guard let id = r["id"].chaine, let maj = r["updated_at"].chaine.flatMap(Horodatage.ms) else { continue }
-            func bonne(_ c: Commun) -> Bool { Self.memeDate(maj, c.modifieLe) && envoi.envoye[id] == c.modifieLe && c.supprimeLe == nil }
-            if table == "protocols" {
-                guard let i = protocoles.firstIndex(where: { $0.id == id }), bonne(protocoles[i].commun) else { continue }
-                var p = protocoles[i]
-                p.completerProvenances(de: Migration.protocole(["id": .string(id), "lines": r["lines"]]))
-                if p != protocoles[i] { protocoles[i] = p; tp = true }
-            } else {
-                guard let i = aides.firstIndex(where: { $0.id == id }), bonne(aides[i].commun) else { continue }
-                if sessions[id] != nil { tout = false; continue }
-                var a = aides[i]
-                var d: [String: JSON] = ["id": .string(id)]
-                for k in ["items", "blocks", "timers", "counters"] { if let t = r[k].tableau { d[k] = .array(t) } }
-                a.completerProvenances(de: Migration.aide(.object(d)))
-                if a != aides[i] { aides[i] = a; ta = true }
-            }
-        }
-        if ta { enregistrerAides() }
-        if tp { enregistrerProtocoles() }
-        return tout
-    }
-    public func provenancesRelues(_ table: String) { if envoi.srcRelues.insert(table).inserted { enregistrerEnvoi() } }
+    /// Ce qu'un élément DIT, sans sa date ni son rang.
+    private static func corps(_ e: Element) -> [String: JSON] { var o = e.json.objet ?? [:]; for k in ["updatedAt", "order"] { o[k] = nil }; return o }
     /// Les dates qu'un envoi emporte : si la réponse se perd, la ligne trouvée là-bas est la nôtre.
     public func partent(_ els: [Element]) { for e in els { partis[e.id, default: []].append(e.commun.modifieLe) } }
 
@@ -1910,12 +1831,6 @@ extension Bibliotheque {
         c.imagesEnAttente = restent
     }
 
-    /// L'état que laisse la version d'avant le lot des sources : les éléments sans elles, aucune relecture notée.
-    func perdreProvenancesPourEssai() {
-        for i in aides.indices { aides[i] = aides[i].sansProvenances }
-        for i in protocoles.indices { protocoles[i].lignes = nil }
-        envoi.srcRelues = []
-    }
     public static func porterImagesPourEssai(_ c: inout Commun, de l: Commun) { porterImages(&c, de: l) }
 
     /// Le texte de ce protocole a été coupé à la réception : il ne se modifie pas ici (il repartirait coupé).
@@ -2335,7 +2250,7 @@ extension Bibliotheque {
     }
 
     public func etatEnvoye(_ k: String, _ envoye: JSON) {
-        if k == "repr" ? reprendre.json == envoye : k == "veille" && veille.aEnvoyer == envoye || k == "ia" && ia.aEnvoyer == envoye { envoi.etatSale.remove(k); enregistrerEnvoi() }
+        if k == "repr", reprendre.json == envoye { envoi.etatSale.remove(k); enregistrerEnvoi() }
     }
 
     public func poserCurseurEtat(_ iso: String) { envoi.etatCurseur = iso; enregistrerEnvoi() }

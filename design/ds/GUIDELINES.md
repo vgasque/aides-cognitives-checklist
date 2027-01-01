@@ -935,7 +935,7 @@ réservé à « Plein écran » (celui de la Conduite compris, A1204).
   ESTOMPÉE, et sa jauge vit DANS l'étiquette du seuil (« CHOCS DÉLIVRÉS ≥ 3 ●●○ ») ; jamais elle
   ne retient « Continuer ». **A570 — une place par chose** : la TÊTE (au-dessus du libellé, 3 px)
   dit quand et quel risque, en mots nus d'une seule typographie (registre, moment, état —
-  « C'EST LE MOMENT » quand l'échéance arrive, en bleu et fléché comme un seuil atteint (A1577), « ✓ DÉJÀ FAITE » —,
+  « ✓ À L'ÉCHÉANCE » quand l'échéance arrive, comme un seuil atteint, « ✓ DÉJÀ FAITE » —,
   vérification ; aucun fond ; une seule coche, l'icône de la case) ; le minuteur qu'attend une étape « à l'échéance » s'y
   lit à côté de sa condition. Le MILIEU est le geste (une seule taille de libellé). Le PIED dit ce
   que fait la coche (« +1 Chocs délivrés », « 04:00 Adrén. dose », « annulable 9 s ») et porte

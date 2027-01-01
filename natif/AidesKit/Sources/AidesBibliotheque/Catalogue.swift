@@ -66,16 +66,6 @@ public enum Revision {
         return calendrier.gregorien.date(from: c)
     }
 
-    /// `reviewDue` (A698) : la date de validation passée, QUEL QUE SOIT le statut — une aide « à relire » échue depuis deux
-    /// ans disait seulement « à relire », et Suivi « Rien à faire » (A2153).
-    public static func echue(_ c: Commun, maintenant: Date = .now) -> Bool {
-        aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes, maintenant: maintenant)
-    }
-
-    /// Ce que dit une RANGÉE (`dirStateHtml`, A1123) : un seul état, le plus pressant. Un brouillon n'est pas en usage, son
-    /// échéance ne presse personne.
-    public static func rangeeEchue(_ c: Commun, maintenant: Date = .now) -> Bool { c.statut != .brouillon && echue(c, maintenant: maintenant) }
-
     /// `reviewFrom` : « MM/AAAA », le mois à partir duquel l'élément est à revérifier.
     public static func aPartirDe(valideLe v: String, tousLes m: Int) -> String {
         guard let x = v.firstMatch(of: mois.r), let a = Int(x.output.1), let mo = Int(x.output.2) else { return "" }

@@ -156,7 +156,7 @@ struct EditeurAideView: View {
             Button("Quitter sans la garder", role: .destructive) { ed.abandonner(); fermer() }
             Button("Lui donner un titre", role: .cancel) {}
         } message: {
-            Text(gardee ? "Sans titre, elle n’entre pas dans la bibliothèque. Gardée en brouillon, vous la retrouvez dans Travail."
+            Text(gardee ? "Sans titre, elle n’entre pas dans la bibliothèque. Gardée en brouillon, vous la retrouvez sur l’accueil."
                  : "Sans titre, rien n’est enregistré.")
         }
         .alert("Le titre est vide", isPresented: $titrePerdu) {

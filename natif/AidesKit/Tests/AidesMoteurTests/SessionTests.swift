@@ -34,22 +34,6 @@ struct SessionTests {
         #expect(s.minuteurs[m]?.enMarche == true)   // rendu à son état d'avant la coche : il tournait
     }
 
-    /// A2153 (`restartCourse`) : le chemin s'efface ; l'heure, les compteurs, le journal et les numéros de visite restent.
-    @Test func recommencerGardeToutSaufLeChemin() throws {
-        var s = Session(aide: acr, debut: t0)
-        s.basculer(0, aide: acr, t: t(1))
-        let c = try #require(acr.compteurs.first), cx = try #require(acr.excursions.first)
-        s.incrementer(c.id, aide: acr, t: t(2))
-        let ouverte = s.ouvrirComplication(cx.cible, aide: acr, t: t(3)); #expect(ouverte)
-        let n = s.journal.filter { $0.annuleLe == nil }.count, visites = s.chemin.map(\.visite)
-        s.recommencer(aide: acr, t: t(60))
-        #expect(s.chemin.count == 1 && s.passageCourant?.bloc == acr.depart)
-        #expect(!s.dansUneComplication && s.ancres.isEmpty)
-        #expect(!visites.contains(s.passageCourant!.visite) && !s.estCochee(0))
-        #expect(s.debut == t0 && s.compteurs[c.id] == c.depart + max(1, c.pas))
-        #expect(s.journal.filter { $0.annuleLe == nil }.count == n)
-    }
-
     /// A2084 : un minuteur que son bloc a armé, puis relancé par une coche, n'est plus à son bloc : quitter la boucle ne
     /// l'arrête plus (la PWA : `linkArm(…, '')`). Décoché aussitôt, il lui revient.
     @Test func relanceParUneCocheIlSurvitALaSortieDeLaBoucle() throws {

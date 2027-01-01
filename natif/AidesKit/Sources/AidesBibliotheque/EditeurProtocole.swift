@@ -17,12 +17,9 @@ public final class EditeurProtocole {
         brouillon = p; origine = p; self.neuf = neuf; self.bibliotheque = bibliotheque
         enregistre = neuf ? nil : p
         vu = p.commun.modifieLe
-        ecritIci = bibliotheque.protocole(p.id) ?? p
     }
     /// La date du protocole dans la bibliothèque, à l'ouverture puis après chaque écriture d'ici.
     private var vu: Double = 0
-    /// Le protocole tel qu'il y était alors : revenu avec une autre date, mais le même texte, c'est le nôtre (A2152).
-    private var ecritIci: Protocole
 
     public var aUnTitre: Bool { !brouillon.titre.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     public var peutAnnuler: Bool { !avant.isEmpty }
@@ -59,7 +56,7 @@ public final class EditeurProtocole {
     /// Une version restaurée remplace le brouillon : ↶ repart de là, rien ne s'écrit de plus.
     public func remplacer(_ p: Protocole) {
         ecriture?.cancel(); ecriture = nil
-        brouillon = p; enregistre = p; origine = p; ecritIci = bibliotheque.protocole(p.id) ?? p; vu = ecritIci.commun.modifieLe; avant = []; apres = []; derniereCle = nil; rafale = false
+        brouillon = p; enregistre = p; origine = p; vu = bibliotheque.protocole(p.id)?.commun.modifieLe ?? p.commun.modifieLe; avant = []; apres = []; derniereCle = nil; rafale = false
     }
     /// Le protocole part à la corbeille : plus rien ne s'écrit.
     public func abandonner() { ecriture?.cancel(); ecriture = nil; abandonne = true; bibliotheque.oterBrouillon(brouillon.id) }
@@ -74,7 +71,7 @@ public final class EditeurProtocole {
         abandonner()
         guard ecrit else { return }
         // Une autre version est arrivée après la nôtre : elle est en place, il n'y a plus rien à rendre.
-        if bibliotheque.arrivee(brouillon.id, depuis: vu, ecrit: .protocole(ecritIci)) != nil { return }
+        if let p = bibliotheque.protocole(brouillon.id), p.commun.modifieLe != vu { return }
         if neuf { bibliotheque.supprimer([brouillon.id]) } else { bibliotheque.enregistrer(origine) }
     }
     public func annuler() { guard let p = avant.popLast() else { return }; derniereCle = nil; rafale = false; apres.append(brouillon); brouillon = p; planifier() }
@@ -97,9 +94,9 @@ public final class EditeurProtocole {
         guard aUnTitre else { if bibliotheque.protocole(brouillon.id) == nil { bibliotheque.garderBrouillon(brouillon) }; return }
         guard brouillon != enregistre else { return }
         if !neuf && !versionGardee, let ancien = enregistre { bibliotheque.garderVersion(ancien); versionGardee = true }
-        bibliotheque.garderCeQuiEstArrive(brouillon.id, depuis: vu, ecrit: .protocole(ecritIci))
+        bibliotheque.garderCeQuiEstArrive(brouillon.id, depuis: vu)
         bibliotheque.enregistrer(brouillon)
-        if let p = bibliotheque.protocole(brouillon.id) { vu = p.commun.modifieLe; ecritIci = p }
+        vu = bibliotheque.protocole(brouillon.id)?.commun.modifieLe ?? vu
         bibliotheque.noterEcrit(.protocole, brouillon.id)
         enregistre = bibliotheque.protocole(brouillon.id) ?? brouillon
     }

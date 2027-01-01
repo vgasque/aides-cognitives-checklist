@@ -175,7 +175,6 @@ public enum Migration {
                     bloc.minuteur = minuteur
                 }
             }
-            bloc.provenances = Provenance.champ(b["src"])
             bloc.extra = inconnus(b, connus: clesBloc)
             blocs.append(bloc)
         }
@@ -219,7 +218,6 @@ public enum Migration {
                     m.repriseVers = GardeFous.reference(t["resumeTo"])
                 }
             }
-            m.provenances = Provenance.champ(t["src"])
             return m
         }
         let cn = (f["counters"]?.tableau ?? []).prefix(compteursMax)
@@ -228,7 +226,7 @@ public enum Migration {
             Compteur(id: id, libelle: GardeFous.texte(c["label"], max: 120),
                      pas: pasDe(c["step"]),
                      depart: Swift.max(0, Swift.min(1_000_000_000, GardeFous.arrondiJS(c["start"].nombreJS ?? 0))),
-                     relance: GardeFous.reference(c["timerId"]) ?? "", court: court(c.objet ?? [:]), provenances: Provenance.champ(c["src"]))
+                     relance: GardeFous.reference(c["timerId"]) ?? "", court: court(c.objet ?? [:]))
         }
 
         // JALONS — après compteurs et excursions, seul point où leurs ids finaux existent.
@@ -316,7 +314,6 @@ public enum Migration {
         if let r = GardeFous.reference(o["review"] ?? .null) { it.revue = r }
         if let q = GardeFous.reference(o["poso"] ?? .null) { it.repereLie = q }
         if it.role == .critere, let g = o["grp"]?.objet { it.groupe = regle(g) }
-        it.provenances = Provenance.champ(o["src"])
         return it
     }
 
@@ -349,7 +346,6 @@ public enum Migration {
         var vus = Set<String>()
         let videos: [Video] = (p["videos"]?.tableau ?? []).compactMap(video).filter { vus.insert($0.id).inserted }.prefix(videosMax).map { $0 }
         var proto = Protocole(commun: commun, texte: GardeFous.texte(p["body"] ?? .null, max: texteProtocoleMax), videos: videos)
-        proto.lignes = LigneSourcee.champ(p["lines"])
         proto.extra = inconnus(p, connus: clesProtocole)
         return proto
     }
@@ -471,14 +467,14 @@ public enum Migration {
     // A695 — les clés inconnues passent, mais bornées.
     static let inconnusMaxCles = 16, inconnusMaxCar = 2000
     static let clesBloc: Set<String> = ["id", "kind", "title", "phase", "image", "imageW", "imageH", "imageRef", "items", "next", "nextLbl",
-                                        "timer", "milestones", "question", "options", "steps", "type", "src"]
+                                        "timer", "milestones", "question", "options", "steps", "type"]
     static let clesCommunes: Set<String> = ["id", "title", "discriminant", "code", "category", "status", "validatedAt", "reviewEvery",
                                             "order", "images", "imgAttente", "docs", "links", "sources", "updatedBy", "updatedAt",
                                             "deletedAt", "ownerId", "library", "ai", "dirty", "v", "kind"]
     static let clesAide: Set<String> = clesCommunes.union(["local", "srcP", "items", "excursions", "timers", "counters", "start", "blocks",
                                                            "steps", "confirmation", "verify", "notForget", "differentials", "posology", "body"])
         .union(renommages.map(\.0))
-    static let clesProtocole: Set<String> = clesCommunes.union(["body", "videos", "lines", "local", "excursions", "timers", "counters", "items", "blocks"])
+    static let clesProtocole: Set<String> = clesCommunes.union(["body", "videos", "local", "excursions", "timers", "counters", "items", "blocks"])
         .union(renommages.map(\.0))
 
     static func inconnus(_ o: [String: JSON], connus: Set<String>) -> [String: JSON] {

@@ -288,7 +288,7 @@ extension Aide {
         it.attendu.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !it.memoire && !it.doubleControle
             && it.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && it.niveau == .ordinaire
             && it.lance == nil && it.compte == nil && it.aPartirDe == nil && it.repetition == nil && it.tousLes == nil
-            && it.revue == nil && it.repereLie == nil && it.groupe == nil && it.provenances == nil   // jointe à une autre, sa source mentirait (A2152)
+            && it.revue == nil && it.repereLie == nil && it.groupe == nil
     }
 
     /// Effacer au début d'une étape (A1269) : elle rejoint la précédente si elle est nue ; rend le rang et la position du

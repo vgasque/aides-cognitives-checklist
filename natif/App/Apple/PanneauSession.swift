@@ -532,9 +532,6 @@ struct TouchesSession: View {
                 ForEach(aide.excursions, id: \.cible) { cx in Button(cx.libelle, systemImage: "bolt.fill") { ouvrir(cx) } }
             } label: { touche("Complication", "bolt.fill", encre: Color.Contrat.warn) }
             .menuStyle(.button).buttonStyle(.appui(0.96))
-        } else {
-            // La place reste vide : « Horodater » est au même endroit dans toutes les aides (A2153).
-            Color.clear.frame(maxWidth: .infinity, minHeight: 54, maxHeight: 54).accessibilityHidden(true)
         }
     }
 
@@ -552,7 +549,8 @@ struct TouchesSession: View {
     private func touche(_ mot: String, _ symbole: String, encre: Color = Color.Contrat.ink, fond: Color = Color.Contrat.amb2, lignes: Int = 2) -> some View {
         // Le signe à côté du mot seulement si « Vue d'ensemble » y tient entier : la colonne du milieu d'un iPad debout est
         // étroite, et « Horodater » s'y coupait en deux (A2117). Sinon dessus, comme au téléphone.
-        let cote = classe == .regular && !enColonne && (largeur - 16) / 3 >= 180
+        let n: CGFloat = aide.excursions.isEmpty && !session.dansUneComplication ? 2 : 3
+        let cote = classe == .regular && !enColonne && (largeur - 8 * (n - 1)) / n >= 180
         let pose = cote ? AnyLayout(HStackLayout(spacing: 8)) : AnyLayout(VStackLayout(spacing: 3))
         return pose {
             Image(systemName: symbole).font(.system(size: 19, weight: .medium)).accessibilityHidden(true)

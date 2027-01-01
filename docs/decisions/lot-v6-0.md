@@ -1606,8 +1606,6 @@ règle en attente, « ✓ … ≥ 3 » vert, fin à plat de l'instant du seuil, 
 
 ## A570 — Les étapes complexes : une place par chose, une liste à filets, des mots courts (v5.88.0)
 
-> **Amendée par A1577 (v6.73.1)** : §6 et §8, la coche verte d'un seuil ou d'une échéance atteints, sont renversés.
-
 *Demande de l'auteur (05-06/11/2026) : « améliore l'affichage des étapes cochables complexes » ; puis, sur planches
 successives : « plein d'éléments différents qui n'apportent pas de cohérence », « toutes les infos au même niveau que
 le libellé », « encore trop chargé », « pourquoi certains libellés plus gros », « l'écart critique / libellé correspond-il

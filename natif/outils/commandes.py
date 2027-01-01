@@ -10,13 +10,6 @@ from pathlib import Path
 NATIF = Path(__file__).resolve().parent.parent
 # Ce que l'essai ne touche pas, et pourquoi.
 EXEMPTS = {
-    'Convertir en tâches': "demande une collection au nom d'une liste de travail ; la conversion est essayée par le noyau (SuiviTests)",
-    'Automatique': "touché par son nom dit, « Passer en automatique »",
-    'Réglages': "touché par son nom dit, « Réglages de la veille »",
-    'Changer le terme': "demande un protocole à plusieurs sujets déjà cherchés dans PubMed ; le périmètre est essayé par le noyau (VeilleTests)",
-    'Oublier': "demande une correction dont la section a disparu ; essayé par le noyau (VeilleTests)",
-    'à régler': "n'existe que si un titre ne donne aucun terme ; la cause est essayée par le noyau (VeilleTests)",
-    'Revalider': "n'existe que pour un élément validé depuis plus de son délai ; l'écriture et la version gardée sont essayées par le noyau (SuiviTests)",
     'Document ·': "le seul document d'une aide, au menu ⋯ ; « Documents · », qui en liste plusieurs, est essayé",
     'Importer sans': "« Export incomplet » (A2075) : demande un export en plusieurs fichiers dont un manque ; la lecture et ce qui manque sont essayés par le noyau (ExportLourdTests)",
     'Ne pas la poser': "l'autre réponse de « Poser cette note ? » (audit U11) ; l'essai prend « Continuer d’écrire » puis pose la note",
@@ -44,17 +37,6 @@ EXEMPTS = {
     'Ma signature': "la signature gardée ; « Signature… », qui la trace et la pose, est essayée",
     'Le document': "« Sans les annotations » d'un document qui n'en a pas, essayé sous ce nom",
     'L’image': "« Sans les annotations » d'une image qui n'en a pas, même code",
-    'Un autre cas sur un chapitre…': "demande un protocole à plusieurs chapitres ; le choix est essayé par le noyau (IATests)",
-    '1\\u{a0}autre ligne': "replie ou rouvre les lignes non marquées d'une correction ; le découpage est essayé par le noyau (IATests)",
-    '\\u{a0}autres lignes': "même bouton",
-    '+\\u{a0}': "même bouton",
-    'rubrique': "même bouton, pour les rubriques",
-    'sans remarque': "même bouton",
-    'non citée pour ce lieu': "même bouton",
-    'non citées pour ce lieu': "même bouton",
-    'Détail': "déplie le détail d'une relecture, rien d'autre",
-    'Joindre le PDF…': "ouvre le sélecteur de fichiers du système ; ce qui part est essayé par le noyau (ServiceIATests)",
-    'Lui faire lire l’article…': "sous une lecture faite d'office ; ouvre le même écran que « Lire avec votre IA », essayé",
     'Montrer les annotations': "bascule l'affichage du calque, rien d'autre",
 }
 

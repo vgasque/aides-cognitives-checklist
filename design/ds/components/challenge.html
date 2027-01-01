@@ -707,11 +707,6 @@
   .hdr-pl{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:1px solid var(--work-line);border-radius:999px;
     background:var(--work);box-shadow:var(--shadow-work);font:inherit;font-size:var(--t-item);font-weight:600;color:var(--ink);cursor:pointer;flex:none}
   .hdr-pl[hidden]{display:none}
-  #hdrDocs{min-width:40px;justify-content:center;padding:0 10px;font-variant-numeric:tabular-nums}
-  #hdrEdit svg{display:none}
-  html.zw560 #hdrEdit{width:40px;padding:0;justify-content:center}   /* A1582 : au téléphone, un crayon — le trombone prend la place du mot */
-  html.zw560 #hdrEdit svg{display:block}
-  html.zw560 #hdrEdit span{display:none}
                                                                                                                                                          
                                                                                                                   
                      
@@ -2538,7 +2533,7 @@
   /* A1470 (A4 de l'audit 5) — LA RÈGLE MAÎTRESSE DE LA CARTE : la matière de travail (fond, filet, rayon, ombre) n'est
      plus recopiée dans 40 règles ; chaque porteur est nommé ici et sa règle ne garde que sa géométrie. Une carte
      neuve s'ajoute à cette liste (`check-composants`, COMPOSANTS.carte.maitre). */
-  .eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.su-card,.vi-card,.emp-p,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst){background:var(--card-bg);border:1px solid var(--card-bd);border-radius:var(--card-r);box-shadow:var(--card-sh)}
+  .eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.su-card,.vi-card,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst){background:var(--card-bg);border:1px solid var(--card-bd);border-radius:var(--card-r);box-shadow:var(--card-sh)}
   .eso-nav{display:flex;flex-direction:column;gap:12px;margin:0 0 12px}                                                           
   .eso-grp{overflow:clip}
                                                                                                                        
@@ -2689,11 +2684,6 @@
   .mm-title{margin:0;font-size:var(--t-step);font-weight:800;line-height:1.2;color:var(--ink)}
   .mm-ctxl{margin:2px 0 10px;font-size:var(--t-body);color:var(--ink-2);overflow-wrap:anywhere}                                                                                                                            
   .mm-ic2{width:20px}
-  .mm-doc{display:grid;grid-template-columns:40px minmax(0,1fr);row-gap:2px}
-  .mm-doc>.mm-ic{width:40px;grid-row:1/3}
-  .mm-doc>.mm-tx:has(+.att-cloud[hidden]){grid-row:1/3}
-  .mm-doc>.att-cloud{grid-column:2;white-space:normal}
-  .popmenu:not(.sheet) .mm-doc{min-width:300px}   /* l'état d'un document arrive après le placement du menu : il ne l'élargit pas */
   .popmenu-foot{position:sticky;bottom:-6px;display:flex;justify-content:flex-end;margin:6px -6px -6px;padding:10px 6px;border-top:1px solid var(--line);background:var(--work)}
   .popmenu.sheet .popmenu-foot{margin:6px -16px 0;padding:10px 16px}
   .popmenu-foot .btn{min-width:120px}
@@ -3644,8 +3634,6 @@
                                                                                                                         
                                                                                                                           
                                                                                                                   
-  .hv-tete{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 12px}.hv-tete>.hv-title{margin:0}   /* A1578 */
-  .su-reval{flex:none;align-self:center}html.zw700 .su-reval{display:none}   /* A1579 */
   .su-val{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;font-size:var(--t-item)}
   .su-ed{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);cursor:pointer}
   .su-ed:hover{background:var(--amb-2);color:var(--ink)}
@@ -3938,26 +3926,6 @@
   @media (prefers-reduced-motion:reduce){.acc-spin,.acc-sk span{animation:none}}
                                                                                       
   .emp-cta{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-  .emp-start{text-align:center;padding:8px 0 24px}
-  .emp-des{display:block;width:min(300px,100%);height:auto;margin:0 auto 24px;color:var(--ink-2)}
-  .ed-c{fill:var(--work);stroke:var(--work-line)}
-  .ed-l,.ed-m{fill:none;stroke-linecap:round;stroke:var(--line-strong);stroke-width:8}
-  .ed-m{stroke:var(--work-line);stroke-width:7}
-  .ed-e{fill:var(--act)}
-  .emp-start>h2{margin:0 0 6px;font-size:var(--t-val);font-weight:700;line-height:1.2;color:var(--ink);text-wrap:balance}
-  .emp-start>p{max-width:40ch;margin:0 auto 24px;font-size:var(--t-body);line-height:1.45;color:var(--ink-2);text-wrap:balance}
-  .emp-ps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
-  .emp-p{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--row-h);margin:0;padding:var(--card-pad);text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}   /* A1576 : la matière vient de la règle maîtresse de la carte */
-  .emp-p:hover{background:var(--amb-2)}
-  .emp-pi{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-2);background:var(--primary-soft);color:var(--act)}
-  .emp-pt{flex:1;min-width:0}
-  .emp-pt>b,.emp-pt>span{display:block}
-  .emp-pt>b{font-size:var(--t-item);font-weight:600;line-height:1.3}
-  .emp-pt>span{margin-top:2px;font-size:var(--t-meta);line-height:1.45;color:var(--ink-2)}
-  .emp-cpt{margin-top:16px}
-  .emp-go{flex:none;font-size:var(--t-body);font-weight:600;color:var(--act)}
-  @media (min-width:780px){.emp-ps .emp-p{flex-direction:column;align-items:flex-start}.emp-start{padding-top:24px}}
-  @media (max-width:560px){.emp-go{display:none}}
   .emp-court{text-align:center}.emp-court .emp-lede{max-width:34ch;margin-left:auto;margin-right:auto}              
   .crt-what{margin:0 0 12px;font-size:var(--t-body);line-height:1.45;color:var(--ink-2)}
   .crt-what strong{color:var(--ink);font-weight:700}
@@ -5013,18 +4981,19 @@
   .stp-mk.mo-n{background:var(--amb-2);box-shadow:none;color:var(--ink-2)}
                                                                                                                           
                                                                                                                                
-  ol.steps li:is(.mo-wait,.mo-gone){background:none;cursor:pointer}                                                                 
+  ol.steps li:is(.mo-wait,.mo-gone){background:none;cursor:default}
+  ol.steps li.mo-wait{cursor:pointer}                                                                 
   ol.steps li.mo-wait{outline:1.5px dashed var(--ctl-line);outline-offset:-2px}
                                                                                                                         
                                                                                                                           
   ol.steps li.mo-wait .box{border-color:color-mix(in srgb,var(--ctl-line) 50%,transparent);background:var(--work)}
                                                                                                                        
                                                                                              
-  @keyframes moOpen{0%,25%{background-color:var(--primary-soft)}100%{background-color:transparent}}                                                                                                                      
+  @keyframes moOpen{0%,25%{background-color:var(--ok-soft)}100%{background-color:transparent}}                                                                                                                      
   @media (prefers-reduced-motion:no-preference){
     ol.steps li.mo-open{animation:moOpen 1.2s ease-out}
-    ol.steps li.mo-open :is(.box,.stp-mk.mo-go){animation:pop var(--dur-2) var(--ease-pop)}
-    ol.steps li.mo-open .stp-mk.mo-go{transform-origin:left center}
+    ol.steps li.mo-open :is(.box,.stp-mk.mo-ok){animation:pop var(--dur-2) var(--ease-pop)}
+    ol.steps li.mo-open .stp-mk.mo-ok{transform-origin:left center}
   }
   ol.steps li.mo-gone .box{background:var(--ink-2);border-color:transparent}
   ol.steps li:is(.mo-wait,.mo-gone) .txt{color:var(--ink-2)}
@@ -5239,7 +5208,6 @@
   ol.steps li.mo-gone .txt{padding-top:6px;font-weight:600}                                                                                                                           
   ol.steps li .stp-mks .stp-mk.mo{color:var(--ink-2)}
   ol.steps li .stp-mks .stp-mk.mo-ok{color:var(--ok)}
-  ol.steps li.done .stp-mks .stp-mk.mo-go{visibility:hidden}   /* A1577 : « C’est le moment » ne se dit plus d’une étape cochée ; sa place reste, rien ne bouge */
   ol.steps li .stp-mks .stp-mk.mo-go{color:var(--act);font-weight:800}                                                                                            
   ol.steps li .stp-mks .stp-mk.mk-dual{color:var(--ink-2)}
                                                                                                                           
@@ -5279,8 +5247,8 @@
                                                                                                                       
                                                                                                     
                                                                                                                            
-  ol.steps li:is(.mo-wait,.mo-gone)>button.box{padding:0;font:inherit;cursor:pointer}
-  ol.steps li:is(.mo-wait,.mo-gone)>button.box:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
+  ol.steps li.mo-wait>button.box{padding:0;font:inherit;cursor:pointer}
+  ol.steps li.mo-wait>button.box:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   ol.steps li.mo-wait.armed>.box{border-color:var(--ink)}
   ol.steps li .mo-line{flex-wrap:wrap;gap:4px 10px;height:auto;min-height:24px}
   .mo-ask{font-size:var(--t-body);font-weight:500;color:var(--ink-2)}
@@ -9809,34 +9777,29 @@
                                                                              
                                                                                                  
                                                                                                    
-  #welcomeModal .wl-card{background:var(--amb)}   /* A1569 : le fond uni de l’app iOS */
+  .wl-card{background:linear-gradient(180deg,var(--primary-soft) 0%,var(--amb) 55%)}
                                                                                                                         
                                                                                                                         
                                                                                                                 
-  .wl-mark{display:flex;margin:24px 0 14px;color:var(--ink)}
-  .boot-brand .brand-logo{display:block;width:40px;height:40px}
-  .wl-mark .brand-logo{display:block;width:44px;height:44px}
-  .boot-brand-t{font-family:var(--f-title);font-size:var(--t-step-l);font-weight:600;letter-spacing:-.01em;color:var(--ink)}
-  .wl-card .wl-t{flex:none;margin:0 0 12px;font-family:var(--f-ui);font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
-  .wl-card .wl-p{margin:0;font-size:var(--t-step);line-height:1.45;color:var(--ink);text-wrap:pretty}
-  .wl-facts{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px}
-  .wl-facts li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px}
-  .wl-ic{color:var(--act);line-height:1}
-  .wl-facts b,.wl-facts b+span{display:block}
-  .wl-facts b{font-size:var(--t-step);font-weight:700;line-height:1.3;color:var(--ink)}
-  .wl-facts b+span{margin-top:2px;font-size:var(--t-item);line-height:1.45;color:var(--ink-2);text-wrap:pretty}
+  .wl-mark{display:flex;align-items:center;gap:10px;margin:24px 0 28px;color:var(--ink)}
+  .wl-mark .brand-logo,.boot-brand .brand-logo{display:block;width:40px;height:40px}
+  .wl-mark-t,.boot-brand-t{font-family:var(--f-title);font-size:var(--t-step-l);font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+  .wl-card .wl-t{flex:none;margin:0 0 16px;font-family:var(--f-ui);font-size:38px;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+  .wl-p{margin:0 0 12px;font-size:var(--t-step);line-height:1.45;color:var(--ink-2);text-wrap:pretty}
+  .wl-p2{font-size:var(--t-item)}
+  .wl-p strong{color:var(--ink)}
   .wl-act{display:flex;flex-direction:column;gap:10px;margin-top:20px}
-  .wl-btn{min-height:56px;border-radius:999px;font-size:var(--t-step);font-weight:700;box-shadow:none}
-  .wl-sec{min-height:56px;background:var(--work);border:1px solid var(--work-line);color:var(--act)}
-  .wl-links{display:flex;justify-content:center;align-items:center;gap:0 4px;flex-wrap:wrap}
-  html.zw360 .wl-links{flex-direction:column}   /* A1474 (H15) : l'un sous l'autre */
+  .wl-btn{min-height:56px;border-radius:var(--r-4);font-size:var(--t-step);font-weight:800;box-shadow:var(--shadow-cur)}
+  .wl-sec{min-height:56px;background:var(--work);border:1px solid var(--work-line);color:var(--ink);font-weight:700;box-shadow:var(--shadow-up)}
+  .wl-links{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;color:var(--ink-2);font-size:var(--t-item)}
+  html.zw360 .wl-links{flex-direction:column;gap:0}html.zw360 .wl-links>span{display:none}   /* A1474 (H15) : l'un sous l'autre, sans « · » pendu */
                                                                                                                     
   .wl-sec#welcomeLogin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;padding-block:6px}                                                                                   
-  .wl-sub{font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}
-  .wl-lnk{min-height:44px;padding:0 10px;border:0;background:none;font-family:inherit;font-size:var(--t-item);font-weight:600;color:var(--act);cursor:pointer}
+  .wl-sub{font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
+  .wl-lnk{min-height:44px;padding:0 10px;border:0;background:none;font-family:inherit;font-size:var(--t-item);font-weight:700;color:var(--act);cursor:pointer}
   .wl-lnk:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
                                                                                                                 
-  #welcomeModal [hidden]{display:none}
+  #welcomeModal [hidden],.wl-lnk[hidden]+span{display:none}
   @media (max-width:779.98px){
     #welcomeModal .ai-card{display:flex;flex-direction:column;padding-top:24px}
     #welcomeModal .wl-act{margin-top:auto;padding-top:14px}
@@ -11581,8 +11544,6 @@
   .pdf-page canvas.pdf-tile{position:absolute}                                                                                                                                                                                               
   /* A1487-A1489 — ANNOTER UN PDF. Le calque est un SVG par page, posé sur toute la page (`viewBox` à l'échelle 1 de la page) :
      il suit le zoom comme le surlignage (A744). Il ne prend jamais le pointeur : les gestes sont lus sur le calque des pages. */
-  /* A1563 : une image de protocole dans la visionneuse — la page est l'image ; sous le texte, le calque suit la boîte de l'image */
-  .pdf-page>.pdf-img{display:block;width:100%;height:100%;-webkit-user-drag:none;-webkit-touch-callout:none}
   .pdf-ann{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
   /* A1500 : le texte du PDF, sélectionnable — le calque de pdf.js, transparent, à l'échelle de la page (`--scale-factor`) ;
      sous le dessin des annotations et sous les liens, retiré en mode « Annoter » (les outils gardent leurs gestes). */
@@ -11606,9 +11567,6 @@
   .pdf-ann .ann-t{font-family:var(--f-ui);font-weight:500;white-space:pre}
   .pdf-ann .ann-selb{fill:none;stroke:var(--act);stroke-width:1.2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
   .pdf-ann .ann-gone{opacity:.25}
-  .md-fig.md-aim{position:relative}
-  .pdf-ann.md-ann{inset:auto;z-index:auto;overflow:hidden}
-  @media print{.md-ann{display:none}}
   .pdf-pages.ann-on .pdf-page{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .pdf-pages.ann-doigt .pdf-page{touch-action:none}
   .pdf-pages.ann-on[data-ant="pen"] .pdf-page,.pdf-pages.ann-on[data-ant="mk"] .pdf-page,.pdf-pages.ann-on[data-ant="gom"] .pdf-page{cursor:crosshair}

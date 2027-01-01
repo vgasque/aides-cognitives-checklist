@@ -114,13 +114,13 @@ final class EssaisEditeurAide: EssaisCommuns {
         // Sur iPad, la question est une bulle sans bouton d'annulation : toucher à côté la referme.
         if visible("Lui donner un titre") != nil { try toucher("Lui donner un titre") } else { fermerFeuille() }
         try constater("on reste dans l'éditeur") { self.editeurOuvert }
-        // « Garder en brouillon » (A2020) : l'aide sans titre revient dans « Travail » (A2204), par ses premiers mots.
+        // « Garder en brouillon » (A2020) : l'aide sans titre revient sur l'accueil, par ses premiers mots.
         try toucher("Fermer", exact: true)
         try toucher("Garder en brouillon")
         try constater("l'éditeur se ferme") { !self.editeurOuvert }
         let ligne = app.buttons.matching(identifier: "brouillonLigne").firstMatch
-        try aller("Travail")
-        try constater("« En cours » montre le brouillon") { ligne.exists && ligne.label.contains("Sans nom") }
+        try aller("Accueil")
+        try constater("l'accueil montre le brouillon") { ligne.exists && ligne.label.contains("Sans nom") }
         ligne.tap()
         try constater("l'éditeur se rouvre sur ce qu'on avait écrit") { self.editeurOuvert }
         try constater("repris, il s'ouvre sans clavier") { !self.app.keyboards.firstMatch.exists }
@@ -130,7 +130,7 @@ final class EssaisEditeurAide: EssaisCommuns {
         try toucher("Enregistrer", exact: true)
         try toucher("Quitter sans la garder")
         try constater("l'éditeur se ferme") { !self.editeurOuvert }
-        try constater("le brouillon n'est plus dans « Travail »") { !self.app.buttons.matching(identifier: "brouillonLigne").firstMatch.exists }
+        try constater("le brouillon n'est plus sur l'accueil") { !self.app.buttons.matching(identifier: "brouillonLigne").firstMatch.exists }
     }
 
     /// Une copie de l'anaphylaxie : critères en groupes, minuteur, annuler, versions. L'original n'est pas touché.

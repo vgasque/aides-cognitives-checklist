@@ -91,7 +91,7 @@ struct EditeurProtocoleView: View {
             Button("Quitter sans le garder", role: .destructive) { ed.abandonner(); fermer() }
             Button("Lui donner un titre", role: .cancel) {}
         } message: {
-            Text(gardee ? "Sans titre, il n’entre pas dans la bibliothèque. Gardé en brouillon, vous le retrouvez dans Travail."
+            Text(gardee ? "Sans titre, il n’entre pas dans la bibliothèque. Gardé en brouillon, vous le retrouvez sur l’accueil."
                  : "Sans titre, rien n’est enregistré.")
         }
         .alert("Quitter sans enregistrer ?", isPresented: $quitter) {

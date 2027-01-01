@@ -32,7 +32,6 @@ struct SessionView: View {
     /// Sans lui (session reprise de l'accueil), fermer suffit.
     var versAccueil: (() -> Void)? = nil
     @State private var confirmerFin = false
-    @State private var recommence = false
     /// « Terminer » touché dans la feuille : la session se termine quand la feuille a fini de descendre.
     @State private var finDemandee = false
     @Environment(\.accessibilityReduceMotion) private var calme
@@ -91,12 +90,6 @@ struct SessionView: View {
                                           apercu: $apercu, invite: invite))
                 .pleinEcranPDF(item: $pdf)
                 .modifier(NommerInstruments(aide: aide))
-                .alert("Recommencer le parcours\u{00A0}?", isPresented: $recommence) {
-                    Button("Recommencer", role: .destructive) { Appui.change { bibliotheque.modifier(aide) { $0.recommencer(aide: aide, t: .now) } } }
-                    Button("Annuler", role: .cancel) {}
-                } message: {
-                    Text("Le chemin parcouru est effacé et l’aide repart du début. L’heure de la session, les minuteurs, les compteurs et le compte rendu sont conservés.")
-                }
                 .alert("Nommer la session", isPresented: $nommer) {
                     TextField("Nom", text: $nomSession)
                     Button("Enregistrer") {
@@ -444,9 +437,6 @@ struct SessionView: View {
             // La passation : l'offre se dit dans la tête (« Main offerte »), le geste vit ici (doctrine du menu ⋯).
             if invite && partage.relais.mainOfferte {
                 Button("Prendre la main", systemImage: "hand.raised") { partage.relais.prendreMain() }
-            }
-            if !invite && Session.aUnParcours(aide) {
-                Button("Recommencer le parcours…", systemImage: "arrow.counterclockwise") { recommence = true }
             }
             Divider()
             if invite {

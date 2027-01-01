@@ -18,7 +18,6 @@ extension Item {
         if let revue { o["review"] = .string(revue) }
         if let repereLie { o["poso"] = .string(repereLie) }
         if let groupe { o["grp"] = groupe.json }
-        if let provenances { o["src"] = .array(provenances.map(\.json)) }
         return .object(o)
     }
 }
@@ -44,7 +43,6 @@ extension Bloc {
         if let imageRef { o["imageRef"] = .string(imageRef) }
         if let items { o["items"] = .array(items.map(JSON.string)) }
         if let minuteur { o["timer"] = .string(minuteur) }
-        if let provenances { o["src"] = .array(provenances.map(\.json)) }
         o["milestones"] = .array(jalons.map(\.json))
         switch nature {
         case .faire:
@@ -80,7 +78,6 @@ extension Minuteur {
         if let arretVers { o["haltTo"] = .string(arretVers) }
         if let repriseVers { o["resumeTo"] = .string(repriseVers) }
         if vital { o["vital"] = .bool(true) }
-        if let provenances { o["src"] = .array(provenances.map(\.json)) }
         return .object(o)
     }
 }
@@ -90,7 +87,6 @@ extension Compteur {
         var o: [String: JSON] = ["id": .string(id), "label": .string(libelle), "step": .number(Double(pas)),
                                  "start": .number(Double(depart)), "timerId": .string(relance)]
         if let court { o["short"] = .string(court) }
-        if let provenances { o["src"] = .array(provenances.map(\.json)) }
         return .object(o)
     }
 }
@@ -148,7 +144,6 @@ extension Protocole {
         var o = extra
         commun.ecrire(dans: &o)
         o["body"] = .string(texte)
-        if let lignes { o["lines"] = .array(lignes.map(\.json)) }
         o["videos"] = .array(videos.map { v in
             var x: [String: JSON] = ["id": .string(v.id), "name": .string(v.nom), "size": .number(Double(v.taille)), "mime": .string(v.mime)]
             if let e = v.echelle { x["scale"] = .number(Double(e)) }

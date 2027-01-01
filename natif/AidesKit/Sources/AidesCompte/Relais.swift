@@ -130,10 +130,6 @@ public final class Relais {
         if let b = o["blocks"]?.tableau {
             o["blocks"] = .array(b.map { x in .object((x.objet ?? [:]).filter { $0.key != "image" && $0.key != "images" }) })
         }
-        // Un texte d'origine, un nom de document n'ont rien à faire chez l'invité (règle 15, A2152).
-        for k in ["items", "blocks", "timers", "counters"] {
-            if let l = o[k]?.tableau { o[k] = .array(l.map { x in x.objet.map { .object($0.filter { $0.key != "src" }) } ?? x }) }
-        }
         return .object(o)
     }
 
