@@ -729,3 +729,16 @@ pendant la synchro (A2084), le repos.
 changé ou retiré d'un côté vaut pour les deux ; changé des deux, ici l'emporte, sauf les éléments d'une collection, joints à leur tour ;
 retiré d'un côté et changé de l'autre, gardé. Une équipe aussi, pour ses catégories. Plus fin que la PWA, qui choisit par partie. Les
 préférences réglées ici attendent à part (`prefsAttente`) jusqu'à leur envoi : `catsDoc` reste une base juste.
+
+## A2131 — Les exemples d'un appareil ne vident plus l'Accès direct d'un autre ; une réception coupée se dit après une relance
+
+Mesuré (fil Xcode, f1e8b4a2). **Accès direct** : les deux exemples d'un appareil ne partent pas vers un compte qui a déjà des aides, mais
+leurs épingles partaient ; l'autre appareil recevait deux épingles mortes à la place des siennes. Ce qui désigne un exemple resté ici
+(`exemplesDIci`) ne voyage plus et n'est plus effacé par le document reçu. Un compte déjà rangé n'a jamais rien perdu : un appareil neuf
+prend son Accès direct tel quel.
+
+**Réception coupée** : « 176 à recevoir » n'était gardé qu'en mémoire ; relancée sans réseau, l'app ne disait plus rien. Gardé avec l'état
+d'envoi (`noterCoupure`), effacé au passage suivant qui atteint les fichiers.
+
+Laissé tel quel : l'image d'un bloc est à pleine largeur, sans borne de hauteur, comme dans la PWA (`.node-img`) ; une image en hauteur
+repousse donc les étapes sous le premier écran.

@@ -82,7 +82,11 @@ public final class Synchronisation {
     /// Une grosse réception de fichiers arrêtée en route (A2111) : ce qui manquait alors. L'accueil le dit jusqu'à la reprise ;
     /// avant, le compteur montait à « 273 / 274 » dans le vide, disparaissait, et 139 images manquaient sans un mot.
     public struct Coupee: Sendable, Equatable { public var quoi: String, reste: Int }
-    public private(set) var coupee: Coupee?
+    /// Gardée avec l'état d'envoi : elle se dit encore après une relance sans réseau (A2131).
+    public private(set) var coupee: Coupee? {
+        get { let e = bibliotheque.envoi; return e.coupureQuoi.isEmpty || e.coupureReste == 0 ? nil : .init(quoi: e.coupureQuoi, reste: e.coupureReste) }
+        set { bibliotheque.noterCoupure(newValue?.quoi, reste: newValue?.reste ?? 0) }
+    }
     /// Le PREMIER chargement d'un compte sur cet appareil (A653, A733, A887) : vrai tant que les aides et les protocoles ne
     /// sont pas tous arrivés. L'accueil le dit, au lieu d'annoncer une bibliothèque vide. Repris après une interruption.
     public private(set) var premierChargement: Bool

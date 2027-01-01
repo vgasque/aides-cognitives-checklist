@@ -1025,6 +1025,11 @@ public final class Bibliotheque {
     }
 
     private func enregistrerEnvoi() { ecrire(envoi.json, "synchro.json") }
+    /// Une grosse réception coupée en route, gardée : relancée sans réseau, l'app ne disait plus qu'il manquait 176 images (A2131).
+    public func noterCoupure(_ quoi: String?, reste: Int = 0) {
+        guard envoi.coupureQuoi != (quoi ?? "") || envoi.coupureReste != reste else { return }
+        envoi.coupureQuoi = quoi ?? ""; envoi.coupureReste = reste; enregistrerEnvoi()
+    }
     func enregistrerEnvoiRangement() { enregistrerEnvoi() }
     func enregistrerEnvoiHistorique() { enregistrerEnvoi() }
     func enregistrerBrouillons() { ecrire(brouillons.json, "brouillons.json") }
@@ -1930,18 +1935,28 @@ extension Bibliotheque {
     /// Le contenu d'un document tel que l'app le tient : les catégories de l'espace ; au Perso, Accès direct, collections
     /// et usage (par utilisateur, jamais imposés à une équipe).
     public func docRangement(_ cle: String) -> JSON {
-        var d = Self.partiesRangement(cle, categories.filter { $0.bibliotheque == (cle.isEmpty ? nil : cle) }, epingles, collections)
+        var d = Self.partiesRangement(cle, categories.filter { $0.bibliotheque == (cle.isEmpty ? nil : cle) }, epingles, collections, sans: cle.isEmpty ? exemplesDIci : [])
         if cle.isEmpty { d["usage"] = Rangement.json(usages) }
         return .object(d)
     }
 
-    private static func partiesRangement(_ cle: String, _ cats: [Categorie], _ pins: [String], _ colls: [CollectionPerso]) -> [String: JSON] {
+    private static func partiesRangement(_ cle: String, _ cats: [Categorie], _ pins: [String], _ colls: [CollectionPerso],
+                                         sans: Set<String> = []) -> [String: JSON] {
         let lib: String? = cle.isEmpty ? nil : cle
         var d: [String: JSON] = ["categories": .array(cats.map { c in
             ["id": .string(c.id), "name": .string(c.nom), "color": .string(c.couleur), "library": lib.map(JSON.string) ?? .null]
         })]
-        if lib == nil { d["pins"] = .array(pins.map(JSON.string)); d["colls"] = Rangement.json(colls) }
+        if lib == nil {
+            d["pins"] = .array(pins.filter { !sans.contains($0) }.map(JSON.string))
+            d["colls"] = Rangement.json(sans.isEmpty ? colls : colls.map { c in var x = c; x.ids.removeAll { sans.contains($0) }; return x })
+        }
         return d
+    }
+
+    /// Les exemples que ce compte n'aura jamais (`premiereSynchro`) : leur id n'existe que sur cet appareil. Épinglés, ils
+    /// partaient quand même avec l'Accès direct, et vidaient celui d'un autre appareil (A2131).
+    private var exemplesDIci: Set<String> {
+        Set(aides.lazy.map(\.commun).filter { $0.bibliotheque == nil && Exemples.intact($0) && self.envoi.envoye[$0.id] != nil && self.envoi.vu[$0.id] == nil }.map(\.id))
     }
 
     /// L'empreinte de ce qui compte pour le serveur (l'usage change à chaque ouverture : il voyage, il ne rend pas sale).
@@ -2010,6 +2025,12 @@ extension Bibliotheque {
         if lib == nil {
             if doc["pins"].tableau != nil { epingles = Rangement.epingles(doc["pins"]) }
             if doc["colls"].tableau != nil { collections = Rangement.collections(doc["colls"]) }
+        }
+        // Ce qui désigne un exemple d'ici n'est pas dans le document : il reste (A2131). Sauf à l'arrivée dans un compte déjà rangé.
+        if lib == nil, !premier || epingles.isEmpty {
+            let ex = exemplesDIci
+            epingles += avant.2.filter { ex.contains($0) && !epingles.contains($0) }
+            for c in avant.1 { if let i = collections.firstIndex(where: { $0.id == c.id }) { collections[i].ids += c.ids.filter { ex.contains($0) && !collections[i].ids.contains($0) } } }
         }
         let recu = lib == nil ? sigRangement(cle) : ""
         if premier { garderCeQuiEtaitIci(avant.0, avant.1, avant.2) }
