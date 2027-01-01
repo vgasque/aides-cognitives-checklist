@@ -556,6 +556,20 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    ok('… et arrive chez un collègue avec son texte et sa portée', f.a.t2&&f.a.t2.tx==='À aligner'&&f.a.t2.s==='lib-e');
    const g=A.annVide();A.annFusion(g,[{id:'t3',lib:null,owner:'me',at:9,data:{t:'txt',p:0,c:'noir',w:0,at:1,r:[0,0,4,4],tx:'Note'}}]);
    ok('« pour moi » aussi : la synchro ne perd plus le texte', g.a.t3&&g.a.t3.tx==='Note');}
+ // ── A1569-A1570 — joindre le document personnel, partie par partie ──
+ {group('document personnel joint partie par partie (A1569, A1570)');
+  const s1=A.persoSigs({cats:[{id:'a',name:'N'}],pins:['x'],colls:[],prefs:{zoom:100,theme:'dark'}}),s2=A.persoSigs({cats:[{name:'N',id:'a'}],pins:['x'],colls:[],prefs:{theme:'dark',zoom:100}});
+  eq('l’empreinte ne dépend pas de l’ordre des clés (le serveur les réordonne)',s1,s2);
+  ok('… et change avec une épingle, elle seule',A.persoSigs({pins:['y']}).pins!==s1.pins&&A.persoSigs({pins:['x']}).pins===s1.pins);
+  const b={l:{cats:1,pins:1,colls:1,prefs:1},r:{cats:5,pins:5,colls:5,prefs:5}},ch=(l,r,n)=>A.persoChoix(b,{...b.l,...l},{...b.r,...r},n);
+  eq('sans accord connu : les listes se joignent, les réglages du compte gagnent',A.persoChoix(null,{},{},false),{cats:'union',pins:'union',colls:'union',prefs:'la'});
+  eq('changé ici seulement → ici ; changé là seulement → le serveur, même si le geste d’ici est plus récent',[ch({pins:2},{},true).pins,ch({},{pins:6},false).pins],['ici','la']);
+  eq('changé des deux côtés → le plus récent',[ch({colls:2},{colls:6},true).colls,ch({colls:2},{colls:6},false).colls],['la','ici']);
+  eq('épingles jointes sans doublon',A.pinsJoint(['a','b'],['b','c']),['a','b','c']);
+  eq('collections jointes : même collection, ses éléments réunis ; une autre s’ajoute',A.collsJoint([{id:'c1',name:'G',ids:['a']}],[{id:'c1',name:'G',ids:['a','b']},{id:'c2',name:'H',ids:[]}]).map(c=>c.id+':'+c.ids),['c1:a,b','c2:']);
+  const C=(id,name)=>({id,name,color:'#226a71',library:null});
+  eq('catégories : celles du compte, plus celles d’ici qui servent ou qu’on a créées — pas tout le jeu de départ',A.catsUtilesJoint([C('c-neonat','Néonat')],[C('c-smur','SMUR'),C('c-crise','Crise'),C('c-urgences','Urgences')],['c-smur']).map(c=>c.id),['c-neonat','c-smur','c-crise']);
+  eq('notes : la plus récente de chaque aide',Object.entries(A.notesJoint({a:{t:'vieux',at:1},b:{t:'b',at:1}},{a:{t:'neuf',at:2}})).map(([k,v])=>k+':'+v.t),['a:neuf','b:b']);}
   group('écrit hors ligne, envoyé plus tard (A1566)');
   {const S=A.SYNC_RELIRE_MS,n=1e12;
    eq('syncRelire : jamais faite, illisible, dans le futur ou vieille d’une semaine → oui ; récente → non',[null,'x',n+1,n-S,String(n-S+1),n].map(v=>A.syncRelire(v,n)).join(),'true,true,true,true,false,false');

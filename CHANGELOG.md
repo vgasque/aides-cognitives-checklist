@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## [6.72.3] — 2027-01-01
+Cinq défauts corrigés, dont un qui effaçait des collections. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Un appareil neuf ou en retard n'efface plus les catégories, les épingles, les collections et les réglages du compte.** Se
+  connecter sur un second appareil, ou ouvrir une aide pendant la synchronisation du lancement, pouvait les remplacer partout par
+  ceux de cet appareil. Seul ce qu'on a changé ici part ; ce qui a changé ailleurs est gardé.
+- **« Les emporter dans ce compte » ajoute au compte** : ses catégories, épingles et collections étaient remplacées.
+- **Une catégorie renommée garde ses protocoles** : ils la perdaient au lancement suivant. À savoir : un protocole déjà détaché est à
+  ranger de nouveau à la main.
+- **Un protocole créé sans compte se retrouve** : sans aucune aide à côté de lui, l'application ne proposait pas de l'emporter à la
+  connexion, et le lien « hors compte » n'existait pas.
+- **Un élément dont l'identifiant est déjà pris dans un autre compte** garde ses liens, son suivi, ses épingles, ses collections et ses
+  versions.
+- **À savoir** : à la première synchronisation de cette version, une épingle ou une collection retirée juste avant peut revenir une fois.
+- **Décisions** : A1569 à A1573 (`docs/decisions/lot-v6-72-3.md`).
+- **Vérifié** : 2 673 tests (Chromium), 36 garde-fous, audit complet ; sept témoins rouges sur la v6.72.1. WebKit est joué par la CI.
+  **Non vérifié** : un vrai serveur, un iPhone.
+
 ## [6.72.1] — 2026-12-31
 Ce qu'on écrit hors ligne arrive sur les autres appareils. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -260,16 +278,3 @@ La veille est la même sur tous les appareils d'un compte. Rien à rejouer sur l
 - **Décisions** : A1523 (`docs/decisions/lot-v6-64-6.md`).
 - **Vérifié** : 2 565 tests (Chromium), 36 garde-fous, audit complet ; deux appareils simulés. **Non vérifié** :
   WebKit (la CI joue les tests), le vrai PubMed, un vrai compte à deux appareils.
-
-## [6.64.5] — 2026-12-23
-Une note de PDF qui a des réponses prévient avant de changer de portée. Rien à rejouer sur le serveur, rien ne change
-dans le modèle.
-
-- **« Bibliothèque » ou « Pour moi » sur une note qui a des réponses** : l'app annonce combien de réponses seront
-  détachées, et l'on confirme ou l'on annule. Avant, elles disparaissaient du document sans un mot. ↶ rend la note et
-  ses réponses. Une note sans réponse change comme avant, sans question.
-- **Le clavier n'agit plus sous une question** : devant un PDF annoté, Suppr effaçait l'annotation choisie derrière la
-  fenêtre, et Échap ne fermait pas celle-ci du premier coup.
-- **Décisions** : A1522 (`docs/decisions/lot-v6-64-5.md`), choix de l'auteur.
-- **Vérifié** : 2 557 tests (Chromium), 36 garde-fous, audit complet ; quatre témoins nouveaux. **Non vérifié** :
-  WebKit (la CI joue les tests), un iPhone ou un iPad réel.

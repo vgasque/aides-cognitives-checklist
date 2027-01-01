@@ -1,6 +1,6 @@
 /* LOT 7 — volet DOCTRINE : ECAM / QRH / FAA AC 120-71B, mesuré sur l'app réelle.
    Chaque contrôle traduit une règle de sûreté en invariant observable. */
-import { serveApp, moteur, NOM_MOTEUR, ROOT , items, amorce, ouvrirFiche, demarrerSession, secRunner, ouvrirRecherche, remplir, ouvrirBloc, calme, acrEcheance, voletCapsule } from './harness.mjs';
+import { serveApp, moteur, NOM_MOTEUR, ROOT , items, amorce, ouvrirFiche, demarrerSession, secRunner, ouvrirRecherche, remplir, ouvrirBloc, calme, acrEcheance, voletCapsule, exemplesDunAn } from './harness.mjs';
 /* ATTENDRE QUE L'ÉCRAN SE POSE, PAS UNE DURÉE (A564). Une pause de RENDU (moins de 700 ms : après une ouverture, un
    clic, une frappe, un re-rendu) s'écrit `__acCalme(N)` dans la page et `calme(page, N)` côté Node : elle rend la
    main dès que l'écran est posé, au plus N ms — jamais plus tard qu'avant (cf. installeCalme, harness.mjs).
@@ -1866,6 +1866,7 @@ await sec('T13 · les fiches d\'exemple exercent la doctrine qu\'elles enseignen
   await page.waitForFunction(()=>!document.querySelector('.boot-load'));
   /* PAS `amorce()` ici, à dessein : cette sonde MESURE le trajet d'accueil lui-même (paragraphes, portes,
      ce qui suit l'ajout) — l'amorçage est son SUJET, pas sa mise en condition. */
+  await exemplesDunAn(page);   // la date des exemples, elle, est une mise en condition : échus depuis le 01/01/2027
   const r0 = await page.evaluate(()=>{
     const m=document.getElementById('welcomeModal');
     const sec=document.getElementById('welcomeLogin');
@@ -22734,6 +22735,84 @@ await sec('Données · A1560 un élément déplacé ou copié avant d’avoir re
   t('A1560 · le réseau revenu, chacun reçoit son image, prise là d’où il vient',apres.pPerso==='S,1,0'&&apres['pLib (copie)']===',1,0'&&apres.pLib==='S,1,0',JSON.stringify(apres));
   t('A1560 · … et le fichier part au chemin du nouvel espace, pour les autres appareils',files.has('l/'+L+'/imP.png')&&files.has('u/'+U+'/imL.png'),JSON.stringify([...files.keys()]));
   await page.close();
+});
+/* ══ v6.72.3 — A1569 à A1573 : ce que le document personnel, le départ vers un compte et un identifiant changé perdaient. ══ */
+const A1569=(()=>{const U='00000000-0000-0000-0000-0000000000aa',L='11111111-1111-1111-1111-111111111111',vieux=new Date(Date.now()-864e5*3).toISOString();
+  const aide=lib=>['acloud',{id:'acloud',owner:lib?null:U,library_id:lib||null,data:{id:'acloud',title:'Cloud',status:'validated',category:'c-neonat',blocks:[{id:'b1',title:'x',steps:[]}]},updated_at:vieux,deleted_at:null}];
+  const doc=(d,ts)=>({scope_key:'personal:'+U,owner:U,library_id:null,updated_at:ts||vieux,data:{categories:[{id:'c-neonat',name:'Néonat',color:'#226a71',library:null}],pins:['acloud'],colls:[{id:'co1',name:'Ma garde',ids:['acloud']}],prefs:{theme:'dark',zoom:115},usage:{},...d}});
+  const auth=U=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:U,email:'moi@x.fr'}}));};
+  // Le faux serveur : le document personnel, les aides et les protocoles ; `refuse` = des identifiants déjà pris ailleurs (403).
+  const serveur=o=>{const S={cats:doc(),posts:0,lent:0,refuse:new Set(),rows:{cognitive_aids:new Map([aide(o&&o.lib?L:null)]),protocols:new Map()},...o};
+    S.route=async route=>{const q=route.request(),u=decodeURIComponent(q.url()),M=q.method(),J=(o,s)=>route.fulfill({status:s||200,contentType:'application/json',body:JSON.stringify(o)});
+      if(/category_sets/.test(u)){if(M==='GET'){if(S.lent)await new Promise(r=>setTimeout(r,S.lent));return J(u.includes('personal:')&&S.cats?[S.cats]:[]);}
+        const b=JSON.parse(q.postData())[0];if(!b.library_id){S.posts++;S.cats=b;}return route.fulfill({status:201,body:''});}
+      const tm=u.match(/\/rest\/v1\/(protocols|cognitive_aids)(?:\?|$)/);
+      if(tm&&M==='GET'){const all=[...S.rows[tm[1]].values()].filter(x=>!/library_id=is\.null/.test(u)||!x.library_id);
+        if(/select=id&/.test(u))return J(all.map(x=>({id:x.id})));
+        if(/select=id,updated_at,deleted_at/.test(u)){const g=(u.match(/updated_at=gt\.([^&]+)/)||[])[1],d=g?Date.parse(g):-1;return J(all.filter(x=>Date.parse(x.updated_at)>d).map(x=>({id:x.id,updated_at:x.updated_at,deleted_at:x.deleted_at})));}
+        const ids=((u.match(/id=in\.\(([^)]*)\)/)||[])[1]||'').split(',').filter(Boolean);return J(ids.length?all.filter(x=>ids.includes(x.id)):[]);}
+      if(tm&&M==='POST'){const b=JSON.parse(q.postData());if(b.some(x=>S.refuse.has(x.id)))return J({code:'42501',message:'new row violates row-level security policy'},403);b.forEach(x=>S.rows[tm[1]].set(x.id,x));return route.fulfill({status:201,body:''});}
+      if(/is_approved/.test(u))return J(true);if(/my_status/.test(u))return J('approved');
+      if(/\/memberships/.test(u))return J(S.lib?[{library_id:L,role:'editor',libraries:{id:L,name:'Service'}}]:[]);
+      return J([]);};return S;};
+  const ouvre=async(S,connecte)=>{const ctx=await br.newContext({viewport:{width:1100,height:850}}),p=await ctx.newPage();p.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await p.route(/supabase\.co\//,S.route);if(connecte)await p.addInitScript(auth,U);await p.goto(`http://localhost:${port}/index.html`);if(!connecte)await amorce(p);return p;};
+  const fin=p=>p.evaluate(async()=>{const init='ac-sync-init-'+Auth.user().id;
+    for(let i=0;i<210&&(i<60&&!localStorage.getItem(init)||Sync.running);i++)await new Promise(r=>setTimeout(r,100));});   // horloge : la synchro du lancement part d'elle-même
+  const sync=async p=>{await p.evaluate(()=>Sync.full());await fin(p);};
+  const dit=c=>[c.data.categories.map(x=>x.name).filter(n=>n==='Néonat').join(),c.data.pins.join(),c.data.colls.map(x=>x.name).sort().join('+'),(c.data.prefs||{}).theme].join(' · ');
+  return {U,L,doc,auth,serveur,ouvre,fin,sync,dit};})();
+await sec('Données · A1569 le document personnel se joint partie par partie, il ne s’écrase plus en entier', async () => {
+  const {doc,serveur,ouvre,fin,sync,dit}=A1569,TOUT='Néonat · acloud · Ma garde · dark';
+  const S2=serveur({lib:A1569.L}),p2=await ouvre(S2,true);await fin(p2);
+  t('A1569 · un appareil neuf, sur un compte dont les aides sont en bibliothèque, n’efface rien',dit(S2.cats)===TOUT,dit(S2.cats));await p2.context().close();
+  const S=serveur(),A=await ouvre(S,true);await fin(A);
+  S.cats=doc({pins:[],colls:[...doc().data.colls,{id:'co2',name:'Ailleurs',ids:['acloud']}]},new Date(Date.now()-6e4).toISOString());S.posts=0;S.lent=700;
+  await A.reload();await A.waitForFunction(()=>fiches.some(f=>f.id==='acloud'));await A.evaluate(()=>{document.querySelectorAll('.ai-modal.on').forEach(w=>w.classList.remove('on'));openRead('acloud');});
+  await fin(A);S.lent=0;await sync(A);
+  t('A1569 · une aide ouverte pendant la synchro du lancement ne ramène pas l’état d’hier',dit(S.cats)==='Néonat ·  · Ailleurs+Ma garde · dark'&&S.posts>0,dit(S.cats)+' | '+S.posts);
+  const B=await ouvre(S,true);await fin(B);await sync(A);
+  await A.evaluate(()=>{localStorage.setItem(spaceKey('ac-theme'),'light');colls=colls.filter(c=>c.id!=='co2');markPrefsDirty();});
+  await B.evaluate(()=>{pins=['acloud'];localStorage.setItem(spaceKey('ac-pins'),JSON.stringify(pins));markPrefsDirty();});
+  await sync(B);await sync(A);await sync(B);
+  const b=await B.evaluate(()=>[pins.join(),colls.map(c=>c.name).join('+'),localStorage.getItem(spaceKey('ac-theme'))].join(' · '));
+  t('A1569 · deux appareils changent chacun une partie : les deux changements tiennent, et une suppression reste une suppression',dit(S.cats)==='Néonat · acloud · Ma garde · light'&&b==='acloud · Ma garde · light',dit(S.cats)+' | '+b);
+  S.posts=0;await sync(A);await sync(B);await sync(A);
+  t('A1569 · … et au repos plus rien ne part',S.posts===0,String(S.posts));
+  await A.context().close();await B.context().close();
+});
+await sec('Données · A1570-A1572 emporter ses données dans un compte ne perd rien, des protocoles seuls compris', async () => {
+  const {U,auth,serveur,ouvre,fin,dit}=A1569,S=serveur(),p=await ouvre(S);
+  const loc=await p.evaluate(async U=>{const q=migrateProtocol(Object.assign(blankProtocol(),{id:'ploc',title:'Protocole local',body:'# X',category:'c-sse'}));await persistProtocol(q);protocols.push(q);
+    fiches[0].category='c-sse';await persist(fiches[0]);categories.find(x=>x.id==='c-sse').name='Crise';await saveCats(null);return fiches[0].id;},U);
+  await p.reload();await p.waitForFunction(()=>!document.querySelector('.boot-load')&&fiches.length);
+  const cat=await p.evaluate(loc=>[catName(fiches.find(f=>f.id===loc)),catName(protocols[0])],loc);
+  t('A1571 · une catégorie renommée suit ses protocoles comme ses aides, après relance',cat.join()==='Crise,Crise',cat.join());
+  await p.evaluate(async([U,loc])=>{pins=[loc];localStorage.setItem(spaceKey('ac-pins'),JSON.stringify(pins));
+    localStorage.setItem(spaceKeyFor('ac-pins',U,''),JSON.stringify(['dejala']));   // le compte a déjà servi sur cet appareil
+    persistAllLive();await moveLocalDataTo(U);registerSpace(U);localStorage.setItem('ac-space',U);},[U,loc]);
+  await p.evaluate(auth,U);await p.reload();await fin(p);
+  const d=S.cats.data;
+  t('A1570 · « Les emporter dans ce compte » ajoute au compte, sans vider ses catégories, épingles, collections ni réglages',
+    ['acloud','dejala',loc].every(x=>d.pins.includes(x))&&d.colls.some(c=>c.name==='Ma garde')&&['Néonat','Crise'].every(n=>d.categories.some(c=>c.name===n))&&d.prefs.theme==='dark',dit(S.cats)+' | '+d.pins+' | '+d.categories.map(c=>c.name));
+  await p.context().close();
+  const q=await ouvre(serveur());
+  const n=await q.evaluate(async()=>{for(const f of await Data.getAll())await Data.del(f.id);await persistProtocol(migrateProtocol(Object.assign(blankProtocol(),{title:'Seul',body:'# X'})));localStorage.setItem('ac-space','autre');return anonFicheCount();});
+  t('A1572 · un protocole seul « hors compte » compte : le lien qui y mène existe',n===1,String(n));
+  await q.context().close();
+});
+await sec('Données · A1573 un identifiant déjà pris ailleurs : l’élément renommé garde ce qui le désigne', async () => {
+  const {serveur,ouvre,fin,sync}=A1569,S=serveur(),p=await ouvre(S,true);await fin(p);
+  await p.evaluate(async()=>{const q=migrateProtocol(Object.assign(blankProtocol(),{id:'pvieux',title:'Proto',body:'# X'})),a=migrate(Object.assign(blankFiche(),{id:'avieux',title:'Vieille'})),b=migrate(Object.assign(blankFiche(),{id:'aautre',title:'Autre',links:['pvieux','avieux']}));
+    for(const x of [a,b]){x.dirty=true;await Data.put(x);fiches.push(x);}q.dirty=true;await Data.putProtocol(q);protocols.push(q);
+    await Data.putBackup({bid:'bk1',ficheId:versKey('pvieux','p'),at:Date.now(),src:'edit',data:q});
+    pins.push('avieux','pvieux');localStorage.setItem(spaceKey('ac-pins'),JSON.stringify(pins));colls[0].ids.push('avieux','pvieux');collsSave();
+    suiviPut({id:'s1',ent:'pvieux',k:'task',lib:null,body:'Relire',author:'',at:1,t:{type:'autre',ref:'avieux',refTxt:'',prio:2,due:'',done:0,by:''}});});
+  S.refuse.add('pvieux');S.refuse.add('avieux');await sync(p);
+  const r=await p.evaluate(async()=>{const n=Object.fromEntries(fiches.concat(protocols).map(x=>[x.id,x.title])),m=a=>a.map(i=>n[i]||'mort').join(),np=protocols.find(x=>x.title==='Proto');
+    return {neuf:np.id!=='pvieux',pins:m(pins),coll:m(colls[0].ids),liens:m(fiches.find(f=>f.id==='aautre').links),suivi:m([suivi[0].ent,suivi[0].t.ref]),vers:(await Data.getBackups(versKey(np.id,'p'))).length};});
+  t('A1573 · épingles, collections, liens, suivi et versions suivent l’identifiant neuf',r.neuf&&r.pins==='Cloud,Vieille,Proto'&&r.coll===r.pins&&r.liens==='Proto,Vieille'&&r.suivi==='Proto,Vieille'&&r.vers===1,JSON.stringify(r));
+  await p.context().close();
 });
 const bilanSec=sec.bilan();
 await br.close();srv.close();
