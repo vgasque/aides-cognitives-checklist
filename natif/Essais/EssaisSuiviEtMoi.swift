@@ -62,6 +62,12 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try entree("Ajouter une tâche…")
         try ecrire("Ce qu’il faut faire", texte)
         try lancer(garde: true)   // l'app quittée en pleine frappe
+        try aller("Travail")
+        let commencee = app.buttons["commenceeLigne"].firstMatch
+        try constater("« En cours » la montre") { commencee.exists && commencee.label.contains(texte) }
+        commencee.tap()
+        try constater("elle se rouvre sur ce qu'on avait écrit") { self.present("Tâche commencée à") && self.tousLesChamps().contains(texte) }
+        try lancer(garde: true)
         try toucher(Aide.ana, pause: false)
         try constater("l'aide s'ouvre") { self.aideOuverte }
         try toucher("Plus d’actions")
@@ -116,8 +122,7 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         app.alerts.buttons["Supprimer"].tap()
         try constater("la tâche est supprimée") { !self.present(texte) }
         // Depuis « Suivi » (A2047) : l'élément d'abord, puis la tâche.
-        try toucher("Ajouter", exact: true)
-        try entree("Ajouter une tâche", exact: true)
+        try toucher("Ajouter une tâche", exact: true)
         try toucher(Aide.ana)
         let neuf = app.descendants(matching: .any).matching(NSPredicate(
             format: "elementType IN %@ AND placeholderValue BEGINSWITH 'Ce qu'",
@@ -130,6 +135,9 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         guard app.alerts.buttons["Supprimer"].waitForExistence(timeout: 5) else { throw echec("supprimer une tâche ne pose pas la question") }
         app.alerts.buttons["Supprimer"].tap()
         try constater("elle est supprimée aussi") { !self.present(texte) }
+        // « Commencer » (A2204) : un bouton au téléphone, une porte en tête de page en large.
+        try toucher(visible("Créer sans source") != nil ? "Créer sans source" : "Commencer", pause: false)
+        try constater("« Créer » s'ouvre") { self.present("Aide cognitive") }
     }
 
     /// A2201 : une révision de la semaine — un exercice corrigé, « Arrêter », reprise depuis l'accueil, finie, comptée.

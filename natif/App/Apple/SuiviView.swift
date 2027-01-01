@@ -4,7 +4,7 @@ import AidesCompte
 import AidesModele
 
 /// « TRAVAIL » (A2204, ex-« Suivi » : A985, A986, A2047) — ce qui se fait au calme. En tête, ce qu'on a laissé en plan : la
-/// révision interrompue et les brouillons, que l'accueil ne montre plus. Puis « À faire », rangé par urgence (A851) : ce qui a dépassé sa date en tête
+/// révision interrompue, les brouillons, les tâches et les notes commencées, que l'accueil ne montre plus. Puis « À faire », rangé par urgence (A851) : ce qui a dépassé sa date en tête
 /// (tâches en retard et éléments à revalider), puis D'abord, Ensuite, Plus tard replié, Fait replié. Le texte d'une rangée
 /// ouvre son élément (c'est là qu'on fait le travail) ; le rond la coche ; le crayon la modifie ; glisser la supprime.
 /// A2200 : Moi · Équipe · Tout, « Regrouper par élément », « Revalider » en large, les collections à convertir.
@@ -29,7 +29,7 @@ struct SuiviView: View {
     @State private var parElement = false
     @State private var aRevalider: Element?
     @State private var creation = EtatCreation()
-    @State private var tousBrouillons = false
+    @State private var toutEnCours = false
     @Environment(\.dynamicTypeSize) private var corps
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var classe
@@ -51,13 +51,9 @@ struct SuiviView: View {
             .onChange(of: bibliotheque.ia.revision) { _, r in if !r && onglet == .apprendre { onglet = .aFaire } }
             .titreDeLieu("Travail")
             .toolbar {
-                if onglet == .aFaire {
-                    ToolbarItem(placement: .primaryAction) {
-                        Menu("Ajouter", systemImage: "plus") {
-                            Button("Ajouter une tâche", systemImage: "checklist") { surQuoi = true }.disabled(bibliotheque.catalogue.elements.isEmpty)
-                            Button("Créer une aide ou un protocole…", systemImage: "square.and.pencil") { creation.demande = .init(categorie: nil, bibliotheque: nil) }
-                        }
-                    }
+                // Au téléphone ; en large, les portes sont en tête de la page.
+                if onglet == .aFaire && !portesEnTete {
+                    ToolbarItem(placement: .primaryAction) { Button("Commencer", systemImage: "plus") { creer() } }
                 }
             }
             .navigationDestination(for: String.self) { DetailElement(id: $0) }
@@ -69,12 +65,6 @@ struct SuiviView: View {
         }
         .colonneDeLieu()
         .modifier(PresenterCreation(etat: $creation))
-        .sheet(isPresented: $tousBrouillons) {
-            ListeBrouillons { b in
-                tousBrouillons = false
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { ouvrirBrouillon(b) }   // la feuille d'abord rangée, puis l'éditeur
-            }
-        }
         .modifier(SuppressionTache(tache: $aSupprimer))
         .alert(aRevalider.map { "Revalider «\u{00A0}\($0.commun.titre.isEmpty ? "Sans titre" : $0.commun.titre)\u{00A0}»\u{00A0}?" } ?? "",
                isPresented: Binding(get: { aRevalider != nil }, set: { if !$0 { aRevalider = nil } }), presenting: aRevalider) { e in
@@ -134,47 +124,110 @@ struct SuiviView: View {
         .background(Color.Contrat.amb)
     }
 
-    // MARK: - En cours (A2204)
+    // MARK: - Commencer (A2204)
 
-    /// Ce qu'on a laissé en plan. Se tait pendant une session, comme « Reprendre » (règle 11).
-    private var enPlan: (seance: (seance: SeanceRevision, a: Double, element: Element?)?, brouillons: [Brouillon]) {
-        if bibliotheque.reprendreTait { return (nil, []) }
-        return (bibliotheque.seanceInterrompue, bibliotheque.tousLesBrouillons.sorted { $0.at > $1.at })
+    /// Les portes de « Commencer », dans l'ordre de la PWA. « Partir d'un PDF » et « Partir d'un tableau blanc » se placeront
+    /// avant celle-ci quand l'atelier existera (et le bouton du téléphone ouvrira alors un menu) : une porte ne mène pas à rien.
+    private var portes: [(titre: String, phrase: String, icone: String, action: () -> Void)] {
+        [("Créer sans source", "Une aide, un protocole, un fichier", "square.and.pencil", creer)]
+    }
+    private func creer() { creation.demande = .init(categorie: nil, bibliotheque: nil) }
+    private var portesEnTete: Bool { large && !corps.isAccessibilitySize }
+
+    private var commencer: some View {
+        HStack(alignment: .top, spacing: 12) {
+            ForEach(portes, id: \.titre) { p in PorteAccueil(titre: p.titre, phrase: p.phrase, icone: p.icone, haute: false, action: p.action) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 20).padding(.vertical, 8)
     }
 
-    /// La révision interrompue, les trois derniers brouillons, puis la liste entière.
-    @ViewBuilder private func enCours(_ v: (seance: SeanceRevision, a: Double, element: Element?)?, _ B: [Brouillon]) -> some View {
+    // MARK: - En cours (A2204)
+
+    /// Ce qu'on a laissé en plan, d'où que cela vienne : une seule liste, la plus récente d'abord.
+    private enum EnPlan: Identifiable {
+        case seance(SeanceRevision, Double, Element?)
+        case brouillon(Brouillon)
+        case tache(String, Bibliotheque.Ebauche)
+        var id: String {
+            switch self {
+            case .seance: "seance"
+            case .brouillon(let b): "b:" + b.id
+            case .tache(let cle, _): cle
+            }
+        }
+        var at: Double {
+            switch self {
+            case .seance(_, let a, _): a
+            case .brouillon(let b): b.at
+            case .tache(_, let e): e.a
+            }
+        }
+    }
+
+    /// Se tait pendant une session, comme « Reprendre » (règle 11). Une tâche commencée dont l'élément n'est plus là se tait aussi.
+    private var enPlan: [EnPlan] {
+        if bibliotheque.reprendreTait { return [] }
+        var L: [EnPlan] = bibliotheque.tousLesBrouillons.map { .brouillon($0) }
+        if let v = bibliotheque.seanceInterrompue { L.append(.seance(v.seance, v.a, v.element)) }
+        L += bibliotheque.ebauches.filter { cle, e in cle.hasPrefix("s:") && bibliotheque.element(e.tache.ent) != nil && (estNeuve(cle, e) || enregistree(cle) != nil) }
+            .map { .tache($0.key, $0.value) }
+        return L.sorted { $0.at == $1.at ? $0.id < $1.id : $0.at > $1.at }
+    }
+    /// La clé dit l'endroit : `s:<élément>.task` ou `.note` pour une neuve, `s:<id>` pour une tâche modifiée.
+    private func estNeuve(_ cle: String, _ e: Bibliotheque.Ebauche) -> Bool { cle == "s:\(e.tache.ent).\(e.tache.k.rawValue)" }
+    private func enregistree(_ cle: String) -> ElementSuivi? { bibliotheque.suivi.first { "s:" + $0.id == cle } }
+
+    /// Cinq lignes, puis « Tout afficher · n ».
+    @ViewBuilder private func enCours(_ L: [EnPlan]) -> some View {
         let now = Date.now.timeIntervalSince1970 * 1000
         Section {
-            if let v {
-                NavigationLink(value: CibleSeance.reprise) {
-                    LigneEnCours(icone: "graduationcap", titre: v.element.map { $0.titre.isEmpty ? "Sans titre" : $0.titre } ?? "Cas libre", ou: v.seance.ouEnMots,
-                                 sous: v.seance.nature + "\u{00A0}· " + EtatReprendre.quand(v.a, maintenant: now))
-                }
-                .accessibilityIdentifier("repriseLigne")
-                .rangeePWA()
-                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                    Button("Abandonner la séance", systemImage: "xmark") { withAnimation { bibliotheque.oublierSeance() } }.tint(Color.Contrat.crit)
-                }
-                .contextMenu { Button("Abandonner la séance", systemImage: "xmark", role: .destructive) { withAnimation { bibliotheque.oublierSeance() } }.tint(Color.Contrat.crit) }
-            }
-            ForEach(B.prefix(3)) { b in
-                Button { ouvrirBrouillon(b) } label: {
-                    RangeeLien {
-                        LigneEnCours(icone: b.k == .protocole ? "doc.text" : "list.bullet", titre: b.neuf ? (b.extrait.isEmpty ? "Encore vide" : b.extrait) : b.titre,
-                                     ou: nil, sous: ListeBrouillons.sous(b, now))
+            ForEach(toutEnCours ? L : Array(L.prefix(5))) { x in
+                switch x {
+                case .seance(let s, let a, let e): ligneSeance(s, a, e, now)
+                case .brouillon(let b):
+                    ligne("brouillonLigne", b.k == .protocole ? "doc.text" : "list.bullet", b.neuf ? (b.extrait.isEmpty ? "Encore vide" : b.extrait) : b.titre,
+                          b.neuf ? b.titre : (b.k == .protocole ? "Protocole" : "Aide") + "\u{00A0}· Brouillon", b.at, now) { ouvrirBrouillon(b) }
+                case .tache(let cle, let e):
+                    let t = e.tache.corps.trimmingCharacters(in: .whitespacesAndNewlines), nom = bibliotheque.element(e.tache.ent)?.commun.titre ?? ""
+                    ligne("commenceeLigne", e.tache.k == .note ? "text.bubble" : "checklist", t.isEmpty ? "Encore vide" : t,
+                          (e.tache.k == .note ? "Note" : "Tâche") + " commencée\u{00A0}· " + (nom.isEmpty ? "Sans titre" : nom), e.a, now) {
+                        // La feuille part de ce qui est enregistré et reprend elle-même le texte commencé.
+                        if estNeuve(cle, e) {
+                            var vide = ElementSuivi(ent: e.tache.ent, corps: ""); vide.k = e.tache.k
+                            nouvelle = vide
+                        } else { aModifier = enregistree(cle) }
                     }
                 }
-                .buttonStyle(.plain).listRowInsets(EdgeInsets()).rangeePWA()
-                .accessibilityIdentifier("brouillonLigne")
             }
-            if B.count > 3 {
-                Button("Tous les brouillons\u{00A0}· \(B.count)") { tousBrouillons = true }
+            if L.count > 5 {
+                Button(toutEnCours ? "Réduire" : "Tout afficher\u{00A0}· \(L.count)") { withAnimation(Mouvement.moyen) { toutEnCours.toggle() } }
                     .buttonStyle(.plain).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
                     .rangeePWA()
             }
-        } header: { tete("En cours", B.count + (v == nil ? 0 : 1)) }
+        } header: { tete("En cours", L.count) }
+    }
+
+    private func ligneSeance(_ s: SeanceRevision, _ a: Double, _ e: Element?, _ now: Double) -> some View {
+        NavigationLink(value: CibleSeance.reprise) {
+            LigneEnCours(icone: "graduationcap", titre: e.map { $0.titre.isEmpty ? "Sans titre" : $0.titre } ?? "Cas libre", ou: s.ouEnMots,
+                         sous: s.nature + "\u{00A0}· " + EtatReprendre.quand(a, maintenant: now))
+        }
+        .accessibilityIdentifier("repriseLigne")
+        .rangeePWA()
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button("Abandonner la séance", systemImage: "xmark") { withAnimation { bibliotheque.oublierSeance() } }.tint(Color.Contrat.crit)
+        }
+        .contextMenu { Button("Abandonner la séance", systemImage: "xmark", role: .destructive) { withAnimation { bibliotheque.oublierSeance() } }.tint(Color.Contrat.crit) }
+    }
+
+    private func ligne(_ id: String, _ icone: String, _ titre: String, _ sous: String, _ at: Double, _ now: Double, _ ouvrir: @escaping () -> Void) -> some View {
+        Button(action: ouvrir) {
+            RangeeLien { LigneEnCours(icone: icone, titre: titre, ou: nil, sous: at > 0 ? sous + "\u{00A0}· " + EtatReprendre.quand(at, maintenant: now) : sous) }
+        }
+        .buttonStyle(.plain).listRowInsets(EdgeInsets()).rangeePWA()
+        .accessibilityIdentifier(id)
     }
 
     /// Un brouillon rouvre son éditeur : le sans titre tel qu'on l'avait laissé, l'autre comme « Modifier ».
@@ -189,35 +242,59 @@ struct SuiviView: View {
         }
     }
 
-    /// En large, deux colonnes dès qu'il y a quelque chose en plan : ce qu'on écrit à gauche, les tâches à droite.
+    /// En large, les portes en tête, puis deux colonnes dès qu'il y a quelque chose en plan : ce qu'on écrit à gauche, les tâches à droite.
     @ViewBuilder private var aFaire: some View {
-        let e = enPlan, rien = e.seance == nil && e.brouillons.isEmpty
-        if large && !corps.isAccessibilitySize && !rien {
-            HStack(spacing: 0) {
-                List { enCours(e.seance, e.brouillons) }.listeDeLieu().hautDeLieu()
-                taches(e.seance, [], montrer: false)
+        let L = enPlan
+        if portesEnTete {
+            VStack(spacing: 0) {
+                commencer.frame(maxWidth: bord(L.isEmpty))
+                HStack(spacing: 0) {
+                    if !L.isEmpty { List { enCours(L) }.listeDeLieu().hautDeLieu() }
+                    taches([], seance: bibliotheque.seanceInterrompue != nil)
+                }
             }
+            .background(Color.Contrat.amb)
         } else {
-            taches(e.seance, e.brouillons, montrer: !rien)
+            taches(L, seance: bibliotheque.seanceInterrompue != nil)
         }
     }
 
-    @ViewBuilder private func taches(_ seance: (seance: SeanceRevision, a: Double, element: Element?)?, _ brouillons: [Brouillon], montrer: Bool) -> some View {
+    /// Sur le Mac, une liste seule est bornée et centrée (`listeDeLieu`) : les portes suivent son bord.
+    private func bord(_ seule: Bool) -> CGFloat {
+        #if os(macOS)
+        seule ? 820 : .infinity
+        #else
+        .infinity
+        #endif
+    }
+
+    /// « À faire », et « ＋ Tâche » au bout du titre, comme la PWA.
+    private var teteTaches: some View {
+        HStack {
+            Intertitre("À faire").accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            Button { surQuoi = true } label: { Label("Tâche", systemImage: "plus") }
+                .buttonStyle(.pwaContour).controlSize(.small)
+                .disabled(bibliotheque.catalogue.elements.isEmpty)
+                .accessibilityLabel("Ajouter une tâche")
+        }
+        .padding(.horizontal, 4).padding(.top, 8)
+    }
+
+    @ViewBuilder private func taches(_ L: [EnPlan], seance: Bool) -> some View {
         let enEquipe = bibliotheque.suiviEnEquipe
         let filtre = enEquipe ? qui : .tout
         let r = bibliotheque.aFaire(filtre)
         let rev = bibliotheque.aRevalider(filtre)
         let ouvertes = r.enRetard.count + r.parPrio.values.reduce(0) { $0 + $1.count }
         List {
-            if montrer { enCours(seance, brouillons) }
+            if !L.isEmpty { enCours(L) }
+            teteTaches.rangeeNue()
             if enEquipe { filtres.rangeeNue() }
             if ouvertes == 0 && rev.isEmpty {
-                CarteVide(titre: "Rien à faire", phrase: "Une tâche s’ajoute ici, ou depuis une aide ou un protocole.") {
-                    Button("Ajouter une tâche") { surQuoi = true }.buttonStyle(.pwaContour).controlSize(.small).padding(.top, 8)
-                        .disabled(bibliotheque.catalogue.elements.isEmpty)
-                }
+                CarteVide(titre: "Rien à faire", phrase: "Une tâche s’ajoute ici, ou depuis une aide ou un protocole.") { EmptyView() }
                 .rangeeNue()
-                if seance == nil { porteApprendre }
+                if !seance { porteApprendre }
             }
             if parElement { groupesParElement(r, rev) } else { groupesParUrgence(r, rev) }
             if !r.faites.isEmpty {

@@ -83,11 +83,15 @@ Décidé le 1er janvier 2027, pour le build d'après. Amende A2020, A2029, A2040
 - **« Suivi » devient « Travail »** (crayon), dans les onglets, la barre latérale et le menu « Aller ». Ses trois pages ne
   changent pas : À faire · Veille · Apprendre. La section « Suivi » d'une aide ou d'un protocole garde son nom : là, c'est bien
   le suivi de cet élément.
-- **« En cours », en tête d'« À faire »** : la révision interrompue (glisser ou menu : « Abandonner la séance »), les trois
-  derniers brouillons, puis « Tous les brouillons · n ». En large, deux colonnes : ce qu'on écrit à gauche, les tâches à droite.
-  Rien à cet endroit tant qu'une session est ouverte (règle 11).
-- **« ＋ »** : « Ajouter une tâche » ou « Créer une aide ou un protocole… ». « Créer » reste aussi dans la bibliothèque.
+- **« En cours »** : une seule liste, la plus récente d'abord — révision interrompue (glisser ou menu : « Abandonner la
+  séance »), brouillons (d'une aide ou d'un protocole, neuf ou déjà en bibliothèque), tâches et notes commencées. Cinq lignes,
+  puis « Tout afficher · n ». En large, deux colonnes : ce qu'on écrit à gauche, les tâches à droite. Rien à cet endroit tant
+  qu'une session est ouverte (règle 11).
+- **« Commencer », aux mots et à l'ordre de la PWA** : en large, des cartes en tête d'« À faire » ; au téléphone, un bouton en
+  haut à droite. Une seule porte aujourd'hui, « Créer sans source » (« Une aide, un protocole, un fichier ») ; le bouton du
+  téléphone y mène donc d'un toucher.
+- **« ＋ Tâche »** est au bout du titre « À faire ». « Créer » reste dans la bibliothèque.
 - La pastille de l'onglet ne compte toujours que ce qui a dépassé sa date : un brouillon n'est pas un retard.
-- **Écarté pour l'instant** : une entrée « Commencer » vers l'atelier (un PDF, un tableau blanc). Il n'est pas prêt, et une
-  porte ne s'ouvre pas sur rien.
-- La PWA garde « Suivi » et ses brouillons à l'accueil ; l'aligner demande l'accord de l'auteur.
+- **En attente** : « Partir d'un PDF » et « Partir d'un tableau blanc » passeront devant « Créer sans source » quand l'atelier
+  existera dans l'app. Une porte ne s'ouvre pas sur rien.
+- La PWA prépare le même lieu, aux mêmes mots, dans son propre lot.

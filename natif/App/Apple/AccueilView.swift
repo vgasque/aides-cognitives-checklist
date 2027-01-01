@@ -532,7 +532,7 @@ private struct PastilleIcone: View {
 }
 
 /// Une porte de l'accueil encore vide : ce qu'elle fait, en quelques mots. Haute et côte à côte en large, en rangée sinon.
-private struct PorteAccueil: View {
+struct PorteAccueil: View {
     let titre: String, phrase: String, icone: String
     let haute: Bool
     let action: () -> Void
@@ -747,65 +747,6 @@ struct TuileElement: View {
         }
     }
 }
-
-/// Tous les brouillons (`broListe`, A1546) : sans titre d'abord, puis ceux de la bibliothèque ; un toucher rouvre l'éditeur.
-struct ListeBrouillons: View {
-    @Environment(Bibliotheque.self) private var bibliotheque
-    @Environment(\.dismiss) private var fermer
-    let ouvrir: (Brouillon) -> Void
-
-    static func sous(_ b: Brouillon, _ now: Double) -> String {
-        let nat = b.k == .protocole ? "Protocole" : "Aide"
-        let base = b.neuf ? b.titre : nat + "\u{00A0}· Brouillon"
-        return b.at > 0 ? base + "\u{00A0}· " + EtatReprendre.quand(b.at, maintenant: now) : base
-    }
-
-    var body: some View {
-        let L = bibliotheque.tousLesBrouillons
-        let now = Date.now.timeIntervalSince1970 * 1000
-        NavigationStack {
-            List {
-                Group {
-                ForEach([(true, "Sans titre"), (false, "Dans la bibliothèque")], id: \.1) { neuf, titre in
-                    let T = L.filter { $0.neuf == neuf }
-                    if !T.isEmpty {
-                        Section {
-                            ForEach(T) { b in
-                                Button { ouvrir(b) } label: {
-                                    HStack(spacing: 12) {
-                                        Image(systemName: b.k == .protocole ? "doc.text" : "list.bullet")
-                                            .font(.system(size: 16, weight: .semibold)).foregroundStyle(Color.Contrat.act).frame(width: 22)
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text(b.neuf ? (b.extrait.isEmpty ? "encore vide" : b.extrait) : b.titre)
-                                                .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink).lineLimit(2)
-                                            Text(Self.sous(b, now)).font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
-                                        }
-                                    }
-                                    .frame(minHeight: 44, alignment: .leading)
-                                    .contentShape(.rect)
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        } header: {
-                            Text("\(titre)\u{00A0}· \(T.count)").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
-                                .textCase(nil)
-                        }
-                    }
-                }
-            }
-                .rangeePWA()
-            }
-            .listePWA()
-            .navigationTitle("Brouillons")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { fermer() } } }
-        }
-        .presentationDetents([.medium, .large])
-    }
-}
-
 
 /// La bande de session de l'accueil (A590, `homeSessRowHtml`) : une rangée par session vive, « Reprendre » qui rouvre
 /// la session d'un toucher et « Terminer… » qui pose la question de fin — plus l'écran d'entrée de l'aide (audit U5).
