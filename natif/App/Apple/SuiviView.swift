@@ -1,5 +1,6 @@
 import SwiftUI
 import AidesBibliotheque
+import AidesCompte
 import AidesModele
 
 /// « SUIVI » (A985, A986, redessiné en A2047) — « À faire », rangé par urgence (A851) : ce qui a dépassé sa date en tête
@@ -8,6 +9,7 @@ import AidesModele
 /// « Veille » et « Apprendre » viendront avec le lot 10.
 struct SuiviView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(Compte.self) private var compte
     @State private var chemin: [String] = []
     @State private var aModifier: ElementSuivi?
     @State private var nouvelle: ElementSuivi?
@@ -108,7 +110,7 @@ struct SuiviView: View {
         let peut = bibliotheque.peutModifier(t.lib)
         return HStack(alignment: .center, spacing: 8) {
             Button {
-                withAnimation(Mouvement.moyen) { bibliotheque.basculerFait(t.id) }
+                withAnimation(Mouvement.moyen) { bibliotheque.basculerFait(t.id, par: compte.session?.email ?? "") }
             } label: {
                 Image(systemName: t.fait > 0 ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 24, weight: .regular))

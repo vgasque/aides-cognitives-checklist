@@ -1229,6 +1229,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2132 | `lot-natif-bugs.md` | La question d'une étape touchée en bas de l'écran ne naît plus sous le panneau |
 | A2133 | `lot-natif-bugs.md` | Décocher une dose dont l'heure a été corrigée arrête aussi son minuteur |
 | A2134 | `lot-natif-bugs.md` | Le minuteur d'une dose corrigée se reconnaît à ses deux heures, à la coche comme au journal |
+| A2135 | `lot-natif-bugs.md` | Suivi : tâche d’équipe sur un élément de sa bibliothèque seulement, « fait par » écrit, rien à revalider pour un lecteur |
 | A2137 | `lot-natif-bugs.md` | Trier la bibliothèque ne coûte plus plusieurs images à chaque dessin : 17,8 ms → 0,6 ms pour 507 éléments |
 | A2120 | `lot-natif-ios.md` | L’app native, la première ouverture : ce que fait l’app et pour qui, puis les autorisations expliquées avant d’être demandées ; « Partir de zéro », « Ajouter les 2 exemples » ; « Rôle et limites » dans Moi |
 | A2121 | `lot-natif-11.md` | L'app native : « Connecter un appareil » (viseur, nombre de contrôle, heure de fin) et « Connexions temporaires » (prolonger, déconnecter, fins de garde) ; l'accord de la caméra se demande en visant |

@@ -763,6 +763,12 @@ CORRIGÉE, et décocher A ne l'arrêtait plus. Voisin, trouvé en l'écrivant : 
 minuteur courir depuis elle. `courtDepuis` reconnaît l'heure d'origine et l'heure corrigée, à la coche comme au journal. Corriger une heure
 ne déplace toujours pas, à soi seul, un minuteur qui court.
 
+## A2135 — Le suivi : trois écarts avec la PWA, sans choix de présentation
+
+Relevés en comparant « Suivi » écran par écran. Une tâche d'équipe se posait sur un élément d'une autre bibliothèque (A673 l'écarte) ;
+cocher une tâche n'écrivait pas qui l'avait faite, et la PWA de l'équipe disait « Fait » sans nom ; un lecteur voyait « À revalider » des
+aides qu'il ne peut pas revalider, comptées dans la pastille de l'onglet. « Fait par » ne se lit pas encore dans l'app.
+
 ## A2137 — Trier la bibliothèque ne coûte plus plusieurs images à chaque dessin
 
 V, sur iPad, 01/01 : « la sélection/désélection des protocoles lag et saccade, en fait toute l'application ». Mesuré sur le noyau compilé
