@@ -253,7 +253,11 @@ enum Alarmes {
         var aRetirer: [String] = []
         for r in attente {
             // Toute notification de l'app qui n'est pas voulue part — celles d'avant ce format aussi (sans préfixe).
-            guard let v = parId[r.identifier] else { aRetirer.append(r.identifier); continue }
+            guard let v = parId[r.identifier] else {
+                // Elle part à l'instant (A2126) : la retirer ici la faisait disparaître avant d'avoir paru.
+                if let at = r.content.userInfo["at"] as? Double, PlanAlarmes.part(Date(timeIntervalSince1970: at), t: t) { continue }
+                aRetirer.append(r.identifier); continue
+            }
             // L'heure voulue est écrite dans la notification à la pose : `nextTriggerDate()` d'un déclencheur à
             // intervalle relu dans la file se compte depuis maintenant, il ne dit pas l'heure posée. Une heure qui a
             // changé n'est pas retirée : `add` sous le même identifiant la remplace.
@@ -282,14 +286,27 @@ enum Alarmes {
     }
 
     /// Retire les notifications déjà affichées (au retour au premier plan : l'app dit elle-même ce qui sonne).
+    /// Seulement à l'écran (A2126) : relancée en arrière-plan (la montre demande, un bouton de la carte), l'app effaçait de l'écran
+    /// verrouillé une échéance que personne n'avait vue.
     static func retirerAffichees() {
+        #if os(iOS)
+        guard UIApplication.shared.applicationState != .background else { return }
+        #endif
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
     }
 
     /// Au premier plan, une notification de minuteur ne s'affiche pas : l'app sonne et l'annonce sur place (règle 11).
     final class Delegue: NSObject, UNUserNotificationCenterDelegate, Sendable {
         nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification)
-            async -> UNNotificationPresentationOptions { [] }
+            async -> UNNotificationPresentationOptions {
+            // « Premier plan » pour le système comprend l'app inactive (écran qui se verrouille, centre de contrôle) : là, personne ne
+            // regarde l'app, la notification se montre (A2126). Sans son : l'app sonne encore elle-même.
+            #if os(iOS)
+            return await MainActor.run { UIApplication.shared.applicationState == .active } ? [] : [.banner, .list]
+            #else
+            return []
+            #endif
+        }
     }
 }
 

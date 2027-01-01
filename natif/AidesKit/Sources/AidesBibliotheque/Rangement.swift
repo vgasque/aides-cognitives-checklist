@@ -85,6 +85,30 @@ public enum Rangement {
         return CollectionPerso(nom: n.isEmpty ? "Collection" : n, ids: Array(ids.filter { vus.insert($0).inserted }.prefix(idsParCollection)))
     }
 
+    // MARK: - Joindre deux rangements (A2130)
+
+    /// Ce que deux appareils ont fait chacun de leur côté depuis `base`. Un seul a changé : sa liste, dans son ordre. Les deux :
+    /// la liste de là-bas, sans ce qui a été retiré ici, avec ce qui a été ajouté ici. Retiré d'un côté et changé de l'autre : gardé.
+    static func joindre<T: Equatable, K: Hashable>(base: [T], ici: [T], la: [T], cle: KeyPath<T, K>, _ deux: (T?, T, T) -> T) -> [T] {
+        if la == base || ici == la { return ici }
+        if ici == base { return la }
+        func index(_ l: [T]) -> [K: T] { Dictionary(l.map { ($0[keyPath: cle], $0) }, uniquingKeysWith: { a, _ in a }) }
+        let b = index(base), i = index(ici), l = index(la)
+        var out: [T] = ici.filter { l[$0[keyPath: cle]] == nil && b[$0[keyPath: cle]] != $0 }
+        for x in la {
+            let k = x[keyPath: cle]
+            if let y = i[k] { out.append(y == x || y == b[k] ? x : x == b[k] ? y : deux(b[k], y, x)) }
+            else if b[k] != x { out.append(x) }
+        }
+        return out
+    }
+    static func joindre<T: Equatable & Identifiable>(base: [T], ici: [T], la: [T], _ deux: (T?, T, T) -> T) -> [T] {
+        joindre(base: base, ici: ici, la: la, cle: \.id, deux)
+    }
+    static func joindre(base: [String], ici: [String], la: [String]) -> [String] {
+        joindre(base: base, ici: ici, la: la, cle: \.self) { _, x, _ in x }
+    }
+
     // MARK: - Usage (`_frecency`)
 
     public struct Usage: Sendable, Hashable, Codable {

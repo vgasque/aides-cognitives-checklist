@@ -33,11 +33,7 @@ extension Bibliotheque {
             enregistrerEnvoiHistorique()
             return
         }
-        var d = envoi.catsDoc[""]?.objet ?? [:]
-        var p = d["prefs"]?.objet ?? [:]
-        p[k] = v
-        d["prefs"] = .object(p)
-        envoi.catsDoc[""] = .object(d)
+        envoi.prefsAttente[k] = v   // à part : `catsDoc` reste ce que le serveur avait, la base de toute jonction (A2130)
         envoi.catsSig[""] = ""   // diffère de toute empreinte : le document repart
         envoi.catsMaj[""] = max(Self.maintenant, (envoi.catsMaj[""] ?? 0) + 1)
         enregistrerEnvoiHistorique()

@@ -481,7 +481,7 @@ private struct PageEtapes: View {
                     Image(systemName: fait ? "checkmark.circle.fill" : "circle").font(.title3)
                         .foregroundStyle(fait ? Color.Contrat.ok : Color.Contrat.ink2)
                     VStack(alignment: .leading, spacing: 1) {
-                        if !fait { PastilleNiveau(it.niveau) }
+                        if !fait { PastilleNiveau(it.niveau); moment(it, i) }
                         Text(Markdown.attribue(it.faire)).font(.body.weight(.semibold))
                             .foregroundStyle(fait ? Color.Contrat.ink2 : Color.Contrat.ink)
                         // La dose, le réglage : jamais coupés, jamais retirés.
@@ -506,6 +506,14 @@ private struct PageEtapes: View {
             } else {
                 plein("Continuer") { geste(.continuer(passage: p)) }
             }
+        }
+    }
+
+    /// A2128 : le moment de l'étape, les mots de l'iPhone. Sans lui, une étape prévue plus tard ressemblait à une étape à faire.
+    @ViewBuilder private func moment(_ it: Item, _ i: Int) -> some View {
+        if let m = session.moment(i, aide: aide), let e = Etiquette.de(it, moment: m, aide: aide) {
+            Text(e.mot).font(.caption2.weight(.semibold))
+                .foregroundStyle(e.registre == .faite ? Color.Contrat.ok : e.enAttente ? Color.Contrat.ink2 : Color.Contrat.act)
         }
     }
 

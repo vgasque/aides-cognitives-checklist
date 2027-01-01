@@ -20,6 +20,19 @@ struct PlanAlarmesTests {
         var s = Session(aide: a, debut: t); s.demarrer(m, t: t); return s
     }
 
+    /// A2126 : app réveillée à l'instant de l'échéance, sa notification est hors du plan mais ne se retire pas.
+    @Test func uneNotificationQuiPartNeSeRetirePas() {
+        let (a, m) = aide(vital: false, avant: nil, boucle: false)
+        let s = session(a, m, t: t0), fin = t0 + 120
+        for t in [fin - 0.4, fin, fin + 0.3] {
+            #expect(PlanAlarmes.plan(PlanAlarmes.echeances([(s, a)], t: t), t: t, parAlarme: []).notifications.isEmpty)
+            #expect(PlanAlarmes.part(fin, t: t))
+        }
+        // Un minuteur arrêté bien avant la fin : sa notification part comme toujours.
+        #expect(!PlanAlarmes.part(fin, t: fin - 5))
+        #expect(!PlanAlarmes.part(fin, t: fin + 60))
+    }
+
     @Test func soixanteMinutesCouvertesParLesAlarmes() {
         let (a, m) = aide()
         let s = session(a, m, t: t0)

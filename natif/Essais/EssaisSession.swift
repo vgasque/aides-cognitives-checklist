@@ -67,6 +67,7 @@ final class EssaisSession: EssaisCommuns {
     func testLeDernierBlocATerminer() throws {
         try demarrer(Aide.acr)
         try cocherPremierBloc()
+        montrer("Continuer")
         try toucher("Continuer : ")
         try toucher("RACS — pouls repris")
         for e in ["Confirmer le pouls", "Ventilation", "Pression artérielle", "ECG 12"] { try toucher(e) }
@@ -74,6 +75,38 @@ final class EssaisSession: EssaisCommuns {
         try constater("l'algorithme est dit terminé, la session continue") {
             self.present("Algorithme terminé") && self.present("Horodater")
         }
+        montrer("Algorithme terminé")
+        // A2129 : à la place de « Continuer », à la hauteur du haut-parleur, et sans rien à toucher.
+        let etat = app.descendants(matching: .any).matching(contient("Algorithme terminé")).firstMatch.frame
+        let son = app.buttons["Relire à voix haute"].firstMatch.frame
+        if abs(etat.midY - son.midY) > 12 || etat.minX < son.maxX { throw echec("« Algorithme terminé » n'est pas à côté du haut-parleur : \(etat) et \(son)") }
+    }
+
+    /// A2128 : avant son moment, une étape demande d'être confirmée ; annuler ne la coche pas, cocher puis décocher ne la dit pas faite.
+    func testUneEtapeEnAttenteDemande() throws {
+        try demarrer(Aide.acr)
+        try cocherPremierBloc()
+        try toucher("Continuer : ")
+        try toucher("Oui — choquable")
+        try toucher("Amiodarone", pause: false)
+        try constater("la question s'affiche sous l'étape") { self.present("Prévue dans 3") }
+        montrer("Étape en attente")
+        try toucher("Annuler", exact: true, pause: false)
+        try constater("la question se referme") { !self.present("Prévue dans 3") }
+        if coche("Amiodarone") { throw echec("« Annuler » a coché l'étape") }
+        try toucher("Amiodarone", pause: false)
+        try toucher("Cocher quand même", pause: false)
+        try constater("l'étape est cochée") { self.coche("Amiodarone") }
+        try toucher("Amiodarone", pause: false)
+        try constater("l'étape se décoche") { !self.coche("Amiodarone") }
+        if present("Déjà faite") { throw echec("une étape décochée est dite « Déjà faite »") }
+    }
+
+    /// Une image à relire, rangée avec les résultats.
+    private func montrer(_ nom: String) {
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        a.name = nom; a.lifetime = .keepAlways
+        add(a)
     }
 
     /// Une aide qui n'a qu'une complication l'ouvre d'un seul toucher ; « Reprendre » ramène au bloc interrompu.

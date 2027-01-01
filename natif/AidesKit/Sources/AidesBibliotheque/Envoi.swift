@@ -65,6 +65,8 @@ public struct EtatEnvoi: Sendable, Equatable {
     public var sessEnvoye: [String: Double] = [:]
     public var sessTombes: [String: Double] = [:]
     public var sessCurseur = ""
+    /// Une réception de fichiers arrêtée en route (A2111, A2131) : « images » ou « documents », et ce qui manquait.
+    public var coupureQuoi = "", coupureReste = 0
 
     public init() {}
 
@@ -83,7 +85,7 @@ public struct EtatEnvoi: Sendable, Equatable {
                 "fichiers": .object(fichiers.mapValues(JSON.string)), "imgCarte": .object(imgCarte.mapValues(JSON.string)),
                 "annCu": .string(annCurseur), "annLibs": .string(annLibs), "releveLe": .number(releveLe),
                 "sessEnvoye": .object(sessEnvoye.mapValues(JSON.number)), "sessTombes": .object(sessTombes.mapValues(JSON.number)),
-                "sessCu": .string(sessCurseur)]
+                "sessCu": .string(sessCurseur), "coupure": .array([.string(coupureQuoi), .number(Double(coupureReste))])]
     }
 
     public static func lu(_ j: JSON) -> EtatEnvoi {
@@ -113,6 +115,9 @@ public struct EtatEnvoi: Sendable, Equatable {
         for (k, v) in j["sessEnvoye"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) { if let n = v.nombre { e.sessEnvoye[k] = n } }
         for (k, v) in j["sessTombes"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) { if let n = v.nombre { e.sessTombes[k] = n } }
         e.sessCurseur = String((j["sessCu"].chaine ?? "").prefix(40))
+        if let c = j["coupure"].tableau, c.count == 2, let q = c[0].chaine, ["images", "documents"].contains(q), let n = c[1].nombre {
+            e.coupureQuoi = q; e.coupureReste = Swift.max(0, GardeFous.entierSur(n))
+        }
         e.releveLe = j["releveLe"].nombre ?? 0
         e.annCurseur = String((j["annCu"].chaine ?? "").prefix(40)); e.annLibs = String((j["annLibs"].chaine ?? "").prefix(4000))
         for (k, v) in j["imgCarte"].objet ?? [:] where Synchro.cheminSur(k) { if let f = v.chaine { e.imgCarte[k] = f } }

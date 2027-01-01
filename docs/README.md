@@ -1167,6 +1167,8 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2067 | `lot-natif-activite-montre.md` | L'app native, la carte de l'écran verrouillé : « Confirmer » confirme tant qu'il se voit, un toucher non pris se dit (amende A2065) |
 | A2068 | `lot-natif-activite-montre.md` | L'app native, la carte de l'écran verrouillé : « Démarrer » lance le premier cycle, dans la case de « RACS » (complète A2065) |
 | A2069 | `lot-natif-activite-montre.md` | L'app native : l'annonce d'avant l'échéance dit « bientôt », sans durée figée |
+| A2126 | `lot-natif-activite-montre.md` | L'app native : la notification d'un minuteur ordinaire ne se perd plus (app réveillée à l'échéance, relancée en fond, inactive ; montre au poignet) |
+| A2127 | `lot-natif-activite-montre.md` | L'app native, l'Apple Watch : toucher l'activité en direct ouvre la session, pas la liste (amende A2061) |
 | A2070 | `lot-natif-bugs.md` | L'app native, chasse aux bugs : « Vu », annuler un geste, compteurs ajoutés, l'activité en direct orpheline se ferme au lancement (`sessionsLues`) |
 | A2071 | `lot-natif-bugs.md` | L'app native : ranger reste dans sa bibliothèque (`categoriesPourRanger`), dates grégoriennes (`gregorien`), synchro et préférences plus sûres |
 | A2072 | `lot-natif-bugs.md` | L'app native : annoter une page PDF tournée, une annotation tirée reste dans sa page (applique A1517, A1519) |
@@ -1221,6 +1223,10 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2123 | `lot-natif-bugs.md` | Très grand texte : la fin de session grossit, le champ du code se voit, titre et invite entiers |
 | A2124 | `lot-natif-ios.md` | L'app native : l'accueil au même contenu que la PWA sur iPhone, iPad et Mac — recherche et « Créer » en tête en large, « Par catégorie », accueil vide dessiné |
 | A2125 | `lot-natif-bugs.md` | « Continuer : … » centré, sur une ou plusieurs lignes |
+| A2128 | `lot-natif-bugs.md` | Cocher puis décocher ne laisse plus de trace : « Déjà faite » à tort, coche verte sur une étape à faire, minuteur d'un geste décoché |
+| A2129 | `lot-natif-bugs.md` | « Algorithme terminé » à la place de « Continuer », à côté du haut-parleur |
+| A2130 | `lot-natif-bugs.md` | Rangé sur deux appareils entre deux synchros : catégories, collections et Accès direct se joignent |
+| A2131 | `lot-natif-bugs.md` | Les exemples d'un appareil ne vident plus l'Accès direct d'un autre ; une réception coupée se dit après une relance |
 | A2120 | `lot-natif-ios.md` | L’app native, la première ouverture : ce que fait l’app et pour qui, puis les autorisations expliquées avant d’être demandées ; « Partir de zéro », « Ajouter les 2 exemples » ; « Rôle et limites » dans Moi |
 | A2121 | `lot-natif-11.md` | L'app native : « Connecter un appareil » (viseur, nombre de contrôle, heure de fin) et « Connexions temporaires » (prolonger, déconnecter, fins de garde) ; l'accord de la caméra se demande en visant |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |

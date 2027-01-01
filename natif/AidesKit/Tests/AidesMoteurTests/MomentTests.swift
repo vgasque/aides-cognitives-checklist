@@ -113,13 +113,14 @@ struct CochesLieesTests {
         #expect(s.journal.last?.annuleLe != nil)
     }
 
-    @Test func horsDuDelaiLeMinuteurContinue() {
+    /// A2128 a renversé la règle reprise de la PWA (le minuteur continuait) : sans geste vivant, il n'a rien à décompter.
+    @Test func horsDuDelaiLeMinuteurSArrete() {
         var s = Session(aide: ana, debut: t0)
         let a = adrenaline(&s)
         s.basculer(a.index, aide: ana, t: t(1))
         s.basculer(a.index, aide: ana, t: t(30))
         #expect(s.compteurs[a.compteur] == 0)
-        #expect(s.minuteurs[a.minuteur]?.enMarche == true)
+        #expect(s.minuteurs[a.minuteur]?.enMarche == false)
     }
 
     @Test func retirerPuisRetablirUnRepere() {

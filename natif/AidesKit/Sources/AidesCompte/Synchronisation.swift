@@ -82,7 +82,11 @@ public final class Synchronisation {
     /// Une grosse réception de fichiers arrêtée en route (A2111) : ce qui manquait alors. L'accueil le dit jusqu'à la reprise ;
     /// avant, le compteur montait à « 273 / 274 » dans le vide, disparaissait, et 139 images manquaient sans un mot.
     public struct Coupee: Sendable, Equatable { public var quoi: String, reste: Int }
-    public private(set) var coupee: Coupee?
+    /// Gardée avec l'état d'envoi : elle se dit encore après une relance sans réseau (A2131).
+    public private(set) var coupee: Coupee? {
+        get { let e = bibliotheque.envoi; return e.coupureQuoi.isEmpty || e.coupureReste == 0 ? nil : .init(quoi: e.coupureQuoi, reste: e.coupureReste) }
+        set { bibliotheque.noterCoupure(newValue?.quoi, reste: newValue?.reste ?? 0) }
+    }
     /// Le PREMIER chargement d'un compte sur cet appareil (A653, A733, A887) : vrai tant que les aides et les protocoles ne
     /// sont pas tous arrivés. L'accueil le dit, au lieu d'annoncer une bibliothèque vide. Repris après une interruption.
     public private(set) var premierChargement: Bool
@@ -419,7 +423,8 @@ public final class Synchronisation {
 
     // MARK: Rangement (`_syncCats`)
 
-    /// Un document par espace : Perso (`personal:<uid>`) et chaque bibliothèque (`lib:<id>`). Le plus récent gagne ; on
+    /// Un document par espace : Perso (`personal:<uid>`) et chaque bibliothèque (`lib:<id>`). On joint ce
+    /// qui a changé des deux côtés (A2130), sinon le plus récent gagne ; on
     /// n'envoie une bibliothèque que si l'on y écrit. Un document illisible n'arrête pas les autres.
     func rangement(_ moi: String) async throws {
         var premiere: Error?
@@ -431,8 +436,11 @@ public final class Synchronisation {
             let distant = rows.first
             let local = bibliotheque.envoi.catsMaj[cle] ?? 0
             let jamaisVu = bibliotheque.envoi.catsSig[cle] == nil
-            if let d = distant, let t = d["updated_at"].chaine.flatMap(Horodatage.ms), t > local || jamaisVu {
-                bibliotheque.rangementRecu(cle, doc: d["data"].objet != nil ? d["data"] : [:], le: t)
+            if let d = distant, let t = d["updated_at"].chaine.flatMap(Horodatage.ms), t > local || jamaisVu || bibliotheque.rangementSale(cle) {
+                let doc: JSON = d["data"].objet != nil ? d["data"] : [:]
+                // Rangé ici depuis le dernier accord : les deux se joignent, quelle que soit l'heure (A2130).
+                if bibliotheque.rangementSale(cle), bibliotheque.rangementABase(cle) { bibliotheque.rangementJoint(cle, doc: doc, le: t) }
+                else if t > local || jamaisVu { bibliotheque.rangementRecu(cle, doc: doc, le: t) }
                 // Reçu tel quel : rien à renvoyer. Des préférences posées avant ce premier document s'y sont fusionnées :
                 // il repart dans le même passage.
                 if !bibliotheque.rangementSale(cle) { continue }

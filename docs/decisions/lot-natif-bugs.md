@@ -694,3 +694,51 @@ Capture de V (iPhone, 01/01) : « Continuer : Accès & voies aériennes » sur d
 `motsEntiers` donne au texte toute la largeur en l'alignant à gauche ; dans un bouton, ses lignes étaient centrées entre elles mais le
 bloc restait à gauche. Paramètre `centre`, et le signe de « Reprendre » et de « Terminer l'algorithme » passe dans le texte. Les autres
 emplois de `motsEntiers` sont des titres et des rangées, à gauche, voulus. Les boutons du style commun centrent aussi leurs lignes.
+
+## A2128 — Cocher puis décocher ne laisse plus de trace dans ce que l'app annonce
+
+Question de V (01/01) : une étape cochée avant son échéance, décochée, puis annoncée « déjà faite » à l'échéance. Reproduit (essais
+`DecocherTests`), trois défauts, présents aussi dans la PWA (reproduits sur la 6.72.3, rien n'y est changé) :
+
+1. Cochée à un passage ANTÉRIEUR du bloc, l'étape se disait encore à venir, puis « Déjà faite » au moment d'agir. `Moment.de` lisait le
+   seuil avant la coche : l'ordre est inversé. « Déjà faite » se corrige sur place : « Refaire · Pas faite » (`pasFaite`).
+2. « ✓ Chocs délivrés ≥ 3 », « ✓ À l'échéance » sur une étape À FAIRE se lisaient « faite ». La coche est réservée à ce qui est fait
+   (registre `.faite`) ; le reste est bleu, l'échéance dit « C'est le moment ». Renverse le dessin d'A570 dans l'app native.
+3. Un geste compté puis décoché après 10 s laissait tourner le minuteur qu'il avait relancé. Il revient au geste qui reste, ou s'arrête
+   (`recaler`, comme au journal, A1196) ; relancé ou arrêté à la main depuis, il n'est pas touché. Renverse A377 et A440 pour ce seul cas.
+
+Une étape en attente demande avant de se cocher (« Prévue dans 2 chocs délivrés. » Cocher · Annuler), sur place, comme la PWA (A570 § 9) :
+le guide le promettait, l'app ne le faisait pas. La montre dit maintenant le moment d'une étape ; elle ne demande pas.
+Vérifiés sans défaut : revue, « au besoin », compteurs et minuteurs du panneau, journal. Gardé : un minuteur lancé DIRECTEMENT par une
+étape continue si on la décoche après 10 s (A377), faute de geste à qui le rendre.
+
+## A2129 — « Algorithme terminé » prend la place de « Continuer »
+
+Demande de V (01/01), capture annotée : l'état passait sous le haut-parleur et laissait un vide à sa droite. Il est maintenant à côté,
+sur deux lignes, « Surveillance en cours » plus petit. Un état, pas un bouton : vert pâle, aucune action. Sur un autre bloc que le
+dernier, où « Continuer » a sa place, il reste dessous.
+
+## A2130 — Rangé sur deux appareils entre deux synchros, rien ne se perd plus
+
+Suite de la PR 315 de la PWA (A1571), cherchée dans l'app native. Reproduit sur 9d149073 avec deux postes et un serveur simulé : deux
+appareils rangent avant de s'être synchronisés ; une collection créée disparaissait, ou une collection supprimée revenait, selon
+l'ordre. Le document personnel partait, ou se recevait, en entier. Sans défaut : un appareil neuf qui se connecte, une aide ouverte
+pendant la synchro (A2084), le repos.
+
+`rangementJoint` joint les deux élément par élément (`Rangement.joindre`), d'après le dernier document accordé (`catsDoc`) : ajouté,
+changé ou retiré d'un côté vaut pour les deux ; changé des deux, ici l'emporte, sauf les éléments d'une collection, joints à leur tour ;
+retiré d'un côté et changé de l'autre, gardé. Une équipe aussi, pour ses catégories. Plus fin que la PWA, qui choisit par partie. Les
+préférences réglées ici attendent à part (`prefsAttente`) jusqu'à leur envoi : `catsDoc` reste une base juste.
+
+## A2131 — Les exemples d'un appareil ne vident plus l'Accès direct d'un autre ; une réception coupée se dit après une relance
+
+Mesuré (fil Xcode, f1e8b4a2). **Accès direct** : les deux exemples d'un appareil ne partent pas vers un compte qui a déjà des aides, mais
+leurs épingles partaient ; l'autre appareil recevait deux épingles mortes à la place des siennes. Ce qui désigne un exemple resté ici
+(`exemplesDIci`) ne voyage plus et n'est plus effacé par le document reçu. Un compte déjà rangé n'a jamais rien perdu : un appareil neuf
+prend son Accès direct tel quel.
+
+**Réception coupée** : « 176 à recevoir » n'était gardé qu'en mémoire ; relancée sans réseau, l'app ne disait plus rien. Gardé avec l'état
+d'envoi (`noterCoupure`), effacé au passage suivant qui atteint les fichiers.
+
+Laissé tel quel : l'image d'un bloc est à pleine largeur, sans borne de hauteur, comme dans la PWA (`.node-img`) ; une image en hauteur
+repousse donc les étapes sous le premier écran.

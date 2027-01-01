@@ -32,6 +32,8 @@ import AidesBibliotheque
         var erreur = false; if case .erreur = sy.etat { erreur = true }
         #expect(erreur, "état \(sy.etat)")
         #expect(sy.coupee == .init(quoi: "images", reste: 8))
+        // Relancée sans réseau, l'app le dit encore (A2131).
+        #expect(Synchronisation(compte: c, bibliotheque: Bibliotheque(dossier: b.dossier)).coupee == .init(quoi: "images", reste: 8))
         // Le réseau revient : tout arrive, et plus rien ne se dit.
         s.sous { s.horsLigne = false }; s.apresListe = nil
         await sy.passer()
