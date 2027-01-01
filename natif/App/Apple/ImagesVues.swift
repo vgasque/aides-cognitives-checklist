@@ -287,7 +287,7 @@ enum VignettesPDF {
 
 /// Un document joint : sa première page, son nom, son poids ; pas encore là, il le dit (`.att-cloud`, A781).
 struct RangeePDF: View {
-    let document: Document
+    let document: AidesModele.Document
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(Synchronisation.self) private var synchro: Synchronisation?
     @Environment(\.dynamicTypeSize) private var tailleTexte
@@ -344,8 +344,8 @@ struct RangeePDF: View {
 
 /// Les rangées d'une carte « Documents », les mêmes dans la page et sous le trombone.
 struct RangeesPDF: View {
-    let documents: [Document]
-    let ouvrir: (Document) -> Void
+    let documents: [AidesModele.Document]
+    let ouvrir: (AidesModele.Document) -> Void
     var body: some View {
         VStack(spacing: 0) {
             ForEach(Array(documents.enumerated()), id: \.element.id) { k, d in
@@ -358,14 +358,14 @@ struct RangeesPDF: View {
 
 /// Le trombone de la barre : un document s'ouvre tout de suite, plusieurs se choisissent.
 struct BoutonDocuments: View {
-    let documents: [Document]
+    let documents: [AidesModele.Document]
     let element: String
     @Binding var pdf: DocOuvert?
     @State private var liste = false
     /// Choisi dans la liste : il s'ouvre quand elle a fini de se fermer, deux présentations ne se croisent pas.
     @State private var choisi: DocOuvert?
 
-    private func ouvert(_ d: Document) -> DocOuvert { DocOuvert(id: d.id, nom: Bibliotheque.nomPDF(d.nom), page: nil, element: element) }
+    private func ouvert(_ d: AidesModele.Document) -> DocOuvert { DocOuvert(id: d.id, nom: Bibliotheque.nomPDF(d.nom), page: nil, element: element) }
 
     var body: some View {
         Button { if documents.count == 1 { pdf = ouvert(documents[0]) } else { liste = true } } label: {
@@ -391,10 +391,10 @@ struct BoutonDocuments: View {
 
 /// Les documents d'une aide, dans son menu ⋯ : avant la session et pendant.
 struct MenuDocuments: View {
-    let documents: [Document]
+    let documents: [AidesModele.Document]
     let element: String
     @Binding var pdf: DocOuvert?
-    private func ouvrir(_ d: Document) { pdf = DocOuvert(id: d.id, nom: Bibliotheque.nomPDF(d.nom), page: nil, element: element) }
+    private func ouvrir(_ d: AidesModele.Document) { pdf = DocOuvert(id: d.id, nom: Bibliotheque.nomPDF(d.nom), page: nil, element: element) }
     var body: some View {
         if documents.count == 1 {
             Button("Document\u{00A0}· \(Bibliotheque.nomPDF(documents[0].nom))", systemImage: "paperclip") { ouvrir(documents[0]) }

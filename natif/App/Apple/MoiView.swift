@@ -19,7 +19,7 @@ struct MoiView: View {
     @State private var choix: PageMoi = .affichage
     /// Assez large pour deux colonnes, et non la largeur : elle change à chaque image quand la barre latérale s'ouvre (A2136).
     @State private var large: Bool?
-    private static let deux: CGFloat = 840
+    nonisolated private static let deux: CGFloat = 840
     @Environment(\.etroitTenu) private var etroit
     /// En étroit, les pages poussées ; tenu à part pour qu'un iPad tourné garde la page ouverte (A2142).
     @State private var chemin = NavigationPath()
