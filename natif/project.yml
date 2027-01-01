@@ -179,6 +179,13 @@ schemes:
         - path: Plans/Tout.xctestplan
           defaultPlan: true
         - path: Plans/Surete.xctestplan
+        # « Tout » en quatre, pour le jouer en parallèle ; deux petits lots de mesure (outils/quarts.py les écrit tous).
+        - path: Plans/Quart1.xctestplan
+        - path: Plans/Quart2.xctestplan
+        - path: Plans/Quart3.xctestplan
+        - path: Plans/Quart4.xctestplan
+        - path: Plans/Mesure1.xctestplan
+        - path: Plans/Mesure2.xctestplan
   Captures:
     build:
       targets:

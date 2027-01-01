@@ -1,0 +1,58 @@
+{
+  "configurations": [
+    {
+      "id": "6B1F2C54-3A0E-4D57-9C1B-2F7A51E0A012",
+      "name": "Quart2",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "targetForVariableExpansion": {
+      "containerPath": "container:AidesCognitives.xcodeproj",
+      "identifier": "F7ADC9A7C474F12C9D8E17BA",
+      "name": "AidesCognitives"
+    }
+  },
+  "testTargets": [
+    {
+      "parallelizable": true,
+      "selectedTests": [
+        "EssaisAnnotations/testAnnoterUnPDF()",
+        "EssaisAuHasard/testLAppTientAuxGestesAuHasard()",
+        "EssaisBibliotheque/testAccesDirect()",
+        "EssaisBibliotheque/testCreerDepuisUneCollectionEnSessionIPad()",
+        "EssaisBibliotheque/testFiltresEtTri()",
+        "EssaisBibliotheque/testLaBibliothequeParBibliotheque()",
+        "EssaisBibliotheque/testSupprimerPuisRestaurer()",
+        "EssaisCompteConnecte/testConnecterUnAppareilTemporaire()",
+        "EssaisCompteConnecte/testLeCompteSurvitALaFermeture()",
+        "EssaisCompteConnecte/testRepondreAUneInvitation()",
+        "EssaisCompteConnecte/testUnConflitEstDit()",
+        "EssaisConduite/testConduiteCycle()",
+        "EssaisConduite/testConduiteGesteEtJournal()",
+        "EssaisConduite/testNommerUnRepere()",
+        "EssaisEditeurAide/testEssayerNeLaisseRien()",
+        "EssaisEditeurAide/testQuitterUneAideSansTitre()",
+        "EssaisMinuteurs/testMinuteurSeLanceSePauseSeRemet()",
+        "EssaisPremiereOuverture/testBienvenueDecouvrir()",
+        "EssaisProtocole/testDocumentsATousMoments()",
+        "EssaisProtocole/testUnDocumentResteOuvertAuRetour()",
+        "EssaisSession/testChaqueReponseMeneASonBloc()",
+        "EssaisSession/testComplicationEtReprendre()",
+        "EssaisSession/testHorodater()",
+        "EssaisSession/testLaSessionSurvitALaFermeture()",
+        "EssaisSession/testUneEtapeSeCocheEtSeDecoche()",
+        "EssaisSuiviEtMoi/testBrancherSonIA()",
+        "EssaisSuiviEtMoi/testReglerLaVeille()",
+        "EssaisVueDEnsemble/testLesRaccourcisNeFermentPasLEditeur()",
+        "EssaisVueDEnsemble/testPincerOuvreToutVoir()"
+      ],
+      "target": {
+        "containerPath": "container:AidesCognitives.xcodeproj",
+        "identifier": "85FC7FBE286EA3E10ACE0295",
+        "name": "AidesEssais"
+      }
+    }
+  ],
+  "version": 1
+}

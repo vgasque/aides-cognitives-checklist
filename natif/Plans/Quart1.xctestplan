@@ -1,0 +1,59 @@
+{
+  "configurations": [
+    {
+      "id": "6B1F2C54-3A0E-4D57-9C1B-2F7A51E0A011",
+      "name": "Quart1",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "targetForVariableExpansion": {
+      "containerPath": "container:AidesCognitives.xcodeproj",
+      "identifier": "F7ADC9A7C474F12C9D8E17BA",
+      "name": "AidesCognitives"
+    }
+  },
+  "testTargets": [
+    {
+      "parallelizable": true,
+      "selectedTests": [
+        "EssaisAnnotations/testAnnoterAuStylet()",
+        "EssaisBibliotheque/testCreerDepuisUneCollectionDeLaBarreIPad()",
+        "EssaisBibliotheque/testUneAideSOuvreDepuisLaBibliotheque()",
+        "EssaisCompteConnecte/testAdministrerLesComptes()",
+        "EssaisCompteConnecte/testDeciderDUneDemande()",
+        "EssaisCompteConnecte/testPartagerUneSession()",
+        "EssaisCompteConnecte/testSeConnecterEtSeDeconnecter()",
+        "EssaisCompteConnecte/testUnDocumentArriveApresCoup()",
+        "EssaisMinuteurs/testLeMenuDUnMinuteurTientOuvert()",
+        "EssaisMinuteurs/testTirerLePanneau()",
+        "EssaisMinuteurs/testUnMinuteurEchuSAcquitte()",
+        "EssaisPremiereOuverture/testBienvenuePartirDeZero()",
+        "EssaisPremiereOuverture/testBienvenueRejoindre()",
+        "EssaisProtocole/testCreerUnProtocole()",
+        "EssaisProtocole/testUnEditeurResteOuvertAuRetour()",
+        "EssaisProtocole/testUneSessionSeRouvreAppFermeeAuRetour()",
+        "EssaisSession/testFinDemandePuisTermine()",
+        "EssaisSession/testLesListesSousLeBloc()",
+        "EssaisSession/testRecommencerLeParcours()",
+        "EssaisSession/testRelireAVoixHaute()",
+        "EssaisSession/testRevueEtReperes()",
+        "EssaisSession/testUneEtapeEnAttenteDemande()",
+        "EssaisSession/testVoirLaSuivanteNeCocheRien()",
+        "EssaisSuiviEtMoi/testLaVeille()",
+        "EssaisSuiviEtMoi/testLesPagesDeMoi()",
+        "EssaisSuiviEtMoi/testReviserDuDebutALaFin()",
+        "EssaisSuiviEtMoi/testSuivi()",
+        "EssaisSuiviEtMoi/testUneTacheCommenceeEstGardee()",
+        "EssaisVueDEnsemble/testExerciceGuide()",
+        "EssaisVueDEnsemble/testLesRaccourcisDuClavier()"
+      ],
+      "target": {
+        "containerPath": "container:AidesCognitives.xcodeproj",
+        "identifier": "85FC7FBE286EA3E10ACE0295",
+        "name": "AidesEssais"
+      }
+    }
+  ],
+  "version": 1
+}
