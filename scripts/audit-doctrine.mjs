@@ -14103,6 +14103,7 @@ await sec('A863-A869 · la reprise d’après les retours : « ＋ Ajouter » 
     V.querySelector('[data-apstart][data-apm="ia"]').click();await __acCalme(200);o.mode=o.mode&&appr.mode==='ia';o.libres=_ap.exos.length>0&&_ap.exos.every(x=>x.k==='libre');
     document.getElementById('apTa').value='x';V.querySelector('[data-apvoir]').click();await __acCalme(200);
     const j=[...V.querySelectorAll('.ap-j3 [data-apjuge]')];o.juge=j.length===3&&j.every(b=>b.getBoundingClientRect().height>=43.5)&&Math.abs(j[0].getBoundingClientRect().width-j[2].getBoundingClientRect().width)<2&&/Alors, vous l’aviez/.test(V.querySelector('.ap-jq').textContent);
+    for(let i=0;i<4;i++)appr.his.push({el:fiches[0].id,at:Date.now()-i*9e7,n:8,ok:5});   // A1581 : « Tout voir » n'existe qu'au-delà de trois séances
     apprHome();await __acCalme(100);V.querySelector('[data-aphis]').click();await __acCalme(200);o.his=/Mes séances/.test(V.textContent)&&!!V.querySelector('[data-aphome]');apprHome();
     // la lecture d'une parution
     const f=fiches[0],tx=iaTexte(f),li=tx.split('\n').find(l=>/^- /.test(l)&&l.length>14).slice(2);
@@ -18263,7 +18264,7 @@ await sec('A985-A987 · quatre lieux au téléphone et au bureau ; « Suivi »
     page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
     await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
     const r=await page.evaluate(async()=>{const o={},q=s=>document.querySelector(s),tel=document.documentElement.classList.contains('tabnav');o.tel=tel;
-      const titre=()=>((tel?q('.home-main .pg-ttl'):q('.hv-page>.hv-title'))||{}).textContent,fen=()=>document.querySelectorAll('.ai-modal.on').length;
+      const titre=()=>((tel?q('.home-main .pg-ttl'):q('.hv-page .hv-title'))||{}).textContent,fen=()=>document.querySelectorAll('.ai-modal.on').length;
       const lieu=()=>tel?(q('#tabNav .tb-tab.on')||{dataset:{}}).dataset.tab:(['aides','biblio','suivi','me'].find(k=>(q('.home-side [data-nav'+k+']')||{getAttribute(){}}).getAttribute('aria-current')==='page'));
       const va=k=>(tel?q('#tabNav [data-tab="'+k+'"]'):q('.home-side [data-nav'+k+']')).click();
       LANCEUR_SEUIL=0;   // `amorce` pose le RÉPERTOIRE (A606) : ici on mesure l'accueil réel, le lanceur (A911)
@@ -23046,6 +23047,35 @@ await sec('v6.73.1 · A1577 — un minuteur ne court pas depuis un geste décoch
   t('A1577 · une dose plus ancienne retirée : le minuteur tient à la plus récente',q.vieille.n===1&&q.vieille.run&&Math.abs(q.vieille.ms-20000)<2500,JSON.stringify(q.vieille));
   t('A1577 · revenu à une dose corrigée, le minuteur s’arrête quand on la décoche',q.revenu.n===1&&Math.abs(q.revenu.ms-110000)<2500&&q.revenu2.n===0&&!q.revenu2.run&&q.revenu2.ms===0,JSON.stringify([q.revenu,q.revenu2]));
   await p2.close();
+});
+await sec('A1578-A1581 · « À faire » ajoute une tâche, revalide, propose une suite ; « Apprendre » dit quoi revoir', async () => {
+  for(const W of [390,1280]){
+    const page=await br.newPage({viewport:{width:W,height:900},hasTouch:W<700});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    const vide=await page.evaluate(async()=>{const d=new Date(),m=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');fiches.forEach(f=>{f.status='validated';f.validatedAt=m;});veille.on=false;setHomeTab('todo');await __acCalme(300);
+      const o={rang:[...document.querySelectorAll('#suiviPage [data-suivers]')].map(b=>b.dataset.suivers).join()};document.querySelector('#suiviPage [data-suivers="appr"]').click();await __acCalme(200);o.va=homeTab();setHomeTab('todo');await __acCalme(200);
+      o.vis=document.querySelectorAll('#main [data-suplus]').length;return o;});
+    t(`${W} px · A1580 : rien à faire, l’écran propose la révision et la veille éteinte, et y mène`,vide.rang==='appr,veille'&&vide.va==='appr',JSON.stringify(vide));
+    await page.click('#main [data-suplus]');await calme(page,300);
+    const tache=await page.evaluate(async()=>{const o={},id=fiches[0].id,b=document.querySelector('[data-pickopt="'+id+'"]');o.filtre=!!document.querySelector('.popmenu input');b.click();await __acCalme(300);
+      o.sur=document.querySelector('#suiviEdModal .su-sur').textContent.indexOf(fiches[0].title)>=0;document.querySelector('#suiviEdFoot [data-suedx="ok"]').click();await __acCalme(300);
+      o.n=suivi.filter(x=>x.ent===id&&x.k==='task').length;o.vue=document.querySelectorAll('#suiviPage [data-sudone]').length;return o;});
+    t(`${W} px · A1578 : « ＋ Tâche » — on choisit l’élément, puis la tâche s’ajoute et paraît`,vide.vis===1&&tache.filtre&&tache.sur&&tache.n===1&&tache.vue===1,JSON.stringify(tache));
+    await page.evaluate(async()=>{fiches[0].validatedAt='2020-01';suiviRepaint();await __acCalme(200);});
+    const vu=await page.isVisible('#suiviPage [data-sureval]');
+    if(W<700)t('390 px · A1579 : au téléphone, pas de bouton « Revalider » dans la rangée',!vu,String(vu));
+    else{await page.click('#suiviPage [data-sureval]');await calme(page,300);
+      const r=await page.evaluate(async()=>{const o={avant:fiches[0].validatedAt},bt=x=>[...document.querySelectorAll('.ai-modal.on button')].find(b=>b.textContent.trim()===x);bt('Annuler').click();await __acCalme(300);o.annule=fiches[0].validatedAt;
+        document.querySelector('#suiviPage [data-sureval]').click();await __acCalme(300);bt('Revalider').click();await __acCalme(500);
+        const d=new Date();o.ok=fiches[0].validatedAt===d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');o.reste=suiviDueEls().length;o.vers=(await Data.getBackups(fiches[0].id)).some(b=>b.data.validatedAt==='2020-01');return o;});
+      t('1280 px · A1579 : « Revalider » demande, « Annuler » ne change rien, confirmer date du mois et garde la version d’avant',vu&&r.avant==='2020-01'&&r.annule==='2020-01'&&r.ok&&r.reste===0&&r.vers,JSON.stringify(r));}
+    const ap=await page.evaluate(async()=>{const o={},[a,b]=apprEls(),x=apprExosDe(a);appr.res=Object.create(null);appr.his=[];
+      appr.res[a.id+'|'+x[0].id]={r:'no',at:2};appr.res[a.id+'|'+x[1].id]={r:'ok',at:2};appr.res[a.id+'|disparu']={r:'no',at:2};if(b)appr.res[b.id+'|'+apprExosDe(b)[0].id]={r:'ok',at:3};
+      for(let i=0;i<4;i++)appr.his.push({el:a.id,at:Date.now()-i*9e7,n:8,ok:i});setHomeTab('appr');await __acCalme(300);const V=document.getElementById('apprPage'),R=[...V.querySelectorAll('[data-aprevoir]')];
+      o.r=R.map(e=>e.dataset.aprevoir===a.id&&/^1 point à revoir/.test(e.querySelector('.su-s').textContent));o.his=[...V.querySelectorAll('.vi-val')].filter(e=>/ sur 8$/.test(e.textContent)).length;o.tout=!!V.querySelector('[data-aphis]');
+      appr.mode='ia';R[0].click();await __acCalme(200);o.prem=_ap.v==='run'&&_ap.exos[0].id===x[0].id;return o;});
+    t(`${W} px · A1581 : « À revoir » ne compte que les points manqués encore dans le texte, et la séance commence par eux ; trois séances visibles, « Tout voir » au-delà`,ap.r.length===1&&ap.r[0]&&ap.his===3&&ap.tout&&ap.prem,JSON.stringify(ap));
+    await page.close();}
 });
 const bilanSec=sec.bilan();
 await br.close();srv.close();
