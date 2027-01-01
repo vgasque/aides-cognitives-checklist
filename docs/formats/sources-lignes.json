@@ -673,5 +673,18 @@
    },
    "garde": []
   }
- ]
+ ],
+  "retrouver": [
+    {"dit": "le texte exact, sans les marques de mise en forme", "body": "## Traitement\n- **Adrénaline** 0,5 mg IM", "lignes": [{"id": "l1", "t": "Adrénaline 0,5 mg IM", "h": "Traitement", "s": [{"k": "note", "n": "x"}]}], "ou": {"l1": 1}},
+    {"dit": "deux lignes de même texte : la section départage", "body": "# A\n- Oxygène\n\n# B\n- Oxygène", "lignes": [{"id": "l1", "t": "Oxygène", "h": "B", "s": [{"k": "note", "n": "x"}]}, {"id": "l2", "t": "Oxygène", "h": "A", "s": [{"k": "note", "n": "x"}]}], "ou": {"l1": 4, "l2": 1}},
+    {"dit": "une ligne retouchée ailleurs se retrouve par ressemblance", "body": "# A\nAppeler le 15 et préparer le matériel d'intubation", "lignes": [{"id": "l1", "t": "Appeler le 15 et préparer l'intubation", "h": "A", "s": [{"k": "note", "n": "x"}]}], "ou": {"l1": 1}},
+    {"dit": "une ligne qui n'est plus là n'est pas retrouvée", "body": "# A\nOxygène", "lignes": [{"id": "l1", "t": "Adrénaline 0,5 mg IM", "h": "A", "s": [{"k": "note", "n": "x"}]}], "ou": {}}
+  ],
+  "suivre": [
+    {"dit": "corriger une ligne : la source suit le nouveau texte", "avant": "# T\n- Adrénaline 0,5 mg\n- Oxygène", "apres": "# T\n- Adrénaline IM 0,5 mg\n- Oxygène", "lignes": [{"id": "l1", "t": "Adrénaline 0,5 mg", "h": "T", "s": [{"k": "note", "n": "x"}]}, {"id": "l2", "t": "Oxygène", "h": "T", "s": [{"k": "note", "n": "y"}]}], "garde": [{"id": "l1", "t": "Adrénaline IM 0,5 mg", "h": "T", "s": [{"k": "note", "n": "x"}]}, {"id": "l2", "t": "Oxygène", "h": "T", "s": [{"k": "note", "n": "y"}]}]},
+    {"dit": "déplacer une ligne dans une autre section : sa section suit", "avant": "# A\nOxygène\n\n# B\nFin", "apres": "# A\n\n# B\nFin\nOxygène", "lignes": [{"id": "l1", "t": "Oxygène", "h": "A", "s": [{"k": "note", "n": "x"}]}], "garde": [{"id": "l1", "t": "Oxygène", "h": "B", "s": [{"k": "note", "n": "x"}]}]},
+    {"dit": "renommer un titre : ses lignes suivent", "avant": "# A\nOxygène", "apres": "# Avant tout\nOxygène", "lignes": [{"id": "l1", "t": "Oxygène", "h": "A", "s": [{"k": "note", "n": "x"}]}], "garde": [{"id": "l1", "t": "Oxygène", "h": "Avant tout", "s": [{"k": "note", "n": "x"}]}]},
+    {"dit": "supprimer une ligne ne donne pas sa source à une autre", "avant": "# A\nAdrénaline 0,5 mg IM\nOxygène", "apres": "# A\nOxygène", "lignes": [{"id": "l1", "t": "Adrénaline 0,5 mg IM", "h": "A", "s": [{"k": "note", "n": "x"}]}], "garde": [{"id": "l1", "t": "Adrénaline 0,5 mg IM", "h": "A", "s": [{"k": "note", "n": "x"}]}]},
+    {"dit": "recoller deux lignes : la ligne garde les sources des deux", "avant": "# A\n- Adrénaline 0,5 mg IM\n- Remplissage 20 ml/kg", "apres": "# A\n- Adrénaline 0,5 mg IM Remplissage 20 ml/kg", "lignes": [{"id": "l1", "t": "Adrénaline 0,5 mg IM", "h": "A", "s": [{"k": "note", "n": "x"}]}, {"id": "l2", "t": "Remplissage 20 ml/kg", "h": "A", "s": [{"k": "note", "n": "y"}]}], "garde": [{"id": "l1", "t": "Adrénaline 0,5 mg IM Remplissage 20 ml/kg", "h": "A", "s": [{"k": "note", "n": "x"}, {"k": "note", "n": "y"}]}]}
+  ]
 }

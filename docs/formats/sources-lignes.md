@@ -11,7 +11,9 @@ Une source dit **d'où vient** une ligne. Elle ne dit jamais que la ligne est ju
   porte aucune marque.
 - **Aide** : `src`, une liste d'au plus 5 sources, sur une étape ou un repère du pool `items`, sur un bloc (`blocks`, donc une décision et
   ses réponses), un minuteur (`timers`) ou un compteur (`counters`). Un délai ou un critère vient d'un texte autant qu'une étape.
-- Sans source, la clé est **absente** (ni liste vide, ni `null`). Une version qui ne sait rien afficher garde tout.
+- Sans source, la clé est **absente**. Une version qui ne sait rien afficher garde tout.
+- **Une liste vide veut dire « retirées exprès »**, et une clé absente (ou `null`) « je ne connais pas les sources ». L'application n'écrit
+  `[]` que lorsqu'on vient de retirer la dernière source ; reçue, elle est gardée telle quelle. Voir « Un appareil ancien ».
 
 ## Une ligne de protocole
 | Clé | Sens | Borne |
@@ -24,7 +26,21 @@ Une source dit **d'où vient** une ligne. Elle ne dit jamais que la ligne est ju
 Une ligne sans texte ou sans source valable n'est pas gardée. L'ensemble est borné à 400 000 caractères une fois écrit : au-delà, les
 dernières lignes ne sont pas gardées.
 
-Retrouver la ligne dans le texte d'aujourd'hui (déplacée, retouchée) est l'affaire du lot qui l'affichera : ses règles s'ajouteront ici.
+### Retrouver une ligne (exemples `retrouver`)
+Le texte d'une ligne se lit sans sa mise en forme, espaces réunis, 240 caractères ; sa section est le dernier titre (`#` à `###`) au-dessus.
+Chaque ligne du texte ne sert qu'une fois. Dans l'ordre :
+1. texte identique **dans la même section** ;
+2. texte identique ailleurs ;
+3. la plus ressemblante, à partir de **0,6** dans la même section et de **0,8** ailleurs.
+
+La ressemblance est la part de paires de lettres communes (coefficient de Dice, avec leurs répétitions), accents, casse et espaces repliés.
+
+### Suivre une ligne pendant qu'on écrit (exemples `suivre`)
+On compare le texte d'avant et celui d'après. Les lignes avant et après la zone changée gardent leur source. Dans la zone, dans l'ordre :
+identique ; à la même place si le nombre de lignes n'a pas changé, à partir de **0,3** ; la plus ressemblante à partir de **0,5** ; une ligne
+déjà perdue dont le texte exact revient ; une ligne recollée au bout d'une autre (8 caractères au moins) lui donne ses sources.
+`t` et `h` prennent alors le texte d'aujourd'hui, `id` et `s` ne changent pas. Une ligne introuvable garde son entrée jusqu'à la sortie de
+l'éditeur, puis s'en va.
 
 ## Une source
 | Clé | Sens | Borne |
@@ -70,5 +86,17 @@ Le format suffit à une mise à jour, sans champ de plus :
 - **l'ancien état** reste dans « Versions précédentes », pas dans la source ;
 - **où l'on en est** (lignes revues, passages écartés) n'est pas une source : cela appartient à la séance de travail.
 
+## Un appareil ancien (A1588)
+Une version qui ne connaît pas ces clés enregistre l'élément sans elles. Le serveur les remet (`src_garde`, `supabase/schema.sql`), sur
+`lines` d'un protocole et, par identifiant, sur `src` des `items`, `blocks`, `timers` et `counters` d'une aide :
+- absente ou `null` : l'ancienne valeur revient, et `updated_at` avance d'une milliseconde ;
+- `[]` : retirée, la clé est rangée absente ;
+- protocole sans `body`, aide sans `items` ni `blocks` (supprimés pour de bon) : rien ne revient.
+
+Une version qui vient d'apprendre ce format **relit les éléments qui portent des sources avant d'en écrire** : reçus par la version d'avant,
+ils ont la même date des deux côtés et ne reviendraient jamais d'eux-mêmes.
+
 ## Ce qui ne part pas
+Une réponse d'IA n'apporte jamais de source : `lines` et `src` sont retirés à cette porte.
+
 Une **session partagée** ne transmet jamais `src` : un texte d'origine et un nom de document n'ont rien à faire chez l'invité (règle 15).

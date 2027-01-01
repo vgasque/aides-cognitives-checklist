@@ -1551,7 +1551,7 @@ ses autres appareils (v6.69, § 3.8)** ; sans compte, elles ne quittent pas l'ap
 aucune bibliothèque ni à l'administrateur, et rien n'est écrit sur un appareil connecté temporairement ni pendant une session.
 
 **Les textes commencés (v6.67).** Restent aussi **sur l'appareil seulement**, jusqu'à ce que l'utilisateur les envoie, les abandonne ou
-efface l'espace : les aides et protocoles sans titre (avec leurs images et leurs documents), sans limite de durée ; le texte d'une
+efface l'espace (une exception : la mise à jour en cours d'un protocole publié suit le compte, § 3.14) : les aides et protocoles sans titre (avec leurs images et leurs documents), sans limite de durée ; le texte d'une
 note ou d'une tâche de suivi, ou d'une réponse dans un document, commencé et non envoyé (`ac-eb`, vingt au plus) ; la liste des
 brouillons écrits sur cet appareil, avec l'heure (`ac-bro`, vingt au plus, aucun texte). Rien de cela n'est envoyé au serveur. Sur un
 appareil connecté temporairement, ces deux dernières ne sont pas écrites. La consigne « aucune information sur un patient » de la
@@ -1561,6 +1561,26 @@ fenêtre de note vaut dès la frappe.
 exercices (ou les questions et le cas fictif écrits par une IA), les réponses données, la réponse en cours de frappe et l'heure. Elle est
 effacée quand la séance se termine ou qu'on l'abandonne, écartée après sept jours, et n'est pas écrite sur un appareil connecté
 temporairement.
+
+### 3.14 L'atelier : d'où vient chaque ligne d'un protocole (v6.76, A1584-A1588)
+
+Quand une ligne est prise dans un PDF joint, le protocole garde, dans **sa propre ligne** et aux mêmes droits : l'identifiant du document et
+l'empreinte du fichier, la page et la place du passage, le **texte d'origine** (600 caractères au plus), le nom du document et la date. Un
+membre de la bibliothèque qui reçoit le protocole les reçoit, comme il reçoit le document lui-même. Elles partent avec un export du protocole, et disparaissent avec lui. Aucune ne dit
+**qui** a pris le passage. Elles ne sont **jamais** transmises dans une session partagée (le serveur les retire aussi, § 3.1).
+
+**Le travail en cours (v6.77, A1589).** Pour chaque protocole retravaillé, l'application garde (`ac-atl`, effacé avec l'espace) le document
+ouvert, la page, la ligne et l'heure ; et, pour un protocole publié, le texte de la mise à jour pas encore terminée. **Avec un compte, cela le
+suit sur ses autres appareils** (table `atelier`, une ligne par protocole, 1 Mo au plus), avec les images et documents joints pendant ce
+travail, rangés dans son espace Perso. Lisible par ce compte seul : ni la bibliothèque, ni ses administrateurs ne le voient avant « Terminer ».
+« Terminer » ou l'abandon efface le texte du serveur ; il n'en reste que la date, 60 jours, puis rien ; la suppression du compte efface tout.
+Sans compte, ou sur un appareil connecté temporairement, rien n'est envoyé.
+
+**Le tableau de travail (A1590)**, document de préparation joint à un protocole, n'est pas envoyé aux lecteurs d'une bibliothèque, ni ses
+annotations.
+
+Statut (§ 2) : l'application recopie un passage que l'utilisateur a choisi et dit d'où il vient. Elle ne lit pas le document à sa place, ne
+propose aucune valeur et ne dit jamais qu'une ligne est juste.
 
 ## 4. Modèle — conditions d'utilisation
 
