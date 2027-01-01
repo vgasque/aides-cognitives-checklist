@@ -1221,6 +1221,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2118 | `lot-natif-bugs.md` | Remis à zéro, un minuteur est prêt, plus « en pause » ; une complication d'un mot tient sur une ligne |
 | A2119 | `lot-natif-bugs.md` | La recherche ne compte plus les fichiers joints à chaque dessin ; titre d'une tuile entier en très grand texte |
 | A2123 | `lot-natif-bugs.md` | Très grand texte : la fin de session grossit, le champ du code se voit, titre et invite entiers |
+| A2124 | `lot-natif-ios.md` | L'app native : l'accueil au même contenu que la PWA sur iPhone, iPad et Mac — recherche et « Créer » en tête en large, « Par catégorie », accueil vide dessiné |
 | A2125 | `lot-natif-bugs.md` | « Continuer : … » centré, sur une ou plusieurs lignes |
 | A2128 | `lot-natif-bugs.md` | Cocher puis décocher ne laisse plus de trace : « Déjà faite » à tort, coche verte sur une étape à faire, minuteur d'un geste décoché |
 | A2129 | `lot-natif-bugs.md` | « Algorithme terminé » à la place de « Continuer », à côté du haut-parleur |

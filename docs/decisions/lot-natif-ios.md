@@ -489,3 +489,24 @@ avait un petit aperçu du pdf ».
   n'offrait alors aucun chemin vers les documents.
 
 Forme écartée sur maquette : un bouton « Documents » flottant en bas à droite, qui couvre un coin du texte. Témoin : `testDocumentsATousMoments`.
+
+## A2124 — L'accueil : un même contenu sur iPhone, iPad, Mac et PWA (amende A2040, A2056)
+
+V trouvait l'accueil de l'app « triste » à côté de celui de la PWA, et a demandé le même contenu partout, en gardant la barre latérale translucide du
+système. Maquettes validées le 01/01/2027.
+
+1. **L'ordre, partout** : Reprendre, Accès direct (avec son nombre), Collections, Ouvertes récemment, Par catégorie, Sessions. « Récents » et « Sessions
+   passées » prennent les mots de la PWA ; la rangée « À faire » part (son nombre est à côté de « Suivi »).
+2. **En large** : une recherche et « ＋ Créer » en tête (le champ est une porte vers la recherche, curseur dedans) ; « Reprendre » en cartes côte à côte,
+   brouillon compris ; les collections et les éléments récents sur une même ligne. Les colonnes suivent la largeur de la PAGE, pas l'appareil.
+3. **Par catégorie** : par NOM, toutes bibliothèques réunies, et seulement si l'écran ne montre pas déjà tout (A1150, A1367) —
+   `Catalogue.categoriesParNom`, `elements(categorieNommee:)`, `ListeCategorie`.
+4. **Une tuile** porte son étoile, sa catégorie et sa date de validation (« Validée 09/2026 ») ; au téléphone, pas d'étoile : elle coupait le titre ; une carte de l'accueil a un bord fin (`workLine`).
+5. **Rien encore** : un dessin, « Commencez votre bibliothèque », trois portes (Créer, Importer un fichier, Ajouter les 2 exemples), puis « Vous avez déjà
+   un compte ? ». « Sessions » ferme la page, là aussi : on peut rejoindre un collègue sans rien avoir. Deux éléments au plus et aucune collection : les portes restent, sous « Faites-en votre bibliothèque ».
+
+La nuit, la sélection de la barre latérale prend `actColonne` (#3F78BE) : le texte blanc du système y est à 4,5:1, contre 2,1:1 sur
+`act` ; les pages gardent `act`.
+
+Formes écartées : une barre latérale opaque aux couleurs de la PWA ; la sélection bleu pâle dans la barre translucide (essayée de trois façons le
+01/01/2027 : le système garde le texte sélectionné en blanc, illisible) ; les collections en tuiles (elles doublaient l'Accès direct).

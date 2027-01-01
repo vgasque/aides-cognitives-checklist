@@ -242,6 +242,24 @@ struct CatalogueTests {
         let g = catalogue.parCategorie(catalogue.liste())
         #expect(g.map { $0.categorie?.nom } == ["Urgences", nil])
     }
+
+    /// A2124 : « Par catégorie » de l'accueil réunit par nom ; ce qui n'a pas de catégorie n'y est pas.
+    @Test func categoriesDeLAccueil() {
+        var c = catalogue
+        let avant = c.categoriesParNom
+        #expect(avant.map(\.nom) == ["Urgences"] && avant.first?.nombre == 1)
+        // La même, ailleurs et écrite autrement : une seule tuile, qui compte les deux.
+        var autre = c.categories[0]; autre.id = "ailleurs"; autre.nom = "URGENCES"
+        c.categories.append(autre)
+        for i in c.elements.indices {
+            if case .aide(var a) = c.elements[i], !c.categories.contains(where: { $0.id == a.commun.categorie }) {
+                a.commun.categorie = "ailleurs"; c.elements[i] = .aide(a)
+            }
+        }
+        #expect(c.categoriesParNom.map(\.nombre) == [2])
+        #expect(c.elements(categorieNommee: c.categoriesParNom[0].id).count == 2)
+        #expect(c.elements(categorieNommee: "inconnue").isEmpty)
+    }
 }
 
 @Suite("Séance d'édition")
