@@ -208,7 +208,10 @@ poignet baissé ou app quittée, rien ne prévenait non plus.
 - **Toucher la notification ouvre sa session.** La première version fermait l'app, 3 fois sur 3 au simulateur : la méthode `async` du
   délégué rendait sa réponse sur un fil secondaire, et UIKit arrête alors l'app. Les deux méthodes répondent par `completionHandler`,
   sur le fil principal ; ne pas revenir aux variantes `async`.
-- **La permission** se demande au calme (aucune session, ni ici ni sur l'iPhone). Refusée ou pas encore donnée : dit dans la liste et sous
+- **Pas de « bientôt » en notification sur la montre** : au simulateur, iPhone muet, elle attend 14 s avant chaque notification et les
+  traite une par une ; l'échéance paraissait 18 s en retard, derrière « bientôt ». Le signal d'avant se sent encore app ouverte. Le retard
+  restant tient au système ; sur une vraie montre sans iPhone, pas mesuré.
+- **La permission** se demande au calme (aucune session, ni ici ni sur l'iPhone ; un iPhone muet dix secondes ne la retient plus). Refusée ou pas encore donnée : dit dans la liste et sous
   le temps, « △ Poignet levé seulement ».
 - **« Terminer », maintenu, en bas de la page des gestes** : une session de la montre ne pouvait pas se finir au poignet ; elle aurait
   vibré sans fin. Et une session que personne n'a ouverte depuis trois heures ne prévient plus (`PlanAlarmes.suivie`), sa ligne le dit.

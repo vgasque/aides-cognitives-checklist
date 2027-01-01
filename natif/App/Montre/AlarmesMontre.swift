@@ -95,8 +95,9 @@ final class AlarmesMontre {
         let statut = await centre.notificationSettings().authorizationStatus
         let t = Date.now
         let vives = b.sessions.compactMap { id, s in suivie(s, t: t) ? b.aideEnSession(id).map { (s, $0) } : nil }
-        // Pas d'alarme du système (AlarmKit) sur la montre : un minuteur vital y est une notification comme les autres.
-        let voulues = PlanAlarmes.plan(PlanAlarmes.echeances(vives, t: t), t: t, vitalesOk: false).notifications
+        // Pas d'alarme du système (AlarmKit) sur la montre : un minuteur vital y est une notification comme les autres. Pas de
+        // « bientôt » non plus : la montre traite ses notifications une par une, et il retardait l'échéance (mesuré, iPhone absent).
+        let voulues = PlanAlarmes.plan(PlanAlarmes.echeances(vives, t: t), t: t, vitalesOk: false, signal: false).notifications
         let ids = Set(voulues.map(\.id))
         var gardees = Set<String>(), aRetirer: [String] = []
         for r in await centre.pendingNotificationRequests() {
@@ -104,7 +105,9 @@ final class AlarmesMontre {
             if !ids.contains(r.identifier) {
                 if let at, PlanAlarmes.part(at, t: t) { continue }   // elle part à l'instant (A2126)
                 aRetirer.append(r.identifier)
-            } else if let at, let v = voulues.first(where: { $0.id == r.identifier }), abs(at.timeIntervalSince(v.date)) < 1.5 {
+            } else if let at, let v = voulues.first(where: { $0.id == r.identifier }), abs(at.timeIntervalSince(v.date)) < 1.5,
+                      // Le titre aussi : « Dernière alarme programmée » ne l'est plus quand d'autres ont suivi.
+                      r.content.title == v.titre {
                 gardees.insert(r.identifier)
             }
         }
