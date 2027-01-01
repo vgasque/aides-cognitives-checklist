@@ -34,6 +34,16 @@ public enum PlanAlarmes {
     /// montre pose ses notifications, non plus (une aide d'exemple laissée en cours ne se met pas à vibrer après la mise à jour).
     public static let oubli: TimeInterval = 3 * 3600
     public static func suivie(vue: Date?, t: Date) -> Bool { vue.map { t.timeIntervalSince($0) < oubli } ?? false }
+    /// A2150 : poignet baissé, watchOS attend la réponse de l'iPhone avant de montrer une notification de l'app de la montre, 13 à 14 s
+    /// (mesuré, et rapporté sur de vraies montres). Posée 15 s plus tôt, elle arrive un peu avant l'heure, jamais derrière cette
+    /// attente ; son titre porte donc l'heure exacte.
+    public static let avanceMontre: TimeInterval = 15
+    public static func heureExacte(_ d: Date, fuseau: TimeZone = .current) -> String {
+        var c = Calendar(identifier: .gregorian); c.timeZone = fuseau
+        let h = c.dateComponents([.hour, .minute, .second], from: d)
+        func deux(_ n: Int?) -> String { n.map { $0 < 10 ? "0\($0)" : "\($0)" } ?? "00" }
+        return "\(h.hour ?? 0):\(deux(h.minute)):\(deux(h.second))"
+    }
     public static let motDerniere = "Dernière alarme programmée : rouvrez l’app"
 
     public struct Echeance: Hashable, Sendable {
@@ -90,7 +100,10 @@ public enum PlanAlarmes {
 
     public struct Notification: Hashable, Sendable {
         public let id: String
+        /// Quand la poser ; déjà passée quand il reste moins que l'avance.
         public let date: Date
+        /// L'heure de l'échéance elle-même (ou du signal).
+        public let due: Date
         public let titre: String
         public let corps: String
     }
@@ -112,10 +125,11 @@ public enum PlanAlarmes {
     /// échéance l'est aussi ; quand la place manque, l'échéance passe avant le signal.
     /// `parAlarme` : les clés déjà confiées au système (ce qui a réellement été posé) ; donné, il remplace le calcul des
     /// vitales — les notifications couvrent alors exactement le reste.
+    /// `avance` : les secondes dont une échéance est annoncée en avance, son heure exacte écrite dans l'alerte (la montre, A2150).
     /// `signal` : poser aussi « … bientôt » avant l'échéance (jamais sur la montre, A2144).
     public static func plan(_ e: [Echeance], t: Date, vitalesOk: Bool = true, vitalesMax: Int = maxVitales,
                             parAlarme deja: Set<String>? = nil, notificationsMax: Int = maxNotifications,
-                            signal: Bool = true) -> Plan {
+                            signal: Bool = true, avance: TimeInterval = 0) -> Plan {
         var p = Plan()
         let triees = e.sorted { $0.date != $1.date ? $0.date < $1.date : $0.cle < $1.cle }
         if let deja { p.vitales = triees.filter { deja.contains($0.cle) } }
@@ -176,13 +190,15 @@ public enum PlanAlarmes {
         for x in principales {
             let der = p.dernieres.contains(x.cle)
             let base = "\(x.nom) — \(x.aideTitre)" + (x.exercice ? "\u{00A0}· exercice" : "")
-            p.notifications.append(Notification(id: "ac|" + x.cle, date: x.date,
-                                                titre: der ? motDerniere : x.mot,
-                                                corps: der ? x.mot + "\u{00A0}· " + base : base))
+            let mot = avance > 0 ? "\(x.mot) à\u{00A0}\(heureExacte(x.date))" : x.mot
+            p.notifications.append(Notification(id: "ac|" + x.cle, date: x.date.addingTimeInterval(-avance), due: x.date,
+                                                titre: der ? motDerniere : mot,
+                                                corps: der ? mot + "\u{00A0}· " + base : base))
         }
         for x in avants {
             guard let a = x.avant else { continue }
             p.notifications.append(Notification(id: "ac|" + x.cle + "|avant", date: x.date.addingTimeInterval(-Double(a)),
+                                                due: x.date.addingTimeInterval(-Double(a)),
                                                 // Sans durée (A2069) : écrite d'avance, elle restait « dans 10 s » à côté d'une carte à 0:01.
                                                 titre: "\(x.mot) bientôt", corps: x.nom))
         }

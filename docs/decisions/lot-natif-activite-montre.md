@@ -1,4 +1,4 @@
-# L'app native : la session sur l'écran verrouillé et au poignet (A2060-A2069, A2126-A2127, A2144)
+# L'app native : la session sur l'écran verrouillé et au poignet (A2060-A2069, A2126-A2127, A2144, A2150-A2151)
 
 Demande de l'auteur (30/12/2026) : l'activité en direct et l'app Apple Watch « plus belles, plus informatives, plus intuitives ».
 Maquette interactive d'abord ; il a retenu les boutons ＋ sur l'écran verrouillé, le logo qui sert de minuteur (à redessiner
@@ -217,6 +217,53 @@ poignet baissé ou app quittée, rien ne prévenait non plus.
 - **« Terminer », maintenu, en bas de la page des gestes** : une session de la montre ne pouvait pas se finir au poignet ; elle aurait
   vibré sans fin. Et une session que personne n'a ouverte depuis trois heures ne prévient plus (`PlanAlarmes.suivie`), sa ligne le dit.
 
-**Écarté : une session d'exécution prolongée** (`WKExtendedRuntimeSession`). Apple les réserve à des usages nommés (méditation,
+**Écarté : une session d'exécution prolongée** (`WKExtendedRuntimeSession` ; revu en A2150). Apple les réserve à des usages nommés (méditation,
 rééducation, réveil, soin de soi), une heure au plus. Un mode Concentration peut retenir ces notifications : les passer demande de cocher
 « Time Sensitive Notifications » sur l'App ID de la montre, pas fait.
+
+## A2150 — L'alerte de la montre part quinze secondes avant l'heure, et la dit (amende A2144)
+
+V (01/01) : « 14 s de retard, ça semble dangereux ». Le retard n'est pas propre au simulateur : des développeurs le rapportent sur de vraies
+montres, 13 s, dès qu'une app de montre a son app iPhone ([fil 765669](https://developer.apple.com/forums/thread/765669),
+[fil 696280](https://developer.apple.com/forums/thread/696280)). Le système attend de savoir si l'iPhone annonce la même chose. Apple ne
+l'écrit pas dans sa documentation. Poser la même notification sur l'iPhone ne règle rien : doublons et même retard rapportés.
+
+- **Posée 15 s avant** (`PlanAlarmes.avanceMontre`), pour les sessions de la montre seulement. Elle arrive entre 15 s avant et l'heure.
+  Son titre dit l'heure exacte, « Analyse du rythme à 18:42:10 » (`heureExacte`) : arrivée tôt, elle ne trompe pas.
+- **Jamais deux fois** : déjà partie, elle ne se repose pas dans les secondes qui restent (`posees`). Reprise à moins de 15 s, ou minuteur
+  plus court : elle part tout de suite.
+- **Poignet levé, rien ne change** : la session à l'écran vibre à la seconde juste. L'alerte tue parce qu'on la regardait est redite si le
+  poignet se baisse avant l'heure (`tues`, `poignetBaisse`).
+- **Pause, arrêt ou relance pendant ces quinze secondes** : l'alerte en attente est retirée ; celle que le système retenait déjà est tue
+  (`perimee`) tant que l'app est en vie pour répondre. Déjà affichée, elle est retirée aussi.
+- **Ce qui reste** : poignet baissé dans les quinze dernières secondes, l'alerte peut encore suivre l'heure de 14 s. Deux sessions qui
+  échoient ensemble font attendre la seconde. Une mesure sur sept a dépassé 20 s.
+
+**Ce qui tiendrait la seconde, poignet baissé** : que l'app reste éveillée et vibre elle-même. Apple ne le permet qu'à quatre sessions
+prolongées, à choisir « d'après l'usage de l'app, pas d'après ce que la session permet » : soin de soi (10 min, app au premier plan),
+méditation (1 h, app au premier plan), rééducation (1 h, en arrière-plan), réveil (30 min). Aucune ne décrit une aide d'urgence ; une séance
+de sport (`HKWorkoutSession`) s'écrirait dans Santé. AlarmKit n'existe pas sur la montre. Choix laissé à V.
+
+## A2151 — La montre suit les sessions de l'iPhone, elle n'en démarre plus (amende A2021, A2144, A2150)
+
+Choix de V (01/01) : plutôt qu'une alerte posée en avance ou une session prolongée, un seul appareil tient le temps, l'iPhone.
+
+- **Plus d'aides à démarrer au poignet.** À leur place, une phrase demandée par V : « Démarrez sur l'iPhone : seule, la montre peut sonner
+  en retard. » Tout le reste demeure : suivre, cocher, compter, « ✓ Analyse », « RACS », « Vu », parcours, blocage des appuis.
+- **Une session déjà démarrée sur la montre ne se perd pas** : elle reste sous « Démarrée sur la montre », avec ses alertes (A2150), jusqu'à
+  « Terminer ». La montre ne demande plus d'elle-même la permission de notifier : elle ne sert qu'à ces sessions-là. L'alerte d'une
+  session de l'iPhone suit la permission de l'iPhone.
+- **iPhone hors de portée** : « iPhone loin · pas à jour », en ambre, sur chaque page et dans la liste (avant : sur la page du temps seule). Essai sur 40 mm : la mention
+  entière, sous l’anneau, le rétrécissait jusqu’à un temps de 10 points, et sur les autres pages elle masquait les étapes. Pendant la
+  session elle est donc plus courte : le signe seul dans l’anneau, au-dessus du temps, et à l’échéance à côté de « depuis » (les mots
+  n’y tiennent pas) ; « iPhone loin » à droite du temps dans la bande des autres pages, qui perd alors son petit anneau. À
+  l’échéance, « C’est l’heure » et « Vu » passent avant tout : en très grand texte, la taille se borne à la place qui
+  reste, sans retirer un mot de l’auteur. La mention entière reste dans la liste et pour VoiceOver.
+  Le temps continue au poignet, les gestes partent au retour.
+
+**Ce que ce choix laisse** : iPhone hors de portée, l'alerte sonne sur lui seul ; poignet baissé, la montre ne dit rien. iPhone déverrouillé
+et utilisé, le système garde l'alerte sur l'iPhone. **Pas mesuré** : l'heure à laquelle l'alerte de l'iPhone arrive à la montre, poignet baissé.
+L'attente de 13 s (A2150) tient, d'après les développeurs qui la rapportent, à ce que la montre guette l'alerte de l'iPhone ; ici il la
+donne à l'heure, elle ne devrait donc pas jouer. C'est une déduction.
+
+**Écarté** : la session prolongée de type rééducation (A2150), une heure au plus et un usage qu'Apple ne reconnaîtrait pas.

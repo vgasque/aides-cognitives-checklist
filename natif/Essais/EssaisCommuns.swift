@@ -64,7 +64,9 @@ class EssaisCommuns: XCTestCase {
 
     /// Le bloc neuf s'ouvre par son titre, sous la tête : caché sous le fil, on lisait le bloc sans son début.
     var hautDuBlocVisible: Bool {
-        let haut = cadreDeLaPage().minY
+        // iPad : le haut lu est le bas du compte d'étapes de la colonne voisine, 14 points sous celui de la page (mesuré : 130,5
+        // pour un bloc posé à 117, entier à l'écran).
+        let haut = cadreDeLaPage().minY - (grandEcran ? 16 : 0)
         return app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Bloc 2, '")).allElementsBoundByIndex
             .contains { $0.exists && !$0.frame.isEmpty && $0.frame.minY >= haut - 4 && $0.frame.minY < haut + 80 }
     }

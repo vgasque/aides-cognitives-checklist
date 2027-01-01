@@ -6,8 +6,9 @@ import AidesModele
 import AidesMoteur
 
 /// L'Apple Watch (lot 12, A2021) : d'abord le MIROIR des sessions de l'iPhone — le bloc courant, ses étapes, ses
-/// réponses, les minuteurs et les compteurs, au poignet ; chaque geste est rejoué par l'iPhone sur sa session. Ensuite,
-/// pour s'exercer sans iPhone, les aides d'exemple de la montre (sa propre bibliothèque, lot 0).
+/// réponses, les minuteurs et les compteurs, au poignet ; chaque geste est rejoué par l'iPhone sur sa session. Aucune session
+/// ne se démarre plus ici (A2151) : poignet baissé, watchOS retarde les alertes d'une app de montre. Une session démarrée sur la
+/// montre avant ce choix y reste, avec ses alertes, jusqu'à « Terminer ».
 @main
 struct AidesMontreApp: App {
     @State private var bibliotheque = Bibliotheque()
@@ -45,8 +46,9 @@ struct AidesMontreApp: App {
             NavigationStack(path: $chemin) {
                 List {
                     // Toujours dite (A2066) : une montre qui ne sait pas ne montre pas ses propres aides comme si rien n'était en cours.
-                    Section("Sur l’iPhone") {
+                    Section {
                         if pont.miroir.entrees.isEmpty || pont.lourd { EtatIPhone(etat: pont.etat, lourd: pont.lourd) }
+                        else if !pont.joignable { IPhoneLoin() }
                         ForEach(pont.miroir.entrees) { e in
                             NavigationLink(value: CibleMontre.iphone(e.session.id)) {
                                 VStack(alignment: .leading) {
@@ -55,22 +57,30 @@ struct AidesMontreApp: App {
                                 }
                             }
                         }
+                    } header: {
+                        Text("Sur l’iPhone")
+                    } footer: {
+                        // Là où l'on démarrait une aide : pourquoi on ne le peut plus (demandé par V, A2151).
+                        if pont.miroir.entrees.isEmpty { Text("Démarrez sur l’iPhone\u{00A0}: seule, la montre peut sonner en retard.") }
                     }
-                    Section("Sur la montre") {
-                        AlertesMontre(etat: alarmes.etat) { Task { await alarmes.demander(bibliotheque) } }
-                        ForEach(bibliotheque.visibles) { aide in
-                            NavigationLink(value: CibleMontre.montre(aide.id)) {
-                                VStack(alignment: .leading) {
-                                    Text(aide.titre).font(.headline).lineLimit(3)
-                                    if let a = bibliotheque.aideEnSession(aide.id), let s = bibliotheque.session(pour: a) {
-                                        EtatSession(session: s, aide: a, oubliee: !alarmes.suivie(s))
+                    let restees = bibliotheque.sessions.keys.sorted().compactMap { bibliotheque.aideEnSession($0) }
+                    if !restees.isEmpty {
+                        Section("Démarrée sur la montre") {
+                            AlertesMontre(etat: alarmes.etat) { Task { await alarmes.demander(bibliotheque) } }
+                            ForEach(restees) { aide in
+                                NavigationLink(value: CibleMontre.montre(aide.id)) {
+                                    VStack(alignment: .leading) {
+                                        Text(aide.titre).font(.headline).lineLimit(3)
+                                        if let s = bibliotheque.session(pour: aide) {
+                                            EtatSession(session: s, aide: aide, oubliee: !alarmes.suivie(s))
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 }
-                .navigationTitle("Aides")
+                .navigationTitle("Sessions")
                 .navigationDestination(for: CibleMontre.self) { c in
                     switch c {
                     // `.id` : passer d'une session à l'autre remplace l'écran, son horloge et sa page avec lui.
@@ -87,6 +97,7 @@ struct AidesMontreApp: App {
             .onContinueUserActivity(NSUserActivityTypeLiveActivity) { _ in ouvrirSession(touchee: true) }
             .onChange(of: phase, initial: true) { _, p in
                 if p == .background { partie = true }
+                if p != .active { alarmes.poignetBaisse(bibliotheque) }
                 if p == .active, partie { partie = false; ouvrirSession(touchee: false) }
             }
             .onChange(of: phase == .active ? chemin.last : nil, initial: true) { _, c in
@@ -118,14 +129,6 @@ struct AidesMontreApp: App {
                     if chemin.isEmpty { for e in pont.miroir.entrees { _ = pont.battre(session: e.session.id, t: t) } }
                     try? await Task.sleep(for: .milliseconds(500))
                 }
-            }
-            // La permission se demande au calme : aucune session nulle part, et l'iPhone a dit ce qu'il en est (règle 11). Muet
-            // dix secondes, il ne la retient plus : la demande ne paraissait jamais.
-            .task(id: "\(alarmes.etat)\(pont.etat)\(phase)") {
-                guard phase == .active, alarmes.etat == .aDemander else { return }
-                if pont.etat == .cherche { try? await Task.sleep(for: .seconds(10)) }
-                guard !Task.isCancelled, chemin.isEmpty, pont.miroir.entrees.isEmpty, bibliotheque.sessions.isEmpty else { return }
-                await alarmes.demander(bibliotheque)
             }
             // À l'ouverture et à chaque retour à l'écran, la montre demande ; tant qu'elle n'a pas de réponse, elle redemande.
             .task(id: phase) {
@@ -211,7 +214,7 @@ private struct EtatIPhone: View {
         if lourd { return ("Session trop longue", "Une aide est trop longue pour la montre. Suivez-la sur l’iPhone.") }
         return switch etat {
         case .cherche: ("Recherche…", "La montre interroge l’iPhone.")
-        case .repondu: ("Aucune session", "Démarrez une aide sur l’iPhone\u{00A0}: elle s’affiche ici.")
+        case .repondu: ("Aucune session", "Celle de l’iPhone s’affichera ici.")
         case .horsPortee: ("iPhone injoignable", "Rapprochez-le, puis touchez ici.")
         case .versions: ("Versions différentes", "Mettez à jour l’app sur l’iPhone et sur la montre.")
         case .verrouille: ("iPhone verrouillé", "Déverrouillez-le une fois depuis son démarrage.")
@@ -241,21 +244,16 @@ struct MontreMiroirView: View {
     }
 }
 
-/// Une aide déroulée sur la montre seule (sans iPhone).
+/// Une session démarrée sur la montre avant A2151 : elle se suit et se termine ici, aucune autre ne s'y démarre.
 struct MontreSessionView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.dismiss) private var fermer
-    @State private var finie = false
     let aideId: String
 
     var body: some View {
-        if finie {
-            // Sans cet écran, la vue sans session en redémarrait une le temps de se fermer.
-            ContentUnavailableView("Session terminée", systemImage: "checkmark")
-                .task { try? await Task.sleep(for: .seconds(1)); fermer() }
-        } else if let aide = bibliotheque.aideEnSession(aideId), let s = bibliotheque.session(pour: aide) {
+        if let aide = bibliotheque.aideEnSession(aideId), let s = bibliotheque.session(pour: aide) {
             MontreDeroule(aide: aide, session: s, sansAlerte: AlarmesMontre.partage.muettes,
-                          terminer: { finie = true; bibliotheque.terminer(aide) },
+                          terminer: { bibliotheque.terminer(aide) },
                           battement: { t in bibliotheque.battre(aideId, t: t) },
                           empreinte: { m, t in
                               var x = bibliotheque.session(pour: aide) ?? s
@@ -264,8 +262,9 @@ struct MontreSessionView: View {
                           }) { g, t in
                 bibliotheque.modifier(aide) { _ = $0.appliquer(g, aide: aide, t: t) }
             }
-        } else if let aide = bibliotheque.aide(aideId) {
-            ProgressView().onAppear { _ = bibliotheque.demarrer(aide) }
+        } else {
+            ContentUnavailableView("Session terminée", systemImage: "checkmark")
+                .task { try? await Task.sleep(for: .seconds(1)); if !Task.isCancelled { fermer() } }
         }
     }
 }
