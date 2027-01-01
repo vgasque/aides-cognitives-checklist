@@ -22765,9 +22765,12 @@ await sec('A1567 · deux personnes modifient le même élément : la version rem
     await pg.addInitScript(u=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:u,email:u+'@x.fr'}}));},u);
     await pg.goto(`http://localhost:${port}/index.html`);await amorce(pg);
     await pg.evaluate(()=>{myAccountStatus='approved';Sync.schedule=()=>{};
+      // Les synchros que l'app lance d'elle-même (démarrage, retour au premier plan) se taisent hors de `__S` : l'une d'elles,
+      // passée sur la CI entre l'écriture de B et celle de A, donnait la ligne de B à A — plus de collision, témoin rouge.
+      const plein=Sync.full;let ici=false;Sync.full=function(...z){return ici?plein.apply(Sync,z):Promise.resolve();};
       const fin=async()=>{for(let i=0;i<80&&Sync.running;i++)await new Promise(r=>setTimeout(r,100));};   // horloge : on attend le verrou d'une synchro en cours, pas un rendu
       const arr=k=>k==='p'?protocols:fiches;
-      window.__S=async n=>{document.querySelectorAll('.toast').forEach(x=>x.remove());await fin();for(let i=0;i<(n||1);i++){await Sync.full();await fin();}
+      window.__S=async n=>{document.querySelectorAll('.toast').forEach(x=>x.remove());await fin();ici=true;try{for(let i=0;i<(n||1);i++){await Sync.full();await fin();}}finally{ici=false;}
         return [...document.querySelectorAll('.toast')].map(x=>x.textContent.trim()).join(' | ');};
       window.__T=(k,id)=>{const x=arr(k).find(y=>y.id===id);return x?(k==='p'?x.body:x.context||x.title):'';};
       window.__W=async(k,id,mot)=>{const a=arr(k),i=a.findIndex(x=>x.id===id),c=JSON.parse(JSON.stringify(a[i]));if(k==='p')c.body+='\n\n'+mot;else c.title+=' '+mot;await (k==='p'?persistProtocol(c):persist(c));a[i]=c;};
