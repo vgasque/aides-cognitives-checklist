@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-UdVqvvG15yV/fOMvpYrqPcNq9GX+VuodUG0hi0Shq6I='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-1PwSidB2coHtl3hdtscorZ0LoF5Z/Vl1QVNF17zkjrE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -1116,6 +1116,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .hdr-pl{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:1px solid var(--work-line);border-radius:999px;
     background:var(--work);box-shadow:var(--shadow-work);font:inherit;font-size:var(--t-item);font-weight:600;color:var(--ink);cursor:pointer;flex:none}
   .hdr-pl[hidden]{display:none}
+  #hdrDocs{min-width:40px;justify-content:center;padding:0 10px;font-variant-numeric:tabular-nums}
+  #hdrEdit svg{display:none}
+  html.zw560 #hdrEdit{width:40px;padding:0;justify-content:center}   /* A1582 : au téléphone, un crayon — le trombone prend la place du mot */
+  html.zw560 #hdrEdit svg{display:block}
+  html.zw560 #hdrEdit span{display:none}
                                                                                                                                                          
                                                                                                                   
                      
@@ -3093,6 +3098,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .mm-title{margin:0;font-size:var(--t-step);font-weight:800;line-height:1.2;color:var(--ink)}
   .mm-ctxl{margin:2px 0 10px;font-size:var(--t-body);color:var(--ink-2);overflow-wrap:anywhere}                                                                                                                            
   .mm-ic2{width:20px}
+  .mm-doc{display:grid;grid-template-columns:40px minmax(0,1fr);row-gap:2px}
+  .mm-doc>.mm-ic{width:40px;grid-row:1/3}
+  .mm-doc>.mm-tx:has(+.att-cloud[hidden]){grid-row:1/3}
+  .mm-doc>.att-cloud{grid-column:2;white-space:normal}
+  .popmenu:not(.sheet) .mm-doc{min-width:300px}   /* l'état d'un document arrive après le placement du menu : il ne l'élargit pas */
   .popmenu-foot{position:sticky;bottom:-6px;display:flex;justify-content:flex-end;margin:6px -6px -6px;padding:10px 6px;border-top:1px solid var(--line);background:var(--work)}
   .popmenu.sheet .popmenu-foot{margin:6px -16px 0;padding:10px 16px}
   .popmenu-foot .btn{min-width:120px}
@@ -13222,6 +13232,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     <button type="button" class="hdr-pl" id="hdrAll" data-prelink="tout" hidden></button>
     <!-- A1001 : « Modifier » d'un protocole lu (peint par applyViewChrome). A1002 : le raccourci de thème `#hdrTheme` est purgé. -->
     <button type="button" class="hdr-pl" id="hdrEdit" hidden></button>
+    <!-- A1582 : les documents d'un protocole, à tout moment de la lecture ; même place et même signe dans l'app. -->
+    <button type="button" class="hdr-pl" id="hdrDocs" hidden></button>
     <button class="hdr-more" id="hdrMore" hidden aria-haspopup="menu" aria-expanded="false" aria-label="Actions"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg></button>
     <!-- ⚠ Le tracé de la silhouette est DUPLIQUÉ dans `uiIcon('user')` (côté script) : même
          dessin, même idée (« vous »). La coque étant du HTML statique, elle ne peut pas lire la
@@ -13835,7 +13847,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.74.0';
+const APP_VERSION='6.75.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -23591,7 +23603,13 @@ function applyViewChrome(){
      y est une rangée du menu ⋯ (`themeMenuRow`, comme sur une aide depuis A519) et le réglage reste dans Moi › Affichage. */
   {const eb=document.getElementById('hdrEdit'),p=state.protocol;
    if(eb){eb.hidden=!(state.view==='protocolRead'&&p&&!state.previewFrom&&canEditFiche(p));
-     if(!eb.hidden){if(!eb.textContent)eb.textContent='Modifier';eb.onclick=()=>openProtocolEdit(state.protocol.id);}}}
+     if(!eb.hidden){if(!eb.innerHTML){eb.innerHTML=uiIcon('pen',18)+'<span>Modifier</span>';eb.setAttribute('aria-label','Modifier');}eb.onclick=()=>openProtocolEdit(state.protocol.id);}}
+   const db=document.getElementById('hdrDocs'),n=state.view==='protocolRead'&&p?(p.docs||[]).length:0;
+   if(db){db.hidden=!n;
+     if(n){const l=n>1?'Documents du protocole, '+n:'Ouvrir «\u00a0'+p.docs[0].name+'\u00a0»';
+       db.innerHTML=uiIcon('clip',18)+(n>1?'<span>'+n+'</span>':'');db.title=n>1?'Documents':l;db.setAttribute('aria-label',l);
+       if(n>1)db.setAttribute('aria-haspopup','listbox');else db.removeAttribute('aria-haspopup');
+       db.onclick=()=>docsOuvre(state.protocol,db);}}}
   // Menu ⋯ : réinitialisé à chaque rendu — chaque vue fiche/protocole (re)déclare ses rangées.
   setMoreMenu(null);_moreBuild=null;   // A1002 : le constructeur meurt avec la vue (une lecture le repose juste après)
   // Le pied de page vit DANS la sidebar sur l'accueil large : avant tout main.innerHTML, on le
@@ -27051,6 +27069,17 @@ function paintIxChips(){
 // (l'état n'est connu qu'après la lecture IndexedDB de hydrateAttThumbs) ; registre ATTENTION
 // (glyphe + texte, jamais la couleur seule).
 function attListHtml(entity){const _n=(entity.docs||[]).length;return _n?`<section class="block"><div role="heading" aria-level="2" class="block-h h-doc">${headerIcon('h-doc')}Documents (${_n})</div><div class="att-list">${entity.docs.map(a=>`<button class="att-row" data-att="${esc(a.id)}" title="Ouvrir le document">${attThumbHtml(a)}<span class="att-name">${esc(a.name)}</span><span class="att-cloud" data-attcloud="${esc(a.id)}" hidden>△ pas sur cet appareil</span><span class="att-size">${fmtBytes(a.size)}</span></button>`).join('')}</div></section>`:'';}
+/* A1582 — LES DOCUMENTS À TOUT MOMENT : le trombone d'un protocole, la rangée « Documents » du menu ⋯ d'une aide. Un seul
+   s'ouvre tout de suite ; plusieurs se choisissent, chacun avec sa première page (`.att-thumb`, la vignette de la liste). */
+function docsOuvre(entity,trigger){const ds=(entity&&entity.docs)||[];if(!ds.length)return;
+  if(ds.length===1)return openPdfViewer(ds[0],entity);
+  openPickMenu(document.body,{aria:'Documents',title:'Documents',...deskFlot(),trigger,seuilFiltre:8,
+    options:ds.map(a=>({val:a.id,name:a.name,sub:fmtBytes(a.size),ic:attThumbHtml(a),cls:'mm-doc',
+      tail:`<span class="att-cloud" data-attcloud="${esc(a.id)}" hidden>△ pas sur cet appareil</span>`})),
+    onPick:id=>{const a=ds.find(x=>x.id===id);if(a)openPdfViewer(a,entity);}});
+  hydrateAttThumbs(entity);}
+const docsMenuRow=f=>{const n=(f.docs||[]).length;
+  return n?[{label:'Documents',ic:uiIcon('clip',16),sub:n>1?n+' PDF':f.docs[0].name,act:()=>docsOuvre(f,document.getElementById('hdrMore'))}]:[];};
 function bindAttList(entity){main.querySelectorAll('[data-att]').forEach(b=>b.onclick=()=>{const a=(entity.docs||[]).find(x=>x.id===b.dataset.att);if(a)openPdfViewer(a,entity);});
   // Vignettes SEULEMENT si une rangée est réellement dans le flux (v4.36.0). Générer une vignette
   // exige pdf.js : 1 773 Ko (389 + 1 384) à parser et un worker à démarrer. Or depuis v4.23.0 la
@@ -31625,6 +31654,7 @@ function pinIcon(on){return '<svg width="18" height="18" viewBox="0 0 24 24" fil
 function pmXHtml(){return `<button type="button" class="pm-x" data-pmx aria-label="Fermer">${uiIcon('x',14)}</button>`;}
 function rowChev(){return `<span class="mm-chev" aria-hidden="true">${uiIcon('chev',14)}</span>`;}
 function uiIcon(name,size,opts){opts=opts||{};const P={
+  clip:'<path d="M20 11.5l-8.2 8.2a5 5 0 01-7.1-7.1l8.5-8.5a3.3 3.3 0 014.7 4.7l-8.5 8.5a1.7 1.7 0 01-2.4-2.4l7.8-7.8"/>',   // A1582 : les documents joints
   home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',   // A606 : l'onglet « Accueil »
   tune:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33h0a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51h0a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v0a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>',
@@ -35121,6 +35151,7 @@ function bindReadEvents(f,blk,cur){
      « Moniteur » est partie avec le moniteur — l'appareil posé a le mode étendu de la Conduite, « Lecture seule ». */
   _moreBuild=null;
   if(!state.previewFrom&&sharedShown())_moreBuild=()=>setMoreMenu([
+    ...docsMenuRow(f),
     /* PRENDRE LA MAIN — DANS LE MENU DE L'INVITÉ, et c'est le seul endroit où elle a un sens :
        c'est lui qu'on sert. Elle vivait dans le menu ORDINAIRE — celui de l'hôte —, où la
        condition `Share.mode==='guest'` ne pouvait jamais être vraie : la rangée n'existait donc
@@ -35168,6 +35199,7 @@ function bindReadEvents(f,blk,cur){
        « Exporter… » (UNE rangée, fichier ou PDF), puis « Plus › » (versions, dupliquer, lien, historique). « Thème »
        n'y est plus : Moi › Affichage suffit hors du soin. La rangée « S'entraîner sur cette aide » est partie avec
        l'état armé (A963 : une porte, la touche « ▲ Exercice »). */
+    ...docsMenuRow(f),
     ...(started?[...partageRows(),
       // A337 : rien à recommencer avant le premier geste — la rangée n'existe qu'en session.
       ...(hasFlow(f)?[{label:'Recommencer le parcours',ic:uiIcon('undo',16),sub:'repart du début',act:()=>restartCourse(f)}]:[]),

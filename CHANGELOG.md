@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.75.0] — 2027-01-01
+Les PDF d'un protocole restent sous la main pendant toute la lecture. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Un trombone en haut d'un protocole**, avec le nombre de PDF. Il reste visible quand on descend dans le texte : plus besoin de remonter.
+- **Chaque PDF avec l'aperçu de sa première page**, son nom et sa taille. Un seul PDF s'ouvre tout de suite.
+- **Dans une aide**, « Documents » est dans le menu ⋯, avant et pendant une session, et chez la personne qui suit une session partagée.
+- **Au téléphone**, « Modifier » devient un crayon, pour laisser la place au trombone.
+- La liste « Documents » reste aussi dans la page.
+- **Décision** : A1582 (`docs/decisions/lot-v6-75.md`), même présentation que l'app native.
+- **Vérifié** : 2 678 tests (Chromium), 36 garde-fous, audit complet vert ; du téléphone étroit à l’ordinateur. WebKit est joué par la CI.
+  **Non vérifié** : un iPhone.
+
 ## [6.74.0] — 2027-01-01
 Cinq ajouts dans Suivi et Apprendre, les mêmes que dans l'application pour iPhone, iPad et Mac. Rien à rejouer sur le serveur, rien ne
 change dans le modèle.
@@ -266,14 +278,3 @@ Comparer deux versions d'une aide dit aussi ce qui change dans l'algorithme. Rie
 - **Sur l'appareil seulement** : aucun extrait gardé, rien d'envoyé (registre § 3.13). D'un appareil à l'autre, les
   brouillons et les révisions viendront ensuite.
 - **Décisions** : A1539 à A1541 (`docs/decisions/lot-v6-66.md`), dessin validé par l'auteur.
-
-## [6.65.1] — 2026-12-27
-Une complication ouverte par son aperçu offre « Reprendre ». Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **« Aller à ce bloc »** depuis l'aperçu d'une complication (dans le fil ou dans « Tout voir ») y entre maintenant comme
-  la touche ⚡ : « Reprendre » est là, le retour se fait au bloc interrompu, et l'heure d'entrée est au compte rendu.
-  Jusqu'ici, on y entrait sans bouton de retour.
-- **Inchangé** : une suite du bloc en cours reste une avancée ordinaire.
-- **Décisions** : A1538 (`docs/decisions/lot-v6-65-1.md`), choix de l'auteur.
-- **Vérifié** : 2 589 tests (Chromium), 36 garde-fous, audit complet ; les nouveaux témoins sont rouges sans le correctif.
-  **Non vérifié** : WebKit (la CI joue les tests).
