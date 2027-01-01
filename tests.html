@@ -2977,7 +2977,8 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
     eq('momentOf : à l’échéance, minuteur échu — retient', M({repeat:'due'},0,'due',0,'t1'), {st:'due',req:1});
     eq('momentOf : à l’échéance, minuteur jamais lancé — la 1ʳᵉ fois retient', M({from:fr,repeat:'due'},3,'',0,'t1'), {st:'met',req:1});
     eq('momentOf : « à l’échéance » sans minuteur — repli « à chaque passage »', M({repeat:'due'},0,'run'), null);
-    eq('momentOf : une seule fois, déjà faite — plus de case', M({from:fr,repeat:'once'},5,'',1), {st:'gone'});
+    eq('momentOf : une seule fois, déjà faite — « Déjà faite »', M({from:fr,repeat:'once'},5,'',1), {st:'gone'});
+    eq('momentOf : … avant même son seuil (A1577)', M({from:fr,repeat:'once'},1,'',1), {st:'gone'});
     eq('momentOf : une seule fois, pas encore faite — retient', M({repeat:'once'},0,''), null);
     eq('momentOf : au besoin — jamais attendue', M({repeat:'need'},0,''), {st:'need'});}
    // A1173 — « un passage sur N » : jamais retenue, comptée sur la boucle depuis la dernière coche du groupe.

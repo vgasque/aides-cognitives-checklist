@@ -28,10 +28,6 @@ Durée : ~30 min. Aucune compétence serveur avancée requise.
    `vendor/pdfjs/`). Les fichiers de développement (`scripts/`, `tests.html`, `.github/`,
    `package.json`) peuvent rester : ils ne sont pas servis à l'utilisateur final. Le dépôt est la
    **seule forme servie** (pas d'étape de build) : la racine se déploie telle quelle.
-   **L'app native** : `.well-known/apple-app-site-association` associe le site à l'app d'Apple. Un lien de session
-   partagée (`#j=`) ouvre l'app où elle est installée, la PWA sinon ; aucun autre lien n'est déclaré, et surtout pas
-   `#lier=` (approuver un poste exige d'avoir visé son écran). Le fichier doit répondre en HTTPS, sans redirection ; il ne
-   porte que l'identifiant public de l'app et n'a d'effet que si l'app signée déclare le domaine du site.
 2. Publier en **HTTPS**. Attention : les protections diffèrent selon l'hébergeur, car le fichier
    `_headers` fourni (CSP, HSTS, anti-iframe, `no-cache` sur `sw.js`) est une convention
    **Netlify / Cloudflare** — **GitHub Pages l'ignore totalement**.

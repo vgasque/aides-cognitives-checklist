@@ -27,7 +27,7 @@
 # mot). `(self)` ouvre la caméra à cette origine SEULE : aucune page tierce, aucune iframe (déjà
 # interdite par frame-ancestors et X-Frame-Options). Le micro reste fermé.
 /*
-  Content-Security-Policy: default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-dShRpIdvlyZrlygOhxU5h/+O7oAyXF4KxKI1uD6DdF0='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-47p2pKtBPfb5vG1tnF6mNduhfxu4iIeQLNBFhmn1d4Y='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
@@ -68,10 +68,4 @@
 /
   Cache-Control: no-cache
 /index.html
-  Cache-Control: no-cache
-
-# L'association du site et de l'app native (app iPhone, iPad et Mac) : sans extension, il partirait sans type.
-# Seuls les liens de session partagée (`#j=`) y sont déclarés, cf. docs/deploiement-et-conformite.md § 1.1.
-/.well-known/apple-app-site-association
-  Content-Type: application/json
   Cache-Control: no-cache

@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-dShRpIdvlyZrlygOhxU5h/+O7oAyXF4KxKI1uD6DdF0='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-47p2pKtBPfb5vG1tnF6mNduhfxu4iIeQLNBFhmn1d4Y='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -5410,19 +5410,18 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .stp-mk.mo-n{background:var(--amb-2);box-shadow:none;color:var(--ink-2)}
                                                                                                                           
                                                                                                                                
-  ol.steps li:is(.mo-wait,.mo-gone){background:none;cursor:default}
-  ol.steps li.mo-wait{cursor:pointer}                                                                 
+  ol.steps li:is(.mo-wait,.mo-gone){background:none;cursor:pointer}                                                                 
   ol.steps li.mo-wait{outline:1.5px dashed var(--ctl-line);outline-offset:-2px}
                                                                                                                         
                                                                                                                           
   ol.steps li.mo-wait .box{border-color:color-mix(in srgb,var(--ctl-line) 50%,transparent);background:var(--work)}
                                                                                                                        
                                                                                              
-  @keyframes moOpen{0%,25%{background-color:var(--ok-soft)}100%{background-color:transparent}}                                                                                                                      
+  @keyframes moOpen{0%,25%{background-color:var(--primary-soft)}100%{background-color:transparent}}                                                                                                                      
   @media (prefers-reduced-motion:no-preference){
     ol.steps li.mo-open{animation:moOpen 1.2s ease-out}
-    ol.steps li.mo-open :is(.box,.stp-mk.mo-ok){animation:pop var(--dur-2) var(--ease-pop)}
-    ol.steps li.mo-open .stp-mk.mo-ok{transform-origin:left center}
+    ol.steps li.mo-open :is(.box,.stp-mk.mo-go){animation:pop var(--dur-2) var(--ease-pop)}
+    ol.steps li.mo-open .stp-mk.mo-go{transform-origin:left center}
   }
   ol.steps li.mo-gone .box{background:var(--ink-2);border-color:transparent}
   ol.steps li:is(.mo-wait,.mo-gone) .txt{color:var(--ink-2)}
@@ -5637,6 +5636,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   ol.steps li.mo-gone .txt{padding-top:6px;font-weight:600}                                                                                                                           
   ol.steps li .stp-mks .stp-mk.mo{color:var(--ink-2)}
   ol.steps li .stp-mks .stp-mk.mo-ok{color:var(--ok)}
+  ol.steps li.done .stp-mks .stp-mk.mo-go{visibility:hidden}   /* A1577 : « C’est le moment » ne se dit plus d’une étape cochée ; sa place reste, rien ne bouge */
   ol.steps li .stp-mks .stp-mk.mo-go{color:var(--act);font-weight:800}                                                                                            
   ol.steps li .stp-mks .stp-mk.mk-dual{color:var(--ink-2)}
                                                                                                                           
@@ -5676,8 +5676,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                       
                                                                                                     
                                                                                                                            
-  ol.steps li.mo-wait>button.box{padding:0;font:inherit;cursor:pointer}
-  ol.steps li.mo-wait>button.box:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
+  ol.steps li:is(.mo-wait,.mo-gone)>button.box{padding:0;font:inherit;cursor:pointer}
+  ol.steps li:is(.mo-wait,.mo-gone)>button.box:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   ol.steps li.mo-wait.armed>.box{border-color:var(--ink)}
   ol.steps li .mo-line{flex-wrap:wrap;gap:4px 10px;height:auto;min-height:24px}
   .mo-ask{font-size:var(--t-body);font-weight:500;color:var(--ink-2)}
@@ -13833,7 +13833,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.73.0';
+const APP_VERSION='6.73.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -22416,10 +22416,12 @@ function momentOf(it,cn,tm,before,tid,ps){
      la main (demande de l'auteur après usage réel). `first` = pas encore faite : rien à dire. */
   if(it.repeat==='pass'&&ps&&ps.ever){const n=momEvery(it);
     return ps.since<n?{st:'wait',why:'pass',at:ps.since,n}:{st:'due',why:'pass',n};}
+  /* A1577 : cochée à un passage antérieur, elle est FAITE, avant même son seuil — lu le seuil d'abord, elle se disait
+     encore à venir, puis « Déjà faite » au moment d'agir. */
+  if(it.repeat==='once'&&before)return {st:'gone'};
   const fr=it.from;
   if(fr&&cn(fr.counter)<fr.n)return {st:'wait',why:'from'};
   if(it.repeat==='pass')return fr?{st:'met'}:{st:'due',why:'pass',first:1,n:momEvery(it)};
-  if(it.repeat==='once'&&before)return {st:'gone'};
   if(it.repeat==='due'&&tid){const s=tm(tid);   // sans minuteur : repli « à chaque passage »
     if(s==='run')return {st:'wait',why:'due'};if(s==='due')return {st:'due',req:1};}
   if(it.repeat==='need')return {st:'need'};
@@ -22493,15 +22495,15 @@ function momNextHtml(f,b){if(!b||b.kind!=='decision'||!Runtime.started)return ''
       if(momEvery(it)-ps.since>1)return;   // rien de superflu : la ligne n'existe que lorsque c'est le prochain passage
       rows.push(`<div class="mo-next"><b class="mn-n">${esc(stepCR(String(it.do||'')).c)}</b><span class="mn-t">au prochain passage</span></div>`);});});
   return rows.length?`<div class="mo-nextw">${rows.join('')}</div>`:'';}
-function momTag(f,it,mo){if(!mo)return null;
+/* A1577 (renverse A570 §6 et §8) : la coche verte n'appartient qu'à ce qui est FAIT. « ✓ Chocs délivrés ≥ 3 » sur une étape
+   à faire se lisait « faite » : le seuil atteint est bleu, fléché ; l'échéance dit « C'est le moment ». Mêmes règles que l'app native (A2128). */
+function momTag(f,it,mo,ck){if(!mo)return null;
   const fl=()=>momFromLbl(f,it);
   if(mo.why==='pass')return mo.first?null:(mo.st==='due'?['mo mo-go','C’est le moment']:['mo','Pas encore']);   // A1175 : l'état en mots, plus la règle « 1 passage sur N »
   if(mo.st==='wait')return mo.why==='due'?['mo','À l’échéance']:['mo',fl()];
-  if(mo.st==='met')return ['mo mo-ok',fl()];   // A570 : la coche est l'icône de la case (stepsListHtml), plus un « ✓ » texte
-  /* A570 (arbitrages de l'auteur) : l'échéance atteinte s'écrit « ✓ À l'échéance », comme un seuil atteint — ni
-     « Échu » (l'état du minuteur), ni « △ À faire » sur fond ambre (il passait devant CRITIQUE) ; « Déjà faite » et non
-     « Faite » — sans numéro de passage ni T+, illisibles sous stress. */
-  return {due:['mo mo-ok','À l’échéance'],gone:['mo mo-ok','Déjà faite'],need:['mo mo-n','Au besoin']}[mo.st]||null;}   // A570 §8 : l'échéance atteinte s'écrit comme un seuil atteint (vert, cochée)
+  if(mo.st==='met')return [ck?'mo mo-ok':'mo mo-go',fl()];
+  // « Déjà faite » et non « Faite » (A570) : sans numéro de passage ni T+, illisibles sous stress.
+  return {due:['mo mo-go','C’est le moment'],gone:['mo mo-ok','Déjà faite'],need:['mo mo-n','Au besoin']}[mo.st]||null;}
 // Un compte ou une échéance qui change les moments de la visite courante re-rend sa carte (ancrée).
 let _momSig=null;
 function momWatch(paint=true,skip=-1){const f=Runtime.fiche,ix=state.nav.length-1,b=f&&blocksById(f.blocks||[])[state.nav[ix]];
@@ -22525,7 +22527,7 @@ function linkArm(R,tid,bid){const t=R.timers[tid];if(!t)return null;
   R.linkArm=R.linkArm||{};const r={prev:{...t},prevArm:R.linkArm[tid]||null};
   tmRestart(t);_capFresh=tid;R.linkArm[tid]={b:bid||'',x:0};
   return r;}
-// Effet d'une coche liée (garde de rôle déjà passée). Décocher : − pas et repère barré ; minuteur rendu sous 10 s.
+// Effet d'une coche liée (garde de rôle déjà passée). Décocher : − pas et repère barré ; minuteur rendu sous 10 s, puis recalé sur le geste qui reste (A1577).
 function linkOnCheck(k,on){
   const R=Runtime,f=R&&R.fiche,ci=ckItem(f,k),L=linkOf(ci&&ci.it);if(!L)return null;
   R.linkGrace=R.linkGrace||{};R.linkBack=R.linkBack||{};
@@ -22539,12 +22541,13 @@ function linkOnCheck(k,on){
   const step=c.step||1,t=c.timerId&&R.timers[c.timerId];
   // A440 : le minuteur que relance le compteur se rend sous 10 s, comme celui d'un lien direct.
   if(on){const prev=t?{...t}:null;cnBump(L.id,step).ck=k;if(prev)R.linkGrace[k]={real:Date.now(),tid:c.timerId,prev};return L;}
+  let rendu=false;
   {const g=R.linkGrace[k];delete R.linkGrace[k];
-   if(g&&g.tid&&R.timers[g.tid]&&Date.now()-g.real<LINK_GRACE_MS)Object.assign(R.timers[g.tid],g.prev);}
+   if(g&&g.tid&&R.timers[g.tid]&&Date.now()-g.real<LINK_GRACE_MS){Object.assign(R.timers[g.tid],g.prev);rendu=true;}}
   const before=R.counters[L.id]||0;R.counters[L.id]=Math.max(0,before-step);R.linkBack[k]=Date.now();
   // Le repère de cette coche ; repli (coche d'un autre écran, `ck` ne voyage pas) : le dernier à cette valeur.
   const evs=cnEvents(L.id).reverse(),e=evs.find(x=>x.ck===k)||evs.find(x=>x.ref.v===before);
-  if(e)e.voidAt=vfNow();
+  if(e){e.voidAt=vfNow();if(t&&!rendu&&tmSien(t,e))tmRecale(e,c);}   // A1577 : passé 10 s aussi, il ne court pas depuis un geste décoché
   return L;}
 // Porte de CONDUITE vers `toId` : arrêt des minuteurs dont on quitte la boucle, puis celui du bloc atteint.
 function linkEnter(f,toId,opts){const R=Runtime;if(!R||!R.started||!f||!toId)return;
@@ -31658,6 +31661,7 @@ function uiIcon(name,size,opts){opts=opts||{};const P={
   users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20v-.5a5 5 0 015-5h2a5 5 0 015 5v.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.6 14.6a4.4 4.4 0 014.4 4.4v1"/>',
   bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.4c.8.8 1 1.6 1 2.6h6c0-1 .2-1.8 1-2.6A6 6 0 0012 3z"/>',
   check:'<path d="M4 12l5 5L20 6"/>',
+  goto:'<path d="M4 12h15M13 6l6 6-6 6"/>',   // A1577 : « c'est à faire », devant le mot du moment
   chev:'<path d="M9 6l6 6-6 6"/>',
   copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>',
   lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
@@ -32663,6 +32667,11 @@ let _linkLast=null;
 function paintCkLi(li,k,on){
   li.classList.toggle('done',on);li.setAttribute('aria-checked',on?'true':'false');
   const box=li.querySelector('.box');if(box)box.innerHTML=on?uiIcon('check',19,{sw:3,cls:''}):'';
+  /* A1577 : l'étiquette du seuil suit la case, sur place (même mot, même place) — sans cela une étape décochée gardait sa
+     coche verte jusqu'au rendu suivant. */
+  const mk=li.querySelector('.stp-mk[data-mof]');
+  if(mk){mk.classList.toggle('mo-ok',on);mk.classList.toggle('mo-go',!on);
+    const ic=mk.querySelector('svg');if(ic)ic.outerHTML=uiIcon(on?'check':'goto',11,{sw:3.4,cls:'mk-ck'});}
   paintStepTrace(li,k);paintOvProg();}
 /* A659 : « x/y étapes » (toutes les étapes de l'aide, v5.30) n'était écrit qu'au rendu complet — le
    cochage étant chirurgical, il restait à « 0/12 » après deux coches (mesuré). UNE source pour le
@@ -33839,6 +33848,12 @@ function evRetire(e){const R=Runtime;if(!e||e.annex)return;const on=!e.voidAt;e.
   if(!e.ref||e.ref.type!=='counter')return;
   const id=e.ref.id,c=((R.fiche&&R.fiche.counters)||[]).concat(R.adhocCounters||[]).find(x=>x&&x.id===id),step=(c&&c.step)||1;
   R.counters[id]=Math.max(0,(+R.counters[id]||0)+(on?-step:step));
+  /* A1577 : le geste d'une case restée cochée, retiré au journal, n'est plus à rendre — la décocher ensuite retirait une
+     SECONDE dose, réelle celle-là, et barrait son repère (`ckNoLink`, A711). Rétabli, il l'est de nouveau. */
+  if(e.ck&&R.checked&&R.checked[e.ck]){R.ckNoLink=R.ckNoLink||Object.create(null);if(on)R.ckNoLink[e.ck]=1;else delete R.ckNoLink[e.ck];}
+  tmRecale(e,c);}
+// Le minuteur simple qu'un geste relance repart du dernier geste VIVANT de ce compteur, ou revient à l'arrêt.
+function tmRecale(e,c){const R=Runtime,id=c&&c.id;
   const t=c&&c.timerId&&R.timers[c.timerId];if(!t||t.type!=='interval'||t.autoloop)return;
   const evs=cnEvents(id),last=evs[evs.length-1];
   if(!last){const cy=t.cycles;resetTimer(t);t.cycles=cy;return;}
@@ -33846,6 +33861,11 @@ function evRetire(e){const R=Runtime;if(!e||e.annex)return;const on=!e.voidAt;e.
   const now=Date.now(),t0=Math.min(now,last.t-(vfNow()-now)),per=(t.seconds||0)*1000;t.ack=false;t.stoppedAt=0;t.stopClosed=false;
   if(per>0&&now-t0>=per){t.running=false;t.elapsedMs=per;t.lastStart=0;t.endAt=t0+per;}   // déjà échu : posé échu, sans sonner
   else{t.elapsedMs=0;t.lastStart=t0;t.running=true;}}
+/* A1577 — ce minuteur court-il depuis CE geste ? Relancé ou arrêté à la main entre-temps, il ne lui appartient plus. Échu
+   avant un rechargement, son heure est perdue (A1549) : il est tenu pour le sien. 1 s d'écart admise (horloge du partage). */
+function tmSien(t,e){const per=(t.seconds||0)*1000,t0=(e.origT||e.t)-(vfNow()-Date.now());
+  const deb=t.running?t.lastStart-(t.elapsedMs||0):timerDue(t)?(t.endAt?t.endAt-per:t0):t.stopClosed?t.stoppedAt-(t.elapsedMs||0):NaN;
+  return Math.abs(deb-t0)<1000;}
 /* « CONSIGNÉ À … » — LA TRACE SE VOIT, POUR NE PAS ÊTRE REFAITE (v5.0.0, demande utilisateur :
    « éviter de le faire 2 fois »). Incrémenter POSE DÉJÀ un repère horodaté dans le journal
    (`ref:{type:'counter',…}`, v4.52.0) — mais rien ne le disait, et l'on pouvait aller « Noter
@@ -37149,10 +37169,10 @@ function stepsListHtml(steps,seq,blockId,opts){opts=opts||{};
     const cls=(stepIsCrit(st)?'crit ':(stepIsVigil(st)?'vigil ':''))+(ck?'done':'')+(vg?' vgap':'')
       +((opts.cur===i)?' cur-step':'');
     const dual=dl?'<span class="sr-only">À confirmer par les deux (AC 120-71B §5.2.2.5). </span><span class="stp-mk mk-dual" aria-hidden="true">Double contrôle</span>':'';   // N3 : un mot, plus un glyphe à infobulle
-    const it=its&&its[i],mo=it&&stepMoment(it,seq,blockId,i),mm=ck&&mo?(mo.why==='pass'?null:momDone(it)):mo,mt=momTag(_f,it,mm);   // cochée : la règle reste, rien ne change sous le doigt
+    const it=its&&its[i],mo=it&&stepMoment(it,seq,blockId,i),mm=ck&&mo?(mo.why==='pass'?null:momDone(it)):mo,mt=momTag(_f,it,mm,ck);   // cochée : la règle reste, rien ne change sous le doigt
     /* A474 : la jauge du compteur vit DANS l'étiquette de son seuil (« CHOCS DÉLIVRÉS ≥ 3 ●●■ ») — sous le libellé,
        elle se lisait comme le compte de l'étape (« encore 3 » = cochable encore 3 fois). */
-    const tg=mt?`<span class="stp-mk ${mt[0]}">${/mo-ok/.test(mt[0])?uiIcon('check',11,{sw:3.4,cls:'mk-ck'}):''}${esc(mt[1])}${mm&&(mm.st==='met'||mm.why==='from')?momGaugeHtml(it):''}${!ck&&mo&&mo.st==='wait'&&mo.why==='due'?wtSpanHtml('h|'+momTid(_f,it)):''}</span>`:'';   // A570 : « À L'ÉCHÉANCE ◯ 03:57 »
+    const tg=mt?`<span class="stp-mk ${mt[0]}"${mm&&mm.st==='met'?' data-mof':''}>${/mo-ok/.test(mt[0])?uiIcon('check',11,{sw:3.4,cls:'mk-ck'}):/mo-go/.test(mt[0])?uiIcon('goto',11,{sw:3.4,cls:'mk-ck'}):''}${esc(mt[1])}${mm&&(mm.st==='met'||mm.why==='from')?momGaugeHtml(it):''}${!ck&&mo&&mo.st==='wait'&&mo.why==='due'?wtSpanHtml('h|'+momTid(_f,it)):''}</span>`:'';   // A570 : « À L'ÉCHÉANCE ◯ 03:57 »
     /* A396 : l'étape-revue est la PORTE de sa revue — la grille se déplie dans sa boîte, la coche est celle des hypothèses. */
     if(it&&it.review){const rb=blocksById(_f.blocks||[])[it.review];
       /* A449 : fermée d'office (elle s'ouvrait tant qu'elle n'était pas faite — huit cases de plus dans le fil, qui
@@ -37169,22 +37189,22 @@ function stepsListHtml(steps,seq,blockId,opts){opts=opts||{};
          par erreur (qui lancerait un minuteur, A377) est rattrapée. Au repos, la ligne du dessous n'existe que si elle a
          quelque chose à dire : ce que fera la coche d'une étape liée (`linkEffectHtml`, statique — le minuteur attendu se
          lit dans la tête), identique avant et après le moment, donc sans saut de hauteur (A9). Sinon, pas de ligne. */
-      const lbl=esc(stepCR(stepText(st)).c),armed=mo.st==='wait'&&state.momArm===k;
+      const lbl=esc(stepCR(stepText(st)).c),gone=mo.st==='gone',armed=state.momArm===k;
       // Pourquoi pas maintenant, et CE QUI RESTE, d'un coup d'œil (arbitrage de l'auteur) : « Prévue dans 2 chocs délivrés. »,
       // « Prévue dans 03:56. » (en direct). La tête dit déjà la règle et la jauge ; la question dit l'écart.
       const why='Prévue dans '+(mo.why==='from'?esc(momRestLbl(_f,it)):wtSpanHtml('h|'+momTid(_f,it)))+'.';
       wt=mo.st==='wait'&&opts.wt?linkEffectHtml(_f,it):'';
-      const now=armed?`<span class="mo-ask">${why}</span><button type="button" class="stp-yes" data-cknow="${esc(k)}" aria-label="Cocher : ${lbl}">Cocher</button><button type="button" class="stp-no" data-ckdisarm="${esc(k)}">Annuler</button>`:wt;
-      const gone=mo.st==='gone';
+      /* A1577 : « Déjà faite » se corrige sur place — la rangée inerte ne laissait aucun recours à une coche par erreur. */
+      const now=armed&&gone?`<span class="mo-ask">Cochée à un passage précédent.</span><button type="button" class="stp-yes" data-cknow="${esc(k)}" aria-label="Refaire : ${lbl}">Refaire</button><button type="button" class="stp-no" data-ckundo="${esc(k)}" aria-label="Pas faite : ${lbl}">Pas faite</button>`
+        :armed?`<span class="mo-ask">${why}</span><button type="button" class="stp-yes" data-cknow="${esc(k)}" aria-label="Cocher : ${lbl}">Cocher</button><button type="button" class="stp-no" data-ckdisarm="${esc(k)}">Annuler</button>`:wt;
       /* A398 : AVANT son moment, l'étape ne dit pas encore CRITIQUE / VIGILANCE — seule sa règle, en étiquette ; le mot
          revient avec la case, au moment où le geste se fait. Faite à un passage précédent, elle le garde (grisé). */
       const mcls=gone?cls:cls.replace(/^(crit|vigil) /,'');
-      const line=!gone&&!!now;
-      const box=gone?`<span class="box" aria-hidden="true">${uiIcon('check',19,{sw:3,cls:''})}</span>`
-        :`<button type="button" class="box" data-ckarm="${esc(k)}" aria-expanded="${armed?'true':'false'}" aria-label="${lbl} — pas encore le moment"></button>`;
+      const line=!!now;
+      const box=`<button type="button" class="box" data-ckarm="${esc(k)}" aria-expanded="${armed?'true':'false'}" aria-label="${lbl} — ${gone?'déjà faite':'pas encore le moment'}">${gone?uiIcon('check',19,{sw:3,cls:''}):''}</button>`;
       /* A576 : toute la rangée arme, comme toute la rangée coche une étape ordinaire (`data-moarm`) ; la case reste
-         le bouton du clavier et du lecteur d'écran. Faite à un passage précédent, la rangée reste inerte. */
-      return `<li class="${mcls} mo-${mo.st}${line?' has-wt':''}${armed?' armed':''}"${gone?'':` data-moarm="${esc(k)}"`}>${box}${stepTxtHtml(st,{mark:gone,tag:tg,after:line?`<span class="mo-line">${now}</span>`:''})}</li>`;}
+         le bouton du clavier et du lecteur d'écran. */
+      return `<li class="${mcls} ${gone?'mo-gone':'mo-wait'}${line?' has-wt':''}${armed?' armed':''}" data-moarm="${esc(k)}">${box}${stepTxtHtml(st,{mark:gone,tag:tg,after:line?`<span class="mo-line">${now}</span>`:''})}</li>`;}
     // A570 : plus de ligne réservée À VIDE — une étape liée a sa légende dans tous ses états, une étape sans lien n'en a jamais.
     /* A1173 : hors de son tour, l'étape « un passage sur N » reste une case ORDINAIRE (un toucher la coche), seulement
        estompée, sans son mot CRITIQUE / VIGILANCE (A398) ; à son tour elle revient pleine. Jamais retenue. */
@@ -37325,7 +37345,15 @@ function paintWitness(){const els=main.querySelectorAll('[data-wt]');if(!els.len
 // d'une étape en attente ne coche rien : c'est la question posée sur place.
 function momArmSet(k){state.momArm=k;renderOvOnlyKeepAnchor(k?'[data-ckarm="'+CSS.escape(k)+'"]':'.ov-block.cur');
   const el=k&&!_ptrNav&&main.querySelector('[data-cknow="'+CSS.escape(k)+'"]');if(el)el.focus({preventScroll:true});}   // A492 : au clavier seulement
-function momNow(k){state.momArm=null;if(!applyCheck(k,true))return;linkRepaint(_linkLast);renderOvOnlyKeepAnchor('[data-ck="'+CSS.escape(k)+'"]');momWatch(false);}
+function momNow(k){state.momArm=null;if(!applyCheck(k,true))return;
+  const js=ensureStarted();persistLive(Runtime);linkRepaint(_linkLast);   // A1577 : enregistrée et partagée comme toute coche
+  (js?renderKeepAnchor:renderOvOnlyKeepAnchor)('li:is([data-ck="'+CSS.escape(k)+'"],[data-moarm="'+CSS.escape(k)+'"])');momWatch(false);}
+// A1577 — « Pas faite » : décoche les passages antérieurs (la clé est « visite:bloc:index ») ; l'étape redevient à faire.
+function momUndo(k){state.momArm=null;const suf=k.slice(k.indexOf(':'));let ok=false;
+  Object.keys(state.checked).filter(x=>state.checked[x]&&x.endsWith(suf)).forEach(x=>{if(applyCheck(x,false)){ok=true;linkRepaint(_linkLast);}});
+  if(ok)persistLive(Runtime);
+  renderOvOnlyKeepAnchor('li:is([data-ck="'+CSS.escape(k)+'"],[data-moarm="'+CSS.escape(k)+'"])');momWatch(false);
+  const el=!_ptrNav&&main.querySelector('li[data-ck="'+CSS.escape(k)+'"],[data-ckarm="'+CSS.escape(k)+'"]');if(el)el.focus({preventScroll:true});}
 function ovToggleStep(f,li,kb){
   const k=li.dataset.ck;
   const sec=li.closest('.ov-block');
@@ -37498,6 +37526,7 @@ function bindOverviewEvents(f){
        (`ovDropOpens`) : on ne change que le sens du tap. */
     if(orn){const k=orn.dataset.ovrun;state.ovFold[k]=(state.ovFold[k]===false);renderOvOnly();return;}
     const nw=t.closest('[data-cknow]');if(nw){momNow(nw.dataset.cknow);return;}
+    const un=t.closest('[data-ckundo]');if(un){momUndo(un.dataset.ckundo);return;}
     const ar=t.closest('[data-ckarm]');if(ar){momArmSet(state.momArm===ar.dataset.ckarm?null:ar.dataset.ckarm);return;}
     const da=t.closest('[data-ckdisarm]');if(da){const k=da.dataset.ckdisarm;momArmSet(null);const b=!_ptrNav&&main.querySelector('[data-ckarm="'+CSS.escape(k)+'"]');if(b)b.focus({preventScroll:true});return;}
     // A576 : le libellé d'une étape en attente arme comme sa case ; la question posée dessous (et un lien) n'y touche pas.
@@ -50717,7 +50746,7 @@ const GUIDE_GESTES=[
   ['list','Trouver une aide','Tapez dans la recherche : titre, précision (« adulte »), étapes, doses, documents PDF joints. Entrée ouvre le premier résultat. L’étoile épingle une aide en tête de l’accueil.'],
   ['play','Démarrer une session','Sur l’écran d’entrée, relisez « Quand l’utiliser », puis « Démarrer » : le chrono part, les minuteurs sont prêts. « Exercice » fait la même chose sans patient : « Exercice libre », ou « Exercice guidé » sur une aide d’exemple.'],
   ['check','Cocher une étape','Touchez la case quand le geste est fait : l’heure part au journal. Toucher de nouveau décoche. « Continuer » passe au bloc suivant quand les étapes sont faites.'],
-  ['history','Une étape qui attend son moment','Sa condition est écrite au-dessus, en petit (un compte et sa jauge, ou une échéance et son minuteur), et elle ne retient pas « Continuer ». Pour la cocher avant, touchez-la : l’application dit ce qui reste ; « Cocher » confirme, « Annuler » renonce.'],
+  ['history','Une étape qui attend son moment','Sa condition est écrite au-dessus, en petit (un compte et sa jauge, ou une échéance et son minuteur), et elle ne retient pas « Continuer ». Pour la cocher avant, touchez-la : l’application dit ce qui reste ; « Cocher » confirme, « Annuler » renonce. Cochée par erreur à un passage précédent, elle se dit « Déjà faite » : touchez-la, puis « Pas faite ».'],
   ['stopwatch','Lire le chrono et les minuteurs','La capsule, en haut, montre le chrono et le premier compteur ; avant le premier lancement, le minuteur prêt y paraît, marqué d’un triangle, quand la place le permet : touchez-le pour le lancer. Touchez le reste de la capsule pour ouvrir le volet. Au téléphone, chaque minuteur et chaque compteur est une tuile : touchez-la pour lancer, « + 1 » pour compter, maintenez-la pour réarmer ou remettre à zéro.'],
   ['bolt','Ouvrir une complication','La touche à l’éclair du quai ouvre la complication à tout moment. « Reprendre » vous ramène au bloc où vous étiez ; dans la complication, la même touche le propose aussi.'],
   ['alarm','Horodater','Note l’heure d’un geste imprévu, que vous pouvez nommer ensuite. Tout part au journal et au compte rendu.'],
@@ -50809,11 +50838,11 @@ const GUIDE_ETAPES=[
   /* A570 §9 — l'étape qui attend son moment : sa case ARME et dit ce qui reste ; on montre le geste, on ne coche pas. */
   {id:'moment',nom:'Une étape à son moment',ok:f=>(f.blocks||[]).some(b=>bItems(b).some(it=>it&&(it.from||it.repeat))),
     done:g=>{if(state.momArm)g.moArm=true;return (!!g.moArm&&!state.momArm)||!!g.seen.moment;},   // faite quand la question se REFERME (Cocher ou Annuler) ; ⚠ pas `g.mo` : c'est l'observateur de mutations du guide
-    ph:()=>{const b=document.querySelector('#main .ov-block.cur li>button.box[data-ckarm]');
+    ph:()=>{const b=document.querySelector('#main .ov-block.cur li.mo-wait>button.box[data-ckarm]');
       if(!b)return {tgt:null,t:'Une étape à son moment',x:'Certaines étapes ne se présentent qu’à un compte ou à une échéance : leur condition est écrite au-dessus, en petit, et elles ne retiennent pas « Continuer ».',act:0};
       return state.momArm
         ?{tgt:'#main .ov-block.cur .mo-line:has(.stp-no)',avec:'#main .ov-block.cur li:has(.stp-no)',t:'Ce qui reste',x:'L’application dit ce qui manque pour que ce soit le moment. « Cocher » confirme, « Annuler » renonce : essayez « Annuler ».',act:1}
-        :{tgt:'#main .ov-block.cur li>button.box[data-ckarm]',avec:'#main .ov-block.cur li:has(>button.box[data-ckarm])',t:'Une étape qui attend son moment',x:'Sa condition est écrite au-dessus. Pour la cocher avant, touchez-la.',act:1};}},
+        :{tgt:'#main .ov-block.cur li.mo-wait>button.box[data-ckarm]',avec:'#main .ov-block.cur li.mo-wait:has(>button.box[data-ckarm])',t:'Une étape qui attend son moment',x:'Sa condition est écrite au-dessus. Pour la cocher avant, touchez-la.',act:1};}},
   {id:'revue',nom:'Ouvrir la revue',ok:f=>(f.blocks||[]).some(b=>b.kind==='review'),
     done:()=>Object.keys(Runtime.checked||{}).some(k=>/^r:/.test(k)&&Runtime.checked[k]),
     ph:(g,f)=>{const rv=(f.blocks||[]).find(b=>b.kind==='review');
