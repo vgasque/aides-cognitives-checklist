@@ -75,6 +75,37 @@ final class EssaisBibliotheque: EssaisCommuns {
         try toucher("Créer", exact: true)
         try toucher("Aide cognitive", pause: false)
         try constater("l'éditeur s'ouvre", delai: 30) { self.present("donnez-lui un titre") }
+        // Ce qui s'écrit redessine la racine (les nombres des collections) : l'éditeur doit rester le même, frappe comprise.
+        try ecrire("Nom de l’aide", "Aide de réserve")
+        try constater("la frappe est enregistrée", delai: 10) { self.present("Enregistré sur cet appareil") }
+        try fermerLeClavier()
+        try toucher("Prise en charge")
+        try ecrire("Étape", "Appeler le renfort")
+        Thread.sleep(forTimeInterval: 3)   // horloge : l'enregistrement, puis ce qu'il redessine
+        try constater("l'éditeur n'est pas reparti de zéro") { self.tousLesChamps().contains("Appeler le renfort") }
+    }
+
+    /// Une session démarrée depuis une collection de la barre latérale : la même page, pendant un arrêt cardiaque (A2110).
+    func testSessionDepuisUneCollectionIPad() throws {
+        guard grandEcran else { throw XCTSkip("la barre latérale n'existe que sur iPad") }
+        try lancer(enPlus: ["-essaiTrace"])
+        try toucher("Nouvelle collection", exact: true)
+        try nommer("Réserve", puis: "Créer")
+        try constater("la collection s'ouvre, vide") { self.present("Collection vide") }
+        try toucher("Accueil", exact: true)
+        try menu(Aide.acr, "Collection", "Réserve")
+        try toucher("Réserve")
+        try constater("l'aide est dans la collection") { self.present(Aide.acr) }
+        try toucher(Aide.acr)
+        try toucher("Démarrer", exact: true)
+        autoriser(attente: 2)
+        guard app.buttons.matching(contient("Horodater")).firstMatch.waitForExistence(timeout: 30) else { throw echec("la session ne s'ouvre pas") }
+        try toucher("Vérifier conscience", pause: false)
+        try constater("l'étape est cochée") { self.coche("Vérifier conscience") }
+        Thread.sleep(forTimeInterval: 3)   // horloge : la session s'écrit, les listes dessous se redessinent
+        try constater("la session est toujours là, coche comprise") { self.enSession && self.coche("Vérifier conscience") }
+        try toucher("Ranger la session", exact: true)
+        try constater("on retrouve l'aide", delai: 15) { !self.enSession }
     }
 
     func testCategories() throws {

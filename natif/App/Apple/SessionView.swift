@@ -66,7 +66,10 @@ struct SessionView: View {
     /// A1135 : téléphone couché, moins de 420 pt de haut — le panneau passe en colonne à droite.
     private var lateral: Bool { !troisColonnes && fenetre.height > 0 && fenetre.height < 420 && fenetre.width > fenetre.height }
 
-    var body: some View { corps.modifier(EclatAlarme()).modifier(TemoinsEssai()) }
+    var body: some View {
+        let _ = TraceEssai.active ? Self._printChanges() : ()
+        corps.modifier(EclatAlarme()).modifier(TemoinsEssai())
+    }
 
     @ViewBuilder private var corps: some View {
         if let aide = bibliotheque.aideEnSession(aideId), let s = bibliotheque.session(pour: aide) {
