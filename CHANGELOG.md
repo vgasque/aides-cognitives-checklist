@@ -10,7 +10,7 @@ Cocher puis décocher une étape ne laisse plus de trace. Rien à rejouer sur le
 - **La coche verte est réservée à ce qui est fait.** « Chocs délivrés ≥ 3 » est en bleu, avec une flèche, tant que l'étape reste à faire ;
   une échéance atteinte dit « C'est le moment ».
 - **Une dose décochée arrête son minuteur**, même après 10 secondes. S'il reste une dose, il repart d'elle. Relancé ou mis en pause à la
-  main, il n'est pas touché.
+  main, il n'est pas touché. Cela vaut aussi quand l'heure d'une dose a été corrigée avant celle d'une autre.
 - **Une dose retirée au journal ne se retire plus deux fois** quand on décoche ensuite sa case : une vraie dose disparaissait du compte.
 - **Une étape cochée avant son moment** est enregistrée et partagée aussitôt, plus au geste suivant.
 - **Décision** : A1577 (`docs/decisions/lot-v6-73-1.md`), mêmes règles que l'app native.

@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-47p2pKtBPfb5vG1tnF6mNduhfxu4iIeQLNBFhmn1d4Y='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-fy45VMSvm8d9UhDh/5BJ8kNYlw/O5Xf78pbJya2/UzE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -33857,15 +33857,18 @@ function tmRecale(e,c){const R=Runtime,id=c&&c.id;
   const t=c&&c.timerId&&R.timers[c.timerId];if(!t||t.type!=='interval'||t.autoloop)return;
   const evs=cnEvents(id),last=evs[evs.length-1];
   if(!last){const cy=t.cycles;resetTimer(t);t.cycles=cy;return;}
-  if(e.t<last.t)return;   // un geste plus ancien : le minuteur tient déjà au plus récent
+  /* Un geste plus ancien : le minuteur tient déjà au plus récent — sauf s'il court depuis ce geste RETIRÉ, dont l'heure a
+     été corrigée avant celle d'une autre dose (A1577) : il va à la dose qui reste. */
+  if(e.t<last.t&&!(e.voidAt&&tmSien(t,e,true)))return;
   const now=Date.now(),t0=Math.min(now,last.t-(vfNow()-now)),per=(t.seconds||0)*1000;t.ack=false;t.stoppedAt=0;t.stopClosed=false;
   if(per>0&&now-t0>=per){t.running=false;t.elapsedMs=per;t.lastStart=0;t.endAt=t0+per;}   // déjà échu : posé échu, sans sonner
   else{t.elapsedMs=0;t.lastStart=t0;t.running=true;}}
 /* A1577 — ce minuteur court-il depuis CE geste ? Relancé ou arrêté à la main entre-temps, il ne lui appartient plus. Échu
-   avant un rechargement, son heure est perdue (A1549) : il est tenu pour le sien. 1 s d'écart admise (horloge du partage). */
-function tmSien(t,e){const per=(t.seconds||0)*1000,t0=(e.origT||e.t)-(vfNow()-Date.now());
-  const deb=t.running?t.lastStart-(t.elapsedMs||0):timerDue(t)?(t.endAt?t.endAt-per:t0):t.stopClosed?t.stoppedAt-(t.elapsedMs||0):NaN;
-  return Math.abs(deb-t0)<1000;}
+   avant un rechargement, son heure est perdue (A1549) : il est tenu pour le sien, sauf `sur`. 1 s d'écart admise (horloge du partage). Deux
+   heures possibles : celle du geste à sa saisie, ou sa correction, quand le minuteur y est revenu par `tmRecale`. */
+function tmSien(t,e,sur){const per=(t.seconds||0)*1000,d=vfNow()-Date.now(),t0=(e.origT||e.t)-d;
+  const deb=t.running?t.lastStart-(t.elapsedMs||0):timerDue(t)?(t.endAt?t.endAt-per:sur?NaN:t0):t.stopClosed?t.stoppedAt-(t.elapsedMs||0):NaN;
+  return Math.abs(deb-t0)<1000||Math.abs(deb-(e.t-d))<1000;}
 /* « CONSIGNÉ À … » — LA TRACE SE VOIT, POUR NE PAS ÊTRE REFAITE (v5.0.0, demande utilisateur :
    « éviter de le faire 2 fois »). Incrémenter POSE DÉJÀ un repère horodaté dans le journal
    (`ref:{type:'counter',…}`, v4.52.0) — mais rien ne le disait, et l'on pouvait aller « Noter

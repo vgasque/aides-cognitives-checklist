@@ -23023,12 +23023,28 @@ await sec('v6.73.1 · A1577 — un minuteur ne court pas depuis un geste décoch
     await tap();vieillir(20000);tmRestart(T());await tap();o.main=etat();                      // relancé à la main : à personne
     await tap();vieillir(20000);toggleTimer(T());await tap();o.pause=etat();
     o.avant=etat().n;await tap();evRetire(cnEvents(cn.id).pop());await tap();o.journal=[etat().n,cnEvents(cn.id).length];   // retiré au journal, puis décoché
+    /* Une heure corrigée AVANT celle d'une autre dose réelle : les deux ordres (saisie, heure) se séparent. */
+    const net=()=>{R.events.forEach(e=>{if(e.ref&&e.ref.type==='counter'&&!e.voidAt)evRetire(e);});R.ckNoLink=Object.create(null);tmRestart(T());vieillir(1000);};
+    const corrige=(e,ms)=>{if(typeof e.origT!=='number')e.origT=e.t;e.t+=ms;R.events.sort((a,b)=>a.t-b.t);};
+    const deux=async()=>{net();cnBump(cn.id,1);vieillir(60000);await tap();const e=cnEvents(cn.id).find(x=>x.ck);vieillir(20000);return e;};
+    {const e=await deux();corrige(e,-120000);await tap();o.corr=etat();}
+    {const e=await deux();corrige(e,-120000);evRetire(e);o.corrJ=etat();evRetire(e);o.corrR=etat();await tap();}
+    {await deux();const a=cnEvents(cn.id)[0];corrige(a,-30000);await tap();o.corrA=etat();evRetire(a);o.corrA2=etat();}   // l'autre dose corrigée, puis retirée à son tour
+    {await deux();const a=cnEvents(cn.id)[0];evRetire(a);o.vieille=etat();await tap();}
+    /* La dose cochée, corrigée, redevient la dernière après le retrait d'une plus récente ; la décocher arrête le minuteur. */
+    {net();await tap();const e=cnEvents(cn.id)[0];vieillir(60000);corrige(e,-30000);cnBump(cn.id,1);vieillir(20000);evRetire(cnEvents(cn.id).pop());o.revenu=etat();await tap();o.revenu2=etat();}   // une dose plus ancienne retirée : rien ne bouge
     return o;});
   t('A1577 · décochée après 12 s : le compte revient à 0 et le minuteur s’arrête',q.coche.run&&q.apres12.n===0&&!q.apres12.run&&q.apres12.ms===0,JSON.stringify([q.coche,q.apres12]));
   t('A1577 · … échu aussi',q.echu&&q.apresEchu.n===0&&!q.apresEchu.run&&q.apresEchu.ms===0,JSON.stringify(q.apresEchu));
   t('A1577 · s’il reste une vraie dose, le minuteur repart d’elle',q.reste.n===1&&q.reste.run&&Math.abs(q.reste.ms-90000)<2500,JSON.stringify(q.reste));
   t('A1577 · relancé ou mis en pause à la main depuis, il n’est pas touché',q.main.run&&q.main.ms<2500&&!q.pause.run&&q.pause.ms>=19000,JSON.stringify([q.main,q.pause]));
   t('A1577 · une dose retirée au journal, puis sa case décochée : la vraie dose reste comptée',q.avant===1&&q.journal.join()==='1,1',JSON.stringify([q.avant,q.journal]));
+  const a80=e=>e.n===1&&e.run&&Math.abs(e.ms-80000)<2500;
+  t('A1577 · heure corrigée avant celle d’une autre dose, puis décochée : le minuteur va à la dose qui reste',a80(q.corr),JSON.stringify(q.corr));
+  t('A1577 · … retirée au journal aussi ; rétablie, le minuteur reste à la dose la plus récente',a80(q.corrJ)&&q.corrR.n===2&&q.corrR.run&&Math.abs(q.corrR.ms-80000)<2500,JSON.stringify([q.corrJ,q.corrR]));
+  t('A1577 · l’heure corrigée est celle de la dose qui reste : le minuteur la suit, et s’arrête quand elle est retirée',q.corrA.n===1&&q.corrA.run&&Math.abs(q.corrA.ms-110000)<2500&&q.corrA2.n===0&&!q.corrA2.run&&q.corrA2.ms===0,JSON.stringify([q.corrA,q.corrA2]));
+  t('A1577 · une dose plus ancienne retirée : le minuteur tient à la plus récente',q.vieille.n===1&&q.vieille.run&&Math.abs(q.vieille.ms-20000)<2500,JSON.stringify(q.vieille));
+  t('A1577 · revenu à une dose corrigée, le minuteur s’arrête quand on la décoche',q.revenu.n===1&&Math.abs(q.revenu.ms-110000)<2500&&q.revenu2.n===0&&!q.revenu2.run&&q.revenu2.ms===0,JSON.stringify([q.revenu,q.revenu2]));
   await p2.close();
 });
 const bilanSec=sec.bilan();
