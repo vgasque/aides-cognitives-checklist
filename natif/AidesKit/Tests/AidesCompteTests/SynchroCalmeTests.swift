@@ -54,6 +54,16 @@ import Testing
         #expect(c.n == 3); #expect(b.reflet.coupureReste == 9)
     }
 
+    /// Relancée, l'app a le bon rôle et les bonnes préférences avant toute synchro : le reflet naît du fichier relu.
+    @Test func leRefletRevientALaRelance() async throws {
+        let d = dossierNeuf(), b = Bibliotheque(dossier: d)
+        b.poserBibliotheques([BibliothequePartagee(id: "L1", nom: "SMUR", role: .editeur), BibliothequePartagee(id: "L2", nom: "SAMU", role: .lecteur)])
+        b.poserPreference("theme", "dark")
+        let r = Bibliotheque(dossier: d)
+        #expect(r.partagees == b.partagees && r.partagees.count == 2)
+        #expect(r.ecritDans("L1")); #expect(!r.ecritDans("L2")); #expect(r.theme == "dark"); #expect(r.reflet == b.reflet)
+    }
+
     /// Le calendrier calculé rend ce que rendait le `DateFormatter`.
     @Test func lesDatesSontLesMemes() {
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = TimeZone(identifier: "UTC"); f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
