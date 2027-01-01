@@ -63,6 +63,7 @@ struct RacineView: View {
         .mesureTenue(CGSize.self) { $0.size } action: { FenetreConnue.taille = $0 }
         #if os(iOS)
         .modifier(ClasseTenue(etroit: $etroitTenu, aig: aig))
+        .modifier(RouvreLEcran(aig: aig) { onglet = .accueil })
         #endif
         .onOpenURL { suivre($0) }
         // Le Mac peut remettre un lien https par cette voie-ci ; suivi deux fois, il ne change rien (A2122).
@@ -302,6 +303,7 @@ extension RacineView {
     /// `applyDeepLink` : un lien ouvre, il n'écrit rien ; ce qu'il vise et qui manque ici se dit en une phrase.
     func suivre(_ url: URL) {
         guard let l = LienApp.lire(url.absoluteString) else { return }
+        EcranLaisse.partage.devance = true
         if case .rejoindre(let c) = l {
             if aig.rejoindre != nil { aig.rejoindre = c; aig.rejoindreTour += 1 }
             else if ordres.enSession || aig.enSession > 0 || aig.couvert > 0 { aig.garderLien(c) }
@@ -352,9 +354,9 @@ struct DetailElement: View {
     var body: some View {
         switch bibliotheque.element(id) {
         case .aide(let a)?:
-            AideView(aide: a).id(a.id).onAppear { bibliotheque.ouvert(a.id); bibliotheque.aLEcran.insert(a.id) }.onDisappear { bibliotheque.aLEcran.remove(a.id) }
+            AideView(aide: a).id(a.id).seRouvre(.element(a.id)).onAppear { bibliotheque.ouvert(a.id); bibliotheque.aLEcran.insert(a.id) }.onDisappear { bibliotheque.aLEcran.remove(a.id) }
         case .protocole(let p)?:
-            ProtocoleView(protocole: p).id(p.id).onAppear { bibliotheque.ouvert(p.id); bibliotheque.aLEcran.insert(p.id) }.onDisappear { bibliotheque.aLEcran.remove(p.id) }
+            ProtocoleView(protocole: p).id(p.id).seRouvre(.element(p.id)).onAppear { bibliotheque.ouvert(p.id); bibliotheque.aLEcran.insert(p.id) }.onDisappear { bibliotheque.aLEcran.remove(p.id) }
         case nil:
             ContentUnavailableView("Choisissez une aide ou un protocole", systemImage: "cross.case",
                                    description: Text("Il s’ouvre ici."))

@@ -365,7 +365,8 @@ final class EssaisProtocole: EssaisCommuns {
         try constater("\(quoi) est resté, l'appareil remis droit") { la() }
     }
 
-    func testUnDocumentResteOuvertAuRetour() throws {
+    /// Un protocole neuf et son PDF, ouvert à l'écran. Rend le nom du protocole.
+    private func ouvrirUnDocument() throws -> String {
         rapide = true
         let nom = "Essai retour \(Int(Date.now.timeIntervalSince1970) % 100_000)"
         app.launchEnvironment["AIDES_ESSAI_PDF"] = "1"
@@ -382,7 +383,43 @@ final class EssaisProtocole: EssaisCommuns {
         try aller("Bibliothèque")
         try toucher(nom)
         try toucher("Document d’essai", pause: false)
+        return nom
+    }
+
+    func testUnDocumentResteOuvertAuRetour() throws {
+        _ = try ouvrirUnDocument()
         try reste("le document") { self.present("Annoter") }
+    }
+
+    /// L'app fermée par le système pendant qu'elle est en fond, puis relancée (A2145).
+    private func fermeeEnFond() {
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 3)   // horloge : l'app passe en fond et note son écran
+        app.terminate()
+        app.launchArguments = app.launchArguments.map { $0 == "-essaiNeuf" ? "-essaiGarde" : $0 } + ["-essaiRouvre"]
+        app.launch()
+    }
+
+    func testUnDocumentSeRouvreAppFermeeAuRetour() throws {
+        let nom = try ouvrirUnDocument()
+        try constater("le document est ouvert") { self.present("Annoter") }
+        fermeeEnFond()
+        try constater("le document s'est rouvert", delai: 15) { self.present("Annoter") }
+        try toucher("Fermer", exact: true)
+        try constater("le protocole est dessous") { self.present(nom) && !self.present("Annoter") }
+    }
+
+    func testUneSessionSeRouvreAppFermeeAuRetour() throws {
+        rapide = true
+        try lancer()
+        try aller("Bibliothèque")
+        try toucher(Aide.acr, pause: false)
+        try constater("l'aide s'ouvre") { self.aideOuverte }
+        try toucher("Démarrer", exact: true)
+        autoriser(attente: 2)
+        try constater("la session est ouverte") { self.app.buttons.matching(self.contient("Horodater")).firstMatch.exists }
+        fermeeEnFond()
+        try constater("la session s'est rouverte", delai: 15) { self.app.buttons.matching(self.contient("Horodater")).firstMatch.exists }
     }
 
     /// Le mode crise d'abord (règle 11), ouvert depuis la bibliothèque : sur un iPad de 11 pouces, tourner la faisait passer

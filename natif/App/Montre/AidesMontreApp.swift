@@ -73,8 +73,9 @@ struct AidesMontreApp: App {
                 .navigationTitle("Aides")
                 .navigationDestination(for: CibleMontre.self) { c in
                     switch c {
-                    case .iphone(let id): MontreMiroirView(sessionId: id)
-                    case .montre(let id): MontreSessionView(aideId: id)
+                    // `.id` : passer d'une session à l'autre remplace l'écran, son horloge et sa page avec lui.
+                    case .iphone(let id): MontreMiroirView(sessionId: id).id(c)
+                    case .montre(let id): MontreSessionView(aideId: id).id(c)
                     }
                 }
             }
@@ -99,6 +100,7 @@ struct AidesMontreApp: App {
             .onChange(of: notifications.touchee, initial: true) { _, id in
                 guard let id else { return }
                 notifications.touchee = nil
+                notifications.versTemps += 1
                 if let s = bibliotheque.sessions.values.first(where: { $0.id == id }) { chemin = [.montre(s.aideId)] }
                 else if pont.miroir.entrees.contains(where: { $0.session.id == id }) { ouverte = id; chemin = [.iphone(id)] }
                 else { ouvrirSession(touchee: true) }
@@ -117,10 +119,12 @@ struct AidesMontreApp: App {
                     try? await Task.sleep(for: .milliseconds(500))
                 }
             }
-            // La permission se demande au calme : aucune session nulle part, et l'iPhone a dit ce qu'il en est (règle 11).
+            // La permission se demande au calme : aucune session nulle part, et l'iPhone a dit ce qu'il en est (règle 11). Muet
+            // dix secondes, il ne la retient plus : la demande ne paraissait jamais.
             .task(id: "\(alarmes.etat)\(pont.etat)\(phase)") {
-                guard phase == .active, alarmes.etat == .aDemander, pont.etat != .cherche, chemin.isEmpty,
-                      pont.miroir.entrees.isEmpty, bibliotheque.sessions.isEmpty else { return }
+                guard phase == .active, alarmes.etat == .aDemander else { return }
+                if pont.etat == .cherche { try? await Task.sleep(for: .seconds(10)) }
+                guard !Task.isCancelled, chemin.isEmpty, pont.miroir.entrees.isEmpty, bibliotheque.sessions.isEmpty else { return }
                 await alarmes.demander(bibliotheque)
             }
             // À l'ouverture et à chaque retour à l'écran, la montre demande ; tant qu'elle n'a pas de réponse, elle redemande.

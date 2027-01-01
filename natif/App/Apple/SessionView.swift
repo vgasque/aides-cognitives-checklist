@@ -72,6 +72,7 @@ struct SessionView: View {
     var body: some View {
         let _ = TraceEssai.active ? Self._printChanges() : ()
         corps.modifier(EclatAlarme()).modifier(TemoinsEssai())
+            .seRouvre(essai || invite ? nil : .session(aideId))
     }
 
     @ViewBuilder private var corps: some View {

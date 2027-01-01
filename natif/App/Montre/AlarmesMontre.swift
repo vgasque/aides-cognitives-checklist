@@ -95,8 +95,9 @@ final class AlarmesMontre {
         let statut = await centre.notificationSettings().authorizationStatus
         let t = Date.now
         let vives = b.sessions.compactMap { id, s in suivie(s, t: t) ? b.aideEnSession(id).map { (s, $0) } : nil }
-        // Pas d'alarme du système (AlarmKit) sur la montre : un minuteur vital y est une notification comme les autres.
-        let voulues = PlanAlarmes.plan(PlanAlarmes.echeances(vives, t: t), t: t, vitalesOk: false).notifications
+        // Pas d'alarme du système (AlarmKit) sur la montre : un minuteur vital y est une notification comme les autres. Pas de
+        // « bientôt » non plus : la montre traite ses notifications une par une, et il retardait l'échéance (mesuré, iPhone absent).
+        let voulues = PlanAlarmes.plan(PlanAlarmes.echeances(vives, t: t), t: t, vitalesOk: false, signal: false).notifications
         let ids = Set(voulues.map(\.id))
         var gardees = Set<String>(), aRetirer: [String] = []
         for r in await centre.pendingNotificationRequests() {
@@ -104,7 +105,9 @@ final class AlarmesMontre {
             if !ids.contains(r.identifier) {
                 if let at, PlanAlarmes.part(at, t: t) { continue }   // elle part à l'instant (A2126)
                 aRetirer.append(r.identifier)
-            } else if let at, let v = voulues.first(where: { $0.id == r.identifier }), abs(at.timeIntervalSince(v.date)) < 1.5 {
+            } else if let at, let v = voulues.first(where: { $0.id == r.identifier }), abs(at.timeIntervalSince(v.date)) < 1.5,
+                      // Le titre aussi : « Dernière alarme programmée » ne l'est plus quand d'autres ont suivi.
+                      r.content.title == v.titre {
                 gardees.insert(r.identifier)
             }
         }
@@ -146,23 +149,35 @@ final class NotificationsMontre: NSObject, UNUserNotificationCenterDelegate {
     @ObservationIgnored var aEcran: String?
     /// La session dont on vient de toucher la notification : l'app s'ouvre dessus.
     var touchee: String?
+    /// Une notification touchée, la session déjà ouverte sur une autre page : c'est l'échéance qu'on vient lire.
+    var versTemps = 0
 
     func brancher() { UNUserNotificationCenter.current().delegate = self }
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification)
-        async -> UNNotificationPresentationOptions {
+    // La réponse se rend sur le fil principal, sinon UIKit arrête l'app (« _performBlockAfterCATransactionCommitSynchronizes: »). Les
+    // variantes `async` de ces deux méthodes la rendaient sur un fil secondaire : ne pas y revenir (A2144).
+    private struct Reponse<R>: @unchecked Sendable { let rendre: R }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         let id = notification.request.identifier   // « ac|session|minuteur|cycle » (`PlanAlarmes`)
-        return await MainActor.run {
+        let r = Reponse(rendre: completionHandler)
+        Task { @MainActor in
             // Poignet baissé, l'app est encore « au premier plan » mais endormie : personne ne la regarde, la notification sonne.
-            guard WKApplication.shared().applicationState == .active else { return [.banner, .list, .sound] }
-            return aEcran.map { id.hasPrefix("ac|\($0)|") } ?? false ? [] : [.banner, .list, .sound]
+            let regardee = WKApplication.shared().applicationState == .active
+            let affichee = self.aEcran.map { id.hasPrefix("ac|\($0)|") } ?? false
+            r.rendre(regardee && affichee ? [] : [.banner, .list, .sound])
         }
     }
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
         let morceaux = response.notification.request.identifier.split(separator: "|")
-        guard morceaux.count > 1, morceaux[0] == "ac" else { return }
-        let session = String(morceaux[1])
-        await MainActor.run { touchee = session }
+        let session = morceaux.count > 1 && morceaux[0] == "ac" ? String(morceaux[1]) : nil
+        let r = Reponse(rendre: completionHandler)
+        Task { @MainActor in
+            if let session { self.touchee = session }
+            r.rendre()
+        }
     }
 }

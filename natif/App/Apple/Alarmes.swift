@@ -260,8 +260,10 @@ enum Alarmes {
             }
             // L'heure voulue est écrite dans la notification à la pose : `nextTriggerDate()` d'un déclencheur à
             // intervalle relu dans la file se compte depuis maintenant, il ne dit pas l'heure posée. Une heure qui a
-            // changé n'est pas retirée : `add` sous le même identifiant la remplace.
-            if let at = r.content.userInfo["at"] as? Double, abs(at - v.date.timeIntervalSince1970) < 1.5 { gardees.insert(r.identifier) }
+            // changé n'est pas retirée : `add` sous le même identifiant la remplace. Un titre changé compte aussi : « Dernière alarme
+            // programmée » restait sur une alarme que d'autres suivaient désormais.
+            if let at = r.content.userInfo["at"] as? Double, abs(at - v.date.timeIntervalSince1970) < 1.5,
+               r.content.title == v.titre { gardees.insert(r.identifier) }
         }
         if !aRetirer.isEmpty { centre.removePendingNotificationRequests(withIdentifiers: aRetirer) }
         for v in voulues where !gardees.contains(v.id) {

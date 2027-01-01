@@ -122,6 +122,135 @@ extension EnvironmentValues {
     @Entry var feuillesOuvertes: FeuillesOuvertes? = nil
 }
 
+/// L'ÉCRAN LAISSÉ (A2145, choix de l'auteur) : le système ferme une app restée en fond quand il manque de mémoire. Ce qui était à
+/// l'écran est noté en partant, et rouvert au lancement suivant s'il a moins d'une heure : la session, l'aide ou le protocole, le
+/// PDF à sa page. Des identifiants seulement, sur l'appareil.
+@MainActor final class EcranLaisse {
+    static let partage = EcranLaisse()
+    static let cle = "ecranLaisse"
+    static let duree: TimeInterval = 3600
+
+    enum Quoi: Equatable { case element(String), pdf(id: String, element: String), session(String) }
+    struct Note: Codable, Equatable {
+        var espace: String
+        var le: Date
+        var element: String?
+        var pdf: String?
+        var page: Int?
+        var session: String?
+    }
+    private struct Ouvert { let jeton: UUID; let quoi: Quoi; var visible: Bool; let page: () -> Int? }
+    private var ouverts: [Ouvert] = []
+    /// Un lien, Spotlight ou un raccourci a déjà dit où aller : il passe devant.
+    var devance = false
+    private var lu = false
+
+    func montrer(_ jeton: UUID, _ quoi: Quoi, page: @escaping () -> Int?) {
+        ouverts.removeAll { $0.jeton == jeton }
+        ouverts.append(Ouvert(jeton: jeton, quoi: quoi, visible: true, page: page))
+    }
+    func cacher(_ jeton: UUID) { if let i = ouverts.firstIndex(where: { $0.jeton == jeton }) { ouverts[i].visible = false } }
+    func fermer(_ jeton: UUID) { ouverts.removeAll { $0.jeton == jeton } }
+
+    /// `couvert` : un éditeur ou une feuille cache la page ; elle reste celle où l'on était.
+    func noter(espace: String, couvert: Bool) {
+        var n = Note(espace: espace, le: .now)
+        for o in ouverts {
+            switch o.quoi {
+            case .session(let a): n.session = a
+            case .pdf(let d, let e): n.pdf = d; n.page = o.page(); n.element = e
+            case .element: break
+            }
+        }
+        let pages = ouverts.compactMap { o -> (id: String, visible: Bool)? in
+            if case .element(let id) = o.quoi { (id, o.visible) } else { nil }
+        }
+        if n.session != nil { n.pdf = nil; n.page = nil; n.element = pages.last { $0.id == n.session }?.id }
+        else if n.pdf == nil { n.element = pages.last { $0.visible || couvert }?.id }
+        guard n.session != nil || n.element != nil, let d = try? JSONEncoder().encode(n) else { oublier(); return }
+        UserDefaults.standard.set(d, forKey: Self.cle)
+    }
+    func oublier() { UserDefaults.standard.removeObject(forKey: Self.cle) }
+
+    /// Une fois par lancement, et la note s'efface : un écran qui ferait tomber l'app ne se rouvre pas en boucle.
+    func reprendre(espace: String) -> Note? {
+        guard !lu else { return nil }
+        lu = true
+        defer { oublier() }
+        #if targetEnvironment(simulator)
+        // Les essais qui relancent l'app attendent l'accueil ; ceux de la réouverture le demandent.
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-essaiGarde") && !args.contains("-essaiRouvre") { return nil }
+        #endif
+        guard !devance, let d = UserDefaults.standard.data(forKey: Self.cle), let n = try? JSONDecoder().decode(Note.self, from: d),
+              n.espace == espace, abs(n.le.timeIntervalSinceNow) < Self.duree else { return nil }
+        return n
+    }
+}
+
+private struct NoteLEcran: ViewModifier {
+    let quoi: EcranLaisse.Quoi?
+    let page: () -> Int?
+    @State private var jeton = UUID()
+    func body(content: Content) -> some View {
+        content
+            .onAppear { if let quoi { EcranLaisse.partage.montrer(jeton, quoi, page: page) } }
+            .onDisappear { EcranLaisse.partage.cacher(jeton) }
+            .aLaFermeture { EcranLaisse.partage.fermer(jeton) }
+    }
+}
+extension View {
+    /// Cet écran se rouvre si le système ferme l'app pendant qu'il est montré ; `nil` : il ne se rouvre pas (essai, invité, image).
+    func seRouvre(_ quoi: EcranLaisse.Quoi?, page: @escaping () -> Int? = { nil }) -> some View { modifier(NoteLEcran(quoi: quoi, page: page)) }
+}
+
+#if os(iOS)
+/// Posé à la racine : note l'écran en partant, le rouvre au premier affichage.
+struct RouvreLEcran: ViewModifier {
+    let aig: Aiguillage
+    let accueil: () -> Void
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(PartageApp.self) private var partage
+    @Environment(\.scenePhase) private var phase
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: phase) { _, p in
+                guard p == .background else { return }
+                // La session suivie chez un autre est relancée par le partage lui-même (A2105).
+                if partage.invitee != nil { EcranLaisse.partage.oublier() }
+                else { EcranLaisse.partage.noter(espace: bibliotheque.dossier.lastPathComponent, couvert: aig.couvert > 0) }
+            }
+            .task {
+                // Un lien qui a lancé l'app arrive juste après le premier affichage.
+                try? await Task.sleep(for: .milliseconds(250))
+                // Lue d'abord, quoi qu'il arrive : jamais deux fois, jamais une note écrite par ce lancement-ci.
+                guard let n = EcranLaisse.partage.reprendre(espace: bibliotheque.dossier.lastPathComponent),
+                      aig.accueil.isEmpty, !aig.pris, aig.reprendreSession == nil, partage.invitee == nil else { return }
+                rouvrir(n)
+            }
+    }
+
+    private func rouvrir(_ n: EcranLaisse.Note) {
+        let element = bibliotheque.element(n.element).flatMap { $0.commun.supprimeLe == nil ? $0 : nil }
+        let session = n.session.flatMap { bibliotheque.sessions[$0] == nil ? nil : $0 }
+        // Sans animation : on retrouve l'écran, on n'y va pas.
+        var sans = Transaction(); sans.disablesAnimations = true
+        withTransaction(sans) {
+            if let element {
+                accueil()
+                var p = NavigationPath()
+                if case .protocole(let x) = element { p.append(CibleReprise(id: x.id)) } else { p.append(element.id) }
+                aig.accueil = p
+                if session == nil, let d = element.commun.documents.first(where: { $0.id == n.pdf }) {
+                    aig.pdfARouvrir = DocOuvert(id: d.id, nom: Bibliotheque.nomPDF(d.nom), page: n.page, element: element.id, reprise: true)
+                }
+            }
+            if let session { aig.reprendreSession = session }
+        }
+    }
+}
+#endif
+
 #if os(iOS)
 struct FinDeVie: UIViewControllerRepresentable {
     let action: () -> Void
