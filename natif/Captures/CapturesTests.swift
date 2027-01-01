@@ -14,7 +14,7 @@ final class CapturesTests: XCTestCase {
         let tablette = UIDevice.current.userInterfaceIdiom == .pad
         XCUIDevice.shared.orientation = tablette != tourne ? .landscapeLeft : .portrait
         let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
+        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR", "-sansBienvenue"]
         app.launch()
         var n = 0
 

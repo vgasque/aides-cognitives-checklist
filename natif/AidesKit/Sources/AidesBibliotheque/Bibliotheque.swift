@@ -20,6 +20,8 @@ public final class Bibliotheque {
     public private(set) var sessions: [String: Session] = [:]   // une session vive par aide (A707)
 
     // Le rangement PERSONNEL (document perso de la PWA : `pins`, `colls`, `usage`).
+    /// Ce dossier vient de naître : rien n'y avait été écrit avant ce lancement (A2120 : la première ouverture).
+    public private(set) var premierLancement = false
     public private(set) var epingles: [String] = []
     public private(set) var collections: [CollectionPerso] = []
     public private(set) var usages: [String: Rangement.Usage] = [:]
@@ -876,6 +878,35 @@ public final class Bibliotheque {
         return String(r.prefix(48))
     }
 
+    /// Les deux exemples, « à relire », rangés comme dans la PWA.
+    private func exemplesRanges() -> [Aide] {
+        let rangement = [categorieParDefaut("Urgences"), categorieParDefaut("SMUR")]
+        return Exemples.aInstaller().enumerated().map { i, a in
+            var a = a
+            a.commun.statut = .aRelire
+            a.commun.categorie = rangement[min(i, rangement.count - 1)]
+            return a
+        }
+    }
+
+    /// « Ajouter les 2 exemples », depuis une bibliothèque vide (A2120) : les mêmes qu'au premier lancement, épinglés en tête.
+    public func ajouterExemples() {
+        let x = exemplesRanges()
+        aides += x
+        epingles = Array((x.map(\.id) + epingles).prefix(Rangement.epinglesMax))
+        enregistrerAides(); enregistrerCategories(); enregistrerPreferences()
+    }
+
+    /// « Partir de zéro » (A2120) : les exemples posés au premier lancement s'en vont, sans corbeille. Jamais un exemple que
+    /// l'utilisateur a modifié, ni une aide à lui.
+    public func retirerExemples() {
+        let part = Set(aides.filter { $0.commun.bibliotheque == nil && Exemples.intact($0.commun) && sessions[$0.id] == nil }.map(\.id))
+        guard !part.isEmpty else { return }
+        aides.removeAll { part.contains($0.id) }
+        epingles.removeAll { part.contains($0) }
+        enregistrerAides(); enregistrerPreferences()
+    }
+
     /// La catégorie de ce nom, créée avec sa couleur par défaut si elle manque.
     private func categorieParDefaut(_ nom: String) -> String {
         if let c = categories.first(where: { Texte.compare($0.nom, nom) == .orderedSame }) { return c.id }
@@ -927,13 +958,8 @@ public final class Bibliotheque {
                 if categories.isEmpty && illisibles.isEmpty && !bloques.contains("categories.json") {
                     for (n, c) in Self.categoriesParDefaut { categories.append(Categorie(id: "c-" + Self.slug(n), nom: n, couleur: c)) }
                 }
-                let rangement = [categorieParDefaut("Urgences"), categorieParDefaut("SMUR")]
-                aides = Exemples.aInstaller().enumerated().map { i, a in
-                    var a = a
-                    a.commun.statut = .aRelire
-                    a.commun.categorie = rangement[min(i, rangement.count - 1)]
-                    return a
-                }
+                premierLancement = true
+                aides = exemplesRanges()
                 enregistrerAides()
                 enregistrerCategories()
                 epingles = aides.map(\.id)
