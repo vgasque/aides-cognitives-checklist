@@ -4351,8 +4351,8 @@ await sec('v5.6 · la rangée d\'actions de l\'en-tête', async () => {
                 cible:Math.round(r.height+2*h),cibleW:Math.round(r.width+2*h)};}
       return o;});
     const hdrH=()=>page.evaluate(()=>Math.round(document.querySelector('header.bar').getBoundingClientRect().height));
-    const hAcc=await hdrH();if(W>=780){await page.evaluate(()=>setHomeTab('biblio'));await calme(page,300);}   // A1604 : en large, « Créer » est aux Bibliothèques
-    const acc=await mesure();if(W>=780){await page.evaluate(()=>setHomeTab('aides'));await calme(page,300);}
+    const hAcc=await hdrH();await page.evaluate(()=>setHomeTab('biblio'));await calme(page,300);   // A1604 : « Créer » est aux Bibliothèques
+    const acc=await mesure();await page.evaluate(()=>setHomeTab('aides'));await calme(page,300);
     await ouvrirFiche(page,'Anaphylaxie');
     const lec=await mesure();const hLec=await hdrH();
     for(const [nom,m] of [['accueil',acc],['lecture',lec]]){
