@@ -1,0 +1,18 @@
+name: Jetable
+options: { bundleIdPrefix: fr.essai.jetable, deploymentTarget: { iOS: "27.0" } }
+settings: { SWIFT_VERSION: "5.0", CODE_SIGN_IDENTITY: "-", CODE_SIGN_STYLE: Manual, GENERATE_INFOPLIST_FILE: YES, TARGETED_DEVICE_FAMILY: "1,2" }
+targets:
+  Jetable:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+  JetableEssais:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Essais]
+    dependencies: [{ target: Jetable }]
+schemes:
+  Jetable: { build: { targets: { Jetable: all, JetableEssais: [test] } }, test: { targets: [JetableEssais] } }
