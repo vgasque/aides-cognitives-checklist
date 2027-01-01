@@ -803,7 +803,11 @@ class EssaisCommuns: XCTestCase {
         let clavier = app.keyboards.firstMatch
         guard clavier.exists else { return }
         app.typeText("\n")
-        try constater("le clavier se ferme") { !clavier.exists || clavier.frame.isEmpty || clavier.frame.minY >= self.app.frame.maxY - 1 }
+        try constater("le clavier se ferme") {
+            // Une seule lecture : il pouvait partir entre « il existe » et « où est-il ? », et l'essai échouait sur une app saine.
+            guard let f = (try? clavier.snapshot())?.frame else { return true }
+            return f.isEmpty || f.minY >= self.app.frame.maxY - 1
+        }
     }
 
     /// L'interrupteur, à droite de sa rangée : toucher le mot ne le change pas.
