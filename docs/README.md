@@ -1207,6 +1207,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2107 | `lot-natif-bugs.md` | La montre : une complication ouverte montre ses étapes |
 | A2108 | `lot-natif-bugs.md` | Import « Remplacer » : les versions écrites une fois, l'écran ne fige plus |
 | A2109 | `lot-natif-bugs.md` | Deux personnes modifient le même élément : la version écrasée est gardée et dite |
+| A2110 | `lot-natif-bugs.md` | iPad : créer depuis une collection de la barre latérale figeait l'app |
 | A2120 | `lot-natif-ios.md` | L’app native, la première ouverture : ce que fait l’app et pour qui, puis les autorisations expliquées avant d’être demandées ; « Partir de zéro », « Ajouter les 2 exemples » ; « Rôle et limites » dans Moi |
 | A2111 | `lot-natif-bugs.md` | Un réseau coupé pendant les images s'arrête et se dit ; un compte qui arrive se dit aussi dans les Bibliothèques ; un nom et ses sous-lignes rapetissent ensemble |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |

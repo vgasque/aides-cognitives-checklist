@@ -586,3 +586,16 @@ montait à « 273 / 274 images » puis disparaissait, 139 manquaient, l'accueil 
   lisait comme un nombre définitif.
 - Au très grand texte, un nom rapetissé pour garder ses mots entiers (`motsEntiers`) passait sous la taille de ses
   sous-lignes, restées à la taille choisie : le réglage vaut maintenant pour la rangée entière (listes, tuiles, réglages).
+
+## A2110 — iPad : créer depuis une collection de la barre latérale figeait l'app
+
+**Mesuré** : graine 4 des gestes au hasard, puis rejoué à coup sûr, avec et sans session (`testCreerDepuisUneCollection…`). La
+feuille « Créer » se ferme, l'éditeur ne paraît jamais, l'horloge s'arrête, jusqu'à ce qu'on tue l'app. Le journal des
+redessins (`-essaiTrace`) montre la boucle, 1 089 tours : `RacineView` (pour `Aiguillage.couvert`) → les onglets des
+collections, faits par un `ForEach` → l'éditeur qu'ils présentent, recréé → il se recompte dans `couvert` → `RacineView`.
+
+- Ce qui dépend de « la fenêtre est couverte » ou « une session est à l'écran » (menus, import glissé) est lu dans
+  `PorteOrdres`, plus dans la racine : ouvrir un écran ne redessine plus les onglets.
+- **Règle** : rien de ce qu'un écran présenté modifie en paraissant ne se lit dans `RacineView.body`.
+- `testSessionDepuisUneCollectionIPad` : la même porte avec une session.
+- Pourquoi les passes d'avant ne l'avaient pas vu : tous les essais créaient depuis l'accueil ou la bibliothèque.

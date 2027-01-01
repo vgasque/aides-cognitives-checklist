@@ -113,10 +113,10 @@ struct RacineView: View {
             suivre(u)
         }
         .indexSpotlight()
-        // Un fichier de l'app glissé sur la fenêtre (A2024) : l'atelier d'import, jamais en session ni sous une feuille.
-        .depotImport(libre: !ordres.enSession && aig.couvert == 0)
-        // Les menus du Mac et de l'iPad (`CommandesApp`) : la fenêtre publie ses ordres, grisés pendant une session.
-        .focusedSceneValue(\.ordresFenetre, ordres)
+        // L'import glissé sur la fenêtre et les menus (`CommandesApp`) : dans leur modificateur, pour que « un éditeur couvre la
+        // fenêtre » ne redessine pas les onglets. Lu ici, il refaisait ceux des collections (`ForEach`), donc l'éditeur qu'ils
+        // présentaient, qui recomptait : l'iPad se figeait (A2110).
+        .modifier(PorteOrdres(aig: aig, ordres: ordres))
         .alert("Lien", isPresented: Binding(get: { aig.refus != nil }, set: { if !$0 { aig.refus = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(aig.refus ?? "") }
@@ -171,6 +171,18 @@ private extension RacineView {
     }
 }
 
+/// La fenêtre publie ses ordres, grisés pendant une session et sous ce qui la couvre ; un fichier de l'app glissé dessus
+/// ouvre l'atelier d'import (A2024), jamais en session ni sous une feuille.
+private struct PorteOrdres: ViewModifier {
+    let aig: Aiguillage
+    let ordres: OrdresFenetre
+    func body(content: Content) -> some View {
+        var o = ordres
+        if aig.enSession > 0 || aig.couvert > 0 { o.enSession = true }
+        return content.depotImport(libre: !o.enSession).focusedSceneValue(\.ordresFenetre, o)
+    }
+}
+
 private struct IdAide: Identifiable { let id: String }
 
 /// `zoom` 115 et 130 : la taille du texte ne descend pas sous L ou XL.
@@ -189,7 +201,7 @@ extension RacineView {
     /// Les ordres des menus : les mêmes chemins que les liens d'application, jamais par-dessus une session (règle 11).
     var ordres: OrdresFenetre {
         OrdresFenetre(
-            enSession: reprendre != nil || partage.invitee != nil || aig.enSession > 0 || aig.couvert > 0,
+            enSession: reprendre != nil || partage.invitee != nil,
             aller: { l in
                 switch l {
                 case .accueil: onglet = .accueil
