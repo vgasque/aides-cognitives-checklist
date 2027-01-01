@@ -474,6 +474,7 @@ système. Maquettes validées le 01/01/2027.
    `Catalogue.categoriesParNom`, `elements(categorieNommee:)`, `ListeCategorie`.
 4. **Une tuile** porte son étoile, sa catégorie et sa date de validation (« Validée 09/2026 ») ; une carte de l'accueil a un bord fin (`workLine`).
 5. **Rien encore** : un dessin, « Commencez votre bibliothèque », trois portes (Créer, Importer un fichier, Ajouter les 2 exemples), puis « Vous avez déjà
-   un compte ? ». Deux éléments au plus et aucune collection : les portes restent, sous « Faites-en votre bibliothèque ».
+   un compte ? ». « Sessions » ferme la page, là aussi : on peut rejoindre un collègue sans rien avoir. Deux éléments au plus et aucune collection : les portes restent, sous « Faites-en votre bibliothèque ».
 
-Formes écartées : une barre latérale opaque aux couleurs de la PWA ; les collections en tuiles (elles doublaient l'Accès direct).
+Formes écartées : une barre latérale opaque aux couleurs de la PWA ; la sélection bleu pâle dans la barre translucide (essayée de trois façons le
+01/01/2027 : le système garde le texte sélectionné en blanc, illisible) ; les collections en tuiles (elles doublaient l'Accès direct).

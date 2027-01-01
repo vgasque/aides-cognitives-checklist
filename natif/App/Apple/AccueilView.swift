@@ -220,6 +220,10 @@ struct AccueilView: View {
             }
             if !compte.connecte { rangeeCompte }
         }
+        rangeeSessions
+    }
+
+    private var rangeeSessions: some View {
         NavigationLink(value: CibleSessions()) {
             RangeeListe(titre: "Sessions", icone: "clock.arrow.circlepath", valeur: "historique, rejoindre").carte()
         }
@@ -336,6 +340,8 @@ struct AccueilView: View {
                 }
             }
             if !compte.connecte { rangeeCompte.padding(.top, Mesure.gapGroupe) }
+            // Sans rien avoir encore, on peut déjà rejoindre la session d'un collègue (comme la PWA).
+            rangeeSessions.padding(.top, Mesure.gapSection)
         }
         .frame(maxWidth: .infinity)
     }
