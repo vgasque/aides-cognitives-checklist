@@ -472,6 +472,7 @@ struct TouchesSession: View {
     var enColonne = false
     let toutVoir: () -> Void
     @State private var note: Date?
+    @State private var largeur: CGFloat = 0
     /// Les heures qu'on nomme le plus : maintenir « Horodater » les propose. Un toucher simple note l'heure tout de suite,
     /// elle se nomme après, dans le journal.
     static let noms = ["Intubation", "Voie veineuse", "Arrivée du renfort"]
@@ -494,6 +495,7 @@ struct TouchesSession: View {
                 .buttonStyle(.appui(0.96))
                 .accessibilityLabel("Vue d’ensemble — l’aide entière, puis retour au bloc")
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
         // Trois mots courts sous le pouce : bornés, ils tiennent ; l'appui long les agrandit (visionneuse du système).
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .task(id: note) {
@@ -540,7 +542,10 @@ struct TouchesSession: View {
     }
 
     private func touche(_ mot: String, _ symbole: String, encre: Color = Color.Contrat.ink, fond: Color = Color.Contrat.amb2, lignes: Int = 2) -> some View {
-        let cote = classe == .regular && !enColonne
+        // Le signe à côté du mot seulement si « Vue d'ensemble » y tient entier : la colonne du milieu d'un iPad debout est
+        // étroite, et « Horodater » s'y coupait en deux (A2117). Sinon dessus, comme au téléphone.
+        let n: CGFloat = aide.excursions.isEmpty && !session.dansUneComplication ? 2 : 3
+        let cote = classe == .regular && !enColonne && (largeur - 8 * (n - 1)) / n >= 180
         let pose = cote ? AnyLayout(HStackLayout(spacing: 8)) : AnyLayout(VStackLayout(spacing: 3))
         return pose {
             Image(systemName: symbole).font(.system(size: 19, weight: .medium)).accessibilityHidden(true)

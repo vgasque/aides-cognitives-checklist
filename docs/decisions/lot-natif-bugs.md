@@ -649,3 +649,8 @@ serveur) n'est ni un conflit, ni une version de plus.
 
 **Pourquoi c'était resté** : les sondes de panne vérifiaient qu'un seul appareil ne perdait rien, celles à deux personnes que le réseau
 allait bien. Le défaut est au croisement : `unEnvoiRateNEcrasePersonne` joue les trois pannes, avec et sans collègue, aide et protocole.
+
+## A2117 — iPad debout : les trois touches de session gardent leurs mots entiers
+
+Vu par le fil Xcode (taille normale) : « Horoda- / ter » et « Vue d'en… ». Le signe se mettait à côté du mot dès que l'écran était
+large, alors que le quai suit la colonne du milieu. La place de chaque touche est mesurée : 180 points, sinon le signe passe dessus.
