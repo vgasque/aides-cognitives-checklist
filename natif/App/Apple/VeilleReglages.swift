@@ -1,5 +1,6 @@
 import SwiftUI
 import AidesBibliotheque
+import AidesCompte
 import AidesModele
 
 private func nb(_ n: Int, _ mot: String) -> String { "\(n)\u{a0}\(mot)\(n > 1 ? "s" : "")" }

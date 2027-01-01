@@ -63,7 +63,7 @@ extension Apprendre {
         let L = t.components(separatedBy: "\n").dropFirst().map { trim($0.hasPrefix("- ") ? String($0.dropFirst(2)) : $0) }.filter { !$0.isEmpty }
         return (t, md, Array(L.prefix(60)))
     }
-    static func nomDe(_ e: Element) -> String { let t = trim(e.titre); return t.isEmpty ? "Sans titre" : t }
+    public static func nomDe(_ e: Element) -> String { let t = trim(e.titre); return t.isEmpty ? "Sans titre" : t }
     /// `apprCasScore` : 0 = trop mince pour porter un cas.
     public static func richesse(_ e: Element) -> Int {
         let t = texte(e), L = t.components(separatedBy: "\n").filter { !trim($0).isEmpty }.count
