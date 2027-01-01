@@ -482,6 +482,11 @@ Aucune passe n'avait joué un double appui ni un doigt qui bouge ; en mode crise
 
 « ＋ 1 » garde ses appuis rapprochés dans l'app : on rattrape ainsi un compte, et le journal le montre.
 
+Mesuré ensuite au Mac (0a080111, un essai par écart) : la coche qui suit un changement de bloc se perdait jusqu'à 0,46 s et comptait dès 0,51 s ; deux
+gestes différents comptent toujours, même à 0,07 s ; « Analyse » touchée deux fois compte un cycle jusqu'à 1,01 s. Le silence passe de 0,5 à 0,4 s : un
+double appui tient dessous, une coche visée exprès n'y tombe pas. Forme écartée : ne se taire qu'à l'endroit du premier appui (le doigt glisse d'une
+rangée à l'autre, et c'est le cas qu'on veut couvrir).
+
 ## A2100 — L'app se fermait à chaque lancement (jamais proposé en build)
 
 La veille d'écran d'une grosse réception (A2096-A2097) était un fond posé APRÈS les `.environment(…)` de la racine : une vue posée au-dessus d'un

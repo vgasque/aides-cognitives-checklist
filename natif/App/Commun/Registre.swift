@@ -62,10 +62,10 @@ public func duree(_ s: TimeInterval) -> String {
 }
 
 /// UN DOIGT PRESSÉ TOUCHE DEUX FOIS (A2099). Un geste qui change le bloc met autre chose sous le doigt : le second appui
-/// cochait la première étape du bloc suivant, ou répondait à la décision suivante, sans qu'on l'ait lue. Une demi-seconde
+/// cochait la première étape du bloc suivant, ou répondait à la décision suivante, sans qu’on l’ait lue. Quatre dixièmes
 /// de silence après un tel geste ; personne ne lit et ne touche plus vite. L'horloge du système, jamais l'heure du jour.
 @MainActor enum Appui {
-    static let silence: TimeInterval = 0.5
+    static let silence: TimeInterval = 0.4
     private static var place = -Double.infinity
     private static var derniers: [String: TimeInterval] = [:]
     private static var t: TimeInterval { ProcessInfo.processInfo.systemUptime }
