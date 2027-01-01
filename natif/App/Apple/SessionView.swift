@@ -402,39 +402,63 @@ struct SessionView: View {
     }
 
     private func menuPlus(_ aide: Aide, _ s: Session) -> some View {
+        MenuSession(etat: .init(aide: aide.id, nom: s.nom, exercice: s.exercice, invite: invite, ecranAllume: ecranAllume,
+                                partageEnCours: partage.relais.aideId == aide.id, mainOfferte: partage.relais.mainOfferte,
+                                revues: Session.revues(aide).map { .init(id: $0.id, titre: $0.titre, entamee: s.etatRevue($0.id, aide: aide).cochees > 0) })) { g in
+            switch g {
+            case .toutVoir: toutVoir = true
+            case .revue(let id): bibliotheque.modifier(aide) { $0.nouvelleRevue(id, t: .now) }
+            case .nommer: nomSession = s.nom; nommer = true
+            case .ecran(let v): ecranAllume = v; garderEcran(v)
+            case .bloquer: bloque = true
+            case .partager: partager = true
+            case .prendreMain: partage.relais.prendreMain()
+            case .quitter: Task { await partage.quitter() }
+            case .terminer: confirmerFin = true
+            }
+        }
+        .equatable()
+    }
+}
+
+/// Le menu « ⋯ » de la session. À part, et redessiné seulement quand une de ses entrées change : la session se redessine sans
+/// cesse, et en très grand texte un menu ouvert revenait en haut avant qu'on atteigne « Terminer » (A2123).
+private struct MenuSession: View, Equatable {
+    struct Revue: Equatable, Identifiable { let id: String; let titre: String; let entamee: Bool }
+    struct Etat: Equatable {
+        let aide: String, nom: String
+        let exercice: Bool, invite: Bool, ecranAllume: Bool, partageEnCours: Bool, mainOfferte: Bool
+        let revues: [Revue]
+    }
+    enum Geste { case toutVoir, revue(String), nommer, ecran(Bool), bloquer, partager, prendreMain, quitter, terminer }
+    let etat: Etat
+    let agir: (Geste) -> Void
+    nonisolated static func == (a: Self, b: Self) -> Bool { a.etat == b.etat }
+
+    var body: some View {
         Menu {
-            Button("Vue d’ensemble", systemImage: "list.bullet.rectangle") { toutVoir = true }
-            ForEach(Session.revues(aide)) { rv in
-                let e = s.etatRevue(rv.id, aide: aide)
-                Button("Nouvelle revue\u{00A0}· \(rv.titre)", systemImage: "square.grid.3x3") {
-                    bibliotheque.modifier(aide) { $0.nouvelleRevue(rv.id, t: .now) }
-                }
-                .disabled(e.cochees == 0)
+            Button("Vue d’ensemble", systemImage: "list.bullet.rectangle") { agir(.toutVoir) }
+            ForEach(etat.revues) { rv in
+                Button("Nouvelle revue\u{00A0}· \(rv.titre)", systemImage: "square.grid.3x3") { agir(.revue(rv.id)) }
+                    .disabled(!rv.entamee)
             }
-            Button(s.nom.isEmpty ? "Nommer la session…" : "Renommer « \(s.nom) »…", systemImage: "pencil") {
-                nomSession = s.nom
-                nommer = true
-            }
+            Button(etat.nom.isEmpty ? "Nommer la session…" : "Renommer « \(etat.nom) »…", systemImage: "pencil") { agir(.nommer) }
             #if os(iOS)
-            Toggle("Garder l’écran allumé", systemImage: "sun.max", isOn: $ecranAllume)
-                .onChange(of: ecranAllume) { _, v in garderEcran(v) }
-            Button("Bloquer les appuis", systemImage: "lock") { bloque = true }
+            Toggle("Garder l’écran allumé", systemImage: "sun.max", isOn: Binding(get: { etat.ecranAllume }, set: { agir(.ecran($0)) }))
+            Button("Bloquer les appuis", systemImage: "lock") { agir(.bloquer) }
             #endif
-            if !invite && !s.exercice {
-                Button(partage.relais.aideId == aide.id ? "Partage en cours…" : "Partager la session…",
-                       systemImage: "person.2.wave.2") { partager = true }
+            if !etat.invite && !etat.exercice {
+                Button(etat.partageEnCours ? "Partage en cours…" : "Partager la session…", systemImage: "person.2.wave.2") { agir(.partager) }
             }
             // La passation : l'offre se dit dans la tête (« Main offerte »), le geste vit ici (doctrine du menu ⋯).
-            if invite && partage.relais.mainOfferte {
-                Button("Prendre la main", systemImage: "hand.raised") { partage.relais.prendreMain() }
+            if etat.invite && etat.mainOfferte {
+                Button("Prendre la main", systemImage: "hand.raised") { agir(.prendreMain) }
             }
             Divider()
-            if invite {
-                Button("Quitter le partage", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
-                    Task { await partage.quitter() }
-                }.tint(Color.Contrat.crit)
+            if etat.invite {
+                Button("Quitter le partage", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) { agir(.quitter) }.tint(Color.Contrat.crit)
             } else {
-                Button(s.exercice ? "Terminer l’exercice…" : "Terminer la session…", systemImage: "stop.fill", role: .destructive) { confirmerFin = true }.tint(Color.Contrat.crit)
+                Button(etat.exercice ? "Terminer l’exercice…" : "Terminer la session…", systemImage: "stop.fill", role: .destructive) { agir(.terminer) }.tint(Color.Contrat.crit)
             }
         } label: { RondVerre(symbole: "ellipsis") }
         .menuStyle(.button).buttonStyle(.appui(0.96))
