@@ -193,7 +193,9 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try menu(tache, "Supprimer la tâche")
         guard app.alerts.buttons["Supprimer"].waitForExistence(timeout: 5) else { throw echec("supprimer une tâche ne pose pas la question") }
         app.alerts.buttons["Supprimer"].tap()
-        try ouvrirHorsSession(Aide.ana)
+        try lancer(garde: true)   // et la note survit à l'app fermée
+        try toucher(Aide.ana, pause: false)
+        try constater("l'aide s'ouvre") { self.aideOuverte }
         try toucher("Modifier la note")
         try toucher("Supprimer la note")
         guard app.alerts.buttons["Supprimer"].waitForExistence(timeout: 5) else { throw echec("supprimer une note ne pose pas la question") }
@@ -297,7 +299,7 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try toucher("Consignes")
         try toucher("Écrire un cas clinique")
         try toucher("Enregistrer", exact: true)
-        try retour(a: "Veille et IA")
+        for _ in 0..<2 where visible("Consommation") == nil { try retour(a: "Veille et IA") }   // des consignes aux réglages détaillés, puis à la page
         try toucher("Consommation")
         try constater("la semaine se lit en nombres, sans prix") { self.present("7 jours") && self.present("tokens") }
         try retour(a: "Veille et IA")
@@ -346,8 +348,9 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try lancer(enPlus: ["-essaiVeille", "-essaiIA"])
         try aller("Suivi")
         try toucher("Veille")
-        // Les recommandations sont déjà lues d'office (niveau « Normal ») : la lecture se demande sur la suivante.
+        // Le niveau « Normal » en lit cinq d'office, par importance : la lecture se demande sur la dernière.
         try constater("les recommandations sont lues d'office") { self.present("Lu d’office par votre IA") }
+        try toucher("Afficher")   // les essais, repliés
         try toucher("Lire avec votre IA")
         try constater("on sait ce qui part") { self.present("lit le résumé de PubMed") && self.present("L’article, si vous l’avez") }
         try toucher("Coller le texte…")

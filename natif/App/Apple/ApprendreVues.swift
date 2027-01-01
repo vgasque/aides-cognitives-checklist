@@ -407,6 +407,8 @@ struct SeanceView: View {
     @Environment(ServiceIA.self) private var service
     @State private var note: ElementSuivi?
     @State private var mot: String?
+    /// « Faire relire » sans réponse : dit sous le champ, jusqu'à ce qu'on écrive (au pied, le mot couvrait « Voir le texte »).
+    @State private var vide = false
     /// La relecture demandée, ou un autre cas à écrire.
     private enum Feuille: Identifiable {
         case relire(DemandeEnCours), cas(DepartCas)
@@ -453,6 +455,7 @@ struct SeanceView: View {
             mot = MotSuivant.prendre()
         }
         .onChange(of: s) { _, n in if let n { bibliotheque.garderSeance(n) } }
+        .onChange(of: s?.i) { vide = false }
         .sheet(item: $note) { FeuilleTache(tache: $0, neuve: true).couvreLaFenetre() }
         .sheet(item: $feuille) { f in
             Group {
@@ -487,7 +490,8 @@ struct SeanceView: View {
     private func relire(_ e: Element?) {
         guard let t = s, let x = t.exercice else { return }
         let rep = t.saisies.first?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        guard !rep.isEmpty else { champ = 0; mot = "Écrivez d’abord votre réponse."; return }
+        guard !rep.isEmpty else { champ = 0; vide = true; AccessibilityNotification.Announcement("Écrivez d’abord votre réponse.").post(); return }
+        vide = false
         if !t.vu { corriger() }
         let texte = x.rep.joined(separator: "\n"), n = t.i, debut = t.debut
         feuille = .relire(DemandeEnCours(
@@ -672,6 +676,9 @@ struct SeanceView: View {
                         .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2).padding(.horizontal, 4)
                 }
                 saisie(0, x.face.isEmpty ? "Votre réponse, de mémoire" : "Ce que l’aide écrit en face, de mémoire", lignes: x.face.isEmpty ? 4 : 1, axe: .vertical)
+                if vide, s.saisies.first?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true {
+                    Text("△ Écrivez d’abord votre réponse.").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.warn).padding(.horizontal, 4)
+                }
                 if let k = s.chapitre, let e, service.peut(.cas, e) {
                     Button("Un autre cas sur un chapitre…") { feuille = .cas(.chapitre(e, k.lieu, hebdo: k.hebdo)) }.modifier(LienVeille()).padding(.horizontal, 4)
                 }
