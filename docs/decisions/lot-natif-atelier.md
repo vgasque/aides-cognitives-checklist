@@ -1,0 +1,45 @@
+# L'app native : annoter un PDF et compléter le protocole
+
+La PWA sait écrire un protocole à côté de son PDF (A1583 à A1588). L'auteur, après l'avoir essayée : « Manque de logique et de
+intuitivité », « c’est confondant avec le mode annoter ». Et l'idée : « je le lis je le surligne je l’annote et si je veux je rajoute dans le
+protocole c’est une continuité de l’annotation je ne veux pas un mode annotation lite pour faire mon protocole ».
+
+## A2210 — Le noyau : un passage devient une ligne, et la ligne garde sa source
+
+`Atelier.swift`, `SeanceAtelier.swift`, `SuiviDesLignes.swift`, `PassagesPDF.swift`, comparés à la PWA (`vecteurs-atelier.mjs`).
+
+- **Un passage** devient un titre, un texte, une puce ou un encadré « Attention », posé sous la ligne où l'on en est ; ou il remplace, ou
+  complète, la ligne choisie. Sa source le suit : le fichier, la page, la place de chaque ligne, le texte mot pour mot.
+- **Les sources suivent le texte** pendant qu'on écrit ; une ligne trop changée perd la sienne, une ligne reformulée le dit.
+- **Un protocole publié se travaille à part** : rien de ce que lisent les autres ne change avant « Terminer ». ✕ ne demande rien, la mise à
+  jour attend sur l'appareil ; « Reprendre » la rend, avec le document et la page. Une écriture par geste (`ateliers.json`).
+- **Le paragraphe sous le doigt** (`PassagesPDF.bloc`) : même colonne, même corps, même pas de ligne ; règle commune avec la PWA (A1602).
+
+## A2211 — Les écrans : une seule rangée au pied, « Au protocole » est la suite de l'annotation
+
+Amende A2045 (la palette et ses deux rangées) et la barre du texte choisi.
+
+- **Un seul outillage**, `PiedDocument`, dans le lecteur comme à côté du protocole : pas de mode réduit pour écrire. Sa hauteur ne change
+  jamais, la page ne bouge donc ni sous le doigt ni sous la pointe.
+- **La rangée** : Choisir, Surligner, Stylo, Note, Annuler, « ⋯ ». L'outil pris dans « ⋯ » la rejoint. Retoucher l'outil en main ouvre ses
+  couleurs et son épaisseur au-dessus. On arrive avec « Surligner » en main ; sur une image, avec le stylo.
+- **Le texte choisi** prend la même place : Surligner, Note, Copier, Au protocole. Le menu du système, qui s'ouvrait par-dessus et ailleurs,
+  ne paraît plus. Avec « Choisir », un toucher prend le paragraphe ; un second le rend.
+- **Après un surlignage ou une note**, la rangée propose sa suite (couleur, Note, Au protocole, ✕) ; l'outil reste en main, et le geste
+  suivant la referme. Seulement si le document est à un protocole qu'on peut écrire.
+- **« Au protocole »** dit d'abord où le passage ira, puis ce qu'il devient. Depuis le lecteur, l'éditeur s'ouvre à côté sans glissement, le
+  document à la même page et l'outil gardé.
+- **Au téléphone**, « Document · Protocole » en tête, l'un ou l'autre à sa place ; un passage posé se dit et s'annule de là. Sur un grand
+  écran couché, les deux côte à côte.
+- **Une rangée qui vient d'arriver sous le doigt** n'écoute pas pendant 0,6 s : le toucher visait la précédente.
+- **Le stylet** : l'outil, puis le mode, puis le trait ; la recherche se ferme une fois la pointe levée (amende A2140).
+- **Jamais pendant une session** (règle 11) : on lit et on copie. **Aucune source ne part** dans un partage ni sur la montre (règle 15).
+- À côté d'un protocole, ⌘Z et ⌘C sont au texte qu'on écrit.
+
+**Gardé à la demande de l'auteur** : le bouton bleu « Annoter », en bas à gauche, et « Terminé » en haut à droite.
+
+**Formes écartées** : un crayon en tête à la place du bouton « Annoter » (« J’aimais bien le bouton annoter ») ; des gestes flottants près du
+texte choisi, qui s'ouvraient au mauvais endroit ; une palette réduite à côté du protocole ; une carte au pied de chaque volet pour passer de
+l'un à l'autre.
+
+**Pas dans ce lot** : la synchro du travail à part, un dessin envoyé au protocole en image, un document scanné sans texte.
