@@ -22,7 +22,7 @@ extension Bibliotheque {
 
     /// Une préférence de personne (`theme`, `zoom`, `readMode`…), lue dans le document Perso : la même partout où le
     /// compte est connecté, et celle de cet appareil tant qu'il ne l'est pas.
-    public func preference(_ k: String) -> JSON { envoi.prefsAttente[k] ?? envoi.catsDoc[""]?["prefs"][k] ?? .null }
+    public func preference(_ k: String) -> JSON { reflet.prefsAttente[k] ?? reflet.prefs[k] }
     /// Écrite, elle part avec le document Perso (qui devient « à envoyer ») ; la synchro ne fait que l'écrire, elle ne
     /// change jamais l'écran ouvert (une action non commandée).
     public func poserPreference(_ k: String, _ v: JSON) {

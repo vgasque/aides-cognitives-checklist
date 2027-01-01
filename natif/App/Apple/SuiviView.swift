@@ -211,7 +211,7 @@ struct ChoixElement: View {
 
     private func rangee(_ e: Element) -> some View {
         Button { choisir(e.id) } label: {
-            RangeeElement(element: e, montrerBibliotheque: !bibliotheque.envoi.partagees.isEmpty).contentShape(.rect)
+            RangeeElement(element: e, montrerBibliotheque: !bibliotheque.partagees.isEmpty).contentShape(.rect)
         }
         .buttonStyle(.plain)
         .rangeePWA()

@@ -17,8 +17,8 @@ struct MesBibliothequesView: View {
     @State private var dit: String?
 
     var body: some View {
-        let groupes = bibliotheque.catalogue.groupes(partagees: bibliotheque.envoi.partagees)
-        let partagees = groupes.filter { g in bibliotheque.envoi.partagees.contains { $0.id == g.cle } }
+        let groupes = bibliotheque.catalogue.groupes(partagees: bibliotheque.partagees)
+        let partagees = groupes.filter { g in bibliotheque.partagees.contains { $0.id == g.cle } }
         let demandes = creation?.demandes ?? []
         List {
             if let dit {

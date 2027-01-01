@@ -124,7 +124,7 @@ struct MoiView: View {
                         let n = synchro.invitations.count
                         porte(.bibliotheques) {
                             RangeeReglage(titre: "Bibliothèques", icone: "person.2",
-                                          valeur: n > 0 ? "\(n) invitation\(n > 1 ? "s" : "")" : "\(bibliotheque.envoi.partagees.count + 1)")
+                                          valeur: n > 0 ? "\(n) invitation\(n > 1 ? "s" : "")" : "\(bibliotheque.partagees.count + 1)")
                         }
                     }
                     porte(.donnees) {
@@ -289,7 +289,7 @@ struct LiensView: View {
             groupe("Adresses de l’application", Self.lignes.map { ($0.1, $0.2, LienApp.aller($0.0)) },
                    note: Text("Touchez une rangée pour partager ou copier son lien. Il ne transporte **aucune donnée** : il ouvre l’endroit, et ce qu’on y voit vient de l’appareil qui l’ouvre."))
             groupe("Bibliothèques", [("Perso", "person", LienApp.bibliotheque(nil))]
-                   + bibliotheque.envoi.partagees.map { ($0.nom, "person.2", LienApp.bibliotheque($0.id)) })
+                   + bibliotheque.partagees.map { ($0.nom, "person.2", LienApp.bibliotheque($0.id)) })
             if !bibliotheque.collections.isEmpty {
                 groupe("Collections", bibliotheque.collections.map { ($0.nom, "folder", LienApp.collection($0.id)) })
             }
