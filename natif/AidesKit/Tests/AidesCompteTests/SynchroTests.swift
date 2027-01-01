@@ -15,6 +15,10 @@ final class FauxServeur: Transport, @unchecked Sendable {
     /// Un réseau mort à l'écriture : ces envois lèvent sans statut, comme un délai dépassé.
     var ecritureMuette = false
     var essaisMuets = 0
+    /// Le prochain envoi de protocoles arrive, sa réponse se perd.
+    var postPerdu = false
+    /// `now()` du serveur : une date plus tardive y est ramenée (`clamp_updated_at`).
+    var maintenant = Double.infinity
     var role = "editor"
     var refuseTout = false
     var approuve = true
@@ -52,6 +56,7 @@ final class FauxServeur: Transport, @unchecked Sendable {
         let (estListe, forcee, apres, motif) = sous { (r.chemin.hasPrefix("/rest/v1/cognitive_aids?") && r.chemin.contains("order=id.asc"), listeAides, apresListe, apresMotif) }
         if estListe, let forcee { return Reponse(statut: 200, corps: forcee) }
         let rep = sous { traiter(r) }
+        if r.methode == "POST", r.chemin.hasPrefix("/rest/v1/protocols"), sous({ postPerdu }) { sous { postPerdu = false; horsLigne = true }; throw ErreurServeur(statut: nil, message: "réponse perdue") }
         if motif.isEmpty ? estListe : r.chemin.contains(motif), let apres { await apres() }
         return rep
     }
@@ -123,13 +128,15 @@ final class FauxServeur: Transport, @unchecked Sendable {
                 var o = l.objet ?? [:]
                 horloge += 1000
                 o["updated_at"] = l["updated_at"] == .null || l["updated_at"].chaine == nil ? .string(Horodatage.iso(horloge)) : l["updated_at"]   // le client fait foi (la PWA aussi), sinon now()
+                if let u = Horodatage.ms(o["updated_at"]?.chaine ?? ""), u > maintenant { o["updated_at"] = .string(Horodatage.iso(maintenant)) }
                 // `clamp_updated_at` : une ligne réécrite avance toujours, sinon les autres appareils ne la tireraient jamais.
                 if let v = Horodatage.ms(tables[table]![id]?["updated_at"].chaine ?? ""), let u = Horodatage.ms(o["updated_at"]?.chaine ?? ""), u <= v {
                     o["updated_at"] = .string(Horodatage.iso(v + 1))
                 }
                 tables[table]![id] = .object(o)
             }
-            return Reponse(statut: 201, corps: Data())
+            guard q["select"] != nil else { return Reponse(statut: 201, corps: Data()) }
+            return rep(.array((corps.tableau ?? []).compactMap { $0["id"].chaine }.map { ["id": .string($0), "updated_at": tables[table]![$0]?["updated_at"] ?? .null] }), 201)
         }
         var rows = Array(tables[table]!.values)
         if let v = q["scope_key"], v.hasPrefix("eq.") { rows = rows.filter { $0["scope_key"].chaine == String(v.dropFirst(3)) } }
