@@ -894,7 +894,7 @@ public final class Synchronisation {
             let tb = lot.filter { $0.1 == nil }.map(\.2)
             if !tb.isEmpty { bibliotheque.tombesEnvoyees(tb) }
         }
-        // A2112 : un collègue peut écrire entre cette lecture et l'envoi. Quelques éléments (le cas de tous les jours) partent
+        // A2112 : un collègue peut écrire entre cette lecture et l'envoi. Ce qu'il connaît part
         // un par un, à la condition que la ligne n'ait pas bougé ; rien n'est pris : elle est relue, gardée, et l'on recommence.
         func siInchange(_ depart: Element) async throws -> Bool {
             var e = depart
@@ -918,14 +918,21 @@ public final class Synchronisation {
             return false
         }
         var partisSeuls = Set<String>(), persoSeul = false
-        if els.count <= 8 {
-            for e in els where connues[e.id] != nil {
+        // A2115 : tous ceux que le serveur connaît, quel qu'en soit le nombre (neuf modifications perdaient celle d'un collègue),
+        // quatre à la fois. Seul ce qu'il n'a jamais vu part groupé : le premier envoi d'un appareil plein reste aussi rapide.
+        var file = els.filter { connues[$0.id] != nil }, mort: Error?
+        func ouvrier() async {
+            while mort == nil, !file.isEmpty {
+                let e = file.removeFirst()
                 do { if try await siInchange(e) { partisSeuls.insert(e.id); if e.commun.bibliotheque == nil { persoSeul = true } } }
-                catch { if await reseauMort(error) { throw error } }   // le reste se dit à l'envoi ordinaire, juste après
+                catch { if await reseauMort(error) { mort = error } }   // le reste se dit à l'envoi ordinaire, juste après
             }
-            lignes.removeAll { $0.1 != nil && partisSeuls.contains($0.2) }
-            if lignes.isEmpty { return }
         }
+        let ouvriers = (0..<min(4, file.count)).map { _ in Task { @MainActor in await ouvrier() } }
+        for o in ouvriers { await o.value }
+        if let mort { throw mort }
+        lignes.removeAll { $0.1 != nil && partisSeuls.contains($0.2) }
+        if lignes.isEmpty { return }
         let lots = Synchro.decoupe(lignes, cible: Synchro.lotOctets, max: 200) { $0.0.ecrire().count }
         var reste: [Ligne] = []
         var premiere: Error?, persoPris = persoSeul, autreCompte: [Ligne] = []

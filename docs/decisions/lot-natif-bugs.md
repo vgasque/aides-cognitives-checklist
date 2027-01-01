@@ -632,3 +632,9 @@ au départ, 687 Mo à la fin, et toujours 687 vingt secondes après le retour à
 
 Mesuré par le fil Xcode (iPad debout, page défilée de 700 points) : il fallait remonter pour lancer la session. Sa place sous le
 titre ne change pas (A2041) ; dès qu'il passe sous la barre, le même bouton se montre au pied, comme au téléphone.
+
+## A2115 — L'envoi conditionné vaut pour tout ce que le serveur connaît
+
+Mesuré (fil Xcode, vrai serveur, 2 sur 2) : au-delà de huit modifications, l'envoi groupé d'A2112 perdait encore le texte du
+collègue, sans un mot. Le nombre ne compte plus : tout élément déjà connu du serveur part par son `PATCH` conditionné, quatre à
+la fois ; seuls les éléments neufs partent groupés, donc le premier envoi d'un appareil plein garde sa durée. Amende A2112.

@@ -288,8 +288,8 @@ fileprivate final class ReseauDur: Transport, @unchecked Sendable {
     /// A2109 (perte vue au Mac) : deux personnes modifient le même élément, la seconde sans avoir reçu la première. La plus
     /// récente reste, l'autre est gardée et dite. `quand` : le collègue a écrit avant ; entre la réception
     /// et l'envoi ; entre la relecture d'avant l'envoi et l'envoi lui-même (A2112, vu une fois au Mac).
-    @Test(arguments: [(false, 0), (true, 0), (false, 1), (true, 1), (false, 2), (true, 2)])
-    func leTextedUnCollegueNeDisparaitJamaisSansUnMot(_ c: (protocole: Bool, quand: Int)) async throws {
+    @Test(arguments: [(false, 0, 0), (true, 0, 0), (false, 1, 0), (true, 1, 0), (false, 2, 0), (true, 2, 0), (true, 2, 12), (false, 2, 12)])
+    func leTextedUnCollegueNeDisparaitJamaisSansUnMot(_ c: (protocole: Bool, quand: Int, autres: Int)) async throws {
         let srv = FauxServeur(); srv.membres = ["l1"]
         let x = try await Appareil(srv), y = try await Appareil(srv)
         await x.s.passer(); await y.s.passer()
@@ -302,11 +302,18 @@ fileprivate final class ReseauDur: Transport, @unchecked Sendable {
         var id = ""
         if c.protocole { var p = Protocole.vierge(); p.commun.titre = "base"; p.commun.bibliotheque = "l1"; id = p.id; x.b.enregistrer(p) }
         else { var a = Aide.vierge(); a.commun.titre = "base"; a.commun.bibliotheque = "l1"; id = a.id; x.b.enregistrer(a) }
+        // A2115 : d'autres modifications partent avec elle (un retour de plusieurs jours hors ligne).
+        var autres: [String] = []
+        for _ in 0..<c.autres {
+            if c.protocole { var p = Protocole.vierge(); p.commun.titre = "autre"; p.commun.bibliotheque = "l1"; autres.append(p.id); x.b.enregistrer(p) }
+            else { var a = Aide.vierge(); a.commun.titre = "autre"; a.commun.bibliotheque = "l1"; autres.append(a.id); x.b.enregistrer(a) }
+        }
         await x.s.passer(); await y.s.passer()
         #expect(y.b.element(id)?.commun.titre == "base")
         await x.s.passer()   // un curseur : la liste entière se lit désormais
         let i = id
         try await ecrire(y, id, "collègue")
+        for a in autres { try await ecrire(x, a, "autre 2") }
         if c.quand > 0 {
             try await ecrire(x, id, "moi")
             srv.sous { srv.apresMotif = (c.protocole ? "protocols" : "cognitive_aids") + "?select=id,updated_at,deleted_at,library_id&" + (c.quand == 1 ? "order=id.asc" : "id=in.")
@@ -322,6 +329,7 @@ fileprivate final class ReseauDur: Transport, @unchecked Sendable {
         await x.s.passer(); await y.s.passer()
         #expect(y.b.element(i)?.commun.titre == "moi" && x.s.conflits.count == 1)
         #expect(y.b.aEnvoyer.isEmpty && x.b.aEnvoyer.isEmpty)
+        #expect(autres.allSatisfy { y.b.element($0)?.commun.titre == "autre 2" })
     }
 
     /// Nos propres envois ne passent jamais pour ceux d'un collègue : réponse perdue, puis date corrigée par le serveur
