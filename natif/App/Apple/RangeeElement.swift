@@ -53,7 +53,7 @@ struct RangeeElement: View {
         return nil
     }
     private func nomBib(_ c: Commun) -> String? {
-        guard !bibliotheque.envoi.partagees.isEmpty else { return nil }   // une seule bibliothèque : rien à distinguer
+        guard !bibliotheque.partagees.isEmpty else { return nil }   // une seule bibliothèque : rien à distinguer
         return bibliotheque.nomBibliotheque(c.bibliotheque)
     }
 

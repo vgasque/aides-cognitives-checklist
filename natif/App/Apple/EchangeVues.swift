@@ -232,7 +232,7 @@ struct AtelierImport: View {
 
     private var gardees: Set<String> { Set(rangees.filter { sort($0) != .ignorer }.map(\.cle)) }
     private func sort(_ r: RangeeImport) -> Sort { sorts[r.cle] ?? .ajouter }
-    private var ecrites: [BibliothequePartagee] { bibliotheque.envoi.partagees.filter(\.peutModifier) }
+    private var ecrites: [BibliothequePartagee] { bibliotheque.partagees.filter(\.peutModifier) }
     private var categories: [Categorie] { bibliotheque.categories.filter { ($0.bibliotheque ?? "") == (espace ?? "") } }
 
     var body: some View {

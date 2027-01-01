@@ -54,7 +54,7 @@ struct BibliothequeView: View {
 
     var body: some View {
         let _ = TraceEssai.active ? Self._printChanges() : ()
-        let groupes = bibliotheque.catalogue.groupes(partagees: bibliotheque.envoi.partagees)
+        let groupes = bibliotheque.catalogue.groupes(partagees: bibliotheque.partagees)
         let ouvert = choix.flatMap { bibliotheque.element($0)?.commun.supprimeLe == nil ? bibliotheque.element($0)?.id : nil }
         let masquee = ouvert != nil && seul
         Group {
@@ -312,7 +312,7 @@ struct ListeBibliotheque: View {
 
     // MARK: Le lieu
 
-    private var une: Bool { bibliotheque.envoi.partagees.isEmpty }
+    private var une: Bool { bibliotheque.partagees.isEmpty }
     /// La seule bibliothèque EST la page du lieu (A2054) : titre sur la ligne des boutons, sans « Vous seul » dessous.
     private var estLieu: Bool { une && contexte == Filtre() }
     @Environment(\.dynamicTypeSize) private var tailleTexte
@@ -320,7 +320,7 @@ struct ListeBibliotheque: View {
     /// La bibliothèque du lieu ("" = Perso) ; nil dans « Tout » et dans une collection.
     private var cle: String? { contexte.collection != nil ? nil : contexte.bibliotheque ?? (une ? "" : nil) }
     private var groupe: GroupeBibliotheque? {
-        cle.flatMap { k in bibliotheque.catalogue.groupes(partagees: bibliotheque.envoi.partagees).first { $0.cle == k } }
+        cle.flatMap { k in bibliotheque.catalogue.groupes(partagees: bibliotheque.partagees).first { $0.cle == k } }
     }
     private var titre: String {
         if contexte.collection != nil { return laCollection?.nom ?? "Collection" }

@@ -674,7 +674,7 @@ struct FeuilleCreer: View {
                     rangee("Aide cognitive", "Un parcours à cocher en situation, avec minuteurs et compteurs", "list.bullet.rectangle", .aide, ferme: bib.aidesFermees)
                     rangee("Protocole", "Un texte à lire : procédures, consignes de service", "doc.text", .protocole, ferme: bib.protocolesFermes)
                 } header: {
-                    if !bib.envoi.partagees.isEmpty {
+                    if !bib.partagees.isEmpty {
                         Text("Dans « \(bib.nomBibliotheque(bibliotheque)) ». Vous pourrez changer ensuite.")
                             .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2).textCase(nil).fixedSize(horizontal: false, vertical: true)
                     }

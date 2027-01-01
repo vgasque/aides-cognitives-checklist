@@ -136,7 +136,7 @@ private extension RacineView {
     /// (`ForEach`) recréent l'écran qu'ils présentent, et la frappe de l'éditeur s'y perd (A2110, mesuré sur iPad).
     var resume: ResumeRacine {
         if aig.couvert > 0 || aig.enSession > 0, let r = derniere.r { return r }
-        let r = ResumeRacine(une: bibliotheque.envoi.partagees.isEmpty,
+        let r = ResumeRacine(une: bibliotheque.partagees.isEmpty,
                              enRetard: bibliotheque.aFaire.enRetard.count + bibliotheque.aRevalider.count,
                              collections: bibliotheque.collections.map { .init(id: $0.id, nom: $0.nom, n: bibliotheque.catalogue.elements(de: $0).count) })
         derniere.r = r
@@ -352,7 +352,7 @@ extension RacineView {
             case .bibliotheques: onglet = .bibliotheque
             }
         case .bibliotheque(let id):
-            if let id, !bibliotheque.envoi.partagees.contains(where: { $0.id == id }) {
+            if let id, !bibliotheque.partagees.contains(where: { $0.id == id }) {
                 aig.refus = "Ce lien vise une bibliothèque dont vous n’êtes pas membre sur cet appareil (connectez-vous, ou demandez l’accès)."; return
             }
             onglet = .bibliotheque
