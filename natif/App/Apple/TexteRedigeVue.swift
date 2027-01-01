@@ -16,15 +16,29 @@ import AidesCompte
 /// Où est chaque bloc du texte, dans la page : relevé par le rendu, lu par « Reprendre » et par le titre de la barre.
 @MainActor final class ReperesLecture {
     var hauts: [Int: CGFloat] = [:]
+    /// Les blocs posés en ce moment : la page ne pose que ce qui approche de l'écran, la place des autres est ancienne (A2136).
+    var poses: Set<Int> = []
+    var ici: [Int: CGFloat] { let p = hauts.filter { poses.contains($0.key) }; return p.isEmpty ? hauts : p }
+    /// La ligne du dernier bloc commencé à cette hauteur.
+    func ligne(_ y: CGFloat) -> Int? {
+        let p = ici
+        return p.filter { $0.value <= y }.max { ($0.value, $0.key) < ($1.value, $1.key) }?.key
+            ?? p.keys.min().flatMap { m in hauts.keys.filter { $0 < m }.max() }
+    }
 }
 
 /// Les derniers textes découpés en blocs : la page lisait tout le texte deux fois à chaque changement de section (A2136).
 @MainActor enum BlocsLus {
-    struct Lu { let texte: String; let blocs: [MiniMarkdown.Bloc]; let sommaire: [(niveau: Int, texte: String, ln: Int)] }
+    struct Rang: Identifiable { let id: String; let i: Int; let bloc: MiniMarkdown.Bloc }
+    struct Lu { let texte: String; let blocs: [MiniMarkdown.Bloc]; let rangs: [Rang]; let sommaire: [(niveau: Int, texte: String, ln: Int)] }
     private static var gardes: [Lu] = []
     static func de(_ t: String) -> Lu {
         if let i = gardes.firstIndex(where: { $0.texte == t }) { return gardes[i] }
-        let b = MiniMarkdown.blocs(t), x = Lu(texte: t, blocs: b, sommaire: TexteRedigeVue.sommaire(de: b))
+        let b = MiniMarkdown.blocs(t)
+        var vus: Set<Int> = []
+        // « md-ligne » : le sommaire et « Reprendre » y mènent.
+        let rangs = b.enumerated().map { i, x in Rang(id: "md-\(x.ligne)" + (vus.insert(x.ligne).inserted ? "" : "-\(i)"), i: i, bloc: x) }
+        let x = Lu(texte: t, blocs: b, rangs: rangs, sommaire: TexteRedigeVue.sommaire(de: b))
         gardes.insert(x, at: 0); if gardes.count > 4 { gardes.removeLast() }
         return x
     }
@@ -54,16 +68,13 @@ struct TexteRedigeVue: View {
     private var blocs: [MiniMarkdown.Bloc] { BlocsLus.blocs(texte) }
 
     var body: some View {
-        let b = blocs
-        let taches = Self.numeros(b)
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(b.enumerated()), id: \.offset) { i, bloc in
-                vue(bloc, premier: i == 0 && premierDeLaPage, taches: taches)
-                    .id("md-\(bloc.ligne)")   // le sommaire et « Reprendre » y mènent
-                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("lecture")).minY } action: { y in
-                        reperes?.hauts[bloc.ligne] = y
-                    }
-            }
+        let lu = BlocsLus.de(texte)
+        let taches = Self.numeros(lu.blocs)
+        // En lecture, seuls les blocs proches de l'écran se posent : un long protocole posé d'un coup arrêtait l'app à l'ouverture et à
+        // chaque changement de largeur (A2136). L'éditeur, qui rend un bloc à la fois, pose tout.
+        Group {
+            if reperes != nil { LazyVStack(alignment: .leading, spacing: 0) { rangs(lu.rangs, taches) } }
+            else { VStack(alignment: .leading, spacing: 0) { rangs(lu.rangs, taches) } }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .environment(\.openURL, OpenURLAction { url in
@@ -79,6 +90,18 @@ struct TexteRedigeVue: View {
     }
 
     // MARK: Blocs
+
+    private func rangs(_ l: [BlocsLus.Rang], _ taches: [String: Int]) -> some View {
+        ForEach(l) { x in
+            vue(x.bloc, premier: x.i == 0 && premierDeLaPage, taches: taches)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("lecture")).minY } action: { y in
+                    reperes?.hauts[x.bloc.ligne] = y
+                }
+                .onAppear { reperes?.poses.insert(x.bloc.ligne) }
+                .onDisappear { reperes?.poses.remove(x.bloc.ligne) }
+        }
+    }
 
     @ViewBuilder private func vue(_ b: MiniMarkdown.Bloc, premier: Bool, taches: [String: Int]) -> some View {
         switch b {

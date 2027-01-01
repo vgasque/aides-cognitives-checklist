@@ -149,7 +149,7 @@ struct ProtocoleView: View {
             } action: { _, n in
                 lu.geo = n
                 if barre.passe != (n.haut > 44) { withAnimation(Mouvement.court) { barre.passe = n.haut > 44 } }
-                let s = som.last { (lu.reperes.hauts[$0.ln] ?? .infinity) <= n.haut + 24 }?.ln
+                let s = lu.reperes.ligne(n.haut + 24).flatMap { l in som.last { $0.ln <= l }?.ln }
                 if barre.section != s { barre.section = s }
                 // La bande s'en va dès qu'on reprend la lecture (160 points).
                 if bande != nil, let y0 = bandeY, abs(n.haut - y0) > 160 { bande = nil }
@@ -320,7 +320,10 @@ struct ProtocoleView: View {
 
     typealias Titres = [(niveau: Int, texte: String, ln: Int)]
 
-    private func versSection(_ ln: Int, _ defile: ScrollViewProxy) { withAnimation { defile.scrollTo("md-\(ln)", anchor: .top) } }
+    private func versSection(_ ln: Int, _ defile: ScrollViewProxy) {
+        // La page connaît la hauteur exacte de ce qu'elle a posé : arrivée près du titre, elle s'y cale.
+        withAnimation { defile.scrollTo("md-\(ln)", anchor: .top) } completion: { defile.scrollTo("md-\(ln)", anchor: .top) }
+    }
 
     /// Les sections en puces, d'un bord à l'autre : on voit de quoi parle le protocole, et on y va d'un toucher.
     private func puces(_ som: Titres, _ defile: ScrollViewProxy) -> some View {
@@ -442,6 +445,7 @@ struct ProtocoleView: View {
     private func aller(_ e: LectureAReprendre, _ defile: ScrollViewProxy) {
         guard let ln = cible(e) else { return }
         defile.scrollTo("md-\(ln)", anchor: .top)
+        Task { try? await Task.sleep(for: .milliseconds(60)); defile.scrollTo("md-\(ln)", anchor: .top) }
     }
 
     /// L'arrivée (`reprTransition`) : par la carte, la ligne lue ; autrement, la proposition en haut.
@@ -477,17 +481,15 @@ struct ProtocoleView: View {
             if revenuParCarte { bibliotheque.reprendreRetirer(.protocole, protocole.id) }
             return
         }
-        let reperes = lu.reperes.hauts
-        let blocs = reperes.sorted { $0.value < $1.value }
-        guard let an = blocs.last(where: { $0.value <= g.haut + 1 }) else { return }
-        let seuil = g.haut + g.visible / 4
-        let T = titres.compactMap { t in reperes[t.ln].map { (t.ln, t.texte, $0) } }
-        let cur = T.last { $0.2 <= seuil }
-        let h = cur?.1 ?? ""
-        let hi = cur.map { c in T.filter { $0.1 == c.1 }.firstIndex { $0.0 == c.0 } ?? 0 } ?? 0
-        let haut = blocs.first?.value ?? 0
+        guard let ligne = lu.reperes.ligne(g.haut + 1), let y = lu.reperes.ici[ligne] else { return }
+        // Les sections se suivent dans l'ordre du texte : la ligne lue suffit à dire la sienne.
+        let T = titres, seuil = lu.reperes.ligne(g.haut + g.visible / 4) ?? ligne
+        let cur = T.last { $0.ln <= seuil }
+        let h = cur?.texte ?? ""
+        let hi = cur.map { c in T.filter { $0.texte == c.texte }.firstIndex { $0.ln == c.ln } ?? 0 } ?? 0
+        let haut = lu.reperes.hauts.min { $0.key < $1.key }?.value ?? 0
         let pc = Int((100 * (g.haut - haut) / max(1, g.contenu - haut)).rounded())
-        bibliotheque.reprendrePoser(LectureAReprendre(protocole: protocole.id, ligne: an.key, hauteur: Int((an.value - g.haut).rounded()),
+        bibliotheque.reprendrePoser(LectureAReprendre(protocole: protocole.id, ligne: ligne, hauteur: Int((y - g.haut).rounded()),
                                                        section: h, rang: hi, pourcent: pc, empreinte: EtatReprendre.empreinte(protocole.texte)))
     }
 }
