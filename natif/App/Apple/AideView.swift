@@ -129,6 +129,7 @@ struct AideView: View {
                 // Le menu ⋯ d'avant la session (A964, A1120) : ce qu'on fait de l'aide.
                 Menu("Plus d’actions", systemImage: "ellipsis") {
                     Button("Vue d’ensemble", systemImage: "list.bullet.rectangle") { toutVoir = true }
+                    MenuDocuments(documents: aide.commun.documents, element: aide.id, pdf: $pdf)
                     Divider()
                     // `canEditFiche` : une bibliothèque en lecture seule ne se modifie, ne se range ni ne se supprime
                     // ici (audit U1) ; « Dupliquer » en fait une copie dans Perso.
@@ -307,14 +308,8 @@ struct AideView: View {
         }
         if !aide.commun.documents.isEmpty {
             groupe("Documents") {
-                VStack(spacing: 0) {
-                    ForEach(Array(aide.commun.documents.enumerated()), id: \.element.id) { k, d in
-                        if k > 0 { FiletRangee(retrait: Mesure.cardPad + 36) }
-                        Button { pdf = DocOuvert(id: d.id, nom: Bibliotheque.nomPDF(d.nom), page: nil, element: essai ? nil : aide.id) } label: {
-                            RangeeListe(titre: Bibliotheque.nomPDF(d.nom), icone: "doc.richtext")
-                        }
-                        .buttonStyle(.appui())
-                    }
+                RangeesPDF(documents: aide.commun.documents) {
+                    pdf = DocOuvert(id: $0.id, nom: Bibliotheque.nomPDF($0.nom), page: nil, element: essai ? nil : aide.id)
                 }
                 .carte()
             }

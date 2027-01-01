@@ -15,6 +15,9 @@ struct ProtocoleView: View {
     @Environment(\.dismiss) private var fermer
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.scenePhase) private var phase
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var classe
+    #endif
     @State private var nouvelleTache: ElementSuivi?
     @State private var exporter = false
     @State private var aEditer: ProtocoleAEditer?
@@ -47,7 +50,9 @@ struct ProtocoleView: View {
     @Observable @MainActor final class LargeurPage { var v: CGFloat = 0 }
     private struct DansLaBarre: ViewModifier {
         let page: LargeurPage
-        func body(content: Content) -> some View { content.frame(width: page.v > 0 ? max(96, page.v - 262) : nil) }
+        /// Le trombone et son nombre, quand le protocole a des documents (A2141).
+        let trombone: Bool
+        func body(content: Content) -> some View { content.frame(width: page.v > 0 ? max(96, page.v - (trombone ? 318 : 262)) : nil) }
     }
     @MainActor final class EtatLecture {
         var geo: GeoLecture?
@@ -150,13 +155,13 @@ struct ProtocoleView: View {
                                 Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold)).foregroundStyle(Color.Contrat.ink2)
                             }
                             // La place entre « ‹ » et « Modifier · ⋯ » : la barre ne la borne pas, un long nom passait dessous (A2113).
-                            .foregroundStyle(Color.Contrat.ink).modifier(DansLaBarre(page: largeurPage)).frame(minHeight: 44).contentShape(.rect)
+                            .foregroundStyle(Color.Contrat.ink).modifier(DansLaBarre(page: largeurPage, trombone: !protocole.commun.documents.isEmpty)).frame(minHeight: 44).contentShape(.rect)
                         }
                         .accessibilityLabel("Sommaire")
                         .accessibilityValue(som.first { $0.ln == section }?.texte ?? "")
                         .opacity(passe ? 1 : 0).disabled(!passe).accessibilityHidden(!passe)
                     } else {
-                        Text(nom).font(.headline).lineLimit(1).modifier(DansLaBarre(page: largeurPage)).opacity(passe ? 1 : 0).accessibilityHidden(true)
+                        Text(nom).font(.headline).lineLimit(1).modifier(DansLaBarre(page: largeurPage, trombone: !protocole.commun.documents.isEmpty)).opacity(passe ? 1 : 0).accessibilityHidden(true)
                     }
                 }
                 #else
@@ -181,10 +186,20 @@ struct ProtocoleView: View {
             // l'un ni l'autre, et on le dit (`canEditFiche`, audit U1).
             let ecrit = bibliotheque.ecrit(protocole.id)
             if ecrit {
-                ToolbarItem(placement: .primaryAction) { Button("Modifier") { modifier() } }
+                ToolbarItem(placement: .primaryAction) {
+                    // Au téléphone, un crayon : le trombone prend la place du mot (A2141).
+                    #if os(iOS)
+                    if classe == .compact { Button("Modifier", systemImage: "pencil") { modifier() } } else { Button("Modifier") { modifier() } }
+                    #else
+                    Button("Modifier") { modifier() }
+                    #endif
+                }
                 #if os(iOS)
                 ToolbarSpacer(.fixed, placement: .primaryAction)
                 #endif
+            }
+            if !protocole.commun.documents.isEmpty {
+                ToolbarItem(placement: .primaryAction) { BoutonDocuments(documents: protocole.commun.documents, element: protocole.id, pdf: $pdf) }
             }
             ToolbarItem(placement: .primaryAction) {
                 Menu("Plus", systemImage: "ellipsis") {
@@ -324,13 +339,7 @@ struct ProtocoleView: View {
         let docs = protocole.commun.documents
         if !docs.isEmpty {
             groupe("Documents") {
-                ForEach(Array(docs.enumerated()), id: \.element.id) { k, d in
-                    if k > 0 { FiletRangee(retrait: Mesure.cardPad + 36) }
-                    Button { pdf = DocOuvert(id: d.id, nom: Bibliotheque.nomPDF(d.nom), page: nil, element: protocole.id) } label: {
-                        RangeeListe(titre: Bibliotheque.nomPDF(d.nom), icone: "doc.richtext")
-                    }
-                    .buttonStyle(.appui())
-                }
+                RangeesPDF(documents: docs) { pdf = DocOuvert(id: $0.id, nom: Bibliotheque.nomPDF($0.nom), page: nil, element: protocole.id) }
             }
             .padding(.bottom, 12)
         }

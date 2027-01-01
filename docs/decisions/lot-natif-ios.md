@@ -474,3 +474,18 @@ V : « le bouton moins ne dézoome pas plus que largeur de page ». `LienPDF.zoo
 maintenant de 25 à 400 % de la largeur, comme dans la PWA (`pdfZoom`, `pinchBind`, déjà à 25 %), aux boutons et au pincement : la page
 entière, puis plusieurs à la suite. Les bornes suivent la largeur de la vue et la part choisie est gardée quand elle change
 (`VuePDFZoom`). Une image, déjà entière à l'écran, garde son plancher. Témoin : `testDocumentsAvantLeTexte` (`temoinZoom`).
+
+## A2141 — Les documents à tout moment, avec leur aperçu
+
+V : « il faut pouvoir y accéder à tout moment et avoir un endroit où les trouver unifié entre pwa et iOS », puis « l'avantage de la pwa, on
+avait un petit aperçu du pdf ».
+
+- **L'aperçu** : la rangée d'un document montre sa première page (40 × 52, le haut de la page), son nom, son poids, comme `attListHtml` ; un
+  fichier absent le dit, et sa vignette se pose quand il arrive (`RangeePDF`). Elle est dessinée une fois par lancement, hors du fil principal,
+  au format affiché (`VignettesPDF`) : rien n'est refait au défilement. Mêmes rangées pour un protocole et pour une aide.
+- **Le trombone** : dans la barre d'un protocole, à gauche de « ⋯ », avec le nombre de documents (`BoutonDocuments`). Un seul document s'ouvre
+  tout de suite ; plusieurs ouvrent la liste, avec les mêmes aperçus. Sans document, pas de trombone. Au téléphone, « Modifier » est un crayon.
+- **Une aide** : « Documents » dans son menu ⋯, avant la session et pendant (`MenuDocuments`). En session, rien ne s'ajoute à l'écran ; l'app
+  n'offrait alors aucun chemin vers les documents.
+
+Forme écartée sur maquette : un bouton « Documents » flottant en bas à droite, qui couvre un coin du texte. Témoin : `testDocumentsATousMoments`.

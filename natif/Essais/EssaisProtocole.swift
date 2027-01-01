@@ -96,6 +96,38 @@ final class EssaisProtocole: EssaisCommuns {
         try constater("pincer voit la page entière") { zoom() < 75 && zoom() >= 24 }
     }
 
+    /// A2141 : les documents à tout moment de la lecture — le trombone d'un protocole, page défilée, et le menu ⋯ d'une aide,
+    /// avant la session et pendant.
+    func testDocumentsATousMoments() throws {
+        rapide = true
+        app.launchEnvironment["AIDES_ESSAI_PDF"] = "2"
+        defer { app.launchEnvironment["AIDES_ESSAI_PDF"] = nil }
+        try lancer(enPlus: ["-essaiProtocole"])
+        try aller("Bibliothèque")
+        try toucher("Ranger le chariot")
+        _ = try commande("Inventaire du chariot")
+        for _ in 0..<3 { app.swipeUp() }
+        try constater("la page a défilé") { self.visible("Inventaire du chariot") == nil }
+        try toucher("Documents du protocole")
+        let rangee = try commande("Plan du service")
+        let vue = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); vue.name = "trombone"; vue.lifetime = .keepAlways; add(vue)
+        rangee.tap()
+        try constater("le document choisi s'ouvre") { self.present("Annoter") }
+        try toucher("Fermer")
+        try constater("on retrouve sa place") { self.present("Documents du protocole") && self.visible("Inventaire du chariot") == nil }
+
+        try demarrer("Aide à deux documents")
+        try toucher("Plus", exact: true)
+        try entree("Documents · ")
+        try entree("Fiche du service")
+        try constater("le document s'ouvre en session") { self.present("Fiche du service") && self.present("Fermer") }
+        try toucher("Fermer")
+        try constater("la session est toujours là") { self.enSession }
+        try toucher("Plus", exact: true)
+        try entree("Terminer la session")
+        try terminerSiDemande()
+    }
+
     /// Créer un protocole par blocs (A2044) : le nom, un texte collé, un passage écrit sur place, chaque type de la barre,
     /// un tableau, un lien, un bloc déplacé, supprimé puis repris ; la relecture ; puis « Modifier » et la suppression.
     func testCreerUnProtocole() throws {

@@ -74,6 +74,16 @@ struct AidesCognitivesApp: App {
             if let d = DocumentEssai.pdf, case .success(let doc) = b.joindreDocument(d, nom: "Inventaire du chariot.pdf", deja: 0) {
                 p.commun.documents = [doc]
             }
+            // « 2 » : un second document, et une aide qui en porte deux (le trombone et le menu de session, A2141).
+            if ProcessInfo.processInfo.environment["AIDES_ESSAI_PDF"] == "2", let d = DocumentEssai.pdf {
+                if case .success(let doc) = b.joindreDocument(d, nom: "Plan du service.pdf", deja: 1) { p.commun.documents.append(doc) }
+                if let acr = b.aides.first(where: { $0.commun.titre.contains("Arrêt cardiaque") }), var a = b.dupliquer(acr.id),
+                   case .success(let un) = b.joindreDocument(d, nom: "Fiche du service.pdf", deja: 0),
+                   case .success(let deux) = b.joindreDocument(d, nom: "Numéros utiles.pdf", deja: 1) {
+                    a.commun.titre = "Aide à deux documents"; a.commun.documents = [un, deux]
+                    b.enregistrer(a)
+                }
+            }
             b.enregistrer(p)
         }
         // `-essaiMinuteursCourts` (essais d'alarme, simulateur seulement) : les minuteurs de l'arrêt cardiaque d'exemple
