@@ -135,19 +135,23 @@ public final class Bibliotheque {
 
     public var aFaire: Suivi.AFaire { Suivi.aFaire(suivi, existe: existe) }
 
-    /// `suiviDueEls` : les éléments VALIDÉS dont la revérification est échue (A698, A1111) — « À revalider ».
+    /// `suiviDueEls` : les éléments VALIDÉS dont la revérification est échue (A698, A1111) — « À revalider ». Seulement ceux
+    /// qu'on peut revalider (`canEditFiche`, A2135) : un lecteur les voyait en retard sans rien pouvoir y faire.
     public var aRevalider: [Element] {
-        catalogue.elements.filter { e in
+        Texte.trier(catalogue.elements.filter { e in
             let c = e.commun
-            return c.supprimeLe == nil && c.statut == .validee && Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes)
-        }
-        .sorted { Texte.compare($0.commun.titre, $1.commun.titre) == .orderedAscending }
+            return c.supprimeLe == nil && c.statut == .validee && ecritDans(c.bibliotheque) && Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes)
+        }, \.titre)
     }
 
-    /// Les tâches ouvertes d'un élément, dans l'ordre de `suiviOrd`.
+    /// Les tâches ouvertes d'un élément, dans l'ordre de `suiviOrd` (`suiviOpenOf`). Une tâche d'équipe ne se pose que sur un
+    /// élément de SA bibliothèque (`suiviSurSaLib`, A673, A2135) : le serveur ne lie pas les deux.
     public func taches(de ent: String) -> [ElementSuivi] {
-        let j = Suivi.aujourdhui()
-        return suivi.filter { $0.ent == ent && $0.ouverte }.sorted { Suivi.ordre($0, $1, aujourdhui: j) }
+        // Chaque rangée d'une liste le demande : sans tâche, on ne cherche pas l'élément (A2137).
+        let siennes = suivi.filter { $0.ent == ent && $0.ouverte }
+        guard !siennes.isEmpty else { return [] }
+        let j = Suivi.aujourdhui(), lib = element(ent)?.commun.bibliotheque
+        return siennes.filter { $0.lib == nil || $0.lib == lib }.sorted { Suivi.ordre($0, $1, aujourdhui: j) }
     }
 
     /// Une tâche telle qu'on la lit : l'élément visé par son titre d'aujourd'hui.
@@ -176,10 +180,11 @@ public final class Bibliotheque {
         suivi[i] = t; enregistrerSuivi()
     }
 
-    /// Fait / rouverte (`suiviDone`).
-    public func basculerFait(_ id: String, maintenant: Date = .now) {
+    /// Fait / rouverte (`suiviDone`). `par` : l'adresse du compte, que l'équipe lit dans « Fait par … » (A2135).
+    public func basculerFait(_ id: String, par: String = "", maintenant: Date = .now) {
         guard let i = suivi.firstIndex(where: { $0.id == id }), suivi[i].k == .tache else { return }
         suivi[i].fait = suivi[i].fait > 0 ? 0 : maintenant.timeIntervalSince1970 * 1000
+        suivi[i].par = suivi[i].fait > 0 ? (par.isEmpty ? "moi" : GardeFous.texte(par, max: 160)) : ""
         suivi[i].a = max(Self.maintenant, suivi[i].a + 1)
         enregistrerSuivi()
     }
@@ -207,13 +212,13 @@ public final class Bibliotheque {
     /// Les règles du catalogue, sur l'état courant.
     public var catalogue: Catalogue {
         Catalogue(elements: aides.map(Element.aide) + protocoles.map(Element.protocole),
-                  categories: categories.sorted { Texte.compare($0.nom, $1.nom) == .orderedAscending },
+                  categories: Texte.trier(categories, \.nom),
                   collections: collections, epingles: epingles, usages: usages)
     }
 
     /// Les aides visibles (sans les supprimées), triées par titre — pour la montre.
     public var visibles: [Aide] {
-        aides.filter { $0.commun.supprimeLe == nil }.sorted { Texte.compare($0.titre, $1.titre) == .orderedAscending }
+        Texte.trier(aides.filter { $0.commun.supprimeLe == nil }, \.titre)
     }
 
     public func estEpingle(_ id: String) -> Bool { epingles.contains(id) }

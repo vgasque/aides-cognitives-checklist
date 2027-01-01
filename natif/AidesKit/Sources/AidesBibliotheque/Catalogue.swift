@@ -53,14 +53,17 @@ public enum Revision {
 
     /// `staleDate` (A1111) : l'échéance est une date du CALENDRIER (validation + n mois).
     public static func aReverifier(valideLe v: String, tousLes m: Int, maintenant: Date = .now, calendrier: Calendar = .current) -> Bool {
-        guard !v.isEmpty else { return false }
+        guard !v.isEmpty, let e = Echeances.partage.date(v, m, calendrier) else { return false }
+        return maintenant >= e
+    }
+
+    fileprivate static func echeance(_ v: String, _ m: Int, _ calendrier: Calendar) -> Date? {
         let mois = delais.contains(m) ? m : 24
         guard let x = v.wholeMatch(of: jour.r),
-              let a = Int(x.output.1), let mo = Int(x.output.2) else { return false }
+              let a = Int(x.output.1), let mo = Int(x.output.2) else { return nil }
         let j = x.output.3.flatMap { Int($0) } ?? 1
         var c = DateComponents(); c.year = a; c.month = mo - 1 + mois + 1; c.day = j
-        guard let echeance = calendrier.gregorien.date(from: c) else { return false }
-        return maintenant >= echeance
+        return calendrier.gregorien.date(from: c)
     }
 
     /// `reviewFrom` : « MM/AAAA », le mois à partir duquel l'élément est à revérifier.
@@ -73,6 +76,24 @@ public enum Revision {
     /// `ctgRelire` : ce qui est « à traiter ».
     public static func aTraiter(_ c: Commun, maintenant: Date = .now) -> Bool {
         c.statut != .validee || aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes, maintenant: maintenant)
+    }
+}
+
+/// Les échéances déjà calculées : chaque rangée et chaque compte la relisaient à chaque dessin (3 ms pour 500, A2137).
+private final class Echeances: @unchecked Sendable {
+    static let partage = Echeances()
+    private struct Cle: Hashable { let v: String, m: Int, zone: TimeZone }
+    private let verrou = NSLock()
+    private var par: [Cle: Date?] = [:]
+    func date(_ v: String, _ m: Int, _ c: Calendar) -> Date? {
+        let k = Cle(v: v, m: m, zone: c.timeZone)
+        return verrou.withLock {
+            if let d = par[k] { return d }
+            let d = Revision.echeance(v, m, c)
+            if par.count > 5000 { par = [:] }
+            par[k] = .some(d)
+            return d
+        }
     }
 }
 
@@ -138,7 +159,7 @@ public struct Catalogue: Sendable {
                                aTraiter: l.filter { Revision.aTraiter($0.commun, maintenant: maintenant) }.count)
         }
         var out = [g("", "Perso", nil, par[""] ?? [])]
-        let connues = partagees.sorted { Texte.compare($0.nom, $1.nom) == .orderedAscending }
+        let connues = Texte.trier(partagees, \.nom)
         for p in connues { out.append(g(p.id, p.nom.isEmpty ? "Bibliothèque partagée" : p.nom, p.role, par[p.id] ?? [])) }
         return out
     }
@@ -179,19 +200,22 @@ public struct Catalogue: Sendable {
         return true
     }
 
-    /// `homeCmp` : épinglés d'abord, puis l'usage (en recherche seulement), puis le titre.
-    func compare(_ a: Element, _ b: Element, tri: Tri, usage: Bool, maintenant: Double) -> Bool {
-        let pa = estEpingle(a.id), pb = estEpingle(b.id)
-        if pa != pb { return pa }
-        if usage {
-            let fa = Rangement.frequence(usages[a.id], maintenant: maintenant), fb = Rangement.frequence(usages[b.id], maintenant: maintenant)
-            if fa != fb { return fa > fb }
-        }
-        if tri == .recentes {
-            let r = b.commun.valideLe.compare(a.commun.valideLe)
-            if r != .orderedSame { return r == .orderedAscending }
-        }
-        return Texte.compare(a.titre, b.titre) == .orderedAscending
+    /// `homeCmp` : épinglés d'abord, puis l'usage (en recherche seulement), puis le titre. Les clés se lisent une fois par
+    /// élément et l'on trie des RANGS : un élément entier, ses étapes et ses textes, ne se déplace plus à chaque échange (A2137).
+    private func ordre(_ l: [Element], scores: [Int]? = nil, tri: Tri, maintenant: Double) -> [Int] {
+        struct Cle { let score: Int, epingle: Bool, usage: Double, date: String, rang: Int, i: Int }
+        let ep = Set(epingles), rangs = Texte.rangs(l.map(\.titre))
+        return l.indices.map { i in
+            Cle(score: scores?[i] ?? 0, epingle: ep.contains(l[i].id),
+                usage: scores == nil ? 0 : Double(Rangement.frequence(usages[l[i].id], maintenant: maintenant)),
+                date: tri == .recentes ? l[i].commun.valideLe : "", rang: rangs[i], i: i)
+        }.sorted { a, b in
+            if a.score != b.score { return a.score > b.score }
+            if a.epingle != b.epingle { return a.epingle }
+            if a.usage != b.usage { return a.usage > b.usage }
+            if a.date != b.date { return b.date.compare(a.date) == .orderedAscending }
+            return a.rang != b.rang ? a.rang < b.rang : a.i < b.i
+        }.map(\.i)
     }
 
     public func meule(_ e: Element) -> String {
@@ -228,18 +252,18 @@ public struct Catalogue: Sendable {
         let base = visibles.filter { passe($0, f, maintenant: maintenant) }
         let T = Recherche.termes(requete)
         guard !T.isEmpty else {
-            return base.sorted { compare($0, $1, tri: tri, usage: false, maintenant: ms) }
-                .map { Resultat(element: $0, score: 0) }
+            return ordre(base, tri: tri, maintenant: ms).map { Resultat(element: base[$0], score: 0) }
         }
         MeulesPretes.partagees.menage(elements)
-        return base.compactMap { e -> Resultat? in
+        let trouves = base.compactMap { e -> Resultat? in
             let prete = MeulesPretes.partagees.prete(e, categorie: nomCategorie(e.commun.categorie)), h = prete.meule
             guard Recherche.correspond(h, T) else { return nil }
             let c = e.commun
             let s = Recherche.score(titre: c.titre, code: c.code, discriminant: c.discriminant,
                                     categorie: nomCategorie(c.categorie), requete: requete, meule: h)
             return Resultat(element: e, score: s, lignes: prete.lignes, requete: requete)
-        }.sorted { a, b in a.score != b.score ? a.score > b.score : compare(a.element, b.element, tri: tri, usage: true, maintenant: ms) }
+        }
+        return ordre(trouves.map(\.element), scores: trouves.map(\.score), tri: tri, maintenant: ms).map { trouves[$0] }
     }
 
     /// Une recherche sans résultat propose une requête corrigée (jamais appliquée au champ).
@@ -274,8 +298,7 @@ public struct Catalogue: Sendable {
     public func parCategorie(_ r: [Resultat]) -> [(categorie: Categorie?, resultats: [Resultat])] {
         var g: [String: [Resultat]] = [:]
         for x in r { g[x.element.commun.categorie, default: []].append(x) }
-        var out: [(Categorie?, [Resultat])] = categories
-            .sorted { Texte.compare($0.nom, $1.nom) == .orderedAscending }
+        var out: [(Categorie?, [Resultat])] = Texte.trier(categories, \.nom)
             .compactMap { c in g[c.id].map { (c, $0) } }
         let connues = Set(categories.map(\.id))
         let orphelins = g.filter { !connues.contains($0.key) }.flatMap(\.value)

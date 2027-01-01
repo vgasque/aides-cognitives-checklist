@@ -774,7 +774,7 @@ struct BlocView: View {
                 }
                 // Une même taille pour TOUTES les étapes du bloc : chacune prenait le cran de son propre mot le plus long, et
                 // « appeler du renfort » s'écrivait plus petit que l'étape au-dessus (très grand texte, 30/12).
-                .environment(\.motsEntiersReference, items.flatMap { [$0.faire, $0.attendu] }.joined(separator: " "))
+                .environment(\.motsEntiersReference, MotsEntiersVue.plusLong(items.flatMap { [$0.faire, $0.attendu] }))
                 .carte()
             }
             pied(items)

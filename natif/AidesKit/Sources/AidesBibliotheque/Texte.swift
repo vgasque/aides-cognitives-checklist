@@ -70,11 +70,63 @@ public enum Texte {
                   range: nil, locale: Locale(identifier: "fr_FR"))
     }
 
+    /// Trier par nom, dans l'ordre de `compare`. Une comparaison du système coûte quelques microsecondes : un iPad de 500
+    /// éléments retriait ses titres deux fois par dessin, 36 ms pour une image de 8 (A2137). L'ordre des noms déjà vus se garde.
+    public static func trier<T>(_ l: [T], _ nom: (T) -> String) -> [T] {
+        guard l.count > 1 else { return l }
+        let r = rangs(l.map(nom))
+        return l.indices.sorted { r[$0] != r[$1] ? r[$0] < r[$1] : $0 < $1 }.map { l[$0] }
+    }
+
+    /// Le rang de chaque nom : deux noms que `compare` dit égaux ont le même.
+    static func rangs(_ noms: [String]) -> [Int] { OrdreDesNoms.partage.rangs(noms) }
+
     /// La lettre de rangement A→Z (`azLetter`) : hors A-Z → « # ».
     public static func lettre(_ titre: String) -> String {
         var t = replie1(titre.trimmingCharacters(in: .whitespacesAndNewlines))
         if t.hasPrefix("œ") { t = "o" } else if t.hasPrefix("æ") { t = "a" }
         guard let c = t.unicodeScalars.first, ("a"..."z").contains(c) else { return "#" }
         return String(c).uppercased()
+    }
+}
+
+/// Les noms déjà vus, rangés. Un nom neuf s'insère à sa place ; l'ordre repart de rien quand il en a trop vu.
+final class OrdreDesNoms: @unchecked Sendable {
+    static let partage = OrdreDesNoms()
+    private let verrou = NSLock()
+    private var ordre: [[String]] = []      // par rang, les noms égaux ensemble
+    private var rang: [String: Int] = [:]
+    static let max = 20_000
+
+    func rangs(_ noms: [String]) -> [Int] {
+        verrou.withLock {
+            var neufs = Array(Set(noms.filter { rang[$0] == nil }))
+            if !neufs.isEmpty {
+                if rang.count + neufs.count > Self.max { ordre = []; rang = [:]; neufs = Array(Set(noms)) }
+                if neufs.count > 32 {
+                    let tous = (ordre.flatMap { $0 } + neufs).sorted { Texte.compare($0, $1) == .orderedAscending }
+                    ordre = []
+                    for n in tous {
+                        if let d = ordre.last?.first, Texte.compare(d, n) == .orderedSame { ordre[ordre.count - 1].append(n) } else { ordre.append([n]) }
+                    }
+                } else {
+                    for n in neufs {
+                        var a = 0, b = ordre.count, egal = false
+                        while a < b {
+                            let m = (a + b) / 2
+                            switch Texte.compare(ordre[m][0], n) {
+                            case .orderedAscending: a = m + 1
+                            case .orderedDescending: b = m
+                            case .orderedSame: a = m; b = m; egal = true
+                            }
+                        }
+                        if egal { ordre[a].append(n) } else { ordre.insert([n], at: a) }
+                    }
+                }
+                rang = [:]
+                for (i, g) in ordre.enumerated() { for n in g { rang[n] = i } }
+            }
+            return noms.map { rang[$0] ?? 0 }
+        }
     }
 }

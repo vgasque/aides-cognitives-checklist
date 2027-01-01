@@ -54,3 +54,29 @@ import AidesModele
     #expect(t.tete(cible: nil) == t.tete)
     #expect(ElementSuivi(ent: "f1", corps: "").tete == "Tâche")
 }
+
+@MainActor @Test("Cochée, une tâche dit par qui ; rouverte, elle l'oublie (suiviDone, A2135)") func suiviFaitPar() throws {
+    let d = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: d) }
+    let b = Bibliotheque(dossier: d)
+    b.ajouterTache(ElementSuivi(ent: b.aides[0].id, corps: "doses"))
+    let id = b.suivi[0].id
+    b.basculerFait(id, par: "a@exemple.fr"); #expect(b.suivi[0].par == "a@exemple.fr")
+    b.basculerFait(id); #expect(b.suivi[0].fait == 0 && b.suivi[0].par.isEmpty)
+    b.basculerFait(id); #expect(b.suivi[0].par == "moi")
+}
+
+@MainActor @Test("Une tâche d'équipe ne se pose que sur un élément de sa bibliothèque ; un lecteur n'a rien à revalider (A673, A2135)") func suiviBibliotheque() throws {
+    let d = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: d) }
+    let b = Bibliotheque(dossier: d)
+    b.envoi.partagees = [BibliothequePartagee(id: "l1", nom: "SMUR", role: .editeur), BibliothequePartagee(id: "l2", nom: "Réa", role: .editeur)]
+    var x = try #require(b.aides.first)
+    x.commun.bibliotheque = "l1"; x.commun.statut = .validee; x.commun.valideLe = "2020-01-01"; x.commun.revoirTousLes = 12
+    b.enregistrer(x)
+    for l in ["l1", "l2", nil] { var t = ElementSuivi(ent: x.id, corps: l ?? "moi"); t.lib = l; b.ajouterTache(t) }
+    #expect(Set(b.taches(de: x.id).map(\.corps)) == ["l1", "moi"])
+    #expect(b.aRevalider.map(\.id).contains(x.id))
+    b.envoi.partagees = [BibliothequePartagee(id: "l1", nom: "SMUR", role: .lecteur)]
+    #expect(!b.aRevalider.map(\.id).contains(x.id))
+}

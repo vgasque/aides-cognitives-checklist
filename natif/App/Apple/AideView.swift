@@ -246,7 +246,7 @@ struct AideView: View {
             }
             // Le titre et les critères au même cran (très grand texte) : les critères, réglés sur leur mot le plus
             // long, devenaient plus petits que « Quand l'utiliser » (essai iPhone).
-            .environment(\.motsEntiersReference, (criteres.map(\.faire) + ["Quand l’utiliser"]).joined(separator: " "))
+            .environment(\.motsEntiersReference, MotsEntiersVue.plusLong(criteres.map(\.faire) + ["Quand l’utiliser"]))
         }
     }
 

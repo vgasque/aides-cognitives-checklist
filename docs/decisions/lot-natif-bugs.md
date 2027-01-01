@@ -762,3 +762,18 @@ Cas signalé par le fil PWA, reproduit ici : A cochée, son heure corrigée, B d
 CORRIGÉE, et décocher A ne l'arrêtait plus. Voisin, trouvé en l'écrivant : retirer au JOURNAL une dose corrigée avant une autre laissait le
 minuteur courir depuis elle. `courtDepuis` reconnaît l'heure d'origine et l'heure corrigée, à la coche comme au journal. Corriger une heure
 ne déplace toujours pas, à soi seul, un minuteur qui court.
+
+## A2135 — Le suivi : trois écarts avec la PWA, sans choix de présentation
+
+Relevés en comparant « Suivi » écran par écran. Une tâche d'équipe se posait sur un élément d'une autre bibliothèque (A673 l'écarte) ;
+cocher une tâche n'écrivait pas qui l'avait faite, et la PWA de l'équipe disait « Fait » sans nom ; un lecteur voyait « À revalider » des
+aides qu'il ne peut pas revalider, comptées dans la pastille de l'onglet. « Fait par » ne se lit pas encore dans l'app.
+
+## A2137 — Trier la bibliothèque ne coûte plus plusieurs images à chaque dessin
+
+V, sur iPad, 01/01 : « la sélection/désélection des protocoles lag et saccade, en fait toute l'application ». Mesuré sur le noyau compilé
+en release (Linux), 507 éléments, 80 catégories : une lecture de la liste triée coûtait **17,8 ms**, et la page d'une bibliothèque la lit
+deux fois par dessin ; une image dure 8 ms à 120 Hz. L'ordre des noms déjà comparés se garde (`OrdreDesNoms`), les clés se lisent une
+fois et l'on trie des rangs, pas des éléments entiers ; les échéances de revérification se gardent aussi (`Echeances`). Après : liste
+**0,6 ms** (une bibliothèque 4,1 → 0,3), « à traiter » 3,0 → 0,2, groupes 1,1 → 0,5. L'ordre est celui de `Texte.compare`, vérifié par
+paires au hasard, quel que soit l'ordre d'arrivée des noms. Ce n'est qu'une part : les écrans (`motsEntiers`, lecture) sont au fil iPad.
