@@ -2,7 +2,7 @@
   "configurations": [
     {
       "id": "6B1F2C54-3A0E-4D57-9C1B-2F7A51E0A021",
-      "name": "Mesure1",
+      "name": "Mesure",
       "options": {}
     }
   ],
@@ -17,10 +17,10 @@
     {
       "parallelizable": true,
       "selectedTests": [
-        "EssaisConduite/testConduiteCycle()",
         "EssaisConduite/testConduiteGesteEtJournal()",
         "EssaisMinuteurs/testMinuteurSeLanceSePauseSeRemet()",
         "EssaisSession/testHorodater()",
+        "EssaisSession/testLaSessionSurvitALaFermeture()",
         "EssaisSession/testUneEtapeSeCocheEtSeDecoche()"
       ],
       "target": {

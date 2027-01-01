@@ -112,8 +112,9 @@ La série entière, sans rien retirer, prend 104 min sur iPhone et 128 min sur i
 compilation). `natif/outils/quarts.py` la range en quatre plans de même durée, `Plans/Quart1` à `Quart4` ; GitHub vérifie à
 chaque modification que chaque essai est dans un quart et un seul. Sur Xcode Cloud, une action de test compile une fois puis
 joue ses appareils en même temps, et les durées de chaque appareil s'additionnent dans les 25 heures : quatre actions, chacune
-sur iPhone et iPad, donnent huit lots. `Mesure1` et `Mesure2`, deux lots de cinq essais de sûreté, servent d'abord à mesurer le nombre
-de lots simultanés, l'attente et les heures décomptées. Aucune action de test ne s'ajoute sans l'accord de l'auteur.
+sur iPhone et iPad, donnent huit lots. Le schéma `Mesure` (cinq essais de
+sûreté, environ 3 minutes par appareil) sert d'abord à relever ce qu'Apple ne publie pas : le nombre d'appareils joués en même
+temps, l'attente et les heures décomptées. Déjà relevé : quatre actions ont tourné ensemble le 27/12/2026. Aucune action de test ne s'ajoute sans l'accord de l'auteur.
 
 ## Voir l'app sans Mac : les captures
 

@@ -4,7 +4,7 @@
 Xcode Cloud compile une fois par action de test, puis joue ses appareils en même temps : quatre actions, chacune sur iPhone et
 iPad, font huit lots. « quarts.py » écrit les plans ; « quarts.py --verifier » échoue si un essai manque à l'appel, est joué
 deux fois, ou si un plan n'est plus à jour (un essai ajouté ne peut donc pas disparaître de la série découpée).
-« Mesure1 » et « Mesure2 » : deux petits lots de sûreté, pour mesurer Xcode Cloud avant d'y jouer quoi que ce soit d'autre.
+« Mesure » (schéma du même nom) : cinq essais de sûreté, pour mesurer Xcode Cloud avant d'y jouer quoi que ce soit d'autre.
 """
 import json, re, sys
 from pathlib import Path
@@ -109,8 +109,7 @@ DUREES = {
     'ToutVoirHorsSession': (22, 29),
     'ToutVoirSesTroisVues': (76, 99),
 }
-MESURE = [['ConduiteGesteEtJournal', 'MinuteurSeLanceSePauseSeRemet', 'Horodater', 'UneEtapeSeCocheEtSeDecoche', 'ConduiteCycle'],
-          ['ComplicationEtReprendre', 'ContinuerNeLaissePasserAucuneEtape', 'LaSessionSurvitALaFermeture', 'UnMinuteurEchuSAcquitte', 'BloquerLesAppuis']]
+MESURE = ['ConduiteGesteEtJournal', 'MinuteurSeLanceSePauseSeRemet', 'Horodater', 'UneEtapeSeCocheEtSeDecoche', 'LaSessionSurvitALaFermeture']
 
 
 def essais():
@@ -139,7 +138,7 @@ def plan(nom, rang, choisis):
 
 tous, lots = essais(), quarts()
 plans = [plan(f'Quart{i + 1}', 11 + i, l[0]) for i, l in enumerate(lots)]
-plans += [plan(f'Mesure{i + 1}', 21 + i, [e for e in tous if e[1][4:] in m]) for i, m in enumerate(MESURE)]
+plans.append(plan('Mesure', 21, [e for e in tous if e[1][4:] in MESURE]))
 if '--verifier' in sys.argv:
     joues = sorted(s for f, _ in plans[:4] if f.exists() for s in json.loads(f.read_text())['testTargets'][0]['selectedTests'])
     attendus = sorted(f'{c}/{n}()' for c, n in tous)
