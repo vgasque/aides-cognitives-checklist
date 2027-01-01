@@ -446,12 +446,17 @@ struct GrilleGestes: View {
     let session: Session
     let t: Date
     var corps: CGFloat = Mesure.tD1
+    /// Conduite en plein écran : des cartes basses, leur bouton à droite, deux par ligne dès que 300 pt leur restent.
+    var enLigne = false
     @Environment(\.dynamicTypeSize) private var taille
     var body: some View {
         if !aide.compteurs.isEmpty {
             let une = taille >= .xxLarge
-            LazyVGrid(columns: une ? [GridItem(.flexible())] : [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
-                ForEach(aide.compteurs) { c in RangeeGeste(aide: aide, session: session, compteur: c, maintenant: t, corps: corps) }
+            LazyVGrid(columns: une ? [GridItem(.flexible())] : enLigne ? [GridItem(.adaptive(minimum: 300), spacing: 10)]
+                      : [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
+                ForEach(aide.compteurs) { c in
+                    RangeeGeste(aide: aide, session: session, compteur: c, maintenant: t, corps: corps, enLigne: enLigne)
+                }
             }
         }
     }
