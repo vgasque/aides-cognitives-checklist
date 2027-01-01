@@ -119,7 +119,9 @@ struct BoutonPWA: ButtonStyle {
         configuration.label
             .font(.ui(petit ? Mesure.tBody : Mesure.tItem, .semibold))
             .foregroundStyle(plein ? Color.Contrat.onPrimary : trait ? Color.Contrat.act : Color.Contrat.ink)
-            .padding(.horizontal, petit ? 16 : Mesure.btnPx)
+            // Un mot long sur deux lignes : centré, et jamais contre le bord de la pilule.
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, petit ? 16 : Mesure.btnPx).padding(.vertical, 4)
             .frame(minHeight: petit ? Mesure.btnHS : Mesure.btnH)
             .background(plein ? Color.Contrat.act : teinte ? Color.Contrat.primarySoft : trait ? Color.Contrat.work : Color.Contrat.amb2, in: .capsule)
             .overlay { if trait { Capsule().strokeBorder(Color.Contrat.act, lineWidth: 1.5) } }
@@ -216,7 +218,8 @@ extension View {
     /// SwiftUI coupe à la lettre un mot plus large que la ligne, et `minimumScaleFactor` n'y peut rien dans un texte à
     /// plusieurs lignes. On mesure donc le mot le plus long avec la même police ; s'il ne tient pas, la taille du texte
     /// descend d'un cran, puis d'un autre, juste assez pour qu'il tienne entier. Rien n'est tronqué : tout passe à la ligne.
-    func motsEntiers(_ texte: String, _ police: Font) -> some View { modifier(MotsEntiersVue(texte: texte, police: police)) }
+    /// Le texte prend toute la largeur : `centre` dans un bouton, sinon il s'y collait à gauche (capture de V, 01/01, A2125).
+    func motsEntiers(_ texte: String, _ police: Font, centre: Bool = false) -> some View { modifier(MotsEntiersVue(texte: texte, police: police, centre: centre)) }
 }
 
 extension EnvironmentValues {
@@ -237,6 +240,7 @@ struct UneLignePlancher: ViewModifier {
 struct MotsEntiersVue: ViewModifier {
     let texte: String
     let police: Font
+    var centre = false
     @Environment(\.dynamicTypeSize) private var taille
     /// La place DISPONIBLE (le conteneur pleine largeur, pas le texte) et le mot le plus long À LA TAILLE DE
     /// L'UTILISATEUR (mesuré hors du plafond) : le cran s'en déduit par un calcul pur (`AidesBibliotheque.MotsEntiers`),
@@ -263,7 +267,7 @@ struct MotsEntiersVue: ViewModifier {
     func body(content: Content) -> some View {
         content
             .dynamicTypeSize(...plafond)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: centre ? .center : .leading)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { place = $0 }
             .background(alignment: .topLeading) {
                 // Hors du plafond : à la taille choisie par l'utilisateur, toujours.

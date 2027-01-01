@@ -64,6 +64,7 @@ struct PanneauSession: View {
                 .clipped()
                 // Son propre groupe. Jamais de `contentShape(.accessibility)` ici : il rend « Démarrer » et « RACS » non touchables (essai).
                 .accessibilityElement(children: .contain)
+                .accessibilityLabel("Gestes, minuteurs et journal")
                 // Ce qui défile s'efface avant les boutons du minuteur : « Journal » passait collé sous « RACS ».
                 .overlay(alignment: .top) {
                     LinearGradient(colors: [Color.Contrat.amb, Color.Contrat.amb.opacity(0)], startPoint: .top, endPoint: .bottom)
@@ -75,6 +76,7 @@ struct PanneauSession: View {
             TouchesSession(aide: aide, session: session, toutVoir: toutVoir)
                 .padding(.horizontal, 14).padding(.top, serre && !ouvert ? 4 : 8).padding(.bottom, serre && !ouvert ? 10 : 14)
                 .accessibilityElement(children: .contain)
+                .accessibilityLabel("Touches de la session")
                 .zIndex(1)
         }
         .background { if ouvert { Color.Contrat.amb } }
@@ -137,9 +139,11 @@ struct TeteConduite: View {
                     Image(systemName: "chevron.up").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.Contrat.ink2)
                         .rotationEffect(.degrees(ouverte ? 180 : 0))
                 }
-                .contentShape(.rect)
+                // 44 pt à toucher, sans déplacer la ligne : la zone n'en faisait que 18 (contrôle d'accessibilité, A2123).
+                .padding(.vertical, 13).contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .padding(.vertical, -13)
             .accessibilityLabel(ouverte ? "Replier la Conduite" : "Ouvrir la Conduite")
             if let m {
                 HStack(alignment: .bottom, spacing: 8) {
