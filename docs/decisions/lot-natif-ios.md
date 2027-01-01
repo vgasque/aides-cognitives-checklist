@@ -195,7 +195,7 @@ on ferme puis rouvre l'image ». Amende le dessin d'A2011 ; le calque, ses droit
   surligne, se souligne ou se barre d'un toucher (A1500).
 - **Ajouter** : forme, photo, signature (tracée une fois, gardée sur l'appareil seulement), tampon. Ce qui ne se tire pas se pose au
   milieu de ce qu'on regarde, choisi, prêt à déplacer.
-- **Un doigt annote, deux doigts déplacent la page** ; sur iPad, « Annoter au doigt » s'éteint pour ne garder que l'Apple Pencil.
+- **Un doigt annote, deux doigts déplacent la page** ; sur iPad, dès qu'un Apple Pencil touche la page, il dessine et le doigt défile (amendé par A2140). « Annoter au doigt » le rallume.
 - **Une image est une page de 600 points de large**, le repère de la PWA (A1563) : ce qu'on annote ici se lit là-bas, et l'inverse.
   Seules les images d'un protocole s'annotent, celles d'une aide se regardent. Les annotations se voient sur l'image dans le
   protocole. L'équipe ne voit les siennes que dans la bibliothèque de l'élément. Pas de « Marquer le texte », pas de page, pas de
