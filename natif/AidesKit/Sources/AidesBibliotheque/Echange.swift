@@ -125,7 +125,7 @@ public enum Echange {
         return .object(o)
     }
 
-    public struct Joints: Sendable, Equatable { public var images = 0, documents = 0, videos = 0; public var total: Int { images + documents + videos } }
+    public struct Joints: Sendable, Equatable { public init() {}; public var images = 0, documents = 0, videos = 0; public var total: Int { images + documents + videos } }
 
     /// Ce que la question « Avec ou sans les fichiers joints ? » compte (A751) : images, documents et vidéos distincts.
     public static func joints(_ aides: [Aide], _ protocoles: [Protocole] = []) -> Joints {
