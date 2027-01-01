@@ -596,7 +596,12 @@ collections, faits par un `ForEach` → l'éditeur qu'ils présentent, recréé 
 
 - Ce qui dépend de « la fenêtre est couverte » ou « une session est à l'écran » (menus, import glissé) est lu dans
   `PorteOrdres`, plus dans la racine : ouvrir un écran ne redessine plus les onglets.
-- **Règle** : rien de ce qu'un écran présenté modifie en paraissant ne se lit dans `RacineView.body`.
+- Le gel parti, l'essai a montré l'autre moitié du défaut : TOUT redessin des onglets recrée l'écran présenté depuis un onglet
+  de collection. L'enregistrement de la première frappe changeait les aides, donc les nombres de la barre latérale, et
+  l'éditeur repartait de zéro ; une session s'y recréait deux fois en s'ouvrant. Les onglets sont maintenant une vue à part
+  (`OngletsRacine`), nourrie d'un résumé comparé (`ResumeRacine`) qui ne bouge pas tant qu'un écran les couvre ; le bandeau de
+  session lit lui-même la bibliothèque (`PiedDeSession`).
+- **Règle** : `OngletsRacine` ne lit ni la bibliothèque ni ce qu'un écran présenté modifie.
 - `testSessionDepuisUneCollectionIPad` : la même porte avec une session.
 - Pourquoi les passes d'avant ne l'avaient pas vu : tous les essais créaient depuis l'accueil ou la bibliothèque.
 
