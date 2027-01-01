@@ -422,40 +422,67 @@ struct CocheEtape: Shape {
 }
 
 #if os(iOS)
-/// Une page plus large que sa colonne prend un bord de défilement fondu : net, il dessinait sous la barre un bandeau clair de la
-/// largeur de la colonne. Ailleurs le bord d'iOS reste, il garde le titre de la barre lisible sur ce qui défile (iPad debout).
+/// Une page plus large que sa colonne : le voile de la barre (`BordDeBarre`) se prolonge de chaque côté, jusqu'aux bords de la zone.
 struct ColonneDeLieu: ViewModifier {
     let max: CGFloat
     @State private var deborde = false
+    @State private var voile = VoileEtat()
     func body(content: Content) -> some View {
-        content.frame(maxWidth: max).frame(maxWidth: .infinity).background(Color.Contrat.amb.ignoresSafeArea())
+        content.environment(\.voile, voile).frame(maxWidth: max).frame(maxWidth: .infinity).background(Color.Contrat.amb.ignoresSafeArea())
             .onGeometryChange(for: Bool.self) { $0.size.width > max + 1 } action: { deborde = $0 }
-            .scrollEdgeEffectStyle(deborde ? .soft : .automatic, for: .top)
+            .overlay {
+                if deborde && voile.montre {
+                    HStack(spacing: 0) {
+                        Voile(hauteur: voile.hauteur)
+                        Color.clear.frame(width: max, height: 1)
+                        Voile(hauteur: voile.hauteur)
+                    }
+                    .frame(maxHeight: .infinity, alignment: .top).ignoresSafeArea(edges: .top)
+                    .allowsHitTesting(false).accessibilityHidden(true)
+                }
+            }
     }
 }
 #endif
 
 #if os(iOS)
-/// Sous la barre d'un iPad ou d'un Mac, la page s'efface dans le fond de l'app. Le bord du système y posait un bandeau clair à
-/// filet, large comme la seule colonne dans une grande fenêtre, et le texte flou se lisait derrière le titre (A2056).
+/// Le voile de la barre, dit par la page à sa colonne (`ColonneDeLieu`), qui le prolonge jusqu'aux bords de la fenêtre.
+@Observable final class VoileEtat { var hauteur: CGFloat = 0; var montre = false }
+extension EnvironmentValues { @Entry var voile: VoileEtat? = nil }
+
+/// La matière du voile : translucide, un filet en bas ; assez pleine pour que le titre se lise sur ce qui passe dessous.
+struct Voile: View {
+    let hauteur: CGFloat
+    var body: some View {
+        Rectangle().fill(.regularMaterial)
+            .overlay(Color.Contrat.work.opacity(0.6))
+            .overlay(alignment: .bottom) { Rectangle().fill(Color.Contrat.line).frame(height: 1) }
+            .frame(height: hauteur)
+    }
+}
+
+/// iPad et Mac : sous la barre, le voile de l'app au lieu de celui du système. Le sien s'arrête au bord de la pile : dans une grande
+/// fenêtre, en pleine page ; et le texte flou se lisait derrière le titre (A2056).
 struct BordDeBarre: ViewModifier {
     private static let ici = UIDevice.current.userInterfaceIdiom != .phone
+    @Environment(\.voile) private var voile
     @State private var defile = false
+    @State private var haut: CGFloat = 0
     func body(content: Content) -> some View {
         if Self.ici {
             content
                 .scrollEdgeEffectHidden(true, for: .top)
-                .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 2 } action: { _, v in defile = v }
+                .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 2 } action: { _, v in defile = v; dire() }
+                .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { haut = $0; dire() }
+                .onAppear { dire() }
                 .overlay(alignment: .top) {
-                    VStack(spacing: 0) {
-                        Color.clear.frame(height: 0).background(Color.Contrat.amb, ignoresSafeAreaEdges: .top)
-                        LinearGradient(colors: [Color.Contrat.amb, Color.Contrat.amb.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 14)
-                    }
-                    .opacity(defile ? 1 : 0)
-                    .allowsHitTesting(false).accessibilityHidden(true)
+                    Voile(hauteur: haut).opacity(defile ? 1 : 0)
+                        .frame(maxHeight: .infinity, alignment: .top).ignoresSafeArea(edges: .top)
+                        .allowsHitTesting(false).accessibilityHidden(true)
                 }
         } else { content }
     }
+    private func dire() { voile?.hauteur = haut; voile?.montre = defile }
 }
 #endif
 
