@@ -472,7 +472,7 @@ système. Maquettes validées le 01/01/2027.
    brouillon compris ; les collections et les éléments récents sur une même ligne. Les colonnes suivent la largeur de la PAGE, pas l'appareil.
 3. **Par catégorie** : par NOM, toutes bibliothèques réunies, et seulement si l'écran ne montre pas déjà tout (A1150, A1367) —
    `Catalogue.categoriesParNom`, `elements(categorieNommee:)`, `ListeCategorie`.
-4. **Une tuile** porte son étoile, sa catégorie et sa date de validation (« Validée 09/2026 ») ; une carte de l'accueil a un bord fin (`workLine`).
+4. **Une tuile** porte son étoile, sa catégorie et sa date de validation (« Validée 09/2026 ») ; au téléphone, pas d'étoile : elle coupait le titre ; une carte de l'accueil a un bord fin (`workLine`).
 5. **Rien encore** : un dessin, « Commencez votre bibliothèque », trois portes (Créer, Importer un fichier, Ajouter les 2 exemples), puis « Vous avez déjà
    un compte ? ». « Sessions » ferme la page, là aussi : on peut rejoindre un collègue sans rien avoir. Deux éléments au plus et aucune collection : les portes restent, sous « Faites-en votre bibliothèque ».
 

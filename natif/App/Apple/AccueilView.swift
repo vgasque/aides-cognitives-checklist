@@ -225,7 +225,9 @@ struct AccueilView: View {
 
     private var rangeeSessions: some View {
         NavigationLink(value: CibleSessions()) {
-            RangeeListe(titre: "Sessions", icone: "clock.arrow.circlepath", valeur: "historique, rejoindre").carte()
+            // Étroit, les mots passent sous le titre : à droite, ils se coupaient (« historique, rejo… »).
+            RangeeListe(titre: "Sessions", icone: "clock.arrow.circlepath", valeur: large ? "historique, rejoindre" : "",
+                        resume: large ? "" : "historique, rejoindre").carte()
         }
         .buttonStyle(.appui())
     }
@@ -716,6 +718,7 @@ struct TuileElement: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(Horloge.self) private var horloge
     @Environment(\.dynamicTypeSize) private var corps
+    @Environment(\.horizontalSizeClass) private var largeurClasse
     let element: Element
 
     var body: some View {
@@ -726,7 +729,8 @@ struct TuileElement: View {
                     .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
                     .lineLimit(corps.isAccessibilitySize ? 8 : 3).multilineTextAlignment(.leading)
                     .motsEntiers(element.titre, .ui(Mesure.tItem, .semibold))
-                if !corps.isAccessibilitySize {
+                // Au téléphone, l'étoile coupait le titre (« anaphylactiq… ») ; l'intertitre « Accès direct » dit déjà la même chose.
+                if !corps.isAccessibilitySize && largeurClasse != .compact {
                     Image(systemName: "star.fill").font(.system(size: 13)).foregroundStyle(Color.Contrat.ink3).accessibilityHidden(true)
                 }
             }
