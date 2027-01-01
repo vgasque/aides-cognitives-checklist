@@ -1262,6 +1262,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2203 | `lot-natif-suivi.md` | L’app native : l’IA branchée de la PWA — clé, niveaux et consommation, questions et relecture, cas cliniques, lecture d’une parution ; mêmes demandes et mêmes contrôles ; pas de copier-coller, l’IA locale plus tard |
 | A2204 | `lot-natif-suivi.md` | L’app native : « Suivi » devient « Travail » et reçoit les brouillons et la révision interrompue (« En cours ») ; l’accueil ne garde que sessions, lectures, accès direct, collections, récents |
 | A2146 | `lot-natif-bugs.md` | Une boucle de rangées n'a pas de condition à l'intérieur : la première lettre d'une recherche figeait l'écran |
+| A2149 | `lot-natif-bugs.md` | Un lot reçu par la synchro n’écrit les versions remplacées qu’une fois, avant les éléments |
 | A2143 | `lot-natif-bugs.md` | Un appareil neuf n'ajoute plus ses deux exemples à ceux du compte |
 | A2142 | `lot-natif-bugs.md` | Ce qui est ouvert (PDF, session, éditeur) le reste quand on quitte l'app, qu'on revient ou qu'on tourne l'iPad |
 | A2145 | `lot-natif-bugs.md` | L'app fermée par le système se rouvre là où l'on était, dans l'heure : session, aide, protocole à la ligne lue, PDF à sa page |
