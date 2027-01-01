@@ -847,3 +847,13 @@ Trois écarts avec la PWA, relevés écran contre écran (audit de cohérence du
 - **Le quai.** Sans complication, sa place reste vide : « Horodater » est au même endroit dans toutes les aides.
 
 Essais `recommencerGardeToutSaufLeChemin`, `suiviBibliotheque`.
+
+## A2154 — Une page à côté d'une liste ne passe plus sous les onglets
+
+Mesuré sur iPad Pro 11 couché, barre latérale masquée, un protocole ouvert à côté de la liste : « Fermer » (x = 375-411) et « Masquer la
+liste » (x = 427-466) étaient derrière les onglets qui flottent en haut (x = 378-831, même hauteur). Toucher l'un répondait « Accueil ». Le
+retour d'une page poussée à cet endroit, et la page de droite de « Moi », avaient le même défaut. La colonne de droite descend d'une
+rangée tant que les onglets sont en haut et la liste visible (`sousLesOnglets`) ; liste masquée ou barre latérale ouverte, rien ne change.
+
+Écarté : mettre ces boutons à droite (cinq commandes dans 340 points, le système en cacherait) ; les mettre dans la liste (le retour d'une
+page poussée resterait caché). Essai `testPageACoteSousLesOngletsIPad`.
