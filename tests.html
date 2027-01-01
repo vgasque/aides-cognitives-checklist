@@ -3133,6 +3133,35 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('A1558 : le lien d’un document non repris devient son texte, les autres restent',
      A.attDelie('[a](att:x1) [b](att:x1#p3) [c](att:x2) [d](https://x.fr)',['x1']), 'a b [c](att:x2) [d](https://x.fr)');
    eq('A1560 : la table des origines se relit bornée', JSON.stringify(A.imgDeNorm(JSON.parse('{"i1":"","i2":"lib1","__proto__":"x","i3":5,"i 4":"","i5":"a/b"}'))), '{"i1":"","i2":"lib1"}');}
+  group('A1583 : d’où vient une ligne — format commun avec l’app native');
+  {const V=await (await fetch('docs/formats/sources-lignes.json')).json(),tri=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((r,x)=>{r[x]=v[x];return r;},{}):v);
+   const jeu=x=>JSON.parse(JSON.stringify(x));
+   V.source.forEach(c=>eq('source — '+c.dit, tri(A.srcSan(jeu(c.lu))), tri(c.garde)));
+   V.lignes.forEach(c=>{const r=A.linesSan(jeu(c.lu)),pris=new Set();
+     r.forEach((l,i)=>{const refait=c.garde[i]&&c.garde[i].id==='~',neuf=A.safeId(l.id)&&!pris.has(l.id);pris.add(l.id);if(refait&&neuf)l.id='~';});
+     eq('ligne — '+c.dit, tri(r), tri(c.garde));});
+   ok('relire deux fois ne change rien', V.source.every(c=>{const r=A.srcSan(jeu(c.lu));return !r||tri(A.srcSan(jeu(r)))===tri(r);}));
+   eq('600 lignes au plus', A.linesSan(Array.from({length:700},(_,i)=>({id:'l'+i,t:'x',s:[{k:'note',n:'n'}]}))).length, 600);
+   {const n=JSON.stringify(A.linesSan(Array.from({length:600},(_,i)=>({id:'l'+i,t:'x',s:Array(5).fill({k:'note',q:'a'.repeat(600)})})))).length;
+    ok('400 000 caractères au plus', n>390000&&n<401000, String(n));}
+   const S={k:'pdf',d:'a1',p:2,q:'Adrénaline 0,5 mg IM',n:'Anaphylaxie.pdf'};
+   const p=A.migrateProtocol({id:'p1',title:'P',body:'x',lines:Array.from({length:40},(_,i)=>({id:'l'+i,t:'Ligne '+i,s:[S]}))});
+   eq('un protocole garde ses lignes, même au-delà de 2 000 caractères', p.lines.length, 40);
+   eq('sans source, un protocole ne gagne aucune clé', ['lines' in A.migrateProtocol({id:'p2'}),'lines' in A.migrateProtocol({id:'p2',lines:[]})], [false,false]);
+   const f0=A.blankFiche();f0.items=[{id:'i1',role:'do',do:'Adrénaline',src:[S]},{id:'i2',role:'do',do:'O2'}];f0.blocks[0].items=['i1','i2'];
+   const f=A.migrate(f0),i1=()=>f.items.find(x=>x.id==='i1');
+   eq('une étape garde ses sources ; une autre n’en gagne pas la clé', [i1().src.length,'src' in f.items.find(x=>x.id==='i2')], [1,false]);
+   f.blocks[0].src=[jeu(S)];f.timers=[{id:'t1',label:'Cycle',type:'interval',seconds:240,src:[jeu(S)]}];f.counters=[{id:'c1',label:'Dose',src:[jeu(S),{k:'pdf'}]}];A.migrate(f);
+   eq('un bloc (donc une décision), un minuteur et un compteur gardent les leurs', [f.blocks[0],f.timers[0],f.counters[0]].map(x=>x.src.length), [1,1,1]);
+   {const j=JSON.stringify(A.sharePayload(f));
+    ok('une session partagée ne transmet ni le texte d’origine ni le nom du document', j.includes('Adrénaline')&&!/"src"|Anaphylaxie|0,5 mg/.test(j)&&i1().src.length===1);}
+   const q={docs:[],lines:[{id:'l',t:'a',s:[jeu(S),{k:'pdf',d:'a2',q:'b'},{k:'tab',d:'a3'},{k:'proto',e:'p9',q:'c'}]}]};
+   A.srcDocs(q,[['a1','n1']],id=>id!=='a1');
+   eq('un document renommé est suivi, un document absent perd son lien et garde son texte', q.lines[0].s.map(s=>s.d||s.q||s.n), ['n1','b','Tableau','c']);
+   eq('… et la source reste valable', A.linesSan(q.lines)[0].s.length, 4);
+   A.entRelink(q,id=>id==='p9'?'P9':undefined);eq('un élément renommé est suivi', q.lines[0].s[3].e, 'P9');
+   eq('les sources d’une aide et d’un protocole se lisent ensemble', [A.srcTous(f).length,A.srcTous(q).length,A.srcTous(null).length,A.srcsSan('x').length], [4,4,0,0]);
+   ok('une source ne retient pas un document retiré', !A.attCiteIds([p]).has('a1'));}
   group('zipBuild / zipParse — aller-retour et bornes anti-« zip bomb »');
   {const enc=new TextEncoder(),dec=new TextDecoder();
    const files=[{name:'donnees.json',data:enc.encode('{"version":3}')},

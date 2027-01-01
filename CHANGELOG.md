@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## [6.75.1] — 2027-01-01
+Premier pas de l'atelier : l'application sait lire et garder d'où vient chaque ligne. Rien ne change à l'écran, rien à rejouer sur le
+serveur.
+
+- **Un protocole et une aide peuvent porter la source de leurs lignes** : le passage d'un PDF, un tableau de travail, une publication, un
+  autre protocole, une note. Cette version les garde ; l'affichage viendra avec l'atelier.
+- **Pourquoi maintenant** : une version qui ne connaît pas ce format l'effacerait. Il faut donc que tous les appareils sachent le garder
+  avant que l'atelier l'écrive.
+- **Dans une aide**, une étape, un bloc, un minuteur et un compteur peuvent chacun porter la leur : le même format servira à créer et à
+  mettre à jour.
+- **Les sources suivent** une copie, un import, un export, un versement dans un autre protocole.
+- **Une session partagée ne les transmet pas.**
+- **Décision** : A1583 (`docs/decisions/lot-v6-75-1.md`) ; format commun avec l'app native, `docs/formats/sources-lignes.md`.
+- **Vérifié** : 2 715 tests (Chromium), 36 garde-fous, audit complet vert. WebKit est joué par la CI.
+
 ## [6.75.0] — 2027-01-01
 Les PDF d'un protocole restent sous la main pendant toute la lecture. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -261,20 +276,3 @@ Comparer deux versions d'une aide dit aussi ce qui change dans l'algorithme. Rie
 - **Inchangé** : la comparaison des protocoles, et ce qui est donné à lire à une IA.
 - **Décisions** : A1542 (`docs/decisions/lot-v6-66-1.md`).
 - **Vérifié** : 2 606 tests (Chromium), 36 garde-fous ; l'audit complet et WebKit sont joués par la CI avant la mise en ligne.
-
-## [6.66.0] — 2026-12-27
-« Reprendre » : l'accueil ramène à la lecture laissée au milieu. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Sur l'accueil**, avant l'Accès direct, une carte dit le titre, l'endroit (« à « Antibiothérapie » », « page 12 sur 48 »)
-  et l'heure. Au téléphone la plus récente, puis « n autres » ; au bureau trois côte à côte. Quatre au plus, pendant sept
-  jours. La croix retire l'entrée, jamais l'élément.
-- **Un protocole** se rouvre à la même ligne, sous « Vous étiez ici hier · Revenir au début ». Ouvert autrement (recherche,
-  liste), il reste en haut et propose « Reprendre à « … » ».
-- **Un PDF** se rouvre à sa page. Ouvert à une page par une recherche et refermé là, il n'entre pas dans la carte.
-- **Si le texte a changé**, la carte le dit et ramène à la section ; si la section n'existe plus, le protocole s'ouvre au
-  début et le dit.
-- **Elle se tait** pendant une session et sur un appareil connecté temporairement. Une aide n'y entre jamais : elle s'ouvre
-  toujours au début.
-- **Sur l'appareil seulement** : aucun extrait gardé, rien d'envoyé (registre § 3.13). D'un appareil à l'autre, les
-  brouillons et les révisions viendront ensuite.
-- **Décisions** : A1539 à A1541 (`docs/decisions/lot-v6-66.md`), dessin validé par l'auteur.
