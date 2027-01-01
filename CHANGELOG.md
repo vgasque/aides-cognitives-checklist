@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.73.0] — 2027-01-01
+L'accueil vide est un départ, le même que dans l'application pour iPhone, iPad et Mac. Rien à rejouer sur le serveur, rien ne change
+dans le modèle, et l'accueil d'une bibliothèque déjà remplie ne change pas.
+
+- **« Commencez votre bibliothèque »** : sur un accueil vide, un dessin, une phrase et trois portes qui disent ce qu'elles font —
+  « Créer », « Importer un fichier », « Ajouter les 2 exemples ». Côte à côte sur un grand écran, l'une sous l'autre au téléphone.
+- **« Vous avez déjà un compte ? »** mène à la connexion, sans compte seulement.
+- **Une bibliothèque partagée vide** ne propose pas les exemples.
+- **Décision** : A1576 (`docs/decisions/lot-v6-73.md`).
+- **Vérifié** : 2 677 tests (Chromium), 36 garde-fous, audit complet ; clair et sombre, du téléphone étroit à l'ordinateur. WebKit est
+  joué par la CI. **À savoir** : un témoin des réglages de veille (A875) échoue par moments, aussi sur la version précédente.
+
 ## [6.72.3] — 2027-01-01
 Cinq défauts corrigés, dont un qui effaçait des collections. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -266,17 +278,3 @@ Chasse aux bugs : le texte rédigé d'un protocole. Rien à rejouer sur le serve
 - **Décisions** : A1525-A1527 (`docs/decisions/lot-v6-64-8.md`).
 - **Vérifié** : 2 581 tests (Chromium), 36 garde-fous, audit complet vert ; les nouveaux témoins sont rouges sur la v6.64.7. **Non vérifié** :
   WebKit (la CI joue les tests).
-
-## [6.64.7] — 2026-12-24
-Le texte d'un protocole prend toute la largeur de son cadre. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **En lecture** : paragraphes, listes et encadrés vont jusqu'au bord du cadre, comme les titres et les tableaux. Ils
-  s'arrêtaient aux deux tiers depuis la v6.48, ce qui laissait un vide à droite.
-- **En édition** : la même mise en page qu'en lecture. Le document était 20 px plus étroit que la lecture : tableaux et
-  images n'avaient pas la même taille, et la suite se décalait. Vaut à partir de 1 200 px de large ; en dessous, la
-  colonne de droite de l'éditeur prend une partie de la place.
-- **À savoir** : les lignes sont plus longues, environ 110 caractères au lieu de 78. Rien ne change au téléphone.
-- **Décisions** : A1524 (`docs/decisions/lot-v6-64-7.md`), choix de l'auteur ; renverse la mesure d'A1374.
-- **Vérifié** : 2 565 tests (Chromium), 36 garde-fous ; un protocole de 26 blocs comparé dans les deux modes sous Firefox 162 :
-  mêmes positions, largeurs et retours à la ligne. Audit complet : deux contrôles du partage rouges sous charge, verts
-  rejoués seuls. **Non vérifié** : WebKit (la CI joue les tests), un Firefox sous Windows réel.
