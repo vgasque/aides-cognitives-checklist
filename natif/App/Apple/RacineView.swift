@@ -229,12 +229,12 @@ private struct OngletsRacine: View {
     }
 }
 
-/// L'app iPad sur un Mac : la barre latérale reste. Le bouton du système la changeait en onglets posés sur le titre, et la ramenait
-/// à moitié dessinée pendant une demi-seconde (vidéo de l'auteur, 01/01/2027).
+/// L'app iPad sur un Mac : pas de bord de défilement en tête de la barre latérale. Son bouton, lui, est au système :
+/// `toolbar(removing: .sidebarToggle)` n'agit pas sur un `TabView` adaptable (vu en capture, A2056).
 private struct ColonneDuMac: ViewModifier {
     func body(content: Content) -> some View {
         #if os(iOS)
-        if SurMac.oui { content.toolbar(removing: .sidebarToggle).scrollEdgeEffectHidden(true, for: .top) } else { content }
+        if SurMac.oui { content.scrollEdgeEffectHidden(true, for: .top) } else { content }
         #else
         content
         #endif

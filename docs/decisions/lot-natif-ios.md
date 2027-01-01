@@ -426,8 +426,14 @@ d'un lieu s'étiraient sur 1 550 pt ; celles de l'accueil restaient à 1 100, à
 et les boutons (`Mesure`), l'étape et le titre d'un bloc gardés à 20 et 22 ; un seul titre d'Accueil ; la marque et « Nouvelle collection » dans la
 barre latérale.
 
-**Le bord de défilement** : quand la page est plus large que la colonne, il est fondu (net, il dessinait sous la barre un bandeau clair de la
-largeur de la colonne). Ailleurs celui d'iOS reste : fondu partout, le titre se lisait par-dessus la page sur un iPad debout.
+**Le voile de la barre** (iPad et Mac, `Voile`, `BordDeBarre`) : dès que la page défile, un voile translucide et son filet vont de la barre
+latérale au bord droit de la fenêtre ; les cartes restent dans leur colonne. Celui d'iOS s'arrêtait à la colonne de 1 100 pt, en plein milieu
+de la page. **Formes refusées par l'auteur** (01/01/2027) : le voile à la largeur de la colonne ; plus de voile du tout.
+
+**L'app de l'iPad ouverte sur un Mac** (`SurMac`, retours de l'auteur, 01/01/2027) : « △ S'exercer » est écrit en entier (la barre n'y gardait que le
+triangle) ; la taille du texte de l'app agit, par un facteur (`EchelleTexte`), car macOS ignore les crans d'iOS ; la changer ne referme plus la page
+Affichage. **Non corrigé** : le bouton du système qui change la barre latérale en onglets, et la ramène à moitié dessinée un instant ; rien de
+documenté ne le retire d'un `TabView` adaptable. Vérifié sur un iPad où ce mode est simulé, pas sur un Mac.
 
 **Une seule pile de navigation dans une fenêtre du Mac** : « Moi » et les bibliothèques y ouvrent leur page sur place, plus à côté de la liste. À deux
 piles, l'app se figeait en ouvrant Moi › Données (reproduit à 1 100 et à 1 440 pt). L'iPad, et l'app de l'iPad sur un Mac, gardent leurs deux colonnes.
