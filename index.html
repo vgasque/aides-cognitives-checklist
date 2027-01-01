@@ -338,7 +338,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-fy45VMSvm8d9UhDh/5BJ8kNYlw/O5Xf78pbJya2/UzE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-UdVqvvG15yV/fOMvpYrqPcNq9GX+VuodUG0hi0Shq6I='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -4043,6 +4043,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                         
                                                                                                                           
                                                                                                                   
+  .hv-tete{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 12px}.hv-tete>.hv-title{margin:0}   /* A1578 */
+  .su-reval{flex:none;align-self:center}html.zw700 .su-reval{display:none}   /* A1579 */
   .su-val{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;font-size:var(--t-item)}
   .su-ed{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);cursor:pointer}
   .su-ed:hover{background:var(--amb-2);color:var(--ink)}
@@ -13833,7 +13835,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.73.1';
+const APP_VERSION='6.74.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -16609,12 +16611,10 @@ bindModalDismiss(suiviBlkModal,()=>suiviBlkModal.classList.remove('on'));
 bindModalDismiss(suiviEdModal,()=>suiviEdClose());
 suiviEdModal.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!_svEd)return;const E=_svEd;
   if(b.dataset.suty){suiviEdRead();E.type=b.dataset.suty;suiviEdPaint();suiviEdGarde();return;}
-  if(b.id==='svRefBtn'){suiviEdRead();const lib=x=>x.library?(libName(x.library)||'Partagée'):'Perso',sub=x=>{const c=catOf(x);return [c?c.name:'',lib(x)].filter(Boolean).join(' · ');};
-    const pool=fiches.concat(protocols).filter(y=>!y.deletedAt&&y.id!==E.ent).sort(byTitle),A=pool.filter(y=>fiches.indexOf(y)>=0),P=pool.filter(y=>fiches.indexOf(y)<0);
-    const opt=(y,ic)=>({val:y.id,name:String(y.title||'').trim()||'Sans titre',sub:sub(y),ic:uiIcon(ic,16)});
+  if(b.id==='svRefBtn'){suiviEdRead();
     openPickMenu(b.parentNode,{fixed:window.innerWidth>=780,matchWidth:true,aria:E.type==='fusion'?'Fusionner avec':'Confronter à',title:window.innerWidth<780?(E.type==='fusion'?'Fusionner avec…':'Confronter à…'):'',trigger:b,value:E.ref||'',seuilFiltre:0,placeholder:CHOIX_AP_RECH,
       options:(E.ref&&E.type==='confronter'?[{val:'',name:'Aucun élément',sub:'une reco écrite ci-dessous',ic:uiIcon('pen',16)}]:[])
-        .concat(A.length?[{head:'Aides',c:A.length}]:[],A.map(y=>opt(y,'list')),P.length?[{head:'Protocoles',c:P.length}]:[],P.map(y=>opt(y,'doc'))),
+        .concat(suiviChoixOpts(suiviPool().filter(y=>y.id!==E.ent))),
       onPick:v=>{E.ref=v||'';suiviEdPaint();suiviEdGarde();}});return;}
   if(b.dataset.suprio){suiviEdRead();E.prio=+b.dataset.suprio;suiviEdPaint();suiviEdGarde();return;}
   if(b.dataset.sulib!=null){suiviEdRead();E.lib=b.dataset.sulib||null;suiviEdPaint();suiviEdGarde();return;}
@@ -16647,9 +16647,36 @@ const foldAttr=k=>`data-fold="${esc(k)}"${_foldOpen.has(k)?' open':''}`;
 const suiviDoorN=()=>atrN()+suivi.filter(x=>x.k==='task'&&suiviVisible(x)&&suiviOpen(x)&&suiviEnt(x.ent)).length+suiviDueEls().length;
 /* A1116 : la rangée d'une validation échue se titre du NOM de l'élément — « Revalider » trois fois de suite ne distinguait rien,
    le groupe le dit déjà. Le verbe descend dans la ligne grise. */
-function suiviDueRowHtml(e){return `<div class="su-row"><span class="su-val su-late" aria-hidden="true">${pic('tri')}</span><button type="button" class="su-tx" data-sugo="${esc(e.id)}"><span class="su-l">${esc(String(e.title||'').trim()||'Sans titre')}<span aria-hidden="true"> ›</span></span><span class="su-s">À revalider · ${fiches.indexOf(e)>=0?'Aide':'Protocole'}${e.library?' · '+esc(libName(e.library)||'Partagée'):''} · ${fiches.indexOf(e)>=0?'validée':'validé'} ${esc(fmtDateShort(e.validatedAt))} · délai ${reviewSpan(e.reviewEvery)}</span></button></div>`;}
+function suiviDueRowHtml(e){return `<div class="su-row"><span class="su-val su-late" aria-hidden="true">${pic('tri')}</span><button type="button" class="su-tx" data-sugo="${esc(e.id)}"><span class="su-l">${esc(String(e.title||'').trim()||'Sans titre')}<span aria-hidden="true"> ›</span></span><span class="su-s">À revalider · ${fiches.indexOf(e)>=0?'Aide':'Protocole'}${e.library?' · '+esc(libName(e.library)||'Partagée'):''} · ${fiches.indexOf(e)>=0?'validée':'validé'} ${esc(fmtDateShort(e.validatedAt))} · délai ${reviewSpan(e.reviewEvery)}</span></button><button type="button" class="btn sm su-reval" data-sureval="${esc(e.id)}" aria-label="${esc('Revalider «\u00a0'+(String(e.title||'').trim()||'Sans titre')+'\u00a0»')}">Revalider</button></div>`;}
 /* A1116 : « Moi · Équipe · Tout » n'a de sens que s'il existe une équipe — une bibliothèque partagée ou une tâche d'équipe. */
 const suiviEquipe=()=>myLibraries.length>0||suivi.some(x=>x.lib&&suiviVisible(x))||fiches.concat(protocols).some(e=>!e.deletedAt&&e.library);
+/* A1578 — UNE TÂCHE S'AJOUTE DEPUIS « À FAIRE » : on choisit d'abord l'aide ou le protocole (le menu de tout choix d'élément,
+   A626), puis la feuille de la tâche s'ouvre, la même que depuis l'élément. Il fallait ouvrir l'élément d'abord. */
+const suiviPool=()=>fiches.concat(protocols).filter(y=>!y.deletedAt).sort(byTitle);
+const suiviPlusHtml=cls=>suiviPool().length?`<button type="button" class="${cls}" data-suplus aria-haspopup="listbox" aria-expanded="false" aria-label="Ajouter une tâche">${uiIcon('plus',cls==='pg-btn'?16:14,{sw:2.4})}Tâche</button>`:'';
+function suiviChoixOpts(pool){const sub=x=>{const c=catOf(x);return [c?c.name:'',x.library?(libName(x.library)||'Partagée'):'Perso'].filter(Boolean).join(' · ');},
+  A=pool.filter(y=>fiches.indexOf(y)>=0),P=pool.filter(y=>fiches.indexOf(y)<0),opt=(y,ic)=>({val:y.id,name:String(y.title||'').trim()||'Sans titre',sub:sub(y),ic:uiIcon(ic,16)});
+  return [].concat(A.length?[{head:'Aides',c:A.length}]:[],A.map(y=>opt(y,'list')),P.length?[{head:'Protocoles',c:P.length}]:[],P.map(y=>opt(y,'doc')));}
+function suiviPlusMenu(b){openPickMenu(b.parentNode,Object.assign({aria:'Une tâche sur quel élément',title:'Une tâche sur quel élément\u00a0?',trigger:b,value:'',seuilFiltre:0,placeholder:CHOIX_AP_RECH,options:suiviChoixOpts(suiviPool()),
+  onPick:v=>{if(v)setTimeout(()=>suiviEdOpen({ent:v,k:'task'}),0);}},deskFlot()));}
+/* A1579 — « REVALIDER » SUR LA RANGÉE, en large (au téléphone, la rangée ouvre l'élément : le bouton y prendrait la place du
+   titre). Le geste demande confirmation : il dit que VOUS avez relu, l'app n'en sait rien. Il ne change que la date de
+   validation ; l'état d'avant est gardé dans « Versions précédentes », comme après une édition (A1005). */
+async function suiviRevalider(id){const go=async()=>{const av=suiviDueEls().find(x=>x.id===id);if(!av)return;const f=fiches.indexOf(av)>=0,d=new Date(),mois=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    const titre='Revalider «\u00a0'+(String(av.title||'').trim()||'Sans titre')+'\u00a0»\u00a0?';
+    if(!await confirmDlg('Sa date de validation devient '+valToDisplay(mois)+(av.library?', pour toute la bibliothèque':'')+'. À faire seulement après l’avoir '+(f?'relue':'relu')+'.',{title:titre,yes:'Revalider'}))return;
+    const e=(f?fiches:protocols).find(x=>x.id===id&&!x.deletedAt);if(!e||!reviewDue(e)||!canEditFiche(e))return;   // relu : une synchro a pu passer pendant la question
+    try{await Data.putBackup({bid:uid('bk'),ficheId:versKey(id,f?'f':'p'),at:Date.now(),src:'edit',data:clonePartage(e)});}catch(x){}
+    const old=e.validatedAt;e.validatedAt=mois;const ok=await (f?persist(e):persistProtocol(e));if(!ok){e.validatedAt=old;return;}
+    suiviRepaint();toast((f?'Validée':'Validé')+' en '+valToDisplay(mois)+'. Prochaine relecture : '+reviewFrom(e)+'.',4000,true);};
+  linkThen(go,'Modifier une aide ou un protocole');}
+/* A1580 — « RIEN À FAIRE » PROPOSE UNE SUITE : la révision de la semaine, et la veille quand elle a quelque chose à lire ou
+   qu'elle est éteinte. Jamais un compte à rendre : sans révision possible et veille à jour, rien ne s'ajoute. */
+function suiviVideHtml(){const suj=homeTabsOn()&&apprOn()?apprSujet():null,n=veilleN(),off=!veilleActive(),vl=homeTabsOn()&&veilleOn()&&(off||n>0),
+  rang=(v,l,s)=>`<button type="button" class="vi-row vi-nav" data-suivers="${v}"><span class="vi-t"><span class="su-l">${l}</span><span class="su-s">${s}</span></span>${rowChev()}</button>`;
+  return `<div class="empty"><b>Rien à faire</b>Une tâche s’ajoute ici, ou depuis une aide ou un protocole.</div>`
+    +(suj||vl?`<div class="su-gh gh"><span>Apprendre et Veille</span></div><div class="vi-card">`+(suj?rang('appr',esc(String(suj.title||'').trim()||'Sans titre'),'Révision · '+nb(Math.min(8,apprExosDe(suj).length),'exercice')):'')
+      +(vl?rang('veille',off?'Suivre ce qui paraît':'Veille',off?'La veille est éteinte':nb(n,'parution')+' à lire'):'')+`</div>`:'');}
 function suiviViewHtml(){const W=_svv,eq=suiviEquipe();if(!eq)W.who='all';const keep=x=>x.k==='task'&&suiviVisible(x)&&!!suiviEnt(x.ent)&&(W.who==='all'||(W.who==='me'?!x.lib:!!x.lib));
   const all=suivi.filter(keep),open=all.filter(suiviOpen).sort(suiviOrd),done=all.filter(x=>x.t.done).sort((a,b)=>b.t.done-a.t.done);
   const seg=(attr,cur,opts)=>`<div class="su-chips" role="group">${opts.map(([v,l])=>`<button type="button" class="mdb-chip${cur===v?' on':''}" ${attr}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
@@ -16660,7 +16687,7 @@ function suiviViewHtml(){const W=_svv,eq=suiviEquipe();if(!eq)W.who='all';const 
   const fold=(label,n,inner)=>`<details class="su-fold" ${foldAttr('su'+label)}><summary class="su-gh gh"><span>${label}</span><span class="gh-n">${n}</span><span class="su-aff" aria-hidden="true"></span></summary><div class="su-card">${inner}</div></details>`;
   let h=eq?`<div class="su-bar">${seg('data-suwho',W.who,[['me','Moi · '+nMe],['team','Équipe · '+nEq],['all','Tout']])}</div>`:'';   // A949 : plus de porte « Veille » ici (amende A852) — Moi › À suivre l'a, juste au-dessus de « À faire », et la colonne en large
   h+=atrHtml();   // A1282 : les aides écrites par l'IA, en attente de revue — en tête
-  if(!open.length&&!due.length&&!atr().length)h+=`<div class="empty"><b>Rien à faire</b>Une tâche s’ajoute depuis une aide ou un protocole : « Suivi » › « + Tâche ».</div>`;
+  if(!open.length&&!due.length&&!atr().length)h+=suiviVideHtml();
   else if(W.by==='prio'){
     /* A851 (amende A625 et A698 pour CETTE page) : ce qui a dépassé sa date passe EN TÊTE, quelle que soit sa
        nature. Une tâche en retard ne change pas de priorité (A625 : le suivi ne décide rien) — elle change de place. */
@@ -16699,6 +16726,9 @@ document.addEventListener('click',async e=>{const t=e.target&&e.target.closest?e
   const nw=t.closest('[data-sunew]');if(nw){const b=nw.closest('[data-suent]');if(b)suiviEdOpen({ent:b.dataset.suent,k:nw.dataset.sunew});return;}
   const dn=t.closest('[data-sudone]');if(dn&&!dn.disabled){const x=suivi.find(y=>y.id===dn.dataset.sudone);if(x&&suiviCanEdit(x))linkThen(()=>{suiviDone(x,!x.t.done);suiviRepaint();toast(x.t.done?'Rouverte.':'Fait'+(x.lib?' — pour toute l’équipe.':'.'),2500,true);},'Modifier le suivi');return;}   // A692
   const ed=t.closest('[data-suedit]');if(ed){const x=suivi.find(y=>y.id===ed.dataset.suedit);if(x&&suiviCanEdit(x))suiviEdOpen({ent:x.ent,x});return;}
+  const pt=t.closest('[data-suplus]');if(pt){suiviPlusMenu(pt);return;}   // A1578
+  const rv=t.closest('[data-sureval]');if(rv){suiviRevalider(rv.dataset.sureval);return;}   // A1579
+  const vs=t.closest('[data-suivers]');if(vs){suiviGo(vs.dataset.suivers);return;}   // A1580
   const pl=t.closest('[data-sublk]');if(pl){suiviBlkOpen(pl.dataset.sublk);return;}
   const by=t.closest('[data-suby]');if(by){_svv.by=by.dataset.suby;suiviRepaint();return;}
   const wh=t.closest('[data-suwho]');if(wh){_svv.who=wh.dataset.suwho;suiviRepaint();return;}
@@ -17918,6 +17948,11 @@ function apprSemCur(){const w=apprWeek();if(!appr.sem||appr.sem.w!==w)appr.sem={
 function apprSemFait(){const x=_ap.v==='run'?_ap.exos[_ap.i]:null;if(!x||x.id!=='cas'||!_ap.sem)return;apprSemCur().f[_ap.sem]=x.libre?'libre':_ap.el;apprSave();}
 function apprCasHasard(){const C=apprCasEls().filter(x=>!apprNonIci(x.e.id)),d=appr.cas.slice(-1)[0],P=C.filter(x=>x.e.id!==d);const L=P.length?P:C;return L.length?L[Math.floor(Math.random()*L.length)].e:null;}
 const apprResOf=el=>{const o=Object.create(null);Object.keys(appr.res).forEach(k=>{const i=k.indexOf('|');if(k.slice(0,i)===el)o[k.slice(i+1)]=appr.res[k];});return o;};
+const apprHisRow=x=>`<div class="vi-row"><span class="vi-t"><span class="su-l">${esc(suiviEntTitle(x.el))}</span><span class="su-s">le ${suiviDay(x.at)}</span></span><span class="vi-val">${x.ok} sur ${x.n}</span></div>`;
+/* A1581 — « À REVOIR » SUR LA PAGE « APPRENDRE » : les éléments dont un point a été manqué (ou su en partie) à la dernière réponse,
+   le plus récent d'abord. Un exercice que le texte n'a plus ne compte pas. PURE quant à `appr`. */
+function apprARevoir(){return apprEls().filter(e=>!apprNon(e.id)).map(e=>{const R=apprResOf(e.id),L=apprExosDe(e).map(x=>R[x.id]).filter(r=>r&&r.r!=='ok');
+  return {e,n:L.length,at:L.reduce((m,r)=>Math.max(m,+r.at||0),0)};}).filter(o=>o.n).sort((a,b)=>b.at-a.at);}
 let _ap={v:'home',el:null,exos:[],i:0,st:null,sco:[]};
 /* A1552 — UNE SÉANCE INTERROMPUE SE REPREND. `_ap` ne vivait qu'en mémoire : l'app relancée (l'iPhone la tue souvent en
    arrière-plan), la séance repartait de zéro, et les questions d'une IA étaient à redemander.
@@ -18000,7 +18035,7 @@ function apprStart(id,lu){const e=suiviEnt(id);if(!e||apprLive()||!apprOn())retu
     iaAsk('quiz',{nom:String(e.title||'').trim()||'Sans titre',texte:iaTexte(e),repli,lib:e.library||''},res=>{
       _ap={v:'run',el:e.id,exos:res.slice(0,4).map((x,i)=>({k:'libre',id:'qia'+i,ia:true,ctx:'Question écrite par votre IA',q:x.q,rep:x.rep,md:(x.rep||[]).map(l=>'- '+l).join('\n')})),i:0,st:null,sco:[]};apprRepaint();});return;}
   apprStartTexte(e);}
-function apprStartTexte(e){if(!e||apprLive()||!apprOn())return;const exos=apprPick(apprTirage(e),apprResOf(e.id),apprWeek()+e.id,8);if(!exos.length)return;
+function apprStartTexte(e,tout){if(!e||apprLive()||!apprOn())return;const exos=apprPick(tout?apprExosDe(e):apprTirage(e),apprResOf(e.id),apprWeek()+e.id,8);if(!exos.length)return;
   _ap={v:'run',el:e.id,exos,i:0,st:null,sco:[]};apprRepaint();}
 // Un cas fictif sur un élément (A855 ; A891 : celui qu'on a choisi) : il se joue comme une question ouverte, relue sur le texte entier.
 /* A904 — UN CAS SUR UN CHAPITRE (l'auteur : « un protocole traumatologie du membre inférieur avec la hanche, la cheville,
@@ -18267,7 +18302,7 @@ function apprViewHtml(){
       +(e?`<p class="su-foot"><button type="button" class="linkbtn" data-apnon="${esc(e.id)}">${apprNon(e.id)?'Me le proposer de nouveau':'Ne plus me le proposer'}</button></p>`:'')   // A891
       +`<div class="ap-foot">${e?`<button type="button" class="btn" data-apopen="${esc(e.id)}">Ouvrir ${Array.isArray(e.blocks)?'l’aide':'le protocole'}</button>`:''}<button type="button" class="btn primary" data-aphome data-dlgdef>Terminé</button></div>`;}
   if(_ap.v==='his')return `<div class="ap-top"><button type="button" class="linkbtn" data-aphome>${uiIcon('chev',14,{cls:'ap-back'})}Apprendre</button><span class="su-s">Mes séances · ${appr.his.length}</span></div>`
-    +(appr.his.length?`<div class="vi-card">${appr.his.slice().reverse().map(x=>`<div class="vi-row"><span class="vi-t"><span class="su-l">${esc(suiviEntTitle(x.el))}</span><span class="su-s">le ${suiviDay(x.at)}</span></span><span class="vi-val">${x.ok} sur ${x.n}</span></div>`).join('')}</div><p class="hint g-note">Le score est celui que vous vous êtes donné. Il reste sur cet appareil.</p>`
+    +(appr.his.length?`<div class="vi-card">${appr.his.slice().reverse().map(apprHisRow).join('')}</div><p class="hint g-note">Le score est celui que vous vous êtes donné. Il reste sur cet appareil.</p>`
       :`<div class="empty"><b>Aucune séance</b>Une révision menée à son terme s’inscrit ici.</div>`);
   const els=apprEls(),suj=apprSujet(),chev=rowChev();
   if(!els.length)return `<div class="empty"><b>Rien à réviser pour l’instant</b>La révision tire ses exercices du texte d’une aide ou d’un protocole validé : il en faut au moins un.</div>`;
@@ -18283,16 +18318,19 @@ function apprViewHtml(){
     deux=!!suj&&iaCan('relire')&&entIaOk(suj)&&(quiz||nLib>0),rev=h?' · révisé le '+suiviDay(h.at):'',
     rang=(m,l,sub,f)=>`<button type="button" class="vi-row vi-nav" data-apstart="${esc(suj.id)}" data-apm="${m}"${f?' data-dlgfocus':''}><span class="vi-t"><span class="su-l">${l}</span><span class="su-s">${sub}${rev}</span></span>${chev}</button>`,
     titre=suj?esc(String(suj.title||'').trim()||'Sans titre'):'',iaT=apprIaTag();
-  const V=apprRunVive(),M=V&&apprRunMots(V);   // A1552
+  const V=apprRunVive(),M=V&&apprRunMots(V),revoir=apprARevoir();   // A1552, A1581
   return (!V?'':`<div class="su-sub">Reprendre</div><div class="vi-card"><div class="rpr-row"><button type="button" class="rpr-go" data-aprep data-dlgfocus><span class="rpr-tx"><b class="rpr-t">${esc(M.t)}</b><span class="rpr-ou">${esc(M.ou)}</span><span class="rpr-s">${esc(M.nat)} · ${esc(reprQuand(V.at,Date.now()))}</span></span></button><button type="button" class="rpr-x" data-aprepx aria-label="${esc('Abandonner la séance «\u00a0'+M.t+'\u00a0»')}" title="Abandonner la séance">${uiIcon('x',14)}</button></div></div>`)
     +(!suj?'':deux?`<div class="su-sub">Cette semaine · ${titre}</div><div class="vi-card">`
       +rang('ia',(quiz?'Questions de votre IA':'Questions ouvertes')+iaT,quiz?'réponse libre, relue par votre IA':nb(nLib,'question')+', réponse relue par votre IA',true)
       +rang('sans','Exercices du texte',nb(nTxt,'exercice')+', corrigés à la lettre',false)+`</div>`
     :`<div class="su-sub">Cette semaine</div><div class="vi-card">${rang('sans','Révision · '+titre,nb(nTxt,'exercice'),true)}</div>`)
+    +(revoir.length?`<div class="su-sub gh"><span>À revoir</span><span class="gh-n">${revoir.length}</span></div><div class="vi-card">${revoir.slice(0,3).map(o=>`<button type="button" class="vi-row vi-nav" data-aprevoir="${esc(o.e.id)}"><span class="vi-t"><span class="su-l">${esc(String(o.e.title||'').trim()||'Sans titre')}</span><span class="su-s">${nb(o.n,'point')} à revoir, ${o.n>1?'ils reviendront':'il reviendra'} en premier</span></span>${chev}</button>`).join('')}</div>`:'')
     +(casOn&&hebdo.length?`<div class="su-sub">Cas de la semaine</div><div class="vi-card">${hebdo.map(c=>`<button type="button" class="vi-row vi-nav" data-apsem="${esc(c.l)}"><span class="vi-t"><span class="su-l">${esc(c.l)} · ${c.libre?'Sujet libre':esc(String(c.e.title||'').trim()||'Sans titre')}${iaT}</span><span class="su-s">${c.fait?'<span class="ap-ok" aria-hidden="true">'+pic('check',{sw:3})+'</span> fait cette semaine · revoir le cas':c.ecrit?'commencé · reprendre le cas':c.libre?'cas libre, écrit et corrigé par votre IA quand vous le touchez':'cas fictif, écrit par votre IA quand vous le touchez'}</span></span>${chev}</button>`).join('')}</div>`:'')
     +`<div class="vi-card"><button type="button" class="vi-row vi-nav" data-appick aria-haspopup="listbox" aria-expanded="false"${suj?'':' data-dlgfocus'}><span class="vi-t"><span class="su-l">Réviser une aide ou un protocole</span></span>${chev}</button>`
     +(casOn?`<button type="button" class="vi-row vi-nav" data-apcasm aria-haspopup="listbox" aria-expanded="false"><span class="vi-t"><span class="su-l">${hebdo.length?'Un autre cas clinique':'Un cas clinique'}${iaT}</span><span class="su-s">fictif, écrit par votre IA d’après l’élément que vous choisissez</span></span>${chev}</button>`:'')
-    +`<button type="button" class="vi-row vi-nav" data-aphis><span class="vi-t"><span class="su-l">Mes séances</span></span><span class="vi-val">${appr.his.length||''}</span>${chev}</button></div>`
+    +`</div>`
+    /* A1581 : les trois dernières séances se lisent ici ; « Tout voir » ouvre la liste entière. */
+    +(appr.his.length?`<div class="su-sub gh"><span>Mes séances</span>${appr.his.length>3?`<button type="button" class="linkbtn gh-n" data-aphis aria-label="Voir toutes mes séances">Tout voir · ${appr.his.length}</button>`:''}</div><div class="vi-card">${appr.his.slice(-3).reverse().map(apprHisRow).join('')}</div>`:'')
     +`<p class="hint g-note">Les résultats restent sur cet appareil.${iaCan('relire')||iaCan('cas')?' Votre IA se règle dans Moi › Veille et IA.':''}</p>`;}
 const apprModal=document.getElementById('apprModal');
 function apprOpenView(){if(!apprOn())return;if(homeTabsOn()){setHomeTab('appr');return;}   // A986
@@ -18336,6 +18374,7 @@ function apprCasFeuille(b){const L=apprCasEls();if(!L.length||!b)return;_apCasTr
     onPick:v=>{if(v==='+'){const tr=_apCasTrig&&document.contains(_apCasTrig)?_apCasTrig:b;setTimeout(()=>apprCasSrcMenu(apprLieu(),tr),0);return;}/* A1050 : puis la source */const en=v==='*'?sug:v==='?'?apprCasHasard():(L.find(x=>x.e.id===v)||{}).e;if(en)apprCas(apprLieu(),en);}},deskFlot()));}
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;const cl=s=>t.closest(s);let b;
   if((b=cl('[data-apstart]'))){if(b.dataset.apm){appr.mode=b.dataset.apm==='ia'?'ia':'sans';apprSave();}apprStart(b.dataset.apstart);return;}   // A1484 : la rangée dit sa façon, retenue
+  if((b=cl('[data-aprevoir]'))){apprStartTexte(suiviEnt(b.dataset.aprevoir),true);return;}   // A1581 : toujours sur le texte — une question écrite par l'IA ne revient pas (A878)
   if(cl('[data-aprep]')){if(!apprRunReprend())_ap.v='home';apprRepaint();return;}   // A1552
   if(cl('[data-aprepx]')){apprRunAbandon();apprRepaint();return;}
   if(cl('[data-apquit]')||cl('[data-aphome]')){apprHome();return;}
@@ -25372,6 +25411,7 @@ function pgHeadHtml(title,opts){opts=opts||{};
   const nw=opts.create&&canEditScope(crtScope())
     ?`<button type="button" class="pg-btn" id="pgNew">${uiIcon('plus',16,{sw:2.4})}Créer</button>`:'';
   const pk=opts.chips?pgPickInfo():null;
+  const tk=opts.tache?suiviPlusHtml('pg-btn'):'';   // A1578
   /* A617 : une COLLECTION ouverte depuis l'accueil a son « ‹ Accueil » (le patron du catalogue, `data-ctgback`) — il
      n'y avait que « Tout afficher », DANS la carte de la collection, pour en sortir ; le geste retour du système y
      mène aussi (`_hViewLevels`). */
@@ -25380,7 +25420,7 @@ function pgHeadHtml(title,opts){opts=opts||{};
     :opts.sessback?`<button type="button" class="pg-btn" data-sessback aria-label="Accueil">${uiIcon('chev',14,{sw:2.6,cls:'tic ctg-bk'})}<span class="pg-bk-t">Accueil</span></button>`   // A987
     :(opts.sel||opts.collback)&&state.coll?`<button type="button" class="pg-btn" data-collback aria-label="Accueil">${uiIcon('chev',14,{sw:2.6,cls:'tic ctg-bk'})}<span class="pg-bk-t">Accueil</span></button>`:'';
   return `<div class="pg-top"><span class="pg-l">${bk}${opts.sel&&!state.coll?selTogHtml():''}</span>`   /* A1155 : dans une collection, « Sélectionner » est derrière « ⋯ » */
-    +`<span class="pg-tt" aria-hidden="true">${esc(pk?pk.t:title)}</span><span class="pg-r">${nw}</span></div>`
+    +`<span class="pg-tt" aria-hidden="true">${esc(pk?pk.t:title)}</span><span class="pg-r">${nw}${tk}</span></div>`
     +(pk?pgPickHtml(pk):`<h1 class="pg-ttl">${esc(title)}</h1>`);}
 /* A545 — LE TITRE CHOISIT (remplace la rangée de pastilles d'A517/A528, mesurée : 15 pastilles sur 1 741 px à 390,
    trois visibles ; la pastille active repartait hors champ à chaque rendu). Le grand titre DIT ce que la liste montre
@@ -25902,9 +25942,9 @@ function renderHomeTab(cfg){const t=homeTab();
   const sv=suiviLieu(t)?suiviSegHtml(t)+(t==='todo'?`<div id="suiviPage"></div>`:t==='veille'?`<div id="veillePage"></div>`:`<div id="apprPage"></div>`):'';
   const md=t==='me'&&meDeux();   // A1395 : au bureau, « Moi » en deux volets
   main.innerHTML=(tn?'':homeSideHtml())+`<div class="home-main"><section class="hv-page${t==='admin'?' adm-page':''}${sv?' sv-page':''}${md?' me-2p':''}"${t==='me'?` data-mesec="${ms}"`:''}>`
-    +(tn&&t!=='admin'?(ms?pgHeadHtml(msT,{meback:msB}):pgHeadHtml(sv?'Suivi':t==='sessions'?'Sessions':'Moi',t==='sessions'?{sessback:true}:null)):'')
+    +(tn&&t!=='admin'?(ms?pgHeadHtml(msT,{meback:msB}):pgHeadHtml(sv?'Suivi':t==='sessions'?'Sessions':'Moi',t==='sessions'?{sessback:true}:t==='todo'?{tache:true}:null)):'')
     +(tn&&t!=='admin'?(sv||(t==='sessions'?'<div id="sessView"></div>':ms==='ia'?'<div id="meIaPage"></div>':'<div id="meView"></div>')):
-     sv?`<h2 class="hv-title">Suivi</h2>`+sv   // A628, A852, A853 : les trois pages de la colonne, sous un seul titre
+     sv?(t==='todo'?`<div class="hv-tete"><h2 class="hv-title">Suivi</h2>${suiviPlusHtml('btn sm')}</div>`:`<h2 class="hv-title">Suivi</h2>`)+sv   // A628, A852, A853 : les trois pages de la colonne, sous un seul titre
       :t==='sessions'?`<button type="button" class="adm-back" data-sessback>${uiIcon('chev',18)}Accueil</button><h2 class="hv-title">Sessions</h2><div id="sessView"></div>`   // A987 : une page ouverte depuis l'Accueil
       :t==='admin'?`<button type="button" class="adm-back" data-admmoi>${uiIcon('chev',18)}Moi</button><h2 class="hv-title">Administration</h2><div id="admView"></div>`   // A494 : une page ouverte depuis Moi, pas une entrée de la colonne
       :md?`<h2 class="hv-title">Moi</h2><div class="me-2"><nav class="me-l" id="meNav" aria-label="Moi"></nav><div class="me-r">`   // A1395 : la racine à gauche, la section à droite

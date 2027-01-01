@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.74.0] — 2027-01-01
+Cinq ajouts dans Suivi et Apprendre, les mêmes que dans l'application pour iPhone, iPad et Mac. Rien à rejouer sur le serveur, rien ne
+change dans le modèle.
+
+- **« ＋ Tâche » dans « À faire »** : on choisit l'aide ou le protocole, puis on écrit la tâche. Il fallait ouvrir l'élément d'abord.
+- **« Revalider » sur la rangée**, sur un grand écran : la date de validation passe au mois courant, après confirmation. L'état d'avant
+  reste dans « Versions précédentes ».
+- **« Rien à faire » propose une suite** : la révision de la semaine, et la veille si elle est éteinte ou s'il y a à lire.
+- **« À revoir » dans « Apprendre »** : les éléments dont des points ont été manqués. Un toucher lance une révision qui commence par eux.
+- **Les trois dernières séances** se lisent sur la page ; « Tout voir » ouvre la liste.
+- **Décisions** : A1578-A1581 (`docs/decisions/lot-v6-74.md`).
+- **Vérifié** : garde-fous statiques sans erreur, 2 678 tests sous Chromium (WebKit, absent de la machine de travail, tourne en
+  intégration continue), passe d’audit complète sans rouge (3 824 contrôles de doctrine).
+
 ## [6.73.1] — 2027-01-01
 Cocher puis décocher une étape ne laisse plus de trace. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -263,16 +277,3 @@ Une complication ouverte par son aperçu offre « Reprendre ». Rien à rejouer 
 - **Décisions** : A1538 (`docs/decisions/lot-v6-65-1.md`), choix de l'auteur.
 - **Vérifié** : 2 589 tests (Chromium), 36 garde-fous, audit complet ; les nouveaux témoins sont rouges sans le correctif.
   **Non vérifié** : WebKit (la CI joue les tests).
-
-## [6.65.0] — 2026-12-25
-Un tableau de plus de 12 colonnes prévient. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Au collage** : un tableau de 14 colonnes le dit avant l'insertion (« seules les 12 premières s'affichent »). Les
-  colonnes en trop disparaissaient sans un mot. La limite reste à 12.
-- **À l'import** : la rangée du protocole le dit avant « Importer ». Une page versée dans un protocole ouvert le dit aussi.
-- **Dans l'éditeur** : la relecture garde le point tant que le tableau est trop large, et la fenêtre « Tableau » prévient
-  qu'elle retirera les colonnes en trop. Le texte collé, lui, garde maintenant toutes ses colonnes : on peut le partager en
-  deux tableaux.
-- **Décisions** : A1528 (`docs/decisions/lot-v6-65.md`), choix de l'auteur.
-- **Vérifié** : 2 589 tests (Chromium), 36 garde-fous, contrôlé à 1 280 et 390 px. **Non vérifié** : WebKit (la CI joue
-  les tests).
