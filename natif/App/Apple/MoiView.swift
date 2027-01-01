@@ -18,15 +18,18 @@ struct MoiView: View {
     /// En large : la page ouverte à côté de la liste, comme les Réglages de l'iPad.
     @State private var choix: PageMoi = .affichage
     @State private var largeur: CGFloat = 0
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var classe
-    #endif
+    @Environment(\.etroitTenu) private var etroit
+    /// En étroit, les pages poussées ; tenu à part pour qu'un iPad tourné garde la page ouverte (A2142).
+    @State private var chemin = NavigationPath()
+    @State private var poussee: PageMoi?
+    /// Une page touchée, pas celle montrée d'office.
+    @State private var touchee = false
 
     enum PageMoi: Hashable { case compte, affichage, bibliotheques, donnees, liens, temporaires, administration, prendreEnMain, role }
 
     private var cote: Bool {
         #if os(iOS)
-        if classe == .compact { return false }
+        if etroit { return false }
         return (largeur > 0 ? largeur : FenetreConnue.taille.width - 320) >= 840
         #else
         // Mac : deux piles de navigation dans une fenêtre se disputent son titre et sa barre, l'app s'y figeait (A2056).
@@ -60,7 +63,7 @@ struct MoiView: View {
     @ViewBuilder private func porte<L: View>(_ p: PageMoi, @ViewBuilder _ mot: () -> L) -> some View {
         if cote {
             let on = ouverte == p
-            Button { choix = p } label: {
+            Button { choix = p; touchee = true } label: {
                 HStack(spacing: 8) {
                     mot()
                     Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.Contrat.rowChevC)
@@ -72,7 +75,7 @@ struct MoiView: View {
             .listRowBackground(on ? Color.Contrat.primarySoft : Color.Contrat.work)
             .accessibilityAddTraits(on ? .isSelected : [])
         } else {
-            NavigationLink { page(p) } label: { mot() }
+            NavigationLink(value: p) { mot() }
         }
     }
 
@@ -93,7 +96,12 @@ struct MoiView: View {
                 .id(ouverte)
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
+        .mesureTenue(CGFloat.self, sousCouvert: true) { $0.size.width } action: { largeur = $0 }
+        .onChange(of: cote) { _, c in
+            if c { if let p = poussee { choix = p; touchee = true }; chemin = NavigationPath() }
+            else if touchee { var n = NavigationPath(); n.append(ouverte); chemin = n }
+        }
+        .onChange(of: chemin.isEmpty) { _, vide in if vide, !cote { poussee = nil; touchee = false } }
         .sheet(isPresented: $rejoindre) { RejoindreFeuille().couvreLaFenetre() }
         #if os(iOS)
         .sheet(isPresented: $connecterUnAppareil) { ConnecterAppareilFeuille().couvreLaFenetre() }
@@ -102,7 +110,7 @@ struct MoiView: View {
     }
 
     private var liste: some View {
-        NavigationStack {
+        NavigationStack(path: $chemin) {
             List {
                 Section {
                     porte(.compte) { rangeeCompte }
@@ -165,6 +173,7 @@ struct MoiView: View {
             .listeDeLieu()
             .hautDeLieu()
             .titreDeLieu("Moi")
+            .navigationDestination(for: PageMoi.self) { p in page(p).onAppear { poussee = p } }
             .navigationDestination(for: String.self) { DetailElement(id: $0) }
         }
     }

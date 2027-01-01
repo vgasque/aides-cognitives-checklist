@@ -281,7 +281,7 @@ final class EssaisProtocole: EssaisCommuns {
         }
     }
 
-    // MARK: - Quitter l'app et revenir, tourner l'appareil (A2135)
+    // MARK: - Quitter l'app et revenir, tourner l'appareil (A2142)
 
     /// Une autre app, le temps que le système prenne ses images de la nôtre (il la redimensionne pour cela), puis le retour.
     private func quitterEtRevenir() {

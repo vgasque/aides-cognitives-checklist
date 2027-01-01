@@ -34,13 +34,11 @@ struct BibliothequeView: View {
     /// L'élément ouvert.
     @State private var choix: String?
     @State private var largeur: CGFloat = 0
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var classe
-    #endif
+    @Environment(\.etroitTenu) private var etroit
 
     private var cote: Bool {
         #if os(iOS)
-        if classe == .compact { return false }
+        if etroit { return false }
         return (largeur > 0 ? largeur : FenetreConnue.taille.width - 320) >= 840
         #else
         // Mac : deux piles de navigation dans une fenêtre se disputent son titre et sa barre, l'app s'y figeait (A2056).
@@ -86,7 +84,8 @@ struct BibliothequeView: View {
                 }
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
+        // Un iPad de 11 pouces passe de deux colonnes à une quand on le tourne : jamais sous une session ou un PDF (A2142).
+        .mesureTenue(CGFloat.self, sousCouvert: true) { $0.size.width } action: { largeur = $0 }
         .onChange(of: cote) { _, c in
             guard !c else { return }
             // De côté à parcours : le même lieu, et l'élément ouvert par-dessus.

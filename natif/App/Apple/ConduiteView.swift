@@ -304,6 +304,7 @@ struct RangeeGeste: View {
 /// « Journal » : les quatre repères vivants les plus récents (« Tout afficher » donne les autres), chacun avec son heure et son
 /// T+, et « Retirer ». Toucher une ligne ouvre le repère : corriger son heure, le nommer (`RepereFeuille`).
 struct JournalConduite: View {
+    @Environment(\.feuillesOuvertes) private var feuilles
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.lectureSeule) private var lecture
     let aide: Aide
@@ -375,7 +376,7 @@ struct JournalConduite: View {
                         .buttonStyle(.appui()).padding(.horizontal, 4).frame(minHeight: 44)
                 }
             }
-            .sheet(item: $ouvert) { RepereFeuille(aide: aide, repere: $0) }
+            .sheet(item: $ouvert) { RepereFeuille(aide: aide, repere: $0).tientLaPage(feuilles) }
         }
     }
 }

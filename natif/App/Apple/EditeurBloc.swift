@@ -7,6 +7,7 @@ import AidesMoteur
 // s'écrit sur place ; ses réglages ouvrent la feuille de l'étape, écrite en phrases (A1199, A2046). Les feuilles du minuteur et du compteur suivent (A1227).
 
 struct EditeurBloc: View {
+    @Environment(\.feuillesOuvertes) private var feuilles
     let ed: EditeurAide
     let blocId: String
     let ouvrir: (CibleEditeur) -> Void
@@ -51,7 +52,7 @@ struct EditeurBloc: View {
             .largeurBornee(700)
             .background(Color.Contrat.amb)
             .font(.ui(Mesure.tItem, .regular))
-            .sheet(item: $reglages) { f in FeuilleEtape(ed: ed, id: f.id) }
+            .sheet(item: $reglages) { f in FeuilleEtape(ed: ed, id: f.id).tientLaPage(feuilles) }
         } else {
             CarteVide(titre: "Ce bloc n’existe plus") { EmptyView() }.carteVidePosee()
         }

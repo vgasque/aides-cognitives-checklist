@@ -1229,6 +1229,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2132 | `lot-natif-bugs.md` | La question d'une étape touchée en bas de l'écran ne naît plus sous le panneau |
 | A2133 | `lot-natif-bugs.md` | Décocher une dose dont l'heure a été corrigée arrête aussi son minuteur |
 | A2134 | `lot-natif-bugs.md` | Le minuteur d'une dose corrigée se reconnaît à ses deux heures, à la coche comme au journal |
+| A2142 | `lot-natif-bugs.md` | Ce qui est ouvert (PDF, session, éditeur) le reste quand on quitte l'app, qu'on revient ou qu'on tourne l'iPad |
 | A2120 | `lot-natif-ios.md` | L’app native, la première ouverture : ce que fait l’app et pour qui, puis les autorisations expliquées avant d’être demandées ; « Partir de zéro », « Ajouter les 2 exemples » ; « Rôle et limites » dans Moi |
 | A2121 | `lot-natif-11.md` | L'app native : « Connecter un appareil » (viseur, nombre de contrôle, heure de fin) et « Connexions temporaires » (prolonger, déconnecter, fins de garde) ; l'accord de la caméra se demande en visant |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |

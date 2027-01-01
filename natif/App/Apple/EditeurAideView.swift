@@ -98,6 +98,7 @@ struct EditeurAideView: View {
     @State private var chemin: [CibleEditeur] = []
     @State private var choisi: CibleEditeur = .zone(.identite)
     @State private var largeur = FenetreConnue.taille.width
+    @State private var feuilles = FeuillesOuvertes()
 
     init(aide: Aide, bibliotheque: Bibliotheque) {
         _ed = State(initialValue: EditeurAide(aide, bibliotheque: bibliotheque))
@@ -143,7 +144,8 @@ struct EditeurAideView: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
+        .environment(\.feuillesOuvertes, feuilles)
+        .mesureTenue(CGFloat.self, feuilles: feuilles) { $0.size.width } action: { largeur = $0 }
         // La fenêtre s'élargit : la page ouverte passe à droite, le sommaire revient à gauche.
         .onChange(of: large) { _, l in if l, let c = chemin.last { choisi = c; chemin = [] } }
         .tint(Color.Contrat.act)
