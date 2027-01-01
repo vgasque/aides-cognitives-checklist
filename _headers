@@ -69,3 +69,9 @@
   Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
+
+# L'association du site et de l'app native (app iPhone, iPad et Mac) : sans extension, il partirait sans type.
+# Seuls les liens de session partagée (`#j=`) y sont déclarés, cf. docs/deploiement-et-conformite.md § 1.1.
+/.well-known/apple-app-site-association
+  Content-Type: application/json
+  Cache-Control: no-cache
