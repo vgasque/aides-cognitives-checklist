@@ -15,6 +15,7 @@ enum EssaiIA {
     @MainActor static func poser(_ b: Bibliotheque) {
         guard dit("-essaiIA"), !b.ia.active else { return }
         b.reglerIA { $0.active = true; $0.poser(.normal) }
+        b.choisirFacon(ia: true)
     }
 }
 

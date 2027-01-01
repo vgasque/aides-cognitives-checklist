@@ -182,6 +182,8 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try ecrire("Ce qu’il faut faire", tache)
         try toucher("Ajouter", exact: true, pause: false)
         try constater("la tâche aussi") { self.present(tache) }
+        // La section « Suivi » de l'aide porte le nom de l'onglet : on sort de l'aide d'abord.
+        try retour(a: "Accueil")
         try aller("Suivi")
         try constater("une note n'est pas à faire") { self.present(tache) && !self.present(texte) }
         try toucher("Regrouper par élément")
@@ -211,7 +213,9 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try aller("Suivi")
         try toucher("Veille")
         let titre = "Recommandation d’exemple, mise à jour"
-        try constater("les recommandations sont en tête, les essais repliés") { self.present(titre) && self.present("Essais") && !self.present("Premier essai d’exemple") }
+        try constater("les recommandations sont en tête") { self.present(titre) }
+        try amener("Afficher")
+        try constater("les essais attendent qu'on les ouvre") { !self.present("Premier essai d’exemple") }
         try toucherDansLaRangee("Mettre en avant", de: titre)
         try constater("le drapeau la dit en avant") { self.app.buttons["Ne plus mettre en avant"].exists }
         try toucherDansLaRangee("Lu", de: titre)
@@ -286,7 +290,7 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try toucher("Modèle")
         try toucher("claude-exemple-2", exact: true)
         try retour(a: "Veille et IA")
-        try toucher("Utiliser l’IA")
+        try basculer("Utiliser l’IA")
         try toucher("Soutenu")
         try constater("le niveau dit ce qu'il permet") { self.present("jusqu’à 60 demandes par jour") }
         try toucher("Réglages détaillés")
@@ -302,7 +306,7 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try toucher("Retirer la clé", exact: true)
         try constater("la clé est retirée") { self.app.secureTextFields.firstMatch.exists }
         try retour(a: "Veille et IA")
-        try toucher("Révision")
+        try basculer("Révision")
         try aller("Suivi")
         try constater("« Apprendre » s'éteint avec la révision") { !self.app.segmentedControls.buttons["Apprendre"].exists }
     }
@@ -342,8 +346,9 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try lancer(enPlus: ["-essaiVeille", "-essaiIA"])
         try aller("Suivi")
         try toucher("Veille")
-        let titre = "Recommandation d’exemple, mise à jour"
-        try toucherDansLaRangee("Lire avec votre IA", de: titre)
+        // Les recommandations sont déjà lues d'office (niveau « Normal ») : la lecture se demande sur la suivante.
+        try constater("les recommandations sont lues d'office") { self.present("Lu d’office par votre IA") }
+        try toucher("Lire avec votre IA")
         try constater("on sait ce qui part") { self.present("lit le résumé de PubMed") && self.present("L’article, si vous l’avez") }
         try toucher("Coller le texte…")
         try ecrire("Le texte de l’article", "trop court")
