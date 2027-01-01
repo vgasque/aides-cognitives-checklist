@@ -262,11 +262,11 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try toucher("Sélectionner", exact: true)
         try toucher("Tout cocher")
         try toucher("Pas de veille", exact: true)
-        try constater("le lot est passé") { self.present("en Pas de veille") }
+        try constater("le lot est passé") { self.present("0 suivi sur") }   // le mot bref, lui, a pu passer
         try toucher("Sélectionner", exact: true)
         try toucher("Tout cocher")
         try toucher("Passer en automatique", exact: true)
-        try constater("et revenu") { self.present("en Automatique") }
+        try constater("et revenu") { !self.present("0 suivi sur") && self.present("suivi") }
         try retour(a: "Réglages de veille")
         try toucher("Ajouter une revue ou une société")
         try ecrire("EUSEM", "Société d’essai")
