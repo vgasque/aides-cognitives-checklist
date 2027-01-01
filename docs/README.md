@@ -1213,6 +1213,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2113 | `lot-natif-bugs.md` | Les images d'un compte ne s'accumulent plus en mémoire ; ce qui est ouvert se reçoit d'abord |
 | A2114 | `lot-natif-bugs.md` | iPad et Mac : « Démarrer » revient au pied quand il est sorti de l'écran |
 | A2115 | `lot-natif-bugs.md` | L'envoi conditionné vaut pour tout ce que le serveur connaît, quel qu'en soit le nombre |
+| A2116 | `lot-natif-bugs.md` | Un envoi qui échoue sans réponse nette ne repart jamais sans condition |
 | A2120 | `lot-natif-ios.md` | L’app native, la première ouverture : ce que fait l’app et pour qui, puis les autorisations expliquées avant d’être demandées ; « Partir de zéro », « Ajouter les 2 exemples » ; « Rôle et limites » dans Moi |
 | A2121 | `lot-natif-11.md` | L'app native : « Connecter un appareil » (viseur, nombre de contrôle, heure de fin) et « Connexions temporaires » (prolonger, déconnecter, fins de garde) ; l'accord de la caméra se demande en visant |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |

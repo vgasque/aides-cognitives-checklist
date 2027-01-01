@@ -1671,19 +1671,27 @@ extension Bibliotheque {
             }
             if let l = local {
                 guard maj > l.commun.modifieLe || (l.commun.supprimeLe != nil && !localAEnvoyer) else { continue }
-                if localAEnvoyer { conflits.append(l.commun.titre.isEmpty ? id : l.commun.titre) }
-                garder(l)
             }
+            let neuf: Element
             if estAide {
                 var a = Migration.aide(d); a.commun.modifieLe = maj
                 if let l = local { Self.porterImages(&a.commun, de: l.commun); a.resoudreImages() }
-                remplacer(a); ta = true
+                neuf = .aide(a)
             } else {
                 var p = Migration.protocole(d); p.commun.modifieLe = maj
                 if let l = local { Self.porterImages(&p.commun, de: l.commun) }
                 // Un texte reçu plus long que la borne est coupé à la lecture : il ne repart jamais coupé (`_mdCoupes`).
                 if (d["body"].chaine?.utf16.count ?? 0) > Migration.texteProtocoleMax { envoi.coupes.insert(id) } else { envoi.coupes.remove(id) }
-                remplacer(p); tp = true
+                neuf = .protocole(p)
+            }
+            // La même à la date près (notre envoi, redaté par le serveur) : ni conflit, ni copie de plus (A2116).
+            if let l = local, Self.corps(l) != Self.corps(neuf) {
+                if localAEnvoyer { conflits.append(l.commun.titre.isEmpty ? id : l.commun.titre) }
+                garder(l)
+            }
+            switch neuf {
+            case .aide(let a): remplacer(a); ta = true
+            case .protocole(let p): remplacer(p); tp = true
             }
             envoi.envoye[id] = maj; envoi.vu[id] = maj
         }
@@ -1705,6 +1713,8 @@ extension Bibliotheque {
     }
     /// Le serveur reçoit des millisecondes entières, l'appareil en garde la fraction.
     private static func memeDate(_ a: Double, _ b: Double?) -> Bool { b.map { abs(a - $0) < 1 } ?? false }
+    /// Ce qu'un élément DIT, sans sa date ni son rang.
+    private static func corps(_ e: Element) -> [String: JSON] { var o = e.json.objet ?? [:]; for k in ["updatedAt", "order"] { o[k] = nil }; return o }
     /// Les dates qu'un envoi emporte : si la réponse se perd, la ligne trouvée là-bas est la nôtre.
     public func partent(_ els: [Element]) { for e in els { partis[e.id, default: []].append(e.commun.modifieLe) } }
 
@@ -1718,12 +1728,11 @@ extension Bibliotheque {
             let maj = d["updatedAt"].nombre ?? 0
             let avant = envoi.vu[id] ?? envoi.envoye[id]
             guard let l = table != "protocols" ? aide(id).map(Element.aide) : protocole(id).map(Element.protocole), maj < l.commun.modifieLe, !Self.memeDate(maj, avant) else { continue }
-            func corps(_ e: Element) -> [String: JSON] { var o = e.json.objet ?? [:]; for k in ["updatedAt", "order"] { o[k] = nil }; return o }
             let sien: Element
             if table != "protocols" { var a = Migration.aide(d); a.commun.modifieLe = maj; Self.porterImages(&a.commun, de: l.commun); a.resoudreImages(); sien = .aide(a) }
             else { var p = Migration.protocole(d); p.commun.modifieLe = maj; Self.porterImages(&p.commun, de: l.commun); sien = .protocole(p) }
             envoi.vu[id] = maj
-            guard corps(sien) != corps(l) else { continue }
+            guard Self.corps(sien) != Self.corps(l) else { continue }
             garder(sien)
             if avant != nil { dits.append(l.commun.titre.isEmpty ? id : l.commun.titre) }
         }

@@ -332,6 +332,39 @@ fileprivate final class ReseauDur: Transport, @unchecked Sendable {
         #expect(autres.allSatisfy { y.b.element($0)?.commun.titre == "autre 2" })
     }
 
+    /// A2116 (perte vue au Mac, 6 sur 6) : l'envoi sous condition échoue sans réponse nette ; le second partait sans condition.
+    @Test(arguments: [(FauxServeur.Panne.perdue, false), (.coupee, false), (.erreur500, false), (.perdue, true), (.coupee, true), (.erreur500, true)])
+    func unEnvoiRateNEcrasePersonne(_ c: (panne: FauxServeur.Panne, collegue: Bool)) async throws {
+        for protocole in [true, false] {
+            let srv = FauxServeur(); srv.membres = ["l1"]
+            let x = try await Appareil(srv), y = try await Appareil(srv)
+            func ecrire(_ d: Appareil, _ id: String, _ t: String) async throws {
+                try await Task.sleep(for: .milliseconds(3))   // horloge : deux dates différentes
+                let m = Date.now.timeIntervalSince1970 * 1000
+                if var p = d.b.protocole(id) { p.commun.titre = t; p.commun.modifieLe = m; d.b.enregistrer(p) }
+                if var a = d.b.aide(id) { a.commun.titre = t; a.commun.modifieLe = m; d.b.enregistrer(a) }
+            }
+            let id: String
+            if protocole { var p = Protocole.vierge(); p.commun.titre = "base"; p.commun.bibliotheque = "l1"; id = p.id; x.b.enregistrer(p) }
+            else { var a = Aide.vierge(); a.commun.titre = "base"; a.commun.bibliotheque = "l1"; id = a.id; x.b.enregistrer(a) }
+            await x.s.passer(); await y.s.passer(); await x.s.passer(); await y.s.passer()
+            if c.collegue { try await ecrire(y, id, "collègue") }
+            try await ecrire(x, id, "moi")
+            srv.sous { srv.pannePATCH = c.panne; if c.collegue { srv.apresPanne = { await y.s.passer() } } }
+            await x.s.passer(); await y.s.passer(); await x.s.passer()
+            let titres = { (d: Appareil) in d.b.versions(de: id).compactMap { $0.donnees["title"].chaine } }
+            #expect(srv.tables[protocole ? "protocols" : "cognitive_aids"]?[id]?["data"]["title"].chaine == "moi")
+            #expect(x.b.element(id)?.commun.titre == "moi" && y.b.element(id)?.commun.titre == "moi")
+            #expect(x.b.aEnvoyer.isEmpty && y.b.aEnvoyer.isEmpty)
+            if c.collegue {
+                #expect((titres(x) + titres(y)).contains("collègue"), "\(c.panne) : le texte du collègue a disparu")
+                #expect(x.s.conflits.count + y.s.conflits.count == 1, "non dit, ou dit deux fois : \(x.s.conflits) \(y.s.conflits)")
+            } else {
+                #expect(x.s.conflits.isEmpty && titres(x).isEmpty, "fausse alerte ou copie de trop : \(x.s.conflits) \(titres(x))")
+            }
+        }
+    }
+
     /// Nos propres envois ne passent jamais pour ceux d'un collègue : réponse perdue, puis date corrigée par le serveur
     /// (horloge de l'appareil en avance).
     @Test func sesPropresEnvoisNeSontPasUnConflit() async throws {

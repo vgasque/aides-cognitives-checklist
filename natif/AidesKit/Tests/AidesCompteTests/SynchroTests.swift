@@ -41,6 +41,10 @@ final class FauxServeur: Transport, @unchecked Sendable {
     /// que la réponse n'arrive : un autre compte se connecte pendant la lecture.
     var apresListe: (@Sendable () async -> Void)?
     var apresMotif = ""
+    /// Le prochain envoi sous condition échoue sans réponse nette (A2116), puis ce qui suit se joue.
+    enum Panne { case perdue, coupee, erreur500 }
+    var pannePATCH: Panne?
+    var apresPanne: (@Sendable () async -> Void)?
     var uid = "u1"
     var membres: [String] = []
 
@@ -55,6 +59,12 @@ final class FauxServeur: Transport, @unchecked Sendable {
         if r.chemin.hasPrefix("/auth/v1/token") { try await Task.sleep(for: .milliseconds(20)) }
         let (estListe, forcee, apres, motif) = sous { (r.chemin.hasPrefix("/rest/v1/cognitive_aids?") && r.chemin.contains("order=id.asc"), listeAides, apresListe, apresMotif) }
         if estListe, let forcee { return Reponse(statut: 200, corps: forcee) }
+        if r.methode == "PATCH", let p = sous({ let p = pannePATCH; pannePATCH = nil; return p }) {
+            if p == .perdue { _ = sous { traiter(r) } }
+            let f = sous { let f = apresPanne; apresPanne = nil; return f }
+            await f?()
+            throw ErreurServeur(statut: p == .erreur500 ? 500 : nil, message: "panne")
+        }
         let rep = sous { traiter(r) }
         if ["POST", "PATCH"].contains(r.methode), r.chemin.hasPrefix("/rest/v1/protocols"), sous({ postPerdu }) { sous { postPerdu = false; horsLigne = true }; throw ErreurServeur(statut: nil, message: "réponse perdue") }
         if motif.isEmpty ? estListe : r.chemin.contains(motif), let apres { await apres() }

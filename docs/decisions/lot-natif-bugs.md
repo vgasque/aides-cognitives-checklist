@@ -638,3 +638,14 @@ titre ne change pas (A2041) ; dès qu'il passe sous la barre, le même bouton se
 Mesuré (fil Xcode, vrai serveur, 2 sur 2) : au-delà de huit modifications, l'envoi groupé d'A2112 perdait encore le texte du
 collègue, sans un mot. Le nombre ne compte plus : tout élément déjà connu du serveur part par son `PATCH` conditionné, quatre à
 la fois ; seuls les éléments neufs partent groupés, donc le premier envoi d'un appareil plein garde sa durée. Amende A2112.
+
+## A2116 — Un envoi qui échoue sans réponse nette ne repart jamais sans condition
+
+Mesuré (fil Xcode, vrai serveur, 6 sur 6, un seul élément modifié) : réponse perdue, connexion coupée ou erreur 500, l'envoi
+conditionné d'A2112 cédait la place à l'envoi ordinaire, qui écrasait le collègue sans un mot. Désormais la ligne est relue et l'on
+recommence sous condition ; une seconde panne laisse l'élément « à envoyer » et se dit ; huit pannes arrêtent le passage. L'envoi
+ordinaire ne sert plus qu'aux éléments neufs et aux vrais refus. Une ligne revenue identique à la date près (notre envoi, redaté par le
+serveur) n'est ni un conflit, ni une version de plus.
+
+**Pourquoi c'était resté** : les sondes de panne vérifiaient qu'un seul appareil ne perdait rien, celles à deux personnes que le réseau
+allait bien. Le défaut est au croisement : `unEnvoiRateNEcrasePersonne` joue les trois pannes, avec et sans collègue, aide et protocole.

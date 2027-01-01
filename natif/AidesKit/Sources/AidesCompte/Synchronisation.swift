@@ -896,46 +896,68 @@ public final class Synchronisation {
         }
         // A2112 : un collègue peut écrire entre cette lecture et l'envoi. Ce qu'il connaît part
         // un par un, à la condition que la ligne n'ait pas bougé ; rien n'est pris : elle est relue, gardée, et l'on recommence.
-        func siInchange(_ depart: Element) async throws -> Bool {
-            var e = depart
+        // A2116 : un échec sans réponse nette (réponse perdue, coupure, erreur du serveur) ne dit pas si la ligne a été prise.
+        // On la relit et l'on recommence, toujours sous condition ; sinon elle attend le passage suivant. Seul un vrai refus
+        // (droits, contenu) va à l'envoi ordinaire, qui le dira : sans condition, il écraserait un collègue sans un mot.
+        enum Issue { case prise, refusee, plusTard(Error?) }
+        func illisible<T>(_ x: T?) throws -> T { if let x { return x }; throw ErreurServeur(statut: nil, message: "Réponse illisible du serveur") }
+        func siInchange(_ depart: Element) async throws -> Issue {
+            var e = depart, pannes = 0
             for _ in 0..<4 {
-                guard let u = connues[e.id], let l = ligne(e) else { return false }
+                guard let u = connues[e.id], let l = ligne(e) else { return .refusee }
                 bibliotheque.partent([e])
-                let r = try await compte.rest("PATCH", "/rest/v1/\(table)?select=id,updated_at&id=eq.\(e.id)&updated_at=eq." + Self.enc(u),
-                                              l.0, entetes: ["Prefer": "return=representation"], delai: 120).json?.tableau ?? []
-                if let d = r.first?["updated_at"].chaine.flatMap(Horodatage.ms) { bibliotheque.marquerEnvoyes([e], dates: [e.id: d]); return true }
-                let la = try await compte.rest("GET", "/rest/v1/\(table)?select=*&id=in.(\(e.id))", delai: 120).json?.tableau ?? []
+                var panne = false
+                do {
+                    let r = try illisible(try await compte.rest("PATCH", "/rest/v1/\(table)?select=id,updated_at&id=eq.\(e.id)&updated_at=eq." + Self.enc(u),
+                                                                l.0, entetes: ["Prefer": "return=representation"], delai: 120).json?.tableau)
+                    if let d = r.first?["updated_at"].chaine.flatMap(Horodatage.ms) { bibliotheque.marquerEnvoyes([e], dates: [e.id: d]); return .prise }
+                } catch {
+                    if Self.refus(error) { return .refusee }
+                    if await reseauMort(error) { throw error }
+                    pannes += 1; panne = true
+                    if pannes > 1 { return .plusTard(error) }
+                }
+                let la = try illisible(try await compte.rest("GET", "/rest/v1/\(table)?select=*&id=in.(\(e.id))", delai: 120).json?.tableau)
                 try memeCompte()
-                // Pas bougée, ou plus lisible : c'est un refus, que l'envoi ordinaire dira.
-                guard let v = la.first?["updated_at"].chaine, v != u else { return false }
+                guard let v = la.first?["updated_at"].chaine else { return .refusee }   // plus lisible : l'envoi ordinaire le dira
+                if v == u { if panne { continue }; return .refusee }   // pas bougée, et pas prise : c'est un refus
                 retenir(la)
-                let notre = Horodatage.ms(v).map { abs($0 - e.commun.modifieLe) < 1 } ?? false   // déjà pris, réponse perdue
-                if notre { bibliotheque.marquerEnvoyes([e]); return true }
+                let notre = Horodatage.ms(v).map { abs($0 - e.commun.modifieLe) < 1 } ?? false   // déjà prise, réponse perdue
+                if notre { bibliotheque.marquerEnvoyes([e]); return .prise }
                 conflits += bibliotheque.garderAvantEnvoi(la, table: table) + bibliotheque.appliquerLignes(la, table: table)
-                guard let n = sales().first(where: { $0.id == e.id }) else { return true }   // la sienne, plus récente, l'a remplacée
+                guard let n = sales().first(where: { $0.id == e.id }) else { return .prise }   // la sienne, plus récente, l'a remplacée
                 e = n
             }
-            return false
+            return .plusTard(nil)
         }
-        var partisSeuls = Set<String>(), persoSeul = false
         // A2115 : tous ceux que le serveur connaît, quel qu'en soit le nombre (neuf modifications perdaient celle d'un collègue),
         // quatre à la fois. Seul ce qu'il n'a jamais vu part groupé : le premier envoi d'un appareil plein reste aussi rapide.
+        var faits = Set<String>(), persoSeul = false, premiere: Error?, ratees = 0
         var file = els.filter { connues[$0.id] != nil }, mort: Error?
         func ouvrier() async {
             while mort == nil, !file.isEmpty {
                 let e = file.removeFirst()
-                do { if try await siInchange(e) { partisSeuls.insert(e.id); if e.commun.bibliotheque == nil { persoSeul = true } } }
-                catch { if await reseauMort(error) { mort = error } }   // le reste se dit à l'envoi ordinaire, juste après
+                do {
+                    switch try await siInchange(e) {
+                    case .prise: faits.insert(e.id); if e.commun.bibliotheque == nil { persoSeul = true }
+                    case .refusee: break
+                    case .plusTard(let er): faits.insert(e.id); if let er { ratees += 1; if premiere == nil { premiere = er } }
+                    }
+                } catch {
+                    faits.insert(e.id); ratees += 1
+                    if premiere == nil { premiere = error }
+                    if await reseauMort(error) { mort = error }
+                }
+                if ratees >= 8, mort == nil { mort = premiere }   // un serveur en panne ne se harcèle pas
             }
         }
         let ouvriers = (0..<min(4, file.count)).map { _ in Task { @MainActor in await ouvrier() } }
         for o in ouvriers { await o.value }
         if let mort { throw mort }
-        lignes.removeAll { $0.1 != nil && partisSeuls.contains($0.2) }
-        if lignes.isEmpty { return }
+        lignes.removeAll { $0.1 != nil && faits.contains($0.2) }
         let lots = Synchro.decoupe(lignes, cible: Synchro.lotOctets, max: 200) { $0.0.ecrire().count }
         var reste: [Ligne] = []
-        var premiere: Error?, persoPris = persoSeul, autreCompte: [Ligne] = []
+        var persoPris = persoSeul, autreCompte: [Ligne] = []
         func auPerso(_ l: Ligne) -> Bool { l.1.map { $0.commun.bibliotheque == nil } ?? (tombes.first { $0.key == l.2 }?.value.bibliotheque == nil) }
         for l in lots {
             do { try await envoi(l); if l.contains(where: auPerso) { persoPris = true } }
