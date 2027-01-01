@@ -30,7 +30,7 @@ struct AidesCognitivesApp: App {
             let r = FileManager.default.temporaryDirectory.appendingPathComponent("essais-interface", isDirectory: true)
             if args.contains("-essaiNeuf") {
                 try? FileManager.default.removeItem(at: r)
-                for c in [CompteView.cleAdresse, CompteView.cleCode] { UserDefaults.standard.removeObject(forKey: c) }
+                for c in [CompteView.cleAdresse, CompteView.cleCode, EcranLaisse.cle] { UserDefaults.standard.removeObject(forKey: c) }
             }
             Espaces.racineEssai = r
         }

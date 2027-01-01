@@ -46,7 +46,7 @@ struct AccueilView: View {
                 .navigationDestination(for: CibleCategorie.self) { ListeCategorie(cible: $0) }
                 .navigationDestination(for: CibleReprise.self) { c in
                     if let p = bibliotheque.protocole(c.id) {
-                        ProtocoleView(protocole: p, parCarte: true).id(p.id)
+                        ProtocoleView(protocole: p, parCarte: true).id(p.id).seRouvre(.element(p.id))
                             .onAppear { bibliotheque.ouvert(p.id); bibliotheque.aLEcran.insert(p.id) }
                             .onDisappear { bibliotheque.aLEcran.remove(p.id) }
                     }
@@ -54,6 +54,9 @@ struct AccueilView: View {
         }
         .colonneDeLieu()
         .onChange(of: aig?.creer ?? false, initial: true) { _, v in if v { aig?.creer = false; creation.aide = .neuve() } }
+        .onChange(of: aig?.pdfARouvrir?.id, initial: true) { _, id in
+            if id != nil, let d = aig?.pdfARouvrir { aig?.pdfARouvrir = nil; pdfRepris = d }
+        }
         .pleinEcranPDF(item: $pdfRepris)
         .modifier(PresenterCreation(etat: $creation))
         .alert("Nouvelle collection", isPresented: $nouvelleCollection) {
