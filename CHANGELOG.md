@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## [6.84.1] — 2027-01-01
+Deux défauts signalés à l'usage. Rien à rejouer sur le serveur.
+
+- **Le défilement revient** : une tablette tournée pendant qu'un PDF était ouvert laissait la page figée, même une fois le PDF fermé.
+- **Les menus s'ouvrent contre leur bouton** quand on annote un PDF ou une image (« À qui va », taille du texte, image ou tampon, plus
+  d'outils). Ils partaient au bas de l'écran et emportaient la barre d'outils.
+- **La bulle d'une annotation** près du bord droit tient sur une rangée, et reste dans ce qu'on voit quand le document est agrandi.
+- **Au téléphone, « Copier » n'est plus coupé** dans la bulle d'un texte sélectionné.
+- **Décisions** : A1605-A1606 (`docs/decisions/lot-v6-84-1.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPad.
+
 ## [6.84.0] — 2027-01-01
 « Suivi » devient « Travail » : tout ce qui s'écrit et se met à jour y est, et l'Accueil reste pour la crise et la lecture. Rien à rejouer sur
 le serveur pour cette version.
@@ -266,18 +277,3 @@ Compléter un protocole avec un autre reprend aussi ses PDF. Rien à rejouer sur
   devient alors du texte.
 - **Décision** : A1562 (`docs/decisions/lot-v6-71.md`).
 - **Vérifié** : 2 653 tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un iPhone.
-
-## [6.70.2] — 2026-12-30
-Ce qu'un import, un export ou un déplacement perdait sans le dire. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Des aides et des protocoles importés ensemble gardent leurs liens.** Venus d'un autre compte, « Voir aussi », la complication qui
-  ouvre une autre aide et « Écrite d'après » ne menaient plus nulle part.
-- **Un élément déplacé vers une autre bibliothèque, ou dupliqué dans « Perso », avant d'avoir reçu ses images les reçoit.** Il les
-  cherchait là où elles n'étaient pas, sans fin.
-- **Un export fait pendant que des images arrivent encore le dit** : combien manquent, et quoi faire. Elles étaient absentes du fichier
-  sans un mot.
-- **Compléter un protocole avec un autre qui porte un PDF le dit** : ce PDF n'est pas repris, et son lien devient du texte.
-- **Dans un PDF annoté, sur ordinateur, le menu « À qui va » ne se ferme plus tout seul** quelques secondes après un geste.
-- **Décisions** : A1557 à A1561 (`docs/decisions/lot-v6-70-2.md`).
-- **Vérifié** : 2 653 tests (Chromium), 36 garde-fous, audit complet ; un compte et ses fichiers sur un serveur simulé. WebKit est joué
-  par la CI. **Non vérifié** : un vrai serveur, un iPhone.
