@@ -181,6 +181,7 @@ private struct OngletsRacine: View {
         .defaultAdaptableTabBarPlacement(colonneAuDepart ? .sidebar : .tabBar)
         #endif
         .modifier(ColonneDuMac())
+        .tint(etroit ? Color.Contrat.act : Color.Contrat.actColonne)   // la sélection de la barre ; `lieu` rend `act` aux pages
         .tabViewSidebarHeader { enTeteColonne }
         // Sans aucune collection, la section et son bouton ne se montrent pas : la porte reste au pied.
         .tabViewSidebarFooter {
@@ -206,6 +207,7 @@ private struct OngletsRacine: View {
             v
             if !etroit { PiedDeSession() }
         }
+        .tint(Color.Contrat.act)
         #if os(iOS)
         .scrollEdgeEffectHidden(false, for: .top)   // `ColonneDuMac` ne vise que la barre latérale
         #endif

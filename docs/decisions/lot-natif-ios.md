@@ -476,5 +476,8 @@ système. Maquettes validées le 01/01/2027.
 5. **Rien encore** : un dessin, « Commencez votre bibliothèque », trois portes (Créer, Importer un fichier, Ajouter les 2 exemples), puis « Vous avez déjà
    un compte ? ». « Sessions » ferme la page, là aussi : on peut rejoindre un collègue sans rien avoir. Deux éléments au plus et aucune collection : les portes restent, sous « Faites-en votre bibliothèque ».
 
+La nuit, la sélection de la barre latérale prend `actColonne` (#3F78BE) : le texte blanc du système y est à 4,5:1, contre 2,1:1 sur
+`act` ; les pages gardent `act`.
+
 Formes écartées : une barre latérale opaque aux couleurs de la PWA ; la sélection bleu pâle dans la barre translucide (essayée de trois façons le
 01/01/2027 : le système garde le texte sélectionné en blanc, illisible) ; les collections en tuiles (elles doublaient l'Accès direct).

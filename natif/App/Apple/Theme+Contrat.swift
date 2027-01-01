@@ -59,6 +59,8 @@ extension Color {
         static let critSoft = Color.hex(0xFBEAE7, 0x331815)
         /// l’action et le bloc courant
         static let act = Color.hex(0x17477F, 0x8FB8E8)
+        /// la sélection de la barre latérale : le système y écrit en blanc, la nuit `act` le rendait illisible (2,1:1 ; ici 4,5:1)
+        static let actColonne = Color.hex(0x17477F, 0x3F78BE)
         /// teinte bleue
         static let primarySoft = Color.hex(0xE3ECF6, 0x1C2C3F)
         /// bord bleu doux
