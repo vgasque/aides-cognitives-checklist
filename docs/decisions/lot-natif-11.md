@@ -43,7 +43,7 @@ compte (prouvé par une sonde, tenu par deux tests : thème avant la première s
 **Pas encore.** « Tableaux larges », la couleur d'accent, le vocabulaire du journal (`prefs.tags`).
 
 **Pas encore.** Le poste partagé et le QR d'un poste
-(`#lier`, A643 — l'app n'a pas de poste partagé), appareils connectés, connexion temporaire.
+(`#lier`, A643 — l'app n'a pas de poste partagé) ; les appareils connectés sont faits depuis (A2121).
 
 ## A2019 — Moi › Administration, première passe
 
@@ -94,3 +94,28 @@ noyau (`ReglesAdministrationTests`) ; les écrans demandent un compte administra
 
 **Toujours pas.** Les membres d'un compte et d'une bibliothèque, la connexion temporaire ; l'IA et la veille de
 l'établissement attendent le lot 10.
+
+## A2121 — Connecter un ordinateur du service, le temps d'une garde
+
+**Le manque.** V : « Et où est l'écran pour connecter une session temporaire ? Et le lien ? Comme sur la PWA ». L'app
+native n'avait rien : un iPhone connecté ne pouvait pas ouvrir ses aides sur l'ordinateur du service.
+
+**La règle.** Moi, connecté : « Connecter un appareil » ouvre le viseur d'un toucher (A883) ; « Connexions
+temporaires » liste ce qui est connecté. Une feuille, une étape à la fois (A656) : le code visé, le NOMBRE affiché par
+l'écran, puis l'heure de fin. L'accord passe par les fonctions de la PWA (`link_peek`, `link_approve`, `link_list`,
+`link_extend`, `link_revoke`, `get_temp_rules`) : rien à rejouer sur le serveur. Un appareil qui redemande l'accord
+(« Déverrouiller ») se confirme de même, sans heure. Une fois connecté, « Rien ne s'ouvre devant vous ? » le retire d'un
+geste. Un appareil de la liste se prolonge (une heure, ou la prochaine fin de garde) ou se déconnecte. « Mes fins de
+garde » suivent le compte (`prefs.linkFins`), comme dans la PWA.
+
+**Le calcul.** Nombre de contrôle, leurres et heures proposées sont comparés à la PWA (`outils/vecteurs-lien.mjs`, 210
+cas, changements d'heure compris) : un nombre différent entre les deux écrans interdirait toute connexion.
+
+**Un lien n'est pas un écran.** `#lier=` ne s'ouvre pas dans l'app, et n'approuve jamais rien hors du viseur (A656).
+
+**La caméra.** Son accord se demande dans le viseur, au moment de viser. `DataScannerViewController.isAvailable` est faux
+tant qu'il n'a pas été donné : « Lire le QR de son écran » (rejoindre une session) en dépendait pour s'afficher, et
+pouvait donc rester caché sur un iPhone neuf. Il ne dépend plus que de l'appareil (`isSupported`).
+
+**Pas encore.** L'iPhone ou l'iPad du service connecté lui-même temporairement (`link_self`, effacement à l'heure de
+fin, verrou après inactivité) : il reste à faire dans la PWA. Sur le Mac, la liste se lit et se règle, sans viseur.

@@ -12,7 +12,9 @@ struct MoiView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(Compte.self) private var compte
     @Environment(Synchronisation.self) private var synchro
+    @Environment(ConnexionsTemporaires.self) private var temporaires
     @State private var rejoindre = false
+    @State private var connecterUnAppareil = false
     /// En large : la page ouverte à côté de la liste, comme les Réglages de l'iPad.
     @State private var choix: PageMoi = .affichage
     @State private var largeur: CGFloat = 0
@@ -20,7 +22,7 @@ struct MoiView: View {
     @Environment(\.horizontalSizeClass) private var classe
     #endif
 
-    enum PageMoi: Hashable { case compte, affichage, bibliotheques, donnees, liens, administration, prendreEnMain, role }
+    enum PageMoi: Hashable { case compte, affichage, bibliotheques, donnees, liens, temporaires, administration, prendreEnMain, role }
 
     private var cote: Bool {
         #if os(iOS)
@@ -34,7 +36,7 @@ struct MoiView: View {
     /// Déconnecté, ce qui demandait un compte n'est plus là.
     private var ouverte: PageMoi {
         switch choix {
-        case .bibliotheques: compte.connecte ? choix : .compte
+        case .bibliotheques, .temporaires: compte.connecte ? choix : .compte
         case .administration: compte.connecte && synchro.administrateur ? choix : .compte
         default: choix
         }
@@ -47,6 +49,7 @@ struct MoiView: View {
         case .bibliotheques: MesBibliothequesView()
         case .donnees: DonneesView()
         case .liens: LiensView()
+        case .temporaires: ConnexionsTemporairesView()
         case .administration: AdministrationView()
         case .prendreEnMain: PrendreEnMainView()
         case .role: RoleView()
@@ -92,6 +95,10 @@ struct MoiView: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
         .sheet(isPresented: $rejoindre) { RejoindreFeuille().couvreLaFenetre() }
+        #if os(iOS)
+        .sheet(isPresented: $connecterUnAppareil) { ConnecterAppareilFeuille().couvreLaFenetre() }
+        #endif
+        .task(id: compte.session?.utilisateur) { if compte.connecte && bibliotheque.sessions.isEmpty { await temporaires.charger() } }
     }
 
     private var liste: some View {
@@ -122,6 +129,21 @@ struct MoiView: View {
                     GesteReglage(titre: "Rejoindre une session", icone: "rectangle.on.rectangle.angled") { rejoindre = true }
                 }
                 .rangeePWA()
+                // A2121 : prêter son compte à un ordinateur du service, le temps d'une garde.
+                if compte.connecte {
+                    Section {
+                        #if os(iOS)
+                        if ViseurQR.possible {
+                            GesteReglage(titre: "Connecter un appareil", icone: "qrcode.viewfinder") { connecterUnAppareil = true }
+                        }
+                        #endif
+                        porte(.temporaires) {
+                            let n = temporaires.appareils?.count ?? 0
+                            RangeeReglage(titre: "Connexions temporaires", icone: "desktopcomputer", valeur: n > 0 ? "\(n) en cours" : "")
+                        }
+                    }
+                    .rangeePWA()
+                }
                 // A2019 : l'administrateur de l'établissement seul (le serveur le redit à chaque geste).
                 if compte.connecte && synchro.administrateur {
                     Section {

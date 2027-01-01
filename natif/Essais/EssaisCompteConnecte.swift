@@ -1,4 +1,5 @@
 import XCTest
+import CryptoKit
 
 /// UN COMPTE CONNECTÉ (A2085) : Moi, les bibliothèques partagées, l'administration, le partage de session, contre le
 /// serveur d'essai de cette machine (`outils/serveur`, vrai schéma, aucun compte réel, aucun e-mail). Sans lui, ces
@@ -199,6 +200,63 @@ final class EssaisCompteConnecte: EssaisCommuns {
         try demander("/essai/panne")
         try demander("/storage/v1/object/attachments/u/\(id)/doc-tard.pdf", jeton: j, fichier: pdf)
         try constater("le document se montre dès son arrivée", delai: 90) { !self.present("Document pas sur cet appareil") && self.present("Annoter") }
+    }
+
+    // MARK: - Connexion temporaire (A2121)
+
+    private func image(_ nom: String) {
+        Thread.sleep(forTimeInterval: 0.8)   // horloge : l'écran posé
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        a.name = nom; a.lifetime = .keepAlways
+        add(a)
+    }
+
+    /// Un ordinateur du service affiche son code ; on le vise (`-essaiQR` : le simulateur n'a pas de caméra), on touche le
+    /// nombre, l'heure est proposée. Puis prolonger, et déconnecter.
+    func testConnecterUnAppareilTemporaire() throws {
+        try preparer()
+        let secret = "Ab3_-xYz0123456789QRst"   // nombre de contrôle 95 ; les deux autres : 59 et 60 (vecteurs-lien.json)
+        let empreinte = { (s: String) in SHA256.hash(data: Data(s.utf8)).map { String(format: "%02x", $0) }.joined() }
+        let r = try demander("/rest/v1/rpc/link_open", ["p_hash": empreinte(secret), "p_key_hash": empreinte("cle-du-poste"),
+                                                       "p_label": "Chrome · Windows", "p_kind": "connect"]) as? [String: Any]
+        guard let id = r?["id"] as? String else { throw echec("le poste n'a pas de code : \(String(describing: r))") }
+        try sql("update public.device_links set open_until=now()+interval '1 hour'")   // le temps d'un essai, pas deux minutes
+        let etat = { (c: String) in try self.sql("select \(c) as v from public.device_links where id='\(id)'").first?["v"] as? String }
+        try lancer(enPlus: ["-essaiServeur", Self.serveur, "-essaiQR", "https://exemple.fr/#lier=\(id).\(secret)"])
+        try connecter(); try retourMoi()
+        image("moi")
+        try toucher("Connecter un appareil", pause: false)
+        try constater("le code est lu", delai: 15) { self.present("Touchez le nombre affiché") && self.present("Chrome · Windows") }
+        image("nombre")
+        try toucher("59", exact: true)
+        try constater("un faux nombre est dit") { self.present("Ce n’est pas le nombre affiché") }
+        try toucher("95", exact: true)
+        try constater("l'heure de fin est proposée") { self.present("Jusqu’à quelle heure") }
+        image("heure")
+        try toucher("Connecter jusqu’à", pause: false)
+        try constater("l'appareil est connecté", delai: 15) { self.present("Rien ne s’ouvre devant vous") }
+        image("connecte")
+        XCTAssertEqual(try etat("status"), "approved")
+        try toucher("Terminé", exact: true)
+        try toucher("Connexions temporaires", pause: false)
+        try constater("l'appareil est dans la liste", delai: 15) { self.present("Chrome · Windows") }
+        image("liste")
+        let avant = try etat("ends_at::text")
+        try toucher("Chrome · Windows", pause: false)
+        try toucher("Prolonger d’une heure", pause: false)
+        try constater("la fin recule d'une heure", delai: 15) { (try? etat("ends_at::text")) != avant }
+        image("appareil")
+        try toucher("Déconnecter et effacer…")
+        try toucher("Déconnecter", exact: true, pause: false)
+        try constater("il quitte la liste", delai: 15) { self.present("Aucun appareil connecté") }
+        XCTAssertEqual(try etat("status"), "revoked")
+        // Le même code, visé une seconde fois : il a servi.
+        try toucher("Connecter un appareil", pause: false)
+        try constater("un code déjà servi est refusé", delai: 15) { self.present("Viser à nouveau") }
+        try toucher("Viser à nouveau", pause: false)
+        try constater("et encore", delai: 15) { self.present("Viser à nouveau") }
+        image("refus")
+        try toucher("Annuler", exact: true)
     }
 
     // MARK: - Bibliothèques partagées
