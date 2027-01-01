@@ -175,6 +175,29 @@ struct PlanAlarmesTests {
         #expect(PlanAlarmes.echeances([(s, a)], t: t.addingTimeInterval(30)).isEmpty)
     }
 
+    @Test func laMontreAnnonceEnAvanceAvecLHeureExacte() throws {
+        let a = Exemples.aides().first { $0.commun.code == "ACR" }!
+        let m = try #require(a.minuteurs.first { $0.boucle })
+        let t = Date(timeIntervalSince1970: 1_800_000_000)   // 8:00:00 UTC
+        var s = Session(aide: a, debut: t)
+        s.demarrer(m.id, t: t)
+        func plan(_ q: Date) -> PlanAlarmes.Plan {
+            PlanAlarmes.plan(PlanAlarmes.echeances([(s, a)], t: q), t: q, vitalesOk: false, signal: false, avance: PlanAlarmes.avanceMontre)
+        }
+        let n = try #require(plan(t).notifications.first)
+        let fin = t.addingTimeInterval(Double(m.secondes))
+        #expect(abs(n.due.timeIntervalSince(fin)) < 0.01)
+        #expect(abs(n.due.timeIntervalSince(n.date) - 15) < 0.01)
+        #expect(n.titre.hasSuffix("à\u{00A0}" + PlanAlarmes.heureExacte(fin)))
+        // Dans les quinze dernières secondes, même identité et même heure : la montre sait qu'elle est déjà partie.
+        let tard = try #require(plan(fin.addingTimeInterval(-5)).notifications.first)
+        #expect(tard.id == n.id && abs(tard.due.timeIntervalSince(n.due)) < 0.01)
+        #expect(PlanAlarmes.heureExacte(t, fuseau: TimeZone(identifier: "UTC")!) == "8:00:00")
+        // L'iPhone n'annonce rien en avance.
+        let tel = try #require(PlanAlarmes.plan(PlanAlarmes.echeances([(s, a)], t: t), t: t, vitalesOk: false, signal: false).notifications.first)
+        #expect(tel.date == tel.due && !tel.titre.contains(":"))
+    }
+
     @Test func uneSessionOublieeNePrevientPlus() {
         let t = Date(timeIntervalSince1970: 1_800_000_000)
         #expect(!PlanAlarmes.suivie(vue: nil, t: t))
