@@ -130,4 +130,31 @@ struct DecocherTests {
         perdue.basculer(0, aide: ana, t: t0 + 905)
         #expect(perdue.minuteurs["ex-ana-t41"]?.ecouleMs == 0)
     }
+
+    /// A2134 : A cochée, son heure corrigée, B donnée puis retirée : le minuteur est revenu à A, à son heure corrigée. Décocher A l'arrête.
+    /// Et retirer au journal une dose corrigée AVANT une autre rend le minuteur à celle qui reste.
+    @Test func lHeureCorrigeePuisUneAutreDoseRetiree() throws {
+        let cn = "ex-ana-n40", tm = "ex-ana-t41"
+        var s = Session(aide: ana, debut: t0); s.allerA("ex-ana-b2", aide: ana, t: t0)
+        s.basculer(0, aide: ana, t: t0 + 100)
+        let a = try #require(s.journal.last { $0.coche != nil }?.id)
+        s.corrigerHeure(a, a: t0 + 40, maintenant: t0 + 110)
+        #expect(s.minuteurs[tm]?.depuis == t0 + 100)   // corriger ne déplace pas un minuteur qui court
+        s.incrementer(cn, aide: ana, t: t0 + 150)
+        let b = try #require(s.journal.last { $0.ref == .compteur(cn) }?.id)
+        s.annuler(b, aide: ana, t: t0 + 160)
+        #expect(s.minuteurs[tm]?.depuis == t0 + 40)
+        for tard in [170.0, 900] {
+            var x = s; _ = x.avancer(aide: ana, t: t0 + tard)
+            x.basculer(0, aide: ana, t: t0 + tard)
+            #expect(x.compteurs[cn] == 0)
+            #expect(x.minuteurs[tm]?.enMarche == false && x.minuteurs[tm]?.ecouleMs == 0, "à \(tard) s")
+        }
+        var d = Session(aide: ana, debut: t0); d.allerA("ex-ana-b2", aide: ana, t: t0)
+        d.incrementer(cn, aide: ana, t: t0 + 50); d.incrementer(cn, aide: ana, t: t0 + 100)
+        let e = try #require(d.journal.last?.id)
+        d.corrigerHeure(e, a: t0 + 20, maintenant: t0 + 110)
+        d.annuler(e, aide: ana, t: t0 + 120)
+        #expect(d.minuteurs[tm]?.depuis == t0 + 50)
+    }
 }

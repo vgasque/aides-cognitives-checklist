@@ -215,14 +215,20 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
             // A2128 : passé dix secondes, le minuteur courait toujours depuis un geste qui n'a pas eu lieu (« Pas encore », puis
             // « Délai écoulé »). Il revient au geste qui reste, comme quand on retire la ligne du journal (A1196) ; relancé
             // ou mis en pause à la main depuis, il n'est pas touché.
-            if !rendu, let m = minuteurs[c.relance], let def = aide.minuteurs.first(where: { $0.id == c.relance }) {
-                // L'heure d'origine : corriger le repère ne déplace pas le minuteur. Échu, sans heure d'arrêt (A1549) : le sien. A2133.
-                let t0 = journal[i].tOrigine ?? journal[i].t, periode = Double(def.secondes)
-                let depart = m.enMarche ? m.depuis?.addingTimeInterval(-m.ecouleMs / 1000)
-                    : m.ecouleMs >= periode * 1000 ? m.arreteDepuis?.addingTimeInterval(-periode) ?? t0 : nil
-                if let depart, abs(depart.timeIntervalSince(t0)) < 1 { recaler(i, compteur: c, aide: aide, t: t, sien: true) }
-            }
+            if !rendu, courtDepuis(i, compteur: c, aide: aide) { recaler(i, compteur: c, aide: aide, t: t, sien: true) }
         }
+    }
+
+    /// Le minuteur que ce compteur relance court-il (ou s'est-il arrêté) depuis CE geste ? Corriger son heure ne déplace pas le
+    /// minuteur, mais un retour depuis un autre geste le pose à l'heure corrigée : les deux heures sont les siennes (A2133, A2134).
+    /// Échu, sans heure d'arrêt (A1549) : le sien.
+    private func courtDepuis(_ i: Int, compteur c: Compteur, aide: Aide) -> Bool {
+        guard let m = minuteurs[c.relance], let def = aide.minuteurs.first(where: { $0.id == c.relance }) else { return false }
+        let periode = Double(def.secondes), heures = [journal[i].t, journal[i].tOrigine ?? journal[i].t]
+        let depart = m.enMarche ? m.depuis?.addingTimeInterval(-m.ecouleMs / 1000)
+            : m.ecouleMs >= periode * 1000 ? m.arreteDepuis?.addingTimeInterval(-periode) ?? heures[0] : nil
+        guard let depart else { return false }
+        return heures.contains { abs(depart.timeIntervalSince($0)) < 1 }
     }
 
     /// Étapes cochées / étapes du bloc courant.
@@ -669,7 +675,7 @@ public struct Session: Sendable, Hashable, Identifiable, Codable {
         }
         guard let aide, case .compteur(let id) = journal[i].ref, let c = aide.compteurs.first(where: { $0.id == id }) else { return }
         compteurs[id] = Swift.max(0, (compteurs[id] ?? c.depart) + (retire ? -c.pas : c.pas))
-        recaler(i, compteur: c, aide: aide, t: t)
+        recaler(i, compteur: c, aide: aide, t: t, sien: retire && courtDepuis(i, compteur: c, aide: aide))
     }
 
     /// Le minuteur simple qu'un geste relance repart du dernier geste VIVANT, ou revient à l'arrêt s'il n'en reste aucun.
