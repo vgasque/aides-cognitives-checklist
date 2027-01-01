@@ -153,7 +153,8 @@
                  starts?(idMinuteur — la coche LANCE, A377) | counts?(idCompteur — la coche
                  COMPTE, A377 ; exclusifs), from?{counter,n} et repeat?('due'|'once'|'need'|'pass')
                  (le MOMENT de l'étape, A382), every?(2..9 — avec repeat 'pass' : un passage sur N, A1173), review?(idBloc 'review' — étape-revue, A396),
-                 poso?(id d'un item 'dose' — repère de la bande, A397) }],
+                 poso?(id d'un item 'dose' — repère de la bande, A397), src?([sources] — d'où vient l'étape, A1583 ;
+                 un bloc, un minuteur et un compteur portent le même `src`) }],
               // LE POOL — la liste de TOUS les items de l'aide, toutes portées confondues.
               // Les cinq listes v3 (confirmation/notForget/verify/posology/differentials)
               // n'existent plus comme champs : ce sont des RÔLES. Un item a une IDENTITÉ,
@@ -211,7 +212,8 @@
   }
   RÉFÉRENCE (protocole) : mêmes champs COMMUNS (id, title, code, category, status,
     validatedAt, images, docs, sources, links, order + métadonnées de synchro), plus `body`
-    (mini-Markdown) et `kind:'reference'`. PAS de blocks, PAS d'items, PAS de start, PAS de
+    (mini-Markdown), `lines`? (A1583 : d'où vient chaque ligne — docs/formats/sources-lignes.md)
+    et `kind:'reference'`. PAS de blocks, PAS d'items, PAS de start, PAS de
     timers ni de counters — donc pas d'imageW/imageH : ses images n'existent que dans la
     galerie, en w/h.
   Catégorie : { id, name, color(hex), library(null=Perso | id de bibliothèque) }
@@ -338,7 +340,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-1PwSidB2coHtl3hdtscorZ0LoF5Z/Vl1QVNF17zkjrE='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-/kt0FZ3YXRKxK5X0N4378fs3iBIqxeOKFh8TEI9vHUo='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -13847,7 +13849,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.75.0';
+const APP_VERSION='6.75.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -19778,6 +19780,54 @@ function stepCR(s){const t=String(s==null?'':s);const i=t.indexOf('::');
    défaut `visite:bloc:INDEX` du lot T1) ; `b.items[]` est LA source. La conversion `v3ToV4`/
    `v4ToV3` a été RETIRÉE à l'étape D : v4 est le seul format que l'application connaisse — la
    reprise d'un fichier v3 passe par `docs/conversion-v3-vers-v4.md`. Détail : doctrine-js.md J23. */
+/* ═══ A1583 — D'OÙ VIENT UNE LIGNE ═══════════════════════════════════════════════════════════════════════════════
+   Format COMMUN avec l'app native, décrit dans `docs/formats/sources-lignes.md` et tenu des deux côtés par les mêmes
+   exemples de contrôle (`docs/formats/sources-lignes.json`, joués par `tests.html`) : le changer d'un côté, c'est le
+   changer de l'autre. Une SOURCE dit un support (`k` : pdf, tab, pub, proto, note) et une place ; elle ne dit jamais que la ligne est juste.
+   `lines` d'un protocole : [{id, t (la ligne, telle qu'écrite), h (sa section), s:[sources]}] ; `src` d'une étape, d'un bloc, d'un minuteur ou d'un
+   compteur : [sources]. Rien ne s'affiche encore : ce lot fait LIRE et GARDER le format par toutes les versions installées.
+   Une sorte inconnue (version plus récente) survit, réduite aux champs connus. Fonctions PURES, testées. */
+const SRC_MAX=5,LINES_MAX=600,SRC_G_MAX=160,SRC_TOT=400000;
+const SRC_PORTE=['items','blocks','timers','counters'];   // ce qui, dans une aide, peut dire d'où il vient (une décision et un délai se sourcent comme une étape)
+const srcTxt=(v,n)=>typeof v==='string'?v.trim().slice(0,n).trim():'';
+const srcId=v=>typeof v==='string'&&SAFE_ID.test(v)&&!badKey(v)?v:'';
+function srcSan(x){
+  if(!x||typeof x!=='object'||Array.isArray(x)||typeof x.k!=='string'||!/^[a-z]{1,12}$/.test(x.k))return null;
+  const o={k:x.k},pose=(k,v)=>{if(v)o[k]=v;};
+  pose('d',srcId(x.d));                                                            // le document (PDF ou tableau)
+  if(typeof x.f==='string'&&/^[0-9A-Za-z]{8,64}$/.test(x.f))o.f=x.f;               // l'empreinte de son fichier (A1501)
+  if(Number.isInteger(x.p)&&x.p>=0&&x.p<=9999)o.p=x.p;                             // la page, comptée de 0 comme une annotation
+  if(Array.isArray(x.g)&&x.g.length&&x.g.length%8===0&&x.g.length<=SRC_G_MAX
+    &&x.g.every(v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<1e6))o.g=x.g.slice();   // les lignes du passage : 8 nombres chacune
+  pose('a',srcId(x.a));                                                            // l'annotation d'où vient le passage
+  pose('q',srcTxt(x.q,600));pose('n',srcTxt(x.n,200));                             // le texte d'origine ; le nom du support
+  if(typeof x.u==='string'&&/^[A-Za-z0-9:._-]{1,80}$/.test(x.u))o.u=x.u;           // la publication (`pm:…`, `fx:…`)
+  pose('e',srcId(x.e));pose('l',srcId(x.l));                                       // l'élément, et sa ligne
+  if(typeof x.at==='number'&&isFinite(x.at)&&x.at>0&&x.at<1e14)o.at=Math.floor(x.at);
+  const ok=o.k==='pdf'||o.k==='tab'?o.d||o.q||o.n:o.k==='pub'?o.u||o.n:o.k==='proto'?o.e||o.q:o.q||o.n||o.d||o.u||o.e;
+  return ok?o:null;}
+const srcField=o=>{const s=srcsSan(o&&o.src);return s.length?{src:s}:{};};
+function srcsSan(a){return (Array.isArray(a)?a:[]).slice(0,50).map(srcSan).filter(Boolean).slice(0,SRC_MAX);}
+function linesSan(a){const vus=new Set(),out=[];let tot=0;
+  for(const x of (Array.isArray(a)?a:[]).slice(0,5000)){if(out.length>=LINES_MAX)break;
+    if(!x||typeof x!=='object')continue;
+    const t=srcTxt(x.t,240),s=srcsSan(x.s);if(!t||!s.length)continue;
+    let id=srcId(x.id);if(!id||vus.has(id))id=uid('l');
+    const o={id,t},h=srcTxt(x.h,120);if(h)o.h=h;o.s=s;
+    tot+=JSON.stringify(o).length;if(tot>SRC_TOT)break;
+    vus.add(id);out.push(o);}
+  return out;}
+/* Toutes les sources d'un élément, lignes d'un protocole et étapes d'une aide : ce que suit un identifiant qui change. */
+function srcTous(x){const out=[];if(!x)return out;
+  (Array.isArray(x.lines)?x.lines:[]).forEach(l=>{if(l&&Array.isArray(l.s))out.push(...l.s);});
+  SRC_PORTE.forEach(k=>(Array.isArray(x[k])?x[k]:[]).forEach(i=>{if(i&&Array.isArray(i.src))out.push(...i.src);}));
+  return out.filter(s=>s&&typeof s==='object');}
+/* Un document change d'identifiant : ses sources suivent. `perdu(id)` vrai : il n'est pas venu — la source garde son
+   texte, son nom et sa page, et perd le lien (A669 : elle ne doit jamais s'accrocher à un document d'ici). */
+function srcDocs(x,chg,perdu){const m=new Map(chg||[]);
+  srcTous(x).forEach(s=>{if(!s.d)return;if(m.has(s.d))s.d=m.get(s.d);else if(perdu&&perdu(s.d)){delete s.d;
+    if(!s.q&&!s.n)s.n=s.k==='tab'?'Tableau':'Document';}});
+  return x;}
 function v4SanItem(x,i){
   const o=(x&&typeof x==='object')?x:{};
   const lv=Math.max(1,Math.min(3,Math.round(+o.level||1)));
@@ -19793,6 +19843,7 @@ function v4SanItem(x,i){
   // A396/A397 : renvoi vers une revue (bloc `review`) ou un repère posologique (item `dose`) ; résolus dans migrate.
   {const r=safeCatRef(o.review),q=safeCatRef(o.poso);if(r)it.review=r;if(q)it.poso=q;}
   {const g=it.role==='entry'?entryGrpSan(o.grp):null;if(g)it.grp=g;}   // A1305 : l'en-tête d'un groupe de critères
+  Object.assign(it,srcField(o));   // A1583 : d'où vient l'étape — absent sinon
   return it;}
 const MOM_REPEAT=['due','once','need','pass'];
 /* LE MIROIR EST RÉGÉNÉRÉ, JAMAIS RÉCONCILIÉ : les items gagnent toujours (une réconciliation
@@ -20291,8 +20342,9 @@ function clesConnues(){
       (m.blocks||[]).forEach(b=>Object.keys(b).forEach(k=>{K.b[k]=1;}));});
     Object.keys(migrateProtocol(blankProtocol())).forEach(k=>{K.p[k]=1;});
     // Champs facultatifs que ces trois exemples ne portent pas tous : nommés ici pour ne jamais être bornés.
-    ['items','nextLbl','options','question','next','timer','milestones','image','imageW','imageH','phase','steps','imageRef'].forEach(k=>{K.b[k]=1;});   // A766 : imageRef
+    ['items','nextLbl','options','question','next','timer','milestones','image','imageW','imageH','phase','steps','imageRef','src'].forEach(k=>{K.b[k]=1;});   // A766 : imageRef ; A1583 : src
     ['local','sources','excursions','timers','counters','items','blocks','images','docs','links','body','imgAttente'].forEach(k=>{K.f[k]=1;K.p[k]=1;});   // A766 : imgAttente
+    K.p.lines=1;   // A1583 : les sources des lignes, bornées par `linesSan`
     _connus=K;
   }catch(e){_connus=null;}
   _connusEnCours=false;return _connus;}
@@ -20368,6 +20420,7 @@ function migrate(f){if(!f||typeof f!=='object')f={};sansPiege(f);   // A1113
   const mapId=x=>{const v=idMap[String(x==null?'':x)];return v===undefined?null:v;};
   f.blocks=f.blocks.map(b=>{b.title=sstr(b.title,300);b.phase=sstr(b.phase,40);b.image=safeImg(b.image);b.imageW=_dim(b.imageW);b.imageH=_dim(b.imageH);
     if(b.imageRef!==undefined&&!(typeof b.imageRef==='string'&&SAFE_ID.test(b.imageRef)&&!badKey(b.imageRef)&&!b.image))delete b.imageRef;   // A766 : l'image du bloc, en attente de sa galerie
+    {const s=srcsSan(b.src);if(s.length)b.src=s;else delete b.src;}   // A1583
     {const t=safeCatRef(b.timer);if(t)b.timer=t;else delete b.timer;}   // A377 : résolu après les minuteurs
     if(b.kind==='decision'){b.question=sstr(b.question,1000);b.options=(Array.isArray(b.options)?b.options:[]).slice(0,40).map(o=>({label:sstr(o&&o.label,300),target:mapId(o&&o.target)}));delete b.steps;delete b.next;
       /* A695 : un bloc de décision ne montre pas d'étapes, mais peut en GARDER (changer de nature dans
@@ -20423,11 +20476,11 @@ function migrate(f){if(!f||typeof f!=='object')f={};sansPiege(f);   // A1113
       minuteur dit QUOI a sonné, jamais QUOI FAIRE : c'est l'ECAM qui pose l'action au pied de
       l'alerte. Champ FACULTATIF (règle 12 : on ajoute, on ne retire jamais), défaut vide, borné
       comme un libellé — un ancien client l'ignore, l'export v3 reste lisible. */
-   f.timers=tl.map((t,i)=>({id:ids[i],label:sstr(t&&t.label,120),type:(t&&t.type==='interval')?'interval':'stopwatch',seconds:Math.max(0,Math.min(86400,Math.round(Number(t&&t.seconds))||0)),autoloop:!!(t&&t.autoloop),onDue:sstr(t&&t.onDue,120),...shortField(t),...tmSigField(t)}));}
+   f.timers=tl.map((t,i)=>({id:ids[i],label:sstr(t&&t.label,120),type:(t&&t.type==='interval')?'interval':'stopwatch',seconds:Math.max(0,Math.min(86400,Math.round(Number(t&&t.seconds))||0)),autoloop:!!(t&&t.autoloop),onDue:sstr(t&&t.onDue,120),...shortField(t),...tmSigField(t),...srcField(t)}));}
   // timerId (facultatif, v4.5) : le « ＋ » du compteur RELANCE ce minuteur (canvas : bolus
   //   adrénaline -> repart le cycle). Référence, jamais régénérée : invalide -> '' (cf. safeCatRef).
   {const cl=(Array.isArray(f.counters)?f.counters:[]).slice(0,40);const ids=_uniq(cl,'n');
-   f.counters=cl.map((c,i)=>({id:ids[i],label:sstr(c&&c.label,120),step:Math.max(1,Math.min(9999,Math.round(Number(c&&c.step))||1)),start:Math.max(0,Math.min(1e9,Math.round(Number(c&&c.start))||0)),timerId:safeCatRef(c&&c.timerId),...shortField(c)}));}
+   f.counters=cl.map((c,i)=>({id:ids[i],label:sstr(c&&c.label,120),step:Math.max(1,Math.min(9999,Math.round(Number(c&&c.step))||1)),start:Math.max(0,Math.min(1e9,Math.round(Number(c&&c.start))||0)),timerId:safeCatRef(c&&c.timerId),...shortField(c),...srcField(c)}));}
   /* JALONS DE BOUCLE (v5.5.0, P1) — b.milestones : [{at:'pass'|'count', n, counter, text, go}].
      Règle ÉCRITE PAR L'AUTEUR (même famille qu'`onDue`, K7) ; qualification écrite AVANT
      développement (docs/deploiement-et-conformite.md § 2). ASSAINISSEMENT ICI, ET PAS AILLEURS
@@ -20498,6 +20551,7 @@ function migrateProtocol(p){if(!p||typeof p!=='object')p={};sansPiege(p);   // A
   // A757 : les vidéos du protocole (fiches seules ; les binaires vivent dans le magasin `attachments`).
   {const vu=new Set();p.videos=(Array.isArray(p.videos)?p.videos:[]).map(safeVideo).filter(v=>v&&!vu.has(v.id)&&vu.add(v.id)).slice(0,MAX_VID_PER_ENTITY);}
   if(p.ai===true)p.ai=true;else delete p.ai;   // A900 : mis en forme par une IA (porte « Créer › avec une IA ») — dit tant que le protocole n'est pas validé
+  {const l=linesSan(p.lines);if(l.length)p.lines=l;else delete p.lines;}   // A1583 : d'où vient chaque ligne — absent sinon
   borneInconnus(p,'p');
   return p;}
 /* LES DEUX FICHES D'EXEMPLE SONT LE SEUL MATÉRIEL PÉDAGOGIQUE DU PRODUIT (lot T13, constat 3 de
@@ -32474,6 +32528,8 @@ function sharePayload(f){
   // Les blocs portent une référence d'image (`b.image`) ; sans le tableau `images`, elle pendrait
   // dans le vide. On la retire ici plutôt que de laisser le rendu échouer côté invité.
   out.blocks=((f&&f.blocks)||[]).map(b=>{const c=Object.assign({},b);delete c.image;return c;});
+  // A1583 : d'où vient une étape ne part pas (un texte d'origine, un nom de document : règle 15).
+  SRC_PORTE.forEach(k=>{if(Array.isArray(out[k]))out[k]=out[k].map(i=>{if(!i||!i.src)return i;const c=Object.assign({},i);delete c.src;return c;});});
   return JSON.parse(JSON.stringify(out));}
 /* Vocabulaire FERMÉ des évènements — le serveur refuse le reste ; la liste ici sert à émettre,
    pas à arbitrer. LA LIGNE PASSE SUR LA DESTRUCTION, PAS LA HIÉRARCHIE (v4.55.0, décision
@@ -47123,6 +47179,7 @@ async function attCopyDocs(c,from){
       out.push(Object.assign({},a,{id:id,size:buf.byteLength}));chg.push([a.id,id]);}
     c[k]=out;if(k==='videos'&&sans.length&&typeof c.body==='string')c.body=vidRetire(c.body,sans);}
   if(typeof c.body==='string'&&chg.length)c.body=attRelink(c.body,chg);
+  {const ici=new Set((c.docs||[]).map(a=>a.id)),de=new Map(chg);srcDocs(c,chg,id=>!de.has(id)&&!ici.has(id));}   // A1583
   return perdus;}
 /* LE GESTE LOCAL (A689) — appelé par `persist` et `persistProtocol`, donc par tout enregistrement fait ICI
    (publier, déplacer une sélection, convertir en collection, dupliquer, réparer). Pour chaque document de l'élément :
@@ -47155,7 +47212,8 @@ async function attClaim(ent){
     try{await attPut({id:id,buf:buf.slice(0),size:buf.byteLength,type:vid?rec.type:'application/pdf',createdAt:Date.now(),dirty:1,remotePath:null,scope:sp||''});}
     catch(e){continue;}
     chg.push([a.id,id]);a.id=id;a.size=buf.byteLength;}
-  if(chg.length&&typeof ent.body==='string')ent.body=attRelink(ent.body,chg);}
+  if(chg.length&&typeof ent.body==='string')ent.body=attRelink(ent.body,chg);
+  if(chg.length)srcDocs(ent,chg);}   // A1583
 /* ═══ A690 — RÉPARER L'EXISTANT, UNE FOIS PAR ESPACE, SANS RIEN PERDRE ═════════════════════════════════════════
    Les duplications d'avant A689 ont laissé des documents cités à la fois par un élément de Perso et par un élément
    de bibliothèque. Le plan (PUR, testé) : pour chaque tel document, l'élément PERSO reçoit son exemplaire.
@@ -47190,6 +47248,7 @@ async function attRepairShared(){
     const m=new Map(chg);
     ent.docs=(ent.docs||[]).map(a=>(a&&m.has(a.id))?Object.assign({},a,{id:m.get(a.id)}):a);
     if(typeof ent.body==='string')ent.body=attRelink(ent.body,chg);
+    srcDocs(ent,chg);   // A1583
     if(!(isP?await persistProtocol(ent):await persist(ent)))reste=true;}
   if(!reste)try{localStorage.setItem(spaceKey(ATT_SPLIT_KEY),'1');}catch(e){}
   return !reste;}
@@ -47220,6 +47279,7 @@ async function importVids(d,zipVids,keep){if(!(d.videos||[]).length)return 0;
   if(typeof d.body==='string'){chg.forEach(([a,b])=>{d.body=d.body.split('](vid:'+a+')').join('](vid:'+b+')');});if(out.length)d.body=vidRetire(d.body,out);}
   return out.length;}
 async function importAtts(d,zipAtts,sameSpace,remap){
+  if(!(d.docs||[]).length||!supportsAttachments()){if(!sameSpace)srcDocs(d,[],()=>true);}   // A1583 : aucun document n'entre, aucune source ne garde un lien
   if(!(d.docs||[]).length)return;
   if(!supportsAttachments()){d.docs=[];return;}
   if(!sameSpace){
@@ -47236,6 +47296,7 @@ async function importAtts(d,zipAtts,sameSpace,remap){
       if(n){kept.push(Object.assign({},a,{id:n.id,size:n.size}));chg.push([old,n.id]);}}
     d.docs=kept;
     if(typeof d.body==='string'&&chg.length)d.body=attRelink(d.body,chg);
+    {const de=new Map(chg);srcDocs(d,chg,id=>!de.has(id));}   // A1583
     return;}
   const kept=[];
   for(const a of d.docs){
@@ -47263,7 +47324,9 @@ async function docsVerser(n,d,L){const chg=[],sans=[];let abs=0,hors=0;n.docs=(n
     const b=x.docs[0];let buf=null;if(b){try{buf=await attBuf(await IDB.getAtt(b.id));}catch(e){}}
     if(!buf){abs++;sans.push(a.id);continue;}
     n.docs.push(b);if(b.id!==a.id)chg.push([a.id,b.id]);}
-  d.body=attRelink(attDelie(d.body,sans),chg);return {abs,hors};}
+  d.body=attRelink(attDelie(d.body,sans),chg);
+  {const de=new Map(chg);srcDocs(d,chg,id=>!de.has(id)&&!(L.sameSpace&&joint(id)));}   // A1583
+  return {abs,hors};}
 /* ═══ A562 — IMPORTER UNE PAGE NOTION (export « Markdown & CSV ») ═════════════════════════════════════════════
    Notion exporte une page en `Titre <hash>.md` + un dossier `Titre/` d'images, liées en chemins RELATIFS encodés
    (`![Untitled](Titre%20de%20page/Untitled%201.png)`), le tout dans un .zip. L'import le lit tel quel : chaque .md
@@ -48267,6 +48330,7 @@ function entRelink(d,de){const neuf=id=>de(id)||id;
   const blocs=new Set((Array.isArray(d.blocks)?d.blocks:[]).map(b=>b&&b.id));
   (Array.isArray(d.excursions)?d.excursions:[]).forEach(c=>{if(c&&c.target&&!blocs.has(c.target))c.target=neuf(c.target);});
   if(d.srcP&&d.srcP.id)d.srcP.id=neuf(d.srcP.id);
+  srcTous(d).forEach(s=>{if(s.e)s.e=neuf(s.e);});   // A1583 : l'élément d'où vient une ligne
   return d;}
 async function _importLots(lots,lbl,multi,pre){   // A1278 : `pre` — la revue a déjà choisi ({sel, dest, edit}) : pas d'atelier
     try{
@@ -48438,6 +48502,7 @@ async function _importLots(lots,lbl,multi,pre){   // A1278 : `pre` — la revue 
           if(tg&&canEditFiche(tg)){const n=migrateProtocol(JSON.parse(JSON.stringify(tg))),b0=String(n.body||'').replace(/\s+$/,'');
             {const D=await docsVerser(n,d,L);docsEc+=D.abs;docsHors+=D.hors;}   // A1562 : ses PDF suivent, comme ses images
             const b1=String(d.body||'').trim();
+            entRelink(d,id=>idDe(L,id));if(d.lines)n.lines=(n.lines||[]).concat(d.lines);   // A1583 : les sources des lignes versées
             n.body=b0?(b1?b0+'\n\n'+b1:b0):b1;if(n.body.length>MD_MAX_CHARS)txtCoupes++;
             const ims=(n.images||[]).slice();(d.images||[]).forEach(im=>{if(!im||!im.id||ims.some(x=>x.id===im.id))return;if(ims.length<MAX_IMG_PER_ENTITY)ims.push(im);else imgsHors++;});n.images=ims;
             await imgz(n,P.dst[i]);   // A759 : le poids de ce qui sera écrit (la cible et ce qu'on y verse)
@@ -51828,7 +51893,7 @@ async function idSuivi(a,b){
   const p=pins.indexOf(a);if(p>=0){pins[p]=b;try{localStorage.setItem(spaceKey('ac-pins'),JSON.stringify(pins));}catch(e){}markPrefsDirty();}
   colls.forEach(c=>{const k=c.ids.indexOf(a);if(k>=0){c.ids[k]=b;collsSave();}});
   for(const L of [fiches,protocols])for(const x of L){if(x.id===b||!canEditFiche(x))continue;
-    const cite=(x.links||[]).includes(a)||(x.excursions||[]).some(c=>c&&c.target===a)||(x.srcP&&x.srcP.id===a);if(!cite)continue;
+    const cite=(x.links||[]).includes(a)||(x.excursions||[]).some(c=>c&&c.target===a)||(x.srcP&&x.srcP.id===a)||srcTous(x).some(s=>s.e===a);if(!cite)continue;
     entRelink(x,id=>id===a?b:null);if(L===protocols)await persistProtocol(x);else await persist(x);}
   for(const x of suivi.filter(y=>!y.lib&&!y.del&&(y.ent===a||(y.t&&y.t.ref===a)))){const o=JSON.parse(JSON.stringify(x));if(o.ent===a)o.ent=b;if(o.t&&o.t.ref===a)o.t.ref=b;suiviPut(o);}
   const r=reprLire();if(r.some(e=>e.id===a||e.e===a))reprEcrire(r.map(e=>({...e,id:e.k==='p'&&e.id===a?b:e.id,...(e.e===a?{e:b}:{})})));}
@@ -56062,7 +56127,7 @@ if(location.search.indexOf('__acdebug')>=0){
    « en panne ». Il n'est plus honoré que dans un cadre de même origine (`tests.html`) ou sur la machine
    locale (harnais) ; partout ailleurs le paramètre est ignoré et l'app démarre. */
 if(location.search.indexOf('__actest')>=0&&(window.top!==window.self||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))){
-  window.__ac_test__={vuDecide,vuRecu,vuPart,vuCorps,persoSigs,persoChoix,pinsJoint,collsJoint,catsUtilesJoint,notesJoint,syncRelire,SYNC_RELIRE_MS,imgVp,imgAtt,pImgRempl,pImgRef,impIds,entRelink,attDelie,imgDeNorm,reprSan,reprMerge,reprXSan,apprRunOut,apprRunIn,apprRunVaut,apprRunSg,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
+  window.__ac_test__={srcSan,srcsSan,linesSan,srcTous,srcDocs,vuDecide,vuRecu,vuPart,vuCorps,persoSigs,persoChoix,pinsJoint,collsJoint,catsUtilesJoint,notesJoint,syncRelire,SYNC_RELIRE_MS,imgVp,imgAtt,pImgRempl,pImgRef,impIds,entRelink,attDelie,imgDeNorm,reprSan,reprMerge,reprXSan,apprRunOut,apprRunIn,apprRunVaut,apprRunSg,parkVieux,broSan,ebSan,ebCle,broTexte,reprQuand,reprOu,annDupDe,annCadre,annDeCadre,annResteLa,annTour,annSensTexte,pdfHlCadre,annFs,annPtW,ANN_PT,annNeuves,annNeuvesTxt,annImSans,annImRend,annIci,annVuesIci,annAilleurs,annRedim,annRedimX,annDansPage,annPoignees,annBoite,annMot,annBouts,annEtendre,annRzMot,annDans,annSigNorm,annSigPs,annLignes,annTampon,annValide,ANN_IM_RX,annDroite,annForme,annContrainte,annTexte,annFil,annListe,annRepondable,annSale,annFusion,annEnvoi,annDroit,annClean,annNorm,annVide,annDo,annUndo,annRedo,annVives,annOut,annBox,annHit,annMove,annRunAt,annCharAt,annQuads,annSimplifie,annPdfjs,annDlName,listItems,entrySpan,entryMoveSpan,entryDegrouper,entryGrpAt,entryVers,entryNomGrp,listReorder,entryGrpSan,entryGroupes,entryOf,entryRegleTxt,entryLignes,stepLignes,stepPlate,targetNeufTxt,edAUneEtape,mdLineMove,mdLiSpan,mdPuces,mdLiPose,mdListMedLn,mdListMedOte,mdBrSeg,mdLiveAttach,filModel,cnRythme,cnRythmeTxt,cnRythmeSet,cnItems,edLiensOk,listDel,listMove,tmDelDit,newStepBlock,edPut,momSince,tmSigField,tmDueMot,tmHalted,admStatsHtml,sansPiege,apprWeek,imgUrl,imgPrepLies,edSig,edUnsig,edSigReset,clonePartage,lieuDe,ME_SECS,attAvant,attReqsNorm,ctgRelTxt,SUIVI_TYPES,srchSplit,srchVoisin,srchCompte,dirStateHtml,edSecsHtml,edSomResume,edSomHtml,protoEtatHtml,versOrigine,versDate,versNoteTxt,versSig,mdTblCellOte,mdTblSortir,mdRefNet,mdTblPlace,mdMedOte,mdBlkKind,mdLiveConv,mdLiveMerge,mdLiveMergeable,mdBlkCallout,mdLiveEnter,mdLiveExit,mdLiveSplit,mdMedAt,mdTapPos,mdGrasSeul,mdTitreNiv,mdLintAll,mdAttr,mdAttrStr,mdMedSetAl,mdMedSetCap,mdCapNet,mdMedBlocOccs,vidDur,vidPosterHtml,mdTblGrilleW,mdScaleToW,mdTblCw,tblColLibre,mdWPct,mdTWidths,mdMedFind,mdMedW,mdMedSetW,mdMedEq,mdMedEqH,vidSzHtml,rxEtat,rxPhHtml,imgAttBox,imgAttNode,rxManque,rxListe,rxLigneHtml,rxChoix,mdListItemAt,mdListMediaIns,mdListNth,mdCellSplit,mdCellJoin,mdTblCellAdd,mdDropAt,mdLinesIns,linkErrInfo,linkLeftTxt,linkDevIcon,linkRulesNorm,linkCheckNum,linkDecoys,linkParse,linkB64u,linkFinsNorm,linkInLbl,linkEndChoices,linkUaLabel,linkDecide,linkIdleDue,linkCkptDue,sinceTxt,mdUnlistImgs,mdsBounds,mdsSnap,miUses,miLineRx,mdLint,mdHlHtml,mdSecMove,mdSecDup,mdSecDel,mdBlockRanges,mdBlkMove,mdBlkDup,mdBlkDel,mdBlkIns,mdBlkMoveTo,mdBlkMoveSet,mdListCont,mdListLvl,mdListEmptyUp,mdListBack,mdListLvlOf,mdPasteImgs,mdDocLink,mdTableAt,mdTableMd,mdFromHtml,mdFromPlain,mdFromPaste,endSessOpenTxt,reviewOffers,evDeltas,revisedSinceTxt,tmIsDue,tmLiveOrder,TM_SOON_MS,carryLineHtml,dlev,libVocab,spellFix,migrate,sanitizeCats,safeId,safeColor,safeImg,safeAttachment,safeFileName,attDlName,attStoragePath,attMissingInfo,attBuf,exportLeger,MAX_PDF_BYTES,MAX_ATT_PER_ENTITY,nomBase,tmTient,cxTient,cnTient,tmLanceurs,cnComptes,tmResume,cnResume,cxResumeTxt,edCxCibles,
     imgKind,dataKind,upDetect,upShortName,UP_KINDS,
     mdTblLarges,mdTblLargeTxt,mdBlocks,mdInline,mdRender,mdStrip,migrateProtocol,MAX_IMG_PROTO,imgMaxDe,parkLeger,parkPlein,PARK_SAME,SYNC_LIGNE_MAX,syncLigneTrop,blankProtocol,MD_MAX_CHARS,mdLenTxt,mdGrille,mdGrilleN,notionHtml,notionHtmlDoc,notionHtmlImgPaths,notionRefs,notionLoose,mdImgIds,syncLot,syncDecoupe,syncProgTxt,fileTimeout,imgMimeOf,imgFp,imgStrip,imgSplit,imgCarry,b64DeOctets,octetsDeB64,imgOctets,imgsOctets,imgJauge,imgPlan,imgPlanDit,imgApply,imgTrim,MAX_IMG_TOTAL,MAX_IMG_PER_ENTITY,vidKind,safeVideo,attTypeOfPath,sstr,sarr,parseValidation,detCatId,catSlug,esc,staleDate,reviewDue,reviewFrom,sessFrise,sessFriseHtml,PALETTE,catHueHex,catHueSnap,catHueDeg,hexToOklch,dEok,catLisible,
     iaEchangesTxt,txNorm,ficheHaystack,protocolHaystack,apprPmQuery,apprPmParse,apprChapitres,apprChapPropose,apprMdDeTexte,apprNormCite,iaTexteMd,sanitizePins,sanitizeColls,sanitizeSuivi,iaSrvKey,iaErrMsg,etatMerge,etatLg,etatOut,iaQuiz,veilleAvantOn,veilleElsMerge,veilleExprTitre,veillePartsTitre,veilleMotsTitre,veilleAutoCle,veilleRecoQuery,veilleTitreTermes,veilleSigles,apprCasScore,apprCasChoix,apprCasSemaine,sanitizeVlu,vluLibs,vluAgg,veilleLecOk,iaVerdict,iaAutoFile,iaNiveau,iaNivPose,valExtrait,valDans,valControle,valNorm,protoIaTexte,AI_PROMPT_PROTO,protoIaDemande,iaDemandeEcrire,protoRepLire,crtPct,iaEstimTok,iaDoutNorm,aideIaDemande,aideIaProtoMd,aideTexte,sanitizeAtr,protoSig,aideSrcEtat,aideSrcTexte,aideSrcLbl,aideSrvEnvoi,aideValeurs,revueDemande,revueParse,aideIaLire,iaEtabNorm,iaEtabMax,iaNivOuvert,iaEtabBorne,vjobPalier,vjobPlanDe,sanitizeVjob,veilleLien,veilleFxHas,veilleFxCrossref,veilleFrMots,veilleFxMatchFr,veilleFxMatchEn,veilleTier,veillePmids,veilleQuery,veilleSince,sanitizeVeille,apprNums,apprTrou,apprMatch,apprExos,apprAvant,apprPick,sanitizeAppr,sanitizeIa,iaCite,iaParse,iaRelire,iaLire,iaGrade,iaOu,iaCas,iaLireNote,iaTexte,iaPrompt,suiviMerge,suiviTaskLabel,emailsIn,sanitizeLibs,fmtBytes,flattenFiche,flattenAide,diffReste,diffFicheLines,stepTextFromKey,stripJsonFences,normalizeImport,notionMd,notionImgPaths,impDupRel,impDiff,flattenProto,sanitizeNotes,dbNameFor,spaceKeyFor,spaceTag,uid,SAFE_ID,stepIsCrit,stepIsVigil,stepText,impJumeaux,apprSemGarde,imgTotTxt,imgLimTxt,imgTeteTxt,veilleSugg,veilleSuggOk,veilleMeshNoms,artTexte,artResume,veilleSujets,veilleSjEff,veilleSjReport,veilleTnSous,veilleTnOk,veilleMeshFiches,veilleMeshDe,iaMeshParse,iaMeshPrompt,
