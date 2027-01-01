@@ -10,6 +10,8 @@ from pathlib import Path
 NATIF = Path(__file__).resolve().parent.parent
 # Ce que l'essai ne touche pas, et pourquoi.
 EXEMPTS = {
+    'Convertir en tâches': "demande une collection au nom d'une liste de travail ; la conversion est essayée par le noyau (SuiviTests)",
+    'Revalider': "n'existe que pour un élément validé depuis plus de son délai ; l'écriture et la version gardée sont essayées par le noyau (SuiviTests)",
     'Importer sans': "« Export incomplet » (A2075) : demande un export en plusieurs fichiers dont un manque ; la lecture et ce qui manque sont essayés par le noyau (ExportLourdTests)",
     'Ne pas la poser': "l'autre réponse de « Poser cette note ? » (audit U11) ; l'essai prend « Continuer d’écrire » puis pose la note",
     'Abandonner': "l'autre réponse de « Abandonner les modifications du tableau ? » (audit U10) ; l'essai prend « Revenir au tableau » puis pose le tableau",

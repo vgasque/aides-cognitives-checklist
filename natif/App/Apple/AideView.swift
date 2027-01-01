@@ -332,8 +332,9 @@ struct AideView: View {
                     .carte()
                 }
             }
+            BlocSuivi(ent: aide.id)
             // La note personnelle d'avant le Suivi (A613, A614) : lisible et modifiable quand elle existe ; une note
-            // neuve s'écrit par « Suivi ». Jamais partagée, la même sur les appareils du compte.
+            // neuve s'écrit dans le bloc « Suivi » (A2200). Jamais partagée, la même sur les appareils du compte.
             if !bibliotheque.notePerso(aide.id).isEmpty || noteEnEdition {
                 groupe("Notes personnelles") {
                         VStack(alignment: .leading, spacing: 6) {

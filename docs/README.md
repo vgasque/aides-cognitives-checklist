@@ -1231,6 +1231,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2134 | `lot-natif-bugs.md` | Le minuteur d'une dose corrigée se reconnaît à ses deux heures, à la coche comme au journal |
 | A2135 | `lot-natif-bugs.md` | Suivi : tâche d’équipe sur un élément de sa bibliothèque seulement, « fait par » écrit, rien à revalider pour un lecteur |
 | A2137 | `lot-natif-bugs.md` | Trier la bibliothèque ne coûte plus plusieurs images à chaque dessin : 17,8 ms → 0,6 ms pour 507 éléments |
+| A2200 | `lot-natif-suivi.md` | L’app native : « À faire » complet — Moi · Équipe · Tout, par élément, notes et bloc « Suivi », « Revalider » en large, collections converties |
 | A2120 | `lot-natif-ios.md` | L’app native, la première ouverture : ce que fait l’app et pour qui, puis les autorisations expliquées avant d’être demandées ; « Partir de zéro », « Ajouter les 2 exemples » ; « Rôle et limites » dans Moi |
 | A2121 | `lot-natif-11.md` | L'app native : « Connecter un appareil » (viseur, nombre de contrôle, heure de fin) et « Connexions temporaires » (prolonger, déconnecter, fins de garde) ; l'accord de la caméra se demande en visant |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |

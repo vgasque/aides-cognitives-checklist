@@ -130,4 +130,33 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         app.alerts.buttons["Supprimer"].tap()
         try constater("elle est supprimée aussi") { !self.present(texte) }
     }
+
+    /// A2200 : une note s'écrit au pied de l'aide, s'y lit, se modifie, se supprime ; « Regrouper par élément » et retour.
+    func testNotesEtRegroupement() throws {
+        let texte = "Note essai \(Int(Date.now.timeIntervalSince1970) % 100_000)", tache = "Tâche groupée"
+        try ouvrirHorsSession(Aide.ana)
+        try toucher("Ajouter une note", exact: true)
+        try ecrire("Votre note", texte)
+        try toucher("Ajouter", exact: true, pause: false)
+        try constater("la note se lit au pied de l'aide") { self.present(texte) && self.present("Moi · privée") }
+        try toucher("Ajouter une tâche", exact: true)
+        try ecrire("Ce qu’il faut faire", tache)
+        try toucher("Ajouter", exact: true, pause: false)
+        try constater("la tâche aussi") { self.present(tache) }
+        try aller("Suivi")
+        try constater("une note n'est pas à faire") { self.present(tache) && !self.present(texte) }
+        try toucher("Regrouper par élément")
+        try constater("rangé par élément") { self.present("Ranger par urgence") && self.present(tache) }
+        try toucher("Ranger par urgence")
+        try constater("rangé par urgence") { self.present("Regrouper par élément") }
+        try menu(tache, "Supprimer la tâche")
+        guard app.alerts.buttons["Supprimer"].waitForExistence(timeout: 5) else { throw echec("supprimer une tâche ne pose pas la question") }
+        app.alerts.buttons["Supprimer"].tap()
+        try ouvrirHorsSession(Aide.ana)
+        try toucher("Modifier la note")
+        try toucher("Supprimer la note")
+        guard app.alerts.buttons["Supprimer"].waitForExistence(timeout: 5) else { throw echec("supprimer une note ne pose pas la question") }
+        app.alerts.buttons["Supprimer"].tap()
+        try constater("la note est supprimée") { !self.present(texte) }
+    }
 }

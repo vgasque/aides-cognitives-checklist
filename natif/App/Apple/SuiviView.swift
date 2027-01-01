@@ -6,6 +6,7 @@ import AidesModele
 /// « SUIVI » (A985, A986, redessiné en A2047) — « À faire », rangé par urgence (A851) : ce qui a dépassé sa date en tête
 /// (tâches en retard et éléments à revalider), puis D'abord, Ensuite, Plus tard replié, Fait replié. Le texte d'une rangée
 /// ouvre son élément (c'est là qu'on fait le travail) ; le rond la coche ; le crayon la modifie ; glisser la supprime.
+/// A2200 : Moi · Équipe · Tout, « Regrouper par élément », « Revalider » en large, les collections à convertir.
 /// « Veille » et « Apprendre » viendront avec le lot 10.
 struct SuiviView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
@@ -19,13 +20,26 @@ struct SuiviView: View {
     @State private var choisi: String?
     @State private var plusTard = false
     @State private var faites = false
+    /// Le filtre Moi · Équipe · Tout, et « Regrouper par élément » (A2200) : le temps du lancement, comme la PWA (`_svv`).
+    @State private var qui = Suivi.Qui.tout
+    @State private var parElement = false
+    @State private var aRevalider: Element?
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var classe
+    private var large: Bool { classe == .regular }
+    #else
+    private let large = true
+    #endif
 
     var body: some View {
         NavigationStack(path: $chemin) {
-            let r = bibliotheque.aFaire
-            let rev = bibliotheque.aRevalider
+            let enEquipe = bibliotheque.suiviEnEquipe
+            let filtre = enEquipe ? qui : .tout
+            let r = bibliotheque.aFaire(filtre)
+            let rev = bibliotheque.aRevalider(filtre)
             let ouvertes = r.enRetard.count + r.parPrio.values.reduce(0) { $0 + $1.count }
             List {
+                if enEquipe { filtres.rangeeNue() }
                 if ouvertes == 0 && rev.isEmpty {
                     CarteVide(titre: "Rien à faire", phrase: "Une tâche s’ajoute ici, ou depuis une aide ou un protocole.") {
                         Button("Ajouter une tâche") { surQuoi = true }.buttonStyle(.pwaContour).controlSize(.small).padding(.top, 8)
@@ -33,24 +47,17 @@ struct SuiviView: View {
                     }
                     .rangeeNue()
                 }
-                if !r.enRetard.isEmpty || !rev.isEmpty {
-                    Section {
-                        ForEach(r.enRetard) { rangee($0) }
-                        ForEach(rev) { rangeeRevalider($0) }
-                    } header: { tete("△ En retard ou échu", r.enRetard.count + rev.count) }
-                }
-                ForEach([1, 2], id: \.self) { p in
-                    let g = r.parPrio[p] ?? []
-                    if !g.isEmpty {
-                        Section { ForEach(g) { rangee($0) } } header: { tete(ElementSuivi.prios[p] ?? "", g.count) }
-                    }
-                }
-                if let g = r.parPrio[3], !g.isEmpty {
-                    Section { if plusTard { ForEach(g) { rangee($0) } } } header: { repli("Plus tard", g.count, $plusTard) }
-                }
+                if parElement { groupesParElement(r, rev) } else { groupesParUrgence(r, rev) }
                 if !r.faites.isEmpty {
                     Section { if faites { ForEach(r.faites.prefix(200)) { rangee($0) } } } header: { repli("Fait", r.faites.count, $faites) }
                 }
+                if ouvertes > 0 {
+                    Button(parElement ? "Ranger par urgence" : "Regrouper par élément") { withAnimation(Mouvement.moyen) { parElement.toggle() } }
+                        .buttonStyle(.plain).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
+                        .padding(.horizontal, 4).frame(minHeight: 44).contentShape(.rect)
+                        .rangeeNue()
+                }
+                conversions
             }
             .listeDeLieu()
             .hautDeLieu()
@@ -66,6 +73,14 @@ struct SuiviView: View {
         }
         .colonneDeLieu()
         .modifier(SuppressionTache(tache: $aSupprimer))
+        .alert(aRevalider.map { "Revalider «\u{00A0}\($0.commun.titre.isEmpty ? "Sans titre" : $0.commun.titre)\u{00A0}»\u{00A0}?" } ?? "",
+               isPresented: Binding(get: { aRevalider != nil }, set: { if !$0 { aRevalider = nil } }), presenting: aRevalider) { e in
+            Button("Revalider") { withAnimation(Mouvement.moyen) { _ = bibliotheque.revalider(e.id) } }
+            Button("Annuler", role: .cancel) {}
+        } message: { e in
+            let aide: Bool = { if case .aide = e { return true }; return false }()
+            Text("Sa date de validation devient \(AideView.moisAnnee(String(Suivi.aujourdhui().prefix(7))))\(e.commun.bibliotheque == nil ? "" : ", pour toute la bibliothèque"). À faire seulement après l’avoir \(aide ? "relue" : "relu").")
+        }
         .sheet(isPresented: $surQuoi, onDismiss: {
             if let c = choisi { choisi = nil; nouvelle = ElementSuivi(ent: c, corps: "") }
         }) {
@@ -74,6 +89,77 @@ struct SuiviView: View {
                     .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Annuler") { surQuoi = false } } }
             }
             .couvreLaFenetre()
+        }
+    }
+
+    private var filtres: some View {
+        let n = { (q: Suivi.Qui) in let r = bibliotheque.aFaire(q); return r.enRetard.count + r.parPrio.values.reduce(0) { $0 + $1.count } }
+        return HStack(spacing: 8) {
+            ForEach(Suivi.Qui.allCases, id: \.self) { q in
+                Button { withAnimation(Mouvement.court) { qui = q } } label: {
+                    Text(q == .moi ? "Moi · \(n(.moi))" : q == .equipe ? "Équipe · \(n(.equipe))" : "Tout").modifier(Puce(on: qui == q))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(qui == q ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 4).padding(.vertical, 4)
+    }
+
+    /// Rangé par urgence (A851) : ce qui a dépassé sa date, puis D'abord, Ensuite, Plus tard replié.
+    @ViewBuilder private func groupesParUrgence(_ r: Suivi.AFaire, _ rev: [Element]) -> some View {
+        if !r.enRetard.isEmpty || !rev.isEmpty {
+            Section {
+                ForEach(r.enRetard) { rangee($0) }
+                ForEach(rev) { rangeeRevalider($0) }
+            } header: { tete("△ En retard ou échu", r.enRetard.count + rev.count) }
+        }
+        ForEach([1, 2], id: \.self) { p in
+            let g = r.parPrio[p] ?? []
+            if !g.isEmpty {
+                Section { ForEach(g) { rangee($0) } } header: { tete(ElementSuivi.prios[p] ?? "", g.count) }
+            }
+        }
+        if let g = r.parPrio[3], !g.isEmpty {
+            Section { if plusTard { ForEach(g) { rangee($0) } } } header: { repli("Plus tard", g.count, $plusTard) }
+        }
+    }
+
+    /// « Regrouper par élément » : où en est chaque aide. Les échéances de revérification restent en tête.
+    @ViewBuilder private func groupesParElement(_ r: Suivi.AFaire, _ rev: [Element]) -> some View {
+        if !rev.isEmpty {
+            Section { ForEach(rev) { rangeeRevalider($0) } } header: { tete("△ À revalider", rev.count) }
+        }
+        ForEach(Suivi.parElement(r.enRetard + [1, 2, 3].flatMap { r.parPrio[$0] ?? [] }), id: \.ent) { g in
+            Section {
+                ForEach(g.taches) { rangee($0, nommer: false) }
+            } header: {
+                tete(bibliotheque.element(g.ent).map { $0.commun.titre.isEmpty ? "Sans titre" : $0.commun.titre } ?? "", g.taches.count)
+            }
+        }
+    }
+
+    /// Des collections qui ressemblent à une liste de travail (A613 § 4) : la collection reste.
+    @ViewBuilder private var conversions: some View {
+        let L = bibliotheque.collectionsAConvertir
+        if !L.isEmpty {
+            Section {
+                ForEach(L) { c in
+                    HStack(spacing: 12) {
+                        Text("«\u{00A0}\(c.nom)\u{00A0}» · \(bibliotheque.catalogue.elements(de: c).count)")
+                            .font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.ink)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Button("Convertir en tâches") { withAnimation(Mouvement.moyen) { _ = bibliotheque.convertir(c, par: compte.session?.email ?? "") } }
+                            .buttonStyle(.pwaContour).controlSize(.small)
+                    }
+                    .frame(minHeight: 44)
+                    .rangeePWA()
+                }
+            } header: {
+                Text("Des collections qui ressemblent à une liste de travail").font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2).teteDeListe()
+            } footer: {
+                Text("Chaque élément reçoit une tâche, d’après le nom de la collection. La collection reste.")
+            }
         }
     }
 
@@ -100,49 +186,9 @@ struct SuiviView: View {
         .accessibilityValue(ouvert.wrappedValue ? "ouvert" : "replié")
     }
 
-    /// `suiviTaskRowHtml` (A851) : le rond, le texte qui ouvre l'élément, l'élément et à qui elle est, l'échéance, le crayon.
-    private func rangee(_ t: ElementSuivi) -> some View {
-        let late = t.enRetard(aujourdhui: Suivi.aujourdhui())
-        let titre = bibliotheque.element(t.ent).map { $0.commun.titre.isEmpty ? "Sans titre" : $0.commun.titre } ?? "Élément supprimé"
-        let pour = t.lib.map { ", pour l’équipe " + bibliotheque.nomBibliotheque($0) } ?? ""
-        let quand = t.fait > 0 ? "Fait le " + Self.jour(t.fait)
-            : (t.echeance.isEmpty ? "" : (late ? "△ En retard depuis le " : "À faire avant le ") + Self.date(t.echeance))
+    private func rangee(_ t: ElementSuivi, nommer: Bool = true) -> some View {
         let peut = bibliotheque.peutModifier(t.lib)
-        return HStack(alignment: .center, spacing: 8) {
-            Button {
-                withAnimation(Mouvement.moyen) { bibliotheque.basculerFait(t.id, par: compte.session?.email ?? "") }
-            } label: {
-                Image(systemName: t.fait > 0 ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 24, weight: .regular))
-                    .foregroundStyle(t.fait > 0 ? Color.Contrat.ok : Color.Contrat.ctlLine)
-                    .frame(width: 44, height: 44).contentShape(.rect)
-            }
-            .buttonStyle(.plain).disabled(!peut)
-            .accessibilityLabel(t.fait > 0 ? "Rouvrir" : "Marquer comme fait")
-            Button { chemin.append(t.ent) } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(bibliotheque.tete(t)).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(t.fait > 0 ? Color.Contrat.ink2 : Color.Contrat.ink)
-                    Text(titre + pour).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
-                    if !quand.isEmpty {
-                        Text(quand).font(.ui(Mesure.tBody, late ? .semibold : .regular)).foregroundStyle(late ? Color.Contrat.warn : Color.Contrat.ink2)
-                    }
-                }
-                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .disabled(!bibliotheque.existe(t.ent))
-            if peut {
-                Button { aModifier = t } label: {
-                    Image(systemName: "pencil").font(.system(size: 17, weight: .medium)).foregroundStyle(Color.Contrat.ink2)
-                        .frame(width: 44, height: 44).contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Modifier la tâche")
-            }
-        }
-        .padding(.vertical, 4)
+        return RangeeTache(tache: t, nommer: nommer, ouvrir: { chemin.append(t.ent) }, modifier: { aModifier = t })
         .listRowInsets(EdgeInsets(top: 4, leading: 6, bottom: 4, trailing: 6))
         .rangeePWA()
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -157,14 +203,21 @@ struct SuiviView: View {
     private func rangeeRevalider(_ e: Element) -> some View {
         let c = e.commun
         let aide: Bool = { if case .aide = e { return true }; return false }()
-        return NavigationLink(value: e.id) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(c.titre.isEmpty ? "Sans titre" : c.titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
-                Text("△ À revalider, \(aide ? "validée" : "validé") \(c.valideLe.count >= 10 ? "le " + Self.date(c.valideLe) : "en " + AideView.moisAnnee(c.valideLe))")
-                    .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.warn)
+        return HStack(spacing: 12) {
+            NavigationLink(value: e.id) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(c.titre.isEmpty ? "Sans titre" : c.titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                    Text("△ À revalider, \(aide ? "validée" : "validé") \(c.valideLe.count >= 10 ? "le " + Self.date(c.valideLe) : "en " + AideView.moisAnnee(c.valideLe))")
+                        .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.warn)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 44, alignment: .leading)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(minHeight: 44, alignment: .leading)
+            // En large seulement (A1579) : au téléphone, on ouvre l'élément, on le relit, puis on le revalide.
+            if large {
+                Button("Revalider") { aRevalider = e }.buttonStyle(.pwaContour).controlSize(.small)
+                    .accessibilityLabel("Revalider «\u{00A0}\(c.titre)\u{00A0}»")
+            }
         }
         .rangeePWA()
     }
@@ -229,18 +282,19 @@ private struct SuppressionTache: ViewModifier {
             Button("Supprimer", role: .destructive) { bibliotheque.supprimerSuivi(t.id); apres() }
             Button("Annuler", role: .cancel) {}
         } message: { t in
-            Text("La tâche disparaît" + (t.lib == nil ? "." : " pour toute l’équipe."))
+            Text((t.k == .note ? "La note" : "La tâche") + " disparaît" + (t.lib == nil ? "." : " pour toute l’équipe."))
         }
     }
     private var titre: String {
         let l = (tache?.corps.split(separator: "\n").first.map(String.init) ?? "").prefix(60).trimmingCharacters(in: .whitespaces)
-        return "Supprimer la tâche" + (l.isEmpty ? "" : " «\u{00A0}\(l)\u{00A0}»") + "\u{00A0}?"
+        return (tache?.k == .note ? "Supprimer la note" : "Supprimer la tâche") + (l.isEmpty ? "" : " «\u{00A0}\(l)\u{00A0}»") + "\u{00A0}?"
     }
 }
 
-/// La feuille d'une tâche (`#suiviEdModal`) : son type, son texte, sa priorité, son échéance. Neuve ou modifiée.
+/// La feuille d'une tâche ou d'une note (`#suiviEdModal`), neuve ou modifiée : une note n'a que son texte et qui la lit.
 struct FeuilleTache: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(Compte.self) private var compte
     @Environment(\.dismiss) private var fermer
     @State var tache: ElementSuivi
     let neuve: Bool
@@ -253,7 +307,9 @@ struct FeuilleTache: View {
     @State private var aSupprimer: ElementSuivi?
 
     /// L'endroit de la tâche commencée : l'élément modifié, ou la tâche neuve de son aide.
-    private var cle: String { neuve ? "s:\(tache.ent).task" : "s:" + tache.id }
+    private var cle: String { neuve ? "s:\(tache.ent).\(tache.k.rawValue)" : "s:" + tache.id }
+
+    private var note: Bool { tache.k == .note }
 
     private var brouillon: ElementSuivi {
         var t = tache; t.echeance = avecEcheance ? Suivi.aujourdhui(echeance) : ""; return t
@@ -266,7 +322,7 @@ struct FeuilleTache: View {
                 if let reprise, let base {
                     Section {
                         HStack {
-                            Text("Tâche commencée à " + Date(timeIntervalSince1970: reprise / 1000).formatted(date: .omitted, time: .shortened))
+                            Text((note ? "Note" : "Tâche") + " commencée à " + Date(timeIntervalSince1970: reprise / 1000).formatted(date: .omitted, time: .shortened))
                                 .foregroundStyle(Color.Contrat.ink2)
                             Spacer()
                             Button(neuve ? "Repartir de zéro" : "Revenir au texte enregistré") {
@@ -277,6 +333,7 @@ struct FeuilleTache: View {
                     }
                 }
                 Section {
+                    if !note {
                     Picker("Quoi", selection: $tache.type) {
                         ForEach(ElementSuivi.TypeTache.allCases, id: \.self) { Text($0.mot).tag($0) }
                     }
@@ -295,11 +352,13 @@ struct FeuilleTache: View {
                     if tache.type == .confronter, tache.ref.isEmpty {
                         TextField("Ou une recommandation (« RFE SFAR 2025 »)", text: $tache.refTexte)
                     }
-                    TextField("Ce qu’il faut faire", text: $tache.corps, axis: .vertical).lineLimit(2...6)
+                    }
+                    TextField(note ? "Votre note" : "Ce qu’il faut faire", text: $tache.corps, axis: .vertical).lineLimit(note ? 5...12 : 2...6)
                     LongueurMax(texte: tache.corps, max: 2000)
                 } header: {
                     Text("Sur « \(bibliotheque.element(tache.ent)?.commun.titre ?? "Sans titre") »").textCase(nil)
                 }
+                if !note {
                 Section("Priorité") {
                     Picker("Priorité", selection: $tache.prio) {
                         ForEach([1, 2, 3], id: \.self) { Text(ElementSuivi.prios[$0] ?? "").tag($0) }
@@ -310,15 +369,16 @@ struct FeuilleTache: View {
                     Toggle("Échéance", isOn: $avecEcheance)
                     if avecEcheance { DatePicker("Avant le", selection: $echeance, displayedComponents: .date) }
                 }
+                }
                 // Pour qui (A613) : l'équipe seulement si l'élément est dans une bibliothèque partagée où l'on écrit.
                 if let equipe = tache.lib ?? bibliotheque.equipe(de: tache.ent) {
                     Section {
                         Picker("Pour", selection: $tache.lib) {
-                            Text("Moi").tag(String?.none)
+                            Text(note ? "Moi seulement" : "Moi").tag(String?.none)
                             Text("L’équipe").tag(String?.some(equipe))
                         }
                         .pickerStyle(.segmented)
-                    } header: { Text("Pour") } footer: {
+                    } header: { Text(note ? "Qui la lit\u{00A0}?" : "Pour") } footer: {
                         Text(tache.lib == nil ? "Privée : visible par vous seulement. N’inscrivez aucune information sur un patient."
                              : "Visible des membres de « \(bibliotheque.nomBibliotheque(equipe)) », modifiable par ses éditeurs. N’inscrivez aucune information sur un patient.")
                     }
@@ -327,7 +387,7 @@ struct FeuilleTache: View {
                 }
                 if !neuve {
                     Section {
-                        Button("Supprimer la tâche", role: .destructive) { aSupprimer = base ?? tache }
+                        Button(note ? "Supprimer la note" : "Supprimer la tâche", role: .destructive) { aSupprimer = base ?? tache }
                     }
                 }
             }
@@ -336,7 +396,7 @@ struct FeuilleTache: View {
             .listePWA()
             .font(.ui(Mesure.tItem, .regular))
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(neuve ? "Nouvelle tâche" : "La tâche")
+            .navigationTitle(note ? (neuve ? "Nouvelle note" : "La note") : neuve ? "Nouvelle tâche" : "La tâche")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -355,11 +415,11 @@ struct FeuilleTache: View {
                         t.refTexte = String(t.refTexte.prefix(200))
                         t.echeance = avecEcheance ? Suivi.aujourdhui(echeance) : ""
                         if t.type != .fusion && t.type != .confronter { t.ref = ""; t.refTexte = "" }
-                        if neuve { bibliotheque.ajouterTache(t) } else { bibliotheque.modifierTache(t) }
+                        if neuve { t.auteur = compte.session?.email ?? ""; bibliotheque.ajouterTache(t) } else { bibliotheque.modifierTache(t) }
                         bibliotheque.oterEbauche(cle)
                         fermer()
                     }
-                    .disabled(tache.type == .fusion && tache.ref.isEmpty && tache.refTexte.isEmpty || tache.type == .autre && tache.corps.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .disabled(!note && tache.type == .fusion && tache.ref.isEmpty && tache.refTexte.isEmpty || (note || tache.type == .autre) && tache.corps.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
             .onAppear {
