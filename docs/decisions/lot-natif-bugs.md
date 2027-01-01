@@ -777,3 +777,11 @@ deux fois par dessin ; une image dure 8 ms à 120 Hz. L'ordre des noms déjà co
 fois et l'on trie des rangs, pas des éléments entiers ; les échéances de revérification se gardent aussi (`Echeances`). Après : liste
 **0,6 ms** (une bibliothèque 4,1 → 0,3), « à traiter » 3,0 → 0,2, groupes 1,1 → 0,5. L'ordre est celui de `Texte.compare`, vérifié par
 paires au hasard, quel que soit l'ordre d'arrivée des noms. Ce n'est qu'une part : les écrans (`motsEntiers`, lecture) sont au fil iPad.
+
+## A2140 — Un appareil neuf n'ajoute plus ses deux exemples à ceux du compte
+
+Mesuré par le fil Xcode sur trois appareils d'essai, reproduit ici : le deuxième et le troisième montraient quatre aides d'exemple pour
+deux sur le serveur. `premiereSynchro` notait les exemples locaux « envoyés » pour ne pas polluer le compte, mais les laissait à l'écran ;
+la PWA n'a pas le cas, elle ne pose un exemple qu'à la demande. Dès que la liste du serveur est lue en entier et qu'elle n'est pas vide,
+ils quittent l'appareil. Restent ceux qui ont servi (à l'écran, session, compte rendu, note, suivi, collection, brouillon) et tout exemple
+modifié, qui est une aide de l'utilisateur. Un appareil qui les a déjà en double se répare au passage suivant.

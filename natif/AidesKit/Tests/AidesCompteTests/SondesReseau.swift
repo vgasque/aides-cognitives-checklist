@@ -459,7 +459,9 @@ extension SondesReseau {
         func neuf() async throws -> Poste {
             let p = try await Poste(srv)
             for e in p.b.epingles { _ = p.b.basculerEpingle(e) }
-            p.b.ajouterExemples(); return p
+            p.b.ajouterExemples()
+            for e in p.b.epingles { _ = p.b.demarrer(p.b.aide(e)!) }   // ils servent : ils restent sur l'appareil (A2140)
+            return p
         }
         let a = try await neuf(), b = try await neuf()
         let ea = a.b.epingles, eb = b.b.epingles

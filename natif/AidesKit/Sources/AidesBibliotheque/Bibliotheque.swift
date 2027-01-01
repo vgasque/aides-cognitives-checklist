@@ -1897,6 +1897,21 @@ extension Bibliotheque {
         enregistrerEnvoi()
     }
 
+    /// A2140 : les exemples posés ici au premier lancement quittent un appareil relié à un compte déjà rempli. Le compte a les
+    /// siens, ou s'en est passé ; gardés, chaque appareil neuf montrait deux aides d'exemple de plus. `presents` : tous les
+    /// identifiants du serveur, lus en ENTIER. Reste ce qui a servi : à l'écran, session,
+    /// compte rendu, note, suivi, collection, brouillon.
+    public func retirerExemplesDIci(presents: Set<String>) {
+        let servis = Set(collections.flatMap(\.ids)).union(suivi.flatMap { [$0.ent, $0.ref] }).union(historique.map(\.aideId))
+            .union(notes.keys).union(sessions.keys).union(aLEcran).union(brouillons.gardes.map(\.id))
+        let part = exemplesDIci.subtracting(presents).subtracting(servis).filter { id in !ebauches.keys.contains { $0.contains(id) } }
+        guard !part.isEmpty else { return }
+        aides.removeAll { part.contains($0.id) }
+        epingles.removeAll { part.contains($0) }
+        for id in part { envoi.envoye[id] = nil }
+        enregistrerAides(); enregistrerPreferences(); enregistrerEnvoi()
+    }
+
     /// Réparation, une fois par table : jusqu'au build 49cac56, la première synchro notait « envoyé » ce qui n'était jamais
     /// parti. Un élément vivant du Perso que la liste ENTIÈRE du serveur ne contient pas repart.
     public func revoirPerso(table: String, presents: Set<String>) {
