@@ -62,6 +62,11 @@ public final class SeanceBlocs {
     @ObservationIgnored private var releves: [String: ReleveBloc] = [:]
     @ObservationIgnored private var cache: (cle: String, rangees: [Rangee])?
 
+    /// À côté du PDF (A2210) : la ligne où va le prochain passage, quand aucun bloc n'est ouvert, et celle qu'on vient de montrer.
+    public internal(set) var cibleTenue: CibleAtelier?
+    public var eclair: Int?
+    @ObservationIgnored var origines: (cle: String, par: [Int: [OrigineLigne]])?
+
     public init(_ ed: EditeurProtocole) { self.ed = ed }
 
     public var texte: String { ed.brouillon.texte }
@@ -146,6 +151,7 @@ public final class SeanceBlocs {
     /// Referme le bloc ouvert ; un bloc vide part. Rend le rang qu'a, après, le bloc de rang `i`.
     @discardableResult public func fermer(garde i: Int = 0) -> Int {
         guard let o = ouvert else { return i }
+        defer { ed.suivreLesSources(fin: true) }   // A2210
         // Un titre, une puce ou un encadré sans rien d'écrit ne laisse pas son marqueur dans le texte.
         let vide = MD.sansTexte(o.src)
         if vide, !o.src.isEmpty { ed.frappe(MD.assembler(o.avant, "", o.apres).texte, depuis: ed.brouillon) }

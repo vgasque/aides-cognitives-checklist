@@ -9,7 +9,7 @@ import AidesModele
 /// comme avant ; un fichier d'une version antérieure se lit tel quel et se convertit à son prochain enregistrement.
 @MainActor final class MagasinImages {
     /// Ceux qui portent des images. Tous se lisent au chargement : `ranger` sait alors ce qui est nommé.
-    static let fichiers: Set<String> = ["aides.json", "protocoles.json", "versions.json", "brouillons.json"]
+    static let fichiers: Set<String> = ["aides.json", "protocoles.json", "versions.json", "brouillons.json", "ateliers.json"]
     nonisolated static let dossierImages = "images"
     /// En dessous, un fichier à part coûterait plus que la place qu'il prend.
     static let seuil = 4096
