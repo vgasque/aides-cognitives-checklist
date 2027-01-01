@@ -18,6 +18,7 @@ final class Essais: XCTestCase {
         en(0.5, y + 0.2).press(forDuration: 1.2); temoin("3-appui-long")
         en(0.4, y).tap(); temoin("4-toucher-apres-appui")
         en(0.4, y + 0.2).tap(); temoin("5-autre-paragraphe")
+        en(0.07, y).press(forDuration: 0.05, thenDragTo: en(0.1, y + 0.3)); temoin("5b-crayon")
         app.buttons["Dessiner"].firstMatch.tap(); temoin("6-dessiner")
         en(0.3, y).press(forDuration: 0.05, thenDragTo: en(0.6, y + 0.2)); temoin("7-trait")
         app.buttons["Fini"].firstMatch.tap(); temoin("8-fini")

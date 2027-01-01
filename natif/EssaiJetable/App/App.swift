@@ -9,7 +9,7 @@ struct Ecran: UIViewControllerRepresentable {
 }
 
 final class Page: UIViewController, UIGestureRecognizerDelegate {
-    let v = PDFView(), temoin = UILabel(), dessiner = UIButton(type: .system), trait = UIPanGestureRecognizer()
+    let v = PDFView(), temoin = UILabel(), dessiner = UIButton(type: .system), trait = UIPanGestureRecognizer(), crayon = UIPanGestureRecognizer()
     let nos = ProcessInfo.processInfo.arguments.contains("-poignees")
     var debut = UIView(), fin = UIView(), prise: (page: PDFPage, a: CGPoint, b: CGPoint)?, touchers = 0, changements = 0, traits = 0
 
@@ -28,6 +28,8 @@ final class Page: UIViewController, UIGestureRecognizerDelegate {
             dessiner.trailingAnchor.constraint(equalTo: s.trailingAnchor), dessiner.widthAnchor.constraint(equalToConstant: 90), dessiner.centerYAnchor.constraint(equalTo: temoin.centerYAnchor)])
         let t = UITapGestureRecognizer(target: self, action: #selector(toucher(_:))); t.delegate = self; v.addGestureRecognizer(t)
         trait.addTarget(self, action: #selector(tracer(_:))); trait.delegate = self; trait.isEnabled = false; trait.maximumNumberOfTouches = 1; v.addGestureRecognizer(trait)
+        // Le bord gauche touche comme un crayon : il trace, le doigt défile partout ailleurs (A2140).
+        crayon.addTarget(self, action: #selector(tracer(_:))); crayon.delegate = self; v.addGestureRecognizer(crayon)
         for (i, p) in [debut, fin].enumerated() {
             p.frame = CGRect(x: 0, y: 0, width: 44, height: 44); p.isHidden = true
             p.accessibilityIdentifier = i == 0 ? "debut" : "fin"; p.isAccessibilityElement = true
@@ -39,6 +41,11 @@ final class Page: UIViewController, UIGestureRecognizerDelegate {
     }
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith o: UIGestureRecognizer) -> Bool { true }
 
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive t: UITouch) -> Bool {
+        let bord = t.location(in: v).x < v.bounds.width * 0.15
+        if g === crayon { defileur(v)?.panGestureRecognizer.isEnabled = !bord; return bord }
+        return true
+    }
     func defileur(_ x: UIView) -> UIScrollView? { (x as? UIScrollView) ?? x.subviews.lazy.compactMap { self.defileur($0) }.first }
     func classes(_ x: UIView) -> [String] { ["\(type(of: x))" + (x.isHidden ? "(caché)" : "")] + x.subviews.flatMap { classes($0) } }
     func dire() {
@@ -82,7 +89,7 @@ final class Page: UIViewController, UIGestureRecognizerDelegate {
         if let s = g.view === debut ? p.selection(from: q, to: b) : p.selection(from: a, to: q) { poser(s, p) }
     }
     func bascule() { trait.isEnabled.toggle(); dessiner.setTitle(trait.isEnabled ? "Fini" : "Dessiner", for: .normal); defileur(v)?.panGestureRecognizer.minimumNumberOfTouches = trait.isEnabled ? 2 : 1 }
-    @objc func tracer(_ g: UIPanGestureRecognizer) { if g.state == .ended { traits += 1 } }
+    @objc func tracer(_ g: UIPanGestureRecognizer) { if g.state == .ended { traits += 1; defileur(v)?.panGestureRecognizer.isEnabled = true } }
 
     static func pdf() -> Data {
         UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { c in
