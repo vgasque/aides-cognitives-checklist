@@ -812,6 +812,12 @@ formulations voisines, ne dit pas qu'une ligne est juste ni qu'une autre est fau
 lecture, la vue « Sources » s'affiche à la demande, jamais pendant une session : elle dit d'où vient chaque ligne, ou « sans source », sans
 note, sans pourcentage et sans couleur d'alerte.
 
+**Une nouvelle version d'un document (v6.81.0, A1596).** Quand une fiche est remplacée, l'application retrouve dans la nouvelle le passage que
+chaque ligne citait. Écrit à l'identique, la ligne suit. Sinon elle montre les deux textes, avant et maintenant, et la ligne : les mots qui ont
+changé sont marqués, comme dans toute comparaison de textes. Elle ne dit pas ce que le changement signifie, ne le classe pas par importance, ne
+propose pas de garder ou de remplacer, et ne change aucune ligne sans le geste de l'utilisateur. Le rapprochement se fait par les mots communs ; il
+peut se tromper de passage : l'écran le montre et laisse en choisir un autre.
+
 #### Le cas de la création d'une aide avec l'IA, et de sa revue avant intégration (v6.41.0 → v6.43.0) — tranché par l'auteur le 15/12/2026
 
 > Écrite AVANT le code, d'après les planches « Créer des aides avec l'IA » que l'auteur a validées le 15/12/2026

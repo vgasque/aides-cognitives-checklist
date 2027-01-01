@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.81.0] — 2027-01-01
+L'atelier, suite : mettre à jour un protocole quand sa fiche change. Rien à rejouer sur le serveur pour cette version.
+
+- **« Un document a une nouvelle version… »** (menu ⋯) : vous dites quel PDF remplace l'autre. Les lignes dont le passage n'a pas bougé suivent
+  la nouvelle version. Les autres s'affichent une par une : avant, maintenant, votre ligne, avec les mots qui ont changé.
+- **Vous décidez** : remplacer la ligne, la garder, la modifier, la retirer, ou choisir un autre passage.
+- **Les passages nouveaux** du document sont listés à part.
+- **Vous pouvez vous arrêter et reprendre** : le protocole publié ne change qu'à « Terminer ».
+- **Limites** : seules les lignes qui ont une source sont comparées. Le rapprochement peut se tromper de passage, vous pouvez en choisir un
+  autre. Un PDF scanné n'a pas de texte à comparer.
+- **Décisions** : A1596 (`docs/decisions/lot-v6-81.md`) ; § 2 de la conformité complété avant le code.
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone.
+
 ## [6.80.0] — 2027-01-01
 L'atelier, suite : voir d'où vient chaque ligne d'un protocole. Rien à rejouer sur le serveur pour cette version.
 
@@ -267,15 +280,3 @@ L'export de toutes les données marche aussi avec beaucoup de contenu. Rien à r
 - **Limite** : un élément qui dépasse à lui seul 120 Mo s'exporte, mais l'application ne sait pas le réimporter ; la fenêtre le dit.
 - **Décision** : A1554 (`docs/decisions/lot-v6-69-1.md`).
 - **Vérifié** : 2 639 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI. Non essayé sur un iPhone.
-
-## [6.69.0] — 2026-12-28
-« Reprendre » suit votre compte. **À rejouer sur le serveur : `supabase/schema.sql`** (une seule ligne change ; sans cela, tout marche
-comme avant, chaque appareil gardant ses reprises pour lui).
-
-- **Une lecture laissée au téléphone se reprend à l'ordinateur**, à la même ligne d'un protocole ou à la même page d'un PDF.
-- **Finie ou retirée d'un côté, elle l'est partout.**
-- **La place part dès que vous quittez l'application**, sans attendre la synchronisation suivante.
-- **Ce qui part** : quel élément, à quel endroit, quand. Aucun extrait, et votre compte seul le lit (registre § 3.8 et § 3.13).
-- **Restent sur l'appareil** : les textes commencés, et la séance d'« Apprendre » avec ses réponses.
-- **Décision** : A1553 (`docs/decisions/lot-v6-69.md`).
-- **Vérifié** : 2 631 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.

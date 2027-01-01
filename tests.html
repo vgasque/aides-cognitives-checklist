@@ -3182,6 +3182,20 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('la source porte le document, la page, le texte et sa place',[so.k,so.d,so.f,so.p,so.q,so.g.length,so.g[0]],['pdf','d','F',0,'deux trois',16,40]);
    const bi=A.srcBilan({body:'# T\n\n- a b\n- c d\n\ne f',lines:[{id:'1',t:'a b',h:'T',s:[{k:'pdf',d:'x',n:'X.pdf'},{k:'pdf',d:'x',n:'X.pdf'}]},{id:'2',t:'c d',h:'T',s:[{k:'tab',d:'tb_1',n:'Tableau'}]}]});
    eq('le compte : les titres ne sont pas des lignes sans source, un document compte une fois par ligne',[bi.n,bi.sans,bi.par.map(x=>x.n+x.lg)],[3,1,['X.pdf1','Tableau1']]);
+   // A1596 : d’une version d’un PDF à la suivante
+   eq('une page en passages : puces, phrases, suites de ligne',(t=>A.pdfPassages(t).map(([i,j])=>t.slice(i,j)))('Materiel\nLa poche du haut contient\nles voies aeriennes. Le sac est scelle.\n- un\n- deux'),['Materiel','La poche du haut contient\nles voies aeriennes.','Le sac est scelle.','- un','- deux']);
+   eq('les mots changés, à leur place',A.motsNeufs('Le sac est vérifié chaque semaine.','Le sac est vérifié chaque jour.').filter(x=>x[1]).map(x=>x[0]),['jour.']);
+   eq('un nombre changé est un mot changé',A.motsNeufs('renouveler à 5 minutes','renouveler à 10 minutes').filter(x=>x[1]).map(x=>x[0]),['10']);
+   const PD=ls=>({f:'N',pages:ls.map(L=>{const t=L.join('\n');let a=0;const it=L.map((l,i)=>{const o={a,s:l,x:10,y:700-i*20,w:l.length*6,h:10};a+=l.length+1;return o;});return pg(t,it);})});
+   const nv=PD([['Materiel d’urgence 2027','La poche du milieu contient la ventilation et l’aspiration.','Le sac est verifie chaque jour.'],['Chaque element est a sa place, etiquette vers soi.','La batterie du respirateur est notee au depart.']]),vx=PD([['La poche du milieu contient la ventilation.','Le sac est verifie chaque semaine.','Chaque element est a sa place, etiquette vers soi.','Un tampon numerote ferme la fermeture eclair.']]);
+   const sq=(q,i)=>({id:'l'+i,t:q,s:[{k:'pdf',d:'V',p:0,q}]}),LR=vx.pages[0].t.split('\n').map(sq),RC=A.revCompare(LR,'V',nv,{id:'N1',name:'2027.pdf'},vx);
+   eq('l’ancien document absent : même réponse',A.revCompare(LR,'V',nv,{id:'N1',name:'n'},null).map(x=>x.e),['change','change','meme','parti']);
+   eq('un bout de phrase cité suit tant que sa phrase n’a pas bougé',[A.revCompare([sq('etiquette vers soi',0)],'V',nv,{id:'N1',name:'n'},vx)[0].e,A.revCompare([sq('La poche du milieu',0)],'V',nv,{id:'N1',name:'n'},vx)[0].e],['meme','change']);
+   eq('changé, inchangé ou parti',RC.map(x=>x.e+(x.n?'@'+x.n.p:'')),['change@0','change@0','meme@1','parti']);
+   eq('le passage de maintenant est le bon, en entier',RC.slice(0,2).map(x=>x.n.q),['La poche du milieu contient la ventilation et l’aspiration.','Le sac est verifie chaque jour.']);
+   eq('une source d’un autre document n’est pas regardée',A.revCompare(LR,'autre',nv,{id:'N1',name:'n'}),[]);
+   eq('le passage nouveau est dit, pas ceux qui ont seulement changé',A.revNeufs(vx,nv,{id:'N1',name:'n'}).map(x=>x.q).filter(x=>/batterie|poche|sac/.test(x)),['La batterie du respirateur est notee au depart.']);
+   eq('une source change de document, ou garde son texte sans document',[A.srcChange([LR[0]],'l0',LR[0].s[0],{k:'pdf',d:'N1',q:'z'})[0].s[0].d,Object.keys(A.srcChange([LR[0]],'l0',LR[0].s[0],null)[0].s[0]).join()],['N1','k,p,q']);
    eq('aucune conversion',A.srcAbs('500 µg',[q('0,5 mg')]),['500 µg']);
    eq('deux passages : l’un des deux suffit',A.srcAbs('5 mg puis 10 min',[q('5 mg'),q('10 min')]),[]);
    eq('sans passage, ou passage coupé : rien n’est dit',[A.srcAbs('5 mg',[]),A.srcAbs('5 mg',[q('')]),A.srcAbs('5 mg',[q('x'.repeat(600))])],[[],[],[]]);

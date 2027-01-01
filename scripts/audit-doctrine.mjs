@@ -23322,6 +23322,39 @@ await sec('A1594-A1595 · les sources en lecture, et les lignes d’un protocole
     t(`${W} · A1594 : masquées, il ne reste rien`,await page.evaluate(()=>!document.querySelector('.src-lu')));
     await page.close();}
 });
+await sec('A1596 · une fiche en remplace une autre : avant, maintenant, votre ligne', async () => {
+  for(const [w,h] of [[1180,820],[390,844]]){const page=await br.newPage({viewport:{width:w,height:h},hasTouch:w<700});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);const W=w+' px';
+    await page.evaluate(async()=>{
+      const pdf=P=>{const ob=['<< /Type /Catalog /Pages 2 0 R >>',''],kids=[];
+        P.forEach(L=>{const t=L.map((l,i)=>`BT /F1 13 Tf 72 ${740-i*28} Td (${l}) Tj ET`).join('\n');ob.push(`<< /Length ${t.length} >>\nstream\n${t}\nendstream`);const c=ob.length;ob.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents ${c} 0 R >>`);kids.push(ob.length+' 0 R');});
+        ob[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});const xr=o.length;
+        o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer << /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;return new TextEncoder().encode(o).buffer;};
+      const V=[['La poche du milieu contient la ventilation.','Le sac est verifie chaque semaine.','Chaque element est a sa place.','Un tampon numerote ferme la fermeture eclair.']],N=[['Materiel 2027','La poche du milieu contient la ventilation et l aspiration.','Le sac est verifie chaque jour.'],['Chaque element est a sa place.','La batterie du respirateur est notee au depart.']];
+      for(const [id,x] of [['dV',V],['dN',N]]){const buf=pdf(x);await attPut({id,buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});}
+      const q=V[0],T=['Poche du milieu : ventilation','Sac vérifié chaque semaine','Chaque élément à sa place','Sceller le sac'];
+      const p=migrateProtocol({id:'pR',title:'Transport',status:'validated',body:'# Matériel\n\n'+T.map(t=>'- '+t).join('\n'),docs:[{id:'dV',name:'Fiche-2025.pdf',size:1000},{id:'dN',name:'Fiche-2027.pdf',size:1000}],
+        lines:T.map((t,i)=>({id:'l'+i,t,h:'Matériel',s:[{k:'pdf',d:'dV',p:0,q:q[i],n:'Fiche-2025.pdf',at:1}]}))});
+      protocols.push(p);await persistProtocol(p);openProtocolRead('pR');await __acCalme(300);});
+    await page.click('#hdrMore');await calme(page,300);await page.evaluate(()=>[...document.querySelectorAll('#moreMenu button')].find(x=>/nouvelle version/.test(x.textContent)).click());
+    await page.waitForSelector('[data-pickopt="dN"]');const o=await page.evaluate(()=>[...document.querySelectorAll('[data-pickopt]')].map(x=>x.dataset.pickopt).join());await page.click('[data-pickopt="dN"]');
+    await page.waitForSelector('#surModal.on .rev-c');await calme(page,500);
+    const et=()=>page.evaluate(()=>({h:[...document.querySelectorAll('.rev-c h4')].map(x=>x.textContent),m:[...document.querySelectorAll('.rev-c')].map(c=>[...c.querySelectorAll('.rev-m')].map(x=>x.textContent).join(' ')),msg:document.getElementById('surMsg').textContent,nv:[...document.querySelectorAll('.rev-nb span')].map(x=>x.textContent),b:state.pdraft.body,d:state.pdraft.lines.map(l=>l.s.map(s=>s.d||'-').join()),deb:document.documentElement.scrollWidth<=innerWidth+1,go:document.getElementById('surGo').textContent}));
+    const r1=await et();if(process.env.AC_VUE)await page.screenshot({path:'/tmp/rev-'+w+'.png'});
+    t(`${W} · trois passages à revoir, celui qui n’a pas bougé suit déjà, le passage nouveau est dit`,o==='+,dN'&&r1.h.length===3&&/n’est plus/.test(r1.h[2])&&r1.d.join()==='dV,dV,dN,dV'&&r1.nv.some(x=>/batterie/.test(x))&&!r1.nv.some(x=>/sac|poche/.test(x))&&r1.deb&&/3 passages à revoir. 1 passage inchangé suit/.test(r1.msg),JSON.stringify(r1));
+    t(`${W} · les mots changés sont marqués des deux côtés`,r1.m[0]==='et l aspiration.'&&r1.m[1]==='semaine. jour.',JSON.stringify(r1.m));
+    await page.click('.rev-c:nth-of-type(1) [data-rev="garde"]');await calme(page,300);
+    await page.click('.rev-c:nth-of-type(1) [data-rev="rempl"]');await calme(page,300);
+    const r2=await et();t(`${W} · garder ne change pas la ligne, remplacer l’écrit ; les deux citent la nouvelle version`,/- Poche du milieu : ventilation\n- Le sac est verifie chaque jour\.\n/.test(r2.b)&&r2.d.join()==='dN,dN,dN,dV'&&r2.h.length===1,JSON.stringify(r2));
+    await page.click('#surGo');await calme(page,500);
+    const r3=await page.evaluate(()=>({bar:(document.querySelector('.atl-sur')||{}).textContent,pub:protocols.find(x=>x.id==='pR').body,tenu:atlHeld(state.pdraft)}));
+    t(`${W} · « Continuer plus tard » : le PDF rappelle ce qui reste, le protocole publié n’a pas bougé`,r3.bar==='1 passage à revoirRevoir…'&&/chaque semaine/.test(r3.pub)&&r3.tenu,JSON.stringify(r3));
+    await page.click('.atl-sur button');await calme(page,400);await page.click('.rev-c [data-rev="modif"]');await page.fill('.rev-c textarea','Fermer le sac');await page.click('.rev-b .primary');await calme(page,400);
+    const r4=await et();t(`${W} · « Modifier » écrit la ligne ; tout est revu, l’ancien document n’est plus cité`,/\n- Fermer le sac$/.test(r4.b.trim())&&r4.d.join()==='dN,dN,dN,-'&&/Tout est revu/.test(r4.msg)&&r4.go==='Fermer',JSON.stringify(r4));
+    await page.click('#surGo');await calme(page,300);const r5=await page.evaluate(async()=>{for(let i=0;i<4;i++){edUndoDo();await __acCalme(60);}return [state.pdraft.body===protocols.find(x=>x.id==='pR').body,state.pdraft.lines.map(l=>l.s[0].d).join()];});
+    t(`${W} · ↶ rend chaque geste, jusqu’au départ`,r5[0]&&r5[1]==='dV,dV,dV,dV',JSON.stringify(r5));
+    await page.close();}
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 
