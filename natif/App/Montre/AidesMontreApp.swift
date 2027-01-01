@@ -117,10 +117,12 @@ struct AidesMontreApp: App {
                     try? await Task.sleep(for: .milliseconds(500))
                 }
             }
-            // La permission se demande au calme : aucune session nulle part, et l'iPhone a dit ce qu'il en est (règle 11).
+            // La permission se demande au calme : aucune session nulle part, et l'iPhone a dit ce qu'il en est (règle 11). Muet
+            // dix secondes, il ne la retient plus : la demande ne paraissait jamais.
             .task(id: "\(alarmes.etat)\(pont.etat)\(phase)") {
-                guard phase == .active, alarmes.etat == .aDemander, pont.etat != .cherche, chemin.isEmpty,
-                      pont.miroir.entrees.isEmpty, bibliotheque.sessions.isEmpty else { return }
+                guard phase == .active, alarmes.etat == .aDemander else { return }
+                if pont.etat == .cherche { try? await Task.sleep(for: .seconds(10)) }
+                guard !Task.isCancelled, chemin.isEmpty, pont.miroir.entrees.isEmpty, bibliotheque.sessions.isEmpty else { return }
                 await alarmes.demander(bibliotheque)
             }
             // À l'ouverture et à chaque retour à l'écran, la montre demande ; tant qu'elle n'a pas de réponse, elle redemande.

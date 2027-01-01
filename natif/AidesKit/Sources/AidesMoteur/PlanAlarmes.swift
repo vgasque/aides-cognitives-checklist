@@ -112,8 +112,10 @@ public enum PlanAlarmes {
     /// échéance l'est aussi ; quand la place manque, l'échéance passe avant le signal.
     /// `parAlarme` : les clés déjà confiées au système (ce qui a réellement été posé) ; donné, il remplace le calcul des
     /// vitales — les notifications couvrent alors exactement le reste.
+    /// `signal` : poser aussi « … bientôt » avant l'échéance (jamais sur la montre, A2144).
     public static func plan(_ e: [Echeance], t: Date, vitalesOk: Bool = true, vitalesMax: Int = maxVitales,
-                            parAlarme deja: Set<String>? = nil, notificationsMax: Int = maxNotifications) -> Plan {
+                            parAlarme deja: Set<String>? = nil, notificationsMax: Int = maxNotifications,
+                            signal: Bool = true) -> Plan {
         var p = Plan()
         let triees = e.sorted { $0.date != $1.date ? $0.date < $1.date : $0.cle < $1.cle }
         if let deja { p.vitales = triees.filter { deja.contains($0.cle) } }
@@ -123,7 +125,7 @@ public enum PlanAlarmes {
         var place = max(0, notificationsMax)
         var principales: [Echeance] = []
         var avants: [Echeance] = []
-        var avecAvant = true
+        var avecAvant = signal
         for x in triees {
             let principale = !parAlarme.contains(x.cle)
             let avant = avecAvant && x.avant.map { x.date.timeIntervalSince(t) - Double($0) > 1 } == true
