@@ -324,7 +324,8 @@ class EssaisCommuns: XCTestCase {
 
     /// L'arbre entier en une lecture, à plat, dans l'ordre du parcours. `nil` si la photographie échoue.
     func lecture() -> [Vu]? {
-        guard let racine = try? app.snapshot() else { return nil }
+        let racine: XCUIElementSnapshot
+        do { racine = try app.snapshot() } catch { print("ESSAIS · écran illisible : \(error.localizedDescription)"); return nil }
         var vus: [Vu] = []
         vus.reserveCapacity(1_000)
         func parcourir(_ n: XCUIElementSnapshot, _ clip: CGRect) {

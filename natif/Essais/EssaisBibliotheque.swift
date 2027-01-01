@@ -57,6 +57,26 @@ final class EssaisBibliotheque: EssaisCommuns {
         try constater("la collection est supprimée") { !self.present(nom + " 2") }
     }
 
+    /// Créer depuis une collection de la barre latérale (iPad), sans puis avec une session rangée : le 1er janvier, les gestes
+    /// au hasard y ont figé l'app pour de bon, feuille fermée et éditeur jamais ouvert (A2110).
+    func testCreerDepuisUneCollectionDeLaBarreIPad() throws { try creerDepuisUneCollection(enSession: false) }
+    func testCreerDepuisUneCollectionEnSessionIPad() throws { try creerDepuisUneCollection(enSession: true) }
+
+    private func creerDepuisUneCollection(enSession: Bool) throws {
+        guard grandEcran else { throw XCTSkip("la barre latérale n'existe que sur iPad") }
+        try lancer(enPlus: ["-essaiPartagee", "-essaiProtocole", "-essaiTrace"])
+        if enSession {
+            try demarrer(Aide.acr)
+            try toucher("Ranger la session", exact: true)
+        }
+        try toucher("Nouvelle collection", exact: true)
+        try nommer("Garde", puis: "Créer")
+        try constater("la collection s'ouvre, vide") { self.present("Collection vide") }
+        try toucher("Créer", exact: true)
+        try toucher("Aide cognitive", pause: false)
+        try constater("l'éditeur s'ouvre", delai: 30) { self.present("donnez-lui un titre") }
+    }
+
     func testCategories() throws {
         let nom = "Essai catégorie"
         try lancer()

@@ -107,6 +107,7 @@ struct EditeurAideView: View {
     private var large: Bool { largeur >= 980 }
 
     var body: some View {
+        let _ = TraceEssai.active ? Self._printChanges() : ()
         NavigationStack(path: $chemin) {
             HStack(spacing: 0) {
                 if large {

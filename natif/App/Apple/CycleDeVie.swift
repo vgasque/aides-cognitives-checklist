@@ -188,3 +188,14 @@ struct LigneReception: View {
     Task { @MainActor in await quoi(); rendre() }
 }
 #endif
+
+enum TraceEssai {
+    /// `-essaiTrace` (jamais hors des essais) : ce qui fait redessiner les grandes vues, écrit dans `/tmp/aides-trace.txt` du
+    /// Mac du simulateur. Un écran figé ne se lit plus par l'essai ; ce journal, si (A2110).
+    static let active: Bool = {
+        guard ProcessInfo.processInfo.arguments.contains("-essaiTrace") else { return false }
+        let f = open("/tmp/aides-trace.txt", O_WRONLY | O_CREAT | O_APPEND, 0o644)
+        if f >= 0 { dup2(f, 1) }
+        return true
+    }()
+}

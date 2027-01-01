@@ -25,7 +25,7 @@ final class EssaisAuHasard: EssaisCommuns {
         var de = De(x: UInt64(graine) &* 0x9E37_79B9_7F4A_7C15 &+ 1), suite: [String] = []
         // Un départ sur trois en session, un sur trois au très grand texte.
         let grand = depart == 2 ? ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"] : []
-        try lancer(enPlus: ["-essaiPartagee", "-essaiProtocole"] + grand)
+        try lancer(enPlus: ["-essaiPartagee", "-essaiProtocole", "-essaiTrace"] + grand)
         if depart == 1 { try toucher(Aide.acr, pause: false); try toucher("Démarrer", exact: true) }
         func dire(_ s: String) { suite.append(s); print("HASARD \(graine) · \(suite.count) · \(s)") }
         for _ in 0..<n {
