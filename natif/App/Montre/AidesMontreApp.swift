@@ -73,8 +73,9 @@ struct AidesMontreApp: App {
                 .navigationTitle("Aides")
                 .navigationDestination(for: CibleMontre.self) { c in
                     switch c {
-                    case .iphone(let id): MontreMiroirView(sessionId: id)
-                    case .montre(let id): MontreSessionView(aideId: id)
+                    // `.id` : passer d'une session à l'autre remplace l'écran, son horloge et sa page avec lui.
+                    case .iphone(let id): MontreMiroirView(sessionId: id).id(c)
+                    case .montre(let id): MontreSessionView(aideId: id).id(c)
                     }
                 }
             }
@@ -99,6 +100,7 @@ struct AidesMontreApp: App {
             .onChange(of: notifications.touchee, initial: true) { _, id in
                 guard let id else { return }
                 notifications.touchee = nil
+                notifications.versTemps += 1
                 if let s = bibliotheque.sessions.values.first(where: { $0.id == id }) { chemin = [.montre(s.aideId)] }
                 else if pont.miroir.entrees.contains(where: { $0.session.id == id }) { ouverte = id; chemin = [.iphone(id)] }
                 else { ouvrirSession(touchee: true) }

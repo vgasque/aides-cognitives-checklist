@@ -149,6 +149,8 @@ final class NotificationsMontre: NSObject, UNUserNotificationCenterDelegate {
     @ObservationIgnored var aEcran: String?
     /// La session dont on vient de toucher la notification : l'app s'ouvre dessus.
     var touchee: String?
+    /// Une notification touchée, la session déjà ouverte sur une autre page : c'est l'échéance qu'on vient lire.
+    var versTemps = 0
 
     func brancher() { UNUserNotificationCenter.current().delegate = self }
 
