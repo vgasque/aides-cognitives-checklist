@@ -480,7 +480,7 @@ struct ProtocoleView: View {
     /// `reprRelever` : allé au bout, rien à reprendre ; resté en haut, rien ; au milieu, la ligne lue, la section, la part.
     private func relever() {
         guard !bibliotheque.reprendreTait, let g = lu.geo, !lu.reperes.hauts.isEmpty, bibliotheque.protocole(protocole.id) != nil else { return }
-        if g.haut + g.visible >= g.contenu - 8 { bibliotheque.reprendreRetirer(.protocole, protocole.id); return }
+        if lu.reperes.pose.entiere(protocole.texte), g.haut + g.visible >= g.contenu - 8 { bibliotheque.reprendreRetirer(.protocole, protocole.id); return }
         if g.haut < g.visible / 2 {
             if revenuParCarte { bibliotheque.reprendreRetirer(.protocole, protocole.id) }
             return

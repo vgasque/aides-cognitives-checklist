@@ -553,3 +553,5 @@ V trouvait celles de la PWA mieux dessinées. Maquette validée le 01/01/2027 (�
 2. **En tête d'un protocole** : la ligne « Reprendre à « … » » est sur bleu doux. Sur un PDF elle flotte et garde le verre.
 3. **Sessions en cours** (plusieurs) : la carte sombre d'A590 — durée, bloc en cours, alarme, « Reprendre » plein clair, « Terminer… » en contour ;
    couleurs `sess…`, bord vert la nuit. Une seule session reste portée par le bandeau du bas (A2040).
+4. **Relever une lecture** : tant que le texte se pose encore (A2136), le bas de la page n'est pas la fin du texte ; un protocole quitté vite
+   n'est plus tenu pour lu jusqu'au bout (`Pose.entiere`).
