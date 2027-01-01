@@ -7,11 +7,11 @@ import AidesModele
 /// (tâches en retard et éléments à revalider), puis D'abord, Ensuite, Plus tard replié, Fait replié. Le texte d'une rangée
 /// ouvre son élément (c'est là qu'on fait le travail) ; le rond la coche ; le crayon la modifie ; glisser la supprime.
 /// A2200 : Moi · Équipe · Tout, « Regrouper par élément », « Revalider » en large, les collections à convertir.
-/// A2201 : « À faire · Apprendre », les onglets de la PWA (A986). « Veille » viendra avec la suite du lot 10.
+/// A2201, A2202 : « À faire · Veille · Apprendre », les onglets de la PWA (A986).
 struct SuiviView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(Compte.self) private var compte
-    enum Onglet: Hashable { case aFaire, apprendre }
+    enum Onglet: Hashable { case aFaire, veille, apprendre }
     /// Gardé le temps du lancement, comme la PWA (`state.suiviTab`).
     @State private var onglet = Onglet.aFaire
     @State private var chemin = NavigationPath()
@@ -39,6 +39,7 @@ struct SuiviView: View {
             Group {
                 switch onglet {
                 case .aFaire: aFaire
+                case .veille: PageVeilleView(large: large) { chemin.append($0) }
                 case .apprendre: PageApprendre(large: large) { chemin.append($0) }
                 }
             }
@@ -54,6 +55,7 @@ struct SuiviView: View {
             .navigationDestination(for: String.self) { DetailElement(id: $0) }
             .navigationDestination(for: CibleSeance.self) { SeanceView(cible: $0) }
             .navigationDestination(for: CibleSeances.self) { _ in ToutesSeances() }
+            .destinationsVeille()
             .sheet(item: $aModifier) { t in FeuilleTache(tache: t, neuve: false).couvreLaFenetre() }
             .sheet(item: $nouvelle) { t in FeuilleTache(tache: t, neuve: true).couvreLaFenetre() }
         }
@@ -100,8 +102,10 @@ struct SuiviView: View {
 
     private var segments: some View {
         let n = bibliotheque.aFaire(.tout), ouvertes = n.enRetard.count + n.parPrio.values.reduce(0) { $0 + $1.count }
+        let lire = bibliotheque.calculVeille.aLire
         return Picker("Suivi", selection: $onglet) {
             Text(ouvertes > 0 ? "À faire\u{a0}· \(ouvertes)" : "À faire").tag(Onglet.aFaire)
+            Text(lire > 0 ? "Veille\u{a0}· \(lire)" : "Veille").tag(Onglet.veille)
             Text("Apprendre").tag(Onglet.apprendre)
         }
         .pickerStyle(.segmented).labelsHidden().controlSize(.large)

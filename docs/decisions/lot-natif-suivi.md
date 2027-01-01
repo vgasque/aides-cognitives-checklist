@@ -22,7 +22,7 @@ Cinq ajouts y sont nés et sont partis aussi dans la PWA (v6.74.0, A1578-A1581) 
 
 - **Le même moteur que la PWA**, porté ligne à ligne et comparé (`natif/outils/vecteurs-apprendre.mjs`) : mêmes exercices, mêmes
   identifiants, même tirage, même sujet de la semaine, même comparaison à la lettre, jamais de conversion ni de calcul (§ 2).
-- **« Suivi » a deux onglets**, À faire et Apprendre ; Veille viendra avec son lot. « Rien à faire » propose la révision de la
+- **« Suivi » a trois onglets**, À faire, Veille (A2202) et Apprendre. « Rien à faire » propose la révision de la
   semaine (A1580).
 - **La page** : Reprendre, Cette semaine, À revoir, un autre élément, Mes séances (A1581). En large, deux colonnes.
 - **La séance** : la question en titre, une action au pied. Remettre dans l'ordre est une vraie liste à poignées, qui se fait aussi
@@ -32,3 +32,23 @@ Cinq ajouts y sont nés et sont partis aussi dans la PWA (v6.74.0, A1578-A1581) 
   comme la PWA.
 - **Pas encore** : les cas cliniques et les questions écrites par l'IA (avec l'IA par API) ; « Voir sur la Page » sous une
   correction (« Ouvrir l'aide » y mène).
+
+## A2202 — « Veille »
+
+- **Le moteur de la PWA**, porté et comparé (`natif/outils/vecteurs-veille.mjs`) : mêmes requêtes à PubMed, mêmes termes, mêmes
+  bornes MeSH, même périmètre d'un protocole, mêmes listes de la HAS et de la revue de la SFMU (A852, A877-A889, A1044, A1304).
+- **Éteinte tant qu'on ne l'active pas** (A1025) : la carte dit ce qui partira avant le bouton. Aucune requête pendant une
+  session, en pause, ni sur les sujets réglés « Pas de veille ». La recherche part huit secondes après l'ouverture, au retour
+  dans l'app, à la fin d'une session, puis deux fois par heure pour ce qui est dû (une semaine par élément).
+- **La page** : À lire, En avant, Lues, Écartées ; un élément à la fois ; rangé par importance, essais et études repliés ; Lu,
+  À confronter (une tâche dans « À faire »), Écarter, le drapeau. Au téléphone les gestes passent sous le titre ; en large,
+  à droite, sur une ligne. Ce qui quitte la liste est dit quelques secondes au pied de la page.
+- **« Veille et IA »** s'ouvre de Moi et de « Réglages » : la veille et sa seule pause ; où chercher, les sociétés, une source
+  ajoutée ; « Éléments suivis » par état, avec le passage de plusieurs à la fois ; la feuille d'un élément (termes
+  proposés, recherche MeSH, périmètre). La rangée « Veille » est aussi dans les deux éditeurs.
+- **Synchro** : l'état de la veille suit le compte (`user_state`), « Lu » vaut pour une bibliothèque partagée (`veille_lu`) —
+  mêmes lignes que la PWA.
+- **Écarts voulus** : retirer une source ajoutée se fait par glissement ou menu, comme partout dans l'app ; une source ajoutée
+  puis décochée peut être recochée (dans la PWA, non).
+- **Pas encore** : la veille cherchée app fermée par le serveur, et ce qu'écrit l'IA (A2203).
+- Essais : `-essaiVeille` pose des parutions inventées et joue PubMed sur place ; aucun essai n'appelle le réseau.

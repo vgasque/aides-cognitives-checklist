@@ -193,6 +193,29 @@ final class CapturesTests: XCTestCase {
         image("anaphylaxie-complication")
         finirSession("anaphylaxie")
 
+        // La veille (A2202) : éteinte, puis avec des parutions inventées ; ses réglages et un élément.
+        app.terminate(); app.launch()
+        toucher("Suivi", exact: true)
+        segment("Veille")
+        image("veille-eteinte")
+        app.terminate()
+        app.launchArguments += ["-essaiVeille"]
+        app.launch()
+        toucher("Suivi", exact: true)
+        toucher("Veille")
+        image("veille")
+        toucher("Moi", exact: true)
+        toucher("Veille et IA")
+        image("veille-et-ia")
+        toucher("Réglages de veille")
+        image("veille-reglages")
+        toucher("Éléments suivis")
+        image("veille-elements")
+        toucher("Anaphylaxie")
+        image("veille-un-element")
+        toucher("Annuler", exact: true)
+        app.launchArguments.removeAll { $0 == "-essaiVeille" }
+
         // Un protocole en lecture (A2043) : le haut, puis la page défilée.
         app.terminate()
         app.launchArguments += ["-essaiProtocole"]

@@ -14,6 +14,7 @@ struct AidesCognitivesApp: App {
     @State private var synchro: Synchronisation
     @State private var partage: PartageApp
     @State private var temporaires: ConnexionsTemporaires
+    @State private var veille: RechercheVeille
     @Environment(\.scenePhase) private var phase
 
     /// Le compte de l'espace ouvert en dernier sur cet appareil ("" : sans compte).
@@ -117,9 +118,20 @@ struct AidesCognitivesApp: App {
         #endif
         Raccourcis.partage.bibliotheque = b   // Spotlight et Raccourcis (A2024) : lisible dès un lancement à froid
         _compte = State(initialValue: c)
-        _synchro = State(initialValue: Synchronisation(compte: c, bibliotheque: b))
+        let r = Self.recherche(b), s = Synchronisation(compte: c, bibliotheque: b)
+        s.surTermesVeille = { [weak r] in Task { await r?.termesRecus() } }
+        _veille = State(initialValue: r)
+        _synchro = State(initialValue: s)
         _partage = State(initialValue: PartageApp(compte: c))
         _temporaires = State(initialValue: ConnexionsTemporaires(compte: c))
+    }
+
+    /// La recherche de la veille (A2202) ; `-essaiVeille`, simulateur seulement : aucune requête ne sort.
+    private static func recherche(_ b: Bibliotheque) -> RechercheVeille {
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("-essaiVeille") { return EssaiVeille.poser(b) }
+        #endif
+        return RechercheVeille(b)
     }
 
     /// La synchro passe au lancement, au retour au premier plan, puis toutes les minutes — jamais pendant une session
@@ -144,6 +156,9 @@ struct AidesCognitivesApp: App {
         bibliotheque = b
         Raccourcis.partage.bibliotheque = b
         synchro = Synchronisation(compte: compte, bibliotheque: b)
+        let r = Self.recherche(b)
+        synchro.surTermesVeille = { [weak r] in Task { await r?.termesRecus() } }
+        veille = r
         horloge.changer(b)
         Task { await synchroniser() }
         return true
@@ -173,6 +188,7 @@ struct AidesCognitivesApp: App {
                 .environment(synchro)
                 .environment(partage)
                 .environment(temporaires)
+                .environment(veille)
                 .tint(Color.Contrat.act)
                 // Tout texte sans police dite : le corps du système.
                 .font(.ui(Mesure.tItem, .regular))
@@ -183,6 +199,15 @@ struct AidesCognitivesApp: App {
                     try? await Task.sleep(for: .seconds(2))
                     guard !Task.isCancelled, bibliotheque.sessions.isEmpty else { return }
                     await bibliotheque.catalogue.preparer()
+                }
+                // La veille (A852, A2202) : huit secondes après l'ouverture, puis deux fois par heure ce qui est dû — jamais
+                // éteinte, en pause ni pendant une session (`chercher` le vérifie lui-même).
+                .task(id: ObjectIdentifier(veille)) {
+                    try? await Task.sleep(for: .seconds(8))
+                    while !Task.isCancelled {
+                        await veille.chercher()
+                        try? await Task.sleep(for: .seconds(1800))
+                    }
                 }
                 .task(id: compte.connecte) {
                     while compte.connecte && !Task.isCancelled {
@@ -210,7 +235,7 @@ struct AidesCognitivesApp: App {
                 #endif
                 .onChange(of: bibliotheque.sessions.isEmpty) { _, vide in
                     guard vide else { return }
-                    if !basculer() { Task { await synchroniser() } }
+                    if !basculer() { Task { await synchroniser(); await veille.chercher() } }
                 }
                 // L'autorisation des notifications se demande au lancement, hors de toute session : demandée au
                 // démarrage d'une aide, sa feuille système tombait par-dessus le mode crise ou le compte rendu (essai
@@ -230,7 +255,7 @@ struct AidesCognitivesApp: App {
         }
         .onChange(of: phase, initial: true) { _, p in partage.arrierePlan = p == .background }
         .onChange(of: phase) { _, p in
-            if p == .active { relireApresVerrou(); Son.partage.auPremierPlan() }
+            if p == .active { relireApresVerrou(); Son.partage.auPremierPlan(); Task { await veille.chercher() } }
             horloge.phase(p, bibliotheque)
             // Au retour, et en partant : ce qui vient d'être écrit. En partant, l'app reste éveillée le temps de le finir.
             #if os(iOS)

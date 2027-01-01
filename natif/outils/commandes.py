@@ -11,6 +11,11 @@ NATIF = Path(__file__).resolve().parent.parent
 # Ce que l'essai ne touche pas, et pourquoi.
 EXEMPTS = {
     'Convertir en tâches': "demande une collection au nom d'une liste de travail ; la conversion est essayée par le noyau (SuiviTests)",
+    'Automatique': "touché par son nom dit, « Passer en automatique »",
+    'Réglages': "touché par son nom dit, « Réglages de la veille »",
+    'Changer le terme': "demande un protocole à plusieurs sujets déjà cherchés dans PubMed ; le périmètre est essayé par le noyau (VeilleTests)",
+    'Oublier': "demande une correction dont la section a disparu ; essayé par le noyau (VeilleTests)",
+    'à régler': "n'existe que si un titre ne donne aucun terme ; la cause est essayée par le noyau (VeilleTests)",
     'Revalider': "n'existe que pour un élément validé depuis plus de son délai ; l'écriture et la version gardée sont essayées par le noyau (SuiviTests)",
     'Document ·': "le seul document d'une aide, au menu ⋯ ; « Documents · », qui en liste plusieurs, est essayé",
     'Importer sans': "« Export incomplet » (A2075) : demande un export en plusieurs fichiers dont un manque ; la lecture et ce qui manque sont essayés par le noyau (ExportLourdTests)",

@@ -1237,6 +1237,9 @@ reçoivent que cette adresse : leurs listes sont les mêmes pour tous »). Un é
 qui interdit toute requête sortante hors de son hébergeur retire PubMed de la CSP : la veille affiche alors « PubMed
 n'a pas répondu » et rien ne part.
 
+**L'app native (A2202)** fait la même veille que l'application web : mêmes adresses, mêmes requêtes, même carte avant
+l'activation, même état synchronisé. Ce qu'elle garde l'est dans le dossier de l'app (`veille.json`), protégé comme les aides.
+
 **Sources lues hors de PubMed (v5.183).** Quand la veille est activée, que la HAS ou la SFMU est suivie et qu'au moins un élément l'est, l'app
 lit, une fois par jour au plus, le flux « Recommandations et guides » de la **HAS** (`www.has-sante.fr`, France) et la
 liste des articles des *Annales françaises de médecine d'urgence* chez **Crossref** (`api.crossref.org`, États-Unis).

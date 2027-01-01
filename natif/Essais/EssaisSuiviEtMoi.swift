@@ -198,4 +198,74 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         app.alerts.buttons["Supprimer"].tap()
         try constater("la note est supprimée") { !self.present(texte) }
     }
+
+    // MARK: - Veille (A2202)
+
+    /// Éteinte, elle dit ce qui partirait ; active (parutions inventées), une parution se lit, se remet, se confronte, s'écarte.
+    func testLaVeille() throws {
+        try lancer()
+        try aller("Suivi")
+        try toucher("Veille", exact: true)
+        try constater("éteinte, rien n'est envoyé") { self.present("Rien n’est envoyé tant que vous n’activez pas.") && self.app.buttons["Activer la veille"].exists }
+        try lancer(enPlus: ["-essaiVeille"])
+        try aller("Suivi")
+        try toucher("Veille")
+        let titre = "Recommandation d’exemple, mise à jour"
+        try constater("les recommandations sont en tête, les essais repliés") { self.present(titre) && self.present("Essais") && !self.present("Premier essai d’exemple") }
+        try toucherDansLaRangee("Mettre en avant", de: titre)
+        try constater("le drapeau la dit en avant") { self.app.buttons["Ne plus mettre en avant"].exists }
+        try toucherDansLaRangee("Lu", de: titre)
+        try constater("lue, elle quitte la liste") { !self.present(titre) }
+        try toucher("Lues", exact: true)
+        try constater("elle est dans « Lues », avec sa date") { self.present(titre) && self.present("lue le") }
+        try toucher("Remettre à lire")
+        try constater("remise, elle quitte « Lues »") { self.present("Rien ici") }
+        try toucher("À lire")
+        try toucherDansLaRangee("À confronter", de: titre)
+        try constater("la tâche est annoncée") { self.present("créée dans le suivi de") }
+        try toucherDansLaRangee("Écarter", de: "Recommandation d’exemple, annexe")
+        try constater("écartée, elle quitte la liste") { !self.present("annexe") }
+        try toucher("Écartées", exact: true)
+        try constater("elle se retrouve") { self.present("écartée le") }
+        try toucher("Réglages de la veille")
+        try constater("« Réglages » mène à Veille et IA") { self.present("Réglages de veille") }
+        try retour(a: "Suivi")
+        try toucher("À faire")
+        try constater("la parution à confronter est à faire") { self.present(titre) }
+    }
+
+    /// Les réglages : la pause, un élément sans veille puis à la main avec un terme MeSH, plusieurs d'un coup, une source.
+    func testReglerLaVeille() throws {
+        try lancer(enPlus: ["-essaiVeille"])
+        try aller("Moi")
+        try toucher("Veille et IA")
+        try toucher("En pause", exact: true)
+        try constater("la veille est en pause") { self.app.segmentedControls.buttons["En pause"].firstMatch.isSelected }
+        try toucher("Active", exact: true)
+        try toucher("Réglages de veille")
+        try toucher("Éléments suivis")
+        try constater("les éléments sont rangés par état") { self.present("À la main") && self.present(Aide.ana) }
+        try toucher(Aide.ana)
+        try toucher("Pas de veille", exact: true)
+        try constater("on dit ce que cela change") { self.present("Cet élément ne reçoit aucune parution.") }
+        try toucher("À la main", exact: true)
+        try ecrire("leg injury", "emergency")
+        try toucher("Chercher dans MeSH")
+        try toucher("Emergencies")
+        try toucher("Enregistrer", exact: true)
+        try toucher("Sélectionner", exact: true)
+        try toucher("Tout cocher")
+        try toucher("Pas de veille", exact: true)
+        try constater("le lot est passé") { self.present("en Pas de veille") }
+        try toucher("Sélectionner", exact: true)
+        try toucher("Tout cocher")
+        try toucher("Passer en automatique", exact: true)
+        try constater("et revenu") { self.present("en Automatique") }
+        try retour(a: "Réglages de veille")
+        try toucher("Ajouter une revue ou une société")
+        try ecrire("EUSEM", "Société d’essai")
+        try ecrire("https://", "https://exemple.invalid")
+        try toucher("Ajouter", exact: true)
+        try constater("la société est suivie") { self.present("Société d’essai") }
+    }
 }
