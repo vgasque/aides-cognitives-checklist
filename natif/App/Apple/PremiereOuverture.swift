@@ -191,11 +191,14 @@ struct PremiereOuvertureView: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .background(Color.Contrat.amb.ignoresSafeArea())
-        .onOpenURL { u in
-            // Une invitation touchée sur un appareil neuf mène au code, tout de suite ; un autre lien attend l'accueil.
-            if case .rejoindre(let c)? = LienApp.lire(u.absoluteString) { premiere.rejoindre(c) } else { Raccourcis.partage.lien = u }
-        }
+        .onOpenURL { lien($0) }
+        .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { if let u = $0.webpageURL { lien(u) } }   // le Mac (A2122)
         .modifier(TemoinsEssai())
+    }
+
+    /// Une invitation touchée sur un appareil neuf mène au code, tout de suite ; un autre lien attend l'accueil.
+    private func lien(_ u: URL) {
+        if case .rejoindre(let c)? = LienApp.lire(u.absoluteString) { premiere.rejoindre(c) } else { Raccourcis.partage.lien = u }
     }
 
     private func titre(_ t: String) -> some View {

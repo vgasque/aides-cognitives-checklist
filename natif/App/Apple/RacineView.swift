@@ -60,6 +60,8 @@ struct RacineView: View {
         // Lue par les écrans plein écran à leur ouverture ; non observée, elle ne redessine rien.
         .onGeometryChange(for: CGSize.self) { $0.size } action: { FenetreConnue.taille = $0 }
         .onOpenURL { suivre($0) }
+        // Le Mac peut remettre un lien https par cette voie-ci ; suivi deux fois, il ne change rien (A2122).
+        .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { if let u = $0.webpageURL { suivre(u) } }
         // Spotlight, Siri, un raccourci (A2024) : le même chemin qu'un lien.
         .onChange(of: Raccourcis.partage.lien, initial: true) { _, u in
             guard let u else { return }
@@ -75,7 +77,7 @@ struct RacineView: View {
             Button("OK", role: .cancel) {}
         } message: { Text(aig.refus ?? "") }
         .sheet(isPresented: Binding(get: { aig.rejoindre != nil }, set: { if !$0 { aig.rejoindre = nil } })) {
-            RejoindreFeuille(codeInitial: aig.rejoindre ?? "").couvreLaFenetre().environment(aig)
+            RejoindreFeuille(codeInitial: aig.rejoindre ?? "").id(aig.rejoindreTour).couvreLaFenetre().environment(aig)
         }
         .modifier(SuiteDeLaPremiereOuverture(aig: aig))
         .modifier(EclatAlarme())
@@ -237,6 +239,7 @@ private struct PorteOrdres: ViewModifier {
         var o = ordres
         if aig.enSession > 0 || aig.couvert > 0 { o.enSession = true }
         return content.depotImport(libre: !o.enSession).focusedSceneValue(\.ordresFenetre, o)
+            .onChange(of: o.enSession) { _, prise in if !prise { aig.ouvrirLienGarde() } }
     }
 }
 
@@ -277,6 +280,12 @@ extension RacineView {
     /// `applyDeepLink` : un lien ouvre, il n'écrit rien ; ce qu'il vise et qui manque ici se dit en une phrase.
     func suivre(_ url: URL) {
         guard let l = LienApp.lire(url.absoluteString) else { return }
+        if case .rejoindre(let c) = l {
+            if aig.rejoindre != nil { aig.rejoindre = c; aig.rejoindreTour += 1 }
+            else if ordres.enSession || aig.enSession > 0 || aig.couvert > 0 { aig.garderLien(c) }
+            else { aig.rejoindre = c }
+            return
+        }
         // Jamais par-dessus une session réelle à l'écran (règle 11) : le lien n'est pas suivi.
         guard reprendre == nil, partage.invitee == nil, aig.enSession == 0 else { return }
         // Ni par-dessus un éditeur, une feuille ou un PDF ouverts : vider la pile de l'accueil les fermerait (A2023).
@@ -308,8 +317,7 @@ extension RacineView {
                 aig.refus = "Ce lien vise une collection absente de cet appareil (créée ailleurs, ou supprimée)."; return
             }
             if etroit { onglet = .bibliotheque; aig.collection = id } else { onglet = .collection(id) }
-        case .rejoindre(let c):
-            aig.rejoindre = c
+        case .rejoindre: break   // suivi plus haut
         }
     }
 }

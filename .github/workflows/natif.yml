@@ -55,6 +55,17 @@ jobs:
           - { nom: Mac, plateforme: macOS }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      # Des adresses INVENTÉES : les vraies sont une variable secrète d'Xcode Cloud, et ce journal est public.
+      - name: Inscrire les adresses du site, comme Xcode Cloud
+        working-directory: natif
+        run: |
+          refus=0; SITE_DOMAINES='pas une adresse' ci_scripts/ci_post_clone.sh && refus=1
+          git checkout -- App/Apple; [ "$refus" = 0 ]
+          ci_scripts/ci_post_clone.sh && git diff --exit-code -- App/Apple   # sans variable : rien ne change
+          SITE_DOMAINES='https://Un.exemple.test/, deux-b.exemple.test' ci_scripts/ci_post_clone.sh
+          /usr/libexec/PlistBuddy -c 'Print :com.apple.developer.associated-domains' App/Apple/AidesCognitives.entitlements | tee "$RUNNER_TEMP/d"
+          grep -qx ' *applinks:un.exemple.test' "$RUNNER_TEMP/d" && grep -qx ' *applinks:deux-b.exemple.test' "$RUNNER_TEMP/d"
+          [ "$(/usr/libexec/PlistBuddy -c 'Print :SiteDomaine' App/Apple/Info.plist)" = un.exemple.test ]
       - name: Compiler et archiver, sans signer
         working-directory: natif
         run: |

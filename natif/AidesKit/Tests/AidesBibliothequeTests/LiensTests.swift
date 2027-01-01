@@ -5,6 +5,13 @@ import AidesModele
 
 /// Les liens d'application, cas par cas contre `deepLinkFromHash` et `shareCodeFromHash` de la PWA.
 @Suite("Liens d'application") struct LiensTests {
+    @Test("Le lien d'invitation https (A2122) ; sans domaine, pas de lien") func adresseWeb() {
+        let l = LienApp.rejoindre("ABCD2345")
+        #expect(l.adresseWeb("aides.exemple.fr")?.absoluteString == "https://aides.exemple.fr/#j=ABCD2345")
+        #expect(l.adresseWeb("aides.exemple.fr").flatMap { LienApp.lire($0.absoluteString) } == l)
+        for d in [nil, "", "$(SITE_DOMAINE)", "exemple", "a.fr/x", "https://a.fr"] as [String?] { #expect(l.adresseWeb(d) == nil) }
+    }
+
     @Test func commeLaPWA() {
         #expect(LienApp.lire("https://exemple.fr/app/#a=f_abc-1") == .ouvrir("f_abc-1"))
         #expect(LienApp.lire("aidescognitives://#a=f_abc") == .ouvrir("f_abc"))

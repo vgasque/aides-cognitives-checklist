@@ -13,6 +13,18 @@ final class Aiguillage {
     /// `#bibliotheque=<id>` (U19) : la Bibliothèque s'ouvre sur cette bibliothèque, comme la collection ci-dessus.
     var bibliothequeOuverte: String?
     var rejoindre: String?
+    /// Chaque lien reçu pendant que « Rejoindre une session » est ouverte la refait, son code dans le champ.
+    var rejoindreTour = 0
+    /// Un lien d'invitation reçu pendant que la fenêtre est prise (session, éditeur, feuille) attend qu'elle se libère, au plus
+    /// la vie du code (A2122) : le système a déjà ouvert l'app à la place de la PWA, l'ignorer perdrait l'invitation.
+    @ObservationIgnored private var lienGarde: (code: String, recu: Date)?
+
+    func garderLien(_ code: String) { lienGarde = (code, .now) }
+    func ouvrirLienGarde() {
+        guard let l = lienGarde else { return }
+        lienGarde = nil
+        if Date.now.timeIntervalSince(l.recu) < 120 { rejoindre = l.code }
+    }
     var refus: String?
     /// « Rechercher » (⌘F au Mac, ⇧⌘F à l'iPhone et à l'iPad) : chaque demande ouvre la recherche, le champ au clavier.
     var chercher = 0

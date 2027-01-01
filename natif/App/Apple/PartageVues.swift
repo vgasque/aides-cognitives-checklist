@@ -290,8 +290,7 @@ struct PartageFeuille: View {
                     Text("À viser avec l’autre appareil, ou à saisir dans Moi, « Rejoindre une session ». Il ne sert qu’à une personne, encore \(reste)\u{00A0}s.")
                         .font(.ui(Mesure.tBody, reste <= 30 ? .semibold : .regular))
                         .foregroundStyle(reste <= 30 ? Color.Contrat.warn : Color.Contrat.ink2).multilineTextAlignment(.center).monospacedDigit()
-                    ShareLink(item: Partage.codeAffiche(code)) { Label("Envoyer le code…", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }
-                        .buttonStyle(.pwaContour).controlSize(.small)
+                    envoyer(code).buttonStyle(.pwaContour).controlSize(.small)
                 } else {
                     Text("Ce code a expiré.").font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
                     Button("Donner un nouveau code") { Task { await admettre() } }.buttonStyle(.pwaTrait).controlSize(.small)
@@ -300,6 +299,20 @@ struct PartageFeuille: View {
             .frame(maxWidth: .infinity).padding(.vertical, 10)
         }
     }
+
+    /// Le lien, et le code en toutes lettres dans le message : un collègue sans l'app ouvre la PWA, ou saisit le code.
+    @ViewBuilder private func envoyer(_ code: String) -> some View {
+        if let u = LienApp.rejoindre(code).adresseWeb(Self.site) {
+            ShareLink(item: u, subject: Text("Session à rejoindre"), message: Text("Rejoindre ma session, code \(Partage.codeAffiche(code))")) {
+                Label("Envoyer le lien…", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+            }
+        } else {
+            ShareLink(item: Partage.codeAffiche(code)) { Label("Envoyer le code…", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }
+        }
+    }
+
+    /// Le domaine de la PWA, inscrit au moment de signer (`ci_scripts/ci_post_clone.sh`) ; absent : le code seul.
+    static let site = Bundle.main.object(forInfoDictionaryKey: "SiteDomaine") as? String
 
     /// Toute la rangée ouvre ses gestes, écrits en mots ; « Couper » demande avant (U22 : jamais par un balayage).
     @ViewBuilder private func participant(_ p: Relais.Participant) -> some View {
@@ -342,8 +355,8 @@ struct PartageFeuille: View {
     }
 }
 
-/// Le QR du code seul (comme la PWA quand elle n'a pas d'adresse partageable) : l'app ne connaît pas l'adresse de la PWA
-/// de l'installation, elle n'en invente pas une. Fait une fois par code, toujours noir sur blanc : un viseur le lit de nuit.
+/// Le QR du lien, comme celui de la PWA : l'appareil photo du système ouvre l'app, ou la PWA sans elle (A2122). Sans
+/// domaine réglé, le code seul. Fait une fois par code, toujours noir sur blanc : un viseur le lit de nuit.
 private struct QRPartage: View {
     let code: String
     @State private var image: CGImage?
@@ -360,7 +373,7 @@ private struct QRPartage: View {
 
     private static func qr(_ code: String) -> CGImage? {
         let f = CIFilter.qrCodeGenerator()
-        f.message = Data(Partage.codeNorme(code).utf8)
+        f.message = Data((LienApp.rejoindre(Partage.codeNorme(code)).adresseWeb(PartageFeuille.site)?.absoluteString ?? Partage.codeNorme(code)).utf8)
         f.correctionLevel = "M"
         guard let img = f.outputImage?.transformed(by: CGAffineTransform(scaleX: 8, y: 8)) else { return nil }
         return CIContext().createCGImage(img, from: img.extent)

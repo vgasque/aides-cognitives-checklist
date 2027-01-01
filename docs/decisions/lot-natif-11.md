@@ -18,7 +18,7 @@ adresses de l'app (`APP_LINK_ROWS`), son Perso, ses bibliothèques et ses collec
 (règle 11) — l'exercice compris, écart à la PWA qui le suit en exercice : l'app ne distingue pas encore les deux au
 moment du lien.
 
-**Pas de lien universel (https).** Il demanderait le domaine de l'installation (fichier `apple-app-site-association`
+**Pas de lien universel (https)** — amendé par A2122 pour les seules sessions partagées. Il demanderait le domaine de l'installation (fichier `apple-app-site-association`
 servi par elle) : chaque établissement a le sien, l'app n'en connaît aucun. Le schéma suffit à Raccourcis et aux liens
 copiés ; un lien `https://…#a=` ouvre la PWA.
 
@@ -119,3 +119,25 @@ pouvait donc rester caché sur un iPhone neuf. Il ne dépend plus que de l'appar
 
 **Pas encore.** L'iPhone ou l'iPad du service connecté lui-même temporairement (`link_self`, effacement à l'heure de
 fin, verrou après inactivité) : il reste à faire dans la PWA. Sur le Mac, la liste se lit et se règle, sans viseur.
+
+## A2122 — Le lien d'une session partagée ouvre l'app (amende A2017)
+
+**Demandé par l'auteur (01/01/2027).** L'app n'envoyait qu'un code, et un lien reçu s'ouvrait toujours dans la PWA.
+
+- **Envoyer.** « Envoyer le lien… » donne `https://<domaine>/#j=<code>`, l'adresse même de la PWA (`shareJoinUrl`), et le code en
+  toutes lettres dans le message. Le QR porte ce lien : l'appareil photo du système suffit. Sans domaine réglé, le code seul.
+- **Recevoir.** Le domaine est associé à l'app (`applinks:`) : le lien ouvre l'app où elle est installée, la PWA sinon. Il
+  n'entre dans rien : « Rejoindre une session » s'ouvre, le code saisi ; le rôle, la notice et le geste restent.
+- **Seul `#j=` est associé**, par le fichier `.well-known/apple-app-site-association` du site (motif sur le fragment). `#a=`,
+  `#creer`… restent à la PWA, et surtout `#lier=` : approuver un poste exige d'avoir visé son écran (A656).
+- **La fenêtre est prise** (session, éditeur, feuille) : rien ne se pose dessus (règle 11). L'invitation attend, 120 s au plus
+  (la vie du code), et s'ouvre quand on en sort. « Rejoindre une session » déjà ouverte : le code du lien y prend place.
+- **Les adresses ne sont pas dans le dépôt**, qui est public (demande de l'auteur). Elles vivent dans la variable secrète
+  `SITE_DOMAINES` du workflow Xcode Cloud ; `natif/ci_scripts/ci_post_clone.sh` les inscrit dans les droits de l'app et dans son
+  `Info.plist` avant la signature. Plusieurs adresses ouvrent l'app ; la première est celle des liens envoyés. En changer demande
+  une nouvelle build, pas une modification du code. Variable absente : le code seul, et aucun droit à signer. Jamais d'adresse
+  réelle dans un journal GitHub, un commit ou une PR. Ce n'est pas un secret fort : elle se lit dans l'app installée.
+- **Rien de plus ne sort de l'appareil** : le code, dans le fragment, qu'aucun serveur ne reçoit ; c'est l'utilisateur qui l'envoie.
+
+**Préalables**, dans cet ordre : « Associated Domains » coché sur l'App ID, puis la variable posée (l'inverse fait échouer la
+signature de l'archive), et le fichier publié sur chaque site. Apple le relit par son propre relais : compter jusqu'à un jour.

@@ -1208,6 +1208,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2108 | `lot-natif-bugs.md` | Import « Remplacer » : les versions écrites une fois, l'écran ne fige plus |
 | A2109 | `lot-natif-bugs.md` | Deux personnes modifient le même élément : la version écrasée est gardée et dite |
 | A2110 | `lot-natif-bugs.md` | iPad : créer depuis une collection de la barre latérale figeait l'app |
+| A2122 | `lot-natif-11.md` | L'app native : le lien d'une session partagée — envoyé avec le code, porté par le QR ; reçu, il ouvre l'app où elle est installée, la PWA sinon (amende A2017) |
 | A2111 | `lot-natif-bugs.md` | Un réseau coupé pendant les images s'arrête et se dit ; un compte qui arrive se dit aussi dans les Bibliothèques ; un nom et ses sous-lignes rapetissent ensemble |
 | A2112 | `lot-natif-bugs.md` | L'envoi d'un élément exige que personne n'ait écrit entre-temps |
 | A2113 | `lot-natif-bugs.md` | Les images d'un compte ne s'accumulent plus en mémoire ; ce qui est ouvert se reçoit d'abord |

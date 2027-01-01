@@ -51,7 +51,16 @@ public enum LienApp: Sendable, Equatable {
     }
 
     /// L'écriture inverse (`appLinkFrag`) : le lien que l'app donne, dans son schéma.
-    public var adresse: String {
+    public var adresse: String { Self.schema + "://" + fragment }
+
+    /// Le même lien sur le site de la PWA (`shareJoinUrl`, A2122) : il ouvre l'app où elle est installée, la PWA sinon.
+    /// `domaine` est un nom d'hôte seul ; absent ou mal formé, pas de lien plutôt qu'un lien faux.
+    public func adresseWeb(_ domaine: String?) -> URL? {
+        guard let d = domaine, d.range(of: #"^([a-z0-9-]+\.)+[a-z]{2,}$"#, options: .regularExpression) != nil else { return nil }
+        return URL(string: "https://" + d + "/" + fragment)
+    }
+
+    private var fragment: String {
         let f: String
         switch self {
         case .ouvrir(let id): f = "#a=" + id
@@ -60,6 +69,6 @@ public enum LienApp: Sendable, Equatable {
         case .collection(let id): f = "#collection=" + id
         case .rejoindre(let c): f = "#j=" + c
         }
-        return Self.schema + "://" + f
+        return f
     }
 }
