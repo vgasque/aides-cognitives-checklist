@@ -280,4 +280,71 @@ final class EssaisProtocole: EssaisCommuns {
             try toucher("Supprimer", exact: true)
         }
     }
+
+    // MARK: - Quitter l'app et revenir, tourner l'appareil (A2135)
+
+    /// Une autre app, le temps que le système prenne ses images de la nôtre (il la redimensionne pour cela), puis le retour.
+    private func quitterEtRevenir() {
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 5)   // horloge : les images du système, prises juste après le passage en fond
+        app.activate()
+        Thread.sleep(forTimeInterval: 2)   // horloge : ce qui se referme se referme au retour
+    }
+    private func tourner(_ o: UIDeviceOrientation) {
+        XCUIDevice.shared.orientation = o
+        Thread.sleep(forTimeInterval: 2.5)   // horloge : la rotation finie, et ce qu'elle redessine
+    }
+    /// Ce qui est ouvert le reste : app quittée, appareil tourné, app quittée une fois tourné.
+    private func reste(_ quoi: String, _ la: () -> Bool) throws {
+        try constater("\(quoi) est ouvert") { la() }
+        quitterEtRevenir()
+        try constater("\(quoi) est resté après un passage par une autre app") { la() }
+        tourner(grandEcran ? .portrait : .landscapeLeft)
+        try constater("\(quoi) est resté, l'appareil tourné") { la() }
+        quitterEtRevenir()
+        try constater("\(quoi) est resté après une autre app, l'appareil tourné") { la() }
+        tourner(grandEcran ? .landscapeLeft : .portrait)
+        try constater("\(quoi) est resté, l'appareil remis droit") { la() }
+    }
+
+    func testUnDocumentResteOuvertAuRetour() throws {
+        rapide = true
+        let nom = "Essai retour \(Int(Date.now.timeIntervalSince1970) % 100_000)"
+        app.launchEnvironment["AIDES_ESSAI_PDF"] = "1"
+        try lancer(enPlus: ["-essaiTrace"])
+        try creer("Protocole")
+        try ecrire("Nom du protocole", nom)
+        try ajouterBloc("Texte")
+        try ecrire("Texte du bloc", "Voir ")
+        try toucher("Lier", exact: true)
+        try entree("Joindre un PDF…")
+        try constater("le document est joint et lié", delai: 15) { self.texteDuProtocole().contains("](att:") }
+        try toucher("Terminé", exact: true)
+        try toucher("Enregistrer", exact: true)
+        try aller("Bibliothèque")
+        try toucher(nom)
+        try toucher("Document d’essai", pause: false)
+        try reste("le document") { self.present("Annoter") }
+    }
+
+    /// Le mode crise d'abord (règle 11), ouvert depuis la bibliothèque : sur un iPad de 11 pouces, tourner la faisait passer
+    /// de deux colonnes à une seule, page comprise.
+    func testUneSessionResteOuverteAuRetour() throws {
+        rapide = true
+        try lancer(enPlus: ["-essaiTrace"])
+        try aller("Bibliothèque")
+        try toucher(Aide.acr, pause: false)
+        try constater("l'aide s'ouvre") { self.aideOuverte }
+        try toucher("Démarrer", exact: true)
+        autoriser(attente: 2)
+        try reste("la session") { self.app.buttons.matching(self.contient("Horodater")).firstMatch.exists }
+    }
+
+    func testUnEditeurResteOuvertAuRetour() throws {
+        rapide = true
+        try lancer(enPlus: ["-essaiTrace"])
+        try creer("Aide cognitive")
+        try ecrire("Nom de l’aide", "Aide au retour")
+        try reste("l'éditeur") { self.editeurOuvert && self.present("Aide au retour") || self.champRempli("Aide au retour") }
+    }
 }
