@@ -17,7 +17,9 @@ struct MoiView: View {
     @State private var connecterUnAppareil = false
     /// En large : la page ouverte à côté de la liste, comme les Réglages de l'iPad.
     @State private var choix: PageMoi = .affichage
-    @State private var largeur: CGFloat = 0
+    /// Assez large pour deux colonnes, et non la largeur : elle change à chaque image quand la barre latérale s'ouvre (A2136).
+    @State private var large: Bool?
+    private static let deux: CGFloat = 840
     @Environment(\.etroitTenu) private var etroit
     /// En étroit, les pages poussées ; tenu à part pour qu'un iPad tourné garde la page ouverte (A2142).
     @State private var chemin = NavigationPath()
@@ -30,7 +32,7 @@ struct MoiView: View {
     private var cote: Bool {
         #if os(iOS)
         if etroit { return false }
-        return (largeur > 0 ? largeur : FenetreConnue.taille.width - 320) >= 840
+        return large ?? (FenetreConnue.taille.width - 320 >= Self.deux)
         #else
         // Mac : deux piles de navigation dans une fenêtre se disputent son titre et sa barre, l'app s'y figeait (A2056).
         return false
@@ -96,7 +98,7 @@ struct MoiView: View {
                 .id(ouverte)
             }
         }
-        .mesureTenue(CGFloat.self, sousCouvert: true) { $0.size.width } action: { largeur = $0 }
+        .mesureTenue(Bool.self, sousCouvert: true) { $0.size.width >= Self.deux } action: { large = $0 }
         .onChange(of: cote) { _, c in
             if c { if let p = poussee { choix = p; touchee = true }; chemin = NavigationPath() }
             else if touchee { var n = NavigationPath(); n.append(ouverte); chemin = n }
