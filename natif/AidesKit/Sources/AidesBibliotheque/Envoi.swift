@@ -357,8 +357,10 @@ public enum Horodatage {
         } else { return nil }
         let a = mois <= 2 ? an - 1 : an, ere = a / 400, ae = a - ere * 400
         let da = (153 * (mois > 2 ? mois - 3 : mois + 9) + 2) / 5 + jour - 1
-        let j = ere * 146_097 + ae * 365 + ae / 4 - ae / 100 + da - 719_468
-        return Double(j * 86400 + h * 3600 + mi * 60 + se) * 1000 + frac - decal
+        let avant: Int = ae * 365 + ae / 4 - ae / 100 + da
+        let j: Int = ere * 146_097 + avant - 719_468
+        let secondes: Int = j * 86400 + h * 3600 + mi * 60 + se   // à part : en une expression, le compilateur renonçait
+        return Double(secondes) * 1000 + frac - decal
     }
 }
 
