@@ -273,12 +273,12 @@ struct SuiviView: View {
         HStack {
             Intertitre("À faire").accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
-            Button { surQuoi = true } label: { Label("Tâche", systemImage: "plus") }
+            Button { surQuoi = true } label: { Label("Tâche", systemImage: "plus").labelStyle(.serree) }
                 .buttonStyle(.pwaContour).controlSize(.small)
                 .disabled(bibliotheque.catalogue.elements.isEmpty)
                 .accessibilityLabel("Ajouter une tâche")
         }
-        .padding(.horizontal, 4).padding(.top, 8)
+        .padding(.horizontal, 4).padding(.top, 8).padding(.bottom, 10)
     }
 
     @ViewBuilder private func taches(_ L: [EnPlan], seance: Bool) -> some View {

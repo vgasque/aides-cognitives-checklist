@@ -304,6 +304,7 @@ struct PageVeilleView: View {
             let c = l.els.isEmpty ? C.suivis : l.els
             if c.count == 1 { confronter(l, c[0]) } else if !c.isEmpty { aConfronter = l }
         }
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         .rangeePWA()
     }
     private func confronter(_ l: CalculVeille.Ligne, _ e: ElementVeille) {
@@ -479,7 +480,7 @@ struct RangeeParution: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             ALaLigne(ecart: 8) {
-                Button { withAnimation(Mouvement.moyen) { bibliotheque.marquerLue([ligne]) } } label: { Label("Lu", systemImage: "checkmark") }
+                Button { withAnimation(Mouvement.moyen) { bibliotheque.marquerLue([ligne]) } } label: { Label("Lu", systemImage: "checkmark").labelStyle(.serree) }
                     .buttonStyle(.pwaContour).controlSize(.small)
                 Button("À confronter", action: confronter).buttonStyle(.pwaContour).controlSize(.small)
                 Button("Écarter") { withAnimation(Mouvement.moyen) { bibliotheque.ecarter(ligne) } }.modifier(LienVeille()).padding(.horizontal, 4)
