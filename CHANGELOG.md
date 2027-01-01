@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.85.0] — 2027-01-01
+Une échéance reste visible quand vous n'êtes pas dans la session. Rien à rejouer sur le serveur pour cette version.
+
+- **Le bandeau de session** : pendant une session, une ligne au bas de toutes les autres pages dit l'aide en cours et le temps qui reste avant la
+  prochaine échéance. Un toucher ramène à la session.
+- **À l'échéance**, la ligne passe à l'ambre, avec le geste à faire et depuis quand, et y reste jusqu'à « Vu ». Avant, l'annonce disparaissait
+  après 10 secondes et plus rien à l'écran ne la rappelait.
+- **Aussi par-dessus un document** ouvert pendant la session.
+- « Vu » ne relance rien : le minuteur reste échu dans la session. Le son et les notifications n'ont pas changé.
+- **Limite** : clavier ouvert, le bandeau s'efface ; le son et l'annonce de 10 secondes préviennent toujours.
+- **Décision** : A1620 (`docs/decisions/lot-v6-85.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone.
+
 ## [6.84.0] — 2027-01-01
 « Suivi » devient « Travail » : tout ce qui s'écrit et se met à jour y est, et l'Accueil reste pour la crise et la lecture. Rien à rejouer sur
 le serveur pour cette version.
@@ -266,18 +279,3 @@ Compléter un protocole avec un autre reprend aussi ses PDF. Rien à rejouer sur
   devient alors du texte.
 - **Décision** : A1562 (`docs/decisions/lot-v6-71.md`).
 - **Vérifié** : 2 653 tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un iPhone.
-
-## [6.70.2] — 2026-12-30
-Ce qu'un import, un export ou un déplacement perdait sans le dire. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Des aides et des protocoles importés ensemble gardent leurs liens.** Venus d'un autre compte, « Voir aussi », la complication qui
-  ouvre une autre aide et « Écrite d'après » ne menaient plus nulle part.
-- **Un élément déplacé vers une autre bibliothèque, ou dupliqué dans « Perso », avant d'avoir reçu ses images les reçoit.** Il les
-  cherchait là où elles n'étaient pas, sans fin.
-- **Un export fait pendant que des images arrivent encore le dit** : combien manquent, et quoi faire. Elles étaient absentes du fichier
-  sans un mot.
-- **Compléter un protocole avec un autre qui porte un PDF le dit** : ce PDF n'est pas repris, et son lien devient du texte.
-- **Dans un PDF annoté, sur ordinateur, le menu « À qui va » ne se ferme plus tout seul** quelques secondes après un geste.
-- **Décisions** : A1557 à A1561 (`docs/decisions/lot-v6-70-2.md`).
-- **Vérifié** : 2 653 tests (Chromium), 36 garde-fous, audit complet ; un compte et ses fichiers sur un serveur simulé. WebKit est joué
-  par la CI. **Non vérifié** : un vrai serveur, un iPhone.
