@@ -90,8 +90,9 @@ struct AccueilView: View {
         let cat = bibliotheque.catalogue
         let enCours = bibliotheque.visibles.filter { bibliotheque.session(pour: $0) != nil }
         let visibles = cat.visibles
-        let repr = bibliotheque.aReprendre
         let bro = bibliotheque.brouillonCourant
+        // Le protocole qu'on écrit ne se dit pas deux fois : sa lecture s'efface devant son brouillon (`reprAccueil`, A2148).
+        let repr = bibliotheque.aReprendre.filter { bro == nil || $0.protocole?.id != bro?.elementId }
         return ScrollView {
             VStack(alignment: .leading, spacing: Mesure.gapSection) {
                 if large { enTete }

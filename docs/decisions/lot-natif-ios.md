@@ -555,3 +555,4 @@ V trouvait celles de la PWA mieux dessinées. Maquette validée le 01/01/2027 (�
    couleurs `sess…`, bord vert la nuit. Une seule session reste portée par le bandeau du bas (A2040).
 4. **Relever une lecture** : tant que le texte se pose encore (A2136), le bas de la page n'est pas la fin du texte ; un protocole quitté vite
    n'est plus tenu pour lu jusqu'au bout (`Pose.entiere`).
+5. **Un protocole ne se dit qu'une fois** : lu alors qu'il est le brouillon montré, sa lecture s'efface devant lui, comme dans `reprAccueil`.
