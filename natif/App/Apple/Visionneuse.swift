@@ -111,6 +111,8 @@ struct VisionneusePDF: View {
             }
         }
         .onChange(of: cherche) { _, _ in rang = 0 }
+        // Le stylet ouvre le mode sans passer par « Annoter » : la recherche se referme aussi.
+        .onChange(of: actif) { _, a in if a { cherchant = false; chercheAuClavier = false } }
         .onDisappear {
             relever(); envoyerCeQuiAttend()
             if surImage { NotificationCenter.default.post(name: .annotationsFermees, object: doc.id) }
@@ -145,7 +147,8 @@ struct VisionneusePDF: View {
 
     @ViewBuilder private var contenu: some View {
         if let charge, let annot {
-            VuePDF(pdf: charge.pdf, page: doc.page, cherche: cherchant ? cherche : "", rang: rang, allerA: allerA, annot: annot, lien: lien, entiere: surImage)
+            VuePDF(pdf: charge.pdf, page: doc.page, cherche: cherchant ? cherche : "", rang: rang, allerA: allerA, annot: annot, lien: lien, entiere: surImage,
+                   stylet: doc.annotable && !enSession)
                 .ignoresSafeArea(edges: .bottom)
                 .safeAreaInset(edge: .bottom, spacing: 0) { pied(charge.pdf, annot) }
                 .overlay(alignment: .top) { messages(annot) }
@@ -730,15 +733,19 @@ struct VuePDF: UIViewRepresentable {
     var lien: LienPDF? = nil
     /// Une image tient entière dans l'écran, centrée ; un document remplit la largeur.
     var entiere = false
+    /// L'Apple Pencil annote ici (jamais en session).
+    var stylet = false
     func makeUIView(context: Context) -> PDFView { let v = PDFView(); regler(v, context.coordinator); return v }
     func updateUIView(_ v: PDFView, context: Context) {
         surligner(v, cherche, context.coordinator); aller(v, context.coordinator)
         // Un outil qui dessine prend un doigt ; deux doigts défilent et zooment (A1489).
-        // « Annoter au doigt » éteint : un doigt défile, l'Apple Pencil annote, jamais pris par le défilement.
+        // « Annoter au doigt » éteint : un doigt défile. L'Apple Pencil annote, jamais pris par le défilement (`GesteStylet`).
         let dessine = annot?.actif == true && annot?.outil.dessine == true, doigt = annot?.reglages.auDoigt != false
+        context.coordinator.pointe?.isEnabled = stylet
+        annot?.styletPermis = stylet
         for g in Self.defileurs(v) {
             g.panGestureRecognizer.minimumNumberOfTouches = dessine && doigt ? 2 : 1
-            g.panGestureRecognizer.allowedTouchTypes = (dessine && !doigt ? [UITouch.TouchType.direct, .indirectPointer] : [.direct, .indirectPointer, .pencil]).map { NSNumber(value: $0.rawValue) }
+            g.panGestureRecognizer.allowedTouchTypes = (stylet ? [UITouch.TouchType.direct, .indirectPointer] : [.direct, .indirectPointer, .pencil]).map { NSNumber(value: $0.rawValue) }
         }
     }
     static func defileurs(_ v: UIView) -> [UIScrollView] {
@@ -757,6 +764,7 @@ struct VuePDF: NSViewRepresentable {
     var lien: LienPDF? = nil
     /// Une image tient entière dans l'écran, centrée ; un document remplit la largeur.
     var entiere = false
+    var stylet = false
     func makeNSView(context: Context) -> PDFView { let v = PDFView(); regler(v, context.coordinator); return v }
     func updateNSView(_ v: PDFView, context: Context) { surligner(v, cherche, context.coordinator); aller(v, context.coordinator) }
     func makeCoordinator() -> Suivi { Suivi() }
@@ -778,6 +786,11 @@ extension VuePDF {
             #endif
             vide.delegate = s
             v.addGestureRecognizer(vide)
+            #if canImport(UIKit)
+            let pointe = GesteStylet(s.calques)
+            s.pointe = pointe
+            v.addGestureRecognizer(pointe)
+            #endif
         }
         v.document = pdf
         v.displayMode = entiere ? .singlePage : .singlePageContinuous
@@ -803,6 +816,9 @@ extension VuePDF {
         var montre: Int?
         let calques = FournisseurCalques()
         weak var lien: LienPDF?
+        #if canImport(UIKit)
+        weak var pointe: GesteStylet?
+        #endif
         @objc func vide() { calques.annot?.quitterLeChoix() }
         private func estVide(_ q: CGPoint, _ v: PDFView) -> Bool {
             guard let p = v.page(for: q, nearest: true), let n = v.document?.index(for: p) else { return false }

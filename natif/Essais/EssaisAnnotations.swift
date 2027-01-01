@@ -164,6 +164,53 @@ final class EssaisAnnotations: EssaisCommuns {
         try toucher("Supprimer", exact: true)
     }
 
+    /// L'Apple Pencil (A2140), sur iPad. Le simulateur n'en a pas : `-essaiStylet` fait toucher la moitié gauche de la page
+    /// comme un stylet, la droite comme un doigt. Il dessine sans passer par « Annoter », le doigt fait alors défiler, et
+    /// « Annoter au doigt » lui rend le dessin.
+    func testAnnoterAuStylet() throws {
+        try XCTSkipUnless(grandEcran, "sur iPad seulement")
+        rapide = true
+        let nom = "Essai stylet \(Int(Date.now.timeIntervalSince1970) % 100_000)"
+        app.launchEnvironment["AIDES_ESSAI_PDF"] = "1"
+        try lancer(enPlus: ["-essaiStylet"])
+        try creer("Protocole")
+        try ecrire("Nom du protocole", nom)
+        try ajouterBloc("Texte")
+        try ecrire("Texte du bloc", "Voir ")
+        try toucher("Lier", exact: true)
+        try entree("Joindre un PDF…")
+        try constater("le document est joint et lié") { self.texteDuProtocole().contains("](att:") }
+        try toucher("Terminé", exact: true)
+        try toucher("Enregistrer", exact: true)
+        try aller("Bibliothèque")
+        try toucher(nom)
+        try toucher("Document d’essai", pause: false)
+        try constater("le document s'ouvre en lecture") { self.present("Annoter") }
+
+        glisserSurLaPage(CGVector(dx: 0.15, dy: 0.35), CGVector(dx: 0.4, dy: 0.42))
+        try constater("le stylet ouvre le mode, sur « Dessiner »") { self.app.buttons["Dessiner"].firstMatch.exists && self.app.buttons["Dessiner"].firstMatch.isSelected }
+        glisserSurLaPage(CGVector(dx: 0.15, dy: 0.5), CGVector(dx: 0.4, dy: 0.55))
+        for _ in 0..<5 { glisserSurLaPage(CGVector(dx: 0.8, dy: 0.7), CGVector(dx: 0.8, dy: 0.15)) }
+        try toucher("Terminé", exact: true)
+        try constater("le doigt a fait défiler") { self.present("Page 2 sur 2") }
+        try toucher("Liste des annotations", pause: false)
+        let traits = app.buttons.matching(contient("Pour vous seul, page"))
+        try constater("deux traits au stylet, aucun au doigt") { traits.count == 2 }
+        // Le premier trait, commencé en lecture, est entier : 25 % de la largeur à l'écran.
+        try constater("chaque trait a toute sa longueur") {
+            traits.allElementsBoundByIndex.allSatisfy { (Int((($0.value as? String) ?? "").filter(\.isNumber)) ?? 0) >= 15 }
+        }
+        try toucher("Fermer", exact: true)
+
+        try toucher("Plus", exact: true)
+        try entree("Annoter au doigt")
+        try toucher("Annoter", exact: true)
+        glisserSurLaPage(CGVector(dx: 0.6, dy: 0.35), CGVector(dx: 0.85, dy: 0.42))
+        try listeDesAnnotations()
+        try constater("« Annoter au doigt » rallumé : le doigt dessine") { traits.count == 3 }
+        try toucher("Fermer", exact: true)
+    }
+
     /// Annoter l'image d'un protocole (A2045), au repère de la PWA (A1563) : un trait, visible dans la page une fois l'image
     /// refermée, annulable après l'avoir rouverte ; la copie annotée se partage.
     func testAnnoterUneImage() throws {
