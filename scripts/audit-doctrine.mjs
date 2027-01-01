@@ -17997,7 +17997,7 @@ await sec('Session · A920-A922 sur-titre sans « Session », Horodater sans a
 });
 
 /* A1025 — RIEN NE SORT D'UNE INSTALLATION NEUVE. La veille partait seule 8 s après le premier lancement (PubMed avec
-   les mots du titre des aides, la HAS, Crossref), contre « Sans compte, rien ne quitte cet appareil ».
+   les mots du titre des aides, la HAS, Crossref), contre la bienvenue (« Vos aides restent sur cet appareil », A1568).
    ⚠ PAS `amorce()` ici : elle ACTIVE la veille (les autres témoins la mesurent en marche) — le sujet est l'état par
    défaut. On passe par le vrai point d'entrée : la bienvenue, « Découvrir avec 2 exemples ». */
 await sec('A1025-A1026 · installation neuve : zéro requête hors de l’origine ; la page « Veille » est une carte ; un toucher l’active', async () => {
@@ -18008,9 +18008,9 @@ await sec('A1025-A1026 · installation neuve : zéro requête hors de l’origin
   await page.route(/^https:\/\//,r=>r.fulfill({status:404,headers:cors,body:'nf'}));   // rien ne dépend du réseau : toute demande sortante est comptée, puis éconduite
   await page.goto(`http://localhost:${port}/index.html`);
   await page.waitForFunction(()=>!document.querySelector('.boot-load'));
-  const b0=await page.evaluate(()=>({promesse:/Sans compte, rien ne quitte cet appareil/.test(document.getElementById('welcomeModal').textContent),
+  const b0=await page.evaluate(()=>({promesse:/Hors ligne d’abord\. Vos aides restent sur cet appareil, sauf si vous vous connectez\./.test(document.getElementById('welcomeModal').textContent),
     croix:!!document.querySelector('#welcomeModal .ai-x'),aix:!!document.querySelector('#welcomeGo[data-aix]')}));
-  t('A1031 · la bienvenue garde sa promesse, « Partir de zéro » reste et le ✕ est parti',b0.promesse&&!b0.croix&&b0.aix,JSON.stringify(b0));
+  t('A1031, A1568 · la bienvenue dit ce qui reste sur l’appareil, « Partir de zéro » reste et le ✕ est parti',b0.promesse&&!b0.croix&&b0.aix,JSON.stringify(b0));
   await page.click('#welcomeSeed');
   await page.waitForFunction(()=>typeof fiches!=='undefined'&&fiches.length>=2);
   await page.waitForTimeout(15000);   // horloge : la recherche d'office partait à 8 s — le témoin négatif attend près du double
@@ -22735,6 +22735,103 @@ await sec('Données · A1560 un élément déplacé ou copié avant d’avoir re
   t('A1560 · … et le fichier part au chemin du nouvel espace, pour les autres appareils',files.has('l/'+L+'/imP.png')&&files.has('u/'+U+'/imL.png'),JSON.stringify([...files.keys()]));
   await page.close();
 });
+/* ══ A1567 — DEUX PERSONNES MODIFIENT LE MÊME ÉLÉMENT ══
+   Deux comptes éditeurs d'une même bibliothèque devant un serveur simulé qui suit `clamp_updated_at`. A modifie sans
+   avoir reçu ce que B vient d'écrire : la copie de A, plus récente, part toujours (qui gagne ne change pas), mais la
+   version de B est gardée chez A, et dite. Puis ce qui ne doit RIEN dire : ses propres envois, même sans réponse. */
+await sec('A1567 · deux personnes modifient le même élément : la version remplacée est gardée et dite', async () => {
+  const L='00000000-0000-0000-0000-000000000011',T={cognitive_aids:new Map(),protocols:new Map()};
+  let panne='';   // '' | 'sans-reponse' (la ligne est écrite, la réponse se perd) | 'lecture' (la relecture d'avant envoi échoue)
+  const pose=x=>{const tb=T[x._t],old=tb.get(x.id);let ua=Math.min(Date.parse(x.updated_at),Date.now());if(old&&ua<=Date.parse(old.updated_at))ua=Date.parse(old.updated_at)+1;
+    const r={...x,updated_at:new Date(ua).toISOString()};delete r._t;tb.set(x.id,r);return r;};
+  const posts=[];
+  const appareil=async u=>{const ctx=await br.newContext({viewport:{width:390,height:844}}),pg=await ctx.newPage();
+    pg.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await pg.route(/supabase\.co\//,async r=>{const q=r.request(),U=new URL(q.url()),J=(o,st)=>r.fulfill({status:st||200,contentType:'application/json',headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'},body:JSON.stringify(o===undefined?null:o)});
+      if(q.method()==='OPTIONS')return J(null);
+      const m=U.pathname.match(/\/rest\/v1\/(cognitive_aids|protocols)$/);
+      if(/\/memberships$/.test(U.pathname))return J([{role:'editor',library_id:L,libraries:{id:L,name:'SMUR',ai_ok:true}}]);
+      if(!m)return J(/is_app_admin|can_create/.test(U.pathname)?false:q.method()==='GET'||/object\/list/.test(U.pathname)?[]:null);
+      const P=U.searchParams,sel=P.get('select'),choix=x=>sel&&sel!=='*'?Object.fromEntries(sel.split(',').map(k=>[k,x[k]===undefined?null:x[k]])):x;
+      if(q.method()==='POST'){const out=q.postDataJSON().map(x=>{posts.push(u+':'+x.id);return pose({...x,_t:m[1]});});
+        if(panne==='sans-reponse')return r.abort();
+        return J(/representation/.test(q.headers().prefer||'')?out.map(choix):null,201);}
+      const v=P.get('id')||'';if(panne==='lecture'&&v.startsWith('in.'))return J({message:'indisponible'},503);
+      let rows=[...T[m[1]].values()];
+      if(P.get('updated_at'))rows=rows.filter(x=>x.updated_at>P.get('updated_at').replace(/^gt\./,''));
+      if(v.startsWith('gt.'))rows=rows.filter(x=>x.id>v.slice(3));else if(v.startsWith('in.'))rows=rows.filter(x=>v.slice(4,-1).split(',').includes(x.id));else if(v.startsWith('eq.'))rows=rows.filter(x=>x.id===v.slice(3));
+      rows.sort((x,y)=>(P.get('order')||'').startsWith('updated_at')?x.updated_at.localeCompare(y.updated_at):x.id.localeCompare(y.id));
+      return J(rows.slice(0,+(P.get('limit')||1000)).map(choix));});
+    await pg.addInitScript(u=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:u,email:u+'@x.fr'}}));},u);
+    await pg.goto(`http://localhost:${port}/index.html`);await amorce(pg);
+    await pg.evaluate(()=>{myAccountStatus='approved';Sync.schedule=()=>{};
+      const fin=async()=>{for(let i=0;i<80&&Sync.running;i++)await new Promise(r=>setTimeout(r,100));};   // horloge : on attend le verrou d'une synchro en cours, pas un rendu
+      const arr=k=>k==='p'?protocols:fiches;
+      window.__S=async n=>{document.querySelectorAll('.toast').forEach(x=>x.remove());await fin();for(let i=0;i<(n||1);i++){await Sync.full();await fin();}
+        return [...document.querySelectorAll('.toast')].map(x=>x.textContent.trim()).join(' | ');};
+      window.__T=(k,id)=>{const x=arr(k).find(y=>y.id===id);return x?(k==='p'?x.body:x.context||x.title):'';};
+      window.__W=async(k,id,mot)=>{const a=arr(k),i=a.findIndex(x=>x.id===id),c=JSON.parse(JSON.stringify(a[i]));if(k==='p')c.body+='\n\n'+mot;else c.title+=' '+mot;await (k==='p'?persistProtocol(c):persist(c));a[i]=c;};
+      window.__V=async(k,id)=>(await Data.getBackups(versKey(id,k==='p'?'p':''))).map(b=>b.src+':'+(k==='p'?b.data.body.replace(/\n+/g,'/'):b.data.title)).sort();});
+    return {pg,ctx,S:n=>pg.evaluate(n=>window.__S(n),n),W:(k,id,m)=>pg.evaluate(a=>window.__W(...a),[k,id,m]),V:(k,id)=>pg.evaluate(a=>window.__V(...a),[k,id]),
+      X:(k,id)=>pg.evaluate(([k,id])=>{const x=(k==='p'?protocols:fiches).find(y=>y.id===id);return x?(k==='p'?x.body.replace(/\n+/g,'/'):x.title):'';},[k,id])};};
+  const srvTxt=(k,id)=>{const r=T[k==='p'?'protocols':'cognitive_aids'].get(id);return r.deleted_at?'supprimé':k==='p'?r.data.body.replace(/\n+/g,'/'):r.data.title;};
+  const A=await appareil('u1'),B=await appareil('u2');await A.S();await B.S();
+  const neuf=async(k,nom)=>{const id=await A.pg.evaluate(async([k,nom,L])=>{const x=k==='p'?blankProtocol():blankFiche();x.title=nom;x.library=L;x.status='validated';if(k==='p')x.body='base';await (k==='p'?persistProtocol(x):persist(x));(k==='p'?protocols:fiches).push(x);return x.id;},[k,nom,L]);
+    await A.S();await B.S();return id;};
+  for(const k of ['p','f']){const nom=k==='p'?'Protocole':'Aide',id=await neuf(k,nom),b0=await B.X(k,id);
+    await B.W(k,id,'ligne de B');await B.S();await calme(A.pg,30);await A.W(k,id,'ligne de A');const dit=await A.S();
+    const V=await A.V(k,id),s=srvTxt(k,id);
+    t(`A1567 · ${nom} : la copie de A, plus récente, reste ; la version de B est gardée dans « Versions précédentes » et dite`,
+      !!b0&&/ligne de A/.test(s)&&!/ligne de B/.test(s)&&V.filter(x=>/^ecrase:.*ligne de B/.test(x)).length===1&&/«\u00a0(Protocole|Aide)/.test(dit)&&/Versions/.test(dit),JSON.stringify({b0,s,V,dit}));
+    const dit2=await A.S(2),V2=await A.V(k,id);await A.W(k,id,'suite de A');const dit3=await A.S(),V3=await A.V(k,id);
+    t(`A1567 · ${nom} : une seule fois ; les modifications suivantes de A ne disent rien`,!dit2&&!dit3&&V2.join()===V.join()&&V3.join()===V.join(),JSON.stringify({dit2,dit3,V3}));}
+
+  // B écrit entre le tirage et l'envoi de A, et sa version est la plus récente : elle reste, celle de A est gardée.
+  {const id=await neuf('p','Entre deux');await A.W('p',id,'ligne de A');
+    await A.pg.exposeFunction('__entre',()=>{const r=T.protocols.get(id);pose({...r,_t:'protocols',data:{...r.data,body:'base\n\nligne de B',updatedAt:Date.now()},updated_at:new Date().toISOString()});});
+    const dit=await A.pg.evaluate(async()=>{const f=Sync._syncImages;Sync._syncImages=async function(){Sync._syncImages=f;await window.__entre();return f.call(Sync);};return window.__S(2);});
+    const V=await A.V('p',id),s=srvTxt('p',id),x=await A.X('p',id);
+    t('A1567 · B écrit entre le tirage et l’envoi de A : la version la plus récente (B) reste, celle de A est gardée et dite',
+      s==='base/ligne de B'&&x===s&&V.join()==='sync:base/ligne de A'&&/Versions/.test(dit),JSON.stringify({s,x,V,dit}));}
+
+  // L'éditeur de A est ouvert quand la version de B arrive : le brouillon, fondé sur l'ancienne, la remplacerait.
+  {const id=await neuf('p','Éditeur ouvert');await A.pg.evaluate(async id=>{await openProtocolEdit(id);await __acCalme(300);},id);
+    await B.W('p',id,'ligne de B');await B.S();await A.S();
+    await A.pg.evaluate(async()=>{state.pdraft.body+='\n\nligne de A';await edCommit('p');});const dit=await A.S(),V=await A.V('p',id);
+    t('A1567 · reçue pendant que A a l’éditeur ouvert, la version de B est gardée quand le brouillon de A la remplace',
+      srvTxt('p',id)==='base/ligne de A'&&V.filter(x=>/^ecrase:.*ligne de B/.test(x)).length===1&&/Versions/.test(dit),JSON.stringify({s:srvTxt('p',id),V,dit}));
+    await A.pg.evaluate(async()=>{state.view='library';state.pdraft=null;render();await __acCalme(200);});}
+
+  // Supprimé par A, modifié entre-temps par B ; puis supprimé par B, modifié ensuite par A.
+  {const id=await neuf('p','Supprimé');await B.W('p',id,'ligne de B');await B.S();await calme(A.pg,30);
+    await A.pg.evaluate(async id=>{const p=protocols.find(x=>x.id===id);await softDeleteProtocol(p);protocols=protocols.filter(x=>x.id!==id);},id);
+    const dit=await A.S(),V=await A.V('p',id);
+    t('A1567 · A supprime un protocole que B vient de modifier : la version de B est gardée, et l’avis dit où',srvTxt('p',id)==='supprimé'&&V.some(x=>/^ecrase:.*ligne de B/.test(x))&&/corbeille/.test(dit),JSON.stringify({V,dit}));
+    const id2=await neuf('p','Revient');await B.pg.evaluate(async id=>{const p=protocols.find(x=>x.id===id);await softDeleteProtocol(p);protocols=protocols.filter(x=>x.id!==id);},id2);await B.S();
+    await calme(A.pg,30);await A.W('p',id2,'ligne de A');const d2=await A.S();
+    await A.pg.evaluate(i=>trashRestore(i,'p'),id2);const V2=await A.V('p',id2),s2=await A.X('p',id2);
+    t('A1567 · B supprime, A avait modifié sans l’avoir su : la suppression gagne (comme avant), l’avis dit où retrouver la modification, et elle y est',
+      srvTxt('p',id2)==='supprimé'&&/corbeille/.test(d2)&&/Versions/.test(d2)&&s2==='base'&&V2.includes('sync:base/ligne de A'),JSON.stringify({s:srvTxt('p',id2),d2,V2,s2}));}
+
+  // Ce qui n'est pas une collision : un envoi dont la réponse se perd ; et sans relecture possible, rien ne part.
+  {const id=await neuf('p','Réponse perdue');await A.W('p',id,'un');panne='sans-reponse';await A.S();panne='';await A.W('p',id,'deux');const dit=await A.S(),V=await A.V('p',id);
+    t('A1567 · réponse perdue, puis nouvelle modification : aucun faux avis, aucune fausse version',!dit&&!V.length&&srvTxt('p',id)==='base/un/deux',JSON.stringify({dit,V,s:srvTxt('p',id)}));
+    await B.S();await B.W('p',id,'ligne de B');await B.S();await calme(A.pg,30);await A.W('p',id,'trois');posts.length=0;panne='lecture';await A.S();panne='';
+    const rien=posts.filter(x=>x==='u1:'+id).length,s1=srvTxt('p',id);await A.S();const V2=await A.V('p',id);
+    t('A1567 · la relecture d’avant envoi échoue : rien ne part ; elle aboutit au passage suivant',rien===0&&/ligne de B/.test(s1)&&V2.length===1&&srvTxt('p',id)==='base/un/deux/trois',JSON.stringify({rien,s1,V2,s:srvTxt('p',id)}));}
+
+  // A modifie encore pendant que son envoi est en vol : la frappe neuve reste sur le disque et part ensuite.
+  {const id=await neuf('p','En vol');await A.W('p',id,'un');
+    await A.pg.evaluate(async id=>{const f=window.fetch;let vu=false;window.fetch=async(...z)=>{const r=await f(...z);if(!vu&&(z[1]||{}).method==='POST'&&/\/rest\/v1\/protocols/.test(String(z[0]))){vu=true;await window.__W('p',id,'deux');}return r;};await window.__S();window.fetch=f;},id);
+    const d=await A.pg.evaluate(async id=>{const p=(await Data.getProtocols()).find(x=>x.id===id);return [p.body.replace(/\n+/g,'/'),!!p.dirty].join();},id);await A.S();
+    t('A1567 · modifié pendant l’envoi : la modification neuve reste sur l’appareil, et part au passage suivant',d==='base/un/deux,true'&&srvTxt('p',id)==='base/un/deux',JSON.stringify({d,s:srvTxt('p',id)}));}
+
+  // La fenêtre « Versions précédentes » dit d'où vient la ligne, et la version de B se restaure.
+  {const id=[...T.protocols.values()].find(x=>x.data.title==='Protocole').id;
+    const o=await A.pg.evaluate(async id=>{await openVersions(id,'p');await __acCalme(300);const M=document.getElementById('versModal'),r={ligne:M.querySelector('.vers-row').textContent};M.querySelector('[data-restore]').click();await __acCalme(300);document.querySelector('#confirmModal.on .btn.primary,#confirmModal.on .btn.danger').click();await __acCalme(500);r.txt=protocols.find(x=>x.id===id).body;return r;},id);
+    t('A1567 · « Versions précédentes » dit d’où vient la version, et la restaure',/remplacée par la vôtre/.test(o.ligne)&&/ligne de B/.test(o.txt),JSON.stringify(o));}
+  await A.ctx.close();await B.ctx.close();});
+
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

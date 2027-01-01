@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## [6.72.2] — 2027-01-01
+Ce qu'un collègue vient d'écrire n'est plus remplacé sans un mot. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+
+- **Deux personnes modifient la même aide ou le même protocole presque en même temps** : la version la plus récente reste, comme avant,
+  mais l'autre est gardée dans « Versions » et l'application le dit. Elle disparaissait sans avis.
+- **De même si l'élément est supprimé d'un côté et modifié de l'autre** : l'avis dit où retrouver la version modifiée.
+- **Une modification enregistrée pendant une synchronisation n'est plus remplacée** par la copie d'avant.
+- **Bienvenue** : « Hors ligne d'abord. Vos aides restent sur cet appareil, sauf si vous vous connectez. » L'ancienne phrase promettait
+  que rien ne quittait l'appareil, ce qui est faux pour qui rejoint une session sans compte.
+- **Décisions** : A1567 et A1568 (`docs/decisions/lot-v6-72-2.md`).
+- **Vérifié** : 2 668 tests (Chromium), 36 garde-fous, audit complet ; deux comptes devant un serveur simulé, défaut reproduit sur la
+  v6.72.1. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un iPhone.
+- **Onze témoins d'audit restent rouges, les mêmes sur la v6.72.1** : depuis le 01/01/2027, les aides d'exemple (validées en 01/2025)
+  sont à revérifier, et ces témoins ne l'attendaient pas. L'application n'est pas en cause ; ils ne sont pas corrigés ici.
+
 ## [6.72.1] — 2026-12-31
 Ce qu'on écrit hors ligne arrive sur les autres appareils. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
@@ -260,16 +275,3 @@ La veille est la même sur tous les appareils d'un compte. Rien à rejouer sur l
 - **Décisions** : A1523 (`docs/decisions/lot-v6-64-6.md`).
 - **Vérifié** : 2 565 tests (Chromium), 36 garde-fous, audit complet ; deux appareils simulés. **Non vérifié** :
   WebKit (la CI joue les tests), le vrai PubMed, un vrai compte à deux appareils.
-
-## [6.64.5] — 2026-12-23
-Une note de PDF qui a des réponses prévient avant de changer de portée. Rien à rejouer sur le serveur, rien ne change
-dans le modèle.
-
-- **« Bibliothèque » ou « Pour moi » sur une note qui a des réponses** : l'app annonce combien de réponses seront
-  détachées, et l'on confirme ou l'on annule. Avant, elles disparaissaient du document sans un mot. ↶ rend la note et
-  ses réponses. Une note sans réponse change comme avant, sans question.
-- **Le clavier n'agit plus sous une question** : devant un PDF annoté, Suppr effaçait l'annotation choisie derrière la
-  fenêtre, et Échap ne fermait pas celle-ci du premier coup.
-- **Décisions** : A1522 (`docs/decisions/lot-v6-64-5.md`), choix de l'auteur.
-- **Vérifié** : 2 557 tests (Chromium), 36 garde-fous, audit complet ; quatre témoins nouveaux. **Non vérifié** :
-  WebKit (la CI joue les tests), un iPhone ou un iPad réel.
