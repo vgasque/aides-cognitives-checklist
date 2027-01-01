@@ -23468,6 +23468,40 @@ await sec('A1599-A1600 · prendre une zone d’une page : en image, en tableau',
     t(`${W} · Échap abandonne la zone, pas le document`,r3.z===0&&r3.on,JSON.stringify(r3));
     await page.close();}
 });
+await sec('A1620 · le bandeau de session : l’échéance reste visible hors de la session', async () => {
+  for(const [w,h] of [[390,844],[1194,834]]){const page=await br.newPage({viewport:{width:w,height:h},hasTouch:true});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);const W=w+' px';
+    const lit=()=>page.evaluate(()=>{const e=document.getElementById('sessBand'),r=e.getBoundingClientRect(),v=e.querySelector('.sb-vu'),q=v&&v.getBoundingClientRect(),c=r.width?document.elementFromPoint(r.left+40,r.top+r.height/2):null;
+      const bas=[...document.querySelectorAll(pdfModal.classList.contains('on')?'#pdfAnb':'#tabNav,#sessionDock')].map(x=>x.getBoundingClientRect()).filter(x=>x.height&&x.width&&x.top>innerHeight*.55);
+      return {v:!e.hidden&&r.width>0,due:e.classList.contains('due'),t:e.textContent,d:!!c&&e.contains(c),lib:bas.every(x=>x.top>=r.bottom||x.right<=r.left||x.left>=r.right),ecr:r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,h:q?q.height:0};});
+    await ouvrirFiche(page,'Anaphylaxie');await demarrerSession(page);const r0=await lit();
+    await page.evaluate(async()=>{const t=Object.values(Runtime.timers).find(x=>x.type==='interval'&&!x.autoloop);window.__t=t;toggleTimer(t);state.view='library';setHomeTab('me');await __acCalme(300);});
+    const r1=await lit();
+    t(`${W} · rien dans la session ; ailleurs, une ligne dit l’aide et le temps qui reste`,!r0.v&&r1.v&&!r1.due&&r1.d&&r1.lib&&r1.ecr&&/Anaphylaxie/.test(r1.t)&&/dans \d\d:\d\d/.test(r1.t),JSON.stringify([r0,r1]));
+    await page.evaluate(async()=>{window.__t.elapsedMs=(window.__t.seconds+14)*1000;tickAll();document.querySelectorAll('#alerts .alert-toast').forEach(x=>x.remove());await __acCalme(200);});
+    const r2=await lit();
+    t(`${W} · échu : ambre, le geste et depuis quand, « Vu » de 44 px, sans la banderole`,r2.due&&r2.d&&/△ Échu depuis/.test(r2.t)&&r2.h>=44,JSON.stringify(r2));
+    await page.evaluate(()=>openRead(fiches.find(f=>/Arrêt/.test(f.title)).id));await calme(page,300);const r3=await lit();
+    t(`${W} · une autre aide ouverte : toujours là, au-dessus de « Démarrer »`,r3.due&&r3.d&&r3.lib&&r3.ecr,JSON.stringify(r3));
+    const r4=await page.evaluate(async()=>{const v=()=>document.querySelector('#sessBand .sb-vu');_bandT=Date.now();v().click();const sourd=!window.__t.ack;_bandT=0;v().click();await __acCalme(200);
+      return {sourd,ack:window.__t.ack===true,du:tmIsDue(window.__t),due:sessBand.classList.contains('due'),vue:state.view==='read'&&!Runtime.started};});
+    t(`${W} · « Vu » acquitte sans relancer ni changer d’écran ; sourd 600 ms`,r4.sourd&&r4.ack&&r4.du&&!r4.due&&r4.vue,JSON.stringify(r4));
+    await page.evaluate(async()=>{_bandT=0;document.querySelector('#sessBand .sb-go').click();await __acCalme(300);});
+    const r5=await page.evaluate(()=>({t:Runtime.started&&state.view==='read'&&/Anaphylaxie/.test(Runtime.fiche.title),c:sessBand.hidden}));
+    t(`${W} · le bandeau ramène à la session, puis s’efface`,r5.t&&r5.c,JSON.stringify(r5));
+    await page.evaluate(async()=>{Object.assign(window.__t,{ack:false});const ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >>'];
+      let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});const xr=o.length;
+      o+='xref\n0 4\n0000000000 65535 f \n'+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer << /Size 4 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+      const buf=new TextEncoder().encode(o).buffer;await attPut({id:'dB',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});await openPdfViewer({id:'dB',name:'x.pdf',size:buf.byteLength},Runtime.fiche);sessBandSync();await __acCalme(400);});
+    const r6=await lit();await page.evaluate(async()=>{_bandT=0;document.querySelector('#sessBand .sb-go').click();await __acCalme(300);});
+    const r7=await page.evaluate(()=>({f:!pdfModal.classList.contains('on'),s:Runtime.started,c:sessBand.hidden}));
+    t(`${W} · un document ouvert par-dessus la session ne cache pas l’échéance ; le bandeau le referme`,r6.due&&r6.d&&r6.lib&&r6.ecr&&r7.f&&r7.s&&r7.c,JSON.stringify([r6,r7]));
+    await page.close();}
+  {const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});await page.goto(`http://localhost:${port}/index.html`);await amorce(page);await ouvrirFiche(page,'Arrêt');await demarrerSession(page);
+    const r=await page.evaluate(async()=>{const t=Object.values(Runtime.timers).find(x=>x.autoloop);if(!t.running)toggleTimer(t);state.view='library';render();t.elapsedMs=(t.seconds+1)*1000;tickAll();await __acCalme(200);
+      const e=document.getElementById('sessBand'),a=e.classList.contains('due'),x=e.textContent;_bandT=0;e.querySelector('.sb-vu').click();return {a,x,ap:e.classList.contains('due'),run:t.running};});
+    t('un cycle qui repart seul s’annonce aussi, jusqu’à « Vu », et continue de tourner',r.a&&/Cycle terminé/.test(r.x)&&!r.ap&&r.run,JSON.stringify(r));await page.close();}
+});
 await sec('A1605-A1606 · les menus de la visionneuse à côté de leur bouton, et le défilement rendu après une tablette tournée', async () => {
   for(const [w,h] of [[1180,820],[1440,900]]){const page=await br.newPage({viewport:{width:w,height:h},hasTouch:w<1300,isMobile:w<1300&&NOM_MOTEUR!=='firefox'});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
     await page.goto(`http://localhost:${port}/index.html`);await amorce(page);const W=w+' px';

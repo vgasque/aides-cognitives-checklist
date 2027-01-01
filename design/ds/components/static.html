@@ -6098,6 +6098,31 @@
                                                                                                    
                                                                                                               
                                                                                                                                 
+  /* A1620 — LE BANDEAU DE SESSION : hors de son écran, une session vive garde une ligne au bas de la page ; échue, la même
+     ligne passe à l'ambre et y reste jusqu'à « Vu ». Sa place est mesurée (`sessBandPose`) ; rien ne bouge à l'échéance. */
+  #sessBand{position:fixed;z-index:calc(var(--z-chrome) - 1);left:50%;transform:translateX(-50%);bottom:calc(var(--band-bot,10px) + var(--band-sab,0px));width:min(560px,calc(100% - 32px));
+    display:flex;align-items:center;min-height:56px;padding:0 6px;border-radius:999px;background:var(--work);color:var(--ink);border:1px solid var(--work-line);box-shadow:var(--shadow-float)}
+  #sessBand[hidden]{display:none}
+  #sessBand.sur{z-index:calc(var(--z-fenetre) + 2)}
+  #sessBand.due{background:var(--warn-soft);border-color:var(--warn-line)}
+  [data-theme="dark"] #sessBand.due{border-color:var(--warn)}
+  .sb-go{flex:1;min-width:0;min-height:54px;display:flex;align-items:center;gap:12px;padding:0 10px;border:0;border-radius:999px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .sb-ring{flex:none;width:28px;height:28px;transform:rotate(-90deg);fill:none;stroke-width:4;stroke:var(--line)}
+  .sb-ring .p{stroke:var(--act);stroke-linecap:round}
+  #sessBand.due .sb-ring .p{stroke:var(--warn)}
+  .sb-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.2}
+  .sb-tx b{font-size:var(--t-item);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-s{display:flex;min-width:0;overflow:hidden;font-size:var(--t-meta);font-weight:600;color:var(--ink-2);white-space:pre;font-variant-numeric:tabular-nums}
+  .sb-s>.c{min-width:0;overflow:hidden;text-overflow:ellipsis}.sb-s>:not(.c){flex:none}
+  #sessBand.due .sb-s{color:var(--warn)}
+  .sb-go>.ic{flex:none;color:var(--ink-2);transform:rotate(-90deg)}
+  .sb-vu{flex:none;min-width:64px;min-height:44px;padding:0 16px;border:1px solid var(--warn-line);border-radius:999px;background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item);font-weight:700;cursor:pointer}
+  [data-theme="dark"] .sb-vu{border-color:var(--warn)}
+  #sessBand.due .sb-go>.ic,#sessBand:not(.due) .sb-vu,html.zw360 .sb-ring{display:none}
+  @media (hover:hover){.sb-go:hover{background:var(--amb-2)}#sessBand.due .sb-go:hover{background:color-mix(in srgb,var(--warn) 10%,transparent)}.sb-vu:hover{background:var(--amb-2)}}
+  .sb-go:active,.sb-vu:active{background:var(--amb-2)}
+  body.sband:not(.sband-l) main::after,body.sband-l .home-main::after,body.sband-p #pdfScroll::after{content:"";display:block;flex:none;grid-column:1/-1;height:72px}
+  html.kbd #sessBand{display:none}
   #alerts{position:fixed;left:0;right:0;top:0;z-index:calc(var(--z-voile) + 8);display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(8px + var(--sat)) 12px 0;pointer-events:none}
                                                                                                   
                                                                                                  
@@ -8630,6 +8655,7 @@
   .toast .t-life{left:20px;right:20px;width:auto;bottom:5px;height:2px;border-radius:999px;opacity:.35}
   html.tabnav body.view-home .toast{bottom:calc(var(--tb-bot) + 62px + 12px)}
   body.dock-on .toast{bottom:calc(var(--dock-h,64px) + 12px)}
+  html body.sband.sband .toast{bottom:calc(var(--band-top,76px) + 10px)}   /* A1620 */
                                                                                               
                                                                                                          
   .t-life{position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.45;transform-origin:left;animation:tLife linear forwards;pointer-events:none}
@@ -12642,7 +12668,7 @@
                                                                                                                          
                                                                                                                             
                                                                                                                
-  @media print{body{background:var(--paper)}header.bar,#crisisBand,#cbTimers,footer.tools,.more-menu,.su-blk,.su-pill,#alerts,.toast,#dockSheet,#sysBanner,.gd-tip,#gdVeil,.ed-door,.notice,.flow-ctrl,.lightbox,.rt-panel,.tk-panel,.sess-list,.notes-block,.ov-redo,.flow-zoom,.ref-toc{display:none!important}main{padding:0}ol.steps li,ul.flat li,.local{box-shadow:none}
+  @media print{body{background:var(--paper)}header.bar,#crisisBand,#cbTimers,footer.tools,.more-menu,.su-blk,.su-pill,#alerts,#sessBand,.toast,#dockSheet,#sysBanner,.gd-tip,#gdVeil,.ed-door,.notice,.flow-ctrl,.lightbox,.rt-panel,.tk-panel,.sess-list,.notes-block,.ov-redo,.flow-zoom,.ref-toc{display:none!important}main{padding:0}ol.steps li,ul.flat li,.local{box-shadow:none}
                                                                                            
                                                                                                  
                                                                                                   

@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.85.0] — 2027-01-01
+Une échéance reste visible quand vous n'êtes pas dans la session. Rien à rejouer sur le serveur pour cette version.
+
+- **Le bandeau de session** : pendant une session, une ligne au bas de toutes les autres pages dit l'aide en cours et le temps qui reste avant la
+  prochaine échéance. Un toucher ramène à la session.
+- **À l'échéance**, la ligne passe à l'ambre, avec le geste à faire et depuis quand, et y reste jusqu'à « Vu ». Avant, l'annonce disparaissait
+  après 10 secondes et plus rien à l'écran ne la rappelait.
+- **Aussi par-dessus un document** ouvert pendant la session.
+- « Vu » ne relance rien : le minuteur reste échu dans la session. Le son et les notifications n'ont pas changé.
+- **Limite** : clavier ouvert, le bandeau s'efface ; le son et l'annonce de 10 secondes préviennent toujours.
+- **Décision** : A1620 (`docs/decisions/lot-v6-85.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone.
+
 ## [6.84.1] — 2027-01-01
 Deux défauts signalés à l'usage. Rien à rejouer sur le serveur.
 
@@ -267,13 +280,3 @@ Les images d'un protocole s'annotent, comme les PDF. Rien à rejouer sur le serv
 - **Décisions** : A1563 à A1565 (`docs/decisions/lot-v6-72.md`) ; registre § 3.12.
 - **Vérifié** : 2 662 tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un
   iPhone ou un stylet, l'échange avec l'app native.
-
-## [6.71.0] — 2026-12-30
-Compléter un protocole avec un autre reprend aussi ses PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **« Dans un protocole existant », à l'import, joint les documents PDF** avec le texte, les images et les vidéos ; les liens du texte
-  mènent au bon document, à la bonne page.
-- **Ce qui ne peut pas suivre est dit** : au-delà de 10 documents par protocole, ou quand le PDF n'est pas dans le fichier. Son lien
-  devient alors du texte.
-- **Décision** : A1562 (`docs/decisions/lot-v6-71.md`).
-- **Vérifié** : 2 653 tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un iPhone.

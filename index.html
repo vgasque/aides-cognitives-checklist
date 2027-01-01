@@ -340,7 +340,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-1+N2mhygFfEI18hlJX5j6aRcEiNDxpbMvUeLwMTziaA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-AMFhxQtQCh7M/Vssdc5cK5u6wUlx9spcKMAaPoENe8U='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -6509,6 +6509,31 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                    
                                                                                                               
                                                                                                                                 
+  /* A1620 — LE BANDEAU DE SESSION : hors de son écran, une session vive garde une ligne au bas de la page ; échue, la même
+     ligne passe à l'ambre et y reste jusqu'à « Vu ». Sa place est mesurée (`sessBandPose`) ; rien ne bouge à l'échéance. */
+  #sessBand{position:fixed;z-index:calc(var(--z-chrome) - 1);left:50%;transform:translateX(-50%);bottom:calc(var(--band-bot,10px) + var(--band-sab,0px));width:min(560px,calc(100% - 32px));
+    display:flex;align-items:center;min-height:56px;padding:0 6px;border-radius:999px;background:var(--work);color:var(--ink);border:1px solid var(--work-line);box-shadow:var(--shadow-float)}
+  #sessBand[hidden]{display:none}
+  #sessBand.sur{z-index:calc(var(--z-fenetre) + 2)}
+  #sessBand.due{background:var(--warn-soft);border-color:var(--warn-line)}
+  html[data-theme="dark"] #sessBand.due{border-color:var(--warn)}
+  .sb-go{flex:1;min-width:0;min-height:54px;display:flex;align-items:center;gap:12px;padding:0 10px;border:0;border-radius:999px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .sb-ring{flex:none;width:28px;height:28px;transform:rotate(-90deg);fill:none;stroke-width:4;stroke:var(--line)}
+  .sb-ring .p{stroke:var(--act);stroke-linecap:round}
+  #sessBand.due .sb-ring .p{stroke:var(--warn)}
+  .sb-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.2}
+  .sb-tx b{font-size:var(--t-item);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-s{display:flex;min-width:0;overflow:hidden;font-size:var(--t-meta);font-weight:600;color:var(--ink-2);white-space:pre;font-variant-numeric:tabular-nums}
+  .sb-s>.c{min-width:0;overflow:hidden;text-overflow:ellipsis}.sb-s>:not(.c){flex:none}
+  #sessBand.due .sb-s{color:var(--warn)}
+  .sb-go>.ic{flex:none;color:var(--ink-2);transform:rotate(-90deg)}
+  .sb-vu{flex:none;min-width:64px;min-height:44px;padding:0 16px;border:1px solid var(--warn-line);border-radius:999px;background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item);font-weight:700;cursor:pointer}
+  html[data-theme="dark"] .sb-vu{border-color:var(--warn)}
+  #sessBand.due .sb-go>.ic,#sessBand:not(.due) .sb-vu,html.zw360 .sb-ring{display:none}
+  @media (hover:hover){.sb-go:hover{background:var(--amb-2)}#sessBand.due .sb-go:hover{background:color-mix(in srgb,var(--warn) 10%,transparent)}.sb-vu:hover{background:var(--amb-2)}}
+  .sb-go:active,.sb-vu:active{background:var(--amb-2)}
+  body.sband:not(.sband-l) main::after,body.sband-l .home-main::after,body.sband-p #pdfScroll::after{content:"";display:block;flex:none;grid-column:1/-1;height:72px}
+  html.kbd #sessBand{display:none}
   #alerts{position:fixed;left:0;right:0;top:0;z-index:calc(var(--z-voile) + 8);display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(8px + var(--sat)) 12px 0;pointer-events:none}
                                                                                                   
                                                                                                  
@@ -9041,6 +9066,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .toast .t-life{left:20px;right:20px;width:auto;bottom:5px;height:2px;border-radius:999px;opacity:.35}
   html.tabnav body.view-home .toast{bottom:calc(var(--tb-bot) + 62px + 12px)}
   body.dock-on .toast{bottom:calc(var(--dock-h,64px) + 12px)}
+  html body.sband.sband .toast{bottom:calc(var(--band-top,76px) + 10px)}   /* A1620 */
                                                                                               
                                                                                                          
   .t-life{position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.45;transform-origin:left;animation:tLife linear forwards;pointer-events:none}
@@ -13053,7 +13079,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                          
                                                                                                                             
                                                                                                                
-  @media print{body{background:var(--paper)}header.bar,#crisisBand,#cbTimers,footer.tools,.more-menu,.su-blk,.su-pill,#alerts,.toast,#dockSheet,#sysBanner,.gd-tip,#gdVeil,.ed-door,.notice,.flow-ctrl,.lightbox,.rt-panel,.tk-panel,.sess-list,.notes-block,.ov-redo,.flow-zoom,.ref-toc{display:none!important}main{padding:0}ol.steps li,ul.flat li,.local{box-shadow:none}
+  @media print{body{background:var(--paper)}header.bar,#crisisBand,#cbTimers,footer.tools,.more-menu,.su-blk,.su-pill,#alerts,#sessBand,.toast,#dockSheet,#sysBanner,.gd-tip,#gdVeil,.ed-door,.notice,.flow-ctrl,.lightbox,.rt-panel,.tk-panel,.sess-list,.notes-block,.ov-redo,.flow-zoom,.ref-toc{display:none!important}main{padding:0}ol.steps li,ul.flat li,.local{box-shadow:none}
                                                                                            
                                                                                                  
                                                                                                   
@@ -13477,6 +13503,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   <span class="up-drag-ic" aria-hidden="true"></span>
   <p class="up-drag-t" id="upDragT"></p>
   <p class="up-drag-d" id="upDragD"></p></div></div>
+<div id="sessBand" role="region" aria-label="Session en cours" hidden></div>
 <div id="alerts"></div>
 <!-- MODE MONITEUR (v4.60.0, audit design D3) : le téléphone POSÉ devient un afficheur. Sur un
      chariot ou un tableau de bord d'ambulance, personne ne tient l'appareil — c'est l'ECAM au
@@ -13942,7 +13969,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.84.1';
+const APP_VERSION='6.85.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -22652,6 +22679,74 @@ function showBanner(ficheId,fTitle,tLabel){const host=document.getElementById('a
   el.onclick=()=>{el.remove();openRead(ficheId);};
   el.appendChild(lifeBar(10000));
   host.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400);},10000);}
+/* ══ A1620 — LE BANDEAU DE SESSION (`#sessBand`) : LE TEMPS D'UNE SESSION RESTE VISIBLE HORS D'ELLE, ET L'ÉCHÉANCE AVEC.
+   Mesuré sur la v6.83.0 : un minuteur échu pendant qu'on est sur l'accueil sonnait, montrait sa banderole 10 s, puis PLUS
+   RIEN à l'écran ne disait qu'il était échu ; sur « Moi » ou un protocole, pas même qu'une session tournait.
+   ⚠ Il n'est JAMAIS dans la session elle-même (la capsule y porte l'alarme, règle 11) — sauf un document ouvert
+   par-dessus, qui la cache. ⚠ « Vu » est la même chose que dans la session (`t.ack`) : le minuteur reste échu. Un cycle
+   qui repart seul n'a pas d'état échu : son annonce est retenue ici (`_bandAnn`), le temps d'être vue.
+   ⚠ 600 ms SOURD à son apparition et au passage à l'ambre : un doigt déjà parti ne rouvre ni n'acquitte rien. */
+const _bandAnn=new Map();let _bandKey='',_bandT=0,_bandPoseK='';
+const BAND_SOURD=600;
+const bandPdf=()=>typeof pdfModal!=='undefined'&&pdfModal.classList.contains('on')&&!pdfModal.classList.contains('atl-pane')&&_topModal()===pdfModal;
+function sessBandModel(now){
+  const V=Object.values(liveSessions).filter(R=>R&&R.started&&R.fiche);if(!V.length)return null;
+  const ici=state.view==='read'&&Runtime&&Runtime.started;
+  if(ici&&!bandPdf())return null;
+  const nom=R=>(R.fiche.title||'Sans titre'),mot=(R,t)=>tmDueMot(R,t)||tmName(t),aut=n=>n>0?'\u00A0· '+n+' autre'+(n>1?'s':''):'';
+  const due=[];
+  V.forEach(R=>Object.values(R.timers||{}).forEach(t=>{if(!t||t.type!=='interval')return;
+    const an=_bandAnn.get(R.ficheId+'|'+t.id);
+    if(tmIsDue(t)){if(!t.ack)due.push({R,t,at:t.endAt||0});}else if(an)due.push({R,t,at:an,cyc:true});}));
+  if(due.length){due.sort((a,b)=>(a.at||0)-(b.at||0));const d=due[0];
+    return {due:1,R:d.R,t:d.t,part:1,k:'d|'+d.R.ficheId+'|'+d.t.id,t1:mot(d.R,d.t),
+      fix:'△ '+(d.cyc?'Cycle terminé':'Échu'+(d.at?' depuis '+fmtMs(Math.max(0,now-d.at)):''))+aut(due.length-1),
+      cut:'\u00A0· '+nom(d.R),fin:''};}
+  let b=null;
+  V.forEach(R=>Object.values(R.timers||{}).forEach(t=>{if(!t||t.type!=='interval'||!t.running||!(t.seconds>0))return;
+    const r=t.seconds*1000-(t.elapsedMs+(now-t.lastStart));if(r>=0&&(!b||r<b.r))b={R,t,r};}));
+  const R=b?b.R:V.slice().sort((x,y)=>(y.startedAt||0)-(x.startedAt||0))[0],n=V.length-1,s=n>0?'\u00A0· '+n+' autre'+(n>1?'s':'')+' session'+(n>1?'s':''):'';
+  return b?{R,t:b.t,part:b.r/(b.t.seconds*1000),k:'t|'+R.ficheId,t1:nom(R),fix:'',cut:mot(R,b.t),fin:' dans '+fmtMs(Math.ceil(b.r/1000)*1000)+s}
+    :{R,part:0,k:'s|'+R.ficheId,t1:nom(R),fix:'',cut:R.exercise?'Exercice':'Session en cours',fin:'\u00A0· '+fmtMs(dirLiveMs(R.ficheId))+s};}
+/* Sa place : au-dessus de ce qui occupe déjà le bas (onglets, sélection, porte « Ajouter », quai d'entrée d'une aide, barres
+   d'un document), au milieu de la PAGE — jamais sur la colonne gauche. Mesures divisées par le zoom (règle 10). */
+function sessBandPose(el){const z=zoomF(),H=window.innerHeight,pdf=bandPdf();let haut=H;
+  document.querySelectorAll(pdf?'#pdfAnb,.atl-bas':'#tabNav,#sessionDock,.sel-bar,.ed-door,.vle-bar,.ap-juge,.atl-bas').forEach(x=>{
+    const c=x.getBoundingClientRect();if(c.height&&c.width&&c.top>H*.55&&c.top<H&&c.bottom>H-90*z&&getComputedStyle(x).visibility!=='hidden'&&/fixed|sticky/.test(getComputedStyle(x).position)||x.id==='pdfAnb'&&c.height&&c.top>H*.55)haut=Math.min(haut,c.top);});
+  const hm=!pdf&&mqHomeWide.matches&&state.view==='library'&&main.querySelector('.home-main'),b=(H-haut)/z;
+  document.body.classList.toggle('sband-l',!!hm);document.body.classList.toggle('sband-p',pdf);
+  const c=hm?hm.getBoundingClientRect():null,W=document.documentElement.clientWidth;
+  const k=[Math.round(b),c?Math.round(c.left)+'|'+Math.round(c.width):W,pdf,z].join('|');if(k===_bandPoseK)return;_bandPoseK=k;
+  el.style.left=c?((c.left+c.width/2)/z)+'px':'';el.style.maxWidth=c?(c.width/z-32)+'px':'';
+  el.style.setProperty('--band-bot',(b?b+8:10)+'px');el.style.setProperty('--band-sab',b?'0px':'var(--sab,0px)');
+  document.documentElement.style.setProperty('--band-top',(b?b+64:66+insetPx('--sab')/z)+'px');}
+function sessBandSync(now){const el=document.getElementById('sessBand');if(!el)return;
+  const m=sessBandModel(now||Date.now());
+  if(!m){if(!el.hidden){el.hidden=true;el.innerHTML='';_bandKey='';_bandPoseK='';document.body.classList.remove('sband','sband-l','sband-p');}return;}
+  if(!el.firstChild){el.innerHTML=`<button type="button" class="sb-go"><svg class="sb-ring" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11"/><circle class="p" cx="14" cy="14" r="11" pathLength="100"/></svg><span class="sb-tx"><b></b><span class="sb-s"><span class="f"></span><span class="c"></span><span class="e"></span></span></span><span class="ic" aria-hidden="true">${uiIcon('chev',16)}</span></button><button type="button" class="sb-vu">Vu</button>`;
+    el.querySelector('.sb-go').onclick=()=>{if(Date.now()-_bandT<BAND_SOURD)return;const x=sessBandModel(Date.now());if(x)sessBandGo(x.R);};
+    el.querySelector('.sb-vu').onclick=()=>{if(Date.now()-_bandT<BAND_SOURD)return;const x=sessBandModel(Date.now());if(x&&x.due)sessBandVu(x);};}
+  const due=!!m.due,av=el.hidden||(due?'d':'n')!==_bandKey[0];
+  if(av)_bandT=Date.now();
+  if(el.hidden){el.hidden=false;document.body.classList.add('sband');}
+  const k=(due?'d':'n')+m.k;
+  if(k!==_bandKey){_bandKey=k;el.classList.toggle('due',due);
+    el.querySelector('.sb-go').setAttribute('aria-label',due?'Alarme — '+m.t1+', '+(m.R.fiche.title||'Sans titre')+'. Reprendre la session':'Session en cours, '+m.t1+'. Revenir à la session');
+    el.querySelector('.sb-vu').setAttribute('aria-label','Vu — '+m.t1+', le minuteur reste échu');}
+  el.classList.toggle('sur',bandPdf());
+  const put=(q,v)=>{const n=el.querySelector(q);if(n.textContent!==v)n.textContent=v;};
+  put('.sb-tx b',m.t1);put('.f',m.fix);put('.c',m.cut);put('.e',m.fin);
+  const p=el.querySelector('.p'),d=Math.round(Math.max(0,Math.min(1,m.part))*100);if(p.dataset.d!==String(d)){p.dataset.d=d;p.style.strokeDasharray=d+' 200';p.style.opacity=d?'':'0';}
+  sessBandPose(el);}
+function sessBandVu(x){_bandAnn.delete(x.R.ficheId+'|'+x.t.id);if(tmIsDue(x.t)){x.t.ack=true;persistLive(x.R);if(x.R===Runtime)updateRtStrip();}
+  document.querySelectorAll('#alerts .alert-toast').forEach(e=>{if(e.dataset.fid===x.R.ficheId)e.remove();});
+  announce('Alarme vue'+(tmIsDue(x.t)?' — le minuteur reste échu.':'.'));sessBandSync();}
+function sessBandGo(R){if(pdfModal.classList.contains('on'))closePdfViewer();
+  if(state.view==='read'&&R===Runtime){sessBandSync();return;}
+  openRead(R.ficheId);}
+/* Une session qu'on retrouve sous les yeux a vu ses cycles annoncés. */
+function bandVuIci(){if(state.view==='read'&&Runtime&&Runtime.started&&_bandAnn.size&&!bandPdf()&&document.visibilityState!=='hidden')
+  [..._bandAnn.keys()].forEach(k=>{if(k.startsWith(Runtime.ficheId+'|'))_bandAnn.delete(k);});}
 /* A577 — UNE BANDEROLE NE RESTE PAS SUR LA SESSION QU'ELLE ANNONCE. Elle naît quand la session n'est pas sous les yeux
    (app en arrière-plan, autre vue, autre aide) ; dès que cette session redevient visible — retour au premier plan, ou
    navigation jusqu'à elle —, elle se retire : la capsule porte déjà l'alarme, sur place (règle 11). Signalé à l'usage :
@@ -22772,6 +22867,7 @@ document.addEventListener('visibilitychange',()=>{
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,audioNeuf,true));
 function onTimerFired(R,t,at){beep();
   const activeVisible=(R===Runtime)&&state.view==='read'&&document.visibilityState!=='hidden';
+  if(t.autoloop&&R.ficheId&&liveSessions[R.ficheId]===R&&(!activeVisible||bandPdf()))_bandAnn.set(R.ficheId+'|'+t.id,at||Date.now());   // A1620
   const ft=R.fiche?(R.fiche.title||'Aide cognitive'):'Aide cognitive';
   /* K7 : l'alarme annonce L'ACTION quand l'auteur l'a écrite (`onDue`), le NOM sinon. Une alarme
      qui dit seulement quoi a sonné laisse la décision entière à qui l'entend ; l'ECAM pose
@@ -23028,7 +23124,7 @@ function tickAll(){
      le balayage (querySelectorAll sur tout le document, 3,3×/s en permanence sur l'écran
      d'accueil) ne trouvait jamais rien. */
   if(state.view==='library'&&Object.keys(liveSessions).length)paintDirLive();
-  if(!active){if(_tickWasActive){_tickWasActive=false;updateRtStrip();}return;}
+  if(!active){if(_tickWasActive){_tickWasActive=false;updateRtStrip();sessBandSync();}return;}
   _tickWasActive=true;
   const now=Date.now();let fired=null;
   /* A707 : l'ESSAI d'un brouillon (K5) n'entre pas dans `liveSessions` — ses minuteurs ne sonnaient ni ne bouclaient,
@@ -23041,7 +23137,7 @@ function tickAll(){
   if(fired)persistLive(fired,true,true);
   if(state.view==='read'&&Runtime.fiche){refreshTimersDOM(now);paintCnAgo(now);tmReflow(now);paintWitness();if(Runtime.started)momWatch();
     if(state.resumeSince)paintResume();}
-  metroSync();updateRtStrip(now);syncBrandCap();
+  metroSync();updateRtStrip(now);syncBrandCap();bandVuIci();sessBandSync(now);
   syncBlkReturn();}   // P1 — idempotent : ne réinstalle rien tant que la carte courante ne change pas
 /* Rappel MINUTEURS dans l'en-tête sticky : le chrono compact #cbTimers du bandeau de crise reprend
    l'ancien #rtStrip — temps lisible quand le panneau est hors écran, tap -> re-scrolle au panneau.
@@ -24077,6 +24173,7 @@ function render(){_renderN++;
   /* (v5.30, A354 : la colonne « Consulter » du cockpit et sa touche au quai sont parties — la pile du
      quai n'a plus qu'un niveau, « Un bloc » ; cf. lot-v5-30.md.) */
   updateRtStrip();   // APRÈS le rendu de la vue : position réelle du panneau minuteurs
+  sessBandSync();   // A1620
   // Défilement selon la TRANSITION de vue (et pas seulement la vue) :
   //   -> bibliothèque : position restaurée (retour de fiche/éditeur) ; re-rendu sur place inchangé ;
   //   -> lecture : haut de fiche à l'ARRIVÉE ou au changement de fiche (banderole d'alerte), mais
