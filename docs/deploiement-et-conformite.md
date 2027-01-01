@@ -818,6 +818,11 @@ changé sont marqués, comme dans toute comparaison de textes. Elle ne dit pas c
 propose pas de garder ou de remplacer, et ne change aucune ligne sans le geste de l'utilisateur. Le rapprochement se fait par les mots communs ; il
 peut se tromper de passage : l'écran le montre et laisse en choisir un autre.
 
+**Les étapes d'une aide (v6.82.0, A1597-A1598).** Les mêmes règles valent pour une aide : une étape garde le passage d'où elle vient, ou la ligne
+d'un protocole et, par elle, le passage du document. Prendre un passage écrit son texte dans l'étape, sans rien en déduire : l'importance, le
+minuteur, le compteur et le rythme restent ceux que l'utilisateur a réglés. Rien de tout cela ne s'affiche pendant une session ni ne voyage
+dans une session partagée.
+
 #### Le cas de la création d'une aide avec l'IA, et de sa revue avant intégration (v6.41.0 → v6.43.0) — tranché par l'auteur le 15/12/2026
 
 > Écrite AVANT le code, d'après les planches « Créer des aides avec l'IA » que l'auteur a validées le 15/12/2026

@@ -3196,6 +3196,16 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('une source d’un autre document n’est pas regardée',A.revCompare(LR,'autre',nv,{id:'N1',name:'n'}),[]);
    eq('le passage nouveau est dit, pas ceux qui ont seulement changé',A.revNeufs(vx,nv,{id:'N1',name:'n'}).map(x=>x.q).filter(x=>/batterie|poche|sac/.test(x)),['La batterie du respirateur est notee au depart.']);
    eq('une source change de document, ou garde son texte sans document',[A.srcChange([LR[0]],'l0',LR[0].s[0],{k:'pdf',d:'N1',q:'z'})[0].s[0].d,Object.keys(A.srcChange([LR[0]],'l0',LR[0].s[0],null)[0].s[0]).join()],['N1','k,p,q']);
+   // A1597-A1598 : les étapes d’une aide
+   const PR={id:'P1',title:'Transport',body:'# Sac\n\n- Contrôler le sac à deux\n- Brancher le respirateur sur secteur',lines:[{id:'li1',t:'Contrôler le sac à deux',h:'Sac',s:[{k:'pdf',d:'D',p:2,q:'x',n:'Fiche.pdf'}]}]};
+   const fa=A.migrate({id:'F1',title:'T',blocks:[{id:'b1',kind:'do',title:'B',items:['e1','e2','e3']}],items:[{id:'e1',role:'do',do:'Contrôler à deux',level:3,src:[{k:'proto',e:'P1',l:'li1',q:'Contrôler le sac à deux'}]},{id:'e2',role:'do',do:'Secteur',level:1,src:[{k:'proto',e:'P1',q:'Brancher le respirateur'}]},{id:'e3',role:'do',do:'Oxygène',level:1,src:[{k:'proto',e:'P1',q:'Tout autre chose ici'}]}]});
+   eq('une étape remonte à la ligne du protocole, puis au document',(L=>[L.t,L.s[0].p])(A.etLigne(fa.items[0].src[0],[PR])),['Contrôler le sac à deux',2]);
+   eq('protocole absent : rien n’est supposé',A.etLigne(fa.items[0].src[0],[]),null);
+   eq('le protocole a changé : inchangée, changée, partie',A.revCompareProto(fa,PR).map(x=>[x.id,x.e,x.n&&x.n.q]),[['e2','change','Brancher le respirateur sur secteur'],['e3','parti',null]]);
+   eq('une ligne sourcée se suit par son identifiant, même récrite',A.revCompareProto(fa,{...PR,body:PR.body.replace('Contrôler le sac à deux','Contrôler le sac à deux, à voix haute')})[0].n.q,'Contrôler le sac à deux, à voix haute');
+   const fl=JSON.parse(JSON.stringify(fa));fl.items.forEach(x=>delete x.src);fl.updatedAt=Date.parse('2027-01-01T00:00:00Z');
+   eq('relecture des aides : même date, rien à envoyer',[A.srcManqueF(fl,{updated_at:'2027-01-01T00:00:00Z',items:fa.items}),A.srcManqueF({...fl,dirty:true},{updated_at:'2027-01-01T00:00:00Z',items:fa.items})],[true,false]);
+   eq('les sources relues reviennent à leurs étapes, sans toucher au reste',[A.srcRendF(fl,fa.items.concat({id:'zz',src:[{k:'pdf',d:'D',q:'z'}]})),fl.items.map(x=>x.src?x.src[0].q:''),A.srcRendF(fl,fa.items)],[true,['Contrôler le sac à deux','Brancher le respirateur','Tout autre chose ici'],false]);
    eq('aucune conversion',A.srcAbs('500 µg',[q('0,5 mg')]),['500 µg']);
    eq('deux passages : l’un des deux suffit',A.srcAbs('5 mg puis 10 min',[q('5 mg'),q('10 min')]),[]);
    eq('sans passage, ou passage coupé : rien n’est dit',[A.srcAbs('5 mg',[]),A.srcAbs('5 mg',[q('')]),A.srcAbs('5 mg',[q('x'.repeat(600))])],[[],[],[]]);

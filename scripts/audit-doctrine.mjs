@@ -23355,6 +23355,54 @@ await sec('A1596 · une fiche en remplace une autre : avant, maintenant, votre l
     t(`${W} · ↶ rend chaque geste, jusqu’au départ`,r5[0]&&r5[1]==='dV,dV,dV,dV',JSON.stringify(r5));
     await page.close();}
 });
+await sec('A1597-A1598 · d’où vient une étape, et la remettre à jour', async () => {
+  for(const [w,h] of [[1180,820],[390,844]]){const page=await br.newPage({viewport:{width:w,height:h},hasTouch:w<700});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);const W=w+' px';
+    await page.evaluate(async()=>{
+      const pdf=P=>{const ob=['<< /Type /Catalog /Pages 2 0 R >>',''],kids=[];
+        P.forEach(L=>{const t=L.map((l,i)=>`BT /F1 13 Tf 72 ${740-i*28} Td (${l}) Tj ET`).join('\n');ob.push(`<< /Length ${t.length} >>\nstream\n${t}\nendstream`);const c=ob.length;ob.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents ${c} 0 R >>`);kids.push(ob.length+' 0 R');});
+        ob[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});const xr=o.length;
+        o+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer << /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;return new TextEncoder().encode(o).buffer;};
+      for(const [id,x] of [['dV',[['Le sac est controle par deux personnes.','Le sac est verifie chaque semaine.']]],['dN',[['Le sac est controle par deux personnes.','Le sac est verifie chaque jour.']]]]){const buf=pdf(x);await attPut({id,buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});}
+      const p=migrateProtocol({id:'pP',title:'Transport du patient',body:'# Sac\n\n- Prévenir le service qui reçoit\n- Brancher sur secteur'});protocols.push(p);await persistProtocol(p);
+      const f=migrate({id:'fE',title:'Préparer un transport',blocks:[{id:'b1',kind:'do',title:'Contrôler',items:['e1','e2']}],items:[{id:'e1',role:'do',do:'Contrôler à deux',level:3,dual:true},{id:'e2',role:'do',do:'Prévenir',level:1}],docs:[{id:'dV',name:'Fiche-2025.pdf',size:1000},{id:'dN',name:'Fiche-2027.pdf',size:1000}]});
+      fiches.push(f);await persist(f);await openEdit('fE');await __acCalme(200);stepSetOpen('b1',0);await __acCalme(200);});
+    await page.click('[data-sstadd="src"]');await calme(page,200);await page.click('[data-etq="pdf"]');await page.click('[data-pickopt="dV"]');
+    const prend=async(T,k)=>{await page.waitForFunction(T=>[...document.querySelectorAll('.pdf-tl span')].some(x=>x.textContent.includes(T)),T);const b=await page.evaluate(T=>{const sp=[...document.querySelectorAll('.pdf-tl span')].find(x=>x.textContent.includes(T));
+        document.getElementById('pdfScroll').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const r=document.createRange();r.selectNodeContents(sp);const s=getSelection();s.removeAllRanges();s.addRange(r);annSelBulle();return [...document.querySelectorAll('.pdf-selpop [data-atl]')].map(x=>x.dataset.atl).join();},T);
+      await page.click(`.pdf-selpop [data-atl="${k}"]`);await calme(page,500);return b;};
+    const b1=await prend('deux personnes','change');
+    const r1=await page.evaluate(()=>{const it=state.draft.items.find(x=>x.id==='e1');return {t:it.do,l:it.level,du:it.dual,s:it.src.map(x=>x.k+x.d+x.p+!!x.g+!!x.f).join(),pdf:pdfModal.classList.contains('on'),f:document.getElementById('stepSetModal').classList.contains('on'),v:(document.querySelector('[data-sstrow="src"] .sst-v')||{}).textContent,deb:document.documentElement.scrollWidth<=innerWidth+1};});
+    t(`${W} · un passage remplace les mots de l’étape ; son importance et sa vérification à deux ne bougent pas`,b1==='change,plus,neuve,src'&&r1.t==='Le sac est controle par deux personnes.'&&r1.l===3&&r1.du&&r1.s==='pdfdV0truetrue'&&!r1.pdf&&r1.f&&r1.v==='de la p.\u00a01'&&r1.deb,JSON.stringify([b1,r1]));
+    if(process.env.AC_VUE)await page.screenshot({path:'/tmp/et-'+w+'.png'});
+    await page.click('[data-etq="pdf"]');await page.click('[data-pickopt="dV"]');await prend('chaque semaine','neuve');
+    const r2=await page.evaluate(()=>({n:bItems(state.draft.blocks[0]).map(x=>x.do),on:pdfModal.classList.contains('on')}));await page.evaluate(()=>closePdfViewer());
+    t(`${W} · « Nouvelle étape » la pose juste après, le document reste ouvert pour la suivante`,r2.n.join('|')==='Le sac est controle par deux personnes.|Le sac est verifie chaque semaine.|Prévenir'&&r2.on,JSON.stringify(r2));
+    await page.evaluate(async()=>{stepSetClose();stepSetOpen('b1',2,'src');await __acCalme(200);});await page.click('[data-etq="proto"]');
+    await page.evaluate(async()=>{await new Promise(r=>setTimeout(r,80));const o=document.querySelector('[data-pickopt="pP"]');if(o)o.click();await new Promise(r=>setTimeout(r,120));});   // horloge : un menu suit l’autre
+    await page.evaluate(async()=>{[...document.querySelectorAll('[data-pickopt]')].find(x=>/Prévenir le service/.test(x.textContent)).click();await new Promise(r=>setTimeout(r,120));});   // horloge : un menu suit l’autre
+    await page.click('[data-pickopt="src"]');await calme(page,300);
+    const r3=await page.evaluate(()=>{const it=state.draft.items.find(x=>x.id==='e2');return {t:it.do,s:it.src,v:document.querySelector('.et-s').textContent};});
+    t(`${W} · une ligne d’un protocole se note sans changer l’étape`,r3.t==='Prévenir'&&r3.s[0].k==='proto'&&r3.s[0].e==='pP'&&/Transport du patient/.test(r3.v),JSON.stringify(r3));
+    await page.evaluate(async()=>{stepSetClose();const p=protocols.find(x=>x.id==='pP');p.body=p.body.replace('qui reçoit','qui reçoit, par téléphone');await persistProtocol(p);renderEditor();await __acCalme(200);});
+    const menu=async re=>{await page.click('#hdrMore');await calme(page,300);return page.evaluate(re=>{const b=[...document.querySelectorAll('#moreMenu button')].find(x=>new RegExp(re).test(x.textContent));if(b)b.click();return !!b;},re);};
+    const m1=await menu('protocole a changé');await page.waitForSelector('#surModal.on .rev-c');
+    const r4=await page.evaluate(()=>({h:document.getElementById('surTitle').textContent,m:[...document.querySelectorAll('.rev-m')].map(x=>x.textContent).join(),b:[...document.querySelectorAll('.rev-c [data-rev]')].map(x=>x.dataset.rev).join()}));
+    await page.click('[data-rev="garde"]');await calme(page,300);const r4b=await page.evaluate(()=>({q:state.draft.items.find(x=>x.id==='e2').src[0].q,t:state.draft.items.find(x=>x.id==='e2').do,n:document.querySelectorAll('.rev-c').length}));
+    t(`${W} · A1598 : le protocole a changé — avant, maintenant, votre étape ; garder la laisse telle quelle`,m1&&r4.h==='Le protocole a changé'&&/par téléphone/.test(r4.m)&&r4.b==='rempl,garde,modif'&&/par téléphone/.test(r4b.q)&&r4b.t==='Prévenir'&&r4b.n===0,JSON.stringify([m1,r4,r4b]));
+    await page.click('#surGo');await calme(page,200);const m2=await menu('nouvelle version');await page.click('[data-pickopt="dN"]');await page.waitForSelector('#surModal.on .rev-c');await calme(page,300);
+    const r5=await page.evaluate(()=>({n:document.querySelectorAll('.rev-c').length,msg:document.getElementById('surMsg').textContent}));await page.click('[data-rev="rempl"]');await calme(page,300);
+    const r5b=await page.evaluate(()=>({L:bItems(state.draft.blocks[0]).map(x=>x.do+'@'+(x.src[0].d||x.src[0].k)),msg:document.getElementById('surMsg').textContent}));
+    t(`${W} · A1598 : nouvelle version de la fiche — l’étape inchangée suit, l’autre se remplace`,m2&&r5.n===1&&/1 passage inchangé/.test(r5.msg)&&r5b.L.join('|')==='Le sac est controle par deux personnes.@dN|Le sac est verifie chaque jour.@dN|Prévenir@proto'&&/Tout est revu/.test(r5b.msg),JSON.stringify([r5,r5b]));
+    await page.click('#surGo');await calme(page,200);
+    await page.evaluate(async()=>{await edCommit('f');openRead('fE');await __acCalme(400);});const m3=await menu('^Sources');await calme(page,300);
+    const r6=await page.evaluate(()=>({l:[...document.querySelectorAll('.et-l')].map(x=>x.textContent),h:document.getElementById('surTitle').textContent,deb:document.documentElement.scrollWidth<=innerWidth+1}));if(process.env.AC_VUE)await page.screenshot({path:'/tmp/ets-'+w+'.png'});
+    t(`${W} · A1597 : avant la session, « Sources » dit d’où vient chaque étape`,m3&&r6.h==='D’où vient chaque étape'&&r6.l.length===3&&/Fiche-2027.pdf, page.1/.test(r6.l[0])&&/Transport du patient/.test(r6.l[2])&&r6.deb,JSON.stringify(r6));
+    await page.click('#surGo');await calme(page,200);
+    const r7=await page.evaluate(async()=>{const f=fiches.find(x=>x.id==='fE');const pl=JSON.stringify(sharePayload(f,[]));return {src:/"src"/.test(pl)};}).catch(e=>({e:String(e).slice(0,120)}));
+    t(`${W} · A1597 : rien de ces sources ne part dans une session partagée`,r7.src===false,JSON.stringify(r7));
+    await page.close();}
+});
 const bilanSec=sec.bilan();
 await br.close();srv.close();
 

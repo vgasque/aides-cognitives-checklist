@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.82.0] — 2027-01-01
+L'atelier, suite : les aides. Rien à rejouer sur le serveur pour cette version.
+
+- **D'où vient une étape** : dans ses réglages, « D'où elle vient » la relie à un passage d'un PDF joint ou à une ligne d'un protocole. Vous
+  pouvez remplacer l'étape, la compléter, en ajouter une, ou noter la source seulement. Son importance et ses minuteurs ne bougent pas.
+- **« Sources »** (menu ⋯, avant la session) : chaque étape, son protocole et son document. Rien ne s'affiche pendant une session.
+- **Remettre une aide à jour** : quand un PDF a une nouvelle version, ou quand le protocole d'où viennent des étapes a changé, le menu ⋯ de
+  l'éditeur propose de les revoir : avant, maintenant, votre étape.
+- **Limites** : le PDF s'ouvre en plein écran, pas à côté de l'aide. Une aide publiée s'enregistre au fur et à mesure, comme avant.
+- **Décisions** : A1597-A1598 (`docs/decisions/lot-v6-82.md`) ; § 2 de la conformité complété avant le code.
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone, deux appareils réels.
+
 ## [6.81.0] — 2027-01-01
 L'atelier, suite : mettre à jour un protocole quand sa fiche change. Rien à rejouer sur le serveur pour cette version.
 
@@ -268,15 +280,3 @@ Tout ce qui s'exporte se réimporte, même un protocole très lourd. Rien à rej
 - **À savoir** : l'appareil qui importe doit avoir cette version ou une plus récente.
 - **Décision** : A1555 (`docs/decisions/lot-v6-70.md`).
 - **Vérifié** : 2 649 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI. Non essayé sur un iPhone.
-
-## [6.69.1] — 2026-12-29
-L'export de toutes les données marche aussi avec beaucoup de contenu. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Un export de plus de 80 Mo part en plusieurs fichiers .zip.** « Avec les fichiers joints » ne faisait rien quand l'archive était trop
-  lourde pour l'appareil. Une fenêtre prépare maintenant les fichiers l'un après l'autre ; un toucher enregistre chacun.
-- **Pour tout retrouver, importez-les ensemble**, en les choisissant d'un seul geste. Chacun se réimporte aussi seul.
-- **La question arrive tout de suite** et dit le poids et le nombre de fichiers.
-- **Un enregistrement qui échoue le dit**, avec « Réessayer ». Il passait pour une annulation, sans un mot.
-- **Limite** : un élément qui dépasse à lui seul 120 Mo s'exporte, mais l'application ne sait pas le réimporter ; la fenêtre le dit.
-- **Décision** : A1554 (`docs/decisions/lot-v6-69-1.md`).
-- **Vérifié** : 2 639 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI. Non essayé sur un iPhone.
