@@ -748,6 +748,7 @@ repousse donc les étapes sous le premier écran.
 Vu sur la capture d'un essai iPhone (52752f42) : « Amiodarone, 150 mg », dernière étape du bloc, touchée avant son moment ; la phrase
 « Prévue dans 5 chocs délivrés » se voyait, ses deux boutons étaient sous le panneau de la Conduite. La page défile maintenant du strict
 nécessaire pour les montrer, et de rien s'ils se voient déjà. C'est la réponse à un toucher, pas un défilement automatique (règle 11).
+En très grand texte, les deux boutons se mettent l'un sous l'autre, à la largeur de la carte : « Cocher » se coupait en trois lignes.
 
 ## A2133 — Décocher une dose dont l'heure a été corrigée arrête aussi son minuteur
 

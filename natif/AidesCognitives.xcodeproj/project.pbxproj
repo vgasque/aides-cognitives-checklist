@@ -51,6 +51,7 @@
 		4D122BD5CE2A8133D935F4C0 /* Theme+Contrat.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED8C258CB584C8CB87A0E68D /* Theme+Contrat.swift */; };
 		504A6906E78E1552AAB507C2 /* Raccourcis.swift in Sources */ = {isa = PBXBuildFile; fileRef = F25FE17229586E08BAEE2E60 /* Raccourcis.swift */; };
 		544437D5926AFAC0EA2B06A8 /* AidesMoteur in Frameworks */ = {isa = PBXBuildFile; productRef = 8A04D0DDF347E850F37FFAD7 /* AidesMoteur */; };
+		556993314F1E7F76B5231972 /* AlarmesMontre.swift in Sources */ = {isa = PBXBuildFile; fileRef = 845F4F8862929C141B2581C8 /* AlarmesMontre.swift */; };
 		59AE53301D27D0BA30863349 /* Theme+Contrat.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED8C258CB584C8CB87A0E68D /* Theme+Contrat.swift */; };
 		59E4A17668C635AE4AAD1EAD /* Aiguillage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF11A78AED7224EE561B9C9 /* Aiguillage.swift */; };
 		5D6C941B8B8607FA9B2BAAB4 /* SchemaVue.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA183EE0AB5D44786BBBCF05 /* SchemaVue.swift */; };
@@ -231,6 +232,7 @@
 		795CE13A2F8C17BD0BB80697 /* AccesDirectWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccesDirectWidget.swift; sourceTree = "<group>"; };
 		7E31E1F198AB26F457F20CF1 /* RechercheView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RechercheView.swift; sourceTree = "<group>"; };
 		80AEE968800849B8E02B31D6 /* PanneauSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanneauSession.swift; sourceTree = "<group>"; };
+		845F4F8862929C141B2581C8 /* AlarmesMontre.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmesMontre.swift; sourceTree = "<group>"; };
 		85375F317DF1FE1A13A29B56 /* SuiviRangees.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuiviRangees.swift; sourceTree = "<group>"; };
 		86211306AF8B9D96007C6414 /* EditeurProtocoleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditeurProtocoleView.swift; sourceTree = "<group>"; };
 		8A8F15587E31CEE2B2635FA9 /* ProtocoleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocoleView.swift; sourceTree = "<group>"; };
@@ -352,6 +354,7 @@
 			isa = PBXGroup;
 			children = (
 				3B86FFB2C27502D79862E7A2 /* AidesMontreApp.swift */,
+				845F4F8862929C141B2581C8 /* AlarmesMontre.swift */,
 				E744AD3C09A23BC5C32A9337 /* Assets.xcassets */,
 				FA258F2A9AEEDA387C211C1B /* Info.plist */,
 				34497B7E91CD83D6C14D76F2 /* MontreDeroule.swift */,
@@ -754,6 +757,7 @@
 			files = (
 				C6E792AD9FD864BDCC28E9D2 /* AidesMontreApp.swift in Sources */,
 				77A654EB90C9F6DEAA18DABF /* Alarme.swift in Sources */,
+				556993314F1E7F76B5231972 /* AlarmesMontre.swift in Sources */,
 				09595F60B7F91565634950B8 /* Markdown.swift in Sources */,
 				A1EC45A4D6A9791E79070F16 /* Marque.swift in Sources */,
 				60F4CF06EC4AD58F72333A75 /* MontreDeroule.swift in Sources */,

@@ -11,6 +11,10 @@ struct MontreDeroule: View {
     let aide: Aide
     let session: Session
     var horsPortee = false
+    /// Session de la montre, notifications refusées ou pas encore autorisées (A2144).
+    var sansAlerte = false
+    /// Session de la montre : elle se termine ici. Celle de l'iPhone se termine sur l'iPhone.
+    var terminer: (() -> Void)?
     /// Relit la session VIVANTE et avance ses minuteurs jusqu'à l'heure donnée. La boucle de `.task` garde la vue de
     /// l'ouverture : elle ne lit jamais `session` ni `aide`, seulement ce que ceci lui rend.
     let battement: (Date) -> BattementMontre?
@@ -66,10 +70,10 @@ struct MontreDeroule: View {
     private func pages(_ o: CoupDOeil, _ du: Date?) -> some View {
         TabView(selection: $page) {
             if o.phase != .sans {
-                PageTemps(o: o, du: du, horsPortee: horsPortee, minuteur: minuteur, vu: { vu(o) }).tag(Page.temps)
+                PageTemps(o: o, du: du, horsPortee: horsPortee, sansAlerte: sansAlerte, minuteur: minuteur, vu: { vu(o) }).tag(Page.temps)
             }
             if !sortie || o.phase == .sans { PageEtapes(aide: aide, session: session, o: o, du: du, geste: geste).tag(Page.etapes) }
-            if !sortie { PageGestes(aide: aide, session: session, o: o, du: du, geste: geste, minuteur: minuteur, bloquer: { Poignet.jouer(.click); bloque = true }).tag(Page.gestes) }
+            if !sortie { PageGestes(aide: aide, session: session, o: o, du: du, geste: geste, minuteur: minuteur, bloquer: { Poignet.jouer(.click); bloque = true }, terminer: terminer).tag(Page.gestes) }
             // Un bloc seul n'a pas de parcours ; la page ne va et ne vient jamais pendant une session.
             if !sortie && aide.blocs.count > 1 { PageParcours(p: Parcours(session, aide: aide), o: o, du: du).tag(Page.parcours) }
         }
@@ -79,7 +83,7 @@ struct MontreDeroule: View {
     private func verrouille(_ o: CoupDOeil, _ du: Date?) -> some View {
         Group {
             if o.phase != .sans {
-                PageTemps(o: o, du: du, horsPortee: horsPortee, bloque: true, minuteur: minuteur, vu: {})
+                PageTemps(o: o, du: du, horsPortee: horsPortee, sansAlerte: sansAlerte, bloque: true, minuteur: minuteur, vu: {})
             } else {
                 Text(o.bloc).font(.headline).multilineTextAlignment(.center).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -140,6 +144,7 @@ private struct PageTemps: View {
     let o: CoupDOeil
     let du: Date?
     let horsPortee: Bool
+    var sansAlerte = false
     /// Appuis bloqués : le temps seul, sans bouton.
     var bloque = false
     let minuteur: GesteMinuteur
@@ -210,6 +215,10 @@ private struct PageTemps: View {
                 Label("iPhone hors de portée", systemImage: "iphone.slash").font(.caption2.weight(.semibold)).foregroundStyle(Color.Contrat.warnLine)
                     .accessibilityHint("Les gestes partiront au retour")
             }
+            if sansAlerte {
+                Text("△ Poignet levé seulement").font(.caption2.weight(.semibold)).foregroundStyle(Color.Contrat.warnLine)
+                    .accessibilityLabel("Alertes non autorisées : poignet baissé, la montre ne prévient pas")
+            }
             if !veille && !bloque, let id = o.minuteur { boutons(id) }
         }
     }
@@ -279,6 +288,7 @@ private struct PageTemps: View {
 /// « RACS » se maintient 0,8 s, la jauge verte se remplit ; un appui bref dit « maintenir » et ne fait rien (A1181).
 private struct Maintenu: View {
     let titre: String
+    var large = false
     let action: () -> Void
     @State private var rempli: CGFloat = 0
     @State private var appui: Date?
@@ -289,7 +299,7 @@ private struct Maintenu: View {
             Text(titre).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
             if bref { Text("maintenir").font(.system(size: 11)).foregroundStyle(Color.Contrat.ink2) }
         }
-        .frame(minWidth: 62, minHeight: 52)
+        .frame(minWidth: 62, maxWidth: large ? .infinity : nil, minHeight: 52)
         .padding(.horizontal, 6)
         .background {
             ZStack(alignment: .leading) {
@@ -541,6 +551,7 @@ private struct PageGestes: View {
     let geste: (GesteMontre) -> Void
     let minuteur: GesteMinuteur
     let bloquer: () -> Void
+    var terminer: (() -> Void)?
 
     var body: some View {
         ScrollView {
@@ -570,6 +581,8 @@ private struct PageGestes: View {
                 Button(action: bloquer) { Label("Bloquer les appuis", systemImage: "lock").font(.body.weight(.semibold)).carte() }
                     .buttonStyle(.plain)
                     .accessibilityHint("Pluie, sang sur l’écran. La couronne débloque.")
+                // Maintenu, comme « Fin » au téléphone : tout en bas, un appui bref ne termine rien.
+                if let terminer { Maintenu(titre: "Terminer", large: true, action: terminer).padding(.top, 8) }
             }
         }
         .safeAreaInset(edge: .top, spacing: 4) { BandeauTemps(o: o, du: du) }

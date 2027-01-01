@@ -849,6 +849,7 @@ struct BlocView: View {
     /// Sur place, sans fenêtre (règle 11) : ce qui manque avant le moment, ou d'où vient « Déjà faite », et les deux issues.
     private func question(_ i: Int, _ it: Item, faite: Bool) -> some View {
         let nom = Etape.challengeReponse(it.faire).challenge
+        let pose = tailleTexte.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
         return VStack(alignment: .leading, spacing: 8) {
             Group {
                 if faite { Text("Cochée à un passage précédent.") }
@@ -859,7 +860,8 @@ struct BlocView: View {
                 } else { Text("Prévue dans \(session.resteAvant(it, aide: aide) ?? "un moment").") }
             }
             .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2).fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 10) {
+            // En très grand texte, l'un sous l'autre : côte à côte, « Cocher » se coupait en trois lignes.
+            pose {
                 Button { Appui.change { Retour.jouer(.selection); cocher(i) } } label: { Text(faite ? "Refaire" : "Cocher").frame(maxWidth: .infinity) }
                     .buttonStyle(.pwaPlein).accessibilityLabel("\(faite ? "Refaire" : "Cocher quand même") — \(nom)")
                 if faite {
@@ -871,7 +873,7 @@ struct BlocView: View {
                 }
             }
         }
-        .padding(.leading, 66).padding(.trailing, 16).padding(.bottom, 14)
+        .padding(.leading, tailleTexte.isAccessibilitySize ? 16 : 66).padding(.trailing, 16).padding(.bottom, 14)
         .transition(.opacity)
     }
 
