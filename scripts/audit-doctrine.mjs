@@ -21935,7 +21935,7 @@ await sec('A1563-A1565 · annoter une image de protocole : outils, dessin sous l
     window.__mk=mk;const p=migrateProtocol({id:'p1563',title:'Voies aériennes',library:'lib-1',body:'# Schéma\n\nAvant.\n\n![Le larynx](img:i1563)\n\n- point\n    ![](img:i1563)\n\nAprès.',images:[{id:'i1563',data:mk(800,400,'#9cf'),w:800,h:400,caption:''}]});
     protocols.push(p);await persistProtocol(p);myLibraries=[{id:'lib-1',name:'SAMU 31',role:'editor'},{id:'lib-2',name:'Bloc',role:'editor'}];openProtocolRead('p1563');});
   await calme(page,300);
-  await page.evaluate(()=>localStorage.setItem(ANN_PREF,JSON.stringify({tool:'hl'})));   // le dernier outil d'un PDF : surligner
+  await page.evaluate(()=>localStorage.setItem(annPrefCle(),JSON.stringify({tool:'hl'})));   // le dernier outil d'un PDF : surligner
   await page.click('figure[data-med="i1563"]>img');await page.waitForFunction(()=>_pa&&_pa.id==='i1563'&&_pv&&_pv.pages.length===1,null,{timeout:5000});await calme(page,200);
   const o=await page.evaluate(()=>{const v=_pv.pages[0].vp,r=_pv.pages[0].el.getBoundingClientRect();return {on:pdfModal.classList.contains('on'),lb:lightbox.classList.contains('on'),t:document.getElementById('pdfModalTitle').textContent,w:v.width,h:v.height,ar:r.width/r.height,c:document.querySelectorAll('.pdf-page canvas').length,x:document.querySelector('#pdfModal .ai-x').getAttribute('aria-label')};});
   t('A1563 · toucher une image d’un protocole ouvre la visionneuse, pas la loupe : sa légende en titre, une page à la proportion de l’image, un repère de 600 de large',
@@ -23180,7 +23180,7 @@ await sec('A1589 · une mise à jour commencée sur un appareil se reprend sur u
   // 2. B écrit, A (éditeur ouvert, rien touché depuis) suit ; un champ actif fait attendre.
   await ecrit(B,T0+'Adrénaline IM 0,5 mg, cuisse');await sync(B);
   await A.bringToFront();await calme(A,300);await A.click('#mdDoc .mdb li');await calme(A,200);
-  const a2=await A.evaluate(async()=>{const o={};o.foc=document.activeElement.tagName;await Sync._syncAtl();o.att=/cuisse/.test(state.pdraft.body);o.w=Object.keys(atlSLire().w).join();document.activeElement.blur();await Sync._syncAtl();await __acCalme(300);o.b=/cuisse/.test(state.pdraft.body);o.v=state.view;return o;});
+  const a2=await A.evaluate(async()=>{const o={};o.foc=document.activeElement.tagName;await parkDraftNow('p');/* A1601 : l'enregistrement automatique d'un bloc ouvert sans rien écrire n'est pas un texte écrit */await Sync._syncAtl();o.att=/cuisse/.test(state.pdraft.body);o.w=Object.keys(atlSLire().w).join();document.activeElement.blur();await Sync._syncAtl();await __acCalme(300);o.b=/cuisse/.test(state.pdraft.body);o.v=state.view;return o;});
   t('A1589 · un éditeur où l’on écrit n’est pas remplacé (la ligne attend) ; laissé, il reprend ce qui a été écrit ailleurs',a2.foc==='TEXTAREA'&&!a2.att&&a2.w==='pA'&&a2.b&&a2.v==='protocolEdit',JSON.stringify(a2));
   // 3. Les deux écrivent sans se voir : le plus récent reste, l'autre est dans « Versions ».
   await ecrit(A,T0+'version de A');await calme(A,30);await ecrit(B,T0+'version de B');
@@ -23401,6 +23401,34 @@ await sec('A1597-A1598 · d’où vient une étape, et la remettre à jour', asy
     await page.click('#surGo');await calme(page,200);
     const r7=await page.evaluate(async()=>{const f=fiches.find(x=>x.id==='fE');const pl=JSON.stringify(sharePayload(f,[]));return {src:/"src"/.test(pl)};}).catch(e=>({e:String(e).slice(0,120)}));
     t(`${W} · A1597 : rien de ces sources ne part dans une session partagée`,r7.src===false,JSON.stringify(r7));
+    await page.close();}
+});
+await sec('A1599-A1600 · prendre une zone d’une page : en image, en tableau', async () => {
+  for(const [w,h] of [[1180,820],[390,844]]){const page=await br.newPage({viewport:{width:w,height:h},hasTouch:w<700});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);const W=w+' px',cote=w>=900;
+    await page.evaluate(async()=>{
+      const C=[['Age',72],['Dose',200],['Voie',330]],L=[C,[['Adulte',72],['0,5 mg',200],['IM',330]],[['Enfant',72],['0,01 mg/kg',200],['IM',330]]];
+      const t=L.map((r,i)=>r.map(([s,x])=>`BT /F1 13 Tf ${x} ${740-i*28} Td (${s}) Tj ET`).join('\n')).join('\n')+'\n0.8 0.1 0.1 rg 72 400 200 120 re f',ob=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [4 0 R] /Count 1 >>',`<< /Length ${t.length} >>\nstream\n${t}\nendstream`,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 3 0 R >>'];
+      let o='%PDF-1.4\n';const off=[];ob.forEach((x,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${x}\nendobj\n`;});const xr=o.length;
+      o+=`xref\n0 5\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer << /Size 5 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+      const buf=new TextEncoder().encode(o).buffer;await attPut({id:'dZ',buf,size:buf.byteLength,type:'application/pdf',createdAt:Date.now(),dirty:0});
+      const p=migrateProtocol({id:'pZ',title:'Doses',status:'draft',body:'# Doses\n\nVoir ci-dessous.',docs:[{id:'dZ',name:'Fiche [2027].pdf',size:buf.byteLength}]});protocols.push(p);await persistProtocol(p);await atlLecture(p);});
+    await page.waitForFunction(()=>_pv&&_pv.pages[0]&&_pv.pages[0].vp&&_pv.pages[0].canvas);await calme(page,500);
+    const cadre=async(a,b)=>{await page.evaluate(()=>{document.getElementById('pdfScroll').scrollTop=0;});const r=await page.evaluate(()=>{const r=document.querySelector('.pdf-page').getBoundingClientRect();return [r.left,r.top,r.width,r.height];});const P=([x,y])=>[r[0]+r[2]*x/595,r[1]+r[3]*y/842];
+      await page.mouse.move(...P(a));await page.mouse.down();await page.mouse.move(...P([(a[0]+b[0])/2,(a[1]+b[1])/2]));await page.mouse.move(...P(b));await page.mouse.up();await calme(page,400);};
+    const r0=await page.evaluate(()=>{const b=document.getElementById('pdfZone').getBoundingClientRect();return {v:b.width>0,l:b.left>=0&&b.right<=innerWidth,deb:document.documentElement.scrollWidth<=innerWidth+1};});
+    await page.click('#pdfZone');await cadre([60,80],[420,175]);
+    const o1=await page.evaluate(()=>[...document.querySelectorAll('.pdf-zn [data-zn]')].map(x=>x.dataset.zn).join());if(process.env.AC_VUE)await page.screenshot({path:'/tmp/zn-'+w+'.png'});
+    await page.click('[data-zn="tab"]');await calme(page,500);
+    const r1=await page.evaluate(()=>({b:state.pdraft.body,l:state.pdraft.lines.map(l=>l.s[0].q),z:document.querySelectorAll('.pdf-zn,.pdf-znb').length}));
+    t(`${W} · une zone de texte en colonnes devient un tableau, chaque ligne garde son texte d’origine`,r0.v&&r0.l&&r0.deb&&o1==='img,tab'&&/Voir ci-dessous\.\n\n\| Age +\| Dose +\| Voie \|\n\|[-|]+\|\n\| Adulte \| 0,5 mg +\| IM +\|\n\| Enfant \| 0,01 mg\/kg \| IM +\|/.test(r1.b)&&r1.l.join('|')==='Age Dose Voie|Adulte 0,5 mg IM|Enfant 0,01 mg/kg IM'&&r1.z===0,JSON.stringify([r0,o1,r1]));
+    await page.click('#pdfZone');await cadre([60,310],[290,450]);const o2=await page.evaluate(()=>[...document.querySelectorAll('.pdf-zn [data-zn]')].map(x=>x.dataset.zn).join());
+    await page.click('[data-zn="img"]');await page.waitForFunction(()=>state.pdraft.images.length===1&&/\]\(img:/.test(state.pdraft.body));await calme(page,400);
+    const r2=await page.evaluate(async()=>{const im=state.pdraft.images[0],i=new Image();i.src=im.data;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);const px=[...x.getImageData(i.width/2,i.height/2,1,1).data],co=[...x.getImageData(4,4,1,1).data];
+      const l=state.pdraft.lines[state.pdraft.lines.length-1];return {w:im.w,h:im.h,px,co,cap:(state.pdraft.body.match(/!\[([^\]]*)\]/)||[])[1],s:l.s[0].g.length+'@'+l.s[0].p,t:l.t};});
+    t(`${W} · une zone sans texte devient une image nette, avec sa légende et sa source`,o2==='img'&&r2.w>=900&&r2.px[0]>150&&r2.px[1]<80&&r2.co[0]>240&&r2.cap==='Fiche 2027, page 1'&&r2.s==='8@0'&&r2.t==='Fiche 2027, page 1',JSON.stringify([o2,r2]));
+    await page.click('#pdfZone');await page.keyboard.press('Escape');const r3=await page.evaluate(()=>({z:document.querySelectorAll('.pdf-zn').length,on:pdfModal.classList.contains('on')}));
+    t(`${W} · Échap abandonne la zone, pas le document`,r3.z===0&&r3.on,JSON.stringify(r3));
     await page.close();}
 });
 const bilanSec=sec.bilan();

@@ -11724,6 +11724,12 @@
   .rev-nb{display:block;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
   .rev-nb small{display:block;margin-top:4px;color:var(--ink-2);font-size:var(--t-cap)}
   @media (hover:hover){.rev-nb:hover{background:var(--amb-2)}}
+  /* A1599 : prendre une zone d'une page. */
+  .pdf-zn{position:absolute;inset:0;z-index:6;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+  .pdf-znc{position:absolute;border:2px solid var(--act);background:color-mix(in srgb,var(--act) 8%,transparent)}
+  .pdf-znb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--line);font-size:var(--t-meta)}
+  .pdf-znb span{flex:1 1 auto}
+  html.zw430 .pdf-znb span{flex-basis:100%}
   /* A1597 : d'où vient une étape. */
   .et-s{padding:8px 0;border-bottom:1px solid var(--line)}
   .et-b{margin:16px 0 0;font-size:var(--t-body);font-weight:700}

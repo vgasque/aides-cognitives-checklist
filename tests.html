@@ -3206,6 +3206,17 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    const fl=JSON.parse(JSON.stringify(fa));fl.items.forEach(x=>delete x.src);fl.updatedAt=Date.parse('2027-01-01T00:00:00Z');
    eq('relecture des aides : même date, rien à envoyer',[A.srcManqueF(fl,{updated_at:'2027-01-01T00:00:00Z',items:fa.items}),A.srcManqueF({...fl,dirty:true},{updated_at:'2027-01-01T00:00:00Z',items:fa.items})],[true,false]);
    eq('les sources relues reviennent à leurs étapes, sans toucher au reste',[A.srcRendF(fl,fa.items.concat({id:'zz',src:[{k:'pdf',d:'D',q:'z'}]})),fl.items.map(x=>x.src?x.src[0].q:''),A.srcRendF(fl,fa.items)],[true,['Contrôler le sac à deux','Brancher le respirateur','Tout autre chose ici'],false]);
+   // A1601 : ce qui a été écrit, sans la place recalculée d’une source
+   const ec=(b,l)=>A.atlEcrit(JSON.stringify({id:'p',body:b,lines:l})),s1=[{k:'pdf',d:'a',p:1,q:'x'}];
+   eq('la place d’une source recalculée n’est pas un texte écrit',ec('- x',[{t:'x',n:0,s:s1}])===ec('- x',[{t:'x',h:'T',s:s1}]),true);
+   eq('un mot, ou une source, changé est un texte écrit',[ec('- x',[{t:'x',s:s1}])===ec('- y',[{t:'x',s:s1}]),ec('- x',[{t:'x',s:s1}])===ec('- x',[])],[false,false]);
+   // A1600 : un tableau d’un PDF
+   const mo=(y,...c)=>c.map(([s,x0])=>({s,x0,x1:x0+s.length*6,y,h:12}));
+   const zt=A.zoneTable([...mo(100,['Age',50],['Dose',150],['Voie',300]),...mo(124,['Adulte',50],['0,5',150],['mg',171],['IM',300]),...mo(148,['Enfant',50],['0,01 mg/kg',150],['IM',300]),...mo(162,['max 0,5 mg',150])]);
+   eq('les mots d’une page redeviennent des cases, une suite de case reste à la ligne',[zt.head,zt.rows],[['Age','Dose','Voie'],[['Adulte','0,5 mg','IM'],['Enfant','0,01 mg/kg\nmax 0,5 mg','IM']]]);
+   eq('une ligne sans première case, plus bas, reste une ligne à elle : rien n’est deviné',A.zoneTable([...mo(100,['A',50],['B',150]),...mo(124,['c',50],['d',150]),...mo(160,['e',150])]).rows,[['c','d'],['','e']]);
+   eq('du texte courant n’est pas un tableau',A.zoneTable([...mo(100,['Une phrase entiere',50]),...mo(120,['puis une autre',50])]),null);
+   eq('un bloc se pose après la ligne choisie, séparé du reste',A.atlPoseBloc('# T\n\nUn.\n\nDeux.',2,['| a |','|---|']),{v:'# T\n\nUn.\n\n| a |\n|---|\n\nDeux.',lns:[4,5]});
    eq('aucune conversion',A.srcAbs('500 µg',[q('0,5 mg')]),['500 µg']);
    eq('deux passages : l’un des deux suffit',A.srcAbs('5 mg puis 10 min',[q('5 mg'),q('10 min')]),[]);
    eq('sans passage, ou passage coupé : rien n’est dit',[A.srcAbs('5 mg',[]),A.srcAbs('5 mg',[q('')]),A.srcAbs('5 mg',[q('x'.repeat(600))])],[[],[],[]]);

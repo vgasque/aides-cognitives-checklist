@@ -823,6 +823,11 @@ d'un protocole et, par elle, le passage du document. Prendre un passage écrit s
 minuteur, le compteur et le rythme restent ceux que l'utilisateur a réglés. Rien de tout cela ne s'affiche pendant une session ni ne voyage
 dans une session partagée.
 
+**Prendre une zone d'une page (v6.83.0, A1599-A1600).** L'auteur trace un cadre sur une page d'un PDF joint et le met dans son protocole. En
+image : la zone est recopiée telle quelle, l'application n'en lit rien. En tableau : les mots de la page sont recopiés à la lettre, leurs colonnes
+sont déduites de leur place ; aucun mot, aucune valeur n'est corrigé, converti ni complété, et l'application demande de relire chaque case.
+Aucune reconnaissance de caractères. Rien ne sort de l'appareil pour cela ; l'image suit ensuite le protocole comme toute autre image (§ 3).
+
 #### Le cas de la création d'une aide avec l'IA, et de sa revue avant intégration (v6.41.0 → v6.43.0) — tranché par l'auteur le 15/12/2026
 
 > Écrite AVANT le code, d'après les planches « Créer des aides avec l'IA » que l'auteur a validées le 15/12/2026

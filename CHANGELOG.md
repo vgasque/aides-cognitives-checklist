@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.83.0] — 2027-01-01
+L'atelier, suite et fin de ce lot : les PDF scannés, les schémas et les tableaux. Rien à rejouer sur le serveur pour cette version.
+
+- **Prendre une zone d'une page** : le bouton « Zone » du document trace un cadre. « En image » met la zone dans le protocole, avec le nom du
+  document et la page en légende. « En tableau », quand la page a du texte en colonnes, en fait un tableau modifiable.
+- **La source suit** : l'image et chaque ligne du tableau ramènent à leur place dans le document.
+- **Corrigé** : ouvrir un bloc sans rien écrire suffisait parfois à faire passer un appareil devant l'autre ; le texte écrit ailleurs allait alors
+  dans « Versions » au lieu d'être repris (depuis la 6.77.0).
+- **À relire** : les colonnes sont déduites de la mise en page ; l'application ne corrige ni ne complète rien.
+- **Limites** : un scan ne se lit pas en texte dans l'app web ; il se prend en image ou se retape. Protocoles seulement.
+- **Décisions** : A1599-A1601 (`docs/decisions/lot-v6-83.md`) ; § 2 de la conformité complété.
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone.
+
 ## [6.82.0] — 2027-01-01
 L'atelier, suite : les aides. Rien à rejouer sur le serveur pour cette version.
 
@@ -266,17 +279,3 @@ change). L'application elle-même ne change pas.
 - **Décision** : A1556 (`docs/decisions/lot-v6-70-1.md`).
 - **Vérifié** : `supabase/rls-tests.sql` (§ 30 nouveau) sur une base PostgreSQL de test, 36 garde-fous, 2 649 tests (Chromium).
   **Non vérifié** : l'instance de production ; l'audit complet est joué par la CI.
-
-## [6.70.0] — 2026-12-29
-Tout ce qui s'exporte se réimporte, même un protocole très lourd. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Un protocole de plus de 80 Mo se partage entre plusieurs fichiers**, que l'application réunit à l'import. Il partait seul dans un
-  fichier que l'application ne savait pas relire au-delà de 120 Mo.
-- **À l'import, choisissez tous les fichiers d'un même geste**, dans n'importe quel ordre. S'il en manque un, l'application dit lequel,
-  avant d'écrire quoi que ce soit.
-- **Une archive de l'application se lit pièce par pièce**, sans être chargée en entier : jusqu'à 2 Go au lieu de 120 Mo. Un export Notion
-  garde la limite de 120 Mo.
-- **L'avancement se dit** pendant un gros import.
-- **À savoir** : l'appareil qui importe doit avoir cette version ou une plus récente.
-- **Décision** : A1555 (`docs/decisions/lot-v6-70.md`).
-- **Vérifié** : 2 649 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI. Non essayé sur un iPhone.
