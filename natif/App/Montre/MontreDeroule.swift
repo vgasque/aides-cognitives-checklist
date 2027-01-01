@@ -104,7 +104,8 @@ struct MontreDeroule: View {
     // l'iPhone dans ce cas (`Retour`, InstrumentsView.swift).
     private func geste(_ g: GesteMontre) {
         switch g {
-        case .choisir, .continuer, .reprendre, .complication: Appui.change { Poignet.jouer(.click); faire(g, .now) }
+        // A2107 : touché ailleurs (page des gestes), le nouveau bloc se lit tout de suite, comme au téléphone.
+        case .choisir, .continuer, .reprendre, .complication: Appui.change { Poignet.jouer(.click); faire(g, .now); page = .etapes }
         case .cocher(let p, let i, _): Appui.surPlace("\(p.visite)|\(i)") { Poignet.jouer(.click); faire(g, .now) }
         default: Poignet.jouer(.click); faire(g, .now)
         }

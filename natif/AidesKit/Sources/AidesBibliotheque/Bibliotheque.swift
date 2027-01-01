@@ -598,7 +598,7 @@ public final class Bibliotheque {
     public func garderVersion(_ p: Protocole, origine: Version.Origine = .edition) {
         garderVersion(id: p.id, json: p.json, origine: origine)
     }
-    private func garderVersion(id: String, json j: JSON, origine: Version.Origine) {
+    private func garderVersion(id: String, json j: JSON, origine: Version.Origine, ecrire: Bool = true) {
         if let der = versions(de: id).first, der.donnees == j { return }
         versions.append(Version(id: Identifiant.nouveau("bk"), aide: id, date: Self.maintenant, origine: origine, donnees: j))
         let memes = versions.filter { $0.aide == id }.sorted { $0.date < $1.date }
@@ -606,7 +606,7 @@ public final class Bibliotheque {
             let jetees = Set(memes.prefix(memes.count - Self.versionsMax).map(\.id))
             versions.removeAll { jetees.contains($0.id) }
         }
-        enregistrerVersions()
+        if ecrire { enregistrerVersions() }
     }
 
     /// Un éditeur va remplacer l'élément, ou le rendre tel qu'à l'ouverture. `vu` : sa date quand l'éditeur l'a lu ou écrit.
@@ -1282,7 +1282,7 @@ extension Bibliotheque {
             poser(&a.commun, "f:\(i)", sur: sur?.commun)
             _ = documents(&a.commun)
             if let sur, let j = aides.firstIndex(where: { $0.id == a.id }) {
-                if sur.commun.supprimeLe == nil { garderVersion(sur) }
+                if sur.commun.supprimeLe == nil { garderVersion(id: sur.id, json: sur.json, origine: .edition, ecrire: false) }
                 aides[j] = a; r.remplacees += 1
             } else {
                 if existants.contains(a.id) || !lot.memeEspace { a.commun.id = nid["f:\(i)"] ?? Identifiant.nouveau("f") }
@@ -1309,7 +1309,7 @@ extension Bibliotheque {
             if !chg.isEmpty { p.texte = Echange.relier(p.texte, chg) }
             videos(&p, lot)
             if let sur, let j = protocoles.firstIndex(where: { $0.id == p.id }) {
-                if sur.commun.supprimeLe == nil { garderVersion(sur) }
+                if sur.commun.supprimeLe == nil { garderVersion(id: sur.id, json: sur.json, origine: .edition, ecrire: false) }
                 protocoles[j] = p; r.remplacees += 1
             } else {
                 if existantsP.contains(p.id) || !lot.memeEspace { p.commun.id = nid["p:\(i)"] ?? Identifiant.nouveau("p") }
@@ -1322,6 +1322,9 @@ extension Bibliotheque {
             if !r.ajoutees.contains(p.id) { r.ajoutees.append(p.id) }
         }
         r.videosEcartees = _videosEcartees; _videosEcartees = 0
+        // A2108 : une seule fois, et avant ce qu'elles permettent de reprendre. Réécrites à chaque élément remplacé, elles
+        // figeaient l'écran 1,2 s pour 169 éléments.
+        if r.remplacees > 0 { enregistrerVersions() }
         enregistrerCategories()   // d'abord (A2084) : jamais un élément rangé dans une catégorie pas encore écrite
         enregistrerAides()
         if r.protocoles > 0 || (remplacerTout && avecProtos) { enregistrerProtocoles() }

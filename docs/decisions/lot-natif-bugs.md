@@ -544,3 +544,14 @@ Rejoué au noyau devant un faux serveur (`RelaisTests`) ; pas encore entre deux 
 Sur l'iPhone, la touche verte ramène au bloc interrompu à tout moment. La montre n'offrait « Reprendre » qu'au dernier bloc : une complication à
 plusieurs blocs ouverte par erreur demandait d'en cocher les étapes. La page des complications commence maintenant par « Reprendre » et le bloc où l'on
 revient. Lu dans le code, compilé ; pas mesuré au poignet.
+
+## A2107 — Au poignet, une complication ouverte montre ses étapes
+
+Depuis la page des gestes, « FV réfractaire » ou « Reprendre » changeait de bloc sans changer de page : il fallait remonter soi-même pour lire quoi
+faire (vu par le fil Xcode, à trois entrées et une sortie). Tout geste du porteur qui change de bloc mène à la page des étapes. Un changement venu de
+l'iPhone ne déplace jamais la page : on lit peut-être le temps.
+
+## A2108 — Remplacer à l'import n'écrit les versions qu'une fois
+
+Import « Remplacer » de 169 éléments : écran figé 1,2 s (mesuré au Mac). Le fichier des versions était réécrit en entier à chaque élément remplacé.
+Il l'est une fois, avant les éléments : tuée entre les deux, l'app garde l'ancien et sa version. 160 protocoles sous Linux en Release : 702 → 84 ms.

@@ -137,6 +137,7 @@ final class DisquePesant: Disque, @unchecked Sendable {
         print("POIDS fichier \(f.count / 1_000_000) Mo")
         let lot = m("lire l'export") { try? Echange.lire(f).get() }!
         let r = m("rangées de l'atelier") { b.rangeesImport(lot) }
+        _ = m("remplacer un par un") { b.importer(lot, garder: Set(r.map(\.cle)), remplacer: Set(r.map(\.cle))) }
         _ = m("importer en copies") { b.importer(lot, garder: Set(r.map(\.cle))) }
         _ = m("tout remplacer") { b.importer(lot, garder: Set(r.map(\.cle)), remplacerTout: true, remplacer: Set(r.map(\.cle))) }
     }

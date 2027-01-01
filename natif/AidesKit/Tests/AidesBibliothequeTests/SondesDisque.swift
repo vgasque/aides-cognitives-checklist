@@ -79,6 +79,7 @@ final class DisqueMort: Disque, @unchecked Sendable {
             ("effacer", { $0.effacer(["a3", "p3"]) }),
             ("supprimer une catégorie", { b in b.supprimerCategorie(b.categories.first { $0.nom == "Ma catégorie" }!.id) }),
             ("importer", { b in _ = b.importer(lot, garder: ["f:0", "p:0"]) }),
+            ("remplacer", { b in _ = b.importer(lot, garder: ["f:0", "p:0"], remplacer: ["f:0", "p:0"]) }),
             ("tout remplacer", { b in _ = b.importer(lot, garder: ["f:0", "p:0"], remplacerTout: true) }),
             ("éditer", { b in let e = EditeurAide(b.aide("a2")!, bibliotheque: b); e.modifier { $0.commun.titre = "Aide 2 bis" }; _ = e.fermer() }),
             ("finir un brouillon", { b in
