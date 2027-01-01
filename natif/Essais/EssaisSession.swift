@@ -79,7 +79,9 @@ final class EssaisSession: EssaisCommuns {
         // A2129 : à la place de « Continuer », à la hauteur du haut-parleur, et sans rien à toucher.
         let etat = app.descendants(matching: .any).matching(contient("Algorithme terminé")).firstMatch.frame
         let son = app.buttons["Relire à voix haute"].firstMatch.frame
-        if abs(etat.midY - son.midY) > 12 || etat.minX < son.maxX { throw echec("« Algorithme terminé » n'est pas à côté du haut-parleur : \(etat) et \(son)") }
+        // En très grand texte le pied se met en colonne, comme pour « Continuer » : l'état vient dessous, à sa pleine largeur.
+        let dessous = etat.height > 90 && etat.minY >= son.maxY
+        if !dessous && (abs(etat.midY - son.midY) > 12 || etat.minX < son.maxX) { throw echec("« Algorithme terminé » n'est pas à côté du haut-parleur : \(etat) et \(son)") }
     }
 
     /// A2128 : avant son moment, une étape demande d'être confirmée ; annuler ne la coche pas, cocher puis décocher ne la dit pas faite.
