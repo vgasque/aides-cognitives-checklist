@@ -18,6 +18,8 @@ import AidesCompte
     var hauts: [Int: CGFloat] = [:]
     /// Les blocs posés en ce moment : la page ne pose que ce qui approche de l'écran, la place des autres est ancienne (A2136).
     var poses: Set<Int> = []
+    /// Les vidéos lancées : sortie de l'écran, une vidéo s'arrête et reprend où elle en était.
+    var lecteurs: [String: AVPlayer] = [:]
     var ici: [Int: CGFloat] { let p = hauts.filter { poses.contains($0.key) }; return p.isEmpty ? hauts : p }
     /// La ligne du dernier bloc commencé à cette hauteur.
     func ligne(_ y: CGFloat) -> Int? {
@@ -310,7 +312,7 @@ struct TexteRedigeVue: View {
         VStack(alignment: .leading, spacing: 4) {
             Group {
             if m.video {
-                if let v = videos.first(where: { $0.id == m.id }) { LecteurVideo(video: v) } else { Receptacle(mots: "△ Vidéo absente") }
+                if let v = videos.first(where: { $0.id == m.id }) { LecteurVideo(video: v, garde: reperes) } else { Receptacle(mots: "△ Vidéo absente") }
             } else if let im = images.first(where: { $0.id == m.id }) {
                 Button { agrandie = Agrandie(donnees: im.donnees, legende: m.legende.isEmpty ? im.legende : m.legende, imageId: im.id, element: element) } label: {
                     VueImage(donnees: im.donnees, l: im.l, h: im.h)
@@ -486,6 +488,7 @@ extension View {
 /// (`videos/<id>`) ; absent, son réceptacle le dit (A781).
 struct LecteurVideo: View {
     let video: Video
+    var garde: ReperesLecture? = nil
     @Environment(Bibliotheque.self) private var bib
     @State private var lecteur: AVPlayer?
 
@@ -507,6 +510,7 @@ struct LecteurVideo: View {
             }
         }
         .clipShape(.rect(cornerRadius: Mesure.r2))
+        .onAppear { if lecteur == nil { lecteur = garde?.lecteurs[video.id] } }
         .onDisappear { lecteur?.pause() }
     }
 
@@ -514,24 +518,29 @@ struct LecteurVideo: View {
         let ext = video.mime.contains("webm") ? "webm" : video.mime.contains("quicktime") ? "mov" : "mp4"
         guard let url = bib.videoALire(video.id, ext) else { return }
         let p = AVPlayer(url: url)
-        lecteur = p
+        lecteur = p; garde?.lecteurs[video.id] = p
         p.play()
     }
 }
 
-/// Le cadre d'un média : sa largeur est une part de la place réelle (mesurée), jamais d'une largeur supposée ; la
-/// hauteur suit la proportion du média (U15).
-struct CadreMedia<Contenu: View>: View {
+/// Le cadre d'un média : sa largeur est une part de la place offerte, jamais d'une largeur supposée ; la hauteur suit la proportion
+/// du média (U15). Calculée à la pose, sans mesure gardée : un bloc revenu à l'écran a d'emblée sa hauteur, la page ne saute pas (A2136).
+struct CadreMedia: Layout {
     let part: CGFloat
     let align: Alignment
-    @ViewBuilder let contenu: Contenu
-    @State private var largeur: CGFloat = 0
-
-    var body: some View {
-        contenu
-            .frame(width: largeur > 0 ? max(80, largeur * part) : nil)
-            .frame(maxWidth: .infinity, alignment: align)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { largeur = $0 }
+    private func taille(_ p: ProposedViewSize, _ v: Subviews) -> CGSize {
+        guard let m = v.first else { return .zero }
+        guard let l = p.width, l.isFinite else { return m.sizeThatFits(.unspecified) }
+        return m.sizeThatFits(.init(width: min(l, max(80, l * part)), height: nil))
+    }
+    func sizeThatFits(proposal p: ProposedViewSize, subviews v: Subviews, cache: inout ()) -> CGSize {
+        let t = taille(p, v)
+        return CGSize(width: p.width.flatMap { $0.isFinite ? $0 : nil } ?? t.width, height: t.height)
+    }
+    func placeSubviews(in b: CGRect, proposal p: ProposedViewSize, subviews v: Subviews, cache: inout ()) {
+        let t = taille(.init(width: b.width, height: nil), v)
+        let x = align == .center ? b.midX - t.width / 2 : align == .trailing ? b.maxX - t.width : b.minX
+        v.first?.place(at: CGPoint(x: x, y: b.minY), proposal: .init(t))
     }
 }
 
