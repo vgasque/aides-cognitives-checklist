@@ -867,6 +867,7 @@ struct BlocView: View {
                         Text(mot).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
                         Text("Voir la suivante").font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.act)
                     }
+                    .multilineTextAlignment(.center)
                     .padding(.horizontal, 16).padding(.vertical, 6)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(Color.Contrat.amb2, in: .rect(cornerRadius: 28))
@@ -887,11 +888,10 @@ struct BlocView: View {
 
     private func plein(_ t: String, symbole: String?, action: @escaping () -> Void) -> some View {
         Button { Appui.change { Retour.jouer(.selection); action() } } label: {
-            HStack(spacing: 8) {
-                if let symbole { Image(systemName: symbole) }
-                Text(t).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                    .motsEntiers(t, .ui(Mesure.tItem, .semibold))
-            }
+            // Le signe est dans le texte : centrés ensemble, sur une ligne ou plusieurs (A2125).
+            (symbole.map { Text("\(Image(systemName: $0))\u{00A0}\u{00A0}\(t)") } ?? Text(t))
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                .motsEntiers(t, .ui(Mesure.tItem, .semibold), centre: true)
             .font(.ui(Mesure.tItem, .semibold))
             .foregroundStyle(Color.Contrat.onPrimary)
             .padding(.horizontal, 18).padding(.vertical, 8)
@@ -900,6 +900,7 @@ struct BlocView: View {
             .contentShape(.rect(cornerRadius: 28))
         }
         .buttonStyle(.appui(0.98))
+        .accessibilityLabel(t)
     }
 }
 
