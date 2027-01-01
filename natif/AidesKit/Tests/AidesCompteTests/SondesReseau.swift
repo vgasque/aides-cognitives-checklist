@@ -388,3 +388,73 @@ final class DisqueCompte: Disque, @unchecked Sendable {
     }
     func proteger(_ dossier: URL) {}
 }
+
+// A2130 (A1571 de la PWA) : le document personnel (catégories, épingles, collections) ne s'écrase plus en entier.
+extension SondesReseau {
+    private func deux() async throws -> (FauxServeur, Poste, Poste) {
+        let srv = FauxServeur()
+        let a = try await Poste(srv); try a.remplir("A"); await a.s.passer(); await a.s.passer()
+        let b = try await Poste(srv); await b.s.passer(); await b.s.passer()
+        return (srv, a, b)
+    }
+    private func fin(_ a: Poste, _ b: Poste) async { for _ in 0..<3 { await a.s.passer(); await b.s.passer() } }
+
+    /// Un appareil NEUF se connecte : rien du compte ne bouge.
+    @Test func appareilNeuf() async throws {
+        let (srv, a, _) = try await deux()
+        let c = a.b.categories.map(\.id), k = a.b.collections.map(\.nom), e = a.b.epingles
+        let n = try await Poste(srv); _ = n.b.creerCollection("Avant de me connecter"); await n.s.passer(); await n.s.passer(); await a.s.passer()
+        for p in [a, n] {
+            #expect(Set(c).isSubset(of: p.b.categories.map(\.id)) && Set(k).isSubset(of: p.b.collections.map(\.nom)) && Set(e).isSubset(of: p.b.epingles))
+        }
+    }
+
+    /// L'un range hors ligne, l'autre range et se synchronise ; quel que soit l'ordre des gestes, les deux se gardent.
+    @Test(arguments: [true, false]) func horsLigne(_ iciDabord: Bool) async throws {
+        let (_, a, b) = try await deux()
+        func ici() { _ = a.b.creerCollection("D'ici") }
+        func la() async { _ = b.b.creerCategorie("De là-bas"); _ = b.b.creerCollection("De là-bas"); await b.s.passer() }
+        if iciDabord { ici(); try await Task.sleep(for: .milliseconds(4)); await la() } else { await la(); try await Task.sleep(for: .milliseconds(4)); ici() }
+        await fin(a, b)
+        for (n, p) in [("ici", a), ("là-bas", b)] {
+            #expect(p.b.collections.contains { $0.nom == "D'ici" }, "\(n) : la collection d'ici")
+            #expect(p.b.collections.contains { $0.nom == "De là-bas" }, "\(n) : la collection de là-bas")
+            #expect(p.b.categories.contains { $0.nom == "De là-bas" }, "\(n) : la catégorie de là-bas")
+        }
+    }
+
+    /// Ce qu'un appareil retire ne revient pas parce que l'autre a rangé autre chose.
+    @Test func ceQuiEstRetireNeRevientPas() async throws {
+        let (_, a, b) = try await deux()
+        let c = a.b.collections.first { $0.nom == "Collection A" }!
+        a.b.supprimerCollection(c.id)
+        try await Task.sleep(for: .milliseconds(4))
+        _ = b.b.creerCollection("De là-bas"); await b.s.passer()
+        await fin(a, b)
+        for p in [a, b] {
+            #expect(!p.b.collections.contains { $0.nom == "Collection A" }); #expect(p.b.collections.contains { $0.nom == "De là-bas" })
+        }
+    }
+
+    /// La même collection, des deux côtés : ce que chacun y a mis ou retiré. Et une préférence réglée ici ne défait rien.
+    @Test func laMemeCollectionDesDeuxCotes() async throws {
+        let (_, a, b) = try await deux()
+        let k = a.b.creerCollection("Garde")!.id; await fin(a, b)
+        a.b.basculer(["aideA"], dans: k); a.b.poserPreference("theme", "dark")
+        try await Task.sleep(for: .milliseconds(4))
+        b.b.basculer(["protoA"], dans: k); _ = b.b.creerCategorie("De là-bas"); await b.s.passer()
+        await fin(a, b)
+        for p in [a, b] {
+            #expect(Set(p.b.collections.first { $0.id == k }?.ids ?? []) == ["aideA", "protoA"])
+            #expect(p.b.categories.contains { $0.nom == "De là-bas" }); #expect(p.b.theme == "dark")
+        }
+    }
+
+    /// Au repos, rien ne part.
+    @Test func auReposRienNePart() async throws {
+        let (srv, a, b) = try await deux()
+        let t = srv.sous { srv.tables["category_sets"] }
+        await fin(a, b)
+        #expect(srv.sous { srv.tables["category_sets"] } == t)
+    }
+}

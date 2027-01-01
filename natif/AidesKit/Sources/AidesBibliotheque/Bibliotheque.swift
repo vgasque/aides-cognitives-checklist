@@ -1930,22 +1930,27 @@ extension Bibliotheque {
     /// Le contenu d'un document tel que l'app le tient : les catégories de l'espace ; au Perso, Accès direct, collections
     /// et usage (par utilisateur, jamais imposés à une équipe).
     public func docRangement(_ cle: String) -> JSON {
+        var d = Self.partiesRangement(cle, categories.filter { $0.bibliotheque == (cle.isEmpty ? nil : cle) }, epingles, collections)
+        if cle.isEmpty { d["usage"] = Rangement.json(usages) }
+        return .object(d)
+    }
+
+    private static func partiesRangement(_ cle: String, _ cats: [Categorie], _ pins: [String], _ colls: [CollectionPerso]) -> [String: JSON] {
         let lib: String? = cle.isEmpty ? nil : cle
-        var d: [String: JSON] = ["categories": .array(categories.filter { $0.bibliotheque == lib }.map { c in
+        var d: [String: JSON] = ["categories": .array(cats.map { c in
             ["id": .string(c.id), "name": .string(c.nom), "color": .string(c.couleur), "library": lib.map(JSON.string) ?? .null]
         })]
-        if lib == nil {
-            d["pins"] = .array(epingles.map(JSON.string)); d["colls"] = Rangement.json(collections); d["usage"] = Rangement.json(usages)
-        }
-        return .object(d)
+        if lib == nil { d["pins"] = .array(pins.map(JSON.string)); d["colls"] = Rangement.json(colls) }
+        return d
     }
 
     /// L'empreinte de ce qui compte pour le serveur (l'usage change à chaque ouverture : il voyage, il ne rend pas sale).
     public func sigRangement(_ cle: String) -> String {
         var d = docRangement(cle).objet ?? [:]
         d["usage"] = nil
-        return String(decoding: JSON.object(d).ecrire(trie: true), as: UTF8.self)
+        return Self.empreinte(d)
     }
+    private static func empreinte(_ d: [String: JSON]) -> String { String(decoding: JSON.object(d).ecrire(trie: true), as: UTF8.self) }
 
     /// Le CONTENU est-il celui de l'empreinte ? Écrite dans l'ordre d'un dictionnaire, que Swift tire au hasard, l'empreinte
     /// changeait d'un appel à l'autre (A2084) : le rangement passait toujours pour modifié, la moindre aide ouverte le redatait
@@ -2015,18 +2020,55 @@ extension Bibliotheque {
                     "trashDays": .number(Double(joursCorbeille))], "preferences.json")
         }
         envoi.catsDoc[cle] = doc; envoi.catsSig[cle] = sigRangement(cle); envoi.catsMaj[cle] = le
-        // Les préférences posées avant ce premier document s'y fusionnent, et le document repart (daté après lui).
+        // Les préférences posées ici s'y fusionneront à l'envoi, et le document repart (daté après lui).
         if lib == nil && !envoi.prefsAttente.isEmpty {
-            var d = doc.objet ?? [:], p = d["prefs"]?.objet ?? [:]
-            for (k, v) in envoi.prefsAttente { p[k] = v }
-            d["prefs"] = .object(p)
-            envoi.catsDoc[""] = .object(d)
-            envoi.prefsAttente = [:]
             envoi.catsSig[""] = ""
             envoi.catsMaj[""] = max(Self.maintenant, le + 1)
         }
         // Ce qui était ici s'y est ajouté : le document repart de même.
         if premier, recu != sigRangement(cle) { envoi.catsSig[""] = ""; envoi.catsMaj[""] = max(Self.maintenant, le + 1) }
+        enregistrerEnvoiRangement()
+    }
+
+    /// Ce document a-t-il une base commune avec ce qui est ici ? Le dernier qu'on ait reçu ou envoyé.
+    public func rangementABase(_ cle: String) -> Bool { envoi.catsSig[cle] != nil && envoi.catsDoc[cle] != nil }
+
+    /// A2130 (A1571 de la PWA) : du rangement a changé ICI depuis le dernier accord. Le document partait, ou se recevait, en
+    /// entier : rangé sur deux appareils entre deux synchros, l'un des deux rangements disparaissait. Les deux se joignent,
+    /// élément par élément, d'après ce dernier accord : ce qu'un côté a ajouté, changé ou retiré vaut pour les deux.
+    public func rangementJoint(_ cle: String, doc: JSON, le: Double) {
+        let lib: String? = cle.isEmpty ? nil : cle
+        let base = envoi.catsDoc[cle] ?? [:]
+        func cats(_ d: JSON) -> [Categorie] { var c = Migration.categories(d["categories"]); for i in c.indices { c[i].bibliotheque = lib }; return c }
+        // Un document sans le champ (client antérieur) n'a rien retiré : la base en tient lieu.
+        func champ(_ k: String) -> JSON { doc[k].tableau != nil ? doc[k] : base[k] }
+        let catsLa = cats(doc), pinsLa = Rangement.epingles(champ("pins")), collsLa = Rangement.collections(champ("colls"))
+        let miennes = categories.filter { $0.bibliotheque == lib }
+        let j = Rangement.joindre(base: cats(base), ici: miennes, la: catsLa) { _, ici, _ in ici }
+        if j != miennes {
+            categories = categories.filter { $0.bibliotheque != lib } + j
+            ecrire(.array(categories.map(\.json)), "categories.json")
+        }
+        if lib == nil {
+            let p = Array(Rangement.joindre(base: Rangement.epingles(base["pins"]), ici: epingles, la: pinsLa).prefix(Rangement.epinglesMax))
+            let c = Rangement.trier(Array(Rangement.joindre(base: Rangement.collections(base["colls"]), ici: collections, la: collsLa) { b, ici, la in
+                var x = ici
+                if ici.nom == b?.nom { x.nom = la.nom }
+                if ici.enTete == b?.enTete { x.enTete = la.enTete }
+                x.ids = Array(Rangement.joindre(base: b?.ids ?? [], ici: ici.ids, la: la.ids).prefix(Rangement.idsParCollection))
+                return x
+            }.prefix(Rangement.collectionsMax)))
+            if p != epingles { epingles = p }
+            if c != collections { collections = c }
+            if doc["usage"].objet != nil { usages = Rangement.fusionner(usages, Rangement.usages(doc["usage"])) }
+            ecrire(["pins": .array(epingles.map(JSON.string)), "colls": Rangement.json(collections),
+                    "usage": Rangement.json(usages), "sort": .string(tri.rawValue),
+                    "trashDays": .number(Double(joursCorbeille))], "preferences.json")
+            envoi.prefsAttente = envoi.prefsAttente.filter { doc["prefs"][$0.key] != $0.value }
+        }
+        envoi.catsDoc[cle] = doc
+        envoi.catsSig[cle] = lib == nil && !envoi.prefsAttente.isEmpty ? "" : Self.empreinte(Self.partiesRangement(cle, catsLa, pinsLa, collsLa))
+        envoi.catsMaj[cle] = rangementSale(cle) ? max(Self.maintenant, le + 1) : le
         enregistrerEnvoiRangement()
     }
 

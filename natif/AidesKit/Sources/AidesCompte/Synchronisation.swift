@@ -419,7 +419,8 @@ public final class Synchronisation {
 
     // MARK: Rangement (`_syncCats`)
 
-    /// Un document par espace : Perso (`personal:<uid>`) et chaque bibliothèque (`lib:<id>`). Le plus récent gagne ; on
+    /// Un document par espace : Perso (`personal:<uid>`) et chaque bibliothèque (`lib:<id>`). On joint ce
+    /// qui a changé des deux côtés (A2130), sinon le plus récent gagne ; on
     /// n'envoie une bibliothèque que si l'on y écrit. Un document illisible n'arrête pas les autres.
     func rangement(_ moi: String) async throws {
         var premiere: Error?
@@ -431,8 +432,11 @@ public final class Synchronisation {
             let distant = rows.first
             let local = bibliotheque.envoi.catsMaj[cle] ?? 0
             let jamaisVu = bibliotheque.envoi.catsSig[cle] == nil
-            if let d = distant, let t = d["updated_at"].chaine.flatMap(Horodatage.ms), t > local || jamaisVu {
-                bibliotheque.rangementRecu(cle, doc: d["data"].objet != nil ? d["data"] : [:], le: t)
+            if let d = distant, let t = d["updated_at"].chaine.flatMap(Horodatage.ms), t > local || jamaisVu || bibliotheque.rangementSale(cle) {
+                let doc: JSON = d["data"].objet != nil ? d["data"] : [:]
+                // Rangé ici depuis le dernier accord : les deux se joignent, quelle que soit l'heure (A2130).
+                if bibliotheque.rangementSale(cle), bibliotheque.rangementABase(cle) { bibliotheque.rangementJoint(cle, doc: doc, le: t) }
+                else if t > local || jamaisVu { bibliotheque.rangementRecu(cle, doc: doc, le: t) }
                 // Reçu tel quel : rien à renvoyer. Des préférences posées avant ce premier document s'y sont fusionnées :
                 // il repart dans le même passage.
                 if !bibliotheque.rangementSale(cle) { continue }

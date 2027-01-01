@@ -717,3 +717,15 @@ Vérifiés sans défaut : revue, « au besoin », compteurs et minuteurs du pann
 Demande de V (01/01), capture annotée : l'état passait sous le haut-parleur et laissait un vide à sa droite. Il est maintenant à côté,
 sur deux lignes, « Surveillance en cours » plus petit. Un état, pas un bouton : vert pâle, aucune action. Sur un autre bloc que le
 dernier, où « Continuer » a sa place, il reste dessous.
+
+## A2130 — Rangé sur deux appareils entre deux synchros, rien ne se perd plus
+
+Suite de la PR 315 de la PWA (A1571), cherchée dans l'app native. Reproduit sur 9d149073 avec deux postes et un serveur simulé : deux
+appareils rangent avant de s'être synchronisés ; une collection créée disparaissait, ou une collection supprimée revenait, selon
+l'ordre. Le document personnel partait, ou se recevait, en entier. Sans défaut : un appareil neuf qui se connecte, une aide ouverte
+pendant la synchro (A2084), le repos.
+
+`rangementJoint` joint les deux élément par élément (`Rangement.joindre`), d'après le dernier document accordé (`catsDoc`) : ajouté,
+changé ou retiré d'un côté vaut pour les deux ; changé des deux, ici l'emporte, sauf les éléments d'une collection, joints à leur tour ;
+retiré d'un côté et changé de l'autre, gardé. Une équipe aussi, pour ses catégories. Plus fin que la PWA, qui choisit par partie. Les
+préférences réglées ici attendent à part (`prefsAttente`) jusqu'à leur envoi : `catsDoc` reste une base juste.
