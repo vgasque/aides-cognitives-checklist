@@ -90,7 +90,15 @@ Les étiquettes `vX.Y.Z` de la PWA ne commencent pas par `natif-` : elles ne dé
    App Store Connect › Xcode Cloud, *Start Build*.
 3. Xcode Cloud numérote seul les builds. `MARKETING_VERSION` (`project.yml`) change à chaque version annoncée.
 
-## Pourquoi pas de `ci_scripts`
+## Les adresses du site (`SITE_DOMAINES`)
+
+Le dépôt est public : aucune adresse n'y est écrite. Elles se règlent, et se changent, dans App Store Connect › l'app ›
+Xcode Cloud › Manage Workflows › `TestFlight` › **Environment** › *Environment Variables* : nom `SITE_DOMAINES`, valeur
+`premiere.fr, seconde.fr` (sans `https://`), case **Secret** cochée : Apple la masque dans ses journaux. La première est celle des
+liens envoyés. `ci_scripts/ci_post_clone.sh` les inscrit avant la signature ; la valeur compte à partir de la build suivante.
+**Associated Domains** doit être coché sur l'App ID avant. GitHub Actions n'essaie le script qu'avec des adresses inventées.
+
+## Pourquoi pas de projet généré sur Xcode Cloud
 
 Apple exige un projet Xcode **présent en permanence** dans le dépôt et prévient qu'un projet généré pendant le build peut
 faire échouer la configuration et les builds

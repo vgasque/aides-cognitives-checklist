@@ -310,7 +310,7 @@ struct PartageFeuille: View {
         }
     }
 
-    /// Le domaine de la PWA (`SITE_DOMAINE` de project.yml), le même que celui des droits de l'app.
+    /// Le domaine de la PWA, inscrit au moment de signer (`ci_scripts/ci_post_clone.sh`) ; absent : le code seul.
     static let site = Bundle.main.object(forInfoDictionaryKey: "SiteDomaine") as? String
 
     /// Toute la rangée ouvre ses gestes, écrits en mots ; « Couper » demande avant (U22 : jamais par un balayage).

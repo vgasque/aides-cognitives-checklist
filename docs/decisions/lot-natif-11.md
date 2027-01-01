@@ -107,9 +107,12 @@ l'établissement attendent le lot 10.
   `#creer`… restent à la PWA, et surtout `#lier=` : approuver un poste exige d'avoir visé son écran (A656).
 - **La fenêtre est prise** (session, éditeur, feuille) : rien ne se pose dessus (règle 11). L'invitation attend, 120 s au plus
   (la vie du code), et s'ouvre quand on en sort. « Rejoindre une session » déjà ouverte : le code du lien y prend place.
-- **Un seul réglage**, `SITE_DOMAINE` (`project.yml`) : les droits de l'app et le lien envoyé le lisent tous deux. Une installation
-  sur un autre domaine compile l'app avec le sien ; iOS n'accepte que les domaines inscrits dans l'app signée.
+- **Les adresses ne sont pas dans le dépôt**, qui est public (demande de l'auteur). Elles vivent dans la variable secrète
+  `SITE_DOMAINES` du workflow Xcode Cloud ; `natif/ci_scripts/ci_post_clone.sh` les inscrit dans les droits de l'app et dans son
+  `Info.plist` avant la signature. Plusieurs adresses ouvrent l'app ; la première est celle des liens envoyés. En changer demande
+  une nouvelle build, pas une modification du code. Variable absente : le code seul, et aucun droit à signer. Jamais d'adresse
+  réelle dans un journal GitHub, un commit ou une PR. Ce n'est pas un secret fort : elle se lit dans l'app installée.
 - **Rien de plus ne sort de l'appareil** : le code, dans le fragment, qu'aucun serveur ne reçoit ; c'est l'utilisateur qui l'envoie.
 
-**Préalables**, dans cet ordre : « Associated Domains » coché sur l'App ID (sinon la signature de l'archive échoue), puis le
-fichier publié sur le site. Apple le relit par son propre relais : compter jusqu'à un jour.
+**Préalables**, dans cet ordre : « Associated Domains » coché sur l'App ID, puis la variable posée (l'inverse fait échouer la
+signature de l'archive), et le fichier publié sur chaque site. Apple le relit par son propre relais : compter jusqu'à un jour.
