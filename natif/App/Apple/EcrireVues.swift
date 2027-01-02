@@ -111,7 +111,8 @@ private struct SourcesEcriture: View {
     @State private var choixProtocole = false
     @State private var lance = false
     /// Ce qui partira du protocole et ses chapitres, relus quand il change : 40 ms par protocole long, trop pour chaque lettre tapée.
-    @State private var partant = "", chapitres: [Chapitre] = []
+    @State private var partant = ""
+    @State private var chapitres: [Chapitre] = []
     @FocusState private var auClavier: Bool
 
     private var nomIA: String { service.fournisseur?.nom ?? "votre IA" }
@@ -164,11 +165,7 @@ private struct SourcesEcriture: View {
             ChoixProtocoleSource { S.protocole = $0; S.chapitre = nil; choixProtocole = false }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            PiedEcriture {
-                Button { lancer() } label: { Text("Écrire " + S.genre.quoi).frame(maxWidth: .infinity) }
-                    .buttonStyle(.pwaPlein).disabled(vide || lit != nil || lance)
-                    .accessibilityIdentifier("ecrireAvecIA")
-            }
+            pied(vide)
         }
         .fileImporter(isPresented: $fichiers, allowedContentTypes: [.pdf, .png, .jpeg, .webP, .heic], allowsMultipleSelection: true) { r in
             guard case .success(let U) = r else { return }
@@ -184,10 +181,24 @@ private struct SourcesEcriture: View {
             }
         }
         .onChange(of: S.bibliotheque) { _, _ in S.categorie = nil }
-        .onChange(of: [S.genre.rawValue, S.protocole ?? "", S.chapitre.map(String.init) ?? ""], initial: true) { _, _ in
-            partant = P.map { Bibliotheque.textePourSource($0, chapitre: S.chapitre) } ?? ""
-            chapitres = P.map { Apprendre.chapitres($0.texte) } ?? []
+        .onChange(of: cleSource, initial: true) { _, _ in relireSource() }
+    }
+
+    private func pied(_ vide: Bool) -> some View {
+        PiedEcriture {
+            Button { lancer() } label: { Text("Écrire " + S.genre.quoi).frame(maxWidth: .infinity) }
+                .buttonStyle(.pwaPlein).disabled(vide || lit != nil || lance)
+                .accessibilityIdentifier("ecrireAvecIA")
         }
+    }
+    private var cleSource: [String] {
+        let chapitre: String = S.chapitre.map { String($0) } ?? ""
+        return [S.genre.rawValue, S.protocole ?? "", chapitre]
+    }
+    private func relireSource() {
+        guard let p = P else { partant = ""; chapitres = []; return }
+        partant = Bibliotheque.textePourSource(p, chapitre: S.chapitre)
+        chapitres = Apprendre.chapitres(p.texte)
     }
 
     private func sourceProtocole(_ p: Protocole) -> some View {
