@@ -143,6 +143,25 @@ final class EssaisSession: EssaisCommuns {
         try constater("un seul « Retour » ramène au bloc, coches comprises") { self.present(etape) && self.coche(etape) }
     }
 
+    /// A2153 : le chemin s'efface, l'étape n'est plus cochée ; les compteurs et le journal restent.
+    func testRecommencerLeParcours() throws {
+        try demarrer(Aide.acr)
+        try toucher("Horodater", quai: true)
+        try cocherPremierBloc()
+        try toucher("Continuer : ")
+        try toucher("Plus", exact: true)
+        try entree("Recommencer le parcours…")
+        try toucher("Annuler", exact: true, pause: false)
+        try constater("« Annuler » garde le bloc où l'on est") { !self.present(Self.premierBloc[0]) }
+        try toucher("Plus", exact: true)
+        try entree("Recommencer le parcours…")
+        try toucher("Recommencer", exact: true, pause: false)
+        try constater("on repart du premier bloc, rien de coché") { self.present(Self.premierBloc[0]) && !self.coche(Self.premierBloc[0]) }
+        try ouvrirConduite()
+        try constater("le journal reste") { self.present("Heure notée") }
+        try fermerConduite()
+    }
+
     func testHorodater() throws {
         try demarrer(Aide.acr)
         try toucher("Horodater", quai: true)

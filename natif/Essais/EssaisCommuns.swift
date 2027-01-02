@@ -27,11 +27,13 @@ class EssaisCommuns: XCTestCase {
         let avant = XCUIDevice.shared.appearance
         XCUIDevice.shared.appearance = sombre ? .dark : .light
         defer { XCUIDevice.shared.appearance = avant }
+        reglagesTenus = enPlus
+        defer { reglagesTenus = [] }
         var trouves: [String] = [], manques: [String] = []
         func ecran(_ nom: String, _ chemin: () throws -> Void) {
             // Un écran qu'on n'atteint pas n'empêche pas de mesurer les suivants : il est dit à la fin.
             do {
-                try lancer(enPlus: enPlus)
+                try lancer()
                 try chemin()
                 Thread.sleep(forTimeInterval: 1)   // horloge : l'écran posé, une animation fausse contrastes et cadres
                 let image = XCTAttachment(screenshot: app.screenshot())
@@ -46,7 +48,7 @@ class EssaisCommuns: XCTestCase {
         }
         ecran("Accueil") {}
         ecran("Bibliothèque") { try aller("Bibliothèque") }
-        ecran("Suivi") { try aller("Suivi") }
+        ecran("Travail") { try aller("Travail") }
         ecran("Moi") { try aller("Moi") }
         ecran("Affichage et alarmes") { try aller("Moi"); try toucher("Affichage et alarmes") }
         ecran("Une aide") { try toucher(Aide.acr, pause: false) }
@@ -304,12 +306,16 @@ class EssaisCommuns: XCTestCase {
     // Activée essai par essai (`rapide`), pour mesurer avant de généraliser.
     /// `TEST_RUNNER_ESSAIS_RAPIDES=1` l'active partout, avec l'attente de l'effet (`apresLeGeste`) : la même série, jouée avec
     /// et sans, dit si les résultats sont les mêmes AVANT d'en faire la règle.
+    /// MESURÉ LE 02/01 (série entière, iPhone et iPad) : 11 à 13 % de gagné, et 7 rouges sur 9 que la voie d'avant rend verts.
+    /// Il reste donc un accélérateur pour chercher ; une version se juge toujours sans lui.
     static let toutRapide = ProcessInfo.processInfo.environment["ESSAIS_RAPIDES"] == "1"
     var rapide = EssaisCommuns.toutRapide
     /// L'écran avant le geste (`apresLeGeste`).
     var empreinteAvant: Int?
     /// `-essaiMinuteursCourts` à chaque lancement de l'essai : les minuteurs de l'ACR d'exemple durent 20 s au plus.
     var minuteursCourts = false
+    /// Ajoutés à CHAQUE lancement de l'essai : `demarrer` relance l'app, et perdait le grand texte de l'audit d'accessibilité.
+    var reglagesTenus: [String] = []
 
     struct Vu {
         let type: XCUIElement.ElementType, label: String, frame: CGRect, enabled: Bool
@@ -640,7 +646,7 @@ class EssaisCommuns: XCTestCase {
     func lancer(garde: Bool = false, enPlus: [String] = []) throws {
         XCUIDevice.shared.orientation = UIDevice.current.userInterfaceIdiom == .pad ? .landscapeLeft : .portrait
         // Un appareil neuf à chaque essai (`-essaiNeuf`) : rien n'hérite des essais d'avant.
-        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR", "-temoins", garde ? "-essaiGarde" : "-essaiNeuf"] + enPlus
+        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR", "-temoins", garde ? "-essaiGarde" : "-essaiNeuf"] + enPlus + reglagesTenus
             + (minuteursCourts ? ["-essaiMinuteursCourts"] : [])
         if surveillance == nil { surveillance = surveillerLaDemande() }
         app.launch()
@@ -805,8 +811,13 @@ class EssaisCommuns: XCTestCase {
         let fin = Date.now.addingTimeInterval(6)
         // Touchable, pas seulement dans l'arbre : la page peut encore glisser en place.
         while !champs(attente).contains(where: \.isHittable), Date.now < fin { Thread.sleep(forTimeInterval: 0.3) }
-        guard let c = champs(attente).last(where: \.isHittable) else { throw echec("champ introuvable : « \(attente) »") }
-        c.tap()
+        let vus = champs(attente)
+        // À l'écran mais dit « intouchable » (pavé numérique flottant de l'iPad) : on vise son milieu ; sans le curseur, `typeText` échoue.
+        if let c = vus.last(where: \.isHittable) { c.tap() }
+        else if let c = vus.last(where: { !$0.frame.isEmpty && app.frame.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) }) {
+            c.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        guard let c = vus.last(where: \.isHittable) ?? vus.last else { throw echec("champ introuvable : « \(attente) »") }
         avantLeGeste()
         c.typeText(texte)
         apresLeGeste(0.6)

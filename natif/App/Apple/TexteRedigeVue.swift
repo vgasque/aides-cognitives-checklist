@@ -30,6 +30,8 @@ import AidesCompte
             try? await Task.sleep(for: .milliseconds(400))   // la page finit d'arriver
             while n < total, !Task.isCancelled { n += 1; try? await Task.sleep(for: .milliseconds(32)) }
         }
+        /// Tout le texte est posé : avant, le bas de la page n'est pas la fin du texte.
+        func entiere(_ texte: String) -> Bool { n * Self.pas >= BlocsLus.de(texte).rangs.count }
         /// Jusqu'à cette ligne comprise ; vrai s'il a fallu en poser.
         func jusqua(_ ligne: Int, _ texte: String) -> Bool {
             let k = (BlocsLus.de(texte).rangs.lastIndex { $0.bloc.ligne <= ligne } ?? 0) / Self.pas + 2

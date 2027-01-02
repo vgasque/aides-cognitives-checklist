@@ -70,7 +70,7 @@ struct RangeeElement: View {
             a.foregroundColor = Color.Contrat.ok
             a.inlinePresentationIntent = .stronglyEmphasized
             morceaux.append(a)
-        } else if c.statut == .validee, Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes) {
+        } else if Revision.rangeeEchue(c) {
             var a = AttributedString("△\u{00A0}À revérifier")
             a.foregroundColor = Color.Contrat.warn
             a.inlinePresentationIntent = .stronglyEmphasized
@@ -112,12 +112,12 @@ struct Etat: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     let element: Element
     /// Hors session : y a-t-il un état à dire ?
-    static func dit(_ c: Commun) -> Bool { c.statut != .validee || Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes) }
+    static func dit(_ c: Commun) -> Bool { Revision.aTraiter(c) }
     var body: some View {
         let c = element.commun
         if case .aide(let a) = element, let s = bibliotheque.session(pour: a) {
             Label(s.exercice ? "Exercice en cours" : "Session en cours", systemImage: "circle.fill").labelStyle(.titleAndIcon).foregroundStyle(Color.Contrat.ok)
-        } else if c.statut == .validee, Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes) {
+        } else if Revision.rangeeEchue(c) {
             Text("△\u{00A0}À revérifier").foregroundStyle(Color.Contrat.warn)
         } else if c.statut != .validee {
             // « à relire » en bas de casse sur la tuile, comme la PWA (`dirStateHtml`) ; « Brouillon » garde sa capitale.

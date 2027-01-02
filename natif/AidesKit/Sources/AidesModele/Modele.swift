@@ -63,6 +63,7 @@ public struct Item: Sendable, Hashable, Identifiable {
     public var revue: String?           // `review` — id d'un bloc revue
     public var repereLie: String?       // `poso` — id d'un item `dose`
     public var groupe: RegleGroupe?     // `grp` — en-tête d'un groupe de critères
+    public var provenances: [Provenance]? = nil   // `src` : d'où ça vient ; nil = « je ne sais pas », [] = retirées exprès (A2152)
 
     public init(id: String = Identifiant.nouveau("i"), role: Role = .faire, faire: String = "", attendu: String = "",
                 niveau: Niveau = .ordinaire, memoire: Bool = false, doubleControle: Bool = false, note: String = "") {
@@ -110,6 +111,7 @@ public struct Bloc: Sendable, Hashable, Identifiable {
     public var jalons: [Jalon] = []      // `milestones` (tout bloc, décision comprise)
     public var question: String?
     public var options: [Option]?
+    public var provenances: [Provenance]? = nil   // `src` : d'où ça vient ; nil = « je ne sais pas », [] = retirées exprès (A2152)
     public var extra: [String: JSON] = [:]
 
     public init(id: String = Identifiant.nouveau("b"), nature: NatureBloc = .faire, titre: String = "") {
@@ -141,6 +143,7 @@ public struct Minuteur: Sendable, Hashable, Identifiable {
     /// `vital` : marqué par l'AUTEUR, il sonne même en silencieux (alarme du système, app pas au premier plan). Écrit
     /// seulement quand il vaut `true` ; absent = non vital. Rien ne l'est par défaut.
     public var vital: Bool = false
+    public var provenances: [Provenance]? = nil   // `src` : d'où ça vient ; nil = « je ne sais pas », [] = retirées exprès (A2152)
 }
 
 public struct Compteur: Sendable, Hashable, Identifiable {
@@ -150,6 +153,7 @@ public struct Compteur: Sendable, Hashable, Identifiable {
     public var depart: Int               // `start`
     public var relance: String           // `timerId` — « ＋ » relance ce minuteur ('' = aucun)
     public var court: String?
+    public var provenances: [Provenance]? = nil   // `src` : d'où ça vient ; nil = « je ne sais pas », [] = retirées exprès (A2152)
 }
 
 public struct Excursion: Sendable, Hashable {
@@ -269,6 +273,7 @@ public struct Protocole: Sendable, Hashable, Identifiable {
     public var commun: Commun
     public var texte: String          // `body`
     public var videos: [Video]
+    public var lignes: [LigneSourcee]? = nil   // `lines` : d'où vient chaque ligne (A2152) ; nil et [] comme ci-dessus
     public var extra: [String: JSON] = [:]
     public var id: String { commun.id }
     public var titre: String { commun.titre }

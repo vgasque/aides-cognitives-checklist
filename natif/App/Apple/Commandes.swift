@@ -67,7 +67,7 @@ struct CommandesApp: Commands {
         CommandMenu("Aller") {
             Button("Accueil") { ordres?.aller(.accueil) }.keyboardShortcut("1", modifiers: .command).disabled(!libre)
             Button("Bibliothèque") { ordres?.aller(.bibliotheque) }.keyboardShortcut("2", modifiers: .command).disabled(!libre)
-            Button("Suivi") { ordres?.aller(.suivi) }.keyboardShortcut("3", modifiers: .command).disabled(!libre)
+            Button("Travail") { ordres?.aller(.suivi) }.keyboardShortcut("3", modifiers: .command).disabled(!libre)
             Button("Moi") { ordres?.aller(.moi) }.keyboardShortcut("4", modifiers: .command).disabled(!libre)
             Divider()
             Button("Sessions") { ordres?.sessions() }.keyboardShortcut("5", modifiers: .command).disabled(!libre)

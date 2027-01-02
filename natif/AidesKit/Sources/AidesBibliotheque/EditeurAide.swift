@@ -106,9 +106,12 @@ public final class EditeurAide {
         dernierEcrit = a
         neuve = bibliotheque.aide(aide.id) == nil
         vu = aide.commun.modifieLe
+        ecritIci = bibliotheque.aide(aide.id) ?? aide
     }
     /// La date de l'aide dans la bibliothèque, à l'ouverture puis après chaque écriture d'ici.
     @ObservationIgnored private var vu: Double = 0
+    /// L'aide telle qu'elle y était alors : ce qui revient avec une autre date, mais le même texte, est la nôtre (A2152).
+    @ObservationIgnored private var ecritIci: Aide
 
     /// Le brouillon n'est plus l'aide de l'ouverture (A2046) : ✕ demande avant de fermer.
     public var change: Bool { coupeEnAttente || brouillon != ouverture }
@@ -236,7 +239,8 @@ public final class EditeurAide {
         attente?.cancel()
         brouillon = aide
         dernierEcrit = aide
-        vu = bibliotheque.aide(aide.id)?.commun.modifieLe ?? aide.commun.modifieLe
+        ecritIci = bibliotheque.aide(aide.id) ?? aide
+        vu = ecritIci.commun.modifieLe
         ouverture = aide   // elle est déjà écrite : ✕ n'a plus rien à rendre d'avant elle
         annulables.removeAll(); refaisables.removeAll()
         derniereCle = nil
@@ -261,9 +265,9 @@ public final class EditeurAide {
             return false
         }
         if !neuve && !versionGardee { bibliotheque.garderVersion(ouverture); versionGardee = true }
-        bibliotheque.garderCeQuiEstArrive(d.id, depuis: vu)
+        bibliotheque.garderCeQuiEstArrive(d.id, depuis: vu, ecrit: .aide(ecritIci))
         bibliotheque.enregistrer(d)
-        vu = bibliotheque.aide(d.id)?.commun.modifieLe ?? vu
+        if let a = bibliotheque.aide(d.id) { vu = a.commun.modifieLe; ecritIci = a }
         bibliotheque.noterEcrit(.aide, d.id)
         dernierEcrit = brouillon
         etat = .enregistre
@@ -293,7 +297,7 @@ public final class EditeurAide {
         abandonner()
         guard ecrit else { return }
         // Une autre version est arrivée après la nôtre : elle est en place, il n'y a plus rien à rendre.
-        if let a = bibliotheque.aide(brouillon.id), a.commun.modifieLe != vu { return }
+        if bibliotheque.arrivee(brouillon.id, depuis: vu, ecrit: .aide(ecritIci)) != nil { return }
         if neuve { bibliotheque.supprimer([brouillon.id]) } else { bibliotheque.enregistrer(ouverture) }
     }
 

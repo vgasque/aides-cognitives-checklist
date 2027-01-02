@@ -473,6 +473,7 @@ struct ReglagesProtocole: View {
                         Picker("Revérifier tous les", selection: Binding(get: { c.revoirTousLes }, set: { v in ed.modifier { $0.commun.revoirTousLes = v } })) {
                             ForEach(EditeurOutils.avec([12, 24, 36], c.revoirTousLes), id: \.self) { Text("\($0) mois").tag($0) }
                         }
+                        RangeeVeilleEditeur(id: ed.brouillon.id)
                     }
                     Section {
                         Button { documents = true } label: { LabeledContent("Documents joints", value: c.documents.isEmpty ? "Aucun" : "\(c.documents.count)") }

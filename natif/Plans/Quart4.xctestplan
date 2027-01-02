@@ -1,0 +1,61 @@
+{
+  "configurations": [
+    {
+      "id": "6B1F2C54-3A0E-4D57-9C1B-2F7A51E0A014",
+      "name": "Quart4",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "targetForVariableExpansion": {
+      "containerPath": "container:AidesCognitives.xcodeproj",
+      "identifier": "F7ADC9A7C474F12C9D8E17BA",
+      "name": "AidesCognitives"
+    }
+  },
+  "testTargets": [
+    {
+      "parallelizable": true,
+      "selectedTests": [
+        "EssaisAnnotations/testAnnoterUneImage()",
+        "EssaisAuHasard/testLAppTientAuxGestesAuHasard()",
+        "EssaisBibliotheque/testCategories()",
+        "EssaisCompteConnecte/testAdministrerLesRegles()",
+        "EssaisCompteConnecte/testDemanderUneBibliotheque()",
+        "EssaisCompteConnecte/testPartagerUneSession()",
+        "EssaisCompteConnecte/testSeConnecterEtSeDeconnecter()",
+        "EssaisCompteConnecte/testUnDocumentArriveApresCoup()",
+        "EssaisConduite/testConduiteCycle()",
+        "EssaisEditeurAide/testCreerUneAide()",
+        "EssaisEditeurAide/testJalonsEtComparerUneVersion()",
+        "EssaisEditeurAide/testModifierUneCopie()",
+        "EssaisEditeurAide/testVitalAlarmesAcceptees()",
+        "EssaisMinuteurs/testLAlarmeNotifieAppEnArrierePlan()",
+        "EssaisMinuteurs/testLAlarmeSAnnonceHorsDeLaSession()",
+        "EssaisMinuteurs/testLAnnonceDUnCycleSEfface()",
+        "EssaisMinuteurs/testTirerLePanneau()",
+        "EssaisPremiereOuverture/testBienvenueRejoindre()",
+        "EssaisProtocole/testUnDocumentSeRouvreAppFermeeAuRetour()",
+        "EssaisProtocole/testUneSessionResteOuverteAuRetour()",
+        "EssaisProtocole/testUneSessionSeRouvreAppFermeeAuRetour()",
+        "EssaisSession/testContinuerNeLaissePasserAucuneEtape()",
+        "EssaisSession/testLesListesSousLeBloc()",
+        "EssaisSession/testUneEtapeEnAttenteDemande()",
+        "EssaisSession/testVoirLaSuivanteNeCocheRien()",
+        "EssaisSuiviEtMoi/testLesPagesDeMoi()",
+        "EssaisSuiviEtMoi/testLireUneParutionAvecIA()",
+        "EssaisSuiviEtMoi/testUnCasCliniqueAvecIA()",
+        "EssaisSuiviEtMoi/testUneTacheCommenceeEstGardee()",
+        "EssaisVueDEnsemble/testExerciceGuide()",
+        "EssaisVueDEnsemble/testLeTableauNeCollePas()",
+        "EssaisVueDEnsemble/testLesRaccourcisDuClavier()"
+      ],
+      "target": {
+        "containerPath": "container:AidesCognitives.xcodeproj",
+        "identifier": "85FC7FBE286EA3E10ACE0295",
+        "name": "AidesEssais"
+      }
+    }
+  ],
+  "version": 1
+}

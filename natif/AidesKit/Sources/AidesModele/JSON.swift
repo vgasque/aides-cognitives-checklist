@@ -89,7 +89,7 @@ public extension JSON {
     /// Lit des octets JSON. Une donnée illisible n'est pas une erreur fatale : elle devient `.null`
     /// et l'appelant décide (un import le dit, un chargement l'ignore).
     static func lire(_ donnees: Data) -> JSON? {
-        LecteurJSON.lire(donnees) ?? (try? JSONDecoder().decode(JSON.self, from: donnees))
+        LecteurJSON.lire(donnees) ?? (LecteurJSON.tropProfond(donnees) ? nil : try? JSONDecoder().decode(JSON.self, from: donnees))
     }
 
     /// Les octets d'un JSON bien formé, sans rien réparer ; nil au moindre doute.
