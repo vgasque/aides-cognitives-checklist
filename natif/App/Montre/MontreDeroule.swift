@@ -168,6 +168,8 @@ private struct PageTemps: View {
                 mots(du, .title3).dynamicTypeSize(...DynamicTypeSize.large)
                 mots(du, .headline).dynamicTypeSize(...DynamicTypeSize.large)
                 mots(du, .footnote).dynamicTypeSize(...DynamicTypeSize.large)
+                // Un long libellé sur 40 mm : « depuis » rejoint la première ligne, et rend la sienne aux mots de l'auteur.
+                mots(du, .footnote, serre: true).dynamicTypeSize(...DynamicTypeSize.large)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             if !veille && !bloque {
@@ -184,22 +186,27 @@ private struct PageTemps: View {
         .foregroundStyle(Color.Contrat.warnLine)
     }
 
-    private func mots(_ du: Date, _ police: Font) -> some View {
+    private func mots(_ du: Date, _ police: Font, serre: Bool = false) -> some View {
         VStack(spacing: 2) {
-            Text("△ C’est l’heure").font(.footnote.weight(.semibold))
-            Spacer(minLength: 0)
-            // Les marges : les bords arrondis de l'écran, et les points de page à droite.
-            Text(o.mot.isEmpty ? o.tete : o.mot).font(police.weight(.bold)).multilineTextAlignment(.center)
-                .minimumScaleFactor(0.7).lineLimit(3).padding(.horizontal, 14)
-            if !o.suite.isEmpty { Text(o.suite).font(.footnote).multilineTextAlignment(.center).lineLimit(2).padding(.horizontal, 14) }
             HStack(spacing: 4) {
-                Text("depuis"); Text(du, style: .timer).monospacedDigit().fixedSize()
-                // Le signe seul, sur une ligne qui existe déjà.
-                if horsPortee { Image(systemName: "iphone.slash").accessibilityLabel(IPhoneLoin.dit) }
+                Text("△ C’est l’heure").lineLimit(1).minimumScaleFactor(0.8)
+                if serre { depuis(du) }
             }
             .font(.footnote.weight(.semibold))
             Spacer(minLength: 0)
+            // Les marges : les bords arrondis de l'écran, et les points de page à droite.
+            Text(o.mot.isEmpty ? o.tete : o.mot).font(police.weight(.bold)).multilineTextAlignment(.center)
+                .minimumScaleFactor(0.7).lineLimit(serre ? 4 : 3).padding(.horizontal, serre ? 8 : 14)
+            if !o.suite.isEmpty { Text(o.suite).font(.footnote).multilineTextAlignment(.center).lineLimit(2).padding(.horizontal, 14) }
+            if !serre { HStack(spacing: 4) { Text("depuis"); depuis(du) }.font(.footnote.weight(.semibold)) }
+            Spacer(minLength: 0)
         }
+    }
+
+    /// Le temps passé depuis l'échéance, et le signe quand l'iPhone est loin, sur une ligne qui existe déjà.
+    @ViewBuilder private func depuis(_ du: Date) -> some View {
+        Text(du, style: .timer).monospacedDigit().fixedSize()
+        if horsPortee { Image(systemName: "iphone.slash").accessibilityLabel(IPhoneLoin.dit) }
     }
 
     private var enCours: some View {
@@ -219,11 +226,11 @@ private struct PageTemps: View {
                                 .overlay(alignment: .top) {
                                     if horsPortee {
                                         Image(systemName: "iphone.slash").font(.system(size: max(10, d * 0.085), weight: .semibold))
-                                            .foregroundStyle(Color.Contrat.warnLine).offset(y: -d * 0.11)
+                                            .foregroundStyle(Color.Contrat.warnLine).offset(y: -d * (heures(ctx.date) ? 0.14 : 0.11))   // avec des heures, les chiffres rapetissent et montent
                                             .accessibilityLabel(IPhoneLoin.dit)
                                     } else if o.phase == .arrete {
-                                        Text("depuis").font(.system(size: max(10, d * 0.085))).foregroundStyle(Color.Contrat.ink2)
-                                            .lineLimit(1).fixedSize().offset(y: -d * 0.1)
+                                        Text("depuis").font(.system(size: max(10, d * 0.075))).foregroundStyle(Color.Contrat.ink2)
+                                            .lineLimit(1).fixedSize().offset(y: -d * 0.085)
                                     }
                                 }
                             Text(sous).font(.system(size: max(11, d * 0.085), weight: .semibold)).foregroundStyle(Color.Contrat.ink2)
@@ -249,6 +256,10 @@ private struct PageTemps: View {
             }
             if !veille && !bloque, let id = o.minuteur { boutons(id) }
         }
+    }
+
+    private func heures(_ t: Date) -> Bool {
+        o.duree >= 3600 || o.depuis.map { t.timeIntervalSince($0) >= 3600 } ?? false
     }
 
     private func part(_ t: Date) -> Double? {

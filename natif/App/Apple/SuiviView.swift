@@ -146,7 +146,7 @@ struct SuiviView: View {
 
     private var commencer: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Intertitre("Commencer").accessibilityAddTraits(.isHeader).padding(.horizontal, 4)
+            Intertitre("Commencer").accessibilityAddTraits(.isHeader)
             HStack(alignment: .top, spacing: 12) {
                 ForEach(portes, id: \.titre) { p in PorteAccueil(titre: p.titre, phrase: p.phrase, icone: p.icone, haute: false, action: p.action) }
             }
