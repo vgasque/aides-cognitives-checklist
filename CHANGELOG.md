@@ -1,6 +1,6 @@
 # Journal des modifications
 
-## [6.93.0] — 2027-01-02
+## [6.94.0] — 2027-01-02
 Avec un compte, ce que l'IA a écrit et vos révisions se retrouvent sur tous vos appareils. Le serveur doit être à jour (schéma et fonction « ia » du
 lot commun avec l'application iOS) ; avec un serveur d'avant, rien ne casse : ces contenus restent sur l'appareil.
 
@@ -11,7 +11,7 @@ lot commun avec l'application iOS) ; avec un serveur d'avant, rien ne casse : ce
   autres appareils disent « sur un autre appareil ». Les fichiers joints ne voyagent pas, seul leur texte suit.
 - **Jamais payé deux fois** : avant chaque lecture d'office, l'application relit le compte et réserve la parution.
 - **Inchangé** : sans compte ou sur un appareil temporaire, rien ne part ; rien pendant une session.
-- **Décisions** : A1634-A1637 (`docs/decisions/lot-v6-93.md`), A2220-A2223 (`docs/decisions/lot-commun-etat-compte.md`) ; registre RGPD § 3.16.
+- **Décisions** : A1635-A1638 (`docs/decisions/lot-v6-94.md`), A2220-A2223 (`docs/decisions/lot-commun-etat-compte.md`) ; registre RGPD § 3.16.
 - **Vérifié** : tests (Chromium), 36 garde-fous, audit complet, deux appareils simulés devant un serveur à jour puis ancien.
   **Non vérifié** : WebKit (joué par la CI), le vrai serveur, le web et l'application iOS ensemble.
 
