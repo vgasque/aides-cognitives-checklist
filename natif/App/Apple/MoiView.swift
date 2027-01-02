@@ -199,7 +199,7 @@ struct MoiView: View {
                     .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
                 // Une adresse se coupe où l'on veut ; des mots, jamais en leur milieu (A2158).
                 if compte.session == nil { nom.motsEntiers("Se connecter ou créer un compte", .ui(Mesure.tItem, .semibold)) } else { nom }
-                Text(compte.connecte ? synchro.phrase : Markdown.typo("Facultatif : tout marche sans compte"))
+                Text(compte.connecte ? synchro.phrase : "Tout marche sans compte")
                     .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
             }
             .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
