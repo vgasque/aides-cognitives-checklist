@@ -58,6 +58,9 @@ struct Lu {
     /// « RACS » touché une fois : la carte demande confirmation (A2065).
     let demande: Date?
     let refus: String?
+    /// App endormie : le système ne redessinera plus cette carte, et son temps s'arrêtera à 0:00 à la fin de ce cycle. Les
+    /// heures d'après restent justes (A2170).
+    let puis: String?
     /// Une échéance à voir.
     var ambre: Bool { du != nil || relance != nil }
     /// L'heure que « Vu » acquitte.
@@ -65,12 +68,13 @@ struct Lu {
 
     init(_ c: ActivityViewContext<ActiviteSession>) {
         var x = c.state.oeil, r = c.state.annonce
-        var passe: Date?
+        var passe: Date?, suivantes: [Date] = []
         // Périmée : l'échéance est passée (à une seconde près : le système peut dessiner juste avant), ou la demande a expiré.
         if c.isStale, x.phase == .marche, let fin = x.fin, Date.now > fin.addingTimeInterval(-1) {
             if x.boucle {
                 x = x.rattrape(max(.now, fin))
                 r = x.fin?.addingTimeInterval(-x.duree)
+                suivantes = x.echeancesSuivantes()
             } else { passe = fin }
         }
         o = x; attributs = c.attributes; bloque = c.state.bloque
@@ -78,6 +82,7 @@ struct Lu {
         relance = du == nil && x.phase == .marche && x.boucle ? r : nil
         demande = c.isStale || c.state.bloque || !x.peutArreter ? nil : c.state.demande
         refus = c.isStale ? nil : c.state.refus
+        puis = suivantes.isEmpty ? nil : "Puis " + suivantes.map { $0.formatted(date: .omitted, time: .shortened) }.joined(separator: ", ")
     }
 
     var lignes: (haut: String, bas: String) {
@@ -168,9 +173,16 @@ private struct MotsActivite: View {
             Text((v.refus == nil ? aide : "") + l.haut).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.85)
                 .foregroundStyle(v.ambre || v.refus != nil ? Color.Contrat.warnLine : v.o.phase == .marche || v.o.phase == .arrete ? Color.Contrat.ok : Color.Contrat.ink2)
             // Sur deux lignes, un point de moins : la tête n'a que 52 pt.
-            ViewThatFits(in: .horizontal) {
-                Text(l.bas).font(.system(size: bas, weight: .semibold)).lineLimit(1)
-                Text(l.bas).font(.system(size: min(bas, 15), weight: .semibold)).lineLimit(2).minimumScaleFactor(0.75)
+            Group {
+                if let puis = v.puis {
+                    Text(l.bas).font(.system(size: min(bas, 15), weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                    Text(puis).font(.system(size: 13, weight: .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.75)
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        Text(l.bas).font(.system(size: bas, weight: .semibold)).lineLimit(1)
+                        Text(l.bas).font(.system(size: min(bas, 15), weight: .semibold)).lineLimit(2).minimumScaleFactor(0.75)
+                    }
+                }
             }
             .foregroundStyle(v.ambre || v.refus != nil ? Color.Contrat.warnLine : Color.Contrat.ink)
         }

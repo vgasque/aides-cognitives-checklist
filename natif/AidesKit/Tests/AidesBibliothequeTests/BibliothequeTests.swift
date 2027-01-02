@@ -773,6 +773,20 @@ struct MontreTests {
         #expect(phase(22) == .pret && b.session(pour: a)?.minuteurs[m.id]?.premierLancement == t0)
     }
 
+    /// La carte d'une app endormie dit les échéances d'après : son temps, lui, s'arrêtera (A2170).
+    @Test func laCarteEndormieDitLesEcheancesDApres() {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        var o = CoupDOeil()
+        o.phase = .marche; o.boucle = true; o.duree = 120; o.fin = t0
+        let r = o.rattrape(t0.addingTimeInterval(1))
+        #expect(r.fin == t0.addingTimeInterval(120))
+        #expect(r.echeancesSuivantes() == [240, 360, 480].map { t0.addingTimeInterval($0) })
+        o.duree = 30
+        #expect(o.echeancesSuivantes().isEmpty)
+        o.duree = 120; o.boucle = false
+        #expect(o.echeancesSuivantes().isEmpty)
+    }
+
     /// Le mot d'échéance voyage entier jusqu'à la montre ; la PWA, elle, le coupe à 32 caractères (`tmDueMot`).
     @Test func unLongMotDEcheanceArriveEntierALaMontre() throws {
         let b = biblio()
