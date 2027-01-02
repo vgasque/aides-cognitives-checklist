@@ -307,7 +307,7 @@ const modalDemo = `
 /* ---- Parcours de soin : rail ①②③ + bascule Dynamique/Statique (v4.4.0, v4.16.0) ---- */
 const carePathDemo = `
 <div class="ds-capt" style="max-width:420px">${cap('demarrage')}</div>
-<p class="ds-cap">Capture réelle, téléphone, avant la session (A330, A358, A366) : l’écran de démarrage se lit en chapitres — « Quand l’utiliser », « Ne pas oublier », « Parcours » —, cartes dépliables d’une seule fabrique (foldCardHtml), les cartes de session fermées d’office et annonçant leur compte. Rien ne démarre tant qu’on consulte. ⚠ Le rail ①②③ d’avant la v5.0 n’existe plus.</p>`;
+<p class="ds-cap">Capture réelle, téléphone, avant la session (A330, A358, A366) : l’écran de démarrage se lit en chapitres — « Quand l’utiliser », « À ne pas oublier », « Parcours » —, cartes dépliables d’une seule fabrique (foldCardHtml), les cartes de session fermées d’office et annonçant leur compte. Rien ne démarre tant qu’on consulte. ⚠ Le rail ①②③ d’avant la v5.0 n’existe plus.</p>`;
 
 /* ---- Journal de parcours + fil condensé (v4.9.0, v4.16.0 — modèle ECAM) ---- */
 const journalDemo = `

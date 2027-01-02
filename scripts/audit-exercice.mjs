@@ -3,7 +3,7 @@
    chrono bleu au lieu du « ● Session » vert). Zéro trace clinique : groupes séparés dans
    l'historique, carte-bilan et compte-rendu filigranés. Le compte-rendu restitue ⚡ complications
    (horodatées) et la trace do-verify (constats + écarts) — pour les sessions RÉELLES aussi. */
-import { serveApp, moteur, NOM_MOTEUR, ROOT , items, amorce, ouvrirFiche} from './harness.mjs';
+import { serveApp, moteur, NOM_MOTEUR, ROOT , items, amorce, ouvrirFiche, calme } from './harness.mjs';
 
 const { port, srv } = await serveApp();
 const br=await moteur().launch();const p=await br.newPage({viewport:{width:1000,height:950},deviceScaleFactor:2});
@@ -25,7 +25,7 @@ const e1=await p.evaluate(async()=>{
  const top=[...document.querySelectorAll('#moreMenu .mm-row')].map(x=>x.textContent.replace(/\s+/g,' '));
  closeMoreMenu();
  const ek=document.getElementById('exoKey');
- const cle={vis:!ek.hidden,txt:ek.querySelector('.dp-lbl').textContent,carte:!!document.querySelector('.gd-card,[data-gdgo]')};
+ const cle={vis:!ek.hidden,txt:ek.textContent.trim(),haut:!!ek.closest('header.bar'),carte:!!document.querySelector('.gd-card,[data-gdgo]')};
  ek.click();await __acCalme(250);
  const pli=[...document.querySelectorAll('.catmenu .mm-row')].map(x=>x.textContent.replace(/\s+/g,' '));
  const avant={exo:!!Runtime.exercise,started:!!Runtime.started};
@@ -38,12 +38,12 @@ const e1=await p.evaluate(async()=>{
   flag:Runtime.exercise,started:Runtime.started,live:!!liveSessions[Runtime.ficheId],
   cleApres:!document.getElementById('exoKey').hidden,startApres:!document.getElementById('sessStart').hidden,
   hatch:getComputedStyle(cb,'::before').backgroundImage.includes('repeating')&&getComputedStyle(cb,'::before').opacity==='1'};});
-t('A963 · la touche « ▲ Exercice » mène à « Exercice libre »', e1.row, JSON.stringify(e1));
+t('A963 · A1633 · « S’exercer », en haut de l’aide, mène à « Exercice libre »', e1.row, JSON.stringify(e1));
 {const m=await p.evaluate(()=>window.__e1menu||{});
  t('A963 · … le menu ⋯ ne porte plus aucune rangée d’exercice, ni la page de carte « Prendre en main »',
    (m.top||[]).length>0&&!(m.top||[]).some(x=>/S’entraîner|Exercice|exercice/.test(x))&&m.cle&&!m.cle.carte, JSON.stringify(m.top));
  t('A963 · … la touche propose « Exercice libre » et « Exercice guidé »',
-   m.cle&&m.cle.vis&&/^Exercice$/.test(m.cle.txt)&&(m.pli||[]).length===2&&/Exercice libre/.test(m.pli[0])&&/Exercice guidé/.test(m.pli[1]), JSON.stringify(m.pli));
+   m.cle&&m.cle.vis&&m.cle.haut&&/^S’exercer$/.test(m.cle.txt)&&(m.pli||[]).length===2&&/Exercice libre/.test(m.pli[0])&&/Exercice guidé/.test(m.pli[1]), JSON.stringify(m.pli));
  t('A963 · … ouvrir le choix ne lance ni n’arme rien', m.avant&&!m.avant.exo&&!m.avant.started, JSON.stringify(m.avant));}
 t('bandeau HACHURÉ + « ▲ Exercice » (jamais confondable)', e1.exo&&/Exercice/.test(e1.tag)&&e1.hatch, JSON.stringify(e1));
 t('A963 · le choix DÉMARRE : session d’exercice lancée, aucun état armé (ni « Démarrer », ni « Annuler »)', e1.flag&&e1.started&&e1.live&&!e1.cleApres&&!e1.startApres, JSON.stringify(e1));
@@ -155,6 +155,39 @@ await p.evaluate(async()=>{
  document.querySelector('[data-ovvok]').click();await new Promise(r=>setTimeout(r,250));
  document.querySelector('[data-ovvgap]').click();await new Promise(r=>setTimeout(r,250));
  const x=document.querySelector('[data-ovvx]');if(x)x.click();await new Promise(r=>setTimeout(r,350));});
+console.log('=== A1632 · le panneau du bas (exercice libre, téléphone) ===');
+{const W=p.viewportSize();await p.setViewportSize({width:390,height:844});
+ const g=await p.evaluate(async()=>{const o={};const pan=()=>document.getElementById('panHead'),bt=()=>[...pan().querySelectorAll('[data-pan]')].map(b=>b.dataset.pan).join();
+  render();await __acCalme(300);
+  const f=state.fiche,id='zt'+Date.now(),D={id,type:'interval',label:'Cycle essai',seconds:120,autoloop:true,onDue:'Analyse du rythme',halt:'RACS',resume:'Nouvel arrêt'};
+  f.timers=(f.timers||[]).concat(D);if(Runtime.fiche!==f)Runtime.fiche.timers=f.timers;
+  const av=Runtime.timers;
+  const t=Object.assign({},D,{running:true,elapsedMs:20000,lastStart:Date.now(),cycles:0,firstAt:Date.now()-20000});Runtime.timers={[id]:t};
+  syncDock();await __acCalme(300);
+  const k=[...document.querySelectorAll('#sessionDock .sd-key')].filter(x=>x.offsetWidth).sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left);
+  o.touches=k.map(x=>x.id);o.larg=k.map(x=>Math.round(x.getBoundingClientRect().width));o.mot=document.getElementById('allBtn').innerText.trim();
+  o.tete=pan().innerText;o.caps=getComputedStyle(document.getElementById('crisisDock')).display;o.b0=bt();o.bande=getComputedStyle(document.getElementById('crisisBand')).display;o.sur=document.getElementById('brandSur').innerText;o.hach=document.querySelector('header.bar').classList.contains('exo');
+  document.getElementById('hdrMore').click();await __acCalme(300);o.menu=[...document.querySelectorAll('#moreMenu .mm-row')].map(x=>x.innerText.trim()).pop();closeMoreMenu();
+  const pl=()=>k.map(x=>Math.round(x.getBoundingClientRect().top)).join();const y0=pl();
+  t.elapsedMs=108000;t.lastStart=Date.now();tickAll();o.b1=bt();o.bouge=pl()!==y0;
+  pan().querySelector('[data-pan=next]').click();o.sourd=t.cycles===0&&t.running;
+  t.elapsedMs=120200;t.lastStart=Date.now();tickAll();o.seul=t.cycles;o.b2=bt();o.ambre=pan().classList.contains('due');
+  await new Promise(r=>setTimeout(r,700));
+  pan().querySelector('[data-pan=next]').click();o.apres=t.cycles;o.b3=bt();
+  tmHaltDo(t,1);await __acCalme(300);o.b4=bt();o.arret=pan().innerText;
+  tmHaltDo(t,2);await __acCalme(300);o.b5=bt();
+  pan().querySelector('.spn-o').click();await __acCalme(300);o.cd=cdVisible();o.repli=pan().hidden;
+  document.getElementById('allBtn').click();await __acCalme(300);o.ret=!cdVisible()&&!pan().hidden;
+  f.timers=f.timers.filter(x=>x.id!==id);if(Runtime.fiche!==f)Runtime.fiche.timers=f.timers;Runtime.timers=av;Runtime.events=(Runtime.events||[]).filter(e=>!(e.ref&&e.ref.id===id));render();return o;});
+ t('A1632 · les touches ont la même largeur, dans l’ordre de l’app : complication · Horodater · Vue d’ensemble ; la capsule du haut se tait',
+  g.touches.join()==='cxKey,tkKey,allBtn'&&Math.max(...g.larg)-Math.min(...g.larg)<=2&&/Vue d’ensemble/.test(g.mot)&&g.caps==='none',JSON.stringify(g));
+ t('A1632 · la tête dit ce que compte le temps, sans bouton tant que rien ne presse',/Cycle 1 · Analyse du rythme dans/.test(g.tete)&&/01:[34]\d/.test(g.tete)&&g.b0==='',g.tete);
+ t('A1632 · dans les 15 dernières secondes, « Analyse du rythme » et « RACS » viennent seuls, sourds 0,6 s, sans déplacer les touches',g.b1==='next,halt'&&g.sourd&&!g.bouge,JSON.stringify([g.b1,g.sourd,g.bouge]));
+ t('A1632 · reparti seul, le cycle attend l’analyse en ambre ; la dire ne compte pas un tour de plus',g.seul===1&&g.b2==='next,halt'&&g.ambre&&g.apres===1&&g.b3==='',JSON.stringify(g));
+ t('A1632 · cycle arrêté : « RACS depuis » et « Nouvel arrêt » ; la reprise retire les boutons',g.b4==='resume'&&/RACS depuis/.test(g.arret)&&g.b5==='',JSON.stringify([g.b4,g.arret,g.b5]));
+ t('A1632 · toucher la tête ouvre la Conduite (la tête se replie) ; la touche verte ramène au bloc',g.cd&&g.repli&&g.ret,JSON.stringify(g));
+ t('A1632 · « ▲ Exercice · mm:ss » sous le titre, en-tête hachuré, dit une fois ; « Terminer l’exercice… » est au menu ⋯',g.bande==='none'&&g.hach&&/Exercice\s*·\s*\d\d:\d\d/.test(g.sur)&&/^Terminer l’exercice…$/.test(g.menu),JSON.stringify([g.bande,g.hach,g.sur,g.menu]));
+ await p.setViewportSize(W);await calme(p,700);}
 console.log('=== terminer + débrief ===');
 const e3=await p.evaluate(async()=>{
  /* A964 : « Terminer » a quitté le menu ⋯ (il est au quai) ; en session le menu tient en quatre rangées sans pli. */
@@ -204,7 +237,7 @@ console.log('=== session RÉELLE : rien ne change, compte-rendu enrichi aussi ==
 const e7=await p.evaluate(async()=>{
  document.getElementById('sessStart').click();await new Promise(r=>setTimeout(r,400));
  const cb=document.getElementById('crisisBand');
- const real={tag:cb.querySelector('.cb-tag').textContent,exo:cb.classList.contains('exo'),
+ const real={pan:document.body.classList.contains('pan-ex')||!document.getElementById('panHead').hidden,capsule:document.getElementById('crisisDock').offsetHeight>0,fin:document.getElementById('endKey').offsetWidth>0,mot:document.getElementById('allBtn').innerText.trim(),tag:cb.querySelector('.cb-tag').textContent,exo:cb.classList.contains('exo'),
    /* v5.6 (A14) : la pilule de mode a cédé la place au SUR-TITRE, dans la zone d'identité —
       un seul énoncé du mode, du côté où l'œil arrive. Le témoin suit le composant. */
    pilule:(document.getElementById('brandSur')||{}).textContent||'',
@@ -229,6 +262,7 @@ const e7=await p.evaluate(async()=>{
 t('session réelle : bandeau nu, « ● Session » au quai SEULEMENT (A920 : plus au sur-titre)',
   e7.real.tag===''&&!/Session/i.test(e7.real.pilule)&&!e7.real.exo&&/Session/.test(e7.real.strip),
   JSON.stringify(e7.real));
+t('A1632 · une VRAIE session garde la capsule, « Fin » et « Tout voir » : aucun panneau', !e7.real.pan&&e7.real.capsule&&e7.real.fin&&/Tout voir/.test(e7.real.mot), JSON.stringify(e7.real));
 t('carte-bilan réelle : « Session terminée »', /Session terminée/.test(e7.carte||''), ''+e7.carte);
 t('compte-rendu RÉEL : ⚡ complication restituée, SANS filigrane', e7.cx&&!e7.wm, JSON.stringify({cx:e7.cx,wm:e7.wm}));
 await p.close();await br.close();srv.close();
