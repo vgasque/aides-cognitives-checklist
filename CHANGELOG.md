@@ -11,6 +11,7 @@ Annoter un PDF et compléter le protocole se font d'un même geste. Rien à rejo
 - **Un dessin** choisi part en image, avec son trait.
 - **Au téléphone**, « Document · Protocole » mène de l'un à l'autre, à la même place des deux côtés.
 - **Jamais un mot coupé** : un passage ou un surlignage arrêté au milieu de « 0,5 » prend « 0,5 ».
+  Un surlignage posé avant cette version est relu dans la page quand il part au protocole ; s'il ne s'y relit pas, rien ne part et c'est dit.
 - **Corrigé** : « Remplacer la ligne » manquait au téléphone ; Échap pendant le tracé d'une zone fermait le document.
 - **Décisions** : A1607-A1609 (`docs/decisions/lot-v6-86.md`).
 - **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone, un vrai iPad.

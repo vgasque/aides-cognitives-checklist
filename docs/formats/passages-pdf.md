@@ -42,3 +42,7 @@ Un passage choisi en glissant, ou ajusté par ses poignées, prend toujours des 
 « 0,5 », « ml/k » donne « ml/kg ». Un mot s'arrête à une espace, rien d'autre. Un bout posé sur une espace n'emporte pas le mot d'à côté, et
 deux bouts donnés à l'envers sont remis dans l'ordre. Le texte gardé, le surlignage et la source disent la même chose. Exemples : liste
 `mots`, où `de` et `a` donnent le rang de la ligne et la place du caractère, et `texte` ce qui est pris, une ligne de la page par ligne.
+
+**Un surlignage posé avant cette règle** reste tel quel sur le PDF. Quand il part au protocole, son texte est relu dans la page et élargi aux
+mots entiers ; s'il ne se relit pas, rien ne part et l'écran le dit. Exemples : liste `relus`, où `de` et `a` sont les bouts du trait, `garde` le
+texte gardé, `texte` ce qui part (`null` : rien).

@@ -43,6 +43,10 @@ avec l'app native** et tenue par les mêmes exemples : [`docs/formats/passages-p
 plutôt que trop. Un passage pris en glissant ou surligné s'élargit aux mots entiers : « 0,5 » ne devient jamais « 0 ». Un nombre et son unité
 restent deux mots : un surlignage arrêté sur « 20 » dit « 20 », la ligne et le crochet le montrent.
 
+**Un surlignage posé avant cette règle** peut finir à « 0, ». Il reste tel quel sur le PDF ; quand il part au protocole, son texte est relu dans la
+page en mots entiers (`annRelu`, `annRelit`), un par un comme dans la feuille d'A1591. Ce que la page ne dit pas à un mot près ne part pas, et
+l'écran le dit : le vieux texte n'est jamais un repli. Une sélection à la souris s'élargit de même. Exemples communs : liste `relus`.
+
 **Limites.** Deux colonnes serrées, un tableau, une page en colonnes alternées : le paragraphe peut être trop court. Une page scannée n'a pas
 de texte : on y prend une zone, en image. La recherche dans le document ouvert n'existe pas.
 

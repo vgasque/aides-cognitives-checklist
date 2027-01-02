@@ -3138,6 +3138,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    V.bloc.forEach(c=>eq('paragraphe — '+c.dit, JSON.stringify(A.bloc(c.lignes,c.touche)), JSON.stringify(c.garde)));
    const R=L=>L.map((str,i)=>({str,n:str.length,x:72,y:-(100+14*i),w:6*str.length,h:11}));
    V.mots.forEach(c=>eq('mots — '+c.dit, A.annPasMots(R(c.lignes),{i:c.de[0],k:c.de[1]},{i:c.a[0],k:c.a[1]}), c.texte));
+   V.relus.forEach(c=>eq('relu — '+c.dit, (A.annRelu(R(c.lignes),{a:{i:c.de[0],k:c.de[1]},b:{i:c.a[0],k:c.a[1]}},c.garde)||{txt:null}).txt, c.texte));
    eq('annLg : deux morceaux d’une même ligne se recollent, un blanc de plus de 2 h en fait deux, un morceau vide est écarté',
      JSON.stringify(A.annLg([{str:'Dose :',n:6,x:72,y:-100,w:36,h:11},{str:' ',n:1,x:108,y:-100,w:3,h:11},{str:'0,5 mg',n:6,x:112,y:-100,w:36,h:11},{str:'IM',n:2,x:300,y:-100,w:12,h:11}]).map(l=>[l.t,l.x0,l.x1])),
      JSON.stringify([['Dose : 0,5 mg',72,148],['IM',300,312]]));}
