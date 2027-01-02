@@ -165,3 +165,12 @@ en double ? », puis « Oui » à l'enregistrement de ces contenus sur son serve
 **Ce qui reste.** Une réponse perdue en route est payée et perdue : le serveur n'en garde aucune. Les PDF et images joints à une
 écriture ne quittent l'appareil que pour le fournisseur choisi : « Réessayer » depuis un autre appareil n'envoie que leur texte, et
 le dit. Le registre (§ 3) et le schéma du serveur sont du lot commun ; sans eux, tout reste comme avant sur l'appareil.
+
+## A2208 — « Travail » prend la mallette
+
+**V : « je n'aime pas trop l'icône travail dans le dock, on peut mieux faire? »**, puis « Mallette » choisie sur quatre dessins
+montrés dans la vraie barre. Le crayon (`pencil`) était un trait fin, à moitié caché par la pastille du nombre de tâches.
+L'onglet porte `briefcase` ; le système la remplit dans la barre de l'iPhone, comme ses voisines. Le crayon reste à « Modifier » et
+« Nommer… », des gestes et non un lieu. La PWA a le même crayon dans sa colonne de gauche (`uiIcon('pen')`) : à changer aussi.
+
+**Formes écartées** : le bac de réception, la liste cochée (elle fait penser à une aide), la feuille et le crayon.

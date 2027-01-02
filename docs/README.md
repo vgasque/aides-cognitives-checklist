@@ -1276,6 +1276,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2205 | `lot-natif-suivi.md` | L’app native : écrire une aide ou un protocole avec l’IA branchée — sources, questions, attente qui continue feuille fermée, « À traiter » dans Travail, revue avant d’intégrer, « Écrite d’après » et « Revoir l’aide » |
 | A2206 | `lot-natif-suivi.md` | L’app native : une lecture d’office ne se paie pas deux fois quand deux appareils sont ouverts — l’état du compte relu avant chaque lecture, la marque envoyée aussitôt |
 | A2207 | `lot-natif-suivi.md` | L’app native : lectures de l’IA, progrès et cas d’« Apprendre », textes « À traiter » suivent le compte (`EtatCompte`, clés `lec` et `appr`, table `ia_textes`) ; une réservation du serveur empêche de payer deux fois ; format commun `docs/formats/etat-compte.md` |
+| A2208 | `lot-natif-suivi.md` | L’app native : l’onglet « Travail » porte la mallette (`briefcase`), plus le crayon |
 | A2146 | `lot-natif-bugs.md` | Une boucle de rangées n'a pas de condition à l'intérieur : la première lettre d'une recherche figeait l'écran |
 | A2149 | `lot-natif-bugs.md` | Un lot reçu par la synchro n’écrit les versions remplacées qu’une fois, avant les éléments |
 | A2143 | `lot-natif-bugs.md` | Un appareil neuf n'ajoute plus ses deux exemples à ceux du compte |

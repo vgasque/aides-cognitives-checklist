@@ -167,7 +167,7 @@ private struct OngletsRacine: View {
         TabView(selection: $onglet) {
             Tab("Accueil", systemImage: "house", value: RacineView.Onglet.accueil) { lieu(AccueilView()) }
             Tab(r.une ? "Bibliothèque" : "Bibliothèques", systemImage: "books.vertical", value: RacineView.Onglet.bibliotheque) { lieu(BibliothequeView()) }
-            Tab("Travail", systemImage: "pencil", value: RacineView.Onglet.suivi) { lieu(SuiviView()) }
+            Tab("Travail", systemImage: "briefcase", value: RacineView.Onglet.suivi) { lieu(SuiviView()) }
                 .badge(r.enRetard)
             Tab("Moi", systemImage: "person.crop.circle", value: RacineView.Onglet.moi) { lieu(MoiView()) }
             Tab(value: RacineView.Onglet.recherche, role: .search) { lieu(RechercheView()) }
