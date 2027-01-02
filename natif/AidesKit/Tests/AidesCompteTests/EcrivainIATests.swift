@@ -27,7 +27,7 @@ import AidesModele
         await attendre(e, id)
         let x = try #require(b.ecriture(id))
         #expect(x.etat == .prete && x.titre == "Choc" && x.doutes.count == 1 && x.remarques?.map(\.type) == [.manque] && x.ecartees == 1)
-        #expect(x.libelle == "«\u{a0}Anaphylaxie\u{a0}»" && e.fini == id)
+        #expect(x.libelle == "«\u{a0}Anaphylaxie\u{a0}»")
         #expect(s.envois.map { $0["task"].chaine } == ["aide", "revue"])
         #expect(s.envois[0]["doc"]["t"].chaine?.contains("Adrénaline 0,5 mg") == true && s.envois[0]["prompt"].chaine?.contains("Adrénaline 0,5 mg IM dans") == false)
         #expect(e.integrer(id) != nil && b.ecritures.isEmpty)

@@ -331,6 +331,42 @@ final class CapturesTests: XCTestCase {
             image("accueil-sans-brouillon")
         }
 
+        func avecVotreIA() {
+            // Écrire avec l'IA (A2205) : les sources, l'attente, ses questions, la revue, « À traiter ».
+            app.terminate()
+            app.launchArguments += ["-essaiIA", "-essaiProtocole"]
+            app.launch()
+            toucher("Bibliothèque", exact: true)
+            toucher("Créer", exact: true)
+            image("ia-creer")
+            toucher("Avec votre IA")
+            toucher("Un de vos protocoles")
+            toucher("Ranger le chariot")
+            image("ia-sources")
+            app.buttons["ecrireAvecIA"].firstMatch.tap()
+            Thread.sleep(forTimeInterval: 1)
+            image("ia-attente")
+            _ = app.buttons["repondreIA"].firstMatch.waitForExistence(timeout: 10)
+            image("ia-questions")
+            toucher("Fermer", exact: true)
+            toucher("Travail", exact: true)
+            toucher("À faire")
+            image("ia-a-traiter")
+            let l = app.buttons["ecritureLigne"].firstMatch
+            if l.waitForExistence(timeout: 4) { l.tap() } else { print("CAPTURES · introuvable : ecritureLigne") }
+            toucher("OK pour tout")
+            _ = app.buttons["integrerEcriture"].firstMatch.waitForExistence(timeout: 12)
+            image("ia-revue")
+            defiler()
+            image("ia-revue-suite")
+            app.buttons["integrerEcriture"].firstMatch.tap()
+            Thread.sleep(forTimeInterval: 2)
+            image("ia-aide")
+            defiler(); defiler()
+            image("ia-aide-source")
+            app.launchArguments.removeAll { $0 == "-essaiIA" || $0 == "-essaiProtocole" }
+        }
+
         func leDocument() {
             // Un protocole en lecture (A2043) : le haut, puis la page défilée.
             app.terminate()
@@ -390,7 +426,7 @@ final class CapturesTests: XCTestCase {
         }
 
         autoriser()   // demandée par le système au premier lancement
-        if travailSeul { travail(); veilleEtIA(); return }
+        if travailSeul { travail(); veilleEtIA(); avecVotreIA(); return }
         if document { leDocument(); return }
         image("accueil")
         etBas("accueil")

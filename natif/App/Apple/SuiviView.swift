@@ -12,6 +12,7 @@ import AidesModele
 struct SuiviView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(Compte.self) private var compte
+    @Environment(ServiceIA.self) private var service
     enum Onglet: Hashable { case aFaire, veille, apprendre }
     /// Gardé le temps du lancement, comme la PWA (`state.suiviTab`).
     @State private var onglet = Onglet.aFaire
@@ -139,7 +140,9 @@ struct SuiviView: View {
     /// Les portes de « Commencer », dans l'ordre de la PWA. « Partir d'un PDF » et « Partir d'un tableau blanc » se placeront
     /// avant celle-ci quand l'atelier existera (et le bouton du téléphone ouvrira alors un menu) : une porte ne mène pas à rien.
     private var portes: [(titre: String, phrase: String, icone: String, action: () -> Void)] {
-        [("Créer sans source", "Une aide, un protocole, un fichier", "square.and.pencil", creer)]
+        var L: [(titre: String, phrase: String, icone: String, action: () -> Void)] = []
+        if service.peutEcrire { L.append(("Avec votre IA", "Une aide ou un protocole, d’après vos sources", "sparkles", { creation.ecrire = CibleEcriture() })) }
+        return L + [("Créer sans source", "Une aide, un protocole, un fichier", "square.and.pencil", creer)]
     }
     private func creer() { creation.demande = .init(categorie: nil, bibliotheque: nil) }
     private var portesEnTete: Bool { large && !corps.isAccessibilitySize }
@@ -190,6 +193,18 @@ struct SuiviView: View {
     /// La clé dit l'endroit : `s:<élément>.task` ou `.note` pour une neuve, `s:<id>` pour une tâche modifiée.
     private func estNeuve(_ cle: String, _ e: Bibliotheque.Ebauche) -> Bool { cle == "s:\(e.tache.ent).\(e.tache.k.rawValue)" }
     private func enregistree(_ cle: String) -> ElementSuivi? { bibliotheque.suivi.first { "s:" + $0.id == cle } }
+
+    /// « À traiter » (A1283, A2205) : ce que l'IA a écrit ou demande, avant tout le reste. Se tait pendant une session.
+    private var aTraiter: [EcritureIA] { bibliotheque.reprendreTait ? [] : bibliotheque.ecritures }
+    private func traiter(_ E: [EcritureIA]) -> some View {
+        Section {
+            ForEach(E) { x in
+                Button { creation.ecrire = CibleEcriture(ecriture: x.id) } label: { RangeeLien { LigneEcriture(x: x) } }
+                    .buttonStyle(.plain).listRowInsets(EdgeInsets()).rangeePWA()
+                    .accessibilityIdentifier("ecritureLigne")
+            }
+        } header: { tete("À traiter", E.count) }
+    }
 
     /// Cinq lignes, puis « Tout afficher · n ».
     @ViewBuilder private func enCours(_ L: [EnPlan]) -> some View {
@@ -257,18 +272,18 @@ struct SuiviView: View {
 
     /// En large, les portes en tête, puis deux colonnes dès qu'il y a quelque chose en plan : ce qu'on écrit à gauche, les tâches à droite.
     @ViewBuilder private var aFaire: some View {
-        let L = enPlan
+        let L = enPlan, E = aTraiter, seule = L.isEmpty && E.isEmpty
         if portesEnTete {
             VStack(spacing: 0) {
-                commencer.frame(maxWidth: bord(L.isEmpty))
+                commencer.frame(maxWidth: bord(seule))
                 HStack(spacing: 0) {
-                    if !L.isEmpty { List { enCours(L) }.listeDeLieu().hautDeLieu() }
-                    taches([], seance: bibliotheque.seanceInterrompue != nil)
+                    if !seule { List { if !E.isEmpty { traiter(E) }; if !L.isEmpty { enCours(L) } }.listeDeLieu().hautDeLieu() }
+                    taches([], [], seance: bibliotheque.seanceInterrompue != nil)
                 }
             }
             .background(Color.Contrat.amb)
         } else {
-            taches(L, seance: bibliotheque.seanceInterrompue != nil)
+            taches(L, E, seance: bibliotheque.seanceInterrompue != nil)
         }
     }
 
@@ -294,13 +309,14 @@ struct SuiviView: View {
         .padding(.trailing, 4).padding(.top, 8).padding(.bottom, 10)
     }
 
-    @ViewBuilder private func taches(_ L: [EnPlan], seance: Bool) -> some View {
+    @ViewBuilder private func taches(_ L: [EnPlan], _ E: [EcritureIA], seance: Bool) -> some View {
         let enEquipe = bibliotheque.suiviEnEquipe
         let filtre = enEquipe ? qui : .tout
         let r = bibliotheque.aFaire(filtre)
         let rev = bibliotheque.aRevalider(filtre)
         let ouvertes = r.enRetard.count + r.parPrio.values.reduce(0) { $0 + $1.count }
         List {
+            if !E.isEmpty { traiter(E) }
             if !L.isEmpty { enCours(L) }
             teteTaches.rangeeNue()
             if enEquipe { filtres.rangeeNue() }

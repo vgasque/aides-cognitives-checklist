@@ -357,6 +357,8 @@ extension UIWindow {
     static let receptionMax: Duration = .seconds(30 * 60)
     var session = false { didSet { poser() } }
     private var reception = false { didSet { poser() } }
+    /// L'IA écrit, et l'écran le montre (A2205) ; une feuille fermée rend la veille normale.
+    var attente = false { didSet { poser() } }
     private var fin: Task<Void, Never>?
     func recevoir(_ oui: Bool) {
         fin?.cancel(); reception = oui
@@ -365,7 +367,7 @@ extension UIWindow {
     }
     private func poser() {
         #if os(iOS)
-        UIApplication.shared.isIdleTimerDisabled = session || reception
+        UIApplication.shared.isIdleTimerDisabled = session || reception || attente
         #endif
     }
 }

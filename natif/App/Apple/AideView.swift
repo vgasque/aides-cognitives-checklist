@@ -35,6 +35,7 @@ struct AideView: View {
     @State private var refus: String?
     @State private var largeur: CGFloat = 0
     @State private var aEditer: Aide?
+    @State private var aRevoir: Aide?
     @State private var pdf: DocOuvert?
     /// Dès 720 pt (iPad, Mac) : « Démarrer » sous le titre, sur toute la largeur, et le schéma au bas de la colonne.
     /// En large, « Démarrer » part avec la page : une fois sorti, il revient au pied (A2114).
@@ -168,6 +169,7 @@ struct AideView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Mesure.gapSection) {
                     tete
+                    if bibliotheque.source(de: aide)?.change == true && vive == nil && !essai { CarteSource(aide: aide) { aRevoir = aide } }
                     quand
                     vueEnsemble
                     verifier
@@ -327,6 +329,7 @@ struct AideView: View {
                     .carte()
                 }
             }
+            if bibliotheque.source(de: aide)?.change == false { CarteSource(aide: aide) {} }
             BlocSuivi(ent: aide.id)
             // La note personnelle d'avant le Suivi (A613, A614) : lisible et modifiable quand elle existe ; une note
             // neuve s'écrit dans le bloc « Suivi » (A2200). Jamais partagée, la même sur les appareils du compte.
@@ -377,6 +380,7 @@ struct AideView: View {
         .modifier(ConfirmationSuppression(ids: [aide.id], presente: $aSupprimer, apres: { fermer() }))
         .sheet(item: $nouvelleTache) { t in FeuilleTache(tache: t, neuve: true).couvreLaFenetre() }
         .modifier(PresenterEditeur(aide: $aEditer))
+        .sheet(item: $aRevoir) { a in FeuilleRevoir(aide: a).couvreLaFenetre() }
         .modifier(ExportAides(ids: [aide.id], presente: $exporter))
         .alert("Accès direct", isPresented: Binding(get: { refus != nil }, set: { if !$0 { refus = nil } })) {
             Button("OK", role: .cancel) {}

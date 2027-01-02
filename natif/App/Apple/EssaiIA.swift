@@ -50,10 +50,29 @@ private actor TransportIA: Transport {
         case "key": cle = true; return ok(["ok": .bool(true), "models": ["claude-exemple", "claude-exemple-2"]])
         case "models": return ok(["ok": .bool(true), "models": ["claude-exemple", "claude-exemple-2"]])
         default:
-            try await Task.sleep(for: .milliseconds(900))
-            let t = reponse(c["task"].chaine ?? "", c["prompt"].chaine ?? "")
+            let tache = c["task"].chaine ?? ""
+            try await Task.sleep(for: .milliseconds(["aide", "proto"].contains(tache) ? 3_000 : 900))
+            let t = tache == "aide" || tache == "proto" || tache == "revue" ? ecriture(tache, c["prompt"].chaine ?? "", c["doc"]["t"].chaine ?? "") : reponse(tache, c["prompt"].chaine ?? "")
             return ok(["ok": .bool(true), "text": .string(t), "abs": "Résumé d’exemple, sans contenu clinique. Une phrase d’exemple de la parution.", "n": 5, "a": 2])
         }
+    }
+
+    /// « Avec votre IA » (A2205) : une question d'abord, puis une aide inventée qui porte une valeur absente des sources.
+    private func ecriture(_ tache: String, _ p: String, _ source: String) -> String {
+        let cite = source.components(separatedBy: "\n").map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " -•*#\t")) }.first { $0.count > 14 && $0.count < 140 } ?? ""
+        let j: JSON
+        switch tache {
+        case "proto": return "# Protocole d’exemple\n\n## Avant\n- Une première ligne d’exemple\n- Une deuxième, avec 999 mg d’un produit d’exemple\n\n## Après\nUne phrase d’exemple, sans contenu clinique."
+        case "revue": j = ["remarques": [["type": "manque", "cite": .string(cite), "texte": "Une remarque d’exemple\u{a0}: cette ligne de la source n’est pas dans l’aide."]]]
+        case _ where !p.contains("=== NOS ÉCHANGES"):
+            j = ["questions": [["q": "Première question d’exemple\u{a0}?", "propose": "Une réponse proposée par l’exemple"], ["q": "Deuxième question d’exemple\u{a0}?", "propose": "Une autre réponse proposée"]]]
+        default:
+            j = ["version": 4, "fiches": [["title": "Aide d’exemple écrite par l’IA", "blocks": [
+                    ["id": "b1", "kind": "do", "title": "Premier bloc d’exemple", "items": [.string(cite), "Une étape d’exemple", "Préparer 999 mg d’un produit d’exemple"], "next": "b2"],
+                    ["id": "b2", "kind": "do", "title": "Deuxième bloc d’exemple", "items": ["Une dernière étape d’exemple"], "next": .null]]]],
+                 "doutes": [["type": "Portée", "texte": "Un doute d’exemple\u{a0}: la source ne dit pas pour qui.", "cite": .string(cite)]]]
+        }
+        return String(decoding: j.ecrire(), as: UTF8.self)
     }
 
     /// Des extraits du texte envoyé, pour que les contrôles de l'app passent comme avec une vraie réponse.

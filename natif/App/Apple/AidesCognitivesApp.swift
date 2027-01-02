@@ -16,6 +16,7 @@ struct AidesCognitivesApp: App {
     @State private var temporaires: ConnexionsTemporaires
     @State private var veille: RechercheVeille
     @State private var ia: ServiceIA
+    @State private var ecrivain: EcrivainIA
     @Environment(\.scenePhase) private var phase
 
     /// Le compte de l'espace ouvert en dernier sur cet appareil ("" : sans compte).
@@ -134,7 +135,9 @@ struct AidesCognitivesApp: App {
         let r = Self.recherche(b), s = Synchronisation(compte: c, bibliotheque: b)
         s.surTermesVeille = { [weak r] in Task { await r?.termesRecus() } }
         _veille = State(initialValue: r)
-        _ia = State(initialValue: Self.service(c, b, r))
+        let x = Self.service(c, b, r)
+        _ia = State(initialValue: x)
+        _ecrivain = State(initialValue: EcrivainIA(b, x))
         _synchro = State(initialValue: s)
         _partage = State(initialValue: PartageApp(compte: c))
         _temporaires = State(initialValue: ConnexionsTemporaires(compte: c))
@@ -186,6 +189,7 @@ struct AidesCognitivesApp: App {
         synchro.surTermesVeille = { [weak r] in Task { await r?.termesRecus() } }
         veille = r
         ia = Self.service(compte, b, r)
+        ecrivain = EcrivainIA(b, ia)
         horloge.changer(b)
         Task { await synchroniser() }
         return true
@@ -217,6 +221,7 @@ struct AidesCognitivesApp: App {
                 .environment(temporaires)
                 .environment(veille)
                 .environment(ia)
+                .environment(ecrivain)
                 // Ce qui est branché sur le compte se lit une fois par espace ouvert (A903), jamais pendant une session.
                 .task(id: ObjectIdentifier(ia)) { if compte.connecte && bibliotheque.sessions.isEmpty { await ia.relire() } }
                 .tint(Color.Contrat.act)

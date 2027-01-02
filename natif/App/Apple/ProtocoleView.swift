@@ -1,6 +1,7 @@
 import SwiftUI
 import AidesModele
 import AidesBibliotheque
+import AidesCompte
 
 /// Un protocole en lecture (lot 5, A2009 ; au dessin d'iOS, A2043) : son nom, ce qu'il faut en savoir avant de s'y fier,
 /// ses sections en puces, puis son texte rendu par `TexteRedigeVue`. La page défilée, le titre de la barre dit la section
@@ -14,12 +15,14 @@ struct ProtocoleView: View {
     var parCarte = false
     @Environment(\.dismiss) private var fermer
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(ServiceIA.self) private var service
     @Environment(\.scenePhase) private var phase
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var classe
     #endif
     @State private var nouvelleTache: ElementSuivi?
     @State private var exporter = false
+    @State private var aEcrire: CibleEcriture?
     @State private var aEditer: ProtocoleAEditer?
     @State private var choixModifier = false
     @State private var choisi: FeuilleModifier.Choix?
@@ -234,6 +237,12 @@ struct ProtocoleView: View {
                             if let c = bibliotheque.dupliquerProtocole(protocole.id) { aEditer = ProtocoleAEditer(protocole: c, neuf: false) }
                         }
                     }
+                    if service.peutEcrire, bibliotheque.peutEcrireAide(depuis: protocole) {
+                        Button("Faire une aide avec l’IA…", systemImage: "sparkles") {
+                            let b = protocole.commun.bibliotheque, ici = bibliotheque.ecritDans(b)
+                            aEcrire = CibleEcriture(sources: .init(.aide, protocole: protocole.id, bibliotheque: ici ? b : nil, categorie: ici ? bibliotheque.categorie(protocole.commun.categorie)?.id : nil, depuisProtocole: true))
+                        }
+                    }
                     Divider()
                     Button(bibliotheque.estEpingle(protocole.id) ? "Retirer de l’accès direct" : "Mettre en accès direct",
                            systemImage: bibliotheque.estEpingle(protocole.id) ? "star.slash" : "star") {
@@ -261,6 +270,7 @@ struct ProtocoleView: View {
             switch choisi { case .texte: editer(nil); case .cote(let d): editer(d); case nil: break }
         }) { FeuilleModifier(protocole: protocole) { choisi = $0; choixModifier = false } }
         .modifier(PresenterEditeurProtocole(cible: $aEditer))
+        .modifier(PresenterEcriture(cible: $aEcrire))
         .modifier(ConfirmationSuppression(ids: [protocole.id], presente: $aSupprimer, apres: { fermer() }))
         .alert("Accès direct", isPresented: Binding(get: { refusEpingle != nil }, set: { if !$0 { refusEpingle = nil } })) {
             Button("OK", role: .cancel) {}

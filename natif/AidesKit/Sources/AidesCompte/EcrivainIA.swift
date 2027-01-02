@@ -26,8 +26,6 @@ public final class EcrivainIA {
     public struct Avancee: Sendable, Equatable { public var etape: Int = 2; public var depuis: Date; public var repare: Bool = false }
 
     public private(set) var avancees: [String: Avancee] = [:]
-    /// Le dernier tour fini alors qu'aucun écran ne le montrait : l'app le dit une fois (jamais en session).
-    public private(set) var fini: String?
     @ObservationIgnored private var envois: [String: (envoi: EcrireIA.Envoi, bibliotheque: String?)] = [:]
     @ObservationIgnored private var sources: [String: Sources] = [:]
     @ObservationIgnored private var taches: [String: Task<Void, Never>] = [:]
@@ -41,7 +39,6 @@ public final class EcrivainIA {
 
     public func enCours(_ id: String) -> Bool { taches[id] != nil }
     public func pieces(_ id: String) -> [EcrireIA.Piece] { sources[id]?.pieces ?? [] }
-    public func vu() { fini = nil }
 
     // MARK: - Lancer
 
@@ -93,7 +90,6 @@ public final class EcrivainIA {
     public func retirer(_ id: String) {
         taches[id]?.cancel(); taches[id] = nil
         envois[id] = nil; sources[id] = nil; avancees[id] = nil
-        if fini == id { fini = nil }
         bib.retirerEcriture(id)
     }
     public func repondre(_ id: String, tout: Bool = false) {
@@ -138,7 +134,6 @@ public final class EcrivainIA {
             await tour(id)
             guard !Task.isCancelled else { return }
             taches[id] = nil; avancees[id] = nil
-            if bib.ecriture(id) != nil { fini = id }
         }
     }
     private func tour(_ id: String) async {
@@ -207,7 +202,10 @@ public final class EcrivainIA {
         }
     }
 
-    public struct Relecture: Sendable, Equatable { public var remarques: [EcrireIA.Remarque]?; public var ecartees: Int = 0; public var refus: String = "" }
+    public struct Relecture: Sendable, Equatable { 
+        public var remarques: [EcrireIA.Remarque]?, ecartees: Int, refus: String
+        public init(remarques: [EcrireIA.Remarque]? = nil, ecartees: Int = 0, refus: String = "") { self.remarques = remarques; self.ecartees = ecartees; self.refus = refus }
+    }
     private func relecture(_ a: Aide, _ E: EcrireIA.Envoi, bibliotheque: String?) async -> Relecture {
         switch await service.ecrire("revue", prompt: EcrireIA.demandeRevue(a), doc: E, bibliotheque: bibliotheque) {
         case .failure(let e): return Relecture(refus: e.code == "annule" ? "annulée." : IA.message(e.code, service.fournisseur, max: e.max))
@@ -217,10 +215,10 @@ public final class EcrivainIA {
         }
     }
     /// « Faire relire par l'IA » une aide qui existe (A1287) : l'aide et le texte de ses sources, rien d'autre.
-    public func faireRelire(_ a: Aide, source: String) async -> Relecture {
+    public func faireRelire(_ a: Aide, source: String, bibliotheque: String?) async -> Relecture {
         guard service.peutEcrire else { return Relecture(refus: IA.message(bib.sessions.isEmpty ? "modele" : "refuse", service.fournisseur)) }
-        if !bib.bibliothequeOuverteIA(a.commun.bibliotheque) { return Relecture(refus: "cette aide est dans une bibliothèque fermée à l’IA.") }
+        if !bib.bibliothequeOuverteIA(bibliotheque) { return Relecture(refus: "cette aide est dans une bibliothèque fermée à l’IA.") }
         if service.plafondAtteint { await service.relire(); if service.plafondAtteint { return Relecture(refus: IA.message("plafond", service.fournisseur, max: bib.ia.plafond)) } }
-        return await relecture(a, EcrireIA.Envoi(texte: Apprendre.prefixe(source, EcrireIA.sourcesMax)), bibliotheque: a.commun.bibliotheque)
+        return await relecture(a, EcrireIA.Envoi(texte: Apprendre.prefixe(source, EcrireIA.sourcesMax)), bibliotheque: bibliotheque)
     }
 }

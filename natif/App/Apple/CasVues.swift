@@ -24,6 +24,7 @@ enum LecteurPDF {
             return a.texte.utf16.count < 400 ? .failure(.scan) : .success(Lu(texte: a.texte, pages: doc.pageCount, coupe: a.coupe))
         }.value
     }
+    static func pages(_ d: Data) async -> Int { await Task.detached(priority: .userInitiated) { PDFDocument(data: d)?.pageCount ?? 0 }.value }
 }
 
 /// D'où part un cas : le choix, un cas de la semaine, ou un chapitre de l'élément qu'on vient de jouer.

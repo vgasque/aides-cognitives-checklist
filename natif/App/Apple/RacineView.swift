@@ -137,7 +137,7 @@ private extension RacineView {
     var resume: ResumeRacine {
         if aig.couvert > 0 || aig.enSession > 0, let r = derniere.r { return r }
         let r = ResumeRacine(une: bibliotheque.partagees.isEmpty,
-                             enRetard: bibliotheque.aFaire.enRetard.count + bibliotheque.aRevalider.count,
+                             enRetard: bibliotheque.aFaire.enRetard.count + bibliotheque.aRevalider.count + bibliotheque.ecrituresPretes,
                              collections: bibliotheque.collections.map { .init(id: $0.id, nom: $0.nom, n: bibliotheque.catalogue.elements(de: $0).count) })
         derniere.r = r
         return r

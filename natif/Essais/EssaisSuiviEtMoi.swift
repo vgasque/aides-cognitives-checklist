@@ -384,4 +384,27 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try toucher("À confronter", exact: true)
         try constater("la tâche garde la lecture en note") { self.present("avec la lecture en note") }
     }
+
+    /// Écrire une aide d'après un protocole (A2205) : la source, les questions de l'IA, la revue, puis le brouillon.
+    func testEcrireUneAideAvecIA() throws {
+        try lancer(enPlus: ["-essaiIA", "-essaiProtocole"])
+        try aller("Bibliothèque")
+        try toucher("Créer", exact: true)
+        try toucher("Avec votre IA")
+        try constater("sans source, rien ne part") { self.present("Ajoutez au moins une source") && !self.app.buttons["ecrireAvecIA"].isEnabled }
+        try toucher("Un de vos protocoles")
+        try toucher("Ranger le chariot")
+        try constater("on sait où cela part, et ce que cela compte") { self.present("tokens envoyés par demande") && self.app.buttons["ecrireAvecIA"].isEnabled }
+        app.buttons["ecrireAvecIA"].firstMatch.tap()
+        try constater("l'IA demande avant d'écrire") { self.present("a besoin de vous") && self.present("Première question d’exemple") }
+        try toucher("Fermer", exact: true)
+        try aller("Travail")
+        try constater("fermée, l'écriture attend dans « À traiter »") { self.present("À traiter") && self.present("pose 2") }
+        app.buttons["ecritureLigne"].firstMatch.tap()
+        try toucher("OK pour tout")
+        try constater("la valeur absente des sources est dite") { self.present("999 mg") && self.present("introuvable dans") }
+        try constater("la relecture et le doute aussi") { self.present("Un doute d’exemple") }
+        app.buttons["integrerEcriture"].firstMatch.tap()
+        try constater("l'aide s'ouvre, en brouillon") { self.present("Aide d’exemple écrite par l’IA") && self.present("Brouillon") }
+    }
 }
