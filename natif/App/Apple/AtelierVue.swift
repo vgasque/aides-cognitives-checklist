@@ -216,7 +216,7 @@ struct SegmentAtelier: View {
         Picker("Montrer", selection: Binding(get: { devant }, set: { $0 ? document() : protocole() })) {
             Text("Document").tag(true); Text("Protocole").tag(false)
         }
-        .pickerStyle(.segmented).labelsHidden().frame(width: 176)
+        .pickerStyle(.segmented).labelsHidden().frame(width: 160)
         .dynamicTypeSize(...DynamicTypeSize.large)
     }
 }
