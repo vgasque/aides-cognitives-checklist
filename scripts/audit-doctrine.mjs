@@ -20899,7 +20899,7 @@ await sec('v6.47 · A1307-A1313 — critères d’entrée : viser au doigt, sél
   // A1313 : « Essayer » puis retour : la page revient à la hauteur d'où l'on est parti.
   await page.evaluate(()=>{document.activeElement&&document.activeElement.blur();scrollTo(0,300);});await calme(page,200);
   const y0=await page.evaluate(()=>scrollY);
-  const pv=page.locator('#hdrPreview');const bb=await pv.boundingBox();await page.touchscreen.tap(bb.x+bb.width/2,bb.y+bb.height/2);await calme(page,600);
+  for(const l of [page.locator('#hdrMore'),page.locator('[data-mmi]',{hasText:'Essayer'}).first()]){const bb=await l.boundingBox();await page.touchscreen.tap(bb.x+bb.width/2,bb.y+bb.height/2);await calme(page,600);}   // A1627 : au téléphone, « Essayer » est en tête du menu ⋯
   const vue=await page.evaluate(()=>state.view);await page.goBack();await calme(page,600);
   const ret=await page.evaluate(()=>[state.view,Math.round(scrollY)]);
   t('A1313 · retour d’« Essayer » (retour système) : l’éditeur revient à la même hauteur', vue==='read'&&ret[0]==='edit'&&Math.abs(ret[1]-y0)<=2&&y0>100, JSON.stringify({y0,vue,ret}));
