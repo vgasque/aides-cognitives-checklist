@@ -87,7 +87,7 @@ final class AnnotateurPDF {
     let empreinte: String?
     private let bib: Bibliotheque
     private(set) var etat: EtatAnnotations
-    var actif = false { didSet { if actif { visibles = true } else { selection = nil; offre = nil }; rafraichir() } }
+    var actif = false { didSet { if actif { visibles = true } else { selection = nil }; rafraichir() } }
     /// Surligner d'abord (sur une image, le stylo) : on lit, on marque.
     var outil: Outil = .hl { didSet { if outil != .sel { selection = nil }; rafraichir() } }
     /// La clé de l'outil en main : la nature qu'il pose, « sel » ou « gom ».
@@ -95,7 +95,7 @@ final class AnnotateurPDF {
         switch outil { case .sel: "sel"; case .gom: "gom"; default: nature }
     }
     func prendreOutil(_ cle: String) {
-        attente?.cancel(); selection = nil; offre = nil
+        selection = nil
         switch cle {
         case "sel": outil = .sel
         case "hl", "ul", "st": reglages.marque = cle; outil = .hl
@@ -129,11 +129,19 @@ final class AnnotateurPDF {
     /// Ce que la palette demande à l'interface.
     enum Demande: Equatable { case photo, tampon(String), signature, nouvelleSignature }
     var demande: Demande?
-    /// Le surlignage ou la note qu'on vient de poser : sa suite est proposée au pied, l'outil reste en main (`offrir` : le
-    /// document est à un protocole qu'on écrit).
-    var offre: String?
-    @ObservationIgnored var offrir = false
-    var offerte: Annotation? { offre.flatMap { etat.a[$0] }.flatMap { $0.del == nil ? $0 : nil } }
+    /// Ce qu'on vient d'annoter, que « Au protocole » prendrait si on le touchait : une annotation, ou les traits d'un même dessin.
+    private var recentes: [String] = []
+    var aPrendre: [Annotation] { recentes.compactMap { etat.a[$0] }.filter { $0.del == nil } }
+    func oublierLesRecentes() { recentes = [] }
+    private func retenir(_ c: [GesteAnnotation.Changement]) {
+        guard let x = c.first(where: { $0.b == nil && $0.x != nil && $0.x?.t != "rep" })?.x else { return }
+        let D = aPrendre
+        // Un dessin se fait en plusieurs traits : le suivant, tout près, en fait partie.
+        func pres(_ a: [Double], _ b: [Double]) -> Bool { a[0] - 40 <= b[2] && b[0] - 40 <= a[2] && a[1] - 40 <= b[3] && b[1] - 40 <= a[3] }
+        let suite = porteUnDessin(x) && !D.isEmpty && D.allSatisfy { $0.p == x.p && porteUnDessin($0) }
+            && D.contains { pres(Annotations.boite($0), Annotations.boite(x)) }
+        recentes = suite ? recentes + [x.id] : [x.id]
+    }
     /// Le nom du document, pour la source d'un passage.
     @ObservationIgnored var nom = ""
     /// Le numéro de version des dessins : chaque vue de page se redessine quand il change.
@@ -238,6 +246,7 @@ final class AnnotateurPDF {
         etat.faire(c, ts: ts)
         etat.sale(GesteAnnotation(t: ts, c: c), ts: ts)
         gestes &+= 1
+        retenir(c)
         enregistrer()
     }
     func annuler(_ retablir: Bool = false) {
@@ -246,7 +255,7 @@ final class AnnotateurPDF {
         guard let op = retablir ? etat.retablir(ts: ts) : etat.annuler(ts: ts) else { return }
         etat.sale(op, ts: ts)
         gestes &+= 1
-        attente?.cancel(); selection = nil; offre = nil
+        selection = nil
         enregistrer()
         if let e = op.c.first, let x = e.x ?? e.b {
             annonce = (retablir ? "Rétabli : " : "Annulé : ") + (Annotation.mot[x.t] ?? "annotation")
@@ -281,20 +290,8 @@ final class AnnotateurPDF {
             c.append(.init(id: x.id, b: nil, x: x))
         }
         faire(c)
-        proposer(c.first?.x)
         return c.first?.x
     }
-    /// Un instant après le geste (A1607) : un doigt qui enchaîne ne trouve rien sous lui. Le geste suivant l'annule.
-    private func proposer(_ x: Annotation?) {
-        attente?.cancel(); offre = nil
-        guard offrir, let id = x?.id else { return }
-        attente = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(1200))
-            if !Task.isCancelled, let self, self.depart == nil, self.noteOuverte == nil, self.aEcrire == nil { self.offre = id }
-        }
-    }
-    @ObservationIgnored private var attente: Task<Void, Never>?
-
     // MARK: vers le protocole (A2211)
 
     func boiteDePage(_ x: Annotation) -> CGRect? { pdf?.page(at: x.p)?.bounds(for: .cropBox) }
@@ -344,9 +341,10 @@ final class AnnotateurPDF {
     /// Un trait, une forme, une photo, un tampon : ce qu'on y voit, pas un texte.
     func porteUnDessin(_ x: Annotation) -> Bool { !surImage && (x.ps != nil || x.g != nil || x.t == "img") }
     /// La zone qu'il entoure, 14 points de marge, la page et lui seul (`piedZone`, `zoneCanvas`).
-    func dessinEnImage(_ x: Annotation) -> PassagePret? {
-        guard !surImage, let p = pdf?.page(at: x.p) else { return nil }
-        let T = p.transform(for: .cropBox), b = Annotations.boite(x), feuille = p.bounds(for: .cropBox).applying(T)
+    func dessinEnImage(_ X: [Annotation]) -> PassagePret? {
+        guard !surImage, let x = X.first, let p = pdf?.page(at: x.p) else { return nil }
+        let B = X.map { Annotations.boite($0) }
+        let T = p.transform(for: .cropBox), b = [B.map { $0[0] }.min()!, B.map { $0[1] }.min()!, B.map { $0[2] }.max()!, B.map { $0[3] }.max()!], feuille = p.bounds(for: .cropBox).applying(T)
         let z = CGRect(x: b[0], y: b[1], width: b[2] - b[0], height: b[3] - b[1]).applying(T).insetBy(dx: -14, dy: -14).intersection(feuille)
         guard !z.isNull, z.width > 1, z.height > 1 else { return nil }
         let k = min(4, 1600 / max(z.width, z.height))
@@ -355,7 +353,7 @@ final class AnnotateurPDF {
         ctx.setFillColor(CGColor(gray: 1, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: ctx.width, height: ctx.height))
         ctx.scaleBy(x: k, y: k); ctx.translateBy(x: -z.minX, y: -z.minY)
         ctx.saveGState(); p.draw(with: .cropBox, to: ctx); ctx.restoreGState()
-        DessinAnnotation.dessiner(x, ctx: ctx, vers: T, basEnBas: false)
+        for d in X { DessinAnnotation.dessiner(d, ctx: ctx, vers: T, basEnBas: false) }
         let sortie = NSMutableData()
         guard let cg = ctx.makeImage(), let dest = CGImageDestinationCreateWithData(sortie as CFMutableData, UTType.png.identifier as CFString, 1, nil) else { return nil }
         CGImageDestinationAddImage(dest, cg, nil)
@@ -386,7 +384,6 @@ final class AnnotateurPDF {
 
     /// Le premier contact, en points de page ; `tol` : la tolérance d'un toucher, en points de page.
     func debut(page: Int, _ pt: [Double], tol: Double) {
-        attente?.cancel(); offre = nil
         depart = pt; trace = [pt[0], pt[1]]; origine = nil; poignee = nil; gommees = []; etaitChoisie = false
         switch outil {
         case .sel:
@@ -455,7 +452,7 @@ final class AnnotateurPDF {
             else if let o = origine, !bouge, o.t == "note" { noteOuverte = o.id }
             else if let o = origine, !bouge, o.t == "txt", etaitChoisie, poignee == nil, droit(o).modifier { aEcrire = (page, CGPoint(x: pt[0], y: pt[1]), o) }
         case .hl:
-            if let x = provisoire?.x { faire([.init(id: x.id, b: nil, x: x)]); proposer(x) }
+            if let x = provisoire?.x { faire([.init(id: x.id, b: nil, x: x)]) }
             else { annonce = "Passez le doigt sur le texte à marquer." }
         case .pen:
             guard var x = provisoire?.x else { return }
@@ -598,7 +595,6 @@ final class AnnotateurPDF {
         x.tx = t; x.pt = reglages.corps; x.w = Annotation.cran(reglages.corps)
         x.r = Self.boiteTexte(t, x: Double(point.x), haut: Double(point.y), corps: reglages.corps, quart: quart(page))
         faire([.init(id: x.id, b: nil, x: x)])
-        proposer(x)
     }
     /// La boîte d'un texte, en points de page : une largeur estimée au corps, une ligne par ligne écrite.
     static func boiteTexte(_ t: String, x: Double, haut: Double, corps: Int, quart q: Int) -> [Double] {
@@ -627,7 +623,6 @@ final class AnnotateurPDF {
         if var n = brouillonNote, n.id == id {
             n.tx = t; brouillonNote = nil
             faire([.init(id: n.id, b: nil, x: n)])
-            proposer(n)
         } else if let n = etat.a[id], n.del == nil {
             var r = nouvelle("rep", page: n.p); r.pa = n.id; r.tx = t; r.s = n.s
             faire([.init(id: r.id, b: nil, x: r)])
@@ -1039,10 +1034,22 @@ final class CalquePage: VuePlateforme {
         }
         return r.isNull ? nil : r
     }
-    /// Le crochet, juste à gauche du passage, jamais hors de la page.
-    private func crochet(_ b: CGRect, _ T: CGAffineTransform) -> CGRect {
+    /// Le début de la ligne où commence un passage, en points de page : pris au milieu d'une ligne, son crochet se posait sur
+    /// le mot d'avant. Relu une fois par passage : la page se redessine souvent.
+    private var lignes: [[Double]: CGRect] = [:]
+    private func ligne(_ s: Provenance) -> CGRect? {
+        guard let g = s.places, g.count >= 8, let page else { return nil }
+        if let r = lignes[g] { return r.isNull ? nil : r }
+        let X = [g[0], g[2], g[4], g[6]], Y = [g[1], g[3], g[5], g[7]]
+        let m = CGPoint(x: (X.min()! + X.max()!) / 2, y: (Y.min()! + Y.max()!) / 2)
+        let r = page.selectionForLine(at: m)?.bounds(for: page) ?? .null
+        lignes[g] = r
+        return r.isNull ? nil : r
+    }
+    /// Le crochet, juste à gauche du passage et de sa ligne, jamais hors de la page.
+    private func crochet(_ s: Provenance, _ b: CGRect, _ T: CGAffineTransform) -> CGRect {
         let bord = (page?.bounds(for: .cropBox).applying(T).minX ?? 0) + 4
-        return CGRect(x: max(bord, b.minX - 13), y: b.minY, width: 5, height: b.height)
+        return CGRect(x: max(bord, min(b.minX, ligne(s)?.applying(T).minX ?? b.minX) - 13), y: b.minY, width: 5, height: b.height)
     }
     private func peindreLesSources(_ ctx: CGContext, _ T: CGAffineTransform, _ annot: AnnotateurPDF, page n: Int) {
         guard let s = annot.sources else { return }
@@ -1051,7 +1058,8 @@ final class CalquePage: VuePlateforme {
         ctx.saveGState()
         ctx.setStrokeColor(bleu); ctx.setLineWidth(2.5); ctx.setLineCap(.round); ctx.setLineJoin(.round)
         for o in s.passages where o.source.page == n && annot.memeFichier(o.source) {
-            guard let c = boite(o.source, T).map({ crochet($0, T) }) else { continue }
+            guard let b = boite(o.source, T) else { continue }
+            let c = crochet(o.source, b, T)
             ctx.move(to: CGPoint(x: c.maxX, y: c.minY)); ctx.addLine(to: CGPoint(x: c.minX, y: c.minY))
             ctx.addLine(to: CGPoint(x: c.minX, y: c.maxY)); ctx.addLine(to: CGPoint(x: c.maxX, y: c.maxY))
             ctx.strokePath()
@@ -1069,7 +1077,7 @@ final class CalquePage: VuePlateforme {
         let R = versEcran, T = versVue.concatenating(R), e = q.applying(R)
         return s.passages.first { o in
             guard o.source.page == n, annot.memeFichier(o.source), let b = boite(o.source, T) else { return false }
-            let c = crochet(b, T)
+            let c = crochet(o.source, b, T)
             return e.x >= c.minX - 22 && e.x <= c.maxX + 6 && e.y >= min(c.minY, c.midY - 16) && e.y <= max(c.maxY, c.midY + 16)
         }
     }

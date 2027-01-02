@@ -25,6 +25,8 @@ struct BarreBlocs: View {
     let glisser: GlisserBlocs
     /// Le plan en feuille ; nil quand il est déjà à gauche.
     let plan: (() -> Void)?
+    /// Au téléphone, à côté d'un document, la barre du haut n'a pas la place d'« annuler » : il est ici.
+    var annule = false
     let gestes: GestesBarre
     @Environment(\.accessibilityReduceMotion) private var calme
 
@@ -49,6 +51,10 @@ struct BarreBlocs: View {
             // En large, « Enregistrer » est dans la même vue : un seul bouton plein.
             if plan == nil { ajout.buttonStyle(.pwaContour) } else { ajout.buttonStyle(.pwaPlein) }
             if let plan { Button(action: plan) { Label("Plan", systemImage: "list.bullet").frame(maxWidth: .infinity) }.buttonStyle(.pwaContour) }
+            if annule {
+                Button { seance.annuler() } label: { Image(systemName: "arrow.uturn.backward") }.buttonStyle(.pwaContour)
+                    .disabled(!seance.ed.peutAnnuler).keyboardShortcut("z", modifiers: .command).accessibilityLabel("Annuler le dernier geste")
+            }
         }
         .background { Capsule().fill(Color.Contrat.amb).padding(-4) }
     }
@@ -89,6 +95,7 @@ struct BarreBlocs: View {
         } label: { icone("link") }
         .accessibilityLabel("Lier")
         Menu {
+            if annule { Button("Annuler le dernier geste", systemImage: "arrow.uturn.backward") { seance.annuler() }.disabled(!seance.ed.peutAnnuler) }
             deplacer
             Button("Dupliquer", systemImage: "plus.square.on.square") { seance.dupliquer() }
             if liste {

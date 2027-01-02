@@ -47,7 +47,7 @@ struct PriseEnAttente { let prise: EditeurProtocole.Prise; let passage: PassageP
         let a = AnnotateurPDF(attId: d.id, empreinte: p.empreinteAnnotations(o), bib: bib, moi: moi)
         a.pdf = p
         a.sources = SourcesSurPDF()
-        a.nom = d.nom; a.offrir = true
+        a.nom = d.nom
         a.prendreOutil(outil); a.actif = true
         annot = a; pdf = p
         return true
@@ -109,13 +109,19 @@ struct VoletPDF: View {
         .onChange(of: cote.lien.page) { _, p in if let p { cote.page = p } }
     }
 
+    /// Ce que l'éditeur vient de faire, dit au-dessus de la rangée : en haut, il cachait le titre qu'on lisait.
+    private var avis: AvisDuPied? {
+        guard let a = cote.annonce else { return nil }
+        let rendre: () -> Void = { cote.annonce = nil; annuler() }
+        return AvisDuPied(texte: a, annuler: cote.annulable ? rendre : nil, fini: { if cote.annonce == a { cote.annonce = nil } })
+    }
     @ViewBuilder private var page: some View {
         if let pdf = cote.pdf, let annot = cote.annot {
             VuePDF(pdf: pdf, page: cote.page + 1, cherche: "", allerA: nil, annot: annot, lien: cote.lien, stylet: true)
                 .id(ObjectIdentifier(pdf))
                 .ignoresSafeArea(edges: .bottom)
-                .safeAreaInset(edge: .bottom, spacing: 0) { PiedDocument(annot: annot, lien: cote.lien, protocole: protocole, aCote: true) { Color.clear } }
-                .overlay(alignment: .top) { VStack(spacing: 8) { annonce; AnnonceAnnotation(annot: annot) }.padding(.top, 8) }
+                .safeAreaInset(edge: .bottom, spacing: 0) { PiedDocument(annot: annot, lien: cote.lien, protocole: protocole, aCote: true, avis: avis) { Color.clear } }
+                .overlay(alignment: .top) { AnnonceAnnotation(annot: annot).padding(.top, 8) }
                 .modifier(SaisiesAnnotation(annot: annot, lien: cote.lien))
                 // La vue vient d'être faite : PDFKit ne sait aller à une place qu'une fois posé.
                 .task(id: ObjectIdentifier(pdf)) { try? await Task.sleep(for: .milliseconds(350)); cote.estPret() }
@@ -126,25 +132,6 @@ struct VoletPDF: View {
             CarteVide(titre: vient ? "↓ Document en réception" : "△ Document pas sur cet appareil",
                       phrase: vient ? "Il s’ouvrira dès son arrivée." : "Il arrivera avec la synchronisation.") {}.padding(20)
         } else { ProgressView() }
-    }
-
-    @ViewBuilder private var annonce: some View {
-        if let a = cote.annonce {
-            HStack(spacing: 4) {
-                Text(a).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink).lineLimit(2).padding(.vertical, 10)
-                if cote.annulable {
-                    Button("Annuler") { cote.annonce = nil; annuler() }
-                        .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.act)
-                        .padding(.horizontal, 10).frame(minHeight: 44).contentShape(.rect).buttonStyle(.appui())
-                }
-            }
-                .padding(.leading, 18).padding(.trailing, cote.annulable ? 8 : 18)
-                .verreDeLecture(RoundedRectangle(cornerRadius: 22)).padding(.horizontal, 16)
-                .task(id: a) {
-                    AccessibilityNotification.Announcement(a).post()
-                    try? await Task.sleep(for: .seconds(cote.annulable ? 6 : 3.5)); if cote.annonce == a { cote.annonce = nil }
-                }
-        }
     }
 }
 
@@ -216,7 +203,7 @@ struct SegmentAtelier: View {
         Picker("Montrer", selection: Binding(get: { devant }, set: { $0 ? document() : protocole() })) {
             Text("Document").tag(true); Text("Protocole").tag(false)
         }
-        .pickerStyle(.segmented).labelsHidden().frame(width: 160)
+        .pickerStyle(.segmented).labelsHidden().frame(width: 172)
         .dynamicTypeSize(...DynamicTypeSize.large)
     }
 }

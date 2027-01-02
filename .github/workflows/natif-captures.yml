@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       lesquels:
-        description: 'Les parcours à jouer, séparés par une espace (Clair, Sombre, Couche, Travail, Document)'
+        description: 'Les parcours à jouer, séparés par une espace (Clair, Sombre, Couche, Travail, Document, Film)'
         default: 'Clair Sombre'
       appareils:
         type: choice
@@ -51,6 +51,7 @@ jobs:
         working-directory: natif
         run: |
           set -o pipefail
+          if [ "${LESQUELS:-}" = Film ]; then outils/film.sh "$SIM" "$RUNNER_TEMP/film" "$RUNNER_TEMP/dd"; exit 0; fi
           C=(-project AidesCognitives.xcodeproj -scheme Captures -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd"
              CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=)
           xcodebuild build-for-testing "${C[@]}" | grep -E "error:|\*\* "
@@ -66,6 +67,7 @@ jobs:
         if: always()
         run: |
           mkdir -p images
+          [ "${LESQUELS:-}" = Film ] && cp "$RUNNER_TEMP"/film/film.* images/ && exit 0
           for t in ${LESQUELS:-Clair Sombre}; do
             xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$t.xcresult" --output-path brut-$t || true
           done

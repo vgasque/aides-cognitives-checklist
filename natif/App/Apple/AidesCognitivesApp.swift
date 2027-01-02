@@ -91,6 +91,18 @@ struct AidesCognitivesApp: App {
             }
             b.enregistrer(p)
         }
+        // `-essaiFilm` (`testFilm`) : le protocole et le PDF que l'essai envoie, et le doigt montré à l'écran.
+        if ProcessInfo.processInfo.arguments.contains("-essaiFilm") {
+            let e = ProcessInfo.processInfo.environment
+            if let titre = e["AIDES_FILM_TITRE"], !b.protocoles.contains(where: { $0.titre == titre }) {
+                var p = Protocole.vierge()
+                p.commun.titre = titre; p.texte = e["AIDES_FILM_TEXTE"] ?? ""
+                if let d = e["AIDES_FILM_PDF"].flatMap({ Data(base64Encoded: $0) }),
+                   case .success(let doc) = b.joindreDocument(d, nom: (e["AIDES_FILM_NOM"] ?? "Document") + ".pdf", deja: 0) { p.commun.documents = [doc] }
+                b.enregistrer(p)
+            }
+            DoigtMontre.brancher()
+        }
         // `-essaiMinuteursCourts` (essais d'alarme, simulateur seulement) : les minuteurs de l'arrêt cardiaque d'exemple
         // durent 20 s au plus (signal d'avant à 5 s) — trois essais attendaient 2 à 4 min une échéance. L'alarme, la
         // notification et leur chemin restent les vrais ; seule la durée écrite dans l'aide change, sur l'appareil d'essai.
