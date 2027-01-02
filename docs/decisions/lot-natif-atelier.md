@@ -17,8 +17,10 @@ protocole c’est une continuité de l’annotation je ne veux pas un mode annot
 - **Jamais un mot ni une dose coupés** (`PassagesPDF.entiers`, `enMotsEntiers`) : un passage choisi ou un surlignage s'élargit aux mots
   entiers, « 0, » devient « 0,5 », « ml/k » « ml/kg ». Le texte gardé, le surlignage et la source disent la même chose ; la sélection
   s'élargit à l'écran au moment du geste. Mêmes exemples que la PWA (`docs/formats/passages-pdf.json`, liste `mots`).
-  Un surlignage d'avant reste tel quel sur le document ; envoyé au protocole, son texte est relu dans la page et élargi de même. S'il ne
-  peut pas l'être, rien ne part, et c'est dit.
+  Un surlignage d'avant reste tel quel sur le document ; envoyé au protocole, son texte est relu dans la page et élargi de même. Il doit dire ce
+  qui était gardé, au premier et au dernier mot près (`PassagesPDF.relu`, liste `relus`) : sinon il est cherché dans la page, et deux
+  endroits qui ne disent pas la même chose ne décident pas. S'il ne se relit pas, rien ne part, et c'est dit. Le texte gardé avec un
+  surlignage va jusqu'à 1 200 caractères, comme dans la PWA (A1591) ; l'app le coupait à 300, même venu d'un autre appareil.
 
 ## A2211 — Les écrans : une seule rangée au pied, « Au protocole » est la suite de l'annotation
 

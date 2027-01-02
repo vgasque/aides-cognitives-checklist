@@ -20,6 +20,26 @@ import Testing
         }
         #expect(PassagesPDF.entiers("0,5 mg", [NSRange(location: 0, length: 2), NSRange(location: 2, length: 1)]) == [NSRange(location: 0, length: 3)])
     }
+    /// Un ancien surlignage part entier, ou ne part pas.
+    @Test func relusCommeLaPWA() throws {
+        let u = (0..<5).reduce(URL(fileURLWithPath: #filePath)) { u, _ in u.deletingLastPathComponent() }.appendingPathComponent("docs/formats/passages-pdf.json")
+        let l = try #require(JSON.lire(Data(contentsOf: u))?["relus"].tableau)
+        #expect(l.count >= 5)
+        for x in l {
+            let L = (x["lignes"].tableau ?? []).compactMap(\.chaine), t = L.joined(separator: "\n") as NSString
+            let place = { (k: String) -> Int in
+                let p = (x[k].tableau ?? []).compactMap(\.nombre).map { Int($0) }
+                return L[..<p[0]].reduce(0) { $0 + ($1 as NSString).length + 1 } + p[1]
+            }
+            let a = place("de"), b = place("a")
+            let r = PassagesPDF.relu(t, [NSRange(location: a, length: b - a)], x["garde"].chaine ?? "")
+            #expect(r?.map { t.substring(with: $0) }.joined(separator: "\n") == x["texte"].chaine, "\(x["dit"].chaine ?? "")")
+        }
+        // Un long surlignage gardé à 300 caractères se relit à sa place, entier.
+        let long = (0..<80).map { "mot\($0)" }.joined(separator: " ") as NSString, tout = NSRange(location: 0, length: long.length)
+        #expect(PassagesPDF.relu(long, [tout], long.substring(to: 300)) == [tout])
+        #expect(PassagesPDF.relu(long, [], long.substring(to: 300)) == nil)
+    }
     @Test func commeLaPWA() throws {
         let u = (0..<5).reduce(URL(fileURLWithPath: #filePath)) { u, _ in u.deletingLastPathComponent() }.appendingPathComponent("docs/formats/passages-pdf.json")
         let l = try #require(JSON.lire(Data(contentsOf: u))?["bloc"].tableau)

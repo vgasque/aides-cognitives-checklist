@@ -141,7 +141,7 @@ public struct Annotation: Sendable, Hashable {
         case "hl", "ul", "st":
             guard let q = nums(x["q"], 4000), !q.isEmpty, q.count % 8 == 0 else { return nil }
             a.q = q
-            if let qt = x["qt"].chaine, plein(qt) { a.qt = GardeFous.texte(qt, max: 300) }
+            if let qt = x["qt"].chaine, plein(qt) { a.qt = GardeFous.texte(qt, max: PassagesPDF.citationMax) }
         case "pen", "mk":
             guard let ps = x["ps"].tableau, !ps.isEmpty, ps.count <= 100 else { return nil }
             var o: [[Double]] = []
