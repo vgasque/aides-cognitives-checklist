@@ -98,6 +98,9 @@ struct PartageTests {
         #expect(Partage.caracteresFautifs("AB0C1D0E") == ["0", "1"])
         #expect(Partage.codeDuLien("https://x.fr/#j=ABCD-EFGH") == "ABCDEFGH")
         #expect(Partage.codeDuLien("https://x.fr/?j=ABCDEFGH") == nil)
+        // La recherche (A2241) : les mêmes formes que `qJoinCode`.
+        for q in ["ABCD-EFGH", " abcdefgh ", "abcd efgh", "https://x.fr/#j=ABCD-EFGH"] { #expect(Partage.codeCherche(q) == "ABCDEFGH") }
+        for q in ["ACR réfrac", "ABCD--EFGH", "ABC-DEFGH", "ABCDEFG", "ABCD-EFG0", "ABCDEFGHJ", ""] { #expect(Partage.codeCherche(q) == nil) }
     }
 
     /// Un identifiant fautif reçu n'est jamais recopié : il est remplacé par un neuf (aucun vecteur ne peut figer le hasard).

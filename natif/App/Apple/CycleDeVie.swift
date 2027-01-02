@@ -217,7 +217,7 @@ struct RouvreLEcran: ViewModifier {
             .onChange(of: phase) { _, p in
                 guard p == .background else { return }
                 // La session suivie chez un autre est relancée par le partage lui-même (A2105).
-                if partage.invitee != nil { EcranLaisse.partage.oublier() }
+                if partage.montree { EcranLaisse.partage.oublier() }
                 else { EcranLaisse.partage.noter(espace: bibliotheque.dossier.lastPathComponent, couvert: aig.couvert > 0) }
             }
             .task {

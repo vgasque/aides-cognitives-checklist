@@ -1,6 +1,7 @@
 import SwiftUI
 import AidesModele
 import AidesBibliotheque
+import AidesMoteur
 
 /// LA RECHERCHE (A934, A2040) : l'onglet rond du système. Elle cherche PARTOUT ; ouverte depuis une bibliothèque, elle en
 /// montre d'abord les réponses, et le dit par une puce qui se retire. Champ vide : les récents.
@@ -68,6 +69,7 @@ struct RechercheView: View {
 struct ResultatsRecherche: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(\.choixCote) private var cote
+    @Environment(Aiguillage.self) private var aig: Aiguillage?
     let requete: String
     /// La bibliothèque montrée d'abord ("" = Perso) ; nil : tout d'un seul tenant.
     let contexte: String?
@@ -77,11 +79,33 @@ struct ResultatsRecherche: View {
         let directs = cat.liste(Filtre(), requete: requete)
         let correction = directs.isEmpty ? cat.correction(requete) : nil
         let res = correction.map { cat.liste(Filtre(), requete: $0) } ?? directs
+        let code = Partage.codeCherche(requete)
+        // Un code de session tapé ou collé (A2241, comme la PWA) : la ligne s'ajoute aux résultats, elle ne les remplace pas.
+        if let code {
+            Section {
+                Button { aig?.rejoindre = code } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "person.2").font(.system(size: 18, weight: .semibold)).foregroundStyle(Color.Contrat.act)
+                            .frame(width: 28).accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Rejoindre \(Partage.codeAffiche(code))").font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.act)
+                            Text("Code de session reconnu. Vous allez suivre la session d’un collègue.")
+                                .font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
+            .rangeePWA()
+        }
         if let correction, !res.isEmpty {
             Text("Rien pour « \(requete) ». Voici « \(correction) ».")
                 .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2).rangeeNue()
         }
-        if res.isEmpty {
+        if res.isEmpty && code != nil {
+            EmptyView()
+        } else if res.isEmpty {
             CarteVide(titre: "Aucune aide ni protocole à ce nom.").rangeeNue()
         } else if let contexte {
             let nom = bibliotheque.nomBibliotheque(contexte.isEmpty ? nil : contexte)

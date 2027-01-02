@@ -264,6 +264,20 @@ final class EssaisSession: EssaisCommuns {
         try constater("la session continue") { self.enSession }
     }
 
+    /// Un code tapé dans la recherche (A2241) mène à « Rejoindre une session », le code saisi ; deux mots n'en sont pas un.
+    func testCodeDansLaRecherche() throws {
+        try lancer()
+        try aller("Rechercher")
+        let champ = app.searchFields.firstMatch
+        try constater("le champ de recherche est là") { champ.exists }
+        champ.tap(); champ.typeText("abcd-2345")
+        try constater("le code est reconnu") { self.present("Rejoindre ABCD-2345") }
+        try toucher("Rejoindre ABCD-2345", pause: false)
+        try constater("la feuille s'ouvre, le code saisi") {
+            self.present("Rejoindre la session") && (self.app.textFields["Code affiché sur son écran"].firstMatch.value as? String) == "ABCD-2345"
+        }
+    }
+
     /// Un lien d'invitation (A2122) : le code déjà saisi, rejoindre reste un geste ; un second lien remplace le code ; reçu
     /// pendant une session, il attend qu'on en sorte, sans rien poser dessus (règle 11).
     func testLienDInvitation() throws {

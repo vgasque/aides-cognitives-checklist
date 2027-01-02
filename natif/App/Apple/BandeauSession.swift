@@ -11,6 +11,7 @@ import AidesMoteur
 struct BandeauSession: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(Horloge.self) private var horloge
+    @Environment(PartageApp.self) private var partage
     @Environment(Aiguillage.self) private var aig: Aiguillage?
     /// Ses 600 premières ms, il absorbe le toucher et ne fait rien : un doigt parti vers une rangée juste avant qu'il se pose
     /// rouvrait la session (essai en vidéo).
@@ -19,13 +20,45 @@ struct BandeauSession: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.5)) { ctx in
-            if let l = SessionsVives.meneuse(bibliotheque, horloge, t: ctx.date) { ligne(l) }
+            let suivie = partage.rangee ? partage.invitee.flatMap { SessionsVives.meneuse($0, horloge, t: ctx.date) } : nil
+            if let l = SessionsVives.meneuse(bibliotheque, horloge, t: ctx.date) {
+                HStack(spacing: 0) {
+                    ligne(l)
+                    // Une session à soi et une session suivie : la sienne garde la ligne, l'autre reste à un toucher.
+                    if suivie != nil {
+                        Button(action: ouvrirSuivie) {
+                            Image(systemName: "dot.radiowaves.left.and.right").font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(Color.Contrat.act).frame(width: 48, height: 48).contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Revenir à la session partagée")
+                    }
+                }
+            } else if let l = suivie { ligne(l, suivie: true) }
         }
         .onAppear { apparu = .now }
     }
 
-    private func ligne(_ l: SessionsVives.Ligne) -> some View {
+    /// Une session à montrer hors de son écran : la sienne, ou celle qu'on suit chez un autre (A2240).
+    @MainActor static func utile(_ b: Bibliotheque, _ p: PartageApp) -> Bool { !b.sessions.isEmpty || p.rangee }
+
+    private func ouvrirSuivie() {
+        guard Date.now.timeIntervalSince(apparu) >= Self.garde else { return }
+        partage.montrer()
+    }
+
+    /// Le partage fini ou l'accès retiré se dit ici aussi ; le toucher mène à l'écran qui le ferme.
+    private var motSuivie: String {
+        switch partage.relais.statut {
+        case "active": "Partagée"
+        case "revoked": "Accès retiré"
+        default: "Partage terminé"
+        }
+    }
+
+    private func ligne(_ l: SessionsVives.Ligne, suivie: Bool = false) -> some View {
         Button {
+            if suivie { ouvrirSuivie(); return }
             guard Date.now.timeIntervalSince(apparu) >= Self.garde else { return }
             horloge.retirer(l.aide.id)
             aig?.reprendreSession = l.aide.id
@@ -35,7 +68,7 @@ struct BandeauSession: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(l.aide.titre.isEmpty ? "Sans titre" : l.aide.titre)
                         .font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink)
-                    Text(l.sous).font(.mono(Mesure.tMeta, l.alarme == nil ? .regular : .semibold))
+                    Text(suivie ? motSuivie + (partage.relais.statut == "active" ? "\u{00A0}· " + l.sous : "") : l.sous).font(.mono(Mesure.tMeta, l.alarme == nil ? .regular : .semibold))
                         .foregroundStyle(l.alarme == nil ? Color.Contrat.ink2 : Color.Contrat.warn)
                 }
                 .lineLimit(1).minimumScaleFactor(0.85)
@@ -51,7 +84,7 @@ struct BandeauSession: View {
         .buttonStyle(.plain)
         // Une ligne de barre : bornée, comme les onglets du système ; le contenu clinique n'y est pas.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .accessibilityLabel(l.alarme.map { "Alarme — \($0), \(l.aide.titre). Reprendre la session" }
+        .accessibilityLabel(suivie ? "\(motSuivie), \(l.aide.titre). Revenir à la session partagée" : l.alarme.map { "Alarme — \($0), \(l.aide.titre). Reprendre la session" }
                             ?? "Session en cours, \(l.aide.titre). Revenir à la session")
     }
 }
@@ -81,6 +114,7 @@ struct BandeauFlottant: View {
 struct PageSansOnglets: ViewModifier {
     @Environment(Aiguillage.self) private var aig: Aiguillage?
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(PartageApp.self) private var partage
     @Environment(\.essai) private var essai
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var largeur
@@ -91,7 +125,7 @@ struct PageSansOnglets: ViewModifier {
         #if os(iOS)
         content
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if largeur == .compact && !essai && !bibliotheque.sessions.isEmpty { BandeauFlottant() }
+                if largeur == .compact && !essai && BandeauSession.utile(bibliotheque, partage) { BandeauFlottant() }
             }
             .toolbar(largeur == .compact ? .hidden : .automatic, for: .tabBar)
             .onAppear { if !compte, let aig { compte = true; aig.sansOnglets += 1 } }

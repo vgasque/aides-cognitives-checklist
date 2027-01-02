@@ -521,6 +521,19 @@ final class EssaisCompteConnecte: EssaisCommuns {
         try toucher("Lire le QR de son écran", pause: false)
         try constater("la session de Léo s'ouvre", delai: 20) { self.present("Partage : En direct") }
         image("qr-session")
+        // Rangée, la session reste suivie : le bandeau y ramène, et la feuille « Rejoindre » aussi.
+        try toucher("Ranger la session")
+        try constater("le bandeau dit la session partagée") { !self.enSession && self.present("Revenir à la session partagée") }
+        image("qr-bandeau")
+        let la = { (try? self.sql("select 1 as n from public.session_participants where share_id='sh-essai-leo' and is_owner=false and detached_at is null and revoked_at is null"))?.count }
+        XCTAssertEqual(la(), 1, "ranger la session a fait quitter le partage")
+        try toucher("Rejoindre une session", pause: false)
+        try toucher("Revenir à la session", exact: true, pause: false)
+        try constater("la feuille y ramène", delai: 15) { self.present("Partage : En direct") }
+        try toucher("Ranger la session")
+        Thread.sleep(forTimeInterval: 1)   // horloge : le bandeau absorbe le toucher ses 600 premières ms
+        try toucher("Revenir à la session partagée", pause: false)
+        try constater("le bandeau y ramène", delai: 15) { self.present("Partage : En direct") }
     }
 
     /// L'invité : le code dicté, la session de l'autre, la main offerte et prise, puis le départ.

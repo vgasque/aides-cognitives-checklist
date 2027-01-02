@@ -20,6 +20,19 @@ final class PartageApp {
     /// L'invité suit la session dans une bibliothèque À PART, jetable : rien de la session d'un autre n'entre dans la
     /// sienne (« rien n'est installé sur cet appareil »).
     var invitee: Bibliotheque?
+    /// Son écran est ouvert (A2240). Distinct de la session suivie : posé une fois la feuille « Rejoindre » vraiment refermée
+    /// (demandé pendant que le viseur et la feuille se fermaient, iOS perdait l'écran, et l'on avait rejoint sans rien
+    /// voir) ; retiré quand on range la session, qui reste suivie.
+    private(set) var montree = false
+    /// Suivie, mais pas à l'écran : le bandeau la montre et y ramène.
+    var rangee: Bool { invitee != nil && !montree }
+    func montrer() { if invitee != nil { montree = true } }
+    /// Ranger n'est pas quitter (A2240) : on reste participant. Le partage fini, il n'y a plus rien à retrouver.
+    func ranger() async {
+        montree = false
+        guard let b = invitee else { return }
+        if relais.statut != "active" || b.sessions.isEmpty { await quitter() }
+    }
     var erreur: String?
     /// Posé à chaque changement de phase : lue dans la boucle, la phase de l'app restait celle du départ du partage.
     @ObservationIgnored var arrierePlan = false
@@ -69,7 +82,7 @@ final class PartageApp {
             } else if let j = (try? Data(contentsOf: Self.billetInvite)).flatMap(JSON.lire) {
                 guard principale().sessions.isEmpty, Date.now.timeIntervalSince(debut) < 120 else { oublierBillets(); return }
                 issue = await relais.reprendre(j)
-                if issue == .repris { _ = monter() }
+                if issue == .repris, monter() { montrer() }
             } else { return }
             if issue == .fini && relais.mode == .off { oublierBillets() }
             if issue != .plusTard { return }
@@ -134,6 +147,7 @@ final class PartageApp {
     func quitter() async {
         oublierBillets()
         await relais.quitter()
+        montree = false
         if let d = invitee?.dossier { try? FileManager.default.removeItem(at: d) }
         invitee = nil
     }
@@ -389,6 +403,10 @@ struct RejoindreFeuille: View {
     @State private var code: String
     @State private var enCours = false
     @State private var lireQR = false
+    /// Un code vient d'être visé : on rejoint une fois le viseur refermé.
+    @State private var vise = false
+    /// Une session est déjà suivie sur cet appareil : on y revient, son code a servi (A2240).
+    @State private var dejaSuivie = false
     /// La hauteur du contenu : sur iPad, la feuille s'y arrête au lieu de laisser sa moitié vide.
     @State private var haut: CGFloat = 0
     /// La feuille est refermée : une réponse arrivée ensuite n'ouvre pas la session d'un autre sous les doigts (A2105).
@@ -400,6 +418,13 @@ struct RejoindreFeuille: View {
     var body: some View {
         NavigationStack {
             List {
+                if dejaSuivie {
+                    Section {
+                        Button { fermer() } label: { Label("Revenir à la session", systemImage: "dot.radiowaves.left.and.right").frame(maxWidth: .infinity) }
+                            .buttonStyle(.pwaPlein)
+                    } header: { TeteReglages("Vous suivez déjà une session") }
+                    .rangeeNue()
+                }
                 Section {
                         TextField("Code affiché sur son écran", text: $code, prompt: Text("XXXX-XXXX")).accessibilityLabel("Code affiché sur son écran")
                             .font(.mono(24, .semibold, relativeTo: .title2))
@@ -451,14 +476,13 @@ struct RejoindreFeuille: View {
             .scrollDismissesKeyboard(.interactively)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Annuler") { suite.fermee = true; fermer() } } }
             .interactiveDismissDisabled(enCours)
-            .onAppear { partage.erreur = nil; if !Relais.roles.contains(role) { role = "Renfort" } }
+            .onAppear { partage.erreur = nil; dejaSuivie = partage.invitee != nil; if !Relais.roles.contains(role) { role = "Renfort" } }
             #if os(iOS)
-            .fullScreenCover(isPresented: $lireQR) {
+            .fullScreenCover(isPresented: $lireQR, onDismiss: { if vise { vise = false; Task { await go() } } }) {
                 LecteurQR { lu in
                     // Le QR de la PWA porte l'adresse et le code (`shareJoinUrl`), le nôtre le code seul.
                     guard let c = Partage.codeDuLien(lu) ?? (Partage.codeValide(lu) ? Partage.codeNorme(lu) : nil) else { return false }
-                    code = c; lireQR = false
-                    Task { await go() }
+                    code = c; vise = true; lireQR = false
                     return true
                 }
             }
@@ -468,6 +492,8 @@ struct RejoindreFeuille: View {
         .frame(idealHeight: haut > 0 ? haut : nil)
         .presentationSizing(.form.fitted(horizontal: false, vertical: true))
         #endif
+        // La feuille partie, et pas avant : deux présentations à la fois, iOS en perdait une (A2240).
+        .aLaFermeture { if !suite.fermee { partage.montrer() } }
     }
 
     private func go() async {

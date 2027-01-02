@@ -72,6 +72,14 @@ public enum Partage {
         let v = String(lien[r].drop { $0 != "=" }.dropFirst())
         return codeValide(v) ? codeNorme(v) : nil
     }
+    /// Une recherche qui est un code (`qJoinCode`, A741) : 8 signes d'un tenant, ou 4 + 4 séparés par un tiret ou une espace,
+    /// rien d'autre ; « ACR réfrac » n'en est pas un. Ou un lien d'invitation collé.
+    public static func codeCherche(_ q: String) -> String? {
+        let t = q.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let c = codeDuLien(t) { return c }
+        guard t.range(of: "^[0-9A-Za-z]{4}[- ]?[0-9A-Za-z]{4}$", options: .regularExpression) != nil, codeValide(t) else { return nil }
+        return codeNorme(t)
+    }
 
     // MARK: - Les gardes du fil
 

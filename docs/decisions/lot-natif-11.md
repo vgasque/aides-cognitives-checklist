@@ -141,3 +141,24 @@ fin, verrou après inactivité) : il reste à faire dans la PWA. Sur le Mac, la 
 
 **Préalables**, dans cet ordre : « Associated Domains » coché sur l'App ID, puis la variable posée (l'inverse fait échouer la
 signature de l'archive), et le fichier publié sur chaque site. Apple le relit par son propre relais : compter jusqu'à un jour.
+
+## A2240 — Une session rejointe s'ouvre, et se retrouve
+
+**Signalé par l'auteur (02/01/2027), sur son iPhone.** Le QR visé dans l'app : l'hôte voyait l'invité, mais l'invité ne voyait
+rien ; rejoindre de nouveau disait « déjà » ; l'app quittée puis rouverte montrait la session. Et, sorti de la session sans
+la quitter, on ne la retrouvait plus.
+
+- **Cause du premier.** L'écran de la session était demandé pendant que le viseur et la feuille « Rejoindre » se refermaient :
+  iOS ne pose qu'un écran à la fois, et le perdait. On rejoint maintenant une fois le viseur refermé, et l'écran s'ouvre une
+  fois la feuille partie (`PartageApp.montree`, distinct de `invitee` ; `aLaFermeture`).
+- **Cause du second.** Le chevron « Ranger la session » d'un invité quittait le partage, alors qu'il promet « vous la retrouvez
+  en bas de l'écran ». Il range : on reste participant, le bandeau dit « Partagée » et ramène (`ranger`, `rangee`). Avec une
+  session à soi en cours, la sienne garde la ligne du bandeau, l'autre a son bouton à côté. « Quitter le partage » quitte.
+- **« Rejoindre une session », déjà participant**, propose « Revenir à la session » au lieu d'un refus.
+- **Le partage fini** pendant que la session est rangée se dit au bandeau ; le toucher mène à l'écran qui le ferme.
+
+## A2241 — Un code de session tapé dans la recherche
+
+**Signalé par l'auteur (02/01/2027).** La PWA le reconnaît (A741), l'app non. « Rejoindre XXXX-XXXX » paraît en tête des résultats, sans
+les remplacer, et ouvre « Rejoindre une session », le code saisi. Mêmes formes que la PWA (`Partage.codeCherche`) : 8 signes, ou
+4 + 4 avec un tiret ou une espace ; un lien d'invitation collé aussi.

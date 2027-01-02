@@ -88,13 +88,14 @@ struct RacineView: View {
         .modifier(SuiteDeLaPremiereOuverture(aig: aig))
         .modifier(EclatAlarme())
         .modifier(TemoinsEssai())
-        // L'invité d'un partage (A2015) : la session suivie prend l'écran, dans sa bibliothèque jetable.
+        // L'invité d'un partage (A2015) : la session suivie prend l'écran, dans sa bibliothèque jetable. Rangée, elle reste
+        // suivie (A2240) : le bandeau y ramène.
         #if os(iOS)
-        .fullScreenCover(isPresented: Binding(get: { partage.invitee != nil }, set: { if !$0 { Task { await partage.quitter() } } })) {
+        .fullScreenCover(isPresented: Binding(get: { partage.montree }, set: { if !$0 { Task { await partage.ranger() } } })) {
             if let b = partage.invitee { SessionInviteeView(bibliotheque: b) }
         }
         #else
-        .sheet(isPresented: Binding(get: { partage.invitee != nil }, set: { if !$0 { Task { await partage.quitter() } } })) {
+        .sheet(isPresented: Binding(get: { partage.montree }, set: { if !$0 { Task { await partage.ranger() } } })) {
             if let b = partage.invitee { SessionInviteeView(bibliotheque: b).fenetreEntiere() }
         }
         #endif
@@ -205,7 +206,7 @@ private struct OngletsRacine: View {
         // iOS 27 range l'onglet de recherche parmi les autres ; ceci lui rend son bouton rond à part (maquette 01), et le
         // toucher met aussitôt le curseur dans le champ.
         .tabViewSearchActivation(.searchTabSelection)
-        .modifier(AccessoireDuTelephone(montre: etroit && !bibliotheque.sessions.isEmpty && aig.sansOnglets == 0))
+        .modifier(AccessoireDuTelephone(possible: etroit && aig.sansOnglets == 0))
         #endif
     }
 
@@ -274,8 +275,9 @@ private struct PiedDeSession: View {
     let etroit: Bool
     let aig: Aiguillage
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(PartageApp.self) private var partage
     /// Étroit, une page sans onglets pose son propre bandeau (`PageSansOnglets`).
-    var body: some View { if !bibliotheque.sessions.isEmpty && (!etroit || aig.sansOnglets == 0) { BandeauFlottant() } }
+    var body: some View { if BandeauSession.utile(bibliotheque, partage) && (!etroit || aig.sansOnglets == 0) { BandeauFlottant() } }
 }
 
 #if os(iOS)
@@ -283,9 +285,11 @@ private struct PiedDeSession: View {
 /// verre, écrasée au-dessus des onglets : un trait gris en haut de l'écran (A2136).
 private struct AccessoireDuTelephone: ViewModifier {
     static let ici = UIDevice.current.userInterfaceIdiom == .phone
-    let montre: Bool
+    let possible: Bool
+    @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(PartageApp.self) private var partage
     func body(content: Content) -> some View {
-        if Self.ici { content.tabViewBottomAccessory(isEnabled: montre) { BandeauSession() } } else { content }
+        if Self.ici { content.tabViewBottomAccessory(isEnabled: possible && BandeauSession.utile(bibliotheque, partage)) { BandeauSession() } } else { content }
     }
 }
 #endif
@@ -319,7 +323,7 @@ extension RacineView {
     /// Les ordres des menus : les mêmes chemins que les liens d'application, jamais par-dessus une session (règle 11).
     var ordres: OrdresFenetre {
         OrdresFenetre(
-            enSession: reprendre != nil || partage.invitee != nil,
+            enSession: reprendre != nil || partage.montree,
             aller: { l in
                 switch l {
                 case .accueil: onglet = .accueil
@@ -346,7 +350,7 @@ extension RacineView {
             return
         }
         // Jamais par-dessus une session réelle à l'écran (règle 11) : le lien n'est pas suivi.
-        guard reprendre == nil, partage.invitee == nil, aig.enSession == 0 else { return }
+        guard reprendre == nil, !partage.montree, aig.enSession == 0 else { return }
         // Ni par-dessus un éditeur, une feuille ou un PDF ouverts : vider la pile de l'accueil les fermerait (A2023).
         guard aig.couvert == 0 else { return }
         switch l {

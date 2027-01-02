@@ -360,6 +360,7 @@ private struct RangeeDeListe: View {
 /// groupes qui se replient ; ailleurs, une liste où chaque rangée dit sa bibliothèque.
 struct ListeBibliotheque: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(PartageApp.self) private var partage
     @Environment(Synchronisation.self) private var synchro
     @Environment(Compte.self) private var compte
     @Environment(Aiguillage.self) private var aig: Aiguillage?
@@ -766,7 +767,7 @@ struct ListeBibliotheque: View {
             .glassEffect(.regular, in: .capsule)
             .frame(maxWidth: 480)
             .padding(.horizontal, 16).padding(.vertical, 8)
-            if etroit && !bibliotheque.sessions.isEmpty { BandeauFlottant() }
+            if etroit && BandeauSession.utile(bibliotheque, partage) { BandeauFlottant() }
         }
         // Une barre : bornée, comme celles du système ; aucun mot coupé.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
