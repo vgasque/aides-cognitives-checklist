@@ -5,11 +5,30 @@ import Foundation
 /// Par `JSONDecoder`, chaque valeur s'essayait en booléen, puis en nombre, puis en texte, une erreur levée à chaque essai :
 /// 0,64 s pour lire 400 aides au lancement, 0,22 s pour les réécrire à chaque enregistrement, sur le fil principal (audit
 /// du 31/12/2026). Ici chaque octet est lu une fois. La lecture est STRICTE : au moindre doute (octets invalides, nombre
-/// hors bornes, plus de 500 niveaux), elle rend nil et `JSON.lire` demande au décodeur du système, seul juge.
+/// hors bornes, plus de 100 niveaux), elle rend nil et `JSON.lire` demande au décodeur du système, seul juge — sauf d'un texte trop
+/// imbriqué, refusé net : le décodeur du système y remplit la pile et l'app s'arrête (A2155).
 struct LecteurJSON {
     private let b: UnsafeBufferPointer<UInt8>
     private var i = 0
-    private static let profondeur = 500
+    private static let profondeur = 100
+
+    /// Plus de niveaux qu'aucune donnée de l'app n'en porte (une dizaine). Compté sans récursion, hors des textes.
+    static func tropProfond(_ d: Data) -> Bool {
+        var n = 0, dansTexte = false, echappe = false
+        for c in d {
+            if echappe { echappe = false; continue }
+            switch c {
+            case UInt8(ascii: "\\"): echappe = dansTexte
+            case UInt8(ascii: "\""): dansTexte.toggle()
+            case UInt8(ascii: "["), UInt8(ascii: "{"):
+                if !dansTexte { n += 1; if n > profondeur { return true } }
+            case UInt8(ascii: "]"), UInt8(ascii: "}"):
+                if !dansTexte { n -= 1 }
+            default: break
+            }
+        }
+        return false
+    }
 
     static func lire(_ d: Data) -> JSON? {
         d.withUnsafeBytes { brut in

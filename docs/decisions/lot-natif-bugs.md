@@ -861,3 +861,10 @@ onglets ; « Moi » n'y touche pas. Liste masquée ou barre latérale ouverte, r
 
 Écarté : mettre ces boutons à droite (cinq commandes dans 340 points, le système en cacherait) ; les mettre dans la liste (le retour d'une
 page poussée resterait caché). Essai `testPageACoteSousLesOngletsIPad`.
+
+## A2155 — Un JSON trop imbriqué est refusé, il n'arrête plus l'app
+
+Mesuré sur Mac, version optimisée, fil secondaire : 510 listes l'une dans l'autre arrêtaient le programme, pile pleine. Le lecteur de l'app
+s'arrêtait à 500 niveaux puis confiait le texte au décodeur du système, qui descend sans borne. La borne passe à 100 (les données de l'app en
+ont une dizaine), et un texte qui la dépasse est refusé avant tout décodeur (`LecteurJSON.tropProfond`, compté sans récursion). Il fallait un
+fichier fabriqué exprès. Essai `unTexteTropImbriqueEstRefuse`.
