@@ -424,8 +424,8 @@ Trois réponses, et le choix se déduit de ce que coûte l'information cachée :
     ■ au rouge système (`--crit-sys`), son mot au gris : elle ouvre la fenêtre dont la confirmation
     se MAINTIENT 1,2 s. « ▤ Consulter » a quitté le quai (A354) puis vécu (A367 : ses portes mènent
     à la carte de la page). Filets entre les touches (A355). Sous 360 px effectifs les mots restent,
-    sur deux lignes à 12 px, jamais coupés (A465). Hors session : « Démarrer » REMPLI, « Exercice »
-    en pointillé ; les deux jeux ne coexistent jamais. Règle du ⚡ : une seule complication → son
+    sur deux lignes à 12 px, jamais coupés (A465). Hors session : « Démarrer » REMPLI, seul à
+    toute largeur (« S'exercer » est dans l'en-tête, A1633) ; les deux jeux ne coexistent jamais. Règle du ⚡ : une seule complication → son
     NOM, plusieurs → « Complications · n » — un nombre n'est jamais nu.
   - **Les volets montent du dock sur GESTE, jamais spontanément** : fermeture triple (re-tap de
     la touche, ✕ ≥ 44 px, tap hors volet), hauteur plafonnée à **~45 % de la fenêtre** — jamais
@@ -625,6 +625,8 @@ relayée par l'EN-TÊTE au pixel où le titre passe dessous, enfants en `z-index
 - **Exercice** — « ▲ Exercice », hachure `--work`/`--primary-soft`, pilule BLEUE
   pointillée. Ni rouge ni ambre : ce n'est pas une alerte, c'est le placard TRAINING de
   l'aviation. Le « ● Session » vert reste réservé au réel.
+  En exercice LIBRE, au téléphone debout, le bas de l'écran est le panneau de l'app iOS (A1632) : le temps en grand, ce qui est dû,
+  des boutons qui ne viennent que quand ils servent, trois touches égales ; une session réelle garde la capsule en haut.
 - **Invité** — « ▪ Vous suivez » / « ▪ Suivi » en relais, hachure BLEUE. Il lisait
   « ■ Mode crise », exactement ce que lit l'hôte, alors que sa situation est autre : il
   SUIT une session qu'il ne conduit pas et qui peut s'arrêter sans lui.

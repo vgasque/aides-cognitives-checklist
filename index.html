@@ -340,7 +340,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-ewVq/UXXlUGUllE3KqtN6ZS5aX0hxVvHZuAIcS9izog='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-ykppYQcvTgnggHNJl19qytweFKY16ziksM0AK87keD4='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -1128,7 +1128,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     background:var(--work);box-shadow:var(--shadow-work);font:inherit;font-size:var(--t-item);font-weight:600;color:var(--ink);cursor:pointer;flex:none}
   .hdr-pl[hidden]{display:none}
   #hdrDocs{min-width:40px;justify-content:center;padding:0 10px;font-variant-numeric:tabular-nums}
-  html.zw360 #hdrAll{padding:0 12px}html.zw360 #hdrAll svg{display:none}
+  /* A1633 : deux mots à gauche de « ⋯ » avant la session. L'icône de la vue d'ensemble cède la première ; sous zw360 son mot cède à son tour
+     (le nom reste dans `aria-label`), « S'exercer » garde le sien. */
+  html.zw560 :is(#hdrAll,#exoKey){padding:0 12px}html.zw560:not(.zw360) #hdrAll svg{display:none}
+  html.zw360 #hdrAll{width:40px;padding:0;justify-content:center}html.zw360 #hdrAll span{display:none}
+  html.zw300 #exoKey{padding:0 8px}html.zw300 header.bar:has(#exoKey:not([hidden])) .id-row{gap:4px}
   html.zw560 #hdrEdit{padding:0 12px}   /* A1624 : le mot à toute largeur (amende A1582), le crayon annote */
                                                                                                                                                          
                                                                                                                   
@@ -1140,7 +1144,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   header.bar:has(#brandSur.pre) #brandDisc,header.bar:has(#brandSur.pre) #brandTitle .bt-d{display:none}                                                                                                    
   .hdr-pl:hover{background:var(--amb-2)}
   .hdr-pl{position:relative}
-  .hdr-pl::after{content:"";position:absolute;inset:-2px}                                                                                  
+  .hdr-pl::after{content:"";position:absolute;inset:-3px}   /* la bordure compte : -2 px ne donnait que 42 px touchables (A1633) */                                                                                  
   .hdr-pl:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   .hdr-new[hidden]{display:none}
   .hdr-new:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
@@ -2144,7 +2148,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                         
                                                                                                                           
                                                                                          
-  html.zw360 #sessionDock.lbl-fit .sd-key:not(.sd-exo):not(.sd-start){padding:0}
+  html.zw360 #sessionDock.lbl-fit .sd-key:not(.sd-start){padding:0}
                                                                                                                        
   .sd-key .dp-bdg{position:absolute;top:-6px;left:13px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--warn-sys);color:var(--sys);font-size:var(--t-cap);font-weight:800;line-height:16px;text-align:center;font-variant-numeric:tabular-nums}
   .sd-key[hidden]{display:none}
@@ -2186,8 +2190,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                
                                                                                                                         
                                                                                              
-  .sd-key.sd-exo{flex:0 0 auto;min-height:56px;padding:0 14px;border-radius:var(--r-4);background:var(--work);border:1.5px dashed var(--act);color:var(--act);box-shadow:var(--shadow-work)}
-  .sd-key.sd-exo:hover{background:var(--work);filter:brightness(.98)}
                                                                                                        
   .sd-in:has(.sd-start:not([hidden])){background:none;box-shadow:none;padding:0;gap:8px}
   .sd-key.sd-start{flex:1;min-height:56px;border-radius:var(--r-4);background:var(--act);color:var(--on-primary);border:1px solid var(--work-line);box-shadow:var(--shadow-work)}
@@ -2219,6 +2221,50 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                         
   .sd-key.sd-start:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
                                                                                                  
+  /* ═══ A1632 — LE PANNEAU DU BAS, à l'essai en exercice libre au téléphone (`body.pan-ex`, posé par `panSync`). Une seule pièce : la tête
+     (ce que compte le temps, le temps, ce qui presse, la jauge), puis trois touches à place fixe. Tout est sous `body.pan-ex` : une
+     vraie session ne lit aucune de ces règles. */
+  body.pan-ex #crisisDock,body.pan-ex #crisisBand{display:none}
+  body.pan-ex #sessionDock .sd-in{flex-wrap:wrap;gap:8px;padding:10px;border-radius:var(--r-4)}
+  #panHead{flex:0 0 100%;min-width:0;padding:2px 6px 4px}
+  #panHead[hidden]{display:none}
+  .spn-o{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:4px 12px;width:100%;margin:0;padding:0;border:0;border-radius:var(--r-2);background:none;color:var(--sys-ink);font:inherit;text-align:left;cursor:pointer}
+  .spn-o:hover .spn-ch{color:var(--sys-ink)}
+  .spn-o:focus-visible{outline:2px solid var(--sys-ink);outline-offset:4px}
+  .spn-l{grid-column:1/-1;padding-right:28px;font-size:var(--t-body);line-height:1.3;color:var(--sys-ink-2)}
+  .spn-l b{color:var(--sys-ink);font-weight:700}
+  .spn-ch{position:absolute;top:14px;right:14px;color:var(--sys-ink-2)}
+  .spn-ch svg{display:block;transform:rotate(-90deg)}
+  .spn-t{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--t-d1);font-weight:700;line-height:1;letter-spacing:-.02em}
+  .spn-t.off{color:var(--sys-ink-2)}
+  .spn-c{display:grid;justify-items:end;gap:4px;min-width:0;padding-bottom:4px;font-size:var(--t-body);line-height:1.2;text-align:right;color:var(--sys-ink-2);font-variant-numeric:tabular-nums}
+  .spn-c>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .spn-c b{color:var(--sys-ink);font-weight:700}
+  .spn-c .go{color:var(--act);font-weight:700}
+  html[data-theme="dark"] .spn-c .go{color:var(--sys-ink)}
+  .spn-g{grid-column:1/-1;height:4px;margin-top:4px;border-radius:999px;background:var(--sys-2);overflow:hidden}
+  .spn-g>span{display:block;height:100%;border-radius:999px;background:var(--act);transform:scaleX(0);transform-origin:0 50%}
+  #panHead.due :is(.spn-l b,.spn-t){color:var(--warn-sys)}
+  #panHead.due .spn-g>span{background:var(--warn-sys)}
+  .spn-b{display:flex;gap:8px;margin-top:10px}
+  .btn.spn-k{flex:1 1 0;min-width:0;min-height:var(--spn-h,56px);padding:var(--spn-p,10px 16px);line-height:1.2}
+  .btn.spn-k.tm-halt{flex:0 0 auto;display:grid;place-items:center;border-color:var(--line-strong)}
+  .btn.spn-k.tm-halt.holding{background-image:linear-gradient(color-mix(in srgb,var(--act) 28%,transparent),color-mix(in srgb,var(--act) 28%,transparent));background-repeat:no-repeat;background-size:0% 100%;animation:holdfill var(--hold-ms,.8s) linear forwards}
+  body.pan-ex #cxKey{order:1}body.pan-ex #tkKey{order:2}body.pan-ex #allBtn{order:3}
+  body.pan-ex #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 0;min-height:56px;justify-content:center;padding:6px 2px;border-radius:var(--r-3)}
+  html:not(.zw360) body.pan-ex #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 auto;width:auto;padding-inline:0}
+  html.zw360 body.pan-ex #sessionDock .sd-in{padding:6px;gap:6px 4px}
+  html.zw360 body.pan-ex #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){min-height:44px;padding:4px 0}
+  html.zw360 body.pan-ex #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #cxKey{flex-grow:1.3}
+  html.zw360 #panHead{--spn-h:44px;--spn-p:4px 10px}
+  body.pan-ex #sessionDock .sd-in :is(#cxKey,#tkKey,#allBtn):not(.dp-back){background:var(--sys-2)}
+  /* Sous le titre, comme dans l'app : « ▲ Exercice · 05:19 ». */
+  body.pan-ex header.bar .brand{align-items:center;text-align:center}
+  body.pan-ex header.bar .bt-line{justify-content:center;max-width:100%}
+  body.pan-ex #brandSur{order:2;font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none}
+  #brandSur .bs-t{font-variant-numeric:tabular-nums;white-space:pre}
+  /* Un seul bloc est ouvert : son contour bleu ne distingue rien, la carte suffit. */
+  body.pan-ex .ov-block.cur{border-color:transparent;box-shadow:var(--shadow-work)}
   .sd-key .dp-ic{display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-item);line-height:1}
   .sd-key .dp-ic svg{width:15px;height:15px}
                                                                                              
@@ -2229,8 +2275,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sd-key .dp-lbl{font-size:var(--t-body);font-weight:800;letter-spacing:0;text-transform:none;line-height:1.1;text-align:center;max-width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual}                                                                                                                                                                                                                                                                                    
   #sessionDock.lbl-s .sd-key .dp-lbl{font-size:var(--t-meta)}
   #sessionDock.lbl-xs .sd-key .dp-lbl{font-size:var(--t-cap)}
-  #sessionDock.lbl-s .sd-key:not(.sd-exo):not(.sd-start){padding:0 2px}
-  #sessionDock.lbl-xs .sd-key:not(.sd-exo):not(.sd-start){padding:0 1px}
+  #sessionDock.lbl-s .sd-key:not(.sd-start){padding:0 2px}
+  #sessionDock.lbl-xs .sd-key:not(.sd-start){padding:0 1px}
                                                                                                                     
                                                                                                                       
                                                                                        
@@ -2274,24 +2320,19 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   html.zw360 .sd-key .dp-lbl{font-size:var(--t-meta);overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual}
   html.zw360 #allBtn{flex:0 0 52px}
   html.zw360 #endKey{flex:0 0 48px}                                                   
-  html.zw360 .sd-key:not(.sd-exo):not(.sd-start){padding:0 2px}
+  html.zw360 .sd-key:not(.sd-start){padding:0 2px}
                                                                                                 
                                                                                                   
                                                                                                  
                                                                                             
                                                                                                
                                                                                   
-  .sd-key.sd-exo .dp-lbl-s{display:none}
                                                                                           
                                                                                   
                                                                                                  
                                                                                                    
                                                                                              
                                                                                                        
-  html.zw430 .sd-key.sd-exo{padding:0 8px}
-  html.zw360 .sd-key.sd-exo .dp-lbl:not(.dp-lbl-s){display:none}
-  html.zw360 .sd-key.sd-exo .dp-lbl-s{display:-webkit-box}
-  html.zw360 .sd-key.sd-exo{min-width:var(--hit)}
                                                                                                  
                                                                                                   
                                                                                                   
@@ -6526,7 +6567,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                            
                                                                                                 
                                                                                 
-  :is(.ls-card .btn,.ds-chip,.ds-in,.sd-key.sd-exo){border-color:var(--ctl-sys)}
+  :is(.ls-card .btn,.ds-chip,.ds-in){border-color:var(--ctl-sys)}
   .tag.libtag{display:inline-flex;align-items:center;gap:4px;background:var(--primary-soft);color:var(--act);max-width:55vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tag.libtag svg{flex:none;opacity:.85}
                                                                 
                                                                                                    
@@ -13311,7 +13352,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
          et non à sa suite : accolé au nom de la fiche, le statut se lisait comme un fragment de ce
          nom. Au-dessus, il redevient ce qu'il est — l'énoncé du mode. Il ne coûte aucune hauteur :
          la rangée d'identité est déjà à deux lignes (marque/sous-titre) hors crise. -->
-    <span class="brand-sur" id="brandSur" hidden><span class="bs-m"></span></span><span class="bt-line"><span id="brandTitle"></span><span id="brandDisc" hidden></span></span></div>
+    <span class="brand-sur" id="brandSur" hidden><span class="bs-m"></span><span class="bs-t"></span></span><span class="bt-line"><span id="brandTitle"></span><span id="brandDisc" hidden></span></span></div>
     <!-- ACCUEIL v5.18 : l'accès vit dans #homeDock, DANS la rangée d'identité. En voie
          étroite il est position:fixed en bas (zone du pouce — hors flux, l'en-tête ne change
          pas) ; en voie large il est la barre du haut de la maquette : recherche au centre,
@@ -13380,6 +13421,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     <button type="button" class="hdr-add" id="hdrAdd" hidden aria-label="Ajouter"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Ajouter</button>
     <button class="hdr-act2" id="hdrPreview" hidden title="Dérouler le brouillon comme en session — rien n’est enregistré" aria-label="Essayer"><span class="pv-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></span><span class="pv-lbl"><svg class="tic ti" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg> Essayer</span></button>
     <!-- A977 : UN bouton « Tout voir » dans l'en-tête de l'écran de démarrage (peint par applyViewChrome) ; « Page » et « Schéma » (A520) sont des vues de sa feuille. -->
+    <!-- A1633 : « S'exercer » monte en haut de l'aide, à la place qu'il a dans l'app (ex-touche « ▲ Exercice » du quai). -->
+    <button type="button" class="hdr-pl" id="exoKey" aria-haspopup="listbox" aria-label="S’exercer — libre ou guidé, rien n’est enregistré comme soin" hidden>S’exercer</button>
     <button type="button" class="hdr-pl" id="hdrAll" data-prelink="tout" hidden></button>
     <!-- A1001 : « Modifier » d'un protocole lu (peint par applyViewChrome). A1002 : le raccourci de thème `#hdrTheme` est purgé. -->
     <button type="button" class="hdr-pl" id="hdrEdit" hidden></button>
@@ -13454,6 +13497,9 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
        « Complications » avec le nombre en pastille sur l'éclair (A571). Un nombre n'est jamais nu, et l'on sait ce qu'on ouvre. -->
   <div id="sessionDock" hidden>
   <div class="sd-in">
+    <!-- A1632 : la tête du panneau (ce que compte le temps, le temps en grand, ce qui presse) — peinte par `panSync`,
+         pendant un exercice libre au téléphone seulement. -->
+    <div id="panHead" hidden></div>
     <!-- ⚠ LES DEUX PORTEUSES D'ICÔNE SONT VIDES, ET LE PEINTRE LES REMPLIT (A117e : la coque
          statique ne peut pas appeler `uiIcon`, on n'y recopie donc pas un tracé — un dessin
          recopié finit par diverger). C'est `syncDock` qui les peint, une fois. -->
@@ -13464,7 +13510,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     <!-- HORS SESSION, le dock n'a que deux commandes (maquette 1b/1c) : Exercice au CONTOUR,
          Démarrer REMPLI — la seule action qui compte avant le premier geste. Elles remplacent les
          quatre touches de session ; les deux jeux ne coexistent jamais. -->
-    <button id="exoKey" type="button" hidden class="sd-key sd-exo" aria-haspopup="listbox" aria-label="Exercice — libre ou guidé, rien n’est enregistré comme soin"><span class="dp-ic" aria-hidden="true"><svg class="tic" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 4.4L2.3 18.3a2 2 0 001.7 3h16a2 2 0 001.7-3L13.7 4.4a2 2 0 00-3.4 0z" fill="currentColor"/></svg></span><span class="dp-lbl">Exercice</span><span class="dp-lbl dp-lbl-s" aria-hidden="true">Exo.</span></button>
     <button id="sessStart" type="button" hidden class="sd-key sd-start"><span class="dp-lbl">Démarrer</span></button>
   </div></div>
   <!-- LES VOLETS DU DOCK (V1-V3) — ils montent du dock sur GESTE, jamais spontanément.
@@ -14013,7 +14058,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.91.0';
+const APP_VERSION='6.92.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -23180,7 +23225,7 @@ function tickAll(){
   if(fired)persistLive(fired,true,true);
   if(state.view==='read'&&Runtime.fiche){refreshTimersDOM(now);paintCnAgo(now);tmReflow(now);paintWitness();if(Runtime.started)momWatch();
     if(state.resumeSince)paintResume();}
-  metroSync();updateRtStrip(now);syncBrandCap();bandVuIci();sessBandSync(now);
+  metroSync();{const k=_panK;panSync(now);if(k!==_panK)syncDock();}updateRtStrip(now);syncBrandCap();bandVuIci();sessBandSync(now);
   syncBlkReturn();}   // P1 — idempotent : ne réinstalle rien tant que la carte courante ne change pas
 /* Rappel MINUTEURS dans l'en-tête sticky : le chrono compact #cbTimers du bandeau de crise reprend
    l'ancien #rtStrip — temps lisible quand le panneau est hors écran, tap -> re-scrolle au panneau.
@@ -24042,7 +24087,7 @@ function applyViewChrome(){
    /* v5.30 (maquette v5) : « Fin » au registre critique de la matière système — ouvre la fenêtre
       « Terminer la session ? », dont la confirmation se MAINTIENT (A346). Jamais chez l'invité. */
    {const ek=document.getElementById('endKey');
-    ek.hidden=!(enSession&&!sharedShown());
+    ek.hidden=!(enSession&&!sharedShown())||panOn();   // A1632 : « Terminer l'exercice… » est au menu ⋯
     if(!ek.hidden&&!ek.querySelector('svg'))ek.querySelector('.dp-ic').innerHTML=uiIcon('stop',13,{sw:2.2});}
    {const tk=document.getElementById('tkKey');
     tk.hidden=!enSession;
@@ -24116,7 +24161,7 @@ function applyViewChrome(){
      n'est plus un nom de bouton, et le second « Schéma » du bureau (`#hdrSvg`) est purgé. */
   {const pre=state.view==='read'&&!!state.fiche&&!state.previewFrom&&!(Runtime.started&&Runtime.ficheId===state.fiche.id)&&!sharedShown();
    const pg=document.getElementById('hdrAll');
-   if(pg){pg.hidden=!pre;if(pre&&!pg.innerHTML)pg.innerHTML=uiIcon('doc',16)+'<span>Vue d’ensemble</span>';}}
+   if(pg){pg.hidden=!pre;if(pre&&!pg.innerHTML){pg.innerHTML=uiIcon('doc',16)+'<span>Vue d’ensemble</span>';pg.setAttribute('aria-label','Vue d’ensemble');}}}
   /* A1001 (planche 16) : « Modifier » dans l'en-tête d'un protocole lu, pour qui peut le modifier (jamais en aperçu).
      A1002 : le raccourci de thème `#hdrTheme` est PURGÉ (règle 14) — il n'existait plus que sur un protocole ; le thème
      y est une rangée du menu ⋯ (`themeMenuRow`, comme sur une aide depuis A519) et le réglage reste dans Moi › Affichage. */
@@ -34838,7 +34883,7 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
   return `<div class="rt-panel">${head}${cdp&&(filC||foot)?`<div class="cd-filr">${filC}${foot}</div>`:''}${cards}${railOn()?'':timekeeperPanel()}<div class="rt-set">${sound}</div></div>`;}
 /* A1178 : la Conduite prend tout l'écran dès que l'aide a un GESTE à compter, au téléphone, hors exercice guidé (le guide
    montre la capsule : il garde le volet). */
-function cdHas(){const f=Runtime&&Runtime.fiche;return !!f&&((f.counters||[]).length+(Runtime.adhocCounters||[]).length)>0;}
+function cdHas(){const f=Runtime&&Runtime.fiche;return !!f&&(panOn()||(f.counters||[]).length+(Runtime.adhocCounters||[]).length)>0;}
 /* A1204 — LE MODE ÉTENDU (tablette et bureau) : « Plein écran », en tête de la Conduite de la colonne, ouvre la même Conduite
    sur tout l'écran, en Cartes ou en Frise (`state.cdVue`), avec un cadenas « Lecture seule » (`state.cdRo`) pour un appareil
    posé. État transitoire : un geste, pas un réglage. Il n'existe que là où la colonne existe (`railOn`). */
@@ -34852,7 +34897,7 @@ function cdVisible(){return !!(Runtime&&Runtime.started)&&(cdFull()||(cdOn()&&st
    même chose — navigation demandée (même règle que l'entrée dans une complication), jamais un défilement d'office. */
 function cdFermer(){state.rtOpen=false;state.cdFull=false;state.cdRo=false;}
 function cdRetourBloc(){cdFermer();render();const id=state.nav[state.navPos];if(id)cxScrollTo(id);cdFonduRetour();}
-function cdZoomDepuisCapsule(){const d=document.querySelector('.rt-dock.cd'),c=document.getElementById('cbTimers');if(!d)return;
+function cdZoomDepuisCapsule(){const d=document.querySelector('.rt-dock.cd'),c=document.querySelector(document.body.classList.contains('pan-ex')?'#sessionDock .sd-in':'#cbTimers');if(!d)return;
   if(c){const a=c.getBoundingClientRect(),b=d.getBoundingClientRect();d.style.setProperty('--zo',Math.round(a.left+a.width/2-b.left)+'px '+Math.round(a.top+a.height/2-b.top)+'px');}
   animIn(d,'zm-cd',['--zo']);}
 function cdFonduRetour(){animIn(main.querySelector(state.readMode==='static'?'.sv-wrap':'.care-flat,.ov-wrap'),'zm-fd');}
@@ -35835,7 +35880,8 @@ function bindReadEvents(f,blk,cur){
     ...(started?[...partageRows(),
       // A337 : rien à recommencer avant le premier geste — la rangée n'existe qu'en session.
       ...(hasFlow(f)?[{label:'Recommencer le parcours',ic:uiIcon('undo',16),sub:'repart du début',act:()=>restartCourse(f)}]:[]),
-      (()=>{const r=themeMenuRow();return Object.assign(r,{label:'Thème',sub:r.label.replace(/^Thème : /,'')});})()]
+      (()=>{const r=themeMenuRow();return Object.assign(r,{label:'Thème',sub:r.label.replace(/^Thème : /,'')});})(),
+      ...(panOn()?['sep',{label:'Terminer l’exercice…',ic:uiIcon('stop',16),danger:true,act:quitExercise}]:[])]   // A1632
     :[/* A965 (planche 22) : chez un LECTEUR la rangée « Modifier · lecture seule », grisée, n'existe plus — une ligne
          sous le menu dit pourquoi on ne modifie pas, et où. */
       ...(canEditFiche(f)?[{label:'Modifier',ic:uiIcon('pen',16),sub:'hors urgence',act:()=>openEdit(f.id)}]:[]),
@@ -35987,20 +36033,10 @@ function bindReadEvents(f,blk,cur){
        relance plus. Le métronome qu'on allume part donc toujours sur un contexte qui joue. */
     if(AC&&AC.state!=='running'&&AC.state!=='suspended'){_acDoute=true;audioNeuf();}
     Runtime.metroOn=Runtime.metroOn===id?null:id;metroSync();});
-  main.querySelectorAll('[data-tmnext]').forEach(b=>b.onclick=()=>{const t=Runtime.timers[b.dataset.tmnext];if(!t)return;tick();
-    t.cycles=(t.cycles||0)+1;tmRestart(t);persistLive(Runtime,true);syncTimerBtns(t);refreshTimersDOM();updateRtStrip();});
+  main.querySelectorAll('[data-tmnext]').forEach(b=>b.onclick=()=>tmNextDo(Runtime.timers[b.dataset.tmnext]));
   /* A1180 : « RACS » note l'heure et arrête le cycle ; « Nouvel arrêt » note l'heure, le cycle repart, un de plus. */
   /* A1181 : l'ARRÊT se maintient (0,8 s, jauge) — un toucher par erreur arrêterait le cycle en pleine réanimation ; la REPRISE reste un toucher. */
-  main.querySelectorAll('[data-tmhalt],[data-tmresume]').forEach(b=>{const h=b.dataset.tmhalt!=null?1:2,go=()=>{const t=Runtime.timers[h===1?b.dataset.tmhalt:b.dataset.tmresume];if(!t)return;
-    tick();tmHaltGo(Runtime,t,h);persistLive(Runtime,true);
-    /* A1183, A1185 — LE LIEN AVEC L'AIDE : l'arrêt MÈNE au bloc choisi par l'auteur (`haltTo` — celui du choix « RACS » de la
-       réévaluation ; un RACS n'est pas une complication), comme une réponse à la décision : un passage de plus au bout du fil.
-       La reprise, si l'on y est encore, mène à `resumeTo`, à défaut au bloc d'où l'on venait. La Conduite reste ouverte : seule
-       sa rangée du bas change de bloc. Sans `haltTo`, rien de plus qu'avant. */
-    const f=Runtime.fiche,d=tmDef(Runtime,t),to=d&&d.haltTo,ok=id=>!!id&&(f.blocks||[]).some(x=>x&&x.id===id&&x.kind!=='review'),cur=state.nav[state.navPos];
-    if(f===state.fiche&&ok(to)){const va=h===1?(cur!==to?to:''):(cur===to?(ok(d.resumeTo)?d.resumeTo:state.nav[state.navPos-1]):'');
-      if(ok(va)){ovDropOpens();state.flowEnded=false;state.ovVerify=null;linkEnter(f,va);navAdvance(va);}}
-    render();};if(h===1)holdToReset(b,go,800,true);else b.onclick=go;});
+  main.querySelectorAll('[data-tmhalt],[data-tmresume]').forEach(b=>{const h=b.dataset.tmhalt!=null?1:2,go=()=>tmHaltDo(Runtime.timers[h===1?b.dataset.tmhalt:b.dataset.tmresume],h);if(h===1)holdToReset(b,go,800,true);else b.onclick=go;});
   main.querySelectorAll('[data-tmrestart]').forEach(b=>b.onclick=()=>{const t=Runtime.timers[b.dataset.tmrestart];if(!t)return;
     tmRestart(t);persistLive(Runtime,true);render();});
   // (La bascule de mode est câblée UNE FOIS, hors de `main` — cf. #modeSeg plus bas.)
@@ -36169,7 +36205,7 @@ function allBtnSync(enSession){if(enSession===undefined)enSession=_abEnS;else _a
       const versBloc=st||pk||cdv,num=boutNum(),bb=(state.fiche.blocks||[]).find(x=>x&&x.id===state.nav[state.nav.length-1]);
       const ttl=String(stripBold((bb&&bb.title)||'')).trim();
       const lb=ab.querySelector('.dp-lbl');
-      if(!versBloc)lb.textContent='Tout voir';
+      if(!versBloc)lb.textContent=panOn()?'Vue d’ensemble':'Tout voir';   // A1632 : le mot de l'app, à l'essai
       else if(num)lb.textContent=(document.documentElement.classList.contains('zw360')?'':'Bloc ')+num;
       /* A1326 (amende A1208, au nom d'A520) — hors tronc (complication) : pas de numéro, mais un MOT — « Retour », l'éclair
          à sa gauche comme marque du bloc hors tronc ; sous zw360 le mot seul. Deux icônes sans mot, à côté de la touche
@@ -37281,7 +37317,7 @@ function fitQuaiLbls(d){
   fitQuaiLbls0(d);_fqK=k;_fqC=cl();}
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{_fqK=null;});
 function fitQuaiLbls0(d){
-  const keys=[...d.querySelectorAll('.sd-key:not([hidden]):not(.sd-start):not(.sd-exo)')];
+  const keys=[...d.querySelectorAll('.sd-key:not([hidden]):not(.sd-start)')];
   d.classList.remove('lbl-s','lbl-xs','lbl-fit','sd-h');
   const lat=document.documentElement.classList.contains('zlat');   // A1135 : en colonne, l'icône reste au-dessus du mot
   /* A969 : « Fin » tenue à 44 px ne déborde plus de sa boîte — c'était elle, écrasée la première, qui déclenchait le
@@ -37313,7 +37349,98 @@ function filIciVoir(){document.querySelectorAll('.fil-r').forEach(r=>{if(r._iv)r
     z=r.lastElementChild?r.lastElementChild.getBoundingClientRect().right/k-o:a;
   r.scrollLeft=Math.max(0,Math.min(z+4-w,a-4));
   const fd=()=>r.classList.toggle('fd-l',r.scrollLeft>2);fd();r.addEventListener('scroll',fd,{passive:true});});}
+/* A1632 : les deux gestes du cycle, chacun en un seul endroit — la carte de la Conduite et le panneau de l'exercice les
+   partagent. `_tmFait` retient le tour que l'équipe a confirmé (en mémoire seule) : le panneau ne le redemande pas. */
+const _tmFait=new WeakMap();
+function tmNextDo(t){if(!t)return;tick();
+    t.cycles=(t.cycles||0)+1;tmRestart(t);_tmFait.set(t,t.cycles);persistLive(Runtime,true);syncTimerBtns(t);refreshTimersDOM();updateRtStrip();}
+function tmHaltDo(t,h){if(!t)return;
+    tick();tmHaltGo(Runtime,t,h);_tmFait.set(t,t.cycles);persistLive(Runtime,true);
+    /* A1183, A1185 — LE LIEN AVEC L'AIDE : l'arrêt MÈNE au bloc choisi par l'auteur (`haltTo` — celui du choix « RACS » de la
+       réévaluation ; un RACS n'est pas une complication), comme une réponse à la décision : un passage de plus au bout du fil.
+       La reprise, si l'on y est encore, mène à `resumeTo`, à défaut au bloc d'où l'on venait. La Conduite reste ouverte : seule
+       sa rangée du bas change de bloc. Sans `haltTo`, rien de plus qu'avant. */
+    const f=Runtime.fiche,d=tmDef(Runtime,t),to=d&&d.haltTo,ok=id=>!!id&&(f.blocks||[]).some(x=>x&&x.id===id&&x.kind!=='review'),cur=state.nav[state.navPos];
+    if(f===state.fiche&&ok(to)){const va=h===1?(cur!==to?to:''):(cur===to?(ok(d.resumeTo)?d.resumeTo:state.nav[state.navPos-1]):'');
+      if(ok(va)){ovDropOpens();state.flowEnded=false;state.ovVerify=null;linkEnter(f,va);navAdvance(va);}}
+    render();}
+/* ═══ A1632 — LE PANNEAU DU BAS, COMME DANS L'APP (essai réservé à l'EXERCICE LIBRE, au téléphone) ═══════════════
+   La capsule du haut et le quai ne font qu'une pièce, sous le pouce : ce que compte le temps, le temps en grand, ce qui
+   presse, la jauge, puis trois touches à place fixe. Une vraie session garde la capsule et le quai : rien de ceci ne s'y
+   applique tant que l'auteur ne l'a pas décidé. Détail : docs/decisions/lot-v6-92.md. */
+function panOn(){return !!(state.view==='read'&&state.fiche&&Runtime&&Runtime.started&&Runtime.exercise&&Runtime.ficheId===state.fiche.id
+  &&!state.previewFrom&&Share.mode==='off'&&!mqRail.matches&&!document.getElementById('gdTip')&&!quaiLateral());}
+// Ce qui mène : une alarme pas encore vue, sinon le cycle, sinon le minuteur qui finit le premier, sinon le premier de l'aide.
+function panMene(now){const ts=Object.values(Runtime.timers||{}).filter(Boolean),d=ts.find(t=>timerDue(t)&&!t.ack);if(d)return d;
+  const c=cdCycle();if(c)return c;
+  const v=ts.filter(t=>t.running&&t.type==='interval').sort((a,b)=>tmReste(a,now)-tmReste(b,now))[0];
+  return v||ts.find(t=>t.running)||ts.find(t=>timerStarted(t)&&!timerDue(t))||ts.find(t=>!timerStarted(t))||ts[0]||null;}
+/* L'analyse est-elle attendue ? Le cycle est reparti SEUL depuis moins de 30 s (un quart du cycle au plus) et personne ne
+   l'a dite. Relue après un rechargement, elle peut se redemander : sans conséquence, le geste ne compte pas de tour. */
+function panAttend(t,now){return !!t.running&&!!t.autoloop&&(t.cycles||0)>0&&_tmFait.get(t)!==t.cycles
+  &&t.elapsedMs+(now-t.lastStart)<Math.min(30000,(t.seconds||0)*250);}
+function panModel(now){const R=Runtime,f=R.fiche,t=panMene(now);if(!t)return null;
+  const d=tmDef(R,t),cyc=t===cdCycle(),due=timerDue(t)&&!t.ack,halt=tmHalted(R,t),mot=tmDueMot(R,t),att=cyc&&panAttend(t,now),nom=tmName(t);
+  const lie=new Set((f.counters||[]).filter(c=>c&&c.timerId===t.id).map(c=>c.id));
+  const geste=!timerStarted(t)&&!t.running&&!t.firstAt&&etEtapes(f).some(e=>e.it.starts===t.id||(e.it.counts&&lie.has(e.it.counts)));
+  const m={id:t.id,due:due||att,btn:[],val:halt?fmtMs(Math.max(0,now-(t.stoppedAt||now))):timerDisplay(t,now).val,off:!t.running&&!halt&&!due,
+    bar:due?1:(halt||!t.seconds?0:Math.max(0,Math.min(1,1-tmReste(t,now)/(t.seconds*1000))))};
+  if(halt){m.l=[d.halt,'depuis'];m.sep=' ';m.btn=[['resume',tmMot1(d.resume)||'Reprendre le cycle',tmMot2(d.resume)]];}
+  else if(due||att){m.l=['△ '+(mot||(cyc?'Cycle '+t.cycles+' terminé':nom)),''];m.btn=due?[['vu','Vu']]:[];}
+  else if(t.running){m.l=cyc?['Cycle '+((t.cycles||0)+1),tmAvantTxt(t)]:[nom,t.type==='interval'?'dans':''];if(!cyc)m.sep=' ';}
+  else if(timerStarted(t))m.l=[cyc?'Cycle '+((t.cycles||0)+1):nom,timerDue(t)?'échéance passée':'en pause'];
+  else m.l=[cyc?'Cycle prêt':nom,geste?'part avec le geste coché':(cyc?'':'prêt')];
+  if(!t.running&&!halt&&!due&&!geste&&!timerDue(t))m.btn=[['go',timerBtnLabel(t)]];
+  if(cyc&&t.running&&(att||tmReste(t,now)<=15000)){m.btn=[['next',mot||'Cycle suivant']];if(d&&d.halt)m.btn.push(['halt',d.halt]);}
+  /* L'échéance du geste que ce minuteur suit est déjà le grand temps : sa ligne n'en dit plus que le compte (A1314).
+     Ce qui presse : un geste dont c'est le moment d'abord, puis celui qui a une échéance, puis ce qui a été compté. Deux au plus. */
+  const cs=((f.counters||[]).concat(R.adhocCounters||[])).filter(c=>c&&c.id).map((c,i)=>{const n=R.counters[c.id]||0,mm=lie.has(c.id)&&!gstStep(f,c.id),g=mm?null:gstTag(c.id),x=mm?null:gstNext(c.id,now),lb=c.short||tmLabelParts(c.label).name||'Compteur';
+    return g&&g[0]?{k:i,go:true,h:esc(lb)+' : '+(/écoulé/.test(g[1])?'délai écoulé':'maintenant')}
+      :x&&x.ms!=null?{k:100+i,h:esc(lb)+' dans '+fmtMs(x.ms)}:n?{k:200+i,h:'<b>'+n+'</b> '+esc(lb)}:null;}).filter(Boolean).sort((a,b)=>a.k-b.k);
+  m.cs=cs.slice(0,2).map(x=>'<span class="'+(x.go?'go':'')+'">'+x.h+'</span>').join('')+(cs.length>2?'<span>et '+(cs.length-2)+(cs.length>3?' autres':' autre')+'</span>':'');
+  return m;}
+let _panK='',_panCs='',_panSourd=0;
+function panSync(now){const h=document.getElementById('panHead');if(!h)return;const on=panOn(),B=document.body,bt=document.querySelector('#brandSur .bs-t');
+  /* L'exercice guidé garde l'écran d'avant (il en montre les touches une à une) : quand il prend ou rend la main, tablette
+     tournée comprise, les touches et le menu suivent. */
+  if(B.classList.contains('pan-ex')!==on){B.classList.toggle('pan-ex',on);
+    const ek=document.getElementById('endKey');if(_abEnS&&ek&&!sharedShown()){ek.hidden=on;if(!on&&!ek.querySelector('svg'))ek.querySelector('.dp-ic').innerHTML=uiIcon('stop',13,{sw:2.2});}
+    allBtnSync();if(typeof _moreBuild==='function'&&moreMenuEl.hidden)_moreBuild();}
+  now=now||Date.now();
+  const dur=on&&Runtime.startedAt?' · '+fmtMs(now-Runtime.startedAt):'';if(bt&&bt.textContent!==dur)bt.textContent=dur;
+  /* La Conduite ouverte montre déjà le cycle, ses boutons et les gestes : la tête se replie, les trois touches restent. */
+  const m=on&&!cdVisible()?panModel(now):null;
+  if(h.hidden!==!m)h.hidden=!m;
+  if(!m){_panK='';return;}
+  const k=JSON.stringify([m.id,m.l,m.due,m.btn]);
+  if(k!==_panK){const b0=h.dataset.b;_panK=k;_panCs='';h.dataset.b=JSON.stringify([m.id,m.btn]);
+    /* Des boutons qui PARAISSENT d'eux-mêmes sont sourds 0,6 s : un doigt allait peut-être cocher une étape (A2099 de l'app). */
+    if(b0!==h.dataset.b)_panSourd=now+600;
+    h.className=m.due?'due':'';
+    h.innerHTML='<button type="button" class="spn-o" aria-expanded="false"><span class="spn-l"><b>'+esc(m.l[0])+'</b>'+(m.l[1]?(m.sep||' · ')+esc(m.l[1]):'')+'</span><span class="spn-ch" aria-hidden="true">'+uiIcon('chev',16,{sw:2.2})+'</span>'
+      +'<span class="spn-t"></span><span class="spn-c"></span><span class="spn-g" aria-hidden="true"><span></span></span></button>'
+      +(m.btn.length?'<div class="spn-b">'+m.btn.map(b=>b[0]==='halt'
+        ?'<button type="button" class="btn spn-k tm-halt" data-pan="halt" aria-label="'+esc(b[1])+' — maintenir pour noter l’heure et arrêter le cycle"><span class="th-a">'+esc(b[1])+'</span><span class="th-b" aria-hidden="true">maintenir</span></button>'
+        :'<button type="button" class="btn spn-k'+(b[0]==='go'?'':' primary')+'" data-pan="'+b[0]+'">'+(b[0]==='go'?uiIcon('play',14):b[0]==='resume'?'':uiIcon('check',16))+' '+esc(b[1])+(b[2]?' <small>'+esc(b[2])+'</small>':'')+'</button>').join('')+'</div>':'');
+    const hb=h.querySelector('[data-pan="halt"]');if(hb)holdToReset(hb,()=>{if(Date.now()<_panSourd)return;tmHaltDo(Runtime.timers[m.id],1);},800,true);}
+  const t=h.querySelector('.spn-t'),c=h.querySelector('.spn-c'),g=h.querySelector('.spn-g>span'),o=h.querySelector('.spn-o');
+  if(t.textContent!==m.val)t.textContent=m.val;t.classList.toggle('off',!!m.off);
+  if(_panCs!==m.cs){_panCs=m.cs;c.innerHTML=m.cs;}
+  const tf='scaleX('+m.bar.toFixed(3)+')';if(g.style.transform!==tf)g.style.transform=tf;
+  const al='Ouvrir la Conduite — '+m.l.filter(Boolean).join(' ')+', '+m.val;if(o.getAttribute('aria-label')!==al)o.setAttribute('aria-label',al);}
+{const h=document.getElementById('panHead');if(h)h.onclick=e=>{
+  const b=e.target.closest('[data-pan]');
+  if(!b){if(e.target.closest('.spn-o'))document.getElementById('cbTimers').click();return;}
+  const q=b.dataset.pan,now=Date.now();if(q==='halt'||now<_panSourd)return;   // « RACS » se maintient (`holdToReset`)
+  _panSourd=now+600;const t=panMene(now);if(!t)return;
+  if(q==='vu'){t.ack=true;persistLive(Runtime);syncTimerBtns(t);announce('Alarme vue.');}
+  else if(q==='go'){toggleTimer(t);persistLive(Runtime);syncTimerBtns(t);refreshTimersDOM();announce('Minuteur lancé : '+tmName(t));}
+  else if(q==='resume'){tmHaltDo(t,2);return;}
+  /* Reparti seul, le tour suivant est déjà compté : dire l'analyse ramène son temps à zéro, sans compter un tour de plus. */
+  else if(q==='next'){if(panAttend(t,now)){tick();tmRestart(t);_tmFait.set(t,t.cycles);persistLive(Runtime,true);syncTimerBtns(t);refreshTimersDOM();}else tmNextDo(t);}
+  updateRtStrip();syncDock();};}
 function syncDock(){
+  panSync();
   syncSheetH();filIciVoir();
   // Rangée d'ÉTAT : visible si un état vit (session ou minuteur).
   {const d=document.getElementById('crisisDock'),t=document.getElementById('cbTimers');
@@ -37326,7 +37453,7 @@ function syncDock(){
      classe le dit au CSS, qui pose le rembourrage (sinon la dernière étape naît derrière lui).
      Détail : doctrine-js.md J156. */
   {const d=document.getElementById('sessionDock');
-   if(d){const ks=['endKey','allBtn','cxKey','tkKey','exoKey','sessStart'].map(i=>document.getElementById(i));
+   if(d){const ks=['endKey','allBtn','cxKey','tkKey','sessStart'].map(i=>document.getElementById(i));
      d.hidden=!ks.some(k=>k&&!k.hidden);
      document.body.classList.toggle('dock-on',!d.hidden);
      if(d.hidden)dockSheetClose();

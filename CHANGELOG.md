@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.92.0] — 2027-01-02
+La session comme dans l'application iOS, à essayer d'abord en exercice. Une session réelle ne change pas. Rien à rejouer sur le serveur.
+
+- **En exercice libre, au téléphone** : le temps est en bas, en grand, avec ce qu'il compte et le geste qui presse. « Analyse du rythme », « RACS », « Vu »
+  ne viennent que quand ils servent, sans déplacer les touches.
+- **Trois touches égales** : complication, Horodater, Vue d'ensemble. « Terminer l'exercice… » est dans le menu ⋯.
+- **« S'exercer »** passe en haut de l'aide ; « Démarrer » est seul en bas.
+- **Inchangés** : les sessions réelles, l'exercice guidé, un exercice partagé, la tablette, le téléphone couché.
+- **Corrigé** : les boutons ronds de l'en-tête ont 44 px touchables (42 avant).
+- **Décisions** : A1632-A1633 (`docs/decisions/lot-v6-92.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, sessions réelles identiques au pixel avant et après. WebKit et l'audit complet sont joués par la CI.
+  **Non vérifié** : un vrai téléphone.
+
 ## [6.91.0] — 2027-01-02
 Sur une tablette couchée, la liste reste à côté de ce qu'on y ouvre, comme dans l'application iOS. Rien à rejouer sur le serveur.
 
@@ -247,17 +260,3 @@ Les PDF d'un protocole restent sous la main pendant toute la lecture. Rien à re
 - **Décision** : A1582 (`docs/decisions/lot-v6-75.md`), même présentation que l'app native.
 - **Vérifié** : 2 678 tests (Chromium), 36 garde-fous, audit complet vert ; du téléphone étroit à l’ordinateur. WebKit est joué par la CI.
   **Non vérifié** : un iPhone.
-
-## [6.74.0] — 2027-01-01
-Cinq ajouts dans Suivi et Apprendre, les mêmes que dans l'application pour iPhone, iPad et Mac. Rien à rejouer sur le serveur, rien ne
-change dans le modèle.
-
-- **« ＋ Tâche » dans « À faire »** : on choisit l'aide ou le protocole, puis on écrit la tâche. Il fallait ouvrir l'élément d'abord.
-- **« Revalider » sur la rangée**, sur un grand écran : la date de validation passe au mois courant, après confirmation. L'état d'avant
-  reste dans « Versions précédentes ».
-- **« Rien à faire » propose une suite** : la révision de la semaine, et la veille si elle est éteinte ou s'il y a à lire.
-- **« À revoir » dans « Apprendre »** : les éléments dont des points ont été manqués. Un toucher lance une révision qui commence par eux.
-- **Les trois dernières séances** se lisent sur la page ; « Tout voir » ouvre la liste.
-- **Décisions** : A1578-A1581 (`docs/decisions/lot-v6-74.md`).
-- **Vérifié** : garde-fous statiques sans erreur, 2 678 tests sous Chromium (WebKit, absent de la machine de travail, tourne en
-  intégration continue), passe d’audit complète sans rouge (3 824 contrôles de doctrine).

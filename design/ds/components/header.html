@@ -717,7 +717,11 @@
     background:var(--work);box-shadow:var(--shadow-work);font:inherit;font-size:var(--t-item);font-weight:600;color:var(--ink);cursor:pointer;flex:none}
   .hdr-pl[hidden]{display:none}
   #hdrDocs{min-width:40px;justify-content:center;padding:0 10px;font-variant-numeric:tabular-nums}
-  html.zw360 #hdrAll{padding:0 12px}html.zw360 #hdrAll svg{display:none}
+  /* A1633 : deux mots à gauche de « ⋯ » avant la session. L'icône de la vue d'ensemble cède la première ; sous zw360 son mot cède à son tour
+     (le nom reste dans `aria-label`), « S'exercer » garde le sien. */
+  html.zw560 :is(#hdrAll,#exoKey){padding:0 12px}html.zw560:not(.zw360) #hdrAll svg{display:none}
+  html.zw360 #hdrAll{width:40px;padding:0;justify-content:center}html.zw360 #hdrAll span{display:none}
+  html.zw300 #exoKey{padding:0 8px}html.zw300 header.bar:has(#exoKey:not([hidden])) .id-row{gap:4px}
   html.zw560 #hdrEdit{padding:0 12px}   /* A1624 : le mot à toute largeur (amende A1582), le crayon annote */
                                                                                                                                                          
                                                                                                                   
@@ -729,7 +733,7 @@
   header.bar:has(#brandSur.pre) #brandDisc,header.bar:has(#brandSur.pre) #brandTitle .bt-d{display:none}                                                                                                    
   .hdr-pl:hover{background:var(--amb-2)}
   .hdr-pl{position:relative}
-  .hdr-pl::after{content:"";position:absolute;inset:-2px}                                                                                  
+  .hdr-pl::after{content:"";position:absolute;inset:-3px}   /* la bordure compte : -2 px ne donnait que 42 px touchables (A1633) */                                                                                  
   .hdr-pl:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   .hdr-new[hidden]{display:none}
   .hdr-new:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
@@ -1733,7 +1737,7 @@
                                                                                                                         
                                                                                                                           
                                                                                          
-  html.zw360 #sessionDock.lbl-fit .sd-key:not(.sd-exo):not(.sd-start){padding:0}
+  html.zw360 #sessionDock.lbl-fit .sd-key:not(.sd-start){padding:0}
                                                                                                                        
   .sd-key .dp-bdg{position:absolute;top:-6px;left:13px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--warn-sys);color:var(--sys);font-size:var(--t-cap);font-weight:800;line-height:16px;text-align:center;font-variant-numeric:tabular-nums}
   .sd-key[hidden]{display:none}
@@ -1775,8 +1779,6 @@
                                                                                                
                                                                                                                         
                                                                                              
-  .sd-key.sd-exo{flex:0 0 auto;min-height:56px;padding:0 14px;border-radius:var(--r-4);background:var(--work);border:1.5px dashed var(--act);color:var(--act);box-shadow:var(--shadow-work)}
-  .sd-key.sd-exo:hover{background:var(--work);filter:brightness(.98)}
                                                                                                        
   .sd-in:has(.sd-start:not([hidden])){background:none;box-shadow:none;padding:0;gap:8px}
   .sd-key.sd-start{flex:1;min-height:56px;border-radius:var(--r-4);background:var(--act);color:var(--on-primary);border:1px solid var(--work-line);box-shadow:var(--shadow-work)}
@@ -1808,6 +1810,50 @@
                                         
   .sd-key.sd-start:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
                                                                                                  
+  /* ═══ A1632 — LE PANNEAU DU BAS, à l'essai en exercice libre au téléphone (`body.pan-ex`, posé par `panSync`). Une seule pièce : la tête
+     (ce que compte le temps, le temps, ce qui presse, la jauge), puis trois touches à place fixe. Tout est sous `body.pan-ex` : une
+     vraie session ne lit aucune de ces règles. */
+  body.pan-ex #crisisDock,body.pan-ex #crisisBand{display:none}
+  body.pan-ex #sessionDock .sd-in{flex-wrap:wrap;gap:8px;padding:10px;border-radius:var(--r-4)}
+  #panHead{flex:0 0 100%;min-width:0;padding:2px 6px 4px}
+  #panHead[hidden]{display:none}
+  .spn-o{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:4px 12px;width:100%;margin:0;padding:0;border:0;border-radius:var(--r-2);background:none;color:var(--sys-ink);font:inherit;text-align:left;cursor:pointer}
+  .spn-o:hover .spn-ch{color:var(--sys-ink)}
+  .spn-o:focus-visible{outline:2px solid var(--sys-ink);outline-offset:4px}
+  .spn-l{grid-column:1/-1;padding-right:28px;font-size:var(--t-body);line-height:1.3;color:var(--sys-ink-2)}
+  .spn-l b{color:var(--sys-ink);font-weight:700}
+  .spn-ch{position:absolute;top:14px;right:14px;color:var(--sys-ink-2)}
+  .spn-ch svg{display:block;transform:rotate(-90deg)}
+  .spn-t{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--t-d1);font-weight:700;line-height:1;letter-spacing:-.02em}
+  .spn-t.off{color:var(--sys-ink-2)}
+  .spn-c{display:grid;justify-items:end;gap:4px;min-width:0;padding-bottom:4px;font-size:var(--t-body);line-height:1.2;text-align:right;color:var(--sys-ink-2);font-variant-numeric:tabular-nums}
+  .spn-c>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .spn-c b{color:var(--sys-ink);font-weight:700}
+  .spn-c .go{color:var(--act);font-weight:700}
+  [data-theme="dark"] .spn-c .go{color:var(--sys-ink)}
+  .spn-g{grid-column:1/-1;height:4px;margin-top:4px;border-radius:999px;background:var(--sys-2);overflow:hidden}
+  .spn-g>span{display:block;height:100%;border-radius:999px;background:var(--act);transform:scaleX(0);transform-origin:0 50%}
+  #panHead.due :is(.spn-l b,.spn-t){color:var(--warn-sys)}
+  #panHead.due .spn-g>span{background:var(--warn-sys)}
+  .spn-b{display:flex;gap:8px;margin-top:10px}
+  .btn.spn-k{flex:1 1 0;min-width:0;min-height:var(--spn-h,56px);padding:var(--spn-p,10px 16px);line-height:1.2}
+  .btn.spn-k.tm-halt{flex:0 0 auto;display:grid;place-items:center;border-color:var(--line-strong)}
+  .btn.spn-k.tm-halt.holding{background-image:linear-gradient(color-mix(in srgb,var(--act) 28%,transparent),color-mix(in srgb,var(--act) 28%,transparent));background-repeat:no-repeat;background-size:0% 100%;animation:holdfill var(--hold-ms,.8s) linear forwards}
+  body.pan-ex #cxKey{order:1}body.pan-ex #tkKey{order:2}body.pan-ex #allBtn{order:3}
+  body.pan-ex #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 0;min-height:56px;justify-content:center;padding:6px 2px;border-radius:var(--r-3)}
+  html:not(.zw360) body.pan-ex #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 auto;width:auto;padding-inline:0}
+  html.zw360 body.pan-ex #sessionDock .sd-in{padding:6px;gap:6px 4px}
+  html.zw360 body.pan-ex #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){min-height:44px;padding:4px 0}
+  html.zw360 body.pan-ex #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #cxKey{flex-grow:1.3}
+  html.zw360 #panHead{--spn-h:44px;--spn-p:4px 10px}
+  body.pan-ex #sessionDock .sd-in :is(#cxKey,#tkKey,#allBtn):not(.dp-back){background:var(--sys-2)}
+  /* Sous le titre, comme dans l'app : « ▲ Exercice · 05:19 ». */
+  body.pan-ex header.bar .brand{align-items:center;text-align:center}
+  body.pan-ex header.bar .bt-line{justify-content:center;max-width:100%}
+  body.pan-ex #brandSur{order:2;font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none}
+  #brandSur .bs-t{font-variant-numeric:tabular-nums;white-space:pre}
+  /* Un seul bloc est ouvert : son contour bleu ne distingue rien, la carte suffit. */
+  body.pan-ex .ov-block.cur{border-color:transparent;box-shadow:var(--shadow-work)}
   .sd-key .dp-ic{display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-item);line-height:1}
   .sd-key .dp-ic svg{width:15px;height:15px}
                                                                                              
@@ -1818,8 +1864,8 @@
   .sd-key .dp-lbl{font-size:var(--t-body);font-weight:800;letter-spacing:0;text-transform:none;line-height:1.1;text-align:center;max-width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual}                                                                                                                                                                                                                                                                                    
   #sessionDock.lbl-s .sd-key .dp-lbl{font-size:var(--t-meta)}
   #sessionDock.lbl-xs .sd-key .dp-lbl{font-size:var(--t-cap)}
-  #sessionDock.lbl-s .sd-key:not(.sd-exo):not(.sd-start){padding:0 2px}
-  #sessionDock.lbl-xs .sd-key:not(.sd-exo):not(.sd-start){padding:0 1px}
+  #sessionDock.lbl-s .sd-key:not(.sd-start){padding:0 2px}
+  #sessionDock.lbl-xs .sd-key:not(.sd-start){padding:0 1px}
                                                                                                                     
                                                                                                                       
                                                                                        
@@ -1863,24 +1909,19 @@
   html.zw360 .sd-key .dp-lbl{font-size:var(--t-meta);overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual}
   html.zw360 #allBtn{flex:0 0 52px}
   html.zw360 #endKey{flex:0 0 48px}                                                   
-  html.zw360 .sd-key:not(.sd-exo):not(.sd-start){padding:0 2px}
+  html.zw360 .sd-key:not(.sd-start){padding:0 2px}
                                                                                                 
                                                                                                   
                                                                                                  
                                                                                             
                                                                                                
                                                                                   
-  .sd-key.sd-exo .dp-lbl-s{display:none}
                                                                                           
                                                                                   
                                                                                                  
                                                                                                    
                                                                                              
                                                                                                        
-  html.zw430 .sd-key.sd-exo{padding:0 8px}
-  html.zw360 .sd-key.sd-exo .dp-lbl:not(.dp-lbl-s){display:none}
-  html.zw360 .sd-key.sd-exo .dp-lbl-s{display:-webkit-box}
-  html.zw360 .sd-key.sd-exo{min-width:var(--hit)}
                                                                                                  
                                                                                                   
                                                                                                   
@@ -6115,7 +6156,7 @@
                                                                                            
                                                                                                 
                                                                                 
-  :is(.ls-card .btn,.ds-chip,.ds-in,.sd-key.sd-exo){border-color:var(--ctl-sys)}
+  :is(.ls-card .btn,.ds-chip,.ds-in){border-color:var(--ctl-sys)}
   .tag.libtag{display:inline-flex;align-items:center;gap:4px;background:var(--primary-soft);color:var(--act);max-width:55vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tag.libtag svg{flex:none;opacity:.85}
                                                                 
                                                                                                    
@@ -12919,26 +12960,26 @@
          et non à sa suite : accolé au nom de la fiche, le statut se lisait comme un fragment de ce
          nom. Au-dessus, il redevient ce qu'il est — l'énoncé du mode. Il ne coûte aucune hauteur :
          la rangée d'identité est déjà à deux lignes (marque/sous-titre) hors crise. -->
-    <span class="brand-sur" id="brandSur" hidden=""><span class="bs-m"></span></span><span class="bt-line"><span id="brandTitle" style="display: none;"></span><span id="brandDisc" hidden=""></span></span></div>
+    <span class="brand-sur" id="brandSur" hidden=""><span class="bs-m"></span><span class="bs-t"></span></span><span class="bt-line"><span id="brandTitle" style="display: none;"></span><span id="brandDisc" hidden=""></span></span></div>
     <!-- ACCUEIL v5.18 : l'accès vit dans #homeDock, DANS la rangée d'identité. En voie
          étroite il est position:fixed en bas (zone du pouce — hors flux, l'en-tête ne change
          pas) ; en voie large il est la barre du haut de la maquette : recherche au centre,
          Créer et Compte à droite. STATIQUE : le focus de #q survit aux re-rendus (v4.56.0). -->
-    <!-- A517, A985 : barre d'onglets du téléphone — les quatre lieux (Accueil · Bibliothèques · Suivi · Moi), peinte par
+    <!-- A517, A985 : barre d'onglets du téléphone — les quatre lieux (Accueil · Bibliothèques · Travail · Moi), peinte par
          syncTabBar. La recherche n'y est plus un bouton rond : c'est le champ en tête de l'accueil (A988). -->
-    <nav class="tab-bar" id="tabNav" aria-label="Sections" data-built="1"><div class="tb-tabs"><span class="tb-pill" aria-hidden="true" style="opacity: 1; clip-path: inset(0px 237px 0px 8px round 999px);"></span>
-      <button type="button" class="tb-tab on" data-tab="aides" aria-label="Accueil" aria-current="page"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg><span>Accueil</span></button>
-      <button type="button" class="tb-tab" data-tab="biblio" aria-label="Bibliothèque"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"></path><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"></path></svg><span>Bibliothèque</span></button>
-      <button type="button" class="tb-tab" data-tab="suivi" aria-label="Suivi"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"></rect><path d="M8.5 12.3l2.6 2.6 4.9-5.4"></path></svg><span>Suivi</span></button>
-      <button type="button" class="tb-tab" data-tab="me" aria-label="Moi" data-k="u"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"></circle><path d="M5.5 20.5v-1a5 5 0 015-5h3a5 5 0 015 5v1"></path></svg><span>Moi</span></button>
+    <nav class="tab-bar" id="tabNav" aria-label="Sections" data-built="1"><div class="tb-tabs"><span class="tb-pill" aria-hidden="true" style="opacity: 1; clip-path: inset(0px 241px 0px 8px round 999px);"></span>
+      <button type="button" class="tb-tab on" data-tab="aides" aria-current="page" aria-label="Accueil"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg><span>Accueil</span></button>
+      <button type="button" class="tb-tab" data-tab="biblio" aria-label="Bibliothèques"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"></path><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"></path></svg><span>Bibliothèques</span></button>
+      <button type="button" class="tb-tab" data-tab="suivi" aria-label="Travail"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 014 4L7.5 20.5 2 22l1.5-5.5z"></path></svg><span>Travail</span></button>
+      <button type="button" class="tb-tab" data-tab="me" data-k="u" aria-label="Moi"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"></circle><path d="M5.5 20.5v-1a5 5 0 015-5h3a5 5 0 015 5v1"></path></svg><span>Moi</span></button>
     </div></nav>
-    <div id="homeDock" style="--hm-top: 127.390625px; --hm-left: 18px; --hm-w: 346px;">
+    <div id="homeDock" style="--hm-top: 129.390625px; --hm-left: 18px; --hm-w: 346px;">
     <!-- v5.18 : LES FILTRES VIVENT DANS LA FONCTION RECHERCHE (décision utilisateur, maquette
          Zero) — hors recherche la pilule est SEULE ; chercher fait paraître cette rangée
          au-dessus d'elle : crans de type (A556 : le déclencheur de la feuille est purgé). Chips
          peintes par syncDockFilt (état), rangée statique (écouteurs délégués). -->
     <div class="dock-filt" id="dockFilt" hidden=""><span class="df-chips" id="dockFiltChips"></span></div>
-    <div class="hdr-search" id="hdrSearch"><div class="srch-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4" stroke-linecap="round"></path></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Rechercher une aide, un protocole…" aria-label="Rechercher"><kbd class="dock-kbd" aria-hidden="true">Ctrl K</kbd><button type="button" id="qClear" class="srch-x" hidden="" aria-label="Effacer la recherche" title="Effacer la recherche"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"></path></svg></button></div></div></div>
+    <div class="hdr-search" id="hdrSearch"><div class="srch-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4" stroke-linecap="round"></path></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Rechercher une aide, un protocole…" aria-label="Rechercher une aide, un protocole"><kbd class="dock-kbd" aria-hidden="true">Ctrl K</kbd><button type="button" id="qClear" class="srch-x" hidden="" aria-label="Effacer la recherche" title="Effacer la recherche"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"></path></svg></button></div></div></div>
 
     <!-- Étiquette d'état CONDENSÉE du mode crise (v4.23.0) : n'apparaît qu'une fois le bandeau
          #crisisBand passé sous la barre (.ttl-on) — elle en prend le relais. L'annonce d'état ne
@@ -12965,7 +13006,7 @@
          placard (.exo/.inv) sont partis avec elle, sur le sur-titre. -->
     <span class="hdr-badge" id="hdrBadge" hidden=""></span>
     <button class="hdr-new hdr-hist" id="hdrHist" aria-label="Sessions — historique" title="Sessions"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg><span class="hb-lbl" aria-hidden="true">Sessions</span></button>
-    <button class="hdr-new" id="hdrNew" title="Créer une aide cognitive"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span class="hdr-new-lbl">Créer</span></button>
+    <button class="hdr-new" id="hdrNew" hidden=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span class="hdr-new-lbl">Créer</span></button>
     <!-- COMPTE DE RELECTURE (v4.76.0) : le volet-bilan vit en PIED de formulaire — c'est sa
          place, on le lit en fermant — mais rien ne disait, pendant qu'on écrit, qu'il y avait
          quelque chose à relire. Le COMPTE monte donc dans la barre, immobile, et ancre vers le
@@ -12975,9 +13016,9 @@
          bouton « Enregistrer ». Il vit CONTRE l'état d'enregistrement, parce que c'est son
          pendant : l'un dit ce qui est écrit, l'autre le défait. Masqué tant que la pile est vide
          (aucun bouton mort) et hors des éditeurs. -->
-    <button class="hdr-undo" id="hdrUndo" hidden="" title="Annuler le dernier geste (Cmd/Ctrl-Z)" aria-label="Annuler le dernier geste"></button>
+    <button class="hdr-undo" id="hdrUndo" hidden="" title="Annuler le dernier geste" aria-label="Annuler le dernier geste"></button>
     <!-- A553 : « ↷ Rétablir » — le pendant de ↶, présent seulement après une annulation (aucun bouton mort). -->
-    <button class="hdr-undo" id="hdrRedo" hidden="" title="Rétablir le geste annulé (Cmd/Ctrl-Maj-Z)" aria-label="Rétablir le geste annulé"></button>
+    <button class="hdr-undo" id="hdrRedo" hidden="" title="Rétablir le geste annulé" aria-label="Rétablir le geste annulé"></button>
     <span class="hdr-saved" id="hdrSaved" role="status" hidden=""></span>
     <!-- « ▶ Essayer » passe en TONAL (v4.77.0) : l'unique bouton REMPLI de l'éditeur est désormais la
          porte « ＋ ». C'est un arbitrage, pas un détail — l'action primaire d'un ÉDITEUR est
@@ -12985,12 +13026,19 @@
          règle « un seul bouton rempli par écran » (v4.0.3) est donc tenue, dans l'autre sens. -->
     <!-- A1117 : au bureau, la porte « ＋ Ajouter » vit ICI — flottante sur la colonne, elle couvrait la fin de la rangée qu'on remplissait.
          C'est la MÊME porte (son clic passe par `.ed-door`), toujours l'unique bouton rempli de l'éditeur. -->
-    <button type="button" class="hdr-add" id="hdrAdd" hidden="" aria-label="Ajouter">＋ Ajouter</button>
-    <button class="hdr-act2" id="hdrPreview" hidden="" title="Dérouler le brouillon comme en session — rien n'est enregistré" aria-label="Essayer"><span class="pv-ic" aria-hidden="true">▶</span><span class="pv-lbl">▶ Essayer</span></button>
+    <button type="button" class="hdr-add" id="hdrAdd" hidden="" aria-label="Ajouter"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> Ajouter</button>
+    <button class="hdr-act2" id="hdrPreview" hidden="" title="Dérouler le brouillon comme en session — rien n’est enregistré" aria-label="Essayer"><span class="pv-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"></path></svg></span><span class="pv-lbl"><svg class="tic ti" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"></path></svg> Essayer</span></button>
     <!-- A977 : UN bouton « Tout voir » dans l'en-tête de l'écran de démarrage (peint par applyViewChrome) ; « Page » et « Schéma » (A520) sont des vues de sa feuille. -->
+    <!-- A1633 : « S'exercer » monte en haut de l'aide, à la place qu'il a dans l'app (ex-touche « ▲ Exercice » du quai). -->
+    <button type="button" class="hdr-pl" id="exoKey" aria-haspopup="listbox" aria-label="S’exercer — libre ou guidé, rien n’est enregistré comme soin" hidden="">S’exercer</button>
     <button type="button" class="hdr-pl" id="hdrAll" data-prelink="tout" hidden=""></button>
     <!-- A1001 : « Modifier » d'un protocole lu (peint par applyViewChrome). A1002 : le raccourci de thème `#hdrTheme` est purgé. -->
     <button type="button" class="hdr-pl" id="hdrEdit" hidden=""></button>
+    <!-- A1582 : les documents d'un protocole, à tout moment de la lecture ; même place et même signe dans l'app. -->
+    <button type="button" class="hdr-pl" id="hdrDocs" hidden=""></button>
+    <div class="hdr-seg" id="hdrSeg" hidden=""></div>
+    <!-- A1585 : « Terminer » l'atelier (le PDF à côté du protocole) : l'unique bouton rempli de l'éditeur pendant ce travail. -->
+    <button type="button" class="hdr-act2 hdr-fin" id="hdrFin" hidden="">Enregistrer</button>
     <button class="hdr-more" id="hdrMore" hidden="" aria-haspopup="menu" aria-expanded="false" aria-label="Actions"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="2"></circle><circle cx="10" cy="10" r="2"></circle><circle cx="16" cy="10" r="2"></circle></svg></button>
     <!-- ⚠ Le tracé de la silhouette est DUPLIQUÉ dans `uiIcon('user')` (côté script) : même
          dessin, même idée (« vous »). La coque étant du HTML statique, elle ne peut pas lire la
@@ -13002,26 +13050,28 @@
     <div class="more-menu popmenu" id="moreMenu" hidden="" role="menu"></div></header></div>
 <p class="ds-cap">Capture réelle, accueil au téléphone : marque, puis Sessions · Créer · Moi en pastilles de 40 px portant leur MOT dessous (A461) ; « Moi » porte les initiales du compte une fois connecté (ici déconnecté : l’icône). Au bureau ces portes vivent dans la colonne gauche et l’en-tête ne porte que la recherche et « Créer ».</p>
 <div class="ds-capt ds-fix" style="max-width:420px;margin-top:16px"><div id="crisisDock"><div class="dock-in">
-    <button id="cbTimers" aria-label="Minuteurs en cours — afficher le panneau"><span class="seg glb"><span class="seg-l seg-sess">● Session</span><span class="seg-t">00:00</span></span><span class="seg rdy rdy-w" data-segrdy="tmxap3jwstd7c9g16"><span class="seg-l"><svg class="seg-pl" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M8 5v14l11-7z"></path></svg>Cycle RCP<span class="sr-only"> — prêt, toucher pour lancer</span></span><span class="seg-t">02:00</span></span><span class="seg cnt"><span class="seg-l" title="Chocs délivrés">Chocs délivrés</span><span class="seg-t" data-cntval="nmxap3jws1yr2rpq7">0</span></span><span class="cbt-n"><span class="cbt-cv" aria-hidden="true"><span class="cbt-chev" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></span></span></button>
+    <button id="cbTimers" aria-label="Minuteurs en cours — afficher le panneau"><span class="seg glb"><span class="seg-l seg-sess"><svg class="tic ti" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"></circle></svg>Session</span><span class="seg-t">00:00</span></span><span class="seg rdy rdy-w" data-segrdy="tmyeddk4c1iu4thav"><span class="seg-l"><svg class="seg-pl" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M8 5v14l11-7z"></path></svg><span class="seg-lt">Cycle RCP</span><span class="sr-only"> — prêt, toucher pour lancer</span></span><span class="seg-t">02:00</span></span><span class="seg cnt"><span class="seg-l" title="Chocs délivrés (choc)">Chocs délivrés</span><span class="seg-t" data-cntval="nmyeddk4c1presd1l">0</span></span><span class="cbt-n"><span class="cbt-cv" aria-hidden="true"><span class="cbt-chev" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></span></span></button>
   </div><div id="linkBar" class="lk-bar" role="status" hidden=""></div></div></div>
 <p class="ds-cap">Capture réelle, la CAPSULE d’état (matière système, en haut, jamais occultée) : chrono de session puis minuteurs et compteurs en tuiles, ordre FIXE, constants d’abord (A347, A462). Au bureau large (≥ 1440 px) elle monte dans l’en-tête.</p>
 <div class="ds-capt ds-fix" style="max-width:420px;margin-top:16px;position:relative"><div id="sessionDock" class="" style="--sd-sx: 0.9378; --sd-sy: 0.7000;">
   <div class="sd-in">
+    <!-- A1632 : la tête du panneau (ce que compte le temps, le temps en grand, ce qui presse) — peinte par `panSync`,
+         pendant un exercice libre au téléphone seulement. -->
+    <div id="panHead" hidden=""></div>
     <!-- ⚠ LES DEUX PORTEUSES D'ICÔNE SONT VIDES, ET LE PEINTRE LES REMPLIT (A117e : la coque
          statique ne peut pas appeler `uiIcon`, on n'y recopie donc pas un tracé — un dessin
          recopié finit par diverger). C'est `syncDock` qui les peint, une fois. -->
-    <button id="endKey" type="button" class="sd-key sd-end" aria-label="Terminer la session — confirmation demandée"><span class="dp-ic" aria-hidden="true"><svg class="tic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"></rect></svg></span><span class="dp-lbl">Fin</span></button>
-    <button id="allBtn" class="sd-key" aria-label="Tout voir — l’aide entière, puis retour au bloc"><span class="dp-ic" aria-hidden="true"><svg class="tic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><path d="M14 2v6h6M9 13h6M9 17h6"></path></svg></span><span class="dp-lbl">Tout voir</span></button>
+    <button id="endKey" type="button" class="sd-key sd-end" aria-label="Fin — terminer la session, confirmation demandée"><span class="dp-ic" aria-hidden="true"><svg class="tic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"></rect></svg></span><span class="dp-lbl">Fin</span></button>
+    <button id="allBtn" class="sd-key" aria-label="Tout voir — l’aide entière, puis retour au bloc"><span class="dp-ic" aria-hidden="true"><svg class="tic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v4h4M9 12h6M9 16h6"></path></svg></span><span class="dp-lbl">Tout voir</span></button>
     <button id="cxKey" type="button" class="sd-key sd-cx" aria-label="Complication : FV réfractaire (CEE inefficaces) — interrompt le parcours, retour prévu"><span class="dp-ic" aria-hidden="true"><svg class="tic bolt" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5z"></path></svg></span><span class="dp-lbl sd-name">FV réfractaire</span></button>
     <button id="tkKey" type="button" class="sd-key sd-tk" aria-label="Horodater — noter l’heure d’un geste, puis le nommer" aria-expanded="false"><span class="dp-ic" aria-hidden="true"><svg class="tic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M9 2h6"></path></svg></span><span class="dp-lbl">Horodater</span></button>
     <!-- HORS SESSION, le dock n'a que deux commandes (maquette 1b/1c) : Exercice au CONTOUR,
          Démarrer REMPLI — la seule action qui compte avant le premier geste. Elles remplacent les
          quatre touches de session ; les deux jeux ne coexistent jamais. -->
-    <button id="exoKey" type="button" class="sd-key sd-exo" aria-haspopup="listbox" aria-label="Exercice — libre ou guidé, rien n’est enregistré comme soin" hidden=""><span class="dp-ic" aria-hidden="true">▲</span><span class="dp-lbl">Exercice</span><span class="dp-lbl dp-lbl-s" aria-hidden="true">Exo.</span></button>
     <button id="sessStart" type="button" class="sd-key sd-start" aria-label="Démarrer — chrono, minuteurs et journal ; démarre aussi à la première action" hidden=""><span class="dp-lbl">Démarrer</span></button>
   </div></div></div>
 <p class="ds-cap">Capture réelle, le QUAI au pouce : quatre touches de largeur égale, position CONSTANTE — Fin · Tout voir · Complications · Horodater (A346, A354, A412). « Horodater » est la seule REMPLIE ; « Fin » porte le ■ rouge système et ouvre une confirmation qui se MAINTIENT 1,2 s.</p>
-<div class="ds-capt ds-fix" style="max-width:340px;margin-top:16px"><div class="more-menu popmenu" id="moreMenu" role="menu" style="max-height: 828px;"><button type="button" class="mm-row" role="menuitem" data-mmi="0"><span class="mm-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></span><span class="mm-tx"><span class="mm-lb">Moniteur</span><span class="mm-sub">appareil posé, lisible à 2 m</span></span></button><button type="button" class="mm-row" role="menuitem" data-mmi="1"><span class="mm-ic" aria-hidden="true">⇄</span><span class="mm-tx"><span class="mm-lb">Partager la session…</span><span class="mm-sub">un collègue suit en direct</span></span></button><button type="button" class="mm-row" role="menuitem" data-mmi="2"><span class="mm-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 102.6-6.4L3 8"></path><path d="M3 3v5h5"></path></svg></span><span class="mm-tx"><span class="mm-lb">Recommencer le parcours</span><span class="mm-sub">repart du début</span></span></button><button type="button" class="mm-row" role="menuitem" data-mmi="3"><span class="mm-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 010 18z" fill="currentColor" stroke="none"></path></svg></span><span class="mm-tx"><span class="mm-lb">Thème</span><span class="mm-sub">automatique</span></span></button></div></div>
+<div class="ds-capt ds-fix" style="max-width:340px;margin-top:16px"><div class="more-menu popmenu" id="moreMenu" role="menu" style="max-height: 828px;"><button type="button" class="mm-row" role="menuitem" data-mmi="0"><span class="mm-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15"></path><path d="M15 4l4 4-4 4"></path><path d="M20 16H5"></path><path d="M9 12l-4 4 4 4"></path></svg></span><span class="mm-tx"><span class="mm-lb">Partager la session…</span><span class="mm-sub">un collègue suit en direct</span></span></button><button type="button" class="mm-row" role="menuitem" data-mmi="1"><span class="mm-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 102.6-6.4L3 8"></path><path d="M3 3v5h5"></path></svg></span><span class="mm-tx"><span class="mm-lb">Recommencer le parcours</span><span class="mm-sub">repart du début</span></span></button><button type="button" class="mm-row" role="menuitem" data-mmi="2"><span class="mm-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 010 18z" fill="currentColor" stroke="none"></path></svg></span><span class="mm-tx"><span class="mm-lb">Thème</span><span class="mm-sub">automatique</span></span></button></div></div>
 <p class="ds-cap">Capture réelle, menu ⋯ en session (ancré au bureau, feuille basse sous 780 px — A361) : il ne répète pas le quai (A337) et tient en quatre rangées sans pli — Moniteur, Partager la session…, Recommencer le parcours, Thème (A964). Avant la session : Modifier, Partager, Ajouter à une collection…, « Exporter… », « Plus › » ; chez un lecteur « Modifier » est absent et une ligne dit « Lecture seule dans « … » » (A965).</p></div>
 <div class="ds-scope" data-theme="dark"><p class="ds-lab">Thème sombre</p>
 
@@ -13032,26 +13082,26 @@
          et non à sa suite : accolé au nom de la fiche, le statut se lisait comme un fragment de ce
          nom. Au-dessus, il redevient ce qu'il est — l'énoncé du mode. Il ne coûte aucune hauteur :
          la rangée d'identité est déjà à deux lignes (marque/sous-titre) hors crise. -->
-    <span class="brand-sur" id="brandSur" hidden=""><span class="bs-m"></span></span><span class="bt-line"><span id="brandTitle" style="display: none;"></span><span id="brandDisc" hidden=""></span></span></div>
+    <span class="brand-sur" id="brandSur" hidden=""><span class="bs-m"></span><span class="bs-t"></span></span><span class="bt-line"><span id="brandTitle" style="display: none;"></span><span id="brandDisc" hidden=""></span></span></div>
     <!-- ACCUEIL v5.18 : l'accès vit dans #homeDock, DANS la rangée d'identité. En voie
          étroite il est position:fixed en bas (zone du pouce — hors flux, l'en-tête ne change
          pas) ; en voie large il est la barre du haut de la maquette : recherche au centre,
          Créer et Compte à droite. STATIQUE : le focus de #q survit aux re-rendus (v4.56.0). -->
-    <!-- A517, A985 : barre d'onglets du téléphone — les quatre lieux (Accueil · Bibliothèques · Suivi · Moi), peinte par
+    <!-- A517, A985 : barre d'onglets du téléphone — les quatre lieux (Accueil · Bibliothèques · Travail · Moi), peinte par
          syncTabBar. La recherche n'y est plus un bouton rond : c'est le champ en tête de l'accueil (A988). -->
-    <nav class="tab-bar" id="tabNav" aria-label="Sections" data-built="1"><div class="tb-tabs"><span class="tb-pill" aria-hidden="true" style="opacity: 1; clip-path: inset(0px 237px 0px 8px round 999px);"></span>
-      <button type="button" class="tb-tab on" data-tab="aides" aria-label="Accueil" aria-current="page"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg><span>Accueil</span></button>
-      <button type="button" class="tb-tab" data-tab="biblio" aria-label="Bibliothèque"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"></path><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"></path></svg><span>Bibliothèque</span></button>
-      <button type="button" class="tb-tab" data-tab="suivi" aria-label="Suivi"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"></rect><path d="M8.5 12.3l2.6 2.6 4.9-5.4"></path></svg><span>Suivi</span></button>
-      <button type="button" class="tb-tab" data-tab="me" aria-label="Moi" data-k="u"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"></circle><path d="M5.5 20.5v-1a5 5 0 015-5h3a5 5 0 015 5v1"></path></svg><span>Moi</span></button>
+    <nav class="tab-bar" id="tabNav" aria-label="Sections" data-built="1"><div class="tb-tabs"><span class="tb-pill" aria-hidden="true" style="opacity: 1; clip-path: inset(0px 241px 0px 8px round 999px);"></span>
+      <button type="button" class="tb-tab on" data-tab="aides" aria-current="page" aria-label="Accueil"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg><span>Accueil</span></button>
+      <button type="button" class="tb-tab" data-tab="biblio" aria-label="Bibliothèques"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"></path><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"></path></svg><span>Bibliothèques</span></button>
+      <button type="button" class="tb-tab" data-tab="suivi" aria-label="Travail"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 014 4L7.5 20.5 2 22l1.5-5.5z"></path></svg><span>Travail</span></button>
+      <button type="button" class="tb-tab" data-tab="me" data-k="u" aria-label="Moi"><svg class="tic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"></circle><path d="M5.5 20.5v-1a5 5 0 015-5h3a5 5 0 015 5v1"></path></svg><span>Moi</span></button>
     </div></nav>
-    <div id="homeDock" style="--hm-top: 127.390625px; --hm-left: 18px; --hm-w: 346px;">
+    <div id="homeDock" style="--hm-top: 129.390625px; --hm-left: 18px; --hm-w: 346px;">
     <!-- v5.18 : LES FILTRES VIVENT DANS LA FONCTION RECHERCHE (décision utilisateur, maquette
          Zero) — hors recherche la pilule est SEULE ; chercher fait paraître cette rangée
          au-dessus d'elle : crans de type (A556 : le déclencheur de la feuille est purgé). Chips
          peintes par syncDockFilt (état), rangée statique (écouteurs délégués). -->
     <div class="dock-filt" id="dockFilt" hidden=""><span class="df-chips" id="dockFiltChips"></span></div>
-    <div class="hdr-search" id="hdrSearch"><div class="srch-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4" stroke-linecap="round"></path></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Rechercher une aide, un protocole…" aria-label="Rechercher"><kbd class="dock-kbd" aria-hidden="true">Ctrl K</kbd><button type="button" id="qClear" class="srch-x" hidden="" aria-label="Effacer la recherche" title="Effacer la recherche"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"></path></svg></button></div></div></div>
+    <div class="hdr-search" id="hdrSearch"><div class="srch-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4" stroke-linecap="round"></path></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Rechercher une aide, un protocole…" aria-label="Rechercher une aide, un protocole"><kbd class="dock-kbd" aria-hidden="true">Ctrl K</kbd><button type="button" id="qClear" class="srch-x" hidden="" aria-label="Effacer la recherche" title="Effacer la recherche"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"></path></svg></button></div></div></div>
 
     <!-- Étiquette d'état CONDENSÉE du mode crise (v4.23.0) : n'apparaît qu'une fois le bandeau
          #crisisBand passé sous la barre (.ttl-on) — elle en prend le relais. L'annonce d'état ne
@@ -13078,7 +13128,7 @@
          placard (.exo/.inv) sont partis avec elle, sur le sur-titre. -->
     <span class="hdr-badge" id="hdrBadge" hidden=""></span>
     <button class="hdr-new hdr-hist" id="hdrHist" aria-label="Sessions — historique" title="Sessions"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg><span class="hb-lbl" aria-hidden="true">Sessions</span></button>
-    <button class="hdr-new" id="hdrNew" title="Créer une aide cognitive"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span class="hdr-new-lbl">Créer</span></button>
+    <button class="hdr-new" id="hdrNew" hidden=""><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span class="hdr-new-lbl">Créer</span></button>
     <!-- COMPTE DE RELECTURE (v4.76.0) : le volet-bilan vit en PIED de formulaire — c'est sa
          place, on le lit en fermant — mais rien ne disait, pendant qu'on écrit, qu'il y avait
          quelque chose à relire. Le COMPTE monte donc dans la barre, immobile, et ancre vers le
@@ -13088,9 +13138,9 @@
          bouton « Enregistrer ». Il vit CONTRE l'état d'enregistrement, parce que c'est son
          pendant : l'un dit ce qui est écrit, l'autre le défait. Masqué tant que la pile est vide
          (aucun bouton mort) et hors des éditeurs. -->
-    <button class="hdr-undo" id="hdrUndo" hidden="" title="Annuler le dernier geste (Cmd/Ctrl-Z)" aria-label="Annuler le dernier geste"></button>
+    <button class="hdr-undo" id="hdrUndo" hidden="" title="Annuler le dernier geste" aria-label="Annuler le dernier geste"></button>
     <!-- A553 : « ↷ Rétablir » — le pendant de ↶, présent seulement après une annulation (aucun bouton mort). -->
-    <button class="hdr-undo" id="hdrRedo" hidden="" title="Rétablir le geste annulé (Cmd/Ctrl-Maj-Z)" aria-label="Rétablir le geste annulé"></button>
+    <button class="hdr-undo" id="hdrRedo" hidden="" title="Rétablir le geste annulé" aria-label="Rétablir le geste annulé"></button>
     <span class="hdr-saved" id="hdrSaved" role="status" hidden=""></span>
     <!-- « ▶ Essayer » passe en TONAL (v4.77.0) : l'unique bouton REMPLI de l'éditeur est désormais la
          porte « ＋ ». C'est un arbitrage, pas un détail — l'action primaire d'un ÉDITEUR est
@@ -13098,12 +13148,19 @@
          règle « un seul bouton rempli par écran » (v4.0.3) est donc tenue, dans l'autre sens. -->
     <!-- A1117 : au bureau, la porte « ＋ Ajouter » vit ICI — flottante sur la colonne, elle couvrait la fin de la rangée qu'on remplissait.
          C'est la MÊME porte (son clic passe par `.ed-door`), toujours l'unique bouton rempli de l'éditeur. -->
-    <button type="button" class="hdr-add" id="hdrAdd" hidden="" aria-label="Ajouter">＋ Ajouter</button>
-    <button class="hdr-act2" id="hdrPreview" hidden="" title="Dérouler le brouillon comme en session — rien n'est enregistré" aria-label="Essayer"><span class="pv-ic" aria-hidden="true">▶</span><span class="pv-lbl">▶ Essayer</span></button>
+    <button type="button" class="hdr-add" id="hdrAdd" hidden="" aria-label="Ajouter"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> Ajouter</button>
+    <button class="hdr-act2" id="hdrPreview" hidden="" title="Dérouler le brouillon comme en session — rien n’est enregistré" aria-label="Essayer"><span class="pv-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"></path></svg></span><span class="pv-lbl"><svg class="tic ti" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"></path></svg> Essayer</span></button>
     <!-- A977 : UN bouton « Tout voir » dans l'en-tête de l'écran de démarrage (peint par applyViewChrome) ; « Page » et « Schéma » (A520) sont des vues de sa feuille. -->
+    <!-- A1633 : « S'exercer » monte en haut de l'aide, à la place qu'il a dans l'app (ex-touche « ▲ Exercice » du quai). -->
+    <button type="button" class="hdr-pl" id="exoKey" aria-haspopup="listbox" aria-label="S’exercer — libre ou guidé, rien n’est enregistré comme soin" hidden="">S’exercer</button>
     <button type="button" class="hdr-pl" id="hdrAll" data-prelink="tout" hidden=""></button>
     <!-- A1001 : « Modifier » d'un protocole lu (peint par applyViewChrome). A1002 : le raccourci de thème `#hdrTheme` est purgé. -->
     <button type="button" class="hdr-pl" id="hdrEdit" hidden=""></button>
+    <!-- A1582 : les documents d'un protocole, à tout moment de la lecture ; même place et même signe dans l'app. -->
+    <button type="button" class="hdr-pl" id="hdrDocs" hidden=""></button>
+    <div class="hdr-seg" id="hdrSeg" hidden=""></div>
+    <!-- A1585 : « Terminer » l'atelier (le PDF à côté du protocole) : l'unique bouton rempli de l'éditeur pendant ce travail. -->
+    <button type="button" class="hdr-act2 hdr-fin" id="hdrFin" hidden="">Enregistrer</button>
     <button class="hdr-more" id="hdrMore" hidden="" aria-haspopup="menu" aria-expanded="false" aria-label="Actions"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="2"></circle><circle cx="10" cy="10" r="2"></circle><circle cx="16" cy="10" r="2"></circle></svg></button>
     <!-- ⚠ Le tracé de la silhouette est DUPLIQUÉ dans `uiIcon('user')` (côté script) : même
          dessin, même idée (« vous »). La coque étant du HTML statique, elle ne peut pas lire la
@@ -13115,25 +13172,27 @@
     <div class="more-menu popmenu" id="moreMenu" hidden="" role="menu"></div></header></div>
 <p class="ds-cap">Capture réelle, accueil au téléphone : marque, puis Sessions · Créer · Moi en pastilles de 40 px portant leur MOT dessous (A461) ; « Moi » porte les initiales du compte une fois connecté (ici déconnecté : l’icône). Au bureau ces portes vivent dans la colonne gauche et l’en-tête ne porte que la recherche et « Créer ».</p>
 <div class="ds-capt ds-fix" style="max-width:420px;margin-top:16px"><div id="crisisDock"><div class="dock-in">
-    <button id="cbTimers" aria-label="Minuteurs en cours — afficher le panneau"><span class="seg glb"><span class="seg-l seg-sess">● Session</span><span class="seg-t">00:00</span></span><span class="seg rdy rdy-w" data-segrdy="tmxap3jwstd7c9g16"><span class="seg-l"><svg class="seg-pl" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M8 5v14l11-7z"></path></svg>Cycle RCP<span class="sr-only"> — prêt, toucher pour lancer</span></span><span class="seg-t">02:00</span></span><span class="seg cnt"><span class="seg-l" title="Chocs délivrés">Chocs délivrés</span><span class="seg-t" data-cntval="nmxap3jws1yr2rpq7">0</span></span><span class="cbt-n"><span class="cbt-cv" aria-hidden="true"><span class="cbt-chev" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></span></span></button>
+    <button id="cbTimers" aria-label="Minuteurs en cours — afficher le panneau"><span class="seg glb"><span class="seg-l seg-sess"><svg class="tic ti" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"></circle></svg>Session</span><span class="seg-t">00:00</span></span><span class="seg rdy rdy-w" data-segrdy="tmyeddk4c1iu4thav"><span class="seg-l"><svg class="seg-pl" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M8 5v14l11-7z"></path></svg><span class="seg-lt">Cycle RCP</span><span class="sr-only"> — prêt, toucher pour lancer</span></span><span class="seg-t">02:00</span></span><span class="seg cnt"><span class="seg-l" title="Chocs délivrés (choc)">Chocs délivrés</span><span class="seg-t" data-cntval="nmyeddk4c1presd1l">0</span></span><span class="cbt-n"><span class="cbt-cv" aria-hidden="true"><span class="cbt-chev" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></span></span></button>
   </div><div id="linkBar" class="lk-bar" role="status" hidden=""></div></div></div>
 <p class="ds-cap">Capture réelle, la CAPSULE d’état (matière système, en haut, jamais occultée) : chrono de session puis minuteurs et compteurs en tuiles, ordre FIXE, constants d’abord (A347, A462). Au bureau large (≥ 1440 px) elle monte dans l’en-tête.</p>
 <div class="ds-capt ds-fix" style="max-width:420px;margin-top:16px;position:relative"><div id="sessionDock" class="" style="--sd-sx: 0.9378; --sd-sy: 0.7000;">
   <div class="sd-in">
+    <!-- A1632 : la tête du panneau (ce que compte le temps, le temps en grand, ce qui presse) — peinte par `panSync`,
+         pendant un exercice libre au téléphone seulement. -->
+    <div id="panHead" hidden=""></div>
     <!-- ⚠ LES DEUX PORTEUSES D'ICÔNE SONT VIDES, ET LE PEINTRE LES REMPLIT (A117e : la coque
          statique ne peut pas appeler `uiIcon`, on n'y recopie donc pas un tracé — un dessin
          recopié finit par diverger). C'est `syncDock` qui les peint, une fois. -->
-    <button id="endKey" type="button" class="sd-key sd-end" aria-label="Terminer la session — confirmation demandée"><span class="dp-ic" aria-hidden="true"><svg class="tic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"></rect></svg></span><span class="dp-lbl">Fin</span></button>
-    <button id="allBtn" class="sd-key" aria-label="Tout voir — l’aide entière, puis retour au bloc"><span class="dp-ic" aria-hidden="true"><svg class="tic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><path d="M14 2v6h6M9 13h6M9 17h6"></path></svg></span><span class="dp-lbl">Tout voir</span></button>
+    <button id="endKey" type="button" class="sd-key sd-end" aria-label="Fin — terminer la session, confirmation demandée"><span class="dp-ic" aria-hidden="true"><svg class="tic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"></rect></svg></span><span class="dp-lbl">Fin</span></button>
+    <button id="allBtn" class="sd-key" aria-label="Tout voir — l’aide entière, puis retour au bloc"><span class="dp-ic" aria-hidden="true"><svg class="tic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v4h4M9 12h6M9 16h6"></path></svg></span><span class="dp-lbl">Tout voir</span></button>
     <button id="cxKey" type="button" class="sd-key sd-cx" aria-label="Complication : FV réfractaire (CEE inefficaces) — interrompt le parcours, retour prévu"><span class="dp-ic" aria-hidden="true"><svg class="tic bolt" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5z"></path></svg></span><span class="dp-lbl sd-name">FV réfractaire</span></button>
     <button id="tkKey" type="button" class="sd-key sd-tk" aria-label="Horodater — noter l’heure d’un geste, puis le nommer" aria-expanded="false"><span class="dp-ic" aria-hidden="true"><svg class="tic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M9 2h6"></path></svg></span><span class="dp-lbl">Horodater</span></button>
     <!-- HORS SESSION, le dock n'a que deux commandes (maquette 1b/1c) : Exercice au CONTOUR,
          Démarrer REMPLI — la seule action qui compte avant le premier geste. Elles remplacent les
          quatre touches de session ; les deux jeux ne coexistent jamais. -->
-    <button id="exoKey" type="button" class="sd-key sd-exo" aria-haspopup="listbox" aria-label="Exercice — libre ou guidé, rien n’est enregistré comme soin" hidden=""><span class="dp-ic" aria-hidden="true">▲</span><span class="dp-lbl">Exercice</span><span class="dp-lbl dp-lbl-s" aria-hidden="true">Exo.</span></button>
     <button id="sessStart" type="button" class="sd-key sd-start" aria-label="Démarrer — chrono, minuteurs et journal ; démarre aussi à la première action" hidden=""><span class="dp-lbl">Démarrer</span></button>
   </div></div></div>
 <p class="ds-cap">Capture réelle, le QUAI au pouce : quatre touches de largeur égale, position CONSTANTE — Fin · Tout voir · Complications · Horodater (A346, A354, A412). « Horodater » est la seule REMPLIE ; « Fin » porte le ■ rouge système et ouvre une confirmation qui se MAINTIENT 1,2 s.</p>
-<div class="ds-capt ds-fix" style="max-width:340px;margin-top:16px"><div class="more-menu popmenu" id="moreMenu" role="menu" style="max-height: 828px;"><button type="button" class="mm-row" role="menuitem" data-mmi="0"><span class="mm-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></span><span class="mm-tx"><span class="mm-lb">Moniteur</span><span class="mm-sub">appareil posé, lisible à 2 m</span></span></button><button type="button" class="mm-row" role="menuitem" data-mmi="1"><span class="mm-ic" aria-hidden="true">⇄</span><span class="mm-tx"><span class="mm-lb">Partager la session…</span><span class="mm-sub">un collègue suit en direct</span></span></button><button type="button" class="mm-row" role="menuitem" data-mmi="2"><span class="mm-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 102.6-6.4L3 8"></path><path d="M3 3v5h5"></path></svg></span><span class="mm-tx"><span class="mm-lb">Recommencer le parcours</span><span class="mm-sub">repart du début</span></span></button><button type="button" class="mm-row" role="menuitem" data-mmi="3"><span class="mm-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 010 18z" fill="currentColor" stroke="none"></path></svg></span><span class="mm-tx"><span class="mm-lb">Thème</span><span class="mm-sub">automatique</span></span></button></div></div>
+<div class="ds-capt ds-fix" style="max-width:340px;margin-top:16px"><div class="more-menu popmenu" id="moreMenu" role="menu" style="max-height: 828px;"><button type="button" class="mm-row" role="menuitem" data-mmi="0"><span class="mm-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15"></path><path d="M15 4l4 4-4 4"></path><path d="M20 16H5"></path><path d="M9 12l-4 4 4 4"></path></svg></span><span class="mm-tx"><span class="mm-lb">Partager la session…</span><span class="mm-sub">un collègue suit en direct</span></span></button><button type="button" class="mm-row" role="menuitem" data-mmi="1"><span class="mm-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 102.6-6.4L3 8"></path><path d="M3 3v5h5"></path></svg></span><span class="mm-tx"><span class="mm-lb">Recommencer le parcours</span><span class="mm-sub">repart du début</span></span></button><button type="button" class="mm-row" role="menuitem" data-mmi="2"><span class="mm-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 010 18z" fill="currentColor" stroke="none"></path></svg></span><span class="mm-tx"><span class="mm-lb">Thème</span><span class="mm-sub">automatique</span></span></button></div></div>
 <p class="ds-cap">Capture réelle, menu ⋯ en session (ancré au bureau, feuille basse sous 780 px — A361) : il ne répète pas le quai (A337) et tient en quatre rangées sans pli — Moniteur, Partager la session…, Recommencer le parcours, Thème (A964). Avant la session : Modifier, Partager, Ajouter à une collection…, « Exporter… », « Plus › » ; chez un lecteur « Modifier » est absent et une ligne dit « Lecture seule dans « … » » (A965).</p></div>
 </body></html>
