@@ -22,7 +22,7 @@ struct FeuilleLecture: View {
     let cible: CibleLecture
     let confronter: (IA.Lecture, LectureDemandee) -> Void
 
-    private enum Etape: Hashable { case demande(DemandeEnCours), resultat(IA.Lecture) }
+    private enum Etape: Hashable { case choix, demande(DemandeEnCours), resultat(IA.Lecture) }
     private struct Joint { var texte: String, nom: String, dit: String, pdf: Data?, trop = false }
     @State private var chemin: [Etape] = []
     @State private var joint: Joint?
@@ -38,11 +38,14 @@ struct FeuilleLecture: View {
     private var D: LectureDemandee { LectureDemandee(cible.ligne, cible.element) }
 
     var body: some View {
+        // Le choix de l'article est aussi une page poussée (depuis une lecture d'office) : lus ici, ses états y sont suivis.
+        let _ = (joint?.nom, avecPDF, coller, colle, erreur, lit)
         NavigationStack(path: $chemin) {
             Group { if let l = cible.deja { resultat(l, office: true) } else { choix } }
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button(cible.deja == nil ? "Annuler" : "Fermer") { fermer() } } }
                 .navigationDestination(for: Etape.self) { p in
                     switch p {
+                    case .choix: choix
                     case .demande(let d): DemandeIAVue(demande: d)
                     case .resultat(let l): resultat(l, office: false).navigationBarBackButtonHidden()
                     }

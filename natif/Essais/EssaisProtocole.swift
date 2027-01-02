@@ -185,7 +185,7 @@ final class EssaisProtocole: EssaisCommuns {
         try constater("le bloc vide s'ouvre") { vide.exists }
         // Sur iPad, la barre d'outils est collée sous le bloc : le milieu tombait sur « Liste » et le paragraphe devenait une
         // puce (Mac, 01/01). On vise au même écart du bloc, à l'endroit où aucun bouton ne se trouve ; sinon, sous la barre.
-        let f = vide.frame, boutons = app.buttons.allElementsBoundByIndex.map(\.frame)
+        let f = vide.frame, boutons = app.buttons.allElementsBoundByIndex.filter(\.isHittable).map(\.frame)
         func sousUnBouton(_ x: CGFloat, _ y: CGFloat) -> CGRect? { boutons.first { $0.insetBy(dx: -4, dy: -4).contains(CGPoint(x: x, y: y)) } }
         let y = f.maxY + 12
         let libre = [0.5, 0.98, 0.02, 0.75, 0.25].map { f.minX + f.width * $0 }.first { sousUnBouton($0, y) == nil }

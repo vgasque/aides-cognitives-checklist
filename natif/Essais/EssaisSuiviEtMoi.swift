@@ -163,6 +163,7 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try toucher("Me le proposer de nouveau")
         try toucher("Terminé", exact: true)
         try aller("Travail")
+        try toucher("Apprendre", exact: true)
         try constater("la séance est dans « Mes séances », plus dans « Reprendre »") { self.present("Mes séances") && !self.app.buttons["reprendreSeance"].exists }
         try toucher("Réviser une aide ou un protocole")
         try toucher("Au hasard")
@@ -198,8 +199,7 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try ecrire("Votre note", texte)
         try toucher("Ajouter", exact: true, pause: false)
         try constater("la note se lit au pied de l'aide") { self.present(texte) && self.present("Moi · privée") }
-        try toucher("Ajouter", exact: true)
-        try entree("Ajouter une tâche", exact: true)
+        try toucher("Ajouter une tâche", exact: true)
         try ecrire("Ce qu’il faut faire", tache)
         try toucher("Ajouter", exact: true, pause: false)
         try constater("la tâche aussi") { self.present(tache) }
