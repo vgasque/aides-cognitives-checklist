@@ -99,6 +99,11 @@ Une ligne par texte : `user_id`, `id`, `data` (1 000 000 de caractères au plus)
 `x.at` reste le début de la demande. Tout changement (état, réponses tapées, consigne, relecture reçue) avance `m`. Les réponses aux questions
 partent après une pause de frappe, pas à chaque lettre.
 
+**De combien `m` avance.** Un geste de l'utilisateur, un texte ou une relecture reçus : `m = max(maintenant, m + 1)`. Un **arrêt que
+personne n'a demandé** (« interrompu » à la réouverture, échec d'un envoi) : `m = m + 1`, **jamais l'heure**. Sinon, un appareil rouvert
+le lendemain daterait sa panne d'aujourd'hui et remplacerait partout un texte payé, repris et fini ailleurs pendant la nuit. Avec
+`m + 1`, l'arrêt arrive quand même aux autres si personne n'a repris le texte, et cède devant toute reprise.
+
 **Fusion, ligne par ligne** (exemples `textes`) :
 1. le compte dit `fin` : le texte part d'ici ; une écriture en cours ici est arrêtée ;
 2. ici, le texte est fini et le compte ne le sait pas : on envoie `fin`, quel que soit `m` ;
@@ -111,7 +116,8 @@ réponse est alors **vide** (avec `Prefer: return=representation`) : l'appareil 
 jamais un texte plus récent écrit entre-temps.
 
 **« En train d'écrire ».** `etat: "ecrit"` dit qu'un appareil écrit, sans dire lequel. Chaque appareil retient **chez lui** lesquels sont les
-siens ; cette marque n'est jamais envoyée. Seul celui-là peut dire « interrompu », à sa réouverture. Ailleurs, la rangée dit que le texte
+siens ; cette marque n'est jamais envoyée. Seul celui-là peut dire « interrompu », à sa réouverture. Une ligne reçue du compte
+en `ecrit` garde donc cet état (dans le web, `sanitizeAtr` reçoit la liste des siens). Ailleurs, la rangée dit que le texte
 s'écrit sur un autre appareil et ne propose pas de le demander ; après **15 minutes** sans changement, elle dit que l'écriture s'est arrêtée et
 propose « Réessayer ». L'état n'est réécrit que si l'on touche ce bouton. Les PDF et images joints n'étant pas gardés, un autre appareil ne
 renvoie que leur texte : il le dit avant.

@@ -2156,6 +2156,46 @@
     "fin": 1
    },
    "attendu": "rien"
+  },
+  {
+   "nom": "arrêté ici sans geste (ancien m + 1), fini ailleurs entre-temps : le texte payé gagne",
+   "ici": {
+    "m": 6,
+    "x": {
+     "id": "t1",
+     "etat": "echec",
+     "ek": "interrompu"
+    }
+   },
+   "compte": {
+    "v": 1,
+    "m": 9,
+    "x": {
+     "id": "t1",
+     "etat": "prete"
+    }
+   },
+   "attendu": "adopte"
+  },
+  {
+   "nom": "arrêté ici sans geste (ancien m + 1), personne ne l’a repris : le compte l’apprend",
+   "ici": {
+    "m": 6,
+    "x": {
+     "id": "t1",
+     "etat": "echec",
+     "ek": "interrompu"
+    }
+   },
+   "compte": {
+    "v": 1,
+    "m": 5,
+    "x": {
+     "id": "t1",
+     "etat": "ecrit"
+    }
+   },
+   "attendu": "envoie"
   }
  ]
 }

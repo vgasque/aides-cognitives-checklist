@@ -12660,7 +12660,7 @@ await sec('A851 · « À faire » se range par urgence : le retard et l’éch
 await sec('A893 · la lecture d’office par l’IA branchée : éteinte au départ, un plafond par jour, jamais deux fois, rien de décidé à votre place', async () => {
   const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
-  const cors={'access-control-allow-origin':'*'},vus=[],srv={refus:null,n:0,li:'',sansCle:false,compte:false,auto:0};   // `compte` : un serveur à jour (A894), qui tient le compte des lectures d'office
+  const cors={'access-control-allow-origin':'*'},vus=[],etat=[],srv={refus:null,n:0,li:'',sansCle:false,compte:false,auto:0};   // `compte` : un serveur à jour (A894), qui tient le compte des lectures d'office
   const ABS='BACKGROUND : Early defibrillation remains the cornerstone. RESULTS : A shorter delay to the first shock was associated with better survival. CONCLUSIONS : Guidelines should stress early defibrillation.';
   // LE FAUX SERVEUR de l'IA branchée : il rend, pour chaque demande, un point dont l'extrait est une ligne du texte reçu.
   await page.route(/\/functions\/v1\/ia/,async route=>{const q=route.request();if(q.method()!=='POST')return route.fulfill({status:200,headers:cors,body:'ok'});
@@ -12677,6 +12677,7 @@ await sec('A893 · la lecture d’office par l’IA branchée : éteinte au dép
       405:{uid:'405',title:'A case',source:'Resuscitation',sortpubdate:'2025/04/01 00:00',pubtype:['Case Reports']}}})});
     return route.fulfill({status:404,headers:cors,body:'nf'});});
   await page.route(/\/rest\/v1\/|\/auth\/v1\//,route=>{const m=route.request().url().match(/rpc\/([a-z_]+)/),J=o=>route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+    if(route.request().method()==='POST'&&/user_state/.test(route.request().url()))JSON.parse(route.request().postData()||'[]').forEach(r=>etat.push(r.k));
     if(m&&m[1]==='ia_me')return J(Object.assign({ok:true,poste:false,uid:'u1',max:60,used:srv.n,keys:srv.sansCle?[]:[{provider:'claude',hint:'WXYZ',model:'claude-sonnet-5-5',active:true}]},srv.compte?{auto:srv.mixte?0:srv.meAuto!=null?srv.meAuto:srv.auto}:{}));J([]);});
   await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
   await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
@@ -12696,7 +12697,7 @@ await sec('A893 · la lecture d’office par l’IA branchée : éteinte au dép
   const b=await page.evaluate(async()=>{const o={},B=document.getElementById('iaSetBody');
     o.reglage=B.querySelector('[data-iaauto]').getAttribute('aria-checked')==='true'&&!!B.querySelector('[data-iaauton]')&&/au plus 5 fois par jour/.test(B.textContent)&&/sans geste de votre part/.test(B.textContent)&&/3 lectures aujourd’hui/.test(B.textContent);
     o.marques=['pm:401','pm:402','pm:403','pm:404','pm:405'].map(k=>(veilleSt(k).ia||{}).v||'-').join();o.etats=['pm:401','pm:402','pm:403'].map(k=>veilleSt(k).s).join('|');o.n=veilleN();
-    o.lec=Object.keys(veille.lec).sort().join();o.taches=suivi.length;o.jour=JSON.stringify(ia.aj.n);o.sale=!!etatDirtyGet().veille;
+    o.lec=Object.keys(veille.lec).sort().join();o.taches=suivi.length;o.jour=JSON.stringify(ia.aj.n);
     document.getElementById('iaSetModal').classList.remove('on');veilleOpenView();await __acCalme(400);const V=':is(#veillePage,#veilleView) ';
     const rg=k=>document.querySelector(V+'[data-vllu="'+k+'"]').closest('.vl-row');
     o.ligne=rg('pm:401').querySelector('.vl-ia').textContent.replace(/\s+/g,' ');o.voir=!!rg('pm:401').querySelector('[data-ialec="pm:401"]')&&!rg('pm:401').querySelector('[data-ialire]');
@@ -12704,8 +12705,8 @@ await sec('A893 · la lecture d’office par l’IA branchée : éteinte au dép
     o.etude=!rg('pm:404').querySelector('.vl-ia')&&!!rg('pm:404').querySelector('[data-ialire]');return o;});
   t('A893 · allumée : trois demandes — recommandation, méta-analyse, essai, dans cet ordre ; l’étude et le cas clinique ne sont pas lus ; la même demande que « Lire avec une IA » (usage, numéro PubMed, fournisseur affiché)',
     vus.length===3&&vus.map(x=>x.pmid).join()==='401,402,403'&&vus.every(x=>x.a==='ask'&&x.task==='lire'&&x.provider==='claude'&&x.model==='claude-sonnet-5-5'&&x.auto===5&&/=== TEXTE ===/.test(x.prompt))&&b.marques==='contredit,confirme,contredit,-,-'&&b.jour==='3'&&b.reglage,JSON.stringify({pm:vus.map(x=>x.pmid),b}));
-  t('A893 · RIEN n’est décidé : aucune parution n’est marquée lue ni écartée, aucune tâche n’est créée, la pastille ne bouge pas ; la marque part avec l’état de lecture (elle suit le compte), la lecture reste sur l’appareil',
-    b.etats==='||'&&b.n===4&&b.taches===0&&b.sale&&b.lec==='pm:401,pm:402,pm:403',JSON.stringify({etats:b.etats,n:b.n,t:b.taches,sale:b.sale,lec:b.lec}));
+  t('A893 · RIEN n’est décidé : aucune parution n’est marquée lue ni écartée, aucune tâche n’est créée, la pastille ne bouge pas ; la marque et la lecture sont envoyées au compte sans attendre (A1635)',
+    b.etats==='||'&&b.n===4&&b.taches===0&&['veille','lec'].every(k=>etat.indexOf(k)>=0)&&b.lec==='pm:401,pm:402,pm:403',JSON.stringify({etats:b.etats,n:b.n,t:b.taches,etat,lec:b.lec}));
   t('A893 · sous la parution, une ligne ÉTIQUETÉE dit ce que la lecture a trouvé (un glyphe et des mots) et « Voir la lecture » remplace « Lire avec une IA » ; une parution non lue d’office garde « Lire avec une IA »',
     /^Lu d’office par votre IA · △ un passage de votre texte est remis en question ?Voir la lecture$/.test(b.ligne)&&/✓ votre texte est confirmé/.test(b.ligne402)&&b.voir&&b.etude,JSON.stringify({l:b.ligne,l2:b.ligne402,voir:b.voir,etude:b.etude}));
   // 3. Jamais deux fois ; « Voir la lecture » n'envoie rien ; les trois issues restent à l'utilisateur.
@@ -13865,18 +13866,18 @@ await sec('A875-A876 · l’état personnel synchronisé (réglages de veille, l
     Auth.session=null;await Sync._syncEtat();o.sansCompte=/Sans compte, tout ceci reste sur cet appareil/.test(iaSetHtml());Auth.session=s;
     localStorage.setItem('ac-shared',JSON.stringify({id:'11111111-1111-4111-8111-111111111111',key:'k'.repeat(43),uid:'u1',endsAt:Date.now()+3600000}));o.poste=!!linkShared();await Sync._syncEtat();localStorage.removeItem('ac-shared');
     liveSessions.__t={};await Sync._syncEtat();delete liveSessions.__t;o.marque=JSON.stringify(etatDirtyGet());
-    o.dit=/suivent votre compte, sur vos autres appareils\. Vos résultats de révision restent sur cet appareil/.test(iaSetHtml());return o;});
+    o.dit=/les lectures de votre IA, vos résultats de révision et vos lectures à reprendre suivent votre compte, sur vos autres appareils\./.test(iaSetHtml());return o;});
   const n5b=vus.filter(x=>x.get!==undefined||x.post).length;
   srv.ko=true;
   const e2=await page.evaluate(async()=>{const o={};await Sync._syncEtat();o.tu=Sync._etatKo===true;await Sync._syncEtat();o.marque=JSON.stringify(etatDirtyGet());Sync._etatKo=false;return o;});
   const n5c=vus.filter(x=>x.get!==undefined||x.post).length;srv.ko=false;
-  t('A875 · sans compte, sur un appareil temporaire, pendant un soin : aucune requête, et ce qui est marqué attend ; « Veille et IA » dit où vont les réglages (et que les résultats de révision restent sur l’appareil) ; un serveur sans la table fait taire l’étape pour la session, sans erreur',
+  t('A875 · sans compte, sur un appareil temporaire, pendant un soin : aucune requête, et ce qui est marqué attend ; « Veille et IA » dit ce qui suit le compte (résultats de révision compris, A1636) ; un serveur sans la table fait taire l’étape pour la session, sans erreur',
     e.sansCompte&&e.poste&&n5b===n5&&e.marque==='{"veille":1}'&&e.dit&&e2.tu&&e2.marque==='{"veille":1}'&&n5c===n5b,JSON.stringify({e,e2,n5,n5b,n5c}));
-  // 6. Les résultats de révision ne voyagent pas : rien d'eux dans aucun envoi.
-  const f=await page.evaluate(async()=>{appr.res[fiches[0].id+'|exo_temoin']={r:'ok',at:Date.now()};appr.his.push({el:fiches[0].id,at:Date.now(),n:3,ok:2});apprSave();await Sync._syncEtat();return {marque:JSON.stringify(etatDirtyGet())};});
-  const tout=JSON.stringify(vus.filter(x=>x.post));
-  t('A875 · les résultats de révision restent sur l’appareil : ils ne marquent rien, et aucun envoi n’en porte',
-    f.marque==='{}'&&!/"res"|"his"|exo_temoin/.test(tout)   /* un nom qu’un identifiant tiré au hasard ne contient pas : « x1 » s’y trouvait */&&vus.filter(x=>x.post).every(x=>x.post.every(k=>k==='veille'||k==='ia')),JSON.stringify(f));
+  // 6. A1636 (amende A875) : les résultats de révision suivent le compte, sous leur propre clé et rien que là.
+  const f=await page.evaluate(async()=>{appr.res[fiches[0].id+'|exo_temoin']={r:'ok',at:Date.now()};appr.his.push({el:fiches[0].id,at:Date.now(),n:3,ok:2});apprSave();const o={marque:JSON.stringify(etatDirtyGet())};await Sync._syncEtat();o.apres=JSON.stringify(etatDirtyGet());return o;});
+  const corps=vus.filter(x=>x.post).flatMap(x=>x.corps),ap=corps.filter(r=>r.k==='appr'),autres=JSON.stringify(corps.filter(r=>r.k!=='appr'));
+  t('A1636 · les résultats de révision se marquent et partent, seuls, sous la clé « appr » ; aucun autre envoi n’en porte',
+    /"appr":1/.test(f.marque)&&f.apres==='{}'&&ap.length>=1&&/exo_temoin/.test(JSON.stringify(ap[ap.length-1].data))&&!/"res"|"his"|exo_temoin/.test(autres)   /* un nom qu’un identifiant tiré au hasard ne contient pas : « x1 » s’y trouvait */,JSON.stringify({f,cles:corps.map(r=>r.k)}));
   // 7. (A876) En mode « Revue par l'IA », le bouton plein de la question ouverte lance la relecture, affichée avant le texte.
   const g=await page.evaluate(async()=>{const o={};Sync.running=false;ia.on=true;Object.keys(ia.t).forEach(k=>{ia.t[k]=true;});ia.srv={p:'claude',m:'claude-opus-5-5',h:'WXYZ'};iaSave();appr.mode='ia';apprSave();
     apprOpenView();const el=apprEls().find(x=>apprTirage(x).length);apprStart(el.id);await __acCalme(300);const V=document.querySelector(':is(#apprPage,#apprView),#apprPage');
@@ -14428,7 +14429,7 @@ await sec('A855 · le cas clinique fictif : écrit d’après le texte, refusé 
     o.fin=_ap.v==='fin'&&/Cas terminé · vous l’aviez en partie/.test(V.textContent)&&!/Révision terminée|reviendront en premier|0 sur 1|1 sur 1/.test(V.textContent);
     o.pied=[...V.querySelectorAll('.ap-foot .btn')].map(b=>b.textContent.trim()+(b.classList.contains('primary')?'*':'')).join('|');o.his=appr.his.length;o.res=!!appr.res[_ap.el+'|cas'];
     // A891 : le cas joué est noté (il ne sera pas reproposé) ; « Ne plus me le proposer » l'écarte des propositions, pas du choix.
-    const id=_ap.el;o.joue=appr.cas.slice(-1)[0]===id;o.pasRepropose=apprCasEls().length<3||apprCasSujet().id!==id;
+    const id=_ap.el;o.joue=(appr.cas.slice(-1)[0]||{}).v===id;o.pasRepropose=apprCasEls().length<3||apprCasSujet().id!==id;
     const bn=V.querySelector('[data-apnon="'+id+'"]');o.lien=bn?bn.textContent.trim():'';bn.click();await __acCalme(300);
     o.ecarte=apprNon(id)&&(apprSujet()||{}).id!==id&&(apprCasSujet()||{}).id!==id&&V.querySelector('[data-apnon="'+id+'"]').textContent.trim()==='Me le proposer de nouveau';
     o.garde=JSON.parse(localStorage.getItem(spaceKey(APPR_KEY))).non[id]===1;
@@ -14552,7 +14553,7 @@ await sec('A1048-A1049 · le cas ciblé sur son lieu, et le cas libre écrit et 
     V.querySelector('[data-iarelire]').click();await __acCalme(300);o.relu=(document.getElementById('iaPrompt')||{}).textContent||'';iaModal.classList.remove('on');_ia=null;
     const his=appr.his.length;V.querySelector('[data-apjuge="part"]').click();await __acCalme(250);
     o.fin=/Cas terminé · vous l’aviez en partie/.test(V.textContent)&&!V.querySelector('[data-apnoter],[data-apnon],[data-apopen]');o.his=appr.his.length===his&&!Object.keys(appr.res).some(k=>/^null\|/.test(k));
-    const G=JSON.parse(localStorage.getItem(spaceKey(APPR_KEY)));o.fait=G.sem.f['Régulation']==='libre'&&(G.sem.c['Régulation']||{}).id==='libre'&&G.lib.indexOf('Crise convulsive prolongée')>=0;
+    const G=JSON.parse(localStorage.getItem(spaceKey(APPR_KEY)));o.fait=G.sem.f['Régulation']==='libre'&&(G.sem.c['Régulation']||{}).id==='libre'&&G.lib.some(x=>x.v==='Crise convulsive prolongée');
     apprHome();await __acCalme(300);const row=V.querySelector('[data-apsem="Régulation"]');o.revoirMot=/fait cette semaine · revoir le cas/.test(row.textContent);row.click();await __acCalme(300);
     o.rejoue=!document.getElementById('iaModal').classList.contains('on')&&_ap.v==='run'&&_ap.exos[0].libre&&_ap.exos[0].rep.length===3;apprHome();await __acCalme(200);return o;});
   t('A1049 · une dose dans la correction refuse le cas libre en entier, sur place',/cite une dose ou un volume/.test(d1.err)&&d1.run!=='run',JSON.stringify(d1));
@@ -14593,7 +14594,7 @@ await sec('A1048-A1049 · le cas ciblé sur son lieu, et le cas libre écrit et 
   await page.fill('#iaAns',JSON.stringify({sujet:'Crise convulsive',situation:S,question:'Que faites-vous ?',attendus:[{t:'Faire décrire les mouvements anormaux',src:'Emergency medical dispatchers should identify ongoing seizures by asking about abnormal movements.'},{t:'Prise en charge préhospitalière de l’état de mal',src:'Prehospital management of status epilepticus.'}]}));await page.click('#iaModal [data-iaread]');await calme(page,300);
   const sp=await page.evaluate(async()=>{const V=document.querySelector(':is(#apprPage,#apprView)'),o={run:_ap.v==='run',ctx:/d’après PubMed/.test(V.textContent)};
     document.getElementById('apTa').value='Je fais décrire.';V.querySelector('[data-apvoir]').click();await __acCalme(250);const t=V.textContent.replace(/\u00a0/g,' ');
-    o.sub=/chaque ligne retrouvée dans le résumé/.test(t);o.source=/Source : PMID 38000001 · Guideline on prehospital seizures · Eur J Emerg Med, 2024/.test(t);o.pm=appr.pm.indexOf('38000001')>=0&&appr.src==='pm';apprHome();await __acCalme(200);return o;});
+    o.sub=/chaque ligne retrouvée dans le résumé/.test(t);o.source=/Source : PMID 38000001 · Guideline on prehospital seizures · Eur J Emerg Med, 2024/.test(t);o.pm=appr.pm.some(x=>x.v==='38000001')&&appr.src==='pm';apprHome();await __acCalme(200);return o;});
   await page.unroute('**/eutils.ncbi.nlm.nih.gov/**');
   t('A1050 · PubMed : la requête ne cherche que des recommandations du lieu (rien de l’utilisateur) ; le résumé part comme DOCUMENT ; la correction dit « retrouvée dans le résumé » et sa source (PMID, titre, revue, année) ; la recommandation jouée est retenue, le choix aussi',
     /guideline\[pt\]/.test(pmq)&&/hasabstract/.test(pmq)&&/Emergency (Service, Hospital|Medical)/.test(pmq)&&!/État de mal|Crise/.test(pmq)&&/=== DOCUMENT ===\nGuideline on prehospital seizures/.test(pp)&&sp.run&&sp.ctx&&sp.sub&&sp.source&&sp.pm,JSON.stringify({pmq:pmq.slice(-200),sp}));
@@ -20556,7 +20557,7 @@ await sec('IA · A1281-A1284 créer une aide avec l’IA branchée : sources, é
   // 5. Un échec : il se dit dans la feuille avec « Copier la demande », et reste dans « À traiter ».
   const g=await page.evaluate(async()=>{window.__ko=true;openCreateDlg();await __acCalme(200);document.querySelector('#createBody .crt-iaon').click();await __acCalme(200);_crtSrv.proto={id:'pia2',ch:-1};crtSrvRender();
     document.querySelector('#createBody [data-crtecrire]').click();for(let i=0;i<40&&!document.querySelector('#createBody [role="alert"]');i++)await __acCalme(100);
-    const B=document.getElementById('createBody'),o={h:(B.querySelector('.crt-h')||{}).textContent,alerte:/plafond du jour est atteint/.test((B.querySelector('[role="alert"]')||{textContent:''}).textContent),copier:!!B.querySelector('[data-atrcp]'),dem:!!(atr()[0]&&atr()[0].dem)};
+    const B=document.getElementById('createBody'),o={h:(B.querySelector('.crt-h')||{}).textContent,alerte:/plafond du jour est atteint/.test((B.querySelector('[role="alert"]')||{textContent:''}).textContent),copier:!!B.querySelector('[data-atrcp]'),dem:/=== SOURCE ===|Arrêt cardiaque/.test(atrDemande(atr()[0]))};
     closeCreateDlg();await __acCalme(200);if(state.view!=='library'){__acSortir();await __acCalme(400);}suiviGo('todo');await __acCalme(400);o.row=!!document.querySelector('.atr-ko [data-atrcp]');const x=document.querySelector('.atr-ko [data-atrx]');if(x){x.click();await __acCalme(200);}o.n=atr().length;return o;});
   t(`A1283, A1289 · ${tag} : un échec (plafond atteint) se dit dans la feuille, titré, avec « Finir par copier-coller » ; il reste dans « À traiter » jusqu’à « Retirer »`,
     g.h==='Plafond du jour atteint'&&g.alerte&&g.copier&&g.dem&&g.row&&g.n===0,JSON.stringify(g));
@@ -21431,6 +21432,8 @@ await sec('A1492 · annotations synchronisées : pour moi ou pour la bibliothèq
   t('A1522 · la note supprimée pendant la question ne renaît pas',!p7.on&&p7.s===''&&p7.moi==='Seule',JSON.stringify(p7));
   await page.evaluate(async()=>{const st=_pa.st;for(const x of annVives(st).filter(x=>x.t==='note'||x.t==='rep'))annCommit([{id:x.id,b:x,x:null}],true);_pa.sel=null;annRepaint();await Sync._syncAnn();await __acCalme(100);});
   // Lecteur : le choix disparaît, tout ce qu'il pose est pour lui.
+  srv.role='viewer';   // le serveur le dit aussi : une synchro de fond rendait sinon son rôle d'éditeur
+  await page.evaluate(()=>Sync.loadProfile());
   const r3=await page.evaluate(async()=>{myLibraries.forEach(l=>{if(l.id==='lib-1')l.role='viewer';});_pa.sel=null;annOutil('pen');annBarSync();await __acCalme(100);
     document.querySelector('#pdfAnb [data-anmore]').click();await __acCalme(250);const cache=!document.querySelector('.popmenu [data-pickopt^="sc:"]')&&!!document.querySelector('.popmenu [data-pickopt]');
     if(_pickClose)_pickClose(false);await __acCalme(150);return {cache,portee:annPortee()};});
@@ -22794,6 +22797,90 @@ await sec('A1553 · « Reprendre » suit le compte : du téléphone à l’ordin
   t('A1553 · serveur pas à jour : les réglages d’IA partent quand même, les reprises attendent sans insister',env2.join('|')==='ia|repr'&&v==='{"repr":1}',JSON.stringify({env2,v}));
   await tel.context().close();await ordi.context().close();
 });
+/* A1635 à A1638 — CE QUE L'IA A ÉCRIT ET LA RÉVISION SUIVENT LE COMPTE : deux navigateurs, un faux serveur commun qui tient les règles
+   du vrai (une écriture pas plus récente est ignorée, une fin ne se défait pas, une clé réservée répond « deja »). Puis le même
+   appareil devant un serveur d'avant (400, 404) : tout reste sur l'appareil, rien n'insiste. */
+await sec('A1635-A1638 · lectures de l’IA, « Apprendre » et « À traiter » d’un appareil à l’autre ; la même demande jamais payée deux fois ; serveur pas à jour', async () => {
+  const cors={'access-control-allow-origin':'*'},srv={rows:{},tex:{},t:0,vieux:false,resa:{},ia:[],req:[],lent:0};
+  const heure=()=>'2026-12-01T10:'+String(Math.floor(++srv.t/60)).padStart(2,'0')+':'+String(srv.t%60).padStart(2,'0')+'.000000+00:00';
+  const appareil=async(w,h)=>{const c=await br.newContext({viewport:{width:w,height:h}}),page=await c.newPage();page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.route(/^https:\/\/(?:www\.has-sante\.fr|api\.crossref\.org|eutils\.ncbi\.nlm\.nih\.gov)\//,r=>r.abort());
+    await page.route(/\/rest\/v1\/|\/auth\/v1\/|\/functions\/v1\//,async route=>{const q=route.request(),u=decodeURIComponent(q.url()),J=(o,st=200)=>route.fulfill({status:st,contentType:'application/json',headers:cors,body:JSON.stringify(o)});
+      if(/\/functions\/v1\/ia/.test(u)){if(q.method()!=='POST')return route.fulfill({status:200,headers:cors,body:'ok'});const b=JSON.parse(q.postData()||'{}');
+        if(!srv.vieux&&b.cle){if(srv.resa[b.cle])return J({ok:false,err:'deja'});srv.resa[b.cle]=1;}
+        srv.ia.push(b);if(srv.lent)await new Promise(z=>setTimeout(z,srv.lent));return J({ok:true,text:'{"acces":"resume","niveau":"reco","points":[],"absents":[]}',abs:'BACKGROUND : Early defibrillation remains the cornerstone.',provider:'claude',model:'m1',n:srv.ia.length,a:srv.ia.length,max:60});}
+      if(/rpc\/ia_me/.test(u))return J({ok:true,poste:false,uid:'u1',max:60,used:srv.ia.length,auto:srv.ia.length,keys:[{provider:'claude',hint:'WXYZ',model:'m1',active:true}]});
+      const et=/\/rest\/v1\/user_state/.test(u),tx=/\/rest\/v1\/ia_textes/.test(u);if(!et&&!tx)return J([]);
+      srv.req.push((et?'etat ':'textes ')+q.method());if(tx&&srv.vieux)return J({message:'relation'},404);
+      const T=et?srv.rows:srv.tex,cle=et?'k':'id';
+      if(q.method()==='GET'){const m=u.match(/updated_at=gt\.([^&]+)/),e=u.match(/[?&]id=eq\.([^&]+)/);return J(Object.values(T).filter(r=>(!m||r.updated_at>m[1])&&(!e||r.id===e[1])).sort((a,b)=>a.updated_at<b.updated_at?-1:1));}
+      const b=JSON.parse(q.postData()||'[]');if(et&&srv.vieux&&b.some(r=>['lec','appr'].indexOf(r.k)>=0))return J({message:'check'},400);
+      const ok=b.filter(r=>et||!T[r.id]||(!T[r.id].data.fin&&r.data.m>T[r.id].data.m));ok.forEach(r=>{T[r[cle]]={[cle]:r[cle],data:r.data,updated_at:heure()};});
+      return J(ok.map(r=>({[cle]:r[cle]})),201);});
+    await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
+    await page.goto('http://127.0.0.1:'+port+'/index.html');await amorce(page);
+    await page.evaluate(async()=>{for(let i=0;i<50&&(Sync.running||_vlBusy);i++)await __acCalme(100);Sync.running=true;_vlBusy=true;const e=fiches[0];fiches.length=1;protocols.length=0;Object.assign(e,{id:'e1',title:'Arrêt cardiaque',library:'',status:'validated',validatedAt:'2024-03'});
+      veille.on=true;veille.els.e1={m:'man',t:['heart arrest']};['501','502'].forEach(k=>{veille.pub['pm:'+k]={t:'Reco '+k,j:'Resuscitation',d:'2025-10',ty:'reco'};});
+      veille.ca.e1={at:Date.now(),k:'x',e:'',ids:['pm:501','pm:502'],a:[],ak:''};veilleSave();await iaSrvSync();ia.on=true;iaSave();clearTimeout(_atrT);});
+    page.sync=()=>page.evaluate(async()=>{await Sync._syncEtat();await Sync._syncTextes();await __acCalme(150);});
+    page.lignes=()=>page.evaluate(async()=>{state.view='library';state.homeTab='suivi';suiviGo('faire');await __acCalme(300);return [...document.querySelectorAll('[data-atrlist] .atr-r')].map(x=>x.innerText.replace(/\s+/g,' ').trim());});
+    return page;};
+  const A=await appareil(390,844),B=await appareil(1280,900);await A.sync();await B.sync();
+  // 1. Une lecture faite sur A s'ouvre sur B sans rien redemander ; les progrès et le cas de la semaine aussi.
+  await A.evaluate(()=>{lecPose('pm:501',{e:'e1',t:'Reco 501',ref:'Resuscitation',m:'d',r:{acces:'resume',niveau:'reco',points:[],absents:[],ko:0}},Date.now());veilleSave();
+    appr.res['e1|exo_temoin']={r:'ok',at:Date.now()};appr.his.push({el:'e1',at:Date.now(),n:3,ok:2});apprSave();});
+  await A.sync();await B.sync();
+  const b1=await B.evaluate(async()=>{const L=veille.lec['pm:501'],o={lec:!!L&&L.e==='e1',res:(appr.res['e1|exo_temoin']||{}).r,his:appr.his.length,sale:JSON.stringify(etatDirtyGet())};o.ouvre=iaLecOuvre('pm:501');await __acCalme(200);o.vue=document.getElementById('iaModal').classList.contains('on');document.getElementById('iaModal').classList.remove('on');return o;});
+  t('A1635, A1636 · une lecture de l’IA et les progrès d’« Apprendre » faits au téléphone sont sur l’ordinateur ; la lecture s’y ouvre sans aucune demande',b1.lec&&b1.res==='ok'&&b1.his===1&&b1.sale==='{}'&&b1.ouvre&&b1.vue&&srv.ia.length===0,JSON.stringify({b1,ia:srv.ia.length}));
+  const n1=srv.req.filter(x=>/POST/.test(x)).length;await A.sync();await B.sync();await A.sync();
+  t('A1635 · d’accord, plus rien ne part',srv.req.filter(x=>/POST/.test(x)).length===n1,String(srv.req.filter(x=>/POST/.test(x)).length-n1));
+  // 2. Un texte « À traiter » : il arrive, et retiré d'un côté il l'est partout, même si l'autre appareil l'avait encore.
+  const texte=(id,o)=>[id,Object.assign({etat:'prete',k:'a',at:0,titre:'Choc '+id,p:'claude',txt:'{"version":3}',src:{txt:'Source',lbl:'Reco'},dest:{lib:null,cat:''}},o)];
+  const pose=(p,a)=>p.evaluate(async([id,o])=>{const x=Object.assign({},o,{id,at:Date.now()});atr().unshift(x);if(o.etat==='ecrit')x._ici=1;atrSave(x);clearTimeout(_atrT);},a);
+  await pose(A,texte('t1'));await pose(A,texte('t2'));await A.sync();await B.sync();const l1=await B.lignes();
+  if(process.env.AC_VUES)await B.screenshot({path:process.env.AC_VUES+'/atraiter-compte.png'});
+  await B.evaluate(()=>{atrRetirer('t1');clearTimeout(_atrT);});await B.sync();await A.sync();const l2=await A.lignes();
+  t('A1637 · les textes écrits avec l’IA sont dans « À traiter » de l’autre appareil ; retiré d’un côté, un texte l’est partout',l1.length===2&&l1.every(x=>/Revue · Choc t[12]/.test(x))&&l2.length===1&&/Choc t2/.test(l2[0])&&srv.tex.t1.data.fin===1&&!srv.tex.t1.data.x,JSON.stringify({l1,l2,t1:srv.tex.t1}));
+  // 3. L'élément créé part AVANT la fin : tant qu'il attend, le texte reste chez les autres.
+  await B.evaluate(()=>{fiches[0].dirty=true;atrRetirer('t2',{e:'e1'});clearTimeout(_atrT);});await B.sync();const avant=!srv.tex.t2.data.fin;
+  await B.evaluate(()=>{fiches[0].dirty=false;});await B.sync();await A.sync();const l3=await A.lignes();
+  t('A1637 · intégré, le texte ne quitte les autres appareils qu’une fois l’élément envoyé',avant&&srv.tex.t2.data.fin===1&&l3.length===0,JSON.stringify({avant,l3}));
+  // 4. Écrit ailleurs : on le voit, on ne peut pas le payer une seconde fois ; muet depuis un quart d'heure, « Réessayer ».
+  await pose(A,texte('t3',{etat:'ecrit',txt:''}));await A.sync();await B.sync();const l4=await B.lignes();
+  await B.click('[data-atrv="t3"]');await calme(B,300);const f4=await B.evaluate(()=>({t:document.getElementById('createBody').innerText.replace(/\s+/g,' '),re:!!document.querySelector('#createBody [data-crtre]')}));await B.evaluate(()=>{closeCreateDlg();});
+  const vieux=await B.evaluate(()=>{const x=atr().find(y=>y.id==='t3');return atrVue(x,x.m+ATR_MUET+1).etat+'|'+atrVue(x,x.m+1000).etat;});
+  t('A1637 · pendant l’écriture, l’autre appareil dit « sur un autre appareil », sans « Réessayer » ; muet depuis un quart d’heure, il le propose',l4.length===1&&/écrit l’aide sur un autre appareil/.test(l4[0])&&!f4.re&&/autre appareil/.test(f4.t)&&vieux==='echec|ecrit',JSON.stringify({l4,f4,vieux}));
+  // 4 bis. Un arrêt que personne n'a demandé ne remplace jamais un texte fini ailleurs : application fermée, puis envoi en échec.
+  const fini=(id,txt)=>B.evaluate(([id,txt])=>{const x=atr().find(y=>y.id===id);Object.assign(x,{etat:'prete',txt,ek:'',err:''});atrSave(x);clearTimeout(_atrT);},[id,txt]),
+    rouvre=()=>A.evaluate(id=>{atrSMaj(o=>{o.mien[id]=1;});localStorage.setItem(spaceKey(ATR_KEY),JSON.stringify(atr().map(atrGarde)));aTraiter=null;const x=atr().find(y=>y.id===id);clearTimeout(_atrT);return x.etat+'|'+x.ek;},'t3'),
+    de=(p,id)=>p.evaluate(id=>{const x=atr().find(y=>y.id===id);return x?x.etat+'|'+(x.txt||''):'';},id);
+  const m3=srv.tex.t3.data.m;await fini('t3','{"version":3,"n":"B"}');await B.sync();const r3=await rouvre();await A.sync();await B.sync();
+  const s3=srv.tex.t3.data,e3=await Promise.all([A,B].map(p=>de(p,'t3')));
+  t('A1637 · rouvert après un texte fini ailleurs, l’appareil qui écrivait le reçoit ; sa panne ne le remplace nulle part',r3==='echec|interrompu'&&s3.m>m3+1&&s3.x.etat==='prete'&&e3.every(x=>x==='prete|{"version":3,"n":"B"}'),JSON.stringify({r3,s3:s3.x.etat,e3}));
+  // L'envoi part, le compte reçoit entre-temps la version de B, puis l'envoi échoue : B gagne. Personne n'a repris : l'échec arrive quand même.
+  const echoue=async(id,entre)=>{await A.evaluate(id=>{const f=iaSrvCall;window.__lache=null;iaSrvCall=()=>new Promise(z=>{window.__lache=()=>{iaSrvCall=f;z({ok:false,err:'refus'});};});const x=atr().find(y=>y.id===id);x.src={txt:'Source '.repeat(60),lbl:'Reco'};window.__tour=iaTour(x);},id);
+    for(let i=0;i<40&&!await A.evaluate(()=>!!window.__lache);i++)await calme(A,50);
+    await A.sync();await B.sync();if(entre){await entre();await B.sync();await A.sync();}
+    await A.evaluate(async()=>{window.__lache();await window.__tour;clearTimeout(_atrT);});await A.sync();await B.sync();return Promise.all([A,B].map(p=>de(p,id)));};
+  await pose(A,texte('t4',{etat:'echec',txt:''}));await pose(A,texte('t5',{etat:'echec',txt:''}));await A.sync();await B.sync();
+  const e4=await echoue('t4',()=>fini('t4','{"version":3,"n":"B4"}')),e5=await echoue('t5');
+  t('A1637 · un envoi qui échoue cède devant un texte fini ailleurs ; si personne ne l’a repris, l’échec arrive aux autres appareils',e4.every(x=>x==='prete|{"version":3,"n":"B4"}')&&e5.every(x=>x==='echec|'),JSON.stringify({e4,e5}));
+  // 5. La lecture d'office : deux appareils au même instant, une seule demande par parution ; celle déjà lue n'est pas relue.
+  srv.lent=400;const auto=p=>p.evaluate(async()=>{ia.auto={on:true,n:5};veille.pause='';await iaAuto();return Object.keys(veille.lec).sort().join();});
+  await Promise.all([auto(A),auto(B)]);srv.lent=0;await A.sync();await B.sync();const lec=await Promise.all([A,B].map(p=>p.evaluate(()=>Object.keys(veille.lec).sort().join())));
+  t('A1638 · deux appareils lisent d’office en même temps : une seule demande, pour la seule parution pas encore lue ; les deux l’ont ensuite',srv.ia.length===1&&srv.ia[0].cle==='lire:pm:502'&&lec.every(x=>x==='pm:501,pm:502'),JSON.stringify({ia:srv.ia.map(x=>x.cle),lec}));
+  // 6. Un soin en cours, un appareil temporaire, pas de compte : aucune requête.
+  const n6=srv.req.length;await A.evaluate(async()=>{etatMark('appr');liveSessions.__t={};await Sync._syncEtat();await Sync._syncTextes();delete liveSessions.__t;
+    localStorage.setItem('ac-shared',JSON.stringify({id:'11111111-1111-4111-8111-111111111111',key:'k'.repeat(43),uid:'u1',endsAt:Date.now()+3600000}));await Sync._syncEtat();await Sync._syncTextes();localStorage.removeItem('ac-shared');
+    const s=Auth.session;Auth.session=null;await Sync._syncEtat();await Sync._syncTextes();Auth.session=s;});
+  t('A1635-A1637 · pendant un soin, sur un appareil temporaire, sans compte : aucune requête',srv.req.length===n6,srv.req.slice(n6).join());
+  // 7. Serveur d'avant : les réglages partent, le reste attend sur l'appareil, et l'on n'insiste pas.
+  srv.vieux=true;const nv=srv.req.length;await pose(A,texte('t9'));
+  const v=await A.evaluate(async()=>{ia.cons.lire='Ma consigne';iaSave();etatMark('lec');await Sync._syncEtat();await Sync._syncTextes();const d=JSON.stringify(etatDirtyGet());clearTimeout(_atrT);return {d,la:atr().some(x=>x.id==='t9')};});
+  const nv1=srv.req.length;await A.evaluate(async()=>{await Sync._syncTextes();});
+  t('A1635-A1638 · serveur pas à jour : les réglages d’IA partent quand même ; lectures, révision et textes restent sur l’appareil, sans insister',srv.rows.ia&&srv.rows.ia.data.cons.lire==='Ma consigne'&&/"lec":1/.test(v.d)&&/"appr":1/.test(v.d)&&!/"ia":1/.test(v.d)&&v.la&&nv1>nv&&srv.req.length===nv1,JSON.stringify({v,req:srv.req.slice(nv)}));
+  await A.context().close();await B.context().close();
+});
 /* ══ v6.70.2 — A1557 à A1560 : ce qu'un import, un export ou un déplacement perdait sans le dire. ══ */
 await sec('Données · v6.70.2 liens à l’import, PDF d’un versement, images en attente à l’export', async () => {
   const page=await br.newPage({viewport:{width:390,height:844}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
@@ -23395,8 +23482,9 @@ await sec('A1593 · le tableau de travail : écrire, dessiner, puis prendre ce q
     await page.click('#mdDoc .src-p');await calme(page,400);const r6=await page.evaluate(()=>{const o=document.querySelector('[data-pickopt="voir"]');const x=o&&o.textContent.trim();if(o)o.click();return x;});
     await page.waitForFunction(()=>atlTab()&&document.querySelector('.pdf-srcf'));t(`${W} · « Ouvrir le tableau » y ramène`,r6==='Ouvrir le tableau',String(r6));
     await page.evaluate(()=>{const a=_pa.st;window.__n=Object.keys(a.a).length;closePdfViewer();});
-    const r7=await page.evaluate(async()=>{await new Promise(r=>setTimeout(r,200));   // horloge : l’écriture du tableau sur l’appareil
-      const st=annNorm(await IDB.getAnn(state.pdraft.docs[0].id));return Object.keys(st.a).length===window.__n&&window.__n===3;});
+    // L'écriture sur l'appareil s'attend (3 s au plus) : 200 ms fixes ne suffisaient pas toujours sur une machine chargée.
+    const r7=await page.evaluate(async()=>{let n=-1;for(let i=0;i<30&&n!==window.__n;i++){await new Promise(r=>setTimeout(r,100));   // horloge : l’écriture du tableau sur l’appareil
+      n=Object.keys(annNorm(await IDB.getAnn(state.pdraft.docs[0].id)).a).length;}return n===window.__n&&window.__n===3;});
     t(`${W} · fermé, le tableau garde tout`,r7,String(r7));
     await page.close();}
 });

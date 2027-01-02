@@ -19,6 +19,8 @@ Une ligne par texte plutôt qu'un document : un texte fait jusqu'à un million d
 différents. Repris ou jeté, il devient `fin`, sans contenu, et rien ne le défait : un texte déjà intégré ne revient pas d'un appareil
 resté hors ligne. Le serveur tient la règle lui-même (une écriture pas plus récente est ignorée). L'appareil qui écrit garde la
 main ; les autres voient qu'un texte s'écrit ailleurs, sans pouvoir le payer une seconde fois.
+**Précisé le 02/01/2027** (défaut trouvé dans l'app native, A2162) : un arrêt que personne n'a demandé avance `m` de 1 seulement, jamais
+jusqu'à l'heure ; sinon, un appareil rouvert plus tard remplaçait par sa panne un texte payé et fini ailleurs.
 
 ### A2222 — La réservation : la même demande ne se paie pas deux fois
 Une clé facultative (`p_cle`) prise avant le compte du jour et avant tout fournisseur. Refus `deja`, jamais compté. Dix minutes, rendue
