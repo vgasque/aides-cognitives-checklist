@@ -43,7 +43,7 @@ const pdfChoisit=async(page,T)=>{await page.waitForFunction(T=>[...document.quer
   await page.evaluate(T=>{document.getElementById('pdfScroll').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));if(_pa.on)annMode(false);const sp=[...document.querySelectorAll('.pdf-tl span')].filter(x=>T.some(y=>x.textContent.includes(y)));
     const r=document.createRange(),l=sp[sp.length-1];r.setStart(sp[0].firstChild,0);r.setEnd(l.firstChild,l.textContent.length);
     const s=getSelection();s.removeAllRanges();s.addRange(r);annSelBulle();},T);await calme(page,150);};
-const pdfPrend=async(page,T,k)=>{await pdfChoisit(page,T);await page.click('#pdfPied [data-ppro]');await page.waitForSelector('#pdfPied [data-atl]');
+const pdfPrend=async(page,T,k)=>{await pdfChoisit(page,T);await page.click('#pdfAct [data-ppro]');await page.waitForSelector('#pdfPied [data-atl]');
   let b=await page.evaluate(()=>[...document.querySelectorAll('#pdfPied [data-atl]')].map(x=>x.dataset.atl).join());
   if(await page.$('#pdfPied [data-pplus]')){await page.click('#pdfPied [data-pplus]');await calme(page,250);b+='|'+await page.evaluate(()=>[...document.querySelectorAll('.popmenu [data-pickopt]')].map(x=>x.dataset.pickopt).join());
     if(await page.$(`.popmenu [data-pickopt="${k}"]`)){await page.click(`.popmenu [data-pickopt="${k}"]`);await calme(page,700);return b;}await page.evaluate(()=>{if(_pickClose)_pickClose(false);});await calme(page,150);}
@@ -23311,11 +23311,10 @@ await sec('A1593 · le tableau de travail : écrire, dessiner, puis prendre ce q
     const r1=await page.evaluate(()=>({tab:atlTab(),d:state.pdraft.docs.map(x=>[x.id.slice(0,3),x.name]),on:_pa.on,cote:atlCote(),hl:!!document.querySelector('#pdfAnb [data-ant="hl"]'),pen:!!document.querySelector('#pdfAnb [data-ant="pen"]'),deb:document.documentElement.scrollWidth<=innerWidth+1}));
     t(`${W} · « Partir d’un tableau… » crée un tableau joint au protocole et l’ouvre prêt à écrire, sans les outils qui suivent un texte`,r1.tab&&r1.on&&r1.cote===cote&&!r1.hl&&r1.pen&&r1.deb&&r1.d.join()==='tb_,Tableau',JSON.stringify(r1));
     await page.evaluate(async()=>{annOutil('txt');const s=_pv.pages[0];annEdOuvre(s,60,760);_pa.ed.ta.value='Avant de partir';annEdFin(true);await __acCalme(200);});
-    await page.waitForSelector('.pied-off [data-ppro]',{timeout:4000}).catch(()=>{});await page.waitForTimeout(650);   // horloge : l'offre vient après une pause, ses boutons sont sourds 0,6 s
-    await page.click('#pdfPied [data-ppro]').catch(()=>{});await calme(page,150);
+    await page.click('#pdfAnb [data-ppro]').catch(()=>{});await calme(page,150);
     const r2=await page.evaluate(()=>{const P=document.getElementById('pdfPied'),B=[...P.querySelectorAll('[data-atl]')],c=document.getElementById('pdfScroll').getBoundingClientRect();
       return {t:B.map(x=>x.textContent).join(),dans:B.length>0&&B.every(x=>{const r=x.getBoundingClientRect();return r.left>=c.left-1&&r.right<=c.right+1;}),reste:atlSurlIci().filter(x=>!x.pris).length};});
-    t(`${W} · un texte écrit se propose au protocole après une pause : Titre, Texte, Puce, Attention`,r2.t==='Titre,Texte,Puce,Attention'&&r2.dans&&r2.reste===1,JSON.stringify(r2));
+    t(`${W} · A1626 : « Au protocole », à côté des outils, prend le texte qu’on vient d’écrire : Titre, Texte, Puce, Attention`,r2.t==='Titre,Texte,Puce,Attention'&&r2.dans&&r2.reste===1,JSON.stringify(r2));
     if(process.env.AC_VUE)await page.screenshot({path:'/tmp/tb-'+w+'.png'});
     await page.click('#pdfPied [data-atl="titre"]');await calme(page,400);
     await page.evaluate(async()=>{const s=_pv.pages[0];annEdOuvre(s,60,700);_pa.ed.ta.value='Prevenir le service qui recoit\nOxygene : 30 min de plus';annEdFin(true);_pa.sel=null;
@@ -23610,7 +23609,7 @@ await sec('A1605 · la bulle d’un texte sélectionné dans un PDF tient dans l
    Consulter ne montre que « Annoter » ; l'appeler donne une rangée, une seule. Toucher un paragraphe le choisit, « Au protocole » l'y
    met comme « Surligner » le surligne ; ce qui vient d'être ajouté se dit, change de forme, s'annule. Un dessin part en image, avec son
    trait. Vrais gestes, aux largeurs du téléphone étroit, du téléphone, de la tablette debout et de l'ordinateur. */
-await sec('A1607-A1609 · annoter et écrire le protocole d’un même geste : une rangée, le paragraphe, l’offre, le dessin', async () => {
+await sec('A1607-A1609 · annoter et écrire le protocole d’un même geste : une rangée, le paragraphe, « Au protocole » à côté, le dessin', async () => {
   for(const [w,h,tactile] of [[320,640,1],[390,844,1],[1024,1366,1],[1280,860,0]]){const ctx=await br.newContext({viewport:{width:w,height:h},hasTouch:!!tactile}),page=await ctx.newPage(),W=w+' px';page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
     await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
     await page.evaluate(async()=>{
@@ -23634,21 +23633,32 @@ await sec('A1607-A1609 · annoter et écrire le protocole d’un même geste : u
     await touche(200,724);const o2=await rang(),p2=await page.evaluate(()=>({txt:_pa.pas&&_pa.pas.txt,n:annVives(_pa.st).length}));
     t(`${W} · A1609 : un toucher choisit le paragraphe entier, sans rien écrire`,/^Adrenaline IM 0,5 mg[\s\S]*5 minutes\.$/.test(p2.txt||'')&&!/Remplissage/.test(p2.txt)&&p2.n===0,JSON.stringify(p2));
     t(`${W} · A1607 : les outils puis le passage tiennent chacun sur une seule rangée, à la même hauteur`,une(o1)&&une(o2)&&o1.h===o2.h&&o2.l.includes('Surligner')&&o2.l.includes('Au protocole'),JSON.stringify([o1,o2]));
-    await page.click('#pdfPied [data-ppro]');await calme(page,200);const o3=await rang();await page.click('#pdfPied [data-atl="puce"]');await page.waitForSelector('#pdfPied .pied-aj');await calme(page,400);
+    await page.click('#pdfAct [data-ppro]');await calme(page,200);const o3=await rang();await page.click('#pdfPied [data-atl="puce"]');await page.waitForSelector('#pdfPied .pied-aj');await calme(page,400);
     const o4=await rang(),b4=await page.evaluate(()=>({b:state.pdraft&&state.pdraft.body,pub:protocols.find(x=>x.id==='pU').body,pdf:pdfModal.classList.contains('on'),s:state.pdraft.lines.map(l=>[l.s[0].k,l.s[0].d,l.s[0].p].join()).join()}));
     t(`${W} · A1607 : « Au protocole », « Puce » — la ligne y est avec sa source, le document reste ouvert, le protocole publié ne change pas`,une(o3)&&une(o4)&&/\n- Adrenaline IM 0,5 mg, face antero-laterale de la cuisse, dans tous les cas graves, a renouveler a 5 minutes\.$/.test(b4.b||'')&&!/Adrenaline/.test(b4.pub)&&b4.pdf&&b4.s==='pdf,dU,0',JSON.stringify([o3,o4,b4]));
     await page.click('[data-ajk]');await calme(page,250);await page.click('.popmenu [data-pickopt="attention"]');await calme(page,400);const b5=await page.evaluate(()=>state.pdraft.body);
     await page.click('[data-aju]');await calme(page,400);const b6=await page.evaluate(()=>state.pdraft.body);
     t(`${W} · A1607 : ce qui vient d’être ajouté change de forme d’un toucher, et « Annuler » rend le protocole d’avant`,/> \[!WARNING\]\n> Adrenaline/.test(b5)&&!/\n- Adrenaline/.test(b5)&&b6.trim()==='# Traitement\n\n- Oxygène 15 L/min',JSON.stringify([b5,b6]));
-    // Surligner, attendre : l'offre. Un surlignage coupé au milieu d'un mot prend le mot.
+    // A1626 : surligner, attendre : rien ne vient. « Au protocole » est au bout des outils, éteint sans rien à prendre.
+    const v7=await page.evaluate(()=>document.querySelector('#pdfAnb [data-ppro]').getAttribute('aria-disabled'));await page.click('#pdfAnb [data-ppro]',{force:true});await calme(page,150);const t7=await page.evaluate(()=>({t:[...document.querySelectorAll('.toast')].map(x=>x.textContent).join(),k:_pied.k,b:!!document.querySelector('#pdfPied [data-atl]')}));
+    t(`${W} · A1626 : sans rien à prendre, « Au protocole » est éteint et dit quoi faire`,v7==='true'&&/Surlignez, écrivez ou dessinez d’abord/.test(t7.t)&&t7.k==='ou'&&!t7.b,JSON.stringify([v7,t7]));
+    // Un surlignage coupé au milieu d'un mot prend le mot.
     await page.click('#pdfAnb [data-ant="hl"]');{const a=await P(75,674),b=await P(238,674);await page.evaluate(([a,b])=>{const e=document.elementFromPoint(a[0],a[1]),f=(t,x,y)=>e.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:9,pointerType:'pen',isPrimary:true,clientX:x,clientY:y,buttons:1,button:t==='pointermove'?-1:0}));f('pointerdown',...a);f('pointermove',(a[0]+b[0])/2,a[1]);f('pointermove',...b);f('pointerup',...b);},[a,b]);}
-    await calme(page,100);const a7=await rang();await page.waitForSelector('#pdfPied .pied-off',{timeout:4000}).catch(()=>{});await page.waitForTimeout(650);   // horloge : l'offre arrive là où étaient les outils, sourde 0,6 s
-    const o7=await rang(),q7=await page.evaluate(()=>{const x=annVives(_pa.st).find(y=>y.t==='hl');return x&&x.qt;});
-    await page.click('#pdfPied [data-ppro]');await calme(page,200);await page.click('#pdfPied [data-atl="texte"]');await calme(page,500);const b7=await page.evaluate(()=>({b:state.pdraft.body,a:!!state.pdraft.lines[0].s[0].a}));
-    t(`${W} · A1607 : surligner laisse les outils, puis l’offre vient sur la même rangée ; A1609 : le mot coupé est pris entier`,une(a7)&&!a7.l.includes('Au protocole')&&une(o7)&&o7.l.includes('Au protocole')&&/^Remplissage : cristalloides( 20( ml\/kg\.)?)?$/.test(q7||'')&&b7.b.endsWith(q7)&&b7.a,JSON.stringify([a7,o7,q7,b7]));
+    await calme(page,100);const a7=await rang(),n7=await page.evaluate(()=>document.getElementById('pdfPied').innerHTML);await page.waitForTimeout(1900);   // horloge : l'offre retirée venait après 1,2 s
+    if(process.env.AC_VUE){await page.evaluate(()=>document.querySelectorAll('.toast').forEach(x=>x.remove()));await page.screenshot({path:'/tmp/outils-'+w+'.png'});}
+    const o7=await rang(),m7=n7===await page.evaluate(()=>document.getElementById('pdfPied').innerHTML),q7=await page.evaluate(()=>{const x=annVives(_pa.st).find(y=>y.t==='hl');return x&&x.qt;});
+    await page.click('#pdfAnb [data-ppro]');await calme(page,200);await page.click('#pdfPied [data-atl="texte"]');await calme(page,500);const b7=await page.evaluate(()=>({b:state.pdraft.body,a:!!state.pdraft.lines[0].s[0].a}));
+    t(`${W} · A1626 : surligner laisse les outils, et rien n’y vient de soi-même après une pause ; « Au protocole » à côté ; A1609 : le mot coupé est pris entier`,une(a7)&&m7&&a7.l.includes('Surligner')&&a7.l[a7.l.length-1]==='Au protocole'&&o7.h===a7.h&&/^Remplissage : cristalloides( 20( ml\/kg\.)?)?$/.test(q7||'')&&b7.b.endsWith(q7)&&b7.a,JSON.stringify([a7,o7,q7,b7]));
+    // A1626 : toute annotation — souligner, écrire, noter — se prend du même bouton ; « ‹ » revient aux outils ; un dessin en deux traits part entier.
+    const g7=await page.evaluate(async()=>{const o={};ajMet(null);annOutil('ul');const s=_pv.pages[0];await annRuns(s);const L=annLg(s.runs),q=annPasQ(s.runs,L[0].a,L[0].b,s.fr);
+      const pose=x=>annCommit([{id:x.id,b:null,x:{p:0,c:'bleu',w:1,at:Date.now(),by:annBy(),...x}}]),clic=async()=>{document.querySelector('#pdfAnb [data-ppro]').click();await __acCalme(150);const P=document.getElementById('pdfPied'),r=[_pied.k,[...P.querySelectorAll('[data-atl]')].map(x=>x.textContent).join(),_pa.sel];document.querySelector('[data-pdos]').click();await __acCalme(150);return [...r,_pied.k,_pa.sel,_pa.tool].join('|');};
+      for(const [id,x] of [['zU',{t:'ul',q,qt:'Anaphylaxie'}],['zS',{t:'st',q,qt:'Anaphylaxie'}],['zT',{t:'txt',r:[300,300,420,320],tx:'Mon texte',pt:14}],['zN',{t:'note',r:[400,400,420,420],tx:'Ma note'}]]){pose({id,...x});o[id]=await clic();}
+      pose({id:'zA',t:'pen',ps:[[100,200,160,200]]});pose({id:'zB',t:'pen',ps:[[150,190,160,200,150,210]]});o.d=annDessin(_pa.st,'zB').map(x=>x.id).join();const n=(state.pdraft.images||[]).length;
+      for(const id of ['zU','zS','zT','zN','zA','zB'])annCommit([{id,b:_pa.st.a[id],x:null}]);o.n=n;o.eteint=document.querySelector('#pdfAnb [data-ppro]').getAttribute('aria-disabled');return o;});const r7=await rang();await page.evaluate(()=>annOutil('hl'));await calme(page,150);
+    t(`${W} · A1626 : souligné, barré, texte, note se prennent du même bouton, « ‹ » rend les outils ; deux traits qui se touchent font un dessin`,['zU','zS','zT','zN'].every(k=>g7[k]==='ann|Titre,Texte,Puce,Attention|'+k+'|ou||ul')&&g7.d==='zB,zA'&&g7.eteint==='true'&&une(r7),JSON.stringify([g7,r7]));
     // Un cadre dessiné, choisi : son image, avec son trait.
     await page.evaluate(()=>{ajMet(null);annOutil('sel');annCommit([{id:'cU',b:null,x:{id:'cU',t:'rect',p:0,c:'bleu',w:2,at:Date.now(),by:annBy(),g:[62,470,282,590]}}]);});await calme(page,150);await touche(62,530);
-    const o8=await rang(),s8=await page.evaluate(()=>_pa.sel);await page.click('#pdfPied [data-ppro]');await page.waitForFunction(()=>state.pdraft.images&&state.pdraft.images.length===1&&/\]\(img:/.test(state.pdraft.body),null,{timeout:6000}).catch(()=>{});await calme(page,400);
+    const o8=await rang(),s8=await page.evaluate(()=>_pa.sel);await page.click('#pdfAct [data-ppro]');await page.waitForFunction(()=>state.pdraft.images&&state.pdraft.images.length===1&&/\]\(img:/.test(state.pdraft.body),null,{timeout:6000}).catch(()=>{});await calme(page,400);
     const b8=await page.evaluate(async()=>{const im=(state.pdraft.images||[])[0];if(!im)return null;const i=new Image();i.src=im.data;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);const m=[...x.getImageData(i.width/2,i.height/2,1,1).data];let bleu=0;const l=x.getImageData(0,i.height/2|0,i.width/4|0,1).data;for(let k=0;k<l.length;k+=4)if(l[k+2]>l[k]+60)bleu++;
       const s=state.pdraft.lines[state.pdraft.lines.length-1].s[0];return {m,bleu,a:s.a,reste:!!_pa.st.a.cU&&!_pa.st.a.cU.del};});
     t(`${W} · A1607 : un dessin choisi part en image, avec son trait ; il reste sur le document`,s8==='cU'&&une(o8)&&!!b8&&b8.m[0]>150&&b8.m[1]<80&&b8.bleu>0&&b8.a==='cU'&&b8.reste,JSON.stringify([s8,o8,b8]));

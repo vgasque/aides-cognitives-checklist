@@ -11682,8 +11682,22 @@
   .pan-b[data-ant][aria-pressed="true"]{flex-direction:column;gap:4px}
   .pan-ct{display:block;width:20px;height:3px;border-radius:999px}
   html.zw700 :is(.pdf-selpop,.pdf-anpop) .pan-mot.pan-o .pan-w{display:none}
+  /* A1626 : « Au protocole » au bout des outils, en toutes lettres ; son dessin seulement là où le mot ne tient pas. */
+  #pdfPied{container-type:inline-size}
+  .pan-sep{flex:none;width:1px;height:24px;background:var(--line)}
+  .pan-b.pan-vers{color:var(--act)}
+  .pan-b.pan-vers[aria-disabled]{color:var(--ink-3)}
+  .pan-vers svg{display:none}
+  @container (max-width:640px){
+    #pdfAnb{gap:0}
+    #pdfAnb .pan-b:not(.pan-vers){flex:0 1 44px;min-width:0;padding:0}
+  }
+  @container (max-width:369px){
+    .pan-vers svg{display:block}
+    .pan-vers .pan-w{display:none}
+  }
   html.zw360 .pied-r{gap:0;padding:4px}
-  html.zw360 .pied-r .pan-b{min-width:38px;padding:0 4px}
+  html.zw360 #pdfAct .pan-b{min-width:38px;padding:0 4px}
   html.zw360 .pied-r .pan-b[data-atl]{font-size:var(--t-meta)}
   html.zw700 .lst-on .pdf-pied{display:none}
   /* Tant qu'on consulte, deux capsules au pouce : « Annoter » à gauche, le sommaire à droite. Un passage choisi les remplace. */
