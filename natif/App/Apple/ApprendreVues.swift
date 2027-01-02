@@ -43,7 +43,7 @@ struct PageApprendre: View {
                 }
             }
             .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 32)
-            .frame(maxWidth: 1000).frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity)   // le bord d'« À faire » et de « Veille »
         }
         .background(Color.Contrat.amb)
         .sheet(item: $feuille, onDismiss: { if let c = apres { apres = nil; ouvrir(c) } }) { f in
