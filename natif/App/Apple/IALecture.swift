@@ -38,6 +38,8 @@ struct FeuilleLecture: View {
     private var D: LectureDemandee { LectureDemandee(cible.ligne, cible.element) }
 
     var body: some View {
+        // Le choix de l'article est aussi une page poussée (depuis une lecture d'office) : lus ici, ses états y sont suivis.
+        let _ = (joint?.nom, avecPDF, coller, colle, erreur, lit)
         NavigationStack(path: $chemin) {
             Group { if let l = cible.deja { resultat(l, office: true) } else { choix } }
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button(cible.deja == nil ? "Annuler" : "Fermer") { fermer() } } }
