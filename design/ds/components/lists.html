@@ -717,7 +717,11 @@
     background:var(--work);box-shadow:var(--shadow-work);font:inherit;font-size:var(--t-item);font-weight:600;color:var(--ink);cursor:pointer;flex:none}
   .hdr-pl[hidden]{display:none}
   #hdrDocs{min-width:40px;justify-content:center;padding:0 10px;font-variant-numeric:tabular-nums}
-  html.zw360 #hdrAll{padding:0 12px}html.zw360 #hdrAll svg{display:none}
+  /* A1633 : deux mots à gauche de « ⋯ » avant la session. L'icône de la vue d'ensemble cède la première ; sous zw360 son mot cède à son tour
+     (le nom reste dans `aria-label`), « S'exercer » garde le sien. */
+  html.zw560 :is(#hdrAll,#exoKey){padding:0 12px}html.zw560:not(.zw360) #hdrAll svg{display:none}
+  html.zw360 #hdrAll{width:40px;padding:0;justify-content:center}html.zw360 #hdrAll span{display:none}
+  html.zw300 #exoKey{padding:0 8px}html.zw300 header.bar:has(#exoKey:not([hidden])) .id-row{gap:4px}
   html.zw560 #hdrEdit{padding:0 12px}   /* A1624 : le mot à toute largeur (amende A1582), le crayon annote */
                                                                                                                                                          
                                                                                                                   
@@ -729,7 +733,7 @@
   header.bar:has(#brandSur.pre) #brandDisc,header.bar:has(#brandSur.pre) #brandTitle .bt-d{display:none}                                                                                                    
   .hdr-pl:hover{background:var(--amb-2)}
   .hdr-pl{position:relative}
-  .hdr-pl::after{content:"";position:absolute;inset:-2px}                                                                                  
+  .hdr-pl::after{content:"";position:absolute;inset:-3px}   /* la bordure compte : -2 px ne donnait que 42 px touchables (A1633) */                                                                                  
   .hdr-pl:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   .hdr-new[hidden]{display:none}
   .hdr-new:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
@@ -1733,7 +1737,7 @@
                                                                                                                         
                                                                                                                           
                                                                                          
-  html.zw360 #sessionDock.lbl-fit .sd-key:not(.sd-exo):not(.sd-start){padding:0}
+  html.zw360 #sessionDock.lbl-fit .sd-key:not(.sd-start){padding:0}
                                                                                                                        
   .sd-key .dp-bdg{position:absolute;top:-6px;left:13px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--warn-sys);color:var(--sys);font-size:var(--t-cap);font-weight:800;line-height:16px;text-align:center;font-variant-numeric:tabular-nums}
   .sd-key[hidden]{display:none}
@@ -1775,8 +1779,6 @@
                                                                                                
                                                                                                                         
                                                                                              
-  .sd-key.sd-exo{flex:0 0 auto;min-height:56px;padding:0 14px;border-radius:var(--r-4);background:var(--work);border:1.5px dashed var(--act);color:var(--act);box-shadow:var(--shadow-work)}
-  .sd-key.sd-exo:hover{background:var(--work);filter:brightness(.98)}
                                                                                                        
   .sd-in:has(.sd-start:not([hidden])){background:none;box-shadow:none;padding:0;gap:8px}
   .sd-key.sd-start{flex:1;min-height:56px;border-radius:var(--r-4);background:var(--act);color:var(--on-primary);border:1px solid var(--work-line);box-shadow:var(--shadow-work)}
@@ -1808,6 +1810,50 @@
                                         
   .sd-key.sd-start:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
                                                                                                  
+  /* ═══ A1632 — LE PANNEAU DU BAS, à l'essai en exercice libre au téléphone (`body.pan-ex`, posé par `panSync`). Une seule pièce : la tête
+     (ce que compte le temps, le temps, ce qui presse, la jauge), puis trois touches à place fixe. Tout est sous `body.pan-ex` : une
+     vraie session ne lit aucune de ces règles. */
+  body.pan-ex #crisisDock,body.pan-ex #crisisBand{display:none}
+  body.pan-ex #sessionDock .sd-in{flex-wrap:wrap;gap:8px;padding:10px;border-radius:var(--r-4)}
+  #panHead{flex:0 0 100%;min-width:0;padding:2px 6px 4px}
+  #panHead[hidden]{display:none}
+  .spn-o{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:4px 12px;width:100%;margin:0;padding:0;border:0;border-radius:var(--r-2);background:none;color:var(--sys-ink);font:inherit;text-align:left;cursor:pointer}
+  .spn-o:hover .spn-ch{color:var(--sys-ink)}
+  .spn-o:focus-visible{outline:2px solid var(--sys-ink);outline-offset:4px}
+  .spn-l{grid-column:1/-1;padding-right:28px;font-size:var(--t-body);line-height:1.3;color:var(--sys-ink-2)}
+  .spn-l b{color:var(--sys-ink);font-weight:700}
+  .spn-ch{position:absolute;top:14px;right:14px;color:var(--sys-ink-2)}
+  .spn-ch svg{display:block;transform:rotate(-90deg)}
+  .spn-t{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--t-d1);font-weight:700;line-height:1;letter-spacing:-.02em}
+  .spn-t.off{color:var(--sys-ink-2)}
+  .spn-c{display:grid;justify-items:end;gap:4px;min-width:0;padding-bottom:4px;font-size:var(--t-body);line-height:1.2;text-align:right;color:var(--sys-ink-2);font-variant-numeric:tabular-nums}
+  .spn-c>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .spn-c b{color:var(--sys-ink);font-weight:700}
+  .spn-c .go{color:var(--act);font-weight:700}
+  [data-theme="dark"] .spn-c .go{color:var(--sys-ink)}
+  .spn-g{grid-column:1/-1;height:4px;margin-top:4px;border-radius:999px;background:var(--sys-2);overflow:hidden}
+  .spn-g>span{display:block;height:100%;border-radius:999px;background:var(--act);transform:scaleX(0);transform-origin:0 50%}
+  #panHead.due :is(.spn-l b,.spn-t){color:var(--warn-sys)}
+  #panHead.due .spn-g>span{background:var(--warn-sys)}
+  .spn-b{display:flex;gap:8px;margin-top:10px}
+  .btn.spn-k{flex:1 1 0;min-width:0;min-height:var(--spn-h,56px);padding:var(--spn-p,10px 16px);line-height:1.2}
+  .btn.spn-k.tm-halt{flex:0 0 auto;display:grid;place-items:center;border-color:var(--line-strong)}
+  .btn.spn-k.tm-halt.holding{background-image:linear-gradient(color-mix(in srgb,var(--act) 28%,transparent),color-mix(in srgb,var(--act) 28%,transparent));background-repeat:no-repeat;background-size:0% 100%;animation:holdfill var(--hold-ms,.8s) linear forwards}
+  body.pan-ex #cxKey{order:1}body.pan-ex #tkKey{order:2}body.pan-ex #allBtn{order:3}
+  body.pan-ex #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 0;min-height:56px;justify-content:center;padding:6px 2px;border-radius:var(--r-3)}
+  html:not(.zw360) body.pan-ex #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 auto;width:auto;padding-inline:0}
+  html.zw360 body.pan-ex #sessionDock .sd-in{padding:6px;gap:6px 4px}
+  html.zw360 body.pan-ex #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){min-height:44px;padding:4px 0}
+  html.zw360 body.pan-ex #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #cxKey{flex-grow:1.3}
+  html.zw360 #panHead{--spn-h:44px;--spn-p:4px 10px}
+  body.pan-ex #sessionDock .sd-in :is(#cxKey,#tkKey,#allBtn):not(.dp-back){background:var(--sys-2)}
+  /* Sous le titre, comme dans l'app : « ▲ Exercice · 05:19 ». */
+  body.pan-ex header.bar .brand{align-items:center;text-align:center}
+  body.pan-ex header.bar .bt-line{justify-content:center;max-width:100%}
+  body.pan-ex #brandSur{order:2;font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none}
+  #brandSur .bs-t{font-variant-numeric:tabular-nums;white-space:pre}
+  /* Un seul bloc est ouvert : son contour bleu ne distingue rien, la carte suffit. */
+  body.pan-ex .ov-block.cur{border-color:transparent;box-shadow:var(--shadow-work)}
   .sd-key .dp-ic{display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-item);line-height:1}
   .sd-key .dp-ic svg{width:15px;height:15px}
                                                                                              
@@ -1818,8 +1864,8 @@
   .sd-key .dp-lbl{font-size:var(--t-body);font-weight:800;letter-spacing:0;text-transform:none;line-height:1.1;text-align:center;max-width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual}                                                                                                                                                                                                                                                                                    
   #sessionDock.lbl-s .sd-key .dp-lbl{font-size:var(--t-meta)}
   #sessionDock.lbl-xs .sd-key .dp-lbl{font-size:var(--t-cap)}
-  #sessionDock.lbl-s .sd-key:not(.sd-exo):not(.sd-start){padding:0 2px}
-  #sessionDock.lbl-xs .sd-key:not(.sd-exo):not(.sd-start){padding:0 1px}
+  #sessionDock.lbl-s .sd-key:not(.sd-start){padding:0 2px}
+  #sessionDock.lbl-xs .sd-key:not(.sd-start){padding:0 1px}
                                                                                                                     
                                                                                                                       
                                                                                        
@@ -1863,24 +1909,19 @@
   html.zw360 .sd-key .dp-lbl{font-size:var(--t-meta);overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual}
   html.zw360 #allBtn{flex:0 0 52px}
   html.zw360 #endKey{flex:0 0 48px}                                                   
-  html.zw360 .sd-key:not(.sd-exo):not(.sd-start){padding:0 2px}
+  html.zw360 .sd-key:not(.sd-start){padding:0 2px}
                                                                                                 
                                                                                                   
                                                                                                  
                                                                                             
                                                                                                
                                                                                   
-  .sd-key.sd-exo .dp-lbl-s{display:none}
                                                                                           
                                                                                   
                                                                                                  
                                                                                                    
                                                                                              
                                                                                                        
-  html.zw430 .sd-key.sd-exo{padding:0 8px}
-  html.zw360 .sd-key.sd-exo .dp-lbl:not(.dp-lbl-s){display:none}
-  html.zw360 .sd-key.sd-exo .dp-lbl-s{display:-webkit-box}
-  html.zw360 .sd-key.sd-exo{min-width:var(--hit)}
                                                                                                  
                                                                                                   
                                                                                                   
@@ -6115,7 +6156,7 @@
                                                                                            
                                                                                                 
                                                                                 
-  :is(.ls-card .btn,.ds-chip,.ds-in,.sd-key.sd-exo){border-color:var(--ctl-sys)}
+  :is(.ls-card .btn,.ds-chip,.ds-in){border-color:var(--ctl-sys)}
   .tag.libtag{display:inline-flex;align-items:center;gap:4px;background:var(--primary-soft);color:var(--act);max-width:55vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tag.libtag svg{flex:none;opacity:.85}
                                                                 
                                                                                                    
@@ -12912,7 +12953,7 @@
 </style></head><body>
 <div class="ds-scope" data-theme="light"><p class="ds-lab">Thème clair</p>
 
-<div class="ds-capt" style="max-width:620px"><div class="ov-wrap"><div class="ov-journal"><section class="ov-block cur numin" data-ovb="bmxap3lcw65yit2hn" data-ovi="0" data-ovn="1" aria-current="step"><div class="ov-head"><button type="button" class="ov-tgl" data-ovtgl="0" aria-expanded="true"><span class="ov-n">1</span><span class="ov-t"><span class="ov-curl"><span class="ov-cur">En cours</span><span class="ov-curn">Bloc 1</span></span>Reconnaissance &amp; alerte</span><span class="ov-c">1/4</span><span class="ov-chev open" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div><div class="ov-body"><ol class="steps"><li data-ck="1:bmxap3lcw65yit2hn:0" class="done" role="checkbox" aria-checked="true" tabindex="0"><span class="box"><svg class="" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg></span><span class="txt">Vérifier conscience et respiration</span></li><li data-ck="1:bmxap3lcw65yit2hn:1" class="" role="checkbox" aria-checked="false" tabindex="0"><span class="box"></span><span class="txt">Alerter, appeler du renfort + défibrillateur</span></li><li data-ck="1:bmxap3lcw65yit2hn:2" class="vigil " role="checkbox" aria-checked="false" tabindex="0"><span class="box"></span><span class="txt"><span class="stp-mks"><span class="sr-only">Vigilance. </span><span class="stp-mk" aria-hidden="true">Vigilance</span></span>Relais du masseur <span class="stp-r">toutes les 2 min — annoncer le changement</span></span></li><li data-ck="1:bmxap3lcw65yit2hn:3" class="crit  has-wt" role="checkbox" aria-checked="false" tabindex="0"><span class="box"></span><span class="txt"><span class="stp-mks"><span class="sr-only">Étape critique. </span><span class="stp-mk" aria-hidden="true">Critique</span></span>RCP immédiate <span class="stp-r">30:2 — sans délai</span><span class="wt" data-wt="s|1:bmxap3lcw65yit2hn:3" data-wth="{&quot;cls&quot;:&quot;&quot;,&quot;g&quot;:&quot;watch&quot;,&quot;v&quot;:&quot;02:00&quot;,&quot;n&quot;:&quot;Cycle RCP&quot;}"><svg class="wt-g" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M9 2h6"></path></svg><span class="wt-v">02:00</span><span class="wt-n">Cycle RCP</span></span></span></li></ol><div class="flow-ctrl has-ver"><button type="button" class="blk-act blk-ver" data-ovverify="0" title="Relire ce bloc étape par étape : « Constaté ✓ » coche l’étape, « △ Écart » passe sans cocher. Les réponses attendues s’affichent au passage.">Relire à voix haute</button><span class="cont-rest" data-ovrest="">3 étapes restantes</span><button type="button" class="btn cont okay" data-ovnext="bmxap3lcw1yf4wx4e" hidden="" aria-disabled="true">Continuer — Analyse du rythme →</button></div></div></section></div></div>
+<div class="ds-capt" style="max-width:620px"><div class="ov-wrap"><div class="ov-journal"><section class="ov-block cur numin" data-ovb="bmyeddljbnksj80e6" data-ovi="0" data-ovn="1" aria-current="step"><div class="ov-head"><button type="button" class="ov-tgl" data-ovtgl="0" aria-expanded="true"><span class="ov-n">1</span><span class="ov-t"><span class="ov-curl"><span class="ov-cur">En cours</span><span class="ov-curn">Bloc 1</span></span>Reconnaissance &amp; alerte</span><span class="ov-c">1/4</span><span class="ov-chev open" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div><div class="ov-body"><ol class="steps"><li data-ck="1:bmyeddljbnksj80e6:0" class="done" role="checkbox" aria-checked="true" tabindex="0"><span class="box"><svg class="" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg></span><span class="txt">Vérifier conscience et respiration</span></li><li data-ck="1:bmyeddljbnksj80e6:1" class="" role="checkbox" aria-checked="false" tabindex="0"><span class="box"></span><span class="txt">Alerter, appeler du renfort + défibrillateur</span></li><li data-ck="1:bmyeddljbnksj80e6:2" class="vigil " role="checkbox" aria-checked="false" tabindex="0"><span class="box"></span><span class="txt"><span class="stp-mks"><span class="sr-only">Vigilance. </span><span class="stp-mk mk-reg" aria-hidden="true">Vigilance</span></span>Relais du masseur <span class="stp-r">toutes les 2 min — annoncer le changement</span></span></li><li data-ck="1:bmyeddljbnksj80e6:3" class="crit  has-wt" role="checkbox" aria-checked="false" tabindex="0"><span class="box"></span><span class="txt"><span class="stp-mks"><span class="sr-only">Étape critique. </span><span class="stp-mk mk-reg" aria-hidden="true">Critique</span></span>RCP immédiate <span class="stp-r">30:2 — sans délai</span><span class="wt" data-wt="s|1:bmyeddljbnksj80e6:3" data-wth="{&quot;cls&quot;:&quot;&quot;,&quot;g&quot;:&quot;watch&quot;,&quot;v&quot;:&quot;02:00&quot;,&quot;n&quot;:&quot;Cycle RCP&quot;}"><svg class="wt-g" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M9 2h6"></path></svg><span class="wt-v">02:00</span><span class="wt-n">Cycle RCP</span></span></span></li></ol><div class="flow-ctrl has-ver"><button type="button" class="blk-act blk-ver" data-ovverify="0" title="Relire ce bloc étape par étape : «&nbsp;Constaté ✓&nbsp;» coche l’étape, «&nbsp;△ Écart&nbsp;» passe sans cocher. Les réponses attendues s’affichent au passage.">Relire à voix haute</button><button type="button" class="cont-rest" data-ovrest=""><b class="cr-n">3 étapes restantes</b><span class="cr-s">Voir la suivante ↓</span></button><button type="button" class="btn cont okay" data-ovnext="bmyeddljb169wf3r1" hidden="" aria-disabled="true">Continuer — Analyse du rythme →</button></div></div></section></div></div>
   <section class="block" style="margin-top:16px"><div class="block-h h-diff"><span class="pip"></span>Diagnostics différentiels</div>
     <ul class="flat diff"><li>Malaise vagal</li><li>Œdème de Quincke isolé</li></ul>
   </section>
@@ -12920,7 +12961,7 @@
 <p class="ds-cap">Capture réelle (A345) : toutes les étapes partagent le même corps et la même colonne, case à DROITE ; le danger est un MOT — étiquette CRITIQUE (--crit) ou VIGILANCE (--warn) + bordure de case au registre + texte .sr-only, jamais un glyphe ⚠/△. Sous l’étape, en gris : la réponse attendue (« challenge :: réponse »). « Continuer » ne s’active qu’étapes cochées, et dit pourquoi tant qu’il ne l’est pas ; « Vérifier » ouvre la passe de constat.</p></div>
 <div class="ds-scope" data-theme="dark"><p class="ds-lab">Thème sombre</p>
 
-<div class="ds-capt" style="max-width:620px"><div class="ov-wrap"><div class="ov-journal"><section class="ov-block cur numin" data-ovb="bmxap3lcw65yit2hn" data-ovi="0" data-ovn="1" aria-current="step"><div class="ov-head"><button type="button" class="ov-tgl" data-ovtgl="0" aria-expanded="true"><span class="ov-n">1</span><span class="ov-t"><span class="ov-curl"><span class="ov-cur">En cours</span><span class="ov-curn">Bloc 1</span></span>Reconnaissance &amp; alerte</span><span class="ov-c">1/4</span><span class="ov-chev open" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div><div class="ov-body"><ol class="steps"><li data-ck="1:bmxap3lcw65yit2hn:0" class="done" role="checkbox" aria-checked="true" tabindex="0"><span class="box"><svg class="" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg></span><span class="txt">Vérifier conscience et respiration</span></li><li data-ck="1:bmxap3lcw65yit2hn:1" class="" role="checkbox" aria-checked="false" tabindex="0"><span class="box"></span><span class="txt">Alerter, appeler du renfort + défibrillateur</span></li><li data-ck="1:bmxap3lcw65yit2hn:2" class="vigil " role="checkbox" aria-checked="false" tabindex="0"><span class="box"></span><span class="txt"><span class="stp-mks"><span class="sr-only">Vigilance. </span><span class="stp-mk" aria-hidden="true">Vigilance</span></span>Relais du masseur <span class="stp-r">toutes les 2 min — annoncer le changement</span></span></li><li data-ck="1:bmxap3lcw65yit2hn:3" class="crit  has-wt" role="checkbox" aria-checked="false" tabindex="0"><span class="box"></span><span class="txt"><span class="stp-mks"><span class="sr-only">Étape critique. </span><span class="stp-mk" aria-hidden="true">Critique</span></span>RCP immédiate <span class="stp-r">30:2 — sans délai</span><span class="wt" data-wt="s|1:bmxap3lcw65yit2hn:3" data-wth="{&quot;cls&quot;:&quot;&quot;,&quot;g&quot;:&quot;watch&quot;,&quot;v&quot;:&quot;02:00&quot;,&quot;n&quot;:&quot;Cycle RCP&quot;}"><svg class="wt-g" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M9 2h6"></path></svg><span class="wt-v">02:00</span><span class="wt-n">Cycle RCP</span></span></span></li></ol><div class="flow-ctrl has-ver"><button type="button" class="blk-act blk-ver" data-ovverify="0" title="Relire ce bloc étape par étape : « Constaté ✓ » coche l’étape, « △ Écart » passe sans cocher. Les réponses attendues s’affichent au passage.">Relire à voix haute</button><span class="cont-rest" data-ovrest="">3 étapes restantes</span><button type="button" class="btn cont okay" data-ovnext="bmxap3lcw1yf4wx4e" hidden="" aria-disabled="true">Continuer — Analyse du rythme →</button></div></div></section></div></div>
+<div class="ds-capt" style="max-width:620px"><div class="ov-wrap"><div class="ov-journal"><section class="ov-block cur numin" data-ovb="bmyeddljbnksj80e6" data-ovi="0" data-ovn="1" aria-current="step"><div class="ov-head"><button type="button" class="ov-tgl" data-ovtgl="0" aria-expanded="true"><span class="ov-n">1</span><span class="ov-t"><span class="ov-curl"><span class="ov-cur">En cours</span><span class="ov-curn">Bloc 1</span></span>Reconnaissance &amp; alerte</span><span class="ov-c">1/4</span><span class="ov-chev open" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div><div class="ov-body"><ol class="steps"><li data-ck="1:bmyeddljbnksj80e6:0" class="done" role="checkbox" aria-checked="true" tabindex="0"><span class="box"><svg class="" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg></span><span class="txt">Vérifier conscience et respiration</span></li><li data-ck="1:bmyeddljbnksj80e6:1" class="" role="checkbox" aria-checked="false" tabindex="0"><span class="box"></span><span class="txt">Alerter, appeler du renfort + défibrillateur</span></li><li data-ck="1:bmyeddljbnksj80e6:2" class="vigil " role="checkbox" aria-checked="false" tabindex="0"><span class="box"></span><span class="txt"><span class="stp-mks"><span class="sr-only">Vigilance. </span><span class="stp-mk mk-reg" aria-hidden="true">Vigilance</span></span>Relais du masseur <span class="stp-r">toutes les 2 min — annoncer le changement</span></span></li><li data-ck="1:bmyeddljbnksj80e6:3" class="crit  has-wt" role="checkbox" aria-checked="false" tabindex="0"><span class="box"></span><span class="txt"><span class="stp-mks"><span class="sr-only">Étape critique. </span><span class="stp-mk mk-reg" aria-hidden="true">Critique</span></span>RCP immédiate <span class="stp-r">30:2 — sans délai</span><span class="wt" data-wt="s|1:bmyeddljbnksj80e6:3" data-wth="{&quot;cls&quot;:&quot;&quot;,&quot;g&quot;:&quot;watch&quot;,&quot;v&quot;:&quot;02:00&quot;,&quot;n&quot;:&quot;Cycle RCP&quot;}"><svg class="wt-g" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M9 2h6"></path></svg><span class="wt-v">02:00</span><span class="wt-n">Cycle RCP</span></span></span></li></ol><div class="flow-ctrl has-ver"><button type="button" class="blk-act blk-ver" data-ovverify="0" title="Relire ce bloc étape par étape : «&nbsp;Constaté ✓&nbsp;» coche l’étape, «&nbsp;△ Écart&nbsp;» passe sans cocher. Les réponses attendues s’affichent au passage.">Relire à voix haute</button><button type="button" class="cont-rest" data-ovrest=""><b class="cr-n">3 étapes restantes</b><span class="cr-s">Voir la suivante ↓</span></button><button type="button" class="btn cont okay" data-ovnext="bmyeddljb169wf3r1" hidden="" aria-disabled="true">Continuer — Analyse du rythme →</button></div></div></section></div></div>
   <section class="block" style="margin-top:16px"><div class="block-h h-diff"><span class="pip"></span>Diagnostics différentiels</div>
     <ul class="flat diff"><li>Malaise vagal</li><li>Œdème de Quincke isolé</li></ul>
   </section>

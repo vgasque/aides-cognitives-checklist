@@ -3333,38 +3333,33 @@ await sec('QUAI · le geste d’entrée se détache de sa barre (planches 17-18)
         const v=m.slice(0,3).map(x=>{const u=(+x)/255;return u<=0.03928?u/12.92:Math.pow((u+0.055)/1.055,2.4);});
         return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];};
       const ratio=(a,b)=>{const l1=lum(a),l2=lum(b);return +(((Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05))).toFixed(2);};
-      const sb=document.getElementById('sessStart'),ek=document.getElementById('exoKey');
-      const csb=getComputedStyle(sb),cse=getComputedStyle(ek),page=getComputedStyle(document.body).backgroundColor;
+      const sb=document.getElementById('sessStart');
+      const csb=getComputedStyle(sb),page=getComputedStyle(document.body).backgroundColor;
       /* v5.30 (maquette v5) : hors session le quai n'a PLUS de matière — l'aplat se mesure contre la PAGE,
          et c'est le bouton lui-même qui porte son ombre de carte et son filet. */
       const edge=(csb.borderTopColor||'');
       return {
         aplat:ratio(csb.backgroundColor,page),
-        ombre:csb.boxShadow!=='none', exoOmbre:cse.boxShadow!=='none',
-        edgeR:edge?ratio(edge,page):0, exoTrait:cse.borderTopStyle==='dashed'};});
-    const exoMesure=()=>page.evaluate(()=>{const ek=document.getElementById('exoKey'),sb=document.getElementById('sessStart');
-      const lbl=ek.querySelector('.dp-lbl:not(.dp-lbl-s)'),sl=ek.querySelector('.dp-lbl-s');
-      return {w:ek.getBoundingClientRect().width,long:getComputedStyle(lbl).display!=='none',court:getComputedStyle(sl).display!=='none',
-        deb:[...sb.querySelectorAll('.dp-lbl')].some(e=>getComputedStyle(e).display!=='none'&&e.scrollWidth>e.clientWidth+1)
-          ||lbl.scrollWidth>lbl.clientWidth+1,nom:(ek.getAttribute('aria-label')||'').length>3};});
+        ombre:csb.boxShadow!=='none',
+        edgeR:edge?ratio(edge,page):0};});
+    /* A1633 (témoins réécrits) : « S'exercer » a quitté le quai pour l'en-tête ; « Démarrer » a la largeur pour lui seul. */
+    const exoMesure=()=>page.evaluate(()=>{const ek=document.getElementById('exoKey'),sb=document.getElementById('sessStart'),r=ek.getBoundingClientRect(),x=r.left+r.width/2,
+        touche=y=>{const e=document.elementFromPoint(x,y);return !!e&&e.closest('button')===ek;};let a=r.top,b=r.bottom-1;while(a>0&&touche(a-1))a--;while(touche(b+1))b++;
+      return {w:Math.round(r.width),h:Math.round(b-a+1),haut:!!ek.closest('header.bar'),txt:ek.innerText.trim(),dedans:r.right<=innerWidth+.5,
+        deb:[...sb.querySelectorAll('.dp-lbl')].some(e=>getComputedStyle(e).display!=='none'&&e.scrollWidth>e.clientWidth+1)||ek.scrollWidth>ek.clientWidth+3,
+        seul:![...document.querySelectorAll('#sessionDock button')].some(k=>k!==sb&&k.offsetWidth)};});
     const e390=await exoMesure();
     await page.setViewportSize({width:340,height:844});await calme(page, 150);
     const e340=await exoMesure();
     const T=theme==='dark'?'sombre':'clair';
     t(`${T} · l'aplat du geste d'entrée tient 3:1 sur la page (limite de composant, 1.4.11)`,
       r.aplat>=3, `${r.aplat}:1`);
-    if(theme==='light')t('clair · « Démarrer » et « Exercice » portent leur ombre de carte (le quai n\'a plus de barre)',
-      r.ombre===true&&r.exoOmbre===true);   // la nuit ne projette pas (--shadow-work: none) : le filet fait la limite
-    t(`${T} · « Exercice » se distingue par son contour POINTILLÉ`, r.exoTrait===true);
+    if(theme==='light')t('clair · « Démarrer » porte son ombre de carte (le quai n\'a plus de barre)',r.ombre===true);   // la nuit ne projette pas (--shadow-work: none) : le filet fait la limite
     if(theme==='dark'){
       t('sombre · le filet de « Démarrer » tient 3:1 contre l\'ambiance', r.edgeR>=3, `${r.edgeR}:1`);
     }
-    t(`${T} · 390 · « Exercice » écrit EN ENTIER, sans débordement, cible ≥ 44 px et nom accessible (A460)`,
-      e390.long&&!e390.court&&!e390.deb&&e390.w>=44&&e390.nom,
-      `largeur ${e390.w} px, long ${e390.long}, court ${e390.court}, débordement ${e390.deb}`);
-    t(`${T} · 340 · sous 360 effectifs, troncature « Exo. » qui garde sa cible (≥ 44 px) et son nom accessible`,
-      !e340.long&&e340.court&&e340.w>=44&&e340.nom,
-      `largeur ${e340.w} px, long ${e340.long}, court ${e340.court}`);
+    for(const [W,e] of [[390,e390],[340,e340]])t(`A1633 · ${T} · ${W} · « S’exercer » en haut, écrit en entier, cible ≥ 44 px ; « Démarrer » est seul en bas`,
+      e.haut&&e.txt==='S’exercer'&&e.dedans&&!e.deb&&e.seul&&e.w>=44&&e.h>=44,`mesuré ${JSON.stringify(e)}`);
     await page.close();
   }
 }
@@ -7072,7 +7067,7 @@ await sec('⚡ le volet prolonge la capsule, en crise comme en exercice', async 
     await amorce(page);await voletCapsule(page);await ouvrirFiche(page,/Arrêt cardiaque/);
     /* A963 : l'exercice DÉMARRE dès qu'on le choisit — `demarrerSession` ne vaut plus que pour la session réelle. */
     if(exo)await page.evaluate(()=>{const f=state.fiche||(typeof Runtime!=='undefined'&&Runtime.fiche);
-      if(typeof startExercise==='function'&&f)startExercise(f);});
+      if(typeof guideStart==='function'&&f)guideStart(f);});   /* A1632 : au téléphone, seul l'exercice GUIDÉ garde la capsule */
     await calme(page, 250);
     if(!exo)await demarrerSession(page);
     await page.evaluate(()=>{const q=document.getElementById('cbTimers');if(q)q.click();});
