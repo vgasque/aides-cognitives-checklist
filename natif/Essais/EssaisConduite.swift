@@ -99,11 +99,13 @@ final class EssaisConduite: EssaisCommuns {
         try demarrer(Aide.ana)
         try ouvrirConduite()
         try toucher("Noter — Adrénaline")
-        try constater("la dose est au journal et au compte") { self.present("n° 1") && !self.app.staticTexts["0"].exists }
+        // La carte se lit d'un seul tenant (A2156) : son nom, et pour valeur le compte puis l'état.
+        func compteur() -> String { self.app.descendants(matching: .any).matching(self.egal("Adrénaline IM")).firstMatch.value as? String ?? "" }
+        try constater("la dose est au journal et au compte") { self.present("n° 1") && compteur().hasPrefix("1") }
         try amener("Adrénaline IM", exact: true).press(forDuration: 1.2)
         try entree("Retirer 1")
         // Comme dans la PWA : le compte redescend, l'heure notée reste au journal.
-        try constater("la dose est retirée du compte") { self.app.staticTexts["0"].exists }
+        try constater("la dose est retirée du compte") { compteur().hasPrefix("0") }
     }
 
     /// Un minuteur et un compteur ajoutés pour cette session seulement, puis retirés.

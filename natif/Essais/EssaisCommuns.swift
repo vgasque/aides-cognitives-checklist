@@ -27,11 +27,13 @@ class EssaisCommuns: XCTestCase {
         let avant = XCUIDevice.shared.appearance
         XCUIDevice.shared.appearance = sombre ? .dark : .light
         defer { XCUIDevice.shared.appearance = avant }
+        reglagesTenus = enPlus
+        defer { reglagesTenus = [] }
         var trouves: [String] = [], manques: [String] = []
         func ecran(_ nom: String, _ chemin: () throws -> Void) {
             // Un écran qu'on n'atteint pas n'empêche pas de mesurer les suivants : il est dit à la fin.
             do {
-                try lancer(enPlus: enPlus)
+                try lancer()
                 try chemin()
                 Thread.sleep(forTimeInterval: 1)   // horloge : l'écran posé, une animation fausse contrastes et cadres
                 let image = XCTAttachment(screenshot: app.screenshot())
@@ -310,6 +312,8 @@ class EssaisCommuns: XCTestCase {
     var empreinteAvant: Int?
     /// `-essaiMinuteursCourts` à chaque lancement de l'essai : les minuteurs de l'ACR d'exemple durent 20 s au plus.
     var minuteursCourts = false
+    /// Ajoutés à CHAQUE lancement de l'essai : `demarrer` relance l'app, et perdait le grand texte de l'audit d'accessibilité.
+    var reglagesTenus: [String] = []
 
     struct Vu {
         let type: XCUIElement.ElementType, label: String, frame: CGRect, enabled: Bool
@@ -640,7 +644,7 @@ class EssaisCommuns: XCTestCase {
     func lancer(garde: Bool = false, enPlus: [String] = []) throws {
         XCUIDevice.shared.orientation = UIDevice.current.userInterfaceIdiom == .pad ? .landscapeLeft : .portrait
         // Un appareil neuf à chaque essai (`-essaiNeuf`) : rien n'hérite des essais d'avant.
-        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR", "-temoins", garde ? "-essaiGarde" : "-essaiNeuf"] + enPlus
+        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR", "-temoins", garde ? "-essaiGarde" : "-essaiNeuf"] + enPlus + reglagesTenus
             + (minuteursCourts ? ["-essaiMinuteursCourts"] : [])
         if surveillance == nil { surveillance = surveillerLaDemande() }
         app.launch()

@@ -868,3 +868,10 @@ Mesuré sur Mac, version optimisée, fil secondaire : 510 listes l'une dans l'au
 s'arrêtait à 500 niveaux puis confiait le texte au décodeur du système, qui descend sans borne. La borne passe à 100 (les données de l'app en
 ont une dizaine), et un texte qui la dépasse est refusé avant tout décodeur (`LecteurJSON.tropProfond`, compté sans récursion). Il fallait un
 fichier fabriqué exprès. Essai `unTexteTropImbriqueEstRefuse`.
+
+## A2156 — Un geste de la Conduite se lit d'un seul tenant
+
+Mesuré par l'audit d'accessibilité du système : dans chaque carte de geste, trois textes de 18 points de haut et des lignes vides de 4
+points (gardées pour que la carte ne change pas de hauteur) se présentaient un par un à VoiceOver. La partie gauche de la carte est un
+seul élément : le nom, puis le compte, l'état et le temps écoulé ; « Retirer » y est une action. Rien ne change à l'écran ni au toucher.
+L'audit en grand texte perdait son réglage dès qu'une session s'ouvrait (`demarrer` relance l'app) : il le garde (`reglagesTenus`).
