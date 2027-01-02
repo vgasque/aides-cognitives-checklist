@@ -891,7 +891,9 @@ enregistrement à l'autre (un fichier disparu ne serait plus réécrit).
 Mesuré par l'audit d'accessibilité, au réglage de texte le plus grand :
 - la précision d'une étape finissait PLUS GROSSE que sa consigne (56 points par ligne contre 51) : chacune cherchait seule la taille où
   ses mots tiennent entiers. La précision se mesure désormais avec la consigne, à la police de la consigne ;
-- « Rechercher les causes réversibles » n'avait que 149 points de large sur 621 de haut : le compte et le chevron passent sous le nom ;
+- « Rechercher les causes réversibles » n'avait que 149 points de large sur 621 de haut : le compte et le chevron passent sous le nom,
+  dans le bloc comme sous lui (`SousBloc`, avec « Diagnostics différentiels » et ses voisines), et les hypothèses d'une revue se lisent sur
+  une colonne ; dans « Moi », « Se connecter ou créer un compte » garde ses mots entiers ;
 - sur iPad, la barre latérale coupait « Biblio-thèque » et « Recher-che » : sa largeur est fixe, son texte s'arrête au premier cran
   d'accessibilité ; les pages gardent la taille choisie ;
 - le triangle de « Démarrer » grandit avec son mot.

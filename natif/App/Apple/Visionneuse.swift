@@ -429,7 +429,6 @@ struct VisionneusePDF: View {
                 }
                 .buttonStyle(.appui()).foregroundStyle(Color.Contrat.act)
             }
-            AnnonceAnnotation(annot: annot)
         }
         .padding(.top, 8)
         .animation(Mouvement.calme, value: annot.annonce)
