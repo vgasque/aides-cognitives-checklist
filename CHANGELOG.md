@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## [6.91.0] — 2027-01-02
+Sur une tablette couchée, la liste reste à côté de ce qu'on y ouvre, comme dans l'application iOS. Rien à rejouer sur le serveur.
+
+- **La liste à gauche** : toucher une aide ou un protocole dans une bibliothèque, une collection ou une recherche garde la liste ; en toucher un
+  autre le remplace à droite. « Masquer la liste » rend toute la largeur.
+- **Jamais en session** : la liste s'efface dès qu'une session démarre.
+- **« Moi » en deux volets** dès un iPad de 11 pouces couché.
+- **Décisions** : A1630-A1631 (`docs/decisions/lot-v6-91.md`).
+- **Vérifié** : tests, 36 garde-fous, audit complet. **Non vérifié** : un vrai iPad.
+
 ## [6.90.0] — 2027-01-02
 Lire un protocole au téléphone, et la page « Moi », comme dans l'application iOS. Rien à rejouer sur le serveur pour cette version.
 
@@ -251,20 +261,3 @@ change dans le modèle.
 - **Décisions** : A1578-A1581 (`docs/decisions/lot-v6-74.md`).
 - **Vérifié** : garde-fous statiques sans erreur, 2 678 tests sous Chromium (WebKit, absent de la machine de travail, tourne en
   intégration continue), passe d’audit complète sans rouge (3 824 contrôles de doctrine).
-
-## [6.73.1] — 2027-01-01
-Cocher puis décocher une étape ne laisse plus de trace. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **« Déjà faite » ne surprend plus au moment d'agir.** Une étape à faire une seule fois, cochée en avance à un passage précédent, se
-  disait encore à venir, puis « Déjà faite » une fois le seuil atteint. Elle le dit maintenant tout de suite.
-- **« Déjà faite » se corrige** : touchez l'étape, puis « Pas faite ». Elle redevient à faire, et le seuil la redemande. « Refaire » la
-  coche de nouveau.
-- **La coche verte est réservée à ce qui est fait.** « Chocs délivrés ≥ 3 » est en bleu, avec une flèche, tant que l'étape reste à faire ;
-  une échéance atteinte dit « C'est le moment ».
-- **Une dose décochée arrête son minuteur**, même après 10 secondes. S'il reste une dose, il repart d'elle. Relancé ou mis en pause à la
-  main, il n'est pas touché. Cela vaut aussi quand l'heure d'une dose a été corrigée avant celle d'une autre.
-- **Une dose retirée au journal ne se retire plus deux fois** quand on décoche ensuite sa case : une vraie dose disparaissait du compte.
-- **Une étape cochée avant son moment** est enregistrée et partagée aussitôt, plus au geste suivant.
-- **Décision** : A1577 (`docs/decisions/lot-v6-73-1.md`), mêmes règles que l'app native.
-- **Vérifié** : 2 678 tests (Chromium), 36 garde-fous, audit complet (un contrôle rouge, A829, éditeur de protocole : il l'est déjà sur la v6.72.3) ; défauts reproduits sur la v6.72.3. WebKit est joué par la CI.
-  **Non vérifié** : un iPhone, une session partagée entre deux vrais appareils.

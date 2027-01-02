@@ -13611,7 +13611,7 @@ await sec('A880-A882 · « Moi » : le compte puis cinq rangées d’une ligne
     document.querySelector('[data-meback]').click();await __acCalme(300);o.r1=meSecCur()==='compte'&&_authStep.mode==='email'&&!V('#authCode');
     document.querySelector('[data-meback]').click();await __acCalme(300);o.r2=m().getAttribute('data-sec')==='root';return o;});
   t('A990 · sans compte : cinq rangées, pas une de plus — Se connecter ou créer un compte (facultatif), Affichage et alarmes, Veille et IA, Données, Prendre en main ; ni bibliothèques ni appareils ; un écran ; pendant la saisie du code, la page ne montre que la connexion ; « ‹ Moi » revient au choix, puis à la racine',
-    d.invite&&d.suivre==='Se connecter|Affichage et alarmes|Veille et IA|Données|Prendre en main'&&d.h<=844&&d.sansBib&&d.page&&d.code&&d.r1&&d.r2,JSON.stringify(d));
+    d.invite&&d.suivre==='Se connecter ou créer un compte|Affichage et alarmes|Veille et IA|Données|Prendre en main'&&d.h<=844&&d.sansBib&&d.page&&d.code&&d.r1&&d.r2,JSON.stringify(d));
   // 5. A886 — tablette et bureau : la même racine et les mêmes pages.
   await page.evaluate(()=>{Auth.session={access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}};});
   const large=async(w,h)=>{await page.setViewportSize({width:w,height:h});await calme(page,500);
@@ -15074,6 +15074,52 @@ await sec('A728 · le sommaire d’un protocole dit où l’on est', async () =>
       t(`${W} px · A728, A1628 : en lisant, la pastille de la section lue est marquée et visible dans sa rangée`,r.h2.pas==='Entorse scapho-lunaire'&&r.h2.vue&&r.h1.pas==='Main'&&r.h1.vue,JSON.stringify([r.h2,r.h1]));}
     t(`${W} px · A728 : le lien de la section courante est marqué, un seul à la fois ; le sommaire ne déplace pas la page`,r.h2.cur.length===1&&r.h2.cur[0]==='Entorse scapho-lunaire'&&r.h1.cur.length===1&&r.h1.cur[0]==='Main'&&r.fixe,JSON.stringify({h2:r.h2.cur,h1:r.h1.cur,fixe:r.fixe}));
     await page.close();}
+});
+
+await sec('A1630-A1631 · tablette couchée : la liste à côté de l’élément ouvert, « Moi » en deux volets', async () => {
+  const c = await br.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true });
+  const p = await c.newPage(); p.on('pageerror', e => { ko++; console.log('  ✗ ERREUR PAGE : ' + e.message); });
+  await p.goto(`http://localhost:${port}/index.html`); await amorce(p);
+  await p.evaluate(async () => { const body = '# Avant\n\nA\n\n# Pendant\n\n' + Array(30).fill('Ligne à lire.').join('\n\n');
+    for (let i = 0; i < 30; i++) protocols.push(migrateProtocol({ id: 'pv' + i, title: 'Protocole ' + String(i).padStart(2, '0'), body, status: 'valid', validatedAt: iaJour() }));
+    setHomeTab('biblio'); await __acCalme(500); });
+  const ordre = await p.evaluate(() => [...document.querySelectorAll('.home-main [data-open]')].map(x => x.dataset.open));
+  const lu = () => p.evaluate(async () => { await __acCalme(500); const v = document.getElementById('vol'), a = v.querySelector('[aria-current]'), m = main.getBoundingClientRect(), r = v.getBoundingClientRect(),
+    d = document.getElementById('sessionDock'), dr = d && d.offsetWidth ? d.getBoundingClientRect() : null, ar = a && a.getBoundingClientRect();
+    return { on: !v.hidden, ids: [...v.querySelectorAll('[data-volgo]')].map(x => x.dataset.volgo), cur: a && a.dataset.volgo, vu: !!ar && ar.top >= 0 && ar.bottom <= innerHeight, droite: r.right, main: m.left, dock: dr ? dr.left : null,
+      over: document.documentElement.scrollWidth > innerWidth, puces: !!main.querySelector('.rt-chips'), rail: railOn(), petit: [...v.querySelectorAll('button')].some(x => x.getBoundingClientRect().height < 44), y: scrollY }; });
+  await p.evaluate(() => document.querySelector('.home-main [data-open="pv25"]').click());
+  let L = await lu();
+  t('ouvert depuis le catalogue : sa liste reste à gauche, dans le même ordre, l’élément courant en vue', L.on && L.ids.join() === ordre.join() && L.cur === 'pv25' && L.vu, JSON.stringify({ n: L.ids.length, cur: L.cur, vu: L.vu }));
+  t('… la page commence après elle, sans déborder ; les sections du protocole en pastilles ; 44 px au doigt', L.main >= L.droite && !L.over && L.puces && !L.petit, L.main + '/' + L.droite);
+  await p.evaluate(async () => { scrollTo(0, 400); await __acCalme(200); document.querySelector('#vol [data-volgo="pv26"]').click(); });
+  L = await lu();
+  t('toucher une autre rangée remplace l’élément, en haut de page', L.cur === 'pv26' && L.y < 5 && await p.evaluate(() => state.protocol.id === 'pv26'), L.cur + ' y=' + L.y);
+  const fid = await p.evaluate(() => fiches.find(x => !x.deletedAt).id);
+  await p.evaluate(id => document.querySelector(`#vol [data-volgo="${id}"]`).click(), fid);
+  L = await lu();
+  t('une aide : une colonne, et « Démarrer » s’arrête au bord de la liste', L.on && !L.rail && L.dock >= L.droite, 'dock ' + L.dock);
+  await p.evaluate(() => startSessionGesture());
+  L = await lu();
+  t('la session démarre : la liste s’efface, la colonne d’état est là', !L.on && L.rail && L.main === 0, JSON.stringify({ on: L.on, rail: L.rail }));
+  await p.evaluate(async () => { endSession(); await __acCalme(300); });
+  await p.evaluate(async () => { state.view = 'library'; render(); await __acCalme(300); document.querySelector('.home-main [data-open="pv3"]').click(); });
+  L = await lu(); const avant = L.on;
+  await p.evaluate(() => document.getElementById('volX').click());
+  L = await lu();
+  t('« Masquer la liste » rend toute la largeur, l’élément reste ouvert', avant && !L.on && L.main < 300 && await p.evaluate(() => state.view === 'protocolRead' && !document.documentElement.classList.contains('vol-w')), 'main ' + L.main);
+  await p.evaluate(async () => { state.view = 'library'; render(); await __acCalme(300); openProtocolRead('pv3'); });
+  L = await lu();
+  t('ouvert autrement que depuis une liste : pas de liste', !L.on);
+  await p.evaluate(async () => { state.view = 'library'; render(); await __acCalme(300); document.querySelector('.home-main [data-open="pv3"]').click(); await __acCalme(300); });
+  await p.setViewportSize({ width: 820, height: 1180 });
+  L = await lu();
+  t('tablette debout : la liste s’efface, la page prend la largeur', !L.on && L.main < 20 && !L.over, 'main ' + L.main);
+  await p.setViewportSize({ width: 1180, height: 820 });
+  await p.evaluate(async () => { state.view = 'library'; setHomeTab('me'); await __acCalme(500); });
+  const M = await p.evaluate(() => ({ deux: !!document.querySelector('.me-2'), over: document.documentElement.scrollWidth > innerWidth }));
+  t('« Moi » à 1180 px : la liste à gauche, sa page à droite', M.deux && !M.over, JSON.stringify(M));
+  await c.close();
 });
 
 await sec('A1628-A1629 · lire un protocole : le texte d’abord, les sections en pastilles ; « Moi » avec ses icônes', async () => {
@@ -21062,7 +21108,7 @@ await sec('A1482 · un rôle, un dessin : cartes, rangées, titres', async () =>
     ['moi › affichage',()=>{setHomeTab('me');meGo('aff');}],['moi › veille et IA',()=>{setHomeTab('me');meGo('ia');}],['moi › données',()=>{setHomeTab('me');meGo('dev');}]];
   const releve=()=>{const vis=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.visibility!=='hidden';};
     const out={cartes:[],rangees:[]};
-    const rows=[...document.querySelectorAll('.hc-row,.ctg-row,.vi-nav,.acct-list>.mm-row')].filter(r=>vis(r)&&!r.closest('.ai-modal,.popmenu,.hc-ctiles,.pinned'));
+    const rows=[...document.querySelectorAll('.hc-row,.ctg-row,.vi-nav,.acct-list>.mm-row:not(.me-id)')].filter(r=>vis(r)&&!r.closest('.ai-modal,.popmenu,.hc-ctiles,.pinned'));   // A1629 : le compte est une carte d'identité, pas une rangée de liste
     const cartes=new Set();
     for(const r of rows){let c=r.parentElement;while(c&&c!==document.body){const cs=getComputedStyle(c);if(parseFloat(cs.borderTopLeftRadius)>=10&&!/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(cs.backgroundColor))break;c=c.parentElement;}
       if(!c||c===document.body)continue;cartes.add(c);const cr=c.getBoundingClientRect(),rr=r.getBoundingClientRect();

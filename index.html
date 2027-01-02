@@ -340,7 +340,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-446vfKgrz0FpBJShL9p34rfG8KE8yG/Imi5PTpt+IOQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-ewVq/UXXlUGUllE3KqtN6ZS5aX0hxVvHZuAIcS9izog='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -12150,6 +12150,22 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ai-modal.atl-pane{right:50%;z-index:var(--z-collant);padding:0;background:none}
   .atl-pane .pdf-card{height:100%;border-radius:0 var(--r-4) var(--r-4) 0;overflow:hidden;border-right:1px solid var(--line)}
   html.atl-w body{padding-left:50%}
+  /* A1630 — LA LISTE À CÔTÉ DE L'ÉLÉMENT (tablette au doigt, dès 1000 px de mise en page) : même patron que l'atelier, la page prend la suite. */
+  #vol{position:fixed;left:0;top:0;bottom:0;width:300px;z-index:var(--z-collant);overflow-y:auto;overscroll-behavior:contain;background:var(--amb);border-right:1px solid var(--line);
+    padding:calc(12px + var(--sat) / var(--zf,1)) 12px calc(24px + var(--sab) / var(--zf,1)) calc(12px + var(--sal) / var(--zf,1))}
+  #vol[hidden]{display:none}
+  .vol-h{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 8px;padding:0 0 0 var(--card-pad)}
+  .vol-h h2{flex:1;min-width:0;margin:0;font-size:var(--t-step);font-weight:700;overflow-wrap:anywhere}
+  .vol-x{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:999px;background:none;color:var(--ink-2);cursor:pointer}
+  .vol-x:hover{background:var(--amb-2)}
+  #vol .ctg-l{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+  #vol :is(.ctg-n,.dir-chev){display:none}
+  html.vol-w body{padding-left:300px}
+  html.vol-w #sessionDock{left:300px;--dk-x:0px}
+  html.vol-w body #sessionDock .sd-in{margin-inline:0}
+  html.vol-w:not(.zlat) body.sv-fold #sessionDock::before{left:calc(20px + var(--sal) / var(--zf,1))}
+  html.vol-w #sessBand{left:calc(50% + 150px);width:min(560px,calc(100% - 332px))}
+  @media print{#vol{display:none}html.vol-w body{padding-left:0}}
   html.atl .hdr-add,html.atl .mdb-raw-go,html.atl .md-live{display:none!important}
   html.atl .ed-door{background:var(--work);color:var(--act);box-shadow:inset 0 0 0 1.5px var(--act)}
   html.atl.zw360 .brand{flex:1 1 0;min-width:0}html.atl.zw360 .brand>*{display:none}   /* les commandes d'abord : le titre est dans la page */
@@ -13526,6 +13542,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   <p class="up-drag-t" id="upDragT"></p>
   <p class="up-drag-d" id="upDragD"></p></div></div>
 <div id="sessBand" role="region" aria-label="Session en cours" hidden></div>
+<nav id="vol" aria-label="Liste d’où vient cet élément" hidden></nav>
 <div id="alerts"></div>
 <!-- MODE MONITEUR (v4.60.0, audit design D3) : le téléphone POSÉ devient un afficheur. Sur un
      chariot ou un tableau de bord d'ambulance, personne ne tient l'appareil — c'est l'ECAM au
@@ -13996,7 +14013,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.90.0';
+const APP_VERSION='6.91.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -23842,6 +23859,7 @@ function applyViewChrome(){
   syncTabBar();
   // Vue fiche V5 : conteneur élargi à >= 1000px (colonne droite minuteurs) — cf. body.view-read.
   document.body.classList.toggle('view-read',state.view==='read'&&!!state.fiche);
+  volSync();   // A1630
   document.body.classList.toggle('sv-fold',svReplie());   // A981 : « Tout voir » sous 900 px — la colonne d'état est dans la capsule
   // Éditeurs V5 : conteneur élargi à >= 1000px (colonne droite « Aperçu en direct »).
   document.body.classList.toggle('view-edit',state.view==='edit');
@@ -24779,7 +24797,35 @@ const svRepliable=()=>state.view==='read'&&state.readMode==='static'&&!!state.fi
    … SAUF EN PAYSAGE BAS (`zh500`, un téléphone couché) : la capsule y est montée dans l'en-tête (A511) et la remplir de
    minuteurs le grandit — mesuré à 844 × 390, 130 % : barres à 51 % de l'écran pour un plafond de 48. Là, rien ne change. */
 const railEtroit=()=>{const c=document.documentElement.classList;return state.view==='read'&&!!state.fiche&&c.contains('zw700')&&!c.contains('zh500');};
-const svReplie=()=>mqRail.matches&&(railEtroit()||(svRepliable()&&document.documentElement.classList.contains('zw900')));
+/* A1630 — SUR TABLETTE, LA LISTE RESTE À CÔTÉ DE CE QU'ON Y OUVRE, comme sur iOS : toucher une rangée du catalogue, d'une
+   collection ou d'une recherche retient ses éléments dans leur ordre (`state.vol`) ; ils se lisent à gauche, toucher l'un
+   remplace l'élément de droite. Jamais pendant une session (règle 11), un essai ni l'atelier ; pas au pointeur fin, où le
+   catalogue a ses volets. La liste ne vaut que pour cette lecture : revenir au catalogue l'oublie. */
+const mqDoigt=window.matchMedia('(pointer:coarse)'),VOL_W=300;
+const volOn=()=>!!state.vol&&mqDoigt.matches&&window.innerWidth/zoomF()>=1000&&!state.previewFrom
+  &&((state.view==='protocolRead'&&!!state.protocol)||(state.view==='read'&&!!state.fiche&&!(Runtime&&Runtime.started)));
+function volPrendre(){const ids=[...new Set([...main.querySelectorAll('.home-main [data-open]')].map(b=>b.dataset.open))];
+  const c=state.coll?(colls||[]).find(x=>x&&x.id===state.coll):null,h=main.querySelector('.ctg-main .hv-title');
+  state.vol=ids.length>1?{t:String(state.q||'').trim()?'Recherche':c?c.name:h?h.textContent.replace(/ — tous les éléments$/,''):'Liste',ids}:null;}
+function volSync(){const el=document.getElementById('vol'),H=document.documentElement;if(!el)return;
+  if(state.view==='library')state.vol=null;
+  const on=volOn(),av=H.classList.contains('vol-w');H.classList.toggle('vol-w',on);el.hidden=!on;
+  if(av!==on)syncZoomWidth(true);
+  if(!on){el.textContent='';return;}
+  const cur=(state.view==='read'?state.fiche:state.protocol).id;
+  const rows=state.vol.ids.map(id=>relTarget(id)).filter(Boolean);
+  const y=el.scrollTop,neuf=!el.firstChild;
+  el.innerHTML=`<div class="vol-h"><h2>${esc(state.vol.t)}</h2><button type="button" class="vol-x" id="volX" aria-label="Masquer la liste" title="Masquer la liste">${uiIcon('x',18)}</button></div>`
+    +`<div class="ctg-book">${rows.map(x=>{const c=catOf(x),k=statusKey(x.status);
+      return ctgRowHtml(`data-volgo="${esc(x.id)}"${x.id===cur?' aria-current="true"':''}`,x.title||'Sans titre',{sub:[c?c.name:'',k==='draft'?'brouillon':k==='review'?'à relire':reviewDue(x)?'à revérifier':''].filter(Boolean).join(' · ')});}).join('')}</div>`;
+  el.scrollTop=y;
+  if(neuf){const a=el.querySelector('[aria-current]');if(a)el.scrollTop=Math.max(0,a.offsetTop-el.clientHeight/3);}
+  el.querySelector('#volX').onclick=()=>{state.vol=null;render();document.getElementById('hdrBack').focus({preventScroll:true});};
+  el.querySelectorAll('[data-volgo]').forEach(b=>b.onclick=()=>{const id=b.dataset.volgo;if(id===cur){scrollTo(0,0);return;}
+    state.readStack=[];state.previewFrom=null;
+    if(protocols.some(x=>x.id===id&&!x.deletedAt)){state.fiche=null;openProtocolRead(id);}else{state.protocol=null;openRead(id);}
+    scrollTo(0,0);const n=el.querySelector('[aria-current]');if(n)n.focus({preventScroll:true});});}
+const svReplie=()=>mqRail.matches&&(volOn()||railEtroit()||(svRepliable()&&document.documentElement.classList.contains('zw900')));
 const railOn=()=>mqRail.matches&&!svReplie();
 // F4 (v4.59.0) : le cockpit 3 zones déplace le plan d'une colonne à l'autre — c'est un changement
 // de STRUCTURE, pas de style : il faut re-rendre au franchissement, comme les deux autres paliers.
@@ -26738,7 +26784,7 @@ function ctgBindListe(cfg,vis,F){const redo=cfg.rerender;
   main.querySelectorAll('[data-open]').forEach(el=>{el.onclick=()=>{const id=el.dataset.open;
     if(Date.now()-_lpEat<600)return;
     if(state.selOn){const x=vis.find(y=>y.id===id);if(x&&canEditFiche(x)){selToggle(id);redo();return;}}
-    cfg.open(id);};});
+    volPrendre();cfg.open(id);};});
   main.querySelectorAll('[data-selid]').forEach(b=>b.onclick=e=>{e.stopPropagation();selToggle(b.dataset.selid);redo();});
   bindSelBar(cfg);}
 const homeLibLblOf=k=>k===''?'Perso':(libName(k)||'Bibliothèque partagée');
@@ -27125,6 +27171,7 @@ function renderHomeList(cfg){
     if(Date.now()-_lpEat<600)return;   // le clic qui suit un appui long est absorbé
     if(state.selOn){const x=(fiches||[]).concat(protocols||[]).find(y=>y&&y.id===id);
       if(x&&canEditFiche(x)){selToggle(id);cfg.rerender();return;}}
+    if(state.coll||String(state.q||'').trim())volPrendre();   // A1630 : d'une collection ou d'une recherche, pas de l'accueil
     cfg.open(id);};});
   main.querySelectorAll('[data-selid]').forEach(b=>b.onclick=e=>{e.stopPropagation();selToggle(b.dataset.selid);cfg.rerender();});
   bindSelBar(cfg);
@@ -27832,7 +27879,7 @@ function renderProtocolRead(){
         · dès 1200 px : TROIS pistes symétriques — le corps revient exactement au milieu de la
           fenêtre, le sommaire occupe la marge gauche. La place existe alors pour les deux.
         · en dessous de 1000 : le dépliant. Le sommaire ne disparaît jamais, il change de forme. */
-     const large=mqReadWide.matches;
+     const large=mqReadWide.matches&&!volOn();   // A1630
      const liens=hs.length?(`<div class="rt-h rt-h2">Sommaire<button type="button" class="rt-fold" id="rtFold" hidden>Tout replier</button></div>`+hs.map(h=>
        `<button type="button" class="rt-lnk${h.classList.contains('md-h2')?' rt-2':''}" data-rtgo="${esc(h.id)}">${esc(h.textContent)}</button>`).join('')):'';
      const nav=document.createElement(large?'aside':'details');
@@ -37467,11 +37514,11 @@ function insetPx(tok){const d=document.createElement('div');d.style.cssText='pos
 function homeSbSync(){const m=document.querySelector('.home-main');if(!m||!m.offsetWidth)return;
   const v=Math.max(0,m.offsetWidth-m.clientWidth)+'px',H=document.documentElement;
   if(H.style.getPropertyValue('--home-sb')!==v)H.style.setProperty('--home-sb',v);}
-const ZOOM_W_STEPS=[1200,900,700,640,560,480,430,400,360,300];
+const ZOOM_W_STEPS=[1200,1100,900,700,640,560,480,430,400,360,300];
 function syncZoomWidth(calme){calme=calme===true;   // A1585 : vrai pendant un rendu (aucun rendu imbriqué)
   const cl=document.documentElement.classList;
-  const w=window.innerWidth/zoomF()*(cl.contains('atl-w')?0.5:1);
-  const av=cl.contains('zw1200'),av9=cl.contains('zw900'),av7=cl.contains('zw700');
+  const w=window.innerWidth/zoomF()*(cl.contains('atl-w')?0.5:1)-(cl.contains('vol-w')?VOL_W:0);
+  const av=cl.contains('zw1200'),av11=cl.contains('zw1100'),av9=cl.contains('zw900'),av7=cl.contains('zw700');
   ZOOM_W_STEPS.forEach(b=>cl.toggle('zw'+b,w<b));
   /* A981 : franchir 900 en « Tout voir » déplace les minuteurs (colonne ↔ capsule) — un changement de STRUCTURE, donc un
      re-rendu, comme les paliers de lecture. Hors de ce cas le palier ne change rien : aucun rendu. */
@@ -37479,7 +37526,7 @@ function syncZoomWidth(calme){calme=calme===true;   // A1585 : vrai pendant un r
   if(!calme&&av7!==cl.contains('zw700'))try{if(state.view==='read'&&state.fiche&&mqRail.matches){state.rtOpen=false;_onReadBp();}}catch(e){}   // A1108 : colonne ↔ capsule
   if(!calme&&av9!==cl.contains('zw900'))try{if(state.view==='library'&&!tabNavOn()&&(homeTab()==='biblio'||homeTab()==='aides'))render();}catch(e){}   // A1072 : volets ↔ parcours ; A1358 : collections en tuiles ↔ en rangées
   homeSbSync();   // A1354
-  if(av!==cl.contains('zw1200'))try{if(state.view==='library'&&!tabNavOn()&&homeTab()==='me')render();}catch(e){}   // A1395 : « Moi » en deux volets ↔ racine puis page
+  if(av11!==cl.contains('zw1100'))try{if(state.view==='library'&&!tabNavOn()&&homeTab()==='me')render();}catch(e){}   // A1395 : « Moi » en deux volets ↔ racine puis page
   hdrRevFit();   // A933 : le compte de relecture se resserre si la rangée de l'éditeur ne tient plus
   ttlLongSync();   // A1151
   taFitAll();try{svFondu(document.querySelector('.adm-tabs'));}catch(e){}   // A1077, A1083
@@ -51439,7 +51486,7 @@ const meRedo=()=>{if(meModal()){renderAuth();const b=document.getElementById('au
    un libellé ne court plus 440 px après sa valeur. Une section est toujours ouverte (le compte, sinon « Affichage et
    alarmes ») ; elle n'est pas un niveau du retour système. En dessous de 1 200 px, rien ne change : racine, puis page.
    Ni la fenêtre « Moi » d'une aide, ni un poste partagé ne prennent les volets. */
-const meDeux=()=>state.view==='library'&&homeTab()==='me'&&!tabNavOn()&&!meModal()&&!linkShared()&&!linkLocked()&&!document.documentElement.classList.contains('zw1200');
+const meDeux=()=>state.view==='library'&&homeTab()==='me'&&!tabNavOn()&&!meModal()&&!linkShared()&&!linkLocked()&&!document.documentElement.classList.contains('zw1100');
 const meDefaut=()=>Auth.signedIn()?'compte':'aff';
 const meNiv=()=>!!meSecCur()&&!meDeux();   // A1395 : une section des volets n'est pas un niveau du retour
 function meSecCur(){if(!meOn()||linkLocked())return '';

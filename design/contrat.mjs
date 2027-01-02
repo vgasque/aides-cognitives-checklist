@@ -191,7 +191,7 @@ export const ECHELLES = {
   rgbLibres: ['0,0,0', '255,255,255', '50,35,0', '242,176,28'],
   /* Paliers des media queries (check-paliers) — et les paliers de largeur de MISE EN PAGE (classes html.zw…, A1108). */
   paliersMedia: [360, 400, 430, 480, 560, 640, 780, 1000, 1200, 1440],
-  paliersZoom: [1200, 900, 700, 640, 560, 480, 430, 400, 360, 300],
+  paliersZoom: [1200, 1100, 900, 700, 640, 560, 480, 430, 400, 360, 300],
 };
 
 /* ═══ 3. RÔLES — les tokens CSS ═════════════════════════════════════════════════════════════════════════════════════
