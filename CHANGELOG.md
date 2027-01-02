@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## [6.88.0] — 2027-01-02
+Annoter un PDF ne propose plus rien de soi-même : « Au protocole » est à côté des outils, quand vous le voulez. Rien à rejouer sur le serveur.
+
+- **Plus de proposition après un surlignage ou une note.** La rangée du bas ne change que si vous la touchez.
+- **« Au protocole »** est au bout de la rangée des outils. Il prend ce que vous venez de poser : surlignage, soulignement, barré, texte, note ou
+  dessin. Il montre d'abord ce qu'il prend, puis demande la forme.
+- **Un dessin en plusieurs traits** part en une seule image.
+- **Sans rien à prendre**, le bouton est gris, et le toucher dit quoi faire.
+- **Décision** : A1626 (`docs/decisions/lot-v6-88.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone, un vrai iPad.
+
 ## [6.87.0] — 2027-01-02
 Les mots et les boutons du web rejoignent ceux d'iOS. Rien à rejouer sur le serveur pour cette version.
 
@@ -262,22 +273,3 @@ Cinq défauts corrigés, dont un qui effaçait des collections. Rien à rejouer 
 - **Décisions** : A1571 à A1575 (`docs/decisions/lot-v6-72-3.md`).
 - **Vérifié** : 2 677 tests (Chromium), 36 garde-fous, audit complet ; sept témoins rouges sur la v6.72.1. WebKit est joué par la CI.
   **Non vérifié** : un vrai serveur, un iPhone.
-
-## [6.72.2] — 2027-01-01
-Ce qu'un collègue vient d'écrire n'est plus remplacé sans un mot. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Deux personnes modifient la même aide ou le même protocole presque en même temps** : la version la plus récente reste, comme avant,
-  mais l'autre est gardée dans « Versions » et l'application le dit. Elle disparaissait sans avis.
-- **De même si l'élément est supprimé d'un côté et modifié de l'autre** : l'avis dit où retrouver la version modifiée.
-- **Une modification enregistrée pendant une synchronisation n'est plus remplacée** par la copie d'avant.
-- **Même si l'autre écrit à l'instant de l'envoi** : l'application vérifie que personne n'a écrit entre-temps, sinon elle relit et recommence.
-- **Un envoi dont la réponse s'est perdue** n'ajoute plus de version inutile dans « Versions ».
-- **Bienvenue** : « Hors ligne d'abord. Vos aides restent sur cet appareil, sauf si vous vous connectez. » L'ancienne phrase promettait
-  que rien ne quittait l'appareil, ce qui est faux pour qui rejoint une session sans compte.
-- **La bienvenue a la présentation de l'app iOS** : mêmes textes, mêmes icônes, même ordre. Elle dit aussi que l'application est réservée
-  aux professionnels de santé, et de ne jamais écrire de données patient. Sur un petit téléphone, elle s'ouvre en haut.
-- **Décisions** : A1567 à A1570 (`docs/decisions/lot-v6-72-2.md`).
-- **Vérifié** : 2 668 tests (Chromium), 36 garde-fous, audit complet ; deux comptes devant un serveur simulé, défaut reproduit sur la
-  v6.72.1. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un iPhone.
-- **Onze témoins d'audit restent rouges, les mêmes sur la v6.72.1** : depuis le 01/01/2027, les aides d'exemple (validées en 01/2025)
-  sont à revérifier, et ces témoins ne l'attendaient pas. L'application n'est pas en cause ; ils ne sont pas corrigés ici.
