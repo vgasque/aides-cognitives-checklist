@@ -738,7 +738,7 @@ d'aide devient « Versions ».
 bibliothèque) : ce menu appartient à une autre planche du lot — à aligner à la fusion.
 
 ## A1005 — Le point de version est retenu à l'ouverture, écrit à la première modification ; le protocole a le même
-> **Amendée par A1626** (v6.88) : on sort d'un éditeur par une croix, qui demande, ou par « Enregistrer ».
+> **Amendée par A1627** (v6.89) : on sort d'un éditeur par une croix, qui demande, ou par « Enregistrer ».
 
 
 **Amende A660** (le point de version posé à l'ouverture de l'éditeur d'aide) et A661.

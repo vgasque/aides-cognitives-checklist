@@ -23682,7 +23682,7 @@ await sec('A1607-A1609 · annoter et écrire le protocole d’un même geste : u
   t('A1607 · un lecteur surligne pour lui, sans « Au protocole » ; en session, ni « Annoter » ni rangée',r.lecteur.a&&r.lecteur.n>=3&&!r.lecteur.pro&&r.crise&&!r.session.a&&r.session.n===0,JSON.stringify(r));
   await page.close();
 });
-await sec('A1626 · sortir d’un éditeur : la croix demande, « Enregistrer » enregistre et ferme, la version d’avant revient', async () => {
+await sec('A1627 · sortir d’un éditeur : la croix demande, « Enregistrer » enregistre et ferme, la version d’avant revient', async () => {
   for(const [W,H] of [[390,844],[1280,800]]){
     const page=await br.newPage({viewport:{width:W,height:H}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
     await page.goto(`http://localhost:${port}/index.html`);await amorce(page);

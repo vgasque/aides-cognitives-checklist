@@ -1,10 +1,10 @@
-# Lot v6.88 — sortir d'un éditeur, comme sur iOS
+# Lot v6.89 — sortir d'un éditeur, comme sur iOS
 
 **Origine.** L'audit « Audit web et iOS » laissait ce point à l'auteur : l'éditeur du web gardait seul la frappe et n'avait qu'un « ‹ Retour » ;
 celui de l'app iOS a une croix et « Enregistrer » (A2044, A2046 de sa branche). Le 02/01/2027, l'auteur a choisi **« Comme sur iOS »**. Rien à
 rejouer sur le serveur ; le modèle ne change pas.
 
-## A1626 — Une croix et « Enregistrer » ; la croix demande, et sait rendre la version d'avant (amende K5, A709, A1005, A1586)
+## A1627 — Une croix et « Enregistrer » ; la croix demande, et sait rendre la version d'avant (amende K5, A709, A1005, A1586)
 **Ce qui ne change pas.** La frappe s'écrit toujours à la pause (K5) : une page fermée, un téléphone qui s'éteint ne perdent rien.
 
 **Ce qui change.** Au premier niveau d'un éditeur, le bouton de gauche est une croix, et « Enregistrer » est l'unique bouton plein ; ⌘S ou Ctrl+S

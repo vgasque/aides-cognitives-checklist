@@ -1065,7 +1065,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   html.zw360 :is(body.view-edit,body.view-pedit) .hdr-acts{gap:4px}
   html.zw360 :is(body.view-edit,body.view-pedit) :is(.hdr-act2,.hdr-more,.bar-acct,.hdr-back)::after{inset-inline:-2px}
   html.zw360 :is(body.view-edit,body.view-pedit) .hdr-act2{padding:0 8px}
-  /* A1626 : au téléphone, la rangée d'un éditeur tient ✕, ↶, « Enregistrer » et ⋯ ; l'essai (ou l'aperçu) passe en tête du menu ⋯,
+  /* A1627 : au téléphone, la rangée d'un éditeur tient ✕, ↶, « Enregistrer » et ⋯ ; l'essai (ou l'aperçu) passe en tête du menu ⋯,
      « ✓ » se tait quand tout est gardé (un échec et « sans titre » restent dits). Le titre est dans la page. */
   html.zw560 :is(body.view-edit,body.view-pedit) :is(#hdrPreview,.hdr-saved.ok){display:none}
   html.zw360 :is(body.view-edit,body.view-pedit) .id-row .brand{min-width:0;overflow:hidden}
@@ -1103,7 +1103,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .hdr-back{position:relative}
   .hdr-back span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .hdr-back[hidden]{display:none}
-  header.bar:not(.home) .hdr-back.croix{padding:0;width:40px}   /* A1626 : la croix d'un éditeur */
+  header.bar:not(.home) .hdr-back.croix{padding:0;width:40px}   /* A1627 : la croix d'un éditeur */
   .hdr-back:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   .hdr-back.guarded{opacity:.4;transition:opacity var(--dur-1) var(--ease-out)}                                                            
                                                                                              
@@ -24049,12 +24049,12 @@ function applyViewChrome(){
   // pastille de statut du haut de page, et envahissant sur mobile.
   document.getElementById('hdrBadge').hidden=true;
   /* Actions d'ÉDITEUR dans la barre (SPEC §5/§6 : pas de pied de page). K5 (v4.72.0) : un ÉTAT
-     dit ce qui est écrit ; l'unique bouton rempli est « Enregistrer » (A1626), peint par `atlEntete`.
+     dit ce qui est écrit ; l'unique bouton rempli est « Enregistrer » (A1627), peint par `atlEntete`.
      L'état n'apparaît qu'une fois quelque chose d'écrit : « Enregistré » sur un écran où l'on n'a
      rien fait serait une promesse sans objet. */
   {const ed=state.view==='edit'||state.view==='protocolEdit';
    const sv=document.getElementById('hdrSaved');
-   if(!ed&&!state.previewFrom)_edOrig=null;   // A1626
+   if(!ed&&!state.previewFrom)_edOrig=null;   // A1627
    if(!ed){clearTimeout(_edSaveT);_edSaveState='';_edSaveAt=0;sv.hidden=true;sv.textContent='';
      /* On QUITTE l'éditeur : l'anneau d'annulation meurt avec la séance (c'est un geste, pas un
         état du brouillon). Le filet de plus longue portée reste le point de version de v4.72.0. */
@@ -32014,7 +32014,7 @@ function bindEditorMetaFields(d,prefix,o){
     imgDeNote(d,av);d.library=ns;   // A1560
     const cc=d.category;if(cc){const cat=categories.find(x=>x.id===cc);if(!cat||(cat.library||null)!==(ns||null))d.category='';}
     o.rerender();};}}
-/* A1626 — ON SORT D'UN ÉDITEUR COMME DANS L'APP IOS (A2044, A2046) : une croix, et un bouton « Enregistrer ». L'écriture à la
+/* A1627 — ON SORT D'UN ÉDITEUR COMME DANS L'APP IOS (A2044, A2046) : une croix, et un bouton « Enregistrer ». L'écriture à la
    pause de frappe reste (K5) ; la croix demande quoi en faire quand quelque chose a changé, et sait rendre l'élément tel
    qu'il était à l'ouverture. `_edOrig` est cette ouverture, prise au PREMIER rendu de l'éditeur : {k, id, sig : le brouillon,
    pub : l'élément publié ou null, reprise : un brouillon gardé avait été repris, mine, mineSig : ce que cette séance a
@@ -32090,7 +32090,7 @@ async function edSortie(cfg,how){if(_edSort)return;_edSort=true;try{
   if(cfg.avant)cfg.avant(d);   // A1584 : les sources que plus aucune ligne ne porte
   if(how==='save'||change||part||!o||o.reprise||o.mine){
     const ok=await edFlush();
-    if(ok===false&&titre()&&_edSaveState==='err')return;   // A1626 : rien d'écrit, on ne sort pas en le perdant
+    if(ok===false&&titre()&&_edSaveState==='err')return;   // A1627 : rien d'écrit, on ne sort pas en le perdant
     if(cfg.leaveGC)cfg.leaveGC(d);}
   const ex=!!cur();
   /* A1093 : on revient à la lecture là où l'on écrivait (ancre de l'éditeur de protocole, au format d'A818). */
@@ -42897,7 +42897,7 @@ function clonePartage(o){if(o==null)return o;const P='\u0001'+Math.random().toSt
   return s===undefined?undefined:JSON.parse(s,(k,v)=>typeof v==='string'&&v.startsWith(P)&&m.has(v)?m.get(v):v);}
 
 /* ═══ K5 (v4.72.0) — L'ENREGISTREMENT SE DIT, IL NE SE DEMANDE PAS ════════════════════════════
-   (A1626 : l'écriture à la pause reste ; un bouton « Enregistrer » est revenu, qui écrit ET ferme, et la croix demande.)
+   (A1627 : l'écriture à la pause reste ; un bouton « Enregistrer » est revenu, qui écrit ET ferme, et la croix demande.)
    L'éditeur s'auto-enregistrait DÉJÀ depuis la v4.5 — mais dans un PARC, et il fallait quand
    même appuyer sur « Enregistrer » pour publier. L'écran portait donc une action primaire dont
    le seul effet était de tenir une promesse que la machine tenait déjà : ce qui change ici,
@@ -43141,7 +43141,7 @@ async function versPoser(kind,id){const v=_versPend;if(!v||v.kind!==kind||v.id!=
   _versPend=null;
   try{const cle=versKey(id,kind),der=(await Data.getBackups(cle)).sort((x,y)=>(y.at||0)-(x.at||0))[0];
     if(!der||versSig(der.data)!==versSig(v.data))await Data.putBackup({bid:uid('bk'),ficheId:cle,at:Date.now(),src:'edit',data:v.data});}catch(e){}}
-function edCommit(kind){const p=edCommit0(kind);_edVol=p.catch(()=>{});return p;}   // A1626 : la sortie attend ce qui s'écrit
+function edCommit(kind){const p=edCommit0(kind);_edVol=p.catch(()=>{});return p;}   // A1627 : la sortie attend ce qui s'écrit
 async function edCommit0(kind){
   kind=kind||edKind();if(!kind)return false;
   const d=edSnapshot(kind);if(!d)return false;
@@ -43152,7 +43152,7 @@ async function edCommit0(kind){
   edSaySave('saving');
   await versPoser(kind,d.id);   // A1005 : l'état d'AVANT la séance, écrit avant qu'elle ne le remplace
   const eo=_edOrig&&_edOrig.id===d.id&&_edOrig.k===kind?_edOrig:null;
-  if(eo&&orig&&eo.pub&&orig.updatedAt!==eo.pub.updatedAt&&orig.updatedAt!==eo.mine&&edPubSig(orig)!==eo.mineSig)eo.pub=clonePartage(orig);   // A1626 : une version venue d'ailleurs — c'est elle qu'on rendrait
+  if(eo&&orig&&eo.pub&&orig.updatedAt!==eo.pub.updatedAt&&orig.updatedAt!==eo.mine&&edPubSig(orig)!==eo.mineSig)eo.pub=clonePartage(orig);   // A1627 : une version venue d'ailleurs — c'est elle qu'on rendrait
   const ok=await (kind==='f'?persist(d):persistProtocol(d));
   if(!ok){edSaySave('err');return false;}
   if(eo){eo.mine=d.updatedAt;eo.mineSig=edPubSig(d);}
@@ -45285,7 +45285,7 @@ function atlNoteLa(){if(!_atl||!_pv||!_pvAtt||_pvAtt.id!==_atl.doc)return;const 
 function atlEntete(){{const S=document.getElementById('hdrSeg');if(S&&state.view!=='protocolEdit'){S.hidden=true;document.documentElement.classList.remove('atl-s');}}
   const ed=state.view==='protocolEdit'&&!!state.pdraft,on=ed&&(atlActif()||atlHeld(state.pdraft)),b=document.getElementById('hdrFin');atlLarge();
   if(!atlActif()&&pdfModal.classList.contains('atl-pane'))closePdfViewer();   // le volet suit la vue
-  /* A1626 : hors de l'atelier, le même bouton, à la même place, dit « Enregistrer » — l'unique bouton rempli d'un éditeur. */
+  /* A1627 : hors de l'atelier, le même bouton, à la même place, dit « Enregistrer » — l'unique bouton rempli d'un éditeur. */
   if(b){const e=ed||(state.view==='edit'&&!!state.draft);b.hidden=!e;b.textContent=on?'Terminer':'Enregistrer';b.onclick=on?atlTermine:()=>{if(_edLeave)_edLeave();};}
   if(!ed)return;const db=document.getElementById('hdrDocs'),ds=state.pdraft.docs||[],mt=on&&ds.length;
   if(db){db.hidden=!mt;if(mt){db.innerHTML=uiIcon('clip',18);db.title=ds.length>1||atlCote()?'Changer de document':'Revenir au '+(tbEst(ds[0].id)?'tableau':'PDF');db.setAttribute('aria-label',db.title);
@@ -53223,7 +53223,7 @@ function confirmDlg(msg,opts){opts=opts||{};return new Promise(res=>{
   document.getElementById('confirmMsg').textContent=corps;
   const y=document.getElementById('confirmYes');y.textContent=opts.yes||'Confirmer';
   const no=document.getElementById('confirmNo');no.textContent=opts.no||'Annuler';
-  /* `alt` (A1626) : une TROISIÈME issue, destructrice, rendue 'alt'. Trois libellés longs se lisent l'un sous l'autre, l'action
+  /* `alt` (A1627) : une TROISIÈME issue, destructrice, rendue 'alt'. Trois libellés longs se lisent l'un sous l'autre, l'action
      d'abord — l'ordre du document suit l'ordre à l'écran (le clavier aussi). */
   const al=document.getElementById('confirmAlt'),pied=y.parentElement;al.hidden=!opts.alt;al.textContent=opts.alt||'';
   pied.classList.toggle('pile',!!opts.alt);if(opts.alt)pied.append(y,al,no);else pied.append(no,al,y);

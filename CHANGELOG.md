@@ -1,6 +1,6 @@
 # Journal des modifications
 
-## [6.88.0] — 2027-01-02
+## [6.89.0] — 2027-01-02
 On sort d'un éditeur du web comme dans l'application iOS. Rien à rejouer sur le serveur pour cette version.
 
 - **Une croix et « Enregistrer »** dans l'éditeur d'une aide et d'un protocole. « Enregistrer » (ou ⌘S, Ctrl+S) écrit et ferme.
@@ -10,7 +10,7 @@ On sort d'un éditeur du web comme dans l'application iOS. Rien à rejouer sur l
 - **Ouvrir sans rien changer** n'écrit plus rien : l'élément garde sa date.
 - **Au téléphone**, « Essayer » et « Aperçu » sont en tête du menu ⋯.
 - **Corrigé** : un enregistrement refusé par l'appareil ne ferme plus l'éditeur.
-- **Décision** : A1626 (`docs/decisions/lot-v6-88.md`).
+- **Décision** : A1627 (`docs/decisions/lot-v6-89.md`).
 - **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone, un vrai iPad.
 
 ## [6.87.0] — 2027-01-02

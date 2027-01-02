@@ -242,7 +242,7 @@ function installeCalme() {
     window.fetch = (...a) => { net++; const p = fe(...a); p.then(() => net--, () => net--); return p; }; }
   const tourne = a => { try { return a.playState === 'running' && a.effect && !a.effect.pseudoElement
     && a.effect.getComputedTiming().iterations !== Infinity; } catch (e) { return false; } };
-  /* A1626 : sortir comme un auteur qui garde son travail. Au premier niveau d'un éditeur modifié, la croix pose une question :
+  /* A1627 : sortir comme un auteur qui garde son travail. Au premier niveau d'un éditeur modifié, la croix pose une question :
      on sort par « Enregistrer » ; partout ailleurs, par le bouton de retour. */
   window.__acSortir = () => { const b = document.getElementById('hdrBack');
     const d = state.view === 'edit' ? state.draft : state.view === 'protocolEdit' ? state.pdraft : null;
