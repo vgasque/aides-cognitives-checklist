@@ -340,7 +340,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-KshhyDOyHx7XxpndBZWvwkx8g7fAK8WNTTUQ0MfT5C8='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-2Rxf7wt9a4nMuBcMyqcHyXNoG3h6Ww1mJLHkcox5QH8='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -1825,6 +1825,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                    
   body.chrome-hdr #cbTimers .seg.due{background:var(--warn-soft);border-color:var(--warn-line);padding:0 10px;border-radius:var(--r-1)}
   body.chrome-hdr #cbTimers .seg.due :is(.seg-l,.seg-t){color:var(--warn)}
+  /* A1640 : alarme à l'étroit dans l'en-tête — « Session » réduit à son point, comme en « Vue d'ensemble » couché (A1135). */
+  body.chrome-hdr #cbTimers .seg.glb.pt .seg-sess{flex:none;max-width:1.05em;overflow:hidden;white-space:nowrap;text-overflow:clip}
+  body.chrome-hdr #cbTimers .seg.glb:is(.pt2,.pt3)~.seg.due{flex:0 1 auto;min-width:0;padding:0 6px;margin-left:-4px}
+  body.chrome-hdr #cbTimers .seg.glb.pt2~.seg.due .seg-l{min-width:56px}
+  body.chrome-hdr #cbTimers .seg.glb.pt3~.seg.due{margin-left:-8px}
+  body.chrome-hdr #cbTimers .seg.glb.pt3~.seg.due .seg-l{flex:none}
+  html.zh500 body.view-read.chrome-hdr #crisisDock{padding-inline:0}
   body.chrome-hdr #cbTimers .cbt-n{color:var(--ink-2)}                                                           
                                                                                               
                                                                                                    
@@ -14082,7 +14089,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.94.1';
+const APP_VERSION='6.94.2';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -23486,7 +23493,7 @@ function tmIsDue(t){return !!t&&t.type==='interval'&&!t.running&&(t.seconds*1000
    est là : 20 s valent 17 % du cycle réaliste le plus court, donc le signal reste rare, donc
    il signale encore. */
 const TM_SOON_MS=20000;
-let _rtsHtml='',_rtsFitKey='',_rtsFit=0,_rtsNoChev=false,_rtsNu=true,_rtsKc=0,_rtsRd=0,_rtsGhost=null;
+let _rtsHtml='',_rtsFitKey='',_rtsFit=0,_rtsNoChev=false,_rtsNu=true,_rtsKc=0,_rtsRd=0,_rtsPt=0,_rtsGhost=null;
 function updateRtStrip(now){
   now=now||Date.now();
   const crisis=state.view==='read'&&!!Runtime.fiche;
@@ -23566,9 +23573,11 @@ function updateRtStrip(now){
      où l'animation a lieu, jamais au moment où on le regarde (sinon perdu à la sortie anticipée,
      ou quand l'ajustement cache le segment). Détail : doctrine-js.md J50. */
   const _cf=_capFresh;
-  const segOf=list=>list.map(x=>{const lbl=esc(tmShort(x.t))||(x.t.type==='interval'?'Minuteur':'Chrono');
+  /* A1640 : `pt` (capsule montée dans l'en-tête, alarme qui n'y tient pas) — 1 : « Session » se réduit à son point ;
+     2 : le nom de l'échu s'abrège ; 3 : il se réduit à « △ » et son temps. Les mots restent lus par l'assistance vocale. */
+  const segOf=(list,pt)=>list.map(x=>{const lbl=esc(tmShort(x.t))||(x.t.type==='interval'?'Minuteur':'Chrono');
     const mk=x.due?'due':(x.soon?'soon':'');
-    return '<span class="seg'+(mk?' '+mk:'')+'" data-seg="'+esc(x.t.id)+'"><span class="seg-l">'+(mk?'△ ':'')+lbl+(x.due?'<span class="sr-only"> échu</span>':(x.soon?'<span class="sr-only"> bientôt échu</span>':''))+'</span><span class="seg-t"></span>'+(x.t.type==='interval'?'<span class="seg-bar" aria-hidden="true"><span class="seg-fill" data-segbar="'+esc(x.t.id)+'"></span></span>':'')+'</span>';}).join('');
+    return '<span class="seg'+(mk?' '+mk:'')+'" data-seg="'+esc(x.t.id)+'"><span class="seg-l">'+(mk?'△ ':'')+(pt>2&&x.due?'<span class="sr-only">'+lbl+'</span>':lbl)+(x.due?'<span class="sr-only"> échu</span>':(x.soon?'<span class="sr-only"> bientôt échu</span>':''))+'</span><span class="seg-t"></span>'+(x.t.type==='interval'?'<span class="seg-bar" aria-hidden="true"><span class="seg-fill" data-segbar="'+esc(x.t.id)+'"></span></span>':'')+'</span>';}).join('');
   // DÉBORDEMENT JAMAIS SILENCIEUX (ECAM, v4.23.0) : une zone d'état ne peut pas cacher une
   // alarme sans le dire. Étroit : tous les minuteurs (« +n » sur le reste) ; large : les ÉCHUS
   // plafonnés à deux, « +n » = échus NON MONTRÉS (le rail DÉFILE, le 3ᵉ peut être sous la ligne
@@ -23607,7 +23616,7 @@ function updateRtStrip(now){
      tomber dans le vide. La structure est comparée SANS les valeurs, peintes séparément par
      `textContent` et seulement si changées. Détail : doctrine-js.md J52. */
   const globVal=started?(Runtime.startedAt?fmtMs(now-Runtime.startedAt):'—'):null;
-  const glob=started?'<span class="seg glb'+(Runtime.exercise?' exo':'')+'"><span class="seg-l seg-sess'+(globOff?' off':'')+'">'+pic(Runtime.exercise?'exo':'dot')+esc(globLbl)+(shN!=null&&!Runtime.exercise&&!say?' · '+pic('swap')+esc(shN):'')+'</span><span class="seg-t"></span></span>':'';
+  const globOf=pt=>started?'<span class="seg glb'+(Runtime.exercise?' exo':'')+(pt?' pt'+(pt>2?' pt3':pt>1?' pt2':''):'')+'"><span class="seg-l seg-sess'+(globOff?' off':'')+'">'+pic(Runtime.exercise?'exo':'dot')+esc(globLbl)+(shN!=null&&!Runtime.exercise&&!say?' · '+pic('swap')+esc(shN):'')+'</span><span class="seg-t"></span></span>':'';
   /* LE QUAI NOMME CE QU'IL CACHE — MAIS SEULEMENT QUAND IL NE MONTRE RIEN D'AUTRE (v5.0.0 ;
      v5.4.2 : `.rt-collapsed` n'existe plus, ce rappel est le SEUL canal permanent). C'est un
      RELAIS, pas la duplication proscrite par v4.70.1 (deux énoncés d'une même constante).
@@ -23726,8 +23735,8 @@ function updateRtStrip(now){
         nd.addEventListener('animationend',()=>nd.classList.remove('seg-in'),{once:true});}
       if(matchMedia('(prefers-reduced-motion: reduce)').matches)_capFresh=null;}
     else if(!run.some(t=>t.id===_cf))_capFresh=null;};
-  const htmlOf=(n,noChev,nu,kc,rd)=>glob+segOf(want.slice(0,n))+moreOf(n)+rdyOf(rd)+cntOf(kc||0)+(noChev?'':chevOf(nu?'':chevLblOf(n,kc,rd)));
-  const write=(n,noChev,nu,kc,rd)=>{const h=htmlOf(n,noChev,nu,kc,rd);
+  const htmlOf=(n,noChev,nu,kc,rd,pt)=>globOf(pt)+segOf(want.slice(0,n),pt)+moreOf(n)+rdyOf(rd)+cntOf(kc||0)+(noChev?'':chevOf(nu?'':chevLblOf(n,kc,rd)));
+  const write=(n,noChev,nu,kc,rd,pt)=>{const h=htmlOf(n,noChev,nu,kc,rd,pt);
     if(h!==_rtsHtml){_rtsHtml=h;el.innerHTML=h;}
     paintVals(n);return h;};
   /* ══ LA MESURE SE FAIT SUR UN FANTÔME DÉTACHÉ, JAMAIS DANS LE QUAI VIVANT (v5.6) ══════════════
@@ -23738,7 +23747,12 @@ function updateRtStrip(now){
      (display, gap, align-items — non héritées) ; largeur mesurée = boîte de CONTENU
      (`clientWidth` moins rembourrages). Détail : doctrine-js.md J56. */
   const cs=getComputedStyle(el);
-  const dispo=el.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
+  /* A1640 — DANS L'EN-TÊTE, LA CAPSULE A LA LARGEUR DE SON CONTENU : mesurée sur elle-même, la place disponible était
+     celle du contenu d'AVANT (« ● Session 12:34 » seul), donc rien de neuf n'y entrait jamais — un minuteur échu n'y
+     était que « +1 ». La place est celle de son emplacement. */
+  const slotH=document.body.classList.contains('chrome-hdr')?el.closest('.hdr-crisis-slot'):null;
+  const dkc=slotH?getComputedStyle(document.getElementById('crisisDock')):null;
+  const dispo=(slotH||el).clientWidth-(dkc?(parseFloat(dkc.paddingLeft)||0)+(parseFloat(dkc.paddingRight)||0):0)-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
   const tient=(h,n)=>{
     let g=_rtsGhost;
     if(!g){g=_rtsGhost=document.createElement('div');g.setAttribute('aria-hidden','true');}
@@ -23752,12 +23766,14 @@ function updateRtStrip(now){
     /* A462 promet le nom ENTIER d'un compteur : une tuile dont le nom s'ellipse (mot trop long, ou tuile
        comprimée au-delà de deux lignes) ne « tient » pas — sinon la boucle gardait « Chocs délivr… ». */
     const ok=g.scrollWidth<=dispo+1&&![...g.querySelectorAll('.seg.cnt .seg-l')]
-      .some(x=>x.scrollWidth>x.clientWidth||x.scrollHeight>x.clientHeight+1);   // largeur stricte : 1 px suffit à l'ellipse
+      .some(x=>x.scrollWidth>x.clientWidth||x.scrollHeight>x.clientHeight+1)
+      &&!(slotH&&[...g.querySelectorAll('.seg.due,.cbt-n')].some(x=>x.scrollWidth>x.clientWidth+1));   // A1640 : un échu ou un rappel comprimé au-delà de son contenu ne tient pas
+    // compteurs : largeur stricte, 1 px suffit à l'ellipse
     g.remove();g.innerHTML='';
     return ok;};
-  if(!glob&&!want.length){el.hidden=true;_rtsHtml='';syncDock();return;}   // ≥780 sans session ni échu : le rail suffit
+  if(!started&&!want.length){el.hidden=true;_rtsHtml='';syncDock();return;}   // ≥780 sans session ni échu : le rail suffit
   el.hidden=false;
-  const fits=(n,noChev,nu,kc,rd)=>tient(htmlOf(n,noChev,nu,kc,rd),n);
+  const fits=(n,noChev,nu,kc,rd,pt)=>tient(htmlOf(n,noChev,nu,kc,rd,pt),n);
   /* ORDRE DE SACRIFICE — deux défauts corrigés, mesurés à 320 px : (1) le chevron décoratif
      tombait APRÈS le dernier segment — on essaie désormais à CHAQUE palier avec puis sans, le
      décoratif tombe toujours avant l'informatif ; (2) à court de solutions la boucle réécrivait
@@ -23767,8 +23783,9 @@ function updateRtStrip(now){
      « ça tient » répond OUI à tout (0 ≤ 0), et la décision mémorisée sur du vide cachait un
      minuteur armé 3 fois sur 5. On ne mesure que si la capsule a une largeur, sinon on ne touche
      PAS à la clé — la passe suivante re-mesurera. Détail : doctrine-js.md J57. */
-  if(dispo>0&&fitKey!==_rtsFitKey){
-    _rtsFitKey=fitKey;_rtsFit=0;_rtsNoChev=true;_rtsNu=true;_rtsKc=0;_rtsRd=0;
+  const fitK=fitKey+(slotH?'|'+dispo:'');
+  if(dispo>0&&fitK!==_rtsFitKey){
+    _rtsFitKey=fitK;_rtsPt=0;_rtsFit=0;_rtsNoChev=true;_rtsNu=true;_rtsKc=0;_rtsRd=0;
     /* LE RAPPEL TOMBE AVANT TOUT LE RESTE. Il ne s'affiche que lorsqu'aucun minuteur n'est
        montré, donc il n'entre jamais en concurrence avec un segment échu ; mais il pourrait
        manger la place du « +n », et une annonce ECAM ne se sacrifie pas pour un rappel. */
@@ -23781,10 +23798,14 @@ function updateRtStrip(now){
     const KR=[];for(let kc=cnts.length;kc>=0;kc--)for(let rd=rdy?2:0;rd>=0;rd--)KR.push([kc,rd]);
     const krRang=x=>(x[0]>=1?8:0)+(x[1]?4:0)+(x[0]>=2?2:0)+(x[1]===2?1:0);
     KR.sort((a,b)=>krRang(b)-krRang(a));
-    for(let n=want.length;n>=0&&!trouve;n--)for(const [kc,rd] of KR){
-      if(chevLblOf(n,kc,rd)){if(fits(n,false,false,kc,rd)){_rtsFit=n;_rtsNoChev=false;_rtsNu=false;_rtsKc=kc;_rtsRd=rd;trouve=true;break;}}
-      if(fits(n,false,true,kc,rd)){_rtsFit=n;_rtsNoChev=false;_rtsNu=true;_rtsKc=kc;_rtsRd=rd;trouve=true;break;}
-      if(chev&&rd!==2){if(fits(n,true,true,kc,rd)){_rtsFit=n;_rtsNoChev=true;_rtsNu=true;_rtsKc=kc;_rtsRd=rd;trouve=true;break;}}
+    /* A1640 : dans l'en-tête, une alarme ne cède jamais avant les mots qui l'entourent — les formes resserrées sont
+       essayées d'abord, et « +n » seul ne reste que si aucune ne tient. */
+    const PTS=slotH&&dueList.length&&want.length?[0,1,2,3]:[0];
+    for(const pt of PTS)for(let n=want.length;n>=(pt<PTS.length-1?1:0)&&!trouve;n--)for(const [kc,rd] of pt>1?[[0,0]]:KR){
+      if(pt>1){if(fits(n,true,true,0,0,pt)){_rtsPt=pt;_rtsFit=n;trouve=true;}break;}
+      if(chevLblOf(n,kc,rd)){if(fits(n,false,false,kc,rd,pt)){_rtsPt=pt;_rtsFit=n;_rtsNoChev=false;_rtsNu=false;_rtsKc=kc;_rtsRd=rd;trouve=true;break;}}
+      if(fits(n,false,true,kc,rd,pt)){_rtsPt=pt;_rtsFit=n;_rtsNoChev=false;_rtsNu=true;_rtsKc=kc;_rtsRd=rd;trouve=true;break;}
+      if(chev&&rd!==2){if(fits(n,true,true,kc,rd,pt)){_rtsPt=pt;_rtsFit=n;_rtsNoChev=true;_rtsNu=true;_rtsKc=kc;_rtsRd=rd;trouve=true;break;}}
     }
   }
   /* ⚠ PAS DE RE-MESURE SPÉCULATIVE, ET LA RAISON EST MESURÉE. Un filet « re-mesurer une fois quand
@@ -23795,7 +23816,7 @@ function updateRtStrip(now){
      sont traitées en amont : mesure sans mise en page jamais retenue, état des polices dans la
      clé, et quai qui répond au geste. La boucle ne tourne plus que lorsque la STRUCTURE change,
      c'est-à-dire au seul moment où le quai est réécrit de toute façon. */
-  write(_rtsFit,_rtsNoChev,_rtsNu,_rtsKc,_rtsRd);
+  write(_rtsFit,_rtsNoChev,_rtsNu,_rtsKc,_rtsRd,_rtsPt);
   /* ⚠ LA CLASSE D'ENTRÉE NE VIT PAS DANS LA CHAÎNE MÉMORISÉE, ET C'EST STRUCTUREL (v5.6, mesuré).
      Posée dans le HTML, elle en faisait partie : le tick suivant — 300 ms plus tard — produisait
      une chaîne DIFFÉRENTE (sans la classe), réécrivait le quai, et ARRACHAIT le segment en pleine

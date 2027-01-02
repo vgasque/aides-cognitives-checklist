@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## [6.94.2] — 2027-01-02
+Une alarme de minuteur se lit dans l'en-tête, téléphone couché et sur grand écran. Rien à rejouer sur le serveur.
+
+- **Corrigé** : quand un minuteur était dépassé, la capsule en haut de l'écran n'affichait souvent que « +1 ». Elle montre maintenant
+  « △ », son nom et son temps. Le son et la colonne des minuteurs marchaient déjà.
+- **Sur les plus petits écrans couchés**, le mot « Session » se réduit à son point vert et le nom du minuteur s'abrège ; les deux temps restent entiers.
+- **Décision** : A1640 (`docs/decisions/lot-v6-94-2.md`).
+- **Vérifié** : 2 830 tests (Chromium), 36 garde-fous, captures à six tailles. WebKit et l'audit complet sont joués par la CI.
+  **Non vérifié** : un vrai téléphone.
+
 ## [6.94.1] — 2027-01-02
 Un long surlignage ancien se remet au protocole. Rien à rejouer sur le serveur.
 
@@ -239,18 +249,3 @@ Rien à rejouer sur le serveur pour cette version.
   caractères n'est pas comparé.
 - **Décisions** : A1591-A1592 (`docs/decisions/lot-v6-78.md`) ; registre réglementaire § 2 complété avant le code.
 - **Vérifié** : 2 769 tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone.
-
-## [6.77.0] — 2027-01-01
-L'atelier, suite : une mise à jour commencée sur un appareil se reprend sur un autre. **Le serveur est à rejouer** (`supabase/schema.sql`) ;
-une seule fois suffit pour cette version et la 6.76.0.
-
-- **Commencer ici, reprendre là-bas** : avec un compte, le texte en cours, ses sources, la page du PDF et la ligne suivent sur vos autres
-  appareils. Le protocole publié ne change toujours qu'à « Terminer », et personne d'autre ne voit votre travail avant.
-- **Rien n'est écrasé** : retravaillé sur deux appareils sans réseau, le plus récent reste et l'autre est dans « Versions ». L'application le dit.
-- **« Terminer » sur un appareil** range le travail sur les autres.
-- **Une image ou un PDF ajouté pendant le travail** arrive aussi sur l'autre appareil.
-- **Un travail commencé sans compte** reste gardé à part quand on l'emporte dans un compte.
-- **Limites** : sans compte ou sur un appareil temporaire, le travail reste où il est. Une aide en cours d'écriture ne suit pas encore.
-- **Décisions** : A1589-A1590 (`docs/decisions/lot-v6-77.md`).
-- **Vérifié** : 2 760 tests (Chromium), 36 garde-fous, audit complet vert ; le schéma et ses tests joués sur un PostgreSQL 16 local. WebKit est joué
-  par la CI. **Non vérifié** : deux appareils réels sur un vrai serveur.
