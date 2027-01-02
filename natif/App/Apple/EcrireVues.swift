@@ -484,7 +484,7 @@ private struct EchecEcriture: View {
             .rangeePWA()
             if x.tropGrande || partie != nil {
                 Section {
-                    if let S = partie { GesteReglage(titre: x.tropGrande ? "Donner une partie des sources…" : "Revoir les sources…", icone: "text.alignleft") { reprendre(S) } }
+                    if let S = partie { GesteReglage(titre: "Revoir les sources…", icone: "text.alignleft") { reprendre(S) } }
                     if x.relancable {
                         if precise {
                             TextField("Ce que \(x.genre.quoi) doit faire, et rien de plus", text: $consigne, axis: .vertical).lineLimit(3...8).accessibilityLabel("Votre consigne")

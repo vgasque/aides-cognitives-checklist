@@ -407,4 +407,58 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         app.buttons["integrerEcriture"].firstMatch.tap()
         try constater("l'aide s'ouvre, en brouillon") { self.present("Aide d’exemple écrite par l’IA") && self.present("Brouillon") }
     }
+
+    /// Depuis un protocole, une réponse trop longue (A2205) : rien n'est perdu, on revoit les sources ou on précise, puis on
+    /// corrige dans l'éditeur ce que l'IA a rendu, et on le fait relire.
+    func testEcrireAvecIAApresUnEchec() throws {
+        try lancer(enPlus: ["-essaiIA", "-essaiProtocole"])
+        try aller("Bibliothèque")
+        try toucher("Ranger le chariot")
+        try toucher("Plus", exact: true)
+        try entree("Faire une aide avec l’IA…")
+        try constater("le protocole est la seule source") { self.present("Le protocole est la seule source") }
+        try toucher("Changer", exact: true)
+        try toucher("Ranger le chariot")
+        try ecrire("Facultatif", "Échouer une fois")
+        app.buttons["ecrireAvecIA"].firstMatch.tap()
+        try constater("l'échec se dit, et garde les sources", delai: 12) { self.present("vos sources sont gardées") }
+        try toucher("Revoir les sources…")
+        try constater("la feuille revient telle quelle") { self.present("Ce que l’aide doit faire") }
+        try toucher("Fermer", exact: true)
+        try aller("Travail")
+        app.buttons["ecritureLigne"].firstMatch.tap()
+        try toucher("Préciser la consigne…")
+        try toucher("Réessayer avec cette consigne")
+        try constater("l'IA reprend", delai: 12) { self.present("a besoin de vous") }
+        try toucher("OK pour tout")
+        try constater("l'aide est rendue", delai: 12) { self.app.buttons["integrerEcriture"].exists }
+        try toucher("Corriger dans l’éditeur")
+        try constater("l'éditeur s'ouvre sur elle") { self.editeurOuvert }
+        try toucher("Faire relire par l’IA…")
+        try constater("la relecture revient, sans rien écrire", delai: 12) { self.present("Une remarque d’exemple") }
+        try toucher("Faire relire à nouveau")
+        try constater("elle se redemande", delai: 12) { self.present("Une remarque d’exemple") }
+    }
+
+    /// Ce que l'IA a rendu se jette, et une aide dont le protocole a changé le dit jusqu'à ce qu'on l'ait revue (A2205).
+    func testRevoirCeQueIaAEcrit() throws {
+        try lancer(enPlus: ["-essaiIA", "-essaiProtocole", "-essaiEcritures"])
+        try aller("Travail")
+        try toucher("Protocole d’exemple à relire")
+        try constater("sa valeur absente est dite") { self.present("valeur introuvable") }
+        try toucher("Jeter ce protocole…")
+        try toucher("Jeter", exact: true)
+        try toucher("Aide d’exemple à jeter")
+        try toucher("Jeter cette aide…")
+        try toucher("Jeter", exact: true)
+        try constater("« À traiter » est vide") { !self.present("À traiter") }
+        try aller("Bibliothèque")
+        try toucher("Aide à revoir")
+        try constater("l'aide dit que son protocole a changé") { self.present("Le protocole a changé depuis") }
+        try toucher("Revoir l’aide…")
+        try toucher("Faire relire par")
+        try constater("la relecture revient", delai: 12) { self.present("Une relecture n’est pas une validation") && self.present("Faire relire à nouveau") }
+        try toucher("Marquer comme revue")
+        try constater("l'ambre s'en va") { !self.present("Le protocole a changé depuis") }
+    }
 }

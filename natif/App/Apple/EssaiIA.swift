@@ -16,6 +16,24 @@ enum EssaiIA {
         guard dit("-essaiIA"), !b.ia.active else { return }
         b.reglerIA { $0.active = true; $0.poser(.normal) }
         b.choisirFacon(ia: true)
+        if dit("-essaiEcritures") { ecritures(b) }
+    }
+    /// `-essaiEcritures` : deux réponses déjà rendues, dans « À traiter », et une aide dont le protocole a changé (A2205).
+    @MainActor private static func ecritures(_ b: Bibliotheque) {
+        guard let p = b.protocoles.first(where: { $0.titre == "Ranger le chariot" }) else { return }
+        let le = Date.now.timeIntervalSince1970 * 1000
+        var x = EcritureIA(etat: .prete, genre: .aide, le: le, titre: "Aide d’exemple à jeter", fournisseur: .claude)
+        x.texte = #"{"version":4,"fiches":[{"title":"Aide d’exemple à jeter","blocks":[{"id":"b1","kind":"do","title":"Bloc d’exemple","items":["Une étape d’exemple"],"next":null}]}]}"#
+        x.source = p.texte; x.aSource = true; x.libelle = "«\u{a0}\(p.titre)\u{a0}»"; x.remarques = []
+        b.poserEcriture(x)
+        var y = EcritureIA(etat: .prete, genre: .protocole, le: le, titre: "Protocole d’exemple à relire", fournisseur: .claude)
+        y.texte = "# Protocole d’exemple à relire\n\n## Avant\n\n- Une ligne d’exemple\n- Une autre, avec 999 mg d’un produit d’exemple"
+        y.source = p.texte; y.aSource = true; y.libelle = x.libelle
+        b.poserEcriture(y)
+        var a = Aide.neuve(categorie: nil, bibliotheque: nil)
+        a.commun.titre = "Aide à revoir"
+        a.protocoleSource = ProtocoleSource(id: p.id, empreinte: "ancienne", date: Int(le) - 40 * 86_400_000)
+        b.enregistrer(a)
     }
 }
 
@@ -30,6 +48,8 @@ private struct CoffreIA: CoffreSession {
 /// La fonction `ia` et `ia_me`, jouées ici ; tout le reste (la synchro) échoue comme hors connexion.
 private actor TransportIA: Transport {
     private var cle: Bool, modele: String
+    /// Une consigne « Échouer… » échoue une fois, d'une réponse trop longue.
+    private var aEchoue = false
     init(cle: Bool) { self.cle = cle; modele = cle ? "claude-exemple" : "" }
 
     func envoyer(_ r: Requete, a serveur: Serveur) async throws -> Reponse {
@@ -52,6 +72,7 @@ private actor TransportIA: Transport {
         default:
             let tache = c["task"].chaine ?? ""
             try await Task.sleep(for: .milliseconds(["aide", "proto"].contains(tache) ? 3_000 : 900))
+            if tache == "aide", !aEchoue, c["prompt"].chaine?.contains("Échouer") == true { aEchoue = true; return Reponse(statut: 422, corps: (["ok": .bool(false), "err": "coupe"] as JSON).ecrire()) }
             let t = tache == "aide" || tache == "proto" || tache == "revue" ? ecriture(tache, c["prompt"].chaine ?? "", c["doc"]["t"].chaine ?? "") : reponse(tache, c["prompt"].chaine ?? "")
             return ok(["ok": .bool(true), "text": .string(t), "abs": "Résumé d’exemple, sans contenu clinique. Une phrase d’exemple de la parution.", "n": 5, "a": 2])
         }
