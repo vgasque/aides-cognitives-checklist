@@ -496,8 +496,8 @@ final class EssaisCompteConnecte: EssaisCommuns {
         try constater("un autre code", delai: 15) { self.leCode() != nil && self.leCode() != ancien }
     }
 
-    /// L'invité : le code dicté, la session de l'autre, la main offerte et prise, puis le départ.
-    func testRejoindreUneSession() throws {
+    /// Léo partage une session : son code, et son jeton.
+    private func partageDeLeo() throws -> (code: String, jeton: String) {
         try preparer(); try ouvrirApp(); try connecter()
         // La fiche telle que l'app l'envoie, reprise d'un vrai partage, puis celui de Léo ouvert avec elle.
         try demarrer(Aide.acr)
@@ -508,6 +508,24 @@ final class EssaisCompteConnecte: EssaisCommuns {
         let o = try demander("/rest/v1/rpc/share_open", ["p_id": "sh-essai-leo", "p_session_id": "s-leo", "p_fiche_id": id, "p_fiche_snap": fiche,
                                                          "p_guest_role": "scribe", "p_ttl_min": 180] as [String: Any], jeton: j) as? [String: Any]
         guard let code = o?["code"] as? String else { throw echec("Léo n'ouvre pas : \(o ?? [:])") }
+        return (code, j)
+    }
+
+    /// Le QR visé (A2240) : la session suivie s'ouvre, le viseur et la feuille refermés — V n'en voyait rien, alors que
+    /// l'hôte le comptait déjà parmi les participants.
+    func testRejoindreParLeQR() throws {
+        let (code, _) = try partageDeLeo()
+        try lancer(enPlus: ["-essaiServeur", Self.serveur, "-essaiQR", "https://exemple.fr/#j=\(code)"])
+        try aller("Moi")
+        try toucher("Rejoindre une session", pause: false)
+        try toucher("Lire le QR de son écran", pause: false)
+        try constater("la session de Léo s'ouvre", delai: 20) { self.present("Partage : En direct") }
+        image("qr-session")
+    }
+
+    /// L'invité : le code dicté, la session de l'autre, la main offerte et prise, puis le départ.
+    func testRejoindreUneSession() throws {
+        let (code, j) = try partageDeLeo()
         // Un autre appareil, sans compte : l'invité n'en a pas besoin.
         try ouvrirApp()
         try aller("Moi")
