@@ -47,3 +47,6 @@ essayé : un vrai projet Supabase, Deno.
 1. L'accord de l'auteur, puis `supabase/schema.sql` à rejouer, puis la fonction `ia` à redéployer.
 2. Chaque application : la fusion contre les exemples, la remise à zéro du curseur une fois, la clé de réservation, les écrans. L'ordre
    entre le serveur et les applications est libre : chacun supporte l'autre en retard.
+
+Le serveur de l'auteur a été mis à jour par lui le 02/01/2027 (schéma rejoué, fonction `ia` redéployée ; une lecture par l'IA répond).
+Au registre, le numéro 3.15 est réservé à l'app native et à l'Apple Watch, sur la branche de l'app native.
