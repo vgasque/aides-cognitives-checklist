@@ -2279,9 +2279,9 @@ for (const W of [320, 390]) {
         const last=fc.lastElementChild;return !!last&&last.classList.contains('cont');})(),
       premier};});
   t(`${W} · B — à UN événement, il n'y a pas d'index (on entre d'un tap)`,
-    r.indexAUn===false&&!!r.unLbl&&!/Complications/.test(r.unLbl), `${r.unLbl}`);
+    r.indexAUn===false&&!!r.unLbl&&!/Complication/.test(r.unLbl), `${r.unLbl}`);
   t(`${W} · C — à DEUX, l'index reparaît, et il ne COUVRE rien`,
-    r.items===2&&r.modale2===0&&/^2\s*Complications$/.test(r.tgLbl||'')   /* A571 : nombre en pastille */, `${r.tgLbl} · ${r.items} rangée(s), ${r.modale2} fenêtre(s)`);
+    r.items===2&&r.modale2===0&&/^2\s*Complication$/.test(r.tgLbl||'')   /* A571 : nombre en pastille */, `${r.tgLbl} · ${r.items} rangée(s), ${r.modale2} fenêtre(s)`);
   t(`${W} · … rangées ≥ 56 px, et la porte EXTERNE se dit (↗)`, r.cible>=56&&r.ext===true,
     `${r.cible} px, externe=${r.ext}`);
   t(`${W} · … et re-presser referme`, r.referme===true, String(r.referme));
@@ -5183,7 +5183,7 @@ await sec('v5.30 · A345 — la marque d\'une étape critique (6b)', async () =>
     const apres=mes();
     return {avant,apres,crit:norm(cv('--crit')),warnRing:norm(cv('--warn-ring')),ctl:norm(cv('--ctl-line')),
       pan:panOn()&&document.getElementById('panHead').getBoundingClientRect().height>0,cap:document.getElementById('cbTimers').getBoundingClientRect().height,
-      fin:!!document.querySelector('#endKey:not([hidden])'),
+      fin:!!document.querySelector('#endKey'),
       ovn:(document.querySelector('.ov-block.cur .ov-n')||{}).textContent||''};},);
   const A=r.avant;
   t('témoin : la fiche d\'exemple porte une étape critique ET une étape de vigilance', A.some(x=>x.crit)&&A.some(x=>x.vig));
@@ -5202,7 +5202,7 @@ await sec('v5.30 · A345 — la marque d\'une étape critique (6b)', async () =>
   t('A345 · cochée, l\'étape critique garde corps, colonne et hauteur (A9)',
     r.apres[c0].fs===A[c0].fs&&r.apres[c0].x===A[c0].x&&Math.abs(r.apres[c0].h-A[c0].h)<=1, `${A[c0].h} → ${r.apres[c0].h} px`);
   t('A1634 · au téléphone, le panneau du bas tient lieu de capsule (jamais les deux)', r.pan&&r.cap===0, JSON.stringify([r.pan,r.cap]));
-  t('A1634 · « Fin » a quitté le quai du téléphone (menu ⋯)', r.fin===false);
+  t('A1634 · « Fin » a quitté le quai du téléphone (menu ⋯, A1641 : à toute largeur)', r.fin===false);
   t('v5.30 · la pastille du bloc courant ne porte que son numéro', /^\d+$/.test(r.ovn.trim()), JSON.stringify(r.ovn));
   await page.close();
 }
@@ -11286,7 +11286,7 @@ await sec('Éditeur · A390 A521 Structure en liste, bloc sur sa page, aperçu f
   t('aperçu, avant l\'essai : les MÊMES cartes que la vraie lecture',JSON.stringify(r.cartesAvant)===JSON.stringify(lecture),JSON.stringify({apercu:r.cartesAvant,lecture}));
   t('… le quai démarre « l\'essai », sans exercice',/l’essai/.test(r.demarrer)&&!r.exo,JSON.stringify({d:r.demarrer,exo:r.exo}));
   t('pendant l\'essai : le quai de session et les cartes sous le bloc, sans session vive enregistrée',
-    r.essai&&r.vives===0&&['allBtn','tkKey'].every(k=>r.quai.includes(k))&&!r.quai.includes('endKey')   /* A1634 : « Terminer… » au menu ⋯ */&&r.cartesSession>=3,JSON.stringify(r));
+    r.essai&&r.vives===0&&['allBtn','tkKey'].every(k=>r.quai.includes(k))   /* A1641 : « Terminer… » au menu ⋯ */&&r.cartesSession>=3,JSON.stringify(r));
   t('les replis faits dans l\'aperçu ne s\'enregistrent pas sur l\'aide',r.replisIntacts===true);
   await page.close();
 }
@@ -17988,7 +17988,7 @@ await sec('Session · A918-A919 ⚡ reste vive dans sa complication ; la barre d
     if(b)b.click();await __acCalme(500);
     o.revenu=state.nav[state.navPos];o.ferme=sh.hidden;o.apres=quai();
     return o;});
-  t('A918 · entrer dans l’unique complication ne fait bouger AUCUNE des trois touches (A1634 : quatre sur tablette)',r.avant===r.dedans&&r.dedans.split(' ').length===3,`${r.avant} → ${r.dedans}`);
+  t('A918 · entrer dans l’unique complication ne fait bouger AUCUNE des trois touches (A1641 : trois partout)',r.avant===r.dedans&&r.dedans.split(' ').length===3,`${r.avant} → ${r.dedans}`);
   t('A918 · … la touche ouvre la feuille : « ICI » inerte, puis « Reprendre · bloc n, titre » (≥ 44 px)',
     r.feuille&&r.ici&&/^Reprendre · bloc \d+, \S/.test(r.retour)&&r.cible44>=44,JSON.stringify(r));
   t('A918 · … « Reprendre » ramène au bloc quitté et referme la feuille ; le quai n’a toujours pas bougé',
@@ -18621,7 +18621,7 @@ await sec('Session · A1103 le quai ne coupe aucun mot sur tablette debout à 13
   await page.evaluate(()=>{for(let i=0;i<12;i++)Runtime.events.push({id:uid('e'),t:Date.now(),label:''});paintTkKey();});await calme(page,300);
   const b=await m();
   t('A1103 · tablette 820 px, texte à 130 % : aucun nom du quai coupé (« Bronchospasme » entier), et la largeur des touches ne bouge pas quand « Horodater » se compte',
-    a.length>=4&&!a.some(x=>x.cut)&&!b.some(x=>x.cut)&&a.every((x,i)=>Math.abs(x.w-b[i].w)<=1),JSON.stringify({a,b}));
+    a.length===3&&!a.some(x=>x.cut)&&!b.some(x=>x.cut)&&a.every((x,i)=>Math.abs(x.w-b[i].w)<=1),JSON.stringify({a,b}));
   await page.close();
 });
 await sec('Éditeurs · A1104 code et date de validation alignés', async () => {
@@ -18804,7 +18804,7 @@ await sec('Session · A1110 Échap dans « Terminer la session ? » vaut « P
   const sans=await page.evaluate(()=>[...document.querySelectorAll('.ai-modal')].filter(m=>!modalX(m)).map(m=>m.id));
   t('A1110 · toute fenêtre désigne le bouton qu’Échap actionne (✕ ou `data-aix`)',sans.length===0,JSON.stringify(sans));
   await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);await calme(page,400);
-  await page.focus('#endKey');await page.keyboard.press('Enter');
+  await page.click('#hdrMore');await calme(page,300);await page.evaluate(()=>[...document.querySelectorAll('#moreMenu .mm-row')].pop().focus());await page.keyboard.press('Enter');
   await page.waitForFunction(()=>document.getElementById('endSessModal').classList.contains('on'));
   await page.keyboard.press('Escape');await calme(page,400);
   const e=await page.evaluate(()=>({ouvert:document.getElementById('endSessModal').classList.contains('on'),session:Runtime.started===true,vives:Object.keys(liveSessions).length}));
@@ -18897,6 +18897,25 @@ await sec('Recherche · A1137 le compte des résultats n’est jamais coupé ; A
 });
 /* A1640 : la capsule montée dans l'en-tête (téléphone couché, grand écran) se mesurait sur elle-même ; un minuteur échu
    n'y était que « +1 ». Un vrai minuteur d'exemple, mené à son terme, l'alarme non acquittée. */
+await sec('Session · A1641 trois touches à place fixe : Complication, Horodater, Vue d’ensemble ; « Terminer… » au menu ⋯', async () => {
+  const page=await br.newPage({viewport:{width:390,height:844}});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await ouvrirFiche(page,'Anaphylaxie');await demarrerSession(page);
+  const mes=()=>page.evaluate(async()=>{const lire=()=>{const q=document.querySelector('#sessionDock .sd-in').getBoundingClientRect();
+      return [...document.querySelectorAll('#sessionDock .sd-key:not([hidden])')].map(k=>{const r=k.getBoundingClientRect(),l=k.querySelector('.dp-lbl');
+        return {id:k.id,x:Math.round(r.left),y:Math.round(r.top),hors:r.right>q.right+1||r.bottom>q.bottom+1,coupe:l.scrollWidth>l.clientWidth||l.scrollHeight>l.clientHeight+2};});};
+    const avec=lire(),f=state.fiche,ex=f.excursions;f.excursions=[];render();await __acCalme(300);const sans=lire();f.excursions=ex;render();await __acCalme(300);
+    return {avec,sans,menu:((_moreRows||[]).slice(-1)[0]||{}).label||''};});
+  for(const [w,h] of [[390,844],[820,1180],[1440,900],[844,390]]){
+    await page.setViewportSize({width:w,height:h});await calme(page,600);const r=await mes(),c=r.avec,nom=w+' × '+h;
+    t('A1641 · '+nom+' : Complication, Horodater, Vue d’ensemble, dans cet ordre, aucun mot coupé',
+      c.map(k=>k.id).join()==='cxKey,tkKey,allBtn'&&c.every((k,i)=>!i||k.x>c[i-1].x||k.y>c[i-1].y)&&c.every(k=>!k.hors&&!k.coupe),JSON.stringify(c));
+    t('A1641 · '+nom+' : sans complication, sa place reste vide et « Horodater » ne bouge pas',
+      r.sans.map(k=>k.id).join()==='tkKey,allBtn'&&r.sans[0].x===c[1].x&&r.sans[0].y===c[1].y&&r.sans[1].x===c[2].x&&r.sans[1].y===c[2].y,JSON.stringify(r.sans));
+    t('A1641 · '+nom+' : « Terminer la session… » est la dernière rangée du menu ⋯',/^Terminer la session/.test(r.menu),r.menu);}
+  await page.close();
+});
 await sec('Session · A1640 l’alarme tient dans la capsule de l’en-tête', async () => {
   const page=await br.newPage({viewport:{width:844,height:390},hasTouch:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});

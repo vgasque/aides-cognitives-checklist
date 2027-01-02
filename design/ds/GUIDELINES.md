@@ -418,15 +418,14 @@ Trois réponses, et le choix se déduit de ce que coûte l'information cachée :
     nommés et traités au code : zone sûre iOS, clavier virtuel (le dock s'efface au focus d'un
     champ — le clavier EST la surface de saisie) et 320 px (touches au glyphe seul,
     `aria-label` conservé).
-  - **Quatre touches de largeur égale, à position CONSTANTE** (A346, A354, A412) : **Fin · Tout
-    voir · Complications · Horodater**. **« Horodater » est la seule touche REMPLIE** — le geste
-    le plus fréquent d'une réanimation, le seul qui ÉCRIVE sans rien ouvrir. **« Fin »** porte le
-    ■ au rouge système (`--crit-sys`), son mot au gris : elle ouvre la fenêtre dont la confirmation
-    se MAINTIENT 1,2 s. « ▤ Consulter » a quitté le quai (A354) puis vécu (A367 : ses portes mènent
-    à la carte de la page). Filets entre les touches (A355). Sous 360 px effectifs les mots restent,
-    sur deux lignes à 12 px, jamais coupés (A465). Hors session : « Démarrer » REMPLI, seul à
-    toute largeur (« S'exercer » est dans l'en-tête, A1633) ; les deux jeux ne coexistent jamais. Règle du ⚡ : une seule complication → son
-    NOM, plusieurs → « Complications · n » — un nombre n'est jamais nu.
+  - **Trois touches, trois places FIXES, à toute taille et dans l'ordre de l'app iOS** (A1641, remplace A974) :
+    **Complication · Horodater · Vue d'ensemble**. Une place est une colonne, pas un rang : quand l'aide n'a pas de
+    complication, la première reste VIDE et « Horodater » ne bouge pas. « Terminer la session… » est la dernière rangée
+    du menu ⋯ et le bouton du bout de l'algorithme ; la confirmation se maintient 1,2 s. Téléphone couché : les mêmes
+    places, l'une sous l'autre, à droite (A1135). Sous 360 px effectifs les mots restent, sur deux lignes à 12 px, jamais
+    coupés (A465). Hors session : « Démarrer » REMPLI, seul à toute largeur (« S'exercer » est dans l'en-tête, A1633) ;
+    les deux jeux ne coexistent jamais. Règle du ⚡ : une seule complication → son NOM, plusieurs → « Complication » et le
+    nombre en pastille sur l'éclair.
   - **Les volets montent du dock sur GESTE, jamais spontanément** : fermeture triple (re-tap de
     la touche, ✕ ≥ 44 px, tap hors volet), hauteur plafonnée à **~45 % de la fenêtre** — jamais
     plein écran, le contexte reste lisible au-dessus. L'alarme reste TOUJOURS en vue, la
@@ -493,8 +492,8 @@ Tout déplier » — aucun filtre). Plus de rangée de pastilles, plus de bouton
 
 **La session en cours, en tête (A523, A590, v5.96.0).** Le groupe « En cours » est la BANDE de session : la rangée
 de l'aide sur la matière système sombre (celle de la carte d'une session partagée), sans étoile, le bloc courant sous la
-méta, puis « Reprendre » (plein clair) et « Terminer » (A974 ; contour, jamais rouge — il ouvre la confirmation maintenue de
-« Fin »). Actions sur la rangée en large, dessous au téléphone ; en thème sombre, contour vert de 2 px. Après « Terminer », la carte
+méta, puis « Reprendre » (plein clair) et « Terminer » (A974 ; contour, jamais rouge — il ouvre la confirmation
+maintenue). Actions sur la rangée en large, dessous au téléphone ; en thème sombre, contour vert de 2 px. Après « Terminer », la carte
 « ✓ Session terminée » (blanche, sans liseré, compte des blocs en mots) se pose juste avant « En cours » (A591).
 
 **À l'échelle — vos collections en tête, le répertoire qui se plie (A587-A589, v5.95.0).** Au REPOS (ni recherche, ni

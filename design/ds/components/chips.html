@@ -1497,8 +1497,10 @@
                                                                                                                     
                                                               
   html.zlat #sessionDock{left:auto;top:0;z-index:calc(var(--z-chrome) + 1);width:calc(116px + var(--sar) / var(--zf,1));display:flex;padding:calc(6px + var(--sat)) calc(6px + var(--sar) / var(--zf,1)) calc(6px + env(safe-area-inset-bottom,0px)) 0}
-  html.zlat #sessionDock .sd-in{flex:1;flex-direction:column;gap:2px;max-width:none;margin:0;padding:4px}
-  html.zlat #sessionDock .sd-in .sd-key{flex:1 1 0;flex-direction:column;justify-content:center;min-height:44px;min-width:0;padding:2px 4px;border-radius:var(--r-3)}
+  html.zlat #sessionDock .sd-in.sd-in{flex:1;grid-template:repeat(3,minmax(0,1fr))/minmax(0,1fr);gap:2px;max-width:none;margin:0;padding:4px}
+  html.zlat #sessionDock#sessionDock .sd-in #tkKey{grid-area:2/1}html.zlat #sessionDock#sessionDock .sd-in #allBtn{grid-area:3/1}
+  html.zlat #sessionDock .sd-in .sd-key{flex-direction:column;justify-content:center;min-height:44px;min-width:0;padding:2px 4px;border-radius:var(--r-3)}
+  html.zlat #sessionDock.lbl-xs .sd-in .sd-key{padding-inline:0}
   html.zlat #sessionDock .sd-in .sd-key .dp-lbl{white-space:normal;min-height:0}
   html.zlat body.dock-on :is(header.bar,main){padding-right:calc(var(--lat-w,116px) + 6px)}
   html.zlat :is(#dockSheet,#blkReturn){right:var(--lat-w,116px)}
@@ -1700,8 +1702,14 @@
                                                                                                                 
                                                                                                                   
                                                                                                                         
-  .sd-in:not(:has(.sd-start:not([hidden]))){border-radius:999px}
-  .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key{flex:1 1 auto;justify-content:flex-start;padding:8px 8px 6px;border-radius:999px}
+  /* A1641 — TROIS TOUCHES, TROIS PLACES FIXES, comme dans l'app et à toutes les tailles : Complication, Horodater, Vue
+     d'ensemble. Une place est une COLONNE, pas un rang : sans complication la première reste vide et « Horodater » ne bouge pas. */
+  .sd-in:not(:has(.sd-start:not([hidden]))){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:999px}
+  .sd-in:not(:has(.sd-start:not([hidden]))) #panHead{grid-column:1/-1}
+  .sd-in:not(:has(.sd-start:not([hidden]))) #cxKey{grid-column:1}.sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{grid-column:2}.sd-in:not(:has(.sd-start:not([hidden]))) #allBtn{grid-column:3}
+  /* Au dernier cran seulement, la première place s'élargit : un nom de complication long garde son mot. */
+  #sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))){grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr))}
+  .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key{justify-content:flex-start;padding:8px 8px 6px;border-radius:999px}
   .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key .dp-ic{flex:none;position:relative;width:20px;height:20px}
                                                                                                                            
                                                                                                                       
@@ -1715,27 +1723,18 @@
                                                                                                                         
                                                                                                                   
                                             
-  html:not(.zw360) .sd-in:not(:has(.sd-start:not([hidden]))) #allBtn{flex:1 1 calc(5em + 16px)}
-  html:not(.zw360) .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex:1 1 calc(6.4em + 16px)}
                                                                                                                            
                                                                                                                       
                                                                                                                         
                                                                                                                                                                                     
                                    
-  html:not(.zw360) #sessionDock.lbl-s:not(.lbl-fit) .sd-in:not(:has(.sd-start:not([hidden]))) #allBtn{flex-basis:calc(5 * var(--t-meta) + 4px)}
-  html:not(.zw360) #sessionDock.lbl-s .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex-basis:calc(7 * var(--t-meta) + 4px)}
-  html:not(.zw360) #sessionDock.lbl-xs:not(.lbl-fit) .sd-in:not(:has(.sd-start:not([hidden]))) #allBtn{flex-basis:calc(5 * var(--t-cap) + 2px)}
-  html:not(.zw360) #sessionDock.lbl-xs .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex-basis:calc(7 * var(--t-cap) + 2px)}
-  html:not(.zw360) #sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex-basis:calc(5.4 * var(--t-cap) + 2px)}                                                                                                                                                     
                                                                                                                        
                                                                             
-  html.zw360 .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key{flex:1 1 0}
   html.zw360 .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key .dp-lbl{min-height:2.2em}
                                                                                                                    
                                                                                                                            
                                                                                                                         
                                                                                                                                                           
-  html.zw360 #sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex:0 1 calc(5.15 * var(--t-cap) + 2px)}
                                                                                                                            
                                                                                                                              
                                                                                                                               
@@ -1770,9 +1769,6 @@
   .sd-key.sd-cx{color:var(--warn-sys)}                                                                        
                                                                                                     
                                                
-  .sd-key.sd-end{color:var(--sys-ink-2)}                                                                                     
-  .sd-key.sd-end .dp-ic{color:var(--crit-sys)}
-  .sd-key.sd-end .dp-lbl{-webkit-line-clamp:1}
                                                                                                
                                                                                            
                                                                                             
@@ -1823,8 +1819,8 @@
   body.pan-on #crisisDock,body.pan-on #crisisBand{display:none}
   /* … sauf « Lien perdu » et ses gestes (A324) : la bannière garde sa place sous l'en-tête, seule. */
   body.pan-on #crisisDock:has(>.dock-in+.lk-bar:not([hidden])){display:block}body.pan-on #crisisDock>.dock-in{display:none}
-  body.pan-on #sessionDock .sd-in{flex-wrap:wrap;gap:8px;padding:10px;border-radius:var(--r-4)}
-  #panHead{flex:0 0 100%;min-width:0;padding:0 6px 2px}
+  body.pan-on #sessionDock .sd-in{gap:8px;padding:10px;border-radius:var(--r-4)}
+  #panHead{min-width:0;padding:0 6px 2px}
   #panHead[hidden]{display:none}
   .spn-o{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:4px 12px;width:100%;margin:0;padding:0;border:0;border-radius:var(--r-2);background:none;color:var(--sys-ink);font:inherit;text-align:left;cursor:pointer}
   .spn-o:hover .spn-ch{color:var(--sys-ink)}
@@ -1852,12 +1848,10 @@
   .btn.spn-k{flex:1 1 0;min-width:0;min-height:var(--spn-h,56px);padding:var(--spn-p,10px 16px);line-height:1.2}
   .btn.spn-k.tm-halt{flex:0 0 auto;display:grid;place-items:center;border-color:var(--line-strong)}
   .btn.spn-k.tm-halt.holding{background-image:linear-gradient(color-mix(in srgb,var(--act) 28%,transparent),color-mix(in srgb,var(--act) 28%,transparent));background-repeat:no-repeat;background-size:0% 100%;animation:holdfill var(--hold-ms,.8s) linear forwards}
-  body.pan-on #cxKey{order:1}body.pan-on #tkKey{order:2}body.pan-on #allBtn{order:3}
-  body.pan-on #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 0;min-height:56px;justify-content:center;padding:6px 2px;border-radius:var(--r-3)}
-  html:not(.zw360) body.pan-on #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 auto;width:auto;padding-inline:0}
+  body.pan-on #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){min-height:56px;justify-content:center;padding:6px 2px;border-radius:var(--r-3)}
+  html:not(.zw360) body.pan-on #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){padding-inline:0}
   html.zw360 body.pan-on #sessionDock .sd-in{padding:6px;gap:6px 4px}
   html.zw360 body.pan-on #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){min-height:44px;padding:4px 0}
-  html.zw360 body.pan-on #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #cxKey{flex-grow:1.4}
   html.zw360 #panHead{--spn-h:44px;--spn-p:4px 10px}
   /* A1634 : fenêtre basse (moins de 700 px de mise en page) — la tête tient sur deux lignes, le temps à gauche : les étapes
      gardent la hauteur. Ce qui n'y tient plus est compté (« et 2 autres »), jamais tu. */
@@ -1900,7 +1894,6 @@
                                                                                                                     
                                                                                                                       
                                                                                        
-  #sessionDock.lbl-fit #endKey{flex:0 0 44px}#sessionDock.lbl-fit #allBtn{flex:0 0 calc(5.75 * var(--t-cap) + 4px)}
                                                                                              
                                                                                                    
                                                                                                    
@@ -1938,8 +1931,6 @@
                                                                                                               
                                                                                                  
   html.zw360 .sd-key .dp-lbl{font-size:var(--t-meta);overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual}
-  html.zw360 #allBtn{flex:0 0 52px}
-  html.zw360 #endKey{flex:0 0 48px}                                                   
   html.zw360 .sd-key:not(.sd-start){padding:0 2px}
                                                                                                 
                                                                                                   

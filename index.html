@@ -340,7 +340,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-2Rxf7wt9a4nMuBcMyqcHyXNoG3h6Ww1mJLHkcox5QH8='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-40hEYzWasqTDXSdRT6kmISpVHi33JOM4UzB2RrBE9ug='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -1908,8 +1908,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                     
                                                               
   html.zlat #sessionDock{left:auto;top:0;z-index:calc(var(--z-chrome) + 1);width:calc(116px + var(--sar) / var(--zf,1));display:flex;padding:calc(6px + var(--sat)) calc(6px + var(--sar) / var(--zf,1)) calc(6px + env(safe-area-inset-bottom,0px)) 0}
-  html.zlat #sessionDock .sd-in{flex:1;flex-direction:column;gap:2px;max-width:none;margin:0;padding:4px}
-  html.zlat #sessionDock .sd-in .sd-key{flex:1 1 0;flex-direction:column;justify-content:center;min-height:44px;min-width:0;padding:2px 4px;border-radius:var(--r-3)}
+  html.zlat #sessionDock .sd-in.sd-in{flex:1;grid-template:repeat(3,minmax(0,1fr))/minmax(0,1fr);gap:2px;max-width:none;margin:0;padding:4px}
+  html.zlat #sessionDock#sessionDock .sd-in #tkKey{grid-area:2/1}html.zlat #sessionDock#sessionDock .sd-in #allBtn{grid-area:3/1}
+  html.zlat #sessionDock .sd-in .sd-key{flex-direction:column;justify-content:center;min-height:44px;min-width:0;padding:2px 4px;border-radius:var(--r-3)}
+  html.zlat #sessionDock.lbl-xs .sd-in .sd-key{padding-inline:0}
   html.zlat #sessionDock .sd-in .sd-key .dp-lbl{white-space:normal;min-height:0}
   html.zlat body.dock-on :is(header.bar,main){padding-right:calc(var(--lat-w,116px) + 6px)}
   html.zlat :is(#dockSheet,#blkReturn){right:var(--lat-w,116px)}
@@ -2111,8 +2113,14 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                 
                                                                                                                   
                                                                                                                         
-  .sd-in:not(:has(.sd-start:not([hidden]))){border-radius:999px}
-  .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key{flex:1 1 auto;justify-content:flex-start;padding:8px 8px 6px;border-radius:999px}
+  /* A1641 — TROIS TOUCHES, TROIS PLACES FIXES, comme dans l'app et à toutes les tailles : Complication, Horodater, Vue
+     d'ensemble. Une place est une COLONNE, pas un rang : sans complication la première reste vide et « Horodater » ne bouge pas. */
+  .sd-in:not(:has(.sd-start:not([hidden]))){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:999px}
+  .sd-in:not(:has(.sd-start:not([hidden]))) #panHead{grid-column:1/-1}
+  .sd-in:not(:has(.sd-start:not([hidden]))) #cxKey{grid-column:1}.sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{grid-column:2}.sd-in:not(:has(.sd-start:not([hidden]))) #allBtn{grid-column:3}
+  /* Au dernier cran seulement, la première place s'élargit : un nom de complication long garde son mot. */
+  #sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))){grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr))}
+  .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key{justify-content:flex-start;padding:8px 8px 6px;border-radius:999px}
   .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key .dp-ic{flex:none;position:relative;width:20px;height:20px}
                                                                                                                            
                                                                                                                       
@@ -2126,27 +2134,18 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                         
                                                                                                                   
                                             
-  html:not(.zw360) .sd-in:not(:has(.sd-start:not([hidden]))) #allBtn{flex:1 1 calc(5em + 16px)}
-  html:not(.zw360) .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex:1 1 calc(6.4em + 16px)}
                                                                                                                            
                                                                                                                       
                                                                                                                         
                                                                                                                                                                                     
                                    
-  html:not(.zw360) #sessionDock.lbl-s:not(.lbl-fit) .sd-in:not(:has(.sd-start:not([hidden]))) #allBtn{flex-basis:calc(5 * var(--t-meta) + 4px)}
-  html:not(.zw360) #sessionDock.lbl-s .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex-basis:calc(7 * var(--t-meta) + 4px)}
-  html:not(.zw360) #sessionDock.lbl-xs:not(.lbl-fit) .sd-in:not(:has(.sd-start:not([hidden]))) #allBtn{flex-basis:calc(5 * var(--t-cap) + 2px)}
-  html:not(.zw360) #sessionDock.lbl-xs .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex-basis:calc(7 * var(--t-cap) + 2px)}
-  html:not(.zw360) #sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex-basis:calc(5.4 * var(--t-cap) + 2px)}                                                                                                                                                     
                                                                                                                        
                                                                             
-  html.zw360 .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key{flex:1 1 0}
   html.zw360 .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key .dp-lbl{min-height:2.2em}
                                                                                                                    
                                                                                                                            
                                                                                                                         
                                                                                                                                                           
-  html.zw360 #sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex:0 1 calc(5.15 * var(--t-cap) + 2px)}
                                                                                                                            
                                                                                                                              
                                                                                                                               
@@ -2181,9 +2180,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .sd-key.sd-cx{color:var(--warn-sys)}                                                                        
                                                                                                     
                                                
-  .sd-key.sd-end{color:var(--sys-ink-2)}                                                                                     
-  .sd-key.sd-end .dp-ic{color:var(--crit-sys)}
-  .sd-key.sd-end .dp-lbl{-webkit-line-clamp:1}
                                                                                                
                                                                                            
                                                                                             
@@ -2234,8 +2230,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   body.pan-on #crisisDock,body.pan-on #crisisBand{display:none}
   /* … sauf « Lien perdu » et ses gestes (A324) : la bannière garde sa place sous l'en-tête, seule. */
   body.pan-on #crisisDock:has(>.dock-in+.lk-bar:not([hidden])){display:block}body.pan-on #crisisDock>.dock-in{display:none}
-  body.pan-on #sessionDock .sd-in{flex-wrap:wrap;gap:8px;padding:10px;border-radius:var(--r-4)}
-  #panHead{flex:0 0 100%;min-width:0;padding:0 6px 2px}
+  body.pan-on #sessionDock .sd-in{gap:8px;padding:10px;border-radius:var(--r-4)}
+  #panHead{min-width:0;padding:0 6px 2px}
   #panHead[hidden]{display:none}
   .spn-o{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:4px 12px;width:100%;margin:0;padding:0;border:0;border-radius:var(--r-2);background:none;color:var(--sys-ink);font:inherit;text-align:left;cursor:pointer}
   .spn-o:hover .spn-ch{color:var(--sys-ink)}
@@ -2263,12 +2259,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .btn.spn-k{flex:1 1 0;min-width:0;min-height:var(--spn-h,56px);padding:var(--spn-p,10px 16px);line-height:1.2}
   .btn.spn-k.tm-halt{flex:0 0 auto;display:grid;place-items:center;border-color:var(--line-strong)}
   .btn.spn-k.tm-halt.holding{background-image:linear-gradient(color-mix(in srgb,var(--act) 28%,transparent),color-mix(in srgb,var(--act) 28%,transparent));background-repeat:no-repeat;background-size:0% 100%;animation:holdfill var(--hold-ms,.8s) linear forwards}
-  body.pan-on #cxKey{order:1}body.pan-on #tkKey{order:2}body.pan-on #allBtn{order:3}
-  body.pan-on #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 0;min-height:56px;justify-content:center;padding:6px 2px;border-radius:var(--r-3)}
-  html:not(.zw360) body.pan-on #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 auto;width:auto;padding-inline:0}
+  body.pan-on #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){min-height:56px;justify-content:center;padding:6px 2px;border-radius:var(--r-3)}
+  html:not(.zw360) body.pan-on #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){padding-inline:0}
   html.zw360 body.pan-on #sessionDock .sd-in{padding:6px;gap:6px 4px}
   html.zw360 body.pan-on #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){min-height:44px;padding:4px 0}
-  html.zw360 body.pan-on #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #cxKey{flex-grow:1.4}
   html.zw360 #panHead{--spn-h:44px;--spn-p:4px 10px}
   /* A1634 : fenêtre basse (moins de 700 px de mise en page) — la tête tient sur deux lignes, le temps à gauche : les étapes
      gardent la hauteur. Ce qui n'y tient plus est compté (« et 2 autres »), jamais tu. */
@@ -2311,7 +2305,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                     
                                                                                                                       
                                                                                        
-  #sessionDock.lbl-fit #endKey{flex:0 0 44px}#sessionDock.lbl-fit #allBtn{flex:0 0 calc(5.75 * var(--t-cap) + 4px)}
                                                                                              
                                                                                                    
                                                                                                    
@@ -2349,8 +2342,6 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                               
                                                                                                  
   html.zw360 .sd-key .dp-lbl{font-size:var(--t-meta);overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual}
-  html.zw360 #allBtn{flex:0 0 52px}
-  html.zw360 #endKey{flex:0 0 48px}                                                   
   html.zw360 .sd-key:not(.sd-start){padding:0 2px}
                                                                                                 
                                                                                                   
@@ -13520,12 +13511,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   <div id="crisisDock" hidden><div class="dock-in">
     <button id="cbTimers" hidden aria-label="Minuteurs en cours — afficher le panneau"></button>
   </div><div id="linkBar" class="lk-bar" role="status" hidden></div></div>
-  <!-- LE DOCK DE SESSION — quatre touches de 50 px, largeur égale, position CONSTANTE.
-       ⤢ Tout voir · ▤ Consulter = les deux OUVERTURES (ex-#crisisCtrl) ; ⚡︎ Complications et
-       ⏱ Noter l'heure = les deux GESTES. « Noter l'heure » est la seule touche REMPLIE : c'est
+  <!-- LE DOCK DE SESSION — trois touches, place FIXE, l'ordre de l'app native (A1641) : ⚡ Complication · ⏱ Horodater ·
+       Vue d'ensemble. Terminer est au menu ⋯. « Noter l'heure » est la seule touche REMPLIE : c'est
        le geste le plus fréquent d'une réanimation, et la seule qui écrive sans rien ouvrir.
        ⚠ RÈGLE DU ⚡︎ : une seule complication → son NOM en toutes lettres ; plusieurs →
-       « Complications » avec le nombre en pastille sur l'éclair (A571). Un nombre n'est jamais nu, et l'on sait ce qu'on ouvre. -->
+       « Complication » avec le nombre en pastille sur l'éclair (A571, A1641). Aucune → la place reste vide. -->
   <div id="sessionDock" hidden>
   <div class="sd-in">
     <!-- A1632 : la tête du panneau (ce que compte le temps, le temps en grand, ce qui presse) — peinte par `panSync`,
@@ -13534,13 +13524,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     <!-- ⚠ LES DEUX PORTEUSES D'ICÔNE SONT VIDES, ET LE PEINTRE LES REMPLIT (A117e : la coque
          statique ne peut pas appeler `uiIcon`, on n'y recopie donc pas un tracé — un dessin
          recopié finit par diverger). C'est `syncDock` qui les peint, une fois. -->
-    <button id="endKey" type="button" hidden class="sd-key sd-end" aria-label="Fin — terminer la session, confirmation demandée"><span class="dp-ic" aria-hidden="true"></span><span class="dp-lbl">Fin</span></button>
-    <button id="allBtn" hidden class="sd-key" aria-label="Vue d’ensemble — l’aide entière, puis retour au bloc"><span class="dp-ic" aria-hidden="true"></span><span class="dp-lbl">Vue d’ensemble</span></button>
-    <button id="cxKey" type="button" hidden class="sd-key sd-cx" aria-expanded="false"><span class="dp-ic" aria-hidden="true"></span><span class="dp-lbl">Complications</span></button>
+    <button id="cxKey" type="button" hidden class="sd-key sd-cx" aria-expanded="false"><span class="dp-ic" aria-hidden="true"></span><span class="dp-lbl">Complication</span></button>
     <button id="tkKey" type="button" hidden class="sd-key sd-tk" aria-label="Horodater — noter l’heure d’un geste, puis le nommer"><span class="dp-ic" aria-hidden="true"></span><span class="dp-lbl">Horodater</span></button>
+    <button id="allBtn" hidden class="sd-key" aria-label="Vue d’ensemble — l’aide entière, puis retour au bloc"><span class="dp-ic" aria-hidden="true"></span><span class="dp-lbl">Vue d’ensemble</span></button>
     <!-- HORS SESSION, le dock n'a que deux commandes (maquette 1b/1c) : Exercice au CONTOUR,
          Démarrer REMPLI — la seule action qui compte avant le premier geste. Elles remplacent les
-         quatre touches de session ; les deux jeux ne coexistent jamais. -->
+         trois touches de session ; les deux jeux ne coexistent jamais. -->
     <button id="sessStart" type="button" hidden class="sd-key sd-start"><span class="dp-lbl">Démarrer</span></button>
   </div></div>
   <!-- LES VOLETS DU DOCK (V1-V3) — ils montent du dock sur GESTE, jamais spontanément.
@@ -14089,7 +14078,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.94.2';
+const APP_VERSION='6.95.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -16109,9 +16098,9 @@ function exoChoix(f,trigger){if(!f)return;
 /* QUITTER L'EXERCICE (v4.28.0, demande utilisateur) : sortie DIRECTE sur le placard — le MÊME dialogue
    « Terminer » que la touche du quai (une action dit sa portée, et la porte de sortie reste unique).
    A963 : un exercice est toujours démarré, il n'y a plus de cas « avant la 1ʳᵉ action ». */
-/* A1634 : au téléphone, la fin est au menu ⋯ et au bout de l'algorithme, loin d'un pouce qui va vite (comme dans l'app). */
+/* A1634, A1641 : à toute taille, la fin est au menu ⋯ et au bout de l'algorithme, loin d'un pouce qui va vite (comme dans l'app). */
 function finMot(){return Runtime.exercise?'Terminer l’exercice…':'Terminer la session…';}
-function finRow(){return panOn()&&!sharedShown()?['sep',{label:finMot(),ic:uiIcon('stop',16),danger:true,act:()=>endCurrentSession()}]:[];}
+function finRow(){return state.view==='read'&&Runtime.started&&!sharedShown()?['sep',{label:finMot(),ic:uiIcon('stop',16),danger:true,act:()=>endCurrentSession()}]:[];}
 function _exoPulse(){const cb=document.getElementById('crisisBand');if(!cb)return;
   cb.classList.remove('exo-anim');void cb.offsetWidth;cb.classList.add('exo-anim');
   setTimeout(()=>cb.classList.remove('exo-anim'),600);}
@@ -23982,8 +23971,7 @@ function confirmEndSession(R){
 function _endSessClose(v){document.getElementById('endSessModal').classList.remove('on');
   const r=_endSessResolve;_endSessResolve=null;if(r)r(v);}
 document.getElementById('endSessNo').onclick=()=>_endSessClose(false);
-/* A346 : la confirmation se MAINTIENT 1,2 s (relâcher annule) — « Fin » vit désormais dans le quai,
-   zone de tap fréquente ; même mécanique que la remise à zéro d'un minuteur. */
+/* A346 : la confirmation se MAINTIENT 1,2 s (relâcher annule) — ouverte depuis le menu ⋯ (A1641) ; même mécanique que la remise à zéro d'un minuteur. */
 holdToReset(document.getElementById('endSessYes'),()=>_endSessClose(true),1200);
 bindModalDismiss(document.getElementById('endSessModal'),()=>_endSessClose(false));
 // Terminer depuis l'écran de crise : archive, remet la fiche à zéro et RETOURNE À L'ACCUEIL
@@ -24217,7 +24205,7 @@ function applyViewChrome(){
       identiques — v4.16.0), un seul contrôle qui dit où il MÈNE ; au retour, registre
       CONFIRMATION et glyphe ↩ (exactement comme `↩ Reprendre` pendant une complication). */
    /* ══ LE DOCK EST LA BARRE DE COMMANDE DE LA SESSION (v5.6, maquette 1c) ══════════════════
-      Ses quatre touches attendent que la session ait DÉMARRÉ : avant, deux démarreraient la
+      Ses trois touches attendent que la session ait DÉMARRÉ : avant, deux démarreraient la
       session implicitement (⏱, ⚡) et deux doublonnent une page entière sous les yeux.
       ⚠ NON REPRIS DE LA MAQUETTE : « Démarrer la session » reste dans le flux, sous les
       critères — c'est le geste qui PORTE la confirmation (doctrine QRH v4.3.2 ; AC 120-71B §5.5 ;
@@ -24234,11 +24222,6 @@ function applyViewChrome(){
    /* ⏱ — LE GESTE LE PLUS FRÉQUENT D'UNE RÉANIMATION, et la seule touche REMPLIE du dock. Il est
       OUVERT à tous les rôles : poser un repère est ADDITIF (v4.55.0) — ce qui est fermé au scribe,
       ce sont les quatre gestes destructeurs ou structurants. */
-   /* v5.30 (maquette v5) : « Fin » au registre critique de la matière système — ouvre la fenêtre
-      « Terminer la session ? », dont la confirmation se MAINTIENT (A346). Jamais chez l'invité. */
-   {const ek=document.getElementById('endKey');
-    ek.hidden=!(enSession&&!sharedShown())||panOn();   // A1632 : « Terminer l'exercice… » est au menu ⋯
-    if(!ek.hidden&&!ek.querySelector('svg'))ek.querySelector('.dp-ic').innerHTML=uiIcon('stop',13,{sw:2.2});}
    {const tk=document.getElementById('tkKey');
     tk.hidden=!enSession;
     /* A106 : ⏱︎ était le CARACTÈRE, il devient le tracé. Peint une fois — `syncDock` court à
@@ -34952,8 +34935,7 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
       +pips+`<span class="rt-jlp" aria-label="${j.cur} sur un seuil de ${j.goal}">${j.cur}/${j.goal}</span></div>`;}).join('')
     :'';
   const timersC=`${tl.length?`<div class="rt-grid">${tl.map(t=>timerCard(t,!rail&&t.type==='interval'&&!!t.autoloop)).join('')}</div>`:''}${minis.map(timerMiniRow).join('')}`;
-  /* (A336 amendée en A354/A356 : la rangée « Terminer la session… » du rail puis du volet est partie — « Fin » au quai
-     est la seule porte, à toute largeur ; la fenêtre « Terminer la session ? » reste la confirmation.) */
+  /* (A336 amendée en A354/A356 : la rangée « Terminer la session… » du rail puis du volet est partie ; A1641 : la porte est au menu ⋯, à toute largeur ; la fenêtre « Terminer la session ? » reste la confirmation.) */
   // LARGE (rail) : titre de section + cartes À NU (canvas) — pas de boîte, pas de ✕.
   if(rail){
     /* A1204 — UNE SEULE CONDUITE : dès qu'une aide compte un geste, la colonne porte la Conduite v4 compacte au lieu des
@@ -36021,7 +36003,7 @@ function bindReadEvents(f,blk,cur){
     /* A964 (planche 5, renverse A909 et amende A337) — DEUX MENUS COURTS, UN PAR ÉTAT, PLUS DE PLI « L'aide › ».
        EN SESSION : trois rangées depuis A1204 (« Moniteur » purgé), aucun sous-menu — Partager, Recommencer le parcours, Thème. Rien de la
        gestion de l'aide ne sert pendant le soin (deux de ses sept rangées y étaient éteintes, une renvoyait ailleurs) ;
-       « Terminer » est au quai, le menu ne le répète plus ; l'historique des sessions se lit hors session.
+       « Terminer la session… » en est la dernière rangée (A1641, remplace A974) ; l'historique des sessions se lit hors session.
        AVANT : « Modifier » au premier niveau (4 touchers → 3 depuis l'accueil), Partager, Ajouter à une collection,
        « Exporter… » (UNE rangée, fichier ou PDF), puis « Plus › » (versions, dupliquer, lien, historique). « Thème »
        n'y est plus : Moi › Affichage suffit hors du soin. La rangée « S'entraîner sur cette aide » est partie avec
@@ -36613,7 +36595,7 @@ function overviewSection(f){
   if(confR&&!confPosee){const k='r:conf',open=state.ovFold[k]===false;   // A369 : en tête, donc sur la ligne « Parcours »
     histPill=runPill(k,confL,confL,open,'Historique')+histPill;if(!histKey){histKey=k;histOpen=open;histLbl='Historique : '+confL;}
     if(open){const it=confCrits(f),nb=confNb(it);histRows=`<div class="ov-hist"><div class="ovh-row ovh-conf"><span class="ovh-ok" aria-hidden="true">${pic('check',{sw:3})}</span><span class="ovh-t">Diagnostic confirmé</span><span class="ovh-n">${nb} critère${nb>1?'s':''}</span></div>${confCritsHtml(it)}</div>`+histRows;}}
-  const endH=state.flowEnded?'<div class="flow-end">Algorithme terminé — surveillance en cours</div>'+(panOn()&&!sharedShown()?'<button type="button" class="btn flow-fin" data-finsess>'+esc(finMot())+'</button>':''):'';
+  const endH=state.flowEnded?'<div class="flow-end">Algorithme terminé — surveillance en cours</div>'+(!sharedShown()?'<button type="button" class="btn flow-fin" data-finsess>'+esc(finMot())+'</button>':''):'';
   const controls='';   // v4.23.8 : « Recommencer » a rejoint le menu ⋯ (cf. restartCourse)
   /* « Parcours » ne s'annonce plus en session : l'étage qui le contient s'appelle « Prise en
      charge » et la carte au-dessous porte son numéro — trois titres pour un seul objet. */
@@ -37149,7 +37131,6 @@ function openFoldCard(k){const f=state.fiche;if(!f)return;
     if(list.length===1&&!(cur&&list[0].target===cur)){dockSheetClose();cxGo(state.fiche,list[0].target);return;}
     const on=!state.cxOpen;dockSheetClose();
     if(on){state.cxOpen=true;ck.classList.add('on');ck.setAttribute('aria-expanded','true');renderDockSheet();}};}
- {const ek=document.getElementById('endKey');if(ek)ek.onclick=()=>endCurrentSession();}
  {const tk=document.getElementById('tkKey');
   if(tk)tk.onclick=()=>{
     /* ⏱ L'HEURE PRIME : on POSE d'abord, on nomme ensuite. `tkNoteNow` est le point d'écriture
@@ -37405,7 +37386,7 @@ function syncCxKey(crisis){
     /* A918 (planche 3, variante B′ — amende v5.0.0) : ELLE NE DISPARAÎT PLUS. Retirée, elle faisait glisser « Fin » de
        36 px et « Tout voir » de 110 px sous le pouce qui les avait apprises à leur place (constance positionnelle du
        quai, lot v5.30). Vive et à sa place, elle ouvre la feuille qui dit où l'on est (« ICI ») et propose le retour
-       de « Reprendre » (A333) — la proposition redevient vraie sans être retirée. Quatre touches toute la session. */
+       de « Reprendre » (A333) — la proposition redevient vraie sans être retirée. Trois places fixes toute la session (A1641). */
     const curId=state.nav&&state.nav[state.navPos];
     const dedans=list.length===1&&!!curId&&list[0].target===curId;
     /* v5.10.5 (demande utilisateur : « l'invité n'a pas accès aux boutons pour ouvrir les
@@ -37422,7 +37403,7 @@ function syncCxKey(crisis){
          petites capitales — on le lit, on ne le scanne pas. Le nom accessible porte la phrase
          entière quand la touche doit tronquer (une touche ne grandit jamais sous le doigt). */
       lbl.classList.toggle('sd-name',!!un);
-      lbl.textContent=un?cxShort(un):'Complications';   // A571 : le nombre passe en pastille sur l'éclair
+      lbl.textContent=un?cxShort(un):'Complication';   // A1641 : le mot de l'app ; A571 : le nombre passe en pastille sur l'éclair
       {const ic=ck.querySelector('.dp-ic');let bd=ic.querySelector('.dp-bdg');
         if(un){if(bd)bd.remove();}
         else{if(!bd){bd=document.createElement('span');bd.className='dp-bdg';ic.appendChild(bd);}bd.textContent=String(list.length);}}
@@ -37470,8 +37451,7 @@ function fitQuaiLbls0(d){
   const keys=[...d.querySelectorAll('.sd-key:not([hidden]):not(.sd-start)')];
   d.classList.remove('lbl-s','lbl-xs','lbl-fit','sd-h');
   const lat=document.documentElement.classList.contains('zlat');   // A1135 : en colonne, l'icône reste au-dessus du mot
-  /* A969 : « Fin » tenue à 44 px ne déborde plus de sa boîte — c'était elle, écrasée la première, qui déclenchait le
-     cran dès que la somme des mots dépassait le quai. Le même signal se lit désormais sur le nom qui PASSE À LA LIGNE
+  /* A969 : le signal qu'un cran est nécessaire se lit sur le nom qui PASSE À LA LIGNE
      faute de place : hors `zw360` (où deux lignes sont réservées, A465), un mot enroulé fait descendre le quai d'un
      cran avant d'épaissir le quai d'une ligne (mesuré : 22 px de quai en plus à 360 px sur l'ACR, 53 % de barres en
      paysage bas à 130 %). Au dernier cran, deux lignes restent admises, comme avant. */
@@ -37481,8 +37461,7 @@ function fitQuaiLbls0(d){
   /* A571 : en session et dès 560 px effectifs, l'icône passe À GAUCHE du mot si TOUS les mots tiennent ainsi (décidé à la mesure du quai, pas de
      la fenêtre : au bureau à 130 %, le quai est étroit) ; sinon icône au-dessus, puis les crans ci-dessous. */
   {const sb=document.getElementById('sessStart');if(!lat&&keys.length&&(!sb||sb.hidden)&&!document.documentElement.classList.contains('zw560')){d.classList.add('sd-h');if(!deborde())return;d.classList.remove('sd-h');}}
-  /* A568 : `lbl-fit` ne réduit plus le texte (plancher atteint) — il resserre « Fin » et « Tout voir » à 44 px pour
-     élargir les touches à mot long. Décidé par la MESURE, comme les deux crans : un rendu plus étroit ne le déclenche pas. */
+  /* A568 : `lbl-fit` ne réduit plus le texte (plancher atteint) — il élargit la place de la complication (A1641). Décidé par la MESURE, comme les deux crans : un rendu plus étroit ne le déclenche pas. */
   for(const c of (lat?['lbl-s','lbl-xs']:['lbl-s','lbl-xs','lbl-fit'])){if(!deborde())return;d.classList.add(c);}}
 /* A1135 : le quai latéral — PURE sur l'état du moment. Paysage bas (A511), moins de 420 px de mise en page, en session. */
 function quaiLateral(){return paysageBas()&&window.innerHeight/zoomF()<420&&state.view==='read'&&!!state.fiche&&Runtime.started;}
@@ -37578,7 +37557,6 @@ let _panPl='';
 function panSync(now){const h=document.getElementById('panHead');if(!h)return;const on=panOn(),B=document.body,bt=document.querySelector('#brandSur .bs-t');
   /* Un téléphone qu'on tourne, une fenêtre qu'on élargit : les touches et le menu suivent. */
   if(B.classList.contains('pan-on')!==on){B.classList.toggle('pan-on',on);
-    const ek=document.getElementById('endKey');if(_abEnS&&ek&&!sharedShown()){ek.hidden=on;if(!on&&!ek.querySelector('svg'))ek.querySelector('.dp-ic').innerHTML=uiIcon('stop',13,{sw:2.2});}
     _panPl='';if(!on){const bs=document.getElementById('brandSur'),bm=bs.querySelector('.bs-m');if(bs.classList.contains('nom')){bs.classList.remove('nom','off');bm.innerHTML='';syncBrandSur();}}
     allBtnSync();if(typeof _moreBuild==='function'&&moreMenuEl.hidden)_moreBuild();}
   now=now||Date.now();
@@ -37630,7 +37608,7 @@ function syncDock(){
      classe le dit au CSS, qui pose le rembourrage (sinon la dernière étape naît derrière lui).
      Détail : doctrine-js.md J156. */
   {const d=document.getElementById('sessionDock');
-   if(d){const ks=['endKey','allBtn','cxKey','tkKey','sessStart'].map(i=>document.getElementById(i));
+   if(d){const ks=['cxKey','tkKey','allBtn','sessStart'].map(i=>document.getElementById(i));
      d.hidden=!ks.some(k=>k&&!k.hidden);
      document.body.classList.toggle('dock-on',!d.hidden);
      if(d.hidden)dockSheetClose();
@@ -52665,7 +52643,7 @@ const GUIDE_GESTES=[
   ['doc','Vue d’ensemble','Montre l’aide entière, en trois vues : « Liste » (les blocs l’un sous l’autre, « ICI » sur le bloc en cours), « Page » (la feuille à imprimer) et « Schéma » (l’arbre). Avant la session, le bouton est dans l’en-tête. Pendant, c’est la touche « Tout voir » du bas ; « Bloc n », à la même place, ramène au bloc en cours. La dernière vue choisie est retenue sur cet appareil.'],
   ['flow','Le fil et l’aperçu','Sous la capsule, le fil résume le parcours : les blocs faits, « ICI » en bleu, puis les suites possibles. Touchez une pastille pour voir son bloc en aperçu : rien n’est coché, le parcours ne change pas. La touche verte « Bloc n » du quai vous ramène au bloc en cours.'],
   ['share','Partager la session','Menu ••• › « Partager la session » : un collègue suit et coche en direct sur son téléphone. Aucun texte libre ne voyage.'],
-  ['stop','Terminer','« Fin », puis maintenez « Terminer » 1,2 s. Le compte rendu se retrouve par la rangée « Sessions » de l’accueil.'],
+  ['stop','Terminer','Dans le menu •••, « Terminer la session… », puis maintenez « Terminer » 1,2 s. Le compte rendu se retrouve par la rangée « Sessions » de l’accueil.'],
   ['pen','Écrire une aide','« Créer » › Aide cognitive : blocs, étapes, décisions, minuteurs. Elle naît en brouillon ; passez-la en « Validée » une fois relue. « Rédiger avec l’IA » part d’un PDF.']];
 const GLOSSAIRE=[
   ['Aide','Un parcours à cocher, bloc par bloc, en situation réelle ou en exercice.'],
@@ -52780,8 +52758,7 @@ const GUIDE_ETAPES=[
   {id:'fin',nom:'Terminer',req:1,ok:()=>true,done:g=>!!g.ended,
     ph:()=>document.getElementById('endSessModal').classList.contains('on')
       ?{tgt:'#endSessYes',t:'Maintenez pour terminer',x:'Gardez le doigt 1,2 s sur « Terminer » : un appui bref ne termine rien.',act:1}
-      :panOn()?{tgt:'#hdrMore',t:'Terminer',x:'« '+finMot().slice(0,-1)+' » est dans le menu, en haut à droite. Essayez.',act:1}
-      :{tgt:'#endKey',t:'Terminer',x:'« Fin » ouvre la fenêtre de fin. Essayez.',act:1}}];
+      :{tgt:'#hdrMore',t:'Terminer',x:'« '+finMot().slice(0,-1)+' » est dans le menu, en haut à droite. Essayez.',act:1}}];
 let _gd=null;
 async function guideStart(f){
   if(!f){f=fiches.find(x=>x.title===SEED_TITLES[1])||fiches.find(guideFor);
