@@ -75,7 +75,7 @@ struct AideView: View {
         Button { lancer(exercice: false, guide: false) } label: {
             HStack(spacing: 8) {
                 if ouverture { ProgressView().tint(Color.Contrat.onPrimary).accessibilityHidden(true) }
-                else { Image(systemName: "play.fill").font(.system(size: 16)).accessibilityHidden(true) }
+                else { Image(systemName: "play.fill").font(.ui(16, .regular)).accessibilityHidden(true) }
                 Text(ouverture ? "Ouverture…" : motDemarrer).contentTransition(.identity)
             }
                 .font(.ui(Mesure.tStep, .semibold))

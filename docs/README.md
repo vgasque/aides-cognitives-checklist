@@ -1194,6 +1194,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2150 | `lot-natif-activite-montre.md` | L'app native, l'Apple Watch : l'alerte d'une session de la montre part quinze secondes avant l'heure et dit l'heure exacte, watchOS la retenant 13 à 14 s (amende A2144) |
 | A2151 | `lot-natif-activite-montre.md` | L’app native, l’Apple Watch : elle suit les sessions de l’iPhone et n’en démarre plus, une phrase dit pourquoi ; « iPhone loin » sur chaque page, jamais aux dépens du temps ; une session déjà démarrée au poignet y reste jusqu’à « Terminer » (amende A2021, A2144, A2150) |
 | A2157 | `lot-natif-bugs.md` | L’app native : la synchro ne revérifie plus chaque image sur le disque à chaque lot reçu |
+| A2158 | `lot-natif-bugs.md` | L’app native, très grand texte : la précision d’une étape jamais plus grosse que sa consigne, les causes réversibles sur toute la largeur, la barre de l’iPad sans mot coupé |
 | A2156 | `lot-natif-bugs.md` | L’app native : VoiceOver lit un geste de la Conduite d’un seul tenant |
 | A2155 | `lot-natif-bugs.md` | L’app native : un fichier JSON trop imbriqué est refusé au lieu d’arrêter l’app |
 | A2154 | `lot-natif-bugs.md` | L’app native, iPad : une page ouverte à côté d’une liste ne passe plus sous les onglets qui flottent en haut |

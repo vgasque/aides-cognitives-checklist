@@ -885,3 +885,14 @@ disparu se réécrit toujours, et l'ordre des écritures (A2149) ne change pas.
 
 Écarté : n'écrire qu'une fois par synchro (une app coupée au milieu perdrait ce qu'elle a reçu) ; retenir les images vérifiées d'un
 enregistrement à l'autre (un fichier disparu ne serait plus réécrit).
+
+## A2158 — Le plus grand texte : la consigne reste la plus grosse, aucun mot coupé
+
+Mesuré par l'audit d'accessibilité, au réglage de texte le plus grand :
+- la précision d'une étape finissait PLUS GROSSE que sa consigne (56 points par ligne contre 51) : chacune cherchait seule la taille où
+  ses mots tiennent entiers. La précision se mesure désormais avec la consigne, à la police de la consigne ;
+- « Rechercher les causes réversibles » n'avait que 149 points de large sur 621 de haut : le compte et le chevron passent sous le nom ;
+- sur iPad, la barre latérale coupait « Biblio-thèque » et « Recher-che » : sa largeur est fixe, son texte s'arrête au premier cran
+  d'accessibilité ; les pages gardent la taille choisie ;
+- le triangle de « Démarrer » grandit avec son mot.
+L'audit « sombre » vérifie la clarté de la capture avant de mesurer : le réglage du simulateur ne prend pas toujours.

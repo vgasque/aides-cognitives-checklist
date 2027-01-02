@@ -22,6 +22,17 @@ class EssaisCommuns: XCTestCase {
         static let ana = "Anaphylaxie"
     }
 
+    /// La clarté moyenne d'une capture, de 0 (noir) à 1 (blanc).
+    func luminance(_ s: XCUIScreenshot) -> Double? {
+        guard let im = s.image.cgImage else { return nil }
+        guard let c = CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        c.interpolationQuality = .medium
+        c.draw(im, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        guard let px = c.data?.assumingMemoryBound(to: UInt8.self) else { return nil }
+        return (0.2126 * Double(px[0]) + 0.7152 * Double(px[1]) + 0.0722 * Double(px[2])) / 255
+    }
+
     func auditerLAcces(_ regime: String, _ enPlus: [String], sombre: Bool = false) throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["AUDIT_ACCES"] != nil, "mesure jouée à la demande")
         let avant = XCUIDevice.shared.appearance
@@ -36,7 +47,10 @@ class EssaisCommuns: XCTestCase {
                 try lancer()
                 try chemin()
                 Thread.sleep(forTimeInterval: 1)   // horloge : l'écran posé, une animation fausse contrastes et cadres
-                let image = XCTAttachment(screenshot: app.screenshot())
+                let vue = app.screenshot()
+                // Le réglage du simulateur peut ne pas prendre : une mesure « sombre » d'un écran clair ne vaut rien (A2158).
+                if let l = luminance(vue), (l < 0.5) != sombre { manques.append("\(nom) : apparence \(sombre ? "sombre" : "claire") non prise (clarté \(l))") ; return }
+                let image = XCTAttachment(screenshot: vue)
                 image.name = "\(regime) · \(nom)"; image.lifetime = .keepAlways
                 add(image)
                 try app.performAccessibilityAudit { p in

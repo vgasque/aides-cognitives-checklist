@@ -153,6 +153,7 @@ private struct OngletsRacine: View {
     @Binding var onglet: RacineView.Onglet
     @Binding var nouvelleCollection: Bool
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(\.dynamicTypeSize) private var tailleTexte
 
     #if os(iOS)
     /// Couché ou sur un Mac, la barre latérale est ouverte au lancement, avec les collections. Debout (1 032 pt au plus), elle
@@ -184,6 +185,9 @@ private struct OngletsRacine: View {
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        // La barre latérale a une largeur fixe : au-delà, « Biblio-thèque » et « Recher-che » s'y coupaient (A2158). Les pages
+        // gardent la taille choisie : `lieu` la leur rend.
+        .dynamicTypeSize(...(etroit ? DynamicTypeSize.accessibility5 : .accessibility1))
         #if os(iOS)
         .defaultAdaptableTabBarPlacement(colonneAuDepart ? .sidebar : .tabBar)
         #endif
@@ -221,6 +225,7 @@ private struct OngletsRacine: View {
             if !etroit || Self.ipad { PiedDeSession(etroit: etroit, aig: aig) }
         }
         .tint(Color.Contrat.act)
+        .dynamicTypeSize(tailleTexte)
         #if os(iOS)
         .scrollEdgeEffectHidden(false, for: .top)   // `ColonneDuMac` ne vise que la barre latérale
         #endif

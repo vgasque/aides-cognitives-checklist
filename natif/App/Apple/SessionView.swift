@@ -1031,7 +1031,9 @@ struct EtapeRangee: View {
                         Text(Markdown.insecable(item.attendu)).font(pAtt).foregroundStyle(Color.Contrat.ink2)
                             .multilineTextAlignment(.leading)
                             .clinique()
-                            .motsEntiers(item.attendu, pAtt)
+                            // Mesurée avec la consigne et SA police (A2158) : seule, plus petite, la précision gardait un cran
+                            // de plus et finissait plus grosse que la consigne (très grand texte).
+                            .motsEntiers(item.faire + " " + item.attendu, pFaire)
                     }
                     if !cochee && !attente {
                         ForEach(liens, id: \.self) { l in
@@ -1167,12 +1169,18 @@ struct EtapeRevue: View {
     let item: Item
     let revue: Bloc
     @State private var ouverte = false
+    @Environment(\.dynamicTypeSize) private var tailleTexte
 
     var body: some View {
         let e = session.etatRevue(revue.id, aide: aide)
+        // Très grand texte : le compte et le chevron passent sous le nom, qui n'avait que 149 points de large (A2158).
+        let serre = tailleTexte.isAccessibilitySize
+        let compte = Text("\(e.cochees)/\(e.total)").font(.ui(Mesure.tItem, .regular)).monospacedDigit().foregroundStyle(Color.Contrat.ink2)
+        let chevron = Image(systemName: "chevron.right").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.Contrat.ink3)
+            .accessibilityHidden(true)
         let nom = revue.titre.isEmpty ? item.faire : revue.titre
         Button { ouverte = true } label: {
-            HStack(spacing: 14) {
+            HStack(alignment: serre ? .top : .center, spacing: serre ? 10 : 14) {
                 if e.faite { CaseRonde(cochee: true) } else {
                     Circle().strokeBorder(Color.Contrat.ctlLine, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
                         .overlay { Image(systemName: "list.bullet").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.Contrat.ink2) }
@@ -1185,13 +1193,13 @@ struct EtapeRevue: View {
                         .motsEntiers(nom, .ui(Mesure.tStep, .semibold))
                     Text(e.faite ? "Revue faite" : e.cochees > 0 ? "En cours" : "Quand vous voulez")
                         .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    if serre { HStack(spacing: 10) { compte; chevron } }
                 }
                 Spacer(minLength: 0)
-                Text("\(e.cochees)/\(e.total)").font(.ui(Mesure.tItem, .regular)).monospacedDigit().foregroundStyle(Color.Contrat.ink2)
-                Image(systemName: "chevron.right").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.Contrat.ink3)
-                    .accessibilityHidden(true)
+                if !serre { compte; chevron }
             }
-            .padding(.horizontal, 16).padding(.vertical, 12)
+            .padding(.horizontal, serre ? 12 : 16).padding(.vertical, serre ? 8 : 12)
             .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
             .contentShape(.rect)
         }
