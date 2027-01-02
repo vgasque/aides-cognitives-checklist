@@ -106,6 +106,16 @@ faire échouer la configuration et les builds
 donc committé, et XcodeGen ne tourne jamais sur Xcode Cloud. Après toute modification de `project.yml` ou tout fichier ajouté :
 `xcodegen generate`, puis committer. GitHub signale un oubli (« Projet Xcode à jour »).
 
+## Jouer la série en parallèle (préparé, pas activé)
+
+La série entière, sans rien retirer, prend 104 min sur iPhone et 128 min sur iPad Pro 11 (Mac du 01/01/2027, hors
+compilation). `natif/outils/quarts.py` la range en quatre plans de même durée, `Plans/Quart1` à `Quart4` ; GitHub vérifie à
+chaque modification que chaque essai est dans un quart et un seul. Sur Xcode Cloud, une action de test compile une fois puis
+joue ses appareils en même temps, et les durées de chaque appareil s'additionnent dans les 25 heures : quatre actions, chacune
+sur iPhone et iPad, donnent huit lots. Le schéma `Mesure` (cinq essais de
+sûreté, environ 3 minutes par appareil) sert d'abord à relever ce qu'Apple ne publie pas : le nombre d'appareils joués en même
+temps, l'attente et les heures décomptées. Déjà relevé : quatre actions ont tourné ensemble le 27/12/2026. Aucune action de test ne s'ajoute sans l'accord de l'auteur.
+
 ## Voir l'app sans Mac : les captures
 
 `natif/Captures/` parcourt l'app dans le simulateur (iPhone et iPad, clair et sombre) et prend une image par écran.

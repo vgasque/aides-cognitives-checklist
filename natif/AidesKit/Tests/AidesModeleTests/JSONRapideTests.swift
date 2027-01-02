@@ -33,6 +33,19 @@ struct Graine: RandomNumberGenerator {
         }
         #expect(LecteurJSON.lire(Data([0x22, 0xFF, 0x22])) == nil)
     }
+    /// A2155 : un texte trop imbriqué est refusé, jamais confié au décodeur du système, qui y remplit la pile. Sur un fil
+    /// secondaire, dont la pile est la plus courte.
+    @Test func unTexteTropImbriqueEstRefuse() async {
+        func nid(_ n: Int, _ dedans: String = "") -> Data {
+            Data((String(repeating: "[", count: n) + dedans + String(repeating: "]", count: n)).utf8)
+        }
+        let lus = await Task.detached {
+            [nid(90), nid(101), nid(510), nid(5000), nid(480, "1e999"), nid(90, "1e999"),
+             Data(String(repeating: "{\"a\":", count: 5000).utf8),
+             Data(("\"" + String(repeating: "[\\\"", count: 5000) + "\"").utf8)].map { JSON.lire($0) != nil }
+        }.value
+        #expect(lus == [true, false, false, false, false, false, false, true])
+    }
     @Test(arguments: [1, 2026, 31_12, 987_654_321] as [UInt64]) func allerRetourAuHasard(graine: UInt64) throws {
         var g = Graine(e: graine)
         let sons = ["a", "é", "😀", "\"", "\\", "\n", "\t", "\u{1}", "\u{7f}", "/", "e\u{301}", "\u{2028}", "", "0", "👩‍⚕️", "🇫🇷", "µ", "\u{FEFF}", "\u{10FFFF}", "\r\n"]

@@ -161,16 +161,15 @@ private struct PageTemps: View {
 
     private func echeance(_ du: Date) -> some View {
         VStack(spacing: 4) {
-            Text("△ C’est l’heure").font(.footnote.weight(.semibold))
-            Spacer(minLength: 0)
-            // Les marges : les bords arrondis de l'écran, et les points de page à droite.
-            Text(o.mot.isEmpty ? o.tete : o.mot).font(.title3.weight(.bold)).multilineTextAlignment(.center)
-                .minimumScaleFactor(0.7).lineLimit(3).padding(.horizontal, 14)
-            if !o.suite.isEmpty { Text(o.suite).font(.footnote).multilineTextAlignment(.center).lineLimit(2).padding(.horizontal, 14) }
-            HStack(spacing: 4) { Text("depuis"); Text(du, style: .timer).monospacedDigit().fixedSize() }
-                .font(.footnote.weight(.semibold))
-            if horsPortee { IPhoneLoin() }
-            Spacer(minLength: 0)
+            // « C'est l'heure » et « Vu » d'abord : le bouton prend sa place, les mots se partagent le reste. En très grand texte, la
+            // taille se borne à la place qui reste, et le libellé passe à la ligne plutôt que de se couper ; les mots de l'auteur ne se retirent jamais.
+            ViewThatFits(in: .vertical) {
+                mots(du, .title3)
+                mots(du, .title3).dynamicTypeSize(...DynamicTypeSize.large)
+                mots(du, .headline).dynamicTypeSize(...DynamicTypeSize.large)
+                mots(du, .footnote).dynamicTypeSize(...DynamicTypeSize.large)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             if !veille && !bloque {
                 Button(action: vu) { 
                     Label("Vu", systemImage: "checkmark").font(.title3.weight(.bold)).foregroundStyle(.black)
@@ -179,9 +178,28 @@ private struct PageTemps: View {
                     .buttonStyle(.plain)
                     .handGestureShortcut(.primaryAction)
                     .accessibilityHint("L’échéance est vue : l’alarme se tait")
+                    .layoutPriority(1)
             }
         }
         .foregroundStyle(Color.Contrat.warnLine)
+    }
+
+    private func mots(_ du: Date, _ police: Font) -> some View {
+        VStack(spacing: 2) {
+            Text("△ C’est l’heure").font(.footnote.weight(.semibold))
+            Spacer(minLength: 0)
+            // Les marges : les bords arrondis de l'écran, et les points de page à droite.
+            Text(o.mot.isEmpty ? o.tete : o.mot).font(police.weight(.bold)).multilineTextAlignment(.center)
+                .minimumScaleFactor(0.7).lineLimit(3).padding(.horizontal, 14)
+            if !o.suite.isEmpty { Text(o.suite).font(.footnote).multilineTextAlignment(.center).lineLimit(2).padding(.horizontal, 14) }
+            HStack(spacing: 4) {
+                Text("depuis"); Text(du, style: .timer).monospacedDigit().fixedSize()
+                // Le signe seul, sur une ligne qui existe déjà.
+                if horsPortee { Image(systemName: "iphone.slash").accessibilityLabel(IPhoneLoin.dit) }
+            }
+            .font(.footnote.weight(.semibold))
+            Spacer(minLength: 0)
+        }
     }
 
     private var enCours: some View {
@@ -192,11 +210,22 @@ private struct PageTemps: View {
                     ZStack {
                         AnneauSession(part: part(ctx.date), taille: d, logo: true, vide: true)
                         VStack(spacing: 0) {
-                            if o.phase == .arrete { Text("depuis").font(.caption2).foregroundStyle(Color.Contrat.ink2) }
                             TempsOeil(o: o).font(.system(size: d * 0.27, weight: .bold)).monospacedDigit()
                                 .multilineTextAlignment(.center).lineLimit(1).minimumScaleFactor(0.5)
                                 .frame(maxWidth: d * 0.62)
                                 .foregroundStyle(o.phase == .pause || o.phase == .pret ? Color.Contrat.ink2 : Color.Contrat.ink)
+                                // Au-dessus du temps, posé sans rien pousser vers l'arc : « depuis » après un arrêt, ou le signe quand
+                                // l'iPhone est loin (les mots n'y tiennent pas sur 40 mm ; les autres pages et la liste les disent).
+                                .overlay(alignment: .top) {
+                                    if horsPortee {
+                                        Image(systemName: "iphone.slash").font(.system(size: max(10, d * 0.085), weight: .semibold))
+                                            .foregroundStyle(Color.Contrat.warnLine).offset(y: -d * 0.11)
+                                            .accessibilityLabel(IPhoneLoin.dit)
+                                    } else if o.phase == .arrete {
+                                        Text("depuis").font(.system(size: max(10, d * 0.085))).foregroundStyle(Color.Contrat.ink2)
+                                            .lineLimit(1).fixedSize().offset(y: -d * 0.1)
+                                    }
+                                }
                             Text(sous).font(.system(size: max(11, d * 0.085), weight: .semibold)).foregroundStyle(Color.Contrat.ink2)
                                 .lineLimit(1).minimumScaleFactor(0.7)
                                 // Plus bas que le temps, l'arc se resserre : la ligne tient dans sa corde.
@@ -213,9 +242,6 @@ private struct PageTemps: View {
             if !nom.isEmpty {
                 Text(nom).font(.footnote.weight(.semibold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
                     .padding(.horizontal, 12)
-            }
-            if horsPortee {
-                IPhoneLoin()
             }
             if sansAlerte {
                 Text("△ Poignet levé seulement").font(.caption2.weight(.semibold)).foregroundStyle(Color.Contrat.warnLine)
@@ -404,12 +430,20 @@ private struct Verrou: View {
 }
 
 /// L'iPhone est hors de portée (A2151) : ce que la montre montre peut dater, et poignet baissé elle ne prévient plus, l'iPhone sonne
-/// seul. Dit sur chaque page et dans la liste, en ambre, sans fenêtre (règle 11).
+/// seul. Dit sur chaque page et dans la liste, en ambre, sans fenêtre (règle 11). Court pendant la session : jamais aux dépens du temps.
 struct IPhoneLoin: View {
+    static let dit = "iPhone hors de portée. La montre n’est pas à jour. Vos gestes partiront au retour."
+    var court = false
     var body: some View {
-        Label("iPhone loin · pas à jour", systemImage: "iphone.slash")
-            .font(.caption2.weight(.semibold)).foregroundStyle(Color.Contrat.warnLine)
-            .accessibilityLabel("iPhone hors de portée. La montre n’est pas à jour. Vos gestes partiront au retour.")
+        Group {
+            if court {
+                Text("iPhone loin").lineLimit(1).minimumScaleFactor(0.7)
+            } else {
+                Label("iPhone loin · pas à jour", systemImage: "iphone.slash").fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .font(.caption2.weight(.semibold)).foregroundStyle(Color.Contrat.warnLine)
+        .accessibilityLabel(Self.dit)
     }
 }
 
@@ -424,10 +458,25 @@ private struct BandeauTemps: View {
     private var droite: String { o.phase == .arrete ? o.arret : o.phase == .pret ? "prêt" : o.phase == .pause ? "en pause" : o.tete }
 
     var body: some View {
-        VStack(spacing: 2) {
+        if o.phase == .sans {
+            if loin { IPhoneLoin(court: true).padding(.horizontal, 8).padding(.vertical, 2).background(.black, in: .capsule) }
+        } else {
             ligne
-            if loin { IPhoneLoin().padding(.horizontal, 8).padding(.vertical, 2).background(.black, in: .capsule) }
         }
+    }
+
+    /// À droite du temps, dans la même bande : elle ne grandit pas, rien de ce qui défile n'est masqué. Ce que le temps compte
+    /// reste au-dessus s'il tient ; en très grand texte, le signe seul.
+    private var mention: some View {
+        ViewThatFits(in: .horizontal) {
+            VStack(alignment: .trailing, spacing: 0) { Text(droite).lineLimit(1).foregroundStyle(Color.Contrat.ink2); Text("iPhone loin").lineLimit(1) }
+            VStack(alignment: .trailing, spacing: 0) { Text(Libelle.court(droite)).lineLimit(1).foregroundStyle(Color.Contrat.ink2); Text("iPhone loin").lineLimit(1) }
+            Text("iPhone loin").lineLimit(1)
+            Image(systemName: "iphone.slash")
+        }
+        .font(.caption2.weight(.semibold)).foregroundStyle(Color.Contrat.warnLine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(droite). \(IPhoneLoin.dit)")
     }
 
     @ViewBuilder private var ligne: some View {
@@ -436,13 +485,19 @@ private struct BandeauTemps: View {
                 if du != nil {
                     Text("△ \(o.mot.isEmpty ? o.tete : o.mot)").font(.footnote.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
                 } else {
-                    TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                    // iPhone loin : l'anneau laisse sa place aux mots, sur 40 mm les deux ne tiennent pas.
+                    if !loin { TimelineView(.periodic(from: .now, by: 1)) { ctx in
                         AnneauSession(part: o.phase == .marche && o.duree > 0 ? o.fin.map { $0.timeIntervalSince(ctx.date) / o.duree } : nil, taille: 22, logo: true)
-                    }
+                    } }
                     TempsOeil(o: o).font(.headline).monospacedDigit().lineLimit(1)
+                        .fixedSize(horizontal: loin, vertical: false)   // entier avant la mention : un minuteur prend toute la place offerte
                 }
                 Spacer(minLength: 0)
-                if du == nil {
+                if loin && du != nil {
+                    Image(systemName: "iphone.slash").font(.caption2.weight(.semibold)).accessibilityLabel(IPhoneLoin.dit)
+                } else if loin {
+                    mention
+                } else if du == nil {
                     // Le nom entier, sinon le nom court, sinon deux lignes : jamais « Réévaluati… ».
                     ViewThatFits(in: .horizontal) {
                         Text(droite).lineLimit(1)

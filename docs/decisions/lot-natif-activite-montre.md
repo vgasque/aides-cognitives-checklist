@@ -253,7 +253,12 @@ Choix de V (01/01) : plutôt qu'une alerte posée en avance ou une session prolo
 - **Une session déjà démarrée sur la montre ne se perd pas** : elle reste sous « Démarrée sur la montre », avec ses alertes (A2150), jusqu'à
   « Terminer ». La montre ne demande plus d'elle-même la permission de notifier : elle ne sert qu'à ces sessions-là. L'alerte d'une
   session de l'iPhone suit la permission de l'iPhone.
-- **iPhone hors de portée** : « iPhone loin · pas à jour », en ambre, sur chaque page et dans la liste (avant : sur la page du temps seule).
+- **iPhone hors de portée** : « iPhone loin · pas à jour », en ambre, sur chaque page et dans la liste (avant : sur la page du temps seule). Essai sur 40 mm : la mention
+  entière, sous l’anneau, le rétrécissait jusqu’à un temps de 10 points, et sur les autres pages elle masquait les étapes. Pendant la
+  session elle est donc plus courte : le signe seul dans l’anneau, au-dessus du temps, et à l’échéance à côté de « depuis » (les mots
+  n’y tiennent pas) ; « iPhone loin » à droite du temps dans la bande des autres pages, qui perd alors son petit anneau. À
+  l’échéance, « C’est l’heure » et « Vu » passent avant tout : en très grand texte, la taille se borne à la place qui
+  reste, sans retirer un mot de l’auteur. La mention entière reste dans la liste et pour VoiceOver.
   Le temps continue au poignet, les gestes partent au retour.
 
 **Ce que ce choix laisse** : iPhone hors de portée, l'alerte sonne sur lui seul ; poignet baissé, la montre ne dit rien. iPhone déverrouillé

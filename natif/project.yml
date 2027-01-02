@@ -179,6 +179,21 @@ schemes:
         - path: Plans/Tout.xctestplan
           defaultPlan: true
         - path: Plans/Surete.xctestplan
+        # « Tout » en quatre, pour le jouer en parallèle  (outils/quarts.py les écrit).
+        - path: Plans/Quart1.xctestplan
+        - path: Plans/Quart2.xctestplan
+        - path: Plans/Quart3.xctestplan
+        - path: Plans/Quart4.xctestplan
+  # Cinq essais de sûreté, rien d'autre : pour mesurer Xcode Cloud (XCODE-CLOUD.md) sans risquer d'y jouer toute la série.
+  Mesure:
+    build:
+      targets:
+        AidesCognitives: [test]
+        AidesEssais: [test]
+    test:
+      testPlans:
+        - path: Plans/Mesure.xctestplan
+          defaultPlan: true
   Captures:
     build:
       targets:

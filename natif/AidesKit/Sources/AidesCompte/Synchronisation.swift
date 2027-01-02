@@ -107,6 +107,10 @@ public final class Synchronisation {
     @ObservationIgnored var premiereReprise: Double = 5
     /// Serveur dont le schéma n'a pas été rejoué (404 sur la table, 400 sur la clé `repr`) : plus d'essai de la session.
     @ObservationIgnored private var etatKo = false
+    @ObservationIgnored private var etatRefuse: Set<String> = []
+    @ObservationIgnored private var equipeKo = false
+    /// Des termes de veille sont arrivés d'un autre appareil du compte : l'app cherche avec eux (A1523).
+    @ObservationIgnored public var surTermesVeille: (() -> Void)?
     /// Un fichier introuvable partout (`attAbsentRecent`, A770).
     @ObservationIgnored private var absents: [String: (fois: Int, jusqua: Double)] = [:]
     /// Introuvable partout : on le recherche au passage d'après, puis de moins en moins souvent, jusqu'à une demi-heure
@@ -206,6 +210,7 @@ public final class Synchronisation {
             do { try await rangement(s.utilisateur) } catch { try await retenir(error, "catégories") }
             etape = "suivi"; try? await suivi()
             etape = "état personnel"; try? await etatPersonnel(s.utilisateur)
+            etape = "veille de l'équipe"; try? await equipeVeille()
             etape = "notes"; try? await notesPerso(s.utilisateur)
             etape = "annotations"; try? await annotations(s.utilisateur)
             etape = "historique des sessions"; try? await historique(s.utilisateur)
@@ -492,33 +497,85 @@ public final class Synchronisation {
 
     // MARK: État personnel (`_syncEtat`)
 
-    /// Seule la clé `repr` (« Reprendre », A1553) est lue et écrite ici ; `veille` et `ia` arrivent avec le lot 10 et
-    /// ne sont jamais touchées. Au premier passage, ce que l'appareil a déjà part.
+    /// Les clés lues et écrites ici : « Reprendre » (`repr`, A1553), la veille (`veille`, A875, A1523) et les réglages de l'IA
+    /// (`ia`, A2203 : jamais la clé, que seul le serveur garde). Au premier passage, ce que l'appareil a déjà part.
     func etatPersonnel(_ moi: String) async throws {
         guard !etatKo else { return }
-        let cur = bibliotheque.envoi.etatCurseur
+        // Une fois par appareil, tout est relu : ses versions d'avant passaient le curseur sur une veille qu'elles ne lisaient pas.
+        let cur = bibliotheque.veille.confronte && bibliotheque.ia.confronte ? bibliotheque.envoi.etatCurseur : ""
         let rows: [JSON]
         do {
             rows = try await compte.rest("GET", "/rest/v1/user_state?select=k,data,updated_at&order=updated_at.asc"
                                          + (cur.isEmpty ? "" : "&updated_at=gt." + Self.enc(cur))).json?.tableau ?? []
         } catch let e as ErreurServeur where e.statut == 404 { etatKo = true; return }
-        var last = cur, vu = false
+        var last = bibliotheque.envoi.etatCurseur, vues: Set<String> = [], termes = false
         for r in rows {
             if let u = r["updated_at"].chaine, u > last { last = u }
-            guard r["k"].chaine == "repr", r["data"].objet != nil else { continue }
-            vu = true
-            bibliotheque.etatReprendreRecu(r["data"])
+            guard let k = r["k"].chaine, r["data"].objet != nil else { continue }
+            switch k {
+            case "repr": vues.insert(k); bibliotheque.etatReprendreRecu(r["data"])
+            case "veille": vues.insert(k); if bibliotheque.veilleRecue(r["data"]) { termes = true }
+            case "ia": vues.insert(k); bibliotheque.iaRecue(r["data"])
+            default: break
+            }
         }
-        if cur.isEmpty && !vu && bibliotheque.aDesLectures { bibliotheque.etatSali("repr") }
-        if last != cur { bibliotheque.poserCurseurEtat(last) }
-        guard bibliotheque.envoi.etatSale.contains("repr") else { return }
-        let d = bibliotheque.etatReprendre
+        if cur.isEmpty {
+            if !vues.contains("repr") && bibliotheque.aDesLectures { bibliotheque.etatSali("repr") }
+            if !vues.contains("veille") && bibliotheque.veille.aContenu { bibliotheque.etatSali("veille") }
+            if !vues.contains("ia") && bibliotheque.ia.cu > 0 { bibliotheque.etatSali("ia") }
+        }
+        if last != bibliotheque.envoi.etatCurseur { bibliotheque.poserCurseurEtat(last) }
+        bibliotheque.veilleConfrontee(); bibliotheque.iaConfrontee()
+        if termes { surTermesVeille?() }
+        // Chacune à part : un serveur dont le schéma n'a pas été rejoué refuse une clé (400), l'autre partirait avec elle.
+        for k in ["veille", "ia", "repr"] where bibliotheque.envoi.etatSale.contains(k) && !etatRefuse.contains(k) {
+            let d = k == "repr" ? bibliotheque.etatReprendre : k == "ia" ? bibliotheque.ia.aEnvoyer : bibliotheque.veille.aEnvoyer
+            do {
+                _ = try await compte.rest("POST", "/rest/v1/user_state?on_conflict=user_id,k",
+                                          .array([["user_id": .string(moi), "k": .string(k), "data": d]]),
+                                          entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
+                bibliotheque.etatEnvoye(k, d)
+            } catch let e as ErreurServeur where e.statut == 400 { etatRefuse.insert(k) }
+        }
+    }
+
+    // MARK: « Lu » partagé (`_syncVlu`, A892)
+
+    /// Ce que les éditeurs de mes bibliothèques ont décidé depuis mon curseur, puis mes gestes en attente.
+    func equipeVeille() async throws {
+        guard !equipeKo else { return }
+        let miennes = bibliotheque.envoi.partagees.map(\.id).filter { bibliotheque.peutModifier($0) && GardeFous.idSur($0) && !GardeFous.cleInterdite($0) }.sorted()
+        bibliotheque.preparerEquipeVeille(miennes)
+        guard !miennes.isEmpty else { return }
+        let depuis = bibliotheque.equipeVeille.curseur
+        var cur = depuis, recus: [(lib: String, pub: String, s: EtatVeille.Issue, a: Double)] = []
+        for pg in 0..<20 {
+            let rows: [JSON]
+            do {
+                rows = try await compte.rest("GET", "/rest/v1/veille_lu?select=library_id,pub,s,updated_at&order=updated_at.asc,library_id.asc,pub.asc&limit=1000&offset=\(pg * 1000)"
+                                             + (depuis.isEmpty ? "" : "&updated_at=gt." + Self.enc(depuis))).json?.tableau ?? []
+            } catch let e as ErreurServeur where e.statut == 404 { equipeKo = true; return }
+            for r in rows {
+                guard let l = r["library_id"].chaine, miennes.contains(l), let p = r["pub"].chaine, Veille.cle(p), let s = EquipeVeille.issue(r["s"].chaine) else { continue }
+                let u = r["updated_at"].chaine ?? ""
+                if u > cur { cur = u }
+                recus.append((l, p, s, Horodatage.ms(u) ?? 0))
+            }
+            if rows.count < 1000 { break }
+        }
+        bibliotheque.equipeVeilleRecue(recus, curseur: cur)
+        let L = bibliotheque.equipeVeille.aEnvoyer.sorted().prefix(500).compactMap { k -> (cle: String, l: String, p: String, s: EtatVeille.Issue)? in
+            guard let (l, p) = EquipeVeille.separer(k), let e = bibliotheque.equipeVeille.st[l]?[p] else { return nil }
+            return (k, l, p, e.s)
+        }
+        guard !L.isEmpty else { return }
+        var refus = false
         do {
-            _ = try await compte.rest("POST", "/rest/v1/user_state?on_conflict=user_id,k",
-                                      .array([["user_id": .string(moi), "k": "repr", "data": d]]),
+            _ = try await compte.rest("POST", "/rest/v1/veille_lu?on_conflict=library_id,pub",
+                                      .array(L.map { ["library_id": .string($0.l), "pub": .string($0.p), "s": .string($0.s.rawValue)] }),
                                       entetes: ["Prefer": "resolution=merge-duplicates,return=minimal"])
-            bibliotheque.etatEnvoye("repr", d)
-        } catch let e as ErreurServeur where e.statut == 400 { etatKo = true }
+        } catch let e as ErreurServeur where [400, 401, 403, 409].contains(e.statut) { refus = true }
+        bibliotheque.equipeVeilleEnvoyee(L.map { ($0.cle, $0.s) }, refus: refus)
     }
 
     // MARK: Fichiers (`_syncAttachments`)

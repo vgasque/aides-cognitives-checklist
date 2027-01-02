@@ -833,3 +833,45 @@ et réécrivait `versions.json` en entier (13,5 Mo) : quarante fois. Le lot l'é
 app tuée entre les deux garde l'ancien élément, ou le nouveau avec sa copie, jamais un remplacement sans copie.
 
 Règle : dans une boucle de la synchro, rien ne s'écrit par ligne ; ce qui sauve s'écrit avant ce qui remplace. Essais `LotRemplace`.
+
+## A2153 — L'échéance se regarde quel que soit le statut ; « Recommencer le parcours » ; « Horodater » ne bouge plus
+
+Trois écarts avec la PWA, relevés écran contre écran (audit de cohérence du 01/01/2027) puis vérifiés dans le code.
+
+- **Échéance.** Une aide « à relire » dont la validation date de janvier 2025 disait seulement « à relire », et Suivi « Rien à faire » : l'app
+  exigeait le statut « validée ». `Revision.echue` est désormais la seule règle (`reviewDue`, A933), pour Suivi, la ligne d'une aide et un
+  protocole ; une rangée dit un seul état, et un brouillon reste « brouillon » (`Revision.rangeeEchue`, A1123).
+- **« Recommencer le parcours… »**, dans le menu ⋯ de la session, avec confirmation (`restartCourse`) : le chemin s'efface ; l'heure, les
+  compteurs, les minuteurs et le journal restent. Les numéros de visite continuent : aucune coche d'avant ne revient sur un passage neuf.
+  Chez un invité, la rangée n'existe pas : recommencer est à l'hôte.
+- **Le quai.** Sans complication, sa place reste vide : « Horodater » est au même endroit dans toutes les aides.
+
+Essais `recommencerGardeToutSaufLeChemin`, `suiviBibliotheque`.
+
+## A2154 — Une page à côté d'une liste ne passe plus sous les onglets
+
+Mesuré sur iPad Pro 11 couché, barre latérale masquée, un protocole ouvert à côté de la liste : « Fermer » (x = 375-411) et « Masquer la
+liste » (x = 427-466) étaient derrière les onglets qui flottent en haut (x = 378-831, même hauteur, y = 36). Toucher l'un répondait
+« Accueil ». Même chose sur iPad 13 debout.
+
+Le système descend lui-même la page (y = 100) quand on masque la barre latérale page ouverte, et toujours dans « Moi » ; il ne le fait pas
+quand la page s'ouvre barre déjà masquée. Une première version descendait la page dans tous les cas : 58 points de vide en trop quand le
+système l'avait déjà fait. `SousLesOnglets` regarde donc où commence la page et n'ajoute sa rangée que si la barre est à la hauteur des
+onglets ; « Moi » n'y touche pas. Liste masquée ou barre latérale ouverte, rien ne change.
+
+Écarté : mettre ces boutons à droite (cinq commandes dans 340 points, le système en cacherait) ; les mettre dans la liste (le retour d'une
+page poussée resterait caché). Essai `testPageACoteSousLesOngletsIPad`.
+
+## A2155 — Un JSON trop imbriqué est refusé, il n'arrête plus l'app
+
+Mesuré sur Mac, version optimisée, fil secondaire : 510 listes l'une dans l'autre arrêtaient le programme, pile pleine. Le lecteur de l'app
+s'arrêtait à 500 niveaux puis confiait le texte au décodeur du système, qui descend sans borne. La borne passe à 100 (les données de l'app en
+ont une dizaine), et un texte qui la dépasse est refusé avant tout décodeur (`LecteurJSON.tropProfond`, compté sans récursion). Il fallait un
+fichier fabriqué exprès. Essai `unTexteTropImbriqueEstRefuse`.
+
+## A2156 — Un geste de la Conduite se lit d'un seul tenant
+
+Mesuré par l'audit d'accessibilité du système : dans chaque carte de geste, trois textes de 18 points de haut et des lignes vides de 4
+points (gardées pour que la carte ne change pas de hauteur) se présentaient un par un à VoiceOver. La partie gauche de la carte est un
+seul élément : le nom, puis le compte, l'état et le temps écoulé ; « Retirer » y est une action. Rien ne change à l'écran ni au toucher.
+L'audit en grand texte perdait son réglage dès qu'une session s'ouvrait (`demarrer` relance l'app) : il le garde (`reglagesTenus`).

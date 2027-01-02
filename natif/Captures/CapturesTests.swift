@@ -11,13 +11,19 @@ final class CapturesTests: XCTestCase {
     /// L'iPhone couché (l'iPad debout) : l'orientation qu'aucune capture n'avait encore montrée.
     @MainActor func testCouche() { parcourir("couche", tourne: true) }
 
-    @MainActor private func parcourir(_ suffixe: String, tourne: Bool = false, document: Bool = false) {
+    /// « Travail » seul (À faire, Veille, Apprendre, l'IA) : `-f lesquels=Travail`, quelques minutes au lieu d'un parcours entier.
+    @MainActor func testTravail() { parcourir("travail", travailSeul: true) }
+
+    @MainActor private func parcourir(_ suffixe: String, tourne: Bool = false, document: Bool = false, travailSeul: Bool = false) {
         continueAfterFailure = true
         let tablette = UIDevice.current.userInterfaceIdiom == .pad
         XCUIDevice.shared.orientation = tablette != tourne ? .landscapeLeft : .portrait
         let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR", "-sansBienvenue"]
+        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR", "-sansBienvenue", "-essaiNeuf"]
         app.launch()
+        // Un appareil neuf au départ, gardé d'une relance à l'autre : une session laissée par un passage arrêté ferme
+        // « Apprendre » et cache ce qu'on veut montrer.
+        app.launchArguments[app.launchArguments.count - 1] = "-essaiGarde"
         var n = 0
 
         func image(_ nom: String) {
@@ -75,6 +81,11 @@ final class CapturesTests: XCTestCase {
                 }
                 if glisses < 3 { defiler(); glisses += 1 }
             } while Date.now < fin
+            // Dernier recours : un bouton d'en-tête de liste se dit « intouchable » alors qu'il répond au doigt.
+            if !page, let e = app.buttons.matching(p).allElementsBoundByIndex.last(where: { $0.exists && !$0.frame.isEmpty && $0.frame.minY > 60 && $0.frame.maxY < app.frame.height - 100 }) {
+                e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                return true
+            }
             print("CAPTURES · introuvable : \(mot)")
             return false
         }
@@ -115,13 +126,14 @@ final class CapturesTests: XCTestCase {
 
         // « Terminer » se maintient 1,2 s.
         func maintenirTerminer() {
-            let t = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Terminer'")).allElementsBoundByIndex.last { $0.exists && $0.isHittable }
+            let t = app.buttons.matching(NSPredicate(format: "label CONTAINS 'maintenir 1,2 s'")).allElementsBoundByIndex.last { $0.exists && $0.isHittable }
             if let t { t.press(forDuration: 2) } else { print("CAPTURES · introuvable : Terminer") }
         }
-        func terminer() { toucher("Fin", exact: true); maintenirTerminer() }
+        func demanderLaFin() { toucher("Plus", exact: true); toucher("Terminer la session") }
+        func terminer() { demanderLaFin(); maintenirTerminer() }
 
         func finirSession(_ nom: String) {
-            toucher("Fin", exact: true)
+            demanderLaFin()
             image("\(nom)-terminer")
             maintenirTerminer()
             image("\(nom)-compte-rendu")
@@ -203,7 +215,105 @@ final class CapturesTests: XCTestCase {
             app.launchEnvironment["AIDES_ESSAI_PDF"] = nil
         }
 
+        func ecrire(_ attente: String, _ texte: String) {
+            let c = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND (placeholderValue == %@ OR label == %@ OR value == %@ OR placeholderValue MATCHES %@ OR label MATCHES %@ OR value MATCHES %@ OR label MATCHES %@)",
+                [XCUIElement.ElementType.textField, .textView].map(\.rawValue), attente, attente, attente, "(?s)" + motifCaptures(attente), "(?s)" + motifCaptures(attente),
+                "(?s)" + motifCaptures(attente), "(?s)" + motifCaptures(attente) + "[ \\u00A0\\u202F].*")).firstMatch
+            guard c.waitForExistence(timeout: 5) else { print("CAPTURES · champ introuvable : \(attente)"); return }
+            c.tap()
+            c.typeText(texte)
+        }
+        func veilleEtIA() {
+            // La veille (A2202) : éteinte, puis avec des parutions inventées ; ses réglages et un élément.
+            app.terminate(); app.launch()
+            toucher("Travail", exact: true)
+            segment("Veille")
+            image("veille-eteinte")
+            app.terminate()
+            app.launchArguments += ["-essaiVeille"]
+            app.launch()
+            toucher("Travail", exact: true)
+            toucher("Veille")
+            image("veille")
+            toucher("Moi", exact: true)
+            toucher("Veille et IA")
+            image("veille-et-ia")
+            toucher("Réglages de veille")
+            image("veille-reglages")
+            toucher("Éléments suivis")
+            image("veille-elements")
+            toucher("Anaphylaxie")
+            image("veille-un-element")
+            toucher("Annuler", exact: true)
+            // L'IA (A2203) : ses réglages, un cas relu, une parution lue — compte et réponses inventés.
+            app.terminate()
+            app.launchArguments += ["-essaiIA"]
+            app.launch()
+            toucher("Moi", exact: true)
+            toucher("Veille et IA")
+            defiler()
+            image("ia-reglages")
+            toucher("Consommation")
+            image("ia-consommation")
+            toucher("Travail", exact: true)
+            toucher("Veille")
+            toucher("Essais")   // repliés : les recommandations sont déjà lues d'office
+            toucher("Lire avec votre IA")
+            image("ia-lire")
+            toucher("Lire le résumé")
+            _ = app.staticTexts["Lecture par une IA, à vérifier"].waitForExistence(timeout: 8)
+            image("ia-lecture")
+            toucher("Fermer", exact: true)
+            segment("Apprendre")
+            image("ia-apprendre")
+            let cas = app.buttons["casSemaine-Urgences"].firstMatch
+            if cas.waitForExistence(timeout: 4) { cas.tap() } else { print("CAPTURES · introuvable : casSemaine-Urgences") }
+            let reponse = app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue BEGINSWITH 'Votre réponse'")).firstMatch
+            if reponse.waitForExistence(timeout: 8) { image("ia-cas"); reponse.tap(); reponse.typeText("Une réponse d’essai") }
+            toucher("Faire relire par l’IA")
+            _ = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Relu par une IA'")).firstMatch.waitForExistence(timeout: 8)
+            image("ia-correction")
+            app.launchArguments.removeAll { $0 == "-essaiVeille" || $0 == "-essaiIA" }
+        }
+        func travail() {
+            // « Travail » (A2204) : un brouillon sans titre et une révision laissés en plan, en tête d'« À faire ».
+            app.terminate()
+            app.launch()
+            toucher("Travail", exact: true)
+            segment("Apprendre")
+            image("apprendre-page")
+            toucher("Réviser", exact: true)
+            if !toucher("Vérifier", exact: true) { toucher("Voir le texte", exact: true) }
+            toucher("Arrêter", exact: true)
+            toucher("Bibliothèque", exact: true)
+            toucher("Créer", exact: true)
+            toucher("Aide cognitive")
+            Thread.sleep(forTimeInterval: 1.2)   // le titre prend le clavier, qui couvre le sommaire
+            sansClavier()
+            toucher("Prise en charge")
+            ecrire("Étape", "Préparer le plateau d’intubation")
+            sansClavier()
+            let arriere = app.navigationBars.buttons["BackButton"].firstMatch
+            if arriere.exists && arriere.isHittable && !app.buttons["Fermer"].firstMatch.exists { arriere.tap(); Thread.sleep(forTimeInterval: 1) }
+            toucher("Fermer", exact: true)
+            toucher("Garder en brouillon")
+            toucher("Travail", exact: true)
+            toucher("À faire")
+            image("travail-en-cours")
+            toucher("Ajouter une tâche", exact: true)
+            toucher("Anaphylaxie")
+            ecrire("Ce qu’il faut faire", "Vérifier le chariot d’urgence")
+            image("travail-tache")
+            toucher("Ajouter", exact: true)
+            image("travail-rempli")
+            app.terminate()
+            app.launch()
+            toucher("Accueil", exact: true)
+            image("accueil-sans-brouillon")
+        }
+
         autoriser()   // demandée par le système au premier lancement
+        if travailSeul { travail(); veilleEtIA(); return }
         if document { leDocument(); return }
         image("accueil")
         etBas("accueil")
@@ -215,8 +325,16 @@ final class CapturesTests: XCTestCase {
         etBas("moi")
         toucher("Affichage et alarmes")
         image("moi-affichage")
-        toucher("Suivi", exact: true)
-        image("suivi")
+        toucher("Travail", exact: true)
+        image("travail")
+        // Apprendre (A2201) : la page, un exercice, sa correction.
+        segment("Apprendre")
+        image("apprendre")
+        toucher("Réviser", exact: true)
+        image("apprendre-exercice")
+        if !toucher("Vérifier", exact: true) { toucher("Voir le texte", exact: true) }
+        image("apprendre-correction")
+        toucher("Arrêter", exact: true)
         toucher("Accueil", exact: true)
         toucher("Recherche")
         let champ = app.searchFields.firstMatch
@@ -241,25 +359,19 @@ final class CapturesTests: XCTestCase {
         image("anaphylaxie-bloc-coche")
         // « Continuer » n'apparaît qu'une fois toutes les étapes nécessaires cochées.
         for e in ["Adrénaline IM, face", "Allonger, jambes", "O₂ fort débit"] { toucher(e, page: true) }
-        toucher("Continuer — ", page: true)
+        toucher("Continuer : ", page: true)
         image("anaphylaxie-decision")
         complication("Bronchospasme")
         image("anaphylaxie-complication")
         finirSession("anaphylaxie")
+
+        veilleEtIA()
 
         leDocument()
 
         // L'éditeur d'aide : créer, écrire deux étapes, régler l'une ; puis les critères de l'anaphylaxie.
         app.terminate()
         app.launch()
-        func ecrire(_ attente: String, _ texte: String) {
-            let c = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@ AND (placeholderValue == %@ OR label == %@ OR value == %@ OR placeholderValue MATCHES %@ OR label MATCHES %@ OR value MATCHES %@ OR label MATCHES %@)",
-                [XCUIElement.ElementType.textField, .textView].map(\.rawValue), attente, attente, attente, "(?s)" + motifCaptures(attente), "(?s)" + motifCaptures(attente),
-                "(?s)" + motifCaptures(attente), "(?s)" + motifCaptures(attente) + "[ \\u00A0\\u202F].*")).firstMatch
-            guard c.waitForExistence(timeout: 5) else { print("CAPTURES · champ introuvable : \(attente)"); return }
-            c.tap()
-            c.typeText(texte)
-        }
         toucher("Bibliothèque", exact: true)
         toucher("Créer", exact: true)
         image("creer")
@@ -283,6 +395,8 @@ final class CapturesTests: XCTestCase {
         toucher("Quand l’utiliser")
         image("editeur-criteres")
 
+        travail()
+
         // Arrêt cardiaque : la Conduite.
         app.terminate()
         app.launch()
@@ -298,7 +412,7 @@ final class CapturesTests: XCTestCase {
         autoriser()
         image("acr-bloc")
         for e in ["Vérifier conscience", "Alerter, appeler", "Relais du masseur", "RCP immédiate"] { toucher(e, page: true) }
-        toucher("Continuer — ", page: true)
+        toucher("Continuer : ", page: true)
         image("acr-decision")
         toucher("Oui — choquable", page: true)
         image("acr-choquable")

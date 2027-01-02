@@ -33,6 +33,16 @@ public final class Bibliotheque {
     public private(set) var notes: [String: NotePerso] = [:]
     /// Les lectures arrêtées au milieu (A1539, A1553), quatre places, sept jours.
     public private(set) var reprendre = EtatReprendre()
+    /// « Apprendre » (A2201) : les résultats de révision, sur l'appareil seulement.
+    public internal(set) var apprendre = EtatApprendre()
+    @ObservationIgnored let memoExercices = MemoExercices()
+    /// La veille (A2202) : réglages, termes, parutions et ce qu'on en a fait ; elle suit le compte.
+    public internal(set) var veille = EtatVeille()
+    /// Les réglages de l'IA du compte (A2203).
+    public internal(set) var ia = EtatIA()
+    /// « Lu » partagé avec les éditeurs d'une bibliothèque (A892).
+    public internal(set) var equipeVeille = EquipeVeille()
+    @ObservationIgnored let memoVeille = MemoVeille()
     /// Les brouillons (A2020) : sur l'appareil seulement.
     public internal(set) var brouillons = EtatBrouillons()
     /// Les protocoles qu'on écrit à côté de leur PDF, et les mises à jour gardées à part (A2210).
@@ -158,12 +168,12 @@ public final class Bibliotheque {
 
     public var aFaire: Suivi.AFaire { Suivi.aFaire(suivi, existe: existe) }
 
-    /// `suiviDueEls` : les éléments VALIDÉS dont la revérification est échue (A698, A1111) — « À revalider ». Seulement ceux
+    /// `suiviDueEls` : les éléments dont la revérification est échue, quel que soit leur statut (A698, A1111, A2153) — « À revalider ». Seulement ceux
     /// qu'on peut revalider (`canEditFiche`, A2135) : un lecteur les voyait en retard sans rien pouvoir y faire.
     public var aRevalider: [Element] {
         Texte.trier(catalogue.elements.filter { e in
             let c = e.commun
-            return c.supprimeLe == nil && c.statut == .validee && ecritDans(c.bibliotheque) && Revision.aReverifier(valideLe: c.valideLe, tousLes: c.revoirTousLes)
+            return c.supprimeLe == nil && ecritDans(c.bibliotheque) && Revision.echue(c)
         }, \.titre)
     }
 
@@ -967,7 +977,8 @@ public final class Bibliotheque {
 
     /// L'ordre du chargement : les catégories avant les aides (premier lancement), les aides avant les sessions.
     static let ordreChargement = ["categories.json", "aides.json", "protocoles.json", "preferences.json", "suivi.json",
-                                  "ebauches.json", "notes.json", "synchro.json", "brouillons.json", "ateliers.json", "reprendre.json",
+                                  "ebauches.json", "notes.json", "synchro.json", "brouillons.json", "ateliers.json", "reprendre.json", "apprendre.json",
+                                  "veille.json", "veille-equipe.json", "ia.json",
                                   "sessions.json", "historique.json", "versions.json"]
 
     private func charger() {
@@ -1038,6 +1049,10 @@ public final class Bibliotheque {
         case "brouillons.json": if let j = lire(nom) { brouillons = EtatBrouillons.lu(j) }
         case "ateliers.json": if let j = lire(nom) { ateliers = Atelier.lire(j) }
         case "reprendre.json": if let j = lire(nom) { reprendre = EtatReprendre.lu(j, maintenant: Date.now.timeIntervalSince1970 * 1000) }
+        case "apprendre.json": if let j = lire(nom) { apprendre = EtatApprendre.lu(j) }
+        case "veille.json": if let j = lire(nom) { veille = EtatVeille.lu(j) }
+        case "ia.json": if let j = lire(nom) { ia = EtatIA.lu(j) }
+        case "veille-equipe.json": if let j = lire(nom) { equipeVeille = EquipeVeille.lu(j) }
         case "sessions.json":
             if case .lu(let d) = octets(nom) {
                 if let s = try? JSONDecoder().decode([String: Session].self, from: d) {
@@ -1088,6 +1103,10 @@ public final class Bibliotheque {
     func enregistrerBrouillons() { ecrire(brouillons.json, "brouillons.json") }
     func enregistrerAteliers() { ecrire(Atelier.json(ateliers), "ateliers.json") }
 
+    func enregistrerApprendre() { ecrire(apprendre.json, "apprendre.json") }
+    func enregistrerIA() { ecrire(ia.json, "ia.json") }
+    func enregistrerVeille() { ecrire(veille.json, "veille.json") }
+    func enregistrerEquipeVeille() { ecrire(equipeVeille.json, "veille-equipe.json") }
     private func enregistrerReprendre() { ecrire(reprendre.json, "reprendre.json") }
 
     private func enregistrerNotes() { ecrire(NotePerso.json(notes), "notes.json") }
@@ -2331,7 +2350,7 @@ extension Bibliotheque {
     }
 
     public func etatEnvoye(_ k: String, _ envoye: JSON) {
-        if k == "repr", reprendre.json == envoye { envoi.etatSale.remove(k); enregistrerEnvoi() }
+        if k == "repr" ? reprendre.json == envoye : k == "veille" && veille.aEnvoyer == envoye || k == "ia" && ia.aEnvoyer == envoye { envoi.etatSale.remove(k); enregistrerEnvoi() }
     }
 
     public func poserCurseurEtat(_ iso: String) { envoi.etatCurseur = iso; enregistrerEnvoi() }

@@ -8,10 +8,9 @@ on:
     types: [labeled]
   workflow_dispatch:
     inputs:
-      parcours:   # « Document » : annoter un PDF et compléter un protocole, seulement ; quelques minutes au lieu de quarante
-        type: choice
-        options: [Clair Sombre, Clair, Document]
-        default: Clair Sombre
+      lesquels:
+        description: 'Les parcours à jouer, séparés par une espace (Clair, Sombre, Couche, Travail, Document)'
+        default: 'Clair Sombre'
       appareils:
         type: choice
         options: ['["iPhone","iPad"]', '["iPhone"]', '["iPad"]']
@@ -30,13 +29,13 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'version prête'
     runs-on: xcode-27
     timeout-minutes: 60
+    env:
+      LESQUELS: ${{ inputs.lesquels }}
     strategy:
       fail-fast: false
       max-parallel: 1
       matrix:
         appareil: ${{ fromJSON(inputs.appareils || '["iPhone","iPad"]') }}
-    env:
-      PARCOURS: ${{ inputs.parcours || 'Clair Sombre' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
       - name: Choisir un simulateur
@@ -56,7 +55,7 @@ jobs:
              CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=)
           xcodebuild build-for-testing "${C[@]}" | grep -E "error:|\*\* "
           xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM"
-          for t in $PARCOURS; do
+          for t in ${LESQUELS:-Clair Sombre}; do
             # `XCUIDevice.appearance` reste sans effet ici : l'apparence se règle sur le simulateur.
             xcrun simctl ui "$SIM" appearance $([ $t = Sombre ] && echo dark || echo light)
             xcodebuild test-without-building "${C[@]}" -only-testing:AidesCaptures/CapturesTests/test$t \
@@ -67,7 +66,7 @@ jobs:
         if: always()
         run: |
           mkdir -p images
-          for t in $PARCOURS; do
+          for t in ${LESQUELS:-Clair Sombre}; do
             xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$t.xcresult" --output-path brut-$t || true
           done
           python3 - <<'PY'
@@ -75,7 +74,7 @@ jobs:
           for f in glob.glob("brut-*/manifest.json"):
               for t in json.load(open(f)):
                   for a in t["attachments"]:
-                      m = re.match(r"(\d\d-[\w-]+?-(clair|sombre))_", a.get("suggestedHumanReadableName", ""))
+                      m = re.match(r"(\d\d-[\w-]+?-(clair|sombre|couche|travail))_", a.get("suggestedHumanReadableName", ""))
                       if m: shutil.copy(os.path.join(os.path.dirname(f), a["exportedFileName"]), "images/" + m[1] + ".png")
           PY
           ls images

@@ -52,6 +52,18 @@
          <TestPlanReference
             reference = "container:Plans/Surete.xctestplan">
          </TestPlanReference>
+         <TestPlanReference
+            reference = "container:Plans/Quart1.xctestplan">
+         </TestPlanReference>
+         <TestPlanReference
+            reference = "container:Plans/Quart2.xctestplan">
+         </TestPlanReference>
+         <TestPlanReference
+            reference = "container:Plans/Quart3.xctestplan">
+         </TestPlanReference>
+         <TestPlanReference
+            reference = "container:Plans/Quart4.xctestplan">
+         </TestPlanReference>
       </TestPlans>
       <MacroExpansion>
          <BuildableReference

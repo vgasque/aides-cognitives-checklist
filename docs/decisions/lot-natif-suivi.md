@@ -1,0 +1,103 @@
+# L'app native : Suivi, Apprendre, Veille et l'IA de la PWA (lot 10, 01/01/2027)
+
+Demande de l'auteur : travailler « Apprendre / Veille / Suivi » pour la prochaine build, en harmonie avec la PWA, avec son
+IA par API ; l'IA locale du téléphone est gardée pour plus tard. Dessin : les maquettes acceptées (iPhone, iPad, Mac).
+Cinq ajouts y sont nés et sont partis aussi dans la PWA (v6.74.0, A1578-A1581) : mêmes mots, même contenu.
+
+## A2200 — « À faire » : tout ce que la PWA y fait
+
+- **Moi · Équipe · Tout** en tête, seulement quand une bibliothèque partagée existe ; **« Regrouper par élément »** en pied.
+- **Les notes s'écrivent** (elles n'étaient que lues). Au pied d'une aide et d'un protocole, le bloc « Suivi » de la PWA :
+  ＋ Note, ＋ Tâche, les tâches, celles d'un autre élément qui le visent (A624), les faites repliées, les notes. Sans rien à
+  suivre, une ligne. L'auteur d'une tâche ou d'une note neuve est écrit, comme dans la PWA.
+- **« Revalider » sur la rangée**, sur iPad et sur le Mac : même question et même règle que la PWA (A1579), l'état d'avant reste
+  dans « Versions précédentes ». Au téléphone, on ouvre l'élément pour le relire.
+- **Les collections qui ressemblent à une liste de travail** se convertissent en tâches. Écart voulu : une collection dont
+  chaque élément a déjà sa tâche n'est plus proposée (la PWA la propose toujours, sans effet).
+- Aucun format nouveau : les mêmes lignes `aid_followups`, la même synchro.
+- **Pas encore** : les notes repliées pendant une session (`su-crise` de la PWA).
+- Noyau : `SuiviPage.swift` (`Suivi.Qui`, `parElement`, `conversion`, `revalider`, `liees`, `notes`), testé.
+
+## A2201 — « Apprendre », sans IA
+
+- **Le même moteur que la PWA**, porté ligne à ligne et comparé (`natif/outils/vecteurs-apprendre.mjs`) : mêmes exercices, mêmes
+  identifiants, même tirage, même sujet de la semaine, même comparaison à la lettre, jamais de conversion ni de calcul (§ 2).
+- **« Suivi » a trois onglets**, À faire, Veille (A2202) et Apprendre. « Rien à faire » propose la révision de la
+  semaine (A1580).
+- **La page** : Reprendre, Cette semaine, À revoir, un autre élément, Mes séances (A1581). En large, deux colonnes.
+- **La séance** : la question en titre, une action au pied. Remettre dans l'ordre est une vraie liste à poignées, qui se fait aussi
+  avec VoiceOver (« Monter », « Descendre »). Après « Vérifier », chaque étape déplacée dit « △ vous : n° 3 ».
+- **« Arrêter » interrompt**, chaque geste est gardé ; la séance se reprend depuis « Apprendre » ou l'accueil (A1552).
+- **Rien pendant une session** (règle 11) : ni page, ni reprise. **Rien ne quitte l'appareil** : `apprendre.json`, hors synchro,
+  comme la PWA.
+- Les cas cliniques et les questions écrites par l'IA sont venus avec A2203.
+
+## A2202 — « Veille »
+
+- **Le moteur de la PWA**, porté et comparé (`natif/outils/vecteurs-veille.mjs`) : mêmes requêtes à PubMed, mêmes termes, mêmes
+  bornes MeSH, même périmètre d'un protocole, mêmes listes de la HAS et de la revue de la SFMU (A852, A877-A889, A1044, A1304).
+- **Éteinte tant qu'on ne l'active pas** (A1025) : la carte dit ce qui partira avant le bouton. Aucune requête pendant une
+  session, en pause, ni sur les sujets réglés « Pas de veille ». La recherche part huit secondes après l'ouverture, au retour
+  dans l'app, à la fin d'une session, puis deux fois par heure pour ce qui est dû (une semaine par élément).
+- **La page** : À lire, En avant, Lues, Écartées ; un élément à la fois ; rangé par importance, essais et études repliés ; Lu,
+  À confronter (une tâche dans « À faire »), Écarter, le drapeau. Au téléphone les gestes passent sous le titre ; en large,
+  à droite, sur une ligne. Ce qui quitte la liste est dit quelques secondes au pied de la page.
+- **« Veille et IA »** s'ouvre de Moi et de « Réglages » : la veille et sa seule pause ; où chercher, les sociétés, une source
+  ajoutée ; « Éléments suivis » par état, avec le passage de plusieurs à la fois ; la feuille d'un élément (termes
+  proposés, recherche MeSH, périmètre). La rangée « Veille » est aussi dans les deux éditeurs.
+- **Synchro** : l'état de la veille suit le compte (`user_state`), « Lu » vaut pour une bibliothèque partagée (`veille_lu`) —
+  mêmes lignes que la PWA.
+- **Écarts voulus** : retirer une source ajoutée se fait par glissement ou menu, comme partout dans l'app ; une source ajoutée
+  puis décochée peut être recochée (dans la PWA, non).
+- Ce qu'écrit l'IA est venu avec A2203. **Pas encore** : la veille cherchée app fermée par le serveur.
+- Essais : `-essaiVeille` pose des parutions inventées et joue PubMed sur place ; aucun essai n'appelle le réseau.
+
+## A2203 — L'IA branchée (par API), celle de la PWA
+
+- **Une seule voie : la fonction `ia` du serveur**, avec la clé du compte ou celle de l'établissement. Le copier-coller n'est
+  pas repris : il sert, dans la PWA, à qui n'a ni compte ni clé. L'IA locale du téléphone est gardée pour plus tard (auteur).
+- **Mêmes demandes, mêmes contrôles** : les consignes et les contrats sont extraits de la PWA (`natif/outils/vecteurs-ia.mjs`),
+  et la lecture des réponses est comparée à la sienne — citation retrouvée mot pour mot, aucune dose écrite par l'IA, repli
+  sur les questions du texte quand elle ne rend rien d'utilisable.
+- **« Veille et IA »** : Utiliser l'IA, sa clé (jamais remontrée), le niveau d'usage, les réglages détaillés, une consigne par
+  usage, la consommation en demandes et en tokens, sans prix. « Tout mettre en pause » arrête la veille et l'IA. « Révision »
+  éteinte retire « Apprendre » de Suivi.
+- **La demande dit chez qui elle part et ce qu'elle contient** pendant qu'elle est en route ; la quitter l'arrête ; rien n'est
+  réessayé seul.
+- **Apprendre** : Cette semaine en deux rangées (les questions de votre IA, les exercices du texte), les cas de la semaine, un
+  cas au choix (élément, chapitre, sujet libre avec un document, une recommandation de PubMed ou sans source). L'étiquette
+  grise « IA » marque ce qui part. La relecture compare et ne note pas : c'est soi qui juge.
+- **Veille** : « Lire avec votre IA » sur le résumé, ou sur l'article qu'on joint (lu sur l'appareil) ; Lu, À confronter,
+  Écarter au pied de la lecture ; la lecture d'office, éteinte au départ.
+- **Rien pendant une session** (règle 11) ; une bibliothèque fermée à l'IA le reste (A899).
+- **Écarts voulus** : « Voir sur la Page » sous une correction n'est pas repris (« Ouvrir l'aide » y mène). **Pas encore** :
+  écrire une aide ou un protocole avec l'IA, la veille lue app fermée, l'IA de l'établissement dans Administration.
+- Essais : `-essaiIA` et `-essaiIASansCle` jouent un compte et des réponses inventés dans le simulateur ; rien ne sort.
+
+**Ce qu'une page poussée montre voyage dans le chemin** (02/01/2027, vu sur le Mac : « Lire le résumé » ouvrait une page
+blanche). La demande et la lecture étaient gardées dans des états lus seulement par `navigationDestination` : SwiftUI n'en
+suivait pas le changement. Elles sont portées par l'étape (`.demande(d)`, `.resultat(l)`) ; la recherche, l'attente et le
+refus de « Un cas clinique » sont lus par le corps de la feuille.
+
+## A2204 — « Travail » : l'accueil pour soigner, un lieu pour le reste
+
+Décidé le 1er janvier 2027, pour le build d'après. Amende A2020, A2029, A2040, A2148 (l'accueil) et A2047 (le lieu « Suivi »).
+
+- **L'accueil ne garde que ce qui sert au soin et à la lecture** : les sessions, les lectures à reprendre, l'accès direct, les
+  collections, les récents. Ni brouillon, ni révision interrompue, ni « Créer » en large (il reste sur un accueil vide, et ⌘N).
+- **« Suivi » devient « Travail »** (crayon), dans les onglets, la barre latérale et le menu « Aller ». Ses trois pages ne
+  changent pas : À faire · Veille · Apprendre. La section « Suivi » d'une aide ou d'un protocole garde son nom : là, c'est bien
+  le suivi de cet élément.
+- **« En cours »** : une seule liste, la plus récente d'abord — révision interrompue (glisser ou menu : « Abandonner la
+  séance »), brouillons (d'une aide ou d'un protocole, neuf ou déjà en bibliothèque), tâches et notes commencées. Cinq lignes,
+  puis « Tout afficher · n ». En large, deux colonnes : ce qu'on écrit à gauche, les tâches à droite. Rien à cet endroit tant
+  qu'une session est ouverte (règle 11).
+- **« Commencer », aux mots et à l'ordre de la PWA** : en large, des cartes en tête d'« À faire » ; au téléphone, un bouton en
+  haut à droite. Une seule porte aujourd'hui, « Créer sans source » (« Une aide, un protocole, un fichier ») ; le bouton du
+  téléphone y mène donc d'un toucher.
+- **« ＋ Tâche »** est au bout du titre « À faire ». « Créer » reste dans la bibliothèque.
+- La pastille de l'onglet ne compte toujours que ce qui a dépassé sa date : un brouillon n'est pas un retard.
+- **En attente** : « Partir d'un PDF » et « Partir d'un tableau blanc » passeront devant « Créer sans source » quand l'atelier
+  existera dans l'app. Une porte ne s'ouvre pas sur rien.
+- Accordé avec la PWA (v6.84.0, A1602-A1604) : « Commencer » en intertitre, « Replier », et « Rien à faire » qui propose la
+  révision et la veille sous « Apprendre et Veille » (A1580). Écart : tant que l'atelier n'est pas dans l'app, « Commencer » mène à « Créer ».

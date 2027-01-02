@@ -1,0 +1,64 @@
+{
+  "configurations": [
+    {
+      "id": "6B1F2C54-3A0E-4D57-9C1B-2F7A51E0A013",
+      "name": "Quart3",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "targetForVariableExpansion": {
+      "containerPath": "container:AidesCognitives.xcodeproj",
+      "identifier": "F7ADC9A7C474F12C9D8E17BA",
+      "name": "AidesCognitives"
+    }
+  },
+  "testTargets": [
+    {
+      "parallelizable": true,
+      "selectedTests": [
+        "EssaisAnnotations/testAnnoterUneImage()",
+        "EssaisAuHasard/testLAppTientAuxGestesAuHasard()",
+        "EssaisBibliotheque/testAccesDirect()",
+        "EssaisBibliotheque/testCollections()",
+        "EssaisBibliotheque/testCreerDepuisUneCollectionDeLaBarreIPad()",
+        "EssaisBibliotheque/testCreerDepuisUneCollectionEnSessionIPad()",
+        "EssaisBibliotheque/testLaBibliothequeParBibliotheque()",
+        "EssaisBibliotheque/testPageACoteSousLesOngletsIPad()",
+        "EssaisCompteConnecte/testAdministrerLesComptes()",
+        "EssaisCompteConnecte/testConnecterUnAppareilTemporaire()",
+        "EssaisCompteConnecte/testDemanderUneBibliotheque()",
+        "EssaisCompteConnecte/testQuitterUneBibliotheque()",
+        "EssaisCompteConnecte/testSupprimerSonCompte()",
+        "EssaisConduite/testConduiteGesteEtJournal()",
+        "EssaisConduite/testRetirerUnDepuisLeGeste()",
+        "EssaisEditeurAide/testEssayerNeLaisseRien()",
+        "EssaisEditeurAide/testModifierUneCopie()",
+        "EssaisMinuteurs/testLAlarmeNotifieAppEnArrierePlan()",
+        "EssaisMinuteurs/testLeMenuDUnMinuteurTientOuvert()",
+        "EssaisMinuteurs/testLesBoutonsDuCycleRestentApresLEcheance()",
+        "EssaisPremiereOuverture/testBienvenuePartirDeZero()",
+        "EssaisSession/testFinDemandePuisTermine()",
+        "EssaisSession/testLesListesSousLeBloc()",
+        "EssaisSession/testRevueEtReperes()",
+        "EssaisSession/testUneEtapeSeCocheEtSeDecoche()",
+        "EssaisSuiviEtMoi/testAccesClair()",
+        "EssaisSuiviEtMoi/testAccesGrandTexte()",
+        "EssaisSuiviEtMoi/testAccesSombre()",
+        "EssaisSuiviEtMoi/testBrancherSonIA()",
+        "EssaisSuiviEtMoi/testLesPagesDeMoi()",
+        "EssaisSuiviEtMoi/testReglerLaVeille()",
+        "EssaisSuiviEtMoi/testUneTacheCommenceeEstGardee()",
+        "EssaisVueDEnsemble/testLesRaccourcisDuClavier()",
+        "EssaisVueDEnsemble/testToutVoirHorsSession()",
+        "EssaisVueDEnsemble/testToutVoirSesTroisVues()"
+      ],
+      "target": {
+        "containerPath": "container:AidesCognitives.xcodeproj",
+        "identifier": "85FC7FBE286EA3E10ACE0295",
+        "name": "AidesEssais"
+      }
+    }
+  ],
+  "version": 1
+}

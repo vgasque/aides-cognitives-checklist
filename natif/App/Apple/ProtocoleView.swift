@@ -129,7 +129,7 @@ struct ProtocoleView: View {
                                 Image(systemName: "arrow.down").font(.system(size: 15, weight: .bold)).foregroundStyle(Color.Contrat.act)
                             }
                             .padding(.horizontal, Mesure.cardPad).padding(.vertical, 8).frame(minHeight: Mesure.rowH)
-                            .carte()
+                            .carte(rayon: Mesure.r3, fond: Color.Contrat.primarySoft)   // bleu doux, comme la PWA : elle se touche (A2146)
                         }
                         .buttonStyle(.appui())
                     }
@@ -286,7 +286,7 @@ struct ProtocoleView: View {
     }
 
     private var aReverifier: Bool {
-        protocole.commun.statut == .validee && Revision.aReverifier(valideLe: protocole.commun.valideLe, tousLes: protocole.commun.revoirTousLes)
+        Revision.echue(protocole.commun)
     }
 
     /// L'état, dit une fois et seulement s'il change la confiance (`protoEtatHtml`, A1000) : l'ambre pour ce qu'il faut
@@ -319,7 +319,7 @@ struct ProtocoleView: View {
         let ia = c.parIA && c.statut != .validee ? " Il a été mis en forme par une IA." : ""
         switch c.statut {
         case .brouillon: return "Ce protocole n’est pas encore validé pour l’usage clinique." + ia
-        case .aRelire: return "Il a été signalé à relire avant validation." + ia
+        case .aRelire: return "Il a été signalé à relire avant validation." + (aReverifier ? " Sa dernière validation, " + AideView.valideeTxt(c.valideLe).dropFirst("validée ".count) + ", a dépassé son délai." : "") + ia
         case .validee: return "Il a été " + AideView.valideeTxt(c.valideLe, masculin: true) + ", et devait être revérifié à partir de " + Revision.aPartirDe(valideLe: c.valideLe, tousLes: c.revoirTousLes) + "."
         }
     }
@@ -434,6 +434,7 @@ struct ProtocoleView: View {
             }
             .frame(maxWidth: .infinity).padding(.vertical, 40)
         }
+        BlocSuivi(ent: protocole.id).padding(.top, 12)
     }
 
     private func groupe<C: View>(_ titre: String, @ViewBuilder _ contenu: () -> C) -> some View {
@@ -500,16 +501,25 @@ struct ProtocoleView: View {
         guard !Task.isCancelled else { return }
         marge = 56   // la bande (44) et son air : la ligne lue se pose dessous
         try? await Task.sleep(for: .milliseconds(30))
+        let avant = lu.geo?.haut ?? 0
         aller(e, defile)
         bande = e
-        try? await Task.sleep(for: .milliseconds(400))
-        bandeY = lu.geo?.haut
+        // Le repère se prend une fois la page ARRIVÉE et posée, pas après une durée devinée : sur un appareil lent, il était
+        // pris encore en haut, et le saut d'arrivée passait pour une lecture reprise, la bande s'en allait (A2148).
+        var pose = avant
+        for _ in 0..<100 {
+            try? await Task.sleep(for: .milliseconds(100))
+            guard !Task.isCancelled, bande != nil else { return }
+            let y = lu.geo?.haut ?? 0
+            if abs(y - avant) > 44, abs(y - pose) < 1 { bandeY = y; return }
+            pose = y
+        }
     }
 
     /// `reprRelever` : allé au bout, rien à reprendre ; resté en haut, rien ; au milieu, la ligne lue, la section, la part.
     private func relever() {
         guard !bibliotheque.reprendreTait, let g = lu.geo, !lu.reperes.hauts.isEmpty, bibliotheque.protocole(protocole.id) != nil else { return }
-        if g.haut + g.visible >= g.contenu - 8 { bibliotheque.reprendreRetirer(.protocole, protocole.id); return }
+        if lu.reperes.pose.entiere(protocole.texte), g.haut + g.visible >= g.contenu - 8 { bibliotheque.reprendreRetirer(.protocole, protocole.id); return }
         if g.haut < g.visible / 2 {
             if revenuParCarte { bibliotheque.reprendreRetirer(.protocole, protocole.id) }
             return

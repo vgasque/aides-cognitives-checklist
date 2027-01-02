@@ -235,23 +235,37 @@ struct RangeeGeste: View {
         let nom = parts.nom.isEmpty ? "Compteur" : parts.nom
         let etat = session.etatGeste(compteur.id, aide: aide)
         let pret = etat?.pret == true
+        let compte = session.compteurs[compteur.id] ?? compteur.depart
+        let mot = rappel(pret, seul: (etat?.mot ?? "").isEmpty)
+        let depuis = session.dernierGeste(compteur.id).map { "il y a " + mmss(maintenant.timeIntervalSince($0)) }
+        let etatDit: String = ((etat?.mot ?? "") + mot).trimmingCharacters(in: .whitespacesAndNewlines)
+        let dit: String = [String(compte), etatDit, depuis ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
         HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(nom).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
-                    .lineLimit(2).motsEntiers(nom, .ui(Mesure.tBody, .semibold))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text("\(session.compteurs[compteur.id] ?? compteur.depart)")
-                    .font(.system(size: corps, weight: .bold)).monospacedDigit()
-                    .foregroundStyle(Color.Contrat.ink)
-                    .contentTransition(.numericText())
-                    .animation(Mouvement.moyen, value: session.compteurs[compteur.id])
-                    .modifier(PopCompte(coups: notes))
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("\(Text(etat?.mot ?? "").fontWeight(.semibold).foregroundStyle(pret ? Color.Contrat.act : Color.Contrat.ink))\(rappel(pret, seul: (etat?.mot ?? "").isEmpty))")
-                        .lineLimit(2)
-                    Text(session.dernierGeste(compteur.id).map { "il y a " + mmss(maintenant.timeIntervalSince($0)) } ?? " ").monospacedDigit()
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(nom).font(.ui(Mesure.tBody, .semibold)).foregroundStyle(Color.Contrat.ink2)
+                        .lineLimit(2).motsEntiers(nom, .ui(Mesure.tBody, .semibold))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text("\(compte)")
+                        .font(.system(size: corps, weight: .bold)).monospacedDigit()
+                        .foregroundStyle(Color.Contrat.ink)
+                        .contentTransition(.numericText())
+                        .animation(Mouvement.moyen, value: session.compteurs[compteur.id])
+                        .modifier(PopCompte(coups: notes))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("\(Text(etat?.mot ?? "").fontWeight(.semibold).foregroundStyle(pret ? Color.Contrat.act : Color.Contrat.ink))\(mot)")
+                            .lineLimit(2)
+                        Text(depuis ?? " ").monospacedDigit()
+                    }
+                    .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
                 }
-                .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                // VoiceOver lit la carte d'un seul tenant : trois textes de 18 points et des lignes vides gardées pour la hauteur
+                // se touchaient un par un (A2156).
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(nom)
+                .accessibilityValue(dit)
+                .accessibilityAddTraits([.isStaticText, .updatesFrequently])
+                .accessibilityAction(named: "Retirer \(compteur.pas)") { if !lecture { bibliotheque.modifier(aide) { $0.decrementer(compteur.id, aide: aide) } } }
                 if !enLigne {
                     Spacer(minLength: 6)
                     if !lecture { bouton(parts.precision, pret) }
@@ -278,7 +292,6 @@ struct RangeeGeste: View {
             Button("Annuler", role: .cancel) {}
         }
         .accessibilityElement(children: .contain)
-        .accessibilityAction(named: "Retirer \(compteur.pas)") { if !lecture { bibliotheque.modifier(aide) { $0.decrementer(compteur.id, aide: aide) } } }
     }
 
     /// « · 1 fois sur 2 » : le rythme écrit par l'auteur, dit quand ce n'est pas encore le moment.
