@@ -504,7 +504,7 @@ class EssaisCommuns: XCTestCase {
 
     /// Les rangées du sommaire de l'éditeur d'aide (`ZoneEditeur`, puis ses commandes).
     static let duSommaire = ["Identité", "Quand l’utiliser", "À ne pas oublier", "À tout moment", "Minuteurs et compteurs", "Repères", "Images et références",
-                                     "Prise en charge", "Ajouter un bloc", "Essayer", "Relecture", "Versions précédentes", "Dupliquer", "Mettre à la corbeille"]
+                                     "Prise en charge", "Ajouter un bloc", "Essayer", "Relecture", "Versions précédentes", "Dupliquer", "Faire relire par l’IA…", "Mettre à la corbeille"]
     static let natures: [XCUIElement.ElementType] = [.button, .switch, .menuItem, .cell, .staticText, .other]
 
     /// La commande, visible et touchable ; on fait défiler la page pour l'atteindre, dans les deux sens. Sinon : échec.
@@ -647,6 +647,22 @@ class EssaisCommuns: XCTestCase {
     /// L'échelle du Schéma, « 43 % ».
     /// L'échelle de la Page ou du Schéma : la valeur du bouton qui ajuste à la largeur.
     func echelle() -> String { app.buttons["Largeur"].firstMatch.exists ? (app.buttons["Largeur"].firstMatch.value as? String ?? "") : "" }
+
+    /// Une fenêtre dont le bas est tenu par un bouton (`pied`) : on remonte la page jusqu'à ce que `mot` soit au-dessus de
+    /// lui. Dessous, il est « touchable » pour l'outil et couvert pour le doigt. Le glisser part de la fenêtre, pas de l'écran.
+    func degager(_ mot: String, duPied pied: String) throws {
+        let b = app.buttons[pied].firstMatch
+        guard b.waitForExistence(timeout: 6) else { throw echec("le bas de la fenêtre manque : « \(pied) »") }
+        let fin = Date.now.addingTimeInterval(40)
+        repeat {
+            let haut = b.frame.minY - 24   // le fond du pied déborde un peu au-dessus du bouton
+            if app.descendants(matching: .any).matching(contient(mot)).allElementsBoundByIndex.contains(where: { !$0.frame.isEmpty && $0.frame.height < 200 && $0.frame.maxY <= haut }) { return }
+            let de = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: b.frame.midX, dy: haut - 12))
+            de.press(forDuration: 0.05, thenDragTo: de.withOffset(CGVector(dx: 0, dy: -160)))
+            Thread.sleep(forTimeInterval: 0.6)
+        } while Date.now < fin
+        throw echec("resté sous le bas de la fenêtre : « \(mot) »")
+    }
 
     @discardableResult
     func amener(_ mot: String, exact: Bool = false) throws -> XCUIElement { try commande(mot, exact: exact, dansLaPage: true) }

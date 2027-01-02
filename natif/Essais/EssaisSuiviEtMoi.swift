@@ -397,6 +397,7 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try constater("sans source, rien ne part") { self.present("Ajoutez au moins une source") && !self.app.buttons["ecrireAvecIA"].isEnabled }
         try toucher("Un de vos protocoles")
         try toucher("Ranger le chariot")
+        try degager("tokens envoyés par demande", duPied: "ecrireAvecIA")
         try constater("on sait où cela part, et ce que cela compte") { self.present("tokens envoyés par demande") && self.app.buttons["ecrireAvecIA"].isEnabled }
         app.buttons["ecrireAvecIA"].firstMatch.tap()
         try constater("l'IA demande avant d'écrire") { self.present("a besoin de vous") && self.present("Première question d’exemple") }
@@ -449,9 +450,11 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try aller("Travail")
         try toucher("Protocole d’exemple à relire")
         try constater("sa valeur absente est dite") { self.present("valeur introuvable") }
+        try degager("Jeter ce protocole…", duPied: "integrerEcriture")
         try toucher("Jeter ce protocole…")
         try toucher("Jeter", exact: true)
         try toucher("Aide d’exemple à jeter")
+        try degager("Jeter cette aide…", duPied: "integrerEcriture")
         try toucher("Jeter cette aide…")
         try toucher("Jeter", exact: true)
         try constater("« À traiter » est vide") { !self.present("À traiter") }
