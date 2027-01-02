@@ -70,6 +70,13 @@ extension CoupDOeil {
         return o
     }
 
+    /// Les échéances qui suivent celle que le temps compte, pour une carte que personne ne redessinera (A2170). Sous une
+    /// minute, des heures sans secondes se répéteraient : rien.
+    public func echeancesSuivantes(_ n: Int = 3) -> [Date] {
+        guard phase == .marche, boucle, duree >= 60, let fin else { return [] }
+        return (1...max(1, n)).map { fin.addingTimeInterval(Double($0) * duree) }
+    }
+
     /// Le cycle tourne, et l'auteur lui a écrit un bouton d'arrêt (« RACS »).
     public var peutArreter: Bool { phase == .marche && boucle && !arret.isEmpty }
 
