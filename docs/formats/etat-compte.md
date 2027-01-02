@@ -77,6 +77,9 @@ Le document est celui de `ac-appr`, daté. L'appareil garde la même forme que c
   - `c[lieu]` (le texte du cas, tel que l'IA l'a écrit) reçoit deux champs : `at`, l'heure où il a été écrit, et `n`, le nombre de fois où
     l'utilisateur a demandé d'en écrire un autre (absent : 0). Le plus grand `n` gagne ; à `n` égal, **le premier écrit** (`at` le plus
     petit, absent : 0), pour qu'un cas commencé ne change pas sous les yeux. « Changer de chapitre » ajoute 1 à `n`.
+    Plus généralement, `n` monte de 1 chaque fois qu'un cas **déjà écrit cette semaine pour ce lieu** est remplacé (autre chapitre,
+    autre élément) ; il vaut 0 s'il n'y en avait pas. À l'écran, un cas écrit sur un autre appareil se dit « déjà écrit · jouer le
+    cas » ; « commencé · reprendre le cas » n'est dit que si la séance est en cours sur cet appareil-ci.
 
 **Envoi.** Tout, sauf `res` qui vient en dernier : les résultats les plus récents d'abord (puis la clé), en s'arrêtant au premier qui ne
 tient plus. Les plus anciens restent sur l'appareil.
