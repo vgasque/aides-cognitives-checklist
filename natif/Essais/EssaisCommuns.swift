@@ -306,6 +306,8 @@ class EssaisCommuns: XCTestCase {
     // Activée essai par essai (`rapide`), pour mesurer avant de généraliser.
     /// `TEST_RUNNER_ESSAIS_RAPIDES=1` l'active partout, avec l'attente de l'effet (`apresLeGeste`) : la même série, jouée avec
     /// et sans, dit si les résultats sont les mêmes AVANT d'en faire la règle.
+    /// MESURÉ LE 02/01 (série entière, iPhone et iPad) : 11 à 13 % de gagné, et 7 rouges sur 9 que la voie d'avant rend verts.
+    /// Il reste donc un accélérateur pour chercher ; une version se juge toujours sans lui.
     static let toutRapide = ProcessInfo.processInfo.environment["ESSAIS_RAPIDES"] == "1"
     var rapide = EssaisCommuns.toutRapide
     /// L'écran avant le geste (`apresLeGeste`).
@@ -809,8 +811,13 @@ class EssaisCommuns: XCTestCase {
         let fin = Date.now.addingTimeInterval(6)
         // Touchable, pas seulement dans l'arbre : la page peut encore glisser en place.
         while !champs(attente).contains(where: \.isHittable), Date.now < fin { Thread.sleep(forTimeInterval: 0.3) }
-        guard let c = champs(attente).last(where: \.isHittable) else { throw echec("champ introuvable : « \(attente) »") }
-        c.tap()
+        let vus = champs(attente)
+        // À l'écran mais dit « intouchable » (pavé numérique flottant de l'iPad) : on vise son milieu ; sans le curseur, `typeText` échoue.
+        if let c = vus.last(where: \.isHittable) { c.tap() }
+        else if let c = vus.last(where: { !$0.frame.isEmpty && app.frame.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) }) {
+            c.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        guard let c = vus.last(where: \.isHittable) ?? vus.last else { throw echec("champ introuvable : « \(attente) »") }
         avantLeGeste()
         c.typeText(texte)
         apresLeGeste(0.6)

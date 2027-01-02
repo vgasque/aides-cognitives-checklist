@@ -110,8 +110,8 @@ final class EssaisCompteConnecte: EssaisCommuns {
         try constater("un code faux est dit, on reste ici", delai: 15) { self.present("△") && !self.champs("Code reçu par e-mail").isEmpty }
         try toucher("Changer d’adresse")
         try constater("l'adresse se ressaisit") { self.present("Recevoir un code") }
-        // Sur iPad la page reste ouverte, avec l'adresse d'avant dans le champ : on repart d'une page neuve.
-        if grandEcran { app.terminate(); try ouvrirApp() } else { try retourMoi() }
+        // Le champ garde l'adresse d'avant, et l'essai écrivait la sienne à la suite (Mac, 02/01) : on repart d'une page neuve.
+        app.terminate(); try ouvrirApp()
         try connecter()
         try toucher("Synchroniser maintenant", pause: false)
         try constater("la synchro à la demande aboutit", delai: 30) { self.present("Tout est à jour") }
@@ -195,6 +195,12 @@ final class EssaisCompteConnecte: EssaisCommuns {
         app.terminate(); try ouvrirApp(garde: true)
         try toucher(Aide.ana, pause: false)
         try constater("l'aide s'ouvre") { self.aideOuverte }
+        // Sur iPad, la rangée s'arrêtait sous le bouton flottant : le toucher démarrait une session (Mac, 02/01). On la remonte.
+        let rangee = try commande("Arrive tard"), demarrer = app.buttons.matching(contient("Démarrer")).firstMatch
+        if demarrer.exists, demarrer.frame.insetBy(dx: -8, dy: -8).contains(CGPoint(x: rangee.frame.midX, y: rangee.frame.midY)) {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.6))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.4)))
+        }
         try toucher("Arrive tard", pause: false)
         try constater("le lecteur dit qu'il manque") { self.present("Document pas sur cet appareil") }
         try demander("/essai/panne")
