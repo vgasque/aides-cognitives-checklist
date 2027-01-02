@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [6.89.0] — 2027-01-02
+On sort d'un éditeur du web comme dans l'application iOS. Rien à rejouer sur le serveur pour cette version.
+
+- **Une croix et « Enregistrer »** dans l'éditeur d'une aide et d'un protocole. « Enregistrer » (ou ⌘S, Ctrl+S) écrit et ferme.
+- **La croix demande quoi faire** quand quelque chose a changé : enregistrer et quitter, ne pas garder les changements, ou continuer d'écrire.
+- **« Ne pas garder »** rend la version d'avant, même si l'application l'avait déjà remplacée à une pause de frappe. Une aide neuve va à la corbeille.
+- **Sans titre**, l'écran propose de garder le brouillon, de quitter sans le garder, ou de donner un titre.
+- **Ouvrir sans rien changer** n'écrit plus rien : l'élément garde sa date.
+- **Au téléphone**, « Essayer » et « Aperçu » sont en tête du menu ⋯.
+- **Corrigé** : un enregistrement refusé par l'appareil ne ferme plus l'éditeur.
+- **Décision** : A1627 (`docs/decisions/lot-v6-89.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone, un vrai iPad.
+
 ## [6.88.0] — 2027-01-02
 Annoter un PDF ne propose plus rien de soi-même : « Au protocole » est à côté des outils, quand vous le voulez. Rien à rejouer sur le serveur.
 
@@ -255,21 +268,3 @@ dans le modèle, et l'accueil d'une bibliothèque déjà remplie ne change pas.
 - **Décision** : A1576 (`docs/decisions/lot-v6-73.md`).
 - **Vérifié** : 2 677 tests (Chromium), 36 garde-fous, audit complet ; clair et sombre, du téléphone étroit à l'ordinateur. WebKit est
   joué par la CI. **À savoir** : un témoin des réglages de veille (A875) échoue par moments, aussi sur la version précédente.
-
-## [6.72.3] — 2027-01-01
-Cinq défauts corrigés, dont un qui effaçait des collections. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Un appareil neuf ou en retard n'efface plus les catégories, les épingles, les collections et les réglages du compte.** Se
-  connecter sur un second appareil, ou ouvrir une aide pendant la synchronisation du lancement, pouvait les remplacer partout par
-  ceux de cet appareil. Seul ce qu'on a changé ici part ; ce qui a changé ailleurs est gardé.
-- **« Les emporter dans ce compte » ajoute au compte** : ses catégories, épingles et collections étaient remplacées.
-- **Une catégorie renommée garde ses protocoles** : ils la perdaient au lancement suivant. À savoir : un protocole déjà détaché est à
-  ranger de nouveau à la main.
-- **Un protocole créé sans compte se retrouve** : sans aucune aide à côté de lui, l'application ne proposait pas de l'emporter à la
-  connexion, et le lien « hors compte » n'existait pas.
-- **Un élément dont l'identifiant est déjà pris dans un autre compte** garde ses liens, son suivi, ses épingles, ses collections et ses
-  versions.
-- **À savoir** : à la première synchronisation de cette version, une épingle ou une collection retirée juste avant peut revenir une fois.
-- **Décisions** : A1571 à A1575 (`docs/decisions/lot-v6-72-3.md`).
-- **Vérifié** : 2 677 tests (Chromium), 36 garde-fous, audit complet ; sept témoins rouges sur la v6.72.1. WebKit est joué par la CI.
-  **Non vérifié** : un vrai serveur, un iPhone.

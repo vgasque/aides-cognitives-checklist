@@ -242,6 +242,14 @@ function installeCalme() {
     window.fetch = (...a) => { net++; const p = fe(...a); p.then(() => net--, () => net--); return p; }; }
   const tourne = a => { try { return a.playState === 'running' && a.effect && !a.effect.pseudoElement
     && a.effect.getComputedTiming().iterations !== Infinity; } catch (e) { return false; } };
+  /* A1627 : sortir comme un auteur qui garde son travail. Au premier niveau d'un éditeur modifié, la croix pose une question :
+     on sort par « Enregistrer » ; partout ailleurs, par le bouton de retour. */
+  window.__acSortir = () => { const b = document.getElementById('hdrBack');
+    const d = state.view === 'edit' ? state.draft : state.view === 'protocolEdit' ? state.pdraft : null;
+    const change = d && b.classList.contains('croix') && (!_edOrig || edSig(d) !== _edOrig.sig);
+    const fin = document.getElementById('hdrFin');
+    (change && fin.textContent === 'Enregistrer' ? fin : b).click();   // dans l'atelier, la croix garde tout à part sans rien demander
+    setTimeout(() => { if (confirmModal.classList.contains('on') && !document.getElementById('confirmAlt').hidden) document.getElementById('confirmYes').click(); }, 150); };   // sans titre : « Garder en brouillon »
   window.__acCalme = (max, q = 80) => new Promise(res => {
     const t0 = performance.now(), fin = t0 + max; let last = t0, peint = false;
     const mo = new MutationObserver(() => { last = performance.now(); });
