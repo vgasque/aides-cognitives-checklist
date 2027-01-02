@@ -191,7 +191,6 @@ private struct OngletsRacine: View {
         #if os(iOS)
         .defaultAdaptableTabBarPlacement(colonneAuDepart ? .sidebar : .tabBar)
         #endif
-        .modifier(ColonneDuMac())
         .tint(etroit ? Color.Contrat.act : Color.Contrat.actColonne)   // la sélection de la barre ; `lieu` rend `act` aux pages
         .tabViewSidebarHeader { enTeteColonne }
         // Sans aucune collection, la section et son bouton ne se montrent pas : la porte reste au pied.
@@ -226,9 +225,6 @@ private struct OngletsRacine: View {
         }
         .tint(Color.Contrat.act)
         .dynamicTypeSize(tailleTexte)
-        #if os(iOS)
-        .scrollEdgeEffectHidden(false, for: .top)   // `ColonneDuMac` ne vise que la barre latérale
-        #endif
         .background(Color.Contrat.amb.ignoresSafeArea())
     }
 
@@ -244,22 +240,35 @@ private struct OngletsRacine: View {
         #if os(macOS)
         // 144 pt par défaut : « Bibliothèques » et la marque y étaient coupées (A2056).
         .background { LargeurColonneMac() }
+        #else
+        .background { if SurMac.oui { TeteColonneSansBord() } }
         #endif
         .accessibilityElement(children: .combine)
     }
 }
 
-/// L'app iPad sur un Mac : pas de bord de défilement en tête de la barre latérale. Son bouton, lui, est au système :
-/// `toolbar(removing: .sidebarToggle)` n'agit pas sur un `TabView` adaptable (vu en capture, A2056).
-private struct ColonneDuMac: ViewModifier {
-    func body(content: Content) -> some View {
-        #if os(iOS)
-        if SurMac.oui { content.scrollEdgeEffectHidden(true, for: .top) } else { content }
-        #else
-        content
-        #endif
+#if os(iOS)
+/// L'app iPad sur un Mac : pas de bord de défilement en tête de la barre latérale. `scrollEdgeEffectHidden` posé sur le `TabView`
+/// n'atteint pas sa liste : une bande plus claire et un filet y restaient, et la barre avait deux teintes (A2230).
+private struct TeteColonneSansBord: UIViewRepresentable {
+    final class Sonde: UIView {
+        override func didMoveToWindow() { super.didMoveToWindow(); poser() }
+        override func layoutSubviews() { super.layoutSubviews(); poser() }
+        func poser() {
+            var v = superview
+            while let w = v {
+                if let l = w as? UIScrollView {
+                    if !l.topEdgeEffect.isHidden { l.topEdgeEffect.isHidden = true }
+                    return
+                }
+                v = w.superview
+            }
+        }
     }
+    func makeUIView(context: Context) -> Sonde { let s = Sonde(); s.isUserInteractionEnabled = false; return s }
+    func updateUIView(_ v: Sonde, context: Context) { v.poser() }
 }
+#endif
 
 private struct PiedDeSession: View {
     let etroit: Bool

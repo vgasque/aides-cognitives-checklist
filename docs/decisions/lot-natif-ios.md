@@ -557,3 +557,15 @@ V trouvait celles de la PWA mieux dessinées. Maquette validée le 01/01/2027 (�
    n'est plus tenu pour lu jusqu'au bout (`Pose.entiere`).
 5. **Un protocole ne se dit qu'une fois** : lu alors qu'il est le brouillon montré, sa lecture s'efface devant lui, comme dans `reprAccueil`.
 6. **« Vous étiez ici » reste à l'arrivée** : la bande part après 160 points de lecture, comptés depuis la page arrivée et posée, plus 400 ms après l'ordre de défiler ; sur un appareil lent, le saut d'arrivée la faisait partir aussitôt.
+
+## A2230 — La barre latérale de l'app iPad sur un Mac n'a plus qu'une teinte (rectifie A2056)
+
+Sur le Mac de l'auteur, l'app ouverte est celle de l'iPad. Sa barre latérale gardait en tête une bande plus claire et un filet : le bord de
+défilement du système. `scrollEdgeEffectHidden`, posé sur le `TabView` en A2056, n'atteint pas la liste de la barre : il est purgé, et le bord
+est retiré sur la liste elle-même (`TeteColonneSansBord`, `UIScrollView.topEdgeEffect`). Vu en capture sur un Mac, avant et après, l'app iPad
+y étant convertie en app Mac (Catalyst).
+
+**Non corrigé : la fermeture, dans l'app iPad seulement.** D'après le film de l'auteur, le système change la barre en onglets : ils restent coupés
+au bord gauche un instant, puis sautent au centre ; à l'ouverture, un bloc gris vide s'arrête à mi-hauteur. Ce passage n'existe pas dans la
+version Mac native, dont la barre glisse sans saut ni bande (filmé sur un Mac). Aucun réglage documenté ne le retire. **Remède** : installer
+la version Mac native ; dans TestFlight, c'est le réglage du groupe « Test iPhone and iPad Apps on Apple Silicon Macs » qui propose celle de l'iPad.
