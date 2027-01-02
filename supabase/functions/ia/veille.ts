@@ -176,19 +176,24 @@ export async function passe(job: Job, deps: Deps, limite: number): Promise<strin
   const reste = { ...st, file: st.file.slice(1) }, apres = (f: { file: unknown[] }) => (f.file.length ? t() : Math.max(fin, t() + 3600_000));
   if (!e || !e.pa || !e.pb || !p || job.tier < 2) { await rendre(reste.file.length ? reste : null, null, lus, apres(reste)); return 'saute'; }
   if (limite - t() < 50_000) { await rendre(st, null, null, t()); return 'suite'; }
-  const tk = await deps.rpc('ia_take_srv', { p_uid: job.uid, p_provider: plan.p, p_model: plan.m, p_auto: plan.n, p_cap: plan.cap, ...(e.lib ? { p_lib: e.lib } : {}) });
+  // A2222 : la même réservation qu'un appareil — la tâche ne relit pas ce qu'un appareil lit ou a lu. Un schéma d'avant ne la connaît pas.
+  const prise = { p_uid: job.uid, p_provider: plan.p, p_model: plan.m, p_auto: plan.n, p_cap: plan.cap, ...(e.lib ? { p_lib: e.lib } : {}) };
+  let resa = true, tk = await deps.rpc('ia_take_srv', { ...prise, p_cle: 'lire:' + it.k });
+  if (tk.error) { resa = false; tk = await deps.rpc('ia_take_srv', prise); }
+  const rend = async () => { if (resa) try { await deps.rpc('ia_resa_rend_srv', { p_uid: job.uid, p_cle: 'lire:' + it.k }); } catch { /* elle expire seule */ } };
   const d = (tk.data && typeof tk.data === 'object' ? tk.data : {}) as Record<string, unknown>;
   if (tk.error) return await arret('refuse');
   if (d.ok !== true) {
     const err = String(d.err ?? 'refuse');
     if (err === 'plafond' || err === 'plafond_auto') { await rendre(st, null, null, demain(t())); return err; }   // le jour est plein : la file attend demain
     // A899 : la bibliothèque de cet élément est fermée à l'IA — cette parution est passée, la file continue (rien n'est parti, rien n'est compté)
-    if (err === 'bibliotheque') { await rendre(reste.file.length ? reste : null, null, lus, apres(reste)); return err; }
+    // A2222 : `deja`, elle est lue ou en cours de lecture ailleurs — passée de même
+    if (err === 'bibliotheque' || err === 'deja') { await rendre(reste.file.length ? reste : null, null, lus, apres(reste)); return err; }
     return await arret(err);                                                                                      // `change`, `cle`, `modele`, `refuse` : la série s'arrête
   }
   const src = d.src === 'etab' ? 'etab' : 'perso';
   const cle = await deps.cleDe(job.uid, plan.p, src);
-  if (!cle) return await arret('cle');
+  if (!cle) { await rend(); return await arret('cle'); }
   const id = it.k.slice(3), abs = await resume(id);
   if (!abs) {   // pas de résumé : rien à lire — la parution est notée, la file continue
     prep.lec = { ...prep.lec, [it.k]: { e: it.e, at: t(), vide: true } }; lus.push(id);
@@ -196,10 +201,10 @@ export async function passe(job: Job, deps: Deps, limite: number): Promise<strin
   }
   const r = await deps.demander(plan.p, cle, plan.m, e.pa + parution(it.k, p) + e.pb + consigne(d.cons, 'lire') + '\n\n=== RÉSUMÉ DE LA PARUTION (PubMed) ===\n' + abs,
     AbortSignal.timeout(Math.max(10_000, Math.min(120_000, limite - t() - 5_000))));
-  if (!r.ok) return await arret(r.err);
+  if (!r.ok) { await rend(); return await arret(r.err); }
   const tin = Number.isFinite(r.tin) ? Math.max(0, Math.floor(r.tin as number)) : 0, tout = Number.isFinite(r.tout) ? Math.max(0, Math.floor(r.tout as number)) : 0;
   if (tin || tout) { try { await deps.rpc('ia_tok_srv', { p_uid: job.uid, p_in: tin, p_out: tout, ...(src === 'etab' ? { p_etab: true } : {}) }); } catch { /* compte non tenu */ } }
-  if (r.text.length > MAX_TXT) return await arret('coupe');
+  if (r.text.length > MAX_TXT) { await rend(); return await arret('coupe'); }
   prep.lec = { ...prep.lec, [it.k]: { e: it.e, at: t(), text: r.text, abs } }; lus.push(id);
   delete prep.arret;
   await rendre(reste.file.length ? reste : null, borner(prep), lus.slice(-400), apres(reste));

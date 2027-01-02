@@ -1248,6 +1248,10 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2141 | `lot-natif-ios.md` | L’app native, les documents à tout moment : aperçu de la première page, trombone d’un protocole, menu ⋯ d’une aide |
 | A2140 | `lot-natif-stylet.md` | L’app native, l’Apple Pencil : il dessine, le doigt fait défiler, reconnu à la première pointe (A1489 de la PWA) ; la paume et les deux doigts |
 | A2152 | `lot-natif-sources.md` | L’app native garde les sources des lignes (format commun `docs/formats/sources-lignes.md`), les relit une fois après la mise à jour, et ne garde plus de version de trop quand le serveur redate notre texte |
+| A2220 | `lot-commun-etat-compte.md` | Web et natif : le texte des lectures par l'IA (`lec`) et la révision (`appr`) suivent le compte ; format commun `docs/formats/etat-compte.md` — amende A850, A853, A875 ; serveur à rejouer |
+| A2221 | `lot-commun-etat-compte.md` | « À traiter » suit le compte : table `ia_textes`, une ligne par texte, `fin` définitif |
+| A2222 | `lot-commun-etat-compte.md` | La même demande à l'IA ne se paie pas deux fois : `ia_resa`, `p_cle`, refus `deja` ; fonction `ia` à redéployer |
+| A2223 | `lot-commun-etat-compte.md` | Un compte qui avait annoté un document de bibliothèque se supprime de nouveau (`pdf_annotations_guard`) |
 | A2121 | `lot-natif-11.md` | L'app native : « Connecter un appareil » (viseur, nombre de contrôle, heure de fin) et « Connexions temporaires » (prolonger, déconnecter, fins de garde) ; l'accord de la caméra se demande en visant |
 | A2027 | `lot-natif-1.md` | L'app native : l'onglet Bibliothèque bibliothèque par bibliothèque, comme la PWA — parcours au téléphone (« Tout », « Vos bibliothèques », catégories), volets au-delà de 900 pt ; `Filtre.bibliotheque`, `Catalogue.groupes`, `Catalogue.categories(de:)` |
 | A2016 | `lot-natif-8.md` | L'app native : l'historique des sessions au format de la PWA (comparé, clé `natif` gardée par la PWA) et sa synchro au choix (`prefs.syncSessions`) ; la durée de la corbeille du serveur ; l'envoi des fichiers relu (chemins oubliés, `_attVu`, fichier refusé) |

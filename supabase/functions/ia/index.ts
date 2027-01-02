@@ -112,7 +112,7 @@ const jusqua = (req: Request, ms: number) => AbortSignal.any([req.signal, AbortS
 // la ligne reste vivante par un espace toutes les `POULS_MS`.
 const AIDE_MS = 380_000, POULS_MS = 15_000;
 // Le statut HTTP d'un refus : l'app lit `err`, le statut sert aux journaux et aux outils.
-const STATUT: Record<string, number> = { refuse: 403, regle: 403, niveau: 403, bibliotheque: 403, cle: 409, modele: 409, change: 409, plafond: 429, plafond_auto: 429, resume: 424, debit: 429,
+const STATUT: Record<string, number> = { refuse: 403, regle: 403, niveau: 403, bibliotheque: 403, cle: 409, modele: 409, change: 409, deja: 409, plafond: 429, plafond_auto: 429, resume: 424, debit: 429,
   refus: 422, coupe: 422, lecture: 422, demande: 422, fournisseur: 502 };
 
 // A898 — LA CLÉ QUI SERT : celle du compte (liée au compte et au fournisseur) ou celle de l'établissement (liée à
@@ -133,6 +133,10 @@ function memes(a: string, b: string): boolean {
   for (let i = 0; i < Math.max(x.length, y.length); i++) d |= (x[i % (x.length || 1)] ?? 0) ^ (y[i % (y.length || 1)] ?? 0);
   return d === 0;
 }
+
+// A2222 : la clé de réservation d'une demande — même jeu de formes que la base (`ia_resa`), et la bonne pour l'usage.
+const CLE: Record<string, RegExp> = { lire: /^lire:(pm:\d{1,9}|fx:(has|afmu):[A-Za-z0-9_.]{3,24})$/, cas: /^cas:\d{4}-\d{1,2}:(urg|reg|smur)$/,
+  aide: /^ecrire:[A-Za-z0-9_-]{1,64}$/, proto: /^ecrire:[A-Za-z0-9_-]{1,64}$/ };
 
 Deno.serve(async (req: Request) => {
   const CORS = corsFor(req);
@@ -270,25 +274,34 @@ Deno.serve(async (req: Request) => {
     const lib = typeof body.lib === 'string' && LIB.test(body.lib) ? body.lib : null;
     if (body.lib !== undefined && body.lib !== null && lib === null) return json({ ok: false, err: 'bad_request' }, 400);
     if (lib !== null) args.p_lib = lib;
+    // A2222 : la réservation, quand l'app en déclare une — un autre appareil du compte fait déjà cette demande : `deja`.
+    const resa = body.cle === undefined || body.cle === null ? null : String(body.cle);
+    if (resa !== null && !(Object.hasOwn(CLE, task) && CLE[task].test(resa))) return json({ ok: false, err: 'bad_request' }, 400);
+    if (resa !== null) args.p_cle = resa;
     let tk = await moi.rpc('ia_take', args);
+    if (tk.error && resa !== null) { delete args.p_cle; tk = await moi.rpc('ia_take', args); }   // un schéma d'avant : rien n'y est réservé
     if (tk.error && lib !== null) { delete args.p_lib; tk = await moi.rpc('ia_take', args); }   // un schéma d'avant : la règle n'y existe pas encore
     if (tk.error && cap !== null) tk = await moi.rpc('ia_take', { p_provider: provider, p_model: vu, ...(auto !== null ? { p_auto: auto } : {}) });
     if (tk.error) return json({ ok: false, err: 'refuse' }, 401);
-    if (tk.data?.ok !== true) return non(String(tk.data?.err ?? 'refuse'), { ...(Number.isFinite(tk.data?.a) ? { a: tk.data.a } : {}), ...(Number.isFinite(tk.data?.max) ? { max: tk.data.max } : {}), ...(Number.isFinite(tk.data?.n) ? { n: tk.data.n } : {}) });   // A894 : le compte des lectures d'office, quand c'est lui qui refuse
+    if (tk.data?.ok !== true) return non(String(tk.data?.err ?? 'refuse'), { ...(tk.data?.fait === true ? { fait: true } : {}), ...(Number.isFinite(tk.data?.a) ? { a: tk.data.a } : {}), ...(Number.isFinite(tk.data?.max) ? { max: tk.data.max } : {}), ...(Number.isFinite(tk.data?.n) ? { n: tk.data.n } : {}) });   // A894 : le compte des lectures d'office, quand c'est lui qui refuse
     const uid = String(tk.data.uid), p = String(tk.data.provider), model = String(tk.data.model);
     const compte = { n: tk.data.n, max: tk.data.max, ...(Number.isFinite(tk.data.a) ? { a: tk.data.a } : {}) };   // l'envoi est PRIS : tout refus qui suit le dit, l'app tient son compte
     // A898 : la clé qui sert est celle que la base a désignée (`src`) — celle du compte, ou celle de l'établissement.
     const src = tk.data.src === 'etab' ? 'etab' : 'perso';
+    // Rendue quand la demande échoue, et après l'écriture d'un texte (il peut demander un second tour). Après une lecture ou
+    // un cas réussis, elle tient jusqu'au bout de ses dix minutes : le temps que le résultat arrive au compte.
+    const rend = async () => { if ('p_cle' in args) try { await admin.rpc('ia_resa_rend_srv', { p_uid: uid, p_cle: args.p_cle }); } catch { /* elle expire seule */ } };
+    const perdu = async (err: string) => { await rend(); return non(err, compte); };
     const cle = PROVIDERS.includes(p) && MODEL.test(model) ? await cleDe(uid, p, src) : null;
-    if (!cle) return non('cle', compte);
+    if (!cle) return await perdu('cle');
     // LA CONSIGNE DE L'ÉTABLISSEMENT est ajoutée ICI, par le serveur : l'appareil ne peut pas l'omettre.
     const cons = consigne(tk.data.cons, task);
     let abs = '';
-    if (task === 'lire' && !art) { abs = await resume(pmid); if (!abs) return non('resume', compte); }
+    if (task === 'lire' && !art) { abs = await resume(pmid); if (!abs) return await perdu('resume'); }
     // A1043 : l'article remplace le résumé. Le PDF ne part que chez un fournisseur qui le lit.
     // v6.41 : de même les fichiers d'une aide ; chez Mistral, le texte seul — et sans texte, il n'y a rien à lire.
     const envoiePdf = PDF_OK.includes(p) && (!!pdf || fic.length > 0);
-    if (aideT && !envoiePdf && art.length < 200) return non('lecture', compte);
+    if (aideT && !envoiePdf && art.length < 200) return await perdu('lecture');
     const fin = async (): Promise<[Record<string, unknown>, number]> => {
     const fixe = aideT ? (art ? '=== SOURCES (jointes par l’utilisateur, texte lu sur son appareil) ===\n' + art : '') : undefined;   // '' : des fichiers seuls, le dernier marqué
     const r = await demander(p, cle, model, prompt + cons + (abs ? '\n\n=== RÉSUMÉ DE LA PARUTION (PubMed) ===\n' + abs : '')
@@ -302,7 +315,7 @@ Deno.serve(async (req: Request) => {
     if (r.text.length > (aideT ? MAX_REP_AIDE : MAX_REP)) return [{ ok: false, err: 'coupe', ...compte }, STATUT.coupe];
     return [{ ok: true, text: r.text, provider: p, model, src, ...compte, ...(tin || tout ? { tin, tout } : {}), ...(abs ? { abs } : {}), ...(art ? { art: true, pdf: envoiePdf } : {}) }, 200];
     };
-    if (!aideT) { const [o, st] = await fin(); return json(o, st); }
+    if (!aideT) { let r: [Record<string, unknown>, number] | null = null; try { r = await fin(); } finally { if (!r || r[0].ok !== true) await rend(); } return json(r[0], r[1]); }
     // A1300 — ÉCRIRE UNE AIDE PREND PLUS DE 150 s. La plateforme coupe une requête restée MUETTE 150 s (« request idle
     // timeout », 504) : l'aide écrite après les questions de l'IA, longue, n'arrivait jamais. La réponse part donc tout de
     // suite (200) et garde la ligne vivante par un espace toutes les 15 s ; le JSON suit, que les espaces de tête ne
@@ -316,7 +329,7 @@ Deno.serve(async (req: Request) => {
         try { c.enqueue(enc.encode(' ')); } catch { vif = false; }
         let o: Record<string, unknown>;
         try { o = (await fin())[0]; } catch { console.error('ia : erreur inattendue (aide)'); o = { ok: false, err: 'fournisseur', ...compte }; }
-        clearInterval(pouls);
+        clearInterval(pouls); await rend();
         if (vif) try { c.enqueue(enc.encode(JSON.stringify(o))); c.close(); } catch { /* l'appareil est parti */ }
       },
     });
