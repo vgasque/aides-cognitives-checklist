@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## [6.93.1] — 2027-01-02
+Un long surlignage ancien se remet au protocole. Rien à rejouer sur le serveur.
+
+- **Corrigé** : un surlignage de plus de 300 caractères, posé avant la version 6.78 ou dans l'application iOS, était refusé à tort par « Au
+  protocole ». Il part maintenant en entier, relu dans la page.
+- **Décision** : A1638 (`docs/decisions/lot-v6-93-1.md`), même règle et même exemple que l'application iOS.
+- **Vérifié** : défaut reproduit avant correction, tests (Chromium), 36 garde-fous, audit complet. **Non vérifié** : un vrai document ancien.
+
 ## [6.93.0] — 2027-01-02
 Avec un compte, ce que l'IA a écrit et vos révisions se retrouvent sur tous vos appareils. Le serveur doit être à jour (schéma et fonction « ia » du
 lot commun avec l'application iOS) ; avec un serveur d'avant, rien ne casse : ces contenus restent sur l'appareil.
@@ -248,18 +256,3 @@ L'atelier, premier lot visible : écrire ou mettre à jour un protocole à côt�
 - **Décisions** : A1584-A1588 (`docs/decisions/lot-v6-76.md`).
 - **Vérifié** : 2 746 tests (Chromium), 36 garde-fous, audit complet (un contrôle sans lien rouge sous charge, vert rejoué seul) ; le schéma
   et ses tests joués sur un PostgreSQL 16 local. WebKit est joué par la CI. **Non vérifié** : un iPhone et un iPad réels.
-
-## [6.75.1] — 2027-01-01
-Premier pas de l'atelier : l'application sait lire et garder d'où vient chaque ligne. Rien ne change à l'écran, rien à rejouer sur le
-serveur.
-
-- **Un protocole et une aide peuvent porter la source de leurs lignes** : le passage d'un PDF, un tableau de travail, une publication, un
-  autre protocole, une note. Cette version les garde ; l'affichage viendra avec l'atelier.
-- **Pourquoi maintenant** : une version qui ne connaît pas ce format l'effacerait. Il faut donc que tous les appareils sachent le garder
-  avant que l'atelier l'écrive.
-- **Dans une aide**, une étape, un bloc, un minuteur et un compteur peuvent chacun porter la leur : le même format servira à créer et à
-  mettre à jour.
-- **Les sources suivent** une copie, un import, un export, un versement dans un autre protocole.
-- **Une session partagée ne les transmet pas.**
-- **Décision** : A1583 (`docs/decisions/lot-v6-75-1.md`) ; format commun avec l'app native, `docs/formats/sources-lignes.md`.
-- **Vérifié** : 2 715 tests (Chromium), 36 garde-fous, audit complet vert. WebKit est joué par la CI.
