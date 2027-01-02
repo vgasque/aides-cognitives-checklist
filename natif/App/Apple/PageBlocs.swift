@@ -34,6 +34,7 @@ struct PageBlocs<Barre: View>: View {
     let relecture: () -> Void
     let tableau: (Int) -> Void
     let conv: Set<String>
+    let atelier: PageAtelier
     @ViewBuilder let barre: Barre
     @State private var position = ScrollPosition()
     @Environment(\.accessibilityReduceMotion) private var calme
@@ -103,7 +104,8 @@ struct PageBlocs<Barre: View>: View {
                     .accessibilityIdentifier("temoinProtocole").accessibilityValue(ed.brouillon.texte)
             }
         }
-        .titreEnBarre(ed.brouillon.titre.isEmpty ? "Nouveau protocole" : ed.brouillon.titre)
+        // À côté du document, la barre couvre les deux volets : un titre en son milieu tombait sur la poignée.
+        .titreEnBarre(atelier.ouvert ? "" : ed.brouillon.titre.isEmpty ? "Nouveau protocole" : ed.brouillon.titre)
         // Aux bords, la page défile sous le doigt tant qu'il y reste.
         .task(id: glisser.sousLeDoigt) {
             guard glisser.sousLeDoigt else { return }
@@ -136,6 +138,7 @@ struct PageBlocs<Barre: View>: View {
             }
             .buttonStyle(.appui())
             .accessibilityLabel("Réglages du protocole").accessibilityValue(rangement)
+            TeteAtelier(atelier: atelier)
             constats
         }
         .padding(.bottom, 10)
@@ -168,7 +171,8 @@ struct PageBlocs<Barre: View>: View {
     // MARK: - Les blocs
 
     private var blocs: some View {
-        let R = seance.rangees
+        let R = seance.rangees, S = seance.plusieurs ? [:] : seance.originesParBloc
+        let cible = atelier.ouvert && !seance.plusieurs ? seance.placeDeLaCible : nil
         return VStack(alignment: .leading, spacing: 0) {
             if R.isEmpty { invitation }
             ForEach(R) { r in
@@ -176,7 +180,7 @@ struct PageBlocs<Barre: View>: View {
                     if r.ouvert {
                         BlocOuvert(seance: seance, images: ed.brouillon.commun.images, premier: r.i == 0, ajouter: ajouter)
                     } else {
-                        ferme(r, premier: r.i == 0)
+                        fermeEtMarge(r, S[r.i] ?? [], cible?.bloc == r.i ? (oui: true, puce: cible?.puce) : (oui: false, puce: nil))
                     }
                 }
                 .id(r.id)
@@ -184,11 +188,40 @@ struct PageBlocs<Barre: View>: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .animation(Mouvement.ou(Mouvement.long, calme: calme), value: seance.eclair)
+        .task(id: seance.eclair) {
+            guard let i = seance.eclair else { return }
+            try? await Task.sleep(for: .seconds(1.6))
+            if !Task.isCancelled, seance.eclair == i { seance.eclair = nil }
+        }
         .coordinateSpace(.named("ecrire"))
         .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { glisser.origine = $0; glisser.apresDefilement() }
         .overlay { CalqueGlisser(glisser: glisser) }
         .overlay { PosesIci(glisser: glisser, seance: seance) }
         .glisserAppui(glisser)
+    }
+
+    /// Le bloc, ses sources à droite (A2211), le trait de la cible à gauche, et l'éclair d'une ligne qu'on vient de montrer.
+    private func fermeEtMarge(_ r: SeanceBlocs.Rangee, _ o: [OrigineLigne], _ cible: (oui: Bool, puce: Int?)) -> some View {
+        ferme(r, premier: r.i == 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.trailing, MargeDuBloc.largeur(o))
+            .overlayPreferenceValue(AncresPuces.self) { ancres in
+                if cible.oui || !o.isEmpty {
+                    MargeDuBloc(origines: o, cible: cible, haut: Self.haut(r), ancres: ancres, voir: atelier.voir)
+                }
+            }
+            .background {
+                if seance.eclair == r.i {
+                    RoundedRectangle(cornerRadius: Mesure.r2).fill(Color.Contrat.act.opacity(0.12)).padding(.horizontal, -8).padding(.vertical, -4)
+                        .transition(.opacity)
+                }
+            }
+    }
+    /// L'air au-dessus de la première ligne d'un bloc fermé (`TexteRedigeVue`).
+    private static func haut(_ r: SeanceBlocs.Rangee) -> CGFloat {
+        if r.i == 0, r.genre != .q { return 0 }
+        return switch r.genre { case .h1: 30; case .h2: 24; case .h3: 14; case .q: Mesure.cardPad + 4; default: 0 }
     }
 
     private var invitation: some View {

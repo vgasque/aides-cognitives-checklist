@@ -10,6 +10,7 @@ from pathlib import Path
 NATIF = Path(__file__).resolve().parent.parent
 # Ce que l'essai ne touche pas, et pourquoi.
 EXEMPTS = {
+    'Remplacer': "« Ce protocole a changé entre-temps » : demande un autre appareil pendant qu'on écrit ; les deux issues sont essayées par le noyau (AtelierTests)",
     'Convertir en tâches': "demande une collection au nom d'une liste de travail ; la conversion est essayée par le noyau (SuiviTests)",
     'Automatique': "touché par son nom dit, « Passer en automatique »",
     'Réglages': "touché par son nom dit, « Réglages de la veille »",
@@ -25,6 +26,7 @@ EXEMPTS = {
     'Prolonger jusqu’à': "n'existe que si une fin de garde suit de peu, selon l'heure de l'essai ; même geste que « Prolonger d’une heure », essayé",
     'Ouvrir les réglages': "caméra refusée, sur un iPhone réel seulement ; ouvre les réglages du système",
     'Chercher dans le document': "raccourci ⌘F du lecteur PDF, invisible ; il met au clavier le champ `.searchable` du lecteur, rien de plus",
+    'Écrire ce bloc': "raccourci vers une page du sommaire, que l'essai ouvre depuis la liste des blocs ; pas essayé par ce chemin",
     'Annuler': "referme une question sans rien faire",
     'Nouvelle collection…': "même fenêtre que « Nouvelle collection », essayée",
     'suites ›': "n'existe qu'au-delà de trois réponses : aucune dans les aides d'exemple",
