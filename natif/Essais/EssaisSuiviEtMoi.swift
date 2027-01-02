@@ -419,7 +419,7 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try constater("le protocole est la seule source") { self.present("Le protocole est la seule source") }
         try toucher("Changer", exact: true)
         try toucher("Ranger le chariot")
-        try ecrire("Facultatif", "Échouer une fois")
+        try ecrire("Ce que vous voulez", "Échouer une fois")
         app.buttons["ecrireAvecIA"].firstMatch.tap()
         try constater("l'échec se dit, et garde les sources", delai: 12) { self.present("vos sources sont gardées") }
         try toucher("Revoir les sources…")
