@@ -22,7 +22,7 @@ struct FeuilleLecture: View {
     let cible: CibleLecture
     let confronter: (IA.Lecture, LectureDemandee) -> Void
 
-    private enum Etape: Hashable { case demande(DemandeEnCours), resultat(IA.Lecture) }
+    private enum Etape: Hashable { case choix, demande(DemandeEnCours), resultat(IA.Lecture) }
     private struct Joint { var texte: String, nom: String, dit: String, pdf: Data?, trop = false }
     @State private var chemin: [Etape] = []
     @State private var joint: Joint?
@@ -43,6 +43,7 @@ struct FeuilleLecture: View {
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button(cible.deja == nil ? "Annuler" : "Fermer") { fermer() } } }
                 .navigationDestination(for: Etape.self) { p in
                     switch p {
+                    case .choix: choix
                     case .demande(let d): DemandeIAVue(demande: d)
                     case .resultat(let l): resultat(l, office: false).navigationBarBackButtonHidden()
                     }
