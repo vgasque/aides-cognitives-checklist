@@ -305,6 +305,8 @@ Le **logo de marque** (accueil seulement) est posé en **masque CSS** sur un apl
   destination (« Continuer — réévaluation à 5 min → »). Le bouton voisin dit son geste : « Relire à voix haute » (A973).
 - Les éditeurs s'auto-enregistrent à la pause de frappe ; on en sort par une croix, qui demande quoi garder si quelque
   chose a changé, ou par « Enregistrer », leur unique bouton plein (A1627).
+- Un protocole se lit d'abord (A1628) : sous 1000 px, le texte est posé à plat sur la page, ses sections sont des
+  pastilles collées sous l'en-tête (la section lue est teintée), la loupe ouvre la recherche et le sommaire entier.
 - **Un sélecteur segmenté se GLISSE** : la pastille se laisse traîner au doigt (seuil
   6 px, commit au relâchement seulement). Elle suit le doigt même sous
   `prefers-reduced-motion` — une manipulation directe EST le geste, pas un mouvement

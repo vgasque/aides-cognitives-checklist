@@ -13592,25 +13592,25 @@ await sec('A880-A882 · « Moi » : le compte puis cinq rangées d’une ligne
     o.porte=!!d&&d.getBoundingClientRect().width>0&&d.parentNode.id==='meAdmSlot'&&y('#meView .me-id')<y('#admDoor')&&y('#admDoor')<y('#meView [data-mesec="aff"]')&&/Administration/.test(d.textContent);
     {const sc=document.querySelector('#meView [data-mescan]'),lk=document.querySelector('#meView [data-mesec="link"]'),s0=Link.scan;let n=0;Link.scan=()=>{n++;};sc.click();Link.scan=s0;
      o.scan=n===1&&document.getElementById('meView').getAttribute('data-sec')==='root'&&y('#meView .me-id')<y('#meView [data-mescan]')&&y('#meView [data-mescan]')<y('#meView [data-mesec="link"]')&&!lk.querySelector('.mm-sub')&&!!lk.querySelector('.me-v')&&!sc.querySelector('.mm-chev')
-       &&Math.abs(sc.querySelector('.mm-lb').getBoundingClientRect().left-document.querySelector('#meView .me-id .mm-lb').getBoundingClientRect().left)<1.5;}
+       &&Math.abs(sc.querySelector('.mm-lb').getBoundingClientRect().left-lk.querySelector('.mm-lb').getBoundingClientRect().left)<1.5;}   // A1629 : le compte a sa carte à part, son avatar est plus grand
     o.sansSuppr=(()=>{meGo('compte');const r=!document.getElementById('authDelete');meBack();return r;})();
     d.click&&document.getElementById('admDoor').click();await __acCalme(400);o.adm=admModal.classList.contains('on');admModal.classList.remove('on');myIsAppAdmin=false;render();await __acCalme(300);
     meGo('aff');await __acCalme(200);setHomeTab('biblio');await __acCalme(200);setHomeTab('me');await __acCalme(300);o.quitte=document.getElementById('meView').getAttribute('data-sec')==='root';
     meGo('aff');await __acCalme(200);document.querySelector('#tabNav [data-tab="me"]').click();await __acCalme(300);o.retape=document.getElementById('meView').getAttribute('data-sec')==='root';return o;});
   t('A880 · un administrateur a sa porte « Administration » sous le compte, avant les réglages, et elle ouvre l’administration ; son compte ne porte pas « Supprimer » ; quitter l’onglet, ou le retaper, ramène à la racine',
     c.porte&&c.sansSuppr&&c.adm&&c.quitte&&c.retape,JSON.stringify(c));
-  t('A883 · « Connecter un appareil » agit depuis la racine : un toucher ouvre le viseur, sans quitter la page ; « Connexions temporaires » tient sur une ligne (A990 : les fins de garde se lisent dans sa page) ; les libellés partent du même bord que l’adresse du compte',c.scan,JSON.stringify(c));
+  t('A883 · « Connecter un appareil » agit depuis la racine : un toucher ouvre le viseur, sans quitter la page ; « Connexions temporaires » tient sur une ligne (A990 : les fins de garde se lisent dans sa page) ; les libellés de la carte partent du même bord (A1629)',c.scan,JSON.stringify(c));
   // 4. Sans compte (A990, planche 8) : CINQ rangées d'une ligne ; une connexion en cours est seule à l'écran.
   const d=await page.evaluate(async()=>{const o={},V=s=>{const e=document.querySelector(s);return !!e&&e.getBoundingClientRect().width>0;},m=()=>document.getElementById('meView');
     Auth.session=null;render();await __acCalme(400);const r=m().querySelector('.me-grp .mm-row');
-    o.invite=/Se connecter/.test(r.textContent)&&/facultatif/.test(r.textContent)&&r.dataset.mesec==='compte';o.suivre=[...m().querySelectorAll('.me-grp .mm-row')].map(x=>(x.querySelector('.mm-lb')||{}).textContent).join('|');o.h=document.documentElement.scrollHeight;
+    o.invite=/Se connecter/.test(r.textContent)&&/facultatif/i.test(r.textContent)&&r.dataset.mesec==='compte';o.suivre=[...m().querySelectorAll('.me-grp .mm-row')].map(x=>(x.querySelector('.mm-lb')||{}).textContent).join('|');o.h=document.documentElement.scrollHeight;
     o.sansBib=!m().querySelector('[data-mesec="libs"]')&&!m().querySelector('[data-mesec="link"]');
     r.click();await __acCalme(400);o.page=document.querySelector('.pg-ttl').textContent==='Compte'&&V('#meView .auth-privacy')&&!V('#main .su-door')&&!V('#meView .me-grp');
     _authStep={mode:'code',email:'moi@x.fr',msg:'',msgcls:''};state.meSec=null;render();await __acCalme(400);
     o.code=meSecCur()==='compte'&&V('#authCode')&&!V('#main .su-door')&&!V('#meView .me-grp')&&V('[data-meback]');
     document.querySelector('[data-meback]').click();await __acCalme(300);o.r1=meSecCur()==='compte'&&_authStep.mode==='email'&&!V('#authCode');
     document.querySelector('[data-meback]').click();await __acCalme(300);o.r2=m().getAttribute('data-sec')==='root';return o;});
-  t('A990 · sans compte : cinq rangées, pas une de plus — Se connecter · facultatif, Affichage et alarmes, Veille et IA, Données, Prendre en main ; ni bibliothèques ni appareils ; un écran ; pendant la saisie du code, la page ne montre que la connexion ; « ‹ Moi » revient au choix, puis à la racine',
+  t('A990 · sans compte : cinq rangées, pas une de plus — Se connecter ou créer un compte (facultatif), Affichage et alarmes, Veille et IA, Données, Prendre en main ; ni bibliothèques ni appareils ; un écran ; pendant la saisie du code, la page ne montre que la connexion ; « ‹ Moi » revient au choix, puis à la racine',
     d.invite&&d.suivre==='Se connecter|Affichage et alarmes|Veille et IA|Données|Prendre en main'&&d.h<=844&&d.sansBib&&d.page&&d.code&&d.r1&&d.r2,JSON.stringify(d));
   // 5. A886 — tablette et bureau : la même racine et les mêmes pages.
   await page.evaluate(()=>{Auth.session={access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}};});
@@ -15060,7 +15060,7 @@ await sec('A728 · le sommaire d’un protocole dit où l’on est', async () =>
       const pr=migrateProtocol({id:'p728',title:'Témoin A728',body:['# Clavicule','## Fracture du tiers moyen',para,'## Fracture de Monteggia',para,'# Poignet','## Entorse scapho-lunaire',para,'# Main',para].join('\n\n')});
       protocols.push(pr);openProtocolRead('p728');await __acCalme(600);
       const tic=()=>new Promise(x=>requestAnimationFrame(()=>requestAnimationFrame(x)));
-      const lu=()=>{const s=document.querySelector('.rt-sum');return {sum:s?[s.querySelector('.rt-h').textContent,s.querySelector('.rt-n').textContent]:null,ici:!!(s&&s.classList.contains('rt-ici')),
+      const lu=()=>{const R=document.querySelector('.rt-chips'),c=R&&R.querySelector('[aria-current]'),q=c&&c.getBoundingClientRect(),w=R&&R.getBoundingClientRect();return {n:R?R.children.length:0,pas:c?c.textContent:'',vue:!!c&&q.left>=w.left&&q.left<w.right-60,
         cur:[...document.querySelectorAll('.ref-toc .rt-lnk[aria-current]')].map(l=>l.textContent)};};
       const va=async re=>{const h=[...document.querySelectorAll('.md-body .md-h1,.md-body .md-h2')].find(x=>re.test(x.textContent));window.scrollTo(0,h.getBoundingClientRect().top+scrollY-120);await tic();await __acCalme(200);};
       const o={haut:lu()};
@@ -15069,9 +15069,38 @@ await sec('A728 · le sommaire d’un protocole dit où l’on est', async () =>
       window.scrollTo(0,0);await tic();await __acCalme(200);o.retour=lu();
       return o;});
     if(W<780){
-      t(`${W} px · A728 : en haut du protocole, la carte à sa place dit « Sommaire · n sections », à l'arrivée comme au retour`,r.haut.sum&&r.haut.sum[0]==='Sommaire'&&/sections$/.test(r.haut.sum[1])&&!r.haut.ici&&r.retour.sum[0]==='Sommaire'&&/sections$/.test(r.retour.sum[1])&&!r.retour.ici,JSON.stringify([r.haut,r.retour]));
-      t(`${W} px · A728 : dans une sous-section, la carte écrit « # » puis « ## » ; dans une section sans sous-titre, « # » seul`,r.h2.ici&&r.h2.sum[0]==='Poignet'&&r.h2.sum[1]==='Entorse scapho-lunaire'&&r.h1.sum[0]==='Main'&&r.h1.sum[1]==='',JSON.stringify([r.h2,r.h1]));}
+      /* A1628 : la carte « Sommaire » est remplacée par une pastille par section ; l'intention d'A728 (dire où l'on est) est gardée. */
+      t(`${W} px · A728, A1628 : en haut du protocole, une pastille par section, aucune marquée, à l'arrivée comme au retour`,r.haut.n===6&&!r.haut.pas&&!r.retour.pas,JSON.stringify([r.haut,r.retour]));
+      t(`${W} px · A728, A1628 : en lisant, la pastille de la section lue est marquée et visible dans sa rangée`,r.h2.pas==='Entorse scapho-lunaire'&&r.h2.vue&&r.h1.pas==='Main'&&r.h1.vue,JSON.stringify([r.h2,r.h1]));}
     t(`${W} px · A728 : le lien de la section courante est marqué, un seul à la fois ; le sommaire ne déplace pas la page`,r.h2.cur.length===1&&r.h2.cur[0]==='Entorse scapho-lunaire'&&r.h1.cur.length===1&&r.h1.cur[0]==='Main'&&r.fixe,JSON.stringify({h2:r.h2.cur,h1:r.h1.cur,fixe:r.fixe}));
+    await page.close();}
+});
+
+await sec('A1628-A1629 · lire un protocole : le texte d’abord, les sections en pastilles ; « Moi » avec ses icônes', async () => {
+  for(const [W,z] of [[390,100],[320,130],[820,100]]){
+    const page=await br.newPage({viewport:{width:W,height:844},hasTouch:true,isMobile:true});
+    page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    const r=await page.evaluate(async z=>{applyZoom(z);const para=Array(12).fill('Un paragraphe assez long pour faire défiler la page.').join('\n\n');
+      protocols.push(migrateProtocol({id:'p1628',title:'Transport',body:'Une phrase avant tout titre.\n\n# Avant\n\n'+para+'\n\n# Pendant le trajet\n\n'+para+'\n\n# Après\n\n'+para,docs:[{id:'d1628',name:'Fiche.pdf',size:2000}]}));
+      openProtocolRead('p1628');await __acCalme(500);
+      const Y=q=>{const e=document.querySelector(q);return e?e.getBoundingClientRect():null;};
+      const o={};{const b=Y('.ref-main .md-body'),d=Y('.ref-main .block:has(.h-doc)'),w=Y('.ref-tocwrap');o.ordre=w.bottom<=b.top+1&&b.bottom<=d.top+1;}
+      const ch=[...document.querySelectorAll('.rt-chip')];o.chips=ch.map(c=>c.textContent).join('|');o.haut=Math.min(...ch.map(c=>c.getBoundingClientRect().height));o.trombone=!document.getElementById('hdrDocs').hidden;
+      ch[1].click();await __acCalme(500);
+      const h=[...document.querySelectorAll('.md-body .md-h1')].find(x=>/Pendant/.test(x.textContent)).getBoundingClientRect(),w=Y('.ref-tocwrap');
+      o.va=h.top>=w.bottom-2&&h.top<w.bottom+80;o.colle=Math.abs(w.top-Y('header.bar').bottom)<=2;
+      document.querySelector('.rt-sum').click();await __acCalme(400);o.cherche=!!Y('#pfQ')&&Y('#pfQ').width>100&&getComputedStyle(document.querySelector('.rt-chips')).display==='none';o.liens=[...document.querySelectorAll('.ref-toc .rt-lnk')].filter(l=>l.offsetParent).length;
+      o.large=document.documentElement.scrollWidth<=innerWidth+1;
+      state.view='library';state.homeTab='me';render();await __acCalme(400);
+      const g=[...document.querySelectorAll('#meView .me-grp')];o.premier=g[0]&&g[0].querySelectorAll('.mm-row').length===1&&!!g[0].querySelector('[data-mesec="compte"]');
+      const R=[...document.querySelectorAll('#meView .me-grp .mm-row')].filter(x=>x.offsetParent);o.ic=R.length>=5&&R.every(x=>x.querySelector('.mm-ic svg'));o.coupe=R.filter(x=>{const l=x.querySelector('.mm-lb');return l.scrollWidth>l.clientWidth+1;}).length;o.hMoi=Math.max(...R.map(x=>x.getBoundingClientRect().height));
+      return o;},z);
+    const k=z/100;
+    t(`${W} px, ${z} % · A1628 : pastilles, texte, puis documents ; le trombone reste dans l'en-tête`,r.ordre&&r.chips==='Avant|Pendant le trajet|Après'&&r.trombone,JSON.stringify(r));
+    t(`${W} px, ${z} % · A1628 : une pastille de 40 px au moins mène à sa section, juste sous la rangée collée`,r.haut>=39*k&&r.va&&r.colle,JSON.stringify(r));
+    t(`${W} px, ${z} % · A1628 : la loupe ouvre la recherche et le sommaire entier, rien ne sort de l'écran`,r.cherche&&r.liens===3&&r.large,JSON.stringify(r));
+    t(`${W} px, ${z} % · A1629 : « Moi » — le compte seul en tête, une icône par rangée, aucun libellé coupé`,r.premier&&r.ic&&!r.coupe&&r.hMoi<=150*k,JSON.stringify(r));
     await page.close();}
 });
 

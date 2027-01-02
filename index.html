@@ -340,7 +340,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-YEBP39Tbs45BabJEPaSaJM08sl1cqdjSYCzW2+pmSZA='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-446vfKgrz0FpBJShL9p34rfG8KE8yG/Imi5PTpt+IOQ='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -4747,8 +4747,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                             
                                                                                                     
                                                                                                
-  .ref-tocwrap{position:sticky;top:var(--hdr-h,64px);z-index:var(--z-collant);background:var(--amb);padding:4px 0 8px;margin:0 0 4px}
-  .ref-tocwrap:empty{display:none}
+  .ref-tocwrap{--chip-h:40px;--chip-bd:transparent;--chip-bg:var(--work);display:flex;align-items:center;gap:8px;position:sticky;top:var(--hdr-h,64px);z-index:var(--z-collant);background:var(--amb);padding:4px 0 8px;margin:0 0 4px}
                                                                                             
                                                                                                  
                                                                                            
@@ -4777,12 +4776,23 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                      
   .ref-main .md-body .md-fch{color:var(--ink-3)}
                                                                                                                     
-  .rt-sum.rt-ici{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-content:center}
-  .rt-sum.rt-ici>.rt-ic{grid-row:1 / span 2;align-self:center}
-  .rt-sum.rt-ici::after{grid-column:3;grid-row:1 / span 2;align-self:center}
-  .rt-sum.rt-ici :is(.rt-h,.rt-n){grid-column:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
-  .rt-sum.rt-ici .rt-n{margin:0;font-size:var(--t-meta);font-weight:600}
-  .rt-sum.rt-ici .rt-n:empty{display:none}
+  /* A1628 : sous 1000 px, une loupe et les sections en pastilles, collées sous l'en-tête. */
+  .ref-tocwrap:empty{display:none}
+  .ref-tocwrap>.ref-toc:not([open]){flex:none;padding:0;border-radius:999px}
+  .ref-tocwrap>.ref-toc:not([open])>.rt-sum{min-height:var(--chip-h);min-width:var(--chip-h);padding:0 14px 0 6px;gap:6px;background:none}
+  .ref-tocwrap>.ref-toc:not([open])>.rt-sum::after,.ref-tocwrap>.ref-toc:not([open])>.rt-sum>.rt-n{display:none}
+  .ref-tocwrap>.ref-toc:not([open])>.rt-sum>.rt-ic{background:none;color:var(--act)}
+  .ref-tocwrap>.ref-toc:not([open])>.rt-sum[aria-label]{padding:0;justify-content:center}
+  .ref-tocwrap>.ref-toc:not([open])>.rt-sum[aria-label]>.rt-h{display:none}
+  .ref-tocwrap>.ref-toc[open]{flex:1 1 100%;min-width:0}
+  .ref-tocwrap>.ref-toc[open]+.rt-chips{display:none}
+  .ref-tocwrap:not(:empty)~.md-body :is(.md-h1,.md-h2){scroll-margin-top:calc(40px + 12px)}   /* le titre visé se pose SOUS la rangée collée, plus derrière elle */
+  .rt-chips{flex:1 1 0;min-width:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 28px 2px 12px;margin:0 -16px 0 -12px;
+    -webkit-mask-image:linear-gradient(to right,transparent,var(--ink) 12px calc(100% - 32px),transparent);mask-image:linear-gradient(to right,transparent,var(--ink) 12px calc(100% - 32px),transparent)}
+  .rt-chips::-webkit-scrollbar{display:none}
+  .rt-chip{flex:none;white-space:nowrap}
+  .rt-chip{color:var(--act);font-weight:600}
+  .rt-chip[aria-current]{background:var(--primary-soft);font-weight:700}
   .ref-toc .rt-lnk[aria-current]{background:var(--primary-soft);color:var(--act);font-weight:700}
   .rt-sum::-webkit-details-marker{display:none}
   .rt-sum::after{color:var(--ink-3);margin-right:4px}
@@ -4857,7 +4867,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                   
                                                                                           
   .ref-main .md-body{padding:16px 20px}                                                                              
-  @media (max-width:639.98px){.ref-main .md-body{padding:12px 12px}}
+  @media (max-width:999.98px){.ref-main>.block.md-body{padding:4px;border:0;border-radius:0;background:none;box-shadow:none}}   /* A1628 : le texte à plat sur la page, comme sur iOS */
   aside.ref-toc>.ref-copy{margin:10px 0 0;padding:8px 0 0;border-top:1px solid var(--line)}
                                                                                                 
   aside.ref-toc>.ref-copy.block{background:none;border:0;border-top:1px solid var(--line);border-radius:0}
@@ -8977,9 +8987,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   #meAdmSlot{margin-top:12px}#meAdmSlot .adm-door{margin:0}
   .me-v{flex:0 100 auto;min-width:0;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:600;color:var(--ink-2)}                                                                                                                                                                           
   .me-grp :is(.mm-sub,.mm-lb){white-space:normal;overflow-wrap:anywhere;hyphens:auto}                                                                                                                                                                                                                                                                           
-  .me-av{width:36px;height:36px;border-radius:var(--r-2);font-size:var(--t-body)}
-  .me-id{min-height:56px}
-  .me-id~.mm-row>.mm-ic{width:36px;justify-content:center}                                                                                                                
+  .me-av{width:44px;height:44px;border-radius:50%;font-size:var(--t-body)}
+  .me-id.me-id{min-height:72px}
+  .me-id>.mm-ic{width:44px;justify-content:center}
+  .me-grp .mm-ic{color:var(--act)}
+  html.zw360 .me-grp .mm-ic{display:none}   /* le libellé d'abord (A1114) */
   .me-st{margin:0;font-size:var(--t-body);font-weight:500;line-height:1.3;min-width:0}
                                                                                                                   
                                                               
@@ -13984,7 +13996,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.89.0';
+const APP_VERSION='6.90.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -15225,29 +15237,25 @@ let _rtSpy=null;
 function refTocSpy(hs){
   if(_rtSpy){removeEventListener('scroll',_rtSpy);_rtSpy=null;}
   const nav=main.querySelector('.ref-toc');if(!nav||!hs||!hs.length)return;
-  const sum=nav.querySelector('.rt-sum'),h0=sum&&sum.querySelector('.rt-h'),n0=sum&&sum.querySelector('.rt-n');
-  const base=h0&&n0?[h0.textContent,n0.textContent]:null;let vu=null,raf=0;
+  const rang=main.querySelector('.rt-chips');let vu=null,raf=0;
   const lire=()=>{raf=0;
     if(!nav.isConnected){removeEventListener('scroll',_rtSpy);_rtSpy=null;return;}
     const wrap=main.querySelector('.ref-tocwrap'),hdr=document.querySelector('header.bar');
     /* Le QUART HAUT de la zone lue : un titre arrivé là est « où l'on est » — au ras des couches collantes, le
        sommaire désignerait encore une section dont plus rien n'est à l'écran (mesuré à 1280 px). */
     const haut=((wrap&&wrap.firstChild?wrap:hdr)||nav).getBoundingClientRect().bottom,seuil=haut+Math.max(16*zoomF(),(innerHeight-haut)/4);
-    let cur=null,c1=null;
-    for(const h of hs){if(!h.offsetParent)continue;if(h.getBoundingClientRect().top>seuil)break;cur=h;if(h.classList.contains('md-h1'))c1=h;}
-    /* La carte ne parle de la section qu'une fois COLLÉE sous l'en-tête : à sa place d'origine, en tête du protocole,
-       elle reste « Sommaire · n sections » — c'est là qu'on apprend qu'il y en a un. */
-    const colle=!!(base&&wrap&&hdr&&wrap.getBoundingClientRect().top<=hdr.getBoundingClientRect().bottom+1);
+    let cur=null;
+    for(const h of hs){if(!h.offsetParent)continue;if(h.getBoundingClientRect().top>seuil)break;cur=h;}
+    const colle=!!(rang&&wrap&&hdr&&wrap.getBoundingClientRect().top<=hdr.getBoundingClientRect().bottom+1);   // à sa place, la rangée ne désigne rien : on n'a pas commencé à lire
     const k=(cur?cur.id:'')+(colle?'|c':'');if(k===vu)return;vu=k;
-    nav.querySelectorAll('.rt-lnk[aria-current]').forEach(l=>l.removeAttribute('aria-current'));
-    const l=cur?nav.querySelector('.rt-lnk[data-rtgo="'+CSS.escape(cur.id)+'"]'):null;
+    main.querySelectorAll('.ref-grid [data-rtgo][aria-current]').forEach(l=>{l.removeAttribute('aria-current');});
+    const q=cur?'[data-rtgo="'+CSS.escape(cur.id)+'"]':'',l=q?nav.querySelector(q):null,c=q&&colle?rang.querySelector(q):null;
     if(l){l.setAttribute('aria-current','location');
       if(nav.tagName==='ASIDE'){const a=nav.getBoundingClientRect(),r=l.getBoundingClientRect();
         if(r.top<a.top||r.bottom>a.bottom)nav.scrollTop+=(r.top-a.top-a.height/2)/zoomF();}}
-    if(base){const t1=cur&&colle?(c1||cur):null,t2=t1&&c1&&cur!==c1?cur:null;
-      h0.textContent=t1?t1.textContent:base[0];n0.textContent=t2?t2.textContent:(t1?'':base[1]);
-      sum.classList.toggle('rt-ici',!!t1);
-      if(t1)sum.setAttribute('aria-label','Sommaire — section en cours : '+t1.textContent+(t2?', '+t2.textContent:''));else sum.removeAttribute('aria-label');}};
+    /* A1628 : la pastille de la section lue est marquée et reste en vue — seule la RANGÉE glisse, jamais la page. */
+    if(c)c.setAttribute('aria-current','location');
+    if(rang)rang.scrollLeft=c?Math.max(0,c.offsetLeft-rang.offsetLeft-20):0;};
   _rtSpy=()=>{if(!raf)raf=requestAnimationFrame(lire);};
   addEventListener('scroll',_rtSpy,{passive:true});lire();}
 function mdFoldPaint(h,ouvert){
@@ -27791,8 +27799,8 @@ function renderProtocolRead(){
     ${!preview&&canEditFiche(p)&&atlHeld(p)?`<div class="notice atl-note">${uiIcon('pen',15)}<span>Une mise à jour est en cours, gardée à part. <button type="button" class="linkbtn" data-atlrep>Reprendre</button></span></div>`:''}
     ${preview?'':'<div class="rpr-slot"></div>'}
     <div class="ref-tocwrap"></div>
-    ${docs}
     ${body}
+    ${docs/* A1628 : le texte d'abord ; les documents restent à un toucher, par le trombone de l'en-tête (A1582) */}
     ${rel.length?`<div class="links"><b>Voir aussi (${rel.length})</b>${relRowHtml(rel)}</div>`:''}
     ${(()=>{const refs=clean(p.sources||[]);return refs.length?`<div class="refs"><b>Références</b><ol>${refs.map(r=>`<li>${fmt(r)}</li>`).join('')}</ol></div>`:'';})()}
     ${(!docs&&!body)?'<div class="empty"><b>Protocole vide</b>Ajoutez un PDF ou un contenu rédigé via « Modifier ».</div>':''}
@@ -27835,7 +27843,7 @@ function renderProtocolRead(){
         « Rechercher » d'abord, puisque c'est ce qu'on vient y faire quand on sait ce qu'on veut. */
      nav.innerHTML=large
        ?`<div class="rt-h">Rechercher</div>${protoFindHtml()}${liens}`
-       :`<summary class="rt-sum"><span class="rt-ic" aria-hidden="true">${uiIcon('list',16)}</span><span class="rt-h">${hs.length?'Sommaire':'Rechercher'}</span>`
+       :`<summary class="rt-sum"${hs.length>1?' aria-label="Rechercher et sommaire"':''}><span class="rt-ic" aria-hidden="true">${uiIcon('search',18)}</span><span class="rt-h">${hs.length?'Sommaire':'Rechercher'}</span>`
          +`<span class="rt-n">${hs.length?hs.length+(hs.length>1?' sections':' section'):'dans le texte'}</span></summary>`
          +`${protoFindHtml()}${liens}`;
      /* ⚠ LA CLASSE SUIT LE SOMMAIRE, PAS LA LARGEUR (signalé à l'usage : « pour le texte formaté,
@@ -27858,8 +27866,12 @@ function renderProtocolRead(){
         if(dg)nav.appendChild(Object.assign(dg.cloneNode(true),{className:dg.className+' ref-copy'}));
         const lk=main.querySelector('.ref-main .links');
         if(lk)nav.appendChild(Object.assign(lk.cloneNode(true),{className:lk.className+' ref-copy'}));}}
-     else{main.querySelector('.ref-tocwrap').appendChild(nav);}   /* v5.30 : sous le titre, collant sous l'en-tête en défilant (maquette v5) */
-     nav.querySelectorAll('[data-rtgo]').forEach(b=>b.onclick=()=>{
+     /* A1628 — LES SECTIONS EN PASTILLES, COMME SUR iOS (remplace la carte « Sommaire » d'A728 sous 1000 px) : on voit de quoi
+        parle le protocole et l'on y va d'un toucher ; collée, la rangée marque la section où l'on est. La loupe ouvre la
+        recherche et le sommaire entier (le même dépliant). */
+     else{const w=main.querySelector('.ref-tocwrap');w.appendChild(nav);
+       if(hs.length>1)w.insertAdjacentHTML('beforeend',`<div class="rt-chips" role="group" aria-label="Sections">${hs.map(h=>`<button type="button" class="ctg-f rt-chip" data-rtgo="${esc(h.id)}">${esc(h.textContent)}</button>`).join('')}</div>`);}
+     main.querySelectorAll('.ref-grid [data-rtgo]').forEach(b=>b.onclick=()=>{
        const t=document.getElementById(b.dataset.rtgo);if(!t)return;
        /* A171 — DEUX CHOSES À OUVRIR, ET LA SONDE M'A REPRIS SUR LA SECONDE. `mdFoldReveal` remonte
           les ANCÊTRES (le titre visé peut vivre sous un H1 replié) ; mais la section du titre
@@ -51455,18 +51467,21 @@ const meLinkTxt=()=>{const n=Array.isArray(_linkDevs)?_linkDevs.length:0;return 
 function meLinkN(){const r=document.querySelector(':is(#meView,#authBody,#meNav) [data-mesec="link"] .me-v');if(r)r.textContent=meLinkTxt();}
 function meRootHtml(body){const chev=rowChev(),si=Auth.signedIn(),sh=linkShared(),u=Auth.user()||{};
   const a=k=>!!body.querySelector(':scope>[data-ms~="'+k+'"]');
-  const row=(k,label,val,attrs)=>menuRowHtml({label,attrs:attrs||`data-mesec="${k}"`,tail:`<span class="me-v">${esc(val||'')}</span>`+chev});
+  const ICS={compte:'user',aff:'tune',ia:'sparkles',dev:'archive','':'bulb'};   // A1629 : une icône par rangée, comme sur iOS
+  const row=(k,label,val,attrs)=>menuRowHtml({label,ic:uiIcon(ICS[k]||'info',20),attrs:attrs||`data-mesec="${k}"`,tail:`<span class="me-v">${esc(val||'')}</span>`+chev});
   const grp=rows=>rows?`<div class="acct-zone me-grp"><div class="acct-card acct-list">${rows}</div></div>`:'';
   const np=myLibraries.length,ni=myInvites.length,libRow=a('libs')?row('libs','Bibliothèques',ni?nb(ni,'invitation'):np?nb(np,'partagée'):''):'';   // A1407 : « 2 partagées » — « Perso et » coupait le libellé en « Biblio-thèques » à 390 px
   let h='';
   if(!sh){
+    /* A1629 : le compte est seul dans sa carte, en tête, comme sur iOS. */
     h+=grp(si?`<button type="button" class="mm-row me-id" data-mesec="compte" aria-label="${esc('Compte '+(u.email||''))}"><span class="auth-avatar me-av" aria-hidden="true">${esc(((u.email||'?').trim().slice(0,2)||'?').toUpperCase())}</span><span class="mm-tx"><span class="mm-lb">${esc(u.email||'')}</span>${meAcctStHtml()}</span>${chev}</button>`
+      :menuRowHtml({label:'Se connecter ou créer un compte',sub:'Facultatif : tout marche sans compte',cls:'me-id',ic:uiIcon('user',24),attrs:'data-mesec="compte"',tail:chev}));
+    if(si)h+=grp(
         /* A883 : « Connecter un appareil » AGIT depuis la racine (le viseur s'ouvre) — c'est le geste de chaque garde ; les
            appareils en cours et les fins de garde, qu'on règle une fois, restent dans leur page. */
-        +(a('link')?menuRowHtml({label:'Connecter un appareil',ic:uiIcon('camera',20),cls:'pp-scanrow',attrs:'data-mescan'})
+        (a('link')?menuRowHtml({label:'Connecter un appareil',ic:uiIcon('camera',20),cls:'pp-scanrow',attrs:'data-mescan'})
           +menuRowHtml({label:'Connexions temporaires',ic:uiIcon('clock',20),attrs:'data-mesec="link"',tail:`<span class="me-v">${esc(meLinkTxt())}</span>`+chev}):'')
-        +(libRow?menuRowHtml({label:'Bibliothèques',ic:uiIcon('book',20),attrs:'data-mesec="libs"',tail:`<span class="me-v">${esc(ni?nb(ni,'invitation'):np?nb(np,'partagée'):'')}</span>`+chev}):'')
-      :row('compte','Se connecter','facultatif'));}
+        +(libRow?menuRowHtml({label:'Bibliothèques',ic:uiIcon('book',20),attrs:'data-mesec="libs"',tail:`<span class="me-v">${esc(ni?nb(ni,'invitation'):np?nb(np,'partagée'):'')}</span>`+chev}):''));}
   else h+=grp(libRow);   // poste partagé : sa carte est en tête (`data-ms~="root"`), ses bibliothèques restent une page
   h+=`<div id="meAdmSlot"></div>`;
   {const th={auto:'auto',light:'clair',dark:'sombre'}[_themeMode()]||'auto',z=currentZoom(),vOn=veilleActive()&&!veillePaused();

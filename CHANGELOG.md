@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## [6.90.0] — 2027-01-02
+Lire un protocole au téléphone, et la page « Moi », comme dans l'application iOS. Rien à rejouer sur le serveur pour cette version.
+
+- **Le texte d'abord** : au téléphone et sur une tablette debout, un protocole s'ouvre sur son texte, sans carte autour. Les documents suivent le
+  texte ; le trombone de l'en-tête les ouvre à tout moment.
+- **Une pastille par section**, sous le titre. Un toucher y mène ; en lisant, la section où l'on est se teinte.
+- **La loupe** ouvre la recherche dans le texte et le sommaire entier.
+- **« Moi »** : le compte en tête, dans sa carte, et une icône par rangée.
+- **Corrigé** : une section choisie dans le sommaire se posait derrière la rangée collée en haut de l'écran.
+- **Décisions** : A1628-A1629 (`docs/decisions/lot-v6-90.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone, un vrai iPad.
+
 ## [6.89.0] — 2027-01-02
 On sort d'un éditeur du web comme dans l'application iOS. Rien à rejouer sur le serveur pour cette version.
 
@@ -256,15 +268,3 @@ Cocher puis décocher une étape ne laisse plus de trace. Rien à rejouer sur le
 - **Décision** : A1577 (`docs/decisions/lot-v6-73-1.md`), mêmes règles que l'app native.
 - **Vérifié** : 2 678 tests (Chromium), 36 garde-fous, audit complet (un contrôle rouge, A829, éditeur de protocole : il l'est déjà sur la v6.72.3) ; défauts reproduits sur la v6.72.3. WebKit est joué par la CI.
   **Non vérifié** : un iPhone, une session partagée entre deux vrais appareils.
-
-## [6.73.0] — 2027-01-01
-L'accueil vide est un départ, le même que dans l'application pour iPhone, iPad et Mac. Rien à rejouer sur le serveur, rien ne change
-dans le modèle, et l'accueil d'une bibliothèque déjà remplie ne change pas.
-
-- **« Commencez votre bibliothèque »** : sur un accueil vide, un dessin, une phrase et trois portes qui disent ce qu'elles font —
-  « Créer », « Importer un fichier », « Ajouter les 2 exemples ». Côte à côte sur un grand écran, l'une sous l'autre au téléphone.
-- **« Vous avez déjà un compte ? »** mène à la connexion, sans compte seulement.
-- **Une bibliothèque partagée vide** ne propose pas les exemples.
-- **Décision** : A1576 (`docs/decisions/lot-v6-73.md`).
-- **Vérifié** : 2 677 tests (Chromium), 36 garde-fous, audit complet ; clair et sombre, du téléphone étroit à l'ordinateur. WebKit est
-  joué par la CI. **À savoir** : un témoin des réglages de veille (A875) échoue par moments, aussi sur la version précédente.
