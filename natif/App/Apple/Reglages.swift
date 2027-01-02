@@ -50,7 +50,7 @@ struct TeteReglages: View {
 /// La phrase sous un groupe.
 struct NoteReglages: View {
     let texte: Text
-    init(_ t: String) { texte = Text(t) }
+    init(_ t: String) { texte = Text(Markdown.typo(t)) }
     init(_ t: Text) { texte = t }
     var body: some View {
         texte.font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2).textCase(nil)
@@ -80,7 +80,7 @@ struct RangeeReglage: View {
                     Text(valeur).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
                 }
                 if !sous.isEmpty {
-                    Text(sous).font(.ui(Mesure.tBody, alerte ? .semibold : .regular))
+                    Text(Markdown.typo(sous)).font(.ui(Mesure.tBody, alerte ? .semibold : .regular))
                         .foregroundStyle(alerte ? Color.Contrat.warn : Color.Contrat.ink2)
                 }
             }

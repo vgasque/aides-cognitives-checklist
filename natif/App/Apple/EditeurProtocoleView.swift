@@ -797,7 +797,7 @@ struct FeuilleRelectureProtocole: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(p.cible).font(.ui(Mesure.tItem, .semibold))
                             Text(p.detail).font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
-                            Text("Ligne \(p.ln + 1)").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink3)
+                            Text("Ligne \(p.ln + 1)").font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2)
                             if let fx = p.correctif {
                                 Button(p.genre == "titre" ? "En faire un titre" : "Corriger") { corriger(p, fx) }
                                     .buttonStyle(.pwaContour).controlSize(.small)

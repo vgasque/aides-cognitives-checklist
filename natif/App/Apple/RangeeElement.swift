@@ -367,7 +367,7 @@ struct CarteVide<Geste: View>: View {
             VStack(spacing: 6) {
                 Text(titre).font(.ui(Mesure.tItem, .bold)).foregroundStyle(Color.Contrat.ink)
                 if !phrase.isEmpty {
-                    Text(phrase).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2).multilineTextAlignment(.center)
+                    Text(Markdown.typo(phrase)).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink2).multilineTextAlignment(.center)
                 }
             }
             .accessibilityElement(children: .combine)

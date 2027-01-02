@@ -898,3 +898,13 @@ Mesuré par l'audit d'accessibilité, au réglage de texte le plus grand :
   d'accessibilité ; les pages gardent la taille choisie ;
 - le triangle de « Démarrer » grandit avec son mot.
 L'audit « sombre » vérifie la clarté de la capture avant de mesurer : le réglage du simulateur ne prend pas toujours.
+
+## A2159 — Aucune ligne ne commence par « : » ; contrastes de nuit calculés, garde du bandeau gardée
+
+- En très grand texte, « Facultatif » et « : tout marche sans compte » se séparaient : les notes, les sous-titres de rangée et les cartes
+  vides passent par `Markdown.typo`, qui colle « : », « ; », « ? », « ! » et les guillemets à leur mot.
+- L'audit d'Apple signalait 18 contrastes de nuit. Calculés depuis les couleurs (`Color.Contrat`), tous les textes de nuit tiennent 4,5:1
+  ou plus sur chaque fond opaque ; le plus bas est le gris des chevrons sur une piste (4,5:1). Rien à corriger la nuit. De jour, « Ligne n »
+  de la relecture d'un protocole était à 4,1:1 au pire : il passe au gris du texte second (5,6:1).
+- Le bandeau de session ignore les appuis 0,6 s après sa PREMIÈRE apparition. Écarté : remettre ce compte à zéro à chaque session rangée.
+  Mesuré : iOS ne remet aucun appui pendant le glissement (39 sur 39) ; recompter après lui n'ajouterait que des appuis voulus perdus.

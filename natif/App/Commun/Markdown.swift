@@ -8,6 +8,11 @@ enum Markdown {
             ?? AttributedString(s)
     }
 
+    /// La typographie d'un texte de l'APP : rien ne commence une ligne par « : », « ? », « ! », « ; » ou « » » (A2159).
+    static func typo(_ t: String) -> String {
+        t.replacingOccurrences(of: #" (?=[:;?!»])"#, with: "\u{00A0}", options: .regularExpression).replacingOccurrences(of: "« ", with: "«\u{00A0}")
+    }
+
     /// Une valeur et son unité restent ensemble (essai iPad : « 0,01 / mg/kg », « 20 mL/ / kg », « IV/ / IO ») :
     /// espace insécable entre un nombre et l'unité qui le suit, aucune coupure autour d'une barre oblique ni dans
     /// « 3–5 ». Rien d'autre n'est changé — le texte reste celui de l'auteur.
