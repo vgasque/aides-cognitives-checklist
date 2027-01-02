@@ -539,6 +539,16 @@ public final class Synchronisation {
         }
     }
 
+    /// L'état du compte seul, relu puis envoyé, entre deux passages (A2206) : avant une lecture d'office, ce qu'un autre
+    /// appareil vient de lire ; après, notre marque. Un passage en route finit d'abord. Faux : on ne sait pas, donc on ne lit pas.
+    public func releverEtat() async -> Bool {
+        for _ in 0..<150 where enVol { try? await Task.sleep(for: .milliseconds(200)) }
+        guard !enVol, !bibliotheque.attendLeDisque, bibliotheque.sessions.isEmpty, let s = compte.session else { return false }
+        enVol = true; compteDuPassage = s.utilisateur
+        defer { enVol = false; if encore { encore = false; Task { await self.rejouer() } } }
+        do { await compte.frais(); try memeCompte(); try await etatPersonnel(s.utilisateur); return true } catch { return false }
+    }
+
     // MARK: « Lu » partagé (`_syncVlu`, A892)
 
     /// Ce que les éditeurs de mes bibliothèques ont décidé depuis mon curseur, puis mes gestes en attente.

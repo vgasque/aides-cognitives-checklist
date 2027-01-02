@@ -723,6 +723,51 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         #expect(!s.appels[n...].contains { $0.hasPrefix("POST /rest/v1/user_state") }, "rien ne fait la navette")
     }
 
+    /// A2206 : deux appareils ouverts ensemble ; ce que l'un vient de faire lire, l'autre ne le redemande pas.
+    @Test func uneLectureDOfficeNeSePaiePasDeuxFois() async throws {
+        let s = FauxServeur(), ia = ServeurIA()
+        ia.moi = ["ok": true, "keys": [["p": "claude", "m": "m-1", "h": "WXYZ", "a": true]], "used": 0, "max": 60, "auto": 0]
+        let ok: JSON = ["ok": true, "n": 1, "a": 1, "abs": "Calcium gluconate remains the first-line treatment.",
+                        "text": #"{"acces":"resume","niveau":"reco","points":[{"cite":"Gluconate de calcium en première intention.","effet":"confirme","src":"Calcium gluconate remains the first-line treatment.","note":""}],"absents":[]}"#]
+        ia.reponses = [(200, ok), (200, ok)]
+        func service(_ b: Bibliotheque, _ y: Synchronisation) async throws -> ServiceIA {
+            let c = Compte(transport: ia, coffre: CoffreMemoire())
+            try await c.verifierCode("v@exemple.fr", "12345678")
+            let x = ServiceIA(c, b, attendre: { _ in })
+            x.relever = { await y.releverEtat() }
+            return x
+        }
+        let (b1, s1) = try await appareil(s)
+        await s1.passer()
+        var p = Protocole.vierge(); p.commun.titre = "Hyperkaliémie"; p.commun.statut = .validee; p.texte = "# Traiter\n\nGluconate de calcium en première intention."
+        b1.enregistrer(p)
+        // Chaque appareil fait sa recherche (gratuite) et trouve la même parution.
+        func chercher(_ b: Bibliotheque) {
+            b.reglerVeille { $0.active = true; $0.reglages[p.id] = .aLaMain(["hyperkalemia"])
+                $0.parutions["pm:1"] = Parution(titre: "Étude", revue: "BMJ", date: "2999-10", rang: .reco)
+                var t = EtatVeille.Trouve(); t.ids = ["pm:1"]; $0.trouves[p.id] = t }
+        }
+        chercher(b1)
+        b1.reglerIA { $0.poser(.normal) }
+        await s1.passer()
+        let (b2, s2) = try await appareil(s)
+        await s2.passer()
+        chercher(b2)
+        let x1 = try await service(b1, s1), x2 = try await service(b2, s2)
+        await x1.relire(); await x2.relire()
+        #expect(x1.aLireDOffice.count == 1 && x2.aLireDOffice.count == 1, "les deux la proposent")
+        await x1.lireDOffice()
+        await x2.lireDOffice()
+        #expect(ia.envois.count == 1, "une seule demande payée")
+        #expect(b2.veille.marques["pm:1"]?.lueParIA == .confirme && x2.aLireDOffice.isEmpty)
+        // L'état du compte illisible : rien n'est demandé.
+        b1.reglerVeille { $0.parutions["pm:2"] = Parution(titre: "Autre", revue: "BMJ", date: "2999-11", rang: .reco); $0.trouves[p.id]?.ids.append("pm:2") }
+        x1.relever = { false }
+        #expect(x1.aLireDOffice.count == 1)
+        await x1.lireDOffice()
+        #expect(ia.envois.count == 1)
+    }
+
     /// A2203 : les réglages de l'IA suivent le compte, jamais ce qui est branché.
     @Test func lesReglagesDeLIASuiventLeCompte() async throws {
         let s = FauxServeur()

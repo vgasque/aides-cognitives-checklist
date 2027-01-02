@@ -47,6 +47,8 @@ public final class ServiceIA {
     public private(set) var litDOffice = false
     /// Posé par l'app.
     public var horsLigne = false
+    /// Posé par l'app : l'état du compte relu et envoyé (`Synchronisation.releverEtat`, A2206).
+    @ObservationIgnored public var relever: (@MainActor () async -> Bool)?
 
     @ObservationIgnored private let compte: Compte
     @ObservationIgnored private let bib: Bibliotheque
@@ -217,10 +219,16 @@ public final class ServiceIA {
         await relire()
         for (l, e) in aLireDOffice {
             guard officePermise, !horsLigne, !Task.isCancelled, officeFaites < bib.ia.officeMax, !plafondAtteint else { return }
+            // Deux appareils ouverts ensemble (A2206) : ce que l'autre a lu, écarté ou éteint se sait avant de payer.
+            if let relever {
+                guard await relever(), officePermise, officeFaites < bib.ia.officeMax else { return }
+                guard aLireDOffice.contains(where: { $0.l.id == l.id }) else { continue }
+            }
             let D = LectureDemandee(l, e), T = D.texte
             guard case .success(let r) = await demander(DemandeIA(.lire, prompt: D.prompt(bib.ia.consignes[.lire] ?? "", article: false),
                                                                   bibliotheque: e.commun.bibliotheque, pmid: D.pmid), office: bib.ia.officeMax) else { return }
             bib.lueDOffice(l, e, D, IA.objet(r.texte).map { IA.lire($0, texte: T, source: r.resume, article: false) })
+            _ = await relever?()   // la marque part tout de suite
             await attendre(1500)
         }
     }

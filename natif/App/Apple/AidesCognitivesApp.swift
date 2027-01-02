@@ -136,6 +136,7 @@ struct AidesCognitivesApp: App {
         s.surTermesVeille = { [weak r] in Task { await r?.termesRecus() } }
         _veille = State(initialValue: r)
         let x = Self.service(c, b, r)
+        x.relever = { [weak s] in await s?.releverEtat() ?? false }
         _ia = State(initialValue: x)
         _ecrivain = State(initialValue: EcrivainIA(b, x))
         _synchro = State(initialValue: s)

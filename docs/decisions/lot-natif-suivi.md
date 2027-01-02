@@ -125,3 +125,17 @@ Demandé par l'auteur le 2 janvier 2027. Porte A1276-A1290 de la PWA ; complète
 - **Écarts voulus** : pas de copier-coller (A2203). **Pas encore** : le contrôle des valeurs dans l'éditeur d'un protocole
   contre ses PDF joints (A900), la veille lue app fermée, l'IA de l'établissement dans Administration.
 - Essais : `-essaiIA` répond par une question, puis par une aide inventée qui porte une valeur absente de la source.
+
+## A2206 — Une lecture d'office ne se paie pas deux fois quand deux appareils sont ouverts
+
+**Constat (question de l'auteur, 02/01/2027).** La marque d'une lecture d'office suit le compte (A893), mais elle ne partait
+qu'au passage suivant de la synchro : une parution lue sur un appareil pouvait l'être de nouveau sur l'autre, donc se payer
+deux fois.
+
+**Décision.** Avant CHAQUE lecture d'office, l'app relit l'état du compte ; une parution lue, écartée ou une lecture éteinte
+ailleurs n'est plus demandée. Aussitôt après, la marque part (`Synchronisation.releverEtat`, `ServiceIA.relever`). Compte
+illisible : rien n'est demandé. Aucun changement du serveur ni de ce qui est envoyé.
+
+**Ce qui reste.** Deux appareils qui demandent dans la même poignée de secondes peuvent encore payer deux fois : le fermer
+demande une réservation au serveur. Restent sur l'appareil, des deux côtés : le texte entier d'une lecture d'office, les progrès
+et les cas de la semaine d'« Apprendre », une écriture « À traiter ». La PWA a le même trou, à corriger de son côté.
