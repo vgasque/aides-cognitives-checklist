@@ -173,5 +173,20 @@ globalThis.fetch = async () => new Response(JSON.stringify({ candidates: [{ cont
   globalThis.fetch = async (u, o) => { vu = JSON.parse(o.body); return f0(u, o); };
   await autres.autreAsk('gemini', 'cle', 'm', 'prompt', sig, [{ m: 'image/webp', b: 'UklGRAAA' }]);
   t('gemini : une image part en inlineData de son type', vu.contents[0].parts[0].inlineData.mimeType === 'image/webp', vu); }
+// 12. A2222 — la réservation : une demande en cours ailleurs est refusée (`deja`), rien n'est payé ; elle se rend quand la demande échoue.
+{ const oui = { ok: true, uid: 'u1', provider: 'claude', model: 'claude-sonnet-5-5', n: 1, max: 60, src: 'perso' }, noms = x => x.rpc.map(y => y.nom).join();
+  globalThis.__claude = { stop_reason: 'end_turn', content: [{ type: 'text', text: 'ok' }] }; globalThis.__vuClaude = null;
+  globalThis.__db = (qui, nom) => nom === 'ia_take' ? { data: { ok: false, err: 'deja', fait: true } } : { data: null };
+  r = await call(ask({ task: 'cas', cle: 'cas:2027-1:smur' })); t('réservée ailleurs : 409, « deja », aucun fournisseur appelé, aucune réservation rendue', r.s === 409 && r.j.err === 'deja' && r.j.fait === true && r.rpc[0].args.p_cle === 'cas:2027-1:smur' && globalThis.__vuClaude === null && noms(r) === 'ia_take', r);
+  globalThis.__db = (qui, nom) => nom === 'ia_take' ? { data: oui } : { data: null };
+  r = await call(ask({ task: 'cas', cle: 'cas:2027-1:smur' })); t('un cas écrit garde sa réservation (le temps que le texte arrive au compte)', r.j.ok && noms(r) === 'ia_take', r.rpc);
+  r = await call(ask({ task: 'cas' })); t('sans clé (app d’avant, geste voulu) : rien n’est réservé', r.j.ok && !('p_cle' in r.rpc[0].args), r.rpc);
+  for (const [task, cle] of [['cas', 'lire:pm:1'], ['relire', 'lire:pm:1'], ['cas', 'cas:2027-1:autre'], ['constructor', 'x']]) { r = await call(ask({ task, cle })); t('une clé qui n’est pas celle de l’usage est refusée avant la base (' + task + ', ' + cle + ')', r.s === 400 && !r.rpc.length, r); }
+  globalThis.__claude = { stop_reason: 'end_turn', content: [] };
+  r = await call(ask({ task: 'cas', cle: 'cas:2027-1:smur' })); t('une demande qui échoue rend la réservation, par la clé de service', r.j.ok === false && r.rpc.at(-1).nom === 'ia_resa_rend_srv' && r.rpc.at(-1).qui === 'admin' && JSON.stringify(r.rpc.at(-1).args) === '{"p_uid":"u1","p_cle":"cas:2027-1:smur"}', r);
+  globalThis.__claude = { stop_reason: 'end_turn', content: [{ type: 'text', text: 'ok' }] };
+  r = await call(ask({ task: 'aide', doc: { t: 'x'.repeat(300) }, cle: 'ecrire:t1' })); t('un texte écrit rend la réservation : un second tour peut suivre', r.j.ok && r.rpc.at(-1).nom === 'ia_resa_rend_srv', { j: r.j, n: noms(r) });
+  globalThis.__db = (qui, nom, a) => nom === 'ia_take' ? ('p_cle' in a ? { error: { message: 'function does not exist' } } : { data: oui }) : { data: null };
+  r = await call(ask({ task: 'cas', cle: 'cas:2027-1:smur', cap: 30 })); t('schéma d’avant : rejouée sans réservation, avec le plafond', r.j.ok && noms(r) === 'ia_take,ia_take' && r.rpc[1].args.p_cap === 30 && !('p_cle' in r.rpc[1].args), r.rpc); }
 console.log(ko ? '\n✗ ' + ko + ' échec(s) — fonction `ia`' : '\n✓ fonction `ia` : tout est vert');
 process.exit(ko ? 1 : 0);

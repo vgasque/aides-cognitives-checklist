@@ -3088,8 +3088,9 @@ begin
   select updated_at into v_t1 from public.user_state where user_id = cyd and k = 'veille';
   if v_t1 <= v_t0 then raise exception 'ÉCHEC 25.1 : une modification n''avance pas l''heure (% puis %)', v_t0, v_t1; end if;
   insert into public.user_state(user_id,k,data) values (cyd,'repr','{"L":[],"x":{}}');   -- A1553
-  -- 25.2 Jeu fermé de clés (les résultats de révision n'y entrent pas), objet seulement, taille bornée.
-  begin insert into public.user_state(user_id,k,data) values (cyd,'appr','{}');
+  insert into public.user_state(user_id,k,data) values (cyd,'lec','{"L":{}}'),(cyd,'appr','{"res":{}}');   -- A2220
+  -- 25.2 Jeu fermé de clés, objet seulement, taille bornée.
+  begin insert into public.user_state(user_id,k,data) values (cyd,'autre','{}');
     raise exception 'ÉCHEC 25.2 : une clé hors du jeu fermé est acceptée';
   exception when check_violation then null; end;
   begin insert into public.user_state(user_id,k,data) values (cyd,'ia','[1,2]');
@@ -3368,7 +3369,7 @@ begin
   delete from public.ai_org_key;
   -- 28.0 Ce que la fonction appelle par la clé de service lui est accordé ; rien de tout cela n'est appelable par un compte.
   if not has_function_privilege('service_role', 'public.ia_tok_srv(uuid,int,int,boolean)', 'execute')
-     or not has_function_privilege('service_role', 'public.ia_take_srv(uuid,text,text,int,int,text)', 'execute')
+     or not has_function_privilege('service_role', 'public.ia_take_srv(uuid,text,text,int,int,text,text)', 'execute')
      or not has_function_privilege('service_role', 'public.veille_due_srv(int)', 'execute')
      or not has_function_privilege('service_role', 'public.veille_save_srv(uuid,int,jsonb,jsonb,jsonb,timestamptz)', 'execute')
      or not has_function_privilege('service_role', 'public.ia_etab_put_srv(text,text,text,text)', 'execute')
@@ -3703,6 +3704,100 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub',ate,'role','authenticated')::text, true);
   set local role authenticated;
   if (select count(*) from public.pdf_annotations where library_id = 'lib-tb') <> 2 or not public.att_lisible('lib-tb','l/lib-tb/tb_1.pdf') then raise exception 'ÉCHEC 33 : un éditeur ne lit plus le tableau'; end if;
+
+  ------------------------------------------------------------------ 34. Ce que l'IA écrit suit le compte (A2221)
+  reset role;
+  perform set_config('request.jwt.claims', json_build_object('sub',ate,'role','authenticated')::text, true);
+  set local role authenticated;
+  -- 34.1 Le compte écrit et relit ; l'heure est celle du serveur ; il ne supprime pas ; les formes fausses sont refusées.
+  insert into public.ia_textes(user_id,id,data,updated_at) values (ate,'t1','{"v":1,"m":10,"x":{"etat":"ecrit"}}','2001-01-01');
+  select updated_at into v_t0 from public.ia_textes where id = 't1';
+  if v_t0 < now() - interval '1 minute' then raise exception 'ÉCHEC 34.1 : une heure envoyée par le client est gardée'; end if;
+  begin delete from public.ia_textes where id = 't1'; raise exception 'ÉCHEC 34.1 : un compte supprime une ligne';
+  exception when insufficient_privilege then null; end;
+  begin insert into public.ia_textes(user_id,id,data) values (ate,'t2','{"v":1,"x":{}}'); raise exception 'ÉCHEC 34.1 : un texte sans date est accepté';
+  exception when check_violation then null; end;
+  begin insert into public.ia_textes(user_id,id,data) values (ate,'t2','{"v":1,"m":1,"fin":1,"x":{"txt":"a"}}'); raise exception 'ÉCHEC 34.1 : un texte fini garde son contenu';
+  exception when check_violation then null; end;
+  begin insert into public.ia_textes(user_id,id,data) values (lec,'t2','{"v":1,"m":1,"x":{}}'); raise exception 'ÉCHEC 34.1 : un compte écrit le texte d''un autre';
+  exception when insufficient_privilege then null; end;
+  -- 34.2 Une écriture pas plus récente est ignorée sans erreur ; `fin` l'emporte toujours, et rien ne le défait.
+  update public.ia_textes set data = '{"v":1,"m":10,"x":{"etat":"vieux"}}' where id = 't1';
+  get diagnostics v_cnt = row_count;
+  if v_cnt <> 0 or (select data #>> '{x,etat}' from public.ia_textes where id = 't1') <> 'ecrit' then raise exception 'ÉCHEC 34.2 : une écriture pas plus récente est prise'; end if;
+  insert into public.ia_textes(user_id,id,data) values (ate,'t1','{"v":1,"m":11,"x":{"etat":"prete"}}') on conflict (user_id,id) do update set data = excluded.data;
+  select updated_at into v_t1 from public.ia_textes where id = 't1';
+  if v_t1 <= v_t0 or (select data #>> '{x,etat}' from public.ia_textes where id = 't1') <> 'prete' then raise exception 'ÉCHEC 34.2 : une écriture plus récente n''est pas prise'; end if;
+  update public.ia_textes set data = '{"v":1,"m":3,"fin":1}' where id = 't1';
+  update public.ia_textes set data = '{"v":1,"m":99,"x":{"etat":"prete"}}' where id = 't1';
+  if not (select data ? 'fin' and not data ? 'x' from public.ia_textes where id = 't1') then raise exception 'ÉCHEC 34.2 : un texte fini revient'; end if;
+  reset role;
+  -- 34.3 Quarante lignes : un texte fini cède sa place, un texte en attente jamais.
+  insert into public.ia_textes(user_id,id,data) select ate, 'u'||i, '{"v":1,"m":1,"x":{}}' from generate_series(1,39) i;
+  insert into public.ia_textes(user_id,id,data) values (ate,'u40','{"v":1,"m":1,"x":{}}');
+  if exists (select 1 from public.ia_textes where id = 't1') then raise exception 'ÉCHEC 34.3 : un texte fini n''a pas cédé sa place'; end if;
+  begin insert into public.ia_textes(user_id,id,data) values (ate,'u41','{"v":1,"m":1,"x":{}}'); raise exception 'ÉCHEC 34.3 : plus de quarante textes en attente';
+  exception when check_violation then null; end;
+  -- 34.4 Un autre compte n'en lit rien, un appareil temporaire non plus.
+  perform set_config('request.jwt.claims', json_build_object('sub',lec,'role','authenticated')::text, true);
+  set local role authenticated;
+  if (select count(*) from public.ia_textes) <> 0 then raise exception 'ÉCHEC 34.4 : un compte lit les textes d''un autre'; end if;
+  reset role;
+  perform set_config('request.jwt.claims', json_build_object('sub',ate,'role','authenticated','session_id',v_s32)::text, true);
+  set local role authenticated;
+  if (select count(*) from public.ia_textes) <> 0 then raise exception 'ÉCHEC 34.4 : un appareil temporaire lit les textes du compte'; end if;
+  reset role;
+
+  ------------------------------------------------------------------ 35. La réservation : ne pas payer deux fois (A2222)
+  perform public.ia_key_put_srv(ate, 'claude', repeat('e', 80), 'abcd', 'claude-opus-5-5');
+  perform set_config('request.jwt.claims', json_build_object('sub',ate,'role','authenticated')::text, true);
+  set local role authenticated;
+  -- 35.1 Le premier la prend, le second reçoit `deja` et rien n'est compté ; une autre clé passe ; sans clé, comme avant.
+  v_j := public.ia_take('claude','claude-opus-5-5', p_cle => 'lire:pm:123');
+  if (v_j->>'ok')::boolean is not true or (v_j->>'n')::int <> 1 then raise exception 'ÉCHEC 35.1 : la première demande est refusée (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5', p_cle => 'lire:pm:123');
+  if v_j->>'err' is distinct from 'deja' then raise exception 'ÉCHEC 35.1 : la même lecture est prise deux fois (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5', p_cle => 'cas:2027-1:smur');
+  if (v_j->>'n')::int is distinct from 2 then raise exception 'ÉCHEC 35.1 : un refus `deja` a été compté (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5');
+  if (v_j->>'n')::int is distinct from 3 then raise exception 'ÉCHEC 35.1 : une demande sans clé est retenue (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5', p_cle => 'nimporte quoi');
+  if v_j->>'err' is distinct from 'refuse' then raise exception 'ÉCHEC 35.1 : une clé hors forme est acceptée (%)', v_j; end if;
+  -- 35.2 Refusée pour une autre raison, elle ne reste pas prise.
+  v_j := public.ia_take('claude','un-autre-modele', p_cle => 'lire:pm:456');
+  if v_j->>'err' is distinct from 'change' then raise exception 'ÉCHEC 35.2 : (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5', p_cle => 'lire:pm:456');
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 35.2 : une demande refusée garde la clé (%)', v_j; end if;
+  -- 35.3 Une parution déjà lue d'après la veille du compte n'est pas relue d'office ; un geste voulu, si.
+  insert into public.user_state(user_id,k,data) values (ate,'veille','{"st":{"pm:789":{"s":"","ia":{"e":"nuance","v":1,"at":5}},"pm:790":{"s":"lu"}}}');
+  v_j := public.ia_take('claude','claude-opus-5-5', 5, p_cle => 'lire:pm:789');
+  if v_j->>'err' is distinct from 'deja' or (v_j->>'fait')::boolean is not true then raise exception 'ÉCHEC 35.3 : une parution déjà lue est relue d''office (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5', p_cle => 'lire:pm:789');
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 35.3 : une relecture voulue est refusée (%)', v_j; end if;
+  v_j := public.ia_take('claude','claude-opus-5-5', 5, p_cle => 'lire:pm:790');
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 35.3 : une parution sans marque est prise pour lue (%)', v_j; end if;
+  -- 35.4 Aucun accès à la table ni aux fonctions internes.
+  begin select count(*) into v_cnt from public.ia_resa; raise exception 'ÉCHEC 35.4 : un compte lit les réservations';
+  exception when insufficient_privilege then null; end;
+  begin perform public.ia_resa_rend_srv(ate, 'lire:pm:123'); raise exception 'ÉCHEC 35.4 : un compte rend une réservation';
+  exception when insufficient_privilege then null; end;
+  reset role;
+  if has_function_privilege('authenticated','public.ia_take_cle(uuid,text,text,int,int,text)','execute') or has_function_privilege('anon','public.ia_take(text,text,int,int,text,text)','execute')
+     or not has_function_privilege('service_role','public.ia_resa_rend_srv(uuid,text)','execute') then raise exception 'ÉCHEC 35.4 : droits des fonctions'; end if;
+  -- 35.5 La tâche de veille respecte la même clé ; rendue, ou passée de dix minutes, elle se reprend ; la purge ne touche que les siennes.
+  v_j := public.ia_take_srv(ate, 'claude','claude-opus-5-5', 5, 30, null, 'lire:pm:123');
+  if v_j->>'err' is distinct from 'deja' then raise exception 'ÉCHEC 35.5 : la tâche relit ce qu''un appareil lit (%)', v_j; end if;
+  perform public.ia_resa_rend_srv(ate, 'lire:pm:123');
+  v_j := public.ia_take_srv(ate, 'claude','claude-opus-5-5', 5, 30, null, 'lire:pm:123');
+  if (v_j->>'ok')::boolean is not true then raise exception 'ÉCHEC 35.5 : une clé rendue reste prise (%)', v_j; end if;
+  update public.ia_resa set jusqu = now() - interval '1 second' where user_id = ate;
+  v_j := public.ia_take_srv(ate, 'claude','claude-opus-5-5', 5, 30, null, 'lire:pm:123');
+  if (v_j->>'ok')::boolean is not true or (select count(*) from public.ia_resa where user_id = ate) <> 1 then raise exception 'ÉCHEC 35.5 : une clé expirée retient encore (%)', v_j; end if;
+  perform public.purge_user_data(ate);
+  delete from auth.users where id = ate;
+  if exists (select 1 from public.ia_textes where user_id = ate) or exists (select 1 from public.ia_resa where user_id = ate) then raise exception 'ÉCHEC 35.5 : des lignes survivent au compte'; end if;
+  -- A2223 : l'annotation de bibliothèque reste, détachée de son auteur ; avant, elle empêchait de supprimer le compte.
+  if (select count(*) from public.pdf_annotations where library_id = 'lib-tb' and owner is null) <> 2 then raise exception 'ÉCHEC 35.5 : les annotations d''un compte supprimé'; end if;
 
   ------------------------------------------------------------------ FIN
   reset role;
