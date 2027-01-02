@@ -157,7 +157,7 @@ struct EditeurProtocoleView: View {
             }
             PageBlocs(ed: ed, seance: seance, glisser: glisser, large: large, ajouter: { feuille = .ajout },
                       reglages: { feuille = .reglages }, relecture: { feuille = .relecture }, tableau: ouvrirTableau, conv: conv, atelier: pageAtelier) {
-                BarreBlocs(seance: seance, glisser: glisser, plan: large ? nil : { feuille = .plan }, gestes: gestes)
+                BarreBlocs(seance: seance, glisser: glisser, plan: large ? nil : { feuille = .plan }, annule: cote.document != nil && !aCote, gestes: gestes)
             }
             .opacity(surLeDocument ? 0 : 1).allowsHitTesting(!surLeDocument).accessibilityHidden(surLeDocument)
         }
@@ -422,9 +422,9 @@ struct EditeurProtocoleView: View {
                 TitreDuPDF(cote: cote, documents: documents, choisir: { d in if let d { ecrireACote(d) } else { choisirUnPDF() } }, ranger: rangerLeDocument, court: true)
             }
         }
-        // Au téléphone, à côté d'un document, la barre a juste la place d'« annuler » ; sur le document, les outils ont le leur.
+        // Au téléphone, à côté d'un document, « annuler » est dans la barre du bas ; sur le document, les outils ont le leur.
         ToolbarItemGroup(placement: .primaryAction) {
-            if !surLeDocument, cote.document == nil || fenetre.width >= 385 { Button { seance.annuler() } label: { Image(systemName: "arrow.uturn.backward") }
+            if !surLeDocument, cote.document == nil || aCote { Button { seance.annuler() } label: { Image(systemName: "arrow.uturn.backward") }
                 .disabled(!ed.peutAnnuler).keyboardShortcut("z", modifiers: .command)
                 .accessibilityLabel("Annuler le dernier geste") }
             if !surLeDocument, cote.document == nil || aCote {

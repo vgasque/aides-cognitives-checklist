@@ -39,7 +39,13 @@ final class CapturesTests: XCTestCase {
                 }
                 pause(0.3)
             } while Date.now < fin
-            dit("INTROUVABLE " + mot)
+            // À l'écran et pourtant dit « pas touchable » (iPhone, « Choisir ») : on touche sa place, et on le dit.
+            if let e = app.buttons.matching(NSPredicate(format: "label == %@", mot)).allElementsBoundByIndex.last(where: { app.frame.contains($0.frame) && !$0.frame.isEmpty }) {
+                dit("touche " + mot + " (par sa place, \(e.frame))")
+                app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: e.frame.midX, dy: e.frame.midY)).press(forDuration: 0.12)
+                return true
+            }
+            dit("INTROUVABLE " + mot + " · boutons : " + app.buttons.allElementsBoundByIndex.map(\.label).joined(separator: " | "))
             return false
         }
         let w = app.windows.firstMatch.frame.width

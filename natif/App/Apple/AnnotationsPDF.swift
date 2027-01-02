@@ -1039,10 +1039,22 @@ final class CalquePage: VuePlateforme {
         }
         return r.isNull ? nil : r
     }
-    /// Le crochet, juste à gauche du passage, jamais hors de la page.
-    private func crochet(_ b: CGRect, _ T: CGAffineTransform) -> CGRect {
+    /// Le début de la ligne où commence un passage, en points de page : pris au milieu d'une ligne, son crochet se posait sur
+    /// le mot d'avant. Relu une fois par passage : la page se redessine souvent.
+    private var lignes: [[Double]: CGRect] = [:]
+    private func ligne(_ s: Provenance) -> CGRect? {
+        guard let g = s.places, g.count >= 8, let page else { return nil }
+        if let r = lignes[g] { return r.isNull ? nil : r }
+        let X = [g[0], g[2], g[4], g[6]], Y = [g[1], g[3], g[5], g[7]]
+        let m = CGPoint(x: (X.min()! + X.max()!) / 2, y: (Y.min()! + Y.max()!) / 2)
+        let r = page.selectionForLine(at: m)?.bounds(for: page) ?? .null
+        lignes[g] = r
+        return r.isNull ? nil : r
+    }
+    /// Le crochet, juste à gauche du passage et de sa ligne, jamais hors de la page.
+    private func crochet(_ s: Provenance, _ b: CGRect, _ T: CGAffineTransform) -> CGRect {
         let bord = (page?.bounds(for: .cropBox).applying(T).minX ?? 0) + 4
-        return CGRect(x: max(bord, b.minX - 13), y: b.minY, width: 5, height: b.height)
+        return CGRect(x: max(bord, min(b.minX, ligne(s)?.applying(T).minX ?? b.minX) - 13), y: b.minY, width: 5, height: b.height)
     }
     private func peindreLesSources(_ ctx: CGContext, _ T: CGAffineTransform, _ annot: AnnotateurPDF, page n: Int) {
         guard let s = annot.sources else { return }
@@ -1051,7 +1063,8 @@ final class CalquePage: VuePlateforme {
         ctx.saveGState()
         ctx.setStrokeColor(bleu); ctx.setLineWidth(2.5); ctx.setLineCap(.round); ctx.setLineJoin(.round)
         for o in s.passages where o.source.page == n && annot.memeFichier(o.source) {
-            guard let c = boite(o.source, T).map({ crochet($0, T) }) else { continue }
+            guard let b = boite(o.source, T) else { continue }
+            let c = crochet(o.source, b, T)
             ctx.move(to: CGPoint(x: c.maxX, y: c.minY)); ctx.addLine(to: CGPoint(x: c.minX, y: c.minY))
             ctx.addLine(to: CGPoint(x: c.minX, y: c.maxY)); ctx.addLine(to: CGPoint(x: c.maxX, y: c.maxY))
             ctx.strokePath()
@@ -1069,7 +1082,7 @@ final class CalquePage: VuePlateforme {
         let R = versEcran, T = versVue.concatenating(R), e = q.applying(R)
         return s.passages.first { o in
             guard o.source.page == n, annot.memeFichier(o.source), let b = boite(o.source, T) else { return false }
-            let c = crochet(b, T)
+            let c = crochet(o.source, b, T)
             return e.x >= c.minX - 22 && e.x <= c.maxX + 6 && e.y >= min(c.minY, c.midY - 16) && e.y <= max(c.maxY, c.midY + 16)
         }
     }

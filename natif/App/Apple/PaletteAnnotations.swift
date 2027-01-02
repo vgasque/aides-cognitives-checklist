@@ -25,6 +25,9 @@ struct VersProtocole {
     let prendre: (EditeurProtocole.Prise, PassagePret) -> Void
 }
 
+/// Ce que l'éditeur d'à côté vient de faire, au-dessus de la rangée, et de quoi l'annuler.
+struct AvisDuPied { let texte: String; let annuler: (() -> Void)?; let fini: () -> Void }
+
 /// La hauteur de la rangée, et sa marge dessous.
 private let hauteurPied: CGFloat = 54
 
@@ -44,6 +47,7 @@ struct PiedDocument<Repos: View>: View {
     var protocole: VersProtocole?
     /// À côté d'un protocole, ⌘Z, ⌘C et les autres touches sont au texte qu'on écrit.
     var aCote = false
+    var avis: AvisDuPied?
     /// Ce que montre le pied quand on lit.
     @ViewBuilder let repos: Repos
 
@@ -128,6 +132,18 @@ struct PiedDocument<Repos: View>: View {
                 }
             }
             .padding(.horizontal, 6).frame(maxWidth: 420).bandeau()
+        } else if let a = avis {
+            HStack(spacing: 4) {
+                Text(a.texte).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink).lineLimit(2).padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let annuler = a.annuler { mot("Annuler", Color.Contrat.act, annuler) }
+            }
+            .padding(.leading, 16).padding(.trailing, 8).frame(maxWidth: 420).bandeau()
+            // Autre chose s'ouvre ici avant la fin : l'avis s'en va, il ne revient pas.
+            .task(id: a.texte) {
+                AccessibilityNotification.Announcement(a.texte).post()
+                try? await Task.sleep(for: .seconds(a.annuler == nil ? 3.5 : 6)); a.fini()
+            }
         }
     }
 

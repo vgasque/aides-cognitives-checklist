@@ -39,8 +39,11 @@ Amende A2045 (la palette et ses deux rangées) et la barre du texte choisi.
 - **Ce qu'on a pris se voit** : PDFKit ne teinte pas une sélection posée par le programme. Le paragraphe pris au toucher est teinté par
   `highlightedSelections` (`LienPDF.teinter`), à côté des occurrences de la recherche ; la teinte tombe dès que la sélection change.
 - **À côté du document, la barre n'a pas de titre** : en son milieu, il tombait sur la poignée, à cheval sur les deux volets.
-- **Au téléphone**, « Document · Protocole » en tête, l'un ou l'autre à sa place ; un passage posé se dit et s'annule de là. Sur un grand
+- **Au téléphone**, « Document · Protocole » en tête, l'un ou l'autre à sa place ; un passage posé se dit juste au-dessus
+  de la rangée, et s'annule de là (en haut, l'avis cachait le titre du PDF). « Annuler le dernier geste » est dans la barre du bas. Sur un grand
   écran couché, les deux côte à côte.
+- **Le crochet d'un passage déjà pris** est au début de sa LIGNE : pris au milieu, il se posait sur le mot d'avant.
+- **Un mot seul part seul** : l'app ne propose pas la phrase entière. On peut vouloir un nom ou une dose ; « Choisir » prend le paragraphe.
 - **Une rangée qui vient d'arriver sous le doigt** n'écoute pas pendant 0,6 s : le toucher visait la précédente.
 - **Le stylet** : l'outil, puis le mode, puis le trait ; la recherche se ferme une fois la pointe levée (amende A2140).
 - **Jamais pendant une session** (règle 11) : on lit et on copie ; le temps qui mène se pose au-dessus de la rangée. **Aucune source ne part** dans un partage ni sur la montre (règle 15).
