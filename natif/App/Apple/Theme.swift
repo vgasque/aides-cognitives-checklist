@@ -521,8 +521,10 @@ struct TitreEnBarre: ViewModifier {
             .navigationBarTitleDisplayMode(.inline)
             .modifier(BordDeBarre())
             .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text(titre).font(.headline).lineLimit(1).opacity(passe ? 1 : 0).accessibilityHidden(true)
+                if !titre.isEmpty {
+                    ToolbarItem(placement: .principal) {
+                        Text(titre).font(.headline).lineLimit(1).opacity(passe ? 1 : 0).accessibilityHidden(true)
+                    }
                 }
             }
             #endif

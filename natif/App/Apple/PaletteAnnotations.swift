@@ -99,6 +99,9 @@ struct PiedDocument<Repos: View>: View {
         HStack(spacing: 0) { c() }
             .padding(.horizontal, 6).frame(height: hauteurPied).frame(maxWidth: 580)
             .verreDeLecture(RoundedRectangle(cornerRadius: hauteurPied / 2))
+            // Sur une page blanche, le verre n'a pas de bord.
+            .overlay(RoundedRectangle(cornerRadius: hauteurPied / 2).strokeBorder(Color.Contrat.line, lineWidth: 1).allowsHitTesting(false))
+            .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
     }
 
     // MARK: au-dessus de la rangée

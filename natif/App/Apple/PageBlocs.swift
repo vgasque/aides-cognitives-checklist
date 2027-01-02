@@ -104,7 +104,8 @@ struct PageBlocs<Barre: View>: View {
                     .accessibilityIdentifier("temoinProtocole").accessibilityValue(ed.brouillon.texte)
             }
         }
-        .titreEnBarre(ed.brouillon.titre.isEmpty ? "Nouveau protocole" : ed.brouillon.titre)
+        // À côté du document, la barre couvre les deux volets : un titre en son milieu tombait sur la poignée.
+        .titreEnBarre(atelier.ouvert ? "" : ed.brouillon.titre.isEmpty ? "Nouveau protocole" : ed.brouillon.titre)
         // Aux bords, la page défile sous le doigt tant qu'il y reste.
         .task(id: glisser.sousLeDoigt) {
             guard glisser.sousLeDoigt else { return }

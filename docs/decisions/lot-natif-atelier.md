@@ -36,6 +36,9 @@ Amende A2045 (la palette et ses deux rangées) et la barre du texte choisi.
   document à la même page et l'outil gardé.
 - **Un dessin part en image, avec son trait** (`dessinEnImage`, `prendreImage`) : pris par « Choisir », la zone qu'il entoure, la page et lui
   seul. Il reste sur le document ; l'image est citée à sa place, avec sa page, et un seul « Annuler » rend le tout.
+- **Ce qu'on a pris se voit** : PDFKit ne teinte pas une sélection posée par le programme. Le paragraphe pris au toucher est teinté par
+  `highlightedSelections` (`LienPDF.teinter`), à côté des occurrences de la recherche ; la teinte tombe dès que la sélection change.
+- **À côté du document, la barre n'a pas de titre** : en son milieu, il tombait sur la poignée, à cheval sur les deux volets.
 - **Au téléphone**, « Document · Protocole » en tête, l'un ou l'autre à sa place ; un passage posé se dit et s'annule de là. Sur un grand
   écran couché, les deux côte à côte.
 - **Une rangée qui vient d'arriver sous le doigt** n'écoute pas pendant 0,6 s : le toucher visait la précédente.

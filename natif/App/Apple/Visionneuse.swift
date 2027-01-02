@@ -617,7 +617,20 @@ struct VignettePage: View {
     var zoom: CGFloat = 1
     // MARK: le texte choisi
 
-    func lacher() { if texteChoisi { vue?.clearSelection(); texteChoisi = false } }
+    func lacher() { if texteChoisi { vue?.clearSelection(); texteChoisi = false }; teinter(nil) }
+    /// Les occurrences de la recherche, teintées par PDFKit ; le paragraphe pris au toucher s'y ajoute.
+    @ObservationIgnored var occurrences: [PDFSelection] = [] { didSet { peindre() } }
+    @ObservationIgnored private var pris: PDFSelection?
+    /// PDFKit ne montre une sélection que si un doigt l'a tirée : celle qu'on pose pour lui restait invisible.
+    private func teinter(_ s: PDFSelection?) {
+        guard s != nil || pris != nil else { return }
+        pris = s?.copy() as? PDFSelection
+        pris?.color = CouleurPlateforme(red: 0.09, green: 0.28, blue: 0.5, alpha: 0.24)
+        peindre()
+    }
+    private func peindre() { let t = occurrences + (pris.map { [$0] } ?? []); vue?.highlightedSelections = t.isEmpty ? nil : t }
+    /// La sélection a changé : la teinte ne reste que sur ce qui est encore pris.
+    func suivre(_ texte: String?) { if let p = pris, p.string != texte { teinter(nil) } }
     /// Ce qu'on prend est toujours fait de mots entiers, et se voit : la sélection s'élargit au moment du geste, jamais sous les poignées.
     func entier() {
         guard let v = vue, let sel = v.currentSelection else { return }
@@ -645,7 +658,7 @@ struct VignettePage: View {
     /// « Choisir » : un toucher prend le paragraphe (`PassagesPDF.bloc`) ; le même, retouché, le rend.
     func prendreParagraphe(_ q: CGPoint) {
         guard let v = vue, let d = v.document else { return }
-        let rien = { v.clearSelection(); self.texteChoisi = false }
+        let rien = { v.clearSelection(); self.texteChoisi = false; self.teinter(nil) }
         guard let p = v.page(for: q, nearest: false) else { return rien() }
         let pt = v.convert(q, to: p)
         if texteChoisi, let s = v.currentSelection, s.pages.contains(p), s.selectionsByLine().contains(where: { $0.bounds(for: p).contains(pt) }) { return rien() }
@@ -669,6 +682,7 @@ struct VignettePage: View {
         let s = PDFSelection(document: d)
         for k in bloc { s.add(L[k]) }
         v.setCurrentSelection(s, animate: false)
+        teinter(s)
         texteChoisi = true
     }
     /// Où est le texte choisi dans la vue.
@@ -918,7 +932,8 @@ extension VuePDF {
         func gestureRecognizer(_ g: NSGestureRecognizer, shouldRecognizeSimultaneouslyWith autre: NSGestureRecognizer) -> Bool { true }
         #endif
         @objc func selection(_ n: Notification) {
-            let t = (n.object as? PDFView)?.currentSelection?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let s = (n.object as? PDFView)?.currentSelection?.string, t = s?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            lien?.suivre(s)
             lien?.texteChoisi = !t.isEmpty
         }
         @objc func echelle(_ n: Notification) {
@@ -942,14 +957,14 @@ extension VuePDF {
     func surligner(_ v: PDFView, _ q: String, _ s: Suivi) {
         let t = q.trimmingCharacters(in: .whitespaces)
         guard t.count >= 2 else {
-            if s.terme != nil { s.terme = nil; s.trouves = []; s.montre = nil; v.highlightedSelections = nil; publier(nil) }
+            if s.terme != nil { s.terme = nil; s.trouves = []; s.montre = nil; teinter(v, []); publier(nil) }
             return
         }
         if s.terme != t {
             s.terme = t
             s.trouves = pdf.findString(t, withOptions: [.caseInsensitive, .diacriticInsensitive])
             s.montre = nil
-            v.highlightedSelections = s.trouves
+            teinter(v, s.trouves)
             publier(s.trouves.count)
         }
         guard !s.trouves.isEmpty else { return }
@@ -957,6 +972,9 @@ extension VuePDF {
         guard i != s.montre else { return }
         s.montre = i
         v.go(to: s.trouves[i])   // sans la sélectionner : la barre « texte choisi » ne doit pas s'ouvrir
+    }
+    private func teinter(_ v: PDFView, _ l: [PDFSelection]) {
+        if let lien { lien.occurrences = l } else { v.highlightedSelections = l.isEmpty ? nil : l }
     }
     /// Hors de la mise à jour de la vue : SwiftUI n'admet pas qu'un état change pendant qu'il dessine.
     private func publier(_ n: Int?) {

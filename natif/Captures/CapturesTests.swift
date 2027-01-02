@@ -180,6 +180,10 @@ final class CapturesTests: XCTestCase {
             toucher("Fermer", exact: true)
             image("atelier-en-cours")
             // Le lecteur : « Annoter », la rangée, les réglages d'un outil, le surlignage et sa suite, « ⋯ ».
+            for _ in 0..<3 {   // sa rangée est en tête : sous la barre, le toucher remontait la page sans l'ouvrir
+                let c = app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.35))
+                c.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.8)))
+            }
             toucher("Inventaire du chariot")
             image("document-lecture")
             toucher("Annoter", exact: true)

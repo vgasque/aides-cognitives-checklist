@@ -1342,7 +1342,7 @@ enum DocumentEssai {
             let lignes = ["Arrêt cardiaque — page \(p)", "Adrénaline 1 mg toutes les 4 minutes", "Amiodarone 300 mg après le troisième choc",
                           "Rechercher et traiter les causes réversibles"]
             for (i, l) in lignes.enumerated() {
-                DessinAnnotation.texte(l, dans: CGRect(x: 60, y: 600 - Double(i) * 48, width: 480, height: 160 + Double(i) * 48),
+                DessinAnnotation.texte(l, dans: CGRect(x: 60, y: 600 - Double(i) * 48, width: 480, height: 160),
                                        corps: i == 0 ? 26 : 20, couleur: CGColor(gray: 0, alpha: 1), gras: i == 0, centre: false, ctx: ctx, basEnBas: false)
             }
             ctx.endPDFPage()
