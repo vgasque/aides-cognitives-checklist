@@ -393,22 +393,6 @@ extension View {
     /// A2056 : dans une grande fenêtre (l'app iPad sur un Mac, un grand écran), un lieu garde une colonne centrée. Posé AUTOUR
     /// de sa `NavigationStack` : son titre, ses boutons et son champ suivent ses cartes. La page d'un iPad 13 pouces couché fait
     /// 1 096 pt : rien n'y change.
-    /// La page de droite, à côté d'une liste : sa barre commence au milieu de la fenêtre, là où flottent les onglets quand la
-    /// barre latérale est masquée. « Fermer », « Masquer la liste », le retour d'une page poussée passaient dessous, ni vus ni
-    /// touchables (iPad 11 couché, A2154). Elle descend alors d'une rangée. Un vrai cadre, pour la même raison qu'en dessous.
-    @ViewBuilder func sousLesOnglets(_ oui: Bool) -> some View {
-        #if os(iOS)
-        padding(.top, oui ? 48 : 0)
-        #else
-        self
-        #endif
-    }
-
-    /// Les onglets sont en haut de la fenêtre quand la barre latérale ne pousse pas la page.
-    func mesureOnglets(_ action: @escaping (Bool) -> Void) -> some View {
-        mesureTenue(Bool.self, sousCouvert: true) { $0.frame(in: .global).minX < 100 } action: { action($0) }
-    }
-
     @ViewBuilder func colonneDeLieu(_ max: CGFloat = 1100) -> some View {
         #if os(iOS)
         // Un vrai CADRE, pas `largeurBornee` : une marge de zone sûre n'atteint ni la barre d'une pile, ni ses listes.

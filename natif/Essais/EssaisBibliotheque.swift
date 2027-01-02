@@ -91,16 +91,20 @@ final class EssaisBibliotheque: EssaisCommuns {
         guard grandEcran else { throw XCTSkip("deux colonnes sur iPad seulement") }
         try lancer(enPlus: ["-essaiProtocole"])
         try aller("Bibliothèque")
-        for barre in ["ouverte", "masquée"] {
-            if barre == "masquée" {
-                let b = app.buttons.matching(NSPredicate(format: "identifier == 'ToggleSidebar' OR label CONTAINS[c] 'barre latérale' OR label CONTAINS[c] 'sidebar'")).firstMatch
-                guard b.waitForExistence(timeout: 5) else { throw echec("pas de bouton de barre latérale") }
-                b.tap()
-            }
+        func basculerLaBarre() throws {
+            let b = app.buttons.matching(NSPredicate(format: "identifier == 'ToggleSidebar' OR label CONTAINS[c] 'barre latérale' OR label CONTAINS[c] 'sidebar'")).firstMatch
+            guard b.waitForExistence(timeout: 5) else { throw echec("pas de bouton de barre latérale") }
+            b.tap()
+        }
+        for barre in ["ouverte", "masquée page ouverte", "masquée avant"] {
+            if barre == "masquée avant" { try basculerLaBarre(); try basculerLaBarre() }   // remontrée puis masquée, sans page ouverte
             try toucher(Aide.acr, pause: false)
+            if barre == "masquée page ouverte" { try basculerLaBarre() }
             let fermer = app.buttons["Fermer"].firstMatch, masquer = app.buttons["Masquer la liste"].firstMatch
             guard fermer.waitForExistence(timeout: 10), masquer.waitForExistence(timeout: 5) else { throw echec("barre \(barre) : pas de liste à côté") }
             try constater("barre \(barre) : les deux boutons se touchent") { fermer.isHittable && masquer.isHittable }
+            // Une rangée sous les onglets, pas deux : le système descend parfois la page lui-même.
+            if barre != "ouverte" { try constater("barre \(barre) : juste sous les onglets") { (72...125).contains(fermer.frame.minY) } }
             let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
             a.name = "Page à côté, barre \(barre)"; a.lifetime = .keepAlways; add(a)
             masquer.tap()
