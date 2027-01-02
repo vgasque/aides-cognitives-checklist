@@ -20,6 +20,9 @@ import AidesModele
     /// Ce qui est sur le disque. Comparer deux fois la même chaîne ne lit pas ses octets (même mémoire) : aucune empreinte.
     private var noms: [Cle: [Rangee]] = [:]
     private var lues: [String: String] = [:]
+    /// Ce que le dossier contient, relu UNE fois par enregistrement (A2157) : demandé fichier par fichier, 1 660 images à chaque
+    /// lot reçu, c'était le plus gros des blocages de la synchro. Un fichier disparu se réécrit toujours.
+    private var presents: Set<String>?
 
     init(dossier: URL, disque: Disque) {
         self.dossier = dossier.appendingPathComponent(Self.dossierImages, isDirectory: true)
@@ -34,11 +37,12 @@ import AidesModele
     private func ecrire(_ s: String) -> Rangee? {
         let c = cle(s)
         let connu = noms[c]?.first { $0.texte == s }
-        if let connu, disque.existe(fichier(connu.nom)) { return connu }
+        if let connu, presents?.contains(connu.nom) ?? disque.existe(fichier(connu.nom)) { return connu }
         guard let mime = Synchro.typeImage(s) else { return nil }
         let r = connu ?? Rangee(texte: s, nom: UUID().uuidString.lowercased() + ".txt", mime: mime, fp: Synchro.empreinteImage(s), poids: Images.poids(s))
         guard disque.disponible, (try? disque.ecrire(Data(s.utf8), fichier(r.nom))) != nil else { return nil }
         if connu == nil { retenir(r) }
+        presents?.insert(r.nom)
         return r
     }
 
@@ -46,10 +50,14 @@ import AidesModele
     /// local en plus. Une version antérieure de l'app, réinstallée par-dessus, lit donc des images à redemander au serveur
     /// — jamais un protocole sans images, qu'elle renverrait vidé (mesuré : 38 images perdues au serveur).
     func sortir(_ j: JSON) -> JSON {
+        presents = disque.nomsDans(dossier)
+        return sortirUn(j)
+    }
+    private func sortirUn(_ j: JSON) -> JSON {
         switch j {
-        case .array(let a): return .array(a.map(sortir))
+        case .array(let a): return .array(a.map(sortirUn))
         case .object(var o):
-            guard let ims = o["images"]?.tableau else { return .object(o.mapValues(sortir)) }
+            guard let ims = o["images"]?.tableau else { return .object(o.mapValues(sortirUn)) }
             var restent: [JSON] = [], sortent: [JSON] = [], refs: [String: String] = [:]
             for (i, im) in ims.enumerated() {
                 guard var x = im.objet, let s = x["data"]?.chaine, s.utf8.count > Self.seuil, let id = x["id"]?.chaine, let r = ecrire(s)

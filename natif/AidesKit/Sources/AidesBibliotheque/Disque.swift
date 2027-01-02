@@ -10,6 +10,8 @@ import Foundation
 /// 2. LES ESSAIS. Les tests du noyau simulent un fichier présent mais illisible, puis rétabli, et une écriture refusée.
 public protocol Disque: Sendable {
     func existe(_ u: URL) -> Bool
+    /// Les noms d'un dossier, lus d'un coup ; nil s'il ne se lit pas (on demande alors fichier par fichier).
+    func nomsDans(_ dossier: URL) -> Set<String>?
     /// Lève si le fichier ne peut pas être lu (protégé, verrouillé, erreur d'entrée-sortie).
     func lire(_ u: URL) throws -> Data
     func ecrire(_ d: Data, _ u: URL) throws
@@ -18,6 +20,10 @@ public protocol Disque: Sendable {
     var disponible: Bool { get }
     /// Remet la classe de protection sur les fichiers déjà là (écrits en classe A par une version antérieure).
     func proteger(_ dossier: URL)
+}
+
+public extension Disque {
+    func nomsDans(_ dossier: URL) -> Set<String>? { (try? FileManager.default.contentsOfDirectory(atPath: dossier.path)).map(Set.init) }
 }
 
 public struct DisqueFichiers: Disque {

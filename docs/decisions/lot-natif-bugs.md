@@ -875,3 +875,13 @@ Mesuré par l'audit d'accessibilité du système : dans chaque carte de geste, t
 points (gardées pour que la carte ne change pas de hauteur) se présentaient un par un à VoiceOver. La partie gauche de la carte est un
 seul élément : le nom, puis le compte, l'état et le temps écoulé ; « Retirer » y est une action. Rien ne change à l'écran ni au toucher.
 L'audit en grand texte perdait son réglage dès qu'une session s'ouvrait (`demarrer` relance l'app) : il le garde (`reglagesTenus`).
+
+## A2157 — La synchro ne revérifie plus chaque image à chaque lot
+
+Mesuré sur un iPhone simulé, version optimisée : 40 protocoles changés sur 483 arrivent en six lots, et chaque lot bloquait l'écran
+environ 0,1 s (440 à 580 ms en tout). 61 % de l'écriture passait à demander au disque, une par une, si les 1 660 images déjà rangées
+(protocoles et versions) y étaient encore. Le dossier se lit maintenant d'un coup, une fois par enregistrement (`Disque.nomsDans`) : un fichier
+disparu se réécrit toujours, et l'ordre des écritures (A2149) ne change pas.
+
+Écarté : n'écrire qu'une fois par synchro (une app coupée au milieu perdrait ce qu'elle a reçu) ; retenir les images vérifiées d'un
+enregistrement à l'autre (un fichier disparu ne serait plus réécrit).
