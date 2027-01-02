@@ -116,6 +116,13 @@ sur iPhone et iPad, donnent huit lots. Le schéma `Mesure` (cinq essais de
 sûreté, environ 3 minutes par appareil) sert d'abord à relever ce qu'Apple ne publie pas : le nombre d'appareils joués en même
 temps, l'attente et les heures décomptées. Déjà relevé : quatre actions ont tourné ensemble le 27/12/2026. Aucune action de test ne s'ajoute sans l'accord de l'auteur.
 
+Appris en le lançant (02/01/2027) :
+- Un processus neuf part sur « Modifications de branche » : chaque envoi de code, sur n'importe quelle branche, le lance et
+  consomme des heures. Le mettre en **démarrage manuel** avant de l'enregistrer.
+- App Store Connect ne propose que les schémas qu'il connaît déjà : `Mesure`, ajouté sur une branche, n'y était pas.
+- Les appareils de test n'ont pas le dépôt. Les tests du noyau qui lisent un fichier voisin (`vecteurs-*.json`) y échouent
+  donc, sans défaut de l'app ; les essais d'écran, eux, n'en lisent aucun.
+
 ## Voir l'app sans Mac : les captures
 
 `natif/Captures/` parcourt l'app dans le simulateur (iPhone et iPad, clair et sombre) et prend une image par écran.
