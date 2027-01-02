@@ -32,6 +32,9 @@ Table `ia_textes`, une ligne par texte (`atrOut`, `atrIn`, `texteMerge`, `Sync._
 - **Intégré ou retiré d'un côté, il l'est partout**, pour de bon. L'élément créé part **avant** la fin du texte : un appareil perdu entre les
   deux ne fait pas disparaître un texte payé.
 - **Écrit ailleurs** : la rangée et la feuille le disent, sans « Réessayer ». Muet depuis un quart d'heure, il se montre arrêté et le propose.
+- **Un arrêt que personne n'a demandé n'avance `m` que de 1** (`atrTic`) : application fermée pendant l'écriture, échec d'un envoi. Daté de
+  l'heure, un appareil rouvert le lendemain remplaçait par sa panne un texte payé et fini ailleurs. Pendant l'écriture, la date reçue du compte
+  est retenue à part (`_mc`) : notre texte passe après elle, notre échec lui cède.
 - **Les fichiers joints ne voyagent pas** : seul leur texte suit. La feuille le dit avant de réessayer.
 - Douze textes au plus ; au-delà, l'écran demande d'en intégrer ou d'en retirer un. Plus aucun texte n'est jeté en silence.
 - Un texte n'est retiré qu'une fois l'élément réellement enregistré (`_importLots` rend l'identifiant créé).
