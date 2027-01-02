@@ -240,7 +240,7 @@ const headerDemo = `
 <div class="ds-capt ds-fix" style="max-width:420px;margin-top:16px">${cap('capsule')}</div>
 <p class="ds-cap">Capture réelle, la CAPSULE d’état (matière système, en haut, jamais occultée) : chrono de session puis minuteurs et compteurs en tuiles, ordre FIXE, constants d’abord (A347, A462). Au bureau large (≥ 1440 px) elle monte dans l’en-tête.</p>
 <div class="ds-capt ds-fix" style="max-width:420px;margin-top:16px;position:relative">${cap('quai')}</div>
-<p class="ds-cap">Capture réelle, le QUAI au pouce : quatre touches de largeur égale, position CONSTANTE — Fin · Tout voir · Complications · Horodater (A346, A354, A412). « Horodater » est la seule REMPLIE ; « Fin » porte le ■ rouge système et ouvre une confirmation qui se MAINTIENT 1,2 s.</p>
+<p class="ds-cap">Capture réelle, le QUAI au pouce : trois touches de largeur égale, à place FIXE — Complication · Horodater · Vue d’ensemble (A1641), l’ordre de l’app iOS. Sans complication, la première place reste vide. « Terminer » est au menu ⋯.</p>
 <div class="ds-capt ds-fix" style="max-width:340px;margin-top:16px">${cap('menu')}</div>
 <p class="ds-cap">Capture réelle, menu ⋯ en session (ancré au bureau, feuille basse sous 780 px — A361) : il ne répète pas le quai (A337) et tient en quatre rangées sans pli — Moniteur, Partager la session…, Recommencer le parcours, Thème (A964). Avant la session : Modifier, Partager, Ajouter à une collection…, « Exporter… », « Plus › » ; chez un lecteur « Modifier » est absent et une ligne dit « Lecture seule dans « … » » (A965).</p>`;
 
@@ -371,7 +371,7 @@ const cards = [
   { path: 'components/challenge.html', name: 'Vérifier (challenge-response)', group: 'Mode crise', subtitle: 'Capture réelle : passe de constat, Constaté ✓ / △ Écart', h: 1550, demo: challengeDemo, title: 'Vérifier' },
   { path: 'components/rangement.html', name: 'Rangement : collections & sélection', group: 'Composants', subtitle: 'Collections personnelles, feuille à cases, en-tête « à vous seul », barre de sélection en tiroir', h: 1250, demo: rangementDemo, title: 'Rangement' },
   { path: 'components/notices.html', name: 'Notices, alertes & toasts', group: 'Composants', subtitle: 'Information, erreur de synchro, banderole ambre, toast', h: 1100, demo: noticesDemo, title: 'Notices & alertes' },
-  { path: 'components/header.html', name: 'En-tête, capsule & quai', group: 'Mode crise', subtitle: 'Captures réelles : en-tête d’accueil, capsule d’état, quai à quatre touches, menu ⋯', h: 1600, demo: headerDemo, title: 'En-tête' },
+  { path: 'components/header.html', name: 'En-tête, capsule & quai', group: 'Mode crise', subtitle: 'Captures réelles : en-tête d’accueil, capsule d’état, quai à trois touches, menu ⋯', h: 1600, demo: headerDemo, title: 'En-tête' },
   { path: 'components/runtime.html', name: 'Panneau temps réel', group: 'Composants', subtitle: 'Cartes à état textuel, échu ambre, ad hoc — suivent le thème', h: 1500, demo: runtimeDemo, title: 'Temps réel' },
   { path: 'components/session.html', name: 'Sessions', group: 'Composants', subtitle: 'Carte de session vive ; Terminer via menu ⋯, historique en modale', h: 800, demo: sessionDemo, title: 'Sessions' },
   { path: 'components/modal.html', name: 'Modale', group: 'Composants', subtitle: 'dlg-480, dialogue Créer, Terminer la session ?, confirmations destructrices', h: 2150, demo: modalDemo, title: 'Modale' },

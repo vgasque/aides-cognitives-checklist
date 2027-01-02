@@ -36,7 +36,7 @@ for (const a of APPAREILS) {
   for (const [k, r] of Object.entries(rects)) t(`${k} hors de la charnière`, r && !croise(r), r ? `${r[0]}→${r[1]}, charnière ${a.off}→${a.off + a.mask}` : 'absent');
   t('les deux colonnes sont de part et d’autre de la charnière', rects['colonne d’action'] && rects['colonne d’état'] && rects['colonne d’action'][1] <= a.off && rects['colonne d’état'][0] >= a.off + a.mask, JSON.stringify(rects));
   // La fenêtre « Terminer la session ? » : une confirmation ne se lit pas à cheval sur une charnière.
-  await p.evaluate(() => document.getElementById('endKey').click()); await w(500);
+  await p.evaluate(() => { endCurrentSession(); }); await w(500);
   t('la charnière tient encore après ouverture de la fenêtre', await seg());
   const dlg = await p.evaluate(() => { const c = document.querySelector('#endSessModal .ai-card'); const r = c && c.getBoundingClientRect(); return r && r.width ? [Math.round(r.left), Math.round(r.right)] : null; });
   t('la fenêtre « Terminer la session ? » hors de la charnière', dlg && !croise(dlg), dlg ? `${dlg[0]}→${dlg[1]}` : 'absente');

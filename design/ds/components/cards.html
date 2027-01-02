@@ -1497,8 +1497,10 @@
                                                                                                                     
                                                               
   html.zlat #sessionDock{left:auto;top:0;z-index:calc(var(--z-chrome) + 1);width:calc(116px + var(--sar) / var(--zf,1));display:flex;padding:calc(6px + var(--sat)) calc(6px + var(--sar) / var(--zf,1)) calc(6px + env(safe-area-inset-bottom,0px)) 0}
-  html.zlat #sessionDock .sd-in{flex:1;flex-direction:column;gap:2px;max-width:none;margin:0;padding:4px}
-  html.zlat #sessionDock .sd-in .sd-key{flex:1 1 0;flex-direction:column;justify-content:center;min-height:44px;min-width:0;padding:2px 4px;border-radius:var(--r-3)}
+  html.zlat #sessionDock .sd-in.sd-in{flex:1;grid-template:repeat(3,minmax(0,1fr))/minmax(0,1fr);gap:2px;max-width:none;margin:0;padding:4px}
+  html.zlat #sessionDock#sessionDock .sd-in #tkKey{grid-area:2/1}html.zlat #sessionDock#sessionDock .sd-in #allBtn{grid-area:3/1}
+  html.zlat #sessionDock .sd-in .sd-key{flex-direction:column;justify-content:center;min-height:44px;min-width:0;padding:2px 4px;border-radius:var(--r-3)}
+  html.zlat #sessionDock.lbl-xs .sd-in .sd-key{padding-inline:0}
   html.zlat #sessionDock .sd-in .sd-key .dp-lbl{white-space:normal;min-height:0}
   html.zlat body.dock-on :is(header.bar,main){padding-right:calc(var(--lat-w,116px) + 6px)}
   html.zlat :is(#dockSheet,#blkReturn){right:var(--lat-w,116px)}
@@ -1700,8 +1702,14 @@
                                                                                                                 
                                                                                                                   
                                                                                                                         
-  .sd-in:not(:has(.sd-start:not([hidden]))){border-radius:999px}
-  .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key{flex:1 1 auto;justify-content:flex-start;padding:8px 8px 6px;border-radius:999px}
+  /* A1641 — TROIS TOUCHES, TROIS PLACES FIXES, comme dans l'app et à toutes les tailles : Complication, Horodater, Vue
+     d'ensemble. Une place est une COLONNE, pas un rang : sans complication la première reste vide et « Horodater » ne bouge pas. */
+  .sd-in:not(:has(.sd-start:not([hidden]))){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:999px}
+  .sd-in:not(:has(.sd-start:not([hidden]))) #panHead{grid-column:1/-1}
+  .sd-in:not(:has(.sd-start:not([hidden]))) #cxKey{grid-column:1}.sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{grid-column:2}.sd-in:not(:has(.sd-start:not([hidden]))) #allBtn{grid-column:3}
+  /* Au dernier cran seulement, la première place s'élargit : un nom de complication long garde son mot. */
+  #sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))){grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr))}
+  .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key{justify-content:flex-start;padding:8px 8px 6px;border-radius:999px}
   .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key .dp-ic{flex:none;position:relative;width:20px;height:20px}
                                                                                                                            
                                                                                                                       
@@ -1715,27 +1723,18 @@
                                                                                                                         
                                                                                                                   
                                             
-  html:not(.zw360) .sd-in:not(:has(.sd-start:not([hidden]))) #allBtn{flex:1 1 calc(5em + 16px)}
-  html:not(.zw360) .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex:1 1 calc(6.4em + 16px)}
                                                                                                                            
                                                                                                                       
                                                                                                                         
                                                                                                                                                                                     
                                    
-  html:not(.zw360) #sessionDock.lbl-s:not(.lbl-fit) .sd-in:not(:has(.sd-start:not([hidden]))) #allBtn{flex-basis:calc(5 * var(--t-meta) + 4px)}
-  html:not(.zw360) #sessionDock.lbl-s .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex-basis:calc(7 * var(--t-meta) + 4px)}
-  html:not(.zw360) #sessionDock.lbl-xs:not(.lbl-fit) .sd-in:not(:has(.sd-start:not([hidden]))) #allBtn{flex-basis:calc(5 * var(--t-cap) + 2px)}
-  html:not(.zw360) #sessionDock.lbl-xs .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex-basis:calc(7 * var(--t-cap) + 2px)}
-  html:not(.zw360) #sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex-basis:calc(5.4 * var(--t-cap) + 2px)}                                                                                                                                                     
                                                                                                                        
                                                                             
-  html.zw360 .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key{flex:1 1 0}
   html.zw360 .sd-in:not(:has(.sd-start:not([hidden]))) .sd-key .dp-lbl{min-height:2.2em}
                                                                                                                    
                                                                                                                            
                                                                                                                         
                                                                                                                                                           
-  html.zw360 #sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #tkKey{flex:0 1 calc(5.15 * var(--t-cap) + 2px)}
                                                                                                                            
                                                                                                                              
                                                                                                                               
@@ -1770,9 +1769,6 @@
   .sd-key.sd-cx{color:var(--warn-sys)}                                                                        
                                                                                                     
                                                
-  .sd-key.sd-end{color:var(--sys-ink-2)}                                                                                     
-  .sd-key.sd-end .dp-ic{color:var(--crit-sys)}
-  .sd-key.sd-end .dp-lbl{-webkit-line-clamp:1}
                                                                                                
                                                                                            
                                                                                             
@@ -1823,8 +1819,8 @@
   body.pan-on #crisisDock,body.pan-on #crisisBand{display:none}
   /* … sauf « Lien perdu » et ses gestes (A324) : la bannière garde sa place sous l'en-tête, seule. */
   body.pan-on #crisisDock:has(>.dock-in+.lk-bar:not([hidden])){display:block}body.pan-on #crisisDock>.dock-in{display:none}
-  body.pan-on #sessionDock .sd-in{flex-wrap:wrap;gap:8px;padding:10px;border-radius:var(--r-4)}
-  #panHead{flex:0 0 100%;min-width:0;padding:0 6px 2px}
+  body.pan-on #sessionDock .sd-in{gap:8px;padding:10px;border-radius:var(--r-4)}
+  #panHead{min-width:0;padding:0 6px 2px}
   #panHead[hidden]{display:none}
   .spn-o{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:4px 12px;width:100%;margin:0;padding:0;border:0;border-radius:var(--r-2);background:none;color:var(--sys-ink);font:inherit;text-align:left;cursor:pointer}
   .spn-o:hover .spn-ch{color:var(--sys-ink)}
@@ -1852,12 +1848,10 @@
   .btn.spn-k{flex:1 1 0;min-width:0;min-height:var(--spn-h,56px);padding:var(--spn-p,10px 16px);line-height:1.2}
   .btn.spn-k.tm-halt{flex:0 0 auto;display:grid;place-items:center;border-color:var(--line-strong)}
   .btn.spn-k.tm-halt.holding{background-image:linear-gradient(color-mix(in srgb,var(--act) 28%,transparent),color-mix(in srgb,var(--act) 28%,transparent));background-repeat:no-repeat;background-size:0% 100%;animation:holdfill var(--hold-ms,.8s) linear forwards}
-  body.pan-on #cxKey{order:1}body.pan-on #tkKey{order:2}body.pan-on #allBtn{order:3}
-  body.pan-on #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 0;min-height:56px;justify-content:center;padding:6px 2px;border-radius:var(--r-3)}
-  html:not(.zw360) body.pan-on #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 auto;width:auto;padding-inline:0}
+  body.pan-on #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){min-height:56px;justify-content:center;padding:6px 2px;border-radius:var(--r-3)}
+  html:not(.zw360) body.pan-on #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){padding-inline:0}
   html.zw360 body.pan-on #sessionDock .sd-in{padding:6px;gap:6px 4px}
   html.zw360 body.pan-on #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){min-height:44px;padding:4px 0}
-  html.zw360 body.pan-on #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #cxKey{flex-grow:1.4}
   html.zw360 #panHead{--spn-h:44px;--spn-p:4px 10px}
   /* A1634 : fenêtre basse (moins de 700 px de mise en page) — la tête tient sur deux lignes, le temps à gauche : les étapes
      gardent la hauteur. Ce qui n'y tient plus est compté (« et 2 autres »), jamais tu. */
@@ -1900,7 +1894,6 @@
                                                                                                                     
                                                                                                                       
                                                                                        
-  #sessionDock.lbl-fit #endKey{flex:0 0 44px}#sessionDock.lbl-fit #allBtn{flex:0 0 calc(5.75 * var(--t-cap) + 4px)}
                                                                                              
                                                                                                    
                                                                                                    
@@ -1938,8 +1931,6 @@
                                                                                                               
                                                                                                  
   html.zw360 .sd-key .dp-lbl{font-size:var(--t-meta);overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual}
-  html.zw360 #allBtn{flex:0 0 52px}
-  html.zw360 #endKey{flex:0 0 48px}                                                   
   html.zw360 .sd-key:not(.sd-start){padding:0 2px}
                                                                                                 
                                                                                                   
@@ -12988,14 +12979,14 @@
       <div class="dir-row has-av" style="--catcol:#905a39">
         <span class="dir-av" aria-hidden="true"></span>
         <div class="dir-main">
-          <button class="card-open" data-open="fmyeg165v1e0wv3ge"><span class="dir-t">Arrêt cardiaque (ACR) — algorithme</span></button>
+          <button class="card-open" data-open="fmyeiwfnjt3vit58g"><span class="dir-t">Arrêt cardiaque (ACR) — algorithme</span></button>
           <span class="dir-sub"><span class="dir-id"><span class="dir-cat m-dur"><span class="cat-dot" style="--catcol:#905a39"></span>SMUR</span><b class="dir-disc">adulte</b></span><span class="dir-st">à relire</span></span>
           
           
         </div>
-        <button class="pinbtn on" data-pin="fmyeg165v1e0wv3ge" aria-label="Désépingler" title="Désépingler"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.6-4.7 4.2 1.3 6.2L12 16.6 6.4 19.8l1.3-6.2L3 9.4l6.3-.6L12 3z"></path></svg></button>
+        <button class="pinbtn on" data-pin="fmyeiwfnjt3vit58g" aria-label="Désépingler" title="Désépingler"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.6-4.7 4.2 1.3 6.2L12 16.6 6.4 19.8l1.3-6.2L3 9.4l6.3-.6L12 3z"></path></svg></button>
         
-      </div></div></div></div></div><section class="hc-sec" aria-labelledby="hcT"><h2 class="hc-sh" data-grptt="Collections">Collections<span class="hc-shn">2</span></h2><div class="dir-book hc-book"><div class="dir-g"><div class="dir-grid"><button type="button" class="hc-row" data-hcoll="kmyeg168u1of0y6ex" data-grptt="Bloc pédia" aria-expanded="false"><span class="hc-ic" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"></path></svg></span><span class="hc-n">Bloc pédia</span><span class="hc-cnt">1</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button><button type="button" class="hc-row" data-hcoll="kmyeg168u17fma0y9" data-grptt="Garde SMUR" aria-expanded="false"><span class="hc-ic" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"></path></svg></span><span class="hc-n">Garde SMUR</span><span class="hc-cnt">2</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div></div></div></section><div class="qa-sec"><div class="dir-book hc-cats"><div class="dir-g"><div class="dir-l"><span class="dir-ll">Par catégorie</span></div><div class="hc-cgrid"><button type="button" class="hc-cat" data-gocat="smur"><span class="hc-n">SMUR</span><span class="hc-cnt">1</span></button><button type="button" class="hc-cat" data-gocat="urgences"><span class="hc-n">Urgences</span><span class="hc-cnt">1</span></button></div></div></div></div><div class="dir-book hc-book"><div class="dir-g"><div class="dir-grid"><button type="button" class="hc-row hc-sess" data-sesshist=""><span class="hc-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg></span><span class="hc-n">Sessions</span><span class="hc-hint2">historique, rejoindre</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div></div></div></div></div>
+      </div></div></div></div></div><section class="hc-sec" aria-labelledby="hcT"><h2 class="hc-sh" data-grptt="Collections">Collections<span class="hc-shn">2</span></h2><div class="dir-book hc-book"><div class="dir-g"><div class="dir-grid"><button type="button" class="hc-row" data-hcoll="kmyeiwfpg1pi7qbu1" data-grptt="Bloc pédia" aria-expanded="false"><span class="hc-ic" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"></path></svg></span><span class="hc-n">Bloc pédia</span><span class="hc-cnt">1</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button><button type="button" class="hc-row" data-hcoll="kmyeiwfpg6uw9j91f" data-grptt="Garde SMUR" aria-expanded="false"><span class="hc-ic" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"></path></svg></span><span class="hc-n">Garde SMUR</span><span class="hc-cnt">2</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div></div></div></section><div class="qa-sec"><div class="dir-book hc-cats"><div class="dir-g"><div class="dir-l"><span class="dir-ll">Par catégorie</span></div><div class="hc-cgrid"><button type="button" class="hc-cat" data-gocat="smur"><span class="hc-n">SMUR</span><span class="hc-cnt">1</span></button><button type="button" class="hc-cat" data-gocat="urgences"><span class="hc-n">Urgences</span><span class="hc-cnt">1</span></button></div></div></div></div><div class="dir-book hc-book"><div class="dir-g"><div class="dir-grid"><button type="button" class="hc-row hc-sess" data-sesshist=""><span class="hc-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg></span><span class="hc-n">Sessions</span><span class="hc-hint2">historique, rejoindre</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div></div></div></div></div>
 <p class="ds-cap">Capture réelle, accueil au téléphone (A347, A389, A475) : tuiles d’Accès direct (liseré de catégorie 6 px), rangée « Mes collections · à vous seul », ligne de COMPTE qui porte « Sélectionner », puis les cartes rangées par catégorie — identité à gauche (nature · discriminant · ● catégorie · bibliothèque), UN état en mots à droite (A338, A422), étoile d’épinglage. La couleur de catégorie ne vit que dans le liseré et la pastille.</p></div>
 <div class="ds-scope" data-theme="dark"><p class="ds-lab">Thème sombre</p>
 
@@ -13003,13 +12994,13 @@
       <div class="dir-row has-av" style="--catcol:#905a39">
         <span class="dir-av" aria-hidden="true"></span>
         <div class="dir-main">
-          <button class="card-open" data-open="fmyeg165v1e0wv3ge"><span class="dir-t">Arrêt cardiaque (ACR) — algorithme</span></button>
+          <button class="card-open" data-open="fmyeiwfnjt3vit58g"><span class="dir-t">Arrêt cardiaque (ACR) — algorithme</span></button>
           <span class="dir-sub"><span class="dir-id"><span class="dir-cat m-dur"><span class="cat-dot" style="--catcol:#905a39"></span>SMUR</span><b class="dir-disc">adulte</b></span><span class="dir-st">à relire</span></span>
           
           
         </div>
-        <button class="pinbtn on" data-pin="fmyeg165v1e0wv3ge" aria-label="Désépingler" title="Désépingler"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.6-4.7 4.2 1.3 6.2L12 16.6 6.4 19.8l1.3-6.2L3 9.4l6.3-.6L12 3z"></path></svg></button>
+        <button class="pinbtn on" data-pin="fmyeiwfnjt3vit58g" aria-label="Désépingler" title="Désépingler"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.6-4.7 4.2 1.3 6.2L12 16.6 6.4 19.8l1.3-6.2L3 9.4l6.3-.6L12 3z"></path></svg></button>
         
-      </div></div></div></div></div><section class="hc-sec" aria-labelledby="hcT"><h2 class="hc-sh" data-grptt="Collections">Collections<span class="hc-shn">2</span></h2><div class="dir-book hc-book"><div class="dir-g"><div class="dir-grid"><button type="button" class="hc-row" data-hcoll="kmyeg168u1of0y6ex" data-grptt="Bloc pédia" aria-expanded="false"><span class="hc-ic" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"></path></svg></span><span class="hc-n">Bloc pédia</span><span class="hc-cnt">1</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button><button type="button" class="hc-row" data-hcoll="kmyeg168u17fma0y9" data-grptt="Garde SMUR" aria-expanded="false"><span class="hc-ic" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"></path></svg></span><span class="hc-n">Garde SMUR</span><span class="hc-cnt">2</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div></div></div></section><div class="qa-sec"><div class="dir-book hc-cats"><div class="dir-g"><div class="dir-l"><span class="dir-ll">Par catégorie</span></div><div class="hc-cgrid"><button type="button" class="hc-cat" data-gocat="smur"><span class="hc-n">SMUR</span><span class="hc-cnt">1</span></button><button type="button" class="hc-cat" data-gocat="urgences"><span class="hc-n">Urgences</span><span class="hc-cnt">1</span></button></div></div></div></div><div class="dir-book hc-book"><div class="dir-g"><div class="dir-grid"><button type="button" class="hc-row hc-sess" data-sesshist=""><span class="hc-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg></span><span class="hc-n">Sessions</span><span class="hc-hint2">historique, rejoindre</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div></div></div></div></div>
+      </div></div></div></div></div><section class="hc-sec" aria-labelledby="hcT"><h2 class="hc-sh" data-grptt="Collections">Collections<span class="hc-shn">2</span></h2><div class="dir-book hc-book"><div class="dir-g"><div class="dir-grid"><button type="button" class="hc-row" data-hcoll="kmyeiwfpg1pi7qbu1" data-grptt="Bloc pédia" aria-expanded="false"><span class="hc-ic" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"></path></svg></span><span class="hc-n">Bloc pédia</span><span class="hc-cnt">1</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button><button type="button" class="hc-row" data-hcoll="kmyeiwfpg6uw9j91f" data-grptt="Garde SMUR" aria-expanded="false"><span class="hc-ic" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"></path></svg></span><span class="hc-n">Garde SMUR</span><span class="hc-cnt">2</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div></div></div></section><div class="qa-sec"><div class="dir-book hc-cats"><div class="dir-g"><div class="dir-l"><span class="dir-ll">Par catégorie</span></div><div class="hc-cgrid"><button type="button" class="hc-cat" data-gocat="smur"><span class="hc-n">SMUR</span><span class="hc-cnt">1</span></button><button type="button" class="hc-cat" data-gocat="urgences"><span class="hc-n">Urgences</span><span class="hc-cnt">1</span></button></div></div></div></div><div class="dir-book hc-book"><div class="dir-g"><div class="dir-grid"><button type="button" class="hc-row hc-sess" data-sesshist=""><span class="hc-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg></span><span class="hc-n">Sessions</span><span class="hc-hint2">historique, rejoindre</span><span class="dir-chev" aria-hidden="true"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></div></div></div></div></div>
 <p class="ds-cap">Capture réelle, accueil au téléphone (A347, A389, A475) : tuiles d’Accès direct (liseré de catégorie 6 px), rangée « Mes collections · à vous seul », ligne de COMPTE qui porte « Sélectionner », puis les cartes rangées par catégorie — identité à gauche (nature · discriminant · ● catégorie · bibliothèque), UN état en mots à droite (A338, A422), étoile d’épinglage. La couleur de catégorie ne vit que dans le liseré et la pastille.</p></div>
 </body></html>

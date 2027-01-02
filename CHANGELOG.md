@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [6.95.0] — 2027-01-02
+En session, les touches du bas sont les mêmes que dans l'application iOS, sur tous les écrans. Rien à rejouer sur le serveur.
+
+- **Trois touches, toujours au même endroit** : Complication, Horodater, Vue d'ensemble. Le téléphone tenu droit les avait déjà ; la tablette,
+  l'ordinateur et le téléphone couché les ont aussi.
+- **Sans complication, la première place reste vide** : « Horodater » ne bouge plus d'une aide à l'autre.
+- **« Terminer la session… »** est la dernière rangée du menu ⋯, et un bouton à la fin de l'algorithme. La touche « Fin » a disparu.
+- **« Complication »** au singulier quand il y en a plusieurs, avec leur nombre sur l'éclair.
+- **Corrigé** : téléphone couché, « Bronchospasme » dépassait de sa touche.
+- **« Travail » a une mallette** à la place du crayon, comme dans l'application iOS.
+- **Décisions** : A1641, qui remplace A974, et A1642 (`docs/decisions/lot-v6-95.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, mesures à huit tailles d'écran. WebKit et l'audit complet sont joués par la CI.
+  **Non vérifié** : un vrai téléphone, une vraie tablette.
+
 ## [6.94.2] — 2027-01-02
 Une alarme de minuteur se lit dans l'en-tête, téléphone couché et sur grand écran. Rien à rejouer sur le serveur.
 
@@ -234,18 +248,3 @@ L'atelier, suite : un tableau de travail à côté du protocole. Rien à rejouer
 - **Limites** : l'écriture au stylet reste un dessin. Le tableau ne part ni dans une copie ni dans un export, et l'application le dit.
 - **Décisions** : A1593 (`docs/decisions/lot-v6-79.md`).
 - **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai stylet sur iPad.
-
-## [6.78.0] — 2027-01-01
-L'atelier, suite : surligner en lisant, puis tout placer d'un coup ; et une ligne dit la valeur que son passage n'écrit pas.
-Rien à rejouer sur le serveur pour cette version.
-
-- **Surligner pour plus tard** : à côté du protocole, un passage sélectionné peut être surligné au lieu d'être pris tout de suite. Au pied du
-  PDF, « Les placer… » ouvre la liste dans l'ordre du document : vous dites ce que chacun devient, un seul geste les met dans le protocole.
-  Vos surlignages d'avant y sont aussi. Ceux posés pendant ce travail restent pour vous.
-- **« D'où vient cette ligne »** : toucher « p. 2 » montre le passage d'origine, ouvre le PDF à cette page, ou détache la ligne de sa source.
-- **Une valeur absente du passage se signale** : une ligne retouchée à « 20 min » alors que son passage ne l'écrit pas affiche « △ 20 min ».
-  L'application ne corrige rien et ne propose aucune valeur.
-- **Limites** : un surlignage de plus de 300 caractères posé avant cette version n'a gardé que son début. Un passage de plus de 600
-  caractères n'est pas comparé.
-- **Décisions** : A1591-A1592 (`docs/decisions/lot-v6-78.md`) ; registre réglementaire § 2 complété avant le code.
-- **Vérifié** : 2 769 tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone.

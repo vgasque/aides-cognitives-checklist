@@ -190,19 +190,18 @@ console.log('=== A1632 · le panneau du bas (exercice libre, téléphone) ===');
  await p.setViewportSize(W);await calme(p,700);}
 console.log('=== terminer + débrief ===');
 const e3=await p.evaluate(async()=>{
- /* A964 : « Terminer » a quitté le menu ⋯ (il est au quai) ; en session le menu tient en quatre rangées sans pli. */
+ /* A1641 : « Terminer… » est la dernière rangée du menu ⋯, à toute largeur — le geste passe par elle. */
  document.getElementById('hdrMore').click();await new Promise(r=>setTimeout(r,250));
  const menu=[...document.querySelectorAll('#moreMenu .mm-row')].map(x=>x.textContent.replace(/\s+/g,' ').trim());
- closeMoreMenu();
- document.getElementById('endKey').click();await new Promise(r=>setTimeout(r,400));
+ [...document.querySelectorAll('#moreMenu .mm-row')].pop().click();await new Promise(r=>setTimeout(r,400));
  const lbl=document.getElementById('endSessTitle').textContent;
  const btn=[...document.querySelectorAll('.ai-modal.on button,.dlg-confirm.on button')].find(x=>/^Terminer/.test(x.textContent.trim()));
  if(btn){btn.click();await new Promise(r=>setTimeout(r,500));}
  const card=document.querySelector('.last-sess');
  return {lbl,menu,carte:card?card.textContent.replace(/\s+/g,' ').trim().slice(0,60):null,exo:card&&card.classList.contains('exo')};});
-t('A964 · A1204 · en session le menu ⋯ tient en 3 rangées : Partager, Recommencer, Thème — ni « Moniteur » (purgé), ni « Terminer », ni « L’aide › »',
-  e3.menu.length===3&&/Partager la session/.test(e3.menu[0])&&/^Recommencer le parcours/.test(e3.menu[1])&&/^Thème/.test(e3.menu[2]), JSON.stringify(e3.menu));
-t('la touche du quai ouvre « Terminer l’exercice ? »', !!e3.lbl&&/exercice/.test(e3.lbl), ''+e3.lbl);
+t('A964 · A1641 · en session le menu ⋯ tient en 4 rangées : Partager, Recommencer, Thème, Terminer — ni « Moniteur » (purgé), ni « L’aide › »',
+  e3.menu.length===4&&/^Terminer l’exercice/.test(e3.menu[3])&&/Partager la session/.test(e3.menu[0])&&/^Recommencer le parcours/.test(e3.menu[1])&&/^Thème/.test(e3.menu[2]), JSON.stringify(e3.menu));
+t('A1641 · la dernière rangée du menu ⋯ ouvre « Terminer l’exercice ? »', !!e3.lbl&&/exercice/.test(e3.lbl), ''+e3.lbl);
 t('carte-bilan « Exercice terminé », registre exercice', e3.exo&&/Exercice terminé/.test(e3.carte), ''+e3.carte);
 const e4=await p.evaluate(async()=>{
  document.getElementById('lsrReport').click();await new Promise(r=>setTimeout(r,450));
@@ -239,7 +238,7 @@ await p.setViewportSize({width:390,height:844});await calme(p,700);
 const e7=await p.evaluate(async()=>{
  document.getElementById('sessStart').click();await new Promise(r=>setTimeout(r,400));
  const cb=document.getElementById('crisisBand');
- const real={pan:document.body.classList.contains('pan-on')||!document.getElementById('panHead').hidden,capsule:document.getElementById('crisisDock').offsetHeight>0,fin:document.getElementById('endKey').offsetWidth>0,mot:document.getElementById('allBtn').innerText.trim(),tag:cb.querySelector('.cb-tag').textContent,exo:cb.classList.contains('exo'),
+ const real={pan:document.body.classList.contains('pan-on')||!document.getElementById('panHead').hidden,capsule:document.getElementById('crisisDock').offsetHeight>0,fin:!!document.getElementById('endKey'),mot:document.getElementById('allBtn').innerText.trim(),tag:cb.querySelector('.cb-tag').textContent,exo:cb.classList.contains('exo'),
    /* v5.6 (A14) : la pilule de mode a cédé la place au SUR-TITRE, dans la zone d'identité —
       un seul énoncé du mode, du côté où l'œil arrive. Le témoin suit le composant. */
    pilule:(document.getElementById('brandSur')||{}).textContent||'',
