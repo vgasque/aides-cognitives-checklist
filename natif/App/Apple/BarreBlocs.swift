@@ -27,6 +27,8 @@ struct BarreBlocs: View {
     let plan: (() -> Void)?
     /// Au téléphone, à côté d'un document, la barre du haut n'a pas la place d'« annuler » : il est ici.
     var annule = false
+    /// « Terminer » est en haut de la même vue, en large : un seul bouton plein.
+    var terminer = false
     let gestes: GestesBarre
     @Environment(\.accessibilityReduceMotion) private var calme
 
@@ -48,8 +50,7 @@ struct BarreBlocs: View {
     private var repos: some View {
         HStack(spacing: 10) {
             let ajout = Button(action: gestes.ajouter) { Label("Ajouter", systemImage: "plus").frame(maxWidth: .infinity) }
-            // En large, « Enregistrer » est dans la même vue : un seul bouton plein.
-            if plan == nil { ajout.buttonStyle(.pwaContour) } else { ajout.buttonStyle(.pwaPlein) }
+            if terminer { ajout.buttonStyle(.pwaContour) } else { ajout.buttonStyle(.pwaPlein) }
             if let plan { Button(action: plan) { Label("Plan", systemImage: "list.bullet").frame(maxWidth: .infinity) }.buttonStyle(.pwaContour) }
             if annule {
                 Button { seance.annuler() } label: { Image(systemName: "arrow.uturn.backward") }.buttonStyle(.pwaContour)

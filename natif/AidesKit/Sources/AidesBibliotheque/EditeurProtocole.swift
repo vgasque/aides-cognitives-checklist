@@ -29,6 +29,13 @@ public final class EditeurProtocole {
     /// Le protocole tel qu'il y était alors : revenu avec une autre date, mais le même texte, c'est le nôtre (A2152).
     private var ecritIci: Protocole
 
+    /// Où en est l'écriture, pour le dire sous le titre (A2240).
+    public var etat: EditeurAide.Etat {
+        if !aUnTitre { return neuf && avant.isEmpty ? .aJour : .sansTitre }
+        return ecriture != nil ? .aEnregistrer : ecrit ? .enregistre : .aJour
+    }
+    private var ecrit = false
+
     public var aUnTitre: Bool { !brouillon.titre.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     public var peutAnnuler: Bool { !avant.isEmpty }
     public var peutRefaire: Bool { !apres.isEmpty }
@@ -136,16 +143,6 @@ public final class EditeurProtocole {
     /// Le protocole tel qu'il était à l'ouverture.
     private var origine: Protocole
     public var change: Bool { brouillon != origine }
-    /// ✕ sans garder : l'état d'avant revient, même si l'écriture automatique l'avait déjà remplacé ; un protocole neuf déjà
-    /// entré dans la bibliothèque part à la corbeille.
-    public func rendreOrigine() {
-        let ecrit = bibliotheque.protocole(brouillon.id) != nil && enregistre != origine
-        abandonner()
-        guard ecrit else { return }
-        // Une autre version est arrivée après la nôtre : elle est en place, il n'y a plus rien à rendre.
-        if bibliotheque.arrivee(brouillon.id, depuis: vu, ecrit: .protocole(ecritIci)) != nil { return }
-        if neuf { bibliotheque.supprimer([brouillon.id]) } else { bibliotheque.enregistrer(origine) }
-    }
     public func annuler() { suivreLesSources(fin: true); guard let p = avant.popLast() else { return }; derniereCle = nil; rafale = false; apres.append(brouillon); brouillon = p; planifier() }
     public func refaire() { suivreLesSources(fin: true); guard let p = apres.popLast() else { return }; derniereCle = nil; rafale = false; avant.append(brouillon); brouillon = p; planifier() }
 
@@ -176,6 +173,7 @@ public final class EditeurProtocole {
         if let p = bibliotheque.protocole(brouillon.id) { vu = p.commun.modifieLe; ecritIci = p }
         bibliotheque.noterEcrit(.protocole, brouillon.id)
         enregistre = bibliotheque.protocole(brouillon.id) ?? brouillon
+        ecrit = true
     }
 
     /// On quitte l'éditeur : la source d'une ligne disparue part. La liste vide reste, elle dit « retirées exprès ».

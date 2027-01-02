@@ -274,26 +274,34 @@ final class EssaisProtocole: EssaisCommuns {
         try toucher("Tout corriger l’écriture des doses (", pause: false)
         try constater("les doses sont réécrites") { self.texteDuProtocole().contains("0,5 mg") && self.texteDuProtocole().contains("5 mg") }
         try toucher("Terminé", exact: true)
-        try toucher("Enregistrer", exact: true)
+        try toucher("Fermer", exact: true)
 
         try aller("Bibliothèque")
         try toucher(nom, pause: false)
         try constater("le protocole s'ouvre, son texte rendu") { self.present("Suite") }
         try toucher("Modifier", exact: true)
         try constater("l'éditeur rouvre le protocole") { self.texteDuProtocole().contains("Suite") }
-        // ✕ sans rien changer ne demande rien.
+        // Fermer sans rien changer ne demande rien.
         try toucher("Fermer", exact: true)
         try constater("l'éditeur se referme") { self.texteDuProtocole().isEmpty }
-        // ✕ après un changement demande, et peut rendre le protocole d'avant.
+        // Après un changement non plus, et il est gardé (A2240) ; le protocole d'avant revient par ses versions.
         try toucher("Modifier", exact: true)
-        try collerMarkdown("À ne pas garder")
+        try collerMarkdown("Un ajout de trop")
         try toucher("Réglages du protocole", exact: true)
         try toucher("Relire le texte", exact: true)
         try constater("les réglages mènent à la relecture") { !self.present("Documents joints") }
         try toucher("Terminé", exact: true)
         try toucher("Fermer", exact: true)
-        try toucher("Ne pas garder les changements")
-        try constater("le protocole est celui d'avant") { self.present("Suite") && !self.present("À ne pas garder") }
+        try constater("le changement est gardé, sans question") { self.texteDuProtocole().isEmpty && self.present("Un ajout de trop") }
+        try toucher("Modifier", exact: true)
+        try toucher("Réglages du protocole", exact: true)
+        try toucher("Versions précédentes…")
+        app.buttons.matching(identifier: "Restaurer").firstMatch.tap()   // la plus récente en tête
+        app.alerts.buttons["Restaurer"].firstMatch.tap()
+        try constater("la fenêtre des versions se ferme") { !self.app.buttons["Restaurer"].exists }
+        try toucher("Terminé", exact: true)
+        try toucher("Fermer", exact: true)
+        try constater("le protocole est celui d'avant") { self.present("Suite") && !self.present("Un ajout de trop") }
         try toucher("Plus", exact: true)
         try entree("Supprimer…")
         try toucher("Supprimer", exact: true)
@@ -311,7 +319,7 @@ final class EssaisProtocole: EssaisCommuns {
             try creer("Protocole")
             try ecrire("Nom du protocole", nom)
             try collerMarkdown(texte)
-            try toucher("Enregistrer", exact: true)
+            try toucher("Fermer", exact: true)
         }
         for nom in noms {
             try aller("Bibliothèque")
@@ -404,7 +412,7 @@ final class EssaisProtocole: EssaisCommuns {
         try entree("Joindre un PDF…")
         try constater("le document est joint et lié", delai: 15) { self.texteDuProtocole().contains("](att:") }
         try toucher("Terminé", exact: true)
-        try toucher("Enregistrer", exact: true)
+        try toucher("Fermer", exact: true)
         try aller("Bibliothèque")
         try toucher(nom)
         try toucher("Document d’essai", pause: false)

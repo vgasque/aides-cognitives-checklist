@@ -168,8 +168,8 @@ montre en entier.
 - **Glisser** : un appui long prend un bloc, une puce, une image (dans une puce ou une case) ou un tableau ; une ligne dit où il va
   et ce que la pose écrira (A1246, A1257, A848, A1242). Une liste n'est jamais coupée. Sans glisser, pour des gants ou VoiceOver :
   « Déplacer… », puis « Poser ici ». Le plan se réordonne aussi, à sa poignée.
-- **✕ et « Enregistrer »** : ✕ demande dès qu'il y a un changement, et peut rendre le protocole d'avant. L'écriture à la pause
-  de frappe reste (A2001) : un arrêt de l'app ne perd rien.
+- **Tout s'enregistre seul** à la pause de frappe (A2001) : un arrêt de l'app ne perd rien. « ‹ » écrit et ferme (A2240, qui renverse
+  « ✕ et « Enregistrer » »).
 - **Ce qui n'est pas du texte** (catégorie, code, état, validation, documents, versions, suppression) est derrière la ligne sous le
   titre, dans « Réglages du protocole ».
 - **iPad et Mac** : le plan reste à gauche.
@@ -225,8 +225,8 @@ PWA (A1199 à A1203) ne changent pas.
 - **« Réordonner »** montre les poignées, « Fini » les range. « Commencer ici » et la corbeille restent des gestes choisis.
 - **Plus de menu « … »** dans l'éditeur : Essayer, Relecture, Versions précédentes, Dupliquer, Mettre à la corbeille sont en
   toutes lettres au pied du sommaire.
-- **✕ et « Enregistrer »**, comme pour un protocole (A2044) : ✕ demande dès qu'il y a un changement, et peut rendre l'aide de
-  l'ouverture (`EditeurAide.rendreOrigine`). L'écriture à la pause de frappe reste (A2001).
+- **Tout s'enregistre seul** à la pause de frappe (A2001), comme pour un protocole ; « ‹ » écrit et ferme (A2240, qui renverse
+  « ✕ et « Enregistrer » »).
 - **Une étape** dit son registre en mot au-dessus d'elle (« ▲ Critique », « △ Vigilance »), son texte, sa réponse attendue, puis ce
   qu'elle fait en une ligne. Ses réglages sont un seul bouton de 44 points.
 - **La feuille de l'étape se lit** : « Cette étape est … », « La cocher … », « On la propose … ». Une phrase ouvre ses choix sous
@@ -239,9 +239,8 @@ PWA (A1199 à A1203) ne changent pas.
 
 Défaut corrigé au passage : un brouillon sans titre rouvert puis refermé sans changement était effacé (protocole) ; il reste.
 
-Formes écartées : le registre choisi dans un menu à gauche de chaque étape (une cible de plus par ligne, touchée par erreur) ;
-l'éditeur sans « Enregistrer ». Témoins : `testCreerUneAide`, `testNePasGarderLesChangements`, `testQuitterUneAideSansTitre`,
-`rendreLOrigine`.
+Formes écartées : le registre choisi dans un menu à gauche de chaque étape (une cible de plus par ligne, touchée par erreur).
+« L'éditeur sans « Enregistrer » », écarté ici, est choisi par l'auteur en A2240. Témoins : `testCreerUneAide`, `testQuitterUneAideSansTitre`.
 
 ## A2047 — Suivi : ce qui est en retard d'abord, et une tâche s'ajoute d'ici
 
@@ -337,7 +336,7 @@ fait foi, sauf raison de sûreté.
 - **Conduite plein écran (iPad)** : la colonne de droite porte le Journal, ce qui reste à venir et le métronome ; les trois touches n'y sont plus.
 - **La recherche** retrouve son bouton rond à part sur iPhone : iOS 27 range l'onglet de recherche parmi les autres si
   `tabViewSearchActivation(.searchTabSelection)` ne lui est pas demandé. Un toucher met aussitôt le curseur dans le champ.
-- **Barres du haut** : « ＋ » et « ⋯ » sont deux boutons séparés ; « S'exercer » porte son mot ; « Enregistrer » est le bouton plein des éditeurs.
+- **Barres du haut** : « ＋ » et « ⋯ » sont deux boutons séparés ; « S'exercer » porte son mot (les éditeurs n'ont plus d'« Enregistrer », A2240).
 - **iPad** : les listes et l'accueil vont au bord de la page, comme leur titre et leur champ (plus de colonne centrée à 820) ; l'entrée d'une aide
   tient en une colonne, « Démarrer » sur toute la largeur sous le titre, le schéma au bas ; « Moi » garde sa liste à gauche et ouvre ses pages à
   droite, la rangée choisie teintée.
@@ -412,7 +411,7 @@ d'un lieu s'étiraient sur 1 550 pt ; celles de l'accueil restaient à 1 100, à
 - « Les listes et l'accueil vont au bord de la page » (plus haut) tient sur tous les iPad : aucune page n'y dépasse 1 100 pt.
 - **Moi** : la valeur de « Données » est un nombre seul (« 14 éléments » était tronqué).
 - **Éditeurs** : un seul bord gauche par colonne ; une étape nue est centrée sur sa rangée ; le sommaire et le plan s'effacent en bas (`finFondue`)
-  au lieu de couper une ligne ; en large, « Ajouter » est en contour et prend la largeur du texte (un seul bouton plein, « Enregistrer »).
+  au lieu de couper une ligne ; en large, « Ajouter » prend la largeur du texte (bouton plein ; en contour quand « Terminer » est en haut, A2240).
 - **Conduite plein écran** : dans la colonne de 1 100 pt ; le temps du cycle à 76 pt, le compte d'un geste à 38, des cartes basses dont le bouton
   (44 pt au moins) est à droite du compte, à sa largeur ; les boutons du cycle font 360 pt au plus. **Forme refusée par l'auteur** (« beaucoup trop
   gros les boutons etc ») : cartes étirées jusqu'en bas, compte à 132 pt, boutons de 88. « Ajouter pour cette session » (Minuteur, Compteur) y est
@@ -569,3 +568,27 @@ y étant convertie en app Mac (Catalyst).
 au bord gauche un instant, puis sautent au centre ; à l'ouverture, un bloc gris vide s'arrête à mi-hauteur. Ce passage n'existe pas dans la
 version Mac native, dont la barre glisse sans saut ni bande (filmé sur un Mac). Aucun réglage documenté ne le retire. **Remède** : installer
 la version Mac native ; dans TestFlight, c'est le réglage du groupe « Test iPhone and iPad Apps on Apple Silicon Macs » qui propose celle de l'iPad.
+
+## A2240 — Les éditeurs n'ont plus de bouton « Enregistrer » (renverse A2044 et A2046 sur ce point)
+
+L'auteur, le 02/01/2027 : « OK pour le bouton enregistrer ». Une aide et un protocole s'écrivent seuls à la pause de frappe ; le bouton laissait
+croire le contraire, et la PWA n'en a pas. Même règle partout.
+
+1. **« ‹ » écrit ce qui attend, puis ferme**, sans question (`BoutonFermerEditeur`, toujours nommé « Fermer »). Il remplace la croix, qui
+   demandait « Quitter sans enregistrer ? ». ⌘S part avec le bouton.
+2. **Ce qui demande encore** : un titre manquant. Neuf, l'élément se garde en brouillon ou s'oublie ; existant, on revient écrire un titre ou on
+   reprend l'ancien (proposé aussi pour une aide, qui n'avait que « Revenir »).
+3. **Revenir à l'état d'avant** : ↶ dans la séance, puis « Versions précédentes… », qui garde l'état d'avant chaque séance de modification et
+   aussi celui qu'on remplace. « Ne pas garder les changements » est purgé (`rendreOrigine`, aide et protocole).
+4. **La page dit où elle en est** : « ✓ Enregistré sur cet appareil » sous le titre, dans les deux éditeurs (le protocole n'avait rien). La ligne
+   est toujours là : rien ne bouge à la première frappe.
+5. **Défaut corrigé** : fermer un protocole ramené par ↶ à son texte d'ouverture, avant la pause, annulait cette dernière écriture ; le texte
+   défait restait enregistré.
+
+**Gardent leur bouton, parce que rien ne s'y enregistre seul** : « Terminer » d'un protocole déjà publié, travaillé à côté de son PDF (lui seul publie,
+A2210) ; la note et le texte d'une annotation, l'heure d'un repère, le nom d'une session, une tâche, la veille d'un élément, la clé d'IA ; le compte
+rendu, où « Enregistrer… » fait un PDF.
+
+Témoins : `testFermerGardeEtUneVersionRendLEtatDAvant`, `testCreerUnProtocole` (fin du parcours), `lEtatDAvantSeRestaureDUneVersion`,
+`lAideDAvantSeRestaureDUneVersion`. Noyau compilé et testé sous Linux (688 tests) ; les vues et les parcours sont
+relus seulement, à jouer au build d'après.

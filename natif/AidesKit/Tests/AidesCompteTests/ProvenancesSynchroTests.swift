@@ -112,7 +112,7 @@ import AidesMoteur
             e.modifier { $0.texte = "c" }; e.enregistrer()
             await deuxPassages()
             #expect(b.versions(de: id).map { $0.donnees["body"].chaine } == ["a"])
-            e.rendreOrigine()
+            _ = b.restaurerProtocole(version: b.versions(de: id)[0])
             #expect(b.protocole(id)?.texte == "a" && b.protocole(id)?.lignes?.count == 1)
             await deuxPassages()
             #expect(s.sous { s.tables["protocols"]![id]!["data"]["body"] } == "a")
@@ -125,12 +125,12 @@ import AidesMoteur
             e.modifier { $0.commun.titre = "C" }; e.enregistrer()
             await deuxPassages()
             #expect(b.versions(de: id).map { $0.donnees["title"].chaine } == ["ACR"])
-            e.rendreOrigine()
+            _ = b.restaurer(version: b.versions(de: id)[0])
             #expect(b.aide(id)?.titre == "ACR" && sourcee(b.aide(id)))
         }
     }
 
-    /// L'autre côté du même défaut : le texte d'un collègue, arrivé sous l'éditeur, est toujours gardé, et ✕ ne l'efface pas.
+    /// L'autre côté du même défaut : le texte d'un collègue, arrivé sous l'éditeur, est toujours gardé.
     @Test func leTexteDUnCollegueResteGarde() async throws {
         let s = serveur(); poser(s, protocole: true, src: true)
         let (b, y) = try await appareil(s); await y.passer()
@@ -140,13 +140,8 @@ import AidesMoteur
             d["body"] = "du collègue"; l["data"] = .object(d); l["updated_at"] = .string(Horodatage.iso(1_700_000_100_000)); s.tables["protocols"]!["p1"] = .object(l)
         }
         await y.passer()
-        let f = EditeurProtocole(b.protocole("p1")!, neuf: false, bibliotheque: b)   // ouvert sur ce texte : rien à rendre
         e.modifier { $0.texte = "de moi" }; e.enregistrer()
         #expect(b.versions(de: "p1").contains { $0.donnees["body"].chaine == "du collègue" })
-        f.modifier { $0.texte = "ailleurs" }; f.enregistrer()
-        var l = b.protocole("p1")!; l.texte = "du collègue, encore"; l.commun.modifieLe += 1000; b.enregistrer(l)
-        f.rendreOrigine()
-        #expect(b.protocole("p1")?.texte == "du collègue, encore")
     }
 
     /// Une source ajoutée ailleurs remplace la nôtre sans version : « Versions » garde des textes, pas des sources.

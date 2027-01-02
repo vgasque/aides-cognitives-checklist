@@ -663,7 +663,7 @@ class EssaisCommuns: XCTestCase {
     /// Le haut de l'écran d'une aide : « Tout voir », plus bas, n'existe pas tant qu'on n'a pas défilé.
     /// L'éditeur d'aide, à son sommaire. Par sa barre : « Minuteurs et compteurs », plus bas dans la liste, n'est dans l'arbre
     /// qu'une fois défilé jusqu'à lui.
-    var editeurOuvert: Bool { app.buttons.matching(egal("Enregistrer")).firstMatch.exists }
+    var editeurOuvert: Bool { app.buttons["fermerEditeur"].firstMatch.exists }
     var aideOuverte: Bool { present("Quand l’utiliser") }
 
     func coche(_ mot: String) -> Bool {
@@ -901,14 +901,14 @@ class EssaisCommuns: XCTestCase {
     }
 
     /// Du bloc ou de la section d'un éditeur d'aide à son sommaire. Sur une grande fenêtre il est toujours là, à gauche :
-    /// « Enregistrer » n'est que dans sa barre.
+    /// le bouton qui le ferme (`fermerEditeur`) n'est que dans sa barre.
     func retourSommaire() throws {
-        if visible("Enregistrer", exact: true) != nil { return }
+        if editeurOuvert { return }
         let b = app.navigationBars.buttons.matching(NSPredicate(format: "identifier == 'BackButton' OR label IN {'Précédent', 'Retour'}"))
             .allElementsBoundByIndex.last { $0.isHittable } ?? app.navigationBars.buttons.firstMatch
         guard b.exists else { throw echec("aucun bouton de retour") }
         b.tap()
-        try constater("le sommaire revient") { self.visible("Enregistrer", exact: true) != nil }
+        try constater("le sommaire revient") { self.editeurOuvert }
     }
 
     func fermerFeuille() {

@@ -429,7 +429,7 @@ compte. Cinq défauts, chacun reproduit au noyau avant d'être corrigé (`Sondes
   retéléchargeait. `Bibliotheque.enregistrer` reprend maintenant les images déjà là (`porterImages`), pour l'aide et le protocole.
 - **La version d'un collègue, reçue pendant qu'on écrivait, disparaissait sans trace**, pour l'aide et le protocole : elle est gardée dans
   « Versions » avant de céder (`garderCeQuiEstArrive`). La dernière écriture gagne toujours.
-- **✕ « Ne pas garder » remettait l'état de l'ouverture par-dessus elle** : elle reste en place.
+- **✕ « Ne pas garder » remettait l'état de l'ouverture par-dessus elle** : elle reste en place (commande retirée en A2240).
 - **L'image d'un bloc disparaissait de l'aide dès qu'un collègue modifiait celle-ci.** La ligne revient avec ses images en référence ; la galerie
   les retrouvait, le bloc non (`imgResolve` de la PWA, jamais porté). `resoudreImages`, aussi à l'ouverture : une aide déjà touchée se répare.
 

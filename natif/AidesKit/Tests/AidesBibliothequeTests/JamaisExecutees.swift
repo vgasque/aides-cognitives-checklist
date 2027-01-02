@@ -25,21 +25,24 @@ import AidesMoteur
         #expect(r.catalogue.elements(de: r.collections[0]).map(\.id) == ["a"])
     }
 
-    @Test func rendreLOrigineDUnProtocole() async {
+    /// A2240 : tout s'enregistre seul. L'état d'avant la séance est dans les versions, et une version restaurée le rend.
+    @Test func lEtatDAvantSeRestaureDUneVersion() async {
         let (b, d) = neuve()
         var p = Protocole.vierge(id: "p"); p.commun.titre = "Avant"; p.texte = "un"; b.enregistrer(p)
         let e = EditeurProtocole(b.protocole("p")!, neuf: false, bibliotheque: b)
-        e.modifier { $0.texte = "deux" }; e.enregistrer()
-        #expect(b.protocole("p")?.texte == "deux")
-        e.rendreOrigine()
+        #expect(e.etat == .aJour)
+        e.modifier { $0.texte = "deux" }
+        #expect(e.etat == .aEnregistrer)
+        e.enregistrer()
+        #expect(e.etat == .enregistre && b.protocole("p")?.texte == "deux")
+        e.modifier { $0.texte = "trois" }; e.enregistrer()
+        let V = b.versions(de: "p")
+        #expect(V.count == 1 && V.first?.lueProtocole?.texte == "un")
+        if let v = V.first, let r = b.restaurerProtocole(version: v) { e.remplacer(r) }
+        #expect(!e.change && e.brouillon.texte == "un")
         #expect(b.protocole("p")?.texte == "un" && Bibliotheque(dossier: d).protocole("p")?.texte == "un")
-        let n = EditeurProtocole(Protocole.vierge(id: "q"), neuf: true, bibliotheque: b)
-        n.modifier { $0.commun.titre = "Neuf" }; n.enregistrer()
-        #expect(b.protocole("q") != nil)
-        n.rendreOrigine()
-        #expect(b.protocole("q")?.commun.supprimeLe != nil)
-        n.enregistrer()
-        #expect(b.protocole("q")?.commun.supprimeLe != nil, "un éditeur abandonné n'écrit plus")
+        e.modifier { $0.commun.titre = "" }; e.enregistrer()
+        #expect(e.etat == .sansTitre && b.protocole("p")?.titre == "Avant")
     }
 
     @Test func remplacerRepartDeZero() {

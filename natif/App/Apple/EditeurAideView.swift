@@ -5,7 +5,7 @@ import AidesCompte
 
 // L'ÉDITEUR D'AIDE (lot natif 4, A2001 ; dessin d'A2046) — un SOMMAIRE où le parcours se lit en entier, puis une page par
 // section ou par bloc : on ne voit que ce qu'on modifie. Sur une grande fenêtre, le sommaire reste à gauche et la page
-// s'ouvre à droite. ✕ et « Enregistrer » comme l'éditeur de protocole (A2044).
+// s'ouvre à droite. Tout s'enregistre seul : « ‹ » écrit et ferme, sans rien demander (A2240).
 //
 // Tout geste passe par `EditeurAide.modifier` : un point de reprise pour ↶, l'écriture à la pause de frappe, rien sans
 // titre. Les verbes (retirer par identité, couper une étape, grouper des critères…) sont ceux du noyau, comparés à la PWA.
@@ -90,7 +90,6 @@ struct EditeurAideView: View {
     @State private var ed: EditeurAide
     @State private var quitterSansTitre = false
     @State private var titrePerdu = false
-    @State private var quitter = false
     @State private var versions = false
     @State private var aSupprimer = false
     @State private var relecture = false
@@ -162,13 +161,11 @@ struct EditeurAideView: View {
                  : "Sans titre, rien n’est enregistré.")
         }
         .alert("Le titre est vide", isPresented: $titrePerdu) {
+            if let t = bibliotheque.aide(ed.brouillon.id)?.titre, !t.isEmpty {
+                Button("Reprendre « \(t) »") { ed.modifier(nil) { $0.commun.titre = t }; quitter() }
+            }
             Button("Revenir", role: .cancel) {}
-        } message: { Text("Sans titre, vos derniers changements ne sont pas enregistrés. Donnez-en un pour les garder.") }
-        .alert("Quitter sans enregistrer ?", isPresented: $quitter) {
-            Button("Enregistrer et quitter") { enregistrer() }
-            Button("Ne pas garder les changements", role: .destructive) { ed.rendreOrigine(); fermer() }
-            Button("Continuer d’écrire", role: .cancel) {}
-        } message: { Text(ed.neuve ? "Cette aide ne sera pas gardée." : "L’aide redevient comme à l’ouverture.") }
+        } message: { Text("Sans titre, vos derniers changements ne sont pas enregistrés. Donnez-lui un titre, ou reprenez l’ancien.") }
         .sheet(isPresented: $versions) { VersionsAide(ed: ed) }
         .sheet(item: $aRelire) { a in FeuilleRevoir(aide: a, relireDabord: true) }
         #if os(iOS)
@@ -224,32 +221,20 @@ struct EditeurAideView: View {
     @ToolbarContentBuilder
     private var outils: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button("Fermer", systemImage: "xmark") { demanderFermer() }
+            BoutonFermerEditeur { quitter() }
         }
         BarreAnnuler(ed: ed)
-        ToolbarItem(placement: .confirmationAction) {
-            Button { enregistrer() } label: { Text("Enregistrer").fontWeight(.semibold).foregroundStyle(Color.Contrat.onPrimary) }
-                .buttonStyle(.glassProminent).tint(Color.Contrat.act)
-                .keyboardShortcut("s", modifiers: .command)
-        }
     }
 
     /// L'aide sans titre est gardée en brouillon sur l'appareil.
     private var gardee: Bool { bibliotheque.brouillons.gardes.contains { $0.id == ed.brouillon.id } }
 
-    private func demanderFermer() {
-        guard ed.change else { fermer(); return }
-        // Une aide neuve sans titre a sa question à elle : la garder en brouillon, ou non.
-        if ed.neuve, ed.brouillon.titre.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { enregistrer() } else { quitter = true }
-    }
-
-    private func enregistrer() {
-        if ed.fermer() {
-            if ed.neuve && bibliotheque.aide(ed.brouillon.id) == nil && (ed.peutAnnuler || gardee) { quitterSansTitre = true; return }
-            fermer()
-        } else {
-            titrePerdu = true
-        }
+    private func quitter() {
+        // Ouverte puis refermée sans rien changer : rien à écrire, rien à demander (un brouillon rouvert reste gardé).
+        guard ed.change || bibliotheque.aide(ed.brouillon.id) != nil else { fermer(); return }
+        guard ed.fermer() else { titrePerdu = true; return }
+        if ed.neuve && bibliotheque.aide(ed.brouillon.id) == nil && (ed.peutAnnuler || gardee) { quitterSansTitre = true; return }
+        fermer()
     }
 
     /// `dupToPerso` depuis un éditeur : la frappe écrite, puis la copie ouverte dans l'éditeur.
@@ -280,21 +265,32 @@ struct BarreAnnuler: ToolbarContent {
     }
 }
 
-/// L'état de l'enregistrement, en mots, sous le titre du sommaire.
-struct EtatEnregistrement: View {
-    @Environment(Bibliotheque.self) private var bibliotheque
-    let ed: EditeurAide
+/// « ‹ » d'un éditeur (A2240) : il écrit ce qui attend, puis ferme. Comme « ‹ Retour » dans la PWA, il ne demande rien.
+struct BoutonFermerEditeur: View {
+    let action: () -> Void
     var body: some View {
-        let (mot, couleur): (String, Color) = switch ed.etat {
-        case .aJour: (ed.neuve ? "Nouvelle aide\u{00A0}· donnez-lui un titre" : "", Color.Contrat.ink2)
+        Button("Fermer", systemImage: "chevron.backward", action: action).accessibilityIdentifier("fermerEditeur")
+    }
+}
+
+/// L'état de l'enregistrement, en mots, sous le titre : toujours une ligne, la page ne bouge pas à la première frappe.
+struct EtatEnregistrement: View {
+    let etat: EditeurAide.Etat
+    /// Ce que dit un élément neuf, encore sans titre ; `nil` : il existait.
+    let neuf: String?
+    /// Le fichier est vraiment sur le disque.
+    let ecrit: Bool
+    var body: some View {
+        let (mot, couleur): (String, Color) = switch etat {
+        case .aJour where neuf != nil: (neuf! + "\u{00A0}· donnez-lui un titre", Color.Contrat.ink2)
         case .aEnregistrer: ("Enregistrement…", Color.Contrat.ink2)
         // Jamais « Enregistré » si l'écriture n'a pas eu lieu : elle est gardée en mémoire et rejouée.
-        case .enregistre where !bibliotheque.aidesEcrites: ("△ Pas encore enregistré\u{00A0}· nouvel essai au retour dans l’app", Color.Contrat.warn)
-        case .enregistre: ("✓ Enregistré sur cet appareil", Color.Contrat.ink2)
+        case .aJour where !ecrit, .enregistre where !ecrit: ("△ Pas encore enregistré\u{00A0}· nouvel essai au retour dans l’app", Color.Contrat.warn)
+        case .aJour, .enregistre: ("✓ Enregistré sur cet appareil", Color.Contrat.ink2)
         case .sansTitre: ("△ Sans titre : rien n’est enregistré", Color.Contrat.warn)
         }
-        if !mot.isEmpty { Text(mot).font(.ui(Mesure.tMeta, .regular)).foregroundStyle(couleur)
-            .accessibilityLabel(mot.replacingOccurrences(of: "△ ", with: "").replacingOccurrences(of: "✓ ", with: "")) }
+        Text(mot).font(.ui(Mesure.tMeta, .regular)).foregroundStyle(couleur)
+            .accessibilityLabel(mot.replacingOccurrences(of: "△ ", with: "").replacingOccurrences(of: "✓ ", with: ""))
     }
 }
 
@@ -325,7 +321,7 @@ struct SommaireEditeur: View {
                                   neuf: a.titre.isEmpty ? a.id : nil)   // A1273 : une aide neuve, le curseur dans son titre
                         .font(.ui(choisi == nil ? Mesure.tLieu : Mesure.tVal, .bold, relativeTo: .largeTitle))
                         .foregroundStyle(Color.Contrat.ink)
-                    EtatEnregistrement(ed: ed)
+                    EtatEnregistrement(etat: ed.etat, neuf: ed.neuve && a.titre.isEmpty ? "Nouvelle aide" : nil, ecrit: bibliotheque.aidesEcrites)
                 }
                 // En colonne, la carte est blanche comme ses rangées : le titre prend leur bord, pas celui de la carte.
                 .listRowInsets(EdgeInsets(top: 4, leading: choisi == nil ? 4 : 20, bottom: 4, trailing: choisi == nil ? 4 : 20))

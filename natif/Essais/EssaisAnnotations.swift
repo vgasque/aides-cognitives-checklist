@@ -34,7 +34,7 @@ final class EssaisAnnotations: EssaisCommuns {
         try constater("la fenêtre liste le document") { !self.champs("Nom du document").isEmpty }
         try toucher("Terminé", exact: true)
         try toucher("Terminé", exact: true)
-        try toucher("Enregistrer", exact: true)
+        try toucher("Fermer", exact: true)
         try aller("Bibliothèque")
         try toucher(nom)
         try toucher("Document d’essai", pause: false)
@@ -216,7 +216,7 @@ final class EssaisAnnotations: EssaisCommuns {
         try entree("Joindre un PDF…")
         try constater("le document est joint et lié") { self.texteDuProtocole().contains("](att:") }
         try toucher("Terminé", exact: true)
-        try toucher("Enregistrer", exact: true)
+        try toucher("Fermer", exact: true)
         try aller("Bibliothèque")
         try toucher(nom)
         try toucher("Document d’essai", pause: false)
@@ -257,7 +257,7 @@ final class EssaisAnnotations: EssaisCommuns {
         try ecrire("Nom du protocole", nom)
         try ajouterBloc("Photo")
         try constater("la photo est dans le texte") { self.texteDuProtocole().contains("](img:") }
-        try toucher("Enregistrer", exact: true)
+        try toucher("Fermer", exact: true)
         try aller("Bibliothèque")
         try toucher(nom)
         let image = app.buttons["Image"].firstMatch

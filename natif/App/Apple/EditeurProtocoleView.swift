@@ -29,7 +29,6 @@ struct EditeurProtocoleView: View {
     @State private var legendeTexte = ""
     @State private var quitterSansTitre = false
     @State private var titrePerdu = false
-    @State private var quitter = false
     @State private var aSupprimer = false
     @State private var conv: Set<String> = []
     /// À côté de son PDF (A2211).
@@ -85,7 +84,7 @@ struct EditeurProtocoleView: View {
         .interactiveDismissDisabled()
         .alert("Le titre est vide", isPresented: $titrePerdu) {
             if let t = bibliotheque.protocole(ed.brouillon.id)?.titre, !t.isEmpty {
-                Button("Reprendre « \(t) »") { ed.modifier { $0.commun.titre = t }; ed.enregistrer(); fermer() }
+                Button("Reprendre « \(t) »") { ed.modifier { $0.commun.titre = t }; quitter() }
             }
             Button("Revenir", role: .cancel) {}
         } message: { Text("Sans titre, vos derniers changements ne sont pas enregistrés. Donnez-lui un titre, ou reprenez l’ancien.") }
@@ -96,13 +95,6 @@ struct EditeurProtocoleView: View {
         } message: {
             Text(gardee ? "Sans titre, il n’entre pas dans la bibliothèque. Gardé en brouillon, vous le retrouvez dans Travail."
                  : "Sans titre, rien n’est enregistré.")
-        }
-        .alert("Quitter sans enregistrer ?", isPresented: $quitter) {
-            Button("Enregistrer et quitter") { enregistrer() }
-            Button("Ne pas garder les changements", role: .destructive) { ed.rendreOrigine(); fermer() }
-            Button("Continuer d’écrire", role: .cancel) {}
-        } message: {
-            Text(ed.neuf ? "Ce protocole ne sera pas gardé." : "Le protocole redevient comme à l’ouverture.")
         }
         .modifier(ConfirmationSuppression(ids: [ed.brouillon.id], presente: $aSupprimer, apres: { ed.abandonner(); fermer() }))
         .sheet(item: $feuille, onDismiss: apresFeuille) { f in contenu(f) }
@@ -157,7 +149,8 @@ struct EditeurProtocoleView: View {
             }
             PageBlocs(ed: ed, seance: seance, glisser: glisser, large: large, ajouter: { feuille = .ajout },
                       reglages: { feuille = .reglages }, relecture: { feuille = .relecture }, tableau: ouvrirTableau, conv: conv, atelier: pageAtelier) {
-                BarreBlocs(seance: seance, glisser: glisser, plan: large ? nil : { feuille = .plan }, annule: cote.document != nil && !aCote, gestes: gestes)
+                BarreBlocs(seance: seance, glisser: glisser, plan: large ? nil : { feuille = .plan }, annule: cote.document != nil && !aCote,
+                           terminer: large && enAtelier, gestes: gestes)
             }
             .opacity(surLeDocument ? 0 : 1).allowsHitTesting(!surLeDocument).accessibilityHidden(surLeDocument)
         }
@@ -405,14 +398,7 @@ struct EditeurProtocoleView: View {
 
     @ToolbarContentBuilder private var outils: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button("Fermer", systemImage: "xmark") {
-                seance.fermer()
-                // Quitter l'atelier ne demande rien : tout est gardé, et rien n'est publié avant « Terminer ».
-                if ed.aPart || (cote.document != nil && ed.aUnTitre) { fermer(); return }
-                if ed.change { quitter = true; return }
-                if !gardee { ed.abandonner() }   // un brouillon rouvert puis refermé reste gardé
-                fermer()
-            }
+            BoutonFermerEditeur { quitter() }
         }
         if cote.document != nil, !aCote {
             ToolbarItem(placement: .principal) { SegmentAtelier(devant: cote.devant, document: versLeDocument, protocole: versLeProtocole) }
@@ -433,10 +419,10 @@ struct EditeurProtocoleView: View {
                     .accessibilityLabel("Rétablir")
             }
         }
-        // « Terminer » est du côté du protocole.
-        if !surLeDocument {
+        // « Terminer » est du côté du protocole, et seulement en atelier : lui seul publie, le reste s'enregistre seul (A2240).
+        if enAtelier, !surLeDocument {
             ToolbarItem(placement: .confirmationAction) {
-                Button { if enAtelier { terminer() } else { enregistrer() } } label: { Text(enAtelier ? "Terminer" : "Enregistrer").fontWeight(.semibold).foregroundStyle(Color.Contrat.onPrimary) }
+                Button { terminer() } label: { Text("Terminer").fontWeight(.semibold).foregroundStyle(Color.Contrat.onPrimary) }
                     .buttonStyle(.glassProminent).tint(Color.Contrat.act)
                     .keyboardShortcut("s", modifiers: .command)
             }
@@ -446,15 +432,20 @@ struct EditeurProtocoleView: View {
     /// Le protocole sans titre est gardé en brouillon sur l'appareil.
     private var gardee: Bool { bibliotheque.brouillons.gardes.contains { $0.id == ed.brouillon.id } }
 
-    private func enregistrer() {
+    /// « ‹ » : ce qui attend est écrit, puis on ferme. Seul un titre manquant se demande (audit U2 : un protocole dont on
+    /// avait vidé le titre perdait en silence tout ce qui suivait).
+    private func quitter() {
         seance.fermer(); seance.lacher()
-        if !ed.aUnTitre {
-            ed.enregistrer()   // garde le brouillon avant de poser la question
-            if bibliotheque.protocole(ed.brouillon.id) == nil && (ed.peutAnnuler || gardee) { quitterSansTitre = true; return }
-            // Audit U2 : un protocole existant dont on a vidé le titre perdait en silence tout ce qui suivait.
-            if bibliotheque.protocole(ed.brouillon.id) != nil { titrePerdu = true; return }
+        // À part, tout est gardé et rien n'est publié avant « Terminer ».
+        if ed.aPart { fermer(); return }
+        let existe = bibliotheque.protocole(ed.brouillon.id) != nil
+        if !existe, !ed.change {
+            if !gardee { ed.abandonner() }   // un brouillon rouvert puis refermé reste gardé
+            fermer(); return
         }
-        ed.enregistrer()
+        ed.enregistrer()   // sans titre, garde le brouillon avant de poser la question
+        if !ed.aUnTitre, existe { titrePerdu = true; return }
+        if !ed.aUnTitre, ed.peutAnnuler || gardee { quitterSansTitre = true; return }
         fermer()
     }
 

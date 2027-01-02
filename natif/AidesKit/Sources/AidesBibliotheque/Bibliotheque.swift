@@ -98,6 +98,7 @@ public final class Bibliotheque {
     public var sessionsLues: Bool { disque.disponible && !bloques.contains("sessions.json") }
     /// Les aides sont-elles vraiment sur le disque ? « Enregistré » ne se dit que si oui.
     public var aidesEcrites: Bool { !aidesFermees && !ecrituresRetenues.contains("aides.json") }
+    public var protocolesEcrits: Bool { !protocolesFermes && !ecrituresRetenues.contains("protocoles.json") }
     /// Les fichiers dont la dernière écriture a échoué ou attend que l'appareil soit lisible : leur dernier état est
     /// gardé en mémoire et rejoué par `relire`.
     public private(set) var ecrituresRetenues: Set<String> = []

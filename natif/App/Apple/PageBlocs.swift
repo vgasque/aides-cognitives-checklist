@@ -128,6 +128,8 @@ struct PageBlocs<Barre: View>: View {
                 set: { v in ed.modifier("titre") { $0.commun.titre = String(uneLigne(v).prefix(200)) } }), neuf: ed.neuf && ed.brouillon.commun.titre.isEmpty ? ed.brouillon.id : nil)
                 .textFieldStyle(.plain)
                 .font(.ui(large ? 28 : Mesure.tLieu, .bold)).foregroundStyle(Color.Contrat.ink)
+            // À part du protocole publié, c'est `TeteAtelier` qui dit où en est le texte.
+            if !ed.aPart { EtatEnregistrement(etat: ed.etat, neuf: ed.neuf && ed.brouillon.titre.isEmpty ? "Nouveau protocole" : nil, ecrit: bibliotheque.protocolesEcrits) }
             Button(action: reglages) {
                 HStack(spacing: 7) {
                     Image(systemName: "books.vertical").font(.system(size: 14, weight: .medium)).accessibilityHidden(true)

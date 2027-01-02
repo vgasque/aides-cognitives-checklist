@@ -155,9 +155,9 @@ final class EssaisCompteConnecte: EssaisCommuns {
         try toucher("Identité", pause: false)
         try ecrire("Titre", "bis ")
         try fermerLeClavier()
-        if visible("Enregistrer", exact: true) == nil { try retourSommaire() }
+        try retourSommaire()
         try demander("/essai/panne", ["motif": "cognitive_aids", "fois": 9])
-        try toucher("Enregistrer", exact: true)
+        try toucher("Fermer", exact: true)
         try sql("update public.cognitive_aids set data=jsonb_set(jsonb_set(data,'{title}','\"Anaphylaxie ailleurs\"'),'{updatedAt}',to_jsonb((extract(epoch from now())*1000+600000)::bigint)), updated_at=now() where data->>'title' like 'Anaphylaxie%'")
         try demander("/essai/panne")
         try aller("Moi"); try toucher(moi, pause: false)
@@ -175,7 +175,7 @@ final class EssaisCompteConnecte: EssaisCommuns {
         app.buttons.matching(identifier: "Restaurer").firstMatch.tap()
         app.alerts.buttons["Restaurer"].firstMatch.tap()
         try constater("la fenêtre des versions se ferme") { !self.app.buttons["Restaurer"].exists }
-        try toucher("Enregistrer", exact: true)
+        try toucher("Fermer", exact: true)
         try aller("Accueil")
         try constater("elle revient sur l'accueil") { self.present("bis Anaphylaxie") && !self.present("Anaphylaxie ailleurs") }
     }

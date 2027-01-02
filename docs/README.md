@@ -1191,6 +1191,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2127 | `lot-natif-activite-montre.md` | L'app native, l'Apple Watch : toucher l'activité en direct ouvre la session, pas la liste (amende A2061) |
 | A2144 | `lot-natif-activite-montre.md` | L'app native, l'Apple Watch : une session démarrée sur la montre prévient sur tous les écrans et poignet baissé, et se termine au poignet (complète A2126) |
 | A2148 | `lot-natif-ios.md` | L'app native : les cartes « Reprendre » au dessin de la PWA — une entrée puis « n autres » au téléphone, la ligne d'un protocole en bleu doux, les sessions en cours en carte sombre |
+| A2240 | `lot-natif-ios.md` | L'app native, les éditeurs n'ont plus d'« Enregistrer » : tout s'écrit seul, « ‹ » ferme sans question, l'état d'avant par ↶ et « Versions précédentes » (renverse A2044, A2046 sur ce point) |
 | A2150 | `lot-natif-activite-montre.md` | L'app native, l'Apple Watch : l'alerte d'une session de la montre part quinze secondes avant l'heure et dit l'heure exacte, watchOS la retenant 13 à 14 s (amende A2144) |
 | A2151 | `lot-natif-activite-montre.md` | L’app native, l’Apple Watch : elle suit les sessions de l’iPhone et n’en démarre plus, une phrase dit pourquoi ; « iPhone loin » sur chaque page, jamais aux dépens du temps ; une session déjà démarrée au poignet y reste jusqu’à « Terminer » (amende A2021, A2144, A2150) |
 | A2157 | `lot-natif-bugs.md` | L’app native : la synchro ne revérifie plus chaque image sur le disque à chaque lot reçu |

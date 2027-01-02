@@ -57,7 +57,7 @@ final class EssaisEditeurAide: EssaisCommuns {
         try entree("Commencer ici")
         try constater("le départ change") { self.app.cells.containing(self.contient("Sans titre")).containing(self.contient("départ, ")).firstMatch.exists }
 
-        try toucher("Enregistrer", exact: true)
+        try toucher("Fermer", exact: true)
         try aller("Bibliothèque")
         try constater("l'aide créée est dans la bibliothèque") { self.present(nom) }
         try toucher(nom, pause: false)
@@ -72,8 +72,8 @@ final class EssaisEditeurAide: EssaisCommuns {
         try constater("l'aide supprimée n'est plus là") { !self.present(nom) }
     }
 
-    /// « ✕ » après un changement demande ; « Ne pas garder les changements » rend l'aide comme à l'ouverture (A2046).
-    func testNePasGarderLesChangements() throws {
+    /// « ‹ » garde tout sans rien demander ; l'aide d'avant la séance revient par « Versions précédentes » (A2240).
+    func testFermerGardeEtUneVersionRendLEtatDAvant() throws {
         try ouvrirHorsSession(Aide.ana)
         try toucher("Plus d’actions")
         try entree("Modifier")
@@ -83,19 +83,20 @@ final class EssaisEditeurAide: EssaisCommuns {
         try toucher("Ajouter un bloc")
         try entree("Décision", exact: true)
         try constater("le bloc neuf s'ouvre") { self.present("Titre du bloc") }
-        try ecrire("Ce qu’on décide ici", "Bloc à oublier")
+        try ecrire("Ce qu’on décide ici", "Bloc de trop")
         try fermerLeClavier()
         try toucher("Commencer l’aide par ce bloc")
         try retourSommaire()
         try toucher("Fermer", exact: true)
-        try toucher("Continuer d’écrire")
-        try constater("on reste dans l'éditeur, le bloc y est") { self.present("Bloc à oublier") }
-        try toucher("Fermer", exact: true)
-        try toucher("Ne pas garder les changements")
-        try constater("l'aide revient") { self.aideOuverte }
+        try constater("l'aide revient, sans question") { self.aideOuverte }
         try toucher("Plus d’actions")
         try entree("Modifier")
-        try constater("elle est comme avant") { self.editeurOuvert && !self.present("Bloc à oublier") }
+        try constater("le bloc est gardé") { self.editeurOuvert && self.present("Bloc de trop") }
+        try toucher("Versions précédentes…")
+        app.buttons.matching(identifier: "Restaurer").firstMatch.tap()   // la plus récente en tête
+        app.alerts.buttons["Restaurer"].firstMatch.tap()
+        try constater("la fenêtre des versions se ferme") { !self.app.buttons["Restaurer"].exists }
+        try constater("l'aide est comme avant") { self.editeurOuvert && !self.present("Bloc de trop") }
         try toucher("Fermer", exact: true)
     }
 
@@ -126,8 +127,10 @@ final class EssaisEditeurAide: EssaisCommuns {
         try constater("repris, il s'ouvre sans clavier") { !self.app.keyboards.firstMatch.exists }
         try toucher("Prise en charge", pause: false)
         try constater("l'étape est là") { self.tousLesChamps().contains("Sans nom") }
+        // Refermé sans rien changer, il resterait sans question : on y écrit pour qu'elle revienne.
+        try ecrire("Étape", "encore ")
         try retourSommaire()
-        try toucher("Enregistrer", exact: true)
+        try toucher("Fermer", exact: true)
         try toucher("Quitter sans la garder")
         try constater("l'éditeur se ferme") { !self.editeurOuvert }
         try constater("le brouillon n'est plus dans « Travail »") { !self.app.buttons.matching(identifier: "brouillonLigne").firstMatch.exists }

@@ -60,17 +60,6 @@ import AidesBibliotheque
         #expect(b.versions(de: p.id).contains { $0.donnees["title"].chaine == "Brûlures, revu par un collègue" }, "protocole : \(b.versions(de: p.id).map { $0.donnees["title"].chaine ?? "" })")
         #expect(b.versions(de: a.id).contains { $0.donnees["title"].chaine == "ACR, revue par un collègue" }, "aide : \(b.versions(de: a.id).map { $0.donnees["title"].chaine ?? "" })")
     }
-    /// ✕ « Ne pas garder » rend l'état d'avant MA séance, pas une version plus ancienne que celle reçue entre-temps.
-    @Test func neRienGarderNEffacePasCeQuiEstArrive() throws {
-        let b = neuve()
-        var p = Protocole.vierge(); p.commun.titre = "Brûlures"; b.enregistrer(p); b.marquerEnvoyes(b.aEnvoyer)
-        p = b.protocole(p.id)!
-        let ep = EditeurProtocole(p, neuf: false, bibliotheque: b)
-        ep.modifier { $0.texte = "b" }; ep.enregistrer(); b.marquerEnvoyes(b.aEnvoyer)
-        b.appliquerLignes([ailleurs(.protocole(b.protocole(p.id)!), "du collègue")], table: "protocols")
-        ep.rendreOrigine()
-        #expect(b.protocole(p.id)?.commun.titre == "du collègue" || b.versions(de: p.id).contains { $0.donnees["title"].chaine == "du collègue" })
-    }
 
     /// `imgCarry` finit par `imgResolve` : la ligne d'un collègue revient allégée, l'image déjà là reste DANS SON BLOC.
     @Test func lImageDUnBlocResteQuandUnCollegueModifieLAide() throws {

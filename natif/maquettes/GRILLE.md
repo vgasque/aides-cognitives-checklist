@@ -30,7 +30,7 @@ maquette lui ressemble) ; « Veille », « Apprendre » et l'IA, absents de l'ap
    « Vous êtes ici » · « À tout moment » en dessous.
 6. **Protocole** : « À relire » dans une bande ambre avec « Pourquoi ? » · pastilles des sections en une ligne qui défile · intertitres
    nettement plus grands que le texte · encadré « Attention » ambre · bandeau de session en bas si une session tourne.
-7. **Écrire un protocole** : même mise en page qu'en lecture · croix, ↶, ↷, « Enregistrer » en haut · « Ajouter » bleu et « Plan » gris en bas.
+7. **Écrire un protocole** : même mise en page qu'en lecture · « ‹ », ↶, ↷ en haut, sans « Enregistrer » (A2240) · « Ajouter » bleu et « Plan » gris en bas.
 8. **PDF** : titre et « Page n sur n » centrés · « Annoter » bleu en bas à gauche, sommaire, loupe et notes groupés à droite.
 9. **Image** : l'image entière, centrée · « Annoter » en bas à gauche, la liste des annotations à droite.
 10. **Suivi** : « △ En retard ou échu » avant « Ensuite », chacun avec son nombre · un rond, le texte en gras, l'aide en gris,
