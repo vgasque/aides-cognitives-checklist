@@ -102,7 +102,10 @@ partent après une pause de frappe, pas à chaque lettre.
 3. cet appareil est **en train de l'écrire** : il garde le sien ;
 4. sinon le plus grand `m` gagne ; à égalité, celui du compte.
 
-Le serveur tient les mêmes règles : il ignore sans erreur un `m` qui n'est pas plus grand, et tout ce qui suit un `fin`.
+Le serveur tient les mêmes règles : il ignore sans erreur un `m` qui n'est pas plus grand, et tout ce qui suit un `fin`. La
+réponse est alors **vide** (avec `Prefer: return=representation`) : l'appareil relit la ligne. Une seule requête suffit donc pour envoyer :
+`POST ia_textes?on_conflict=user_id,id` avec `Prefer: resolution=merge-duplicates,return=representation`. Un envoi d'ici ne remplace
+jamais un texte plus récent écrit entre-temps.
 
 **« En train d'écrire ».** `etat: "ecrit"` dit qu'un appareil écrit, sans dire lequel. Chaque appareil retient **chez lui** lesquels sont les
 siens ; cette marque n'est jamais envoyée. Seul celui-là peut dire « interrompu », à sa réouverture. Ailleurs, la rangée dit que le texte

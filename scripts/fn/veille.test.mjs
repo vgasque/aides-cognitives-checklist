@@ -72,7 +72,7 @@ t('une demande illisible n’exécute rien et attend une semaine', r === 'plan' 
 // ---- LIRE ----
 const prepL = s1.p_prep, etatL = s1.p_state; base.saves.length = 0; pm.vus.length = 0; ia.vus.length = 0; base.prise = null;
 r = await V.passe(job({ state: etatL, prep: prepL }), deps, horloge + 110_000);
-t('lire : la lecture est PRISE sur le compte du jour avant tout (lecture d’office : plafonds du compte), pour le fournisseur et le modèle que l’app a affichés', r === 'lu' && JSON.stringify(base.prise) === '{"p_uid":"u1","p_provider":"claude","p_model":"claude-sonnet-5-5","p_auto":5,"p_cap":30}', { r, p: base.prise });
+t('lire : la lecture est PRISE sur le compte du jour avant tout (lecture d’office : plafonds du compte), pour le fournisseur et le modèle que l’app a affichés', r === 'lu' && JSON.stringify(base.prise) === '{"p_uid":"u1","p_provider":"claude","p_model":"claude-sonnet-5-5","p_auto":5,"p_cap":30,"p_cle":"lire:pm:401"}', { r, p: base.prise });
 t('lire : la demande est celle de l’app, avec la parution et le résumé de PubMed — rien d’autre', ia.vus.length === 1 && ia.vus[0].prompt === 'CONSIGNE\n\n=== PARUTION ===\nGuidelines 2025\nResuscitation · 10/2025\nPubMed : 401 — https://pubmed.ncbi.nlm.nih.gov/401/\n\n=== TEXTE ===\nAdrénaline 1 mg toutes les 3 à 5 min\n\n=== RÉSUMÉ DE LA PARUTION (PubMed) ===\nRESULTS : A shorter delay to the first shock was associated with better survival.' && ia.vus[0].cle === 'sk-test', ia.vus[0]);
 t('lire : ce que la base a rendu n’est pas modifié sur place', !prepL.lec['pm:401'] && etatL.file.length === 1);
 t('lire : la réponse est gardée TELLE QUELLE avec le résumé (l’app la contrôlera), la parution notée lue, les tokens comptés, rendez-vous dans une semaine', dernier().p_prep.lec['pm:401'].text === ia.rep.text && /shorter delay/.test(dernier().p_prep.lec['pm:401'].abs) && dernier().p_prep.lec['pm:401'].e === 'a1' && dernier().p_lus.join() === '401' && dernier().p_state === null && JSON.stringify(base.toks[0]) === '{"p_uid":"u1","p_in":2000,"p_out":100}' && new Date(dernier().p_next).getTime() === prepL.at + 7 * 864e5, dernier());
@@ -89,6 +89,17 @@ base.saves.length = 0; ia.vus.length = 0; base.prise = null; base.take = (a) => 
 r = await V.passe(job({ plan: { ...planOk, els: [el('a1', { lib: 'lib-fermee' }), el('a2')] }, state: { ...etatL, file: [{ k: 'pm:401', e: 'a1' }, { k: 'pm:402', e: 'a2' }] }, prep: { ...prepL, pub: { ...prepL.pub } } }), deps, horloge + 110_000);
 t('bibliothèque fermée à l’IA : la tâche la déclare à la base, qui refuse — aucun fournisseur appelé, cette parution est passée et la file CONTINUE (la série ne s’arrête pas)', r === 'bibliotheque' && base.prise.p_lib === 'lib-fermee' && ia.vus.length === 0 && dernier().p_state.file.length === 1 && dernier().p_state.file[0].e === 'a2' && dernier().p_prep === null && new Date(dernier().p_next).getTime() === horloge, { r, p: base.prise, d: dernier() });
 base.take = () => ({ data: { ok: true, uid: 'u1', provider: 'claude', model: 'claude-sonnet-5-5', n: 1, max: 30, a: 1 } });
+// A2222 : la réservation — ce qu'un appareil lit ou a lu n'est pas relu ; une demande qui échoue la rend ; un schéma d'avant s'en passe
+{ const f2 = { ...etatL, file: [{ k: 'pm:401', e: 'a1' }, { k: 'pm:402', e: 'a1' }] }, rendues = [], dR = { ...deps, rpc: async (fn, a) => { if (fn === 'ia_resa_rend_srv') { rendues.push(a.p_cle); return { data: null, error: null }; } return deps.rpc(fn, a); } };
+  base.saves.length = 0; ia.vus.length = 0; base.take = () => ({ data: { ok: false, err: 'deja', fait: true } });
+  r = await V.passe(job({ state: f2, prep: prepL }), dR, horloge + 110_000);
+  t('« deja » : aucun fournisseur appelé, la parution est passée, la file continue sans attendre', r === 'deja' && ia.vus.length === 0 && dernier().p_state.file.length === 1 && new Date(dernier().p_next).getTime() === horloge && dernier().p_prep === null, dernier());
+  base.saves.length = 0; base.take = () => ({ data: { ok: true, uid: 'u1', provider: 'claude', model: 'claude-sonnet-5-5', n: 1, max: 30, a: 1 } });
+  r = await V.passe(job({ state: f2, prep: prepL }), dR, horloge + 110_000); t('une lecture réussie garde sa réservation', r === 'lu' && !rendues.length, rendues);
+  const avant = ia.rep; ia.rep = { ok: false, err: 'debit' }; r = await V.passe(job({ state: f2, prep: prepL }), dR, horloge + 110_000); t('une lecture qui échoue rend sa réservation', r === 'debit' && rendues.join() === 'lire:pm:401', rendues); ia.rep = avant;
+  base.saves.length = 0; rendues.length = 0; base.take = (a) => 'p_cle' in a ? { error: { message: 'function does not exist' } } : { data: { ok: true, uid: 'u1', provider: 'claude', model: 'claude-sonnet-5-5', n: 1, max: 30, a: 1 } };
+  r = await V.passe(job({ state: f2, prep: prepL }), dR, horloge + 110_000); t('schéma d’avant : la lecture se fait sans réservation', r === 'lu' && !('p_cle' in base.prise), base.prise);
+  base.saves.length = 0; }
 // le plafond du jour
 base.saves.length = 0; ia.vus.length = 0; base.take = () => ({ data: { ok: false, err: 'plafond_auto', a: 5 } });
 r = await V.passe(job({ state: etatL, prep: prepL }), deps, horloge + 110_000);

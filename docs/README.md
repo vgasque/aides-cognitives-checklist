@@ -1105,6 +1105,10 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1560 | `lot-v6-70-2.md` | Un élément déplacé ou copié avant d'avoir reçu ses images les reçoit quand même (complète A766) |
 | A1561 | `lot-v6-70-2.md` | Le menu « À qui va » d'une annotation ne se ferme plus tout seul quand la page se redessine (étend A1507) |
 | A1562 | `lot-v6-71.md` | Un protocole versé dans un autre apporte ses PDF, liens compris ; au-delà de 10 ou sans son fichier, c'est dit (amende A1558, A611) |
+| A2220 | `lot-commun-etat-compte.md` | Web et natif : le texte des lectures par l'IA (`lec`) et la révision (`appr`) suivent le compte ; format commun `docs/formats/etat-compte.md` — amende A850, A853, A875 ; serveur à rejouer |
+| A2221 | `lot-commun-etat-compte.md` | « À traiter » suit le compte : table `ia_textes`, une ligne par texte, `fin` définitif |
+| A2222 | `lot-commun-etat-compte.md` | La même demande à l'IA ne se paie pas deux fois : `ia_resa`, `p_cle`, refus `deja` ; fonction `ia` à redéployer |
+| A2223 | `lot-commun-etat-compte.md` | Un compte qui avait annoté un document de bibliothèque se supprime de nouveau (`pdf_annotations_guard`) |
 | A1563 | `lot-v6-72.md` | Une image de protocole s'annote dans la visionneuse, comme un PDF d'une page ; repère de 600 unités de large, commun avec l'app native |
 | A1564 | `lot-v6-72.md` | Les annotations d'une image se voient sous le texte du protocole, et dans la copie téléchargée si on le veut |
 | A1565 | `lot-v6-72.md` | « Remplacer… » donne à l'image un identifiant neuf : les annotations de l'ancienne ne viennent pas sur la nouvelle (amende A548, A583, A1258) |
