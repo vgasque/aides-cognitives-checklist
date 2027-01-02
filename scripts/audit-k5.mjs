@@ -401,7 +401,7 @@ t('le bandeau entre dans le sens du geste', L.animBan==='grabBanIn', L.animBan);
 
 /* ═══ LOT 3 (v4.76.0) — LA PORTE DE L'AIDE, L'IMAGE, LE COMPTE, LE PLACARD ═══════════════════
    La règle centrale à tenir : « PRÉSENT DANS LA PORTE ⇔ MASQUÉ QUAND VIDE ». Deux exceptions
-   NOMMÉES, et elles doivent rester vraies : le chapeau « Ne pas oublier » et la confirmation
+   NOMMÉES, et elles doivent rester vraies : le chapeau « À ne pas oublier » et la confirmation
    diagnostique restent affichés même vides (ce ne sont pas des extras — condition d'entrée et
    memory items), donc ils n'ont pas d'entrée dans la porte. Un témoin des deux sens. */
 console.log('=== lot 3 : la porte de l’aide entière ===');
@@ -433,7 +433,7 @@ const P=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
      à éliminer restent masqués quand la liste est vide et recréés par la porte. */
   const vides={verify:a(/À vérifier/),diff:a(/Diagnostics différentiels/),ref:a(/Références/),
     poso:a(/Repères posologiques/),img:a(/Schémas/),att:a(/Documents \(PDF\)/),
-    nf:a(/Ne pas oublier/),conf:a(/Quand l’utiliser/)};
+    nf:a(/À ne pas oublier/),conf:a(/Quand l’utiliser/)};
   // (4) chaque entrée de liste recrée sa section
   const recree={};
   for(const [k,rx] of [['verify',/À vérifier/],['diff',/Diagnostics différentiels/],['ref',/Références/],['poso',/Repères posologiques/]]){

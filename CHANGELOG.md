@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## [6.87.0] — 2027-01-02
+Les mots et les boutons du web rejoignent ceux d'iOS. Rien à rejouer sur le serveur pour cette version.
+
+- **Un nom par chose** : « Vue d'ensemble » (l'aide entière), « À ne pas oublier », « Bibliothèques » même quand il n'y en a qu'une.
+- **Fenêtres et menus du téléphone** : la croix est à gauche, le titre au centre, « Terminé » à droite.
+- **Boutons du haut** ronds ; l'onglet choisi est pâle ; « Modifier » un protocole s'écrit en toutes lettres au téléphone.
+- **Cartes sans contour.** La nuit, le fond d'une fenêtre ne se confond plus avec ses cartes.
+- **La session ne bouge pas** : mêmes touches, mêmes places, mêmes contours. La touche « Tout voir » y garde son nom jusqu'à la dernière étape.
+- **Décisions** : A1621-A1625 (`docs/decisions/lot-v6-87.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone, un vrai iPad.
+
 ## [6.86.0] — 2027-01-01
 Annoter un PDF et compléter le protocole se font d'un même geste. Rien à rejouer sur le serveur pour cette version.
 
@@ -270,16 +281,3 @@ Ce qu'un collègue vient d'écrire n'est plus remplacé sans un mot. Rien à rej
   v6.72.1. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un iPhone.
 - **Onze témoins d'audit restent rouges, les mêmes sur la v6.72.1** : depuis le 01/01/2027, les aides d'exemple (validées en 01/2025)
   sont à revérifier, et ces témoins ne l'attendaient pas. L'application n'est pas en cause ; ils ne sont pas corrigés ici.
-
-## [6.72.1] — 2026-12-31
-Ce qu'on écrit hors ligne arrive sur les autres appareils. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Une note, une tâche ou une annotation de PDF écrite sans réseau, puis envoyée plus d'une minute après, arrive sur les autres
-  appareils.** Elle atteignait le serveur, mais aucun autre appareil ne la recevait.
-- **Ce qui s'était déjà perdu ainsi revient** : chaque appareil relit tout une fois, à la première synchronisation de cette version, puis
-  une fois par semaine.
-- **Une bibliothèque rejointe apporte aussi les notes et les tâches d'équipe écrites avant votre arrivée.**
-- **À savoir** : une note d'équipe partie plus tard porte la date de son envoi, plus celle de sa saisie.
-- **Décision** : A1566 (`docs/decisions/lot-v6-72-1.md`) ; registre § 3.12.
-- **Vérifié** : 2 664 tests (Chromium), 36 garde-fous, audit complet ; deux appareils devant un serveur simulé, trois témoins rouges
-  sur la v6.72.0. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un iPhone.

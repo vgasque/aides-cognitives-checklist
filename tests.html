@@ -776,7 +776,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('fiche saine → aucune remarque', A.reviewNotes(F(['a','b'],[{id:'b1',title:'Bloc',items:['x'].map(x=>A.v4MakeItem(A.uid('i'),'do',x))}])), []);
    {const n=A.reviewNotes(F(['a','b','c','d','e'],[]));
     eq('chapeau à 5 rappels : une remarque, ciblée', n.length, 1);
-    eq('… et elle nomme sa cible', n[0].cible, 'Ne pas oublier');
+    eq('… et elle nomme sa cible', n[0].cible, 'À ne pas oublier');
     eq('… avec l’ancre du chapeau', n[0].at, 'nf');}
    {const b={id:'b7',title:'Mesures',items:['a','b','c','d','e','f','g','h'].map(x=>A.v4MakeItem(A.uid('i'),'do',x))};
     const n=A.reviewNotes(F([],[b]));
@@ -859,7 +859,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   ok('aplatit l\'état brouillon', fl.indexOf('État · brouillon')>=0);
   ok('confirmation (vue sur le pool, pas un champ)', fl.indexOf('Confirmation · c1')>=0);
   ok('à vérifier', fl.indexOf('À vérifier · v1')>=0);
-  ok('ne pas oublier (rôle do + memory)', fl.indexOf('Ne pas oublier · n1')>=0);
+  ok('ne pas oublier (rôle do + memory)', fl.indexOf('À ne pas oublier · n1')>=0);
   ok('différentiel', fl.indexOf('Différentiels · d1')>=0);
   ok('posologie (son libellé manquait aussi de la table)', fl.indexOf('Posologie · Adré : 0,5 mg')>=0);
   ok('références (resté un CHAMP, accès direct légitime)', fl.indexOf('Références · Recos 2024')>=0);
@@ -2292,7 +2292,7 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
   ok('« presque plein » : variante LONGUE seulement', (()=>{const s=A.storageState({signed:true,pers:true,usage:2.9e9,quota:3e9,attBytes:0});return s.main.indexOf('presque plein')>=0&&s.short.indexOf('presque plein')<0;})());
   ok('poids des PDF joints ajouté à l\'info-bulle', A.storageState({signed:true,pers:true,usage:3e6,quota:3e9,attBytes:1e6}).tip.indexOf('documents PDF joints')>=0);
 
-  group('nfGuardTxt() — garde-fou « Ne pas oublier » (non bloquant)');
+  group('nfGuardTxt() — garde-fou « À ne pas oublier » (non bloquant)');
   eq('4 rappels ou moins -> rien', A.nfGuardTxt(4), '');
   ok('au-delà de 4 -> avertissement chiffré', A.nfGuardTxt(6).indexOf('6 rappels')>=0);
 

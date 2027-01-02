@@ -311,6 +311,8 @@ ouvrait une feuille titrée « Page — … », que le quai appelait « Tout voi
 
 ## A977 — « Tout voir » : un mot, une porte, trois vues (renverse A910 « forme écartée » et A389 ; amende A520, A337, A461)
 
+> **Renversée par A1621 (v6.87) pour le mot** : « Vue d'ensemble » hors de la session.
+
 **Décision.**
 - **Un seul bouton « Tout voir »**, à la même place avant et pendant : dans l'en-tête avant la session (`#hdrAll`, à la
   place de « Page », à toutes les largeurs), au quai pendant (`#allBtn`, inchangé).

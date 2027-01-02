@@ -159,7 +159,7 @@
               // Les cinq listes v3 (confirmation/notForget/verify/posology/differentials)
               // n'existent plus comme champs : ce sont des RÔLES. Un item a une IDENTITÉ,
               // donc un compte rendu ne se décale plus quand on insère une ligne, et l'on
-              // peut lui accrocher `memory` (★, rejoint « Ne pas oublier ») et `dual` (×2).
+              // peut lui accrocher `memory` (★, rejoint « À ne pas oublier ») et `dual` (×2).
               // level 3 = CRITIQUE (vital), 2 = VIGILANCE, 1 = ordinaire — annoncés en MOTS
               // depuis A345 (plus de glyphe ⚠/△) ; `dual` s'affiche « Double contrôle » (A402). `expect` = la réponse
               // attendue (ex-séparateur « :: »).
@@ -340,7 +340,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-bUldVjruhS9qF+O1avS0YiEknhD9tivBoyRyY/vAzdY='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-EsiGh3KxVbbb4U23EivxfYRr9dGZQvSNHed8B0svXJc='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -584,7 +584,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   --ic-stroke:1.75px;--tag-r:var(--r-1);--tag-fw:700;--tag-px:8px;--chip-r:999px;--chip-bg:var(--work);--chip-bd:var(--ctl-line);--chip-h:32px;--chip-fw:600;
   --seg-r:var(--r-3);--seg-pill-bg:var(--work);--seg-pill-r:var(--r-1);--menu-row-r:8px;
   --row-ic:18px;--row-ic-w:24px;--row-chev:14px;--row-chev-c:var(--ink-3);
-  --card-r:var(--r-4);--card-bg:var(--work);--card-bd:var(--work-line);--card-sh:var(--shadow-work);
+  --hdr-r:999px;
+  --card-r:var(--r-4);--card-bg:var(--work);--card-bd:transparent;--card-sh:var(--shadow-work);
   --sheet-r:14px;--sheet-bg:var(--work);--sheet-sh:var(--shadow-dlg);--sheet-pad:20px;
   --notice-r:var(--r-4);
   --field-r:var(--r-3);--field-bg:var(--amb-2);--field-bd:var(--ctl-line);--field-bd-w:1.5px;
@@ -805,7 +806,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                         
   .acc-sw.a-clinique{background:var(--primary-soft);color:var(--act);box-shadow:inset 0 0 0 1px var(--ctl-line)}
   .acc-sw.a-clinique.on{box-shadow:inset 0 0 0 1px var(--ctl-line),0 0 0 2px var(--work),0 0 0 4px var(--ink)}
-  html[data-theme="dark"] .ai-card,html[data-theme="dark"] .ai-modal .ai-card{background:var(--work);color:var(--ink)}
+  html[data-theme="dark"] .ai-card,html[data-theme="dark"] .ai-modal:not(.page) .ai-card{background:var(--work);color:var(--ink)}
                                                                              
                                                                                              
                                                                              
@@ -1080,7 +1081,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .hdr-acts{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 1 auto;min-width:0}
 
                                                                                                   
-  .hdr-back{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:40px;min-height:40px;padding:0 10px 0 6px;margin-left:0;background:var(--card-bg);border:1px solid var(--card-bd);box-shadow:none;border-radius:var(--btn-r);color:var(--ink);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none;max-width:40vw}
+  .hdr-back{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:40px;min-height:40px;padding:0 10px 0 6px;margin-left:0;background:var(--card-bg);border:1px solid var(--card-bd);box-shadow:var(--shadow-work);border-radius:var(--hdr-r);color:var(--ink);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none;max-width:40vw}
                                                                                               
                                                                                              
                                                                                                
@@ -1104,7 +1105,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                              
                                                                                              
                             
-  .hdr-new{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 14px;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none}
+  .hdr-new{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 14px;border:0;border-radius:var(--hdr-r);background:none;color:var(--ink-2);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none}
                                                                                               
                                                                                              
                                                                                            
@@ -1115,14 +1116,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   :is(.hdr-new,.hdr-more,.hdr-back):hover{background:var(--amb-2)}
   body.view-home .hdr-new:hover{background:var(--line)}                                                                
                                                                               
-  .hdr-pl{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:1px solid var(--work-line);border-radius:999px;
+  .hdr-pl{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:1px solid var(--card-bd);border-radius:999px;
     background:var(--work);box-shadow:var(--shadow-work);font:inherit;font-size:var(--t-item);font-weight:600;color:var(--ink);cursor:pointer;flex:none}
   .hdr-pl[hidden]{display:none}
   #hdrDocs{min-width:40px;justify-content:center;padding:0 10px;font-variant-numeric:tabular-nums}
-  #hdrEdit svg{display:none}
-  html.zw560 #hdrEdit{width:40px;padding:0;justify-content:center}   /* A1582 : au téléphone, un crayon — le trombone prend la place du mot */
-  html.zw560 #hdrEdit svg{display:block}
-  html.zw560 #hdrEdit span{display:none}
+  html.zw360 #hdrAll{padding:0 12px}html.zw360 #hdrAll svg{display:none}
+  html.zw560 #hdrEdit{padding:0 12px}   /* A1624 : le mot à toute largeur (amende A1582), le crayon annote */
                                                                                                                                                          
                                                                                                                   
                      
@@ -1145,7 +1144,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                   
                                                                                                
                                                      
-  .hdr-more{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--card-bd);border-radius:var(--btn-r);font-family:inherit;background:var(--card-bg);box-shadow:none;color:var(--ink);cursor:pointer;flex:none;position:relative}
+  .hdr-more{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--card-bd);border-radius:var(--hdr-r);font-family:inherit;background:var(--card-bg);box-shadow:var(--shadow-work);color:var(--ink);cursor:pointer;flex:none;position:relative}
   .hdr-more::after{content:"";position:absolute;inset:-3px}                                                                                         
   .hdr-more[hidden]{display:none}
   .hdr-more:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
@@ -1194,7 +1193,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .mm-row.danger .mm-ic{color:currentColor}
   .mm-row.danger:hover{background:color-mix(in srgb,var(--crit) 8%,transparent)}
                                                                                                       
-  .hdr-act2{display:inline-flex;align-items:center;height:40px;padding:0 14px;border:0;border-radius:var(--btn-r);background:var(--primary-soft);color:var(--act);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none}
+  .hdr-act2{display:inline-flex;align-items:center;height:40px;padding:0 14px;border:0;border-radius:var(--hdr-r);background:var(--primary-soft);color:var(--act);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none}
   .hdr-act2:hover{background:var(--primary-100)}
                                                                                                  
                                                                                            
@@ -1205,7 +1204,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                       
                                                                            
   .hdr-rev{flex:none;position:relative;min-width:40px;height:40px;padding:0 10px;display:inline-flex;align-items:center;gap:4px;
-    border:1px solid var(--work-line);border-radius:var(--btn-r);background:var(--work);color:var(--ink);
+    border:1px solid var(--card-bd);border-radius:var(--hdr-r);background:var(--work);color:var(--ink);
     font-family:inherit;font-size:var(--t-body);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
   .hdr-rev::after{content:"";position:absolute;inset:-4px}
   .hdr-rev:hover{background:var(--amb-2);border-color:var(--ctl-line)}
@@ -1216,7 +1215,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .hdr-rev.court .hr-w{display:none}                                                                                   
                                                                                                    
                                                                         
-  .hdr-undo{flex:none;position:relative;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:14px;background:var(--amb-2);color:var(--ink);cursor:pointer}
+  .hdr-undo{flex:none;position:relative;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:var(--hdr-r);background:var(--amb-2);color:var(--ink);cursor:pointer}
   .hdr-undo::after{content:"";position:absolute;inset:-4px}
   .hdr-undo:hover{background:var(--amb-2)}
   .hdr-undo:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
@@ -1560,7 +1559,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     padding:0;border:0;border-radius:999px;background:none;font:inherit;font-size:var(--t-cap);font-weight:700;color:var(--ink);cursor:pointer}
                                                                                                                          
                                                   
-  .tb-tab.on{background:var(--act);color:var(--on-primary)}
+  .tb-tab.on{background:var(--primary-soft);color:var(--act)}
   .tb-tab:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   .tb-av{position:relative;width:24px;height:24px;border-radius:50%;background:var(--primary-soft);color:var(--act);
     display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-cap);font-weight:800}
@@ -1586,7 +1585,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pg-top.stuck .pg-tt{opacity:1}
   .pg-sent{height:1px;margin-bottom:-1px}                                                                                             
   .pg-top :is(.pg-btn,.sel-tog){display:inline-flex;align-items:center;gap:6px;height:40px;min-height:40px;margin:0;padding:0 16px;
-    border:1px solid var(--work-line);border-radius:999px;background:var(--work);box-shadow:var(--shadow-work);
+    border:1px solid var(--card-bd);border-radius:var(--hdr-r);background:var(--work);box-shadow:var(--shadow-work);
     font:inherit;font-size:var(--t-item);font-weight:600;color:var(--ink);cursor:pointer}
                                                                                                                           
                                                                                                           
@@ -1621,7 +1620,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pg-sub{display:block;margin:4px 0 0;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .pg-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
   .pg-ib{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0;padding:0;
-    border:1px solid var(--work-line);border-radius:50%;background:var(--work);box-shadow:var(--shadow-work);color:var(--ink);cursor:pointer}
+    border:1px solid var(--card-bd);border-radius:50%;background:var(--work);box-shadow:var(--shadow-work);color:var(--ink);cursor:pointer}
   .pg-ib:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   .mm-cnt{flex:none;margin-left:auto;padding-left:8px;font-size:var(--t-body);font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
   html.tabnav body.view-home .hv-page{padding-top:0}
@@ -2643,7 +2642,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                   
                                                                                                  
                                                                                        
-  .bar-acct{position:relative;background:var(--primary-soft);color:var(--act);border:0;width:40px;height:40px;border-radius:var(--r-4);display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer;transition:background var(--dur-1) var(--ease-out),transform var(--dur-1) var(--ease-out)}
+  .bar-acct{position:relative;background:var(--primary-soft);color:var(--act);border:0;width:40px;height:40px;border-radius:var(--hdr-r);display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer;transition:background var(--dur-1) var(--ease-out),transform var(--dur-1) var(--ease-out)}
                                                                                                 
                                                                                                  
                                                                                                  
@@ -2837,7 +2836,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                          
                                                                                                                       
                                                                                                          
-  #membersModal .mem-list{display:block;margin-bottom:12px;padding:0 12px;background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);overflow:hidden}
+  #membersModal .mem-list{display:block;margin-bottom:12px;padding:0 12px;background:var(--work);border:1px solid var(--card-bd);border-radius:var(--r-4);overflow:hidden}
   #membersModal .mem-list>.empty-line{margin:0;padding:14px 0}
   #membersModal .mem-row{min-height:52px;padding:6px 0;border:0;border-radius:0;background:none}
   #membersModal .mem-row+.mem-row{border-top:1px solid var(--work-line)}
@@ -2950,6 +2949,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      plus recopiée dans 40 règles ; chaque porteur est nommé ici et sa règle ne garde que sa géométrie. Une carte
      neuve s'ajoute à cette liste (`check-composants`, COMPOSANTS.carte.maitre). */
   .eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.su-card,.vi-card,.emp-p,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst){background:var(--card-bg);border:1px solid var(--card-bd);border-radius:var(--card-r);box-shadow:var(--card-sh)}
+  /* A1625 — une carte se voit par sa matière, sans contour (--card-bd transparent), comme sur iOS. Pendant une session, le
+     contour reste : rien de ce que l'œil a appris en soin ne change avant l'étape de la session, essayée en exercice. */
+  body.crisis-live{--card-bd:var(--work-line)}
+  /* Posée sur une fenêtre blanche, la même matière qu'elle, une carte garde son filet ; dans une page (fond gris), non —
+     la nuit, le fond des fenêtres (`:not(.page)`) laisse à la page son ambiance, sans quoi ses cartes s'y confondaient. */
+  .ai-modal:not(.page) .ai-card{--card-bd:var(--work-line)}
   .eso-nav{display:flex;flex-direction:column;gap:12px;margin:0 0 12px}                                                           
   .eso-grp{overflow:clip}
                                                                                                                        
@@ -3259,7 +3264,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                 
                                                                                               
                                                                                                                             
-  .dir-g{background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-3);overflow:clip;margin-bottom:8px;box-shadow:var(--shadow-work)}
+  .dir-g{background:var(--work);border:1px solid var(--card-bd);border-radius:var(--r-3);overflow:clip;margin-bottom:8px;box-shadow:var(--shadow-work)}
                                                                                               
                                                                                                
                                                                                                
@@ -3529,10 +3534,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                     
                                                                                                                   
   .dir-book.pinned .dir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%/2 - 4px,200px),1fr));grid-auto-rows:1fr;gap:8px;background:none;overflow:visible}                               
-  .dir-book.pinned .dir-row{grid-template-columns:minmax(0,1fr) auto;column-gap:6px;align-items:stretch;min-height:88px;padding:12px 6px 12px var(--card-pad);background:var(--work);border-radius:var(--r-4);box-shadow:inset 0 0 0 1px var(--work-line)}
+  .dir-book.pinned .dir-row{grid-template-columns:minmax(0,1fr) auto;column-gap:6px;align-items:stretch;min-height:88px;padding:12px 6px 12px var(--card-pad);background:var(--work);border-radius:var(--r-4);box-shadow:inset 0 0 0 1px var(--card-bd)}
                                                                                                                                 
                                                                
-  html:not([data-theme="dark"]) .dir-book.pinned .dir-row{box-shadow:inset 0 0 0 1px var(--work-line),var(--shadow-work)}
+  html:not([data-theme="dark"]) .dir-book.pinned .dir-row{box-shadow:inset 0 0 0 1px var(--card-bd),var(--shadow-work)}
   .dir-book.pinned .dir-row:hover{background:var(--amb-2)}
   .dir-book.pinned .dir-av{display:none}
   .dir-book.pinned .dir-row .card-open .dir-t{-webkit-line-clamp:3;max-height:none}
@@ -3602,8 +3607,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                            
                                                                                                              
   .hc-cat{display:flex;align-items:center;gap:8px;min-width:0;min-height:var(--row-h);margin:0;padding:0 var(--card-pad);border:0;border-radius:var(--r-4);background:var(--work);
-    font:inherit;font-size:var(--t-body);font-weight:600;color:var(--ink);text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px var(--work-line)}                                            
-  html:not([data-theme="dark"]) .hc-cat{box-shadow:inset 0 0 0 1px var(--work-line),var(--shadow-work)}              
+    font:inherit;font-size:var(--t-body);font-weight:600;color:var(--ink);text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px var(--card-bd)}                                            
+  html:not([data-theme="dark"]) .hc-cat{box-shadow:inset 0 0 0 1px var(--card-bd),var(--shadow-work)}              
   .hc-cat .hc-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .hc-cat:hover{background:var(--amb-2)}
   .hc-cat:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
@@ -3700,7 +3705,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                        
   .tb-tabs{position:relative;touch-action:none}
                                                                                                                              
-  .tb-pill{position:absolute;top:4px;bottom:4px;left:0;right:0;background:var(--act);clip-path:inset(0 100% 0 0 round 999px);
+  .tb-pill{position:absolute;top:4px;bottom:4px;left:0;right:0;background:var(--primary-soft);clip-path:inset(0 100% 0 0 round 999px);
     transition:clip-path var(--dur-3) var(--ease-pop)}                                                                                            
   .tb-tab{transition:color var(--dur-3) var(--ease-out)}                                                                         
   .tb-tabs.drag .tb-pill{transition:none}
@@ -3735,7 +3740,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .tb-tabs.tb-compact .tb-tab:not(.on):not(.pre){min-width:0}
   .tb-tabs.tb-compact .tb-tab:not(.on):not(.pre)>span:not(.tb-av){display:none}                                                                               
   .tb-tab{z-index:1}
-  .tb-tab.pre{color:var(--on-primary)}
+  .tb-tab.pre{color:var(--act)}
   svg.coll-top{fill:currentColor}                                                                                                                                            
   .hc-ic{flex:none;display:inline-flex;color:var(--act)}
   .hc-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3783,7 +3788,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .pk-libs [data-pklibmore] .mm-ic svg{transform:rotate(90deg)}
   .vs-h{font-size:var(--t-body);font-weight:600;color:var(--ink-2)}             
                                                                                                                            
-  .vs-sec{border:1px solid var(--work-line);border-radius:var(--r-4);padding:12px 14px 4px;margin-bottom:12px;box-shadow:var(--shadow-work)}
+  .vs-sec{border:1px solid var(--card-bd);border-radius:var(--r-4);padding:12px 14px 4px;margin-bottom:12px;box-shadow:var(--shadow-work)}
   .vs-part{display:flex;align-items:center;gap:8px;min-height:calc(32px + 10px + 1px);padding-bottom:10px;margin-bottom:4px;border-bottom:1px solid var(--line)}                                                                                                                                                                   
   .vs-pic{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:var(--r-1);background:var(--primary-soft);color:var(--act)}
   .vs-pt{margin:0;font-size:var(--t-item);font-weight:800;color:var(--ink)}
@@ -4330,7 +4335,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                            
                                                                                                                       
                                                                                   
-  .empty.emp-intro{margin-bottom:16px;border-style:solid;border-color:var(--work-line);background:var(--work)}
+  .empty.emp-intro{margin-bottom:16px;border-style:solid;border-color:var(--card-bd);background:var(--work)}
                                                                                                                       
                                                                                                                     
                                                                                                                     
@@ -4480,7 +4485,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                               
                                                                                            
   @media screen{body.view-read:has(#cbTimers:not([hidden])) .read-meta{display:none}}
-  .local{background:var(--work);border:1px solid var(--work-line);box-shadow:var(--shadow-work);border-radius:8px;padding:10px 14px;margin-top:14px;margin-bottom:18px;font-size:var(--t-body);font-weight:600;color:var(--ink-2);white-space:pre-wrap}
+  .local{background:var(--work);border:1px solid var(--card-bd);box-shadow:var(--shadow-work);border-radius:8px;padding:10px 14px;margin-top:14px;margin-bottom:18px;font-size:var(--t-body);font-weight:600;color:var(--ink-2);white-space:pre-wrap}
   section.block{margin-bottom:20px}
                                                                                               
                                                                                
@@ -5965,7 +5970,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                              
                                                                                                                        
                                                                               
-  .refs{font-size:var(--t-body);color:var(--ink);line-height:1.45;margin-top:16px;padding:14px 16px;border:1px solid var(--work-line);border-radius:var(--r-3);background:var(--work)}
+  .refs{font-size:var(--t-body);color:var(--ink);line-height:1.45;margin-top:16px;padding:14px 16px;border:1px solid var(--card-bd);border-radius:var(--r-3);background:var(--work)}
   .refs b{color:var(--ink-2);display:block;margin-bottom:6px;font-size:var(--t-body);letter-spacing:0;text-transform:none;font-weight:600}
   .refs ol{margin:0;padding-left:18px}.refs li{margin-bottom:6px}.refs li:last-child{margin-bottom:0}
                                                                                                
@@ -6986,7 +6991,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
     :is(body.view-edit,body.view-pedit) .ed-door:not(.flat):hover{background:var(--work);border-color:var(--act);filter:none}
     :is(body.view-edit,body.view-pedit) .ed-door:not(.flat):active{background:var(--act);border-color:var(--act);color:var(--on-primary)}
   }
-  .hdr-add{display:none;align-items:center;height:40px;padding:0 16px;border:0;border-radius:var(--btn-r);background:var(--act);color:var(--on-primary);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none;white-space:nowrap}
+  .hdr-add{display:none;align-items:center;height:40px;padding:0 16px;border:0;border-radius:var(--hdr-r);background:var(--act);color:var(--on-primary);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none;white-space:nowrap}
   .hdr-add:hover{filter:brightness(1.06)}
                                                                                                                     
                                                     
@@ -8781,8 +8786,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .adm-back{max-width:100%;white-space:nowrap}
   .adm-back .adm-bk-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
                                                                                                                     
-  #admModal .ai-top{align-items:flex-end}
-  .adm-ttl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+  #admModal .ai-top{align-items:center}
+  .adm-ttl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
   .adm-ttl .adm-back{min-height:32px}
                                                                                                             
   .adm-tabs{display:inline-flex;flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none;gap:2px;margin:0 0 16px;padding:4px;border-radius:var(--r-3);background:var(--amb-2)}                                                                                       
@@ -9489,10 +9494,11 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                               
                                                                                                
                                                                                        
+  html.zw560:not(.zw360) .pm-ttl{padding-right:56px;text-align:center}
   .plan-modal .ai-x{flex:none;position:static}
                                                                                                                     
                                                                  
-  .plan-modal .ai-x.pm-close{order:-1;width:auto;min-width:0;height:44px;margin:0;padding:0 16px;border:1px solid var(--work-line);border-radius:999px;background:var(--work);color:var(--ink);font-size:var(--t-body);font-weight:600}
+  .plan-modal .ai-x.pm-close{width:44px;height:44px;margin:0}
   .pm-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 12px}
   .pm-tools:empty{display:none}
   .pm-out{display:flex;gap:8px}
@@ -9640,18 +9646,24 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                            
                                                                                 
   .ai-card h3{margin:0;font-size:var(--t-step);font-weight:800;line-height:1.2;flex:1}
-  .ai-card .ai-top h3{min-width:0;overflow-wrap:anywhere;hyphens:auto}                                                                                                                                                                                                                         
+  .ai-card .ai-top h3{min-width:0;font-size:var(--t-step);letter-spacing:0;line-height:1.2;text-align:center;overflow-wrap:anywhere;hyphens:auto}                                                                                                                                                                                                                         
                                                                                                         
-  .ai-card .ai-x,.popmenu.sheet .pm-x{background:var(--amb-2);border:0;color:var(--ink);font-size:var(--t-step);line-height:1;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;margin:-8px -8px -8px 0;flex:none}                                                                                                                                                                                                                                                    
+  /* A1623 — UNE FENÊTRE, UNE FAÇON DE SORTIR, la même que sur iOS (renverse A1483 pour le côté, amende A1482 pour le corps du titre) : la croix à gauche, le
+     titre au centre (l'espace rendu à droite vaut la croix et son écart), une action ou « Terminé » à droite. */
+  .ai-top>.ai-x+:is(h3,.adm-ttl):last-child{padding-right:40px}
+  .ai-top>.ai-x[hidden]+h3:last-child{padding-right:0}
+  .ai-top>h3:has(+.sst-ok):not(#stepSetTitle){padding-left:72px}
+  .ai-card .ai-top #stepSetTitle{text-align:left}
+  .ai-card .ai-x,.popmenu.sheet .pm-x{background:var(--amb-2);border:0;color:var(--ink);font-size:var(--t-step);line-height:1;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;margin:-8px 0 -8px -8px;flex:none}                                                                                                                                                                                                                                                    
   .ai-card .ai-x:hover,.popmenu.sheet .pm-x:hover{background:var(--amb-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong)}
   .popmenu.sheet .pm-x:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
-  /* A1483 : la croix du menu en feuille, sur la ligne du titre comme celle d'une fenêtre ; sans titre (le ⋯), seule au bord droit sous la poignée */
+  /* A1483, A1623 : la croix du menu en feuille, sur la ligne du titre comme celle d'une fenêtre, à gauche ; sans titre (le ⋯), seule sous la poignée */
   .popmenu.sheet .popmenu-head{display:flex;flex-wrap:wrap;align-items:center}
   .popmenu.sheet .popmenu-head::before{flex:none;margin:4px calc(50% - 20px) 10px}
   .popmenu.sheet .popmenu-head>*{flex:0 0 100%;order:4;min-width:0}
-  .popmenu.sheet .popmenu-head>.mm-back{order:1}
-  .popmenu.sheet .popmenu-head>.mm-title{flex:1 1 60%;order:2}
-  .popmenu.sheet .popmenu-head>.pm-x{flex:none;order:3;position:relative;margin:0 -8px 4px auto;cursor:pointer}
+  .popmenu.sheet .popmenu-head>.pm-x{flex:none;order:1;position:relative;margin:0 auto 4px -8px;cursor:pointer}
+  .popmenu.sheet .popmenu-head>.mm-title{flex:1 1 60%;order:2;padding-right:32px;text-align:center}
+  .popmenu.sheet .popmenu-head>.mm-back{order:3}
   .popmenu.sheet .pm-x::after{content:"";position:absolute;inset:-2px}
   .popmenu:not(.sheet) .pm-x{display:none}
   .ai-card p{font-size:var(--t-body);color:var(--ink-2);margin:0 0 10px;line-height:1.45}
@@ -9724,7 +9736,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                              
                                                                                           
   .ai-modal.page .ai-card{background:var(--amb)}
-  .ai-modal.page .ai-card h3,.hv-title{font-size:var(--t-val);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .ai-modal.page .ai-card h3:not(.ai-top h3),.hv-title{font-size:var(--t-val);font-weight:800;letter-spacing:-.02em;line-height:1.1}
   .hv-title{font-size:28px}   /* A1482 : le titre d'un lieu au bureau, 28 comme celui de l'accueil (`.dir-sum .pg-ttl`, TEXTES « titre-lieu ») — Suivi, Moi, Bibliothèques étaient à 24 */                                                                      
   .ai-modal.page .ai-top{align-items:center;margin-bottom:12px}
   .ai-modal.page .ai-card .ai-x{width:40px;height:40px;margin:0;border-radius:50%;background:var(--work);border:0;box-shadow:none;color:var(--ink);font-size:var(--t-step)}
@@ -10223,13 +10235,12 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   @media (max-width:779.98px){
                                                                                              
                                                                                               
-    .ai-modal:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas){padding:0;background:var(--work)}
                                                                                                    
                                                                                                 
                                                                                                     
                                                                                               
+    .ai-modal:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas){padding:0;background:var(--work)}
     .ai-modal:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas):not(.sheet-full) .ai-card{max-width:none;width:100%;min-height:calc(100dvh / var(--zf,1));border-radius:0;margin:0;padding:calc(18px + var(--sat)) 16px calc(18px + env(safe-area-inset-bottom))}
-    .ai-modal:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas):not(.sheet-full):not(.page) .ai-card>.ai-top h3{font-size:var(--t-val);letter-spacing:-.02em;line-height:1.1}   /* A1482 : au téléphone, une fenêtre plein écran a le titre d'une page (24), comme `.ai-modal.page` — 13 d'entre elles le gardaient à 17,5 */
   }
                                                                                             
                                                                                                 
@@ -13189,7 +13200,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                 
                                                                                             
   @media (prefers-contrast:more){
-    :root,html[data-theme="dark"]{--line:var(--line-strong);--ink-2:var(--ink)}                                                                                                             
+    :root,html[data-theme="dark"]{--line:var(--line-strong);--ink-2:var(--ink);--card-bd:var(--line-strong)}                                                                                                             
   }
                                                        
                                                                                                   
@@ -13493,7 +13504,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      méthodes »). Un import passé par ici s'ouvre dans l'ATELIER, comme tous les autres : il n'est
      plus forcé en Brouillon (v5.7, A129 — l'état vient du fichier et se lit avant écriture). -->
 <div class="ai-modal bas" id="createModal" role="dialog" aria-modal="true" aria-labelledby="createModalTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="createModalTitle">Créer</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="createModalTitle">Créer</h3></div>
   <!-- Type de contenu : MÊME sélecteur segmenté à pastille glissante que la tab bar basse
        (composant .seg partagé). STATIQUE — jamais réécrit par renderCreateDlg (qui ne touche
        que #createBody) : sans quoi la pastille sauterait au lieu de glisser. -->
@@ -13514,13 +13525,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      d'import (ordre du document = ordre d'empilement, A616). -->
 <div class="ai-modal page bas" id="aiRevModal" role="dialog" aria-modal="true" aria-labelledby="aiRevTitle"><div class="ai-card">
   <button type="button" class="crt-back" id="aiRevBack" hidden>‹ À traiter</button>
-  <div class="ai-top"><h3 id="aiRevTitle">Revue</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="aiRevTitle">Revue</h3></div>
   <p class="rv-sub" id="aiRevSub"></p>
   <div class="rv-cols"><section class="rv-aide" id="aiRevAide" aria-label="L’aide écrite"></section><section class="rv-rem" id="aiRevRem" aria-label="Ce qui est à relire"></section></div>
   <div class="rv-foot"><button type="button" class="btn ghost" id="aiRevJeter">Jeter</button><span class="rv-sp"></span><button type="button" class="btn" id="aiRevEdit">Corriger dans l’éditeur</button><button type="button" class="btn primary" id="aiRevGo">Intégrer en brouillon</button></div>
 </div></div>
 <div class="ai-modal page bas" id="impModal" role="dialog" aria-modal="true" aria-labelledby="impTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="impTitle">Importer</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="impTitle">Importer</h3></div>
   <p class="imp-intro" id="impIntro"></p>
   <!-- A1030 : la note que portait « Créer », là où elle s'applique. -->
   <p class="imp-intro" id="impEtat">Un import garde l’état de son fichier ; rédigé avec l’IA, un fichier sans état entre en <strong><svg class="tic ti" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5.5"/></svg> Brouillon</strong>.</p>
@@ -13551,19 +13562,19 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      se présente (glyphe, nom, et une ligne qui dit à quoi il sert). C'est là que les registres
      s'apprennent, avant la crise. -->
 <div class="ai-modal" id="edAddModal" role="dialog" aria-modal="true" aria-labelledby="edAddTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="edAddTitle">Ajouter à l’aide</h3><button class="ai-x" id="edAddX" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" id="edAddX" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="edAddTitle">Ajouter à l’aide</h3></div>
   <div class="ed-palette ai-body" id="edAddBody"></div>
 </div></div>
 <!-- A759 : « Compresser les images ? » — le calcul (annulable), puis la proposition : jauge, ce qui change, détail à 100 %,
      deux réponses. Peinte par `imgzPropose`. -->
 <div class="ai-modal" id="imgzModal" role="dialog" aria-modal="true" aria-labelledby="imgzTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="imgzTitle">Compresser les images ?</h3><button class="ai-x" id="imgzX" aria-label="Fermer : rien n’est ajouté"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" id="imgzX" aria-label="Fermer : rien n’est ajouté"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="imgzTitle">Compresser les images ?</h3></div>
   <div class="ai-body imgz-body" id="imgzBody"></div>
 </div></div>
 <!-- v5.44 : outils du contenu rédigé — tableau en grille, collage mis en forme. Une fenêtre, deux corps
      peints à l'ouverture (`mdToolOpen`). -->
 <div class="ai-modal" id="mdToolModal" role="dialog" aria-modal="true" aria-labelledby="mdToolTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="mdToolTitle">Tableau</h3><span class="mdt-hx" id="mdToolHx"></span><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="mdToolTitle">Tableau</h3><span class="mdt-hx" id="mdToolHx"></span></div>
   <div class="ai-body" id="mdToolBody"></div>
   <div class="mdw-foot" id="mdToolFoot"></div>
 </div></div>
@@ -13589,7 +13600,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      densité — visibles d'un coup, un pied qui ANNONCE le résultat avant de fermer. Le corps est peint
      à l'ouverture (`paintViewSheet`) : rien ici, sinon deux sources pour les mêmes chips. -->
 <div class="ai-modal dlg-center bas" id="viewSheet" role="dialog" aria-modal="true" aria-labelledby="viewSheetTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="viewSheetTitle">Affichage</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="viewSheetTitle">Affichage</h3></div>
   <div id="viewSheetBody" class="ai-body"></div>
   <div class="fs-foot"><button type="button" class="btn primary" id="viewSheetGo"></button></div>
 </div></div>
@@ -13598,57 +13609,57 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      l'ouverture (`paintMgrSheet`) et chaque rangée mène à #catModal, #membersModal ou
      #newLibModal. -->
 <div class="ai-modal dlg-center bas" id="mgrSheet" role="dialog" aria-modal="true" aria-labelledby="mgrSheetTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="mgrSheetTitle">Gérer</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="mgrSheetTitle">Gérer</h3></div>
   <div id="mgrSheetBody" class="ai-body"></div>
 </div></div>
 <div class="ai-modal page" id="catModal" role="dialog" aria-modal="true" aria-labelledby="catModalTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="catModalTitle">Gérer les catégories</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="catModalTitle">Gérer les catégories</h3></div>
   <div id="catMgrBody" class="ai-body"></div>
 </div></div>
 <div class="ai-modal page" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="authModalTitle">Compte &amp; synchronisation</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="authModalTitle">Compte &amp; synchronisation</h3></div>
   <div id="authBody" class="ai-body"></div>
 </div></div>
 <div class="ai-modal page" id="storageModal" role="dialog" aria-modal="true" aria-labelledby="storageModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="storageModalTitle">Où sont enregistrées vos données ?</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="storageModalTitle">Où sont enregistrées vos données ?</h3></div>
   <div id="storageBody" class="ai-body"></div>
 </div></div>
 <div class="ai-modal page" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="guideModalTitle">Prendre en main</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="guideModalTitle">Prendre en main</h3></div>
   <div id="guideBody" class="ai-body"></div>
 </div></div>
 <div class="ai-modal" id="syncErrModal" role="dialog" aria-modal="true" aria-labelledby="syncErrModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="syncErrModalTitle">Erreur de synchronisation</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="syncErrModalTitle">Erreur de synchronisation</h3></div>
   <div id="syncErrBody" class="ai-body"></div>
 </div></div>
 <div class="ai-modal" id="newLibModal" role="dialog" aria-modal="true" aria-labelledby="newLibModalTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="newLibModalTitle">Nouvelle bibliothèque</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="newLibModalTitle">Nouvelle bibliothèque</h3></div>
   <div id="newLibBody" class="ai-body"></div>
 </div></div>
 <!-- A643 : connexion par le téléphone — poste (QR, déverrouillage) et téléphone (approbation, appareils connectés). Corps peint par `Link`. -->
 <div class="ai-modal" id="linkModal" role="dialog" aria-modal="true" aria-labelledby="linkModalTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="linkModalTitle">Connecter un appareil</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="linkModalTitle">Connecter un appareil</h3></div>
   <div id="linkBody" class="ai-body"></div>
 </div></div>
 <!-- A613 : le SUIVI — une note ou une tâche (feuille), et « À faire » (page). Corps peints à l'ouverture. -->
 <!-- A616 : la feuille « Suivi » et la page « À faire » AVANT la feuille d'une note / tâche — celle-ci s'ouvre DEPUIS elle et doit passer
      au-dessus (ordre du document = ordre d'empilement des .ai-modal) ; à l'envers, ✕ fermait la feuille du dessous. -->
 <div class="ai-modal" id="suiviBlkModal" role="dialog" aria-modal="true" aria-labelledby="suiviBlkTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="suiviBlkTitle">Suivi</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="suiviBlkTitle">Suivi</h3></div>
   <div class="ai-body" id="suiviBlkBody"></div>
 </div></div>
 <div class="ai-modal page" id="suiviModal" role="dialog" aria-modal="true" aria-labelledby="suiviModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="suiviModalTitle">À faire</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="suiviModalTitle">À faire</h3></div>
   <div class="ai-body" id="suiviView"></div>
 </div></div>
 <!-- A853 : la révision. Une fenêtre-page au téléphone, une page de la colonne au bureau (comme « À faire », A628).
      A1198 : déclarée AVANT la fenêtre d’une note, qui s’ouvre depuis elle (« Écrire une remarque », A616). -->
 <div class="ai-modal page" id="apprModal" role="dialog" aria-modal="true" aria-labelledby="apprModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="apprModalTitle">Apprendre</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="apprModalTitle">Apprendre</h3></div>
   <div class="ai-body" id="apprView"></div>
 </div></div>
 <div class="ai-modal" id="suiviEdModal" role="dialog" aria-modal="true" aria-labelledby="suiviEdTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="suiviEdTitle">Nouvelle note</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="suiviEdTitle">Nouvelle note</h3></div>
   <div class="ai-body" id="suiviEdBody"></div>
   <div class="mdw-foot" id="suiviEdFoot"></div>
 </div></div>
@@ -13656,30 +13667,30 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      d'empilement des fenêtres, A616). A945 : ses réglages sont une page de « Veille et IA » ; la fenêtre d'un élément
      est déclarée après celle-ci, d'où elle s'ouvre. -->
 <div class="ai-modal page" id="veilleModal" role="dialog" aria-modal="true" aria-labelledby="veilleModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="veilleModalTitle">Veille</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="veilleModalTitle">Veille</h3></div>
   <div class="ai-body" id="veilleView"></div>
 </div></div>
 <!-- A854 : l'IA par copier-coller. Déclarées APRÈS la veille et « Apprendre » : elles s'ouvrent depuis elles (A616). -->
 <div class="ai-modal" id="iaSetModal" role="dialog" aria-modal="true" aria-labelledby="iaSetTitle"><div class="ai-card">
   <div class="ia-back" id="iaSetBack" hidden></div>
-  <div class="ai-top"><h3 id="iaSetTitle">Veille et IA</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="iaSetTitle">Veille et IA</h3></div>
   <div class="ai-body" id="iaSetBody"></div>
 </div></div>
 <!-- A945 : la veille d'un élément, et « Ajouter une source » — APRÈS « Veille et IA », dont la page de la veille les ouvre (A616). -->
 <div class="ai-modal" id="veilleElModal" role="dialog" aria-modal="true" aria-labelledby="veilleElTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="veilleElTitle">Veille</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="veilleElTitle">Veille</h3></div>
   <div class="ai-body" id="veilleElBody"></div>
   <div class="mdw-foot" id="veilleElFoot"></div>
 </div></div>
 <div class="ai-modal page" id="admModal" role="dialog" aria-modal="true" aria-labelledby="admModalTitle"><div class="ai-card">
-  <div class="ai-top"><div class="adm-ttl"><button type="button" class="adm-back" id="admBack" hidden></button><h3 id="admModalTitle">Administration</h3></div><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="adm-ttl"><button type="button" class="adm-back" id="admBack" hidden></button><h3 id="admModalTitle">Administration</h3></div></div>
   <div id="admBody" class="ai-body"></div>
 </div></div>
 <!-- A898 : la fenêtre de l'IA (une demande, une clé, une consigne, la consommation) APRÈS Administration — depuis le lot
      v5.191 elle s'ouvre AUSSI depuis elle (la clé et la consigne de l'établissement). Déclarée avant, elle s'ouvrait
      DERRIÈRE au téléphone, où Administration est une fenêtre (vu en capture) : même cause et même remède qu'A703. -->
 <div class="ai-modal" id="iaModal" role="dialog" aria-modal="true" aria-labelledby="iaModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="iaModalTitle">Demander à une IA</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="iaModalTitle">Demander à une IA</h3></div>
   <div class="ai-body" id="iaBody"></div>
   <div class="mdw-foot" id="iaFoot"></div>
 </div></div>
@@ -13687,20 +13698,20 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      au-dessus (ordre du document = ordre d'empilement des .ai-modal, cf. A616) ; déclarée avant, elle s'ouvrait DERRIÈRE,
      invisible, et Échap, le piège Tab et le retour système visaient Administration. -->
 <div class="ai-modal page" id="membersModal" role="dialog" aria-modal="true" aria-labelledby="membersModalTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="membersModalTitle">Gérer la bibliothèque</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="membersModalTitle">Gérer la bibliothèque</h3></div>
   <div id="membersBody" class="ai-body"></div>
 </div></div>
 <div class="ai-modal page" id="sessModal" role="dialog" aria-modal="true" aria-labelledby="sessModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="sessModalTitle">Sessions</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="sessModalTitle">Sessions</h3></div>
   <div id="sessBody" class="ai-body"></div>
 </div></div>
 <div class="ai-modal page" id="versModal" role="dialog" aria-modal="true" aria-labelledby="versModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="versModalTitle">Versions précédentes</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="versModalTitle">Versions précédentes</h3></div>
   <div id="versBody" class="ai-body"></div>
 </div></div>
 <!-- A1170 : LA CORBEILLE. Déclarée après la fenêtre « Moi » (#authModal) : elle s'ouvre au-dessus d'elle (A616, A703). -->
 <div class="ai-modal page" id="trashModal" role="dialog" aria-modal="true" aria-labelledby="trashModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="trashModalTitle">Corbeille</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="trashModalTitle">Corbeille</h3></div>
   <p class="ai-note" id="trashNote"></p>
   <div id="trashBody" class="ai-body"></div>
 </div></div>
@@ -13710,7 +13721,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      deviendrait indéfilable au moment précis où il en a besoin. Le piège de superposition est
      connu (z 55 pour une `.ai-modal`) : elle monte au-dessus. -->
 <div class="ai-modal sheet-live" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle"><div class="ai-card dlg-480">
-  <div class="ai-top"><h3 id="shareTitle">Partager cette session</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="shareTitle">Partager cette session</h3></div>
   <div id="shareBody" class="ai-body"></div>
 </div></div>
 <!-- ÉCRAN D'ENTRÉE D'UN INVITÉ (v4.47.0) — PAS une `.ai-modal`, et c'est délibéré : il n'y a rien
@@ -13742,8 +13753,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
          là, une application tourne derrière, avec la bibliothèque de quelqu'un. Sans sortie, un
          code mal recopié enfermait l'utilisateur dans un écran qu'il n'avait pas demandé. La croix
          n'apparaît donc QUE s'il y a un « derrière » (`SHARE_NOTRACE` faux). -->
-    <div class="ai-top"><h3 id="joinTitle">Rejoindre une session</h3>
-      <button class="ai-x" id="joinX" aria-label="Fermer" hidden>&times;</button></div>
+    <div class="ai-top"><button class="ai-x" id="joinX" aria-label="Fermer" hidden>&times;</button>
+      <h3 id="joinTitle">Rejoindre une session</h3></div>
     <p>Vous allez suivre <b>en direct</b> la session ouverte par le soignant qui vous a montré ce
       code. <b>Rien n’est installé sur cet appareil</b>, et l’accès s’arrête avec la session.</p>
     <label class="join-lab" for="joinCode">Code affiché sur son écran</label>
@@ -13826,7 +13837,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      d'impression du système — donc le repli quand celui-ci manque (PWA installée sur iOS).
      A1029 (v6.5) : les deux boutons deviennent UN, « Enregistrer… », qui propose « En PDF » ou « Fichier .html ». -->
 <div class="ai-modal" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="reportModalTitle">Compte rendu de session</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="reportModalTitle">Compte rendu de session</h3></div>
   <div id="reportBody" class="report-preview ai-body"></div>
   <div class="rp-acts"><button class="btn primary" id="reportSave" aria-haspopup="listbox" aria-expanded="false">Enregistrer…</button></div>
 </div></div>
@@ -13865,13 +13876,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
 <!-- A1499 : « Ma signature » — tracée une fois, gardée sur l'appareil, posée là où l'on touche la page. Après la visionneuse
      dans le document : elle s'ouvre AU-DESSUS d'elle (A616). -->
 <div class="ai-modal dlg-center sst-modal bas" id="annSigModal" role="dialog" aria-modal="true" aria-labelledby="annSigTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="annSigTitle">Ma signature</h3><button class="ai-x" aria-label="Fermer : rien n’est enregistré"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer : rien n’est enregistré"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="annSigTitle">Ma signature</h3></div>
   <div class="ai-body"><p class="hint">Signez dans le cadre, au doigt, au stylet ou à la souris. Elle reste sur cet appareil&nbsp;: seule une signature posée dans un document part avec lui.</p>
     <canvas class="sig-pad" id="annSigPad" role="img" aria-label="Cadre de la signature"></canvas></div>
   <div class="win-foot"><button class="btn" id="annSigClr">Effacer</button><button class="btn primary" id="annSigOk" data-dlgdef disabled>Enregistrer et poser</button></div>
 </div></div>
 <div class="ai-modal dlg-center sst-modal bas" id="surModal" role="dialog" aria-modal="true" aria-labelledby="surTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="surTitle">Vos surlignages</h3><button class="ai-x" aria-label="Fermer : rien n’est ajouté"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer : rien n’est ajouté"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="surTitle">Vos surlignages</h3></div>
   <div class="ai-body"><p class="hint" id="surMsg"></p><button type="button" class="linkbtn" id="surAll">Tout décocher</button><div id="surList"></div></div>
   <div class="win-foot"><button class="btn primary" id="surGo" data-dlgdef></button></div>
 </div></div>
@@ -13885,8 +13896,8 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
 <div class="ai-modal plan-modal sheet-full" id="planModal" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
   <div class="ai-card">
     <div class="pm-bar">
-      <button class="ai-x pm-close" id="planX">Fermer</button>
-      <h3 class="pm-ttl" id="planModalTitle"><span class="sr-only" id="pmPre">Tout voir — </span><span id="pmName"></span></h3>
+      <button class="ai-x pm-close" id="planX" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h3 class="pm-ttl" id="planModalTitle"><span class="sr-only" id="pmPre">Vue d’ensemble — </span><span id="pmName"></span></h3>
       <div class="pm-tools" id="pmTools"></div>
       <div class="pm-seg" id="pmSeg"></div>
     </div>
@@ -13896,7 +13907,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
 <!-- FEUILLE « CONSULTER » (v4.23.0) : la couche de CONSULTATION — différentiels, schémas,
      documents, références, voir aussi — plus une COPIE de ce qui doit rester joignable à tout
      moment (rappels, surveillances, posologie). Rien n'y est déplacé de ce qui tue : le chapeau
-     « Ne pas oublier » et « △ À vérifier » gardent leur place dans le flux, la feuille n'en porte
+     « À ne pas oublier » et « △ À vérifier » gardent leur place dans le flux, la feuille n'en porte
      qu'un double (AC 120-71B : un memory item ne doit jamais exiger une consultation).
      Accès en PULL uniquement (rangée en fin d'action, bouton du quai, menu ⋯) — jamais d'ouverture
      automatique : seule l'alarme pousse. La NOTE personnelle reste dans le flux (seul bloc à état
@@ -13921,7 +13932,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
 </div></div>
 <!-- A1554 : l'export en plusieurs fichiers — un toucher par fichier, l'avancement et les échecs dits ici. -->
 <div class="ai-modal dlg-confirm" id="expModal" role="dialog" aria-modal="true" aria-labelledby="expTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="expTitle">Exporter</h3><button class="ai-x" aria-label="Fermer : l’export s’arrête"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer : l’export s’arrête"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="expTitle">Exporter</h3></div>
   <p id="expMsg" class="conf-msg"></p>
   <div class="crt-prog" id="expBar" role="progressbar" aria-label="Avancement de l’export" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
   <p id="expSt" class="conf-msg" role="status"></p>
@@ -13933,7 +13944,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
      ✕/Échap/fond = ABANDON (résout null), distinct du bouton secondaire qui peut porter une
      action alternative (ex. import : « garder les deux »). -->
 <div class="ai-modal dlg-confirm" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle"><div class="ai-card">
-  <div class="ai-top"><h3 id="confirmModalTitle">Confirmer</h3><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ai-top"><button class="ai-x" aria-label="Fermer"><svg class="tic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="confirmModalTitle">Confirmer</h3></div>
   <p id="confirmMsg" class="conf-msg"></p>
   <input class="auth-field" id="confirmInput" maxlength="60" autocomplete="off" aria-labelledby="confirmMsg" hidden>
   <label class="auth-check" id="confirmCheckRow" hidden><input type="checkbox" id="confirmCheck"><span id="confirmCheckLbl"></span></label>
@@ -13950,7 +13961,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.86.0';
+const APP_VERSION='6.87.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -20591,7 +20602,7 @@ function repaintPoso(){
 const TODO_RX=/[àa] compl[eé]ter/i;
 function completionSpots(f){if(!f||typeof f!=='object')return [];const spots=[];
   if(TODO_RX.test(String(f.local||'')))spots.push('Contexte local');
-  const SECT={confirmation:'Confirmation diagnostique',verify:'À vérifier',notForget:'Ne pas oublier',posology:'Repères posologiques',differentials:'Diagnostics différentiels',sources:'Références'};
+  const SECT={confirmation:'Confirmation diagnostique',verify:'À vérifier',notForget:'À ne pas oublier',posology:'Repères posologiques',differentials:'Diagnostics différentiels',sources:'Références'};
   /* ⚠ DÉFAUT TROUVÉ À LA RELECTURE (v5.0.0) : ces cinq clés ne sont PLUS des champs de la fiche
      depuis que les listes sont un POOL D'ITEMS À RÔLE (étape B) — `f.confirmation` vaut donc
      `undefined`, et le volet de relecture ne signalait plus AUCUN « à compléter » de liste. Le
@@ -24050,18 +24061,18 @@ function applyViewChrome(){
       if(l)l.innerHTML=pr?'Aperçu':pic('play')+' Essayer';pv.setAttribute('aria-label',pr?'Aperçu':'Essayer');
       pv.title=pr?'Lire le brouillon comme il s’affichera — rien n’est enregistré':'Dérouler le brouillon comme en session — rien n’est enregistré';}}
    document.getElementById('hdrAdd').hidden=!ed;}
-  /* A977 (renverse A520 pour les mots) : avant la session, UN bouton « Tout voir » dans l'en-tête, à toutes les largeurs
-     — le même mot que la touche du quai en session. Il ouvre la feuille à trois vues (Liste · Page · Schéma) ; « Page »
+  /* A977 (renverse A520 pour les mots) : avant la session, UN bouton « Vue d'ensemble » dans l'en-tête, à toutes les
+     largeurs (A1621 ; la touche du quai garde « Tout voir » jusqu'à l'étape de la session). Il ouvre la feuille à trois vues (Liste · Page · Schéma) ; « Page »
      n'est plus un nom de bouton, et le second « Schéma » du bureau (`#hdrSvg`) est purgé. */
   {const pre=state.view==='read'&&!!state.fiche&&!state.previewFrom&&!(Runtime.started&&Runtime.ficheId===state.fiche.id)&&!sharedShown();
    const pg=document.getElementById('hdrAll');
-   if(pg){pg.hidden=!pre;if(pre&&!pg.innerHTML)pg.innerHTML=uiIcon('doc',16)+'<span>Tout voir</span>';}}
+   if(pg){pg.hidden=!pre;if(pre&&!pg.innerHTML)pg.innerHTML=uiIcon('doc',16)+'<span>Vue d’ensemble</span>';}}
   /* A1001 (planche 16) : « Modifier » dans l'en-tête d'un protocole lu, pour qui peut le modifier (jamais en aperçu).
      A1002 : le raccourci de thème `#hdrTheme` est PURGÉ (règle 14) — il n'existait plus que sur un protocole ; le thème
      y est une rangée du menu ⋯ (`themeMenuRow`, comme sur une aide depuis A519) et le réglage reste dans Moi › Affichage. */
   {const eb=document.getElementById('hdrEdit'),p=state.protocol;
    if(eb){eb.hidden=!(state.view==='protocolRead'&&p&&!state.previewFrom&&canEditFiche(p));
-     if(!eb.hidden){if(!eb.innerHTML){eb.innerHTML=uiIcon('pen',18)+'<span>Modifier</span>';eb.setAttribute('aria-label','Modifier');}eb.onclick=()=>openProtocolEdit(state.protocol.id);}}
+     if(!eb.hidden){if(!eb.innerHTML){eb.textContent='Modifier';}eb.onclick=()=>openProtocolEdit(state.protocol.id);}}
    const db=document.getElementById('hdrDocs'),dv=state.view==='protocolRead'&&p?docsVus(p):[],n=dv.length;
    if(db){db.hidden=!n;
      if(n){const l=n>1?'Documents du protocole, '+n:'Ouvrir «\u00a0'+dv[0].name+'\u00a0»';
@@ -25273,7 +25284,7 @@ function homeSideHtml(){
       <div class="hs-brand"><span class="brand-logo" aria-hidden="true"></span><span class="hs-brand-t">Aides cognitives</span></div>
       <nav class="hs-nav" aria-label="Sections">
         ${hsRow({on:tab==='aides',cls:'hs-navrow',label:'Accueil',mark:uiIcon('home',16),attrs:'data-navaides'+cur('aides')})}${''/* A606 : l'accueil est un lanceur, il n'a plus de compte */}${''/* A534 : les sections disent leur compte (maquette) */}
-        ${hsRow({on:tab==='biblio',cls:'hs-navrow',label:biblioLbl(),mark:uiIcon('book',16),tail:`<span class="hs-n">${bibGroups(homeVis(),true).filter(g=>g.key!=null).length}</span>`,attrs:'data-navbiblio'+cur('biblio')})}
+        ${hsRow({on:tab==='biblio',cls:'hs-navrow',label:'Bibliothèques',mark:uiIcon('book',16),tail:`<span class="hs-n">${bibGroups(homeVis(),true).filter(g=>g.key!=null).length}</span>`,attrs:'data-navbiblio'+cur('biblio')})}
         ${''/* A985 : quatre entrées, les mêmes que la barre d'onglets du téléphone — « À faire », « Veille » et « Apprendre » sont les onglets de « Travail » (A1602), « Sessions » une rangée de l'accueil (A987). */}
         ${(()=>{const n=suiviLieuN();return hsRow({on:tab==='suivi',cls:'hs-navrow',label:'Travail',mark:uiIcon('pen',16),tail:`<span class="hs-n" data-suivin>${n||''}</span>`,attrs:'data-navsuivi'+cur('suivi')});})()}
         ${hsRow({on:tab==='me',cls:'hs-navrow',label:'Moi',mark:acct.ini?`<span class="hs-avatar" aria-hidden="true">${acct.ini}<span class="acct-dot ${esc(_syncUi.state||'ok')}"></span></span>`:uiIcon('user',16),/* A500 : la pastille suit l'avatar, repeinte par setSyncChip */attrs:'data-navme'+cur('me')})}
@@ -26025,10 +26036,8 @@ function bindGroupTitle(){if(_grpIo){_grpIo.disconnect();_grpIo=null;}
   new Set(heads.map(h=>h.closest('.dir-l,.hc-sec')).filter(Boolean).concat([...main.querySelectorAll('.home-main [data-hcopen]')])).forEach(x=>_grpIo.observe(x));}   // A1037 : la fin d'un contenu qui passe sous la barre repeint aussi
 /* LA BARRE D'ONGLETS (A517, A504) : statique dans la coque, peinte à chaque rendu. Elle se retire en sélection
    (le tiroir « Actions » prend le bas, A476). A988 : elle RESTE pendant une recherche — le champ est en tête de page. */
-/* A1121 (amende A985 pour le mot, pas pour les lieux) : tant qu'il n'y a QU'UNE bibliothèque — « Perso », sans équipe — le lieu
-   s'appelle « Bibliothèque », au singulier, et sa page aussi : l'onglet « Bibliothèques » ouvrait une page titrée « Perso »,
-   un mot qui n'a de sens que face à une bibliothèque partagée. Quatre lieux, à la même place ; le pluriel revient avec la deuxième. */
-const biblioLbl=()=>{try{return bibGroups(homeVis(),true).filter(g=>g.key!=null).length===1?'Bibliothèque':'Bibliothèques';}catch(e){return 'Bibliothèques';}};
+/* A1622 (renverse A1121) : le lieu s'appelle « Bibliothèques », qu'il y en ait une ou dix — le même mot sur iOS, sur le web et
+   dans le guide. */
 function syncTabBar(){const n=document.getElementById('tabNav');if(!n)return;
   const on=tabNavOn();
   document.documentElement.classList.toggle('tabnav',on);
@@ -26058,9 +26067,6 @@ function syncTabBar(){const n=document.getElementById('tabNav');if(!n)return;
         if(t==='me'&&state.meSec){state.meSec=null;render();}   // A880 : et à la racine de « Moi »
         return;}
       if(t==='suivi')suiviGo();else setHomeTab(t);window.scrollTo(0,0);});}
-  {const b=n.querySelector('[data-tab="biblio"]'),sp=b&&b.querySelector('span:not(.tb-pill)'),l=biblioLbl();   // A1121
-   if(sp&&sp.textContent!==l){sp.textContent=l;b.setAttribute('aria-label',l);const tabs=n.querySelector('.tb-tabs');
-     tabs.classList.add('tb-still');tbFit(tabs);tbPillPlace(tabs);requestAnimationFrame(()=>requestAnimationFrame(()=>tabs.classList.remove('tb-still')));}}
   /* « Moi » porte les initiales et la pastille du compte, comme la colonne (A500). */
   {const b=n.querySelector('[data-tab="me"]'),u=Auth.user();const em=(Auth.signedIn()&&u&&u.email)?String(u.email).trim():'';
    const ini=em?esc(em.slice(0,2).toUpperCase()):'';
@@ -26490,7 +26496,7 @@ function renderCatalogue(cfg){
   if(ctgSrchOn()){ctgSrchPhone(cfg,N,libG);return;}   // A934 : la recherche reste dans le catalogue
   let ttl='Bibliothèques',eye='',sub='',back=null,body='',liste=false;
   const libSub=g=>g.lib?libWho(g):'vous seul';   // A1147 : le compte n'est écrit qu'une fois, à droite (il l'était aussi dans la sous-ligne — amende A933)
-  if(N.tout&&une){liste=true;ttl=une.lib?une.L:'Bibliothèque';eye=une.lib?'Bibliothèque · '+libWho(une):'';   // A935 ; A1121 : seule, « Perso » se titre « Bibliothèque », sans sur-titre
+  if(N.tout&&une){liste=true;ttl=une.lib?une.L:'Bibliothèques';eye=une.lib?'Bibliothèque · '+libWho(une):'';   // A935 ; A1622 : seule, « Perso » porte le nom du lieu, sans sur-titre
     const it=ctgItems(),rel=ctgRelTxt(it);sub=nb(it.length,'élément')+(rel?' · '+rel:'');
     const filtre=F.type!=='all'||F.cat||ctgEtatOn(F);
     /* A1149 : une bibliothèque VIDE propose (« Créer », « Importer un fichier ») au lieu d'afficher trois filtres, « Aucun
@@ -26578,7 +26584,7 @@ function renderCatalogueVolets(cfg,vis,bibs,libG){
   const toutOn=!libG;
   const v1=une?'':`<div class="ctg-v1"><div class="ctg-book">${ctgRowHtml('data-ctgtout'+(toutOn?' aria-current="true"':''),'Tout',{ic:uiIcon('list',18),n:vis.length})}</div>`
     +`<h2 class="ctg-h gh"><span>Vos bibliothèques</span><span class="gh-n">${bibs.length}</span></h2><div class="ctg-book">${libRows}</div>${ctgRacineGestion(!!show)}</div>`;
-  const v2=une?`<div class="ctg-v2"><h2 class="ctg-v2t">${esc(une.lib?une.L:'Bibliothèque')}</h2><span class="ctg-v2s">${esc((une.lib?libWho(une):'vous seul')+' · '+une.items.length)}<span class="sr-only"> élément${une.items.length>1?'s':''}</span></span>`
+  const v2=une?`<div class="ctg-v2"><h2 class="ctg-v2t">${esc(une.lib?une.L:'Bibliothèques')}</h2><span class="ctg-v2s">${esc((une.lib?libWho(une):'vous seul')+' · '+une.items.length)}<span class="sr-only"> élément${une.items.length>1?'s':''}</span></span>`
       +`<div class="ctg-book">${ctgRowHtml('data-ctgtout'+(toutOn?' aria-current="true"':''),'Tout',{ic:uiIcon('list',16),n:une.items.length})}${ctgCatRows(une,N.cat)}${ctgGererRow(une)}</div>${ctgRacineGestion(true)}</div>`
     :show?`<div class="ctg-v2"><span class="ctg-eye">Bibliothèque · ${esc(show.lib?libWho(show):'vous seul')}</span><h2 class="ctg-v2t">${esc(show.L)}</h2><div class="ctg-book">${ctgCatRows(show,N.cat)}</div>${ctgMgrHtml(show)}</div>`:'';
   let ttl,sub,it,filtres='',vide;
@@ -32102,7 +32108,7 @@ async function newProtocol(){if(linkGate(newProtocol))return;   // A643
 /* Icônes SVG inline « de texte » (remplacent les emojis : rendu identique sur tous les appareils,
    couleur = currentColor donc thème respecté, pas de style emoji qui jure avec l'interface).
    Même langage graphique que le reste : trait 2, viewBox 24, bouts arrondis. */
-// Triangle « attention » UNIQUE (bandeau Brouillon, Ne pas oublier, toasts, erreurs de synchro…) :
+// Triangle « attention » UNIQUE (bandeau Brouillon, À ne pas oublier, toasts, erreurs de synchro…) :
 // tracé de uiIcon('warn'), jamais redessiné en dur (l'entrée h-forget qui le partageait est purgée).
 const WARN_GLYPH='<path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>';
 // Tracés PARTAGÉS entre uiIcon et headerIcon (un dessin = une source — un doublon inline finit
@@ -32275,7 +32281,7 @@ function uiIcon(name,size,opts){opts=opts||{};const P={
      bouts ronds). Les formes PLEINES (point, carré, losange, étoile, triangle de l'exercice) le disent dans leur tracé,
      comme `play`. `check-icons` refuse le retour de ces caractères dans l'interface (A1414). */
   target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>',            // ◎ « Quand l'utiliser »
-  excl:'<path d="M12 4.5v10"/><path d="M12 19.5h.01"/>',                                   // ! « Ne pas oublier »
+  excl:'<path d="M12 4.5v10"/><path d="M12 19.5h.01"/>',                                   // ! « À ne pas oublier »
   tri:'<path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>',   // △ « À vérifier » : le dessin de `warn`, sans le point
   quest:'<path d="M8.6 8.6a3.5 3.5 0 116 2.4c-1 1-2.6 1.6-2.6 3.4"/><path d="M12 19.5h.01"/>',   // ? « Diagnostics différentiels »
   refs:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',   // ▤ « Références »
@@ -32313,7 +32319,7 @@ function headerIcon(cls){const P={
   const p=P[cls];return p?`<span class="sec-badge"><svg class="sec-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`:'<span class="pip"></span>';}
 // Le <li> est un conteneur flex (puce en ::before) : le texte est TOUJOURS enveloppé dans un
 // <span> unique, sinon le gras de fmt() (<b>) éclate la ligne en plusieurs éléments flex.
-// o (option) : {sec, ul} pour surclasser la classe de section / de liste (bandeau « Ne pas oublier »).
+// o (option) : {sec, ul} pour surclasser la classe de section / de liste (bandeau « À ne pas oublier »).
 function staticBlock(title,cls,arr,liClass,o){o=o||{};const items=clean(arr);if(!items.length)return '';return `<section class="block${o.sec?' '+o.sec:''}"><div role="heading" aria-level="2" class="block-h ${cls}">${headerIcon(cls)}${title}</div><ul class="${o.ul||'flat '+liClass}">${items.map(x=>{const cr=stepCR(stepText(x));return `<li><span class="ftxt">${fmt(cr.c)}${cr.r?`<span class="sf-ans">${esc(cr.r)}</span>`:''}</span></li>`;}).join('')}</ul></section>`;}
 /* Note personnelle : COMPOSANT PARTAGÉ entre la lecture (mode crise) et l'éditeur (y compris à la
    CRÉATION d'une fiche : l'id du brouillon existe déjà). Lecture seule par défaut — rien d'éditable
@@ -33342,7 +33348,7 @@ function shareOverPaint(){
   if(!h){if(vieux)vieux.remove();return;}
   if(vieux){vieux.outerHTML=h;}
   /* `querySelector` rend le PREMIER en ordre de DOCUMENT, pas dans l'ordre du sélecteur : le
-     chapeau « Ne pas oublier » l'emporte donc quand il existe, ce qui est exactement la place
+     chapeau « À ne pas oublier » l'emporte donc quand il existe, ce qui est exactement la place
      qu'occupe le bandeau dans `renderRead`. */
   else{const apres=main.querySelector('.forget-strip,.care-flat,.ov-wrap,.sv-wrap');
     if(apres)apres.insertAdjacentHTML('beforebegin',h);else main.insertAdjacentHTML('afterbegin',h);}
@@ -34559,7 +34565,7 @@ function runtimePanel(f){const tl=tmLiveOrder(Object.values(Runtime.timers).filt
      impossible de poser un minuteur ad hoc sur les fiches qui en ont le plus besoin : celles où
      l'auteur n'en avait prévu aucun. La règle « un panneau vide est du bruit » vise ce qui
      AFFIRME quelque chose (« 0 minuteur »), pas deux boutons qui ouvrent une capacité — c'est la
-     même distinction que le chapeau « Ne pas oublier », affiché vide parce qu'il INVITE (v4.76.0).
+     même distinction que le chapeau « À ne pas oublier », affiché vide parce qu'il INVITE (v4.76.0).
      Le panneau ne disparaît donc que HORS session : sans soin en cours, il n'y a rien à créer. */
   if(rail&&!tl.length&&!minis.length&&!cl.length&&!Runtime.started)return '';
   /* ⚠ LES DEUX INTERRUPTEURS (son/veille) FORMENT UN GROUPE INSÉCABLE (v5.6, signalé, mesuré) :
@@ -35181,7 +35187,7 @@ function renderTkOnly(){
   bindTk();return true;}
 
 /* ===== Read (mode crise / lecture) =====
-   renderRead() : fiche active — titre+méta, chapeau « Ne pas oublier », parcours de soin ①②③
+   renderRead() : fiche active — titre+méta, chapeau « À ne pas oublier », parcours de soin ①②③
    (v4.4.0), annexes ; en large la colonne droite collante ; gestion au menu ⋯ ; la 2e moitié
    rattache les écouteurs (minuteurs/compteurs en DOM direct, sans render). (La section
    NAVIGATION de la vue guidée — navSection/renderNavOnly/bindNavEvents — est PURGÉE v5.20.9,
@@ -35228,7 +35234,7 @@ function renderRead(){
   const N=useSv?staticSection(f):overviewSection(f);
   const blk=N.blk,cur=N.cur,navHtml=N.navHtml,blockDone=N.blockDone,blockTot=N.blockTot;
   // (gallery / docs / refs : rendus par la feuille Consulter — refSheetHtml — depuis v4.23.0.)
-  // « Ne pas oublier » : bandeau compact SOUS le titre, kicker ■ + UNE LIGNE PAR ÉLÉMENT
+  // « À ne pas oublier » : bandeau compact SOUS le titre, kicker ■ + UNE LIGNE PAR ÉLÉMENT
   // (décision utilisateur — jamais en coulée).
   /* ★ MÉMOIRE (lot T7, v5.0.0) — un memory item est un ITEM de la liste (`memory:true`, il RESTE
      dans son bloc) ; le chapeau AGRÈGE `notForget` (conservée, règle 12) + les étoiles. Deux
@@ -35245,7 +35251,7 @@ function renderRead(){
        tests, vu à la sonde). Détail : doctrine-js.md J132. */
     const démarrée=Runtime.started;
     const open=démarrée?(state.sessFold||new Set()).has('forget'):preFoldOpen(f,'forget');
-    return foldCardHtml('forget',uiIcon('excl',16,{sw:2.6}),'Ne pas oublier',items.length,open,
+    return foldCardHtml('forget',uiIcon('excl',16,{sw:2.6}),'À ne pas oublier',items.length,open,
       `<div class="fs-list">${items.map(x=>`<div class="fs-i"><span class="ftxt">${forgetItemHtml(x)}</span></div>`).join('')}</div>`,
       {crit:true,cls:'forget-strip',attr:démarrée?'data-sessfold':'data-prefold',flat:!démarrée});})();
   // Historique = sessions de cette fiche, EN EXCLUANT la session vive courante (affichée par le bandeau).
@@ -35356,7 +35362,7 @@ function renderRead(){
      d'entrée QRH d'abord). Détail : doctrine-js.md J136. */
   const agirDabord=Runtime.started&&!useSv;
   /* v5.30 (décision de l'auteur, maquette v5) : en session, ce qui n'est pas le bloc courant vit SOUS lui, en
-     cartes dépliables fermées — « Ne pas oublier » en première (memory items, AC 120-71B), puis À vérifier,
+     cartes dépliables fermées — « À ne pas oublier » en première (memory items, AC 120-71B), puis À vérifier,
      différentiels, repères. État transitoire par session (`state.sessFold`), jamais persisté. */
   /* v5.30.1 : les MÊMES quatre cartes (À vérifier, différentiels, repères, Références) avant et
      pendant la session — une fabrique, deux états : par fiche et fermées d'office avant
@@ -35368,7 +35374,7 @@ function renderRead(){
        la touche « Consulter » du quai et la rangée sous la fiche sont parties avec (une seule porte). */
     const nR=(f.images||[]).length+(f.imgAttente||[]).length+(f.docs||[]).length+clean(f.sources).length+(f.links||[]).map(id=>relTarget(id)).filter(Boolean).length;
     /* A1134 (amende A578, en session seulement) — CE QU'ON CONSULTE UNE FOIS TIENT EN UNE CARTE. Sous le bloc en cours, jusqu'à
-       six cartes repliées se suivaient (400 px au téléphone, plus que le bloc) ; deux sont vitales — « Ne pas oublier », la
+       six cartes repliées se suivaient (400 px au téléphone, plus que le bloc) ; deux sont vitales — « À ne pas oublier », la
        revue cochable — et ne bougent pas. Les autres (à vérifier, diagnostics, repères, références) se regroupent dès qu'il
        y en a deux : UNE carte, titrée de ce qu'elle contient, qui s'ouvre sur ses sections intitulées. Avant la session,
        les cartes restent une par une (on y lit, on n'y agit pas). Chaque section garde son `data-sf` : les renvois et le
@@ -36519,7 +36525,7 @@ function renderPlanSheet(){
   /* A1328 (amende A977 pour le libellé) : le titre VISIBLE est le seul nom de l'aide, sur deux lignes au plus — le nom de
      l'écran (« Tout voir », « Page ») reste dans le nom accessible de la fenêtre ; « Fermer » et le sélecteur disent déjà
      où l'on est, et le préfixe coupait le nom (« Tout voir — Arrêt cardiaque (A… »). */
-  document.getElementById('pmPre').textContent=(_pmTabs?'Tout voir — ':'Page — ');
+  document.getElementById('pmPre').textContent=(_pmTabs?'Vue d’ensemble — ':'Page — ');
   document.getElementById('pmName').textContent=f.title||'Sans titre';
   document.getElementById('pmSeg').innerHTML=_pmTabs?allTabsHtml(vue):'';
   /* DEUX VUES, UNE COQUE (v5.6) : rien ici n'écrit `state.readMode` — on MONTRE la page, on ne
@@ -36742,7 +36748,7 @@ function refSheetHtml(f,sansDiff){
   const refsH=refs.length?`<ol>${refs.map(r=>`<li>${fmt(r)}</li>`).join('')}</ol>`:'';
   const rel=(f.links||[]).map(id=>relTarget(id)).filter(Boolean);
   const relH=rel.length?relRowHtml(rel):'';
-  // v4.23.0 : PAS de copie du chapeau « Ne pas oublier » ici (décision utilisateur) — déjà en
+  // v4.23.0 : PAS de copie du chapeau « À ne pas oublier » ici (décision utilisateur) — déjà en
   // tête de fiche, entier et jamais replié.
   /* ORDRE PAR UTILITÉ (v4.25.0) : l'UNIQUE avant les COPIES — différentiels en tête (« ça ne
      colle pas », seul contenu clinique introuvable ailleurs), documentation et traçabilité en
@@ -38503,7 +38509,7 @@ function pfFoldAct(t){const fb=t.closest('[data-plfold],[data-plall]'),el=fb&&fb
 function preSessionHtml(f,avecParcours){
   return `<div class="pre-wrap">${avecParcours?`<div class="rail-lad pre-lad flat">${preFlowFlatHtml(f,pfSt(f,'card'))}</div>`:''}</div>`;}
 /* CHAPITRES DE L'ÉCRAN D'ENTRÉE (v5.25.0, canvas validé par l'auteur) : trois titres de MÊME
-   niveau, sans numéro — « Quand l'utiliser » et « Ne pas oublier » SORTENT de leurs cadres (le
+   niveau, sans numéro — « Quand l'utiliser » et « À ne pas oublier » SORTENT de leurs cadres (le
    cadre ne porte plus que son contenu), « Parcours » est le troisième. Un filet et un blanc
    ouvrent chacun ; aucun glyphe hors le ■ du registre critique. Titres redondants (« Confirmation
    diagnostique », « À garder en tête ») et numéros REFUSÉS par l'auteur : ne pas les reproposer. */
@@ -38511,7 +38517,7 @@ function preSessionHtml(f,avecParcours){
    replis de lecture (`mdFold*`, clés when / forget / flow) ; en-tête commun aux trois. */
 /* v5.30.1 : « Parcours » et les quatre cartes de session sont FERMÉES d'office avant la session
    (demande de l'auteur) ; leur ouverture se mémorise sous la clé « o:‹k› » — « Quand l'utiliser »
-   et « Ne pas oublier » restent ouvertes d'office (clé nue = fermée). Aucune inversion pour les
+   et « À ne pas oublier » restent ouvertes d'office (clé nue = fermée). Aucune inversion pour les
    appareils qui portent déjà l'ancienne clé « flow ». */
 const PRE_CLOSED=new Set(['flow','verify','diff','pos','refs']);
 const preFoldKey=k=>PRE_CLOSED.has(k)?'o:'+k:k;
@@ -38958,7 +38964,7 @@ function svBandTopHtml(f){
       :x.gh?{gh:`${x.gh.do?fmt(x.gh.do)+' ':''}<span class="sv-er">· ${esc(entryRegleTxt(x.gh.grp,x.m))}</span>`}
       :{c:fmt(x.it.do),r:x.it.expect?fmt(x.it.expect):'',g:!!x.g}),SV_REFW)+`</div>`);
   if(diff.length)cells.push(svCellHtml('','Éliminer — tableau atypique ?',diff));
-  if(nf.length)cells.push(svCellHtml(' sv-nf',uiIcon('warn',14)+' Ne pas oublier',nf));
+  if(nf.length)cells.push(svCellHtml(' sv-nf',uiIcon('warn',14)+' À ne pas oublier',nf));
   return cells.length?`<div class="sv-band-top c${cells.length}">${cells.join('')}</div>`:'';}
 /* LA COLONNE DE RÉFÉRENCE — ce qui se consulte À CÔTÉ du geste, jamais dans la séquence :
    surveillances, complications « à tout moment », minuteurs et compteurs déclarés. Les
@@ -39566,22 +39572,22 @@ function forgetEditorHtml(f){
   const U=forgetPool(f);
   const src=U.length?U:[null];
   const rows=edGrabRows('notForget',src,(u,i)=>{
-    if(!u)return `<div class="li" data-i="0"><input type="text" value="" data-fgt="0" placeholder="…" aria-label="Ne pas oublier — ligne 1"></div>`;
+    if(!u)return `<div class="li" data-i="0"><input type="text" value="" data-fgt="0" placeholder="…" aria-label="À ne pas oublier — ligne 1"></div>`;
     const bloc=!!u.bid;
     return `<div class="li${edGrabClsL('notForget',i)}" data-i="${i}">`
       +edGrabHandleL('notForget',i,src.length,'le rappel')
       +(bloc?`<span class="fg-st" aria-hidden="true">${pic('star')}</span>`:'')
       +`<input type="text" value="${esc(stepText(u.t))}" data-fgt="${i}"${bloc?' disabled':''} placeholder="…" `
-      +`aria-label="Ne pas oublier — ligne ${i+1}${bloc?' (posée sur une étape)':''}">`
+      +`aria-label="À ne pas oublier — ligne ${i+1}${bloc?' (posée sur une étape)':''}">`
       +(bloc?`<button type="button" class="ed-ic" data-edgo="${esc(u.bid)}" title="Se modifie dans « ${esc(u.src)} »" aria-label="Aller au bloc « ${esc(u.src)} » où cette ligne se modifie">→</button>`
         :`<button type="button" class="ed-ic del" data-fgdel="${i}" aria-label="Supprimer la ligne">${uiIcon('x',14)}</button>`)
       +`</div>`;});
   const n=U.length,reste=Math.max(0,4-n);
   /* A807 : vide, le chapeau n'est qu'une invitation — ni rangée « … », ni compte 0/4, ni note de pied. */
-  if(!n)return `<fieldset class="field list-edit ed-forget le-vide"><label>Ne pas oublier</label><div class="le-grp"><button class="add-line le-inv" data-fgadd><b>${pic('plus',{sw:2.4})} Ajouter un rappel</b><small>affiché en haut de l’aide, 4 au plus</small></button></div><p class="nf-guard" id="nfGuard" role="status"></p></fieldset>`;
+  if(!n)return `<fieldset class="field list-edit ed-forget le-vide"><label>À ne pas oublier</label><div class="le-grp"><button class="add-line le-inv" data-fgadd><b>${pic('plus',{sw:2.4})} Ajouter un rappel</b><small>affiché en haut de l’aide, 4 au plus</small></button></div><p class="nf-guard" id="nfGuard" role="status"></p></fieldset>`;
   /* A520 (lot 9) : intertitre au-dessus d'un GROUPE de rangées (`.le-grp`), l'ajout en dernière rangée, la consigne
      en note SOUS le groupe (maquette). */
-  return `<fieldset class="field list-edit ed-forget"><label>Ne pas oublier`
+  return `<fieldset class="field list-edit ed-forget"><label>À ne pas oublier`
     +`<span class="lst-n${n>4?' over':''}">${n}/4</span></label><div class="le-grp">${rows}`
     +`<button class="add-line" data-fgadd>${pic('plus',{sw:2.4})} Rappel${reste?' ('+reste+' restant'+(reste>1?'s':'')+')':''}</button></div>`
     +`<p class="le-foot">Affichés en permanence en tête d’aide, 4 au plus.</p>`
@@ -39661,7 +39667,7 @@ function listEditor(legend,hint,key,arr,ordered,opts){opts=opts||{};const INV=LE
   const vide=!plafond&&!!INV&&!n;
   const addTxt=plafond?(pic('plus',{sw:2.4})+' Rappel'+(reste?' ('+reste+' restant'+(reste>1?'s':'')+')':'')):INV?(vide?`<b>${pic('plus',{sw:2.4})} ${INV[0]}</b>${INV[1]?`<small>${INV[1]}</small>`:''}`:pic('plus',{sw:2.4})+' '+INV[0]):pic('plus',{sw:2.4})+' Ajouter une ligne';
   return `<fieldset class="field list-edit${opts.shell?' '+opts.shell:''}${vide?' le-vide':''}${_eIts&&edGrabInList(key)?' le-grab':''}${_eSel?' le-sel-on':''}"><label>${legend}${hint&&!vide?` <span class="hint">${hint}</span>`:''}${cptH}</label><div class="le-grp">${rows}${opts.after||''}${_eGr||_eSel?'':`<button class="add-line${vide?' le-inv':''}" data-add="${key}">${addTxt}</button>`}${_eIts&&!vide&&!_eSel?`<div class="crg-foot"><button class="add-line crg-add" data-egadd>${pic('plus',{sw:2.4})+(_eGr?' Ajouter un groupe «\u00a0ou\u00a0»':' Grouper les critères')}</button>${_eNc>1?'<button type="button" class="crg-pick" data-crsel>Sélectionner</button>':''}${_eGr?'<button type="button" class="crg-tout" data-egtout>Tout dégrouper</button>':''}</div>`:''}${_eSel?crSelBarHtml(_eSel.size,_eGr):''}</div>${opts.more?`<p class="hint-more" id="lm-${key}">${opts.more}</p>`:''}${opts.guard?`<p class="nf-guard" id="${esc(opts.guard)}" role="status">${esc(opts.guardTxt||'')}</p>`:''}</fieldset>`;}
-// Garde-fou « Ne pas oublier » (v4.4.0, non bloquant — registre ATTENTION) : au-delà de 4
+// Garde-fou « À ne pas oublier » (v4.4.0, non bloquant — registre ATTENTION) : au-delà de 4
 // memory items, plus rien n'est saillant (doctrine QRH : ils sont rares par construction).
 // On suggère le reclassement, on n'empêche rien.
 /* P1-1 (audit design v4.56) : le compte NE SUFFIT PAS — mesuré, 4 rappels dont un composé de
@@ -39807,8 +39813,8 @@ function reviewOffers(f){
         historique et `migrate` ne le convertit pas en niveau — `stepIsCrit` est LA source de
         vérité du projet, on ne s'en écarte pas ici. */
      const c=its.find(it=>it&&String(it.do||'').trim()&&(it.level===3||stepIsCrit(String(it.do||''))));
-     if(c)out.push({id:'mem:'+c.id,kind:'memory',pre:{itemId:c.id},cible:'Ne pas oublier',btn:'Marquer',
-       txt:'« '+sstr(String(c.do||''),64)+' » est une étape vitale — « Marquer » la ferait aussi paraître dans « Ne pas oublier », sans quitter son bloc.'});}}
+     if(c)out.push({id:'mem:'+c.id,kind:'memory',pre:{itemId:c.id},cible:'À ne pas oublier',btn:'Marquer',
+       txt:'« '+sstr(String(c.do||''),64)+' » est une étape vitale — « Marquer » la ferait aussi paraître dans « À ne pas oublier », sans quitter son bloc.'});}}
   return out.filter(o=>!(state.edOffNo||{})[o.id]);}
 /* L'ACCEPTATION PASSE PAR « edAdd », LE POINT DE CRÉATION UNIQUE de la porte « ＋ » : un second
    chemin de création divergerait au premier réglage (leçon persistLive/edCommit). Seul ★ n'y
@@ -39915,7 +39921,7 @@ function stepNote(st){
   return '';}
 function reviewNotes(f){
   const out=[];
-  {const t=nfGuardTxt(forgetAll(f));if(t)out.push({at:'nf',cible:'Ne pas oublier',txt:t});}
+  {const t=nfGuardTxt(forgetAll(f));if(t)out.push({at:'nf',cible:'À ne pas oublier',txt:t});}
   ((f&&f.blocks)||[]).forEach(b=>{
     if(!b||b.kind==='decision')return;
     const t=stepGuardTxt(stepsOf(b));
@@ -40132,14 +40138,14 @@ function edGrabLabel(f){const g=state.edGrab;if(!g)return '';
    groupes est celui de la LECTURE de la fiche, pas celui de l'implémentation.
 
    CE QUI N'ENTRE PAS DANS LA PORTE, ET POURQUOI. « Étape » n'y est pas (règle MK-flux : un « ＋ »
-   = une PORTÉE, et l'étape a la sienne, ENTRE les blocs, plus le ⏎). Le CHAPEAU « Ne pas oublier »
+   = une PORTÉE, et l'étape a la sienne, ENTRE les blocs, plus le ⏎). Le CHAPEAU « À ne pas oublier »
    et la CONFIRMATION DIAGNOSTIQUE n'y sont pas non plus, et c'est le pendant exact d'une autre
    décision : leurs sections restent AFFICHÉES même vides, alors que les autres listes disparaissent
    quand elles le sont. La règle est « présent dans la porte ⇔ masqué quand vide », et ces deux-là
    sont hors règle parce qu'elles ne sont pas des extras : en QRH, la condition d'entrée et les
    memory items sont ce qui rend une checklist SÛRE. Un champ vide y est une INVITATION — la règle
    « un panneau vide est du bruit » vise ce qui AFFIRME quelque chose (« 0 remarque »), pas un champ
-   qui attend du texte. Un auteur qui ne VOIT pas « Ne pas oublier » ne l'inventera pas. */
+   qui attend du texte. Un auteur qui ne VOIT pas « À ne pas oublier » ne l'inventera pas. */
 const ED_PALETTE=[
   {g:'Structure',   k:'steps',   ic:uiIcon('task',17), n:'Bloc d’étapes',   c:'titre, puis ⏎'},
   {g:'Structure',   k:'decision',ic:uiIcon('dia',17), n:'Décision oui / non',c:'2 branches'},
@@ -40670,7 +40676,7 @@ const segHtml=(k,lbl,opts,i)=>`<div class="seg" role="radiogroup" aria-labelledb
    (elle passe sous ses mots fixes à 320 px et 130 %, sans jamais couper la phrase : A383 et la phrase à trous de la
    v6.23 restent refusées) ; toucher une rangée l'ouvre SUR PLACE, une seule à la fois (`_sst.open`). « On la propose »
    ouvert : des choix tout faits et la frise des passages 1 à 8. L'importance se choisit sur trois petites images de
-   l'étape. Ce qui est rare (à deux, « Ne pas oublier », revue, dose) attend en pastilles « ＋ » en pointillé. Quand la
+   l'étape. Ce qui est rare (à deux, « À ne pas oublier », revue, dose) attend en pastilles « ＋ » en pointillé. Quand la
    même étape existe ailleurs dans l'aide, réglée autrement, « Régler comme… » recopie ses réglages en un toucher.
    Aucun champ du modèle ne change : la feuille écrit les champs d'avant. Détail : docs/decisions/lot-v6-24.md. */
 const SST_REG=[['normale','rien de particulier'],['sous vigilance','on peut se tromper'],['critique','l’oublier peut tuer']];
@@ -40740,7 +40746,7 @@ function stepSetHtml(f,b,i){const it=bItems(b)[i]||{},s=String(stepsOf(b)[i]||''
   const momReg=loop||fr||r||(C&&ry.m),momOn=!it.review&&(momReg||op==='mom');
   const off=(k,txt)=>`<p class="sst-note">${txt}</p><div class="sst-mk"><button type="button" class="btn sm" data-sstoff="${k}">Retirer</button></div>`;
   const rows=row('imp','Cette étape est',SST_REG[reg][0]+(reg?' : '+SST_REG[reg][1]:''),imp,reg?'r'+reg:'def')
-    +(it.memory?row('mem','Elle figure','dans « Ne pas oublier »',off('mem','En session, elle s’affiche aussi dans la liste « Ne pas oublier ».')):'')
+    +(it.memory?row('mem','Elle figure','dans « À ne pas oublier »',off('mem','En session, elle s’affiche aussi dans la liste « À ne pas oublier ».')):'')
     +(it.dual?row('dual','Elle se vérifie','à deux',off('dual','En session, elle est marquée « Double contrôle » : les deux soignants la vérifient à voix haute.')):'')
     +(it.review||op==='rev'?row('rev','Elle ouvre la revue',R?esc(R.title||'Revue'):'aucune',`<select class="sst-sel${it.review?' on':''}" data-ssrev aria-label="Revue ouverte par cette étape"><option value="">Aucune — une étape ordinaire</option>${revs.map(x=>`<option value="${esc(x.id)}"${it.review===x.id?' selected':''}>${esc(x.title||'Revue')}</option>`).join('')}</select><p class="sst-note">L’étape prend le nom de la revue ; ses hypothèses se cochent dans sa boîte, sans retenir « Continuer ».</p>`):'')
     +row('coche','La cocher',esc(sstCocheTxt(f,it)),coche,it.starts||it.counts?'':'def')
@@ -40748,7 +40754,7 @@ function stepSetHtml(f,b,i){const it=bItems(b)[i]||{},s=String(stepsOf(b)[i]||''
       :it.review?'':`<div class="sst-r sst-r0"><span class="sst-k"><small>On la propose</small><b class="sst-v">une fois : ce bloc ne se répète pas</b></span></div>`)
     +(D||op==='poso'?row('poso','Elle rappelle',D?'la dose '+esc(posoParts(v4ItemToStr(D)).name||'repère').replace(/ ([—–-]) /g,' $1 '):'aucune dose',`<select class="sst-sel${it.poso?' on':''}" data-ssposo aria-label="Repère posologique lié"><option value="">Aucun</option>${doses.map(x=>`<option value="${esc(x.id)}"${it.poso===x.id?' selected':''}>${esc(posoParts(v4ItemToStr(x)).name||stepText(v4ItemToStr(x)).slice(0,40))}</option>`).join('')}</select><p class="sst-note">En session, le repère rejoint « Repères de ce bloc » au pied du bloc, avec son état : fait · à faire · à préparer.</p>`):'');
   const rowS=(it.src||[]).length||op==='src'?row('src','Elle vient',(it.src||[]).length?esc(it.src.map(x=>etMot(x)).join(', ')):'d’où\u00a0?',etSrcHtml(f,it)):'';   // A1597
-  const add=[!rowS&&['src','D’où elle vient'],!it.poso&&op!=='poso'&&doses.length&&['poso','Une dose à rappeler'],!it.dual&&['dual','À vérifier à deux'],!it.memory&&['mem','Dans « Ne pas oublier »'],!it.review&&op!=='rev'&&revs.length&&['rev','Faire une revue']].filter(Boolean);
+  const add=[!rowS&&['src','D’où elle vient'],!it.poso&&op!=='poso'&&doses.length&&['poso','Une dose à rappeler'],!it.dual&&['dual','À vérifier à deux'],!it.memory&&['mem','Dans « À ne pas oublier »'],!it.review&&op!=='rev'&&revs.length&&['rev','Faire une revue']].filter(Boolean);
   const J=sstJumelle(f,b,i),jq=J&&(()=>{const o=J.it,w=[];const sj=String(stepsOf(J.b)[J.i]||'');if(stepIsCrit(sj)||stepIsVigil(sj))w.push('même importance');
     if(o.counts)w.push('même compteur');else if(o.starts)w.push('même minuteur');if(o.from||o.repeat)w.push('même rythme');if(o.poso)w.push('même repère');if(o.memory||o.dual)w.push('mêmes rappels');return w.join(', ');})();
   return `<div class="sst-rows">${rows}${rowS}</div>`
@@ -41312,7 +41318,7 @@ function edStructListHtml(f,fp){const bs=f.blocks||[];if(!bs.length)return '';
    défilables et ferait bouger la PAGE (leçon de `scrollWithin`). */
 const ED_SECS=[
   ['entry','Quand l’utiliser',()=>main.querySelector('.ed-entry')],   // A929 : le mot de la lecture
-  ['forget','Ne pas oublier',()=>main.querySelector('.ed-forget')],
+  ['forget','À ne pas oublier',()=>main.querySelector('.ed-forget')],
   ['struct','Structure',()=>main.querySelector('.ed-slist')||main.querySelector('.ed-pec')],
   ['verify','À vérifier',()=>{const b=main.querySelector('[data-add="verify"]');return b&&b.closest('fieldset');}],
   ['poso','Repères',()=>{const b=main.querySelector('[data-add="posology"]');return b&&b.closest('fieldset');}],
@@ -41356,7 +41362,7 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
 /* ═══ A997 (planche 6, variante A) — AU TÉLÉPHONE, L'ÉDITEUR D'AIDE EST UN SOMMAIRE PUIS UNE SECTION ═══════════════
    Mesuré sur l'ACR d'exemple à 390 × 844 : 5,6 écrans, 136 commandes, un bouton flottant qui recouvrait de 1 à 4
    commandes. Sous 1000 px (une colonne), l'éditeur s'ouvre sur UN écran : une rangée résumée par section — Identité ·
-   Quand l'utiliser · Ne pas oublier · le Parcours (une rangée par bloc, « ＋ Ajouter un bloc ») · À tout moment ·
+   Quand l'utiliser · À ne pas oublier · le Parcours (une rangée par bloc, « ＋ Ajouter un bloc ») · À tout moment ·
    Minuteurs et compteurs · Repères, références, contexte · la rangée des remarques — sur le modèle des rangées
    résumées des minuteurs (A938). Toucher une rangée ouvre la section SEULE ; « ‹ Retour » (et le retour système)
    ramène au sommaire. Amende A912 (page longue + pastilles collantes : elles restent AU BUREAU, ≥ 1000 px), renverse
@@ -41370,7 +41376,7 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
    FORMES ÉCARTÉES : variante B (plus d'éditeur séparé, la lecture passe en mode « Modification ») — non construite. */
 function edSomOn(){return state.view==='edit'&&!mqReadWide.matches;}
 function edSecOn(){return edSomOn()&&!!state.edSec&&!state.edFocus&&!state.edGrab;}
-const ED_ZONES={ident:'Identité',entry:'Quand l’utiliser',forget:'Ne pas oublier',any:'À tout moment',tools:'Minuteurs et compteurs',refs:'Repères, références, contexte',rev:'Remarques'};
+const ED_ZONES={ident:'Identité',entry:'Quand l’utiliser',forget:'À ne pas oublier',any:'À tout moment',tools:'Minuteurs et compteurs',refs:'Repères, références, contexte',rev:'Remarques'};
 /* Les blocs « à tout moment » : ceux qu'une complication ouvre et qu'aucune suite du parcours n'atteint (même calcul
    que la lecture, `preFlowFlatHtml`). Ils se rangent avec leur complication, pas dans le Parcours. */
 function edHorsParcours(f){const cx=edCxCibles(f);if(!cx.size)return cx;
@@ -41634,9 +41640,9 @@ function renderEditor(){_renderN++;requestAnimationFrame(()=>taFitAll(main));   
     rétablie sur l'écran de lecture d'aujourd'hui, ci-dessous. */}
     ${''/* A912 — L'ÉDITEUR SUIT DE NOUVEAU L'ORDRE DE LA LECTURE. La règle de la v4.4.1 (« on rédige dans l'ordre où
     l'équipe lira ») tenait pour l'écran de l'époque ; l'écran « Avant la session » a changé depuis (v5.25 : « Quand
-    l'utiliser », « Ne pas oublier », Parcours, « À vérifier », diagnostics, repères, références, contexte local), pas
+    l'utiliser », « À ne pas oublier », Parcours, « À vérifier », diagnostics, repères, références, contexte local), pas
     l'éditeur — mesuré sur l'ACR d'exemple au téléphone, « À vérifier », 4ᵉ à l'écran, était au 8ᵉ écran de l'éditeur.
-    Les MÊMES composants, déplacés : condition d'entrée (critères et diagnostics, B4), « Ne pas oublier », structure et
+    Les MÊMES composants, déplacés : condition d'entrée (critères et diagnostics, B4), « À ne pas oublier », structure et
     prise en charge, complications, revues, « À vérifier », repères, images · documents · références · voir aussi,
     contexte local ; puis les OUTILS de session (minuteurs et compteurs), qui n'ont pas de place dans la lecture.
     Le sommaire collant (`edSecsHtml`) saute à chacune. */}
@@ -41685,7 +41691,7 @@ function renderEditor(){_renderN++;requestAnimationFrame(()=>taFitAll(main));   
     ${''/* MASQUÉES QUAND VIDES — pendant exact de leur entrée dans la porte « ＋ » (la règle est
     « présent dans la porte ⇔ masqué quand vide »). Le chapeau et la confirmation diagnostique, eux,
     RESTENT : ce ne sont pas des extras, ce sont la condition d'entrée et les memory items. */}
-    ${listOf(f,'posology').length?listEditor('Repères posologiques','classés selon le bloc en cours','posology',listOf(f,'posology'),false,{crit:true,shell:'ed-card',note:true,more:'Classés en lecture selon le bloc en cours, jamais masqués. △ : carte ambre (dose à vérifier) ; le rouge reste à « Ne pas oublier ». **gras** possible ; le détail sous la ligne s’ouvre d’un second geste.'}):''}
+    ${listOf(f,'posology').length?listEditor('Repères posologiques','classés selon le bloc en cours','posology',listOf(f,'posology'),false,{crit:true,shell:'ed-card',note:true,more:'Classés en lecture selon le bloc en cours, jamais masqués. △ : carte ambre (dose à vérifier) ; le rouge reste à « À ne pas oublier ». **gras** possible ; le détail sous la ligne s’ouvre d’un second geste.'}):''}
     ${''/* L'IMAGE S'ASSOCIE À UN BLOC DEPUIS LA GALERIE (demande utilisateur). On ne pouvait
     joindre une image QUE depuis un bloc : partir de l'image était impossible, alors que c'est
     l'ordre naturel quand on vient d'en importer trois d'un coup. Le sélecteur liste les blocs de la
@@ -42118,7 +42124,7 @@ function bindEditorEvents(f){
        précède la cible DANS LA MÊME liste — sans quoi tout dépôt « vers le bas » atterrirait une
        place trop loin (le classique du splice). */
     /* A660 : un bloc supprimé EMPORTE ses étapes du pool — sans cela ses ★ devenaient des rappels
-       de portée fiche (« Ne pas oublier ») que l'auteur n'avait jamais écrits — et ce qui le
+       de portée fiche (« À ne pas oublier ») que l'auteur n'avait jamais écrits — et ce qui le
        visait se vide : complication, renvoi de jalon, étape-revue. */
     const bd=card.querySelector('[data-bdel]');if(bd)bd.onclick=()=>{
       const pris=new Set((Array.isArray(b.items)?b.items:[]).map(x=>(x&&typeof x==='object')?x.id:x)),nEt=clean(stepsOf(b)).length;
@@ -46697,7 +46703,7 @@ Dans les DEUX cas la clé est "items" — jamais "steps", qui n'existe plus.
               et les PLAFONDS PAR FICHE de « TYPES D'ÉTAPES » (1 à 2 niveaux 3, 1 à 2
               niveaux 2 sur la fiche entière) s'appliquent à l'identique.
   · "memory"  true = memory item : l'étape RESTE à sa place dans le bloc ET apparaît en
-              tête de fiche dans « Ne pas oublier ». À réserver à ce qui doit être fait de
+              tête de fiche dans « À ne pas oublier ». À réserver à ce qui doit être fait de
               mémoire avant même d'ouvrir la fiche — au plus deux ou trois par aide, et
               elles comptent dans le plafond de 4 rappels.
   · "dual"    true = à confirmer par les DEUX soignants (AC 120-71B §5.2.2.5). Réservé aux
@@ -51719,7 +51725,7 @@ function accountPrefsHtml(slot){
       de `--seg-n`. */}
     <div class="set-grp"><div class="set-row"><span class="set-l" id="rmLbl">Ouvrir les aides en</span>
     <div class="seg${currentReadMode()==='static'?' i1':''}" id="dispSeg" role="radiogroup" aria-labelledby="rmLbl"><span class="seg-pill" aria-hidden="true"></span>${
-      [['overview','Un bloc'],['static','Tout voir']].map(([k,l])=>
+      [['overview','Un bloc'],['static','Vue d’ensemble']].map(([k,l])=>
         `<button type="button" class="seg-btn${currentReadMode()===k?' on':''}" data-disp="${k}" role="radio" aria-checked="${currentReadMode()===k?'true':'false'}">${esc(l)}</button>`).join('')
     }</div></div>
     <div class="set-row"><span class="set-l" id="tcLbl">Tableaux larges</span>
@@ -51728,7 +51734,7 @@ function accountPrefsHtml(slot){
         return `<button type="button" class="seg-btn${on?' on':''}" data-tcol="${k}" role="radio" aria-checked="${on?'true':'false'}">${esc(l)}</button>`;}).join('')
     }</div></div>
     </div>
-    <div class="st-hint" style="margin-bottom:4px">« Ouvrir les aides en » : le format dans lequel une aide s’ouvre. Pendant un soin, « Tout voir » montre l’aide entière et <b>ramène au bloc</b> sans changer ce réglage. « Tableaux larges » : quand un tableau plus large que l’écran a une colonne d’en-tête, elle reste visible pendant qu’on le fait défiler de côté. Réglage de cet appareil.</div>
+    <div class="st-hint" style="margin-bottom:4px">« Ouvrir les aides en » : le format dans lequel une aide s’ouvre. Pendant un soin, la touche « Tout voir » montre l’aide entière et <b>ramène au bloc</b> sans changer ce réglage. « Tableaux larges » : quand un tableau plus large que l’écran a une colonne d’en-tête, elle reste visible pendant qu’on le fait défiler de côté. Réglage de cet appareil.</div>
     </details>
     </div>${''/* A990 : « Alarmes » suit « Affichage » dans la même page, sous son intertitre */}
     <div class="ms" data-ms="aff"><div class="auth-stats-h me-al">Alarmes</div>
@@ -52097,7 +52103,7 @@ const GUIDE_GESTES=[
   ['stopwatch','Lire le chrono et les minuteurs','La capsule, en haut, montre le chrono et le premier compteur ; avant le premier lancement, le minuteur prêt y paraît, marqué d’un triangle, quand la place le permet : touchez-le pour le lancer. Touchez le reste de la capsule pour ouvrir le volet. Au téléphone, chaque minuteur et chaque compteur est une tuile : touchez-la pour lancer, « + 1 » pour compter, maintenez-la pour réarmer ou remettre à zéro.'],
   ['bolt','Ouvrir une complication','La touche à l’éclair du quai ouvre la complication à tout moment. « Reprendre » vous ramène au bloc où vous étiez ; dans la complication, la même touche le propose aussi.'],
   ['alarm','Horodater','Note l’heure d’un geste imprévu, que vous pouvez nommer ensuite. Tout part au journal et au compte rendu.'],
-  ['doc','Tout voir','Montre l’aide entière, en trois vues : « Liste » (les blocs l’un sous l’autre, « ICI » sur le bloc en cours), « Page » (la feuille à imprimer) et « Schéma » (l’arbre). Avant la session, le bouton est dans l’en-tête ; pendant, au quai, où « Un bloc » revient au bloc en cours. La dernière vue choisie est retenue sur cet appareil.'],
+  ['doc','Vue d’ensemble','Montre l’aide entière, en trois vues : « Liste » (les blocs l’un sous l’autre, « ICI » sur le bloc en cours), « Page » (la feuille à imprimer) et « Schéma » (l’arbre). Avant la session, le bouton est dans l’en-tête. Pendant, c’est la touche « Tout voir » du bas ; « Bloc n », à la même place, ramène au bloc en cours. La dernière vue choisie est retenue sur cet appareil.'],
   ['flow','Le fil et l’aperçu','Sous la capsule, le fil résume le parcours : les blocs faits, « ICI » en bleu, puis les suites possibles. Touchez une pastille pour voir son bloc en aperçu : rien n’est coché, le parcours ne change pas. La touche verte « Bloc n » du quai vous ramène au bloc en cours.'],
   ['share','Partager la session','Menu ••• › « Partager la session » : un collègue suit et coche en direct sur son téléphone. Aucun texte libre ne voyage.'],
   ['stop','Terminer','« Fin », puis maintenez « Terminer » 1,2 s. Le compte rendu se retrouve par la rangée « Sessions » de l’accueil.'],
@@ -56658,7 +56664,7 @@ function flattenFiche(f){if(!f)return[];const L=[];const add=(sec,v)=>{v=String(
   // champs de premier niveau — un accès `f[k]` direct rend `undefined` et le diff de versions
   // devenait aveugle sur cinq listes sur six (défaut v5.10.2 : « on restaure à l'aveugle »).
   // Seul `sources` est resté un champ (métadonnée bibliographique, pas du contenu de crise).
-  [['confirmation','Confirmation'],['verify','À vérifier'],['notForget','Ne pas oublier'],
+  [['confirmation','Confirmation'],['verify','À vérifier'],['notForget','À ne pas oublier'],
    ['differentials','Différentiels'],['posology','Posologie']].forEach(([k,lbl])=>listOf(f,k).forEach(v=>add(lbl,v)));
   (f.sources||[]).forEach(v=>add('Références',v));
   (f.blocks||[]).forEach(b=>{const t=b.title||(b.kind==='decision'?'Décision':'Étapes');
