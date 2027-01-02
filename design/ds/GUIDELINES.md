@@ -625,8 +625,9 @@ relayée par l'EN-TÊTE au pixel où le titre passe dessous, enfants en `z-index
 - **Exercice** — « ▲ Exercice », hachure `--work`/`--primary-soft`, pilule BLEUE
   pointillée. Ni rouge ni ambre : ce n'est pas une alerte, c'est le placard TRAINING de
   l'aviation. Le « ● Session » vert reste réservé au réel.
-  En exercice LIBRE, au téléphone debout, le bas de l'écran est le panneau de l'app iOS (A1632) : le temps en grand, ce qui est dû,
-  des boutons qui ne viennent que quand ils servent, trois touches égales ; une session réelle garde la capsule en haut.
+  Au téléphone debout, TOUTE session (réelle, partagée, exercice, essai) a le panneau de l'app iOS en bas (A1632, A1634) : le temps en grand,
+  ce qui est dû, des boutons qui ne viennent que quand ils servent, trois touches égales ; le placard (« ● Session · 12:04 », « ▲ Exercice »,
+  « Vous suivez ») est sous le titre, « Terminer… » au menu ⋯. Tablette, ordinateur et téléphone couché gardent la capsule en haut.
 - **Invité** — « ▪ Vous suivez » / « ▪ Suivi » en relais, hachure BLEUE. Il lisait
   « ■ Mode crise », exactement ce que lit l'hôte, alors que sa situation est autre : il
   SUIT une session qu'il ne conduit pas et qui peut s'arrêter sans lui.

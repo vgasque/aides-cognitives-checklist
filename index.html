@@ -340,7 +340,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-7b5sNJldO0yGJwwrhunPOjl6DyVRZOlMGFOv4NQJA/0='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-veMXtPaomMJ68k6Z6QmnJrrV8KVkrQmRNASDPoCv80o='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -2221,15 +2221,18 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                         
   .sd-key.sd-start:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
                                                                                                  
-  /* ═══ A1632 — LE PANNEAU DU BAS, à l'essai en exercice libre au téléphone (`body.pan-ex`, posé par `panSync`). Une seule pièce : la tête
-     (ce que compte le temps, le temps, ce qui presse, la jauge), puis trois touches à place fixe. Tout est sous `body.pan-ex` : une
-     vraie session ne lit aucune de ces règles. */
-  body.pan-ex #crisisDock,body.pan-ex #crisisBand{display:none}
-  body.pan-ex #sessionDock .sd-in{flex-wrap:wrap;gap:8px;padding:10px;border-radius:var(--r-4)}
-  #panHead{flex:0 0 100%;min-width:0;padding:2px 6px 4px}
+  /* ═══ A1632, A1634 — LE PANNEAU DU BAS, toute session au téléphone tenu droit (`body.pan-on`, posé par `panSync`). Une seule pièce : la tête
+     (ce que compte le temps, le temps, ce qui presse, la jauge), puis trois touches à place fixe. Tout est sous `body.pan-on` :
+     tablette et téléphone couché ne lisent aucune de ces règles. */
+  body.pan-on #crisisDock,body.pan-on #crisisBand{display:none}
+  /* … sauf « Lien perdu » et ses gestes (A324) : la bannière garde sa place sous l'en-tête, seule. */
+  body.pan-on #crisisDock:has(>.dock-in+.lk-bar:not([hidden])){display:block}body.pan-on #crisisDock>.dock-in{display:none}
+  body.pan-on #sessionDock .sd-in{flex-wrap:wrap;gap:8px;padding:10px;border-radius:var(--r-4)}
+  #panHead{flex:0 0 100%;min-width:0;padding:0 6px 2px}
   #panHead[hidden]{display:none}
   .spn-o{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:4px 12px;width:100%;margin:0;padding:0;border:0;border-radius:var(--r-2);background:none;color:var(--sys-ink);font:inherit;text-align:left;cursor:pointer}
   .spn-o:hover .spn-ch{color:var(--sys-ink)}
+  .spn-o:active{background:var(--sys-2)}
   .spn-o:focus-visible{outline:2px solid var(--sys-ink);outline-offset:4px}
   .spn-l{grid-column:1/-1;padding-right:28px;font-size:var(--t-body);line-height:1.3;color:var(--sys-ink-2)}
   .spn-l b{color:var(--sys-ink);font-weight:700}
@@ -2239,7 +2242,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .spn-t.off{color:var(--sys-ink-2)}
   .spn-c{display:grid;justify-items:end;gap:4px;min-width:0;padding-bottom:4px;font-size:var(--t-body);line-height:1.2;text-align:right;color:var(--sys-ink-2);font-variant-numeric:tabular-nums}
   .spn-c>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .spn-c>span:has(>em){display:flex;min-width:0}
+  .spn-c :is(i,em){font-style:normal}.spn-c i{min-width:0;overflow:hidden;text-overflow:ellipsis}.spn-c em{flex:none}
   .spn-c b{color:var(--sys-ink);font-weight:700}
+  .spn-c .al{color:var(--warn-sys);font-weight:700}
   .spn-c .go{color:var(--act);font-weight:700}
   html[data-theme="dark"] .spn-c .go{color:var(--sys-ink)}
   .spn-g{grid-column:1/-1;height:4px;margin-top:4px;border-radius:999px;background:var(--sys-2);overflow:hidden}
@@ -2250,21 +2256,39 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .btn.spn-k{flex:1 1 0;min-width:0;min-height:var(--spn-h,56px);padding:var(--spn-p,10px 16px);line-height:1.2}
   .btn.spn-k.tm-halt{flex:0 0 auto;display:grid;place-items:center;border-color:var(--line-strong)}
   .btn.spn-k.tm-halt.holding{background-image:linear-gradient(color-mix(in srgb,var(--act) 28%,transparent),color-mix(in srgb,var(--act) 28%,transparent));background-repeat:no-repeat;background-size:0% 100%;animation:holdfill var(--hold-ms,.8s) linear forwards}
-  body.pan-ex #cxKey{order:1}body.pan-ex #tkKey{order:2}body.pan-ex #allBtn{order:3}
-  body.pan-ex #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 0;min-height:56px;justify-content:center;padding:6px 2px;border-radius:var(--r-3)}
-  html:not(.zw360) body.pan-ex #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 auto;width:auto;padding-inline:0}
-  html.zw360 body.pan-ex #sessionDock .sd-in{padding:6px;gap:6px 4px}
-  html.zw360 body.pan-ex #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){min-height:44px;padding:4px 0}
-  html.zw360 body.pan-ex #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #cxKey{flex-grow:1.3}
+  body.pan-on #cxKey{order:1}body.pan-on #tkKey{order:2}body.pan-on #allBtn{order:3}
+  body.pan-on #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 0;min-height:56px;justify-content:center;padding:6px 2px;border-radius:var(--r-3)}
+  html:not(.zw360) body.pan-on #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 auto;width:auto;padding-inline:0}
+  html.zw360 body.pan-on #sessionDock .sd-in{padding:6px;gap:6px 4px}
+  html.zw360 body.pan-on #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){min-height:44px;padding:4px 0}
+  html.zw360 body.pan-on #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #cxKey{flex-grow:1.4}
   html.zw360 #panHead{--spn-h:44px;--spn-p:4px 10px}
-  body.pan-ex #sessionDock .sd-in :is(#cxKey,#tkKey,#allBtn):not(.dp-back){background:var(--sys-2)}
+  /* A1634 : fenêtre basse (moins de 700 px de mise en page) — la tête tient sur deux lignes, le temps à gauche : les étapes
+     gardent la hauteur. Ce qui n'y tient plus est compté (« et 2 autres »), jamais tu. */
+  .spn-c .p2{display:none}
+  html.zh700 .spn-o{grid-template-columns:auto minmax(0,1fr);gap:0 12px}
+  html.zh700 .spn-t{grid-row:1/3;align-self:center;font-size:var(--t-val)}
+  html.zh700 .spn-l{grid-column:2;grid-row:1;padding-right:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html.zh700 .spn-c{grid-column:2;grid-row:2;display:flex;gap:8px;justify-content:flex-start;padding:0}
+  html.zh700 .spn-c:not(:empty)>span:nth-child(2),html.zh700 .spn-c .p1{display:none}html.zh700 .spn-c .p2{display:block;flex:none}
+  html.zh700 .spn-ch{top:10px;right:10px}
+  html.zh700 body.pan-on #sessionDock .sd-in{padding:6px;gap:4px 6px}
+  html.zh700 body.pan-on #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){min-height:44px;padding-block:4px}
+  body.pan-on #sessionDock .sd-in :is(#cxKey,#tkKey,#allBtn):not(.dp-back){background:var(--sys-2)}
+  body.pan-on #allBtn:not(.dp-back){color:var(--sys-ink)}
   /* Sous le titre, comme dans l'app : « ▲ Exercice · 05:19 ». */
-  body.pan-ex header.bar .brand{align-items:center;text-align:center}
-  body.pan-ex header.bar .bt-line{justify-content:center;max-width:100%}
-  body.pan-ex #brandSur{order:2;font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none}
-  #brandSur .bs-t{font-variant-numeric:tabular-nums;white-space:pre}
+  body.pan-on header.bar .brand{align-items:center;text-align:center}
+  body.pan-on header.bar .bt-line{justify-content:center;max-width:100%}
+  body.pan-on #brandSur{order:2;font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none}
+  body.pan-on #brandSur:not([hidden]){display:flex;justify-content:center;max-width:100%;min-width:0}
+  body.pan-on #brandSur .bs-m{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.pan-on #brandSur.nom{color:var(--ok)}
+  body.pan-on #brandSur.nom .bs-t,body.pan-on #brandSur.off{color:var(--ink-2)}
+  #brandSur .bs-t{flex:none;font-variant-numeric:tabular-nums;white-space:pre}
+  .flow-fin{display:flex;width:100%;margin-top:12px}
+  body.share-dead #panHead .spn-k:not([data-pan="vu"]){opacity:var(--op-off)}
   /* Un seul bloc est ouvert : son contour bleu ne distingue rien, la carte suffit. */
-  body.pan-ex .ov-block.cur{border-color:transparent;box-shadow:var(--shadow-work)}
+  html:not([data-theme="dark"]) body.pan-on .ov-block.cur:not(.done){border-color:transparent;box-shadow:var(--shadow-work)}   /* la nuit, sans ombre, la carte garde sa limite (≥ 3:1) */
   .sd-key .dp-ic{display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-item);line-height:1}
   .sd-key .dp-ic svg{width:15px;height:15px}
                                                                                              
@@ -2280,7 +2304,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                     
                                                                                                                       
                                                                                        
-  #sessionDock.lbl-fit :is(#endKey,#allBtn){flex:0 0 44px}
+  #sessionDock.lbl-fit #endKey{flex:0 0 44px}#sessionDock.lbl-fit #allBtn{flex:0 0 calc(5.75 * var(--t-cap) + 4px)}
                                                                                              
                                                                                                    
                                                                                                    
@@ -7699,7 +7723,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
                                                                                                                     
                                                                                                                   
                                                                                                                    
-  :is(ol.steps li,.cont-rest,.blk-ver,.pg-btn,.ctg-f,.seg-btn,.hdr-pl,.conf-head,.ov-tgl,.mm-row,.hc-row,.eso-row,.ctg-row,.atyp-link,.tb-tab,.card-open,.sd-key,.fil-p,.fil-all,.fil-h,.pb-head,.pb-row,.cn-btn,.tm-btn,.tm-metro,.cdv-full,.at-find,.btn){-webkit-tap-highlight-color:transparent}
+  :is(ol.steps li,.cont-rest,.blk-ver,.pg-btn,.ctg-f,.seg-btn,.hdr-pl,.conf-head,.ov-tgl,.mm-row,.hc-row,.eso-row,.ctg-row,.atyp-link,.tb-tab,.card-open,.sd-key,.spn-o,.spn-k,.flow-fin,.fil-p,.fil-all,.fil-h,.pb-head,.pb-row,.cn-btn,.tm-btn,.tm-metro,.cdv-full,.at-find,.btn){-webkit-tap-highlight-color:transparent}
   :root ol.steps li:active{background:var(--amb-2);transition:none}
   ol.steps li:active .box{transform:scale(.92);transition:none}
   :is(.cont-rest,.blk-ver,.pg-btn,.ctg-f,.seg-btn,.hdr-pl,.cn-btn,.tm-btn,.tm-metro,.cdv-full,.at-find,.fil-h):active{filter:brightness(.93);transition:none}
@@ -13504,7 +13528,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
          statique ne peut pas appeler `uiIcon`, on n'y recopie donc pas un tracé — un dessin
          recopié finit par diverger). C'est `syncDock` qui les peint, une fois. -->
     <button id="endKey" type="button" hidden class="sd-key sd-end" aria-label="Fin — terminer la session, confirmation demandée"><span class="dp-ic" aria-hidden="true"></span><span class="dp-lbl">Fin</span></button>
-    <button id="allBtn" hidden class="sd-key" aria-label="Tout voir — l’aide entière, puis retour au bloc"><span class="dp-ic" aria-hidden="true"></span><span class="dp-lbl">Tout voir</span></button>
+    <button id="allBtn" hidden class="sd-key" aria-label="Vue d’ensemble — l’aide entière, puis retour au bloc"><span class="dp-ic" aria-hidden="true"></span><span class="dp-lbl">Vue d’ensemble</span></button>
     <button id="cxKey" type="button" hidden class="sd-key sd-cx" aria-expanded="false"><span class="dp-ic" aria-hidden="true"></span><span class="dp-lbl">Complications</span></button>
     <button id="tkKey" type="button" hidden class="sd-key sd-tk" aria-label="Horodater — noter l’heure d’un geste, puis le nommer"><span class="dp-ic" aria-hidden="true"></span><span class="dp-lbl">Horodater</span></button>
     <!-- HORS SESSION, le dock n'a que deux commandes (maquette 1b/1c) : Exercice au CONTOUR,
@@ -16078,6 +16102,9 @@ function exoChoix(f,trigger){if(!f)return;
 /* QUITTER L'EXERCICE (v4.28.0, demande utilisateur) : sortie DIRECTE sur le placard — le MÊME dialogue
    « Terminer » que la touche du quai (une action dit sa portée, et la porte de sortie reste unique).
    A963 : un exercice est toujours démarré, il n'y a plus de cas « avant la 1ʳᵉ action ». */
+/* A1634 : au téléphone, la fin est au menu ⋯ et au bout de l'algorithme, loin d'un pouce qui va vite (comme dans l'app). */
+function finMot(){return Runtime.exercise?'Terminer l’exercice…':'Terminer la session…';}
+function finRow(){return panOn()&&!sharedShown()?['sep',{label:finMot(),ic:uiIcon('stop',16),danger:true,act:()=>endCurrentSession()}]:[];}
 function _exoPulse(){const cb=document.getElementById('crisisBand');if(!cb)return;
   cb.classList.remove('exo-anim');void cb.offsetWidth;cb.classList.add('exo-anim');
   setTimeout(()=>cb.classList.remove('exo-anim'),600);}
@@ -33585,7 +33612,7 @@ const LEAD_ONLY_SEL='[data-tmreset],[data-cnreset]';
 const MUTE_SEL='[data-ck],[data-cninc],[data-cndec],[data-cnreset],[data-tmtoggle],[data-tmreset],'
   +'[data-ovnext],[data-ovend],[data-ovredo],[data-ovopt],[data-plgo],[data-svgo],[data-svref],'
   +'[data-rmok],[data-rmgap],[data-cxback],'
-  +'[data-ovverify],[data-ovvok],[data-ovvgap],[data-tkdel],[data-evret],[data-tmnext],[data-tmhalt],[data-tmresume],[data-tktime],#tkKey';
+  +'[data-ovverify],[data-ovvok],[data-ovvgap],[data-tkdel],[data-evret],[data-tmnext],[data-tmhalt],[data-tmresume],[data-tktime],[data-pan]:not([data-pan="vu"]),#tkKey';
 /* `detached` N'EN EST PAS : celui qui a poursuivi seul travaille sur SA session, et lui refuser ses
    gestes serait lui retirer le repli hors dispositif qu'on vient de lui donner (AC 120-64 §9.a). */
 const SHARE_DEAD=['revoked','ended','expired'];
@@ -34990,7 +35017,7 @@ function cdHas(){const f=Runtime&&Runtime.fiche;return !!f&&(panOn()||(f.counter
    sur tout l'écran, en Cartes ou en Frise (`state.cdVue`), avec un cadenas « Lecture seule » (`state.cdRo`) pour un appareil
    posé. État transitoire : un geste, pas un réglage. Il n'existe que là où la colonne existe (`railOn`). */
 function cdFull(){return railOn()&&!!state.cdFull&&cdHas()&&!!(Runtime&&Runtime.started);}
-function cdOn(){return cdFull()||(!railOn()&&cdHas()&&!document.body.classList.contains('gd-on')&&!document.documentElement.classList.contains('zlat'));}   /* téléphone couché : le quai est latéral, le volet garde sa forme (A1139) */
+function cdOn(){return cdFull()||(!railOn()&&cdHas()&&(panOn()||!document.body.classList.contains('gd-on'))&&!document.documentElement.classList.contains('zlat'));}   /* téléphone couché : le quai est latéral, le volet garde sa forme (A1139) */
 function cdSync(){const d=document.querySelector('.rt-dock.cd');document.body.classList.toggle('cd-on',!!d);document.body.classList.toggle('cd-ro',!!document.querySelector('.cdx.ro'));}
 /* A1216 — LA CONDUITE EST-ELLE À L'ÉCRAN ? (plein écran du téléphone, ou mode étendu de la tablette) : c'est « loin de chez
    soi », la touche du quai passe au vert et y ramène (`allBtnSync`). */
@@ -34999,7 +35026,7 @@ function cdVisible(){return !!(Runtime&&Runtime.started)&&(cdFull()||(cdOn()&&st
    même chose — navigation demandée (même règle que l'entrée dans une complication), jamais un défilement d'office. */
 function cdFermer(){state.rtOpen=false;state.cdFull=false;state.cdRo=false;}
 function cdRetourBloc(){cdFermer();render();const id=state.nav[state.navPos];if(id)cxScrollTo(id);cdFonduRetour();}
-function cdZoomDepuisCapsule(){const d=document.querySelector('.rt-dock.cd'),c=document.querySelector(document.body.classList.contains('pan-ex')?'#sessionDock .sd-in':'#cbTimers');if(!d)return;
+function cdZoomDepuisCapsule(){const d=document.querySelector('.rt-dock.cd'),c=document.querySelector(document.body.classList.contains('pan-on')?'#sessionDock .sd-in':'#cbTimers');if(!d)return;
   if(c){const a=c.getBoundingClientRect(),b=d.getBoundingClientRect();d.style.setProperty('--zo',Math.round(a.left+a.width/2-b.left)+'px '+Math.round(a.top+a.height/2-b.top)+'px');}
   animIn(d,'zm-cd',['--zo']);}
 function cdFonduRetour(){animIn(main.querySelector(state.readMode==='static'?'.sv-wrap':'.care-flat,.ov-wrap'),'zm-fd');}
@@ -35960,7 +35987,7 @@ function bindReadEvents(f,blk,cur){
   ]);
   else if(state.previewFrom)_moreBuild=()=>setMoreMenu([   // A390 : l'essai garde ce qui sert à le dérouler, rien de gestion ni de partage
     /* A909 : plus de « Complication » avant la session, ici comme dans l'app (A390 : l'essai est fidèle). */
-    ]);
+    ...finRow()]);
   else _moreBuild=()=>setMoreMenu([
     /* L'invité qui consulte UNE AUTRE aide garde un chemin de RETOUR à position constante —
        c'était le « impossible de revenir » signalé. */
@@ -35983,7 +36010,7 @@ function bindReadEvents(f,blk,cur){
       // A337 : rien à recommencer avant le premier geste — la rangée n'existe qu'en session.
       ...(hasFlow(f)?[{label:'Recommencer le parcours',ic:uiIcon('undo',16),sub:'repart du début',act:()=>restartCourse(f)}]:[]),
       (()=>{const r=themeMenuRow();return Object.assign(r,{label:'Thème',sub:r.label.replace(/^Thème : /,'')});})(),
-      ...(panOn()?['sep',{label:'Terminer l’exercice…',ic:uiIcon('stop',16),danger:true,act:quitExercise}]:[])]   // A1632
+      ...finRow()]   // A1632, A1634
     :[/* A965 (planche 22) : chez un LECTEUR la rangée « Modifier · lecture seule », grisée, n'existe plus — une ligne
          sous le menu dit pourquoi on ne modifie pas, et où. */
       ...(canEditFiche(f)?[{label:'Modifier',ic:uiIcon('pen',16),sub:'hors urgence',act:()=>openEdit(f.id)}]:[]),
@@ -36307,7 +36334,7 @@ function allBtnSync(enSession){if(enSession===undefined)enSession=_abEnS;else _a
       const versBloc=st||pk||cdv,num=boutNum(),bb=(state.fiche.blocks||[]).find(x=>x&&x.id===state.nav[state.nav.length-1]);
       const ttl=String(stripBold((bb&&bb.title)||'')).trim();
       const lb=ab.querySelector('.dp-lbl');
-      if(!versBloc)lb.textContent=panOn()?'Vue d’ensemble':'Tout voir';   // A1632 : le mot de l'app, à l'essai
+      if(!versBloc)lb.textContent='Vue d’ensemble';   // A1621, A1634 : le mot de l'app, partout
       else if(num)lb.textContent=(document.documentElement.classList.contains('zw360')?'':'Bloc ')+num;
       /* A1326 (amende A1208, au nom d'A520) — hors tronc (complication) : pas de numéro, mais un MOT — « Retour », l'éclair
          à sa gauche comme marque du bloc hors tronc ; sous zw360 le mot seul. Deux icônes sans mot, à côté de la touche
@@ -36315,7 +36342,7 @@ function allBtnSync(enSession){if(enSession===undefined)enSession=_abEnS;else _a
       else lb.innerHTML=(document.documentElement.classList.contains('zw360')?'':boltIcon(13)+' ')+'Retour';
       const ou=num?'au bloc '+num:(ttl?'à '+ttl:'au bloc en cours');
       ab.setAttribute('aria-label',chezSoi
-        ?(st?'Voir le bloc en cours, '+(num?'bloc '+num:'un bloc à la fois'):'Tout voir — l’aide entière, puis retour au bloc')
+        ?(st?'Voir le bloc en cours, '+(num?'bloc '+num:'un bloc à la fois'):'Vue d’ensemble — l’aide entière, puis retour au bloc')
         :(versBloc?'Revenir '+ou:'Revenir à l’aide entière'));
       const ic=ab.querySelector('.dp-ic');
       /* A106 : le glyphe vient de la table, jamais d'un tracé recopié — les deux SVG littéraux
@@ -36446,7 +36473,7 @@ function filHtml(f,ctx){if(!Runtime.started||(railOn()&&mqCock.matches&&!(ctx&&(
   if(hk&&m.items[0]&&m.items[0].k!=='dots'&&m.items[0].k!=='loop')out=hist(uiIcon('history',15,{sw:2.2,cls:''}),ctx.histLbl||'Historique')+sep(false)+out;
   if(cd){const ro=!!state.cdRo;   // en Lecture seule (plein écran de la tablette), le fil ne répond pas
     return `<button type="button" class="fil cd-fil" data-cdfil${ro?' disabled':''} aria-label="Parcours${m.here.num?', ici bloc '+m.here.num:''} — tout voir"><span class="fil-r">${out}</span><span class="fil-all" aria-hidden="true">${uiIcon('doc',15,{sw:2.2})}</span></button>`;}
-  const all=stat?'':`<button type="button" class="fil-all" data-filall aria-label="Tout voir">${uiIcon('doc',15,{sw:2.2})}</button>`;
+  const all=stat?'':`<button type="button" class="fil-all" data-filall aria-label="Vue d’ensemble">${uiIcon('doc',15,{sw:2.2})}</button>`;
   return `<nav class="fil" aria-label="Parcours"><div class="fil-r">${out}</div>${all}</nav>`;}
 /* Un seul écouteur délégué sur `main` (même régime que les délégations L26613…) : le fil et l'aperçu vivent dans
    `.ov-wrap` ET dans `.sv-wrap`, et survivent ainsi à leurs re-rendus ciblés. */
@@ -36565,7 +36592,7 @@ function overviewSection(f){
   if(confR&&!confPosee){const k='r:conf',open=state.ovFold[k]===false;   // A369 : en tête, donc sur la ligne « Parcours »
     histPill=runPill(k,confL,confL,open,'Historique')+histPill;if(!histKey){histKey=k;histOpen=open;histLbl='Historique : '+confL;}
     if(open){const it=confCrits(f),nb=confNb(it);histRows=`<div class="ov-hist"><div class="ovh-row ovh-conf"><span class="ovh-ok" aria-hidden="true">${pic('check',{sw:3})}</span><span class="ovh-t">Diagnostic confirmé</span><span class="ovh-n">${nb} critère${nb>1?'s':''}</span></div>${confCritsHtml(it)}</div>`+histRows;}}
-  const endH=state.flowEnded?'<div class="flow-end">Algorithme terminé — surveillance en cours</div>':'';
+  const endH=state.flowEnded?'<div class="flow-end">Algorithme terminé — surveillance en cours</div>'+(panOn()&&!sharedShown()?'<button type="button" class="btn flow-fin" data-finsess>'+esc(finMot())+'</button>':''):'';
   const controls='';   // v4.23.8 : « Recommencer » a rejoint le menu ⋯ (cf. restartCourse)
   /* « Parcours » ne s'annonce plus en session : l'étage qui le contient s'appelle « Prise en
      charge » et la carte au-dessous porte son numéro — trois titres pour un seul objet. */
@@ -37466,12 +37493,12 @@ function tmHaltDo(t,h){if(!t)return;
     if(f===state.fiche&&ok(to)){const va=h===1?(cur!==to?to:''):(cur===to?(ok(d.resumeTo)?d.resumeTo:state.nav[state.navPos-1]):'');
       if(ok(va)){ovDropOpens();state.flowEnded=false;state.ovVerify=null;linkEnter(f,va);navAdvance(va);}}
     render();}
-/* ═══ A1632 — LE PANNEAU DU BAS, COMME DANS L'APP (essai réservé à l'EXERCICE LIBRE, au téléphone) ═══════════════
+/* ═══ A1632, A1634 — LE PANNEAU DU BAS, COMME DANS L'APP : toute session, au téléphone tenu droit ═══════════════
    La capsule du haut et le quai ne font qu'une pièce, sous le pouce : ce que compte le temps, le temps en grand, ce qui
-   presse, la jauge, puis trois touches à place fixe. Une vraie session garde la capsule et le quai : rien de ceci ne s'y
-   applique tant que l'auteur ne l'a pas décidé. Détail : docs/decisions/lot-v6-92.md. */
-function panOn(){return !!(state.view==='read'&&state.fiche&&Runtime&&Runtime.started&&Runtime.exercise&&Runtime.ficheId===state.fiche.id
-  &&!state.previewFrom&&Share.mode==='off'&&!mqRail.matches&&!document.getElementById('gdTip')&&!quaiLateral());}
+   presse, la jauge, puis trois touches à place fixe. Essayé en exercice (v6.92), étendu par l'auteur aux vraies sessions :
+   seule, partagée, suivie, guidée, à l'essai — un seul écran, qui ne change pas en cours de soin. Tablette et téléphone
+   couché gardent la capsule. Détail : docs/decisions/lot-v6-92.md, lot-v6-93.md. */
+function panOn(){return !!(state.view==='read'&&state.fiche&&Runtime&&Runtime.started&&!mqRail.matches&&!quaiLateral());}
 // Ce qui mène : une alarme pas encore vue, sinon le cycle, sinon le minuteur qui finit le premier, sinon le premier de l'aide.
 function panMene(now){const ts=Object.values(Runtime.timers||{}).filter(Boolean),d=ts.find(t=>timerDue(t)&&!t.ack);if(d)return d;
   const c=cdCycle();if(c)return c;
@@ -37481,7 +37508,26 @@ function panMene(now){const ts=Object.values(Runtime.timers||{}).filter(Boolean)
    l'a dite. Relue après un rechargement, elle peut se redemander : sans conséquence, le geste ne compte pas de tour. */
 function panAttend(t,now){return !!t.running&&!!t.autoloop&&(t.cycles||0)>0&&_tmFait.get(t)!==t.cycles
   &&t.elapsedMs+(now-t.lastStart)<Math.min(30000,(t.seconds||0)*250);}
-function panModel(now){const R=Runtime,f=R.fiche,t=panMene(now);if(!t)return null;
+/* Ce qui presse, à droite du temps, deux lignes au plus. L'échéance du geste que le minuteur de tête suit est déjà le grand
+   temps : sa ligne n'en dit que le compte (A1314). Ordre : une AUTRE alarme pas vue (A1634 : une zone d'état ne cache jamais
+   une alarme sans le dire), un geste dont c'est le moment, ce qui a une échéance, ce qui a été compté, ce qui est en pause. */
+function panCs(now,t,due){const R=Runtime,f=R.fiche,cn=(f.counters||[]).concat(R.adhocCounters||[]).filter(c=>c&&c.id),
+    lie=new Set(t?cn.filter(c=>c.timerId===t.id).map(c=>c.id):[]),lies=new Set(cn.map(c=>c.timerId).filter(Boolean)),L=[];
+  Object.values(R.timers||{}).filter(x=>x&&x!==t).forEach((x,i)=>{const nom=esc(tmName(x));
+    if(timerDue(x)&&!x.ack)L.push({k:i-1000,due:true,h:'△ échu : '+nom});
+    else if(cdLieTu(x,lies))return;
+    else if(x.running&&x.type==='interval'){const r=tmReste(x,now);L.push({k:r<=TM_SOON_MS?i-500:150+i,due:r<=TM_SOON_MS,h:nom,v:'dans '+fmtMs(Math.max(0,r))});}
+    else if(x.running)L.push({k:190+i,h:nom,v:timerDisplay(x,now).val});
+    else if(timerStarted(x)&&!timerDue(x))L.push({k:300+i,h:nom,v:'en pause'});});
+  cn.forEach((c,i)=>{const n=R.counters[c.id]||0,mm=lie.has(c.id)&&!gstStep(f,c.id),g=mm?null:gstTag(c.id),x=mm?null:gstNext(c.id,now),lb=c.short||tmLabelParts(c.label).name||'Compteur';
+    if(g&&g[0])L.push({k:i,go:true,h:esc(lb),v:': '+(/écoulé/.test(g[1])?'délai écoulé':'maintenant')});
+    else if(x&&x.ms!=null)L.push({k:100+i,h:esc(lb),v:'dans '+fmtMs(x.ms)});
+    else if(n)L.push({k:200+i,h:'<b>'+n+'</b> '+esc(lb)});});
+  L.sort((a,b)=>a.k-b.k);
+  return L.slice(0,2).map(x=>'<span class="'+(x.due?'al':x.go?'go':'')+'">'+(x.v?'<i>'+x.h+'</i><em>&nbsp;'+x.v+'</em>':x.h)+'</span>').join('')+(L.length>2?'<span class="p1">et '+(L.length-2)+(L.length>3?' autres':' autre')+'</span>':'')+(L.length>1?'<span class="p2">+ '+(L.length-1)+'</span>':'');}
+function panModel(now){const R=Runtime,f=R.fiche,t=panMene(now);
+  /* A1634 : une aide sans minuteur garde la tête — c'est la porte de la Conduite (un minuteur ajouté, le journal). */
+  if(!t)return {id:'',due:false,btn:[],l:['Depuis le début',''],val:R.startedAt?fmtMs(now-R.startedAt):'00:00',off:true,bar:0,cs:panCs(now,null,false)};
   const d=tmDef(R,t),cyc=t===cdCycle(),due=timerDue(t)&&!t.ack,halt=tmHalted(R,t),mot=tmDueMot(R,t),att=cyc&&panAttend(t,now),nom=tmName(t);
   const lie=new Set((f.counters||[]).filter(c=>c&&c.timerId===t.id).map(c=>c.id));
   const geste=!timerStarted(t)&&!t.running&&!t.firstAt&&etEtapes(f).some(e=>e.it.starts===t.id||(e.it.counts&&lie.has(e.it.counts)));
@@ -37494,22 +37540,30 @@ function panModel(now){const R=Runtime,f=R.fiche,t=panMene(now);if(!t)return nul
   else m.l=[cyc?'Cycle prêt':nom,geste?'part avec le geste coché':(cyc?'':'prêt')];
   if(!t.running&&!halt&&!due&&!geste&&!timerDue(t))m.btn=[['go',timerBtnLabel(t)]];
   if(cyc&&t.running&&(att||tmReste(t,now)<=15000)){m.btn=[['next',mot||'Cycle suivant']];if(d&&d.halt)m.btn.push(['halt',d.halt]);}
-  /* L'échéance du geste que ce minuteur suit est déjà le grand temps : sa ligne n'en dit plus que le compte (A1314).
-     Ce qui presse : un geste dont c'est le moment d'abord, puis celui qui a une échéance, puis ce qui a été compté. Deux au plus. */
-  const cs=((f.counters||[]).concat(R.adhocCounters||[])).filter(c=>c&&c.id).map((c,i)=>{const n=R.counters[c.id]||0,mm=lie.has(c.id)&&!gstStep(f,c.id),g=mm?null:gstTag(c.id),x=mm?null:gstNext(c.id,now),lb=c.short||tmLabelParts(c.label).name||'Compteur';
-    return g&&g[0]?{k:i,go:true,h:esc(lb)+' : '+(/écoulé/.test(g[1])?'délai écoulé':'maintenant')}
-      :x&&x.ms!=null?{k:100+i,h:esc(lb)+' dans '+fmtMs(x.ms)}:n?{k:200+i,h:'<b>'+n+'</b> '+esc(lb)}:null;}).filter(Boolean).sort((a,b)=>a.k-b.k);
-  m.cs=cs.slice(0,2).map(x=>'<span class="'+(x.go?'go':'')+'">'+x.h+'</span>').join('')+(cs.length>2?'<span>et '+(cs.length-2)+(cs.length>3?' autres':' autre')+'</span>':'');
+  m.cs=panCs(now,t,due);
   return m;}
 let _panK='',_panCs='',_panSourd=0;
+/* A1634 — LE PLACARD, SOUS LE TITRE : le mot de la session et sa durée. Il reprend TOUT ce que disait la tête de la capsule :
+   le partage et son compte, la main, et surtout le lien qui n'est plus nominal (`shareGlobTag`) ; le vert ne reste qu'au
+   nominal. L'exercice dit son mot d'abord (une méprise clinique prime), l'état du lien ensuite. */
+const PAN_TAG={'figé':'lien figé','coupé':'partage coupé','fini':'partage fini','seul':'vous poursuivez seul','offert':'main offerte','main':'vous avez la main','suit':''};
+function panPlacard(now){const tag=shareGlobTag(),n=tag.slice(0,2)==='n:'?tag.slice(2):null,ess=!!state.previewFrom,exo=!ess&&!!Runtime.exercise,inv=!ess&&!exo&&sharedShown(),
+    say=slSb.say&&now<slSb.say.until?slSb.say.txt:'',etat=n!=null||!tag?'':(PAN_TAG[tag]??tag),seul=inv&&etat&&/^(partage|vous)/.test(etat),
+    partage=n!=null&&Share.status==='active';
+  const mot=ess?'Essai':say&&!exo?say:exo?'Exercice':inv?(seul?etat[0].toUpperCase()+etat.slice(1):'Vous suivez'):partage?'Partagé':'Session';
+  return {off:!!etat&&!/main/.test(etat),nom:!ess&&!exo&&!inv,
+    h:pic(ess||inv?'sq':exo?'exo':'dot')+'<span>'+esc(mot)+(etat&&!seul&&!(say&&!exo)?' · '+esc(etat):'')+'</span>'+(n!=null&&!(say&&!exo)?'<span> · '+pic('swap')+esc(n)+'</span>':'')};}
+let _panPl='';
 function panSync(now){const h=document.getElementById('panHead');if(!h)return;const on=panOn(),B=document.body,bt=document.querySelector('#brandSur .bs-t');
-  /* L'exercice guidé garde l'écran d'avant (il en montre les touches une à une) : quand il prend ou rend la main, tablette
-     tournée comprise, les touches et le menu suivent. */
-  if(B.classList.contains('pan-ex')!==on){B.classList.toggle('pan-ex',on);
+  /* Un téléphone qu'on tourne, une fenêtre qu'on élargit : les touches et le menu suivent. */
+  if(B.classList.contains('pan-on')!==on){B.classList.toggle('pan-on',on);
     const ek=document.getElementById('endKey');if(_abEnS&&ek&&!sharedShown()){ek.hidden=on;if(!on&&!ek.querySelector('svg'))ek.querySelector('.dp-ic').innerHTML=uiIcon('stop',13,{sw:2.2});}
+    _panPl='';if(!on){const bs=document.getElementById('brandSur'),bm=bs.querySelector('.bs-m');if(bs.classList.contains('nom')){bs.classList.remove('nom','off');bm.innerHTML='';syncBrandSur();}}
     allBtnSync();if(typeof _moreBuild==='function'&&moreMenuEl.hidden)_moreBuild();}
   now=now||Date.now();
   const dur=on&&Runtime.startedAt?' · '+fmtMs(now-Runtime.startedAt):'';if(bt&&bt.textContent!==dur)bt.textContent=dur;
+  if(on){const pl=panPlacard(now),bs=bt.parentNode,bm=bs.querySelector('.bs-m'),k=pl.h+pl.off;
+    if(k!==_panPl||!bm.firstChild){_panPl=k;bm.innerHTML=pl.h;bs.classList.toggle('nom',pl.nom);bs.classList.toggle('off',pl.off);syncBrandSur();}}
   /* La Conduite ouverte montre déjà le cycle, ses boutons et les gestes : la tête se replie, les trois touches restent. */
   const m=on&&!cdVisible()?panModel(now):null;
   if(h.hidden!==!m)h.hidden=!m;
@@ -37524,12 +37578,12 @@ function panSync(now){const h=document.getElementById('panHead');if(!h)return;co
       +(m.btn.length?'<div class="spn-b">'+m.btn.map(b=>b[0]==='halt'
         ?'<button type="button" class="btn spn-k tm-halt" data-pan="halt" aria-label="'+esc(b[1])+' — maintenir pour noter l’heure et arrêter le cycle"><span class="th-a">'+esc(b[1])+'</span><span class="th-b" aria-hidden="true">maintenir</span></button>'
         :'<button type="button" class="btn spn-k'+(b[0]==='go'?'':' primary')+'" data-pan="'+b[0]+'">'+(b[0]==='go'?uiIcon('play',14):b[0]==='resume'?'':uiIcon('check',16))+' '+esc(b[1])+(b[2]?' <small>'+esc(b[2])+'</small>':'')+'</button>').join('')+'</div>':'');
-    const hb=h.querySelector('[data-pan="halt"]');if(hb)holdToReset(hb,()=>{if(Date.now()<_panSourd)return;tmHaltDo(Runtime.timers[m.id],1);},800,true);}
+    const hb=h.querySelector('[data-pan="halt"]');if(hb)holdToReset(hb,()=>{if(Date.now()<_panSourd||shareFrozen())return;tmHaltDo(Runtime.timers[m.id],1);},800,true);}
   const t=h.querySelector('.spn-t'),c=h.querySelector('.spn-c'),g=h.querySelector('.spn-g>span'),o=h.querySelector('.spn-o');
   if(t.textContent!==m.val)t.textContent=m.val;t.classList.toggle('off',!!m.off);
   if(_panCs!==m.cs){_panCs=m.cs;c.innerHTML=m.cs;}
   const tf='scaleX('+m.bar.toFixed(3)+')';if(g.style.transform!==tf)g.style.transform=tf;
-  const al='Ouvrir la Conduite — '+m.l.filter(Boolean).join(' ')+', '+m.val;if(o.getAttribute('aria-label')!==al)o.setAttribute('aria-label',al);}
+  const al='Ouvrir la Conduite — '+m.l.filter(Boolean).join(' ')+(m.id?', '+m.val:'');if(o.getAttribute('aria-label')!==al)o.setAttribute('aria-label',al);}
 {const h=document.getElementById('panHead');if(h)h.onclick=e=>{
   const b=e.target.closest('[data-pan]');
   if(!b){if(e.target.closest('.spn-o'))document.getElementById('cbTimers').click();return;}
@@ -37763,7 +37817,7 @@ function syncZoomWidth(calme){calme=calme===true;   // A1585 : vrai pendant un r
   /* v5.33.2 : HAUTEUR effective < 500 (téléphone en paysage) — le rail collant n'y gardait que
      110 px sous l'en-tête, le quai et le dock (mesuré à 844 × 340) : il redevient du flux (CSS). */
   const bas=cl.contains('zh500');
-  cl.toggle('zh500',window.innerHeight/zoomF()<500);
+  cl.toggle('zh500',window.innerHeight/zoomF()<500);cl.toggle('zh700',window.innerHeight/zoomF()<700);   // A1634 : le panneau de session se resserre
   /* A511 : franchir `zh500` déplace la capsule (paysage bas ↔ portrait) — même re-rendu que les paliers de lecture. */
   if(bas!==cl.contains('zh500')&&typeof _onReadBp==='function')try{_onReadBp();}catch(e){}
   try{if(cl.contains('zlat')!==quaiLateral())syncDock();}catch(e){}   // A1135 : franchir 420 px (ou se redresser) déplace le quai
@@ -38531,6 +38585,7 @@ function bindOverviewEvents(f){
       state.ovFold[tg.dataset.ovtgl]=closed;tg.setAttribute('aria-expanded',closed?'false':'true');
       const ch=sec.querySelector('.ov-chev');if(ch)ch.classList.toggle('open',!closed);return;}
     const op=t.closest('[data-ovopt]');if(op){ovAnswer(f,op);return;}
+    if(t.closest('[data-finsess]')){endCurrentSession();return;}
     const en=t.closest('[data-ovend]');
     if(en){if(en.getAttribute('aria-disabled')==='true')return;   // le libellé dit pourquoi (ECAM)
       ovDropOpens();state.flowEnded=true;render();return;}};   // les étapes ②/③ du rail changent -> rendu complet
@@ -52211,7 +52266,7 @@ function accountPrefsHtml(slot){
         return `<button type="button" class="seg-btn${on?' on':''}" data-tcol="${k}" role="radio" aria-checked="${on?'true':'false'}">${esc(l)}</button>`;}).join('')
     }</div></div>
     </div>
-    <div class="st-hint" style="margin-bottom:4px">« Ouvrir les aides en » : le format dans lequel une aide s’ouvre. Pendant un soin, la touche « Tout voir » montre l’aide entière et <b>ramène au bloc</b> sans changer ce réglage. « Tableaux larges » : quand un tableau plus large que l’écran a une colonne d’en-tête, elle reste visible pendant qu’on le fait défiler de côté. Réglage de cet appareil.</div>
+    <div class="st-hint" style="margin-bottom:4px">« Ouvrir les aides en » : le format dans lequel une aide s’ouvre. Pendant un soin, la touche « Vue d’ensemble » montre l’aide entière et <b>ramène au bloc</b> sans changer ce réglage. « Tableaux larges » : quand un tableau plus large que l’écran a une colonne d’en-tête, elle reste visible pendant qu’on le fait défiler de côté. Réglage de cet appareil.</div>
     </details>
     </div>${''/* A990 : « Alarmes » suit « Affichage » dans la même page, sous son intertitre */}
     <div class="ms" data-ms="aff"><div class="auth-stats-h me-al">Alarmes</div>
@@ -52646,12 +52701,13 @@ const GUIDE_ETAPES=[
   /* A963 : l'exercice guidé DÉMARRE dès qu'on le choisit — l'étape ne demande plus de presser un bouton, elle dit ce
      qui vient de se passer (« Suivant »), sur le bandeau qui l'annonce. */
   {id:'start',nom:'Démarrer',ok:()=>true,done:g=>!!g.seen.start,
-    ph:()=>({tgt:'#crisisBand',t:'L’exercice a démarré',x:'Comme une vraie session : le chrono tourne, les minuteurs sont prêts. Le bandeau le dit, « Exercice » : rien n’est enregistré comme soin. Devant un patient, « Démarrer » lance la session.',act:0})},
+    ph:()=>({tgt:panOn()?'header.bar .brand':'#crisisBand',t:'L’exercice a démarré',x:'Comme une vraie session : le chrono tourne, les minuteurs sont prêts. Le bandeau le dit, « Exercice » : rien n’est enregistré comme soin. Devant un patient, « Démarrer » lance la session.',act:0})},
   {id:'check',nom:'Cocher',ok:()=>true,done:g=>(g.ck=g.ck||Object.keys(Runtime.checked||{}).some(k=>Runtime.checked[k]&&!/^r:/.test(k))),
     ph:()=>({tgt:'#main .ov-block.cur ol.steps>li[data-ck][aria-checked="false"]:not(.rv-step)',t:'Cochez une étape',x:'Touchez la case quand le geste est fait : l’heure part au journal. Toucher de nouveau décoche.',act:1})},
-  {id:'capsule',nom:'Lire la capsule',ok:()=>true,
+  {id:'capsule',nom:'Lire le chrono et les minuteurs',ok:()=>true,
     done:g=>{if(state.rtOpen==='dock')g.capOpen=true;return !!g.seen.capsule||(!!g.capOpen&&state.rtOpen!=='dock');},
-    ph:(g,f)=>{const c=document.querySelector('#cbTimers .cnt .seg-l');   // le nom tel que la capsule l'affiche
+    ph:(g,f)=>{if(panOn())return {tgt:'#panHead .spn-o',t:'Le chrono et les minuteurs',x:'Le panneau du bas montre le temps qui mène et ce qui presse. Touchez-le : c’est la Conduite, avec les gestes à compter et le journal.',act:0};
+      const c=document.querySelector('#cbTimers .cnt .seg-l');   // le nom tel que la capsule l'affiche
       const cx='La capsule, en haut, montre le chrono'+(c?' et '+_gdQ(c.textContent):'')+'. ';
       if(railOn())return {tgt:'#cbTimers',t:'Le chrono et les minuteurs',x:cx+'Minuteurs, compteurs et jalons sont dans la colonne de droite.',act:0};
       return state.rtOpen==='dock'
@@ -52697,6 +52753,7 @@ const GUIDE_ETAPES=[
   {id:'fin',nom:'Terminer',req:1,ok:()=>true,done:g=>!!g.ended,
     ph:()=>document.getElementById('endSessModal').classList.contains('on')
       ?{tgt:'#endSessYes',t:'Maintenez pour terminer',x:'Gardez le doigt 1,2 s sur « Terminer » : un appui bref ne termine rien.',act:1}
+      :panOn()?{tgt:'#hdrMore',t:'Terminer',x:'« '+finMot().slice(0,-1)+' » est dans le menu, en haut à droite. Essayez.',act:1}
       :{tgt:'#endKey',t:'Terminer',x:'« Fin » ouvre la fenêtre de fin. Essayez.',act:1}}];
 let _gd=null;
 async function guideStart(f){
@@ -52731,7 +52788,7 @@ function guideSync(){const g=_gd;if(!g)return;
     break;}
   if(!E){guideStop();return;}
   const modal=_openModals()[0];
-  const cache=!ici||document.documentElement.classList.contains('kbd')||(modal&&modal.id!=='endSessModal');
+  const cache=!ici||(panOn()&&(cdVisible()||!moreMenuEl.hidden))||document.documentElement.classList.contains('kbd')||(modal&&modal.id!=='endSessModal');
   guidePaint(cache?null:E,f);}
 function _gdTip(){let t=document.getElementById('gdTip');
   if(!t){t=document.createElement('section');t.id='gdTip';t.className='gd-tip';t.setAttribute('aria-label','Exercice guidé');
@@ -52802,6 +52859,8 @@ function guidePlace(t,el,P){const z=zoomF(),W=innerWidth,H=innerHeight,g=_gd;
   // Une cible fixée (fenêtre de fin…) qui tomberait sous la carte : la carte monte en haut de l'écran.
   const enHaut=!!r&&!el.closest('#main')&&r.bottom>top&&r.top<top+th;
   if(enHaut)top=8*z;
+  /* A1634 : montée en haut, elle recouvrait encore un volet haut (320 × 640, « Horodater ») — elle se resserre d'abord. */
+  if(enHaut&&r.top<top+th&&!t.classList.contains('serre')){t.classList.add('serre');return guidePlace(t,el,P);}
   t.style.left=(g.min?(qr?qr.right:W-12*z)-tW:left)/z+'px';
   t.style.top=top/z+'px';
   _gdReserve(enHaut?0:Math.round((bas-top)/z));

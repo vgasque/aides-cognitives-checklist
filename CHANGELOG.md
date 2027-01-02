@@ -15,6 +15,21 @@ lot commun avec l'application iOS) ; avec un serveur d'avant, rien ne casse : ce
 - **Vérifié** : tests (Chromium), 36 garde-fous, audit complet, deux appareils simulés devant un serveur à jour puis ancien.
   **Non vérifié** : WebKit (joué par la CI), le vrai serveur, le web et l'application iOS ensemble.
 
+## [6.93.0] — 2027-01-02
+Au téléphone, une vraie session a le même écran que l'exercice, et que l'application iOS. Rien à rejouer sur le serveur.
+
+- **Le panneau du bas, pour toute session** au téléphone tenu droit : réelle, partagée, exercice, exercice guidé, « Essayer ». Le temps en grand, le geste qui
+  presse, les boutons quand ils servent.
+- **Sous le titre** : « ● Session » et sa durée, « Partagé » et le nombre de participants, « Vous suivez », « Exercice ».
+- **Deux minuteurs échus** se voient tous les deux ; une aide sans minuteur montre la durée depuis le début.
+- **« Terminer la session… »** est dans le menu ⋯, et proposé à la fin de l'algorithme.
+- **« Vue d'ensemble »** remplace « Tout voir » partout.
+- **Inchangés** : la tablette, l'ordinateur et le téléphone couché gardent la capsule en haut et les quatre touches.
+- **Petits écrans** : la tête du panneau se resserre, les étapes gardent leur place.
+- **Décisions** : A1634 (`docs/decisions/lot-v6-93.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit, captures avant et après (téléphone, tablette, ordinateur). WebKit et l'audit complet sont
+  joués par la CI. **Non vérifié** : un vrai téléphone.
+
 ## [6.92.0] — 2027-01-02
 La session comme dans l'application iOS, à essayer d'abord en exercice. Une session réelle ne change pas. Rien à rejouer sur le serveur.
 
@@ -248,18 +263,3 @@ L'atelier, premier lot visible : écrire ou mettre à jour un protocole à côt�
 - **Décisions** : A1584-A1588 (`docs/decisions/lot-v6-76.md`).
 - **Vérifié** : 2 746 tests (Chromium), 36 garde-fous, audit complet (un contrôle sans lien rouge sous charge, vert rejoué seul) ; le schéma
   et ses tests joués sur un PostgreSQL 16 local. WebKit est joué par la CI. **Non vérifié** : un iPhone et un iPad réels.
-
-## [6.75.1] — 2027-01-01
-Premier pas de l'atelier : l'application sait lire et garder d'où vient chaque ligne. Rien ne change à l'écran, rien à rejouer sur le
-serveur.
-
-- **Un protocole et une aide peuvent porter la source de leurs lignes** : le passage d'un PDF, un tableau de travail, une publication, un
-  autre protocole, une note. Cette version les garde ; l'affichage viendra avec l'atelier.
-- **Pourquoi maintenant** : une version qui ne connaît pas ce format l'effacerait. Il faut donc que tous les appareils sachent le garder
-  avant que l'atelier l'écrive.
-- **Dans une aide**, une étape, un bloc, un minuteur et un compteur peuvent chacun porter la leur : le même format servira à créer et à
-  mettre à jour.
-- **Les sources suivent** une copie, un import, un export, un versement dans un autre protocole.
-- **Une session partagée ne les transmet pas.**
-- **Décision** : A1583 (`docs/decisions/lot-v6-75-1.md`) ; format commun avec l'app native, `docs/formats/sources-lignes.md`.
-- **Vérifié** : 2 715 tests (Chromium), 36 garde-fous, audit complet vert. WebKit est joué par la CI.

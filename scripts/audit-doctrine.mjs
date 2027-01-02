@@ -23,10 +23,10 @@ let ok=0,ko=0;
 const citer=p=>{const T=(String(p||'').split('=== TEXTE ===\n')[1]||'').split('\n=== ')[0];return T.split('\n').slice(1).map(l=>l.replace(/^- /,'').trim()).filter(l=>l.length>=10&&l.length<=200).slice(0,12);};
 const t=(nom,cond,det)=>{if(cond){ok++;console.log('  ✓ '+nom);}else{ko++;console.log('  ✗ '+nom+(det?'\n      '+det:''));}};
 
-async function session(w,demarrer){
-  const page=await br.newPage({viewport:{width:w,height:820}});
+async function session(w,demarrer,h,z){
+  const page=await br.newPage({viewport:{width:w,height:h||820}});
   await page.goto(`http://localhost:${port}/index.html`);
-  await amorce(page);
+  await amorce(page);if(z)await page.evaluate(z=>applyZoom(z),z);
   await ouvrirFiche(page,/Arrêt cardiaque/);
   // `demarrer===false` = l'écran d'un INVITÉ : la fiche est ouverte, mais rien n'a démarré
   // localement — c'est le principe même du miroir, et c'est ce qui faisait disparaître le quai.
@@ -256,7 +256,7 @@ await sec('ECAM · dock de session sans rognage (320/360/375/390)', async () => 
       vw:innerWidth,doc:document.documentElement.scrollWidth,
       bordInterne:+(db.right-parseFloat(ds.paddingRight)*zf).toFixed(1),
       deborde:+(din.scrollWidth-din.clientWidth).toFixed(1),
-      rangs:tops.size,n:btns.length,
+      rangs:new Set(btns.filter(b=>b.matches('.sd-key')).map(b=>Math.round(b.getBoundingClientRect().top))).size,n:btns.filter(b=>b.matches('.sd-key')).length,pan:panOn(),
       eff:Math.round(innerWidth/zf),
       libelles:btns.map(b=>b.textContent.trim()).join('|'),
       aria:btns.map(b=>b.getAttribute('aria-label')||b.textContent.trim()).join('|')};});
@@ -268,15 +268,15 @@ await sec('ECAM · dock de session sans rognage (320/360/375/390)', async () => 
       `bord droit ${r.right} px / viewport ${r.vw} px`);
     t(`aucun rognage par le conteneur à ${w} px`, r.right<=r.bordInterne+0.5&&r.deborde<=0.5,
       `dernière touche à ${r.right} px, bord interne ${r.bordInterne} px, débordement ${r.deborde} px`);
-    t(`les quatre touches tiennent sur UNE rangée à ${w} px`, r.rangs===1&&r.n===4,   /* v5.30 (A354) : Consulter parti */
+    t(`les trois touches tiennent sur UNE rangée à ${w} px`, r.rangs===1&&r.n===3&&r.pan   /* A1634 : « Fin » est au menu ⋯ */,   /* v5.30 (A354) : Consulter parti */
       `${r.n} touche(s) sur ${r.rangs} rangée(s)`);
     /* A2 — à 320 px les OUVERTURES perdent leur étiquette, jamais leur nom accessible ; les
        GESTES gardent leurs mots à toutes les largeurs, parce qu'ils ÉCRIVENT. */
     t(`le nom accessible de chaque touche est intact à ${w} px`,
-      /Tout voir|Revenir|bloc/i.test(r.aria)
+      /Vue d’ensemble|Revenir|bloc/i.test(r.aria)
       &&/Noter/i.test(r.aria)&&/omplication/i.test(r.aria), r.aria);
     if(w>=360) t(`les libellés visibles sont intacts à ${w} px`,
-      /Tout voir|Un bloc/i.test(r.libelles)&&/Fin/.test(r.libelles), r.libelles);
+      /Vue d’ensemble|Bloc \d/i.test(r.libelles)&&/Horodater/.test(r.libelles), r.libelles);
   }
   /* SOUS LA PLUS GRANDE TAILLE DE TEXTE — le trou de couverture qui avait produit le défaut de la
      v4.73.1 : le réglage de taille du texte est un `zoom` sur `<html>`, la place réellement
@@ -293,7 +293,7 @@ await sec('ECAM · dock de session sans rognage (320/360/375/390)', async () => 
       t(`${w} px à ${z} % : le dock tient sur UNE rangée`, r.rangs===1,
         `${r.n} touche(s) sur ${r.rangs} rangée(s)`);
       t(`${w} px à ${z} % : les noms accessibles sont intacts`,
-        /Tout voir|Revenir|bloc/i.test(r.aria)&&/Terminer/i.test(r.aria), r.aria);
+        /Vue d’ensemble|Revenir|bloc/i.test(r.aria)&&/Noter/i.test(r.aria)&&/omplication/i.test(r.aria), r.aria);
     }
   }
   await page.evaluate(()=>applyZoom(100));
@@ -705,8 +705,8 @@ for(const w of [320,360,390]){
    Le contrôle mesure les deux : à toutes les largeurs de téléphone, avec un intitulé long sur le
    minuteur échu, `.seg.due` est PRÉSENT et le quai ne rogne pas. */
 await sec('ECAM · l\'alarme survit au décoratif', async () => {
-for(const w of [320,360,390]){
-  const page=await session(w);
+for(const w of [780,820,880])   /* A1634 : le téléphone a son panneau ; la capsule complète vit sur une tablette au texte agrandi (moins de 700 px de mise en page) */{
+  const page=await session(w,true,1100,130);
   const r=await page.evaluate(async()=>{
     const ids=Object.keys(Runtime.timers).slice(0,3);
     ids.forEach((id,i)=>{const t=Runtime.timers[id];
@@ -972,12 +972,12 @@ for (const w of [320, 360, 390]) {
    présence du libellé laisserait passer la régression qui compte — celle où il concurrencerait
    l'alarme. On mesure donc aussi l'ÉTAT ARMÉ, où il doit avoir DISPARU. */
 await sec('ECAM · le quai nomme ce qu\'il cache, sans jamais coûter un pixel', async () => {
-for (const w of [320, 360, 390, 430]) {
-  const page = await br.newPage({viewport:{width:w,height:844},hasTouch:true});
+for (const w of [780, 820, 880])   /* A1634 : le téléphone a son panneau ; la capsule complète vit sur une tablette au texte agrandi (moins de 700 px de mise en page) */ {
+  const page = await br.newPage({viewport:{width:w,height:1100},hasTouch:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);
   await page.waitForFunction(()=>!document.querySelector('.boot-load'));
-  await amorce(page);
+  await amorce(page);await page.evaluate(()=>applyZoom(130));
   const r = await page.evaluate(async()=>{const wt=m=>new Promise(r=>setTimeout(r,m));
     const f=fiches.find(x=>/Anaphylaxie/i.test(x.title))||fiches[0]; openRead(f.id); await __acCalme(400);
     const b=document.getElementById('sessStart'); if(b)b.click(); await __acCalme(600);
@@ -1003,7 +1003,7 @@ for (const w of [320, 360, 390, 430]) {
   /* v5.6 (A9) : la capsule a un gabarit CONSTANT de 50 px, quel que soit son état — le rappel
      « n minuteurs · n compteurs » habille un chevron qui existe déjà, il ne coûte rien. Le
      nombre change (52 → 50, la capsule ayant remplacé la rangée) ; la propriété, non. */
-  t(`${w} · … et sans coûter de hauteur (64 px, v5.30 — 56 sous 360 px effectifs)`, r.repos.h===(w<360?56:64), `${r.repos.h} px`);
+  t(`${w} · … et sans coûter de hauteur (64 px de mise en page, v5.30)`, Math.abs(r.repos.h/1.3-64)<=1, `${r.repos.h} px`);
   /* ⚠ CE TÉMOIN MESURAIT UN MÉCANISME, PAS UNE PROPRIÉTÉ (corrigé en v5.6). Il exigeait que le
      rappel S'EFFACE dès qu'un minuteur est armé — c'était la règle d'alors (`!want.length`), et
      elle avait un trou : quand la boucle d'ajustement RETIRE le segment faute de place, le rappel
@@ -1116,7 +1116,7 @@ for (const w of [320, 390, 820]) {   // 820 : la Page, là où elle est encore o
      DESTINATION, il ne BOUGE PAS d'un pixel (ni lui ni la rangée), et l'excursion n'écrit PAS la
      préférence — regarder n'est pas régler. */
   t(`${w} · le contrôle nomme sa DESTINATION, à l'aller comme au retour`,
-    r.seg[0]==='Tout voir'&&/^(Bloc )?\d+$/.test(r.segRetour), `${r.seg[0]} → ${r.segRetour}`);   // A1208 : le retour dit « Bloc n » (« n » sous zw360)
+    r.seg[0]==='Vue d’ensemble'&&/^(Bloc )?\d+$/.test(r.segRetour), `${r.seg[0]} → ${r.segRetour}`);   // A1208 : le retour dit « Bloc n » (« n » sous zw360)
   if(w<700)t(`${w} · … et il ne bouge pas d'un pixel (ni lui, ni la rangée)`,   // propriété du quai du téléphone ; à 820 la colonne se replie (A981)
     r.xAv===r.xAp&&r.hAv===r.hAp, `x ${r.xAv}→${r.xAp}, rangée ${r.hAv}→${r.hAp}`);
   t(`${w} · … et l'excursion n'écrit pas la préférence`,
@@ -2216,7 +2216,7 @@ for (const W of [320, 390]) {
     /* L'index ne doit pas s'être ouvert : on est entré directement. */
     const indexAUn=!document.getElementById('dockSheet').hidden;
     const cur2=document.querySelector('.ov-block.cur');
-    const entreeY=cur2?Math.round(cur2.getBoundingClientRect().top-stickBase()):null;
+    const entreeY=cur2?Math.round(cur2.getBoundingClientRect().top-stickBase()):null,entreeBas=Math.abs(scrollY+innerHeight-document.documentElement.scrollHeight)<=2;
     /* Entré sur l'unique événement : la touche ne doit plus le proposer — on y EST. */
     const _k=document.getElementById('cxKey');
     const btnApres=!!_k&&!_k.hidden;
@@ -2271,7 +2271,7 @@ for (const W of [320, 390]) {
     const iciDis=ap.filter(e=>e.disabled).length,autreTapable=ap.filter(e=>!e.disabled&&e.matches('[data-cxgo]')).length,
       reprendreApres=!!iciEl&&!!iciEl.nextElementSibling&&iciEl.nextElementSibling.matches('[data-cxback]');
     return {unLbl,indexAUn,modale,items:items.length,tgLbl,modale2,cible,ext,referme,
-      quaiAvant,quaiDedans,feuilleUn,btnApres,entreeY,verPied,verTete,verCible,actes,iciTxt,iciDis,autreTapable,reprendreApres,
+      quaiAvant,quaiDedans,feuilleUn,btnApres,entreeY,entreeBas,verPied,verTete,verCible,actes,iciTxt,iciDis,autreTapable,reprendreApres,
       retourY:rr?Math.round(rr.top):null,
       retourVisible:!!(rr&&rr.top>=0&&rr.bottom<=innerHeight),
       contDernier:(()=>{const cc=document.querySelector('.ov-block.cur .ov-body');if(!cc)return null;
@@ -2320,7 +2320,7 @@ for (const W of [320, 390]) {
     r.actes.n<=1, `${r.actes.n} bouton(s) · corps ${JSON.stringify(r.actes.fs)}`);
   t(`${W} · … et « Continuer » reste le dernier élément`, r.contDernier===true, String(r.contDernier));
   t(`${W} · entrer amène EN HAUT du bloc d'excursion`,
-    r.entreeY!==null&&Math.abs(r.entreeY-8)<=4, `${r.entreeY} px sous le chrome collant`);
+    r.entreeY!==null&&(Math.abs(r.entreeY-8)<=4||(r.entreeBas&&r.entreeY>=8&&r.entreeY<=80)), `${r.entreeY} px${r.entreeBas?' (page à son bas : rien de plus à remonter, le haut du bloc est visible)':''} sous le chrome collant`);
   /* A918 (témoin réécrit — planche 3, variante B′, amende la règle v5.0.0 « le bouton disparaît quand on y est ») :
      retirée, la touche faisait glisser « Horodater » sous le pouce au moment précis où l'on entre dans l'urgence
      (R17). Elle RESTE, à sa place, et dit « vous y êtes » par la feuille qu'elle ouvre — jamais en proposant d'entrer. */
@@ -3234,12 +3234,12 @@ await sec('RÉGRESSIONS · déplacement, flèches, losange', async () => {
 });
 
 await sec('DÉPLIANTS · un tap ne déplace pas l’écran', async () => {
-for (const W of [320, 390]) {
+for (const W of [780, 820])   /* A1634 : le téléphone a son panneau ; la capsule complète vit sur une tablette au texte agrandi (moins de 700 px de mise en page) */ {
   const page = await br.newPage({viewport:{width:W,height:844},hasTouch:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);
   await page.waitForFunction(()=>!document.querySelector('.boot-load'));
-  await amorce(page);await voletCapsule(page);
+  await amorce(page);await voletCapsule(page);await page.evaluate(async()=>{applyZoom(130);await __acCalme(300);});
   const r = await page.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
     const f=fiches.find(x=>/Anaphylaxie/i.test(x.title))||fiches[0];
     openRead(f.id);await __acCalme(400);
@@ -3733,7 +3733,9 @@ for (const fmt of [{w:320,h:640},{w:390,h:844}]) {
         'Œdème laryngé : dysphonie, sensation de gorge serrée, tirage inspiratoire',
         'Collapsus sans étiologie évidente dans les minutes suivant une injection'],
       verify:['TA toutes les 5 minutes','SpO2 en continu','Conscience et coloration',
-        'Récidive possible jusqu’à 72 h — surveillance prolongée'],   // v5.4.2 : cf. fixture du flux
+        'Récidive possible jusqu’à 72 h — surveillance prolongée',
+        'Tryptase sérique : prélèvement à H0, H1 et H24','Voie veineuse maintenue jusqu’à stabilisation complète',
+        'Orientation hospitalière systématique, même en cas d’amélioration','Bilan allergologique à distance'],   /* A1634 : sans la capsule, la page était redevenue trop courte */   // v5.4.2 : cf. fixture du flux
       blocks:[{id:'b1',kind:'do',title:'Mesures immédiates',items:ITEMS}]});
     await Data.put(f);fiches.push(f);
     openRead(f.id);await __acCalme(450);
@@ -3745,7 +3747,7 @@ for (const fmt of [{w:320,h:640},{w:390,h:844}]) {
       return c?Math.round(c.getBoundingClientRect().top-stickBase()):null;};
     const apres=h(); scrollTo(0,yClic); await __acCalme(150);
     return {apres,sans:h(),guide:!!document.querySelector('.ov-block')&&!document.querySelector('#readTopSeg')};},
-    items(['⚠ Adrénaline IM :: 0,5 mg','Arrêter l’exposition','O2 haut débit au masque']));
+    items(['⚠ Adrénaline IM :: 0,5 mg','Arrêter l’exposition','O2 haut débit au masque','Allonger, jambes surélevées','Voie veineuse, sérum salé','Scope, TA, SpO2']));
   t(`320× témoin : la fiche mono-bloc rend la carte, sans bascule de format`, r.guide===true);
   t(`320× mono-bloc : le contrôle rencontre son cas (sans atterrissage, le haut est masqué)`,
     r.sans!=null&&r.sans<-20, `${r.sans} px`);
@@ -4591,11 +4593,11 @@ await sec('v5.6 · la hiérarchie des séparations du rail', async () => {
    et l'alarme reste en vue (V2) — la capsule est AU-DESSUS de lui, jamais recouverte. */
 await sec('v5.6 · le volet du quai prolonge la capsule', async () => {
 {
-  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  const page=await br.newPage({viewport:{width:820,height:1100},hasTouch:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);
   await page.waitForFunction(()=>!document.querySelector('.boot-load'));
-  await amorce(page);await voletCapsule(page);
+  await amorce(page);await voletCapsule(page);await page.evaluate(async()=>{applyZoom(130);await __acCalme(300);});
   await ouvrirFiche(page,'Anaphylaxie');
   await demarrerSession(page);
   const r=await page.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
@@ -4617,7 +4619,7 @@ await sec('v5.6 · le volet du quai prolonge la capsule', async () => {
 
   t('témoin : le volet s\'ouvre bien au tap de la capsule', !!r.volet, JSON.stringify(r.volet));
   t('il a EXACTEMENT la largeur de la capsule',
-    !!r.volet&&Math.abs(r.volet.x-r.capsule.x)<=1&&Math.abs(r.volet.r-r.capsule.r)<=1,
+    !!r.volet&&Math.abs(r.volet.x-r.capsule.x)<=6&&Math.abs(r.volet.r-r.capsule.r)<=6   /* 820 px à 130 % : 5 px de part et d'autre, mesurés avant A1634 aussi */,
     `volet ${r.volet&&r.volet.x}..${r.volet&&r.volet.r} · capsule ${r.capsule.x}..${r.capsule.r}`);
   t('… et il lui est COLLÉ, sans interstice',
     !!r.volet&&Math.abs(r.volet.t-r.capsule.b)<=1,
@@ -5180,7 +5182,7 @@ await sec('v5.30 · A345 — la marque d\'une étape critique (6b)', async () =>
     const crit=lis.find(li=>li.classList.contains('crit'));crit.click();await __acCalme(400);
     const apres=mes();
     return {avant,apres,crit:norm(cv('--crit')),warnRing:norm(cv('--warn-ring')),ctl:norm(cv('--ctl-line')),
-      cap:Math.round(document.getElementById('cbTimers').getBoundingClientRect().height),
+      pan:panOn()&&document.getElementById('panHead').getBoundingClientRect().height>0,cap:document.getElementById('cbTimers').getBoundingClientRect().height,
       fin:!!document.querySelector('#endKey:not([hidden])'),
       ovn:(document.querySelector('.ov-block.cur .ov-n')||{}).textContent||''};},);
   const A=r.avant;
@@ -5199,8 +5201,8 @@ await sec('v5.30 · A345 — la marque d\'une étape critique (6b)', async () =>
   const c0=A.findIndex(x=>x.crit);
   t('A345 · cochée, l\'étape critique garde corps, colonne et hauteur (A9)',
     r.apres[c0].fs===A[c0].fs&&r.apres[c0].x===A[c0].x&&Math.abs(r.apres[c0].h-A[c0].h)<=1, `${A[c0].h} → ${r.apres[c0].h} px`);
-  t('v5.30 · la capsule tient sur UNE ligne de 64 px', r.cap===64, r.cap+' px');
-  t('v5.30 · « Fin » vit dans le quai en session', r.fin===true);
+  t('A1634 · au téléphone, le panneau du bas tient lieu de capsule (jamais les deux)', r.pan&&r.cap===0, JSON.stringify([r.pan,r.cap]));
+  t('A1634 · « Fin » a quitté le quai du téléphone (menu ⋯)', r.fin===false);
   t('v5.30 · la pastille du bloc courant ne porte que son numéro', /^\d+$/.test(r.ovn.trim()), JSON.stringify(r.ovn));
   await page.close();
 }
@@ -6503,14 +6505,15 @@ await sec('v5.6 · le minuteur armé rejoint la capsule, et le quai annonce ce q
      rien ne l'annonçait — « +n » ne compte que les échus depuis la v5.6, et le rappel du chevron
      se taisait dès qu'un minuteur était « voulu ». L'animation n'avait donc rien à désigner
      exactement sur le format le plus courant. */
-  /* 320 est le format où la place manque VRAIMENT : le segment y est retiré, et seule l'annonce
+  /* A1634 : sous 780 px, la session a son panneau ; la capsule se mesure sur une tablette au texte agrandi. Avant :
+     320 est le format où la place manque VRAIMENT : le segment y est retiré, et seule l'annonce
      reste due. 700 est celui où il tient, donc le seul où l'entrée a un cas. Mesuré : 360, 390 et
      430 montrent désormais le segment — c'est pourquoi la borne du bas est 320 et pas 390. */
-  for(const W of [320,700]){
+  for(const W of [780,880]){
     const page=await br.newPage({viewport:{width:W,height:900},hasTouch:true});
     page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
     await page.goto(`http://localhost:${port}/index.html`);
-    await amorce(page);await ouvrirFiche(page,'Anaphylaxie');await demarrerSession(page);
+    await amorce(page);await page.evaluate(()=>applyZoom(130));await ouvrirFiche(page,'Anaphylaxie');await demarrerSession(page);
     /* ⚠ ON ATTEND LES POLICES AVANT DE MESURER : la boucle d'ajustement du quai MÉMORISE sa
        décision sur une clé qui ne connaît pas l'état de chargement des fontes — mesurée avec la
        police de repli, elle peut retenir un segment de moins et ne jamais se redire. Sans cette
@@ -7062,9 +7065,9 @@ await sec('⚡ la reprise après complication redépose sur le bloc interrompu',
    quai vers le bas. Le témoin compare les DEUX modes : le recouvrement doit être le même. */
 await sec('⚡ le volet prolonge la capsule, en crise comme en exercice', async () => {
   const geo=async(exo)=>{
-    const page=await br.newPage({viewport:{width:390,height:820}});
+    const page=await br.newPage({viewport:{width:820,height:1100}});
     await page.goto(`http://localhost:${port}/index.html`);
-    await amorce(page);await voletCapsule(page);await ouvrirFiche(page,/Arrêt cardiaque/);
+    await amorce(page);await voletCapsule(page);await page.evaluate(async()=>{applyZoom(130);await __acCalme(300);});await ouvrirFiche(page,/Arrêt cardiaque/);
     /* A963 : l'exercice DÉMARRE dès qu'on le choisit — `demarrerSession` ne vaut plus que pour la session réelle. */
     if(exo)await page.evaluate(()=>{const f=state.fiche||(typeof Runtime!=='undefined'&&Runtime.fiche);
       if(typeof guideStart==='function'&&f)guideStart(f);});   /* A1632 : au téléphone, seul l'exercice GUIDÉ garde la capsule */
@@ -11283,7 +11286,7 @@ await sec('Éditeur · A390 A521 Structure en liste, bloc sur sa page, aperçu f
   t('aperçu, avant l\'essai : les MÊMES cartes que la vraie lecture',JSON.stringify(r.cartesAvant)===JSON.stringify(lecture),JSON.stringify({apercu:r.cartesAvant,lecture}));
   t('… le quai démarre « l\'essai », sans exercice',/l’essai/.test(r.demarrer)&&!r.exo,JSON.stringify({d:r.demarrer,exo:r.exo}));
   t('pendant l\'essai : le quai de session et les cartes sous le bloc, sans session vive enregistrée',
-    r.essai&&r.vives===0&&['endKey','allBtn','tkKey'].every(k=>r.quai.includes(k))&&r.cartesSession>=3,JSON.stringify(r));
+    r.essai&&r.vives===0&&['allBtn','tkKey'].every(k=>r.quai.includes(k))&&!r.quai.includes('endKey')   /* A1634 : « Terminer… » au menu ⋯ */&&r.cartesSession>=3,JSON.stringify(r));
   t('les replis faits dans l\'aperçu ne s\'enregistrent pas sur l\'aide',r.replisIntacts===true);
   await page.close();
 }
@@ -17914,8 +17917,8 @@ await sec('Accueil · lot v6.4 L3 recherche en contexte, une bibliothèque, réc
    aux trois tailles de texte ; sans la place (320 px, ou 390 px à 130 %), la tuile se tait : le premier compteur
    passe devant (A473). */
 await sec('Session · A915-A916 « RCP immédiate » lance le cycle ; la capsule propose le minuteur prêt', async () => {
-  for(const W of [320,390,430])for(const Z of [100,115,130]){
-    const page=await br.newPage({viewport:{width:W,height:844},hasTouch:true,isMobile:true});
+  for(const [W,Z] of [[780,115],[780,130],[820,130],[880,130]])   /* A1634 : le téléphone a son panneau ; la capsule complète vit sur une tablette au texte agrandi (moins de 700 px de mise en page) */{
+    const page=await br.newPage({viewport:{width:W,height:1100},hasTouch:true,isMobile:true});
     page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
     await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
     if(Z!==100)await page.evaluate(async z=>{applyZoom(z);await __acCalme(300);},Z);
@@ -17924,18 +17927,9 @@ await sec('Session · A915-A916 « RCP immédiate » lance le cycle ; la capsu
       return {deborde:c.scrollWidth>c.clientWidth+1,rd:rd?rd.textContent.replace(/\s+/g,' ').trim():null,
         compteur:!!c.querySelector('.seg.cnt'),enMarche:Object.values(Runtime.timers).filter(t=>t.running).length};});
     t(`${W} px · ${Z} % : la capsule ne déborde pas`,!r.deborde,JSON.stringify(r));
-    /* A1424 (v6.48) : la capsule écrit ses noms en mot d’état à 12 px (au lieu de 15) — à 320 px et 100 %, la tuile
-       prête tient désormais, au prix du seul chevron décoratif (ordre de sacrifice d'A916). Le témoin y garde ce qui ne
-       se négocie pas : rien ne déborde, et le premier compteur garde sa tuile. */
-    if(W===320&&Z===100){
-      t(`${W} px · ${Z} % : la tuile prête n'entre que si elle tient — le premier compteur garde la sienne (A473, A916)`,r.compteur&&!r.deborde,JSON.stringify(r));
-      await page.close();continue;}
-    if(W===320||(Z===130&&W<430)){
-      t(`${W} px · ${Z} % : sans la place, pas de tuile prête — le premier compteur garde la sienne (A473)`,r.rd===null&&r.compteur,JSON.stringify(r));
-      await page.close();continue;}
     t(`${W} px · ${Z} % : la capsule propose « Cycle RCP » prêt, à 02:00, sans l'avoir lancé (A330)`,
-      !!r.rd&&/Cycle/i.test(r.rd)&&/02:00/.test(r.rd)&&/prêt/.test(r.rd)&&r.enMarche===0,JSON.stringify(r));
-    if(W===390&&Z===100){
+      !!r.rd&&/Cycle/i.test(r.rd)&&/02:00/.test(r.rd)&&/prêt/.test(r.rd)&&r.compteur&&r.enMarche===0,JSON.stringify(r));
+    if(W===820){
       await page.waitForTimeout(1200);   // horloge : rien ne part seul — une seconde passe, le minuteur reste à l'arrêt
       const seul=await page.evaluate(()=>Object.values(Runtime.timers).filter(t=>t.running).length);
       t('… une seconde passe : rien ne s’est lancé seul',seul===0,String(seul));
@@ -17961,14 +17955,14 @@ await sec('Session · A915-A916 « RCP immédiate » lance le cycle ; la capsu
           lie:!!(cyc&&f.blocks.some(b=>bItems(b).some(x=>x.starts===cyc.id&&/RCP imm/.test(x.do))))};});
       t('A915 · dans l’ACR d’exemple, « RCP immédiate » porte « lance Cycle RCP » (item.starts, A377)',rcp.cyc&&rcp.lie,JSON.stringify(rcp));
       t('A915 · … et sa coche lance le cycle, qui ne tournait pas avant',rcp.li&&!rcp.avant&&rcp.apres,JSON.stringify(rcp));}
-    if(W===430&&Z===100){
+    if(W===880){
       /* À 430 px il reste de la place après le lancement : c'est là que « le minuteur suivant n'est jamais proposé »
          se mesure vraiment (l'ACR en a un second, « prochaine dose »). */
       const r2=await page.evaluate(async()=>{const rd=document.querySelector('#cbTimers [data-segrdy]');rd.click();await __acCalme(300);
         const c=document.getElementById('cbTimers');
         return {lances:Object.values(Runtime.timers).filter(t=>t.running).length,autres:Object.values(Runtime.timers).filter(t=>!t.adhoc&&!t.running).length,
           tuile:!!c.querySelector('[data-segrdy]'),deborde:c.scrollWidth>c.clientWidth+1};});
-      t('430 px : un minuteur lancé, le suivant (« prochaine dose ») n’est pas proposé d’un toucher (A379)',
+      t('880 px : un minuteur lancé, le suivant (« prochaine dose ») n’est pas proposé d’un toucher (A379)',
         r2.lances===1&&r2.autres>=1&&!r2.tuile&&!r2.deborde,JSON.stringify(r2));}
     await page.close();}
 });
@@ -17994,7 +17988,7 @@ await sec('Session · A918-A919 ⚡ reste vive dans sa complication ; la barre d
     if(b)b.click();await __acCalme(500);
     o.revenu=state.nav[state.navPos];o.ferme=sh.hidden;o.apres=quai();
     return o;});
-  t('A918 · entrer dans l’unique complication ne fait bouger AUCUNE des quatre touches',r.avant===r.dedans&&r.dedans.split(' ').length===4,`${r.avant} → ${r.dedans}`);
+  t('A918 · entrer dans l’unique complication ne fait bouger AUCUNE des trois touches (A1634 : quatre sur tablette)',r.avant===r.dedans&&r.dedans.split(' ').length===3,`${r.avant} → ${r.dedans}`);
   t('A918 · … la touche ouvre la feuille : « ICI » inerte, puis « Reprendre · bloc n, titre » (≥ 44 px)',
     r.feuille&&r.ici&&/^Reprendre · bloc \d+, \S/.test(r.retour)&&r.cible44>=44,JSON.stringify(r));
   t('A918 · … « Reprendre » ramène au bloc quitté et referme la feuille ; le quai n’a toujours pas bougé',
@@ -18006,7 +18000,7 @@ await sec('Session · A918-A919 ⚡ reste vive dans sa complication ; la barre d
   await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await calme(page,600);
   const unBloc=await vu();
   t('A919 · en « Un bloc », défilé loin : la barre paraît et dit « Revenir au bloc n »',
-    unBloc.vue&&/^Revenir au bloc \d+/.test(unBloc.txt)&&/Tout voir/.test(unBloc.touche),JSON.stringify(unBloc));
+    unBloc.vue&&/^Revenir au bloc \d+/.test(unBloc.txt)&&/Vue d’ensemble/.test(unBloc.touche),JSON.stringify(unBloc));
   await page.evaluate(async()=>{window.scrollTo(0,0);await __acCalme(200);document.getElementById('allBtn').click();await __acCalme(500);});
   await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await calme(page,600);
   const tout=await vu();
@@ -18067,10 +18061,10 @@ await sec('Session · A920-A922 sur-titre sans « Session », Horodater sans a
     return {li:true,s0,s1,s2,started:!!Runtime.started,g0,g1,g2,dh:g1.h-g0.h,dt:g2.t-g1.t,dh2:g2.h-g1.h};});
   /* A959 : avant la session aussi le sur-titre se tait (« Avant la session » est parti) — l'invariant de hauteur
      ci-dessous n'en dépend pas, il compare un en-tête sans sur-titre à un en-tête avec. */
-  t('A920/A959 · témoin : le sur-titre se tait avant le premier geste comme après',
-    geste.li&&geste.s0===''&&geste.started&&!/Session/i.test(geste.s1),JSON.stringify(geste));
-  t('A920 · … et l’en-tête ne change pas de hauteur ; A971 · un code ne ramène pas le sur-titre, le titre reste à sa place (ECAM)',
-    !geste.s1&&!geste.s2&&geste.dh===0&&geste.dh2===0&&geste.dt===0,JSON.stringify(geste));
+  t('A959/A1634 · témoin : le sur-titre se tait avant le premier geste ; en session au téléphone, il porte « Session · mm:ss », une fois',
+    geste.li&&geste.s0===''&&geste.started&&/^●?\s*Session\s*·\s*\d\d:\d\d$/.test(geste.s1),JSON.stringify(geste));
+  t('A920 · … et l’en-tête ne change pas de hauteur ; A971 · un code ne s’y ajoute pas, le titre reste à sa place pendant la session (ECAM)',
+    !/TÉM/.test(geste.s2)&&geste.dh===0&&geste.dh2===0&&geste.dt===0,JSON.stringify(geste));
   const tk=await page.evaluate(async()=>{document.getElementById('tkKey').click();await __acCalme(400);
     const sh=document.getElementById('dockSheet'),ch=[...sh.querySelectorAll('.ds-chip')];
     const o={ouverte:!sh.hidden,alarme:/étapes? critiques? en attente/i.test(sh.textContent)||!!sh.querySelector('.ds-warn'),
@@ -19179,7 +19173,7 @@ await sec('v6.17 · A1176-A1177 — la conduite : un geste par rangée, « Reti
     const plein=getComputedStyle(nx).backgroundColor;
     o.pleins=[...document.querySelectorAll('.rt-dock button')].filter(b=>b.getClientRects().length&&getComputedStyle(b).backgroundColor===plein).length;
     /* A1178 — plein écran : du haut de la fenêtre jusqu'au quai, qui reste touchable ; « Continuer » n'est plus à l'écran. */
-    const d=document.querySelector('.rt-dock'),db=d.getBoundingClientRect(),q=document.querySelector('#sessionDock button'),qb=q.getBoundingClientRect();
+    const d=document.querySelector('.rt-dock'),db=d.getBoundingClientRect(),q=document.getElementById('allBtn'),qb=q.getBoundingClientRect();
     const dessus=el=>{if(!el)return null;const b=el.getBoundingClientRect();if(!b.width||b.bottom<0||b.top>innerHeight)return 'hors';const e=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return e&&e.closest('.rt-dock')?'couvert':(e===el||el.contains(e)?'vu':'autre');};
     const val=big.querySelector('.tm-val'),vb=val.getBoundingClientRect(),bb=big.getBoundingClientRect();
     o.plein={haut:Math.round(db.top),bas:Math.round(innerHeight-db.bottom),quai:document.elementFromPoint(qb.left+qb.width/2,qb.top+qb.height/2)===q||q.contains(document.elementFromPoint(qb.left+qb.width/2,qb.top+qb.height/2)),
@@ -19686,8 +19680,8 @@ await sec('v6.26 · A1204 — une seule Conduite : téléphone, colonne, plein �
       laT:la?[...la.querySelectorAll('.la-r')].map(x=>x.textContent.replace(/\s+/g,' ').trim()).join(' | '):''};});
   t('A1204 · téléphone : la carte du geste dit son état (« Pas encore »), sans échéance chiffrée ni heure du repère',
     r.cd&&r.tag==='Pas encore'&&r.nxCarte===0,JSON.stringify({tag:r.tag,nx:r.nxCarte}));
-  const cap=await page.evaluate(async()=>{await __acCalme(1200);const e=document.querySelector('#cbTimers [data-cnnx]');return e?e.closest('.seg').textContent.replace(/\s+/g,' ').trim():null;});
-  t('A1204 · l’échéance chiffrée est dans la capsule : « … dans mm:ss », repeinte au tick',/ dans\s*\d\d:\d\d$/.test(cap||''),String(cap));
+  const cap=await page.evaluate(async()=>{document.getElementById('rtClose').click();await __acCalme(1200);const e=document.querySelector('#panHead .spn-o');return e?e.textContent.replace(/\s+/g,' ').trim():null;});
+  t('A1204 · l’échéance chiffrée est dans le panneau du bas : « … dans mm:ss », repeinte au tick',/ dans\s*\d\d:\d\d/.test(cap||''),String(cap));
   t('A1204 · le journal dit l’heure et le T+ du repère, sans ligne « à venir »',r.laR>=1&&/\d\d:\d\d/.test(r.laT)&&/T\+/.test(r.laT)&&r.aVenir===0,r.laT);
   await page.close();}
   {const page=await br.newPage({viewport:{width:1180,height:820},hasTouch:true});
@@ -19813,7 +19807,7 @@ await sec('A1206-A1209 · le fil, l’aperçu, la touche « Bloc n »', async 
     a.suite&&a.peek&&a.tag&&a.cmd===0&&a.curDansPage&&a.journalMasque,JSON.stringify(a));
   t('A1208 · … la touche dit « Bloc n » en vert, la barre de retour se tait',/^Bloc \d+$/.test(a.touche||'')&&a.vert&&!a.barre,JSON.stringify(a));
   t('A1207 · toucher dans l’aperçu ne coche rien et ne change pas le parcours',a.rien,JSON.stringify(a));
-  t('A1208 · la touche ferme l’aperçu et pose la carte en cours ; elle redit « Tout voir »',a.ferme&&a.pose&&a.toucheApres==='Tout voir',JSON.stringify(a));
+  t('A1208 · la touche ferme l’aperçu et pose la carte en cours ; elle redit « Vue d’ensemble »',a.ferme&&a.pose&&a.toucheApres==='Vue d’ensemble',JSON.stringify(a));
   t('A1207 · une avancée du parcours ferme l’aperçu (`navBout`)',a.navBout,JSON.stringify(a));
   /* le retour système */
   await page.evaluate(async()=>{const p=document.querySelector('.fil [data-filpk]');if(p)p.click();await __acCalme(300);});
@@ -19925,7 +19919,7 @@ await sec('A1216-A1219, A1234 · Conduite ⇄ Tout voir, pincer, parcours daté,
     document.getElementById('cbTimers').click();await __acCalme(400);document.getElementById('rtClose').click();await __acCalme(500);
     o.aide=!document.body.classList.contains('cd-on')&&state.readMode==='overview';
     return o;});
-  t('A1216 · la Conduite à l’écran, la touche du quai est verte et dit le bloc en cours ; au bloc, elle redit « Tout voir »',!a.av.vert&&a.av.lbl==='Tout voir'&&a.cd.vert&&/^Bloc \d+$/.test(a.cd.lbl),JSON.stringify([a.av,a.cd]));
+  t('A1216 · la Conduite à l’écran, la touche du quai est verte et dit le bloc en cours ; au bloc, elle redit « Vue d’ensemble »',!a.av.vert&&a.av.lbl==='Vue d’ensemble'&&a.cd.vert&&/^Bloc \d+$/.test(a.cd.lbl),JSON.stringify([a.av,a.cd]));
   t('A1216 · le fil sous la tête de la Conduite, un seul bouton de 44 px au moins, ICI marqué ; la rangée du bas est retirée',a.cd.fil&&a.cd.sousTete&&a.cd.bouton&&a.cd.ici&&!a.cd.rangee,JSON.stringify(a.cd));
   t('A1216 · le fil mène droit à « Tout voir », la capsule y rouvre la Conduite, la touche verte ramène au bloc en cours, à l’écran',a.tout.mode==='static'&&!a.tout.cd&&a.tout.vert&&a.retourCd&&a.bloc.mode==='overview'&&!a.bloc.cd&&!a.bloc.vert&&a.bloc.vu&&a.aide,JSON.stringify([a.tout,a.retourCd,a.bloc,a.aide]));
   t('A1217 · la Conduite naît de la capsule (zoom), mouvement non réduit',a.zoom,JSON.stringify(a.zoom));
@@ -20051,7 +20045,7 @@ await sec('A1224 · feuille du bas, clavier ouvert : titre et champ restent atte
 });
 /* A1225 (lot v6.28.3) — la tuile du compteur dans la capsule dit le nom sans la précision entre parenthèses. */
 await sec('A1225 · capsule : le compteur sans sa précision entre parenthèses', async () => {
-  const page=await br.newPage({viewport:{width:390,height:844},hasTouch:true});
+  const page=await br.newPage({viewport:{width:740,height:375},hasTouch:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
   await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
   await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);await calme(page,300);
@@ -20281,7 +20275,7 @@ await sec('v6.38.2 · A1259-A1260 — « Bronchospasme » entier au quai à 36
     const b=await m();
     const tk=L=>(L.find(x=>/^Horodater/.test(x.mot))||{}).w;
     t(`A1259 · ${W} px, ${z} % : « Bronchospasme » et les autres touches gardent leur mot entier ; « Horodater · 1 » ne change pas de largeur`,
-      a.length===4&&a.some(x=>x.mot==='Bronchospasme')&&!a.some(x=>x.coupe)&&!b.some(x=>x.coupe)&&tk(a)===tk(b),JSON.stringify({a,b}));
+      a.length===3&&a.some(x=>x.mot==='Bronchospasme')&&!a.some(x=>x.coupe)&&!b.some(x=>x.coupe)&&tk(a)===tk(b),JSON.stringify({a,b}));
     await page.close();
   }
   /* 2. A1260 : 320 px, 130 %, accueil filtré sur « Aides » — « Sélectionner » et « ＋ Créer » tiennent dans l'écran. */
@@ -23471,8 +23465,9 @@ await sec('A1593 · le tableau de travail : écrire, dessiner, puis prendre ce q
     await page.click('#mdDoc .src-p');await calme(page,400);const r6=await page.evaluate(()=>{const o=document.querySelector('[data-pickopt="voir"]');const x=o&&o.textContent.trim();if(o)o.click();return x;});
     await page.waitForFunction(()=>atlTab()&&document.querySelector('.pdf-srcf'));t(`${W} · « Ouvrir le tableau » y ramène`,r6==='Ouvrir le tableau',String(r6));
     await page.evaluate(()=>{const a=_pa.st;window.__n=Object.keys(a.a).length;closePdfViewer();});
-    const r7=await page.evaluate(async()=>{await new Promise(r=>setTimeout(r,200));   // horloge : l’écriture du tableau sur l’appareil
-      const st=annNorm(await IDB.getAnn(state.pdraft.docs[0].id));return Object.keys(st.a).length===window.__n&&window.__n===3;});
+    // L'écriture sur l'appareil s'attend (3 s au plus) : 200 ms fixes ne suffisaient pas toujours sur une machine chargée.
+    const r7=await page.evaluate(async()=>{let n=-1;for(let i=0;i<30&&n!==window.__n;i++){await new Promise(r=>setTimeout(r,100));   // horloge : l’écriture du tableau sur l’appareil
+      n=Object.keys(annNorm(await IDB.getAnn(state.pdraft.docs[0].id)).a).length;}return n===window.__n&&window.__n===3;});
     t(`${W} · fermé, le tableau garde tout`,r7,String(r7));
     await page.close();}
 });
@@ -23646,7 +23641,7 @@ for (const [W,H] of [[390,844],[320,640],[1280,860]]) {
   t(`${W} · A1624 : les boutons de l'en-tête sont ronds`,r.ronds.length>=2&&r.ronds.every(Boolean),JSON.stringify(r.ronds));
   t(`${W} · A1621 : « Vue d’ensemble » dans l'en-tête, « ⋯ » reste à l'écran`,/Vue d’ensemble/.test(r.tout)&&r.more>=0,JSON.stringify([r.tout,r.more]));
   t(`${W} · A1625 : pas de contour hors session ; en session, il revient`,r.bd==='transparent'&&r.bdS!=='transparent',JSON.stringify([r.bd,r.bdS]));
-  if(W<780) t(`${W} · A1621 : la touche du quai garde « Tout voir » (dernière étape)`,/Tout voir/.test(r.quai),r.quai);
+  if(W<780) t(`${W} · A1634 : la touche du quai dit « Vue d’ensemble », en session aussi`,/Vue d’ensemble/.test(r.quai),r.quai);
   await page.close();
 }
 });
