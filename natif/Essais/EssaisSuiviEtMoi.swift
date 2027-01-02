@@ -278,7 +278,7 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try toucher("À la main", exact: true)
         try ecrire("leg injury", "emergency")
         // En paysage sur iPad, le clavier cache le bouton : la touche ✓ cherche aussi, puis le bouton reparaît.
-        try fermerLeClavier()
+        app.typeText("\n")
         try constater("la touche du clavier cherche") { self.present("Emergencies") }
         try toucher("Chercher dans MeSH")
         try toucher("Emergencies")
