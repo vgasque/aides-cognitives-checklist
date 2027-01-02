@@ -908,3 +908,9 @@ L'audit « sombre » vérifie la clarté de la capture avant de mesurer : le ré
   de la relecture d'un protocole était à 4,1:1 au pire : il passe au gris du texte second (5,6:1).
 - Le bandeau de session ignore les appuis 0,6 s après sa PREMIÈRE apparition. Écarté : remettre ce compte à zéro à chaque session rangée.
   Mesuré : iOS ne remet aucun appui pendant le glissement (39 sur 39) ; recompter après lui n'ajouterait que des appuis voulus perdus.
+
+## A2160 — Le titre d'une alarme ne se coupe plus au milieu d'un mot
+
+Une alarme pouvait titrer « Analyse du rythme (relais du ma… » : le mot d'échéance se coupait à 32 caractères, comme dans la PWA. Au-delà,
+les alarmes, le bandeau et la Conduite gardent ce qui précède la parenthèse ou la virgule (« Analyse du rythme », `Conduite.motCourt`) ;
+la montre, elle, montre le texte entier (A2151).

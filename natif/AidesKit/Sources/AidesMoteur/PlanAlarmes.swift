@@ -78,7 +78,7 @@ public enum PlanAlarmes {
             for m in aide.minuteurs where m.nature == .cycle && m.secondes > 0 {
                 guard let e = s.minuteurs[m.id], e.enMarche, let r = s.restant(m.id, aide: aide, t: t) else { continue }
                 let nom = m.court ?? Libelle.parties(m.libelle).nom
-                let mot = m.aEcheance.isEmpty ? "Fin du minuteur" : Conduite.motEcheance(m)
+                let mot = m.aEcheance.isEmpty ? "Fin du minuteur" : Conduite.motCourt(m)
                 let avant = m.signalAvant.flatMap { m.secondes > $0 ? $0 : nil }
                 var k = 0
                 while k < 400 {
