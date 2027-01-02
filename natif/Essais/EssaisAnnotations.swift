@@ -124,9 +124,8 @@ final class EssaisAnnotations: EssaisCommuns {
         try constater("la note commencée n'est pas jetée") { self.present("Poser cette note") }
         try toucher("Continuer d’écrire")
         try toucher("Poser la note")
-        // La note posée propose sa suite ; ✕ la garde, et rend les outils.
-        try constater("la note peut aller au protocole") { self.app.buttons["Au protocole"].firstMatch.exists }
-        try revenirAuxOutils()
+        // La note posée n'ouvre rien : les outils restent, « Au protocole » l'attend à côté.
+        try constater("la note peut aller au protocole") { self.app.buttons["Au protocole"].firstMatch.exists && !((self.app.buttons["Au protocole"].firstMatch.value as? String) == "Rien à envoyer") }
         try outil("Tampon", "Validé le")
         try listeDesAnnotations()
         try constater("la liste a la note et le tampon") { self.present("À revoir") && self.present("Validé le") }

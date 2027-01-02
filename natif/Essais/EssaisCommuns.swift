@@ -123,7 +123,7 @@ class EssaisCommuns: XCTestCase {
     }
     /// D'une annotation posée ou choisie, on revient aux outils.
     func revenirAuxOutils() throws {
-        for m in ["Garder l’annotation", "Revenir aux outils"] where app.buttons[m].firstMatch.waitForExistence(timeout: 1.5) {
+        for m in ["Revenir aux outils"] where app.buttons[m].firstMatch.waitForExistence(timeout: 1.5) {
             Thread.sleep(forTimeInterval: 0.7)
             try toucher(m, exact: true)
             return

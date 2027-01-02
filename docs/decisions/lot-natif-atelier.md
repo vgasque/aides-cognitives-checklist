@@ -30,8 +30,10 @@ Amende A2045 (la palette et ses deux rangées) et la barre du texte choisi.
   couleurs et son épaisseur au-dessus. On arrive avec « Surligner » en main ; sur une image, avec le stylo.
 - **Le texte choisi** prend la même place : Surligner, Note, Copier, Au protocole. Le menu du système, qui s'ouvrait par-dessus et ailleurs,
   ne paraît plus. Avec « Choisir », un toucher prend le paragraphe ; un second le rend.
-- **Après un surlignage, une note ou un texte**, 1,2 s après, la rangée propose sa suite (✕, couleur, Note, Au protocole) ; l'outil reste en
-  main, et le geste suivant la referme. Jamais après un trait : on dessine en plusieurs fois. Seulement si le document est à un protocole qu'on peut écrire.
+- **Annoter n'ouvre rien.** « Protocole » (« Au protocole » pour VoiceOver) est un bouton à part, à droite des outils, toujours là et
+  toujours à la même place. Touché, il prend le texte choisi, l'annotation choisie, sinon ce qu'on vient d'annoter : surlignage,
+  soulignement, texte, note ou dessin (les traits voisins d'un même dessin ensemble, `aPrendre`, `retenir`). Le passage est cité avant d'être posé.
+  Absent si le document n'est pas à un protocole qu'on peut écrire.
 - **« Au protocole »** dit d'abord où le passage ira, puis ce qu'il devient. Depuis le lecteur, l'éditeur s'ouvre à côté sans glissement, le
   document à la même page et l'outil gardé.
 - **Un dessin part en image, avec son trait** (`dessinEnImage`, `prendreImage`) : pris par « Choisir », la zone qu'il entoure, la page et lui
@@ -51,7 +53,8 @@ Amende A2045 (la palette et ses deux rangées) et la barre du texte choisi.
 
 **Gardé à la demande de l'auteur** : le bouton bleu « Annoter », en bas à gauche, et « Terminé » en haut à droite.
 
-**Formes écartées** : un crayon en tête à la place du bouton « Annoter » (« J’aimais bien le bouton annoter ») ; des gestes flottants près du
+**Formes écartées** : proposer la suite 1,2 s après chaque surlignage (« même quand j'annote sans vouloir modifier le protocole il me
+surajoute une fenêtre […] pourquoi pas à côté ? ») ; un crayon en tête à la place du bouton « Annoter » (« J’aimais bien le bouton annoter ») ; des gestes flottants près du
 texte choisi, qui s'ouvraient au mauvais endroit ; une palette réduite à côté du protocole ; une carte au pied de chaque volet pour passer de
 l'un à l'autre.
 

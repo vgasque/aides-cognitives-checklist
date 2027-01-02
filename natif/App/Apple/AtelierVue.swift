@@ -47,7 +47,7 @@ struct PriseEnAttente { let prise: EditeurProtocole.Prise; let passage: PassageP
         let a = AnnotateurPDF(attId: d.id, empreinte: p.empreinteAnnotations(o), bib: bib, moi: moi)
         a.pdf = p
         a.sources = SourcesSurPDF()
-        a.nom = d.nom; a.offrir = true
+        a.nom = d.nom
         a.prendreOutil(outil); a.actif = true
         annot = a; pdf = p
         return true

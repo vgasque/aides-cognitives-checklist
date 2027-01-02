@@ -10,8 +10,8 @@ import AppKit
 #endif
 
 // LE PIED D'UN DOCUMENT (A2211, amende A2045) — une seule rangée, à une seule place, dans le lecteur comme à côté d'un
-// protocole : les outils ; ou ce qu'on peut faire du texte choisi ; ou de l'annotation qu'on vient de poser, ou de choisir.
-// « Au protocole » est la suite de l'annotation, pas un autre mode. La hauteur ne change jamais : la page ne bouge pas sous le
+// protocole : les outils ; ou ce qu'on peut faire du texte choisi ; ou de l’annotation choisie.
+// « Au protocole » est à côté, à la demande : annoter n’ouvre jamais rien. La hauteur ne change jamais : la page ne bouge pas sous le
 // doigt ni sous la pointe. Les réglages de l'outil en main s'ouvrent au-dessus, en le retouchant.
 
 /// Un passage prêt à partir dans le protocole, et sa source.
@@ -60,11 +60,10 @@ struct PiedDocument<Repos: View>: View {
     @State private var pret: PassagePret?
     @State private var portee: (id: String, pourMoi: Bool, n: Int)?
 
-    private enum Mode: Equatable { case passage, offre(String), choisie(String), palette, repos }
+    private enum Mode: Equatable { case passage, choisie(String), palette, repos }
     private var mode: Mode {
         if lien.texteChoisi, !annot.surImage { return .passage }
         if !lecture {
-            if let x = annot.offerte { return .offre(x.id) }
             if annot.actif { return annot.choisie.map { .choisie($0.id) } ?? .palette }
         }
         return .repos
@@ -72,13 +71,16 @@ struct PiedDocument<Repos: View>: View {
 
     var body: some View {
         let m = mode
-        Group {
-            switch m {
-            case .passage: capsule { if pret != nil { prises } else { passage } }.modifier(SourdAuDebut(cle: m))
-            case .offre: if let x = annot.offerte { capsule { if pret != nil { prises } else { rangee(x, offre: true) } }.modifier(SourdAuDebut(cle: m)) }
-            case .choisie: if let x = annot.choisie { capsule { if pret != nil { prises } else { rangee(x, offre: false) } } }
-            case .palette: capsule { outils }
-            case .repos: repos
+        HStack(spacing: 8) {
+            if pret != nil { capsule { prises } }
+            else {
+                switch m {
+                case .passage: capsule { passage }.modifier(SourdAuDebut(cle: m))
+                case .choisie: if let x = annot.choisie { capsule { rangee(x) } }
+                case .palette: capsule { outils }
+                case .repos: repos
+                }
+                if m != .repos, !lecture, !annot.surImage, protocole != nil { versLeProtocole }
             }
         }
         .rangeeDuPied()
@@ -108,6 +110,42 @@ struct PiedDocument<Repos: View>: View {
             .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
     }
 
+    // MARK: au protocole, à la demande
+
+    /// Ce que « Au protocole » prendrait : le texte choisi, l'annotation choisie, sinon ce qu'on vient d'annoter.
+    private var aPrendre: [Annotation] { annot.choisie.map { [$0] } ?? annot.aPrendre }
+    /// À côté des outils, toujours là, toujours à la même place. Il ne s'ouvre jamais seul : annoter ne demande rien.
+    private var versLeProtocole: some View {
+        let rien = !lien.texteChoisi && aPrendre.isEmpty
+        return Button(action: auProtocole) {
+            VStack(spacing: 2) {
+                Image(systemName: "text.append").font(.system(size: 18, weight: .medium))
+                Text("Protocole").font(.ui(Mesure.tMeta, .semibold)).lineLimit(1).minimumScaleFactor(0.9)
+            }
+            .foregroundStyle(rien ? Color.Contrat.ink2 : Color.Contrat.act)
+            .padding(.horizontal, 6).frame(width: 72, height: hauteurPied).contentShape(.rect)
+        }
+        .buttonStyle(.appui())
+        .verreDeLecture(RoundedRectangle(cornerRadius: hauteurPied / 2))
+        .overlay(RoundedRectangle(cornerRadius: hauteurPied / 2).strokeBorder(Color.Contrat.line, lineWidth: 1).allowsHitTesting(false))
+        .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
+        .accessibilityLabel("Au protocole").accessibilityValue(rien ? "Rien à envoyer" : "")
+    }
+    private func auProtocole() {
+        reglages = false
+        if lien.texteChoisi { pret = lien.passage(annot); return }
+        let X = aPrendre
+        guard let v = protocole, let x = X.first else {
+            annot.annonce = "Annotez ou choisissez un passage\u{00A0}: «\u{00A0}Protocole\u{00A0}» l’enverra."; return
+        }
+        if annot.porteUnDessin(x) {
+            // Un dessin part tel quel, en image : rien à lui demander.
+            guard let p = annot.dessinEnImage(X) else { annot.annonce = "△ Ce dessin n’a pas pu être mis en image."; return }
+            annot.selection = nil; annot.oublierLesRecentes()
+            v.prendre(.poser(.texte), p)
+        } else if let p = annot.passage(x) { pret = p } else { annot.annonce = AnnotateurPDF.illisible }
+    }
+
     // MARK: au-dessus de la rangée
 
     @ViewBuilder private func dessus(_ m: Mode) -> some View {
@@ -118,9 +156,13 @@ struct PiedDocument<Repos: View>: View {
                 if annot.outil == .txt { corps(annot.reglages.corps) { annot.reglages.corps = $0 } }
             }
             .padding(.horizontal, 8).frame(maxWidth: 420).bandeau()
-        } else if pret != nil, let v = protocole {
+        } else if let p = pret, let v = protocole {
             let c = v.ou()
             VStack(spacing: 0) {
+                // Ce qui part : il a pu être annoté plus haut dans la page.
+                Text("«\u{00A0}" + p.texte.split(whereSeparator: \.isWhitespace).joined(separator: " ") + "\u{00A0}»")
+                    .font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink).lineLimit(2).multilineTextAlignment(.center)
+                    .padding(.horizontal, 12).padding(.top, 10)
                 Text(c.apres.isEmpty ? "À la fin du protocole" : (c.choisie ? "Ligne choisie : " : "Après : ") + c.apres)
                     .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2).lineLimit(1).truncationMode(.tail)
                     .padding(.horizontal, 12).frame(minHeight: 34)
@@ -168,7 +210,6 @@ struct PiedDocument<Repos: View>: View {
             annot.annonce = "Copié"
         }
         .keyboardShortcut(touche("c", .command))
-        if !lecture, protocole != nil { air; mot("Au protocole", Color.Contrat.act) { pret = lien.passage(annot) } }
         air
     }
     /// L'air entre deux mots : chacun garde sa largeur, le plus long ne se coupe pas.
@@ -193,7 +234,7 @@ struct PiedDocument<Repos: View>: View {
     private func poser(_ k: EditeurProtocole.Prise) {
         guard let p = pret, let v = protocole else { return }
         pret = nil
-        lien.lacher(); annot.offre = nil; annot.selection = nil
+        lien.lacher(); annot.selection = nil; annot.oublierLesRecentes()
         v.prendre(k, p)
     }
 
@@ -277,15 +318,14 @@ struct PiedDocument<Repos: View>: View {
 
     // MARK: une annotation
 
-    /// Celle qu'on vient de poser (`offre`) ou de choisir. Seulement ce que `annDroit` permet (U12) ; celle d'un autre dit de
+    /// Celle qu'on vient de choisir. Seulement ce que `annDroit` permet (U12) ; celle d'un autre dit de
     /// qui elle est.
-    @ViewBuilder private func rangee(_ x: Annotation, offre: Bool) -> some View {
+    @ViewBuilder private func rangee(_ x: Annotation) -> some View {
         let d = annot.droit(x)
         if couleurs, d.modifier {
             pastilles(x.c) { annot.recolorer(x.id, $0); couleurs = false }.frame(maxWidth: .infinity)
         } else {
-            if offre { geste("Garder l’annotation", "xmark", Color.Contrat.ink2) { annot.offre = nil } }
-            else { geste("Revenir aux outils", "chevron.left", Color.Contrat.ink2) { annot.quitterLeChoix() } }
+            geste("Revenir aux outils", "chevron.left", Color.Contrat.ink2) { annot.quitterLeChoix() }
             if d.modifier {
                 if x.t != "img" {
                     Button { couleurs = true } label: { pastille(x.c, 24).frame(width: 44, height: hauteurPied).contentShape(.rect) }
@@ -298,26 +338,13 @@ struct PiedDocument<Repos: View>: View {
                 Text(OutilPDF.nom(x) + " de " + annot.qui(x)).font(.ui(Mesure.tBody, .medium)).foregroundStyle(Color.Contrat.ink)
                     .lineLimit(2).padding(.leading, 8)
             }
-            if x.t == "note" { if !offre { geste("Ouvrir la note", "text.bubble") { annot.noteOuverte = x.id } } }
+            if x.t == "note" { geste("Ouvrir la note", "text.bubble") { annot.noteOuverte = x.id } }
             else if x.q != nil { mot("Note") { annot.noteACote(x) } }
             Spacer(minLength: 0)
-            if let v = protocole, annot.porteUnDessin(x) {
-                // Un dessin part tel quel, en image : rien à lui demander.
-                mot("Au protocole", Color.Contrat.act) {
-                    guard let p = annot.dessinEnImage(x) else { annot.annonce = "△ Ce dessin n’a pas pu être mis en image."; return }
-                    annot.selection = nil
-                    v.prendre(.poser(.texte), p)
-                }
+            if d.supprimer {
+                geste("Supprimer l’annotation", "trash", Color.Contrat.crit) { annot.supprimer(x.id) }.keyboardShortcut(touche(.delete, .command))
             }
-            if protocole != nil, annot.porteUnTexte(x) {
-                mot("Au protocole", Color.Contrat.act) { if let p = annot.passage(x) { pret = p } else { annot.annonce = AnnotateurPDF.illisible } }
-            }
-            if !offre {
-                if d.supprimer {
-                    geste("Supprimer l’annotation", "trash", Color.Contrat.crit) { annot.supprimer(x.id) }.keyboardShortcut(touche(.delete, .command))
-                }
-                if d.modifier { menuAnnotation(x) }
-            }
+            if d.modifier { menuAnnotation(x) }
         }
     }
     private func menuAnnotation(_ x: Annotation) -> some View {

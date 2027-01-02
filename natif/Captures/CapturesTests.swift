@@ -67,7 +67,7 @@ final class CapturesTests: XCTestCase {
         lieu(CGPoint(x: r.minX + 2, y: r.minY + 8), aCote: false)
             .press(forDuration: 0.15, thenDragTo: lieu(CGPoint(x: r.maxX, y: r.maxY - 8), aCote: false), withVelocity: 220, thenHoldForDuration: 0.1)
         dit("surligné")
-        if !app.buttons["Au protocole"].firstMatch.waitForExistence(timeout: 5) { dit("INTROUVABLE la suite du surlignage") }
+        if !app.buttons["Au protocole"].firstMatch.waitForExistence(timeout: 5) { dit("INTROUVABLE « Au protocole »") }
         pause(1.8)
         toucher("Au protocole"); pause(1.8)
         toucher("Puce"); pause(3)
@@ -356,7 +356,7 @@ final class CapturesTests: XCTestCase {
                 }
                 Thread.sleep(forTimeInterval: 0.8)
             }
-            toucherLaPage("Au protocole")
+            toucherLaPage("Copier")
             image("atelier-passage")
             toucher("Au protocole", exact: true)
             image("atelier-prises")
@@ -378,12 +378,11 @@ final class CapturesTests: XCTestCase {
             image("document-outils")
             toucher("Surligner", exact: true)
             image("document-reglages")
-            for y in [0.25, 0.3, 0.35, 0.4, 0.45, 0.5] where !app.buttons["Au protocole"].firstMatch.exists {
+            for y in [0.25, 0.3, 0.35, 0.4, 0.45, 0.5] where (app.buttons["Au protocole"].firstMatch.value as? String) == "Rien à envoyer" {
                 fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: y)).press(forDuration: 0.1, thenDragTo: fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: y)))
-                Thread.sleep(forTimeInterval: 2.5)   // la suite est proposée 1,2 s après le geste
+                Thread.sleep(forTimeInterval: 0.5)
             }
             image("document-surligne")
-            toucher("Garder l’annotation", exact: true)
             toucher("Plus d’outils", exact: true)
             image("document-plus")
             app.launchArguments.removeAll { $0 == "-essaiProtocole" }
