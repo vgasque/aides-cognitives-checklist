@@ -4,8 +4,8 @@ import XCTest
 @MainActor
 final class EssaisAnnotations: EssaisCommuns {
     /// Annoter un PDF (A2011) : le document d'essai joint au protocole (le panneau de fichiers du système, hors de l'app,
-    /// est remplacé par lui), ouvert depuis son lien ; un trait, ↶ ↷, une forme, un texte, une note et sa réponse, un
-    /// tampon, la gomme, la liste ; le texte sélectionné surligné, souligné, barré ; la copie avec et sans annotations.
+    /// est remplacé par lui), ouvert depuis son lien ; un trait, ↶ ↷, une forme, un texte, la gomme, la liste. La suite est dans
+    /// `testNotesTamponEtSignature` et `testTexteRechercheEtCopies` : à lui seul, cet essai prenait 8 minutes (Mac, 2/1).
     func testAnnoterUnPDF() throws {
         rapide = true
         let nom = "Essai annoter \(Int(Date.now.timeIntervalSince1970) % 100_000)"
@@ -86,6 +86,36 @@ final class EssaisAnnotations: EssaisCommuns {
         try ecrire("Texte", "Vu ce jour")
         try toucher("Poser", exact: true)
         try revenirAuxOutils()
+        try listeDesAnnotations()
+        try constater("la liste a la forme et le texte") { self.present("Rectangle") && self.present("Vu ce jour") }
+        try toucher("Fermer", exact: true)
+
+        try toucher("Annoter", exact: true)
+        try outil("Gomme")
+        glisserSurLaPage(CGVector(dx: 0.45, dy: 0.5), CGVector(dx: 0.55, dy: 0.65))
+        try toucher("Terminé", exact: true)
+
+        try toucher("Fermer", exact: true)
+        try toucher("Plus", exact: true)
+        try entree("Supprimer…")
+        try toucher("Supprimer", exact: true)
+    }
+
+    /// Le PDF déjà joint au protocole d'exemple, ouvert dans le lecteur.
+    private func ouvrirLInventaire() throws {
+        rapide = true
+        app.launchEnvironment["AIDES_ESSAI_PDF"] = "1"
+        try lancer(enPlus: ["-essaiProtocole"])
+        try aller("Bibliothèque")
+        try toucher("Ranger le chariot")
+        try toucher("Inventaire du chariot", pause: false)
+        try constater("le document s'ouvre, « Annoter » proposé") { self.present("Annoter") }
+    }
+
+    /// Une note et sa réponse, leurs ébauches gardées, un tampon, la signature.
+    func testNotesTamponEtSignature() throws {
+        try ouvrirLInventaire()
+        try toucher("Annoter", exact: true)
         try toucher("Note", exact: true)
         toucherLaPage(CGVector(dx: 0.86, dy: 0.4))
         try ecrire("Écrire la note…", "À revoir")
@@ -99,9 +129,7 @@ final class EssaisAnnotations: EssaisCommuns {
         try revenirAuxOutils()
         try outil("Tampon", "Validé le")
         try listeDesAnnotations()
-        try constater("la liste a la forme, le texte, la note et le tampon") {
-            self.present("Rectangle") && self.present("Vu ce jour") && self.present("À revoir") && self.present("Validé le")
-        }
+        try constater("la liste a la note et le tampon") { self.present("À revoir") && self.present("Validé le") }
         try toucher("Fermer", exact: true)
 
         // La signature : tracée une fois, posée, gardée.
@@ -130,11 +158,11 @@ final class EssaisAnnotations: EssaisCommuns {
         if champs("Répondre…").isEmpty && !champRempli("Plus tard") { try toucher("Ouvrir la note") }
         try constater("la réponse commencée est rendue") { self.champRempli("Plus tard") }
         try toucher("Fermer", exact: true)
+    }
 
-        try revenirAuxOutils()
-        try outil("Gomme")
-        glisserSurLaPage(CGVector(dx: 0.45, dy: 0.5), CGVector(dx: 0.55, dy: 0.65))
-        try toucher("Terminé", exact: true)
+    /// Le texte du document surligné et copié, la recherche, les pages, la copie avec et sans annotations.
+    func testTexteRechercheEtCopies() throws {
+        try ouvrirLInventaire()
 
         // Le texte du document se choisit (appui long en lecture, un toucher avec « Choisir »), puis se surligne, ou se copie.
         app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25)).press(forDuration: 1.2)
@@ -170,10 +198,6 @@ final class EssaisAnnotations: EssaisCommuns {
             try entree(copie)
             try fermerLePartage()
         }
-        try toucher("Fermer", exact: true)
-        try toucher("Plus", exact: true)
-        try entree("Supprimer…")
-        try toucher("Supprimer", exact: true)
     }
 
     /// L'Apple Pencil (A2140), sur iPad. Le simulateur n'en a pas : `-essaiStylet` fait toucher la moitié gauche de la page
