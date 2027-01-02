@@ -914,3 +914,12 @@ L'audit « sombre » vérifie la clarté de la capture avant de mesurer : le ré
 Une alarme pouvait titrer « Analyse du rythme (relais du ma… » : le mot d'échéance se coupait à 32 caractères, comme dans la PWA. Au-delà,
 les alarmes, le bandeau et la Conduite gardent ce qui précède la parenthèse ou la virgule (« Analyse du rythme », `Conduite.motCourt`) ;
 la montre, elle, montre le texte entier (A2151).
+
+## A2161 — La liste des alarmes du système ne se lit plus sur le fil principal au lancement
+
+Vu sur une version de l'app convertie pour Mac : l'app restait figée au lancement dans `AlarmesVitales.retirer()`, sur la lecture
+synchrone de `AlarmManager.shared.alarms`. Pas vu sur un iPhone, mais l'appel est le même. La lecture et le retrait partent maintenant
+hors du fil principal, tout de suite ; la pose suivante les attend, donc un retrait tardif n'emporte pas une alarme neuve, et l'app reste
+éveillée pendant cette attente. Si le système ne répond jamais, aucune alarme ne couvre l'échéance : les notifications la couvrent.
+
+Écarté : sauter la lecture quand l'app n'a posé aucune alarme. Une app tuée oublie ce qu'elle a posé ; l'alarme orpheline sonnerait.

@@ -382,7 +382,7 @@ enum AlarmesVitales {
     static func phase(_ p: ScenePhase, _ b: Bibliotheque) {
         switch p {
         case .background: enFond = true; demanderPose(b)
-        case .active: enFond = false; generation += 1; retirer(); Alarmes.reconcilier(b)
+        case .active: enFond = false; retirer(); Alarmes.reconcilier(b)
         default: break
         }
     }
@@ -402,9 +402,16 @@ enum AlarmesVitales {
     private static func demanderPose(_ b: Bibliotheque) {
         generation += 1
         let g = generation, avant = chaine
+        #if os(iOS)
+        // L'app reste éveillée dès maintenant : l'attente d'un retrait ou d'une pose en cours ne doit pas la laisser suspendre.
+        let veille = VeilleDePose()
+        #endif
         chaine = Task { @MainActor in
             await avant?.value
             await poser(b, g)
+            #if os(iOS)
+            veille.finir()
+            #endif
         }
     }
     private static func valide(_ g: Int) -> Bool { g == generation && enFond }
@@ -507,14 +514,42 @@ enum AlarmesVitales {
     }
 
     /// Retire toutes les alarmes de l'app (au retour au premier plan, au lancement au premier plan).
+    /// A2161 : la liste du système se lit HORS du fil principal. Cette lecture est synchrone et peut ne pas répondre : au
+    /// lancement, l'app restait figée dessus. Rien n'est sauté : toute alarme trouvée part, même celle d'une app tuée. Le
+    /// retrait part tout de suite, et la pose suivante l'attend (`chaine`) : il ne peut pas emporter une alarme neuve. Une pose
+    /// en cours est dépassée (`generation`) et retire elle-même ce qu'elle vient de poser.
     static func retirer() {
-        #if os(iOS) && canImport(AlarmKit)
-        let m = AlarmManager.shared
-        for a in (try? m.alarms) ?? [] { try? m.cancel(id: a.id) }
-        #endif
+        generation += 1
         posees = [:]
+        #if os(iOS) && canImport(AlarmKit)
+        let avant = chaine
+        let retrait = Task.detached(priority: .userInitiated) {
+            let m = AlarmManager.shared
+            for a in (try? m.alarms) ?? [] { try? m.cancel(id: a.id) }
+        }
+        chaine = Task { @MainActor in
+            await avant?.value
+            await retrait.value
+        }
+        #endif
     }
 }
+
+#if os(iOS)
+/// L'app gardée éveillée le temps qu'une pose attende son tour puis s'achève (A2161) ; rendue une seule fois.
+@MainActor private final class VeilleDePose {
+    private var tache = UIBackgroundTaskIdentifier.invalid
+    init() {
+        tache = UIApplication.shared.beginBackgroundTask(withName: "alarmes-vitales-attente") { [weak self] in
+            MainActor.assumeIsolated { self?.finir() }
+        }
+    }
+    func finir() {
+        guard tache != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(tache); tache = .invalid
+    }
+}
+#endif
 
 #if os(iOS) && canImport(AlarmKit)
 /// « Arrêter » sur une alarme vitale (A2036) : l'échéance est marquée « Vu » dans sa session, sans toucher au cycle ni
