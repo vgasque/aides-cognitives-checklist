@@ -18894,6 +18894,28 @@ await sec('Recherche · A1137 le compte des résultats n’est jamais coupé ; A
     g.some(x=>!x[0])&&g.some(x=>x[0])&&new Set(g.map(x=>x[1])).size===1,JSON.stringify(g));
   await page.close();
 });
+/* A1640 : la capsule montée dans l'en-tête (téléphone couché, grand écran) se mesurait sur elle-même ; un minuteur échu
+   n'y était que « +1 ». Un vrai minuteur d'exemple, mené à son terme, l'alarme non acquittée. */
+await sec('Session · A1640 l’alarme tient dans la capsule de l’en-tête', async () => {
+  const page=await br.newPage({viewport:{width:844,height:390},hasTouch:true});
+  page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+  await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  await ouvrirFiche(page,/Arrêt cardiaque/);await demarrerSession(page);
+  const poser=ech=>page.evaluate(ech=>{const t=Object.values(Runtime.timers).filter(x=>x.type==='interval')[1];
+    t.ack=false;t.running=false;t.elapsedMs=ech?t.seconds*1000:0;tickAll();},ech);
+  const out=[];
+  for(const [w,h,z,all] of [[844,390,100],[844,390,130],[667,375,100],[667,375,130],[568,320,100],[667,375,130,1],[1440,900,100]]){
+    await page.setViewportSize({width:w,height:h});await page.evaluate(z=>applyZoom(z),z);
+    await page.evaluate(a=>{const on=!!document.querySelector('main .sv-zoom');if(on!==a)document.getElementById('allBtn')?.click();},!!all);
+    await poser(false);await calme(page,500);await poser(true);await calme(page,400);
+    out.push([w,h,z,!!all,await page.evaluate(()=>{const c=document.getElementById('cbTimers'),d=c.querySelector('.seg.due');if(!d)return null;
+      const B=c.closest('.hdr-crisis-slot'),b=(B||c).getBoundingClientRect(),r=d.getBoundingClientRect(),g=c.querySelector('.seg.glb .seg-t').getBoundingClientRect(),x=d.querySelector('.seg-t').getBoundingClientRect();
+      return {hdr:!!B,nom:/Adr/.test(d.textContent),tri:/△/.test(d.textContent),dedans:r.left>=b.left-1&&r.right<=b.right+1&&x.right<=r.right+1&&x.left>=r.left,libre:g.right<=r.left+1,ent:g.width>20,dep:document.documentElement.scrollWidth-innerWidth};})]);
+  }
+  t('A1640 · couché (quatre tailles, 130 %, Vue d’ensemble) et à 1440 px, un minuteur échu se lit dans la capsule : △, son temps entier, le chrono à côté (mesuré avant : « +1 » seul)',
+    out.every(x=>x[4]&&x[4].hdr&&x[4].nom&&x[4].tri&&x[4].dedans&&x[4].libre&&x[4].ent&&x[4].dep<=0),JSON.stringify(out));
+  await page.close();
+});
 await sec('Session · A1138 le menu ⋯ à gauche du quai latéral ; A1139 le volet des minuteurs entier', async () => {
   const page=await br.newPage({viewport:{width:844,height:390},hasTouch:true});
   page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});

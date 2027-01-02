@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## [6.94.2] — 2027-01-02
+Une alarme de minuteur se lit dans l'en-tête, téléphone couché et sur grand écran. Rien à rejouer sur le serveur.
+
+- **Corrigé** : quand un minuteur était dépassé, la capsule en haut de l'écran n'affichait souvent que « +1 ». Elle montre maintenant
+  « △ », son nom et son temps. Le son et la colonne des minuteurs marchaient déjà.
+- **Sur les plus petits écrans couchés**, le mot « Session » se réduit à son point vert et le nom du minuteur s'abrège ; les deux temps restent entiers.
+- **Décision** : A1640 (`docs/decisions/lot-v6-94-2.md`).
+- **Vérifié** : 2 830 tests (Chromium), 36 garde-fous, captures à six tailles. WebKit et l'audit complet sont joués par la CI.
+  **Non vérifié** : un vrai téléphone.
+
 ## [6.93.0] — 2027-01-02
 Au téléphone, une vraie session a le même écran que l'exercice, et que l'application iOS. Rien à rejouer sur le serveur.
 
@@ -248,18 +258,3 @@ L'atelier, premier lot visible : écrire ou mettre à jour un protocole à côt�
 - **Décisions** : A1584-A1588 (`docs/decisions/lot-v6-76.md`).
 - **Vérifié** : 2 746 tests (Chromium), 36 garde-fous, audit complet (un contrôle sans lien rouge sous charge, vert rejoué seul) ; le schéma
   et ses tests joués sur un PostgreSQL 16 local. WebKit est joué par la CI. **Non vérifié** : un iPhone et un iPad réels.
-
-## [6.75.1] — 2027-01-01
-Premier pas de l'atelier : l'application sait lire et garder d'où vient chaque ligne. Rien ne change à l'écran, rien à rejouer sur le
-serveur.
-
-- **Un protocole et une aide peuvent porter la source de leurs lignes** : le passage d'un PDF, un tableau de travail, une publication, un
-  autre protocole, une note. Cette version les garde ; l'affichage viendra avec l'atelier.
-- **Pourquoi maintenant** : une version qui ne connaît pas ce format l'effacerait. Il faut donc que tous les appareils sachent le garder
-  avant que l'atelier l'écrive.
-- **Dans une aide**, une étape, un bloc, un minuteur et un compteur peuvent chacun porter la leur : le même format servira à créer et à
-  mettre à jour.
-- **Les sources suivent** une copie, un import, un export, un versement dans un autre protocole.
-- **Une session partagée ne les transmet pas.**
-- **Décision** : A1583 (`docs/decisions/lot-v6-75-1.md`) ; format commun avec l'app native, `docs/formats/sources-lignes.md`.
-- **Vérifié** : 2 715 tests (Chromium), 36 garde-fous, audit complet vert. WebKit est joué par la CI.

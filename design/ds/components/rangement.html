@@ -1414,6 +1414,13 @@
                                                                                                    
   body.chrome-hdr #cbTimers .seg.due{background:var(--warn-soft);border-color:var(--warn-line);padding:0 10px;border-radius:var(--r-1)}
   body.chrome-hdr #cbTimers .seg.due :is(.seg-l,.seg-t){color:var(--warn)}
+  /* A1640 : alarme à l'étroit dans l'en-tête — « Session » réduit à son point, comme en « Vue d'ensemble » couché (A1135). */
+  body.chrome-hdr #cbTimers .seg.glb.pt .seg-sess{flex:none;max-width:1.05em;overflow:hidden;white-space:nowrap;text-overflow:clip}
+  body.chrome-hdr #cbTimers .seg.glb:is(.pt2,.pt3)~.seg.due{flex:0 1 auto;min-width:0;padding:0 6px;margin-left:-4px}
+  body.chrome-hdr #cbTimers .seg.glb.pt2~.seg.due .seg-l{min-width:56px}
+  body.chrome-hdr #cbTimers .seg.glb.pt3~.seg.due{margin-left:-8px}
+  body.chrome-hdr #cbTimers .seg.glb.pt3~.seg.due .seg-l{flex:none}
+  html.zh500 body.view-read.chrome-hdr #crisisDock{padding-inline:0}
   body.chrome-hdr #cbTimers .cbt-n{color:var(--ink-2)}                                                           
                                                                                               
                                                                                                    
