@@ -851,9 +851,13 @@ Essais `recommencerGardeToutSaufLeChemin`, `suiviBibliotheque`.
 ## A2154 — Une page à côté d'une liste ne passe plus sous les onglets
 
 Mesuré sur iPad Pro 11 couché, barre latérale masquée, un protocole ouvert à côté de la liste : « Fermer » (x = 375-411) et « Masquer la
-liste » (x = 427-466) étaient derrière les onglets qui flottent en haut (x = 378-831, même hauteur). Toucher l'un répondait « Accueil ». Le
-retour d'une page poussée à cet endroit, et la page de droite de « Moi », avaient le même défaut. La colonne de droite descend d'une
-rangée tant que les onglets sont en haut et la liste visible (`sousLesOnglets`) ; liste masquée ou barre latérale ouverte, rien ne change.
+liste » (x = 427-466) étaient derrière les onglets qui flottent en haut (x = 378-831, même hauteur, y = 36). Toucher l'un répondait
+« Accueil ». Même chose sur iPad 13 debout.
+
+Le système descend lui-même la page (y = 100) quand on masque la barre latérale page ouverte, et toujours dans « Moi » ; il ne le fait pas
+quand la page s'ouvre barre déjà masquée. Une première version descendait la page dans tous les cas : 58 points de vide en trop quand le
+système l'avait déjà fait. `SousLesOnglets` regarde donc où commence la page et n'ajoute sa rangée que si la barre est à la hauteur des
+onglets ; « Moi » n'y touche pas. Liste masquée ou barre latérale ouverte, rien ne change.
 
 Écarté : mettre ces boutons à droite (cinq commandes dans 340 points, le système en cacherait) ; les mettre dans la liste (le retour d'une
 page poussée resterait caché). Essai `testPageACoteSousLesOngletsIPad`.
