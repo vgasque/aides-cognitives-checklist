@@ -418,7 +418,7 @@ const SURFACES = [
      de registre (rouge, ambre, gris d'absence) : exactement ce que ce harnais existe pour voir.
      ⚠ ON VIDE LES LISTES, ON NE FABRIQUE PAS L'ÉCRAN : c'est `renderHomeList` qui décide, sur la
      même condition que chez l'utilisateur (rien à afficher, aucun filtre, droit de créer). */
-  { nom:'état · bibliothèque vide', w:390, must:'.emp-intro.emp-court [data-emptynew]', fn: async()=>{
+  { nom:'état · bibliothèque vide', w:390, must:'.emp-start [data-emptynew]', fn: async()=>{
       fiches.length=0; protocols.length=0;
       state.section='all'; state.q=''; state.cat=''; state.view='library';
       render(); await __acCalme(400); } },

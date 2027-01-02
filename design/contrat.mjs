@@ -157,7 +157,7 @@ export const ECHELLES = {
   /* A1473 (S13) : les grands chiffres de la Conduite ne sont plus des exemptions — ils lisent l'échelle d'affichage (--t-d1 à --t-d6). */
   corpsExemptions: [
     { rx: 'input|textarea|select|\\.auth-field|\\.tg-row|\\.join-sel|coarse', flags: 'i', val: 16, motif: 'plancher de 16 px des champs sur écran tactile (règle 9)' },
-    { rx: '\\.wl-t', val: 38, motif: 'titre de l’écran de bienvenue (exception assumée, maquette v5)' },
+    { rx: '\\.wl-t', val: 28, motif: 'titre de la bienvenue, comme dans l’app iOS (A1569)' },
     { rx: '\\.pg-ttl', val: 34, motif: 'grand titre de page, téléphone (A505)' },
     { rx: '\\.pg-ttl', val: 28, motif: 'grand titre de page, large et titre d’aide (A505)' },
     { rx: '\\.hv-title', val: 28, motif: 'titre d’un lieu au bureau, comme celui de l’accueil (A1482)' },
@@ -356,9 +356,10 @@ export const ROLES = {
   '--row-ic-w': { famille: 'composant', composant: 'rangee-liste', dit: 'case de l’icône : le texte de toutes les rangées part du même bord (A1482)', clair: D('24px', 'la case de la rangée de menu') },
   '--row-chev': { famille: 'composant', composant: 'rangee-liste', dit: 'taille du chevron d’une rangée (A1482)', clair: D('14px', 'celle de l’accueil et des Bibliothèques') },
   '--row-chev-c': { famille: 'composant', composant: 'rangee-liste', dit: 'encre du chevron : décorative (A1482)', clair: D('var(--ink-3)', '--ink-3 : chevrons et puces, jamais du texte') },
+  '--hdr-r': { famille: 'composant', composant: 'bouton', dit: 'rayon d’un bouton de la rangée d’en-tête : rond, ou en pilule quand il porte un mot (A1624)', clair: 'rayon.pilule' },
   '--card-r': { famille: 'composant', composant: 'carte', dit: 'rayon d’une carte', clair: D('var(--r-4)', 'le cran 4') },
   '--card-bg': { famille: 'composant', composant: 'carte', dit: 'matière d’une carte', clair: D('var(--work)', 'la matière de travail') },
-  '--card-bd': { famille: 'composant', composant: 'carte', dit: 'bord d’une carte', clair: D('var(--work-line)', 'le filet de carte (A1334)') },
+  '--card-bd': { famille: 'composant', composant: 'carte', dit: 'bord d’une carte : aucun (A1625) ; le filet --work-line pendant une session', clair: 'mot.transparent' },
   '--card-sh': { famille: 'composant', composant: 'carte', dit: 'ombre d’une carte', clair: D('var(--shadow-work)', 'niveau 1, posé') },
   '--sheet-r': { famille: 'composant', composant: 'feuille', dit: 'rayon d’une fenêtre posée sur le voile', clair: 'rayon.r4' },
   '--sheet-bg': { famille: 'composant', composant: 'feuille', dit: 'matière d’une fenêtre', clair: D('var(--work)', 'la matière de travail') },
@@ -424,9 +425,9 @@ export const COMPOSANTS = {
   },
   carte: {
     // A1470 : la règle maîtresse NOMME ses porteurs (une carte neuve s'ajoute à la liste, elle ne recopie pas la matière)
-    maitre: '.eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.su-card,.vi-card,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst)', classes: [], interactif: false,
+    maitre: '.eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.su-card,.vi-card,.emp-p,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst)', classes: [], interactif: false,
     matiere: { background: 'var(--card-bg)', border: '1px solid var(--card-bd)', 'border-radius': 'var(--card-r)', 'box-shadow': 'var(--card-sh)' },
-    regle: 'La matière de TRAVAIL : blanc, filet opaque, rayon 14, ombre posée (niveau 1) ; la nuit, pas d’ombre. Le texte à --card-pad du bord.',
+    regle: 'La matière de TRAVAIL : blanc, sans contour (A1625 ; le filet reste pendant une session et en contraste renforcé), rayon 14, ombre posée (niveau 1) ; la nuit, pas d’ombre. Le texte à --card-pad du bord.',
   },
   feuille: {
     maitre: '.ai-card', classes: ['ai-card'], interactif: false,
@@ -436,7 +437,7 @@ export const COMPOSANTS = {
   fermer: {
     maitre: '.ai-card .ai-x,.popmenu.sheet .pm-x', classes: ['ai-x', 'pm-x'], interactif: false,   // ses états sont ceux de la fenêtre (`.ai-card .ai-x:hover`), mesurés par audit-survol
     matiere: { background: 'var(--amb-2)' },
-    regle: 'Toute feuille du bas a sa croix, fenêtre ou menu (A1483). La croix d’une fenêtre (A1468) : un rond de 40 px (cible 44 par halo), --amb-2 sur la carte blanche, --work sur une page ; centrée dans la tête. Une feuille de réglages la remplace par « Terminé », action en texte à l’accent.',
+    regle: 'Toute feuille du bas a sa croix, fenêtre ou menu (A1483). La croix d’une fenêtre (A1468) : un rond de 40 px (cible 44 par halo), --amb-2 sur la carte blanche, --work sur une page ; à gauche, le titre au centre (A1623). Une feuille de réglages la remplace par « Terminé », à droite, action en texte à l’accent.',
   },
   notice: {
     maitre: '.notice', classes: ['notice'], interactif: false,

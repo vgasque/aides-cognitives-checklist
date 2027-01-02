@@ -44,7 +44,7 @@ touche une surface — c'est la seule protection dont il dispose.
 >   (A498), un brouillon ne s'épingle pas et une seule étoile s'anime (A487) — § Ranger.
 > - **l'architecture « lanceur + catalogue »** (A600-A606, v5.100-v5.103 ; A911, v6.3 : dès le premier élément, sans
 >   seuil, les exemples arrivent épinglés) : l'accueil est un
->   LANCEUR (En cours, Reprendre [A1539, A1546 : lectures, et le dernier brouillon], Accès direct, Vos collections, Ouvertes récemment, porte « Toutes les aides et protocoles ») ; le
+>   LANCEUR (En cours, Reprendre [A1539, A1604 : des lectures seulement], Accès direct, Vos collections, Ouvertes récemment, porte « Toutes les aides et protocoles ») ; le
 >   CATALOGUE (onglet / rangée « Bibliothèques ») porte bibliothèque › SES catégories › éléments, « Tout » filtrable et
 >   les portes de gestion ; la colonne ne filtre plus (navigation + collections) ; la barre de sélection est en
 >   matière système (A599) ; la pastille du dock se découpe (`clip-path`, A605). Ces paragraphes PRIMENT sur les
@@ -54,8 +54,8 @@ touche une surface — c'est la seule protection dont il dispose.
 >   menu ⋯ sans « Complication » avant la session, gestion repliée sous « L'aide › » ; « Tout voir » à onglets au
 >   segmenté `.seg` ; l'éditeur d'aide dans l'ordre de la lecture, sommaire collant `.ed-secs`.
 > - **v6.5 (A985-A993) — QUATRE LIEUX, les mêmes au téléphone (barre d'onglets) et en large (colonne)** : Accueil ·
->   Bibliothèques · Suivi · Moi. « Suivi » est une page à sélecteur segmenté `.seg.sv-lieu` (À faire · Veille ·
->   Apprendre), à toutes les largeurs. « Sessions » n'est plus un onglet ni une entrée : c'est une rangée du lanceur
+>   Bibliothèques · Travail (ex-« Suivi », A1602) · Moi. « Travail » est une page à sélecteur segmenté `.seg.sv-lieu` (À faire · Veille ·
+>   Apprendre), à toutes les largeurs ; « À faire » s'ouvre sur « Commencer » (trois cartes `.trav-p`, un bouton au téléphone) puis « En cours » (A1603). « Sessions » n'est plus un onglet ni une entrée : c'est une rangée du lanceur
 >   (`.hc-row.hc-sess`, « historique, rejoindre ») qui ouvre une page à « ‹ Accueil ». Au téléphone la recherche est un
 >   vrai champ en tête de l'accueil et des Bibliothèques (`#q` posé sur `.hm-slot`, il y reste pendant la saisie) ; le bouton rond de la barre d'onglets est purgé.
 >   « Moi » : cinq rangées sur UNE ligne, sans intertitre (compte · Affichage et alarmes · Veille et IA · Données ·
@@ -303,8 +303,8 @@ Le **logo de marque** (accueil seulement) est posé en **masque CSS** sur un apl
 - Ce qui n'est pas encore possible ne se dessine pas en bouton (A972) : le pied d'un bloc écrit en TEXTE ce qui
   reste (« 2 étapes restantes ») ; le bouton n'apparaît que lorsqu'il existe, à la même place, et ANNONCE sa
   destination (« Continuer — réévaluation à 5 min → »). Le bouton voisin dit son geste : « Relire à voix haute » (A973).
-- Les éditeurs s'auto-enregistrent (brouillon « fantôme » restaurable) : « ‹ Retour »
-  remplace « Annuler ».
+- Les éditeurs s'auto-enregistrent à la pause de frappe ; on en sort par une croix, qui demande quoi garder si quelque
+  chose a changé, ou par « Enregistrer », leur unique bouton plein (A1627).
 - **Un sélecteur segmenté se GLISSE** : la pastille se laisse traîner au doigt (seuil
   6 px, commit au relâchement seulement). Elle suit le doigt même sous
   `prefers-reduced-motion` — une manipulation directe EST le geste, pas un mouvement
@@ -361,12 +361,12 @@ Le **logo de marque** (accueil seulement) est posé en **masque CSS** sur un apl
   plutôt que par relecture. `scripts/check-space.mjs`.
 - **DEUX MATIÈRES DE FENÊTRE** (A352) : les DESTINATIONS (Moi, Sessions…) sont des page-fenêtres
   (`.ai-modal.page`, fond d'ambiance, cartes ; form-sheet dès 780) ; les DIALOGUES sont des cartes
-  blanches. Sessions, Suivi et Moi sont des VUES de l'accueil à toutes les largeurs (A365, A985) ; leurs fenêtres ne
+  blanches. Sessions, Travail et Moi sont des VUES de l'accueil à toutes les largeurs (A365, A985) ; leurs fenêtres ne
   servent plus qu'ouvertes depuis une aide.
-- Fenêtres : gabarit unique `dlg-480` (480 px, titre 17/800, croix 44 px) ; plein écran
+- Fenêtres : croix ronde à GAUCHE, titre 17,5/800 au CENTRE, action ou « Terminé » à droite (A1623) ; gabarit unique `dlg-480` (480 px, croix 44 px) ; plein écran
   < 640 px SAUF les confirmations `dlg-confirm` (420 px, toujours centrées) ; la ZONE
   SENSIBLE est séparée par un filet et vient en dernier.
-- **Feuilles plein écran** (`.sheet-full` : « Tout voir » d'avant la session, ex-« Se repérer », A977 — « Consulter » a vécu, A367) : rembourrage haut nul,
+- **Feuilles plein écran** (`.sheet-full` : « Vue d'ensemble » d'avant la session, ex-« Tout voir », A977, A1621 — « Consulter » a vécu, A367) : rembourrage haut nul,
   leur barre de titre étant collante et devant affleurer le bord. L'exclusion se fait sur
   la CLASSE, jamais sur les fenêtres nommément — la prochaine feuille en hérite.
 - **Tout overlay défilable** reçoit une hauteur bornée au viewport VISIBLE
@@ -391,7 +391,7 @@ Trois réponses, et le choix se déduit de ce que coûte l'information cachée :
 - **Une STRUCTURE enroule.** Dans le plan, une branche cachée est une branche qu'on ne
   saura pas prendre : une rangée de branches du parcours passe à la ligne plutôt que de
   tronquer ses renvois (réponse, flèche et « · » forment une unité insécable, A448). La place existe verticalement — l'argument du quai ne s'y transpose pas.
-- **Une COMMANDE ne se tronque pas** : la croix d'un panneau s'ancre en haut à droite et
+- **Une COMMANDE ne se tronque pas** : la croix d'un panneau s'ancre en haut à gauche (A1623) et
   le reste s'enroule dessous, plutôt que de la pousser hors écran.
 - Abréger, quand il le faut, c'est **tronquer le MÊME mot** (« Cons. »), jamais en choisir
   un autre : deux noms pour un bouton, « on s'y perd ».
@@ -479,7 +479,7 @@ chose qu'on applique APRÈS avoir vu, jamais avant. **Ordre du rail de filtres :
 Type, Catégorie** — du plus large au plus étroit ; on choisit d'abord OÙ l'on cherche.
 
 **Au téléphone (A517, maquette Natif)** : pas de rangée d'en-tête — une rangée du haut collante (« Sélectionner » ·
-petit titre au défilement · « ＋ Créer »), le **grand titre de 34 px** dans le contenu, qui **est le sélecteur**
+petit titre au défilement · « ＋ Créer », aux Bibliothèques seulement depuis A1604), le **grand titre de 34 px** dans le contenu, qui **est le sélecteur**
 (A545) : « Aides ⌄ » ouvre la feuille « Afficher » (A556 : en tête, le **Type** — Tout · Aides · Protocoles · À
 relire — et la bibliothèque s'il y en a plusieurs, réglages en direct ; puis Tout afficher, Accès direct, Mes
 collections, Catégories et « Gérer » — listes groupées, compte par rangée, un tap = appliqué et fermé), et devient le
@@ -505,7 +505,7 @@ petit titre de la barre collée au téléphone (une seule bande, A542), et l'int
 large. **La tuile d'Accès direct dit sa bibliothèque** (ligne au-dessus de la catégorie) dès qu'une bibliothèque est
 partagée ; le « · » qui précède la pastille de provenance est posé hors d'elle ; rangée par catégorie, la rangée ne
 redit pas sa catégorie.
-En bas, une **barre d'onglets flottante en verre** : les quatre lieux (Accueil · Bibliothèques · Suivi · Moi, A985) ;
+En bas, une **barre d'onglets flottante en verre** : les quatre lieux (Accueil · Bibliothèques · Travail · Moi, A985, A1602) ;
 la recherche est le champ sous le grand titre (`.hm-slot`, A988 — jamais un leurre), plus un rond dans la barre. Un onglet n'est
 jamais un niveau de retour ; la page « Sessions », ouverte par sa rangée de l'accueil, en est un (A987). En large, le titre fait 28 px et ouvre la ligne du compte.
 
@@ -650,7 +650,7 @@ annexes (journal, galerie, documents, note).
   d'agir on s'oriente (condition d'entrée QRH).
 - La séquence est **SUGGÉRÉE, jamais bloquante** : la 1ʳᵉ action démarre la session, où
   qu'elle soit.
-- « Ne pas oublier » est une **CARTE DÉPLIABLE** (`foldCardHtml`, une seule fabrique avant et
+- « À ne pas oublier » est une **CARTE DÉPLIABLE** (`foldCardHtml`, une seule fabrique avant et
   pendant la session — A357/A358) : avant la session elle se lit sur l'écran de démarrage ;
   **pendant, elle vit SOUS le bloc courant, en tête des cartes** (A351 — l'ancien chapeau au-dessus
   de la séquence est retourné). Les cartes de session sont fermées d'office AVANT la session (A366)
@@ -660,7 +660,7 @@ annexes (journal, galerie, documents, note).
 
 Avant la session, l'écran d'entrée se lit comme un **écran de démarrage**, pas comme une fiche
 en réduction : **trois chapitres de même niveau, SANS numéro** — « ■ Quand l'utiliser »,
-« ■ Ne pas oublier », « Parcours » —, dont les intitulés SORTENT de leurs cadres (un titre
+« ■ À ne pas oublier », « Parcours » —, dont les intitulés SORTENT de leurs cadres (un titre
 enfermé dans sa carte se lit comme une étiquette, pas comme un chapitre).
 
 - **L'aperçu du plan est À PLAT** : ni carte, ni « 0/4 », ni « ICI ». Rien n'a commencé —
@@ -935,7 +935,7 @@ réservé à « Plein écran » (celui de la Conduite compris, A1204).
   ESTOMPÉE, et sa jauge vit DANS l'étiquette du seuil (« CHOCS DÉLIVRÉS ≥ 3 ●●○ ») ; jamais elle
   ne retient « Continuer ». **A570 — une place par chose** : la TÊTE (au-dessus du libellé, 3 px)
   dit quand et quel risque, en mots nus d'une seule typographie (registre, moment, état —
-  « ✓ À L'ÉCHÉANCE » quand l'échéance arrive, comme un seuil atteint, « ✓ DÉJÀ FAITE » —,
+  « C'EST LE MOMENT » quand l'échéance arrive, en bleu et fléché comme un seuil atteint (A1577), « ✓ DÉJÀ FAITE » —,
   vérification ; aucun fond ; une seule coche, l'icône de la case) ; le minuteur qu'attend une étape « à l'échéance » s'y
   lit à côté de sa condition. Le MILIEU est le geste (une seule taille de libellé). Le PIED dit ce
   que fait la coche (« +1 Chocs délivrés », « 04:00 Adrén. dose », « annulable 9 s ») et porte
@@ -1329,7 +1329,7 @@ Le mouvement est un signal, pas une décoration. En situation de soin :
   Les propriétés de PEINTURE seule (couleurs, ombres, contours) ne sont pas concernées.
 - Le mouvement est réservé à l'alarme et à **une seule invitation, bornée** : l'arrivée du
   quai (A331 — une relevée, trois anneaux, fini à 4,8 s, jamais de boucle). Minuteurs et
-  chapeau « Ne pas oublier » n'animent jamais. Tout est inerte sous `prefers-reduced-motion`.
+  chapeau « À ne pas oublier » n'animent jamais. Tout est inerte sous `prefers-reduced-motion`.
 - **RESTAURER UNE POSITION DE DÉFILEMENT, C'EST LE FAIRE DEUX FOIS** (A340) : tout en bas d'un
   protocole, fermer une photo remontait la page — la restauration n'était pas fausse mais TROP
   TÔT. Mesuré sur iPhone : la position est juste juste après la fermeture, puis WebKit repose
@@ -1357,6 +1357,13 @@ Le mouvement est un signal, pas une décoration. En situation de soin :
   pouvoir relire).
 - Taille des images réglée **par image dans le modèle** (jeu fermé), jamais dans la syntaxe,
   et rendue par une CLASSE — jamais un nombre interpolé dans un style.
+
+## L'atelier — le PDF à côté du protocole (A1585-A1587, lot v6.76)
+- Dès 900 px de mise en page, le PDF tient la moitié gauche et l'éditeur l'autre ; en dessous, plein écran et une carte en bas.
+- La bulle d'une sélection : « Titre · Texte · Puce · Attention » ; une ligne touchée avant ajoute « Remplacer la ligne · Compléter ».
+- La pastille « p. 1 » est grise, au bout de la ligne, **dans l'éditeur seulement**. Un crochet bleu dans la marge du PDF marque ce qui est pris.
+- Une pastille dit d'où vient une ligne, jamais qu'elle est juste : ni vert, ni coche, ni compte de lignes sourcées.
+- « Terminer » est le seul bouton plein de la barre ; avant lui, la lecture montre la version publiée.
 
 ## La cascade — dix-huit pièges, et ce qu'ils ont en commun
 

@@ -1,286 +1,270 @@
 # Journal des modifications
 
-## [6.71.0] — 2026-12-30
-Compléter un protocole avec un autre reprend aussi ses PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+## [6.89.0] — 2027-01-02
+On sort d'un éditeur du web comme dans l'application iOS. Rien à rejouer sur le serveur pour cette version.
 
-- **« Dans un protocole existant », à l'import, joint les documents PDF** avec le texte, les images et les vidéos ; les liens du texte
-  mènent au bon document, à la bonne page.
-- **Ce qui ne peut pas suivre est dit** : au-delà de 10 documents par protocole, ou quand le PDF n'est pas dans le fichier. Son lien
-  devient alors du texte.
-- **Décision** : A1562 (`docs/decisions/lot-v6-71.md`).
-- **Vérifié** : 2 653 tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai serveur, un iPhone.
+- **Une croix et « Enregistrer »** dans l'éditeur d'une aide et d'un protocole. « Enregistrer » (ou ⌘S, Ctrl+S) écrit et ferme.
+- **La croix demande quoi faire** quand quelque chose a changé : enregistrer et quitter, ne pas garder les changements, ou continuer d'écrire.
+- **« Ne pas garder »** rend la version d'avant, même si l'application l'avait déjà remplacée à une pause de frappe. Une aide neuve va à la corbeille.
+- **Sans titre**, l'écran propose de garder le brouillon, de quitter sans le garder, ou de donner un titre.
+- **Ouvrir sans rien changer** n'écrit plus rien : l'élément garde sa date.
+- **Au téléphone**, « Essayer » et « Aperçu » sont en tête du menu ⋯.
+- **Corrigé** : un enregistrement refusé par l'appareil ne ferme plus l'éditeur.
+- **Décision** : A1627 (`docs/decisions/lot-v6-89.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone, un vrai iPad.
 
-## [6.70.2] — 2026-12-30
-Ce qu'un import, un export ou un déplacement perdait sans le dire. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+## [6.88.0] — 2027-01-02
+Annoter un PDF ne propose plus rien de soi-même : « Au protocole » est à côté des outils, quand vous le voulez. Rien à rejouer sur le serveur.
 
-- **Des aides et des protocoles importés ensemble gardent leurs liens.** Venus d'un autre compte, « Voir aussi », la complication qui
-  ouvre une autre aide et « Écrite d'après » ne menaient plus nulle part.
-- **Un élément déplacé vers une autre bibliothèque, ou dupliqué dans « Perso », avant d'avoir reçu ses images les reçoit.** Il les
-  cherchait là où elles n'étaient pas, sans fin.
-- **Un export fait pendant que des images arrivent encore le dit** : combien manquent, et quoi faire. Elles étaient absentes du fichier
-  sans un mot.
-- **Compléter un protocole avec un autre qui porte un PDF le dit** : ce PDF n'est pas repris, et son lien devient du texte.
-- **Dans un PDF annoté, sur ordinateur, le menu « À qui va » ne se ferme plus tout seul** quelques secondes après un geste.
-- **Décisions** : A1557 à A1561 (`docs/decisions/lot-v6-70-2.md`).
-- **Vérifié** : 2 653 tests (Chromium), 36 garde-fous, audit complet ; un compte et ses fichiers sur un serveur simulé. WebKit est joué
-  par la CI. **Non vérifié** : un vrai serveur, un iPhone.
+- **Plus de proposition après un surlignage ou une note.** La rangée du bas ne change que si vous la touchez.
+- **« Au protocole »** est au bout de la rangée des outils. Il prend ce que vous venez de poser : surlignage, soulignement, barré, texte, note ou
+  dessin. Il montre d'abord ce qu'il prend, puis demande la forme.
+- **Un dessin en plusieurs traits** part en une seule image.
+- **Sans rien à prendre**, le bouton est gris, et le toucher dit quoi faire.
+- **Décision** : A1626 (`docs/decisions/lot-v6-88.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone, un vrai iPad.
 
-## [6.70.1] — 2026-12-29
-Un compte supprimé perd tout accès, sur tous ses appareils. **À rejouer sur le serveur : `supabase/schema.sql`** (sans cela, rien ne
-change). L'application elle-même ne change pas.
+## [6.87.0] — 2027-01-02
+Les mots et les boutons du web rejoignent ceux d'iOS. Rien à rejouer sur le serveur pour cette version.
 
-- **Un appareil resté connecté à un compte supprimé n'écrit plus rien en ligne.** Il était encore tenu pour « approuvé » le temps que sa
-  connexion expire (15 minutes), et pouvait écrire dans l'espace Perso du compte disparu.
-- **Une suppression de compte qui n'aboutit pas le dit** : « Le compte n'a pas été supprimé. » Elle s'annonçait réussie.
-- **Vérifié aussi** : un compte recréé avec la même adresse repart en attente de validation, sans aucune bibliothèque.
-- **Décision** : A1556 (`docs/decisions/lot-v6-70-1.md`).
-- **Vérifié** : `supabase/rls-tests.sql` (§ 30 nouveau) sur une base PostgreSQL de test, 36 garde-fous, 2 649 tests (Chromium).
-  **Non vérifié** : l'instance de production ; l'audit complet est joué par la CI.
+- **Un nom par chose** : « Vue d'ensemble » (l'aide entière), « À ne pas oublier », « Bibliothèques » même quand il n'y en a qu'une.
+- **Fenêtres et menus du téléphone** : la croix est à gauche, le titre au centre, « Terminé » à droite.
+- **Boutons du haut** ronds ; l'onglet choisi est pâle ; « Modifier » un protocole s'écrit en toutes lettres au téléphone.
+- **Cartes sans contour.** La nuit, le fond d'une fenêtre ne se confond plus avec ses cartes.
+- **La session ne bouge pas** : mêmes touches, mêmes places, mêmes contours. La touche « Tout voir » y garde son nom jusqu'à la dernière étape.
+- **Décisions** : A1621-A1625 (`docs/decisions/lot-v6-87.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone, un vrai iPad.
 
-## [6.70.0] — 2026-12-29
-Tout ce qui s'exporte se réimporte, même un protocole très lourd. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+## [6.86.0] — 2027-01-01
+Annoter un PDF et compléter le protocole se font d'un même geste. Rien à rejouer sur le serveur pour cette version.
 
-- **Un protocole de plus de 80 Mo se partage entre plusieurs fichiers**, que l'application réunit à l'import. Il partait seul dans un
-  fichier que l'application ne savait pas relire au-delà de 120 Mo.
-- **À l'import, choisissez tous les fichiers d'un même geste**, dans n'importe quel ordre. S'il en manque un, l'application dit lequel,
-  avant d'écrire quoi que ce soit.
-- **Une archive de l'application se lit pièce par pièce**, sans être chargée en entier : jusqu'à 2 Go au lieu de 120 Mo. Un export Notion
-  garde la limite de 120 Mo.
-- **L'avancement se dit** pendant un gros import.
-- **À savoir** : l'appareil qui importe doit avoir cette version ou une plus récente.
-- **Décision** : A1555 (`docs/decisions/lot-v6-70.md`).
-- **Vérifié** : 2 649 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI. Non essayé sur un iPhone.
+- **Consulter un PDF** ne montre plus aucune barre. « Annoter », en bas à gauche, fait venir les outils ; la croix les range.
+- **Une seule rangée en bas** : 53 px au téléphone, au lieu de 93 et jusqu'à 246. Elle s'efface quand on descend dans la page.
+- **Toucher un paragraphe** le choisit en entier. On le surligne, on le note, on le copie, ou on le met **« Au protocole »**.
+- **Surlignez, notez, continuez** : après une pause, l'application propose de mettre au protocole ce que vous venez de poser.
+- **Ce qui est ajouté se dit** : où la ligne est allée, sa forme qu'on change d'un toucher, et « Annuler ».
+- **Un dessin** choisi part en image, avec son trait.
+- **Au téléphone**, « Document · Protocole » mène de l'un à l'autre, à la même place des deux côtés.
+- **Jamais un mot coupé** : un passage ou un surlignage arrêté au milieu de « 0,5 » prend « 0,5 ».
+  Un surlignage posé avant cette version est relu dans la page quand il part au protocole ; s'il ne s'y relit pas, rien ne part et c'est dit.
+- **Corrigé** : « Remplacer la ligne » manquait au téléphone ; Échap pendant le tracé d'une zone fermait le document.
+- **Corrigé** : sur un téléphone couché, la capsule grandissait un instant à chaque rendu, et le volet des minuteurs descendait avec elle.
+- **Décisions** : A1607-A1609 (`docs/decisions/lot-v6-86.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone, un vrai iPad.
 
-## [6.69.1] — 2026-12-29
-L'export de toutes les données marche aussi avec beaucoup de contenu. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+## [6.85.0] — 2027-01-01
+Une échéance reste visible quand vous n'êtes pas dans la session. Rien à rejouer sur le serveur pour cette version.
 
-- **Un export de plus de 80 Mo part en plusieurs fichiers .zip.** « Avec les fichiers joints » ne faisait rien quand l'archive était trop
-  lourde pour l'appareil. Une fenêtre prépare maintenant les fichiers l'un après l'autre ; un toucher enregistre chacun.
-- **Pour tout retrouver, importez-les ensemble**, en les choisissant d'un seul geste. Chacun se réimporte aussi seul.
-- **La question arrive tout de suite** et dit le poids et le nombre de fichiers.
-- **Un enregistrement qui échoue le dit**, avec « Réessayer ». Il passait pour une annulation, sans un mot.
-- **Limite** : un élément qui dépasse à lui seul 120 Mo s'exporte, mais l'application ne sait pas le réimporter ; la fenêtre le dit.
-- **Décision** : A1554 (`docs/decisions/lot-v6-69-1.md`).
-- **Vérifié** : 2 639 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI. Non essayé sur un iPhone.
+- **Le bandeau de session** : pendant une session, une ligne au bas de toutes les autres pages dit l'aide en cours et le temps qui reste avant la
+  prochaine échéance. Un toucher ramène à la session.
+- **À l'échéance**, la ligne passe à l'ambre, avec le geste à faire et depuis quand, et y reste jusqu'à « Vu ». Avant, l'annonce disparaissait
+  après 10 secondes et plus rien à l'écran ne la rappelait.
+- **Aussi par-dessus un document** ouvert pendant la session.
+- « Vu » ne relance rien : le minuteur reste échu dans la session. Le son et les notifications n'ont pas changé.
+- **Limite** : clavier ouvert, le bandeau s'efface ; le son et l'annonce de 10 secondes préviennent toujours.
+- **Décision** : A1620 (`docs/decisions/lot-v6-85.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone.
 
-## [6.69.0] — 2026-12-28
-« Reprendre » suit votre compte. **À rejouer sur le serveur : `supabase/schema.sql`** (une seule ligne change ; sans cela, tout marche
-comme avant, chaque appareil gardant ses reprises pour lui).
+## [6.84.1] — 2027-01-01
+Deux défauts signalés à l'usage. Rien à rejouer sur le serveur.
 
-- **Une lecture laissée au téléphone se reprend à l'ordinateur**, à la même ligne d'un protocole ou à la même page d'un PDF.
-- **Finie ou retirée d'un côté, elle l'est partout.**
-- **La place part dès que vous quittez l'application**, sans attendre la synchronisation suivante.
-- **Ce qui part** : quel élément, à quel endroit, quand. Aucun extrait, et votre compte seul le lit (registre § 3.8 et § 3.13).
-- **Restent sur l'appareil** : les textes commencés, et la séance d'« Apprendre » avec ses réponses.
-- **Décision** : A1553 (`docs/decisions/lot-v6-69.md`).
-- **Vérifié** : 2 631 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
+- **Le défilement revient** : une tablette tournée pendant qu'un PDF était ouvert laissait la page figée, même une fois le PDF fermé.
+- **Les menus s'ouvrent contre leur bouton** quand on annote un PDF ou une image (« À qui va », taille du texte, image ou tampon, plus
+  d'outils). Ils partaient au bas de l'écran et emportaient la barre d'outils.
+- **La bulle d'une annotation** près du bord droit tient sur une rangée, et reste dans ce qu'on voit quand le document est agrandi.
+- **Au téléphone, « Copier » n'est plus coupé** dans la bulle d'un texte sélectionné.
+- **Décisions** : A1605-A1606 (`docs/decisions/lot-v6-84-1.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPad.
 
-## [6.68.0] — 2026-12-28
-Une séance d'« Apprendre » interrompue se reprend. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+## [6.84.0] — 2027-01-01
+« Suivi » devient « Travail » : tout ce qui s'écrit et se met à jour y est, et l'Accueil reste pour la crise et la lecture. Rien à rejouer sur
+le serveur pour cette version.
 
-- **L'application fermée pendant une séance ne la fait plus repartir de zéro.** « Reprendre », sur l'accueil et en tête
-  d'« Apprendre », rouvre le même exercice, avec la réponse en cours de frappe. Les questions et les cas écrits par une IA sont
-  gardés aussi : pas de nouvelle demande.
-- **« Arrêter » interrompt la séance** ; c'est la croix de la carte qui l'abandonne. Les réponses déjà jugées restent dans vos
-  résultats dans les deux cas.
-- **Une seule séance, la dernière commencée**, pendant sept jours. Si le texte de l'aide ou du protocole a changé, elle n'est plus
-  proposée : elle serait corrigée contre un texte périmé.
-- **Sur l'appareil seulement** (registre § 3.13). Rien en session, ni sur un appareil connecté temporairement.
-- **Décision** : A1552 (`docs/decisions/lot-v6-68.md`).
-- **Vérifié** : 2 623 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
+- **« Travail »** remplace « Suivi » dans la barre du téléphone et la colonne. À faire, Veille et Apprendre n'ont pas bougé.
+- **« Commencer »** : partir d'un PDF, d'un tableau blanc, ou sans source. L'application demande ensuite ce que vous créez, ou quel protocole ou
+  quelle aide vous mettez à jour. Un protocole s'ouvre avec le PDF ou le tableau à côté ; une aide reçoit le PDF dans son éditeur.
+- **« En cours »** réunit les mises à jour commencées, les brouillons et la séance d'« Apprendre » interrompue.
+- **L'Accueil** ne montre plus les brouillons ni « Créer ». « Reprendre » n'y propose que vos lectures. « Créer » reste aux Bibliothèques, et sur
+  l'Accueil quand une collection ou une catégorie est ouverte.
+- **Limites** : le tableau blanc ne sert qu'aux protocoles ; un PDF ne s'affiche pas à côté d'une aide.
+- **Décisions** : A1602-A1604 (`docs/decisions/lot-v6-84.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone.
 
-## [6.67.1] — 2026-12-28
-Quatre défauts trouvés par la passe d'audit du 28 décembre. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+## [6.83.0] — 2027-01-01
+L'atelier, suite et fin de ce lot : les PDF scannés, les schémas et les tableaux. Rien à rejouer sur le serveur pour cette version.
 
-- **Signal avant la fin d'un minuteur** : il sonne de nouveau après une relance. Un minuteur relancé par un geste après
-  avoir déjà prévenu arrivait au bout du passage suivant sans signal.
-- **Application rouverte, minuteur déjà échu** : la Conduite dit « dernière fois il y a plus de 4:00 ». Elle comptait depuis
-  la dernière sauvegarde et annonçait un délai trop court (4 min 05 pour une dose notée 10 minutes plus tôt).
-- **Compte rendu** : la chronologie nomme un compteur ajouté pendant la session (« Relais masseur »), au lieu de
-  « Compteur n° 1 ».
-- **« Comparer » deux versions d'un protocole**, ou un fichier importé avec le vôtre, dit quand des lignes ont changé
-  d'ordre. La fenêtre annonçait « Aucune différence de contenu ».
-- **Décisions** : A1548 à A1551 (`docs/decisions/lot-v6-67-1.md`).
-- **Vérifié** : 2 619 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI avant la mise en ligne.
+- **Prendre une zone d'une page** : le bouton « Zone » du document trace un cadre. « En image » met la zone dans le protocole, avec le nom du
+  document et la page en légende. « En tableau », quand la page a du texte en colonnes, en fait un tableau modifiable.
+- **La source suit** : l'image et chaque ligne du tableau ramènent à leur place dans le document.
+- **Corrigé** : ouvrir un bloc sans rien écrire suffisait parfois à faire passer un appareil devant l'autre ; le texte écrit ailleurs allait alors
+  dans « Versions » au lieu d'être repris (depuis la 6.77.0).
+- **À relire** : les colonnes sont déduites de la mise en page ; l'application ne corrige ni ne complète rien.
+- **Limites** : un scan ne se lit pas en texte dans l'app web ; il se prend en image ou se retape. Protocoles seulement.
+- **Décisions** : A1599-A1601 (`docs/decisions/lot-v6-83.md`) ; § 2 de la conformité complété.
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone.
 
-## [6.67.0] — 2026-12-28
-Les brouillons : aucun ne se perd, et « Reprendre » montre le dernier. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+## [6.82.0] — 2027-01-01
+L'atelier, suite : les aides. Rien à rejouer sur le serveur pour cette version.
 
-- **Corrigé : une aide ou un protocole sans titre était effacé** dès qu'on en commençait un autre, ou qu'on modifiait un
-  élément existant. Chaque brouillon a maintenant sa place, sans limite de durée. « Créer » propose le dernier et ouvre la
-  liste des autres.
-- **Corrigé : un PDF joint à une aide sans titre** disparaissait à la relance de l'application.
-- **Une note ou une tâche de suivi commencée** est gardée quand la fenêtre se ferme, comme une réponse dans un PDF :
-  rouverte, elle dit « Note commencée à 6 h 31 · Repartir de zéro ». Seul « Annuler » l'abandonne.
-- **Sur l'accueil, « Reprendre » montre un seul brouillon**, le dernier qu'on écrivait ; « 6 autres brouillons », sur une
-  ligne, ouvre leur liste, ceux sans titre en tête. Une lecture ne le chasse pas. La croix le retire de la carte sans rien
-  supprimer.
-- **Sur l'appareil seulement** (registre § 3.13). Les textes écrits par une IA restent dans Suivi › « À traiter ».
-- **Corrigé : l'annotation d'un collègue sur un PDF ouvert** pouvait apparaître sans être annoncée, quand la synchronisation du
-  retour dans l'application l'apportait avant la relève du document.
-- **Décisions** : A1544 à A1547 (`docs/decisions/lot-v6-67.md`).
-- **Vérifié** : 2 616 tests (Chromium), 36 garde-fous, audit complet ; WebKit est joué par la CI.
+- **D'où vient une étape** : dans ses réglages, « D'où elle vient » la relie à un passage d'un PDF joint ou à une ligne d'un protocole. Vous
+  pouvez remplacer l'étape, la compléter, en ajouter une, ou noter la source seulement. Son importance et ses minuteurs ne bougent pas.
+- **« Sources »** (menu ⋯, avant la session) : chaque étape, son protocole et son document. Rien ne s'affiche pendant une session.
+- **Remettre une aide à jour** : quand un PDF a une nouvelle version, ou quand le protocole d'où viennent des étapes a changé, le menu ⋯ de
+  l'éditeur propose de les revoir : avant, maintenant, votre étape.
+- **Limites** : le PDF s'ouvre en plein écran, pas à côté de l'aide. Une aide publiée s'enregistre au fur et à mesure, comme avant.
+- **Décisions** : A1597-A1598 (`docs/decisions/lot-v6-82.md`) ; § 2 de la conformité complété avant le code.
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone, deux appareils réels.
 
-## [6.66.2] — 2026-12-28
-Un minuteur marqué « vital » dans l'app native garde son marquage dans l'app web. Rien à rejouer sur le serveur, rien ne change à l'écran.
+## [6.81.0] — 2027-01-01
+L'atelier, suite : mettre à jour un protocole quand sa fiche change. Rien à rejouer sur le serveur pour cette version.
 
-- **Minuteur vital** : dans l'app native, un minuteur que l'auteur marque « vital » sonnera même quand l'iPhone est en
-  silencieux. L'app web réécrivait chaque minuteur avec ses seuls réglages connus : une aide marquée sur l'iPhone, puis
-  ouverte ou synchronisée ici, aurait perdu ce marquage sans un mot. Elle le garde maintenant.
-- **Aucun réglage ici** : une page web ne peut pas forcer le son d'un iPhone.
-- **Décisions** : A1543 (`docs/decisions/lot-v6-66-2.md`), choix de l'auteur.
-- **Vérifié** : 2 608 tests (Chromium), 36 garde-fous ; l'audit complet et WebKit sont joués par la CI avant la mise en ligne.
+- **« Un document a une nouvelle version… »** (menu ⋯) : vous dites quel PDF remplace l'autre. Les lignes dont le passage n'a pas bougé suivent
+  la nouvelle version. Les autres s'affichent une par une : avant, maintenant, votre ligne, avec les mots qui ont changé.
+- **Vous décidez** : remplacer la ligne, la garder, la modifier, la retirer, ou choisir un autre passage.
+- **Les passages nouveaux** du document sont listés à part.
+- **Vous pouvez vous arrêter et reprendre** : le protocole publié ne change qu'à « Terminer ».
+- **Limites** : seules les lignes qui ont une source sont comparées. Le rapprochement peut se tromper de passage, vous pouvez en choisir un
+  autre. Un PDF scanné n'a pas de texte à comparer.
+- **Décisions** : A1596 (`docs/decisions/lot-v6-81.md`) ; § 2 de la conformité complété avant le code.
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone.
 
-## [6.66.1] — 2026-12-28
-Comparer deux versions d'une aide dit aussi ce qui change dans l'algorithme. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+## [6.80.0] — 2027-01-01
+L'atelier, suite : voir d'où vient chaque ligne d'un protocole. Rien à rejouer sur le serveur pour cette version.
 
-- **« Comparer »** (dans « Versions précédentes » et dans l'atelier d'import) montre maintenant une suite redirigée vers un
-  autre bloc, une réponse qui mène ailleurs, une complication, un jalon, le bloc de départ ou le réglage d'une étape, d'un
-  minuteur ou d'un compteur. Jusqu'ici, la fenêtre disait « Aucune différence de contenu », juste avant de restaurer ou de
-  remplacer.
-- **Mêmes textes, autre ordre** : quand seuls l'ordre des étapes ou un réglage diffèrent, la fenêtre le dit.
-- **Inchangé** : la comparaison des protocoles, et ce qui est donné à lire à une IA.
-- **Décisions** : A1542 (`docs/decisions/lot-v6-66-1.md`).
-- **Vérifié** : 2 606 tests (Chromium), 36 garde-fous ; l'audit complet et WebKit sont joués par la CI avant la mise en ligne.
+- **« Sources » en lecture** (menu ⋯) : chaque ligne dit sa page, « tableau » ou « sans source ». Toucher une page montre le passage et ouvre le
+  PDF à cet endroit. « Toutes les sources » les rassemble. Rien ne s'affiche tant qu'on ne le demande pas, ni pendant une session.
+- **Relier un protocole déjà écrit** : l'application propose les lignes qui se lisent mot pour mot dans un PDF joint. Vous confirmez, le texte
+  ne change pas.
+- **Limites** : un PDF scanné n'a pas de texte à lire. Un texte présent plusieurs fois renvoie à sa première place.
+- **Décisions** : A1594-A1595 (`docs/decisions/lot-v6-80.md`) ; § 2 de la conformité complété avant le code.
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone.
 
-## [6.66.0] — 2026-12-27
-« Reprendre » : l'accueil ramène à la lecture laissée au milieu. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+## [6.79.0] — 2027-01-01
+L'atelier, suite : un tableau de travail à côté du protocole. Rien à rejouer sur le serveur pour cette version.
 
-- **Sur l'accueil**, avant l'Accès direct, une carte dit le titre, l'endroit (« à « Antibiothérapie » », « page 12 sur 48 »)
-  et l'heure. Au téléphone la plus récente, puis « n autres » ; au bureau trois côte à côte. Quatre au plus, pendant sept
-  jours. La croix retire l'entrée, jamais l'élément.
-- **Un protocole** se rouvre à la même ligne, sous « Vous étiez ici hier · Revenir au début ». Ouvert autrement (recherche,
-  liste), il reste en haut et propose « Reprendre à « … » ».
-- **Un PDF** se rouvre à sa page. Ouvert à une page par une recherche et refermé là, il n'entre pas dans la carte.
-- **Si le texte a changé**, la carte le dit et ramène à la section ; si la section n'existe plus, le protocole s'ouvre au
-  début et le dit.
-- **Elle se tait** pendant une session et sur un appareil connecté temporairement. Une aide n'y entre jamais : elle s'ouvre
-  toujours au début.
-- **Sur l'appareil seulement** : aucun extrait gardé, rien d'envoyé (registre § 3.13). D'un appareil à l'autre, les
-  brouillons et les révisions viendront ensuite.
-- **Décisions** : A1539 à A1541 (`docs/decisions/lot-v6-66.md`), dessin validé par l'auteur.
+- **« Partir d'un tableau… »** : une page blanche s'ouvre à côté du protocole. Vous y écrivez au clavier, au doigt ou au stylet, vous
+  dessinez, vous posez une photo. Seul ce que vous prenez entre dans le protocole.
+- **Un texte écrit se prend d'un toucher** : Titre, Texte, Puce ou Attention. « Les placer… » les met tous d'un seul geste.
+- **La ligne dit « tableau »** et vous y ramène.
+- **En équipe** : les éditeurs de la bibliothèque le partagent, les lecteurs ne le reçoivent pas.
+- **Limites** : l'écriture au stylet reste un dessin. Le tableau ne part ni dans une copie ni dans un export, et l'application le dit.
+- **Décisions** : A1593 (`docs/decisions/lot-v6-79.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai stylet sur iPad.
 
-## [6.65.1] — 2026-12-27
-Une complication ouverte par son aperçu offre « Reprendre ». Rien à rejouer sur le serveur, rien ne change dans le modèle.
+## [6.78.0] — 2027-01-01
+L'atelier, suite : surligner en lisant, puis tout placer d'un coup ; et une ligne dit la valeur que son passage n'écrit pas.
+Rien à rejouer sur le serveur pour cette version.
 
-- **« Aller à ce bloc »** depuis l'aperçu d'une complication (dans le fil ou dans « Tout voir ») y entre maintenant comme
-  la touche ⚡ : « Reprendre » est là, le retour se fait au bloc interrompu, et l'heure d'entrée est au compte rendu.
-  Jusqu'ici, on y entrait sans bouton de retour.
-- **Inchangé** : une suite du bloc en cours reste une avancée ordinaire.
-- **Décisions** : A1538 (`docs/decisions/lot-v6-65-1.md`), choix de l'auteur.
-- **Vérifié** : 2 589 tests (Chromium), 36 garde-fous, audit complet ; les nouveaux témoins sont rouges sans le correctif.
-  **Non vérifié** : WebKit (la CI joue les tests).
+- **Surligner pour plus tard** : à côté du protocole, un passage sélectionné peut être surligné au lieu d'être pris tout de suite. Au pied du
+  PDF, « Les placer… » ouvre la liste dans l'ordre du document : vous dites ce que chacun devient, un seul geste les met dans le protocole.
+  Vos surlignages d'avant y sont aussi. Ceux posés pendant ce travail restent pour vous.
+- **« D'où vient cette ligne »** : toucher « p. 2 » montre le passage d'origine, ouvre le PDF à cette page, ou détache la ligne de sa source.
+- **Une valeur absente du passage se signale** : une ligne retouchée à « 20 min » alors que son passage ne l'écrit pas affiche « △ 20 min ».
+  L'application ne corrige rien et ne propose aucune valeur.
+- **Limites** : un surlignage de plus de 300 caractères posé avant cette version n'a gardé que son début. Un passage de plus de 600
+  caractères n'est pas comparé.
+- **Décisions** : A1591-A1592 (`docs/decisions/lot-v6-78.md`) ; registre réglementaire § 2 complété avant le code.
+- **Vérifié** : 2 769 tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone.
 
-## [6.65.0] — 2026-12-25
-Un tableau de plus de 12 colonnes prévient. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+## [6.77.0] — 2027-01-01
+L'atelier, suite : une mise à jour commencée sur un appareil se reprend sur un autre. **Le serveur est à rejouer** (`supabase/schema.sql`) ;
+une seule fois suffit pour cette version et la 6.76.0.
 
-- **Au collage** : un tableau de 14 colonnes le dit avant l'insertion (« seules les 12 premières s'affichent »). Les
-  colonnes en trop disparaissaient sans un mot. La limite reste à 12.
-- **À l'import** : la rangée du protocole le dit avant « Importer ». Une page versée dans un protocole ouvert le dit aussi.
-- **Dans l'éditeur** : la relecture garde le point tant que le tableau est trop large, et la fenêtre « Tableau » prévient
-  qu'elle retirera les colonnes en trop. Le texte collé, lui, garde maintenant toutes ses colonnes : on peut le partager en
-  deux tableaux.
-- **Décisions** : A1528 (`docs/decisions/lot-v6-65.md`), choix de l'auteur.
-- **Vérifié** : 2 589 tests (Chromium), 36 garde-fous, contrôlé à 1 280 et 390 px. **Non vérifié** : WebKit (la CI joue
-  les tests).
+- **Commencer ici, reprendre là-bas** : avec un compte, le texte en cours, ses sources, la page du PDF et la ligne suivent sur vos autres
+  appareils. Le protocole publié ne change toujours qu'à « Terminer », et personne d'autre ne voit votre travail avant.
+- **Rien n'est écrasé** : retravaillé sur deux appareils sans réseau, le plus récent reste et l'autre est dans « Versions ». L'application le dit.
+- **« Terminer » sur un appareil** range le travail sur les autres.
+- **Une image ou un PDF ajouté pendant le travail** arrive aussi sur l'autre appareil.
+- **Un travail commencé sans compte** reste gardé à part quand on l'emporte dans un compte.
+- **Limites** : sans compte ou sur un appareil temporaire, le travail reste où il est. Une aide en cours d'écriture ne suit pas encore.
+- **Décisions** : A1589-A1590 (`docs/decisions/lot-v6-77.md`).
+- **Vérifié** : 2 760 tests (Chromium), 36 garde-fous, audit complet vert ; le schéma et ses tests joués sur un PostgreSQL 16 local. WebKit est joué
+  par la CI. **Non vérifié** : deux appareils réels sur un vrai serveur.
 
-## [6.64.8] — 2026-12-25
-Chasse aux bugs : le texte rédigé d'un protocole. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+## [6.76.0] — 2027-01-01
+L'atelier, premier lot visible : écrire ou mettre à jour un protocole à côté de son PDF. **Le serveur est à rejouer**
+(`supabase/schema.sql`) avant de s'en servir en équipe.
 
-- **Coller depuis Google Docs** : titres, listes et tableaux sont gardés. Tout arrivait en un seul paragraphe en gras.
-- **Coller un tableau à cases fusionnées** : chaque valeur reste sous son intitulé. Les cases suivantes glissaient d'une
-  colonne, une dose pouvait se lire sous « Âge ». Une case couverte par la fusion reste vide.
-- **Coller sans rien perdre** : exposants (« 10⁹/L » devenait « 109/L »), texte barré, listes à plus de deux niveaux, liste
-  ou paragraphes dans une case, citation sur plusieurs lignes, adresse de lien à parenthèses.
-- **Numérotation** : une liste reprise à 3 après un paragraphe affiche 3 ; elle repartait à 1. Vaut aussi à l'import de
-  Notion.
-- **Lignes très longues** : au-delà de 4 000 caractères d'un seul tenant, la fin ne s'affichait pas. Le texte enregistré
-  était entier.
-- **Recherche** : sous un protocole trouvé, l'extrait est la ligne qui répond le mieux, sans code d'image.
-- **À vérifier de votre côté** : un tableau à cases fusionnées ou des exposants déjà collés avant cette version ne se
-  corrigent pas seuls. Relisez ces protocoles face à leur source.
-- **Décisions** : A1525-A1527 (`docs/decisions/lot-v6-64-8.md`).
-- **Vérifié** : 2 581 tests (Chromium), 36 garde-fous, audit complet vert ; les nouveaux témoins sont rouges sur la v6.64.7. **Non vérifié** :
-  WebKit (la CI joue les tests).
+- **Le PDF à côté du protocole** : moitié d'écran sur tablette et ordinateur, plein écran au téléphone avec une carte qui ramène au texte.
+  On y entre par le menu ⋯ (« Écrire à côté du PDF »), la carte des documents, ou « Partir d'un PDF… » d'un protocole vide.
+- **Un passage sélectionné devient une ligne** : titre, texte, puce ou encadré « Attention ». Le texte pris se modifie librement.
+- **Mettre à jour un protocole existant** : toucher une ligne, puis un passage, propose « Remplacer la ligne » ou « Compléter ».
+- **Chaque ligne dit d'où elle vient**, dans l'éditeur : « p. 1 » ramène au passage, et la marge du PDF montre ce qui est déjà pris. Une ligne
+  retouchée garde sa source et se dit « reformulée ».
+- **Quitter et revenir** : un protocole publié ne change pas avant « Terminer ». Sa lecture propose « Reprendre », à la page et à la ligne
+  où l'on était. La version d'avant reste dans « Versions ».
+- **Un appareil resté sur une ancienne version n'efface plus les sources** : le serveur les garde (c'est l'objet de la mise à jour).
+- **Limites** : une mise à jour en cours reste sur l'appareil où on l'a commencée ; un PDF scanné n'a pas de texte à sélectionner.
+- **Décisions** : A1584-A1588 (`docs/decisions/lot-v6-76.md`).
+- **Vérifié** : 2 746 tests (Chromium), 36 garde-fous, audit complet (un contrôle sans lien rouge sous charge, vert rejoué seul) ; le schéma
+  et ses tests joués sur un PostgreSQL 16 local. WebKit est joué par la CI. **Non vérifié** : un iPhone et un iPad réels.
 
-## [6.64.7] — 2026-12-24
-Le texte d'un protocole prend toute la largeur de son cadre. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+## [6.75.1] — 2027-01-01
+Premier pas de l'atelier : l'application sait lire et garder d'où vient chaque ligne. Rien ne change à l'écran, rien à rejouer sur le
+serveur.
 
-- **En lecture** : paragraphes, listes et encadrés vont jusqu'au bord du cadre, comme les titres et les tableaux. Ils
-  s'arrêtaient aux deux tiers depuis la v6.48, ce qui laissait un vide à droite.
-- **En édition** : la même mise en page qu'en lecture. Le document était 20 px plus étroit que la lecture : tableaux et
-  images n'avaient pas la même taille, et la suite se décalait. Vaut à partir de 1 200 px de large ; en dessous, la
-  colonne de droite de l'éditeur prend une partie de la place.
-- **À savoir** : les lignes sont plus longues, environ 110 caractères au lieu de 78. Rien ne change au téléphone.
-- **Décisions** : A1524 (`docs/decisions/lot-v6-64-7.md`), choix de l'auteur ; renverse la mesure d'A1374.
-- **Vérifié** : 2 565 tests (Chromium), 36 garde-fous ; un protocole de 26 blocs comparé dans les deux modes sous Firefox 162 :
-  mêmes positions, largeurs et retours à la ligne. Audit complet : deux contrôles du partage rouges sous charge, verts
-  rejoués seuls. **Non vérifié** : WebKit (la CI joue les tests), un Firefox sous Windows réel.
+- **Un protocole et une aide peuvent porter la source de leurs lignes** : le passage d'un PDF, un tableau de travail, une publication, un
+  autre protocole, une note. Cette version les garde ; l'affichage viendra avec l'atelier.
+- **Pourquoi maintenant** : une version qui ne connaît pas ce format l'effacerait. Il faut donc que tous les appareils sachent le garder
+  avant que l'atelier l'écrive.
+- **Dans une aide**, une étape, un bloc, un minuteur et un compteur peuvent chacun porter la leur : le même format servira à créer et à
+  mettre à jour.
+- **Les sources suivent** une copie, un import, un export, un versement dans un autre protocole.
+- **Une session partagée ne les transmet pas.**
+- **Décision** : A1583 (`docs/decisions/lot-v6-75-1.md`) ; format commun avec l'app native, `docs/formats/sources-lignes.md`.
+- **Vérifié** : 2 715 tests (Chromium), 36 garde-fous, audit complet vert. WebKit est joué par la CI.
 
-## [6.64.6] — 2026-12-23
-La veille est la même sur tous les appareils d'un compte. Rien à rejouer sur le serveur.
+## [6.75.0] — 2027-01-01
+Les PDF d'un protocole restent sous la main pendant toute la lecture. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
-- **Les mêmes termes de recherche partout** : chaque appareil trouvait les siens, si bien qu'un appareil neuf pouvait
-  chercher autre chose que l'ancien et ne ramener aucune parution en commun. Les termes trouvés suivent maintenant le
-  compte ; entre deux appareils qui diffèrent, le plus ancien terme est gardé.
-- **Les parutions classées suivent aussi** : lues, à confronter, écartées ou en avant, elles s'affichent sur un nouvel
-  appareil même si sa recherche ne les ramène pas. Seule la marque arrivait, pas l'article.
-- **La recherche va jusqu'au bout** : elle s'arrêtait à 40 éléments sans le dire. Elle écrit « Recherche en cours…
-  12 sur 57 » et reprend où elle en était si l'app est fermée en route.
-- **À savoir** : mettre à jour les deux appareils. Au premier passage, l'un des deux peut changer de termes et refaire
-  sa recherche. De petits écarts restent possibles : chaque appareil cherche une fois par semaine, à sa propre date.
-- **Registre RGPD** : § 3.4 et § 3.8 disent ce qui part de plus vers le serveur de l'application.
-- **Décisions** : A1523 (`docs/decisions/lot-v6-64-6.md`).
-- **Vérifié** : 2 565 tests (Chromium), 36 garde-fous, audit complet ; deux appareils simulés. **Non vérifié** :
-  WebKit (la CI joue les tests), le vrai PubMed, un vrai compte à deux appareils.
+- **Un trombone en haut d'un protocole**, avec le nombre de PDF. Il reste visible quand on descend dans le texte : plus besoin de remonter.
+- **Chaque PDF avec l'aperçu de sa première page**, son nom et sa taille. Un seul PDF s'ouvre tout de suite.
+- **Dans une aide**, « Documents » est dans le menu ⋯, avant et pendant une session, et chez la personne qui suit une session partagée.
+- **Au téléphone**, « Modifier » devient un crayon, pour laisser la place au trombone.
+- La liste « Documents » reste aussi dans la page.
+- **Décision** : A1582 (`docs/decisions/lot-v6-75.md`), même présentation que l'app native.
+- **Vérifié** : 2 678 tests (Chromium), 36 garde-fous, audit complet vert ; du téléphone étroit à l’ordinateur. WebKit est joué par la CI.
+  **Non vérifié** : un iPhone.
 
-## [6.64.5] — 2026-12-23
-Une note de PDF qui a des réponses prévient avant de changer de portée. Rien à rejouer sur le serveur, rien ne change
-dans le modèle.
+## [6.74.0] — 2027-01-01
+Cinq ajouts dans Suivi et Apprendre, les mêmes que dans l'application pour iPhone, iPad et Mac. Rien à rejouer sur le serveur, rien ne
+change dans le modèle.
 
-- **« Bibliothèque » ou « Pour moi » sur une note qui a des réponses** : l'app annonce combien de réponses seront
-  détachées, et l'on confirme ou l'on annule. Avant, elles disparaissaient du document sans un mot. ↶ rend la note et
-  ses réponses. Une note sans réponse change comme avant, sans question.
-- **Le clavier n'agit plus sous une question** : devant un PDF annoté, Suppr effaçait l'annotation choisie derrière la
-  fenêtre, et Échap ne fermait pas celle-ci du premier coup.
-- **Décisions** : A1522 (`docs/decisions/lot-v6-64-5.md`), choix de l'auteur.
-- **Vérifié** : 2 557 tests (Chromium), 36 garde-fous, audit complet ; quatre témoins nouveaux. **Non vérifié** :
-  WebKit (la CI joue les tests), un iPhone ou un iPad réel.
+- **« ＋ Tâche » dans « À faire »** : on choisit l'aide ou le protocole, puis on écrit la tâche. Il fallait ouvrir l'élément d'abord.
+- **« Revalider » sur la rangée**, sur un grand écran : la date de validation passe au mois courant, après confirmation. L'état d'avant
+  reste dans « Versions précédentes ».
+- **« Rien à faire » propose une suite** : la révision de la semaine, et la veille si elle est éteinte ou s'il y a à lire.
+- **« À revoir » dans « Apprendre »** : les éléments dont des points ont été manqués. Un toucher lance une révision qui commence par eux.
+- **Les trois dernières séances** se lisent sur la page ; « Tout voir » ouvre la liste.
+- **Décisions** : A1578-A1581 (`docs/decisions/lot-v6-74.md`).
+- **Vérifié** : garde-fous statiques sans erreur, 2 678 tests sous Chromium (WebKit, absent de la machine de travail, tourne en
+  intégration continue), passe d’audit complète sans rouge (3 824 contrôles de doctrine).
 
-## [6.64.4] — 2026-12-23
-Chasse aux bugs : annoter un PDF. Rien à rejouer sur le serveur, rien ne change dans le modèle.
+## [6.73.1] — 2027-01-01
+Cocher puis décocher une étape ne laisse plus de trace. Rien à rejouer sur le serveur, rien ne change dans le modèle.
 
-- **Une page tournée ou rognée s'annote comme une autre** : sur une page paysage écrite avec une rotation (courant dans
-  les PDF exportés ou scannés), un tampon, une image ou une note ne s'affichaient pas, « Souligner » n'écrivait rien,
-  sélectionner une ligne et demie surlignait deux lignes entières, le mot cherché était surligné à côté. Tout tombe
-  maintenant à sa place, et le PDF téléchargé porte les textes et les tampons à l'endroit.
-- **Un texte posé qu'on rouvre garde sa nouvelle taille et sa nouvelle couleur** : elles étaient perdues en quittant le
-  champ.
-- **Une annotation tirée s'arrête au bord de sa page** : lâchée plus loin, elle disparaissait sans qu'on puisse la
-  reprendre. « Dupliquer » au bord garde aussi la copie dans la page.
-- **Une réponse commencée n'est plus perdue** : un toucher à côté de la note la fermait et jetait le texte. Il revient à
-  la réouverture, et ne part que sur « Envoyer ».
-- **Outillage** : le journal de CI montre en entier la sortie d'un audit rouge.
-- **Décisions** : A1517-A1521 (`docs/decisions/lot-v6-64-4.md`).
-- **Vérifié** : 2 557 tests (Chromium), 36 garde-fous, audit complet ; neuf témoins nouveaux vus rouges sur la v6.64.3.
-  **Non vérifié** : WebKit (la CI joue les tests), un iPhone ou un iPad réel.
+- **« Déjà faite » ne surprend plus au moment d'agir.** Une étape à faire une seule fois, cochée en avance à un passage précédent, se
+  disait encore à venir, puis « Déjà faite » une fois le seuil atteint. Elle le dit maintenant tout de suite.
+- **« Déjà faite » se corrige** : touchez l'étape, puis « Pas faite ». Elle redevient à faire, et le seuil la redemande. « Refaire » la
+  coche de nouveau.
+- **La coche verte est réservée à ce qui est fait.** « Chocs délivrés ≥ 3 » est en bleu, avec une flèche, tant que l'étape reste à faire ;
+  une échéance atteinte dit « C'est le moment ».
+- **Une dose décochée arrête son minuteur**, même après 10 secondes. S'il reste une dose, il repart d'elle. Relancé ou mis en pause à la
+  main, il n'est pas touché. Cela vaut aussi quand l'heure d'une dose a été corrigée avant celle d'une autre.
+- **Une dose retirée au journal ne se retire plus deux fois** quand on décoche ensuite sa case : une vraie dose disparaissait du compte.
+- **Une étape cochée avant son moment** est enregistrée et partagée aussitôt, plus au geste suivant.
+- **Décision** : A1577 (`docs/decisions/lot-v6-73-1.md`), mêmes règles que l'app native.
+- **Vérifié** : 2 678 tests (Chromium), 36 garde-fous, audit complet (un contrôle rouge, A829, éditeur de protocole : il l'est déjà sur la v6.72.3) ; défauts reproduits sur la v6.72.3. WebKit est joué par la CI.
+  **Non vérifié** : un iPhone, une session partagée entre deux vrais appareils.
 
-## [6.64.3] — 2026-12-21
-Revenir dans l'app et zoomer fort sur un PDF, sans rien perdre. Rien à rejouer sur le serveur, rien ne change dans le
-modèle.
+## [6.73.0] — 2027-01-01
+L'accueil vide est un départ, le même que dans l'application pour iPhone, iPad et Mac. Rien à rejouer sur le serveur, rien ne change
+dans le modèle, et l'accueil d'une bibliothèque déjà remplie ne change pas.
 
-- **Au retour dans l'app, plus d'accueil vide** : quand la base de l'appareil tardait à répondre (plus de 1,5 s), l'app
-  montrait une bibliothèque vide alors qu'elle était intacte ; elle attend maintenant jusqu'à 8 s.
-- **Plus de chargement sans fin** : une lecture restée sans réponse rouvre la base et recommence. Si la base ne répond
-  pas du tout, l'app le dit et propose de recharger.
-- **Un PDF ouvert ne reste plus figé après une veille** : ses pages sont redessinées au retour ; si son moteur a été
-  arrêté par l'appareil, le document se rouvre à la même page, au même zoom, toujours en mode « Annoter ». Un texte ou
-  une note en cours d'écriture sont gardés quand on quitte l'app.
-- **Pincer pour zoomer ne saute plus** : un doigt ou une paume de trop ne change plus le zoom ; réduire en bas d'un long
-  document ne déplace plus la page ; une page d'une autre taille ne pousse plus ce qu'on lit ; quitter l'app au milieu
-  du geste ne laisse plus la page agrandie.
-- **Moins de mémoire en dézoomant** : jusqu'à treize pages étaient dessinées à l'ancienne échelle, la grande, pendant le
-  geste ; plus aucune.
-- **Décisions** : A1515-A1516 (`docs/decisions/lot-v6-64-3.md`).
-- **Vérifié** : 2 546 tests (Chromium), 36 garde-fous, audit complet ; onze témoins nouveaux, tous vus rouges sur la
-  v6.64.2. **Non vérifié** : WebKit (la CI joue les tests), un iPhone ou un iPad réel.
+- **« Commencez votre bibliothèque »** : sur un accueil vide, un dessin, une phrase et trois portes qui disent ce qu'elles font —
+  « Créer », « Importer un fichier », « Ajouter les 2 exemples ». Côte à côte sur un grand écran, l'une sous l'autre au téléphone.
+- **« Vous avez déjà un compte ? »** mène à la connexion, sans compte seulement.
+- **Une bibliothèque partagée vide** ne propose pas les exemples.
+- **Décision** : A1576 (`docs/decisions/lot-v6-73.md`).
+- **Vérifié** : 2 677 tests (Chromium), 36 garde-fous, audit complet ; clair et sombre, du téléphone étroit à l'ordinateur. WebKit est
+  joué par la CI. **À savoir** : un témoin des réglages de veille (A875) échoue par moments, aussi sur la version précédente.

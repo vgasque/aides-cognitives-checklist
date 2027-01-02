@@ -173,7 +173,8 @@
   --ic-stroke:1.75px;--tag-r:var(--r-1);--tag-fw:700;--tag-px:8px;--chip-r:999px;--chip-bg:var(--work);--chip-bd:var(--ctl-line);--chip-h:32px;--chip-fw:600;
   --seg-r:var(--r-3);--seg-pill-bg:var(--work);--seg-pill-r:var(--r-1);--menu-row-r:8px;
   --row-ic:18px;--row-ic-w:24px;--row-chev:14px;--row-chev-c:var(--ink-3);
-  --card-r:var(--r-4);--card-bg:var(--work);--card-bd:var(--work-line);--card-sh:var(--shadow-work);
+  --hdr-r:999px;
+  --card-r:var(--r-4);--card-bg:var(--work);--card-bd:transparent;--card-sh:var(--shadow-work);
   --sheet-r:14px;--sheet-bg:var(--work);--sheet-sh:var(--shadow-dlg);--sheet-pad:20px;
   --notice-r:var(--r-4);
   --field-r:var(--r-3);--field-bg:var(--amb-2);--field-bd:var(--ctl-line);--field-bd-w:1.5px;
@@ -394,7 +395,7 @@
                         
   .acc-sw.a-clinique{background:var(--primary-soft);color:var(--act);box-shadow:inset 0 0 0 1px var(--ctl-line)}
   .acc-sw.a-clinique.on{box-shadow:inset 0 0 0 1px var(--ctl-line),0 0 0 2px var(--work),0 0 0 4px var(--ink)}
-  [data-theme="dark"] .ai-card,[data-theme="dark"] .ai-modal .ai-card{background:var(--work);color:var(--ink)}
+  [data-theme="dark"] .ai-card,[data-theme="dark"] .ai-modal:not(.page) .ai-card{background:var(--work);color:var(--ink)}
                                                                              
                                                                                              
                                                                              
@@ -653,6 +654,13 @@
   html.zw360 :is(body.view-edit,body.view-pedit) .hdr-acts{gap:4px}
   html.zw360 :is(body.view-edit,body.view-pedit) :is(.hdr-act2,.hdr-more,.bar-acct,.hdr-back)::after{inset-inline:-2px}
   html.zw360 :is(body.view-edit,body.view-pedit) .hdr-act2{padding:0 8px}
+  /* A1627 : au téléphone, la rangée d'un éditeur tient ✕, ↶, « Enregistrer » et ⋯ ; l'essai (ou l'aperçu) passe en tête du menu ⋯,
+     « ✓ » se tait quand tout est gardé (un échec et « sans titre » restent dits). Le titre est dans la page. */
+  html.zw560 :is(body.view-edit,body.view-pedit) :is(#hdrPreview,.hdr-saved.ok){display:none}
+  html.zw360 :is(body.view-edit,body.view-pedit) .id-row .brand{min-width:0;overflow:hidden}
+  html.zw360 :is(body.view-edit,body.view-pedit) #hdrRedo{display:none}
+  html.zw300 :is(body.view-edit,body.view-pedit) .id-row .brand,html.zw300 :is(body.view-edit,body.view-pedit) .hdr-rev{display:none}
+  html.zw300 :is(body.view-edit,body.view-pedit) .hdr-acts{margin-left:auto}
   .id-row .brand{flex:0 1 auto}
   header.bar:not(.home) .id-row .brand{flex:1}
                                                                                                   
@@ -669,7 +677,7 @@
   .hdr-acts{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 1 auto;min-width:0}
 
                                                                                                   
-  .hdr-back{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:40px;min-height:40px;padding:0 10px 0 6px;margin-left:0;background:var(--card-bg);border:1px solid var(--card-bd);box-shadow:none;border-radius:var(--btn-r);color:var(--ink);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none;max-width:40vw}
+  .hdr-back{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:40px;min-height:40px;padding:0 10px 0 6px;margin-left:0;background:var(--card-bg);border:1px solid var(--card-bd);box-shadow:var(--shadow-work);border-radius:var(--hdr-r);color:var(--ink);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none;max-width:40vw}
                                                                                               
                                                                                              
                                                                                                
@@ -684,6 +692,7 @@
   .hdr-back{position:relative}
   .hdr-back span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .hdr-back[hidden]{display:none}
+  header.bar:not(.home) .hdr-back.croix{padding:0;width:40px}   /* A1627 : la croix d'un éditeur */
   .hdr-back:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   .hdr-back.guarded{opacity:.4;transition:opacity var(--dur-1) var(--ease-out)}                                                            
                                                                                              
@@ -693,7 +702,7 @@
                                                                                              
                                                                                              
                             
-  .hdr-new{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 14px;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none}
+  .hdr-new{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 14px;border:0;border-radius:var(--hdr-r);background:none;color:var(--ink-2);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none}
                                                                                               
                                                                                              
                                                                                            
@@ -704,9 +713,12 @@
   :is(.hdr-new,.hdr-more,.hdr-back):hover{background:var(--amb-2)}
   body.view-home .hdr-new:hover{background:var(--line)}                                                                
                                                                               
-  .hdr-pl{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:1px solid var(--work-line);border-radius:999px;
+  .hdr-pl{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:1px solid var(--card-bd);border-radius:999px;
     background:var(--work);box-shadow:var(--shadow-work);font:inherit;font-size:var(--t-item);font-weight:600;color:var(--ink);cursor:pointer;flex:none}
   .hdr-pl[hidden]{display:none}
+  #hdrDocs{min-width:40px;justify-content:center;padding:0 10px;font-variant-numeric:tabular-nums}
+  html.zw360 #hdrAll{padding:0 12px}html.zw360 #hdrAll svg{display:none}
+  html.zw560 #hdrEdit{padding:0 12px}   /* A1624 : le mot à toute largeur (amende A1582), le crayon annote */
                                                                                                                                                          
                                                                                                                   
                      
@@ -729,7 +741,7 @@
                                                                                                   
                                                                                                
                                                      
-  .hdr-more{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--card-bd);border-radius:var(--btn-r);font-family:inherit;background:var(--card-bg);box-shadow:none;color:var(--ink);cursor:pointer;flex:none;position:relative}
+  .hdr-more{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--card-bd);border-radius:var(--hdr-r);font-family:inherit;background:var(--card-bg);box-shadow:var(--shadow-work);color:var(--ink);cursor:pointer;flex:none;position:relative}
   .hdr-more::after{content:"";position:absolute;inset:-3px}                                                                                         
   .hdr-more[hidden]{display:none}
   .hdr-more:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
@@ -778,7 +790,7 @@
   .mm-row.danger .mm-ic{color:currentColor}
   .mm-row.danger:hover{background:color-mix(in srgb,var(--crit) 8%,transparent)}
                                                                                                       
-  .hdr-act2{display:inline-flex;align-items:center;height:40px;padding:0 14px;border:0;border-radius:var(--btn-r);background:var(--primary-soft);color:var(--act);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none}
+  .hdr-act2{display:inline-flex;align-items:center;height:40px;padding:0 14px;border:0;border-radius:var(--hdr-r);background:var(--primary-soft);color:var(--act);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none}
   .hdr-act2:hover{background:var(--primary-100)}
                                                                                                  
                                                                                            
@@ -789,7 +801,7 @@
                                                                                                                       
                                                                            
   .hdr-rev{flex:none;position:relative;min-width:40px;height:40px;padding:0 10px;display:inline-flex;align-items:center;gap:4px;
-    border:1px solid var(--work-line);border-radius:var(--btn-r);background:var(--work);color:var(--ink);
+    border:1px solid var(--card-bd);border-radius:var(--hdr-r);background:var(--work);color:var(--ink);
     font-family:inherit;font-size:var(--t-body);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
   .hdr-rev::after{content:"";position:absolute;inset:-4px}
   .hdr-rev:hover{background:var(--amb-2);border-color:var(--ctl-line)}
@@ -800,7 +812,7 @@
   .hdr-rev.court .hr-w{display:none}                                                                                   
                                                                                                    
                                                                         
-  .hdr-undo{flex:none;position:relative;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:14px;background:var(--amb-2);color:var(--ink);cursor:pointer}
+  .hdr-undo{flex:none;position:relative;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:var(--hdr-r);background:var(--amb-2);color:var(--ink);cursor:pointer}
   .hdr-undo::after{content:"";position:absolute;inset:-4px}
   .hdr-undo:hover{background:var(--amb-2)}
   .hdr-undo:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
@@ -1144,7 +1156,7 @@
     padding:0;border:0;border-radius:999px;background:none;font:inherit;font-size:var(--t-cap);font-weight:700;color:var(--ink);cursor:pointer}
                                                                                                                          
                                                   
-  .tb-tab.on{background:var(--act);color:var(--on-primary)}
+  .tb-tab.on{background:var(--primary-soft);color:var(--act)}
   .tb-tab:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   .tb-av{position:relative;width:24px;height:24px;border-radius:50%;background:var(--primary-soft);color:var(--act);
     display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-cap);font-weight:800}
@@ -1170,7 +1182,7 @@
   .pg-top.stuck .pg-tt{opacity:1}
   .pg-sent{height:1px;margin-bottom:-1px}                                                                                             
   .pg-top :is(.pg-btn,.sel-tog){display:inline-flex;align-items:center;gap:6px;height:40px;min-height:40px;margin:0;padding:0 16px;
-    border:1px solid var(--work-line);border-radius:999px;background:var(--work);box-shadow:var(--shadow-work);
+    border:1px solid var(--card-bd);border-radius:var(--hdr-r);background:var(--work);box-shadow:var(--shadow-work);
     font:inherit;font-size:var(--t-item);font-weight:600;color:var(--ink);cursor:pointer}
                                                                                                                           
                                                                                                           
@@ -1205,7 +1217,7 @@
   .pg-sub{display:block;margin:4px 0 0;font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
   .pg-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
   .pg-ib{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0;padding:0;
-    border:1px solid var(--work-line);border-radius:50%;background:var(--work);box-shadow:var(--shadow-work);color:var(--ink);cursor:pointer}
+    border:1px solid var(--card-bd);border-radius:50%;background:var(--work);box-shadow:var(--shadow-work);color:var(--ink);cursor:pointer}
   .pg-ib:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   .mm-cnt{flex:none;margin-left:auto;padding-left:8px;font-size:var(--t-body);font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
   html.tabnav body.view-home .hv-page{padding-top:0}
@@ -2227,7 +2239,7 @@
                                                                                                   
                                                                                                  
                                                                                        
-  .bar-acct{position:relative;background:var(--primary-soft);color:var(--act);border:0;width:40px;height:40px;border-radius:var(--r-4);display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer;transition:background var(--dur-1) var(--ease-out),transform var(--dur-1) var(--ease-out)}
+  .bar-acct{position:relative;background:var(--primary-soft);color:var(--act);border:0;width:40px;height:40px;border-radius:var(--hdr-r);display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer;transition:background var(--dur-1) var(--ease-out),transform var(--dur-1) var(--ease-out)}
                                                                                                 
                                                                                                  
                                                                                                  
@@ -2421,7 +2433,7 @@
                                                                                                                          
                                                                                                                       
                                                                                                          
-  #membersModal .mem-list{display:block;margin-bottom:12px;padding:0 12px;background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-4);overflow:hidden}
+  #membersModal .mem-list{display:block;margin-bottom:12px;padding:0 12px;background:var(--work);border:1px solid var(--card-bd);border-radius:var(--r-4);overflow:hidden}
   #membersModal .mem-list>.empty-line{margin:0;padding:14px 0}
   #membersModal .mem-row{min-height:52px;padding:6px 0;border:0;border-radius:0;background:none}
   #membersModal .mem-row+.mem-row{border-top:1px solid var(--work-line)}
@@ -2533,7 +2545,13 @@
   /* A1470 (A4 de l'audit 5) — LA RÈGLE MAÎTRESSE DE LA CARTE : la matière de travail (fond, filet, rayon, ombre) n'est
      plus recopiée dans 40 règles ; chaque porteur est nommé ici et sa règle ne garde que sa géométrie. Une carte
      neuve s'ajoute à cette liste (`check-composants`, COMPOSANTS.carte.maitre). */
-  .eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.su-card,.vi-card,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst){background:var(--card-bg);border:1px solid var(--card-bd);border-radius:var(--card-r);box-shadow:var(--card-sh)}
+  .eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.su-card,.vi-card,.emp-p,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst){background:var(--card-bg);border:1px solid var(--card-bd);border-radius:var(--card-r);box-shadow:var(--card-sh)}
+  /* A1625 — une carte se voit par sa matière, sans contour (--card-bd transparent), comme sur iOS. Pendant une session, le
+     contour reste : rien de ce que l'œil a appris en soin ne change avant l'étape de la session, essayée en exercice. */
+  body.crisis-live{--card-bd:var(--work-line)}
+  /* Posée sur une fenêtre blanche, la même matière qu'elle, une carte garde son filet ; dans une page (fond gris), non —
+     la nuit, le fond des fenêtres (`:not(.page)`) laisse à la page son ambiance, sans quoi ses cartes s'y confondaient. */
+  .ai-modal:not(.page) .ai-card{--card-bd:var(--work-line)}
   .eso-nav{display:flex;flex-direction:column;gap:12px;margin:0 0 12px}                                                           
   .eso-grp{overflow:clip}
                                                                                                                        
@@ -2621,9 +2639,7 @@
   html.zw360 .rpr-ic{display:none}
   html.zw360 .rpr-ici{flex-wrap:wrap;gap:0 12px;padding:8px 6px 0 14px}
   html.zw360 .rpr-ici>span{flex:1 1 100%}
-  .rpr-row+.rpr-tog,.rpr-bro+.rpr-tog{border-top:1px solid var(--line)}
-  .rpr-bro{justify-content:flex-start;border-top:1px solid var(--line)}
-  .rpr-bro>span{flex:1;text-align:left}
+  .rpr-row+.rpr-tog{border-top:1px solid var(--line)}
 
   .su-repris{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin:0 0 12px;padding:6px 14px;border-radius:var(--r-3);background:var(--primary-soft);color:var(--ink);font-size:var(--t-body);line-height:1.45}
   .rpr .dir-l>.rpr-tog{width:auto;min-height:32px;margin:0 -8px 0 auto;padding:0 8px;border-radius:var(--r-1)}
@@ -2631,7 +2647,6 @@
   .rpr-desk .rpr-row{align-items:flex-start;position:relative;border-top:0}
   .rpr-desk .rpr-row+.rpr-row:not(.deb){border-left:1px solid var(--line)}
   .rpr-desk .rpr-row.bas{border-top:1px solid var(--line)}
-  .rpr-desk .rpr-bro{grid-column:1/-1}
   .rpr-desk .rpr-go{flex-direction:column;align-items:flex-start;align-self:stretch;gap:10px;padding:var(--card-pad)}
   .rpr-desk .rpr-tx{flex:none;width:100%}
   .rpr-desk .rpr-x{position:absolute;top:8px;right:4px;margin:0}
@@ -2684,6 +2699,11 @@
   .mm-title{margin:0;font-size:var(--t-step);font-weight:800;line-height:1.2;color:var(--ink)}
   .mm-ctxl{margin:2px 0 10px;font-size:var(--t-body);color:var(--ink-2);overflow-wrap:anywhere}                                                                                                                            
   .mm-ic2{width:20px}
+  .mm-doc{display:grid;grid-template-columns:40px minmax(0,1fr);row-gap:2px}
+  .mm-doc>.mm-ic{width:40px;grid-row:1/3}
+  .mm-doc>.mm-tx:has(+.att-cloud[hidden]){grid-row:1/3}
+  .mm-doc>.att-cloud{grid-column:2;white-space:normal}
+  .popmenu:not(.sheet) .mm-doc{min-width:300px}   /* l'état d'un document arrive après le placement du menu : il ne l'élargit pas */
   .popmenu-foot{position:sticky;bottom:-6px;display:flex;justify-content:flex-end;margin:6px -6px -6px;padding:10px 6px;border-top:1px solid var(--line);background:var(--work)}
   .popmenu.sheet .popmenu-foot{margin:6px -16px 0;padding:10px 16px}
   .popmenu-foot .btn{min-width:120px}
@@ -2841,7 +2861,7 @@
                                                                                                 
                                                                                               
                                                                                                                             
-  .dir-g{background:var(--work);border:1px solid var(--work-line);border-radius:var(--r-3);overflow:clip;margin-bottom:8px;box-shadow:var(--shadow-work)}
+  .dir-g{background:var(--work);border:1px solid var(--card-bd);border-radius:var(--r-3);overflow:clip;margin-bottom:8px;box-shadow:var(--shadow-work)}
                                                                                               
                                                                                                
                                                                                                
@@ -3111,10 +3131,10 @@
                                                                                                                     
                                                                                                                   
   .dir-book.pinned .dir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%/2 - 4px,200px),1fr));grid-auto-rows:1fr;gap:8px;background:none;overflow:visible}                               
-  .dir-book.pinned .dir-row{grid-template-columns:minmax(0,1fr) auto;column-gap:6px;align-items:stretch;min-height:88px;padding:12px 6px 12px var(--card-pad);background:var(--work);border-radius:var(--r-4);box-shadow:inset 0 0 0 1px var(--work-line)}
+  .dir-book.pinned .dir-row{grid-template-columns:minmax(0,1fr) auto;column-gap:6px;align-items:stretch;min-height:88px;padding:12px 6px 12px var(--card-pad);background:var(--work);border-radius:var(--r-4);box-shadow:inset 0 0 0 1px var(--card-bd)}
                                                                                                                                 
                                                                
-  html:not([data-theme="dark"]) .dir-book.pinned .dir-row{box-shadow:inset 0 0 0 1px var(--work-line),var(--shadow-work)}
+  html:not([data-theme="dark"]) .dir-book.pinned .dir-row{box-shadow:inset 0 0 0 1px var(--card-bd),var(--shadow-work)}
   .dir-book.pinned .dir-row:hover{background:var(--amb-2)}
   .dir-book.pinned .dir-av{display:none}
   .dir-book.pinned .dir-row .card-open .dir-t{-webkit-line-clamp:3;max-height:none}
@@ -3184,8 +3204,8 @@
                                                                                                                            
                                                                                                              
   .hc-cat{display:flex;align-items:center;gap:8px;min-width:0;min-height:var(--row-h);margin:0;padding:0 var(--card-pad);border:0;border-radius:var(--r-4);background:var(--work);
-    font:inherit;font-size:var(--t-body);font-weight:600;color:var(--ink);text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px var(--work-line)}                                            
-  html:not([data-theme="dark"]) .hc-cat{box-shadow:inset 0 0 0 1px var(--work-line),var(--shadow-work)}              
+    font:inherit;font-size:var(--t-body);font-weight:600;color:var(--ink);text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px var(--card-bd)}                                            
+  html:not([data-theme="dark"]) .hc-cat{box-shadow:inset 0 0 0 1px var(--card-bd),var(--shadow-work)}              
   .hc-cat .hc-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .hc-cat:hover{background:var(--amb-2)}
   .hc-cat:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
@@ -3282,7 +3302,7 @@
                                                                                                                        
   .tb-tabs{position:relative;touch-action:none}
                                                                                                                              
-  .tb-pill{position:absolute;top:4px;bottom:4px;left:0;right:0;background:var(--act);clip-path:inset(0 100% 0 0 round 999px);
+  .tb-pill{position:absolute;top:4px;bottom:4px;left:0;right:0;background:var(--primary-soft);clip-path:inset(0 100% 0 0 round 999px);
     transition:clip-path var(--dur-3) var(--ease-pop)}                                                                                            
   .tb-tab{transition:color var(--dur-3) var(--ease-out)}                                                                         
   .tb-tabs.drag .tb-pill{transition:none}
@@ -3317,7 +3337,7 @@
   .tb-tabs.tb-compact .tb-tab:not(.on):not(.pre){min-width:0}
   .tb-tabs.tb-compact .tb-tab:not(.on):not(.pre)>span:not(.tb-av){display:none}                                                                               
   .tb-tab{z-index:1}
-  .tb-tab.pre{color:var(--on-primary)}
+  .tb-tab.pre{color:var(--act)}
   svg.coll-top{fill:currentColor}                                                                                                                                            
   .hc-ic{flex:none;display:inline-flex;color:var(--act)}
   .hc-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3365,7 +3385,7 @@
   .pk-libs [data-pklibmore] .mm-ic svg{transform:rotate(90deg)}
   .vs-h{font-size:var(--t-body);font-weight:600;color:var(--ink-2)}             
                                                                                                                            
-  .vs-sec{border:1px solid var(--work-line);border-radius:var(--r-4);padding:12px 14px 4px;margin-bottom:12px;box-shadow:var(--shadow-work)}
+  .vs-sec{border:1px solid var(--card-bd);border-radius:var(--r-4);padding:12px 14px 4px;margin-bottom:12px;box-shadow:var(--shadow-work)}
   .vs-part{display:flex;align-items:center;gap:8px;min-height:calc(32px + 10px + 1px);padding-bottom:10px;margin-bottom:4px;border-bottom:1px solid var(--line)}                                                                                                                                                                   
   .vs-pic{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:var(--r-1);background:var(--primary-soft);color:var(--act)}
   .vs-pt{margin:0;font-size:var(--t-item);font-weight:800;color:var(--ink)}
@@ -3634,6 +3654,9 @@
                                                                                                                         
                                                                                                                           
                                                                                                                   
+  .trav-h{align-items:center}.trav-h>.btn{margin-left:auto}   /* A1603 : « À faire » porte « ＋ Tâche » */
+  .trav-c{padding-top:0;padding-bottom:0}.trav-c>.rpr-tog{width:calc(100% + 2*var(--card-pad));margin:0 calc(-1*var(--card-pad))}
+  .su-reval{flex:none;align-self:center}html.zw700 .su-reval{display:none}   /* A1579 */
   .su-val{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;font-size:var(--t-item)}
   .su-ed{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:var(--r-2);background:none;color:var(--ink-2);cursor:pointer}
   .su-ed:hover{background:var(--amb-2);color:var(--ink)}
@@ -3909,7 +3932,7 @@
                                                                                                                            
                                                                                                                       
                                                                                   
-  .empty.emp-intro{margin-bottom:16px;border-style:solid;border-color:var(--work-line);background:var(--work)}
+  .empty.emp-intro{margin-bottom:16px;border-style:solid;border-color:var(--card-bd);background:var(--work)}
                                                                                                                       
                                                                                                                     
                                                                                                                     
@@ -3926,6 +3949,26 @@
   @media (prefers-reduced-motion:reduce){.acc-spin,.acc-sk span{animation:none}}
                                                                                       
   .emp-cta{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .emp-start{text-align:center;padding:8px 0 24px}
+  .emp-des{display:block;width:min(300px,100%);height:auto;margin:0 auto 24px;color:var(--ink-2)}
+  .ed-c{fill:var(--work);stroke:var(--work-line)}
+  .ed-l,.ed-m{fill:none;stroke-linecap:round;stroke:var(--line-strong);stroke-width:8}
+  .ed-m{stroke:var(--work-line);stroke-width:7}
+  .ed-e{fill:var(--act)}
+  .emp-start>h2{margin:0 0 6px;font-size:var(--t-val);font-weight:700;line-height:1.2;color:var(--ink);text-wrap:balance}
+  .emp-start>p{max-width:40ch;margin:0 auto 24px;font-size:var(--t-body);line-height:1.45;color:var(--ink-2);text-wrap:balance}
+  .emp-ps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+  .emp-p{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--row-h);margin:0;padding:var(--card-pad);text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}   /* A1576 : la matière vient de la règle maîtresse de la carte */
+  .emp-p:hover{background:var(--amb-2)}
+  .emp-pi{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-2);background:var(--primary-soft);color:var(--act)}
+  .emp-pt{flex:1;min-width:0}
+  .emp-pt>b,.emp-pt>span{display:block}
+  .emp-pt>b{font-size:var(--t-item);font-weight:600;line-height:1.3}
+  .emp-pt>span{margin-top:2px;font-size:var(--t-meta);line-height:1.45;color:var(--ink-2)}
+  .emp-cpt{margin-top:16px}
+  .emp-go{flex:none;font-size:var(--t-body);font-weight:600;color:var(--act)}
+  @media (min-width:780px){.emp-ps .emp-p{flex-direction:column;align-items:flex-start}.emp-start{padding-top:24px}}
+  @media (max-width:560px){.emp-go{display:none}}
   .emp-court{text-align:center}.emp-court .emp-lede{max-width:34ch;margin-left:auto;margin-right:auto}              
   .crt-what{margin:0 0 12px;font-size:var(--t-body);line-height:1.45;color:var(--ink-2)}
   .crt-what strong{color:var(--ink);font-weight:700}
@@ -4039,7 +4082,7 @@
                                                                                               
                                                                                            
   @media screen{body.view-read:has(#cbTimers:not([hidden])) .read-meta{display:none}}
-  .local{background:var(--work);border:1px solid var(--work-line);box-shadow:var(--shadow-work);border-radius:8px;padding:10px 14px;margin-top:14px;margin-bottom:18px;font-size:var(--t-body);font-weight:600;color:var(--ink-2);white-space:pre-wrap}
+  .local{background:var(--work);border:1px solid var(--card-bd);box-shadow:var(--shadow-work);border-radius:8px;padding:10px 14px;margin-top:14px;margin-bottom:18px;font-size:var(--t-body);font-weight:600;color:var(--ink-2);white-space:pre-wrap}
   section.block{margin-bottom:20px}
                                                                                               
                                                                                
@@ -4981,19 +5024,18 @@
   .stp-mk.mo-n{background:var(--amb-2);box-shadow:none;color:var(--ink-2)}
                                                                                                                           
                                                                                                                                
-  ol.steps li:is(.mo-wait,.mo-gone){background:none;cursor:default}
-  ol.steps li.mo-wait{cursor:pointer}                                                                 
+  ol.steps li:is(.mo-wait,.mo-gone){background:none;cursor:pointer}                                                                 
   ol.steps li.mo-wait{outline:1.5px dashed var(--ctl-line);outline-offset:-2px}
                                                                                                                         
                                                                                                                           
   ol.steps li.mo-wait .box{border-color:color-mix(in srgb,var(--ctl-line) 50%,transparent);background:var(--work)}
                                                                                                                        
                                                                                              
-  @keyframes moOpen{0%,25%{background-color:var(--ok-soft)}100%{background-color:transparent}}                                                                                                                      
+  @keyframes moOpen{0%,25%{background-color:var(--primary-soft)}100%{background-color:transparent}}                                                                                                                      
   @media (prefers-reduced-motion:no-preference){
     ol.steps li.mo-open{animation:moOpen 1.2s ease-out}
-    ol.steps li.mo-open :is(.box,.stp-mk.mo-ok){animation:pop var(--dur-2) var(--ease-pop)}
-    ol.steps li.mo-open .stp-mk.mo-ok{transform-origin:left center}
+    ol.steps li.mo-open :is(.box,.stp-mk.mo-go){animation:pop var(--dur-2) var(--ease-pop)}
+    ol.steps li.mo-open .stp-mk.mo-go{transform-origin:left center}
   }
   ol.steps li.mo-gone .box{background:var(--ink-2);border-color:transparent}
   ol.steps li:is(.mo-wait,.mo-gone) .txt{color:var(--ink-2)}
@@ -5208,6 +5250,7 @@
   ol.steps li.mo-gone .txt{padding-top:6px;font-weight:600}                                                                                                                           
   ol.steps li .stp-mks .stp-mk.mo{color:var(--ink-2)}
   ol.steps li .stp-mks .stp-mk.mo-ok{color:var(--ok)}
+  ol.steps li.done .stp-mks .stp-mk.mo-go{visibility:hidden}   /* A1577 : « C’est le moment » ne se dit plus d’une étape cochée ; sa place reste, rien ne bouge */
   ol.steps li .stp-mks .stp-mk.mo-go{color:var(--act);font-weight:800}                                                                                            
   ol.steps li .stp-mks .stp-mk.mk-dual{color:var(--ink-2)}
                                                                                                                           
@@ -5247,8 +5290,8 @@
                                                                                                                       
                                                                                                     
                                                                                                                            
-  ol.steps li.mo-wait>button.box{padding:0;font:inherit;cursor:pointer}
-  ol.steps li.mo-wait>button.box:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
+  ol.steps li:is(.mo-wait,.mo-gone)>button.box{padding:0;font:inherit;cursor:pointer}
+  ol.steps li:is(.mo-wait,.mo-gone)>button.box:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   ol.steps li.mo-wait.armed>.box{border-color:var(--ink)}
   ol.steps li .mo-line{flex-wrap:wrap;gap:4px 10px;height:auto;min-height:24px}
   .mo-ask{font-size:var(--t-body);font-weight:500;color:var(--ink-2)}
@@ -5524,7 +5567,7 @@
                                                                                                                              
                                                                                                                        
                                                                               
-  .refs{font-size:var(--t-body);color:var(--ink);line-height:1.45;margin-top:16px;padding:14px 16px;border:1px solid var(--work-line);border-radius:var(--r-3);background:var(--work)}
+  .refs{font-size:var(--t-body);color:var(--ink);line-height:1.45;margin-top:16px;padding:14px 16px;border:1px solid var(--card-bd);border-radius:var(--r-3);background:var(--work)}
   .refs b{color:var(--ink-2);display:block;margin-bottom:6px;font-size:var(--t-body);letter-spacing:0;text-transform:none;font-weight:600}
   .refs ol{margin:0;padding-left:18px}.refs li{margin-bottom:6px}.refs li:last-child{margin-bottom:0}
                                                                                                
@@ -6068,6 +6111,31 @@
                                                                                                    
                                                                                                               
                                                                                                                                 
+  /* A1620 — LE BANDEAU DE SESSION : hors de son écran, une session vive garde une ligne au bas de la page ; échue, la même
+     ligne passe à l'ambre et y reste jusqu'à « Vu ». Sa place est mesurée (`sessBandPose`) ; rien ne bouge à l'échéance. */
+  #sessBand{position:fixed;z-index:calc(var(--z-chrome) - 1);left:50%;transform:translateX(-50%);bottom:calc(var(--band-bot,10px) + var(--band-sab,0px));width:min(560px,calc(100% - 32px));
+    display:flex;align-items:center;min-height:56px;padding:0 6px;border-radius:999px;background:var(--work);color:var(--ink);border:1px solid var(--work-line);box-shadow:var(--shadow-float)}
+  #sessBand[hidden]{display:none}
+  #sessBand.sur{z-index:calc(var(--z-fenetre) + 2)}
+  #sessBand.due{background:var(--warn-soft);border-color:var(--warn-line)}
+  [data-theme="dark"] #sessBand.due{border-color:var(--warn)}
+  .sb-go{flex:1;min-width:0;min-height:54px;display:flex;align-items:center;gap:12px;padding:0 10px;border:0;border-radius:999px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .sb-ring{flex:none;width:28px;height:28px;transform:rotate(-90deg);fill:none;stroke-width:4;stroke:var(--line)}
+  .sb-ring .p{stroke:var(--act);stroke-linecap:round}
+  #sessBand.due .sb-ring .p{stroke:var(--warn)}
+  .sb-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.2}
+  .sb-tx b{font-size:var(--t-item);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-s{display:flex;min-width:0;overflow:hidden;font-size:var(--t-meta);font-weight:600;color:var(--ink-2);white-space:pre;font-variant-numeric:tabular-nums}
+  .sb-s>.c{min-width:0;overflow:hidden;text-overflow:ellipsis}.sb-s>:not(.c){flex:none}
+  #sessBand.due .sb-s{color:var(--warn)}
+  .sb-go>.ic{flex:none;color:var(--ink-2);transform:rotate(-90deg)}
+  .sb-vu{flex:none;min-width:64px;min-height:44px;padding:0 16px;border:1px solid var(--warn-line);border-radius:999px;background:var(--work);color:var(--ink);font:inherit;font-size:var(--t-item);font-weight:700;cursor:pointer}
+  [data-theme="dark"] .sb-vu{border-color:var(--warn)}
+  #sessBand.due .sb-go>.ic,#sessBand:not(.due) .sb-vu,html.zw360 .sb-ring{display:none}
+  @media (hover:hover){.sb-go:hover{background:var(--amb-2)}#sessBand.due .sb-go:hover{background:color-mix(in srgb,var(--warn) 10%,transparent)}.sb-vu:hover{background:var(--amb-2)}}
+  .sb-go:active,.sb-vu:active{background:var(--amb-2)}
+  body.sband:not(.sband-l) main::after,body.sband-l .home-main::after,body.sband-p #pdfScroll::after{content:"";display:block;flex:none;grid-column:1/-1;height:72px}
+  html.kbd #sessBand{display:none}
   #alerts{position:fixed;left:0;right:0;top:0;z-index:calc(var(--z-voile) + 8);display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(8px + var(--sat)) 12px 0;pointer-events:none}
                                                                                                   
                                                                                                  
@@ -6520,7 +6588,7 @@
     :is(body.view-edit,body.view-pedit) .ed-door:not(.flat):hover{background:var(--work);border-color:var(--act);filter:none}
     :is(body.view-edit,body.view-pedit) .ed-door:not(.flat):active{background:var(--act);border-color:var(--act);color:var(--on-primary)}
   }
-  .hdr-add{display:none;align-items:center;height:40px;padding:0 16px;border:0;border-radius:var(--btn-r);background:var(--act);color:var(--on-primary);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none;white-space:nowrap}
+  .hdr-add{display:none;align-items:center;height:40px;padding:0 16px;border:0;border-radius:var(--hdr-r);background:var(--act);color:var(--on-primary);font-family:inherit;font-size:var(--t-body);font-weight:700;cursor:pointer;flex:none;white-space:nowrap}
   .hdr-add:hover{filter:brightness(1.06)}
                                                                                                                     
                                                     
@@ -8315,8 +8383,8 @@
   .adm-back{max-width:100%;white-space:nowrap}
   .adm-back .adm-bk-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
                                                                                                                     
-  #admModal .ai-top{align-items:flex-end}
-  .adm-ttl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+  #admModal .ai-top{align-items:center}
+  .adm-ttl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
   .adm-ttl .adm-back{min-height:32px}
                                                                                                             
   .adm-tabs{display:inline-flex;flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none;gap:2px;margin:0 0 16px;padding:4px;border-radius:var(--r-3);background:var(--amb-2)}                                                                                       
@@ -8600,6 +8668,8 @@
   .toast .t-life{left:20px;right:20px;width:auto;bottom:5px;height:2px;border-radius:999px;opacity:.35}
   html.tabnav body.view-home .toast{bottom:calc(var(--tb-bot) + 62px + 12px)}
   body.dock-on .toast{bottom:calc(var(--dock-h,64px) + 12px)}
+  body.pied-on .toast{bottom:calc(64px + env(safe-area-inset-bottom))}   /* A1607 : au-dessus de la rangée du document, jamais dessus */
+  html body.sband.sband .toast{bottom:calc(var(--band-top,76px) + 10px)}   /* A1620 */
                                                                                               
                                                                                                          
   .t-life{position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.45;transform-origin:left;animation:tLife linear forwards;pointer-events:none}
@@ -9021,10 +9091,11 @@
                                                                                               
                                                                                                
                                                                                        
+  html.zw560:not(.zw360) .pm-ttl{padding-right:56px;text-align:center}
   .plan-modal .ai-x{flex:none;position:static}
                                                                                                                     
                                                                  
-  .plan-modal .ai-x.pm-close{order:-1;width:auto;min-width:0;height:44px;margin:0;padding:0 16px;border:1px solid var(--work-line);border-radius:999px;background:var(--work);color:var(--ink);font-size:var(--t-body);font-weight:600}
+  .plan-modal .ai-x.pm-close{width:44px;height:44px;margin:0}
   .pm-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 12px}
   .pm-tools:empty{display:none}
   .pm-out{display:flex;gap:8px}
@@ -9100,9 +9171,10 @@
   .ai-card p.conf-msg:empty{display:none}
   .ai-card #expSt{margin-top:var(--gap-lie)}
   .win-foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
-  #confirmModal .btn.danger{background:var(--crit-line);border-color:var(--crit-line);color:var(--on-primary)}
-  #confirmModal .btn.danger:hover{background:var(--crit-line);border-color:var(--crit-line);filter:brightness(1.06)}
-  [data-theme="dark"] #confirmModal .btn.danger{color:var(--amb)}
+  .win-foot.pile{flex-direction:column;align-items:stretch;gap:8px}
+  #confirmModal .win-foot:not(.pile) .btn.danger{background:var(--crit-line);border-color:var(--crit-line);color:var(--on-primary)}
+  #confirmModal .win-foot:not(.pile) .btn.danger:hover{background:var(--crit-line);border-color:var(--crit-line);filter:brightness(1.06)}
+  [data-theme="dark"] #confirmModal .win-foot:not(.pile) .btn.danger{color:var(--amb)}
                                                                                                 
                                                                                           
                                       
@@ -9172,18 +9244,24 @@
                                                                                            
                                                                                 
   .ai-card h3{margin:0;font-size:var(--t-step);font-weight:800;line-height:1.2;flex:1}
-  .ai-card .ai-top h3{min-width:0;overflow-wrap:anywhere;hyphens:auto}                                                                                                                                                                                                                         
+  .ai-card .ai-top h3{min-width:0;font-size:var(--t-step);letter-spacing:0;line-height:1.2;text-align:center;overflow-wrap:anywhere;hyphens:auto}                                                                                                                                                                                                                         
                                                                                                         
-  .ai-card .ai-x,.popmenu.sheet .pm-x{background:var(--amb-2);border:0;color:var(--ink);font-size:var(--t-step);line-height:1;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;margin:-8px -8px -8px 0;flex:none}                                                                                                                                                                                                                                                    
+  /* A1623 — UNE FENÊTRE, UNE FAÇON DE SORTIR, la même que sur iOS (renverse A1483 pour le côté, amende A1482 pour le corps du titre) : la croix à gauche, le
+     titre au centre (l'espace rendu à droite vaut la croix et son écart), une action ou « Terminé » à droite. */
+  .ai-top>.ai-x+:is(h3,.adm-ttl):last-child{padding-right:40px}
+  .ai-top>.ai-x[hidden]+h3:last-child{padding-right:0}
+  .ai-top>h3:has(+.sst-ok):not(#stepSetTitle){padding-left:72px}
+  .ai-card .ai-top #stepSetTitle{text-align:left}
+  .ai-card .ai-x,.popmenu.sheet .pm-x{background:var(--amb-2);border:0;color:var(--ink);font-size:var(--t-step);line-height:1;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;margin:-8px 0 -8px -8px;flex:none}                                                                                                                                                                                                                                                    
   .ai-card .ai-x:hover,.popmenu.sheet .pm-x:hover{background:var(--amb-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong)}
   .popmenu.sheet .pm-x:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
-  /* A1483 : la croix du menu en feuille, sur la ligne du titre comme celle d'une fenêtre ; sans titre (le ⋯), seule au bord droit sous la poignée */
+  /* A1483, A1623 : la croix du menu en feuille, sur la ligne du titre comme celle d'une fenêtre, à gauche ; sans titre (le ⋯), seule sous la poignée */
   .popmenu.sheet .popmenu-head{display:flex;flex-wrap:wrap;align-items:center}
   .popmenu.sheet .popmenu-head::before{flex:none;margin:4px calc(50% - 20px) 10px}
   .popmenu.sheet .popmenu-head>*{flex:0 0 100%;order:4;min-width:0}
-  .popmenu.sheet .popmenu-head>.mm-back{order:1}
-  .popmenu.sheet .popmenu-head>.mm-title{flex:1 1 60%;order:2}
-  .popmenu.sheet .popmenu-head>.pm-x{flex:none;order:3;position:relative;margin:0 -8px 4px auto;cursor:pointer}
+  .popmenu.sheet .popmenu-head>.pm-x{flex:none;order:1;position:relative;margin:0 auto 4px -8px;cursor:pointer}
+  .popmenu.sheet .popmenu-head>.mm-title{flex:1 1 60%;order:2;padding-right:32px;text-align:center}
+  .popmenu.sheet .popmenu-head>.mm-back{order:3}
   .popmenu.sheet .pm-x::after{content:"";position:absolute;inset:-2px}
   .popmenu:not(.sheet) .pm-x{display:none}
   .ai-card p{font-size:var(--t-body);color:var(--ink-2);margin:0 0 10px;line-height:1.45}
@@ -9256,7 +9334,7 @@
                                                                                                              
                                                                                           
   .ai-modal.page .ai-card{background:var(--amb)}
-  .ai-modal.page .ai-card h3,.hv-title{font-size:var(--t-val);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .ai-modal.page .ai-card h3:not(.ai-top h3),.hv-title{font-size:var(--t-val);font-weight:800;letter-spacing:-.02em;line-height:1.1}
   .hv-title{font-size:28px}   /* A1482 : le titre d'un lieu au bureau, 28 comme celui de l'accueil (`.dir-sum .pg-ttl`, TEXTES « titre-lieu ») — Suivi, Moi, Bibliothèques étaient à 24 */                                                                      
   .ai-modal.page .ai-top{align-items:center;margin-bottom:12px}
   .ai-modal.page .ai-card .ai-x{width:40px;height:40px;margin:0;border-radius:50%;background:var(--work);border:0;box-shadow:none;color:var(--ink);font-size:var(--t-step)}
@@ -9755,13 +9833,12 @@
   @media (max-width:779.98px){
                                                                                              
                                                                                               
-    .ai-modal:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas){padding:0;background:var(--work)}
                                                                                                    
                                                                                                 
                                                                                                     
                                                                                               
+    .ai-modal:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas){padding:0;background:var(--work)}
     .ai-modal:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas):not(.sheet-full) .ai-card{max-width:none;width:100%;min-height:calc(100dvh / var(--zf,1));border-radius:0;margin:0;padding:calc(18px + var(--sat)) 16px calc(18px + env(safe-area-inset-bottom))}
-    .ai-modal:not(.pdf-modal):not(.dlg-confirm):not(.dlg-center):not(.bas):not(.sheet-full):not(.page) .ai-card>.ai-top h3{font-size:var(--t-val);letter-spacing:-.02em;line-height:1.1}   /* A1482 : au téléphone, une fenêtre plein écran a le titre d'une page (24), comme `.ai-modal.page` — 13 d'entre elles le gardaient à 17,5 */
   }
                                                                                             
                                                                                                 
@@ -9777,29 +9854,34 @@
                                                                              
                                                                                                  
                                                                                                    
-  .wl-card{background:linear-gradient(180deg,var(--primary-soft) 0%,var(--amb) 55%)}
+  #welcomeModal .wl-card{background:var(--amb)}   /* A1569 : le fond uni de l’app iOS */
                                                                                                                         
                                                                                                                         
                                                                                                                 
-  .wl-mark{display:flex;align-items:center;gap:10px;margin:24px 0 28px;color:var(--ink)}
-  .wl-mark .brand-logo,.boot-brand .brand-logo{display:block;width:40px;height:40px}
-  .wl-mark-t,.boot-brand-t{font-family:var(--f-title);font-size:var(--t-step-l);font-weight:600;letter-spacing:-.01em;color:var(--ink)}
-  .wl-card .wl-t{flex:none;margin:0 0 16px;font-family:var(--f-ui);font-size:38px;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
-  .wl-p{margin:0 0 12px;font-size:var(--t-step);line-height:1.45;color:var(--ink-2);text-wrap:pretty}
-  .wl-p2{font-size:var(--t-item)}
-  .wl-p strong{color:var(--ink)}
+  .wl-mark{display:flex;margin:24px 0 14px;color:var(--ink)}
+  .boot-brand .brand-logo{display:block;width:40px;height:40px}
+  .wl-mark .brand-logo{display:block;width:44px;height:44px}
+  .boot-brand-t{font-family:var(--f-title);font-size:var(--t-step-l);font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+  .wl-card .wl-t{flex:none;margin:0 0 12px;font-family:var(--f-ui);font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+  .wl-card .wl-p{margin:0;font-size:var(--t-step);line-height:1.45;color:var(--ink);text-wrap:pretty}
+  .wl-facts{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px}
+  .wl-facts li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px}
+  .wl-ic{color:var(--act);line-height:1}
+  .wl-facts b,.wl-facts b+span{display:block}
+  .wl-facts b{font-size:var(--t-step);font-weight:700;line-height:1.3;color:var(--ink)}
+  .wl-facts b+span{margin-top:2px;font-size:var(--t-item);line-height:1.45;color:var(--ink-2);text-wrap:pretty}
   .wl-act{display:flex;flex-direction:column;gap:10px;margin-top:20px}
-  .wl-btn{min-height:56px;border-radius:var(--r-4);font-size:var(--t-step);font-weight:800;box-shadow:var(--shadow-cur)}
-  .wl-sec{min-height:56px;background:var(--work);border:1px solid var(--work-line);color:var(--ink);font-weight:700;box-shadow:var(--shadow-up)}
-  .wl-links{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;color:var(--ink-2);font-size:var(--t-item)}
-  html.zw360 .wl-links{flex-direction:column;gap:0}html.zw360 .wl-links>span{display:none}   /* A1474 (H15) : l'un sous l'autre, sans « · » pendu */
+  .wl-btn{min-height:56px;border-radius:999px;font-size:var(--t-step);font-weight:700;box-shadow:none}
+  .wl-sec{min-height:56px;background:var(--work);border:1px solid var(--work-line);color:var(--act)}
+  .wl-links{display:flex;justify-content:center;align-items:center;gap:0 4px;flex-wrap:wrap}
+  html.zw360 .wl-links{flex-direction:column}   /* A1474 (H15) : l'un sous l'autre */
                                                                                                                     
   .wl-sec#welcomeLogin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;padding-block:6px}                                                                                   
-  .wl-sub{font-size:var(--t-meta);font-weight:600;color:var(--ink-2)}
-  .wl-lnk{min-height:44px;padding:0 10px;border:0;background:none;font-family:inherit;font-size:var(--t-item);font-weight:700;color:var(--act);cursor:pointer}
+  .wl-sub{font-size:var(--t-meta);font-weight:500;color:var(--ink-2)}
+  .wl-lnk{min-height:44px;padding:0 10px;border:0;background:none;font-family:inherit;font-size:var(--t-item);font-weight:600;color:var(--act);cursor:pointer}
   .wl-lnk:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
                                                                                                                 
-  #welcomeModal [hidden],.wl-lnk[hidden]+span{display:none}
+  #welcomeModal [hidden]{display:none}
   @media (max-width:779.98px){
     #welcomeModal .ai-card{display:flex;flex-direction:column;padding-top:24px}
     #welcomeModal .wl-act{margin-top:auto;padding-top:14px}
@@ -10955,17 +11037,17 @@
   .md-toolbar .mdt-ok .kc{color:inherit;background:transparent;border-color:currentColor}
                                                                                                                      
                                                                     
-  html.zw560 .md-toolbar{flex-wrap:nowrap}
-  html.zw560 .md-toolbar .mdt-scr{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
+  html:is(.zw560,.atl-w) .md-toolbar{flex-wrap:nowrap}
+  html:is(.zw560,.atl-w) .md-toolbar .mdt-scr{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
     mask-image:linear-gradient(90deg,var(--ink) calc(100% - 24px),transparent);-webkit-mask-image:linear-gradient(90deg,var(--ink) calc(100% - 24px),transparent)}
-  html.zw560 .md-toolbar .mdt-scr::-webkit-scrollbar{display:none}
-  html.zw560 .md-toolbar .mdt-scr>*{flex:none}
-  html.zw560 .md-toolbar :is(.mdt-blk,.mdt-end,.mdt-fin){flex:none;margin-left:0}                                                  
-  html.zw560 .md-toolbar .mdt-more{min-width:40px}
-  html.zw560 .md-toolbar .mdt-scr{padding-right:24px}                                                    
-  html.zw560 .md-toolbar .mdt-w2,html.zw560 .md-toolbar .mdt-w4{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  html.zw560 .md-toolbar .mdt-ins{min-width:40px;padding:0;justify-content:center}
-  html.zw560 .md-toolbar .mdt-ok{min-width:40px;padding:0;justify-content:center}
+  html:is(.zw560,.atl-w) .md-toolbar .mdt-scr::-webkit-scrollbar{display:none}
+  html:is(.zw560,.atl-w) .md-toolbar .mdt-scr>*{flex:none}
+  html:is(.zw560,.atl-w) .md-toolbar :is(.mdt-blk,.mdt-end,.mdt-fin){flex:none;margin-left:0}                                                  
+  html:is(.zw560,.atl-w) .md-toolbar .mdt-more{min-width:40px}
+  html:is(.zw560,.atl-w) .md-toolbar .mdt-scr{padding-right:24px}                                                    
+  html:is(.zw560,.atl-w) .md-toolbar .mdt-w2,html:is(.zw560,.atl-w) .md-toolbar .mdt-w4{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  html:is(.zw560,.atl-w) .md-toolbar .mdt-ins{min-width:40px;padding:0;justify-content:center}
+  html:is(.zw560,.atl-w) .md-toolbar .mdt-ok{min-width:40px;padding:0;justify-content:center}
   .mdt-end>.popmenu{left:auto;right:0}                                                              
                                                                                                                          
                                                                                                                                 
@@ -10974,8 +11056,8 @@
   .md-toolbar .mdt-lvl .mini{padding:0 6px}
                                                                                                                       
                                                                                                         
-  html.zw560 .md-toolbar.in-list .mdt-w2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  html.zw560 .md-toolbar.in-list .mdt-ins{min-width:40px;padding:0;justify-content:center}
+  html:is(.zw560,.atl-w) .md-toolbar.in-list .mdt-w2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  html:is(.zw560,.atl-w) .md-toolbar.in-list .mdt-ins{min-width:40px;padding:0;justify-content:center}
                                                                                                                           
                                                             
   html.zw400 .md-toolbar.in-list .mdt-hd{display:none}
@@ -10998,8 +11080,8 @@
   .mdt-n,.mdt-hx{font-weight:800}
   .mdt-up{transform:rotate(-90deg)}.mdt-dn{transform:rotate(90deg)}                                              
   .mdt-n{display:none}
-  html.zw560 .md-toolbar .mdt-w{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}                       
-  html.zw560 .md-toolbar .mdt-n{display:inline}
+  html:is(.zw560,.atl-w) .md-toolbar .mdt-w{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}                       
+  html:is(.zw560,.atl-w) .md-toolbar .mdt-n{display:inline}
   html.zw430 .md-toolbar .mdt-cv{display:none}                                                              
   html.zw430 .md-toolbar .mdt-dd:not(.mdt-ins){min-width:36px;padding:0 6px}
                                                                                               
@@ -11455,7 +11537,7 @@
                                                                                                 
                                                                                                
                                                   
-  .pdf-fnav{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--sys);border:1px solid var(--sys-line);border-radius:999px;box-shadow:var(--shadow-work);z-index:3}
+  .pdf-fnav{position:absolute;bottom:calc(14px + var(--pied-h,0px) + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--sys);border:1px solid var(--sys-line);border-radius:999px;box-shadow:var(--shadow-work);z-index:3}
   .pdf-fnav .mini{min-width:32px;min-height:32px;background:transparent;border-color:var(--sys-line);color:var(--sys-ink)}
   .pdf-fnav .mini:hover{background:var(--sys-line);color:var(--sys-ink)}
   .pdf-fnav .mini:focus-visible{outline:2px solid var(--sys-ink);outline-offset:2px}
@@ -11527,15 +11609,21 @@
   .pdf-card{display:flex;flex-direction:column;width:100%;height:calc(100dvh / var(--zf,1));background:var(--amb);position:relative}                                      
   .pdf-bar{display:flex;align-items:center;gap:8px;flex:none;padding:calc(8px + var(--sat)) calc(10px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));background:var(--work);border-bottom:1px solid var(--line)}
   .pdf-title{flex:1;min-width:0;font-size:var(--t-item);font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
-  .pdf-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:none}                                                                                                   
-  html.zw360 .pdf-tools{gap:4px}html.zw360 .pdf-tools .fz-w{display:none}                                                       
+  /* A1607 — UNE SEULE RANGÉE EN HAUT : le retour, le nom et la page, « ⋯ ». Le zoom au bouton ne reste qu'à la souris. */
+  .pdf-id{flex:1;min-width:0}
+  .pdf-pg{display:block;font-size:var(--t-cap);font-weight:500;line-height:1.3;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .pdf-seg{flex:1 1 0;min-width:0;max-width:340px;margin:-4px auto}   /* -4 px : plus haut que le titre qu'il remplace, il ne pousse pas la page */
+  .pdf-bar .fz,.pdf-cap{min-width:44px;height:44px;justify-content:center}
+  .pdf-tools{display:flex;align-items:center;gap:4px;flex:none}
+  html.zw700 .pdf-tools,.atl-pane .pdf-tools,.ai-modal:not(.atl-pane) .pdf-ic-x,.atl-pane .pdf-ic-b{display:none}
+  @media (pointer:coarse){.pdf-tools{display:none}}
   .pdf-bar .ai-x{background:none;border:0;color:var(--ink-2);font-size:var(--t-item);line-height:1;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;flex:none}
   .pdf-bar .ai-x:hover{background:var(--amb-2);color:var(--ink)}
                                                                                                    
                                                                                                     
                                                                                                  
                                                                                                    
-  .pdf-scroll{flex:1;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px calc(10px + env(safe-area-inset-right)) calc(12px + var(--pdfhl-r,0px) + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+  .pdf-scroll{flex:1;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px calc(10px + env(safe-area-inset-right)) calc(12px + var(--pdfhl-r,0px) + var(--pied-h,0px) + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
   .pdf-scroll{overflow-anchor:none}   /* A1516 : l'app tient elle-même le défilement au zoom et à la lecture d'une page */
   .pdf-scroll{touch-action:pan-x pan-y}                                                        
   .pdf-pages{min-width:min-content}                                                                    
@@ -11544,6 +11632,8 @@
   .pdf-page canvas.pdf-tile{position:absolute}                                                                                                                                                                                               
   /* A1487-A1489 — ANNOTER UN PDF. Le calque est un SVG par page, posé sur toute la page (`viewBox` à l'échelle 1 de la page) :
      il suit le zoom comme le surlignage (A744). Il ne prend jamais le pointeur : les gestes sont lus sur le calque des pages. */
+  /* A1563 : une image de protocole dans la visionneuse — la page est l'image ; sous le texte, le calque suit la boîte de l'image */
+  .pdf-page>.pdf-img{display:block;width:100%;height:100%;-webkit-user-drag:none;-webkit-touch-callout:none}
   .pdf-ann{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
   /* A1500 : le texte du PDF, sélectionnable — le calque de pdf.js, transparent, à l'échelle de la page (`--scale-factor`) ;
      sous le dessin des annotations et sous les liens, retiré en mode « Annoter » (les outils gardent leurs gestes). */
@@ -11567,11 +11657,55 @@
   .pdf-ann .ann-t{font-family:var(--f-ui);font-weight:500;white-space:pre}
   .pdf-ann .ann-selb{fill:none;stroke:var(--act);stroke-width:1.2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
   .pdf-ann .ann-gone{opacity:.25}
+  .md-fig.md-aim{position:relative}
+  .pdf-ann.md-ann{inset:auto;z-index:auto;overflow:hidden}
+  @media print{.md-ann{display:none}}
   .pdf-pages.ann-on .pdf-page{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .pdf-pages.ann-doigt .pdf-page{touch-action:none}
   .pdf-pages.ann-on[data-ant="pen"] .pdf-page,.pdf-pages.ann-on[data-ant="mk"] .pdf-page,.pdf-pages.ann-on[data-ant="gom"] .pdf-page{cursor:crosshair}
   .pdf-pages.ann-on[data-ant="hl"] .pdf-page,.pdf-pages.ann-on[data-ant="ul"] .pdf-page,.pdf-pages.ann-on[data-ant="st"] .pdf-page,.pdf-pages.ann-on[data-ant="txt"] .pdf-page{cursor:text}
-  .pdf-anb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;flex:none;padding:4px calc(12px + env(safe-area-inset-right)) 4px calc(12px + env(safe-area-inset-left));background:var(--work);border-bottom:1px solid var(--line)}
+  /* A1607 — UNE SEULE RANGÉE EN BAS, toujours la même place : les outils, le passage choisi, l'annotation choisie, ce qu'on vient
+     d'ajouter. Rien tant qu'on consulte ; rien ne flotte dans la page. */
+  .pdf-pied{position:absolute;z-index:7;left:0;right:0;bottom:0;background:var(--work);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);transition:transform var(--dur-2) var(--ease-out)}
+  .pdf-pied[hidden],.pied-r[hidden]{display:none}
+  .pdf-pied.bas{transform:translateY(100%)}
+  .pied-r{display:flex;align-items:center;justify-content:center;gap:4px;min-height:52px;padding:4px 8px}
+  .pied-r .pan-b{flex:none;gap:8px;min-width:44px;height:44px}
+  .pied-r .pan-pri{flex:0 1 auto;background:var(--act);color:var(--on-primary)}
+  .pied-r .pan-pri:hover{background:var(--act);filter:brightness(1.06)}
+  .pied-t{flex:1 1 0;min-width:0;padding:0 8px;border:0;background:none;color:var(--ink);font:inherit;line-height:1.3;text-align:left;cursor:pointer}
+  .pied-t small{display:block;color:var(--ink-2);font-size:var(--t-cap);font-weight:500}
+  .pied-t b{display:block;font-size:var(--t-body);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pan-reg{display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;min-height:48px;padding:4px 8px;border-bottom:1px solid var(--line)}
+  .reg-on .pan-reg{display:flex}
+  .pan-b i.pan-pt{display:block;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px var(--ctl-line)}
+  .pan-b[data-ant][aria-pressed="true"]{flex-direction:column;gap:4px}
+  .pan-ct{display:block;width:20px;height:3px;border-radius:999px}
+  html.zw700 :is(.pdf-selpop,.pdf-anpop) .pan-mot.pan-o .pan-w{display:none}
+  /* A1626 : « Au protocole » au bout des outils, en toutes lettres ; son dessin seulement là où le mot ne tient pas. */
+  #pdfPied{container-type:inline-size}
+  .pan-sep{flex:none;width:1px;height:24px;background:var(--line)}
+  .pan-b.pan-vers{color:var(--act)}
+  .pan-b.pan-vers[aria-disabled]{color:var(--ink-3)}
+  .pan-vers svg{display:none}
+  @container (max-width:640px){
+    #pdfAnb{gap:0}
+    #pdfAnb .pan-b:not(.pan-vers){flex:0 1 44px;min-width:0;padding:0}
+  }
+  @container (max-width:369px){
+    .pan-vers svg{display:block}
+    .pan-vers .pan-w{display:none}
+  }
+  html.zw360 .pied-r{gap:0;padding:4px}
+  html.zw360 #pdfAct .pan-b{min-width:38px;padding:0 4px}
+  html.zw360 .pied-r .pan-b[data-atl]{font-size:var(--t-meta)}
+  html.zw700 .lst-on .pdf-pied{display:none}
+  /* Tant qu'on consulte, deux capsules au pouce : « Annoter » à gauche, le sommaire à droite. Un passage choisi les remplace. */
+  .pdf-cap{position:absolute;z-index:3;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + var(--pied-h,0px) + env(safe-area-inset-bottom));box-shadow:var(--shadow-menu)}
+  .pdf-cap-g{right:auto;left:calc(12px + env(safe-area-inset-left))}
+  .pdf-card:is(.ann-on,.pied-on) .pdf-cap{display:none}
+  .pdf-fnav:not([hidden])~.pdf-cap .fz-w{display:none}
+  .pdf-ann [data-anid="@pas"] .ann-hl{fill:var(--act);fill-opacity:.22}
   .pan-g{display:flex;align-items:center;gap:4px}
   .pan-sp{flex:1}
   .pan-b{min-width:40px;height:40px;padding:0 8px;border:0;border-radius:var(--r-1);background:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;font-size:var(--t-body);font-weight:600}
@@ -11580,55 +11714,91 @@
   .pan-b:disabled{opacity:var(--op-off);cursor:default;background:none}
   .pan-ep{display:block;width:18px;border-radius:999px;background:currentColor}
   .pan-ep0{height:2px}.pan-ep1{height:4px}.pan-ep2{height:8px}
-  /* A1508 : « A− 14 pt A+ », la taille du texte ; au téléphone, à la place des couleurs repliées. */
   .pan-fs{display:block;font-style:normal;font-weight:700;line-height:1;font-family:var(--f-ui)}
   .pan-fs0{font-size:var(--t-cap)}.pan-fs1{font-size:var(--t-step)}
   [data-anptm]{min-width:56px;font-variant-numeric:tabular-nums}
-  html.zw700 .pdf-anb:not(.tx-on) [data-anpg]{display:none}
-  /* Au téléphone, la barre ne grandit pas : en mode Texte, les six couleurs se replient en une pastille (la couleur en
-     cours) et « A− 24 pt A+ » prend leur place sur la rangée du haut ; toucher la pastille déplie les couleurs à la place de
-     la taille, choisir une couleur les replie. Toucher « 24 pt » ouvre la liste des tailles. */
-  .pan-cc{display:none}
-  html.zw700 .pdf-anb.tx-on .pan-cc:not([hidden]){display:inline-flex;order:-1}
-  .pan-cc i{display:block;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1px var(--ctl-line)}
-  .pan-cc[aria-expanded="true"] i{box-shadow:0 0 0 2px var(--work),0 0 0 4px var(--act)}
-  html.zw700 .pdf-anb.tx-on .pan-ac{order:-2}
-  html.zw700 .pdf-anb.tx-on:not(.tx-coul) [data-ancg]{display:none}
-  html.zw700 .pdf-anb.tx-on:not(.tx-coul) [data-anpg]:not([hidden]){display:flex}
-  html.zw700 .pdf-anb.tx-coul [data-ancg]{flex:1 1 0;min-width:0;justify-content:space-around}
-  html.zw700 .pdf-anb.tx-coul [data-anpg]{display:none}
-  html.zw700 .pdf-anb.tx-on [data-anpg] [data-anpt]{border:1px solid var(--line);background:var(--work)}
-  html.zw700 .pdf-anb.tx-on [data-anpg] [data-anpt]:disabled{background:none}
-  html.zw430 .pdf-anb.tx-on [data-anptm]{min-width:48px;padding:0 4px}
   .pan-c{width:32px;height:40px;padding:0;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:var(--r-1)}
   .pan-c:hover{background:var(--amb-2)}
   .pan-c i{display:block;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1px var(--ctl-line)}
   .pan-c[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--work),0 0 0 4px var(--act)}
-  .pdf-card.toc-side.ann-on{grid-template-rows:auto auto minmax(0,1fr)}
-  .pdf-card.toc-side.ann-on>.pdf-anb{grid-column:1/-1;grid-row:2}
-  .pdf-card.toc-side.ann-on>.pdf-toc,.pdf-card.toc-side.ann-on>.pdf-scroll{grid-row:3}
-  /* Au téléphone, la barre descend au pouce : après le document dans la colonne de la carte, jamais par-dessus. */
-  html.zw700 .pdf-anb{order:5;border-bottom:0;border-top:1px solid var(--line);justify-content:center;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
-  html.zw700 .pdf-anb .pan-sp{display:none}
-  /* Planche B1 : au pouce, les outils sur la rangée du bas, les couleurs au-dessus, annuler en haut. */
-  html.zw700 .pdf-anb .pan-ac{order:-1}
-  html.zw700 .pdf-anb .pan-tl{order:9;flex-basis:100%;justify-content:space-between}
-  html.zw700 .pdf-card.ann-on .pdf-scroll{padding-bottom:12px}
-  .pdf-anb .pan-more{display:none}
-  html.zw700 .pdf-anb .pan-more{display:inline-flex}
-  html.zw700 .pdf-anb :is([data-ant="ul"],[data-ant="st"],[data-ant="img"],[data-anr],[data-anwg]){display:none}
-  /* A1502 : neuf boutons sur la rangée des outils au pouce — l'écart part dans `space-between`, la cible garde 36 puis 32 px (règle 9) */
-  html.zw430 .pdf-anb .pan-tl{gap:0}
-  html.zw430 .pdf-anb .pan-tl .pan-b{min-width:36px;padding:0 4px}
-  html.zw360 .pdf-anb .pan-tl .pan-b{min-width:32px;padding:0 4px}
-  .pdf-anpop,.pdf-selpop{position:absolute;z-index:2;display:flex;align-items:center;gap:4px;padding:4px;transform:translateY(calc(-100% - 8px));background:var(--work);border:1px solid var(--line);border-radius:var(--r-3);box-shadow:var(--shadow-menu);white-space:nowrap}
-  .pdf-anpop.dessous,.pdf-selpop.dessous{transform:translateY(8px)}
-  /* A1509 : la bulle ne sort jamais de la page — elle passe à la ligne entre ses boutons ; au téléphone, ses couleurs
-     redisaient la barre du bas (qui les porte pour l'annotation choisie) et la poussaient hors de l'écran. */
-  .pdf-anpop{max-width:100%;flex-wrap:wrap}
-  html.zw700 .pdf-anpop .pan-c{display:none}
-  .pan-sep{flex:none;width:1px;height:24px;margin:0 2px;background:var(--line)}
-  .pdf-selpop u,.pdf-selpop s{font-weight:700}
+  /* A1585 — L'ATELIER : le PDF à côté du protocole. Dès 900 px de mise en page, la visionneuse devient un volet à gauche
+     (`atl-pane`), la page prend la moitié droite (`html.atl-w`) ; en dessous, le PDF est en plein écran et une carte en bas
+     dit où va le prochain passage. */
+  .ai-modal.atl-pane{right:50%;z-index:var(--z-collant);padding:0;background:none}
+  .atl-pane .pdf-card{height:100%;border-radius:0 var(--r-4) var(--r-4) 0;overflow:hidden;border-right:1px solid var(--line)}
+  html.atl-w body{padding-left:50%}
+  html.atl .hdr-add,html.atl .mdb-raw-go,html.atl .md-live{display:none!important}
+  html.atl .ed-door{background:var(--work);color:var(--act);box-shadow:inset 0 0 0 1.5px var(--act)}
+  html.atl.zw360 .brand{flex:1 1 0;min-width:0}html.atl.zw360 .brand>*{display:none}   /* les commandes d'abord : le titre est dans la page */
+  /* Les commandes d'abord : le titre est dans la page, et ⋯ ne sort jamais de l'écran (390 et 320 px à 130 %). */
+  html.atl.zw360 .brand{display:none}html.atl.zw360 :is(.id-row,.hdr-acts){gap:4px}html.atl.zw360 .hdr-acts{margin-left:auto}html.atl.zw360 .hdr-fin{padding:0 8px}
+  html.atl.zw300 header.bar{padding-left:8px;padding-right:8px}html.atl.zw300 :is(.hdr-back,#hdrUndo,#hdrDocs,.hdr-more){min-width:0;width:36px;padding:0}
+  html.atl-w #hdrBadge{display:none}   /* demi-écran : l'état se lit en tête de la fiche, ⋯ reste dans l'écran */
+  html.atl-w .hdr-saved{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  html.atl.zw560 :is(#hdrPreview,.hdr-saved:not(.err)){display:none}   /* au téléphone : ↶, le PDF, « Terminer » et ⋯ tiennent sur la rangée */
+  .hdr-fin{background:var(--act);color:var(--on-primary)}
+  .hdr-fin:hover{background:var(--act);filter:brightness(1.06)}
+  /* A1596 : ce qui reste à revoir, au pied du PDF ; A1608 : ce qui reste à placer, sous le texte du protocole. */
+  .atl-sur,.atl-reste{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:var(--t-body);font-weight:600}
+  .atl-sur{flex:none;order:5;margin-bottom:var(--pied-h,0px);padding:8px calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));background:var(--work);border-top:1px solid var(--line)}
+  .pdf-card.toc-side>.atl-sur{grid-column:1/-1}
+  .atl-reste{margin:16px 0;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--work)}
+  .hdr-seg{flex:1 1 0;min-width:0;max-width:340px;margin:-4px 0}
+  html.zw430 :is(.hdr-seg,.pdf-seg) button{padding:0 4px;font-size:var(--t-meta)}
+  html.atl-s .brand{display:none}
+  html.atl-s.zw360 #hdrUndo{display:none}   /* 320 px : les deux mots entiers d'abord, le geste à défaire est dans « ⋯ » */
+  html.atl-s.zw360 .hdr-seg button{padding:0}html.atl-s.zw360 :is(.hdr-back,.hdr-more){min-width:0;width:36px;padding:0}
+  .sur-r{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+  .sur-r label{display:flex;align-items:flex-start;gap:12px;flex:1 1 0;min-width:0;cursor:pointer}
+  .sur-r label>span{min-width:0}
+  .sur-t{display:block;white-space:pre-line;font-size:var(--t-body);line-height:1.45;overflow-wrap:anywhere}
+  .sur-r small{display:block;margin-top:4px;color:var(--ink-2);font-size:var(--t-cap);font-weight:500}
+  .sur-k{flex:none;gap:4px}
+  .sur-chv{display:inline-flex;transform:rotate(90deg);color:var(--ink-3)}
+  /* A1596 : une nouvelle version, passage par passage. */
+  .rev-c{padding:16px 0;border-top:1px solid var(--line)}
+  .rev-c h4{margin:0 0 8px;font-size:var(--t-body);font-weight:700}
+  .rev-d{display:grid;gap:12px;margin:0}
+  .rev-k{margin:0 0 4px;color:var(--ink-2);font-size:var(--t-cap);font-weight:600}
+  .rev-t{margin:0;color:var(--ink);font-size:var(--t-body);line-height:1.45;overflow-wrap:anywhere}
+  .rev-m{background:var(--amb-2);color:inherit;font-weight:700;border-radius:3px;padding:0 4px}
+  .rev-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .rev-b textarea{flex:1 1 100%;min-width:0}
+  .rev-n{border-top:1px solid var(--line);padding:12px 0}
+  .rev-n summary{cursor:pointer;min-height:32px;font-weight:600}
+  .rev-nb{display:block;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .rev-nb small{display:block;margin-top:4px;color:var(--ink-2);font-size:var(--t-cap)}
+  @media (hover:hover){.rev-nb:hover{background:var(--amb-2)}}
+  /* A1599 : prendre une zone d'une page. */
+  .pdf-zn{position:absolute;inset:0;z-index:6;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+  .pdf-znc{position:absolute;border:2px solid var(--act);background:color-mix(in srgb,var(--act) 8%,transparent)}
+  .pied-r .pied-n{flex:1 1 auto;padding:0 8px;font-size:var(--t-meta)}
+  /* A1597 : d'où vient une étape. */
+  .et-s{padding:8px 0;border-bottom:1px solid var(--line)}
+  .et-b{margin:16px 0 0;font-size:var(--t-body);font-weight:700}
+  .et-l{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .et-l .linkbtn{align-self:flex-start;margin:0;text-align:left}
+  .et-l small{color:var(--ink-2);font-size:var(--t-cap)}
+  /* A1594 : en lecture, à la demande. */
+  .src-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 16px;color:var(--ink-2);font-size:var(--t-meta)}
+  .src-bar>span:last-child{display:flex;gap:8px}
+  .src-no{margin-left:8px;color:var(--ink-2);font-size:var(--t-cap);font-weight:500;font-style:normal;white-space:nowrap}
+  @media print{.src-lu{display:none!important}}
+  .src-q{margin:0;color:var(--ink);font-size:var(--t-body);line-height:1.45;overflow-wrap:anywhere}
+  .notice.src-abs{background:var(--warn-soft);border-color:var(--warn-line)}
+  .src-abs .md-lint-g{color:var(--warn)}
+  .catmenu:not(.sheet) .src-q{padding-left:6px}
+  /* Le crochet dans la marge du PDF : ce passage est dans le protocole. Cible de 32 px, trait fin. */
+  .pdf-src{position:absolute;z-index:2;width:32px;min-height:32px;padding:0;border:0;background:none;cursor:pointer;transform:translateX(-100%)}
+  .pdf-src::before{content:'';position:absolute;right:4px;top:var(--src-t,0);height:var(--src-h,100%);width:6px;box-sizing:border-box;border:2px solid var(--act);border-right:0;border-radius:3px 0 0 3px}
+  .pdf-src:hover::before{width:9px}
+  [data-theme="dark"] .pdf-src::before{filter:brightness(.5)}   /* la page reste blanche la nuit : le bleu clair du thème n'y tient pas 3:1 */
+  .pdf-srcf{position:absolute;z-index:1;pointer-events:none;border-radius:var(--r-1);background:var(--act);opacity:.18}
+  .src-p{display:inline-flex;align-items:center;height:22px;margin:0 0 0 8px;padding:0 8px;border:0;border-radius:999px;background:var(--amb-2);color:var(--ink-2);font-family:var(--f-ui);font-size:var(--t-cap);font-weight:600;line-height:1;letter-spacing:0;text-transform:none;vertical-align:middle;position:relative;cursor:pointer;-webkit-user-select:none;user-select:none}
+  .src-p::after{content:'';position:absolute;inset:-5px 0}
+  .src-p:hover{background:var(--primary-soft);color:var(--act)}
+  .src-p.ko{background:var(--warn-soft);color:var(--warn)}
+  .atl-cib::after{content:'Le prochain passage arrive ici';display:block;margin:8px 0 4px;padding-top:4px;border-top:2px solid var(--act);color:var(--act);font-family:var(--f-ui);font-size:var(--t-cap);font-weight:600;line-height:1.3;letter-spacing:0;text-transform:none}
   /* A1499 : « Ma signature » ; A1501 : la ligne du document remplacé, au-dessus des pages */
   .sig-pad{display:block;width:100%;height:180px;margin-top:12px;border:1px dashed var(--ctl-line);border-radius:var(--r-3);background:var(--paper);touch-action:none;cursor:crosshair}
   .pdf-old{display:flex;align-items:flex-start;gap:8px;max-width:640px;margin:0 auto 12px;padding:8px 12px;background:var(--work);border:1px solid var(--line);border-radius:var(--r-3);color:var(--ink-2);font-size:var(--t-meta);line-height:1.45}
@@ -11636,12 +11806,9 @@
   /* A1492 : à qui va ce qu'on pose — « Bibliothèque ▾ » ou « Pour moi ▾ », dans la barre et dans la bulle ; la bulle de
      l'annotation d'un autre dit « Bibliothèque · de ‹avant l'arobase› », en gris (un renseignement, pas une commande). */
   .pan-mot{gap:6px}   /* A1500 : « Note » de la bulle — l'icône et son mot ne se touchent pas */
-  .pan-sc{gap:6px;color:var(--ink-2)}
-  .pan-sc .pan-chv{transform:rotate(90deg);color:var(--ink-3)}
+  .pan-chv{display:inline-flex;transform:rotate(90deg);color:var(--ink-3)}
   .pan-qui{display:inline-flex;align-items:center;gap:6px;padding:0 8px;height:40px;color:var(--ink-2);font-size:var(--t-meta);font-weight:500}
-  html.zw360 .pdf-anb .pan-scw{display:none}
   #pdfAnn[aria-pressed="true"]{background:var(--act);color:var(--on-primary);border-color:var(--act)}   /* planches A et B1 : « Terminé » est le bouton plein qui rend la lecture */
-  html.zw430 .pdf-tools .fz-w{display:none}   /* A1487 : « Annoter » a rejoint la barre — sous 430 px, « Largeur » et « Annoter » gardent leur signe seul (le nom reste dans l'infobulle et l'étiquette) */
   /* A1496-A1498 : la note (pastille, fil), les formes, la liste des annotations */
   .pdf-ann .ann-pn{font-family:var(--f-ui);font-weight:700}
   .pdf-annote{position:absolute;z-index:3;width:min(300px,calc(100% - 8px));box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:8px 10px 10px;background:var(--work);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-3);box-shadow:var(--shadow-menu);font-size:var(--t-body);text-align:left;cursor:auto;-webkit-user-select:text;user-select:text}
@@ -11659,9 +11826,7 @@
   .pnt-in:focus{outline:var(--focus-w) solid var(--focus-c);outline-offset:0}
   .pnt-f{display:flex;align-items:flex-end;gap:8px}
   .pnt-act{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
-  #pdfLstB{gap:6px}
-  #pdfLstB .fz-n{font-weight:600}
-  html.zw430 .pdf-tools{gap:4px}html.zw430 .pdf-tools .fz{padding:0 8px}html.zw430 #pdfLstB .fz-n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:var(--act);color:var(--on-primary);font-size:var(--t-cap);line-height:20px;text-align:center}   /* A1498 : le compte des annotations rejoint la barre — sous 430 px, la rangée tient sur une ligne au lieu de laisser « Télécharger » seul dessous */
+  html.zw430 .pdf-tools{gap:4px}html.zw430 .pdf-tools .fz{padding:0 8px}   /* A1498 : le compte des annotations rejoint la barre — sous 430 px, la rangée tient sur une ligne au lieu de laisser « Télécharger » seul dessous */
   .pdf-lst{position:absolute;z-index:4;top:var(--lst-top,56px);right:0;bottom:0;width:336px;display:flex;flex-direction:column;background:var(--work);border-left:1px solid var(--line);box-shadow:var(--shadow-menu)}
   .pdf-card.lst-on .pdf-scroll{width:calc(100% - 336px);box-sizing:border-box}
   html.zw700 .pdf-lst{top:auto;left:0;width:auto;height:min(60%,480px);border-left:0;border-top:1px solid var(--line);border-radius:var(--r-4) var(--r-4) 0 0;padding-bottom:env(safe-area-inset-bottom)}
@@ -11679,8 +11844,6 @@
   .pls-t .tic,.pls-t svg{vertical-align:-2px;margin-right:4px}
   .pls-m{display:flex;flex-wrap:wrap;align-items:center;gap:4px;color:var(--ink-2);font-size:var(--t-meta)}
   .pls-v{margin:0;padding:16px 8px;color:var(--ink-2)}
-  html.zw430 .pdf-anb .pan-tl{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}   /* dix outils : la rangée défile au pouce plutôt que de rétrécir sous 40 px */
-  html.zw430 .pdf-anb .pan-tl .pan-b{flex:none}
   textarea.pdf-antx{position:absolute;z-index:2;margin:0;padding:2px;min-width:60px;border:1px dashed var(--act);border-radius:3px;background:none;font-family:var(--f-ui);font-size:16px;font-weight:500;line-height:1.2;resize:none;overflow:hidden;white-space:pre;transform-origin:0 0;outline:none}
   .pdf-lnk{position:absolute;z-index:2;display:block;padding:0;border:0;background:none;cursor:pointer;border-radius:3px}                                                    
   .pdf-lnk:hover{background:var(--primary-soft);mix-blend-mode:multiply}
@@ -12514,7 +12677,7 @@
                                                                                                                          
                                                                                                                             
                                                                                                                
-  @media print{body{background:var(--paper)}header.bar,#crisisBand,#cbTimers,footer.tools,.more-menu,.su-blk,.su-pill,#alerts,.toast,#dockSheet,#sysBanner,.gd-tip,#gdVeil,.ed-door,.notice,.flow-ctrl,.lightbox,.rt-panel,.tk-panel,.sess-list,.notes-block,.ov-redo,.flow-zoom,.ref-toc{display:none!important}main{padding:0}ol.steps li,ul.flat li,.local{box-shadow:none}
+  @media print{body{background:var(--paper)}header.bar,#crisisBand,#cbTimers,footer.tools,.more-menu,.su-blk,.su-pill,#alerts,#sessBand,.toast,#dockSheet,#sysBanner,.gd-tip,#gdVeil,.ed-door,.notice,.flow-ctrl,.lightbox,.rt-panel,.tk-panel,.sess-list,.notes-block,.ov-redo,.flow-zoom,.ref-toc{display:none!important}main{padding:0}ol.steps li,ul.flat li,.local{box-shadow:none}
                                                                                            
                                                                                                  
                                                                                                   
@@ -12649,7 +12812,7 @@
                                                                                                 
                                                                                             
   @media (prefers-contrast:more){
-    :root,[data-theme="dark"]{--line:var(--line-strong);--ink-2:var(--ink)}                                                                                                             
+    :root,[data-theme="dark"]{--line:var(--line-strong);--ink-2:var(--ink);--card-bd:var(--line-strong)}                                                                                                             
   }
                                                        
                                                                                                   
@@ -12722,9 +12885,9 @@
 <div class="ds-scope" data-theme="light"><p class="ds-lab">Thème clair</p>
 
 <div class="ds-capt" style="max-width:420px"><div class="care-flat"><section class="cf-stage on"><section class="conf-block fold-card flat entry" data-sf="when"><div class="fold-head fh-fix"><span class="fh-ic" aria-hidden="true">◎</span><span role="heading" aria-level="2" class="fh-t">Quand l’utiliser</span><span class="conf-sub">3</span></div><div class="sf-body"><ul class="flat confirm entry"><li><span class="ftxt">Inconscient, ne réagit pas</span></li><li><span class="ftxt">Pas de respiration normale (ou gasps)</span></li><li><span class="ftxt">Pas de pouls central en 10 s</span></li></ul><button type="button" class="atyp-link">Le tableau ne colle pas ? → 2 diagnostics différentiels ▸</button></div></section><section class="conf-block fold-card flat forget-strip" data-sf="forget"><div class="fold-head fh-fix"><span class="fh-ic crit" aria-hidden="true">!</span><span role="heading" aria-level="2" class="fh-t">Ne pas oublier</span><span class="conf-sub">4</span></div><div class="sf-body"><div class="fs-list"><div class="fs-i"><span class="ftxt">MCE de qualité : 100–120/min, 5–6 cm, relâchement complet</span></div><div class="fs-i"><span class="ftxt">Minimiser les interruptions (&lt; 10 s)</span></div><div class="fs-i"><span class="ftxt">Rechercher les causes réversibles (4H / 4T)</span></div><div class="fs-i"><span class="ftxt"><span class="sr-only">Étape critique. </span><span class="fs-mk" aria-hidden="true">Critique</span>RCP immédiate<span class="fs-r"> · 30:2 — sans délai</span></span></div></div></div></section></section><section class="cf-stage on pre-flow closed"><button type="button" class="conf-head fold-head" data-prefold="flow" aria-expanded="false"><span class="fh-ic" aria-hidden="true">⇣</span><span role="heading" aria-level="2" class="fh-t">Parcours</span><span class="conf-sub">12 étapes · 1 décision</span><span class="conf-chev" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></section><section class="cf-stage on pre-cards"><section class="conf-block fold-card closed" data-sf="verify"><button type="button" class="conf-head fold-head" data-prefold="verify" aria-expanded="false"><span class="fh-ic" aria-hidden="true">△</span><span role="heading" aria-level="2" class="fh-t">À vérifier</span><span class="conf-sub">3</span><span class="conf-chev" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button><div class="sf-body" hidden=""><section class="block"><div role="heading" aria-level="2" class="block-h h-verify"><span class="sec-badge"><svg class="sec-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg></span>△ À vérifier — surveillances</div><ul class="flat verify"><li><span class="ftxt">Chariot d’urgence + défibrillateur</span></li><li><span class="ftxt">Plan dur sous le thorax</span></li><li><span class="ftxt">Désigner un meneur et un lecteur</span></li></ul></section></div></section><section class="conf-block fold-card closed" data-sf="diff"><button type="button" class="conf-head fold-head" data-prefold="diff" aria-expanded="false"><span class="fh-ic" aria-hidden="true">?</span><span role="heading" aria-level="2" class="fh-t">Diagnostics différentiels</span><span class="conf-sub">2</span><span class="conf-chev" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button><div class="sf-body" hidden=""><section class="block"><div role="heading" aria-level="2" class="block-h h-diff"><span class="sec-badge"><svg class="sec-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"></circle><circle cx="6" cy="18" r="2"></circle><circle cx="18" cy="9" r="2"></circle><path d="M6 8v8M8 18h6a4 4 0 004-4v-1"></path></svg></span>Diagnostics différentiels — si tableau atypique</div><ul class="flat diff"><li><span class="ftxt">4H<span class="sf-ans">hypoxie · hypovolémie · hypo/hyperkaliémie · hypothermie</span></span></li><li><span class="ftxt">4T<span class="sf-ans">thrombose (coronaire/pulmonaire) · pneumoThorax · tamponnade · toxiques</span></span></li></ul></section></div></section><section class="conf-block fold-card closed" data-sf="pos"><button type="button" class="conf-head fold-head" data-prefold="pos" aria-expanded="false"><span class="fh-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 20.5l10-10a4.95 4.95 0 10-7-7l-10 10a4.95 4.95 0 107 7z"></path><path d="M8.5 8.5L3.5 13.5a4.95 4.95 0 107 7L15.5 15.5z" fill="currentColor"></path></svg></span><span role="heading" aria-level="2" class="fh-t">Repères posologiques</span><span class="conf-sub">2</span><span class="conf-chev" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button><div class="sf-body" hidden=""><section class="block pos-block"><div role="heading" aria-level="2" class="block-h h-pos">Repères posologiques</div><div class="pos-card vig"><span class="pos-name"><span class="pos-mk" aria-hidden="true">△</span> ADRÉNALINE — IV/IO</span><span class="pos-body">1 mg toutes les 3–5 min (après le 3ᵉ choc si choquable)</span></div><div class="pos-card vig"><span class="pos-name"><span class="pos-mk" aria-hidden="true">△</span> AMIODARONE — IV/IO</span><span class="pos-body">300 mg après le 3ᵉ choc, puis 150 mg après le 5ᵉ</span></div></section></div></section><section class="conf-block fold-card closed" data-sf="refs"><button type="button" class="conf-head fold-head" data-prefold="refs" aria-expanded="false"><span class="fh-ic" aria-hidden="true">▤</span><span role="heading" aria-level="2" class="fh-t">Références</span><span class="conf-sub">1</span><span class="conf-chev" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button><div class="sf-body" hidden=""><details class="rs-sec" open=""><summary>Sources</summary><div class="rs-in"><ol><li>Exemple à compléter — recommandations ERC/ILCOR en vigueur</li></ol></div></details></div></section></section></div></div>
-<p class="ds-cap">Capture réelle, téléphone, avant la session (A330, A358, A366) : l’écran de démarrage se lit en chapitres — « Quand l’utiliser », « Ne pas oublier », « Parcours » —, cartes dépliables d’une seule fabrique (foldCardHtml), les cartes de session fermées d’office et annonçant leur compte. Rien ne démarre tant qu’on consulte. ⚠ Le rail ①②③ d’avant la v5.0 n’existe plus.</p></div>
+<p class="ds-cap">Capture réelle, téléphone, avant la session (A330, A358, A366) : l’écran de démarrage se lit en chapitres — « Quand l’utiliser », « À ne pas oublier », « Parcours » —, cartes dépliables d’une seule fabrique (foldCardHtml), les cartes de session fermées d’office et annonçant leur compte. Rien ne démarre tant qu’on consulte. ⚠ Le rail ①②③ d’avant la v5.0 n’existe plus.</p></div>
 <div class="ds-scope" data-theme="dark"><p class="ds-lab">Thème sombre</p>
 
 <div class="ds-capt" style="max-width:420px"><div class="care-flat"><section class="cf-stage on"><section class="conf-block fold-card flat entry" data-sf="when"><div class="fold-head fh-fix"><span class="fh-ic" aria-hidden="true">◎</span><span role="heading" aria-level="2" class="fh-t">Quand l’utiliser</span><span class="conf-sub">3</span></div><div class="sf-body"><ul class="flat confirm entry"><li><span class="ftxt">Inconscient, ne réagit pas</span></li><li><span class="ftxt">Pas de respiration normale (ou gasps)</span></li><li><span class="ftxt">Pas de pouls central en 10 s</span></li></ul><button type="button" class="atyp-link">Le tableau ne colle pas ? → 2 diagnostics différentiels ▸</button></div></section><section class="conf-block fold-card flat forget-strip" data-sf="forget"><div class="fold-head fh-fix"><span class="fh-ic crit" aria-hidden="true">!</span><span role="heading" aria-level="2" class="fh-t">Ne pas oublier</span><span class="conf-sub">4</span></div><div class="sf-body"><div class="fs-list"><div class="fs-i"><span class="ftxt">MCE de qualité : 100–120/min, 5–6 cm, relâchement complet</span></div><div class="fs-i"><span class="ftxt">Minimiser les interruptions (&lt; 10 s)</span></div><div class="fs-i"><span class="ftxt">Rechercher les causes réversibles (4H / 4T)</span></div><div class="fs-i"><span class="ftxt"><span class="sr-only">Étape critique. </span><span class="fs-mk" aria-hidden="true">Critique</span>RCP immédiate<span class="fs-r"> · 30:2 — sans délai</span></span></div></div></div></section></section><section class="cf-stage on pre-flow closed"><button type="button" class="conf-head fold-head" data-prefold="flow" aria-expanded="false"><span class="fh-ic" aria-hidden="true">⇣</span><span role="heading" aria-level="2" class="fh-t">Parcours</span><span class="conf-sub">12 étapes · 1 décision</span><span class="conf-chev" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button></section><section class="cf-stage on pre-cards"><section class="conf-block fold-card closed" data-sf="verify"><button type="button" class="conf-head fold-head" data-prefold="verify" aria-expanded="false"><span class="fh-ic" aria-hidden="true">△</span><span role="heading" aria-level="2" class="fh-t">À vérifier</span><span class="conf-sub">3</span><span class="conf-chev" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button><div class="sf-body" hidden=""><section class="block"><div role="heading" aria-level="2" class="block-h h-verify"><span class="sec-badge"><svg class="sec-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg></span>△ À vérifier — surveillances</div><ul class="flat verify"><li><span class="ftxt">Chariot d’urgence + défibrillateur</span></li><li><span class="ftxt">Plan dur sous le thorax</span></li><li><span class="ftxt">Désigner un meneur et un lecteur</span></li></ul></section></div></section><section class="conf-block fold-card closed" data-sf="diff"><button type="button" class="conf-head fold-head" data-prefold="diff" aria-expanded="false"><span class="fh-ic" aria-hidden="true">?</span><span role="heading" aria-level="2" class="fh-t">Diagnostics différentiels</span><span class="conf-sub">2</span><span class="conf-chev" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button><div class="sf-body" hidden=""><section class="block"><div role="heading" aria-level="2" class="block-h h-diff"><span class="sec-badge"><svg class="sec-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"></circle><circle cx="6" cy="18" r="2"></circle><circle cx="18" cy="9" r="2"></circle><path d="M6 8v8M8 18h6a4 4 0 004-4v-1"></path></svg></span>Diagnostics différentiels — si tableau atypique</div><ul class="flat diff"><li><span class="ftxt">4H<span class="sf-ans">hypoxie · hypovolémie · hypo/hyperkaliémie · hypothermie</span></span></li><li><span class="ftxt">4T<span class="sf-ans">thrombose (coronaire/pulmonaire) · pneumoThorax · tamponnade · toxiques</span></span></li></ul></section></div></section><section class="conf-block fold-card closed" data-sf="pos"><button type="button" class="conf-head fold-head" data-prefold="pos" aria-expanded="false"><span class="fh-ic" aria-hidden="true"><svg class="tic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 20.5l10-10a4.95 4.95 0 10-7-7l-10 10a4.95 4.95 0 107 7z"></path><path d="M8.5 8.5L3.5 13.5a4.95 4.95 0 107 7L15.5 15.5z" fill="currentColor"></path></svg></span><span role="heading" aria-level="2" class="fh-t">Repères posologiques</span><span class="conf-sub">2</span><span class="conf-chev" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button><div class="sf-body" hidden=""><section class="block pos-block"><div role="heading" aria-level="2" class="block-h h-pos">Repères posologiques</div><div class="pos-card vig"><span class="pos-name"><span class="pos-mk" aria-hidden="true">△</span> ADRÉNALINE — IV/IO</span><span class="pos-body">1 mg toutes les 3–5 min (après le 3ᵉ choc si choquable)</span></div><div class="pos-card vig"><span class="pos-name"><span class="pos-mk" aria-hidden="true">△</span> AMIODARONE — IV/IO</span><span class="pos-body">300 mg après le 3ᵉ choc, puis 150 mg après le 5ᵉ</span></div></section></div></section><section class="conf-block fold-card closed" data-sf="refs"><button type="button" class="conf-head fold-head" data-prefold="refs" aria-expanded="false"><span class="fh-ic" aria-hidden="true">▤</span><span role="heading" aria-level="2" class="fh-t">Références</span><span class="conf-sub">1</span><span class="conf-chev" aria-hidden="true"><svg class="tic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button><div class="sf-body" hidden=""><details class="rs-sec" open=""><summary>Sources</summary><div class="rs-in"><ol><li>Exemple à compléter — recommandations ERC/ILCOR en vigueur</li></ol></div></details></div></section></section></div></div>
-<p class="ds-cap">Capture réelle, téléphone, avant la session (A330, A358, A366) : l’écran de démarrage se lit en chapitres — « Quand l’utiliser », « Ne pas oublier », « Parcours » —, cartes dépliables d’une seule fabrique (foldCardHtml), les cartes de session fermées d’office et annonçant leur compte. Rien ne démarre tant qu’on consulte. ⚠ Le rail ①②③ d’avant la v5.0 n’existe plus.</p></div>
+<p class="ds-cap">Capture réelle, téléphone, avant la session (A330, A358, A366) : l’écran de démarrage se lit en chapitres — « Quand l’utiliser », « À ne pas oublier », « Parcours » —, cartes dépliables d’une seule fabrique (foldCardHtml), les cartes de session fermées d’office et annonçant leur compte. Rien ne démarre tant qu’on consulte. ⚠ Le rail ①②③ d’avant la v5.0 n’existe plus.</p></div>
 </body></html>

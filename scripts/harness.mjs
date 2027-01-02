@@ -242,6 +242,14 @@ function installeCalme() {
     window.fetch = (...a) => { net++; const p = fe(...a); p.then(() => net--, () => net--); return p; }; }
   const tourne = a => { try { return a.playState === 'running' && a.effect && !a.effect.pseudoElement
     && a.effect.getComputedTiming().iterations !== Infinity; } catch (e) { return false; } };
+  /* A1627 : sortir comme un auteur qui garde son travail. Au premier niveau d'un éditeur modifié, la croix pose une question :
+     on sort par « Enregistrer » ; partout ailleurs, par le bouton de retour. */
+  window.__acSortir = () => { const b = document.getElementById('hdrBack');
+    const d = state.view === 'edit' ? state.draft : state.view === 'protocolEdit' ? state.pdraft : null;
+    const change = d && b.classList.contains('croix') && (!_edOrig || edSig(d) !== _edOrig.sig);
+    const fin = document.getElementById('hdrFin');
+    (change && fin.textContent === 'Enregistrer' ? fin : b).click();   // dans l'atelier, la croix garde tout à part sans rien demander
+    setTimeout(() => { if (confirmModal.classList.contains('on') && !document.getElementById('confirmAlt').hidden) document.getElementById('confirmYes').click(); }, 150); };   // sans titre : « Garder en brouillon »
   window.__acCalme = (max, q = 80) => new Promise(res => {
     const t0 = performance.now(), fin = t0 + max; let last = t0, peint = false;
     const mo = new MutationObserver(() => { last = performance.now(); });
@@ -274,6 +282,18 @@ export async function calme(page, max) {
   catch (e) { await page.waitForTimeout(max); }
 }
 
+/* LES DEUX EXEMPLES ONT UN AN, QUEL QUE SOIT LE JOUR DU BANC : livrés « validés 2025-01 » pour 24 mois, ils sont échus
+   depuis le 1er janvier 2027, et neuf témoins qui comptent les échéances sont passés au rouge ce jour-là sans qu'une
+   ligne ait changé. La date est posée À LA SOURCE (`seed`, `seed2`), donc elle est aussi celle du disque après un
+   rechargement ; les témoins de « À revérifier » datent eux-mêmes leur aide. À appeler AVANT d'ajouter les exemples. */
+export async function exemplesDunAn(page) {
+  await page.evaluate(() => {
+    const d = new Date(), an = (d.getFullYear() - 1) + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    const date = f => { f.validatedAt = an; return f; }, s1 = seed, s2 = seed2;
+    seed = c => date(s1(c)); seed2 = c => date(s2(c));
+  });
+}
+
 /* Traverser l'écran de bienvenue et poser les fiches d'exemple. Prérequis : `page.goto` déjà
    fait par le harnais (les URL et viewports varient). Rendu final attendu : l'accueil avec au
    moins une rangée ouvrable. */
@@ -283,6 +303,7 @@ export async function amorce(page) {
   try { await page.evaluate(() => { window.__acNetOk = true; }); } catch (e) {}
   await poserCalme(page);
   await page.waitForFunction(() => !document.querySelector('.boot-load'));
+  await exemplesDunAn(page);
   const parExemples = await page.evaluate(() => {
     /* v5.30 : l'écran de bienvenue propose « Découvrir avec 2 exemples » (ajoute les fiches
        d'exemple et ferme) ; l'ancienne porte « Commencer » reste comprise. */
