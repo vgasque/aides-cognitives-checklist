@@ -10,7 +10,6 @@ from pathlib import Path
 NATIF = Path(__file__).resolve().parent.parent
 # Ce que l'essai ne touche pas, et pourquoi.
 EXEMPTS = {
-    'Remplacer': "« Ce protocole a changé entre-temps » : demande un autre appareil pendant qu'on écrit ; les deux issues sont essayées par le noyau (AtelierTests)",
     'Convertir en tâches': "demande une collection au nom d'une liste de travail ; la conversion est essayée par le noyau (SuiviTests)",
     'Automatique': "touché par son nom dit, « Passer en automatique »",
     'Réglages': "touché par son nom dit, « Réglages de la veille »",
@@ -18,6 +17,7 @@ EXEMPTS = {
     'Oublier': "demande une correction dont la section a disparu ; essayé par le noyau (VeilleTests)",
     'à régler': "n'existe que si un titre ne donne aucun terme ; la cause est essayée par le noyau (VeilleTests)",
     'Revalider': "n'existe que pour un élément validé depuis plus de son délai ; l'écriture et la version gardée sont essayées par le noyau (SuiviTests)",
+    'Remplacer': "« Ce protocole a changé entre-temps » : demande un autre appareil pendant qu'on écrit ; les deux issues sont essayées par le noyau (AtelierTests)",
     'Document ·': "le seul document d'une aide, au menu ⋯ ; « Documents · », qui en liste plusieurs, est essayé",
     'Importer sans': "« Export incomplet » (A2075) : demande un export en plusieurs fichiers dont un manque ; la lecture et ce qui manque sont essayés par le noyau (ExportLourdTests)",
     'Ne pas la poser': "l'autre réponse de « Poser cette note ? » (audit U11) ; l'essai prend « Continuer d’écrire » puis pose la note",
