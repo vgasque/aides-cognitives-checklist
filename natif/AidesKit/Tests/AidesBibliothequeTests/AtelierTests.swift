@@ -107,12 +107,14 @@ struct AtelierTests {
 
         // L'app relancée : le travail est là.
         let b2 = Bibliotheque(dossier: u)
+        #expect(b2.misesAJour.map(\.protocole.id) == [id])   // et « En cours » la montre
         #expect(b2.atelier(id)?.page == 2)
         let e2 = EditeurProtocole(b2.protocole(id)!, neuf: false, bibliotheque: b2)
         #expect(e2.aPart && e2.brouillon.texte == "Un, corrigé.\n\nPassage" && e2.brouillon.lignes?.count == 1)
         let avant = b2.versions(de: id).count
         #expect(e2.terminer() == .fait)
         #expect(b2.protocole(id)?.texte == "Un, corrigé.\n\nPassage" && b2.protocole(id)?.commun.statut == .validee)
+        #expect(b2.misesAJour.isEmpty)
         #expect(b2.atelier(id) == nil && !e2.aPart && b2.versions(de: id).count == avant + 1)
     }
 

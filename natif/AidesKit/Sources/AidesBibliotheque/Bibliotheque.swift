@@ -40,6 +40,12 @@ public final class Bibliotheque {
     public internal(set) var veille = EtatVeille()
     /// Les réglages de l'IA du compte (A2203).
     public internal(set) var ia = EtatIA()
+    /// « À traiter » (A2205) : ce que l'IA écrit, sur l'appareil seulement.
+    public internal(set) var ecritures: [EcritureIA] = []
+    /// Ce que le compte en sait, et ce que cet appareil écrit lui-même (A2207).
+    var fileEcritures = FileEcritures()
+    /// Un texte fini sur un autre appareil : l’écriture en cours ici s’arrête.
+    @ObservationIgnored public var surEcritureRetiree: ((String) -> Void)?
     /// « Lu » partagé avec les éditeurs d'une bibliothèque (A892).
     public internal(set) var equipeVeille = EquipeVeille()
     @ObservationIgnored let memoVeille = MemoVeille()
@@ -978,7 +984,7 @@ public final class Bibliotheque {
     /// L'ordre du chargement : les catégories avant les aides (premier lancement), les aides avant les sessions.
     static let ordreChargement = ["categories.json", "aides.json", "protocoles.json", "preferences.json", "suivi.json",
                                   "ebauches.json", "notes.json", "synchro.json", "brouillons.json", "ateliers.json", "reprendre.json", "apprendre.json",
-                                  "veille.json", "veille-equipe.json", "ia.json",
+                                  "veille.json", "veille-equipe.json", "ia.json", "ecritures.json",
                                   "sessions.json", "historique.json", "versions.json"]
 
     private func charger() {
@@ -1052,6 +1058,7 @@ public final class Bibliotheque {
         case "apprendre.json": if let j = lire(nom) { apprendre = EtatApprendre.lu(j) }
         case "veille.json": if let j = lire(nom) { veille = EtatVeille.lu(j) }
         case "ia.json": if let j = lire(nom) { ia = EtatIA.lu(j) }
+        case "ecritures.json": if let j = lire(nom) { (ecritures, fileEcritures) = FileEcritures.lue(j) }
         case "veille-equipe.json": if let j = lire(nom) { equipeVeille = EquipeVeille.lu(j) }
         case "sessions.json":
             if case .lu(let d) = octets(nom) {
@@ -1103,8 +1110,10 @@ public final class Bibliotheque {
     func enregistrerBrouillons() { ecrire(brouillons.json, "brouillons.json") }
     func enregistrerAteliers() { ecrire(Atelier.json(ateliers), "ateliers.json") }
 
-    func enregistrerApprendre() { ecrire(apprendre.json, "apprendre.json") }
+    /// `voyage` : faux pour la séance en cours, qui reste ici.
+    func enregistrerApprendre(voyage: Bool = true) { ecrire(apprendre.json, "apprendre.json"); if voyage { etatSali("appr") } }
     func enregistrerIA() { ecrire(ia.json, "ia.json") }
+    func enregistrerEcritures() { ecrire(fileEcritures.json(ecritures), "ecritures.json") }
     func enregistrerVeille() { ecrire(veille.json, "veille.json") }
     func enregistrerEquipeVeille() { ecrire(equipeVeille.json, "veille-equipe.json") }
     private func enregistrerReprendre() { ecrire(reprendre.json, "reprendre.json") }
@@ -2350,7 +2359,45 @@ extension Bibliotheque {
     }
 
     public func etatEnvoye(_ k: String, _ envoye: JSON) {
-        if k == "repr" ? reprendre.json == envoye : k == "veille" && veille.aEnvoyer == envoye || k == "ia" && ia.aEnvoyer == envoye { envoi.etatSale.remove(k); enregistrerEnvoi() }
+        if etatDuCompte(k) == envoye { envoi.etatSale.remove(k); enregistrerEnvoi() }
+    }
+    /// `etatOut` : ce qui part sous cette clé.
+    public func etatDuCompte(_ k: String) -> JSON {
+        switch k {
+        case "repr": reprendre.json
+        case "ia": ia.aEnvoyer
+        case "lec": EtatCompte.lecturesAEnvoyer(EtatVeille.lecturesJSON(veille.lectures))
+        case "appr": EtatCompte.revisionAEnvoyer(apprendre.document)
+        default: veille.aEnvoyer
+        }
+    }
+    /// Ce que l’appareil a déjà, et que le compte n’a pas encore.
+    func etatAContenu(_ k: String) -> Bool {
+        switch k {
+        case "repr": aDesLectures
+        case "ia": ia.cu > 0
+        case "lec": !veille.lectures.isEmpty
+        case "appr": apprendre.document != EtatApprendre().document
+        default: veille.aContenu
+        }
+    }
+    public var etatCurseur: String { envoi.etatComplet && veille.confronte && ia.confronte ? envoi.etatCurseur : "" }
+    public func etatRelu(vues: Set<String>) {
+        for k in EtatEnvoi.clesEtat where !vues.contains(k) && etatAContenu(k) { etatSali(k) }
+        if !envoi.etatComplet { envoi.etatComplet = true; enregistrerEnvoi() }
+    }
+
+    /// Les lectures de l’IA, d’un autre appareil du compte (A2207). Une donnée entrante : elle passe par l’entrée de la veille.
+    public func lecturesRecues(_ d: JSON) {
+        let m = EtatCompte.lectures(EtatVeille.lecturesJSON(veille.lectures), EtatVeille.lecturesJSON(EtatVeille.lecturesLues(d["L"])))
+        if m.change { poserVeille(enregistre: true) { $0.lectures = EtatVeille.lecturesLues(m.v["L"]) } }
+        if m.pousse { etatSali("lec") }
+    }
+    /// La révision et les cas de la semaine, d’un autre appareil ; la séance en cours reste à celui-ci.
+    public func revisionRecue(_ d: JSON) {
+        let m = EtatCompte.revisions(apprendre.document, EtatApprendre.lu(d).document, semaine: Apprendre.semaine())
+        if m.change { var v = EtatApprendre.lu(m.v); v.seance = apprendre.seance; apprendre = v; enregistrerApprendre(voyage: false) }
+        if m.pousse { etatSali("appr") }
     }
 
     public func poserCurseurEtat(_ iso: String) { envoi.etatCurseur = iso; enregistrerEnvoi() }

@@ -299,7 +299,7 @@ struct PageVeilleView: View {
         .teteDeListe().accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
     }
     private func rangee(_ l: CalculVeille.Ligne, _ C: CalculVeille) -> some View {
-        let gardee = C.v.lectures[l.id].flatMap { g in bibliotheque.element(g.el).map { CibleLecture(ligne: l, element: $0, deja: g.lecture) } }
+        let gardee = C.v.lectures[l.id].flatMap { g in bibliotheque.element(g.el).map { CibleLecture(ligne: l, element: $0, deja: g.lecture, demandee: g.demandee) } }
         return RangeeParution(ligne: l, calcul: C, large: large, lire: gardee == nil && !lisibles(l).isEmpty ? { lire(l) } : nil, revoir: gardee.map { c in { aLire = c } }) {
             let c = l.els.isEmpty ? C.suivis : l.els
             if c.count == 1 { confronter(l, c[0]) } else if !c.isEmpty { aConfronter = l }
@@ -490,7 +490,7 @@ struct RangeeParution: View {
         }
             if let v = calcul.v.marques[ligne.id]?.lueParIA {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text("**Lu d’office par votre IA**\u{a0}· \(v.mot.replacing("≈ ", with: "≈\u{a0}"))").font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                    Text("**\(calcul.v.lectures[ligne.id]?.demandee == true ? "Lu" : "Lu d’office") par votre IA**\u{a0}· \(v.mot.replacing("≈ ", with: "≈\u{a0}"))").font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
                         .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                     if let revoir { Button("Voir la lecture", action: revoir).modifier(LienVeille()).fixedSize() }
                 }

@@ -1,6 +1,7 @@
 import SwiftUI
 import AidesModele
 import AidesBibliotheque
+import AidesCompte
 
 // L'ÉDITEUR D'AIDE (lot natif 4, A2001 ; dessin d'A2046) — un SOMMAIRE où le parcours se lit en entier, puis une page par
 // section ou par bloc : on ne voit que ce qu'on modifie. Sur une grande fenêtre, le sommaire reste à gauche et la page
@@ -93,6 +94,7 @@ struct EditeurAideView: View {
     @State private var versions = false
     @State private var aSupprimer = false
     @State private var relecture = false
+    @State private var aRelire: Aide?
     @State private var essai: Aide?
     /// Au téléphone, les pages ouvertes par-dessus le sommaire ; sur une grande fenêtre, la page de droite.
     @State private var chemin: [CibleEditeur] = []
@@ -168,6 +170,7 @@ struct EditeurAideView: View {
             Button("Continuer d’écrire", role: .cancel) {}
         } message: { Text(ed.neuve ? "Cette aide ne sera pas gardée." : "L’aide redevient comme à l’ouverture.") }
         .sheet(isPresented: $versions) { VersionsAide(ed: ed) }
+        .sheet(item: $aRelire) { a in FeuilleRevoir(aide: a, relireDabord: true) }
         #if os(iOS)
         .fullScreenCover(item: $essai) { a in EssaiAide(aide: a, categories: bibliotheque.categories) }
         #else
@@ -194,7 +197,7 @@ struct EditeurAideView: View {
 
     private var sommaire: some View {
         SommaireEditeur(ed: ed, choisi: large ? choisi : nil, ouvrir: ouvrir,
-                        essayer: { ed.couperTout(); essai = ed.brouillon }, relecture: { relecture = true }, versions: { versions = true },
+                        essayer: { ed.couperTout(); essai = ed.brouillon }, relecture: { relecture = true }, relireIA: { ed.couperTout(); aRelire = ed.brouillon }, versions: { versions = true },
                         dupliquer: dupliquer, supprimer: { aSupprimer = true })
     }
 
@@ -298,12 +301,14 @@ struct EtatEnregistrement: View {
 /// Le sommaire (`edSomHtml`) : le titre de l'aide, puis une rangée par section et par bloc du parcours.
 struct SommaireEditeur: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(ServiceIA.self) private var service
     let ed: EditeurAide
     /// La page ouverte à droite, sur une grande fenêtre.
     let choisi: CibleEditeur?
     let ouvrir: (CibleEditeur) -> Void
     let essayer: () -> Void
     let relecture: () -> Void
+    let relireIA: () -> Void
     let versions: () -> Void
     let dupliquer: () -> Void
     let supprimer: () -> Void
@@ -374,6 +379,9 @@ struct SommaireEditeur: View {
                 // « n remarques » (A933, A999) : neutre, sans △ ; absent quand il n'y a rien à dire.
                 let n = Relecture.remarques(a).count
                 if n > 0 { RangeeSommaire(titre: "Relecture", valeur: n > 1 ? "\(n) remarques" : "1 remarque", action: relecture) }
+                if service.peutEcrire, !a.blocs.isEmpty, bibliotheque.bibliothequeOuverteIA(a.commun.bibliotheque) {
+                    Button(action: relireIA) { HStack(spacing: 8) { Text("Faire relire par l’IA…").font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.ink); Spacer(minLength: 8); TagIA() }.contentShape(.rect) }
+                }
             }
             if existe {
                 Section {
@@ -609,6 +617,8 @@ struct EtatCreation {
     var demande: Demande?
     var aide: Aide?
     var protocole: ProtocoleAEditer?
+    /// « Avec votre IA » (A2205) : des sources à donner, ou une écriture de « À traiter ».
+    var ecrire: CibleEcriture?
     var importer = false
     /// La bibliothèque d'où l'on a demandé l'import.
     var espace: String?
@@ -644,6 +654,7 @@ struct PresenterCreation: ViewModifier {
             }
             .modifier(PresenterEditeur(aide: $etat.aide))
             .modifier(PresenterEditeurProtocole(cible: $etat.protocole))
+            .modifier(PresenterEcriture(cible: $etat.ecrire))
             .modifier(PorteImport(presente: $etat.importer, espace: etat.espace))
     }
 
@@ -657,6 +668,7 @@ struct PresenterCreation: ViewModifier {
             var p = ProtocoleAEditer.neuf(categorie: d.categorie, bibliotheque: d.bibliotheque)
             p.depuis = .choisir
             etat.protocole = p
+        case .avecIA: etat.ecrire = CibleEcriture(sources: .init(.aide, bibliotheque: d.bibliotheque, categorie: d.categorie))
         case .importer: etat.espace = d.bibliotheque; etat.importer = true
         }
     }
@@ -665,8 +677,9 @@ struct PresenterCreation: ViewModifier {
 /// « Créer » : une aide ou un protocole, chacun dit ce qu'il est — c'est là qu'on se trompe la première fois —, puis
 /// « Importer un fichier… ». La bibliothèque où cela se range est écrite en tête.
 struct FeuilleCreer: View {
-    enum Choix { case aide, protocole, depuisPDF, importer }
+    enum Choix { case aide, protocole, depuisPDF, avecIA, importer }
     @Environment(Bibliotheque.self) private var bib
+    @Environment(ServiceIA.self) private var service
     @Environment(\.dismiss) private var fermer
     let bibliotheque: String?
     let choisir: (Choix) -> Void
@@ -680,6 +693,9 @@ struct FeuilleCreer: View {
                     // Rien de ce travail pendant une session (règle 11).
                     if bib.atelierRefuse == nil {
                         rangee("Partir d’un PDF…", "Un protocole écrit à côté de son document", "doc.richtext", .depuisPDF, ferme: bib.protocolesFermes)
+                    }
+                    if service.peutEcrire {
+                        rangee("Avec votre IA…", "Une aide ou un protocole, écrit d’après vos sources, que vous relisez", "sparkles", .avecIA, ferme: bib.aidesFermees || bib.protocolesFermes)
                     }
                 } header: {
                     if !bib.partagees.isEmpty {

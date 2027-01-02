@@ -10,6 +10,7 @@ from pathlib import Path
 NATIF = Path(__file__).resolve().parent.parent
 # Ce que l'essai ne touche pas, et pourquoi.
 EXEMPTS = {
+    'Un PDF ou une image…': "ouvre le sélecteur de fichiers du système, hors de l'app ; ce que l'on fait du fichier est essayé par le noyau (EcrivainIATests)",
     'Convertir en tâches': "demande une collection au nom d'une liste de travail ; la conversion est essayée par le noyau (SuiviTests)",
     'Automatique': "touché par son nom dit, « Passer en automatique »",
     'Réglages': "touché par son nom dit, « Réglages de la veille »",

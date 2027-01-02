@@ -71,7 +71,7 @@ Cinq ajouts y sont nés et sont partis aussi dans la PWA (v6.74.0, A1578-A1581) 
   Écarter au pied de la lecture ; la lecture d'office, éteinte au départ.
 - **Rien pendant une session** (règle 11) ; une bibliothèque fermée à l'IA le reste (A899).
 - **Écarts voulus** : « Voir sur la Page » sous une correction n'est pas repris (« Ouvrir l'aide » y mène). **Pas encore** :
-  écrire une aide ou un protocole avec l'IA, la veille lue app fermée, l'IA de l'établissement dans Administration.
+  la veille lue app fermée, l'IA de l'établissement dans Administration.
 - Essais : `-essaiIA` et `-essaiIASansCle` jouent un compte et des réponses inventés dans le simulateur ; rien ne sort.
 
 **Ce qu'une page poussée montre voyage dans le chemin** (02/01/2027, vu sur le Mac : « Lire le résumé » ouvrait une page
@@ -101,3 +101,67 @@ Décidé le 1er janvier 2027, pour le build d'après. Amende A2020, A2029, A2040
   existera dans l'app. Une porte ne s'ouvre pas sur rien.
 - Accordé avec la PWA (v6.84.0, A1602-A1604) : « Commencer » en intertitre, « Replier », et « Rien à faire » qui propose la
   révision et la veille sous « Apprendre et Veille » (A1580). Écart : tant que l'atelier n'est pas dans l'app, « Commencer » mène à « Créer ».
+- **Une mise à jour de protocole commencée puis quittée** (gardée à part, A2210) est dans « En cours » : « Mise à jour en cours », un
+  toucher la reprend. Oubli relevé par un essai le 02/01/2027, corrigé le même jour (`Bibliotheque.misesAJour`).
+
+## A2205 — Écrire une aide ou un protocole avec l'IA branchée
+
+Demandé par l'auteur le 2 janvier 2027. Porte A1276-A1290 de la PWA ; complète A2203, qui l'avait laissé dehors.
+
+- **Mêmes demandes, mêmes contrôles** : les contrats sont extraits de la PWA (`natif/outils/contrats-ia.mjs`,
+  `ContratsEcriture.swift`) ; la demande, la lecture d'une réponse (aide, questions, JSON abîmé), les valeurs absentes des
+  sources et la relecture sont comparées aux siennes (`vecteurs-ecriture.mjs`). `EcrireIA.swift` est pur, `EcritureIA.swift`
+  tient la file, `EcrivainIA.swift` mène un tour.
+- **Une feuille, « Avec votre IA »** : les sources (un protocole entier ou un chapitre, des PDF, des images, une photo), la
+  consigne, où cela arrive. Chez qui cela part, le compte du jour et une estimation des tokens y sont écrits, jamais un prix.
+- **Fermer n'arrête rien** : ce qui s'écrit, demande ou a échoué attend dans Travail, « À traiter », avant « En cours ». L'écran
+  reste allumé tant que la feuille montre l'attente ; un iPhone verrouillé suspend l'app, l'échec le dit et se relance avec
+  les mêmes sources. Les fichiers ne vont pas dans la file : après une fermeture de l'app, leur texte seul repart.
+- **Rien n'entre sans revue** : doutes de l'IA, valeurs introuvables dans les sources, structure, relecture par l'IA, puis
+  « Intégrer en brouillon » ou « Corriger dans l'éditeur ». Seule l'absence est dite ; aucune valeur n'est proposée.
+- **« Écrite d'après »** : l'aide garde son protocole (`srcP`). Quand il change, l'aide le dit en ambre sous son titre, hors
+  session, et « Revoir l'aide… » cherche ses valeurs dans la nouvelle version ; « Marquer comme revue » la remet à jour.
+  L'éditeur d'aide a « Faire relire par l'IA… ».
+- **Portes** : « Créer », « Commencer » dans Travail, le menu ⋯ d'un protocole. Absentes sans IA branchée, et en session.
+- La pastille de « Travail » compte aussi ce que l'IA a rendu ou demande (amende A2204).
+- **Écarts voulus** : pas de copier-coller (A2203). **Pas encore** : le contrôle des valeurs dans l'éditeur d'un protocole
+  contre ses PDF joints (A900), la veille lue app fermée, l'IA de l'établissement dans Administration.
+- Essais : `-essaiIA` répond par une question, puis par une aide inventée qui porte une valeur absente de la source.
+
+## A2206 — Une lecture d'office ne se paie pas deux fois quand deux appareils sont ouverts
+
+**Constat (question de l'auteur, 02/01/2027).** La marque d'une lecture d'office suit le compte (A893), mais elle ne partait
+qu'au passage suivant de la synchro : une parution lue sur un appareil pouvait l'être de nouveau sur l'autre, donc se payer
+deux fois.
+
+**Décision.** Avant CHAQUE lecture d'office, l'app relit l'état du compte ; une parution lue, écartée ou une lecture éteinte
+ailleurs n'est plus demandée. Aussitôt après, la marque part (`Synchronisation.releverEtat`, `ServiceIA.relever`). Compte
+illisible : rien n'est demandé. Aucun changement du serveur ni de ce qui est envoyé.
+
+**Ce qui reste.** Deux appareils qui demandent dans la même poignée de secondes peuvent encore payer deux fois : le fermer
+demande une réservation au serveur. Restent sur l'appareil, des deux côtés : le texte entier d'une lecture d'office, les progrès
+et les cas de la semaine d'« Apprendre », une écriture « À traiter ». La PWA a le même trou, à corriger de son côté.
+
+## A2207 — Les lectures, la révision et les textes de l'IA suivent le compte (lot commun avec la PWA)
+
+**Demande de l'auteur (02/01/2027)** : « le suivi avec IA etc il sera bien synchronisé entre PWA et iOS et rien ne sera refait
+en double ? », puis « Oui » à l'enregistrement de ces contenus sur son serveur.
+
+**Décision.** Le format commun fait foi : `docs/formats/etat-compte.md` ; ses exemples (`etat-compte.json`) sont rejoués par
+`EtatCompteTests`.
+- **Deux clés de plus dans l'état personnel** : `lec` (les 40 dernières lectures de parutions, d'office ou demandées) et `appr`
+  (résultats, façons de réviser, cas de la semaine). La séance en cours reste sur l'appareil. Chaque clé part à part : un serveur
+  d'avant refuse les deux neuves sans bloquer les autres (`EtatEnvoi.clesEtat`).
+- **Une lecture demandée est gardée** comme une lecture d'office : la rouvrir ne la repaie pas, et aucun appareil ne la refait
+  d'office. Elle ne compte pas dans le plafond d'office (`lectureRecue(…, demandee:)`).
+- **« À traiter »** : une ligne par texte (`ia_textes`). Un texte en cours ailleurs le dit et ne se redemande pas ; après quinze
+  minutes sans changement, « L'écriture s'est arrêtée » et « Réessayer ». Intégré ou retiré sur un appareil, il part des autres ;
+  la fin n'est envoyée qu'une fois l'aide ou le protocole arrivé au compte. Douze textes au plus : au-delà on refuse d'en commencer
+  un, rien ne s'efface en silence.
+- **La réservation** (`cle`) : le serveur la prend avant de payer ; tenue ailleurs, il répond « deja ». Une lecture d'office passe à
+  la suivante ; un geste voulu (relire, changer de chapitre) part sans clé.
+- **Un cas écrit sur un autre appareil** se joue sans nouvel envoi : « déjà écrit · jouer le cas ».
+
+**Ce qui reste.** Une réponse perdue en route est payée et perdue : le serveur n'en garde aucune. Les PDF et images joints à une
+écriture ne quittent l'appareil que pour le fournisseur choisi : « Réessayer » depuis un autre appareil n'envoie que leur texte, et
+le dit. Le registre (§ 3) et le schéma du serveur sont du lot commun ; sans eux, tout reste comme avant sur l'appareil.

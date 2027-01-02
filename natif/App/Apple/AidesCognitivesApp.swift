@@ -16,6 +16,7 @@ struct AidesCognitivesApp: App {
     @State private var temporaires: ConnexionsTemporaires
     @State private var veille: RechercheVeille
     @State private var ia: ServiceIA
+    @State private var ecrivain: EcrivainIA
     @Environment(\.scenePhase) private var phase
 
     /// Le compte de l'espace ouvert en dernier sur cet appareil ("" : sans compte).
@@ -134,7 +135,10 @@ struct AidesCognitivesApp: App {
         let r = Self.recherche(b), s = Synchronisation(compte: c, bibliotheque: b)
         s.surTermesVeille = { [weak r] in Task { await r?.termesRecus() } }
         _veille = State(initialValue: r)
-        _ia = State(initialValue: Self.service(c, b, r))
+        let x = Self.service(c, b, r)
+        Self.relier(x, s)
+        _ia = State(initialValue: x)
+        _ecrivain = State(initialValue: EcrivainIA(b, x))
         _synchro = State(initialValue: s)
         _partage = State(initialValue: PartageApp(compte: c))
         _temporaires = State(initialValue: ConnexionsTemporaires(compte: c))
@@ -156,6 +160,11 @@ struct AidesCognitivesApp: App {
         EssaiIA.poser(b)
         #endif
         return s
+    }
+    /// L'IA relit le compte avant de payer, et lui donne aussitôt ce qu'elle a rendu (A2206, A2207).
+    private static func relier(_ ia: ServiceIA, _ s: Synchronisation) {
+        ia.relever = { [weak s] in await s?.releverEtat() ?? false }
+        ia.partagerTextes = { [weak s] in await s?.releverTextes() }
     }
     /// La veille, puis ce que l'IA lit d'office (A893) : rien pendant une session, rien sans l'avoir choisi.
     private func veiller() async { await veille.chercher(); await ia.lireDOffice() }
@@ -186,6 +195,8 @@ struct AidesCognitivesApp: App {
         synchro.surTermesVeille = { [weak r] in Task { await r?.termesRecus() } }
         veille = r
         ia = Self.service(compte, b, r)
+        Self.relier(ia, synchro)
+        ecrivain = EcrivainIA(b, ia)
         horloge.changer(b)
         Task { await synchroniser() }
         return true
@@ -217,6 +228,7 @@ struct AidesCognitivesApp: App {
                 .environment(temporaires)
                 .environment(veille)
                 .environment(ia)
+                .environment(ecrivain)
                 // Ce qui est branché sur le compte se lit une fois par espace ouvert (A903), jamais pendant une session.
                 .task(id: ObjectIdentifier(ia)) { if compte.connecte && bibliotheque.sessions.isEmpty { await ia.relire() } }
                 .tint(Color.Contrat.act)

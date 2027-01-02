@@ -72,6 +72,13 @@ extension Bibliotheque {
         Self.porterImages(&p.commun, de: la.commun)
         return p
     }
+    /// Les mises à jour gardées à part qu'on peut reprendre : le protocole publié est là, et l'on y écrit encore.
+    public var misesAJour: [(protocole: Protocole, le: Double)] {
+        ateliers.compactMap { id, a in
+            guard a.aPart, let p = protocole(id), p.commun.supprimeLe == nil, ecrit(id) else { return nil }
+            return (p, a.le)
+        }
+    }
     func garderAPart(_ p: Protocole) {
         noterAtelier(p.id) { a in
             if a.travail == nil { a.empreinte = self.protocole(p.id).map(Atelier.empreinte) ?? "" }

@@ -12,6 +12,7 @@ import AidesModele
 struct SuiviView: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(Compte.self) private var compte
+    @Environment(ServiceIA.self) private var service
     enum Onglet: Hashable { case aFaire, veille, apprendre }
     /// Gardé le temps du lancement, comme la PWA (`state.suiviTab`).
     @State private var onglet = Onglet.aFaire
@@ -139,7 +140,9 @@ struct SuiviView: View {
     /// Les portes de « Commencer », dans l'ordre de la PWA. « Partir d'un PDF » et « Partir d'un tableau blanc » se placeront
     /// avant celle-ci quand l'atelier existera (et le bouton du téléphone ouvrira alors un menu) : une porte ne mène pas à rien.
     private var portes: [(titre: String, phrase: String, icone: String, action: () -> Void)] {
-        [("Créer sans source", "Une aide, un protocole, un fichier", "square.and.pencil", creer)]
+        var L: [(titre: String, phrase: String, icone: String, action: () -> Void)] = []
+        if service.peutEcrire { L.append(("Avec votre IA", "Une aide ou un protocole, d’après vos sources", "sparkles", { creation.ecrire = CibleEcriture() })) }
+        return L + [("Créer sans source", "Une aide, un protocole, un fichier", "square.and.pencil", creer)]
     }
     private func creer() { creation.demande = .init(categorie: nil, bibliotheque: nil) }
     private var portesEnTete: Bool { large && !corps.isAccessibilitySize }
@@ -162,11 +165,14 @@ struct SuiviView: View {
         case seance(SeanceRevision, Double, Element?)
         case brouillon(Brouillon)
         case tache(String, Bibliotheque.Ebauche)
+        /// La mise à jour d'un protocole publié, gardée à part (A2210).
+        case miseAJour(Protocole, Double)
         var id: String {
             switch self {
             case .seance: "seance"
             case .brouillon(let b): "b:" + b.id
             case .tache(let cle, _): cle
+            case .miseAJour(let p, _): "m:" + p.id
             }
         }
         var at: Double {
@@ -174,6 +180,7 @@ struct SuiviView: View {
             case .seance(_, let a, _): a
             case .brouillon(let b): b.at
             case .tache(_, let e): e.a
+            case .miseAJour(_, let a): a
             }
         }
     }
@@ -182,6 +189,8 @@ struct SuiviView: View {
     private var enPlan: [EnPlan] {
         if bibliotheque.reprendreTait { return [] }
         var L: [EnPlan] = bibliotheque.tousLesBrouillons.map { .brouillon($0) }
+        let deja = Set(bibliotheque.tousLesBrouillons.map(\.elementId))
+        L += bibliotheque.misesAJour.filter { !deja.contains($0.protocole.id) }.map { .miseAJour($0.protocole, $0.le) }
         if let v = bibliotheque.seanceInterrompue { L.append(.seance(v.seance, v.a, v.element)) }
         L += bibliotheque.ebauches.filter { cle, e in cle.hasPrefix("s:") && bibliotheque.element(e.tache.ent) != nil && (estNeuve(cle, e) || enregistree(cle) != nil) }
             .map { .tache($0.key, $0.value) }
@@ -190,6 +199,18 @@ struct SuiviView: View {
     /// La clé dit l'endroit : `s:<élément>.task` ou `.note` pour une neuve, `s:<id>` pour une tâche modifiée.
     private func estNeuve(_ cle: String, _ e: Bibliotheque.Ebauche) -> Bool { cle == "s:\(e.tache.ent).\(e.tache.k.rawValue)" }
     private func enregistree(_ cle: String) -> ElementSuivi? { bibliotheque.suivi.first { "s:" + $0.id == cle } }
+
+    /// « À traiter » (A1283, A2205) : ce que l'IA a écrit ou demande, avant tout le reste. Se tait pendant une session.
+    private var aTraiter: [EcritureIA] { bibliotheque.reprendreTait ? [] : bibliotheque.ecritures }
+    private func traiter(_ E: [EcritureIA]) -> some View {
+        Section {
+            ForEach(E) { x in
+                Button { creation.ecrire = CibleEcriture(ecriture: x.id) } label: { RangeeLien { LigneEcriture(x: x) } }
+                    .buttonStyle(.plain).listRowInsets(EdgeInsets()).rangeePWA()
+                    .accessibilityIdentifier("ecritureLigne")
+            }
+        } header: { tete("À traiter", E.count) }
+    }
 
     /// Cinq lignes, puis « Tout afficher · n ».
     @ViewBuilder private func enCours(_ L: [EnPlan]) -> some View {
@@ -201,6 +222,10 @@ struct SuiviView: View {
                 case .brouillon(let b):
                     ligne("brouillonLigne", b.k == .protocole ? "doc.text" : "list.bullet", b.neuf ? (b.extrait.isEmpty ? "Encore vide" : b.extrait) : b.titre,
                           b.neuf ? b.titre : (b.k == .protocole ? "Protocole" : "Aide") + "\u{00A0}· Brouillon", b.at, now) { ouvrirBrouillon(b) }
+                case .miseAJour(let p, let a):
+                    ligne("miseAJourLigne", "doc.text", p.titre.isEmpty ? "Sans titre" : p.titre, "Protocole\u{00A0}· Mise à jour en cours", a, now) {
+                        creation.protocole = ProtocoleAEditer(protocole: p, neuf: false)
+                    }
                 case .tache(let cle, let e):
                     let t = e.tache.corps.trimmingCharacters(in: .whitespacesAndNewlines), nom = bibliotheque.element(e.tache.ent)?.commun.titre ?? ""
                     ligne("commenceeLigne", e.tache.k == .note ? "text.bubble" : "checklist", t.isEmpty ? "Encore vide" : t,
@@ -257,18 +282,18 @@ struct SuiviView: View {
 
     /// En large, les portes en tête, puis deux colonnes dès qu'il y a quelque chose en plan : ce qu'on écrit à gauche, les tâches à droite.
     @ViewBuilder private var aFaire: some View {
-        let L = enPlan
+        let L = enPlan, E = aTraiter, seule = L.isEmpty && E.isEmpty
         if portesEnTete {
             VStack(spacing: 0) {
-                commencer.frame(maxWidth: bord(L.isEmpty))
+                commencer.frame(maxWidth: bord(seule))
                 HStack(spacing: 0) {
-                    if !L.isEmpty { List { enCours(L) }.listeDeLieu().hautDeLieu() }
-                    taches([], seance: bibliotheque.seanceInterrompue != nil)
+                    if !seule { List { if !E.isEmpty { traiter(E) }; if !L.isEmpty { enCours(L) } }.listeDeLieu().hautDeLieu() }
+                    taches([], [], seance: bibliotheque.seanceInterrompue != nil)
                 }
             }
             .background(Color.Contrat.amb)
         } else {
-            taches(L, seance: bibliotheque.seanceInterrompue != nil)
+            taches(L, E, seance: bibliotheque.seanceInterrompue != nil)
         }
     }
 
@@ -294,13 +319,14 @@ struct SuiviView: View {
         .padding(.trailing, 4).padding(.top, 8).padding(.bottom, 10)
     }
 
-    @ViewBuilder private func taches(_ L: [EnPlan], seance: Bool) -> some View {
+    @ViewBuilder private func taches(_ L: [EnPlan], _ E: [EcritureIA], seance: Bool) -> some View {
         let enEquipe = bibliotheque.suiviEnEquipe
         let filtre = enEquipe ? qui : .tout
         let r = bibliotheque.aFaire(filtre)
         let rev = bibliotheque.aRevalider(filtre)
         let ouvertes = r.enRetard.count + r.parPrio.values.reduce(0) { $0 + $1.count }
         List {
+            if !E.isEmpty { traiter(E) }
             if !L.isEmpty { enCours(L) }
             teteTaches.rangeeNue()
             if enEquipe { filtres.rangeeNue() }

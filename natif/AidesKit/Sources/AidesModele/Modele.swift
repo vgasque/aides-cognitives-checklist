@@ -212,6 +212,7 @@ public struct ProtocoleSource: Sendable, Hashable {
     public var id: String
     public var empreinte: String         // `h`
     public var date: Int                 // `at`
+    public init(id: String, empreinte: String, date: Int) { self.id = id; self.empreinte = empreinte; self.date = date }
 }
 
 /// Les champs COMMUNS à une aide et à un protocole (`sanitizeEntityCommon`).

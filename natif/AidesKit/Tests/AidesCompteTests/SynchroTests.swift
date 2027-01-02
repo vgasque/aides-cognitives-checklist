@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import AidesModele
-import AidesBibliotheque
+@testable import AidesBibliotheque
 @testable import AidesCompte
 
 // MARK: - Un faux serveur Supabase (auth + PostgREST), assez fidèle pour la synchro
@@ -45,10 +45,12 @@ final class FauxServeur: Transport, @unchecked Sendable {
         return n
     }
     var refuseTout = false
+    /// Un serveur d'avant A2221 : il ne connaît pas ces clés de `user_state`.
+    var clesInconnues: Set<String> = []
     var approuve = true
     var listes = 0
     var joursCorbeille: Int?
-    var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:], "aid_followups": [:], "user_state": [:], "aid_notes": [:], "pdf_annotations": [:], "sessions": [:], "veille_lu": [:]]
+    var tables: [String: [String: JSON]] = ["cognitive_aids": [:], "protocols": [:], "category_sets": [:], "aid_followups": [:], "user_state": [:], "aid_notes": [:], "pdf_annotations": [:], "sessions": [:], "veille_lu": [:], "ia_textes": [:]]
     var appels: [String] = []
     var horloge: Double = 1_800_000_000_000
     var rafraichissements = 0
@@ -157,6 +159,17 @@ final class FauxServeur: Transport, @unchecked Sendable {
             if let n = refusee, (corps.tableau ?? []).contains(where: { ($0["id"].chaine ?? $0["fiche_id"].chaine ?? $0["scope_key"].chaine) == n }) {
                 return rep(["message": "new row violates row-level security policy"], 403)
             }
+            if table == "user_state", (corps.tableau ?? []).contains(where: { clesInconnues.contains($0["k"].chaine ?? "") }) { return rep(["message": "check"], 400) }
+            if table == "ia_textes" {   // le garde du serveur : rien après un `fin`, rien qui ne soit plus récent
+                var ok: [JSON] = []
+                for l in corps.tableau ?? [] {
+                    let id = l["id"].chaine!, v = tables[table]![id]?["data"]
+                    if let v, v["fin"] == 1 || (l["data"]["fin"] != 1 && l["data"]["m"].nombre! <= v["m"].nombre!) { continue }
+                    horloge += 1000
+                    tables[table]![id] = ["id": .string(id), "data": l["data"], "updated_at": .string(Horodatage.iso(horloge))]; ok.append(["id": .string(id)])
+                }
+                return rep(.array(ok), 201)
+            }
             for l in corps.tableau ?? [] {
                 guard let id = l["pub"].chaine.map({ (l["library_id"].chaine ?? "") + "|" + $0 }) ?? l["id"].chaine ?? l["scope_key"].chaine ?? l["k"].chaine.map({ "u1:" + $0 }) ?? l["fiche_id"].chaine else { continue }
                 var o = l.objet ?? [:]
@@ -207,9 +220,13 @@ final class FauxServeur: Transport, @unchecked Sendable {
             rows = rows.filter { r in v == "not.is.null" ? r["data"].objet?[c] != nil : (r["data"][c].tableau ?? []).contains { !($0["src"].tableau ?? []).isEmpty } }
         }
         if let l = q["limit"].flatMap(Int.init) { rows = Array(rows.prefix(l)) }
-        if let s = q["select"]?.split(separator: ",").first(where: { $0.contains(":data->") }) {
-            let c = String(s.split(separator: ":")[0])
-            rows = rows.map { .object(["id": $0["id"], "updated_at": $0["updated_at"], c: $0["data"][c]]) }
+        let cs = (q["select"]?.split(separator: ",") ?? []).filter { $0.contains(":data->") }.map { String($0.split(separator: ":")[0]) }
+        if !cs.isEmpty {
+            rows = rows.map { r in
+                var o: [String: JSON] = ["id": r["id"], "updated_at": r["updated_at"]]
+                for c in cs { o[c] = r["data"][c] }
+                return .object(o)
+            }
         }
         return rep(.array(rows))
     }
@@ -721,6 +738,125 @@ func dossierNeuf() -> URL { FileManager.default.temporaryDirectory.appendingPath
         let n = s.appels.count
         await s1.passer(); await s2.passer(); await s1.passer()
         #expect(!s.appels[n...].contains { $0.hasPrefix("POST /rest/v1/user_state") }, "rien ne fait la navette")
+    }
+
+    /// A2206 : deux appareils ouverts ensemble ; ce que l'un vient de faire lire, l'autre ne le redemande pas.
+    @Test func uneLectureDOfficeNeSePaiePasDeuxFois() async throws {
+        let s = FauxServeur(), ia = ServeurIA()
+        ia.moi = ["ok": true, "keys": [["p": "claude", "m": "m-1", "h": "WXYZ", "a": true]], "used": 0, "max": 60, "auto": 0]
+        let ok: JSON = ["ok": true, "n": 1, "a": 1, "abs": "Calcium gluconate remains the first-line treatment.",
+                        "text": #"{"acces":"resume","niveau":"reco","points":[{"cite":"Gluconate de calcium en première intention.","effet":"confirme","src":"Calcium gluconate remains the first-line treatment.","note":""}],"absents":[]}"#]
+        ia.reponses = [(200, ok), (200, ok)]
+        func service(_ b: Bibliotheque, _ y: Synchronisation) async throws -> ServiceIA {
+            let c = Compte(transport: ia, coffre: CoffreMemoire())
+            try await c.verifierCode("v@exemple.fr", "12345678")
+            let x = ServiceIA(c, b, attendre: { _ in })
+            x.relever = { await y.releverEtat() }
+            return x
+        }
+        let (b1, s1) = try await appareil(s)
+        await s1.passer()
+        var p = Protocole.vierge(); p.commun.titre = "Hyperkaliémie"; p.commun.statut = .validee; p.texte = "# Traiter\n\nGluconate de calcium en première intention."
+        b1.enregistrer(p)
+        // Chaque appareil fait sa recherche (gratuite) et trouve la même parution.
+        func chercher(_ b: Bibliotheque) {
+            b.reglerVeille { $0.active = true; $0.reglages[p.id] = .aLaMain(["hyperkalemia"])
+                $0.parutions["pm:1"] = Parution(titre: "Étude", revue: "BMJ", date: "2999-10", rang: .reco)
+                var t = EtatVeille.Trouve(); t.ids = ["pm:1"]; $0.trouves[p.id] = t }
+        }
+        chercher(b1)
+        b1.reglerIA { $0.poser(.normal) }
+        await s1.passer()
+        let (b2, s2) = try await appareil(s)
+        await s2.passer()
+        chercher(b2)
+        let x1 = try await service(b1, s1), x2 = try await service(b2, s2)
+        await x1.relire(); await x2.relire()
+        #expect(x1.aLireDOffice.count == 1 && x2.aLireDOffice.count == 1, "les deux la proposent")
+        await x1.lireDOffice()
+        await x2.lireDOffice()
+        #expect(ia.envois.count == 1, "une seule demande payée")
+        #expect(b2.veille.marques["pm:1"]?.lueParIA == .confirme && x2.aLireDOffice.isEmpty)
+        // L'état du compte illisible : rien n'est demandé.
+        b1.reglerVeille { $0.parutions["pm:2"] = Parution(titre: "Autre", revue: "BMJ", date: "2999-11", rang: .reco); $0.trouves[p.id]?.ids.append("pm:2") }
+        x1.relever = { false }
+        #expect(x1.aLireDOffice.count == 1)
+        await x1.lireDOffice()
+        #expect(ia.envois.count == 1)
+    }
+
+    /// A2207 : une lecture et la révision suivent le compte ; rien ne fait la navette ; un serveur d'avant ne bloque pas le reste.
+    @Test func lesLecturesEtLaRevisionSuiventLeCompte() async throws {
+        let s = FauxServeur()
+        s.clesInconnues = ["lec", "appr"]
+        let (b1, s1) = try await appareil(s)
+        await s1.passer()
+        var p = Protocole.vierge(); p.commun.titre = "Hyperkaliémie"; p.texte = "# Traiter\n\nGluconate de calcium en première intention."
+        b1.enregistrer(p)
+        let e = b1.element(p.id)!, l = CalculVeille.Ligne(id: "pm:1", p: Parution(titre: "Étude", revue: "BMJ", date: "2027-01", rang: .reco), els: [], flux: nil)
+        let L = IA.lire(["acces": "resume", "niveau": "reco", "points": [["cite": "Gluconate de calcium en première intention.", "effet": "confirme", "src": "Calcium first."]], "absents": []],
+                        texte: p.texte, source: "Calcium first.", article: false)
+        b1.lectureRecue(l, e, try #require(LectureDemandee(l, e)), L, demandee: true)
+        #expect(b1.ia.officeFaites == 0 && b1.veille.lectures["pm:1"]?.demandee == true, "une lecture demandée ne compte pas dans le plafond d'office")
+        let c = IA.Cas(situation: "Un homme de 60 ans.", question: "Que faites-vous ?", cite: ["Gluconate de calcium en première intention."])
+        _ = b1.casRecu(c, sur: e, lieu: .smur, portee: .retenue, chapitre: nil, hebdo: true)
+        b1.reglerVeille { $0.active = true }
+        await s1.passer()
+        #expect(s1.etat == .ok && s.tables["user_state"]?["u1:veille"] != nil && s.tables["user_state"]?["u1:lec"] == nil, "serveur d'avant : la veille passe quand même")
+        // Le serveur est mis à jour ; l'app rouverte envoie ce qui attendait.
+        s.clesInconnues = []
+        let k = Compte(transport: s, coffre: CoffreMemoire()); try await k.verifierCode("v@exemple.fr", "12345678")
+        let s1b = Synchronisation(compte: k, bibliotheque: b1)
+        await s1b.passer()
+        #expect(s.tables["user_state"]?["u1:lec"] != nil && s.tables["user_state"]?["u1:appr"] != nil && b1.envoi.etatSale.isEmpty)
+        let (b2, s2) = try await appareil(s)
+        await s2.passer()
+        #expect(b2.veille.lectures["pm:1"] == b1.veille.lectures["pm:1"] && b2.veille.marques["pm:1"]?.lueParIA == .confirme)
+        #expect(b2.casGarde(.smur, p.id)?.situation == "Un homme de 60 ans." && b2.apprendre.casJoues == [p.id])
+        let n = s.appels.count
+        await s1b.passer(); await s2.passer(); await s1b.passer()
+        #expect(!s.appels[n...].contains { $0.hasPrefix("POST /rest/v1/user_state") }, "rien ne fait la navette")
+    }
+
+    /// A2207 : un texte commencé ici se voit là ; intégré là, il disparaît ici, une fois l'aide arrivée au compte.
+    @Test func lesTextesATraiterSuiventLeCompte() async throws {
+        let s = FauxServeur()
+        let (b1, s1) = try await appareil(s), (b2, s2) = try await appareil(s)
+        await s1.passer(); await s2.passer()
+        var x = EcritureIA(etat: .ecrit, genre: .protocole, le: 1000, titre: "Choc\u{0}")
+        b1.poserEcriture(x); b1.ecritureIci(x.id, true)
+        await s1.releverTextes(); await s2.releverTextes()
+        #expect(b2.ecriture(x.id)?.etat == .ecrit && !b2.sEcritIci(x.id) && b2.ecriture(x.id)?.titre == "Choc", "en cours ailleurs, jamais « interrompu »")
+        let m = try #require(b2.ecriture(x.id)).m
+        #expect(b2.ecriture(x.id)?.arretee(m + 60_000) == false && b2.ecriture(x.id)?.arretee(m + 16 * 60_000) == true)
+        // Rouvert, l'autre appareil ne la dit pas interrompue ; celui qui écrivait, si.
+        #expect(Bibliotheque(dossier: b2.dossier).ecriture(x.id)?.etat == .ecrit && Bibliotheque(dossier: b1.dossier).ecriture(x.id)?.code == "interrompu")
+        x = b1.ecriture(x.id)!; x.etat = .prete; x.titre = "Choc"; x.texte = "# Choc\n\nRemplissage."
+        b1.poserEcriture(x); b1.ecritureIci(x.id, false)
+        await s1.releverTextes(); await s2.releverTextes()
+        #expect(b2.ecriture(x.id)?.etat == .prete)
+        let n = s.appels.count
+        await s1.releverTextes(); await s2.releverTextes()
+        #expect(!s.appels[n...].contains { $0.hasPrefix("POST /rest/v1/ia_textes") || $0.contains("id,data") }, "rien ne se renvoie ni ne se relit")
+        // Intégré sur le second : la fin attend que le protocole soit arrivé.
+        let p = try #require(b2.integrerEcriture(x.id))
+        await s2.releverTextes()
+        #expect(s.tables["ia_textes"]?[x.id]?["data"]["fin"] != 1, "le protocole n'est pas encore au compte")
+        await s2.passer()
+        #expect(s.tables["protocols"]?[p] != nil && s.tables["ia_textes"]?[x.id]?["data"]["fin"] == 1 && s.tables["ia_textes"]?[x.id]?["data"]["x"].estNul == true)
+        var arrete: String?
+        b1.surEcritureRetiree = { arrete = $0 }
+        await s1.passer()
+        #expect(b1.ecriture(x.id) == nil && arrete == x.id && b1.protocole(p) != nil)
+        b2.poserEcriture(x)   // une copie restée quelque part
+        await s2.releverTextes()
+        #expect(b2.ecriture(x.id) == nil, "un texte fini ne revient pas")
+        // Un serveur sans la table : tout le reste passe.
+        s.tables["ia_textes"] = nil
+        let (b3, s3) = try await appareil(s)
+        b3.poserEcriture(EcritureIA(etat: .prete, genre: .aide, le: 1, titre: "Ici"))
+        await s3.passer()
+        #expect(s3.etat == .ok && b3.ecritures.count == 1)
     }
 
     /// A2203 : les réglages de l'IA suivent le compte, jamais ce qui est branché.

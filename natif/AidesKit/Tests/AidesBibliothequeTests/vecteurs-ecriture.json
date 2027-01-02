@@ -1,0 +1,2579 @@
+{
+ "demandes": [
+  {
+   "k": "a",
+   "cons": "",
+   "t": [],
+   "max": 2,
+   "n": 46057,
+   "h": "1r4r4zc",
+   "fin": ""
+  },
+  {
+   "k": "a",
+   "cons": "",
+   "t": [],
+   "max": 3,
+   "n": 46057,
+   "h": "1r4r4zc",
+   "fin": ""
+  },
+  {
+   "k": "a",
+   "cons": "",
+   "t": [],
+   "max": 9,
+   "n": 46057,
+   "h": "1r4r4zc",
+   "fin": ""
+  },
+  {
+   "k": "a",
+   "cons": "  Un minuteur de 2 min. ",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    }
+   ],
+   "max": 2,
+   "n": 46518,
+   "h": "1o9eqzf",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le."
+  },
+  {
+   "k": "a",
+   "cons": "  Un minuteur de 2 min. ",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    }
+   ],
+   "max": 3,
+   "n": 46518,
+   "h": "1o9eqzf",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le."
+  },
+  {
+   "k": "a",
+   "cons": "  Un minuteur de 2 min. ",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    }
+   ],
+   "max": 9,
+   "n": 46518,
+   "h": "1o9eqzf",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le."
+  },
+  {
+   "k": "a",
+   "cons": "",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ],
+     "ok": true
+    }
+   ],
+   "max": 2,
+   "n": 46492,
+   "h": "1ehacfp",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\nJ’accepte toutes tes propositions : écris maintenant, sans nouvelle question."
+  },
+  {
+   "k": "a",
+   "cons": "",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ],
+     "ok": true
+    }
+   ],
+   "max": 3,
+   "n": 46492,
+   "h": "1ehacfp",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\nJ’accepte toutes tes propositions : écris maintenant, sans nouvelle question."
+  },
+  {
+   "k": "a",
+   "cons": "",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ],
+     "ok": true
+    }
+   ],
+   "max": 9,
+   "n": 46492,
+   "h": "1ehacfp",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\nJ’accepte toutes tes propositions : écris maintenant, sans nouvelle question."
+  },
+  {
+   "k": "a",
+   "cons": "  Un minuteur de 2 min. ",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    },
+    {
+     "dit": "Je ne lis pas la page deux.",
+     "r": ""
+    }
+   ],
+   "max": 2,
+   "n": 46790,
+   "h": "n7cp0d",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\n— Échange 2 —\nTu as écrit :\nJe ne lis pas la page deux.\nMa réponse :\nFais au plus prudent avec ce que tu as, et dis ce qui reste ouvert.\n\nNous avons déjà eu 2 échanges : écris maintenant, sans nouvelle question. Ce qui reste ouvert, choisis-le au plus prudent et dis-le."
+  },
+  {
+   "k": "a",
+   "cons": "  Un minuteur de 2 min. ",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    },
+    {
+     "dit": "Je ne lis pas la page deux.",
+     "r": ""
+    }
+   ],
+   "max": 3,
+   "n": 46656,
+   "h": "1gaz056",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\n— Échange 2 —\nTu as écrit :\nJe ne lis pas la page deux.\nMa réponse :\nFais au plus prudent avec ce que tu as, et dis ce qui reste ouvert."
+  },
+  {
+   "k": "a",
+   "cons": "  Un minuteur de 2 min. ",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    },
+    {
+     "dit": "Je ne lis pas la page deux.",
+     "r": ""
+    }
+   ],
+   "max": 9,
+   "n": 46790,
+   "h": "n7cp0d",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\n— Échange 2 —\nTu as écrit :\nJe ne lis pas la page deux.\nMa réponse :\nFais au plus prudent avec ce que tu as, et dis ce qui reste ouvert.\n\nNous avons déjà eu 2 échanges : écris maintenant, sans nouvelle question. Ce qui reste ouvert, choisis-le au plus prudent et dis-le."
+  },
+  {
+   "k": "a",
+   "cons": "",
+   "t": [
+    {
+     "dit": "Précisez.",
+     "r": "L’adulte"
+    },
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    },
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      }
+     ]
+    }
+   ],
+   "max": 2,
+   "n": 46727,
+   "h": "1ge5yey",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\nTu as écrit :\nPrécisez.\nMa réponse :\nL’adulte\n\n— Échange 2 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\n— Échange 3 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n\nNous avons déjà eu 3 échanges : écris maintenant, sans nouvelle question. Ce qui reste ouvert, choisis-le au plus prudent et dis-le."
+  },
+  {
+   "k": "a",
+   "cons": "",
+   "t": [
+    {
+     "dit": "Précisez.",
+     "r": "L’adulte"
+    },
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    },
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      }
+     ]
+    }
+   ],
+   "max": 3,
+   "n": 46727,
+   "h": "1ge5yey",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\nTu as écrit :\nPrécisez.\nMa réponse :\nL’adulte\n\n— Échange 2 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\n— Échange 3 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n\nNous avons déjà eu 3 échanges : écris maintenant, sans nouvelle question. Ce qui reste ouvert, choisis-le au plus prudent et dis-le."
+  },
+  {
+   "k": "a",
+   "cons": "",
+   "t": [
+    {
+     "dit": "Précisez.",
+     "r": "L’adulte"
+    },
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    },
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      }
+     ]
+    }
+   ],
+   "max": 9,
+   "n": 46727,
+   "h": "1ge5yey",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\nTu as écrit :\nPrécisez.\nMa réponse :\nL’adulte\n\n— Échange 2 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\n— Échange 3 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n\nNous avons déjà eu 3 échanges : écris maintenant, sans nouvelle question. Ce qui reste ouvert, choisis-le au plus prudent et dis-le."
+  },
+  {
+   "k": "p",
+   "cons": "",
+   "t": [],
+   "max": 2,
+   "n": 2677,
+   "h": "14atcl0",
+   "fin": ""
+  },
+  {
+   "k": "p",
+   "cons": "",
+   "t": [],
+   "max": 3,
+   "n": 2677,
+   "h": "14atcl0",
+   "fin": ""
+  },
+  {
+   "k": "p",
+   "cons": "",
+   "t": [],
+   "max": 9,
+   "n": 2677,
+   "h": "14atcl0",
+   "fin": ""
+  },
+  {
+   "k": "p",
+   "cons": "  Un minuteur de 2 min. ",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    }
+   ],
+   "max": 2,
+   "n": 3138,
+   "h": "1lkqiaz",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le."
+  },
+  {
+   "k": "p",
+   "cons": "  Un minuteur de 2 min. ",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    }
+   ],
+   "max": 3,
+   "n": 3138,
+   "h": "1lkqiaz",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le."
+  },
+  {
+   "k": "p",
+   "cons": "  Un minuteur de 2 min. ",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    }
+   ],
+   "max": 9,
+   "n": 3138,
+   "h": "1lkqiaz",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le."
+  },
+  {
+   "k": "p",
+   "cons": "",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ],
+     "ok": true
+    }
+   ],
+   "max": 2,
+   "n": 3112,
+   "h": "1vdpu7b",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\nJ’accepte toutes tes propositions : écris maintenant, sans nouvelle question."
+  },
+  {
+   "k": "p",
+   "cons": "",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ],
+     "ok": true
+    }
+   ],
+   "max": 3,
+   "n": 3112,
+   "h": "1vdpu7b",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\nJ’accepte toutes tes propositions : écris maintenant, sans nouvelle question."
+  },
+  {
+   "k": "p",
+   "cons": "",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ],
+     "ok": true
+    }
+   ],
+   "max": 9,
+   "n": 3112,
+   "h": "1vdpu7b",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\nJ’accepte toutes tes propositions : écris maintenant, sans nouvelle question."
+  },
+  {
+   "k": "p",
+   "cons": "  Un minuteur de 2 min. ",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    },
+    {
+     "dit": "Je ne lis pas la page deux.",
+     "r": ""
+    }
+   ],
+   "max": 2,
+   "n": 3410,
+   "h": "kn2bk1",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\n— Échange 2 —\nTu as écrit :\nJe ne lis pas la page deux.\nMa réponse :\nFais au plus prudent avec ce que tu as, et dis ce qui reste ouvert.\n\nNous avons déjà eu 2 échanges : écris maintenant, sans nouvelle question. Ce qui reste ouvert, choisis-le au plus prudent et dis-le."
+  },
+  {
+   "k": "p",
+   "cons": "  Un minuteur de 2 min. ",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    },
+    {
+     "dit": "Je ne lis pas la page deux.",
+     "r": ""
+    }
+   ],
+   "max": 3,
+   "n": 3276,
+   "h": "dfo122",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\n— Échange 2 —\nTu as écrit :\nJe ne lis pas la page deux.\nMa réponse :\nFais au plus prudent avec ce que tu as, et dis ce qui reste ouvert."
+  },
+  {
+   "k": "p",
+   "cons": "  Un minuteur de 2 min. ",
+   "t": [
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    },
+    {
+     "dit": "Je ne lis pas la page deux.",
+     "r": ""
+    }
+   ],
+   "max": 9,
+   "n": 3410,
+   "h": "kn2bk1",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\n— Échange 2 —\nTu as écrit :\nJe ne lis pas la page deux.\nMa réponse :\nFais au plus prudent avec ce que tu as, et dis ce qui reste ouvert.\n\nNous avons déjà eu 2 échanges : écris maintenant, sans nouvelle question. Ce qui reste ouvert, choisis-le au plus prudent et dis-le."
+  },
+  {
+   "k": "p",
+   "cons": "",
+   "t": [
+    {
+     "dit": "Précisez.",
+     "r": "L’adulte"
+    },
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    },
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      }
+     ]
+    }
+   ],
+   "max": 2,
+   "n": 3347,
+   "h": "bzgz72",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\nTu as écrit :\nPrécisez.\nMa réponse :\nL’adulte\n\n— Échange 2 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\n— Échange 3 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n\nNous avons déjà eu 3 échanges : écris maintenant, sans nouvelle question. Ce qui reste ouvert, choisis-le au plus prudent et dis-le."
+  },
+  {
+   "k": "p",
+   "cons": "",
+   "t": [
+    {
+     "dit": "Précisez.",
+     "r": "L’adulte"
+    },
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    },
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      }
+     ]
+    }
+   ],
+   "max": 3,
+   "n": 3347,
+   "h": "bzgz72",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\nTu as écrit :\nPrécisez.\nMa réponse :\nL’adulte\n\n— Échange 2 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\n— Échange 3 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n\nNous avons déjà eu 3 échanges : écris maintenant, sans nouvelle question. Ce qui reste ouvert, choisis-le au plus prudent et dis-le."
+  },
+  {
+   "k": "p",
+   "cons": "",
+   "t": [
+    {
+     "dit": "Précisez.",
+     "r": "L’adulte"
+    },
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      },
+      {
+       "q": "Quel lieu ?",
+       "pr": "",
+       "r": "SMUR"
+      },
+      {
+       "q": "Autre ?",
+       "pr": "",
+       "r": ""
+      }
+     ]
+    },
+    {
+     "qs": [
+      {
+       "q": "Adulte seul ?",
+       "pr": "Oui, adulte seul",
+       "r": ""
+      }
+     ]
+    }
+   ],
+   "max": 9,
+   "n": 3347,
+   "h": "bzgz72",
+   "fin": "\n\n=== NOS ÉCHANGES (mes réponses font partie de la consigne et priment sur tes propositions) ===\n\n— Échange 1 —\nTu as écrit :\nPrécisez.\nMa réponse :\nL’adulte\n\n— Échange 2 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n2. Ta question : Quel lieu ?\n   Ma réponse : SMUR\n3. Ta question : Autre ?\n   Ma réponse : pas de réponse : fais au plus prudent, et dis-le.\n\n— Échange 3 —\n1. Ta question : Adulte seul ?\n   Ta proposition : Oui, adulte seul\n   Ma réponse : OK, ta proposition.\n\nNous avons déjà eu 3 échanges : écris maintenant, sans nouvelle question. Ce qui reste ouvert, choisis-le au plus prudent et dis-le."
+  }
+ ],
+ "fiche": {
+  "title": "Choc anaphylactique",
+  "category": "Urgences",
+  "local": "Chariot au déchocage",
+  "entry": [],
+  "sources": [
+   "Recommandation inventée 2026"
+  ],
+  "timers": [
+   {
+    "id": "t1",
+    "label": "Adrénaline",
+    "type": "interval",
+    "seconds": 300,
+    "autoloop": true,
+    "onDue": ""
+   },
+   {
+    "id": "t2",
+    "label": "Durée",
+    "type": "stopwatch",
+    "seconds": 0,
+    "autoloop": false,
+    "onDue": ""
+   }
+  ],
+  "counters": [
+   {
+    "id": "c1",
+    "label": "Doses (1 dose)",
+    "step": 1,
+    "start": 0,
+    "timerId": ""
+   }
+  ],
+  "blocks": [
+   {
+    "id": "b1",
+    "kind": "do",
+    "title": "Premiers gestes",
+    "items": [
+     "imye9kapybkq301x4",
+     "imye9kapynjz3pvie",
+     "imye9kapyz4e70w4y"
+    ],
+    "next": "b2",
+    "phase": "",
+    "image": null,
+    "imageW": 0,
+    "imageH": 0,
+    "nextLbl": "",
+    "milestones": []
+   },
+   {
+    "id": "b2",
+    "kind": "decision",
+    "title": "",
+    "question": "PAS < 90 mmHg après 5 min ?",
+    "options": [
+     {
+      "label": "Oui : 0,1 µg/kg/min",
+      "target": "b1"
+     },
+     {
+      "label": "Non",
+      "target": null
+     }
+    ],
+    "phase": "",
+    "image": null,
+    "imageW": 0,
+    "imageH": 0,
+    "milestones": []
+   }
+  ],
+  "v": 4,
+  "kind": "procedure",
+  "id": "fmye9kapx1vb1xixg",
+  "validatedAt": "",
+  "reviewEvery": 24,
+  "order": 1798884799558,
+  "images": [],
+  "docs": [],
+  "status": "validated",
+  "code": "",
+  "discriminant": "",
+  "links": [],
+  "updatedBy": "",
+  "updatedAt": 1798884799558,
+  "deletedAt": null,
+  "ownerId": null,
+  "library": null,
+  "excursions": [],
+  "start": "b1",
+  "items": [
+   {
+    "id": "imye9kapy1c6nkkt1",
+    "role": "entry",
+    "do": "Éruption et hypotension",
+    "expect": "",
+    "level": 1,
+    "memory": false,
+    "dual": false,
+    "note": ""
+   },
+   {
+    "id": "imye9kapy1gp98gx1",
+    "role": "do",
+    "do": "Appeler le réanimateur",
+    "expect": "",
+    "level": 1,
+    "memory": true,
+    "dual": false,
+    "note": ""
+   },
+   {
+    "id": "imye9kapy1mdtlbt7",
+    "role": "dose",
+    "do": "Adrénaline IM : 0,5 mg",
+    "expect": "",
+    "level": 3,
+    "memory": false,
+    "dual": false,
+    "note": ""
+   },
+   {
+    "id": "imye9kapy12zwjo61",
+    "role": "dose",
+    "do": "Remplissage 20 mL/kg en 10 min",
+    "expect": "",
+    "level": 1,
+    "memory": false,
+    "dual": false,
+    "note": ""
+   },
+   {
+    "id": "imye9kapybkq301x4",
+    "role": "do",
+    "do": "Adrénaline 0,5 mg IM",
+    "expect": "face antéro-latérale",
+    "level": 3,
+    "memory": false,
+    "dual": false,
+    "note": ""
+   },
+   {
+    "id": "imye9kapynjz3pvie",
+    "role": "do",
+    "do": "Oxygène 15 L/min",
+    "expect": "",
+    "level": 1,
+    "memory": false,
+    "dual": false,
+    "note": ""
+   },
+   {
+    "id": "imye9kapyz4e70w4y",
+    "role": "do",
+    "do": "Salbutamol 5 mg en aérosol",
+    "expect": "",
+    "level": 1,
+    "memory": false,
+    "dual": false,
+    "note": ""
+   }
+  ]
+ },
+ "src": "--- protocole.pdf ---\nAdrénaline intramusculaire 0,5 mg, face antéro-latérale de la cuisse. Oxygène à 15 l / min. Remplissage 20 ml/kg. Noradrénaline 0.1 μg/kg/min si la PAS reste sous 90 mmHg. Salbutamol 15 mg. Surveillance de 24 h. Prescrire un auto-injecteur à la sortie.",
+ "aT": "Titre · Choc anaphylactique\nContexte · Chariot au déchocage\nConfirmation · Éruption et hypotension\nÀ ne pas oublier · Appeler le réanimateur\nPosologie · ⚠ Adrénaline IM : 0,5 mg\nPosologie · Remplissage 20 mL/kg en 10 min\nRéférences · Recommandation inventée 2026\nBloc « Premiers gestes » · ⚠ Adrénaline 0,5 mg IM :: face antéro-latérale\nBloc « Premiers gestes » · Oxygène 15 L/min\nBloc « Premiers gestes » · Salbutamol 5 mg en aérosol\nBloc « Décision » · PAS < 90 mmHg après 5 min ?\nBloc « Décision » — option · Oui : 0,1 µg/kg/min\nBloc « Décision » — option · Non\nMinuteur · Adrénaline (300 s)\nMinuteur · Durée (chrono)\nCompteur · Doses (1 dose)",
+ "reponses": [
+  {
+   "s": "",
+   "err": "vide",
+   "qs": null,
+   "dout": null,
+   "o": null
+  },
+  {
+   "s": "   ",
+   "err": "vide",
+   "qs": null,
+   "dout": null,
+   "o": null
+  },
+  {
+   "s": "Bonjour, quel âge ?",
+   "err": "question",
+   "qs": null,
+   "dout": null,
+   "o": null
+  },
+  {
+   "s": "{\"version\":4,\"categories\":[],\"fiches\":[{\"title\":\"Choc anaphylactique\",\"category\":\"Urgences\",\"local\":\"Chariot au déchocage\",\"entry\":[],\"confirmation\":[\"Éruption et hypotension\"],\"notForget\":[\"Appeler le réanimateur\"],\"posology\":[\"⚠ Adrénaline IM : 0,5 mg\",\"Remplissage 20 mL/kg en 10 min\"],\"sources\":[\"Recommandation inventée 2026\"],\"timers\":[{\"id\":\"t1\",\"type\":\"interval\",\"label\":\"Adrénaline\",\"seconds\":300,\"autoloop\":true},{\"id\":\"t2\",\"type\":\"stopwatch\",\"label\":\"Durée\"}],\"counters\":[{\"id\":\"c1\",\"label\":\"Doses (1 dose)\"}],\"blocks\":[{\"id\":\"b1\",\"kind\":\"do\",\"title\":\"Premiers gestes\",\"items\":[\"⚠ Adrénaline 0,5 mg IM :: face antéro-latérale\",\"Oxygène 15 L/min\",\"Salbutamol 5 mg en aérosol\"],\"next\":\"b2\"},{\"id\":\"b2\",\"kind\":\"decision\",\"title\":\"\",\"question\":\"PAS < 90 mmHg après 5 min ?\",\"options\":[{\"label\":\"Oui : 0,1 µg/kg/min\",\"target\":\"b1\"},{\"label\":\"Non\",\"target\":null}]}]}],\"doutes\":[{\"type\":\"Population\",\"texte\":\"L’enfant n’est pas traité\",\"cite\":\"la cuisse\"},\"Une phrase seule\",{\"k\":\"x\",\"t\":\"\"},4,{\"type\":3,\"k\":\"k\",\"texte\":\"Type qui n’est pas un mot\"}]}",
+   "err": null,
+   "qs": null,
+   "dout": [
+    {
+     "k": "Population",
+     "t": "L’enfant n’est pas traité",
+     "c": "la cuisse"
+    },
+    {
+     "k": "",
+     "t": "Une phrase seule",
+     "c": ""
+    },
+    {
+     "k": "",
+     "t": "Type qui n’est pas un mot",
+     "c": ""
+    }
+   ],
+   "o": {
+    "version": 4,
+    "categories": [],
+    "fiches": [
+     {
+      "title": "Choc anaphylactique",
+      "category": "Urgences",
+      "local": "Chariot au déchocage",
+      "entry": [],
+      "confirmation": [
+       "Éruption et hypotension"
+      ],
+      "notForget": [
+       "Appeler le réanimateur"
+      ],
+      "posology": [
+       "⚠ Adrénaline IM : 0,5 mg",
+       "Remplissage 20 mL/kg en 10 min"
+      ],
+      "sources": [
+       "Recommandation inventée 2026"
+      ],
+      "timers": [
+       {
+        "id": "t1",
+        "type": "interval",
+        "label": "Adrénaline",
+        "seconds": 300,
+        "autoloop": true
+       },
+       {
+        "id": "t2",
+        "type": "stopwatch",
+        "label": "Durée"
+       }
+      ],
+      "counters": [
+       {
+        "id": "c1",
+        "label": "Doses (1 dose)"
+       }
+      ],
+      "blocks": [
+       {
+        "id": "b1",
+        "kind": "do",
+        "title": "Premiers gestes",
+        "items": [
+         "⚠ Adrénaline 0,5 mg IM :: face antéro-latérale",
+         "Oxygène 15 L/min",
+         "Salbutamol 5 mg en aérosol"
+        ],
+        "next": "b2"
+       },
+       {
+        "id": "b2",
+        "kind": "decision",
+        "title": "",
+        "question": "PAS < 90 mmHg après 5 min ?",
+        "options": [
+         {
+          "label": "Oui : 0,1 µg/kg/min",
+          "target": "b1"
+         },
+         {
+          "label": "Non",
+          "target": null
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "s": "```json\n{\"version\":4,\"categories\":[],\"fiches\":[{\"title\":\"Choc anaphylactique\",\"category\":\"Urgences\",\"local\":\"Chariot au déchocage\",\"entry\":[],\"confirmation\":[\"Éruption et hypotension\"],\"notForget\":[\"Appeler le réanimateur\"],\"posology\":[\"⚠ Adrénaline IM : 0,5 mg\",\"Remplissage 20 mL/kg en 10 min\"],\"sources\":[\"Recommandation inventée 2026\"],\"timers\":[{\"id\":\"t1\",\"type\":\"interval\",\"label\":\"Adrénaline\",\"seconds\":300,\"autoloop\":true},{\"id\":\"t2\",\"type\":\"stopwatch\",\"label\":\"Durée\"}],\"counters\":[{\"id\":\"c1\",\"label\":\"Doses (1 dose)\"}],\"blocks\":[{\"id\":\"b1\",\"kind\":\"do\",\"title\":\"Premiers gestes\",\"items\":[\"⚠ Adrénaline 0,5 mg IM :: face antéro-latérale\",\"Oxygène 15 L/min\",\"Salbutamol 5 mg en aérosol\"],\"next\":\"b2\"},{\"id\":\"b2\",\"kind\":\"decision\",\"title\":\"\",\"question\":\"PAS < 90 mmHg après 5 min ?\",\"options\":[{\"label\":\"Oui : 0,1 µg/kg/min\",\"target\":\"b1\"},{\"label\":\"Non\",\"target\":null}]}]}],\"doutes\":[{\"type\":\"Population\",\"texte\":\"L’enfant n’est pas traité\",\"cite\":\"la cuisse\"},\"Une phrase seule\",{\"k\":\"x\",\"t\":\"\"},4,{\"type\":3,\"k\":\"k\",\"texte\":\"Type qui n’est pas un mot\"}]}\n```",
+   "err": null,
+   "qs": null,
+   "dout": [
+    {
+     "k": "Population",
+     "t": "L’enfant n’est pas traité",
+     "c": "la cuisse"
+    },
+    {
+     "k": "",
+     "t": "Une phrase seule",
+     "c": ""
+    },
+    {
+     "k": "",
+     "t": "Type qui n’est pas un mot",
+     "c": ""
+    }
+   ],
+   "o": {
+    "version": 4,
+    "categories": [],
+    "fiches": [
+     {
+      "title": "Choc anaphylactique",
+      "category": "Urgences",
+      "local": "Chariot au déchocage",
+      "entry": [],
+      "confirmation": [
+       "Éruption et hypotension"
+      ],
+      "notForget": [
+       "Appeler le réanimateur"
+      ],
+      "posology": [
+       "⚠ Adrénaline IM : 0,5 mg",
+       "Remplissage 20 mL/kg en 10 min"
+      ],
+      "sources": [
+       "Recommandation inventée 2026"
+      ],
+      "timers": [
+       {
+        "id": "t1",
+        "type": "interval",
+        "label": "Adrénaline",
+        "seconds": 300,
+        "autoloop": true
+       },
+       {
+        "id": "t2",
+        "type": "stopwatch",
+        "label": "Durée"
+       }
+      ],
+      "counters": [
+       {
+        "id": "c1",
+        "label": "Doses (1 dose)"
+       }
+      ],
+      "blocks": [
+       {
+        "id": "b1",
+        "kind": "do",
+        "title": "Premiers gestes",
+        "items": [
+         "⚠ Adrénaline 0,5 mg IM :: face antéro-latérale",
+         "Oxygène 15 L/min",
+         "Salbutamol 5 mg en aérosol"
+        ],
+        "next": "b2"
+       },
+       {
+        "id": "b2",
+        "kind": "decision",
+        "title": "",
+        "question": "PAS < 90 mmHg après 5 min ?",
+        "options": [
+         {
+          "label": "Oui : 0,1 µg/kg/min",
+          "target": "b1"
+         },
+         {
+          "label": "Non",
+          "target": null
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "s": "Voici :\n{\"version\":4,\"categories\":[],\"fiches\":[{\"title\":\"Choc anaphylactique\",\"category\":\"Urgences\",\"local\":\"Chariot au déchocage\",\"entry\":[],\"confirmation\":[\"Éruption et hypotension\"],\"notForget\":[\"Appeler le réanimateur\"],\"posology\":[\"⚠ Adrénaline IM : 0,5 mg\",\"Remplissage 20 mL/kg en 10 min\"],\"sources\":[\"Recommandation inventée 2026\"],\"timers\":[{\"id\":\"t1\",\"type\":\"interval\",\"label\":\"Adrénaline\",\"seconds\":300,\"autoloop\":true},{\"id\":\"t2\",\"type\":\"stopwatch\",\"label\":\"Durée\"}],\"counters\":[{\"id\":\"c1\",\"label\":\"Doses (1 dose)\"}],\"blocks\":[{\"id\":\"b1\",\"kind\":\"do\",\"title\":\"Premiers gestes\",\"items\":[\"⚠ Adrénaline 0,5 mg IM :: face antéro-latérale\",\"Oxygène 15 L/min\",\"Salbutamol 5 mg en aérosol\"],\"next\":\"b2\"},{\"id\":\"b2\",\"kind\":\"decision\",\"title\":\"\",\"question\":\"PAS < 90 mmHg après 5 min ?\",\"options\":[{\"label\":\"Oui : 0,1 µg/kg/min\",\"target\":\"b1\"},{\"label\":\"Non\",\"target\":null}]}]}],\"doutes\":[{\"type\":\"Population\",\"texte\":\"L’enfant n’est pas traité\",\"cite\":\"la cuisse\"},\"Une phrase seule\",{\"k\":\"x\",\"t\":\"\"},4,{\"type\":3,\"k\":\"k\",\"texte\":\"Type qui n’est pas un mot\"}]}\nVoilà.",
+   "err": null,
+   "qs": null,
+   "dout": [
+    {
+     "k": "Population",
+     "t": "L’enfant n’est pas traité",
+     "c": "la cuisse"
+    },
+    {
+     "k": "",
+     "t": "Une phrase seule",
+     "c": ""
+    },
+    {
+     "k": "",
+     "t": "Type qui n’est pas un mot",
+     "c": ""
+    }
+   ],
+   "o": {
+    "version": 4,
+    "categories": [],
+    "fiches": [
+     {
+      "title": "Choc anaphylactique",
+      "category": "Urgences",
+      "local": "Chariot au déchocage",
+      "entry": [],
+      "confirmation": [
+       "Éruption et hypotension"
+      ],
+      "notForget": [
+       "Appeler le réanimateur"
+      ],
+      "posology": [
+       "⚠ Adrénaline IM : 0,5 mg",
+       "Remplissage 20 mL/kg en 10 min"
+      ],
+      "sources": [
+       "Recommandation inventée 2026"
+      ],
+      "timers": [
+       {
+        "id": "t1",
+        "type": "interval",
+        "label": "Adrénaline",
+        "seconds": 300,
+        "autoloop": true
+       },
+       {
+        "id": "t2",
+        "type": "stopwatch",
+        "label": "Durée"
+       }
+      ],
+      "counters": [
+       {
+        "id": "c1",
+        "label": "Doses (1 dose)"
+       }
+      ],
+      "blocks": [
+       {
+        "id": "b1",
+        "kind": "do",
+        "title": "Premiers gestes",
+        "items": [
+         "⚠ Adrénaline 0,5 mg IM :: face antéro-latérale",
+         "Oxygène 15 L/min",
+         "Salbutamol 5 mg en aérosol"
+        ],
+        "next": "b2"
+       },
+       {
+        "id": "b2",
+        "kind": "decision",
+        "title": "",
+        "question": "PAS < 90 mmHg après 5 min ?",
+        "options": [
+         {
+          "label": "Oui : 0,1 µg/kg/min",
+          "target": "b1"
+         },
+         {
+          "label": "Non",
+          "target": null
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "s": "{\"version\":4,\"categories\":[],\"fiches\":[{\"title\":\"Choc anaphylactique\",\"category\":\"Urgences\",\"local\":\"Chariot au déchocage\",\"entry\":[],\"confirmation\":[\"Éruption et hypotension\"],\"notForget\":[\"Appeler le réanimateur\"],\"posology\":[\"⚠ Adrénaline IM : 0,5 mg\",\"Remplissage 20 mL/kg en 10 min\"],\"sources\":[\"Recommandation inventée 2026\"],\"timers\":[{\"id\":\"t1\",\"type\":\"interval\",\"label\":\"Adrénaline\",\"seconds\":300,\"autoloop\":true},{\"id\":\"t2\",\"type\":\"stopwatch\",\"label\":\"Durée\"}],\"counters\":[{\"id\":\"c1\",\"label\":\"Doses (1 dose)\"}],\"blocks\":[{\"id\":\"b1\",\"kind\":\"do\",\"title\":\"Premiers gestes\",\"items\":[\"⚠ Adrénaline 0,5 mg IM :: face antéro-latérale\",\"Oxygène 15 L/min\",\"Salbutamol 5 mg en aérosol\"],\"next\":\"b2\"},{\"id\":\"b2\",\"kind\":\"decision\",\"title\":\"\",\"question\":\"PAS < 90 mmHg après 5 min ?\",\"options\":[{\"label\":\"Oui : 0,1 µg/kg/min\",\"target\":\"b1\"},{\"label\":\"Non\",\"target\":null}]}]}],\"doutes\":[{\"type\":\"Population\",\"texte\":\"L’enfant n’est pas traité\",\"cite\":\"la cuisse\"},\"Une phrase seule\",{\"k\":\"x\",\"t\":\"\"},4,{\"type\":3,\"k\":\"k\",\"texte\":\"Type qui n’est pas un mot\"},]}",
+   "err": null,
+   "qs": null,
+   "dout": [
+    {
+     "k": "Population",
+     "t": "L’enfant n’est pas traité",
+     "c": "la cuisse"
+    },
+    {
+     "k": "",
+     "t": "Une phrase seule",
+     "c": ""
+    },
+    {
+     "k": "",
+     "t": "Type qui n’est pas un mot",
+     "c": ""
+    }
+   ],
+   "o": {
+    "version": 4,
+    "categories": [],
+    "fiches": [
+     {
+      "title": "Choc anaphylactique",
+      "category": "Urgences",
+      "local": "Chariot au déchocage",
+      "entry": [],
+      "confirmation": [
+       "Éruption et hypotension"
+      ],
+      "notForget": [
+       "Appeler le réanimateur"
+      ],
+      "posology": [
+       "⚠ Adrénaline IM : 0,5 mg",
+       "Remplissage 20 mL/kg en 10 min"
+      ],
+      "sources": [
+       "Recommandation inventée 2026"
+      ],
+      "timers": [
+       {
+        "id": "t1",
+        "type": "interval",
+        "label": "Adrénaline",
+        "seconds": 300,
+        "autoloop": true
+       },
+       {
+        "id": "t2",
+        "type": "stopwatch",
+        "label": "Durée"
+       }
+      ],
+      "counters": [
+       {
+        "id": "c1",
+        "label": "Doses (1 dose)"
+       }
+      ],
+      "blocks": [
+       {
+        "id": "b1",
+        "kind": "do",
+        "title": "Premiers gestes",
+        "items": [
+         "⚠ Adrénaline 0,5 mg IM :: face antéro-latérale",
+         "Oxygène 15 L/min",
+         "Salbutamol 5 mg en aérosol"
+        ],
+        "next": "b2"
+       },
+       {
+        "id": "b2",
+        "kind": "decision",
+        "title": "",
+        "question": "PAS < 90 mmHg après 5 min ?",
+        "options": [
+         {
+          "label": "Oui : 0,1 µg/kg/min",
+          "target": "b1"
+         },
+         {
+          "label": "Non",
+          "target": null
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "s": "{\"version\":4,\"categories\":[],\"fiches\":[{\"title\":\"Choc anaphylactique\",\"category\":\"Urgences\",\"local\":\"Chariot au déchocage\",\"entry\":[],\"confirmation\":[\"Éruption et hypotension\"],\"notForget\":[\"Appeler l",
+   "err": "casse",
+   "qs": null,
+   "dout": null,
+   "o": null
+  },
+  {
+   "s": "{\"questions\":[{\"q\":\"Adulte ?\",\"propose\":\"Oui\"},\"Une question nue\",{\"question\":\" Lieu ? \",\"proposition\":\"SMUR\"},{\"q\":\"\"},5]}",
+   "err": null,
+   "qs": [
+    {
+     "q": "Adulte ?",
+     "pr": "Oui"
+    },
+    {
+     "q": "Une question nue",
+     "pr": ""
+    },
+    {
+     "q": "Lieu ?",
+     "pr": "SMUR"
+    }
+   ],
+   "dout": null,
+   "o": null
+  },
+  {
+   "s": "{\"questions\":[]}",
+   "err": "question",
+   "qs": null,
+   "dout": null,
+   "o": null
+  },
+  {
+   "s": "{\"title\":\"Choc anaphylactique\",\"category\":\"Urgences\",\"local\":\"Chariot au déchocage\",\"entry\":[],\"confirmation\":[\"Éruption et hypotension\"],\"notForget\":[\"Appeler le réanimateur\"],\"posology\":[\"⚠ Adrénaline IM : 0,5 mg\",\"Remplissage 20 mL/kg en 10 min\"],\"sources\":[\"Recommandation inventée 2026\"],\"timers\":[{\"id\":\"t1\",\"type\":\"interval\",\"label\":\"Adrénaline\",\"seconds\":300,\"autoloop\":true},{\"id\":\"t2\",\"type\":\"stopwatch\",\"label\":\"Durée\"}],\"counters\":[{\"id\":\"c1\",\"label\":\"Doses (1 dose)\"}],\"blocks\":[{\"id\":\"b1\",\"kind\":\"do\",\"title\":\"Premiers gestes\",\"items\":[\"⚠ Adrénaline 0,5 mg IM :: face antéro-latérale\",\"Oxygène 15 L/min\",\"Salbutamol 5 mg en aérosol\"],\"next\":\"b2\"},{\"id\":\"b2\",\"kind\":\"decision\",\"title\":\"\",\"question\":\"PAS < 90 mmHg après 5 min ?\",\"options\":[{\"label\":\"Oui : 0,1 µg/kg/min\",\"target\":\"b1\"},{\"label\":\"Non\",\"target\":null}]}]}",
+   "err": null,
+   "qs": null,
+   "dout": [],
+   "o": {
+    "version": 4,
+    "fiches": [
+     {
+      "title": "Choc anaphylactique",
+      "category": "Urgences",
+      "local": "Chariot au déchocage",
+      "entry": [],
+      "confirmation": [
+       "Éruption et hypotension"
+      ],
+      "notForget": [
+       "Appeler le réanimateur"
+      ],
+      "posology": [
+       "⚠ Adrénaline IM : 0,5 mg",
+       "Remplissage 20 mL/kg en 10 min"
+      ],
+      "sources": [
+       "Recommandation inventée 2026"
+      ],
+      "timers": [
+       {
+        "id": "t1",
+        "type": "interval",
+        "label": "Adrénaline",
+        "seconds": 300,
+        "autoloop": true
+       },
+       {
+        "id": "t2",
+        "type": "stopwatch",
+        "label": "Durée"
+       }
+      ],
+      "counters": [
+       {
+        "id": "c1",
+        "label": "Doses (1 dose)"
+       }
+      ],
+      "blocks": [
+       {
+        "id": "b1",
+        "kind": "do",
+        "title": "Premiers gestes",
+        "items": [
+         "⚠ Adrénaline 0,5 mg IM :: face antéro-latérale",
+         "Oxygène 15 L/min",
+         "Salbutamol 5 mg en aérosol"
+        ],
+        "next": "b2"
+       },
+       {
+        "id": "b2",
+        "kind": "decision",
+        "title": "",
+        "question": "PAS < 90 mmHg après 5 min ?",
+        "options": [
+         {
+          "label": "Oui : 0,1 µg/kg/min",
+          "target": "b1"
+         },
+         {
+          "label": "Non",
+          "target": null
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "s": "{\"title\":\"Seule\"}",
+   "err": null,
+   "qs": null,
+   "dout": [],
+   "o": {
+    "version": 4,
+    "fiches": [
+     {
+      "title": "Seule"
+     }
+    ]
+   }
+  },
+  {
+   "s": "{\"autre\":1}",
+   "err": null,
+   "qs": null,
+   "dout": [],
+   "o": {
+    "autre": 1
+   }
+  },
+  {
+   "s": "{ rien",
+   "err": "question",
+   "qs": null,
+   "dout": null,
+   "o": null
+  },
+  {
+   "s": "}{",
+   "err": "question",
+   "qs": null,
+   "dout": null,
+   "o": null
+  },
+  {
+   "s": "{\"fiches\":[],\"questions\":[{\"q\":\"x\"}]}",
+   "err": null,
+   "qs": null,
+   "dout": [],
+   "o": {
+    "fiches": [],
+    "questions": [
+     {
+      "q": "x"
+     }
+    ]
+   }
+  },
+  {
+   "s": "{\"a\":\"b\" \"c\"}",
+   "err": "casse",
+   "qs": null,
+   "dout": null,
+   "o": null
+  },
+  {
+   "s": "{\"aids\":[{\"title\":\"Choc anaphylactique\",\"category\":\"Urgences\",\"local\":\"Chariot au déchocage\",\"entry\":[],\"confirmation\":[\"Éruption et hypotension\"],\"notForget\":[\"Appeler le réanimateur\"],\"posology\":[\"⚠ Adrénaline IM : 0,5 mg\",\"Remplissage 20 mL/kg en 10 min\"],\"sources\":[\"Recommandation inventée 2026\"],\"timers\":[{\"id\":\"t1\",\"type\":\"interval\",\"label\":\"Adrénaline\",\"seconds\":300,\"autoloop\":true},{\"id\":\"t2\",\"type\":\"stopwatch\",\"label\":\"Durée\"}],\"counters\":[{\"id\":\"c1\",\"label\":\"Doses (1 dose)\"}],\"blocks\":[{\"id\":\"b1\",\"kind\":\"do\",\"title\":\"Premiers gestes\",\"items\":[\"⚠ Adrénaline 0,5 mg IM :: face antéro-latérale\",\"Oxygène 15 L/min\",\"Salbutamol 5 mg en aérosol\"],\"next\":\"b2\"},{\"id\":\"b2\",\"kind\":\"decision\",\"title\":\"\",\"question\":\"PAS < 90 mmHg après 5 min ?\",\"options\":[{\"label\":\"Oui : 0,1 µg/kg/min\",\"target\":\"b1\"},{\"label\":\"Non\",\"target\":null}]}]}]}",
+   "err": null,
+   "qs": null,
+   "dout": [],
+   "o": {
+    "aids": [
+     {
+      "title": "Choc anaphylactique",
+      "category": "Urgences",
+      "local": "Chariot au déchocage",
+      "entry": [],
+      "confirmation": [
+       "Éruption et hypotension"
+      ],
+      "notForget": [
+       "Appeler le réanimateur"
+      ],
+      "posology": [
+       "⚠ Adrénaline IM : 0,5 mg",
+       "Remplissage 20 mL/kg en 10 min"
+      ],
+      "sources": [
+       "Recommandation inventée 2026"
+      ],
+      "timers": [
+       {
+        "id": "t1",
+        "type": "interval",
+        "label": "Adrénaline",
+        "seconds": 300,
+        "autoloop": true
+       },
+       {
+        "id": "t2",
+        "type": "stopwatch",
+        "label": "Durée"
+       }
+      ],
+      "counters": [
+       {
+        "id": "c1",
+        "label": "Doses (1 dose)"
+       }
+      ],
+      "blocks": [
+       {
+        "id": "b1",
+        "kind": "do",
+        "title": "Premiers gestes",
+        "items": [
+         "⚠ Adrénaline 0,5 mg IM :: face antéro-latérale",
+         "Oxygène 15 L/min",
+         "Salbutamol 5 mg en aérosol"
+        ],
+        "next": "b2"
+       },
+       {
+        "id": "b2",
+        "kind": "decision",
+        "title": "",
+        "question": "PAS < 90 mmHg après 5 min ?",
+        "options": [
+         {
+          "label": "Oui : 0,1 µg/kg/min",
+          "target": "b1"
+         },
+         {
+          "label": "Non",
+          "target": null
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "protos": [
+  {
+   "s": "",
+   "r": {
+    "dit": ""
+   },
+   "t": ""
+  },
+  {
+   "s": "# Anaphylaxie\n\n## Traitement\n- Adrénaline : 0,5 mg\n\n## Sources\nInventée",
+   "r": {
+    "md": "# Anaphylaxie\n\n## Traitement\n- Adrénaline : 0,5 mg\n\n## Sources\nInventée"
+   },
+   "t": "# Anaphylaxie\n\n## Traitement\n- Adrénaline : 0,5 mg\n\n## Sources\nInventée"
+  },
+  {
+   "s": "```markdown\n# Anaphylaxie\n\n## Traitement\n- Adrénaline : 0,5 mg\n\n## Sources\nInventée\n```",
+   "r": {
+    "md": "# Anaphylaxie\n\n## Traitement\n- Adrénaline : 0,5 mg\n\n## Sources\nInventée"
+   },
+   "t": "# Anaphylaxie\n\n## Traitement\n- Adrénaline : 0,5 mg\n\n## Sources\nInventée"
+  },
+  {
+   "s": "Voici le protocole :\n\n```markdown\n# Anaphylaxie\n\n## Traitement\n- Adrénaline : 0,5 mg\n\n## Sources\nInventée\n```\nDites-moi.",
+   "r": {
+    "md": "# Anaphylaxie\n\n## Traitement\n- Adrénaline : 0,5 mg\n\n## Sources\nInventée"
+   },
+   "t": "# Anaphylaxie\n\n## Traitement\n- Adrénaline : 0,5 mg\n\n## Sources\nInventée"
+  },
+  {
+   "s": "Voici :\n# Anaphylaxie\n\n## Traitement\n- Adrénaline : 0,5 mg\n\n## Sources\nInventée",
+   "r": {
+    "md": "# Anaphylaxie\n\n## Traitement\n- Adrénaline : 0,5 mg\n\n## Sources\nInventée"
+   },
+   "t": "# Anaphylaxie\n\n## Traitement\n- Adrénaline : 0,5 mg\n\n## Sources\nInventée"
+  },
+  {
+   "s": "a\nb\nc\nd\n# Anaphylaxie\n\n## Traitement\n- Adrénaline : 0,5 mg\n\n## Sources\nInventée",
+   "r": {
+    "md": "# Sans titre\n\na\nb\nc\nd\n# Anaphylaxie\n\n## Traitement\n- Adrénaline : 0,5 mg\n\n## Sources\nInventée"
+   },
+   "t": "# Sans titre\n\na\nb\nc\nd\n# Anaphylaxie\n\n## Traitement\n- Adrénaline : 0,5 mg\n\n## Sources\nInventée"
+  },
+  {
+   "s": "Je ne peux pas lire la page 2.",
+   "r": {
+    "dit": "Je ne peux pas lire la page 2."
+   },
+   "t": "# Sans titre\n\nJe ne peux pas lire la page 2."
+  },
+  {
+   "s": "{\"questions\":[{\"q\":\"Quel service ?\"}]}",
+   "r": {
+    "qs": [
+     {
+      "q": "Quel service ?",
+      "pr": ""
+     }
+    ]
+   },
+   "t": "# Sans titre\n\n{\"questions\":[{\"q\":\"Quel service ?\"}]}"
+  },
+  {
+   "s": "{\"questions\":[]}",
+   "r": {
+    "dit": "{\"questions\":[]}"
+   },
+   "t": "# Sans titre\n\n{\"questions\":[]}"
+  },
+  {
+   "s": "## Sans titre de premier niveau\nTexte",
+   "r": {
+    "dit": "## Sans titre de premier niveau\nTexte"
+   },
+   "t": "# Sans titre\n\n## Sans titre de premier niveau\nTexte"
+  },
+  {
+   "s": "# Anaphylaxie\r\n\r\n## Traitement\r\n- Adrénaline : 0,5 mg\r\n\r\n## Sources\r\nInventée",
+   "r": {
+    "md": "# Anaphylaxie\n\n## Traitement\n- Adrénaline : 0,5 mg\n\n## Sources\nInventée"
+   },
+   "t": "# Anaphylaxie\n\n## Traitement\n- Adrénaline : 0,5 mg\n\n## Sources\nInventée"
+  },
+  {
+   "s": "#\nTitre dessous",
+   "r": {
+    "md": "#\nTitre dessous"
+   },
+   "t": "#\nTitre dessous"
+  }
+ ],
+ "valeurs": [
+  {
+   "s": "",
+   "r": []
+  },
+  {
+   "s": "Adrénaline 1 mg, 0,5mg IM ; 30 mL/kg puis 10 µg/kg/min, 5 mg/24 h",
+   "r": [
+    {
+     "v": "1 mg",
+     "ln": 0,
+     "from": 11,
+     "to": 15
+    },
+    {
+     "v": "0,5mg",
+     "ln": 0,
+     "from": 17,
+     "to": 22
+    },
+    {
+     "v": "30 mL/kg",
+     "ln": 0,
+     "from": 28,
+     "to": 36
+    },
+    {
+     "v": "10 µg/kg/min",
+     "ln": 0,
+     "from": 42,
+     "to": 54
+    },
+    {
+     "v": "5 mg/24 h",
+     "ln": 0,
+     "from": 56,
+     "to": 65
+    }
+   ]
+  },
+  {
+   "s": "```\n3 mg\n```\n[lien 4 mg](https://x/5mg) ![i](a){width=50%} `6 mg` 7 mg",
+   "r": [
+    {
+     "v": "4 mg",
+     "ln": 3,
+     "from": 19,
+     "to": 23
+    },
+    {
+     "v": "7 mg",
+     "ln": 3,
+     "from": 66,
+     "to": 70
+    }
+   ]
+  },
+  {
+   "s": "15 L/min 15 l/min 1000mg 2.5 mg/m² 2 m2 A4 mg 3,5,6 mg 12 mgx",
+   "r": [
+    {
+     "v": "15 L/min",
+     "ln": 0,
+     "from": 0,
+     "to": 8
+    },
+    {
+     "v": "1000mg",
+     "ln": 0,
+     "from": 18,
+     "to": 24
+    },
+    {
+     "v": "2.5 mg/m²",
+     "ln": 0,
+     "from": 25,
+     "to": 34
+    }
+   ]
+  },
+  {
+   "s": "37,5 °C  90 mmHg 100 % 12h 1 h 30 min 20 gouttes 7 Fr 14 G\n\n200 J",
+   "r": [
+    {
+     "v": "37,5 °C",
+     "ln": 0,
+     "from": 0,
+     "to": 7
+    },
+    {
+     "v": "90 mmHg",
+     "ln": 0,
+     "from": 9,
+     "to": 16
+    },
+    {
+     "v": "100 %",
+     "ln": 0,
+     "from": 17,
+     "to": 22
+    },
+    {
+     "v": "12h",
+     "ln": 0,
+     "from": 23,
+     "to": 26
+    },
+    {
+     "v": "1 h",
+     "ln": 0,
+     "from": 27,
+     "to": 30
+    },
+    {
+     "v": "30 min",
+     "ln": 0,
+     "from": 31,
+     "to": 37
+    },
+    {
+     "v": "20 gouttes",
+     "ln": 0,
+     "from": 38,
+     "to": 48
+    },
+    {
+     "v": "7 Fr",
+     "ln": 0,
+     "from": 49,
+     "to": 53
+    },
+    {
+     "v": "14 G",
+     "ln": 0,
+     "from": 54,
+     "to": 58
+    },
+    {
+     "v": "200 J",
+     "ln": 2,
+     "from": 60,
+     "to": 65
+    }
+   ]
+  }
+ ],
+ "dans": [
+  {
+   "v": "0,5 mg",
+   "r": true
+  },
+  {
+   "v": "5 mg",
+   "r": false
+  },
+  {
+   "v": "15 mg",
+   "r": true
+  },
+  {
+   "v": "15 L/min",
+   "r": true
+  },
+  {
+   "v": "20 mL/kg",
+   "r": true
+  },
+  {
+   "v": "20 mL",
+   "r": false
+  },
+  {
+   "v": "0,1 µg/kg/min",
+   "r": true
+  },
+  {
+   "v": "24 h",
+   "r": true
+  },
+  {
+   "v": "90 mmHg",
+   "r": true
+  },
+  {
+   "v": "4 h",
+   "r": false
+  },
+  {
+   "v": "0.5 mg",
+   "r": true
+  },
+  {
+   "v": "mg",
+   "r": false
+  },
+  {
+   "v": "1 mg",
+   "r": false
+  }
+ ],
+ "normes": [
+  {
+   "s": "  2,5 ΜG ",
+   "r": "2.5 µg"
+  },
+  {
+   "s": "a \n b m²",
+   "r": "a b m2"
+  },
+  {
+   "s": "--- protocole.pdf ---\nAdrénaline intramusculaire 0,5 mg, face antéro-latérale de la cuisse. Oxygène à 15 l / min. Remplissage 20 ml/kg. Noradrénaline 0.1 μg/kg/min si la PAS reste sous 90 mmHg. Salbutamol 15 mg. Surveillance de 24 h. Prescrire un auto-injecteur à la sortie.",
+   "r": "--- protocole.pdf --- adrénaline intramusculaire 0.5 mg. face antéro-latérale de la cuisse. oxygène à 15 l / min. remplissage 20 ml/kg. noradrénaline 0.1 µg/kg/min si la pas reste sous 90 mmhg. salbutamol 15 mg. surveillance de 24 h. prescrire un auto-injecteur à la sortie."
+  }
+ ],
+ "absentes": {
+  "n": 9,
+  "abs": [
+   {
+    "v": "10 min",
+    "ou": "Posologie",
+    "ln": "Posologie · Remplissage 20 mL/kg en 10 min"
+   },
+   {
+    "v": "5 mg",
+    "ou": "Bloc « Premiers gestes »",
+    "ln": "Bloc « Premiers gestes » · Salbutamol 5 mg en aérosol"
+   },
+   {
+    "v": "5 min",
+    "ou": "Bloc « Décision »",
+    "ln": "Bloc « Décision » · PAS < 90 mmHg après 5 min ?"
+   }
+  ]
+ },
+ "revues": [
+  {
+   "s": "{\"remarques\":[{\"type\":\"manque\",\"cite\":\"Prescrire un auto-injecteur\",\"texte\":\"La sortie n’est pas traitée.\"},{\"type\":\"differe\",\"cite\":\"Salbutamol 5 mg en aérosol\",\"texte\":\"La source dit\\n autre chose.\"},{\"type\":\"differe\",\"cite\":\"Salbutamol 5 mg\",\"texte\":\"La source dit 15 mg.\"},{\"type\":\"autre\",\"cite\":\"Oxygène 15 L/min\",\"texte\":\"x\"},{\"type\":\"ordre\",\"cite\":\"inventé de toutes pièces\",\"texte\":\"Ordre.\"},{\"type\":\"stress\",\"cite\":\"Appeler le réanimateur\",\"texte\":\"\"},null,{\"type\":\"stress\",\"cite\":\"court\",\"texte\":\"Trop court\"}]}",
+   "r": [
+    {
+     "type": "manque",
+     "cite": "Prescrire un auto-injecteur",
+     "texte": "La sortie n’est pas traitée.",
+     "ou": "source"
+    },
+    {
+     "type": "differe",
+     "cite": "Salbutamol 5 mg en aérosol",
+     "texte": "La source dit autre chose.",
+     "ou": "aide"
+    }
+   ],
+   "d": {
+    "rem": [
+     {
+      "type": "manque",
+      "cite": "Prescrire un auto-injecteur",
+      "texte": "La sortie n’est pas traitée.",
+      "ou": "source"
+     },
+     {
+      "type": "differe",
+      "cite": "Salbutamol 5 mg en aérosol",
+      "texte": "La source dit autre chose.",
+      "ou": "aide"
+     }
+    ],
+    "remEc": 6,
+    "remErr": ""
+   }
+  },
+  {
+   "s": "{\"remarques\":[]}",
+   "r": [],
+   "d": {
+    "rem": [],
+    "remEc": 0,
+    "remErr": ""
+   }
+  },
+  {
+   "s": "{}",
+   "r": null,
+   "d": {
+    "rem": null,
+    "remEc": 0,
+    "remErr": "la réponse n’a pas la forme demandée."
+   }
+  },
+  {
+   "s": "{\"remarques\":\"x\"}",
+   "r": null,
+   "d": {
+    "rem": null,
+    "remEc": 0,
+    "remErr": "la réponse n’a pas la forme demandée."
+   }
+  },
+  {
+   "s": "pas du json",
+   "r": null,
+   "d": {
+    "rem": null,
+    "remEc": 0,
+    "remErr": "la réponse n’a pas la forme demandée."
+   }
+  },
+  {
+   "s": "```json\n{\"remarques\":[]}\n```",
+   "r": [],
+   "d": {
+    "rem": [],
+    "remEc": 0,
+    "remErr": ""
+   }
+  }
+ ],
+ "sources": [
+  {
+   "L": [],
+   "r": ""
+  },
+  {
+   "L": [
+    {
+     "n": "a.pdf",
+     "t": " x "
+    },
+    {
+     "n": "",
+     "t": "y"
+    },
+    {
+     "n": "vide",
+     "t": " "
+    }
+   ],
+   "r": "--- a.pdf ---\nx\n\n--- source ---\ny"
+  }
+ ],
+ "lbls": [
+  {
+   "L": [],
+   "r": ""
+  },
+  {
+   "L": [
+    "a"
+   ],
+   "r": "« a »"
+  },
+  {
+   "L": [
+    "a",
+    "b"
+   ],
+   "r": "« a » et « b »"
+  },
+  {
+   "L": [
+    "a",
+    "",
+    "b",
+    "c"
+   ],
+   "r": "« a », « b » et « c »"
+  },
+  {
+   "L": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "r": "« a », « b » et 2 autres"
+  }
+ ],
+ "md": [
+  {
+   "t": "Titre",
+   "m": "Texte\n\n\n\n![x](img:1){width=40%}\n![y](z)\nfin",
+   "r": "# Titre\n\nTexte\n\nfin"
+  },
+  {
+   "t": "",
+   "m": " a ",
+   "r": "# Sans titre\n\na"
+  }
+ ],
+ "jetons": [
+  {
+   "a": [
+    0,
+    0,
+    0,
+    true
+   ],
+   "r": 1000
+  },
+  {
+   "a": [
+    35000,
+    10,
+    2,
+    true
+   ],
+   "r": 29000
+  },
+  {
+   "a": [
+    35000,
+    10,
+    2,
+    false
+   ],
+   "r": 10000
+  },
+  {
+   "a": [
+    5249,
+    0,
+    0,
+    false
+   ],
+   "r": 1000
+  },
+  {
+   "a": [
+    5250,
+    0,
+    0,
+    false
+   ],
+   "r": 2000
+  },
+  {
+   "a": [
+    61234,
+    3,
+    0,
+    true
+   ],
+   "r": 22000
+  }
+ ],
+ "pct": [
+  {
+   "s": 0,
+   "a": 0,
+   "p": 0,
+   "r": 0
+  },
+  {
+   "s": 1,
+   "a": 2,
+   "p": 1,
+   "r": 5
+  },
+  {
+   "s": 10,
+   "a": 17,
+   "p": 12,
+   "r": 39
+  },
+  {
+   "s": 30,
+   "a": 42,
+   "p": 33,
+   "r": 78
+  },
+  {
+   "s": 60,
+   "a": 66,
+   "p": 55,
+   "r": 95
+  },
+  {
+   "s": 120,
+   "a": 89,
+   "p": 80,
+   "r": 95
+  },
+  {
+   "s": 600,
+   "a": 95,
+   "p": 95,
+   "r": 95
+  }
+ ],
+ "atrs": [
+  {
+   "a": null,
+   "r": []
+  },
+  {
+   "a": {},
+   "r": []
+  },
+  {
+   "a": [
+    {
+     "id": "x1",
+     "etat": "ecrit",
+     "k": "p",
+     "at": 5,
+     "titre": "T",
+     "p": "claude",
+     "cons": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+     "src": {
+      "txt": "src",
+      "lbl": "lbl"
+     },
+     "dest": {
+      "lib": "L1",
+      "cat": "c1"
+     }
+    },
+    {
+     "id": "__proto__",
+     "etat": "prete"
+    },
+    {
+     "id": "x2",
+     "etat": "prete"
+    },
+    {
+     "id": "x3",
+     "etat": "zz"
+    },
+    {
+     "id": "x4",
+     "etat": "prete",
+     "at": 7,
+     "txt": "{}",
+     "rem": [
+      {
+       "type": "manque",
+       "cite": "a",
+       "texte": "b",
+       "ou": "source"
+      },
+      {
+       "type": "zz"
+      }
+     ],
+     "remEc": 3.7,
+     "remErr": "e",
+     "dout": [
+      {
+       "k": "K",
+       "t": "T",
+       "c": "C"
+      }
+     ],
+     "srcP": {
+      "id": "p1",
+      "h": "abc12",
+      "at": 4.5
+     }
+    },
+    {
+     "id": "x5",
+     "etat": "questions",
+     "at": 8,
+     "qs": [
+      {
+       "q": "Q",
+       "pr": "P",
+       "r": "R",
+       "au": true
+      },
+      {
+       "q": " "
+      }
+     ],
+     "tours": [
+      {
+       "qs": [
+        {
+         "q": "A"
+        }
+       ],
+       "ok": true
+      },
+      {
+       "dit": "d",
+       "r": "r"
+      },
+      4
+     ]
+    }
+   ],
+   "r": [
+    {
+     "id": "x1",
+     "etat": "echec",
+     "k": "p",
+     "at": 5,
+     "titre": "T",
+     "p": "claude",
+     "txt": "",
+     "src": {
+      "txt": "src",
+      "lbl": "lbl"
+     },
+     "dest": {
+      "lib": "L1",
+      "cat": "c1"
+     },
+     "err": "L’application a été fermée pendant l’écriture.",
+     "dem": "",
+     "remErr": "",
+     "remEc": 0,
+     "cons": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+     "ek": "interrompu",
+     "rep": "",
+     "tours": [],
+     "dout": [],
+     "rem": null
+    },
+    {
+     "id": "x4",
+     "etat": "prete",
+     "k": "a",
+     "at": 7,
+     "titre": "",
+     "p": "",
+     "txt": "{}",
+     "src": null,
+     "dest": {
+      "lib": null,
+      "cat": "~garder"
+     },
+     "err": "",
+     "dem": "",
+     "remErr": "e",
+     "remEc": 3,
+     "cons": "",
+     "ek": "",
+     "rep": "",
+     "tours": [],
+     "dout": [
+      {
+       "k": "K",
+       "t": "T",
+       "c": "C"
+      }
+     ],
+     "srcP": {
+      "id": "p1",
+      "h": "abc12",
+      "at": 4
+     },
+     "rem": [
+      {
+       "type": "manque",
+       "cite": "a",
+       "texte": "b",
+       "ou": "source"
+      }
+     ]
+    },
+    {
+     "id": "x5",
+     "etat": "questions",
+     "k": "a",
+     "at": 8,
+     "titre": "",
+     "p": "",
+     "txt": "",
+     "src": null,
+     "dest": {
+      "lib": null,
+      "cat": "~garder"
+     },
+     "err": "",
+     "dem": "",
+     "remErr": "",
+     "remEc": 0,
+     "cons": "",
+     "ek": "",
+     "rep": "",
+     "tours": [
+      {
+       "qs": [
+        {
+         "q": "A",
+         "pr": "",
+         "r": "",
+         "au": false
+        }
+       ],
+       "ok": true
+      },
+      {
+       "dit": "d",
+       "r": "r"
+      }
+     ],
+     "qs": [
+      {
+       "q": "Q",
+       "pr": "P",
+       "r": "R",
+       "au": true
+      }
+     ],
+     "dit": "",
+     "dout": [],
+     "rem": null
+    }
+   ]
+  },
+  {
+   "a": [
+    {
+     "id": "y1",
+     "etat": "questions",
+     "at": 1,
+     "qs": [],
+     "dit": "Je lis mal",
+     "dr": "ok"
+    },
+    {
+     "id": "y2",
+     "etat": "questions",
+     "at": 1,
+     "qs": [],
+     "dit": " "
+    },
+    {
+     "id": "y3",
+     "etat": "echec",
+     "at": 2,
+     "ek": "coupe",
+     "err": "E",
+     "rep": "R",
+     "srcP": {
+      "id": "p",
+      "h": "É"
+     },
+     "dest": {
+      "lib": "b",
+      "cat": "c2"
+     }
+    }
+   ],
+   "r": [
+    {
+     "id": "y1",
+     "etat": "questions",
+     "k": "a",
+     "at": 1,
+     "titre": "",
+     "p": "",
+     "txt": "",
+     "src": null,
+     "dest": {
+      "lib": null,
+      "cat": "~garder"
+     },
+     "err": "",
+     "dem": "",
+     "remErr": "",
+     "remEc": 0,
+     "cons": "",
+     "ek": "",
+     "rep": "",
+     "tours": [],
+     "qs": null,
+     "dit": "Je lis mal",
+     "dr": "ok",
+     "dout": [],
+     "rem": null
+    },
+    {
+     "id": "y3",
+     "etat": "echec",
+     "k": "a",
+     "at": 2,
+     "titre": "",
+     "p": "",
+     "txt": "",
+     "src": null,
+     "dest": {
+      "lib": "b",
+      "cat": "c2"
+     },
+     "err": "E",
+     "dem": "",
+     "remErr": "",
+     "remEc": 0,
+     "cons": "",
+     "ek": "coupe",
+     "rep": "R",
+     "tours": [],
+     "dout": [],
+     "rem": null
+    }
+   ]
+  }
+ ]
+}

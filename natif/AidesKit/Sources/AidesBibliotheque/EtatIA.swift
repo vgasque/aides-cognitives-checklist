@@ -26,6 +26,8 @@ public struct RegleIA: Sendable, Equatable {
     public var fournisseurs: [IA.Fournisseur] = []
     public var consignes: [IA.Tache: String] = [:]
     public var cle: CleIA?
+    /// Au bout de combien d'échanges l'IA écrit sans nouvelle question (A1302) ; nil : deux.
+    public var tours: Int?
 
     public static func lue(_ E: JSON) -> RegleIA? {
         guard E.objet != nil else { return nil }
@@ -35,6 +37,7 @@ public struct RegleIA: Sendable, Equatable {
         r.clePersonnelle = E["perso"] != .bool(false)
         r.fournisseurs = E["four"].tableau.map { Veille.uniques($0.compactMap(\.chaine)).compactMap(IA.Fournisseur.init) } ?? IA.Fournisseur.allCases
         for k in IA.Tache.allCases { let c = EtatIA.consigne(E["cons"][k.rawValue], coupe: false); if !c.isEmpty { r.consignes[k] = c } }
+        r.tours = (1...5).first { Double($0) == E["tours"].nombreJS }
         let K = E["key"]
         if let f = K["provider"].chaine.flatMap(IA.Fournisseur.init) { r.cle = CleIA(f: f, modele: CleIA.nomDeModele(K["model"]), fin: CleIA.fin(K["hint"])) }
         return r

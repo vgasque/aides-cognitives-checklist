@@ -109,6 +109,9 @@ public final class Synchronisation {
     @ObservationIgnored private var etatKo = false
     @ObservationIgnored private var etatRefuse: Set<String> = []
     @ObservationIgnored private var equipeKo = false
+    /// Pas encore de table `ia_textes` ; et les textes que le serveur a refusés, plus renvoyés de la session.
+    @ObservationIgnored private var textesKo = false
+    @ObservationIgnored private var textesRefuses: [String: Double] = [:]
     /// Des termes de veille sont arrivés d'un autre appareil du compte : l'app cherche avec eux (A1523).
     @ObservationIgnored public var surTermesVeille: (() -> Void)?
     /// Un fichier introuvable partout (`attAbsentRecent`, A770).
@@ -210,6 +213,7 @@ public final class Synchronisation {
             do { try await rangement(s.utilisateur) } catch { try await retenir(error, "catégories") }
             etape = "suivi"; try? await suivi()
             etape = "état personnel"; try? await etatPersonnel(s.utilisateur)
+            etape = "textes à traiter"; try? await textes(s.utilisateur)
             etape = "veille de l'équipe"; try? await equipeVeille()
             etape = "notes"; try? await notesPerso(s.utilisateur)
             etape = "annotations"; try? await annotations(s.utilisateur)
@@ -502,7 +506,7 @@ public final class Synchronisation {
     func etatPersonnel(_ moi: String) async throws {
         guard !etatKo else { return }
         // Une fois par appareil, tout est relu : ses versions d'avant passaient le curseur sur une veille qu'elles ne lisaient pas.
-        let cur = bibliotheque.veille.confronte && bibliotheque.ia.confronte ? bibliotheque.envoi.etatCurseur : ""
+        let cur = bibliotheque.etatCurseur
         let rows: [JSON]
         do {
             rows = try await compte.rest("GET", "/rest/v1/user_state?select=k,data,updated_at&order=updated_at.asc"
@@ -516,20 +520,18 @@ public final class Synchronisation {
             case "repr": vues.insert(k); bibliotheque.etatReprendreRecu(r["data"])
             case "veille": vues.insert(k); if bibliotheque.veilleRecue(r["data"]) { termes = true }
             case "ia": vues.insert(k); bibliotheque.iaRecue(r["data"])
+            case "lec": vues.insert(k); bibliotheque.lecturesRecues(r["data"])
+            case "appr": vues.insert(k); bibliotheque.revisionRecue(r["data"])
             default: break
             }
         }
-        if cur.isEmpty {
-            if !vues.contains("repr") && bibliotheque.aDesLectures { bibliotheque.etatSali("repr") }
-            if !vues.contains("veille") && bibliotheque.veille.aContenu { bibliotheque.etatSali("veille") }
-            if !vues.contains("ia") && bibliotheque.ia.cu > 0 { bibliotheque.etatSali("ia") }
-        }
+        if cur.isEmpty { bibliotheque.etatRelu(vues: vues) }
         if last != bibliotheque.envoi.etatCurseur { bibliotheque.poserCurseurEtat(last) }
         bibliotheque.veilleConfrontee(); bibliotheque.iaConfrontee()
         if termes { surTermesVeille?() }
         // Chacune à part : un serveur dont le schéma n'a pas été rejoué refuse une clé (400), l'autre partirait avec elle.
-        for k in ["veille", "ia", "repr"] where bibliotheque.envoi.etatSale.contains(k) && !etatRefuse.contains(k) {
-            let d = k == "repr" ? bibliotheque.etatReprendre : k == "ia" ? bibliotheque.ia.aEnvoyer : bibliotheque.veille.aEnvoyer
+        for k in EtatEnvoi.clesEtat where bibliotheque.envoi.etatSale.contains(k) && !etatRefuse.contains(k) {
+            let d = bibliotheque.etatDuCompte(k)
             do {
                 _ = try await compte.rest("POST", "/rest/v1/user_state?on_conflict=user_id,k",
                                           .array([["user_id": .string(moi), "k": .string(k), "data": d]]),
@@ -537,6 +539,50 @@ public final class Synchronisation {
                 bibliotheque.etatEnvoye(k, d)
             } catch let e as ErreurServeur where e.statut == 400 { etatRefuse.insert(k) }
         }
+    }
+
+    /// L'état du compte seul, relu puis envoyé, entre deux passages (A2206) : avant une lecture d'office, ce qu'un autre
+    /// appareil vient de lire ; après, notre marque. Un passage en route finit d'abord. Faux : on ne sait pas, donc on ne lit pas.
+    public func releverEtat() async -> Bool { await aPart { try await self.etatPersonnel($0) } }
+    /// Les textes « À traiter » seuls, de même : dès qu’un texte est demandé, rendu, intégré ou retiré.
+    public func releverTextes() async { _ = await aPart { try await self.textes($0) } }
+    private func aPart(_ f: (String) async throws -> Void) async -> Bool {
+        for _ in 0..<150 where enVol { try? await Task.sleep(for: .milliseconds(200)) }
+        guard !enVol, !bibliotheque.attendLeDisque, bibliotheque.sessions.isEmpty, let s = compte.session else { return false }
+        enVol = true; compteDuPassage = s.utilisateur
+        defer { enVol = false; if encore { encore = false; Task { await self.rejouer() } } }
+        do { await compte.frais(); try memeCompte(); try await f(s.utilisateur); return true } catch { return false }
+    }
+
+    // MARK: Les textes de l'IA (`ia_textes`, A2222)
+
+    /// Une ligne par texte : la liste légère d'abord, puis le contenu de ce qui manque ici ; ensuite, un par un, ce qui a changé.
+    func textes(_ moi: String) async throws {
+        guard !textesKo else { return }
+        let rows: [JSON]
+        do {
+            rows = try await compte.rest("GET", "/rest/v1/ia_textes?select=id,updated_at,m:data->m,fin:data->fin&order=updated_at.asc&limit=200"
+                                         + (bibliotheque.curseurTextes.isEmpty ? "" : "&updated_at=gt." + Self.enc(bibliotheque.curseurTextes))).json?.tableau ?? []
+        } catch let e as ErreurServeur where e.statut == 404 { textesKo = true; return }
+        for r in rows {
+            guard let id = r["id"].chaine else { continue }
+            if (r["fin"].nombre ?? 0) != 0 { bibliotheque.texteRecu(id, ["m": r["m"], "fin": 1]) }
+            else if bibliotheque.texteAttendu(id, m: r["m"].nombre ?? 0) { try await relireTexte(id) }
+            if let u = r["updated_at"].chaine { bibliotheque.poserCurseurTextes(u) }
+        }
+        for t in bibliotheque.textesAEnvoyer where textesRefuses[t.id] != t.m {
+            do {
+                let r = try await compte.rest("POST", "/rest/v1/ia_textes?on_conflict=user_id,id&select=id",
+                                              .array([["user_id": .string(moi), "id": .string(t.id), "data": t.data]]),
+                                              entetes: ["Prefer": "resolution=merge-duplicates,return=representation"], delai: 60)
+                // Rien en retour : le compte a plus récent, ou fini. On relit la ligne.
+                if r.json?.tableau?.isEmpty == false { bibliotheque.texteEnvoye(t.id, m: t.m) } else { try await relireTexte(t.id) }
+            } catch let e as ErreurServeur where e.statut == 404 { textesKo = true; return }
+            catch where Self.refus(error) { textesRefuses[t.id] = t.m }   // trop de textes au compte : il reste ici
+        }
+    }
+    private func relireTexte(_ id: String) async throws {
+        for r in try await compte.rest("GET", "/rest/v1/ia_textes?select=id,data&id=in.(" + Self.enc(id) + ")", delai: 60).json?.tableau ?? [] { bibliotheque.texteRecu(id, r["data"]) }
     }
 
     // MARK: « Lu » partagé (`_syncVlu`, A892)

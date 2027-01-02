@@ -19,6 +19,7 @@ private func titre(_ e: Element?) -> String { guard let e else { return "Cas lib
 struct PageApprendre: View {
     @Environment(Bibliotheque.self) private var bibliotheque
     @Environment(ServiceIA.self) private var service
+    @Environment(Compte.self) private var compte
     let large: Bool
     private enum Feuille: Identifiable {
         case choix, questions(Element), cas(DepartCas)
@@ -85,7 +86,7 @@ struct PageApprendre: View {
                 autre(els)
                 if !bibliotheque.apprendre.faites.isEmpty { seances }
             }
-            Text("Les résultats restent sur cet appareil." + (service.branchee ? " Votre IA se règle dans Moi, Veille et IA." : ""))
+            Text((compte.session == nil ? "Les résultats restent sur cet appareil." : "Les résultats suivent votre compte.") + (service.branchee ? " Votre IA se règle dans Moi, Veille et IA." : ""))
                 .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2).padding(.horizontal, 4)
         }
     }
@@ -151,7 +152,7 @@ struct PageApprendre: View {
     private func dit(_ c: Bibliotheque.CasHebdo) -> String {
         switch c.etat {
         case .fait: "✓ fait cette semaine\u{a0}· revoir le cas"
-        case .ecrit: "commencé\u{a0}· reprendre le cas"
+        case .ecrit: enCours(c) ? "commencé\u{a0}· reprendre le cas" : "déjà écrit\u{a0}· jouer le cas"
         case .neuf: c.element == nil ? "cas libre, écrit et corrigé par votre IA quand vous le touchez" : "cas fictif, écrit par votre IA quand vous le touchez"
         }
     }
@@ -288,11 +289,12 @@ private struct ListeSeances: View {
 
 struct ToutesSeances: View {
     @Environment(Bibliotheque.self) private var bibliotheque
+    @Environment(Compte.self) private var compte
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 ListeSeances(L: bibliotheque.apprendre.faites.reversed())
-                Text("Le score est celui que vous vous êtes donné. Il reste sur cet appareil.")
+                Text("Le score est celui que vous vous êtes donné. Il " + (compte.session == nil ? "reste sur cet appareil." : "suit votre compte."))
                     .font(.ui(Mesure.tMeta, .medium)).foregroundStyle(Color.Contrat.ink2).padding(.horizontal, 4)
             }
             .padding(16).frame(maxWidth: 738).frame(maxWidth: .infinity)
