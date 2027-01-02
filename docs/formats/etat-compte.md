@@ -117,7 +117,7 @@ jamais un texte plus récent écrit entre-temps.
 
 **« En train d'écrire ».** `etat: "ecrit"` dit qu'un appareil écrit, sans dire lequel. Chaque appareil retient **chez lui** lesquels sont les
 siens ; cette marque n'est jamais envoyée. Seul celui-là peut dire « interrompu », à sa réouverture. Une ligne reçue du compte
-en `ecrit` garde donc cet état : dans le web, `sanitizeAtr` la changerait aujourd'hui en « interrompu » à la lecture. Ailleurs, la rangée dit que le texte
+en `ecrit` garde donc cet état (dans le web, `sanitizeAtr` reçoit la liste des siens). Ailleurs, la rangée dit que le texte
 s'écrit sur un autre appareil et ne propose pas de le demander ; après **15 minutes** sans changement, elle dit que l'écriture s'est arrêtée et
 propose « Réessayer ». L'état n'est réécrit que si l'on touche ce bouton. Les PDF et images joints n'étant pas gardés, un autre appareil ne
 renvoie que leur texte : il le dit avant.

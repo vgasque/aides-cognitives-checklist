@@ -21432,6 +21432,8 @@ await sec('A1492 · annotations synchronisées : pour moi ou pour la bibliothèq
   t('A1522 · la note supprimée pendant la question ne renaît pas',!p7.on&&p7.s===''&&p7.moi==='Seule',JSON.stringify(p7));
   await page.evaluate(async()=>{const st=_pa.st;for(const x of annVives(st).filter(x=>x.t==='note'||x.t==='rep'))annCommit([{id:x.id,b:x,x:null}],true);_pa.sel=null;annRepaint();await Sync._syncAnn();await __acCalme(100);});
   // Lecteur : le choix disparaît, tout ce qu'il pose est pour lui.
+  srv.role='viewer';   // le serveur le dit aussi : une synchro de fond rendait sinon son rôle d'éditeur
+  await page.evaluate(()=>Sync.loadProfile());
   const r3=await page.evaluate(async()=>{myLibraries.forEach(l=>{if(l.id==='lib-1')l.role='viewer';});_pa.sel=null;annOutil('pen');annBarSync();await __acCalme(100);
     document.querySelector('#pdfAnb [data-anmore]').click();await __acCalme(250);const cache=!document.querySelector('.popmenu [data-pickopt^="sc:"]')&&!!document.querySelector('.popmenu [data-pickopt]');
     if(_pickClose)_pickClose(false);await __acCalme(150);return {cache,portee:annPortee()};});
@@ -22848,6 +22850,21 @@ await sec('A1635-A1638 · lectures de l’IA, « Apprendre » et « À traiter �
   await B.click('[data-atrv="t3"]');await calme(B,300);const f4=await B.evaluate(()=>({t:document.getElementById('createBody').innerText.replace(/\s+/g,' '),re:!!document.querySelector('#createBody [data-crtre]')}));await B.evaluate(()=>{closeCreateDlg();});
   const vieux=await B.evaluate(()=>{const x=atr().find(y=>y.id==='t3');return atrVue(x,x.m+ATR_MUET+1).etat+'|'+atrVue(x,x.m+1000).etat;});
   t('A1637 · pendant l’écriture, l’autre appareil dit « sur un autre appareil », sans « Réessayer » ; muet depuis un quart d’heure, il le propose',l4.length===1&&/écrit l’aide sur un autre appareil/.test(l4[0])&&!f4.re&&/autre appareil/.test(f4.t)&&vieux==='echec|ecrit',JSON.stringify({l4,f4,vieux}));
+  // 4 bis. Un arrêt que personne n'a demandé ne remplace jamais un texte fini ailleurs : application fermée, puis envoi en échec.
+  const fini=(id,txt)=>B.evaluate(([id,txt])=>{const x=atr().find(y=>y.id===id);Object.assign(x,{etat:'prete',txt,ek:'',err:''});atrSave(x);clearTimeout(_atrT);},[id,txt]),
+    rouvre=()=>A.evaluate(id=>{atrSMaj(o=>{o.mien[id]=1;});localStorage.setItem(spaceKey(ATR_KEY),JSON.stringify(atr().map(atrGarde)));aTraiter=null;const x=atr().find(y=>y.id===id);clearTimeout(_atrT);return x.etat+'|'+x.ek;},'t3'),
+    de=(p,id)=>p.evaluate(id=>{const x=atr().find(y=>y.id===id);return x?x.etat+'|'+(x.txt||''):'';},id);
+  const m3=srv.tex.t3.data.m;await fini('t3','{"version":3,"n":"B"}');await B.sync();const r3=await rouvre();await A.sync();await B.sync();
+  const s3=srv.tex.t3.data,e3=await Promise.all([A,B].map(p=>de(p,'t3')));
+  t('A1637 · rouvert après un texte fini ailleurs, l’appareil qui écrivait le reçoit ; sa panne ne le remplace nulle part',r3==='echec|interrompu'&&s3.m>m3+1&&s3.x.etat==='prete'&&e3.every(x=>x==='prete|{"version":3,"n":"B"}'),JSON.stringify({r3,s3:s3.x.etat,e3}));
+  // L'envoi part, le compte reçoit entre-temps la version de B, puis l'envoi échoue : B gagne. Personne n'a repris : l'échec arrive quand même.
+  const echoue=async(id,entre)=>{await A.evaluate(id=>{const f=iaSrvCall;window.__lache=null;iaSrvCall=()=>new Promise(z=>{window.__lache=()=>{iaSrvCall=f;z({ok:false,err:'refus'});};});const x=atr().find(y=>y.id===id);x.src={txt:'Source '.repeat(60),lbl:'Reco'};window.__tour=iaTour(x);},id);
+    for(let i=0;i<40&&!await A.evaluate(()=>!!window.__lache);i++)await calme(A,50);
+    await A.sync();await B.sync();if(entre){await entre();await B.sync();await A.sync();}
+    await A.evaluate(async()=>{window.__lache();await window.__tour;clearTimeout(_atrT);});await A.sync();await B.sync();return Promise.all([A,B].map(p=>de(p,id)));};
+  await pose(A,texte('t4',{etat:'echec',txt:''}));await pose(A,texte('t5',{etat:'echec',txt:''}));await A.sync();await B.sync();
+  const e4=await echoue('t4',()=>fini('t4','{"version":3,"n":"B4"}')),e5=await echoue('t5');
+  t('A1637 · un envoi qui échoue cède devant un texte fini ailleurs ; si personne ne l’a repris, l’échec arrive aux autres appareils',e4.every(x=>x==='prete|{"version":3,"n":"B4"}')&&e5.every(x=>x==='echec|'),JSON.stringify({e4,e5}));
   // 5. La lecture d'office : deux appareils au même instant, une seule demande par parution ; celle déjà lue n'est pas relue.
   srv.lent=400;const auto=p=>p.evaluate(async()=>{ia.auto={on:true,n:5};veille.pause='';await iaAuto();return Object.keys(veille.lec).sort().join();});
   await Promise.all([auto(A),auto(B)]);srv.lent=0;await A.sync();await B.sync();const lec=await Promise.all([A,B].map(p=>p.evaluate(()=>Object.keys(veille.lec).sort().join())));

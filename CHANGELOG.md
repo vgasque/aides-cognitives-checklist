@@ -9,6 +9,7 @@ lot commun avec l'application iOS) ; avec un serveur d'avant, rien ne casse : ce
 - **« Apprendre »** : vos réponses, vos séances et les cas cliniques de la semaine suivent le compte.
 - **« À traiter »** : un texte écrit avec l'IA attend sur tous vos appareils. Intégré ou retiré d'un côté, il l'est partout. Pendant l'écriture, les
   autres appareils disent « sur un autre appareil ». Les fichiers joints ne voyagent pas, seul leur texte suit.
+- **Jamais remplacé par une panne** : un appareil fermé ou en échec pendant l'écriture ne remplace pas un texte fini ailleurs entre-temps.
 - **Jamais payé deux fois** : avant chaque lecture d'office, l'application relit le compte et réserve la parution.
 - **Inchangé** : sans compte ou sur un appareil temporaire, rien ne part ; rien pendant une session.
 - **Décisions** : A1635-A1638 (`docs/decisions/lot-v6-94.md`), A2220-A2223 (`docs/decisions/lot-commun-etat-compte.md`) ; registre RGPD § 3.16.
