@@ -315,6 +315,40 @@ struct TemoinsEssai: ViewModifier {
     }
 }
 
+#if targetEnvironment(simulator)
+/// Un rond sous chaque doigt, pour les vidéos prises dans le simulateur (`-essaiFilm`) : sans lui, les écrans changent tout seuls.
+@MainActor enum DoigtMontre {
+    fileprivate static var ronds: [ObjectIdentifier: UIView] = [:]
+    static func brancher() {
+        guard let a = class_getInstanceMethod(UIWindow.self, #selector(UIWindow.sendEvent(_:))),
+              let b = class_getInstanceMethod(UIWindow.self, #selector(UIWindow.envoyerEnMontrant(_:))) else { return }
+        method_exchangeImplementations(a, b)
+    }
+    fileprivate static func suivre(_ t: UITouch, _ w: UIWindow) {
+        let id = ObjectIdentifier(t), q = t.location(in: w)
+        let v = ronds[id] ?? {
+            let v = UIView(frame: CGRect(x: 0, y: 0, width: 46, height: 46))
+            v.backgroundColor = UIColor(white: 0.25, alpha: 0.35)
+            v.layer.cornerRadius = 23; v.layer.borderWidth = 2; v.layer.borderColor = UIColor(white: 1, alpha: 0.85).cgColor
+            v.layer.zPosition = 10_000; v.isUserInteractionEnabled = false
+            ronds[id] = v
+            return v
+        }()
+        if v.superview !== w { w.addSubview(v) }
+        v.center = q
+        guard t.phase == .ended || t.phase == .cancelled else { return }
+        ronds[id] = nil
+        UIView.animate(withDuration: 0.35, delay: 0.25, options: []) { v.alpha = 0; v.transform = CGAffineTransform(scaleX: 1.3, y: 1.3) } completion: { _ in v.removeFromSuperview() }
+    }
+}
+extension UIWindow {
+    @objc fileprivate func envoyerEnMontrant(_ e: UIEvent) {
+        for t in e.allTouches ?? [] where t.window === self { DoigtMontre.suivre(t, self) }
+        envoyerEnMontrant(e)   // l'original : les deux sont échangés
+    }
+}
+#endif
+
 /// L'écran reste allumé pour deux raisons, tenues ensemble : une session, ou une grosse réception de la synchro (A764). iOS
 /// endort l'app avec l'écran : la première réception d'un gros compte s'arrêtait dès que l'iPhone se verrouillait.
 @MainActor final class EcranAllume {

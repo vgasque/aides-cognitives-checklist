@@ -14,6 +14,78 @@ final class CapturesTests: XCTestCase {
     /// « Travail » seul (À faire, Veille, Apprendre, l'IA) : `-f lesquels=Travail`, quelques minutes au lieu d'un parcours entier.
     @MainActor func testTravail() { parcourir("travail", travailSeul: true) }
 
+    /// Un usage réel, filmé (`natif/outils/film.sh`) : lire un PDF, surligner, envoyer au protocole, continuer à lire. Le protocole et le
+    /// document sont inventés, et le document le dit.
+    @MainActor func testFilm() {
+        continueAfterFailure = true
+        let tablette = UIDevice.current.userInterfaceIdiom == .pad
+        XCUIDevice.shared.orientation = tablette ? .landscapeLeft : .portrait
+        let app = XCUIApplication(), feuille = FeuilleDeFilm()
+        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR", "-sansBienvenue", "-essaiNeuf", "-essaiFilm"]
+        app.launchEnvironment = ["AIDES_FILM_TITRE": "Transfert entre hôpitaux", "AIDES_FILM_NOM": "Recommandation transfert",
+                                 "AIDES_FILM_PDF": feuille.pdf.base64EncodedString(), "AIDES_FILM_TEXTE": FeuilleDeFilm.protocole]
+        app.launch()
+        func pause(_ s: TimeInterval) { Thread.sleep(forTimeInterval: s) }
+        func dit(_ m: String) { print(String(format: "FILM %.2f ", Date.now.timeIntervalSince1970) + m) }
+        @discardableResult func toucher(_ mot: String, attente: TimeInterval = 8) -> Bool {
+            let fin = Date.now.addingTimeInterval(attente)
+            repeat {
+                for (p, q) in ["label == %@", "label BEGINSWITH %@"].flatMap({ f in [app.buttons, app.cells, app.staticTexts].map { (NSPredicate(format: f, mot), $0) } }) {
+                    if let e = q.matching(p).allElementsBoundByIndex.last(where: { $0.exists && $0.isHittable }) {
+                        dit("touche " + mot)
+                        e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.12)
+                        return true
+                    }
+                }
+                pause(0.3)
+            } while Date.now < fin
+            dit("INTROUVABLE " + mot)
+            return false
+        }
+        let w = app.windows.firstMatch.frame.width
+        func lieu(_ q: CGPoint, aCote: Bool) -> XCUICoordinate {
+            let k = (aCote && tablette ? w / 2 : w) / (FeuilleDeFilm.page.width + 7.5)
+            let haut: CGFloat = !tablette ? 115 : aCote ? 140 : 86
+            return app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: (q.x + 3.75) * k, dy: haut + (q.y + 4.5) * k))
+        }
+        let autoriser = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Autoriser"]
+        if autoriser.waitForExistence(timeout: 4) { autoriser.tap() }
+        toucher("Bibliothèque"); toucher("Transfert entre hôpitaux")
+        pause(2)
+        dit("DEBUT")
+        pause(2)
+        toucher("Recommandation transfert"); pause(3)
+        // Lire, surligner une phrase : la suite est proposée.
+        toucher("Annoter"); pause(3)
+        let r = feuille.places["surveillance"]!
+        lieu(CGPoint(x: r.minX + 2, y: r.minY + 8), aCote: false)
+            .press(forDuration: 0.15, thenDragTo: lieu(CGPoint(x: r.maxX, y: r.maxY - 8), aCote: false), withVelocity: 220, thenHoldForDuration: 0.1)
+        dit("surligné")
+        if !app.buttons["Au protocole"].firstMatch.waitForExistence(timeout: 5) { dit("INTROUVABLE la suite du surlignage") }
+        pause(1.8)
+        toucher("Au protocole"); pause(1.8)
+        toucher("Puce"); pause(3)
+        // Le protocole : la ligne est là, avec sa page. En grand il est déjà à côté.
+        if !tablette { toucher("Protocole"); pause(3.5); toucher("Document"); pause(1.8) } else { pause(1) }
+        // On continue de lire : un toucher prend un paragraphe.
+        toucher("Choisir"); pause(1)
+        let s = feuille.places["aggravation"]!
+        dit("paragraphe")
+        lieu(CGPoint(x: s.minX + 60, y: s.minY + 8), aCote: true).press(forDuration: 0.1)
+        pause(2)
+        toucher("Au protocole"); pause(1.5)
+        toucher("Attention"); pause(3)
+        if !tablette { toucher("Protocole"); pause(3.5) } else { pause(1) }
+        toucher("Terminer"); pause(2.5)
+        for _ in 0..<2 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: tablette ? 0.75 : 0.5, dy: 0.7))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: tablette ? 0.75 : 0.5, dy: 0.35)), withVelocity: 500, thenHoldForDuration: 0.1)
+            pause(1)
+        }
+        pause(2)
+        dit("FIN")
+    }
+
     @MainActor private func parcourir(_ suffixe: String, tourne: Bool = false, document: Bool = false, travailSeul: Bool = false) {
         continueAfterFailure = true
         let tablette = UIDevice.current.userInterfaceIdiom == .pad
@@ -444,4 +516,44 @@ func motifCaptures(_ s: String) -> String {
         .replacingOccurrences(of: "\u{2060}", with: "")
         .map { c in c == " " ? "[ \\u00A0\\u202F]" : NSRegularExpression.escapedPattern(for: String(c)) }
         .joined(separator: "\\u2060?")
+}
+
+/// Le PDF du film, et la place de ses paragraphes (en points de page, l'origine en haut).
+@MainActor struct FeuilleDeFilm {
+    static let page = CGSize(width: 500, height: 707)
+    static let protocole = "## Avant le départ\n\n- Prévenir le service qui reçoit le patient\n- Vérifier le brancard, l’oxygène et la batterie du moniteur\n- Prendre le dossier et les images\n\n"
+        + "## Pendant le trajet\n\n- Garder le patient et le moniteur en vue\n- Dire à voix haute ce qui change"
+    let pdf: Data
+    let places: [String: CGRect]
+    init() {
+        var places: [String: CGRect] = [:]
+        pdf = UIGraphicsPDFRenderer(bounds: CGRect(origin: .zero, size: Self.page)).pdfData { c in
+            var y: CGFloat = 36
+            func ecrire(_ t: String, _ corps: CGFloat, gras: Bool = false, gris: Bool = false, apres: CGFloat, nom: String? = nil) {
+                let a = NSAttributedString(string: t, attributes: [.font: UIFont(name: gras ? "Helvetica-Bold" : "Helvetica", size: corps)!,
+                                                                   .foregroundColor: gris ? UIColor.darkGray : .black])
+                let h = a.boundingRect(with: CGSize(width: 428, height: 600), options: .usesLineFragmentOrigin, context: nil).height.rounded(.up)
+                let r = CGRect(x: 36, y: y, width: 428, height: h)
+                a.draw(with: r, options: .usesLineFragmentOrigin, context: nil)
+                if let nom { places[nom] = r }
+                y += h + apres
+            }
+            c.beginPage()
+            ecrire("Transfert médicalisé entre hôpitaux", 21, gras: true, apres: 4)
+            ecrire("Exemple inventé pour la démonstration, sans valeur médicale", 11, gris: true, apres: 20)
+            ecrire("1. Pendant le trajet", 15, gras: true, apres: 10)
+            ecrire("La surveillance est notée toutes les dix minutes, et à chaque changement d’état du patient.", 14, apres: 16, nom: "surveillance")
+            ecrire("En cas d’aggravation, l’équipe prévient la régulation avant de décider d’un détour.", 14, apres: 16, nom: "aggravation")
+            ecrire("Le chauffeur est averti avant chaque geste : la conduite s’adapte au soin, et non l’inverse.", 14, apres: 24)
+            ecrire("2. À l’arrivée", 15, gras: true, apres: 10)
+            ecrire("La transmission se fait au lit du patient, l’équipe qui reçoit au complet. Elle redit ce qu’elle a compris.", 14, apres: 16)
+            ecrire("L’heure d’arrivée, les traitements en cours et les appareils laissés sur place sont écrits dans le dossier.", 14, apres: 24)
+            ecrire("3. Après le transfert", 15, gras: true, apres: 10)
+            ecrire("Le matériel est nettoyé, rechargé et rangé avant le départ suivant. Ce qui a manqué est signalé le jour même.", 14, apres: 16)
+            c.beginPage(); y = 36
+            ecrire("4. Organisation du service", 15, gras: true, apres: 10)
+            ecrire("Chaque équipe relit ce document une fois par an et propose ses corrections.", 14, apres: 16)
+        }
+        self.places = places
+    }
 }
