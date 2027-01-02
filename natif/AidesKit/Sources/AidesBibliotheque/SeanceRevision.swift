@@ -196,9 +196,11 @@ public struct EtatApprendre: Sendable, Equatable {
     /// La façon de réviser retenue : avec votre IA (A1484).
     public var modeIA = false
     /// Les derniers cas joués, ceux de la semaine, les chapitres, ce qu'un texte ne dit pas d'un lieu (`id|lieu`).
-    var casDates: [Datee] = [], semaine = SemaineCas(), chapitres: [String: ChoixChapitre] = [:], horsLieu: Set<String> = []
+    var casDates: [Datee] = [], horsLieu: Set<String> = []
+    public internal(set) var semaine = SemaineCas(), chapitres: [String: ChoixChapitre] = [:]
     /// Les cas libres : leurs sujets, leur source, les recommandations déjà jouées ; et le lieu retenu.
-    var libresDates: [Datee] = [], pubmedDates: [Datee] = [], source = SourceLibre.aucune, lieu = IA.Lieu.urgences
+    var libresDates: [Datee] = [], pubmedDates: [Datee] = []
+    public internal(set) var source = SourceLibre.aucune, lieu = IA.Lieu.urgences
     /// La séance gardée, telle qu'écrite : relue contre le texte d'aujourd'hui au moment de la proposer.
     var seance: JSON?
 
