@@ -192,7 +192,7 @@ struct PageApprendre: View {
             HStack(spacing: 0) {
                 Button { ouvrir(.reprise) } label: {
                     rangee(titre(e), s.nature + "\u{a0}· " + s.ouEnMots + "\u{a0}· " + EtatReprendre.quand(a, maintenant: Date.now.timeIntervalSince1970 * 1000))
-                        .padding(.leading, Mesure.cardPad)
+                        .padding(.leading, Mesure.cardPad).padding(.vertical, 6)
                 }
                 .buttonStyle(.plain).accessibilityIdentifier("reprendreSeance")
                 Button { withAnimation(Mouvement.moyen) { bibliotheque.oublierSeance() } } label: {
@@ -559,10 +559,14 @@ struct SeanceView: View {
     private func pied<C: View>(@ViewBuilder _ c: () -> C) -> some View {
         c().controlSize(.large)
             .frame(maxWidth: 698)
-            .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 10)
+            .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 10)
             .frame(maxWidth: .infinity)
             .background {
-                LinearGradient(stops: [.init(color: Color.Contrat.amb.opacity(0), location: 0), .init(color: Color.Contrat.amb, location: 0.25)], startPoint: .top, endPoint: .bottom)
+                // Un fondu de 20 pt, puis le fond plein : rien ne se lit derrière les mots du pied.
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [Color.Contrat.amb.opacity(0), Color.Contrat.amb], startPoint: .top, endPoint: .bottom).frame(height: 20)
+                    Color.Contrat.amb
+                }
                     .ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
             }
     }
