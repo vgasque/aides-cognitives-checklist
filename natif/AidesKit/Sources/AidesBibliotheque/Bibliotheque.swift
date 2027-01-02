@@ -40,6 +40,8 @@ public final class Bibliotheque {
     public internal(set) var veille = EtatVeille()
     /// Les réglages de l'IA du compte (A2203).
     public internal(set) var ia = EtatIA()
+    /// « À traiter » (A2205) : ce que l'IA écrit, sur l'appareil seulement.
+    public internal(set) var ecritures: [EcritureIA] = []
     /// « Lu » partagé avec les éditeurs d'une bibliothèque (A892).
     public internal(set) var equipeVeille = EquipeVeille()
     @ObservationIgnored let memoVeille = MemoVeille()
@@ -978,7 +980,7 @@ public final class Bibliotheque {
     /// L'ordre du chargement : les catégories avant les aides (premier lancement), les aides avant les sessions.
     static let ordreChargement = ["categories.json", "aides.json", "protocoles.json", "preferences.json", "suivi.json",
                                   "ebauches.json", "notes.json", "synchro.json", "brouillons.json", "ateliers.json", "reprendre.json", "apprendre.json",
-                                  "veille.json", "veille-equipe.json", "ia.json",
+                                  "veille.json", "veille-equipe.json", "ia.json", "ecritures.json",
                                   "sessions.json", "historique.json", "versions.json"]
 
     private func charger() {
@@ -1052,6 +1054,7 @@ public final class Bibliotheque {
         case "apprendre.json": if let j = lire(nom) { apprendre = EtatApprendre.lu(j) }
         case "veille.json": if let j = lire(nom) { veille = EtatVeille.lu(j) }
         case "ia.json": if let j = lire(nom) { ia = EtatIA.lu(j) }
+        case "ecritures.json": if let j = lire(nom) { ecritures = EcritureIA.lues(j) }
         case "veille-equipe.json": if let j = lire(nom) { equipeVeille = EquipeVeille.lu(j) }
         case "sessions.json":
             if case .lu(let d) = octets(nom) {
@@ -1105,6 +1108,7 @@ public final class Bibliotheque {
 
     func enregistrerApprendre() { ecrire(apprendre.json, "apprendre.json") }
     func enregistrerIA() { ecrire(ia.json, "ia.json") }
+    func enregistrerEcritures() { ecrire(.array(ecritures.map(\.json)), "ecritures.json") }
     func enregistrerVeille() { ecrire(veille.json, "veille.json") }
     func enregistrerEquipeVeille() { ecrire(equipeVeille.json, "veille-equipe.json") }
     private func enregistrerReprendre() { ecrire(reprendre.json, "reprendre.json") }

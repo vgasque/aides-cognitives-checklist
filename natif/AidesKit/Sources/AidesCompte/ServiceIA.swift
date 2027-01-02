@@ -148,6 +148,31 @@ public final class ServiceIA {
         }
     }
 
+    // MARK: - Écrire (A1282, A1300 ; A2205)
+
+    /// L'IA branchée peut écrire ici (`iaSrvOn`) ; une bibliothèque fermée à l'IA ne donne ni ne reçoit rien.
+    public var peutEcrire: Bool { branchee && bib.ia.active && bib.sessions.isEmpty }
+    /// Une demande d'écriture ou de relecture (`aide`, `proto`, `revue`) : ses sources à côté, et le temps qu'il faut. Le
+    /// serveur répond d'abord des espaces, un toutes les 15 s, puis l'élément : l'attente entière est bornée ici.
+    func ecrire(_ tache: String, prompt: String, doc: EcrireIA.Envoi, bibliotheque: String?) async -> Result<String, RefusIA> {
+        guard let c = bib.ia.cle, branchee else { return .failure(RefusIA("modele")) }
+        if !bib.bibliothequeOuverteIA(bibliotheque) { return .failure(RefusIA("bibliotheque")) }
+        var b: [String: JSON] = ["a": "ask", "task": .string(tache), "prompt": .string(prompt), "provider": .string(c.f.rawValue),
+                                 "model": .string(c.modele), "cap": .number(Double(bib.ia.plafond)), "doc": doc.json]
+        if let l = bibliotheque { b["lib"] = .string(l) }
+        let corps = b
+        let r = await withTaskGroup(of: Result<JSON, RefusIA>.self) { g in
+            g.addTask { await self.appeler(corps, delai: Self.longue) }
+            g.addTask { try? await Task.sleep(for: .seconds(Self.longue)); return .failure(RefusIA(Task.isCancelled ? "annule" : "delai")) }
+            let r = await g.next()!
+            g.cancelAll()
+            return r
+        }
+        if case .failure(let e) = r, ["change", "cle", "modele"].contains(e.code) { await relire() }
+        return r.flatMap { j in j["text"].chaine.map(Result.success) ?? .failure(RefusIA("reseau")) }
+    }
+    nonisolated static let longue = 400.0
+
     // MARK: - La clé (A873)
 
     private func modeles(_ j: JSON) -> [String] { Array((j["models"].tableau ?? []).map(CleIA.nomDeModele).filter { !$0.isEmpty }.prefix(80)) }
