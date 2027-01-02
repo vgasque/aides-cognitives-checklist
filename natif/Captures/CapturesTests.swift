@@ -79,6 +79,11 @@ final class CapturesTests: XCTestCase {
                 }
                 if glisses < 3 { defiler(); glisses += 1 }
             } while Date.now < fin
+            // Dernier recours : un bouton d'en-tête de liste se dit « intouchable » alors qu'il répond au doigt.
+            if !page, let e = app.buttons.matching(p).allElementsBoundByIndex.last(where: { $0.exists && !$0.frame.isEmpty && $0.frame.minY > 60 && $0.frame.maxY < app.frame.height - 100 }) {
+                e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                return true
+            }
             print("CAPTURES · introuvable : \(mot)")
             return false
         }

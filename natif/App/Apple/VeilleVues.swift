@@ -494,7 +494,7 @@ struct RangeeParution: View {
                         .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                     if let revoir { Button("Voir la lecture", action: revoir).modifier(LienVeille()).fixedSize() }
                 }
-                .padding(.horizontal, 12).padding(.vertical, 10).background(Color.Contrat.amb, in: .rect(cornerRadius: 12))
+                .padding(.horizontal, 12).padding(.bottom, 8).background(Color.Contrat.amb, in: .rect(cornerRadius: 12))
             }
             if let lire {
                 Button(action: lire) { HStack(spacing: 6) { Image(systemName: "sparkles").accessibilityHidden(true); Text("Lire avec votre IA") } }.modifier(LienVeille())
