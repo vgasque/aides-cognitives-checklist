@@ -1,0 +1,60 @@
+{
+  "configurations": [
+    {
+      "id": "6B1F2C54-3A0E-4D57-9C1B-2F7A51E0A013",
+      "name": "Quart3",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "targetForVariableExpansion": {
+      "containerPath": "container:AidesCognitives.xcodeproj",
+      "identifier": "F7ADC9A7C474F12C9D8E17BA",
+      "name": "AidesCognitives"
+    }
+  },
+  "testTargets": [
+    {
+      "parallelizable": true,
+      "selectedTests": [
+        "EssaisBibliotheque/testCollections()",
+        "EssaisBibliotheque/testCreerDepuisUneCollectionDeLaBarreIPad()",
+        "EssaisBibliotheque/testGererLaBibliotheque()",
+        "EssaisBibliotheque/testRecherche()",
+        "EssaisBibliotheque/testSelection()",
+        "EssaisCompteConnecte/testAdministrerLesComptes()",
+        "EssaisCompteConnecte/testDeciderDUneDemande()",
+        "EssaisCompteConnecte/testLeCompteSurvitALaFermeture()",
+        "EssaisCompteConnecte/testRepondreAUneInvitation()",
+        "EssaisCompteConnecte/testUnConflitEstDit()",
+        "EssaisConduite/testConduiteFriseEtLectureSeule()",
+        "EssaisEditeurAide/testMarquerUnMinuteurVital()",
+        "EssaisEditeurAide/testNePasGarderLesChangements()",
+        "EssaisEditeurAide/testVitalAlarmesRefusees()",
+        "EssaisMinuteurs/testLaSessionSeReprendDeLAccueil()",
+        "EssaisMinuteurs/testLeMenuDUnMinuteurTientOuvert()",
+        "EssaisMinuteurs/testLePanneauReplieNeCompteRien()",
+        "EssaisMinuteurs/testLesBoutonsDuCycleRestentApresLEcheance()",
+        "EssaisMinuteurs/testUnMinuteurEchuSAcquitte()",
+        "EssaisPremiereOuverture/testBienvenuePartirDeZero()",
+        "EssaisProtocole/testDocumentsAvantLeTexte()",
+        "EssaisProtocole/testImporterPuisLireUnProtocole()",
+        "EssaisProtocole/testReprendreUneLecture()",
+        "EssaisSession/testBloquerLesAppuis()",
+        "EssaisSession/testLeDernierBlocATerminer()",
+        "EssaisSuiviEtMoi/testLaVeille()",
+        "EssaisSuiviEtMoi/testReviserDuDebutALaFin()",
+        "EssaisVueDEnsemble/testExercice()",
+        "EssaisVueDEnsemble/testLeFilMontreLaSuite()",
+        "EssaisVueDEnsemble/testMenuDeLAide()",
+        "EssaisVueDEnsemble/testToutVoirSesTroisVues()"
+      ],
+      "target": {
+        "containerPath": "container:AidesCognitives.xcodeproj",
+        "identifier": "85FC7FBE286EA3E10ACE0295",
+        "name": "AidesEssais"
+      }
+    }
+  ],
+  "version": 1
+}

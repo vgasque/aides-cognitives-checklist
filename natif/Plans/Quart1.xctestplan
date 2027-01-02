@@ -1,0 +1,57 @@
+{
+  "configurations": [
+    {
+      "id": "6B1F2C54-3A0E-4D57-9C1B-2F7A51E0A011",
+      "name": "Quart1",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "targetForVariableExpansion": {
+      "containerPath": "container:AidesCognitives.xcodeproj",
+      "identifier": "F7ADC9A7C474F12C9D8E17BA",
+      "name": "AidesCognitives"
+    }
+  },
+  "testTargets": [
+    {
+      "parallelizable": true,
+      "selectedTests": [
+        "EssaisAnnotations/testAnnoterAuStylet()",
+        "EssaisBibliotheque/testAccesDirect()",
+        "EssaisBibliotheque/testCreerDepuisUneCollectionEnSessionIPad()",
+        "EssaisBibliotheque/testLaBibliothequeParBibliotheque()",
+        "EssaisBibliotheque/testPageACoteSousLesOngletsIPad()",
+        "EssaisBibliotheque/testSupprimerPuisRestaurer()",
+        "EssaisCompteConnecte/testConnecterUnAppareilTemporaire()",
+        "EssaisCompteConnecte/testLaVieDUneBibliotheque()",
+        "EssaisCompteConnecte/testRejoindreUneSession()",
+        "EssaisCompteConnecte/testUnCodeExpireSeRedonne()",
+        "EssaisConduite/testConduiteGesteEtJournal()",
+        "EssaisConduite/testNommerUnRepere()",
+        "EssaisMinuteurs/testMinuteurSeLanceSePauseSeRemet()",
+        "EssaisPremiereOuverture/testBienvenueDecouvrir()",
+        "EssaisProtocole/testCreerUnProtocole()",
+        "EssaisProtocole/testUnEditeurResteOuvertAuRetour()",
+        "EssaisSession/testComplicationEtReprendre()",
+        "EssaisSession/testFinDemandePuisTermine()",
+        "EssaisSession/testHorodater()",
+        "EssaisSession/testLaSessionSurvitALaFermeture()",
+        "EssaisSession/testRelireAVoixHaute()",
+        "EssaisSession/testRevueEtReperes()",
+        "EssaisSession/testUneEtapeSeCocheEtSeDecoche()",
+        "EssaisSuiviEtMoi/testBrancherSonIA()",
+        "EssaisSuiviEtMoi/testReglerLaVeille()",
+        "EssaisSuiviEtMoi/testSuivi()",
+        "EssaisVueDEnsemble/testLesRaccourcisNeFermentPasLEditeur()",
+        "EssaisVueDEnsemble/testPincerOuvreToutVoir()"
+      ],
+      "target": {
+        "containerPath": "container:AidesCognitives.xcodeproj",
+        "identifier": "85FC7FBE286EA3E10ACE0295",
+        "name": "AidesEssais"
+      }
+    }
+  ],
+  "version": 1
+}
