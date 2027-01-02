@@ -196,8 +196,11 @@ private struct PageTemps: View {
             Spacer(minLength: 0)
             // Les marges : les bords arrondis de l'écran, et les points de page à droite.
             Text(o.mot.isEmpty ? o.tete : o.mot).font(police.weight(.bold)).multilineTextAlignment(.center)
-                .minimumScaleFactor(0.7).lineLimit(serre ? 4 : 3).padding(.horizontal, serre ? 8 : 14)
-            if !o.suite.isEmpty { Text(o.suite).font(.footnote).multilineTextAlignment(.center).lineLimit(2).padding(.horizontal, 14) }
+                .minimumScaleFactor(0.7).lineLimit(serre ? 6 : 3).padding(.horizontal, serre ? 8 : 14)
+                // Servis avant les vides : à priorité égale, la pile partage la hauteur avec eux, et le libellé se coupait à deux
+                // lignes alors que la troisième avait sa place.
+                .layoutPriority(2)
+            if !o.suite.isEmpty { Text(o.suite).font(.footnote).multilineTextAlignment(.center).lineLimit(2).padding(.horizontal, 14).layoutPriority(1) }
             if !serre { HStack(spacing: 4) { Text("depuis"); depuis(du) }.font(.footnote.weight(.semibold)) }
             Spacer(minLength: 0)
         }
@@ -295,8 +298,7 @@ private struct PageTemps: View {
             switch o.phase {
             case .marche where o.boucle:
                 Button { minuteur(id) { .cycleSuivant(minuteur: $0, vu: $1) } } label: {
-                    Label(o.mot.isEmpty ? "Cycle suivant" : o.mot, systemImage: "checkmark")
-                        .font(.footnote.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.75).padding(.horizontal, 6).foregroundStyle(Color.Contrat.onPrimary)
+                    MotCycle(mot: o.mot.isEmpty ? "Cycle suivant" : o.mot).padding(.horizontal, 6).foregroundStyle(Color.Contrat.onPrimary)
                         .frame(maxWidth: .infinity, minHeight: 52).background(Color.Contrat.act, in: .capsule)
                 }
                 .buttonStyle(.plain)
@@ -494,7 +496,7 @@ private struct BandeauTemps: View {
         if o.phase != .sans {
             HStack(spacing: 6) {
                 if du != nil {
-                    Text("△ \(o.mot.isEmpty ? o.tete : o.mot)").font(.footnote.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text("△ \(o.mot.isEmpty ? o.tete : o.motBref)").font(.footnote.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
                 } else {
                     // iPhone loin : l'anneau laisse sa place aux mots, sur 40 mm les deux ne tiennent pas.
                     if !loin { TimelineView(.periodic(from: .now, by: 1)) { ctx in
@@ -752,6 +754,31 @@ private struct PageGestes: View {
                 .buttonStyle(.plain).disabled(ici)
             }
         }
+    }
+}
+
+/// Ce que confirme le bouton du cycle, à côté de « RACS » : deux lignes, un cran plus petit, puis le nom court (A462) plutôt
+/// qu'un mot coupé (« Rééva-luation… », essai 40 mm). Le libellé entier est à l'échéance, et se lit à voix haute.
+private struct MotCycle: View {
+    let mot: String
+
+    var body: some View {
+        let deux = Libelle.deuxLignes(mot), bref = Conduite.motBref(mot)
+        let nom = Libelle.deuxLignes(bref), court = Libelle.deuxLignes(Libelle.court(Libelle.parties(bref).nom))
+        ViewThatFits(in: .horizontal) {
+            ligne(mot, .footnote)
+            ligne(deux, .footnote)
+            ligne(deux, .system(size: 11))
+            ligne(nom, .footnote)
+            ligne(nom, .system(size: 11))
+            ligne(court, .footnote)
+            ligne(court, .system(size: 11))
+            Text(court).font(.footnote.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.7)
+        }
+        .multilineTextAlignment(.center)
+    }
+    private func ligne(_ t: String, _ police: Font) -> some View {
+        HStack(spacing: 4) { Image(systemName: "checkmark"); Text(t).lineLimit(2) }.font(police.weight(.semibold))
     }
 }
 

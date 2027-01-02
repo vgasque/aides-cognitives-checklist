@@ -82,7 +82,7 @@ struct Lu {
 
     var lignes: (haut: String, bas: String) {
         if let refus { return ("△ Non noté", refus) }
-        if let relance { return ("△ \(o.tete) depuis \(relance.formatted(date: .omitted, time: .shortened))", o.mot.isEmpty ? "Cycle terminé" : o.mot) }
+        if let relance { return ("△ \(o.tete) depuis \(relance.formatted(date: .omitted, time: .shortened))", o.mot.isEmpty ? "Cycle terminé" : o.motBref) }
         return o.lignes(du: du)
     }
     func agir(_ q: AgirMinuteur.Quoi, _ heure: Date? = nil) -> AgirMinuteur {

@@ -38,8 +38,9 @@ public struct CoupDOeil: Codable, Hashable, Sendable {
     public var minuteur: String?
     /// « Cycle 3 », ou le nom du minuteur.
     public var tete = ""
-    /// Ce qui arrive au bout (« Analyse du rythme »), vide si l'auteur ne l'a pas écrit.
+    /// Ce qui arrive au bout (« Analyse du rythme »), vide si l'auteur ne l'a pas écrit. Entier : qui manque de place lit `motBref`.
     public var mot = ""
+    public var motBref: String { Conduite.motBref(mot) }
     /// La suite du mot (« relais du masseur »), pour l'écran d'échéance de la montre.
     public var suite = ""
     /// Une échéance déjà vue (« Vu ») : elle reste dite, sans crier.
@@ -88,7 +89,7 @@ public struct CoupDOeil: Codable, Hashable, Sendable {
             boucle = m.nature == .cycle && m.boucle
             cycle = boucle ? e.cycles + 1 : 0
             tete = boucle ? "Cycle \(cycle)" : (m.court ?? Libelle.parties(m.libelle).nom)
-            mot = Conduite.motEcheance(m)
+            mot = Conduite.motEcheanceEntier(m)
             suite = Conduite.mots(m.aEcheance).reste
             arret = Conduite.mots(m.arret).premier
             reprise = Conduite.mots(m.reprise).premier

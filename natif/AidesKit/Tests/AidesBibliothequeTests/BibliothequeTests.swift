@@ -773,6 +773,20 @@ struct MontreTests {
         #expect(phase(22) == .pret && b.session(pour: a)?.minuteurs[m.id]?.premierLancement == t0)
     }
 
+    /// Le mot d'échéance voyage entier jusqu'à la montre ; la PWA, elle, le coupe à 32 caractères (`tmDueMot`).
+    @Test func unLongMotDEcheanceArriveEntierALaMontre() throws {
+        let b = biblio()
+        let (x, _, c) = try arret(b)
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000), long = "Analyse du rythme (relais du masseur)"
+        var a = x, s = b.session(pour: x)!
+        a.minuteurs[a.minuteurs.firstIndex { $0.id == c.id }!].aEcheance = long
+        s.demarrer(c.id, t: t0)
+        let m = a.minuteurs.first { $0.id == c.id }!
+        #expect(Conduite.motEcheance(m).hasSuffix("…") && Conduite.motEcheanceEntier(m) == long)
+        #expect(CoupDOeil(s, aide: a, t: t0).mot == long && CoupDOeil(s, aide: a, t: t0).motBref == "Analyse du rythme")
+        #expect(Conduite.motBref("Réévaluation clinique complète, gaz du sang") == "Réévaluation clinique complète")
+    }
+
     @Test func leCycleSeConduitAuPoignet() throws {
         let b = biblio()
         let (a, s, m) = try arret(b)
