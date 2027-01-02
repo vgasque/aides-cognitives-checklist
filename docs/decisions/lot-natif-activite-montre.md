@@ -34,7 +34,7 @@ fidèlement), et rappelé l'usage sous stress, avec des gants et un écran mouil
 - **À l'échéance** : une vibration, la page à l'ambre, « Vu » d'un toucher ou de deux pincements des doigts. Le signal d'avant se
   sent une fois par passage.
 - Gestes ajoutés au miroir (`GesteMontre`) : cycle suivant, arrêt et reprise du cycle, complication, retour, heure notée. Chacun porte
-  ce qu'il attend ; reçu deux fois, il ne fait rien de plus. Registre § 3.14.
+  ce qu'il attend ; reçu deux fois, il ne fait rien de plus. Registre § 3.15.
 - **Corrigé le 31/12, après essai (42 et 46 mm)** : « Démarrer » puis l'écran laissé tranquille ne disait jamais l'échéance, resté à
   « 0:00 · Cycle 1 ». La boucle de `.task` garde la vue de l'ouverture, donc une session où rien ne tournait. Règle : cette boucle ne
   lit ni `session` ni `aide`, seulement ce que `battement` relit (`Bibliotheque.battre`, `MiroirMontre.battre`). Ce qui sonne se

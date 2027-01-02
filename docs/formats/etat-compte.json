@@ -1,0 +1,2161 @@
+{
+ "quoi": "Exemples de contrôle du format commun « état du compte » (docs/formats/etat-compte.md). Réécrits par `node docs/formats/etat-compte.mjs --maj`. Les deux applications rendent `attendu`, l'ordre des clés d'un objet ne comptant pas.",
+ "longueur": [
+  {
+   "nom": "une par virgule et par deux-points, en plus du JSON",
+   "valeur": {
+    "L": {
+     "pm:1": {
+      "e": "a",
+      "at": 1
+     }
+    }
+   },
+   "attendu": 37
+  },
+  {
+   "nom": "celles qui sont dans un texte comptent aussi",
+   "valeur": {
+    "t": "a, b : é"
+   },
+   "attendu": 19
+  }
+ ],
+ "lec": [
+  {
+   "nom": "premier envoi : le compte n’a rien",
+   "ici": {
+    "L": {
+     "pm:1": {
+      "e": "p1",
+      "at": 1767312000000,
+      "t": "Titre 1767312000000",
+      "ref": "Rev 2026",
+      "r": {
+       "acces": "resume",
+       "niveau": "essai",
+       "points": [],
+       "absents": [],
+       "rej": 0,
+       "chif": 0,
+       "srv": true
+      }
+     }
+    }
+   },
+   "compte": null,
+   "attendu": {
+    "v": {
+     "L": {
+      "pm:1": {
+       "e": "p1",
+       "at": 1767312000000,
+       "t": "Titre 1767312000000",
+       "ref": "Rev 2026",
+       "r": {
+        "acces": "resume",
+        "niveau": "essai",
+        "points": [],
+        "absents": [],
+        "rej": 0,
+        "chif": 0,
+        "srv": true
+       }
+      }
+     }
+    },
+    "change": false,
+    "pousse": true,
+    "envoi": {
+     "L": {
+      "pm:1": {
+       "e": "p1",
+       "at": 1767312000000,
+       "t": "Titre 1767312000000",
+       "ref": "Rev 2026",
+       "r": {
+        "acces": "resume",
+        "niveau": "essai",
+        "points": [],
+        "absents": [],
+        "rej": 0,
+        "chif": 0,
+        "srv": true
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "nom": "le compte a une lecture que l’appareil n’a pas",
+   "ici": {
+    "L": {}
+   },
+   "compte": {
+    "L": {
+     "pm:1": {
+      "e": "p1",
+      "at": 1767312000000,
+      "t": "Titre 1767312000000",
+      "ref": "Rev 2026",
+      "r": {
+       "acces": "resume",
+       "niveau": "essai",
+       "points": [],
+       "absents": [],
+       "rej": 0,
+       "chif": 0,
+       "srv": true
+      }
+     }
+    }
+   },
+   "attendu": {
+    "v": {
+     "L": {
+      "pm:1": {
+       "e": "p1",
+       "at": 1767312000000,
+       "t": "Titre 1767312000000",
+       "ref": "Rev 2026",
+       "r": {
+        "acces": "resume",
+        "niveau": "essai",
+        "points": [],
+        "absents": [],
+        "rej": 0,
+        "chif": 0,
+        "srv": true
+       }
+      }
+     }
+    },
+    "change": true,
+    "pousse": false,
+    "envoi": null
+   }
+  },
+  {
+   "nom": "chacun la sienne : les deux, et l’appareil envoie",
+   "ici": {
+    "L": {
+     "pm:1": {
+      "e": "p1",
+      "at": 1767312000000,
+      "t": "Titre 1767312000000",
+      "ref": "Rev 2026",
+      "r": {
+       "acces": "resume",
+       "niveau": "essai",
+       "points": [],
+       "absents": [],
+       "rej": 0,
+       "chif": 0,
+       "srv": true
+      }
+     }
+    }
+   },
+   "compte": {
+    "L": {
+     "fx:has:p_1": {
+      "e": "p2",
+      "at": 1767312000001,
+      "t": "Titre 1767312000001",
+      "ref": "Rev 2026",
+      "r": {
+       "acces": "resume",
+       "niveau": "essai",
+       "points": [],
+       "absents": [],
+       "rej": 0,
+       "chif": 0,
+       "srv": true
+      }
+     }
+    }
+   },
+   "attendu": {
+    "v": {
+     "L": {
+      "fx:has:p_1": {
+       "e": "p2",
+       "at": 1767312000001,
+       "t": "Titre 1767312000001",
+       "ref": "Rev 2026",
+       "r": {
+        "acces": "resume",
+        "niveau": "essai",
+        "points": [],
+        "absents": [],
+        "rej": 0,
+        "chif": 0,
+        "srv": true
+       }
+      },
+      "pm:1": {
+       "e": "p1",
+       "at": 1767312000000,
+       "t": "Titre 1767312000000",
+       "ref": "Rev 2026",
+       "r": {
+        "acces": "resume",
+        "niveau": "essai",
+        "points": [],
+        "absents": [],
+        "rej": 0,
+        "chif": 0,
+        "srv": true
+       }
+      }
+     }
+    },
+    "change": true,
+    "pousse": true,
+    "envoi": {
+     "L": {
+      "fx:has:p_1": {
+       "e": "p2",
+       "at": 1767312000001,
+       "t": "Titre 1767312000001",
+       "ref": "Rev 2026",
+       "r": {
+        "acces": "resume",
+        "niveau": "essai",
+        "points": [],
+        "absents": [],
+        "rej": 0,
+        "chif": 0,
+        "srv": true
+       }
+      },
+      "pm:1": {
+       "e": "p1",
+       "at": 1767312000000,
+       "t": "Titre 1767312000000",
+       "ref": "Rev 2026",
+       "r": {
+        "acces": "resume",
+        "niveau": "essai",
+        "points": [],
+        "absents": [],
+        "rej": 0,
+        "chif": 0,
+        "srv": true
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "nom": "la même parution lue deux fois : la plus récente, ici une lecture demandée sur l’article",
+   "ici": {
+    "L": {
+     "pm:1": {
+      "e": "p1",
+      "at": 1767312000005,
+      "t": "Titre 1767312000005",
+      "ref": "Rev 2026",
+      "r": {
+       "acces": "article",
+       "niveau": "essai",
+       "points": [],
+       "absents": [],
+       "rej": 0,
+       "chif": 0,
+       "srv": true,
+       "art": true
+      },
+      "m": "d"
+     }
+    }
+   },
+   "compte": {
+    "L": {
+     "pm:1": {
+      "e": "p1",
+      "at": 1767312000000,
+      "t": "Titre 1767312000000",
+      "ref": "Rev 2026",
+      "r": {
+       "acces": "resume",
+       "niveau": "essai",
+       "points": [],
+       "absents": [],
+       "rej": 0,
+       "chif": 0,
+       "srv": true
+      }
+     }
+    }
+   },
+   "attendu": {
+    "v": {
+     "L": {
+      "pm:1": {
+       "e": "p1",
+       "at": 1767312000005,
+       "t": "Titre 1767312000005",
+       "ref": "Rev 2026",
+       "r": {
+        "acces": "article",
+        "niveau": "essai",
+        "points": [],
+        "absents": [],
+        "rej": 0,
+        "chif": 0,
+        "srv": true,
+        "art": true
+       },
+       "m": "d"
+      }
+     }
+    },
+    "change": false,
+    "pousse": true,
+    "envoi": {
+     "L": {
+      "pm:1": {
+       "e": "p1",
+       "at": 1767312000005,
+       "t": "Titre 1767312000005",
+       "ref": "Rev 2026",
+       "r": {
+        "acces": "article",
+        "niveau": "essai",
+        "points": [],
+        "absents": [],
+        "rej": 0,
+        "chif": 0,
+        "srv": true,
+        "art": true
+       },
+       "m": "d"
+      }
+     }
+    }
+   }
+  },
+  {
+   "nom": "même heure, contenus différents : celle du compte, et rien ne repart",
+   "ici": {
+    "L": {
+     "pm:1": {
+      "e": "p1",
+      "at": 1767312000000,
+      "t": "Titre 1767312000000",
+      "ref": "Rev 2026",
+      "r": {
+       "acces": "resume",
+       "niveau": "essai",
+       "points": [],
+       "absents": [],
+       "rej": 0,
+       "chif": 0,
+       "srv": true
+      }
+     }
+    }
+   },
+   "compte": {
+    "L": {
+     "pm:1": {
+      "e": "p9",
+      "at": 1767312000000,
+      "t": "Titre 1767312000000",
+      "ref": "Rev 2026",
+      "r": {
+       "acces": "resume",
+       "niveau": "essai",
+       "points": [],
+       "absents": [],
+       "rej": 0,
+       "chif": 0,
+       "srv": true
+      }
+     }
+    }
+   },
+   "attendu": {
+    "v": {
+     "L": {
+      "pm:1": {
+       "e": "p9",
+       "at": 1767312000000,
+       "t": "Titre 1767312000000",
+       "ref": "Rev 2026",
+       "r": {
+        "acces": "resume",
+        "niveau": "essai",
+        "points": [],
+        "absents": [],
+        "rej": 0,
+        "chif": 0,
+        "srv": true
+       }
+      }
+     }
+    },
+    "change": true,
+    "pousse": false,
+    "envoi": null
+   }
+  },
+  {
+   "nom": "le plafond coupe l’envoi, pas l’appareil : rien à envoyer si le compte a déjà ce qui tient",
+   "max": 330,
+   "ici": {
+    "L": {
+     "pm:1": {
+      "e": "p1",
+      "at": 1767312000000,
+      "t": "Titre 1767312000000",
+      "ref": "Rev 2026",
+      "r": {
+       "acces": "resume",
+       "niveau": "essai",
+       "points": [],
+       "absents": [],
+       "rej": 0,
+       "chif": 0,
+       "srv": true
+      }
+     },
+     "pm:2": {
+      "e": "p1",
+      "at": 1767312000009,
+      "t": "Titre 1767312000009",
+      "ref": "Rev 2026",
+      "r": {
+       "acces": "resume",
+       "niveau": "essai",
+       "points": [],
+       "absents": [],
+       "rej": 0,
+       "chif": 0,
+       "srv": true
+      }
+     }
+    }
+   },
+   "compte": {
+    "L": {
+     "pm:2": {
+      "e": "p1",
+      "at": 1767312000009,
+      "t": "Titre 1767312000009",
+      "ref": "Rev 2026",
+      "r": {
+       "acces": "resume",
+       "niveau": "essai",
+       "points": [],
+       "absents": [],
+       "rej": 0,
+       "chif": 0,
+       "srv": true
+      }
+     }
+    }
+   },
+   "attendu": {
+    "v": {
+     "L": {
+      "pm:2": {
+       "e": "p1",
+       "at": 1767312000009,
+       "t": "Titre 1767312000009",
+       "ref": "Rev 2026",
+       "r": {
+        "acces": "resume",
+        "niveau": "essai",
+        "points": [],
+        "absents": [],
+        "rej": 0,
+        "chif": 0,
+        "srv": true
+       }
+      },
+      "pm:1": {
+       "e": "p1",
+       "at": 1767312000000,
+       "t": "Titre 1767312000000",
+       "ref": "Rev 2026",
+       "r": {
+        "acces": "resume",
+        "niveau": "essai",
+        "points": [],
+        "absents": [],
+        "rej": 0,
+        "chif": 0,
+        "srv": true
+       }
+      }
+     }
+    },
+    "change": false,
+    "pousse": false,
+    "envoi": null
+   }
+  }
+ ],
+ "appr": [
+  {
+   "nom": "premier envoi d’un appareil d’avant : les listes prennent leur rang pour date",
+   "semaine": "2027-1",
+   "ici": {
+    "mode": "ia",
+    "cas": [
+     "p1",
+     "p2"
+    ],
+    "lib": [
+     "Noyade"
+    ],
+    "pm": [
+     "123"
+    ],
+    "res": {
+     "p1|ab": {
+      "r": "ok",
+      "at": 1767312000000
+     }
+    }
+   },
+   "compte": null,
+   "attendu": {
+    "v": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {
+      "p1|ab": {
+       "r": "ok",
+       "at": 1767312000000
+      }
+     },
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [
+      {
+       "v": "p1",
+       "at": 1
+      },
+      {
+       "v": "p2",
+       "at": 2
+      }
+     ],
+     "lib": [
+      {
+       "v": "Noyade",
+       "at": 1
+      }
+     ],
+     "pm": [
+      {
+       "v": "123",
+       "at": 1
+      }
+     ],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "",
+      "f": {},
+      "c": {}
+     }
+    },
+    "change": true,
+    "pousse": true,
+    "envoi": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {
+      "p1|ab": {
+       "r": "ok",
+       "at": 1767312000000
+      }
+     },
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [
+      {
+       "v": "p1",
+       "at": 1
+      },
+      {
+       "v": "p2",
+       "at": 2
+      }
+     ],
+     "lib": [
+      {
+       "v": "Noyade",
+       "at": 1
+      }
+     ],
+     "pm": [
+      {
+       "v": "123",
+       "at": 1
+      }
+     ],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "",
+      "f": {},
+      "c": {}
+     }
+    }
+   }
+  },
+  {
+   "nom": "le manqué plus récent l’emporte sur le réussi",
+   "semaine": "2027-1",
+   "ici": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {
+     "p1|ab": {
+      "r": "ok",
+      "at": 1767312000000
+     },
+     "p1|cd": {
+      "r": "ok",
+      "at": 1767312000009
+     }
+    },
+    "his": [],
+    "non": {},
+    "nou": {},
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "",
+     "f": {},
+     "c": {}
+    }
+   },
+   "compte": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {
+     "p1|ab": {
+      "r": "no",
+      "at": 1767312000005
+     },
+     "p1|cd": {
+      "r": "part",
+      "at": 1767312000000
+     }
+    },
+    "his": [],
+    "non": {},
+    "nou": {},
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "",
+     "f": {},
+     "c": {}
+    }
+   },
+   "attendu": {
+    "v": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {
+      "p1|cd": {
+       "r": "ok",
+       "at": 1767312000009
+      },
+      "p1|ab": {
+       "r": "no",
+       "at": 1767312000005
+      }
+     },
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "",
+      "f": {},
+      "c": {}
+     }
+    },
+    "change": true,
+    "pousse": true,
+    "envoi": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {
+      "p1|cd": {
+       "r": "ok",
+       "at": 1767312000009
+      },
+      "p1|ab": {
+       "r": "no",
+       "at": 1767312000005
+      }
+     },
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "",
+      "f": {},
+      "c": {}
+     }
+    }
+   }
+  },
+  {
+   "nom": "les réglages : un seul bloc, le plus récent",
+   "semaine": "2027-1",
+   "ici": {
+    "cu": 5,
+    "mode": "sans",
+    "lieu": "SMUR",
+    "src": "",
+    "res": {},
+    "his": [],
+    "non": {},
+    "nou": {},
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "",
+     "f": {},
+     "c": {}
+    }
+   },
+   "compte": {
+    "cu": 9,
+    "mode": "ia",
+    "lieu": "Urgences",
+    "src": "pm",
+    "res": {},
+    "his": [],
+    "non": {},
+    "nou": {},
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "",
+     "f": {},
+     "c": {}
+    }
+   },
+   "attendu": {
+    "v": {
+     "cu": 9,
+     "mode": "ia",
+     "lieu": "Urgences",
+     "src": "pm",
+     "res": {},
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "",
+      "f": {},
+      "c": {}
+     }
+    },
+    "change": true,
+    "pousse": false,
+    "envoi": null
+   }
+  },
+  {
+   "nom": "une séance commune ne compte qu’une fois",
+   "semaine": "2027-1",
+   "ici": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {},
+    "his": [
+     {
+      "el": "p1",
+      "at": 1767312000000,
+      "n": 5,
+      "ok": 4
+     },
+     {
+      "el": "p2",
+      "at": 1767312000001,
+      "n": 3,
+      "ok": 3
+     }
+    ],
+    "non": {},
+    "nou": {},
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "",
+     "f": {},
+     "c": {}
+    }
+   },
+   "compte": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {},
+    "his": [
+     {
+      "el": "p1",
+      "at": 1767312000000,
+      "n": 5,
+      "ok": 4
+     },
+     {
+      "el": "p3",
+      "at": 1767311999999,
+      "n": 2,
+      "ok": 0
+     }
+    ],
+    "non": {},
+    "nou": {},
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "",
+     "f": {},
+     "c": {}
+    }
+   },
+   "attendu": {
+    "v": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {},
+     "his": [
+      {
+       "el": "p3",
+       "at": 1767311999999,
+       "n": 2,
+       "ok": 0
+      },
+      {
+       "el": "p1",
+       "at": 1767312000000,
+       "n": 5,
+       "ok": 4
+      },
+      {
+       "el": "p2",
+       "at": 1767312000001,
+       "n": 3,
+       "ok": 3
+      }
+     ],
+     "non": {},
+     "nou": {},
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "",
+      "f": {},
+      "c": {}
+     }
+    },
+    "change": true,
+    "pousse": true,
+    "envoi": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {},
+     "his": [
+      {
+       "el": "p3",
+       "at": 1767311999999,
+       "n": 2,
+       "ok": 0
+      },
+      {
+       "el": "p1",
+       "at": 1767312000000,
+       "n": 5,
+       "ok": 4
+      },
+      {
+       "el": "p2",
+       "at": 1767312000001,
+       "n": 3,
+       "ok": 3
+      }
+     ],
+     "non": {},
+     "nou": {},
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "",
+      "f": {},
+      "c": {}
+     }
+    }
+   }
+  },
+  {
+   "nom": "« proposer de nouveau » plus récent efface l’écart ; un écart sans date reste",
+   "semaine": "2027-1",
+   "ici": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {},
+    "his": [],
+    "non": {
+     "p2": 1
+    },
+    "nou": {
+     "p1": 1767312000009
+    },
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "",
+     "f": {},
+     "c": {}
+    }
+   },
+   "compte": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {},
+    "his": [],
+    "non": {
+     "p1": 1
+    },
+    "nou": {
+     "p1": 1767312000000
+    },
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "",
+     "f": {},
+     "c": {}
+    }
+   },
+   "attendu": {
+    "v": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {},
+     "his": [],
+     "non": {
+      "p2": 1
+     },
+     "nou": {
+      "p1": 1767312000009
+     },
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "",
+      "f": {},
+      "c": {}
+     }
+    },
+    "change": false,
+    "pousse": true,
+    "envoi": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {},
+     "his": [],
+     "non": {
+      "p2": 1
+     },
+     "nou": {
+      "p1": 1767312000009
+     },
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "",
+      "f": {},
+      "c": {}
+     }
+    }
+   }
+  },
+  {
+   "nom": "les derniers cas joués : une fois chacun, à la dernière date, six au plus",
+   "semaine": "2027-1",
+   "ici": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {},
+    "his": [],
+    "non": {},
+    "nou": {},
+    "cas": [
+     "p1",
+     "p2",
+     "p3"
+    ],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "",
+     "f": {},
+     "c": {}
+    }
+   },
+   "compte": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {},
+    "his": [],
+    "non": {},
+    "nou": {},
+    "cas": [
+     {
+      "v": "p2",
+      "at": 1767312000000
+     },
+     {
+      "v": "p4",
+      "at": 1767312000001
+     },
+     {
+      "v": "p5",
+      "at": 1767312000002
+     },
+     {
+      "v": "p6",
+      "at": 1767312000003
+     }
+    ],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "",
+     "f": {},
+     "c": {}
+    }
+   },
+   "attendu": {
+    "v": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {},
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [
+      {
+       "v": "p1",
+       "at": 1
+      },
+      {
+       "v": "p3",
+       "at": 3
+      },
+      {
+       "v": "p2",
+       "at": 1767312000000
+      },
+      {
+       "v": "p4",
+       "at": 1767312000001
+      },
+      {
+       "v": "p5",
+       "at": 1767312000002
+      },
+      {
+       "v": "p6",
+       "at": 1767312000003
+      }
+     ],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "",
+      "f": {},
+      "c": {}
+     }
+    },
+    "change": true,
+    "pousse": true,
+    "envoi": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {},
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [
+      {
+       "v": "p1",
+       "at": 1
+      },
+      {
+       "v": "p3",
+       "at": 3
+      },
+      {
+       "v": "p2",
+       "at": 1767312000000
+      },
+      {
+       "v": "p4",
+       "at": 1767312000001
+      },
+      {
+       "v": "p5",
+       "at": 1767312000002
+      },
+      {
+       "v": "p6",
+       "at": 1767312000003
+      }
+     ],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "",
+      "f": {},
+      "c": {}
+     }
+    }
+   }
+  },
+  {
+   "nom": "le chapitre retenu : par élément, le plus récent",
+   "semaine": "2027-1",
+   "ici": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {},
+    "his": [],
+    "non": {},
+    "nou": {},
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {
+     "p1": {
+      "t": "c",
+      "j": [
+       "Dose"
+      ],
+      "u": 1767312000001
+     },
+     "p2": {
+      "t": "",
+      "j": []
+     }
+    },
+    "hl": {},
+    "sem": {
+     "w": "",
+     "f": {},
+     "c": {}
+    }
+   },
+   "compte": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {},
+    "his": [],
+    "non": {},
+    "nou": {},
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {
+     "p1": {
+      "t": "",
+      "j": [],
+      "u": 1767312000000
+     }
+    },
+    "hl": {},
+    "sem": {
+     "w": "",
+     "f": {},
+     "c": {}
+    }
+   },
+   "attendu": {
+    "v": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {},
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {
+      "p1": {
+       "u": 1767312000001,
+       "t": "c",
+       "j": [
+        "Dose"
+       ]
+      },
+      "p2": {
+       "u": 0,
+       "t": "",
+       "j": []
+      }
+     },
+     "hl": {},
+     "sem": {
+      "w": "",
+      "f": {},
+      "c": {}
+     }
+    },
+    "change": true,
+    "pousse": true,
+    "envoi": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {},
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {
+      "p1": {
+       "u": 1767312000001,
+       "t": "c",
+       "j": [
+        "Dose"
+       ]
+      },
+      "p2": {
+       "u": 0,
+       "t": "",
+       "j": []
+      }
+     },
+     "hl": {},
+     "sem": {
+      "w": "",
+      "f": {},
+      "c": {}
+     }
+    }
+   }
+  },
+  {
+   "nom": "la semaine : le premier cas écrit reste, et « fait » s’ajoute",
+   "semaine": "2027-1",
+   "ici": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {},
+    "his": [],
+    "non": {},
+    "nou": {},
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "2027-1",
+     "f": {
+      "SMUR": "p1"
+     },
+     "c": {
+      "SMUR": {
+       "id": "p1",
+       "s": "Situation p1",
+       "q": "Que faites-vous ?",
+       "ch": "",
+       "a": [],
+       "sj": "",
+       "r": [],
+       "o": "",
+       "at": 1767312000050
+      }
+     }
+    }
+   },
+   "compte": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {},
+    "his": [],
+    "non": {},
+    "nou": {},
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "2027-1",
+     "f": {
+      "Urgences": "p2"
+     },
+     "c": {
+      "SMUR": {
+       "id": "p1",
+       "s": "Situation p1",
+       "q": "Que faites-vous ?",
+       "ch": "",
+       "a": [],
+       "sj": "",
+       "r": [],
+       "o": "",
+       "at": 1767312000000
+      },
+      "Urgences": {
+       "id": "p2",
+       "s": "Situation p2",
+       "q": "Que faites-vous ?",
+       "ch": "",
+       "a": [],
+       "sj": "",
+       "r": [],
+       "o": "",
+       "at": 1767312000000
+      }
+     }
+    }
+   },
+   "attendu": {
+    "v": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {},
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "2027-1",
+      "f": {
+       "Urgences": "p2",
+       "SMUR": "p1"
+      },
+      "c": {
+       "Urgences": {
+        "id": "p2",
+        "s": "Situation p2",
+        "q": "Que faites-vous ?",
+        "ch": "",
+        "a": [],
+        "sj": "",
+        "r": [],
+        "o": "",
+        "at": 1767312000000
+       },
+       "SMUR": {
+        "id": "p1",
+        "s": "Situation p1",
+        "q": "Que faites-vous ?",
+        "ch": "",
+        "a": [],
+        "sj": "",
+        "r": [],
+        "o": "",
+        "at": 1767312000000
+       }
+      }
+     }
+    },
+    "change": true,
+    "pousse": true,
+    "envoi": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {},
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "2027-1",
+      "f": {
+       "Urgences": "p2",
+       "SMUR": "p1"
+      },
+      "c": {
+       "Urgences": {
+        "id": "p2",
+        "s": "Situation p2",
+        "q": "Que faites-vous ?",
+        "ch": "",
+        "a": [],
+        "sj": "",
+        "r": [],
+        "o": "",
+        "at": 1767312000000
+       },
+       "SMUR": {
+        "id": "p1",
+        "s": "Situation p1",
+        "q": "Que faites-vous ?",
+        "ch": "",
+        "a": [],
+        "sj": "",
+        "r": [],
+        "o": "",
+        "at": 1767312000000
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "nom": "la semaine : un cas redemandé l’emporte sur le premier",
+   "semaine": "2027-1",
+   "ici": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {},
+    "his": [],
+    "non": {},
+    "nou": {},
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "2027-1",
+     "f": {},
+     "c": {
+      "SMUR": {
+       "id": "p1",
+       "s": "Situation p1",
+       "q": "Que faites-vous ?",
+       "ch": "",
+       "a": [],
+       "sj": "",
+       "r": [],
+       "o": "",
+       "at": 1767312000050,
+       "n": 1
+      }
+     }
+    }
+   },
+   "compte": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {},
+    "his": [],
+    "non": {},
+    "nou": {},
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "2027-1",
+     "f": {},
+     "c": {
+      "SMUR": {
+       "id": "p1",
+       "s": "Situation p1",
+       "q": "Que faites-vous ?",
+       "ch": "",
+       "a": [],
+       "sj": "",
+       "r": [],
+       "o": "",
+       "at": 1767312000000
+      }
+     }
+    }
+   },
+   "attendu": {
+    "v": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {},
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "2027-1",
+      "f": {},
+      "c": {
+       "SMUR": {
+        "id": "p1",
+        "s": "Situation p1",
+        "q": "Que faites-vous ?",
+        "ch": "",
+        "a": [],
+        "sj": "",
+        "r": [],
+        "o": "",
+        "at": 1767312000050,
+        "n": 1
+       }
+      }
+     }
+    },
+    "change": false,
+    "pousse": true,
+    "envoi": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {},
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "2027-1",
+      "f": {},
+      "c": {
+       "SMUR": {
+        "id": "p1",
+        "s": "Situation p1",
+        "q": "Que faites-vous ?",
+        "ch": "",
+        "a": [],
+        "sj": "",
+        "r": [],
+        "o": "",
+        "at": 1767312000050,
+        "n": 1
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "nom": "une semaine plus récente efface la précédente, année comprise",
+   "semaine": "2027-1",
+   "ici": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {},
+    "his": [],
+    "non": {},
+    "nou": {},
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "2027-1",
+     "f": {},
+     "c": {}
+    }
+   },
+   "compte": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {},
+    "his": [],
+    "non": {},
+    "nou": {},
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "2026-53",
+     "f": {
+      "SMUR": "p1"
+     },
+     "c": {}
+    }
+   },
+   "attendu": {
+    "v": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {},
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "2027-1",
+      "f": {},
+      "c": {}
+     }
+    },
+    "change": false,
+    "pousse": true,
+    "envoi": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {},
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "2027-1",
+      "f": {},
+      "c": {}
+     }
+    }
+   }
+  },
+  {
+   "nom": "une semaine venue d’une horloge déréglée n’est pas lue",
+   "semaine": "2027-1",
+   "ici": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {},
+    "his": [],
+    "non": {},
+    "nou": {},
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "2027-1",
+     "f": {
+      "SMUR": "p1"
+     },
+     "c": {}
+    }
+   },
+   "compte": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {},
+    "his": [],
+    "non": {},
+    "nou": {},
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "2031-9",
+     "f": {},
+     "c": {}
+    }
+   },
+   "attendu": {
+    "v": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {},
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "2027-1",
+      "f": {
+       "SMUR": "p1"
+      },
+      "c": {}
+     }
+    },
+    "change": false,
+    "pousse": true,
+    "envoi": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {},
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "2027-1",
+      "f": {
+       "SMUR": "p1"
+      },
+      "c": {}
+     }
+    }
+   }
+  },
+  {
+   "nom": "le plafond garde les résultats les plus récents à l’envoi",
+   "semaine": "2027-1",
+   "max": 300,
+   "ici": {
+    "cu": 0,
+    "mode": "sans",
+    "lieu": "",
+    "src": "",
+    "res": {
+     "p1|ab": {
+      "r": "ok",
+      "at": 1767312000000
+     },
+     "p1|cd": {
+      "r": "no",
+      "at": 1767312000009
+     },
+     "p1|ef": {
+      "r": "ok",
+      "at": 1767312000005
+     }
+    },
+    "his": [],
+    "non": {},
+    "nou": {},
+    "cas": [],
+    "lib": [],
+    "pm": [],
+    "ch": {},
+    "hl": {},
+    "sem": {
+     "w": "",
+     "f": {},
+     "c": {}
+    }
+   },
+   "compte": null,
+   "attendu": {
+    "v": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {
+      "p1|cd": {
+       "r": "no",
+       "at": 1767312000009
+      },
+      "p1|ef": {
+       "r": "ok",
+       "at": 1767312000005
+      },
+      "p1|ab": {
+       "r": "ok",
+       "at": 1767312000000
+      }
+     },
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "",
+      "f": {},
+      "c": {}
+     }
+    },
+    "change": false,
+    "pousse": true,
+    "envoi": {
+     "cu": 0,
+     "mode": "sans",
+     "lieu": "",
+     "src": "",
+     "res": {
+      "p1|cd": {
+       "r": "no",
+       "at": 1767312000009
+      },
+      "p1|ef": {
+       "r": "ok",
+       "at": 1767312000005
+      }
+     },
+     "his": [],
+     "non": {},
+     "nou": {},
+     "cas": [],
+     "lib": [],
+     "pm": [],
+     "ch": {},
+     "hl": {},
+     "sem": {
+      "w": "",
+      "f": {},
+      "c": {}
+     }
+    }
+   }
+  }
+ ],
+ "textes": [
+  {
+   "nom": "un texte que le compte n’a pas part",
+   "ici": {
+    "m": 5,
+    "x": {
+     "id": "t1",
+     "etat": "prete"
+    }
+   },
+   "compte": null,
+   "attendu": "envoie"
+  },
+  {
+   "nom": "un texte venu d’ailleurs est adopté",
+   "ici": null,
+   "compte": {
+    "v": 1,
+    "m": 5,
+    "x": {
+     "id": "t1",
+     "etat": "prete"
+    }
+   },
+   "attendu": "adopte"
+  },
+  {
+   "nom": "fini ailleurs : il part d’ici, même modifié après",
+   "ici": {
+    "m": 9,
+    "x": {
+     "id": "t1",
+     "etat": "questions"
+    }
+   },
+   "compte": {
+    "v": 1,
+    "m": 5,
+    "fin": 1
+   },
+   "attendu": "retire"
+  },
+  {
+   "nom": "fini ailleurs, pendant que cet appareil écrit : l’écriture s’arrête",
+   "mien": true,
+   "ici": {
+    "m": 9,
+    "x": {
+     "id": "t1",
+     "etat": "ecrit"
+    }
+   },
+   "compte": {
+    "v": 1,
+    "m": 5,
+    "fin": 1
+   },
+   "attendu": "retire"
+  },
+  {
+   "nom": "fini ici : le compte l’apprend, même si sa version est plus récente",
+   "ici": {
+    "m": 5,
+    "fin": 1
+   },
+   "compte": {
+    "v": 1,
+    "m": 9,
+    "x": {
+     "id": "t1",
+     "etat": "prete"
+    }
+   },
+   "attendu": "envoie"
+  },
+  {
+   "nom": "fini des deux côtés : rien",
+   "ici": {
+    "m": 5,
+    "fin": 1
+   },
+   "compte": {
+    "v": 1,
+    "m": 9,
+    "fin": 1
+   },
+   "attendu": "rien"
+  },
+  {
+   "nom": "le plus récent des deux, ici",
+   "ici": {
+    "m": 9,
+    "x": {
+     "id": "t1",
+     "etat": "prete"
+    }
+   },
+   "compte": {
+    "v": 1,
+    "m": 5,
+    "x": {
+     "id": "t1",
+     "etat": "ecrit"
+    }
+   },
+   "attendu": "envoie"
+  },
+  {
+   "nom": "le plus récent des deux, au compte",
+   "ici": {
+    "m": 5,
+    "x": {
+     "id": "t1",
+     "etat": "ecrit"
+    }
+   },
+   "compte": {
+    "v": 1,
+    "m": 9,
+    "x": {
+     "id": "t1",
+     "etat": "prete"
+    }
+   },
+   "attendu": "adopte"
+  },
+  {
+   "nom": "à égalité, celui du compte",
+   "ici": {
+    "m": 5,
+    "x": {
+     "id": "t1",
+     "rep": "a"
+    }
+   },
+   "compte": {
+    "v": 1,
+    "m": 5,
+    "x": {
+     "id": "t1",
+     "rep": "b"
+    }
+   },
+   "attendu": "adopte"
+  },
+  {
+   "nom": "l’appareil qui écrit garde le sien",
+   "mien": true,
+   "ici": {
+    "m": 5,
+    "x": {
+     "id": "t1",
+     "etat": "ecrit"
+    }
+   },
+   "compte": {
+    "v": 1,
+    "m": 9,
+    "x": {
+     "id": "t1",
+     "etat": "ecrit"
+    }
+   },
+   "attendu": "rien"
+  },
+  {
+   "nom": "le sien relu : rien",
+   "ici": {
+    "m": 5,
+    "x": {
+     "id": "t1"
+    }
+   },
+   "compte": {
+    "v": 1,
+    "m": 5,
+    "x": {
+     "id": "t1"
+    }
+   },
+   "attendu": "rien"
+  },
+  {
+   "nom": "un identifiant inconnu ici et fini là-bas : rien",
+   "ici": null,
+   "compte": {
+    "v": 1,
+    "m": 5,
+    "fin": 1
+   },
+   "attendu": "rien"
+  }
+ ]
+}
