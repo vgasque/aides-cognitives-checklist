@@ -85,7 +85,7 @@ async function mesurer(page, sel, vise) {
   }, [png, inv]);
 }
 
-for (const [Wd, H, th] of [[390, 844, 'light'], [390, 844, 'dark'], [844, 390, 'light'], [1280, 800, 'light']]) {
+for (const [Wd, H, th] of [[390, 844, 'light'], [390, 844, 'dark'], [844, 390, 'light'], [1280, 800, 'light'], [820, 1100, 'dark']]) {
   const ctx = await br.newContext({ viewport: { width: Wd, height: H }, hasTouch: Wd < 1280, colorScheme: th });
   await ctx.addInitScript(th => { try { localStorage.setItem('ac-theme', th); } catch (e) {} }, th);
   const page = await ctx.newPage();
@@ -104,6 +104,7 @@ for (const [Wd, H, th] of [[390, 844, 'light'], [390, 844, 'dark'], [844, 390, '
   await W(400);
   console.log(`\n══ ${Wd} × ${H} · ${th === 'dark' ? 'nuit' : 'jour'} ══`);
   for (const [nom, sel] of BARRES) {
+    if (nom === 'capsule' && Wd === 390) continue;   // A1634 : tenu droit, le téléphone n'a plus que le panneau du bas, mesuré avec le quai
     for (const [lib, vise] of [['étape CRITIQUE', '.ov-block.cur li.crit'], ['étape cochée', '.ov-block.cur li[aria-checked="true"]']]) {
       const r = await mesurer(page, sel, vise);
       if (!r) { t(`${nom} · sous ${lib} : barre absente`, false); continue; }

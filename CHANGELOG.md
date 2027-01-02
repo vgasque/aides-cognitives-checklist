@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## [6.93.0] — 2027-01-02
+Au téléphone, une vraie session a le même écran que l'exercice, et que l'application iOS. Rien à rejouer sur le serveur.
+
+- **Le panneau du bas, pour toute session** au téléphone tenu droit : réelle, partagée, exercice, exercice guidé, « Essayer ». Le temps en grand, le geste qui
+  presse, les boutons quand ils servent.
+- **Sous le titre** : « ● Session » et sa durée, « Partagé » et le nombre de participants, « Vous suivez », « Exercice ».
+- **Deux minuteurs échus** se voient tous les deux ; une aide sans minuteur montre la durée depuis le début.
+- **« Terminer la session… »** est dans le menu ⋯, et proposé à la fin de l'algorithme.
+- **« Vue d'ensemble »** remplace « Tout voir » partout.
+- **Inchangés** : la tablette, l'ordinateur et le téléphone couché gardent la capsule en haut et les quatre touches.
+- **Petits écrans** : la tête du panneau se resserre, les étapes gardent leur place.
+- **Décisions** : A1634 (`docs/decisions/lot-v6-93.md`).
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit, captures avant et après (téléphone, tablette, ordinateur). WebKit et l'audit complet sont
+  joués par la CI. **Non vérifié** : un vrai téléphone.
+
 ## [6.92.0] — 2027-01-02
 La session comme dans l'application iOS, à essayer d'abord en exercice. Une session réelle ne change pas. Rien à rejouer sur le serveur.
 
@@ -248,15 +263,3 @@ serveur.
 - **Une session partagée ne les transmet pas.**
 - **Décision** : A1583 (`docs/decisions/lot-v6-75-1.md`) ; format commun avec l'app native, `docs/formats/sources-lignes.md`.
 - **Vérifié** : 2 715 tests (Chromium), 36 garde-fous, audit complet vert. WebKit est joué par la CI.
-
-## [6.75.0] — 2027-01-01
-Les PDF d'un protocole restent sous la main pendant toute la lecture. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Un trombone en haut d'un protocole**, avec le nombre de PDF. Il reste visible quand on descend dans le texte : plus besoin de remonter.
-- **Chaque PDF avec l'aperçu de sa première page**, son nom et sa taille. Un seul PDF s'ouvre tout de suite.
-- **Dans une aide**, « Documents » est dans le menu ⋯, avant et pendant une session, et chez la personne qui suit une session partagée.
-- **Au téléphone**, « Modifier » devient un crayon, pour laisser la place au trombone.
-- La liste « Documents » reste aussi dans la page.
-- **Décision** : A1582 (`docs/decisions/lot-v6-75.md`), même présentation que l'app native.
-- **Vérifié** : 2 678 tests (Chromium), 36 garde-fous, audit complet vert ; du téléphone étroit à l’ordinateur. WebKit est joué par la CI.
-  **Non vérifié** : un iPhone.
