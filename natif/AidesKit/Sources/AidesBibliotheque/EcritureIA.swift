@@ -153,7 +153,8 @@ struct FileEcritures: Sendable, Equatable {
         let E = L.prefix(EcritureIA.lueMax).compactMap { v -> EcritureIA? in
             let ici = j.tableau != nil || f.miennes.contains(v.x["id"].chaine ?? "")
             guard var o = EcritureIA.lue(v.x, maintenant: now, ici: ici) else { return nil }
-            o.m = o.code == "interrompu" && v.x["etat"] == "ecrit" ? Swift.max(now.rounded(.down), v.m + 1) : v.m
+            // Un cran de plus, pas l'heure d'ici (A2162) : ce qu'un autre appareil a repris entre-temps est plus récent et gagne.
+            o.m = o.code == "interrompu" && v.x["etat"] == "ecrit" ? v.m + 1 : v.m
             return o
         }
         f.miennes = []   // l’app vient de s’ouvrir : elle n’écrit rien
@@ -200,7 +201,8 @@ extension Bibliotheque {
         if let i = ecritures.firstIndex(where: { $0.id == x.id }) {
             y.m = ecritures[i].m
             guard ecritures[i] != y else { return }
-            y.m = Self.tic(y.m); ecritures[i] = y
+            // Un échec n'avance que d'un cran (A2162) : il ne remplace pas ce qu'un autre appareil a repris et fini entre-temps.
+            y.m = y.etat == .echec && ecritures[i].etat == .ecrit ? y.m + 1 : Self.tic(y.m); ecritures[i] = y
         } else {
             guard fileEcritures.finies[x.id] == nil else { return }
             y.m = Self.tic(y.m); ecritures.insert(y, at: 0)

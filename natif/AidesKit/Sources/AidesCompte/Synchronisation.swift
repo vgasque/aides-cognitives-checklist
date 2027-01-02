@@ -512,6 +512,7 @@ public final class Synchronisation {
             rows = try await compte.rest("GET", "/rest/v1/user_state?select=k,data,updated_at&order=updated_at.asc"
                                          + (cur.isEmpty ? "" : "&updated_at=gt." + Self.enc(cur))).json?.tableau ?? []
         } catch let e as ErreurServeur where e.statut == 404 { etatKo = true; return }
+        try memeCompte()   // lu avec le jeton d'un autre compte connecté entre-temps, rien n'entre ici (A2162)
         var last = bibliotheque.envoi.etatCurseur, vues: Set<String> = [], termes = false
         for r in rows {
             if let u = r["updated_at"].chaine, u > last { last = u }
@@ -564,6 +565,7 @@ public final class Synchronisation {
             rows = try await compte.rest("GET", "/rest/v1/ia_textes?select=id,updated_at,m:data->m,fin:data->fin&order=updated_at.asc&limit=200"
                                          + (bibliotheque.curseurTextes.isEmpty ? "" : "&updated_at=gt." + Self.enc(bibliotheque.curseurTextes))).json?.tableau ?? []
         } catch let e as ErreurServeur where e.statut == 404 { textesKo = true; return }
+        try memeCompte()
         for r in rows {
             guard let id = r["id"].chaine else { continue }
             if (r["fin"].nombre ?? 0) != 0 { bibliotheque.texteRecu(id, ["m": r["m"], "fin": 1]) }
@@ -582,7 +584,9 @@ public final class Synchronisation {
         }
     }
     private func relireTexte(_ id: String) async throws {
-        for r in try await compte.rest("GET", "/rest/v1/ia_textes?select=id,data&id=in.(" + Self.enc(id) + ")", delai: 60).json?.tableau ?? [] { bibliotheque.texteRecu(id, r["data"]) }
+        let L = try await compte.rest("GET", "/rest/v1/ia_textes?select=id,data&id=in.(" + Self.enc(id) + ")", delai: 60).json?.tableau ?? []
+        try memeCompte()
+        for r in L { bibliotheque.texteRecu(id, r["data"]) }
     }
 
     // MARK: « Lu » partagé (`_syncVlu`, A892)

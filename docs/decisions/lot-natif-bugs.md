@@ -923,3 +923,17 @@ hors du fil principal, tout de suite ; la pose suivante les attend, donc un retr
 éveillée pendant cette attente. Si le système ne répond jamais, aucune alarme ne couvre l'échéance : les notifications la couvrent.
 
 Écarté : sauter la lecture quand l'app n'a posé aucune alarme. Une app tuée oublie ce qu'elle a posé ; l'alarme orpheline sonnerait.
+
+## A2162 — Un texte de l'IA fini sur un autre appareil ne se perd plus
+
+Trois défauts de la synchro des textes de l'IA (A2207), chacun reproduit entre deux appareils simulés (`SondesTextesIA`) :
+
+- **L'app fermée pendant l'écriture, le texte repris et fini ailleurs** : à la réouverture, « interrompu » prenait l'heure du moment, donc
+  passait pour plus récent et remplaçait partout le texte fini, déjà payé. « Interrompu » avance d'un cran (`m + 1`) ; un échec tardif
+  aussi, quand l'app n'était que suspendue. Sans reprise ailleurs, les deux se disent comme avant.
+- **Un autre compte connecté pendant la relève** : l'état personnel et les textes vérifient le compte après chaque lecture (`memeCompte`).
+- **La feuille « Avec votre IA »** relisait tout le protocole à chaque lettre de la consigne (40 ms mesurés ici pour 55 000 caractères) :
+  une fois par choix de protocole ou de chapitre.
+
+Une demande déjà tenue par le serveur pour ce même texte dit de réessayer dans quelques minutes : aucun résultat n'arrive « tout seul » si
+la réponse s'est perdue. La PWA a la même règle d'heure à l'ouverture, à regarder de son côté.

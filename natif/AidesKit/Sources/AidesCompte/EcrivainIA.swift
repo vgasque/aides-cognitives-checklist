@@ -181,7 +181,7 @@ public final class EcrivainIA {
         let brut: String
         switch r {
         case .failure(let e):
-            return echec(e.code, e.code == "annule" ? "Annulée." : e.code == "coupe" ? x.genre.Quoi + " dépassait la longueur d’une réponse." : IA.message(e.code, f, max: e.max))
+            return echec(e.code, e.code == "annule" ? "Annulée." : e.code == "coupe" ? x.genre.Quoi + " dépassait la longueur d’une réponse." : e.code == "deja" ? "Le serveur traite encore une demande pour ce texte. Réessayez dans quelques minutes." : IA.message(e.code, f, max: e.max))
         case .success(let t): brut = t
         }
         x.reponse = Apprendre.prefixe(brut, EcrireIA.reponseMax)

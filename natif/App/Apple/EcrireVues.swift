@@ -110,6 +110,8 @@ private struct SourcesEcriture: View {
     @State private var refus: String?
     @State private var choixProtocole = false
     @State private var lance = false
+    /// Ce qui partira du protocole et ses chapitres, relus quand il change : 40 ms par protocole long, trop pour chaque lettre tapée.
+    @State private var partant = "", chapitres: [Chapitre] = []
     @FocusState private var auClavier: Bool
 
     private var nomIA: String { service.fournisseur?.nom ?? "votre IA" }
@@ -182,10 +184,14 @@ private struct SourcesEcriture: View {
             }
         }
         .onChange(of: S.bibliotheque) { _, _ in S.categorie = nil }
+        .onChange(of: [S.genre.rawValue, S.protocole ?? "", S.chapitre.map(String.init) ?? ""], initial: true) { _, _ in
+            partant = P.map { Bibliotheque.textePourSource($0, chapitre: S.chapitre) } ?? ""
+            chapitres = P.map { Apprendre.chapitres($0.texte) } ?? []
+        }
     }
 
     private func sourceProtocole(_ p: Protocole) -> some View {
-        let C = Apprendre.chapitres(p.texte), nom = p.titre.isEmpty ? "Sans titre" : p.titre
+        let C = chapitres, nom = p.titre.isEmpty ? "Sans titre" : p.titre
         return Group {
             HStack(spacing: 8) {
                 RangeeReglage(titre: nom, icone: "doc.text", sous: C.isEmpty ? "Le texte entier" : "")
@@ -239,8 +245,7 @@ private struct SourcesEcriture: View {
     /// Chez qui cela part, et ce que cela compte ; jamais un prix.
     private var depart: String {
         guard let f = service.fournisseur else { return IA.message("modele", nil) }
-        let md = P.map { Bibliotheque.textePourSource($0, chapitre: S.chapitre) } ?? ""
-        let n = EcrireIA.estimation(S.genre, f, consigne: S.consigne, protocole: md, S.pieces).formatted(.number.locale(Locale(identifier: "fr_FR")))
+        let n = EcrireIA.estimation(S.genre, f, consigne: S.consigne, protocole: partant, S.pieces).formatted(.number.locale(Locale(identifier: "fr_FR")))
         var t = "Part chez \(f.societe), par le serveur de l’application et avec \(service.motsCle). "
         t += "\(nb(service.faites, "demande")) sur \(bibliotheque.ia.plafond) aujourd’hui\u{a0}; " + (S.genre == .aide ? "l’écriture et la relecture en font deux. " : "l’écriture en fait une. ")
         return t + "Environ \(n)\u{a0}tokens envoyés par demande, plus la réponse (une estimation)."

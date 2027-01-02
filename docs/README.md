@@ -1198,6 +1198,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A2159 | `lot-natif-bugs.md` | L’app native : aucune ligne ne commence par « : », contrastes de nuit calculés, garde du bandeau de session gardée telle quelle |
 | A2160 | `lot-natif-bugs.md` | L’app native : le titre d’une alarme ne se coupe plus au milieu d’un mot |
 | A2161 | `lot-natif-bugs.md` | L’app native : la liste des alarmes du système ne se lit plus sur le fil principal au lancement |
+| A2162 | `lot-natif-bugs.md` | L’app native : un texte de l’IA fini sur un autre appareil ne se perd plus ; un autre compte arrête la relève |
 | A2156 | `lot-natif-bugs.md` | L’app native : VoiceOver lit un geste de la Conduite d’un seul tenant |
 | A2155 | `lot-natif-bugs.md` | L’app native : un fichier JSON trop imbriqué est refusé au lieu d’arrêter l’app |
 | A2154 | `lot-natif-bugs.md` | L’app native, iPad : une page ouverte à côté d’une liste ne passe plus sous les onglets qui flottent en haut |
