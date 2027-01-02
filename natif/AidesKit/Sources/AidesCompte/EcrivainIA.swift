@@ -35,9 +35,12 @@ public final class EcrivainIA {
 
     public init(_ b: Bibliotheque, _ s: ServiceIA, attendre: @escaping @Sendable (Int) async -> Void = { try? await Task.sleep(for: .milliseconds($0)) }) {
         bib = b; service = s; self.attendre = attendre
+        b.surEcritureRetiree = { [weak self] in self?.oublier($0) }
     }
 
     public func enCours(_ id: String) -> Bool { taches[id] != nil }
+    /// Les fichiers joints ne sont que sur l’appareil où la demande a été faite, et tant que l’app y est ouverte.
+    public func aSesSources(_ id: String) -> Bool { sources[id] != nil }
     public func pieces(_ id: String) -> [EcrireIA.Piece] { sources[id]?.pieces ?? [] }
 
     // MARK: - Lancer
@@ -65,6 +68,9 @@ public final class EcrivainIA {
     }
     /// `aideEcrire`, `protoEcrire`. `remplace` : l'échec qu'on reprend avec moins de sources, retiré seulement maintenant.
     public func lancer(_ S: Sources, remplace: String? = nil) async -> Result<String, EchecLancement> {
+        if bib.ecritures.count - (remplace == nil ? 0 : 1) >= EcritureIA.max {
+            return .failure(EchecLancement(message: "\(EcritureIA.max) textes attendent déjà dans « À traiter » : intégrez-en ou retirez-en un d’abord."))
+        }
         let E = envoi(S)
         if let r = await refus(S, E) { return .failure(EchecLancement(message: r)) }
         let p = S.genre == .aide ? bib.protocole(S.protocole) : nil
@@ -79,8 +85,6 @@ public final class EcrivainIA {
         if let remplace { retirer(remplace) }
         envois[x.id] = (E, p != nil ? p?.commun.bibliotheque : S.bibliotheque)
         sources[x.id] = S
-        // La file est bornée : la plus ancienne qui n'est pas en train de s'écrire cède, elle le ferait aussi dans la PWA.
-        if bib.ecritures.count >= EcritureIA.max, let v = bib.ecritures.last { retirer(v.id) }
         bib.poserEcriture(x)
         partir(x.id)
         return .success(x.id)
@@ -88,10 +92,14 @@ public final class EcrivainIA {
     public struct EchecLancement: Error, Equatable { public var message: String }
 
     public func retirer(_ id: String) {
+        oublier(id); bib.retirerEcriture(id); partager()
+    }
+    private func oublier(_ id: String) {
         taches[id]?.cancel(); taches[id] = nil
         envois[id] = nil; sources[id] = nil; avancees[id] = nil
-        bib.retirerEcriture(id)
     }
+    /// Le compte l’apprend tout de suite : un autre appareil le montre, ou cesse de le montrer.
+    private func partager() { Task { [service] in await service.partagerTextes?() } }
     public func repondre(_ id: String, tout: Bool = false) {
         guard var x = bib.ecriture(id), x.etat == .questions, taches[id] == nil else { return }
         var t = x.questions.isEmpty ? EcrireIA.Echange(dit: x.dit, reponse: tout ? "" : Apprendre.prefixe(Apprendre.trim(x.maReponse), 2000))
@@ -101,7 +109,7 @@ public final class EcrivainIA {
         bib.poserEcriture(x); partir(id)
     }
     public func reessayer(_ id: String, consigne: String? = nil) {
-        guard var x = bib.ecriture(id), x.etat == .echec, taches[id] == nil else { return }
+        guard var x = bib.ecriture(id), x.etat == .echec || x.arretee(), taches[id] == nil else { return }
         if let c = consigne { x.consigne = Apprendre.prefixe(Apprendre.trim(c), EcrireIA.consigneMax); sources[id]?.consigne = x.consigne }
         bib.poserEcriture(x); partir(id)
     }
@@ -123,17 +131,20 @@ public final class EcrivainIA {
     }
     public func integrer(_ id: String) -> String? {
         let n = bib.integrerEcriture(id, pieces: pieces(id))
-        if n != nil { retirer(id) }
+        if n != nil { oublier(id); partager() }
         return n
     }
 
     // MARK: - Un tour
 
     private func partir(_ id: String) {
+        bib.ecritureIci(id, true)
         taches[id] = Task {
+            partager()
             await tour(id)
             guard !Task.isCancelled else { return }
             taches[id] = nil; avancees[id] = nil
+            bib.ecritureIci(id, false); partager()
         }
     }
     private func tour(_ id: String) async {
@@ -154,12 +165,17 @@ public final class EcrivainIA {
         x.fournisseur = f
         let lib = envois[id].map(\.bibliotheque) ?? x.protocole.flatMap { bib.protocole($0.id)?.commun.bibliotheque } ?? x.bibliotheque
         let prompt = EcrireIA.demande(x.genre, consigne: x.consigne, tours: x.tours, max: service.regle?.tours ?? EcrireIA.toursDefaut)
-        func demander() async -> Result<String, RefusIA> { await service.ecrire(x.genre.tache, prompt: prompt, doc: E, bibliotheque: lib) }
+        func demander() async -> Result<String, RefusIA> { await service.ecrire(x.genre.tache, prompt: prompt, doc: E, bibliotheque: lib, cle: IA.cleEcriture(id)) }
         var r = await demander()
         // Une panne passagère se relance d'elle-même, une fois ; l'app rendue à l'écran après une mise en veille aussi.
         if case .failure(let e) = r, ["reseau", "fournisseur"].contains(e.code), !Task.isCancelled {
             await attendre(3000)
-            if !Task.isCancelled { avancees[id] = Avancee(depuis: .now); r = await demander() }
+            if !Task.isCancelled {
+                avancees[id] = Avancee(depuis: .now)
+                let r2 = await demander()
+                // « Déjà en cours » : c’est notre premier envoi, que le serveur tient encore ; la panne reste ce qu’il faut dire.
+                if r2 != .failure(RefusIA("deja")) { r = r2 }
+            }
         }
         guard !Task.isCancelled else { return }
         let brut: String

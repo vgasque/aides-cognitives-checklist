@@ -127,10 +127,14 @@ struct IATests {
     @Test func lEtatDApprendre() {
         for c in v["apr"].tableau! {
             let e = EtatApprendre.lu(c["x"]), j = e.json, r = c["r"]
-            for k in ["mode", "src", "lib", "pm", "cas", "ch", "hl"] { #expect(j[k] == r[k], "\(k)") }
+            for k in ["mode", "src", "hl"] { #expect(j[k] == r[k], "\(k)") }
+            // Depuis A2207 les listes, les chapitres et les cas portent leur date : les valeurs d'avant se relisent, à leur rang.
+            for k in ["lib", "pm", "cas"] { #expect(j[k].tableau!.map { $0["v"] }.suffix(r[k].tableau!.count) == r[k].tableau![...], "\(k)") }
+            func sans(_ v: JSON, _ ks: [String]) -> JSON { .object((v.objet ?? [:]).mapValues { x in .object(x.objet!.filter { !ks.contains($0.key) }) }) }
+            #expect(sans(j["ch"], ["u"]) == r["ch"])
             #expect(r["lieu"] == "" ? j["lieu"] == "Urgences" : j["lieu"] == r["lieu"])
             #expect(j["sem"]["w"] == r["sem"]["w"] && j["sem"]["f"] == r["sem"]["f"])
-            #expect(j["sem"]["c"] == r["sem"]["c"])
+            #expect(sans(j["sem"]["c"], ["at", "n"]) == r["sem"]["c"])
             #expect(EtatApprendre.lu(j).json == j)
         }
     }

@@ -57,7 +57,7 @@ private struct SectionsRevue: View {
             if let v = r.valeurs {
                 if v.absentes.isEmpty { ligne(v.n == 0 ? "Aucune valeur chiffrée à chercher." : "Aucune valeur absente des sources.") }
                 ForEach(Array(v.absentes.enumerated()), id: \.offset) { _, x in
-                    ligne("△ «\u{a0}\(x.v)\u{a0}»\u{a0}· introuvable dans \(r.libelle.isEmpty ? "les sources" : r.libelle)", encre: Color.Contrat.warn, sous: [x.ou, x.ligne].filter { !$0.isEmpty }.joined(separator: "\u{a0}: "))
+                    ligne("△ «\u{a0}\(x.v)\u{a0}»\u{a0}· introuvable dans \(r.libelle.isEmpty ? "les sources" : r.libelle)", encre: Color.Contrat.warn, sous: x.ligne)
                 }
             } else { ligne("Pas de texte où chercher\u{a0}: les valeurs de cette aide sont à vérifier une à une.") }
         } header: { TeteReglages("Valeurs") } footer: {

@@ -155,13 +155,15 @@ public struct CasEcrit: Sendable, Equatable {
     /// L'élément, ou « libre ».
     public var id: String, situation: String, question: String
     public var chapitre = "", lignes: [String] = [], sujet = "", phrases: [String] = [], source = ""
+    /// Quand il a été écrit, et combien de fois un autre a été demandé à sa place : entre deux appareils, le plus grand `n`, puis le premier écrit.
+    var at = 0.0, n = 0
 }
 public struct SemaineCas: Sendable, Equatable {
     public var w = "", faits: [IA.Lieu: String] = [:], ecrits: [IA.Lieu: CasEcrit] = [:]
     public init() {}
 }
 /// Le chapitre d'un cas ; `un` : « un chapitre à la fois », retenu pour cet élément.
-public struct ChoixChapitre: Sendable, Equatable { public var un = false, joues: [String] = []; public init() {} }
+public struct ChoixChapitre: Sendable, Equatable { public var un = false, joues: [String] = []; var u = 0.0; public init() {} }
 public enum SourceLibre: String, CaseIterable, Sendable, Identifiable {
     case document = "doc", pubmed = "pm", aucune = ""
     public var id: String { rawValue }
@@ -176,12 +178,24 @@ extension EtatApprendre {
     private static func id(_ v: JSON) -> String? { v.chaine.flatMap { GardeFous.idSur($0) && !GardeFous.cleInterdite($0) ? $0 : nil } }
     private static func t(_ v: JSON, _ n: Int) -> String { v.chaine.map { Apprendre.prefixe(Apprendre.trim(ctl.rep($0, " ")), n) } ?? "" }
 
+    private static func num(_ v: JSON) -> Double { v.nombre.flatMap { $0.isFinite && $0 > 0 ? $0 : nil } ?? 0 }
+    /// Une liste datée ; d'avant ce format, une simple chaîne prend son rang pour date.
+    private static func dates(_ x: JSON, _ max: Int, _ lire: (JSON) -> String?) -> [Datee] {
+        var m: [String: Double] = [:]
+        for (i, e) in (x.tableau ?? []).enumerated() {
+            guard let v = lire(e.chaine == nil ? e["v"] : e) else { continue }
+            m[v] = Swift.max(m[v] ?? 0, e.chaine == nil ? num(e["at"]) : Double(i + 1))
+        }
+        return m.map { Datee(v: $0.key, at: $0.value) }.sorted { $0.at != $1.at ? $0.at < $1.at : EtatVeille.avant($0.v, $1.v) }.suffix(max)
+    }
+
     mutating func lireIA(_ x: JSON) {
         modeIA = x["mode"].chaine == "ia"
         source = SourceLibre(rawValue: x["src"].chaine ?? "") ?? .aucune
         lieu = IA.Lieu(rawValue: x["lieu"].chaine ?? "") ?? .urgences
-        for (k, v) in (x["ch"].objet ?? [:]).sorted(by: { $0.key < $1.key }).suffix(300) where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) && v.objet != nil {
-            var c = ChoixChapitre()
+        for (k, v) in (x["ch"].objet ?? [:]).filter({ GardeFous.idSur($0.key) && !GardeFous.cleInterdite($0.key) && $0.value.objet != nil })
+            .sorted(by: { let a = Self.num($0.value["u"]), b = Self.num($1.value["u"]); return a != b ? a > b : EtatVeille.avant($0.key, $1.key) }).prefix(EtatCompte.chapitresMax) {
+            var c = ChoixChapitre(); c.u = Self.num(v["u"])
             c.un = v["t"].chaine == "c"
             c.joues = (v["j"].tableau ?? []).compactMap(\.chaine).filter { !Apprendre.trim($0).isEmpty }.map { Apprendre.prefixe($0, 120) }.suffix(4)
             chapitres[k] = c
@@ -189,10 +203,10 @@ extension EtatApprendre {
         horsLieu = Set((x["hl"].objet ?? [:]).keys.filter { k in
             let p = k.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
             return p.count == 2 && GardeFous.idSur(p[0]) && !GardeFous.cleInterdite(p[0]) && IA.Lieu(rawValue: p[1]) != nil
-        }.sorted().suffix(500))
-        sujetsLibres = (x["lib"].tableau ?? []).suffix(12).map { Self.t($0, 80) }.filter { !$0.isEmpty }
-        pubmedJoues = (x["pm"].tableau ?? []).suffix(20).compactMap(\.chaine).filter(Self.pmRx.t)
-        casJoues = (x["cas"].tableau ?? []).suffix(6).compactMap(Self.id)
+        }.sorted(by: EtatVeille.avant).prefix(EtatCompte.horsLieuMax))
+        libresDates = Self.dates(x["lib"], 12) { let s = Self.t($0, 80); return s.isEmpty ? nil : s }
+        pubmedDates = Self.dates(x["pm"], 20) { $0.chaine.flatMap { Self.pmRx.t($0) ? $0 : nil } }
+        casDates = Self.dates(x["cas"], 6, Self.id)
         let s = x["sem"], w = s["w"].texteJS
         guard Self.semRx.t(w) else { return }
         semaine.w = w
@@ -204,6 +218,7 @@ extension EtatApprendre {
             c.lignes = (v["a"].tableau ?? []).map { Self.t($0, 320) }.filter { !$0.isEmpty }.prefix(12).map { $0 }
             if c.situation.isEmpty || c.question.isEmpty || i == "libre" && c.lignes.count < 2 { continue }
             c.chapitre = Self.t(v["ch"], 120); c.sujet = Self.t(v["sj"], 80); c.source = Self.t(v["o"], 240)
+            c.at = Self.num(v["at"]); c.n = Int(min(999, Self.num(v["n"]).rounded(.down)))
             let r = (v["r"].tableau ?? []).map { Self.t($0, 320) }
             if r.count == c.lignes.count, r.allSatisfy({ !$0.isEmpty }) { c.phrases = r }
             semaine.ecrits[l] = c
@@ -211,12 +226,13 @@ extension EtatApprendre {
     }
     var jsonIA: [String: JSON] {
         func l(_ a: [String]) -> JSON { .array(a.map(JSON.string)) }
-        return ["mode": .string(modeIA ? "ia" : "sans"), "src": .string(source.rawValue), "lieu": .string(lieu.rawValue), "lib": l(sujetsLibres), "pm": l(pubmedJoues), "cas": l(casJoues),
-                "ch": .object(chapitres.mapValues { ["t": .string($0.un ? "c" : ""), "j": l($0.joues)] }),
+        func d(_ a: [Datee]) -> JSON { .array(a.map { ["v": .string($0.v), "at": .number($0.at)] }) }
+        return ["mode": .string(modeIA ? "ia" : "sans"), "src": .string(source.rawValue), "lieu": .string(lieu.rawValue), "lib": d(libresDates), "pm": d(pubmedDates), "cas": d(casDates),
+                "ch": .object(chapitres.mapValues { ["t": .string($0.un ? "c" : ""), "j": l($0.joues), "u": .number($0.u)] }),
                 "hl": .object(Dictionary(uniqueKeysWithValues: horsLieu.map { ($0, .number(1)) })),
                 "sem": ["w": .string(semaine.w), "f": .object(Dictionary(uniqueKeysWithValues: semaine.faits.map { ($0.key.rawValue, .string($0.value)) })),
                         "c": .object(Dictionary(uniqueKeysWithValues: semaine.ecrits.map { k, c in
-                            (k.rawValue, ["id": .string(c.id), "s": .string(c.situation), "q": .string(c.question), "ch": .string(c.chapitre), "a": l(c.lignes), "sj": .string(c.sujet), "r": l(c.phrases), "o": .string(c.source)])
+                            (k.rawValue, ["id": .string(c.id), "s": .string(c.situation), "q": .string(c.question), "ch": .string(c.chapitre), "a": l(c.lignes), "sj": .string(c.sujet), "r": l(c.phrases), "o": .string(c.source), "at": .number(c.at), "n": .number(Double(c.n))])
                         }))]]
     }
     /// La semaine en cours, vidée quand elle change.
@@ -310,17 +326,21 @@ extension Bibliotheque {
     }
     /// Un cas vient d'être écrit : il est retenu, puis joué.
     public func casRecu(_ c: IA.Cas, sur e: Element, lieu l: IA.Lieu, portee p: PorteeCas, chapitre ci: Int?, hebdo: Bool) -> SeanceRevision {
-        apprendre.casJoues = (apprendre.casJoues + [e.id]).suffix(6)
+        EtatApprendre.jouer(&apprendre.casDates, e.id, 6)
+        if hebdo { apprendre.ouvrirSemaine(Apprendre.semaine()) }
+        let avant = hebdo ? apprendre.semaine.ecrits[l] : nil
+        // Un autre appareil l'a écrit entre-temps : c'est le sien qu'on joue, le même partout.
+        if p == .retenue, let avant, avant.id == e.id, let s = rejouer(avant, sur: e, lieu: l) { enregistrerApprendre(); return s }
         let C = chapitres(de: e), ch = ci.flatMap { C.indices.contains($0) ? C[$0].t : nil }
         if !C.isEmpty {
             var k = apprendre.chapitres[e.id] ?? .init()
             if p == .tout { k.un = false } else if case .chapitre = p { k.un = true }
             if let ch { k.joues = (k.joues.filter { $0 != ch } + [ch]).suffix(4) }
-            apprendre.chapitres[e.id] = k
+            k.u = Self.tic(k.u); apprendre.chapitres[e.id] = k
         }
         if hebdo {
-            apprendre.ouvrirSemaine(Apprendre.semaine())
             var g = CasEcrit(id: e.id, situation: c.situation, question: c.question); g.chapitre = ch ?? ""; g.lignes = c.cite
+            g.at = Self.tic(0); g.n = avant.map { $0.n + 1 } ?? 0   // en remplacer un, c'est en demander un autre
             apprendre.semaine.ecrits[l] = g
         }
         enregistrerApprendre()
@@ -346,12 +366,13 @@ extension Bibliotheque {
         return s
     }
     public func casLibreRecu(_ c: IA.Cas, lieu l: IA.Lieu, source: String, pmid: String?, hebdo: Bool) -> SeanceRevision {
-        apprendre.sujetsLibres = (apprendre.sujetsLibres + [c.sujet]).suffix(12)
-        if let pmid { apprendre.pubmedJoues = (apprendre.pubmedJoues + [pmid]).suffix(20) }
+        EtatApprendre.jouer(&apprendre.libresDates, c.sujet, 12)
+        if let pmid { EtatApprendre.jouer(&apprendre.pubmedDates, pmid, 20) }
         if hebdo {
             apprendre.ouvrirSemaine(Apprendre.semaine())
             var g = CasEcrit(id: "libre", situation: c.situation, question: c.question)
             g.lignes = c.attendus; g.sujet = c.sujet; g.phrases = c.sources; g.source = source
+            g.at = Self.tic(0); g.n = apprendre.semaine.ecrits[l].map { $0.n + 1 } ?? 0
             apprendre.semaine.ecrits[l] = g
         }
         enregistrerApprendre()
@@ -382,7 +403,7 @@ extension Bibliotheque {
     /// Les exercices que la façon retenue tire du texte (`apprTirage`).
     public func tirage(_ e: Element, ouvertes: Bool) -> [Exercice] { ouvertes ? exercices(de: e).filter { $0.k == .libre } : exercices(de: e) }
 
-    public func choisirFacon(ia oui: Bool) { if apprendre.modeIA != oui { apprendre.modeIA = oui; enregistrerApprendre() } }
-    public func choisirLieu(_ l: IA.Lieu) { if apprendre.lieu != l { apprendre.lieu = l; enregistrerApprendre() } }
-    public func choisirSource(_ s: SourceLibre) { if apprendre.source != s { apprendre.source = s; enregistrerApprendre() } }
+    public func choisirFacon(ia oui: Bool) { if apprendre.modeIA != oui { apprendre.modeIA = oui; apprendre.cu = Self.tic(apprendre.cu); enregistrerApprendre() } }
+    public func choisirLieu(_ l: IA.Lieu) { if apprendre.lieu != l { apprendre.lieu = l; apprendre.cu = Self.tic(apprendre.cu); enregistrerApprendre() } }
+    public func choisirSource(_ s: SourceLibre) { if apprendre.source != s { apprendre.source = s; apprendre.cu = Self.tic(apprendre.cu); enregistrerApprendre() } }
 }

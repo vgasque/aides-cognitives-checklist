@@ -166,14 +166,21 @@ public struct EtatVeille: Sendable, Equatable {
             o.trouves[k] = t
         }
         o.confronte = x["tc"].nombre == 1
-        for (k, v) in x["lec"].objet ?? [:] where k.hasPrefix("pm:") && Veille.cle(k) { if let g = IA.Gardee.lue(v) { o.lectures[k] = g } }
-        o.bornerLectures()
+        o.lectures = lecturesLues(x["lec"])
         return o
     }
 
     mutating func bornerLectures() {
-        while lectures.count > 40, let k = lectures.min(by: { ($0.value.a, $0.key) < ($1.value.a, $1.key) })?.key { lectures[k] = nil }
+        while lectures.count > EtatCompte.lecturesMax, let k = lectures.min(by: { $0.value.a != $1.value.a ? $0.value.a < $1.value.a : Self.avant($1.key, $0.key) })?.key { lectures[k] = nil }
     }
+    static func lecturesLues(_ x: JSON) -> [String: IA.Gardee] {
+        var o = EtatVeille()
+        for (k, v) in x.objet ?? [:] where Veille.cle(k) { if let g = IA.Gardee.lue(v) { o.lectures[k] = g } }
+        o.bornerLectures()
+        return o.lectures
+    }
+    /// La clé `lec` du compte.
+    static func lecturesJSON(_ l: [String: IA.Gardee]) -> JSON { ["L": .object(l.mapValues(\.json))] }
 
     // MARK: - Écrire
 

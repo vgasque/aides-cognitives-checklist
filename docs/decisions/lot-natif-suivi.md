@@ -139,3 +139,27 @@ illisible : rien n'est demandé. Aucun changement du serveur ni de ce qui est en
 **Ce qui reste.** Deux appareils qui demandent dans la même poignée de secondes peuvent encore payer deux fois : le fermer
 demande une réservation au serveur. Restent sur l'appareil, des deux côtés : le texte entier d'une lecture d'office, les progrès
 et les cas de la semaine d'« Apprendre », une écriture « À traiter ». La PWA a le même trou, à corriger de son côté.
+
+## A2207 — Les lectures, la révision et les textes de l'IA suivent le compte (lot commun avec la PWA)
+
+**Demande de l'auteur (02/01/2027)** : « le suivi avec IA etc il sera bien synchronisé entre PWA et iOS et rien ne sera refait
+en double ? », puis « Oui » à l'enregistrement de ces contenus sur son serveur.
+
+**Décision.** Le format commun fait foi : `docs/formats/etat-compte.md` ; ses exemples (`etat-compte.json`) sont rejoués par
+`EtatCompteTests`.
+- **Deux clés de plus dans l'état personnel** : `lec` (les 40 dernières lectures de parutions, d'office ou demandées) et `appr`
+  (résultats, façons de réviser, cas de la semaine). La séance en cours reste sur l'appareil. Chaque clé part à part : un serveur
+  d'avant refuse les deux neuves sans bloquer les autres (`EtatEnvoi.clesEtat`).
+- **Une lecture demandée est gardée** comme une lecture d'office : la rouvrir ne la repaie pas, et aucun appareil ne la refait
+  d'office. Elle ne compte pas dans le plafond d'office (`lectureRecue(…, demandee:)`).
+- **« À traiter »** : une ligne par texte (`ia_textes`). Un texte en cours ailleurs le dit et ne se redemande pas ; après quinze
+  minutes sans changement, « L'écriture s'est arrêtée » et « Réessayer ». Intégré ou retiré sur un appareil, il part des autres ;
+  la fin n'est envoyée qu'une fois l'aide ou le protocole arrivé au compte. Douze textes au plus : au-delà on refuse d'en commencer
+  un, rien ne s'efface en silence.
+- **La réservation** (`cle`) : le serveur la prend avant de payer ; tenue ailleurs, il répond « deja ». Une lecture d'office passe à
+  la suivante ; un geste voulu (relire, changer de chapitre) part sans clé.
+- **Un cas écrit sur un autre appareil** se joue sans nouvel envoi : « déjà écrit · jouer le cas ».
+
+**Ce qui reste.** Une réponse perdue en route est payée et perdue : le serveur n'en garde aucune. Les PDF et images joints à une
+écriture ne quittent l'appareil que pour le fournisseur choisi : « Réessayer » depuis un autre appareil n'envoie que leur texte, et
+le dit. Le registre (§ 3) et le schéma du serveur sont du lot commun ; sans eux, tout reste comme avant sur l'appareil.

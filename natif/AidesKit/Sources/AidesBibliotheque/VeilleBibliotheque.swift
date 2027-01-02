@@ -10,7 +10,7 @@ final class MemoVeille {
 
 extension Bibliotheque {
     /// `etatTic` : un geste fait ici dépasse toujours ce qu'il remplace, même si l'horloge d'un autre appareil avance.
-    static func tic(_ p: Double) -> Double { max(maintenant.rounded(.down), p + 1) }
+    nonisolated static func tic(_ p: Double) -> Double { max((Date.now.timeIntervalSince1970 * 1000).rounded(.down), p + 1) }
 
     private func elementVeille(_ e: Element) -> ElementVeille {
         guard case .protocole(let p) = e else { return ElementVeille(e, sujets: []) }

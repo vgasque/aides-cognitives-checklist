@@ -20,21 +20,21 @@ public struct LectureDemandee: Sendable, Equatable {
 }
 
 extension Bibliotheque {
-    /// Une lecture d'office aboutie : la parution garde sa place dans « À lire », la lecture s'ajoute dessous. La marque suit
-    /// le compte (un autre appareil ne relira pas), la lecture entière reste ici.
-    public func lueDOffice(_ l: CalculVeille.Ligne, _ e: Element, _ D: LectureDemandee, _ r: IA.Lecture?) {
-        let at = Self.maintenant.rounded(.down), v = IA.verdict(r)
-        reglerIA { let j = Suivi.aujourdhui(); if $0.officeJour != j { $0.officeJour = j; $0.officeFaites = 0 }; $0.officeFaites += 1 }
+    /// Une lecture aboutie, d'office ou `demandee` : la parution garde sa place dans « À lire », la lecture s'ajoute dessous. La
+    /// marque et la lecture suivent le compte (A2206, A2207) : aucun appareil ne la refait d'office, et la rouvrir ne la repaie pas.
+    public func lectureRecue(_ l: CalculVeille.Ligne, _ e: Element, _ D: LectureDemandee, _ r: IA.Lecture?, demandee: Bool = false) {
+        let v = IA.verdict(r), at = Self.tic(veille.lectures[l.id]?.a ?? 0)
+        if !demandee { reglerIA { let j = Suivi.aujourdhui(); if $0.officeJour != j { $0.officeJour = j; $0.officeFaites = 0 }; $0.officeFaites += 1 } }
         poserVeille(enregistre: true) {
             var m = $0.marques[l.id] ?? .init()
             m.u = Self.tic(m.u); m.ia = ["e": .string(e.id), "v": .string(v.rawValue), "at": .number(at)]
             $0.marques[l.id] = m
             if let r, v != .vide {
-                $0.lectures[l.id] = IA.Gardee(el: e.id, a: at, titre: Apprendre.prefixe(l.p.titre, 220), ref: Apprendre.prefixe(D.ref, 200), lecture: r)
+                $0.lectures[l.id] = IA.Gardee(el: e.id, a: at, titre: Apprendre.prefixe(l.p.titre, 220), ref: Apprendre.prefixe(D.ref, 200), lecture: r, demandee: demandee)
                 $0.bornerLectures()
             }
         }
-        etatSali("veille")
+        etatSali("veille"); etatSali("lec")
     }
     /// `iaGarde` (A862) : « À confronter » garde la lecture en note du suivi.
     public func confronter(_ l: CalculVeille.Ligne, _ e: ElementVeille, lecture r: IA.Lecture, _ D: LectureDemandee) {

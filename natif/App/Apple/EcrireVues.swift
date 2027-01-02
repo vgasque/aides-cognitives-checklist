@@ -64,7 +64,7 @@ struct FeuilleEcriture: View {
             Group {
                 if let id = ecriture, let x = bibliotheque.ecriture(id) {
                     switch x.etat {
-                    case .ecrit: AttenteEcriture(x: x)
+                    case .ecrit: if bibliotheque.sEcritIci(x.id) { AttenteEcriture(x: x) } else { AilleursEcriture(x: x) }
                     case .questions: QuestionsEcriture(x: x)
                     case .echec: EchecEcriture(x: x) { S in sources = S; remplace = id; ecriture = nil }
                     case .prete:
@@ -391,6 +391,38 @@ private struct AttenteEcriture: View {
     }
 }
 
+/// Un autre appareil du compte l'écrit (A2207) : on ne le redemande pas, sauf s'il s'est arrêté.
+private struct AilleursEcriture: View {
+    @Environment(EcrivainIA.self) private var ecrivain
+    let x: EcritureIA
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 30)) { t in
+            let arret = x.arretee(t.date.timeIntervalSince1970 * 1000)
+            List {
+                Section {
+                    Text(arret ? "△ L’écriture s’est arrêtée sur l’autre appareil." : "\(x.nomIA) écrit \(x.genre.quoi) sur un autre de vos appareils.")
+                        .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(arret ? Color.Contrat.warn : Color.Contrat.ink).fixedSize(horizontal: false, vertical: true)
+                } footer: {
+                    NoteReglages(arret ? "Rien n’a bougé depuis quinze minutes. Réessayer envoie une nouvelle demande depuis cet appareil." + NoteFichiers.mots(x, ecrivain) : "Le texte arrivera ici tout seul, dès qu’il sera écrit.")
+                }
+                .rangeePWA()
+                Section { GesteReglage(titre: "Arrêter et retirer", retire: true) { ecrivain.retirer(x.id) } }.rangeePWA()
+            }
+            .listePWA()
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if arret { PiedEcriture { Button { ecrivain.reessayer(x.id) } label: { Text("Réessayer").frame(maxWidth: .infinity) }.buttonStyle(.pwaPlein) } }
+            }
+        }
+        .navigationTitle(x.titre.isEmpty ? "Avec votre IA" : x.titre)
+    }
+}
+/// Ce qui repartirait d'ici : les fichiers joints ne sont que sur l'appareil qui les a donnés, et tant que l'app y est ouverte.
+@MainActor private enum NoteFichiers {
+    static func mots(_ x: EcritureIA, _ e: EcrivainIA) -> String {
+        x.aSource && !e.aSesSources(x.id) ? " Seul le texte des sources repart\u{a0}: les PDF et les images joints ne sont pas gardés." : ""
+    }
+}
+
 // MARK: - Les questions de l'IA
 
 private struct QuestionsEcriture: View {
@@ -480,7 +512,7 @@ private struct EchecEcriture: View {
                         .font(.ui(Mesure.tItem, .regular)).foregroundStyle(Color.Contrat.ink)
                 }
                 .fixedSize(horizontal: false, vertical: true)
-            } footer: { if !x.libelle.isEmpty { NoteReglages("D’après " + x.libelle + ".") } }
+            } footer: { if !x.libelle.isEmpty { NoteReglages("D’après " + x.libelle + "." + (x.relancable ? NoteFichiers.mots(x, ecrivain) : "")) } }
             .rangeePWA()
             if x.tropGrande || partie != nil {
                 Section {
@@ -518,6 +550,7 @@ private struct EchecEcriture: View {
 
 /// Une écriture de la file : ce qu'elle attend de vous, en mots.
 struct LigneEcriture: View {
+    @Environment(Bibliotheque.self) private var bibliotheque
     let x: EcritureIA
     var body: some View {
         let quand = EtatReprendre.quand(x.le, maintenant: Date.now.timeIntervalSince1970 * 1000)
@@ -525,16 +558,20 @@ struct LigneEcriture: View {
             Image(systemName: "sparkles").font(.system(size: 18, weight: .regular)).foregroundStyle(Color.Contrat.act).frame(width: 24).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(x.titre.isEmpty ? (x.genre == .aide ? "Une aide" : "Un protocole") : x.titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
-                Text(etat + "\u{a0}· " + quand).font(.ui(Mesure.tBody, x.etat == .echec ? .semibold : .regular)).foregroundStyle(x.etat == .echec ? Color.Contrat.warn : Color.Contrat.ink2)
+                Text(etat + "\u{a0}· " + quand).font(.ui(Mesure.tBody, souci ? .semibold : .regular)).foregroundStyle(souci ? Color.Contrat.warn : Color.Contrat.ink2)
             }
             .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            if x.etat == .ecrit { ProgressView().controlSize(.small) }
+            if x.etat == .ecrit && !arret { ProgressView().controlSize(.small) }
         }
         .accessibilityElement(children: .combine)
     }
+    private var arret: Bool { x.arretee() && !bibliotheque.sEcritIci(x.id) }
+    private var souci: Bool { x.etat == .echec || arret }
     private var etat: String {
         switch x.etat {
+        case .ecrit where arret: "△ L’écriture s’est arrêtée sur l’autre appareil"
+        case .ecrit where !bibliotheque.sEcritIci(x.id): "\(x.nomIA) écrit \(x.genre.quoi) sur un autre appareil…"
         case .ecrit: "\(x.nomIA) écrit \(x.genre.quoi)…"
         case .questions: x.questions.isEmpty ? "\(x.nomIA) attend votre réponse" : "\(x.nomIA) pose \(nb(x.questions.count, "question"))"
         case .echec: "△ " + x.titreEchec

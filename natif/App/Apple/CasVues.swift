@@ -270,7 +270,8 @@ struct FeuilleCas: View {
     private func demander(_ e: Element, _ l: IA.Lieu, _ portee: Bibliotheque.PorteeCas, hebdo: Bool = false) {
         let ci = bibliotheque.chapitrePour(e, portee), C = bibliotheque.chapitres(de: e), ch = ci.map { C[$0] }
         let t = Apprendre.casTexte(e, ch).texte, n = nom(e)
-        lancer(DemandeEnCours(envoi: DemandeIA(.cas, prompt: IA.demandeCas(l, texte: t, consigne: bibliotheque.ia.consignes[.cas] ?? ""), bibliotheque: e.commun.bibliotheque),
+        lancer(DemandeEnCours(envoi: DemandeIA(.cas, prompt: IA.demandeCas(l, texte: t, consigne: bibliotheque.ia.consignes[.cas] ?? ""), bibliotheque: e.commun.bibliotheque,
+                                               cle: hebdo && portee == .retenue && bibliotheque.casGarde(l, e.id) == nil ? IA.cleCas(l) : nil),
                               quoi: "le texte de «\u{a0}\(n)\u{a0}»" + (ch.map { " (chapitre «\u{a0}\($0.t)\u{a0}»)" } ?? "") + " et le lieu du cas") { r in
             guard let o = IA.objet(r.texte) else { return .refus("forme") }
             switch IA.cas(o, .element(t)) {
@@ -286,7 +287,7 @@ struct FeuilleCas: View {
 
     private func demanderLibre(_ l: IA.Lieu, _ src: (texte: String, source: String, pmid: String?)?, hebdo: Bool) {
         let p = IA.demandeCasLibre(l, vus: bibliotheque.apprendre.sujetsLibres, document: src?.texte, consigne: bibliotheque.ia.consignes[.cas] ?? "")
-        lancer(DemandeEnCours(envoi: DemandeIA(.cas, prompt: p),
+        lancer(DemandeEnCours(envoi: DemandeIA(.cas, prompt: p, cle: hebdo && bibliotheque.casGarde(l, nil) == nil ? IA.cleCas(l) : nil),
                               quoi: "le lieu du cas et les sujets de vos derniers cas libres, " + (src.map { "le texte de «\u{a0}\($0.source)\u{a0}»" } ?? "aucun texte de vos aides")) { r in
             guard let o = IA.objet(r.texte) else { return .refus("forme") }
             switch IA.cas(o, src.map { .document($0.texte) } ?? .aucune) {

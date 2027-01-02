@@ -5,10 +5,12 @@ import AidesBibliotheque
 import AidesCompte
 import AidesModele
 
-/// Une parution à lire au regard d'un élément ; `deja` : ce que la lecture d'office a rendu (A893), montré sans nouvel envoi.
+/// Une parution à lire au regard d'un élément ; `deja` : ce qu'une lecture a déjà rendu, d'office (A893) ou demandée
+/// (A2207), ici ou sur un autre appareil du compte ; montrée sans nouvel envoi.
 struct CibleLecture: Identifiable {
     let ligne: CalculVeille.Ligne, element: Element
     var deja: IA.Lecture?
+    var demandee = false
     var id: String { ligne.id + element.id }
 }
 
@@ -41,13 +43,13 @@ struct FeuilleLecture: View {
         // Le choix de l'article est aussi une page poussée (depuis une lecture d'office) : lus ici, ses états y sont suivis.
         let _ = (joint?.nom, avecPDF, coller, colle, erreur, lit)
         NavigationStack(path: $chemin) {
-            Group { if let l = cible.deja { resultat(l, office: true) } else { choix } }
+            Group { if let l = cible.deja { resultat(l, gardee: true) } else { choix } }
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button(cible.deja == nil ? "Annuler" : "Fermer") { fermer() } } }
                 .navigationDestination(for: Etape.self) { p in
                     switch p {
                     case .choix: choix
                     case .demande(let d): DemandeIAVue(demande: d)
-                    case .resultat(let l): resultat(l, office: false).navigationBarBackButtonHidden()
+                    case .resultat(let l): resultat(l, gardee: false).navigationBarBackButtonHidden()
                     }
                 }
         }
@@ -152,12 +154,14 @@ struct FeuilleLecture: View {
         let d = D, e = cible.element, j = joint, pdf = avecPDF && service.fournisseur?.litPDF == true ? j?.pdf : nil
         let demande = DemandeEnCours(
             envoi: DemandeIA(.lire, prompt: d.prompt(bibliotheque.ia.consignes[.lire] ?? "", article: j != nil), bibliotheque: e.commun.bibliotheque, pmid: d.pmid,
-                             article: j.map { .init(texte: $0.texte, nom: $0.nom, pdf: pdf) }),
+                             article: j.map { .init(texte: $0.texte, nom: $0.nom, pdf: pdf) },
+                             cle: bibliotheque.veille.marques[cible.ligne.id]?.lueParIA == nil ? IA.cleLecture(cible.ligne.id) : nil),
             quoi: "le texte de «\u{a0}\(d.nom)\u{a0}», " + (j == nil ? "le titre et le numéro de la parution" : "le titre de la parution et l’article joint (son texte\(pdf == nil ? "" : " et le PDF"))"),
             joint: j == nil ? "Le serveur y joint le résumé de la parution, lu sur PubMed." : "Le serveur y joint le texte de l’article\(pdf == nil ? "" : ", et le PDF à part").") { r in
             guard let o = IA.objet(r.texte) else { return .refus("forme") }
             var l = IA.lire(o, texte: d.texte, source: j?.texte ?? r.resume, article: j != nil)
             l.pdf = r.pdf
+            bibliotheque.lectureRecue(cible.ligne, e, d, l, demandee: true)
             chemin = [.resultat(l)]   // la demande n'est plus derrière : revenir en arrière n'en renverrait pas une autre
             return .recue
         }
@@ -166,7 +170,7 @@ struct FeuilleLecture: View {
 
     // MARK: Ce que l'IA en dit
 
-    private func resultat(_ l: IA.Lecture, office: Bool) -> some View {
+    private func resultat(_ l: IA.Lecture, gardee: Bool) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -175,9 +179,9 @@ struct FeuilleLecture: View {
                     Text("Texte lu\u{a0}: " + (l.article ? "l’article que vous avez joint, son texte\(l.pdf ? " et le PDF" : "")." : "le résumé de PubMed, joint par l’application.") + (l.type.map { " Type, selon l’IA\u{a0}: \($0)." } ?? ""))
                         .font(.ui(Mesure.tMeta, .regular)).foregroundStyle(Color.Contrat.ink2)
                 }
-                if office {
+                if gardee {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("Lue d’office par votre IA, sur le résumé. Rien n’a été décidé à votre place.").font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                        Text((cible.demandee ? "Lue par votre IA, " + (l.article ? "sur l’article joint" : "sur le résumé") : "Lue d’office par votre IA, sur le résumé") + ". Rien n’a été décidé à votre place.").font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
                         if service.peut(.lire, cible.element) { Button("Lui faire lire l’article…") { chemin.append(.choix) }.modifier(LienVeille()) }
                     }
                 }
@@ -210,7 +214,7 @@ struct FeuilleLecture: View {
         }
         .background(Color.Contrat.amb)
         .navigationTitle(D.nom).petitTitre()
-        .toolbar { if !office { ToolbarItem(placement: .cancellationAction) { Button("Fermer") { fermer() } } } }
+        .toolbar { if !gardee { ToolbarItem(placement: .cancellationAction) { Button("Fermer") { fermer() } } } }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             ALaLigne(ecart: 8) {
                 Button { bibliotheque.marquerLue([cible.ligne]); fermer() } label: { Label("Lu", systemImage: "checkmark") }.buttonStyle(.pwaPlein)

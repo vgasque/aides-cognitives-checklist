@@ -33,7 +33,13 @@ public enum IA {
         public var id: String { rawValue }
         /// « aux urgences », « en régulation », « en SMUR ».
         public var dans: String { switch self { case .urgences: "aux urgences"; case .regulation: "en régulation"; case .smur: "en SMUR" } }
+        /// Dans une clé de réservation (`cas:2027-1:smur`).
+        var court: String { switch self { case .urgences: "urg"; case .regulation: "reg"; case .smur: "smur" } }
     }
+    /// LA RÉSERVATION (A2223) : le serveur la prend avant tout envoi ; tenue par un autre appareil, il répond « deja » et rien n’est payé.
+    public static func cleLecture(_ parution: String) -> String { "lire:" + parution }
+    public static func cleCas(_ l: Lieu, _ d: Date = .now) -> String { "cas:" + Apprendre.semaine(d) + ":" + l.court }
+    public static func cleEcriture(_ id: String) -> String { "ecrire:" + id }
 
     // MARK: - Lire une réponse
 
@@ -152,6 +158,7 @@ public enum IA {
                                      "absents": .array(absents.map(JSON.string)),
                                      "points": .array(points.map { ["cite": .string($0.cite), "effet": .string($0.effet.rawValue), "grade": .string($0.grade), "note": .string($0.note), "src": .string($0.src)] })]
             if article { o["art"] = .bool(true) }
+            if pdf { o["pdf"] = .bool(true) }
             return .object(o)
         }
     }
@@ -204,15 +211,18 @@ public enum IA {
         guard let r else { return .vide }
         return r.points.contains { $0.effet == .contredit } ? .contredit : r.points.contains { $0.effet == .nuance } ? .nuance : r.points.isEmpty ? .rien : .confirme
     }
-    /// Une lecture gardée avec la veille (`veille.lec`, `veilleLecOk`).
+    /// Une lecture gardée avec la veille (`veille.lec`, `veilleLecOk`) ; elle suit le compte (`lec`, A2207).
     public struct Gardee: Sendable, Equatable {
         public var el: String, a: Double, titre: String, ref: String, lecture: Lecture
+        /// Vous l’avez demandée ; sinon elle a été faite d’office.
+        public var demandee = false
         static func lue(_ x: JSON) -> Gardee? {
             guard let e = x["e"].chaine, GardeFous.idSur(e), !GardeFous.cleInterdite(e), x["r"].objet != nil else { return nil }
             let r = x["r"]
             func sansChiffre(_ v: JSON) -> String { let t = ligne(v, 280); return chiffre.t(t) ? "" : t }
             func n(_ v: JSON) -> Int { Int(max(0, min(99, (v.nombreJS ?? 0).rounded(.down)))) }
             var l = Lecture()
+            l.article = r["art"] == .bool(true); l.pdf = l.article && r["pdf"] == .bool(true)
             l.niveau = niveaux.contains(r["niveau"].chaine ?? "") ? r["niveau"].chaine! : ""
             l.rejets = n(r["rej"]); l.chiffres = n(r["chif"])
             for q in (r["points"].tableau ?? []).prefix(12) {
@@ -222,9 +232,13 @@ public enum IA {
             }
             l.absents = (r["absents"].tableau ?? []).prefix(8).map(sansChiffre).filter { !$0.isEmpty }
             let at = x["at"].nombre ?? 0
-            return Gardee(el: e, a: at.isFinite && at > 0 ? at : 0, titre: ligne(x["t"], 220), ref: ligne(x["ref"], 200), lecture: l)
+            return Gardee(el: e, a: at.isFinite && at > 0 ? at : 0, titre: ligne(x["t"], 220), ref: ligne(x["ref"], 200), lecture: l, demandee: x["m"].chaine == "d")
         }
-        var json: JSON { ["e": .string(el), "at": .number(a), "t": .string(titre), "ref": .string(ref), "r": lecture.json] }
+        var json: JSON {
+            var o: [String: JSON] = ["e": .string(el), "at": .number(a), "t": .string(titre), "ref": .string(ref), "r": lecture.json]
+            if demandee { o["m"] = "d" }
+            return .object(o)
+        }
     }
     /// `iaLireNote` : la lecture en note du suivi (A862).
     public static func note(_ r: Lecture, titre: String, ref: String) -> String {
@@ -401,6 +415,7 @@ public enum IA {
         case "refuse": return "Cet envoi n’est pas permis depuis cet appareil ou ce compte."
         case "regle": return "Votre établissement ne permet pas de brancher cette clé."
         case "niveau": return "Votre établissement ne permet pas cette lecture d’office."
+        case "deja": return "Cette demande est déjà en cours, peut-être depuis un autre appareil\u{a0}: rien n’est parti d’ici. Son résultat arrivera tout seul."
         case "change": return "Votre IA a été changée depuis un autre appareil : rien n’est parti. Vérifiez ci-dessus chez qui part la demande, puis réessayez."
         case "config": return "L’IA branchée n’est pas encore installée sur le serveur de l’application."
         case "forme": return "La réponse de " + n + " n’a pas la forme attendue."

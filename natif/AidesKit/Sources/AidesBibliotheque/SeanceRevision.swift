@@ -180,7 +180,7 @@ public struct SeanceRevision: Sendable, Equatable {
 }
 
 /// Ce que l'appareil retient de la révision (`ac-appr`, A853, A891) : les résultats par exercice, les séances finies, ce qu'on
-/// ne veut plus se voir proposer, et la séance interrompue. Jamais envoyé.
+/// ne veut plus se voir proposer, et la séance interrompue. Il suit le compte au format commun (`EtatCompte`, A2207), sauf la séance.
 public struct EtatApprendre: Sendable, Equatable {
     public struct Resultat: Sendable, Equatable { public var r: Jugement; public var a: Double }
     public struct Faite: Sendable, Hashable { public var el: String; public var a: Double; public var n: Int; public var ok: Int }
@@ -189,23 +189,43 @@ public struct EtatApprendre: Sendable, Equatable {
     public var resultats: [String: Resultat] = [:]
     public var faites: [Faite] = []
     public var ecartes: Set<String> = []
+    /// `nou` : quand on a écarté, ou proposé de nouveau.
+    var ecartesLe: [String: Double] = [:]
+    /// `cu` : quand la façon, le lieu ou la source ont changé.
+    var cu = 0.0
     /// La façon de réviser retenue : avec votre IA (A1484).
     public var modeIA = false
     /// Les derniers cas joués, ceux de la semaine, les chapitres, ce qu'un texte ne dit pas d'un lieu (`id|lieu`).
-    public var casJoues: [String] = [], semaine = SemaineCas(), chapitres: [String: ChoixChapitre] = [:], horsLieu: Set<String> = []
+    var casDates: [Datee] = [], semaine = SemaineCas(), chapitres: [String: ChoixChapitre] = [:], horsLieu: Set<String> = []
     /// Les cas libres : leurs sujets, leur source, les recommandations déjà jouées ; et le lieu retenu.
-    public var sujetsLibres: [String] = [], source = SourceLibre.aucune, pubmedJoues: [String] = [], lieu = IA.Lieu.urgences
+    var libresDates: [Datee] = [], pubmedDates: [Datee] = [], source = SourceLibre.aucune, lieu = IA.Lieu.urgences
     /// La séance gardée, telle qu'écrite : relue contre le texte d'aujourd'hui au moment de la proposer.
     var seance: JSON?
 
+    public var casJoues: [String] { casDates.map(\.v) }
+    public var sujetsLibres: [String] { libresDates.map(\.v) }
+    public var pubmedJoues: [String] { pubmedDates.map(\.v) }
+    /// Une valeur et la dernière fois qu'elle a servi.
+    struct Datee: Sendable, Equatable { var v: String, at: Double }
+    /// Une fois chacune, à sa dernière date, la plus récente en dernier.
+    static func jouer(_ L: inout [Datee], _ v: String, _ max: Int) {
+        let at = Bibliotheque.tic(L.map(\.at).max() ?? 0)
+        L = (L.filter { $0.v != v } + [Datee(v: v, at: at)]).suffix(max)
+    }
+
     public init() {}
 
+    /// Le document du format commun, et la séance, qui reste ici.
     var json: JSON {
-        var o: [String: JSON] = [
+        guard let seance, var o = document.objet else { return document }
+        o["run"] = seance
+        return .object(o)
+    }
+    var document: JSON {
+        let o: [String: JSON] = [
             "res": .object(resultats.mapValues { ["r": .string($0.r.rawValue), "at": .number($0.a)] }),
             "his": .array(faites.map { ["el": .string($0.el), "at": .number($0.a), "n": .number(Double($0.n)), "ok": .number(Double($0.ok))] }),
-            "non": .object(Dictionary(uniqueKeysWithValues: ecartes.map { ($0, .number(1)) }))]
-        if let seance { o["run"] = seance }
+            "non": .object(Dictionary(uniqueKeysWithValues: ecartes.map { ($0, .number(1)) })), "nou": .object(ecartesLe.mapValues(JSON.number)), "cu": .number(cu)]
         return .object(o.merging(jsonIA) { a, _ in a })
     }
 
@@ -226,7 +246,9 @@ public struct EtatApprendre: Sendable, Equatable {
             func n(_ v: JSON) -> Int { Int(max(0, min(99, (v.nombre ?? 0).rounded(.down)))) }
             o.faites.append(Faite(el: el, a: heure(h["at"]), n: n(h["n"]), ok: n(h["ok"])))
         }
-        o.ecartes = Set((x["non"].objet ?? [:]).keys.filter(idSur).prefix(500))
+        let nou = (x["nou"].objet ?? [:]).filter { idSur($0.key) }.mapValues(heure).filter { $0.value > 0 }, non = Set((x["non"].objet ?? [:]).keys.filter(idSur))
+        let K = Set(non.union(nou.keys).sorted { let a = nou[$0] ?? 0, b = nou[$1] ?? 0; return a != b ? a > b : EtatVeille.avant($0, $1) }.prefix(EtatCompte.ecartesMax))
+        o.ecartes = non.intersection(K); o.ecartesLe = nou.filter { K.contains($0.key) }; o.cu = heure(x["cu"])
         if x["run"].objet != nil { o.seance = x["run"] }
         o.lireIA(x)
         return o
@@ -235,7 +257,7 @@ public struct EtatApprendre: Sendable, Equatable {
     /// Quatre mille résultats au plus, les plus récents.
     mutating func borner() {
         guard resultats.count > 4000 else { return }
-        for k in resultats.sorted(by: { ($0.value.a, $0.key) > ($1.value.a, $1.key) }).dropFirst(4000).map(\.key) { resultats[k] = nil }
+        for k in resultats.sorted(by: { $0.value.a != $1.value.a ? $0.value.a > $1.value.a : EtatVeille.avant($0.key, $1.key) }).dropFirst(4000).map(\.key) { resultats[k] = nil }
     }
 
     public func resultats(de el: String) -> [String: Resultat] {
@@ -323,23 +345,23 @@ extension Bibliotheque {
         guard !apprendreAttend else { return }
         guard s.vaut else { oublierSeance(s.debut); return }
         if let o = apprendre.seance, let at = o["at"].nombre, o == s.json(a: at) { return }
-        apprendre.seance = s.json(a: ms); enregistrerApprendre()
+        apprendre.seance = s.json(a: ms); enregistrerApprendre(voyage: false)
     }
 
     /// Abandonner la séance gardée (celle-ci, ou n'importe laquelle).
     public func oublierSeance(_ debut: Double? = nil) {
         guard let o = apprendre.seance, debut == nil || o["r"].nombre == debut else { return }
-        apprendre.seance = nil; enregistrerApprendre()
+        apprendre.seance = nil; enregistrerApprendre(voyage: false)
     }
 
     /// Juger l'exercice en cours : le résultat est gardé, et la séance avance ; finie, elle entre dans « Mes séances ».
     public func juger(_ s: inout SeanceRevision, _ j: Jugement) {
         guard let x = s.exercice else { return }
         // Une question ou un cas écrits par l'IA ne reviennent jamais : leur résultat n'est pas gardé (A878).
-        if !x.ia, x.cas == nil { apprendre.resultats[s.el + "|" + x.id] = .init(r: j, a: ms); apprendre.borner() }
+        if !x.ia, x.cas == nil { let k = s.el + "|" + x.id; apprendre.resultats[k] = .init(r: j, a: Self.tic(apprendre.resultats[k]?.a ?? 0)); apprendre.borner() }
         s.noter(j)
         if s.finie {
-            if x.cas == nil { apprendre.faites = (apprendre.faites + [.init(el: s.el, a: ms, n: s.exercices.count, ok: s.sues)]).suffix(30) }   // un cas n'est pas une révision de l'élément (A855)
+            if x.cas == nil { apprendre.faites = (apprendre.faites + [.init(el: s.el, a: Self.tic(0), n: s.exercices.count, ok: s.sues)]).suffix(30) }   // un cas n'est pas une révision de l'élément (A855)
             if apprendre.seance?["r"].nombre == s.debut { apprendre.seance = nil }
         }
         enregistrerApprendre()
@@ -349,6 +371,7 @@ extension Bibliotheque {
     /// « Ne plus me le proposer », réversible (A891).
     public func ecarter(_ id: String, _ oui: Bool) {
         if oui { apprendre.ecartes.insert(id) } else { apprendre.ecartes.remove(id) }
+        apprendre.ecartesLe[id] = Self.tic(apprendre.ecartesLe[id] ?? 0)
         enregistrerApprendre()
     }
 }

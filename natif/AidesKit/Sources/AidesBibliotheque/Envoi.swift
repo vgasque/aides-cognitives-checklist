@@ -52,6 +52,10 @@ public struct EtatEnvoi: Sendable, Equatable {
     public var suiviCurseur = ""
     /// L'état personnel (`user_state`) : les clés à envoyer (`ac-etat-dirty`) et le curseur (`ac-etat-cursor`).
     public var etatSale: Set<String> = []
+    /// Dans l’ordre où elles partent ; chacune à part, un serveur pas à jour refuse celles qu’il ne connaît pas (A2207).
+    public static let clesEtat = ["veille", "ia", "repr", "lec", "appr"]
+    /// Les lectures et la révision ont été relues une fois : une version d’avant passait le curseur sans savoir les lire.
+    public var etatComplet = false
     public var etatCurseur = ""
     /// Les fichiers (PDF, vidéos) que le serveur a : l'id et son chemin dans le stockage (`remotePath`).
     public var fichiers: [String: String] = [:]
@@ -84,7 +88,7 @@ public struct EtatEnvoi: Sendable, Equatable {
                 "catsDoc": .object(catsDoc), "prefsAttente": .object(prefsAttente), "coupes": .array(coupes.sorted().map(JSON.string)),
                 "suiviEnvoye": .object(suiviEnvoye.mapValues(JSON.number)), "suiviTombes": .object(suiviTombes),
                 "suiviCurseur": .string(suiviCurseur),
-                "etatSale": .array(etatSale.sorted().map(JSON.string)), "etatCurseur": .string(etatCurseur),
+                "etatSale": .array(etatSale.sorted().map(JSON.string)), "etatCurseur": .string(etatCurseur), "etatComplet": .bool(etatComplet),
                 "fichiers": .object(fichiers.mapValues(JSON.string)), "imgCarte": .object(imgCarte.mapValues(JSON.string)),
                 "annCu": .string(annCurseur), "annLibs": .string(annLibs), "releveLe": .number(releveLe),
                 "sessEnvoye": .object(sessEnvoye.mapValues(JSON.number)), "sessTombes": .object(sessTombes.mapValues(JSON.number)),
@@ -114,7 +118,7 @@ public struct EtatEnvoi: Sendable, Equatable {
         for (k, v) in j["suiviEnvoye"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) { if let n = v.nombre { e.suiviEnvoye[k] = n } }
         for (k, v) in j["suiviTombes"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) && v.objet != nil { e.suiviTombes[k] = v }
         e.suiviCurseur = j["suiviCurseur"].chaine ?? ""
-        e.etatSale = Set((j["etatSale"].tableau ?? []).compactMap(\.chaine).filter { ["veille", "ia", "repr"].contains($0) })
+        e.etatSale = Set((j["etatSale"].tableau ?? []).compactMap(\.chaine).filter(clesEtat.contains)); e.etatComplet = j["etatComplet"] == .bool(true)
         e.etatCurseur = j["etatCurseur"].chaine ?? ""
         for (k, v) in j["sessEnvoye"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) { if let n = v.nombre { e.sessEnvoye[k] = n } }
         for (k, v) in j["sessTombes"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) { if let n = v.nombre { e.sessTombes[k] = n } }

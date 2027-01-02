@@ -136,7 +136,7 @@ struct AidesCognitivesApp: App {
         s.surTermesVeille = { [weak r] in Task { await r?.termesRecus() } }
         _veille = State(initialValue: r)
         let x = Self.service(c, b, r)
-        x.relever = { [weak s] in await s?.releverEtat() ?? false }
+        Self.relier(x, s)
         _ia = State(initialValue: x)
         _ecrivain = State(initialValue: EcrivainIA(b, x))
         _synchro = State(initialValue: s)
@@ -160,6 +160,11 @@ struct AidesCognitivesApp: App {
         EssaiIA.poser(b)
         #endif
         return s
+    }
+    /// L'IA relit le compte avant de payer, et lui donne aussitôt ce qu'elle a rendu (A2206, A2207).
+    private static func relier(_ ia: ServiceIA, _ s: Synchronisation) {
+        ia.relever = { [weak s] in await s?.releverEtat() ?? false }
+        ia.partagerTextes = { [weak s] in await s?.releverTextes() }
     }
     /// La veille, puis ce que l'IA lit d'office (A893) : rien pendant une session, rien sans l'avoir choisi.
     private func veiller() async { await veille.chercher(); await ia.lireDOffice() }
@@ -190,6 +195,7 @@ struct AidesCognitivesApp: App {
         synchro.surTermesVeille = { [weak r] in Task { await r?.termesRecus() } }
         veille = r
         ia = Self.service(compte, b, r)
+        Self.relier(ia, synchro)
         ecrivain = EcrivainIA(b, ia)
         horloge.changer(b)
         Task { await synchroniser() }

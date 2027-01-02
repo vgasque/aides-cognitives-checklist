@@ -107,7 +107,7 @@ struct EcrireIATests {
         #expect(r.bloc("Bloc «\u{a0}Gestes\u{a0}»") == 0 && r.bloc("Titre") == nil)
         #expect(r.lieu("Remplissage 20 mL/kg") == .aide("Bloc «\u{a0}Gestes\u{a0}»") && r.lieu("# Traiter") == .source && r.lieu("absent du texte") == .aucun)
         let relu = Bibliotheque(dossier: b.dossier)
-        #expect(relu.ecriture(x.id) == x, "la file survit au redémarrage")
+        #expect(relu.ecriture(x.id) == b.ecriture(x.id) && relu.ecriture(x.id)?.texte == x.texte, "la file survit au redémarrage")
         let id = try #require(b.integrerEcriture(x.id)), a = try #require(b.aide(id))
         #expect(a.commun.statut == .brouillon && a.commun.parIA && a.commun.liens == [p.id] && b.ecritures.isEmpty)
         #expect(b.source(de: a)?.change == false)

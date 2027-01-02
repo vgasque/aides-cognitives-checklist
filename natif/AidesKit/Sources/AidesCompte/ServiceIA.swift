@@ -14,8 +14,10 @@ public struct DemandeIA: Sendable {
     public var bibliotheque: String?
     public var pmid: String?
     public var article: Article?
-    public init(_ t: IA.Tache, prompt: String, bibliotheque: String? = nil, pmid: String? = nil, article: Article? = nil) {
-        tache = t; self.prompt = prompt; self.bibliotheque = bibliotheque; self.pmid = pmid; self.article = article
+    /// La réservation (`IA.cleLecture`, `IA.cleCas`) ; nil : un geste voulu, qui refait ce qui existe.
+    public var cle: String?
+    public init(_ t: IA.Tache, prompt: String, bibliotheque: String? = nil, pmid: String? = nil, article: Article? = nil, cle: String? = nil) {
+        self.cle = cle; tache = t; self.prompt = prompt; self.bibliotheque = bibliotheque; self.pmid = pmid; self.article = article
     }
 }
 public struct ReponseIA: Sendable, Equatable {
@@ -49,6 +51,8 @@ public final class ServiceIA {
     public var horsLigne = false
     /// Posé par l'app : l'état du compte relu et envoyé (`Synchronisation.releverEtat`, A2206).
     @ObservationIgnored public var relever: (@MainActor () async -> Bool)?
+    /// Posé par l'app : les textes « À traiter » relus et envoyés (`Synchronisation.releverTextes`, A2207).
+    @ObservationIgnored public var partagerTextes: (@MainActor () async -> Void)?
 
     @ObservationIgnored private let compte: Compte
     @ObservationIgnored private let bib: Bibliotheque
@@ -131,6 +135,7 @@ public final class ServiceIA {
         if let p = d.pmid { b["pmid"] = .string(p) }
         if let l = d.bibliotheque { b["lib"] = .string(l) }
         if let office { b["auto"] = .number(Double(office)) }
+        if let c = d.cle { b["cle"] = .string(c) }   // un serveur d’avant l’ignore
         var pdf = false
         if let a = d.article {
             var o: [String: JSON] = ["t": .string(a.texte)]
@@ -156,12 +161,13 @@ public final class ServiceIA {
     public var peutEcrire: Bool { branchee && bib.ia.active && bib.sessions.isEmpty }
     /// Une demande d'écriture ou de relecture (`aide`, `proto`, `revue`) : ses sources à côté, et le temps qu'il faut. Le
     /// serveur répond d'abord des espaces, un toutes les 15 s, puis l'élément : l'attente entière est bornée ici.
-    func ecrire(_ tache: String, prompt: String, doc: EcrireIA.Envoi, bibliotheque: String?) async -> Result<String, RefusIA> {
+    func ecrire(_ tache: String, prompt: String, doc: EcrireIA.Envoi, bibliotheque: String?, cle: String? = nil) async -> Result<String, RefusIA> {
         guard let c = bib.ia.cle, branchee else { return .failure(RefusIA("modele")) }
         if !bib.bibliothequeOuverteIA(bibliotheque) { return .failure(RefusIA("bibliotheque")) }
         var b: [String: JSON] = ["a": "ask", "task": .string(tache), "prompt": .string(prompt), "provider": .string(c.f.rawValue),
                                  "model": .string(c.modele), "cap": .number(Double(bib.ia.plafond)), "doc": doc.json]
         if let l = bibliotheque { b["lib"] = .string(l) }
+        if let cle { b["cle"] = .string(cle) }
         let corps = b
         let r = await withTaskGroup(of: Result<JSON, RefusIA>.self) { g in
             g.addTask { await self.appeler(corps, delai: Self.longue) }
@@ -225,9 +231,14 @@ public final class ServiceIA {
                 guard aLireDOffice.contains(where: { $0.l.id == l.id }) else { continue }
             }
             let D = LectureDemandee(l, e), T = D.texte
-            guard case .success(let r) = await demander(DemandeIA(.lire, prompt: D.prompt(bib.ia.consignes[.lire] ?? "", article: false),
-                                                                  bibliotheque: e.commun.bibliotheque, pmid: D.pmid), office: bib.ia.officeMax) else { return }
-            bib.lueDOffice(l, e, D, IA.objet(r.texte).map { IA.lire($0, texte: T, source: r.resume, article: false) })
+            let r: ReponseIA
+            switch await demander(DemandeIA(.lire, prompt: D.prompt(bib.ia.consignes[.lire] ?? "", article: false),
+                                            bibliotheque: e.commun.bibliotheque, pmid: D.pmid, cle: IA.cleLecture(l.id)), office: bib.ia.officeMax) {
+            case .success(let x): r = x
+            case .failure(let x) where x.code == "deja": continue   // un autre appareil la lit : ni panne ni plafond
+            case .failure: return
+            }
+            bib.lectureRecue(l, e, D, IA.objet(r.texte).map { IA.lire($0, texte: T, source: r.resume, article: false) })
             _ = await relever?()   // la marque part tout de suite
             await attendre(1500)
         }

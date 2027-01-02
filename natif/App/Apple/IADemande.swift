@@ -98,11 +98,12 @@ struct DemandeIAVue: View {
         switch r {
         case .success(let x):
             switch demande.recevoir(x) {
-            case .recue: break
+            case .recue: if let f = service.relever { Task { _ = await f() } }   // le compte l’a tout de suite : aucun appareil ne le refait
             case .refus(let c): dire(IA.message(c, service.fournisseur))
             case .phrase(let p): dire(p)
             }
         case .failure(let e):
+            if e.code == "deja", let f = service.relever { Task { _ = await f() } }
             if e.code != "annule" { dire(IA.message(e.code, service.fournisseur, max: e.max)) }
         }
     }

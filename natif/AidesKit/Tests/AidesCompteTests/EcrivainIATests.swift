@@ -89,4 +89,25 @@ import AidesModele
         let n = try #require(e.integrer(id))
         #expect(b.protocole(n)?.titre == "Reco" && b.protocole(n)?.commun.documents.count == 1)
     }
+
+    /// A2207 : la réservation ; « déjà en cours » n'est ni une panne de réseau ni une demande payée.
+    @Test func dejaEnCours() async throws {
+        let (e, b, p) = try await neuf()
+        s.reponses = [(409, ["ok": false, "err": "deja"])]
+        let id = try await e.lancer(EcrivainIA.Sources(.aide, protocole: p.id)).get()
+        #expect(b.sEcritIci(id))
+        await attendre(e, id)
+        let x = try #require(b.ecriture(id))
+        #expect(s.envois[0]["cle"].chaine == "ecrire:" + id && s.envois.count == 1)
+        #expect(x.etat == .echec && x.code == "deja" && x.relancable && !b.sEcritIci(id))
+        // Le premier envoi se perd, le second le trouve encore tenu : la panne reste ce qu'on dit.
+        s.reponses = [(502, .null), (409, ["ok": false, "err": "deja"])]
+        e.reessayer(id)
+        await attendre(e, id)
+        #expect(b.ecriture(id)?.code == "reseau" && s.envois.count == 3)
+        // Douze en attente : on refuse d'en commencer une autre, rien ne s'efface.
+        for i in 0..<11 { b.poserEcriture(EcritureIA(etat: .prete, genre: .aide, le: Double(i), titre: "T")) }
+        guard case .failure = await e.lancer(EcrivainIA.Sources(.aide, protocole: p.id)) else { Issue.record("une treizième est partie"); return }
+        #expect(b.ecritures.count == 12 && s.envois.count == 3)
+    }
 }

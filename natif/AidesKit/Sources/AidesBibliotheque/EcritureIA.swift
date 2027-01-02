@@ -1,12 +1,16 @@
 import Foundation
 import AidesModele
 
-/// Une écriture de la file « À traiter » (A1283, A1289 ; A2205), au format de la PWA (`sanitizeAtr`), sur cet appareil
-/// seulement. Rien n'y est perdu en route : les questions et vos réponses commencées, l'échec et la consigne, et ce qui
+/// Une écriture de la file « À traiter » (A1283, A1289 ; A2205), au format de la PWA (`sanitizeAtr`) ; elle suit le compte
+/// (table `ia_textes`, A2207). Rien n'y est perdu en route : les questions et vos réponses commencées, l'échec et la consigne, et ce qui
 /// s'écrivait quand l'app a été fermée revient « interrompu », à relancer.
 public struct EcritureIA: Sendable, Equatable, Identifiable {
     public enum Etat: String, Sendable { case ecrit, questions, echec, prete }
-    public static let max = 6
+    /// Douze en attente au plus : au-delà on refuse d’en commencer une autre, rien ne s’efface en silence.
+    public static let max = 12
+    static let lueMax = 60
+    /// La date du dernier changement : entre deux appareils, la plus grande gagne.
+    var m = 0.0
 
     public var id: String, etat: Etat, genre: EcrireIA.Genre
     public var le: Double
@@ -47,6 +51,7 @@ public struct EcritureIA: Sendable, Equatable, Identifiable {
         case "src": "Sources à rajouter"
         case "annule": "Annulée"
         case "delai": "Pas de réponse à temps"
+        case "deja": "Déjà en cours"
         default: genre == .aide ? "L’aide n’a pas pu être écrite" : "Le protocole n’a pas pu être écrit"
         }
     }
@@ -54,6 +59,9 @@ public struct EcritureIA: Sendable, Equatable, Identifiable {
     public var relancable: Bool { etat == .echec && !["cle", "modele", "refuse", "regle", "niveau", "bibliotheque", "config", "refus", "change", "plafond", "src"].contains(code) }
     /// Trop long, ou trop lent : une partie des sources ou une consigne plus étroite aide.
     public var tropGrande: Bool { code == "coupe" || code == "delai" }
+
+    /// Elle s’écrit ailleurs et n’a pas bougé depuis quinze minutes : l’autre appareil s’est arrêté.
+    public func arretee(_ maintenant: Double = Date.now.timeIntervalSince1970 * 1000) -> Bool { etat == .ecrit && maintenant - m > 15 * 60_000 }
 
     // MARK: - Le fichier
 
@@ -73,9 +81,10 @@ public struct EcritureIA: Sendable, Equatable, Identifiable {
     }
     private static let sigRx = Apprendre.Rx(#"^[0-9a-z]{1,16}\z"#)
     public static func lues(_ v: JSON, maintenant: Double = Date.now.timeIntervalSince1970 * 1000) -> [EcritureIA] {
-        (v.tableau ?? []).prefix(max).compactMap { lue($0, maintenant: maintenant) }
+        (v.tableau ?? []).prefix(lueMax).compactMap { lue($0, maintenant: maintenant) }
     }
-    private static func lue(_ x: JSON, maintenant: Double) -> EcritureIA? {
+    /// `ici` : cet appareil l’écrivait ; l’app fermée entre-temps, l’écriture est « interrompue ». Ailleurs, elle continue.
+    static func lue(_ x: JSON, maintenant: Double, ici: Bool = true) -> EcritureIA? {
         func t(_ v: JSON, _ n: Int) -> String { Apprendre.prefixe(v.texteJS, n) }
         func quest(_ v: JSON) -> [EcrireIA.Question] {
             (v.tableau ?? []).prefix(EcrireIA.questionsMax).compactMap { q in
@@ -84,7 +93,7 @@ public struct EcritureIA: Sendable, Equatable, Identifiable {
             }
         }
         guard x.objet != nil, let id = GardeFous.reference(x["id"]), let e = Etat(rawValue: x["etat"].chaine ?? "") else { return nil }
-        var o = EcritureIA(id: id, etat: e == .ecrit ? .echec : e, genre: x["k"] == "p" ? .protocole : .aide, le: x["at"].estNul ? maintenant : x["at"].nombreJS ?? maintenant,
+        var o = EcritureIA(id: id, etat: e == .ecrit && ici ? .echec : e, genre: x["k"] == "p" ? .protocole : .aide, le: x["at"].estNul ? maintenant : x["at"].nombreJS ?? maintenant,
                            titre: t(x["titre"], 200), fournisseur: IA.Fournisseur(rawValue: x["p"].chaine ?? ""))
         o.texte = t(x["txt"], 200_000)
         if x["src"].objet != nil { o.aSource = true; o.source = t(x["src"]["txt"], EcrireIA.sourcesMax); o.libelle = t(x["src"]["lbl"], 300) }
@@ -93,7 +102,7 @@ public struct EcritureIA: Sendable, Equatable, Identifiable {
         o.erreur = t(x["err"], 300); o.refusRelecture = t(x["remErr"], 300); o.consigne = t(x["cons"], EcrireIA.consigneMax)
         o.code = t(x["ek"], 20); o.reponse = t(x["rep"], EcrireIA.reponseMax)
         o.ecartees = Int(Swift.max(0, min(30, (x["remEc"].nombreJS ?? 0).rounded(.down))))
-        if e == .ecrit { o.code = "interrompu"; o.erreur = "L’application a été fermée pendant l’écriture." }
+        if e == .ecrit, ici { o.code = "interrompu"; o.erreur = "L’application a été fermée pendant l’écriture." }
         o.tours = (x["tours"].tableau ?? []).suffix(EcrireIA.toursGardes).filter { $0.objet != nil }.map { v in
             let q = quest(v["qs"])
             return .init(questions: q, dit: q.isEmpty ? t(v["dit"], EcrireIA.ditMax) : "", reponse: q.isEmpty ? t(v["r"], 2000) : "", tout: v["ok"] == .bool(true))
@@ -115,6 +124,41 @@ public struct EcritureIA: Sendable, Equatable, Identifiable {
         } }
         if e == .prete && o.texte.isEmpty { return nil }
         return o
+    }
+}
+
+/// À côté des textes : ce que le compte en sait (A2207, `ia_textes`).
+struct FileEcritures: Sendable, Equatable {
+    /// Fini ici (intégré, ou retiré), à dire au compte ; `el` : l’élément créé, qui doit être arrivé au compte d’abord.
+    struct Fin: Sendable, Equatable { var m: Double, el: String? }
+    var finies: [String: Fin] = [:]
+    /// Celles que CET appareil écrit ; ne voyage jamais.
+    var miennes: Set<String> = []
+    /// Le dernier `m` que le compte a, texte par texte.
+    var sues: [String: Double] = [:]
+    var curseur = ""
+
+    func json(_ L: [EcritureIA]) -> JSON {
+        ["L": .array(L.map { ["m": .number($0.m), "x": $0.json] }), "mien": .array(miennes.sorted().map(JSON.string)), "sues": .object(sues.mapValues(JSON.number)), "cu": .string(curseur),
+         "fin": .object(finies.mapValues { ["m": .number($0.m), "el": $0.el.map(JSON.string) ?? .null] })]
+    }
+    static func lue(_ j: JSON) -> ([EcritureIA], FileEcritures) {
+        let now = Date.now.timeIntervalSince1970 * 1000
+        var f = FileEcritures()
+        func dates(_ v: JSON) -> [String: Double] { (v.objet ?? [:]).filter { GardeFous.idSur($0.key) && !GardeFous.cleInterdite($0.key) }.compactMapValues(\.nombre) }
+        // D’avant la synchro : une liste nue, toute écrite ici.
+        let L: [(x: JSON, m: Double)] = j.tableau.map { $0.map { ($0, $0["at"].nombre ?? 0) } } ?? (j["L"].tableau ?? []).map { ($0["x"], $0["m"].nombre ?? 0) }
+        f.miennes = Set((j["mien"].tableau ?? []).compactMap(\.chaine)); f.sues = dates(j["sues"]); f.curseur = String((j["cu"].chaine ?? "").prefix(40))
+        for (k, v) in j["fin"].objet ?? [:] where GardeFous.idSur(k) && !GardeFous.cleInterdite(k) { f.finies[k] = Fin(m: v["m"].nombre ?? 0, el: GardeFous.reference(v["el"])) }
+        let E = L.prefix(EcritureIA.lueMax).compactMap { v -> EcritureIA? in
+            let ici = j.tableau != nil || f.miennes.contains(v.x["id"].chaine ?? "")
+            guard var o = EcritureIA.lue(v.x, maintenant: now, ici: ici) else { return nil }
+            o.m = o.code == "interrompu" && v.x["etat"] == "ecrit" ? Swift.max(now.rounded(.down), v.m + 1) : v.m
+            return o
+        }
+        f.miennes = []   // l’app vient de s’ouvrir : elle n’écrit rien
+        f.sues = f.sues.filter { k, _ in E.contains { $0.id == k } }
+        return (E, f)
     }
 }
 
@@ -152,15 +196,81 @@ extension Bibliotheque {
     public func ecriture(_ id: String?) -> EcritureIA? { ecritures.first { $0.id == id } }
 
     public func poserEcriture(_ x: EcritureIA) {
-        if let i = ecritures.firstIndex(where: { $0.id == x.id }) { guard ecritures[i] != x else { return }; ecritures[i] = x } else {
-            ecritures.insert(x, at: 0)
-            if ecritures.count > EcritureIA.max { ecritures.removeLast(ecritures.count - EcritureIA.max) }
+        var y = x
+        if let i = ecritures.firstIndex(where: { $0.id == x.id }) {
+            y.m = ecritures[i].m
+            guard ecritures[i] != y else { return }
+            y.m = Self.tic(y.m); ecritures[i] = y
+        } else {
+            guard fileEcritures.finies[x.id] == nil else { return }
+            y.m = Self.tic(y.m); ecritures.insert(y, at: 0)
         }
         enregistrerEcritures()
     }
-    public func retirerEcriture(_ id: String) {
-        guard ecriture(id) != nil else { return }
-        ecritures.removeAll { $0.id == id }; enregistrerEcritures()
+    /// `cree` : l’élément qui en est né ; le compte n’apprend la fin qu’après l’avoir reçu.
+    public func retirerEcriture(_ id: String, cree: String? = nil) {
+        guard let x = ecriture(id) else { return }
+        ecritures.removeAll { $0.id == id }
+        fileEcritures.miennes.remove(id); fileEcritures.sues[id] = nil
+        fileEcritures.finies[id] = .init(m: Self.tic(x.m), el: cree)
+        for k in fileEcritures.finies.sorted(by: { $0.value.m > $1.value.m }).dropFirst(200).map(\.key) { fileEcritures.finies[k] = nil }
+        enregistrerEcritures()
+    }
+    /// Cet appareil l’écrit, ou a fini de l’écrire.
+    public func ecritureIci(_ id: String, _ oui: Bool) {
+        guard fileEcritures.miennes.contains(id) != oui else { return }
+        if oui { fileEcritures.miennes.insert(id) } else { fileEcritures.miennes.remove(id) }
+        enregistrerEcritures()
+    }
+    public func sEcritIci(_ id: String) -> Bool { fileEcritures.miennes.contains(id) }
+
+    // MARK: - Suivre le compte (`ia_textes`, A2222)
+
+    public var curseurTextes: String { fileEcritures.curseur }
+    public func poserCurseurTextes(_ c: String) { guard fileEcritures.curseur != c else { return }; fileEcritures.curseur = c; enregistrerEcritures() }
+    /// Une ligne légère du compte (`m`, `fin`) : faut-il son texte ?
+    public func texteAttendu(_ id: String, m: Double) -> Bool {
+        guard fileEcritures.finies[id] == nil else { return false }
+        return ecriture(id).map { m > $0.m || (m == $0.m && fileEcritures.sues[id] != m) } ?? true
+    }
+    /// Une ligne entière du compte, nettoyée comme un fichier, puis rangée selon la règle commune (`EtatCompte.texte`).
+    public func texteRecu(_ id: String, _ d: JSON) {
+        guard GardeFous.idSur(id), !GardeFous.cleInterdite(id) else { return }
+        let m = d["m"].nombre ?? 0, fin = (d["fin"].nombre ?? 0) != 0
+        var x: EcritureIA?
+        if !fin { x = d["x"]["id"].chaine == id ? EcritureIA.lue(d["x"], maintenant: Self.maintenant, ici: false) : nil; x?.m = m; if x == nil { return } }
+        let ici: JSON? = fileEcritures.finies[id].map { ["m": .number($0.m), "fin": 1] } ?? ecriture(id).map { ["m": .number($0.m), "x": $0.json] }
+        switch EtatCompte.texte(ici, fin ? ["m": .number(m), "fin": 1] : ["m": .number(m), "x": x!.json], mien: sEcritIci(id)) {
+        case .rien:
+            if fin { fileEcritures.finies[id] = nil } else if ecriture(id)?.m == m { fileEcritures.sues[id] = m }
+        case .envoie: fileEcritures.sues[id] = nil
+        case .retire:
+            ecritures.removeAll { $0.id == id }; fileEcritures.miennes.remove(id); fileEcritures.sues[id] = nil
+            surEcritureRetiree?(id)
+        case .adopte:
+            if let i = ecritures.firstIndex(where: { $0.id == id }) { ecritures[i] = x! } else { ecritures.insert(x!, at: ecritures.firstIndex { $0.le < x!.le } ?? ecritures.count) }
+            fileEcritures.sues[id] = m
+        }
+        enregistrerEcritures()
+    }
+    /// Ce qui part. Une réponse qu’on est en train de taper attend la pause ; une fin attend que l’élément créé soit arrivé.
+    public var textesAEnvoyer: [(id: String, m: Double, data: JSON)] {
+        let now = Self.maintenant
+        let fins = fileEcritures.finies.filter { _, f in f.el.flatMap { element($0) }.map { envoi.envoye[$0.id] != nil } ?? true }
+            .map { (id: $0.key, m: $0.value.m, data: ["v": 1, "m": .number($0.value.m), "fin": 1] as JSON) }.sorted { $0.id < $1.id }
+        return fins + ecritures.filter { fileEcritures.sues[$0.id] != $0.m && !($0.etat == .questions && now - $0.m < 3000) }
+            .map { (id: $0.id, m: $0.m, data: ["v": 1, "m": .number($0.m), "x": Self.sansNul($0.json)]) }
+    }
+    public func texteEnvoye(_ id: String, m: Double) {
+        if fileEcritures.finies[id]?.m == m { fileEcritures.finies[id] = nil } else if ecriture(id) != nil { fileEcritures.sues[id] = m }
+        enregistrerEcritures()
+    }
+    /// Le caractère nul : la base refuserait la ligne entière.
+    private static func sansNul(_ v: JSON) -> JSON {
+        if let s = v.chaine { return .string(s.replacingOccurrences(of: "\u{0}", with: "")) }
+        if let t = v.tableau { return .array(t.map(sansNul)) }
+        if let o = v.objet { return .object(o.mapValues(sansNul)) }
+        return v
     }
 
     /// L'aide rendue, telle qu'elle entrera : par le chemin de tout import (règle 5), en brouillon quel que soit l'état
@@ -201,7 +311,7 @@ extension Bibliotheque {
         let cle = x.genre == .aide ? "f:0" : "p:0", ici = ecritDans(x.bibliotheque)
         let r = importer(lot, garder: [cle], destinations: [cle: ici ? x.categorie.map(DestinationImport.categorie) ?? .garder : .garder], espace: ici ? x.bibliotheque : nil)
         guard let neuf = r.ajoutees.first else { return nil }
-        retirerEcriture(id)
+        retirerEcriture(id, cree: neuf)
         return neuf
     }
 
