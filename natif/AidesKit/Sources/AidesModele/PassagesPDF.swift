@@ -45,6 +45,62 @@ public enum PassagesPDF {
         }
     }
 
+    /// UN SURLIGNAGE D'AVANT LA RÈGLE PEUT FINIR AU MILIEU D'UNE DOSE (`annRelu`, A1609). Avant d'aller au protocole, son texte est relu
+    /// dans la page et rendu à ses mots entiers ; nil si la page ne dit pas la même chose à un mot près : rien ne part, jamais le vieux
+    /// texte. `place` : ce que couvrent ses bandes ; sinon on le cherche dans la page, et deux endroits qui ne donnent pas le même
+    /// texte ne décident pas.
+    public static func relu(_ page: NSString, _ place: [NSRange], _ garde: String) -> [NSRange]? {
+        let Q = pli(garde as NSString).t
+        guard !Q.isEmpty else { return nil }
+        func dit(_ R: [NSRange]) -> String { R.map { page.substring(with: $0) }.joined(separator: " ") }
+        let ici = entiers(page, place)
+        if memeTexte(dit(ici), garde) { return ici }
+        if coupe(garde) { return nil }
+        let P = pli(page)
+        var trouve: [NSRange]?
+        var de = 0
+        while let i = rang(Q, dans: P.t, depuis: de) {
+            de = i + 1
+            let a = P.m[i], z = P.m[i + Q.count - 1]
+            let R = entiers(page, [NSRange(location: a.location, length: z.location + z.length - a.location)])
+            guard memeTexte(dit(R), garde) else { continue }
+            if let t = trouve { if mots(dit(t)) != mots(dit(R)) { return nil } } else { trouve = R }
+        }
+        return trouve
+    }
+    /// `texte` dit ce que dit `garde`, au premier et au dernier mot près, qui ont pu être coupés.
+    public static func memeTexte(_ texte: String, _ garde: String) -> Bool {
+        let Q = pli(garde as NSString).t, A = pli(texte as NSString).t, W = mots(texte), fin = coupe(garde)
+        let B = fin ? Array(Q.dropLast(4)) : Q
+        guard !B.isEmpty, let premier = W.first, let dernier = W.last, let i = rang(B, dans: A, depuis: 0) else { return false }
+        func n(_ m: String) -> Int { max(1, pli(m as NSString).t.count) }
+        return i < n(premier) && (fin || A.count - i - B.count < n(dernier))
+    }
+    /// Le texte gardé avec un surlignage s'arrête à 1 200 unités (`ANN_QT`, A1591) ; 300 avant, et dans l'app jusqu'ici.
+    public static let citationMax = 1200
+    private static func coupe(_ g: String) -> Bool { let n = g.utf16.count; return n == 300 || n >= citationMax }
+    private static func mots(_ t: String) -> [String] { t.split(whereSeparator: \.isWhitespace).map(String.init) }
+    private static func rang(_ q: [Unicode.Scalar], dans t: [Unicode.Scalar], depuis: Int) -> Int? {
+        guard !q.isEmpty, t.count - q.count >= depuis else { return nil }
+        return (depuis...(t.count - q.count)).first { i in q.indices.allSatisfy { t[i + $0] == q[$0] } }
+    }
+    /// `pdfPli` : lettres, chiffres et signes de mesure, sans accent ni casse ; `m` : d'où vient chacun.
+    private static func pli(_ s: NSString) -> (t: [Unicode.Scalar], m: [NSRange]) {
+        var t: [Unicode.Scalar] = [], m: [NSRange] = [], trou: [Unicode.Scalar] = [], ou = 0
+        func chiffre(_ c: Unicode.Scalar) -> Bool { ("0"..."9").contains(c) }
+        for c in (s as String).unicodeScalars {
+            let r = NSRange(location: ou, length: c.utf16.count)
+            ou += r.length
+            for x in String(c).decomposedStringWithCompatibilityMapping.lowercased().unicodeScalars where !(0x300...0x36F).contains(x.value) {
+                if CharacterSet.letters.contains(x) || x.properties.numericType != nil || "%/<>≤≥±".unicodeScalars.contains(x) {
+                    if !trou.isEmpty, chiffre(x), let d = t.last, chiffre(d) { t.append(trou == ["."] || trou == [","] ? "." : " "); m.append(r) }
+                    t.append(x); m.append(r); trou = []
+                } else { trou.append(x) }
+            }
+        }
+        return (t, m)
+    }
+
     private static func memeColonne(_ a: Ligne, _ b: Ligne) -> Bool {
         min(a.x1, b.x1) - max(a.x0, b.x0) >= min(a.x1 - a.x0, b.x1 - b.x0) / 2
     }

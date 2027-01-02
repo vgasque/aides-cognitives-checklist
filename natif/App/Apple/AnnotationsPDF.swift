@@ -286,7 +286,7 @@ final class AnnotateurPDF {
             x.c = reglages.couleurs[t] ?? "jaune"; x.w = 1
             x.q = q.map { (($0 * 100).rounded()) / 100 }
             let qt = passage.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !qt.isEmpty { x.qt = String(qt.prefix(300)) }
+            if !qt.isEmpty { x.qt = String(qt.prefix(PassagesPDF.citationMax)) }
             c.append(.init(id: x.id, b: nil, x: x))
         }
         faire(c)
@@ -309,7 +309,7 @@ final class AnnotateurPDF {
         !surImage && (x.q != nil || !(x.tx ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
     /// Un texte marqué se RELIT toujours dans la page, aux mots entiers : un surlignage d'avant A1609 pouvait couper une dose, et
-    /// le texte gardé s'arrête à 300 caractères. Il ne se relit pas : nil, et rien ne part (`illisible`).
+    /// le texte gardé est borné. Il ne se relit pas : nil, et rien ne part (`illisible`).
     func passage(_ x: Annotation) -> PassagePret? {
         guard !surImage else { return nil }
         guard let q = x.q else {
@@ -318,20 +318,24 @@ final class AnnotateurPDF {
             return source(page: x.p, places: g, citation: nil, annotation: x.id).map { PassagePret(texte: t, source: $0) }
         }
         guard let p = pdf?.page(at: x.p), let d = p.document, q.count >= 8 else { return nil }
-        let sel = PDFSelection(document: d)
+        let mots = (p.string ?? "") as NSString
+        var place: [NSRange] = []
         for i in stride(from: 0, to: q.count - 7, by: 8) {
             let X = stride(from: i, to: i + 8, by: 2).map { q[$0] }, Y = stride(from: i + 1, to: i + 8, by: 2).map { q[$0] }
             let r = CGRect(x: X.min()!, y: Y.min()!, width: X.max()! - X.min()!, height: Y.max()! - Y.min()!)
             // Un peu en dedans : ni la ligne d'à côté, ni le mot voisin que le bord effleure.
             let debout = quart(x.p) % 2 == 0, long = debout ? r.width : r.height, haut = debout ? r.height : r.width
             let e = min(1.5, long / 4), c = haut / 4
-            guard let l = p.selection(for: debout ? r.insetBy(dx: e, dy: c) : r.insetBy(dx: c, dy: e)),
-                  !(l.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-            sel.add(l)
+            guard let l = p.selection(for: debout ? r.insetBy(dx: e, dy: c) : r.insetBy(dx: c, dy: e)) else { continue }
+            place += (0..<l.numberOfTextRanges(on: p)).map { l.range(at: $0, on: p) }
         }
-        guard let L = sel.motsEntiers()?.selectionsByLine() else { return nil }
+        guard let R = PassagesPDF.relu(mots, place, x.qt ?? "") else { return nil }
+        let sel = PDFSelection(document: d)
+        for r in R { if let l = p.selection(for: r) { sel.add(l) } }
+        let L = sel.selectionsByLine()
         let t = L.compactMap { $0.string?.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.joined(separator: "\n")
-        guard !t.isEmpty else { return nil }
+        // Le texte d'une page et ses rangs ne s'accordent pas toujours : ce qui part dit bien ce qui était surligné.
+        guard PassagesPDF.memeTexte(t, x.qt ?? "") else { return nil }
         let g = L.map { $0.bounds(for: p) }.filter { $0.width > 0.5 }.flatMap { r in
             Annotations.coins(r.minX, r.minY, r.maxX, r.maxY, quart: quart(x.p)).map { ($0 * 100).rounded() / 100 }
         }
@@ -497,7 +501,7 @@ final class AnnotateurPDF {
         var x = provisoire?.x ?? nouvelle(nature, page: page)
         x.q = lignes.flatMap { r in Annotations.coins(r.minX, r.minY, r.maxX, r.maxY, quart: quart(page)).map { ($0 * 100).rounded() / 100 } }
         let qt = (sel.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        x.qt = qt.isEmpty ? nil : String(qt.prefix(300))
+        x.qt = qt.isEmpty ? nil : String(qt.prefix(PassagesPDF.citationMax))
         return x
     }
     private func gommer(page: Int, _ pt: [Double], tol: Double) {
