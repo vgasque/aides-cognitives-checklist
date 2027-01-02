@@ -54,6 +54,8 @@ comme pour une aide hors session (A964, A1002).
 
 ## A1121 — « Bibliothèque » au singulier quand il n'y en a qu'une (Y2)
 
+> **Renversée par A1622 (v6.87)** : toujours « Bibliothèques ».
+
 Avec la seule bibliothèque « Perso », l'onglet, l'entrée de la colonne et le titre du catalogue disaient
 « Bibliothèques ». `biblioLbl()` accorde ; `syncTabBar` repeint l'onglet et son nom accessible, puis recale le dock.
 Le titre du catalogue d'une seule bibliothèque est « Bibliothèque », son sur-titre ne redit pas « Perso ».

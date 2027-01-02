@@ -117,7 +117,7 @@ await sec('AC 120-71B · memory items en accès direct', async () => {
     return {present:!!strip,inMain,inSheet,
       // rien de vital ne doit exister UNIQUEMENT dans une feuille repliable
       dupRef:document.querySelectorAll('.forget-strip').length>1};});
-  t('« Ne pas oublier » présent dans le FLUX principal', r.present&&r.inMain&&!r.inSheet, JSON.stringify(r));
+  t('« À ne pas oublier » présent dans le FLUX principal', r.present&&r.inMain&&!r.inSheet, JSON.stringify(r));
   t('non recopié ailleurs (source unique)', !r.dupRef);
   // QRH : la procédure abrégée reste sous les yeux, la référence est appelée
   const refInert=await page.evaluate(async()=>{
@@ -3883,10 +3883,10 @@ await sec('CHAPEAU · condition d’entrée → memory items → bouton', async 
     t(`${nom} · ni la rangée « Consulter »`, r.av.consulter===0, `${r.av.consulter}`);
     /* A977 (renverse A520 pour les mots) : avant la session, UN bouton « Tout voir » dans l'en-tête, à toutes les
        largeurs ; « Page » et « Schéma » n'y sont plus des boutons. */
-    t(`${nom} · A977 · un seul bouton « Tout voir » dans l'en-tête de l'écran d'entrée (ni « Page » ni « Schéma »)`,
-      r.av.hdrAll==='Tout voir'&&!r.av.hdrSvg&&!r.av.hdrPage, JSON.stringify({tout:r.av.hdrAll,schema:r.av.hdrSvg,page:r.av.hdrPage}));
-    t(`${nom} · A977 · il ouvre une feuille « Tout voir » à trois vues, la Page d'abord (A1215 : la Liste d'abord sous 700 px)`,
-      r.trois.vues==='Liste|Page|Schéma'&&r.trois.vue0===(W<700?'Liste':'Page')&&/^Tout voir/.test(r.trois.titre)&&r.trois.liste>0, JSON.stringify(r.trois));
+    t(`${nom} · A977, A1621 · un seul bouton « Vue d’ensemble » dans l'en-tête de l'écran d'entrée (ni « Page » ni « Schéma »)`,
+      /^Vue d’ensemble$/.test((r.av.hdrAll||'').replace(/[\s\u00a0]+/g,' '))&&!r.av.hdrSvg&&!r.av.hdrPage, JSON.stringify({tout:r.av.hdrAll,schema:r.av.hdrSvg,page:r.av.hdrPage}));
+    t(`${nom} · A977 · il ouvre une feuille « Vue d’ensemble » à trois vues, la Page d'abord (A1215 : la Liste d'abord sous 700 px)`,
+      r.trois.vues==='Liste|Page|Schéma'&&r.trois.vue0===(W<700?'Liste':'Page')&&/^Vue d.ensemble/.test(r.trois.titre)&&r.trois.liste>0, JSON.stringify(r.trois));
     t(`${nom} · A978 · la vue choisie se retient ; fermée, la feuille ne laisse pas de sélecteur dans le document`,
       r.trois.retenue==='Liste'&&r.trois.segVide===true, JSON.stringify(r.trois));
     t(`${nom} · … et « Prise en charge » n'est plus un titre de l'écran d'entrée`, r.av.pec===0, `${r.av.pec} .cp-h`);
@@ -4272,8 +4272,8 @@ await sec('v5.6 · trois gabarits de fenêtre', async () => {
          là où il a le choix. */
       if(W>=780) t(`${W} · ${id} tient l'un des trois gabarits`, GABARITS.includes(f.w), `${f.w} px`);
       t(`${W} · ${id} : le titre ne s'en va jamais`, f.titreDansCarte&&f.titreVisible, JSON.stringify(f));
-      /* v5.30 (A352) : une PAGE-FENÊTRE (destination) titre à 24/800, un dialogue à 17,5/800. */
-      t(`${W} · ${id} : un seul titre de fenêtre (${f.page?'24/800, page-fenêtre':'17.5/800'})`, f.police===(f.page?'24/800':'17.5/800'), f.police);
+      /* A1623 (amende A352, A1482) : toute fenêtre titre à 17,5/800, au centre ; le 24 ne tenait pas entre deux marges. */
+      t(`${W} · ${id} : un seul titre de fenêtre (17.5/800)`, f.police==='17.5/800', f.police);
     }
     /* LE PLACEMENT DIT LA NATURE (décision utilisateur) : « Filtrer » est un CHOIX — il ne prend
        jamais toute la hauteur, même sous 780 ; « Compte » est un DOCUMENT — il devient une
@@ -5679,7 +5679,7 @@ await sec('v6.24 · A1199 — la feuille de l’étape en rangées-phrases', asy
   t('A1199 · l’en-tête est l’étape', r.titre===true);
   t('A1199 · une seule rangée ouverte à la fois', r.uneOuverte===true);
   t('A1199 · frise « un passage sur 2 » : passages 1, 3, 5, 7', r.frise==='10101010', r.frise);
-  t('A1199 · « ＋ Dans « Ne pas oublier » » pose le réglage, sa rangée paraît', r.pose===true);
+  t('A1199 · « ＋ Dans « À ne pas oublier » » pose le réglage, sa rangée paraît', r.pose===true);
   t('A1199 · … « Retirer » le rend, la pastille revient', r.retire===true);
   t('A1199 · « Régler comme « Adrénaline » du bloc … » recopie, puis s’efface', /^Régler comme «[ \u00a0]Adrénaline[ \u00a0]» du bloc/.test(r.like)&&r.copie===true, r.like);
   t('A1203 · la coche qui compte dit le minuteur relancé, dans sa valeur et dans la liste', /compte \+1 Adrénaline et relance «[ \u00a0]Adrénaline — prochaine dose[ \u00a0]»/.test(r.deux.val)&&/^\+1 Adrénaline et relance Adrénaline/.test(r.deux.opt), JSON.stringify(r.deux));
@@ -5793,7 +5793,7 @@ await sec('v5.90 · A577-A578 — banderole, chapeau en cartes, objets prêts, s
     const tete=k=>{const x=c(k);const h=x&&x.querySelector(':scope>.fold-head');return h?{tag:h.tagName,ic:!!h.querySelector('.fh-ic'),crit:!!h.querySelector('.fh-ic.crit'),n:(h.querySelector('.conf-sub')||{}).textContent,chev:!!h.querySelector('.conf-chev'),bg:getComputedStyle(x).backgroundColor}:null;};
     return {when:tete('when'),forget:tete('forget')};});
   t('A577 · « Quand l’utiliser » : une carte à tête (pastille, compte), sans bouton ni chevron', e.when&&e.when.tag==='DIV'&&e.when.ic&&e.when.n==='3'&&!e.when.chev&&e.when.bg!=='rgba(0, 0, 0, 0)', JSON.stringify(e.when));
-  t('A577 · « Ne pas oublier » : la même carte, pastille « ! » au registre critique', e.forget&&e.forget.crit&&!e.forget.chev, JSON.stringify(e.forget));
+  t('A577 · « À ne pas oublier » : la même carte, pastille « ! » au registre critique', e.forget&&e.forget.crit&&!e.forget.chev, JSON.stringify(e.forget));
   await demarrerSession(page);
   const b=await page.evaluate(async()=>{
     showBanner(Runtime.ficheId,Runtime.fiche.title,'Cycle RCP');
@@ -5812,7 +5812,7 @@ await sec('v5.90 · A577-A578 — banderole, chapeau en cartes, objets prêts, s
     const k=document.querySelector('.fold-card[data-sf="forget"]');
     const g=document.querySelector('.fold-card.sf-cons[data-sf="cons"]');
     return {liste:!!document.querySelector('.tout-gl'),n:cards.length,cons:g?[...g.querySelectorAll(':scope>.sf-body>.sf-grp')].map(x=>x.dataset.sf).join('|'):'',consT:g?g.querySelector('.fh-t').textContent:'',consF:!!g&&g.classList.contains('closed'),forget:!!(k&&k.querySelector(':scope>button.fold-head .fh-ic.crit')),bg:k&&getComputedStyle(k).backgroundColor,mt:k&&getComputedStyle(k).marginTop};});
-  t('A578 · en session, les sections sont des CARTES (plus de liste « Pendant toute l’aide »), « Ne pas oublier » à pastille « ! »', !c.liste&&c.n>=3&&c.forget&&c.bg!=='rgba(0, 0, 0, 0)'&&c.mt!=='0px', JSON.stringify(c));
+  t('A578 · en session, les sections sont des CARTES (plus de liste « Pendant toute l’aide »), « À ne pas oublier » à pastille « ! »', !c.liste&&c.n>=3&&c.forget&&c.bg!=='rgba(0, 0, 0, 0)'&&c.mt!=='0px', JSON.stringify(c));
   t('A1134 (amende A578) · à vérifier, diagnostics, repères et références tiennent en UNE carte fermée, titrée de ce qu’elle contient ; chaque section garde son `data-sf`', c.consF&&/^À vérifier · /.test(c.consT)&&/références$/.test(c.consT)&&/^verify\|diff/.test(c.cons)&&/refs$/.test(c.cons), JSON.stringify(c));
   await page.close();
 }
@@ -6019,7 +6019,7 @@ await sec('v5.6 · « ＋ Ajouter » depuis un champ focalisé', async () => {
     await essai(nom,k==='confirmation'?`.li-cr textarea[data-key="${k}"]`:`textarea[data-key="${k}"]`,k==='confirmation'?`[data-add="${k}"],[data-egcrit]`:`[data-add="${k}"]`,
       new Function('return edList(state.draft,"'+k+'").length'),k==='confirmation');
   }
-  await essai('« Ne pas oublier »','.ed-forget input:not([disabled])','[data-fgadd]',
+  await essai('« À ne pas oublier »','.ed-forget input:not([disabled])','[data-fgadd]',
     ()=>forgetAll(state.draft).length);
   await ouvrirBloc(page,await page.evaluate(()=>state.draft.blocks[0].id));   // A521 : le bloc s'ouvre sur sa page
   await essai('étapes d\'un bloc','.blk.ed-cur textarea[data-sf]','.blk.ed-cur [data-addstep]',
@@ -8242,8 +8242,8 @@ for (const W of [390, 1280]) {
   t(`${P} · A488 : « Ajouter à « Garde SMUR » », la catégorie dans chaque rangée`, r.ajTitre==='Ajouter à « Garde SMUR »'&&/^Aide · Urgences · (Perso|Bloc)$/.test(r.ajSub), r.ajTitre+' | '+r.ajSub);
   t(`${P} · le menu ⋯ d'une collection s'ouvre sous son bouton (feuille au téléphone)`, r.menuSous===true, String(r.menuSous));
   if (W>=780) {
-    t(`${P} · A489 (catalogue, A1009, A1121) : Perso seule = « Bibliothèque » en tête de la colonne des catégories, « vous seul », aucune rangée de bibliothèque`,
-      r.seule.length===2&&r.seule[0]==='Bibliothèque'&&/^vous seul/.test(r.seule[1])&&r.seuleLib===0, JSON.stringify([r.seule,r.seuleLib]));
+    t(`${P} · A489 (catalogue, A1009, A1121) : Perso seule = « Bibliothèques » (A1622) en tête de la colonne des catégories, « vous seul », aucune rangée de bibliothèque`,
+      r.seule.length===2&&r.seule[0]==='Bibliothèques'&&/^vous seul/.test(r.seule[1])&&r.seuleLib===0, JSON.stringify([r.seule,r.seuleLib]));
     t(`${P} · A489 (catalogue, A606) : chaque bibliothèque dit avec qui (vous seul · lecture), « Tout » en tête`, r.colonne.some(x=>/^Perso\s*vous seul/.test(x))&&r.colonne.some(x=>/^Bloc\s*lecture/.test(x))&&r.colonne.some(x=>/^Tout\d/.test(x)), JSON.stringify(r.colonne));
   }
   await page.close();
@@ -9288,7 +9288,7 @@ await sec('Remesure · A530-A533', async () => {
   {const page=await br.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
     await page.goto(`http://localhost:${port}/index.html`);await amorce(page);await ouvrirFiche(page,/Arrêt cardiaque/);
     const r=await page.evaluate(()=>({svg:!!document.getElementById('hdrSvg'),tout:!document.getElementById('hdrAll').hidden}));
-    t('A532, A977 · 844 × 390, avant la session : « Tout voir » dans l\'en-tête, aucun bouton « Schéma »',r.tout&&!r.svg,JSON.stringify(r));
+    t('A532, A977 · 844 × 390, avant la session : « Vue d’ensemble » dans l\'en-tête, aucun bouton « Schéma »',r.tout&&!r.svg,JSON.stringify(r));
     await page.close();}
 });
 
@@ -10619,15 +10619,15 @@ await sec('Accueil · A539 onglet actif plein, avatar et point bordés', async (
     const r=await page.evaluate(async()=>{Auth.signedIn=()=>true;Auth.user=()=>({id:'u1',email:'jean.dupont@chu.fr'});render();await __acCalme(200);
       /* A985 : quatre lieux — l'onglet « Sessions » et son point vivant sont purgés (la bande d'une session en cours le dit, A590). */
       const lieux=[...document.querySelectorAll('#tabNav .tb-tab')].map(b=>b.dataset.tab).join(',');
-      const sonde=document.createElement('i');sonde.style.cssText='position:absolute;background:var(--act)';document.body.appendChild(sonde);const act=getComputedStyle(sonde).backgroundColor;sonde.remove();
+      const sonde=document.createElement('i');sonde.style.cssText='position:absolute;background:var(--primary-soft);color:var(--act)';document.body.appendChild(sonde);const act=getComputedStyle(sonde).backgroundColor,enc=getComputedStyle(sonde).color;sonde.remove();
       const on=document.querySelector('.tb-tab.on'),av=document.querySelector('.tb-av');
       /* A603 : la pastille pleine est un objet à part (`.tb-pill`), posé sous l'onglet actif — c'est elle qui porte --act. */
       /* A605 : la pastille couvre la barre et se DÉCOUPE (clip-path inset) — sa boîte visible se lit dans la découpe. */
       const pl=document.querySelector('.tb-pill'),tabs=pl&&pl.parentElement,cp=pl?(getComputedStyle(pl).clipPath.match(/[\d.]+px/g)||[]).map(parseFloat):[];
       const vis=pl&&cp.length>=4?{left:tabs.getBoundingClientRect().left+cp[3],width:tabs.clientWidth-cp[1]-cp[3]}:null,orr=on.getBoundingClientRect();
       const wv=tbPillW(on),lv=orr.left+(orr.width-wv)/2;   // A1102 : la pastille épouse son mot, centrée dans l'onglet
-      return {plein:!!vis&&getComputedStyle(pl).backgroundColor===act&&Math.abs(vis.left-lv)<=2&&Math.abs(vis.width-wv)<=2,av:av?getComputedStyle(av).boxShadow:'∅',lieux};});
-    t(`A539 · ${th} : l'onglet actif est une pastille pleine (--act)`,r.plein,JSON.stringify(r));
+      return {plein:!!vis&&getComputedStyle(pl).backgroundColor===act&&getComputedStyle(on).color===enc&&Math.abs(vis.left-lv)<=2&&Math.abs(vis.width-wv)<=2,av:av?getComputedStyle(av).boxShadow:'∅',lieux};});
+    t(`A539 · ${th} : l'onglet actif est une pastille pâle (--primary-soft), encre --act (A1624)`,r.plein,JSON.stringify(r));
     t(`A539 · ${th} : connecté, le disque de l'avatar est bordé ; A985 : quatre onglets — Accueil, Bibliothèques, Suivi, Moi`,/inset/.test(r.av)&&r.lieux==='aides,biblio,suivi,me',JSON.stringify(r));
     await page.close();
   }
@@ -16354,7 +16354,7 @@ await sec('Éditeur · A806-A807 aides d’une ligne, détail au focus ; listes 
     const cr2=q('.ed-entry .list-edit'),inp=cr2.querySelector('textarea[data-key="confirmation"]');
     o.ouvre=cr2.dataset.temoin==='1'&&vis(inp)&&document.activeElement===inp&&cr2.querySelector('[data-add]').textContent.trim()==='Ajouter un critère'&&!!cr2.querySelector('[data-add] svg');   // A1414 : « ＋ » est le tracé `plus`
     return o;});
-  t('A807 · aide neuve : « Ne pas oublier » et les critères sont une invitation (ni rangée « … », ni 0/4, ni note)',n.fgInv&&n.fgRien&&n.crInv,JSON.stringify(n));
+  t('A807 · aide neuve : « À ne pas oublier » et les critères sont une invitation (ni rangée « … », ni 0/4, ni note)',n.fgInv&&n.fgRien&&n.crInv,JSON.stringify(n));
   t('A807 · un seul bloc : pas de schéma ; « Lier une aide ou un protocole » sur une ligne, sans « Aucun lien »',!n.schema&&n.relLigne,JSON.stringify(n));
   t('A806 · « Discriminant » : l’aide tient sur la ligne de l’intitulé, la phrase complète paraît au focus',n.discUne&&n.plusCache&&n.plusFocus,JSON.stringify(n));
   t('A807 · toucher l’invitation montre la rangée sans re-rendu, curseur dedans, « ＋ Ajouter un critère » dessous',n.ouvre,JSON.stringify(n));
@@ -16431,7 +16431,7 @@ await sec('Éditeur · A808 réordonner les blocs dans la structure (liste et co
         /* A938 : minuteurs, compteurs et complications sont des RANGÉES d'un bord à l'autre de leur carte (A914 : la
            teinte de survol touche les bords) ; leur contenu commence à l'icône, c'est elle que l'intitulé doit border. */
         /* A1391 (v6.48, E7 — amende A808 et v5.155.2 ; témoin retourné) : l'intitulé n'est plus DANS la carte au bord de son
-           contenu, il est AU-DESSUS, au retrait commun de 16 px des intitulés de section (« Ne pas oublier »). */
+           contenu, il est AU-DESSUS, au retrait commun de 16 px des intitulés de section (« À ne pas oublier »). */
         if(!l||!k)return true;
         const lb=l.getBoundingClientRect(),kb=k.getBoundingClientRect(),fb=fs.getBoundingClientRect();
         return lb.bottom<=kb.top+1&&Math.abs(lb.left+parseFloat(getComputedStyle(l).paddingLeft)-(fb.left+16))<=1;}).every(Boolean);
@@ -17798,7 +17798,7 @@ await sec('Accueil · lot v6.4 L3 recherche en contexte, une bibliothèque, réc
     /* AMENDÉ en A1009-A1010 : en volets (≥ 780), le nom est écrit UNE fois en tête de la colonne des catégories — le titre
        de la liste n'est plus que pour un lecteur d'écran —, « Tout » est la première rangée de cette colonne, et le
        filtre « Catégorie » se tait (la colonne le fait). Au téléphone, rien ne change. */
-    t(`${P} · A935, A1121 : une seule bibliothèque — sa liste, titrée « Bibliothèque » (« Perso » seule), sans filtre Bibliothèque`,W<780?(u.ttl[0]==='Bibliothèque'&&u.tout===0&&u.f==='sort,type,cat'&&u.rows>=2):(u.ttl[0]==='Perso — tous les éléments'&&u.tout===1&&u.f==='sort,type'&&u.rows>=2),JSON.stringify(u));
+    t(`${P} · A935, A1121 : une seule bibliothèque — sa liste, titrée « Bibliothèques » (A1622), sans filtre Bibliothèque`,W<780?(u.ttl[0]==='Bibliothèques'&&u.tout===0&&u.f==='sort,type,cat'&&u.rows>=2):(u.ttl[0]==='Perso — tous les éléments'&&u.tout===1&&u.f==='sort,type'&&u.rows>=2),JSON.stringify(u));
     /* A1149, rectifié en v6.14.1 : la bibliothèque seule et VIDE garde sa rangée « Gérer… » sous la carte (la v6.14.0
        l'avait retirée avec les filtres : plus aucune porte vers les catégories, « Nouvelle bibliothèque » ni les collections). */
     if(W<780){const v=await page.evaluate(async()=>{const F=fiches,Pr=protocols;fiches=[];protocols=[];state.cnav={};render();await __acCalme(300);
@@ -18252,9 +18252,9 @@ await sec('A1009-A1011 · catalogue d’une seule bibliothèque : deux volets, �
     const large=W>=780;
     if(large){
       t(`${P} · A1009 : une seule bibliothèque — plus de colonne des bibliothèques, deux volets`,r.v1===0&&r.v2===1&&r.cols===2,JSON.stringify([r.v1,r.v2,r.cols]));
-      /* A1121 (amende A1009 pour « Perso » seule) : la colonne s'intitule « Bibliothèque », comme l'entrée qui y mène — « Perso »
+      /* A1121 (amende A1009 pour « Perso » seule) : la colonne s'intitule « Bibliothèques » (A1622), comme l'entrée qui y mène — « Perso »
          n'a de sens que face à une bibliothèque partagée, que ce compte n'a pas. Le nom n'est donc écrit nulle part. */
-      t(`${P} · A1009, A1121 : « Perso » seule — la colonne s’intitule « Bibliothèque », une fois ; la liste n’a pas de titre visible (il reste dans le plan)`,r.tete==='Bibliothèque'&&r.fois===0&&r.titres===0&&r.h2===1,JSON.stringify([r.tete,r.nom,r.fois,r.titres,r.h2]));
+      t(`${P} · A1009, A1121 : « Perso » seule — la colonne s’intitule « Bibliothèques » (A1622), une fois ; la liste n’a pas de titre visible (il reste dans le plan)`,r.tete==='Bibliothèques'&&r.fois===0&&r.titres===0&&r.h2===1,JSON.stringify([r.tete,r.nom,r.fois,r.titres,r.h2]));
       t(`${P} · A1009 : la carte des catégories — « Tout » en tête (courant), les catégories utilisées, « Gérer… » en bas`,
         r.carte[0]==='Tout'&&r.carte[r.carte.length-1]==='Gérer…'&&r.carte.includes('SMUR')&&r.carte.includes('Urgences')&&r.carte.length===4+(r.carte.includes('Sans catégorie')?1:0)&&r.toutCur==='true',JSON.stringify(r.carte));
       t(`${P} · A1009 : une catégorie ouverte ne redit pas la bibliothèque ; « Tout » en revient`,!!r.cat&&r.cat.ttl==='SMUR'&&!/Perso/.test(r.cat.sub||'')&&r.cat.cur===1&&r.retour==='{"tout":true}',JSON.stringify([r.cat,r.retour]));
@@ -23482,6 +23482,34 @@ await sec('A1599-A1600 · prendre une zone d’une page : en image, en tableau',
     await pickRow(page,'#pdfMore','zone');await page.keyboard.press('Escape');const r3=await page.evaluate(()=>({z:document.querySelectorAll('.pdf-zn').length,on:pdfModal.classList.contains('on')}));
     t(`${W} · Échap abandonne la zone, pas le document`,r3.z===0&&r3.on,JSON.stringify(r3));
     await page.close();}
+});
+await sec('A1621-A1625 · les mots et les boutons : croix à gauche, titre au centre, boutons ronds, cartes sans contour hors session', async () => {
+for (const [W,H] of [[390,844],[320,640],[1280,860]]) {
+  const page=await br.newPage({viewport:{width:W,height:H}});await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+  const r=await page.evaluate(async()=>{const o={fen:{}};
+    o.ordre=[...document.querySelectorAll('.ai-modal .ai-top')].filter(t=>t.querySelector('.ai-x:not(.sst-ok)')&&!t.firstElementChild.matches('.ai-x')).map(t=>t.closest('.ai-modal').id);
+    const mes=id=>{const m=document.getElementById(id),x=m.querySelector('.ai-top .ai-x').getBoundingClientRect(),h=m.querySelector('.ai-top h3'),c=m.querySelector('.ai-card').getBoundingClientRect();
+      const g=document.createRange();g.selectNodeContents(h);const b=g.getBoundingClientRect();
+      return {voile:/rgba\(/.test(getComputedStyle(m).backgroundColor),g:x.left<b.left&&x.left-c.left<40,ecart:Math.round(Math.abs((b.left+b.right)/2-(c.left+c.right)/2))};};
+    for(const [id,ouvre] of [['createModal',openCreateDlg],['storageModal',openStorageInfo],['catModal',()=>openCatMgr()]]){
+      try{ouvre();await __acCalme(300);o.fen[id]=mes(id);document.querySelector('#'+id+' .ai-x').click();await __acCalme(200);}catch(e){o.fen[id]={err:String(e)};}}
+    const bd=()=>getComputedStyle(document.body).getPropertyValue('--card-bd').trim();
+    o.bd=bd();openRead(fiches[0].id);await __acCalme(300);
+    const V=e=>!!e&&e.getClientRects().length>0;
+    o.ronds=[...document.querySelectorAll('.hdr-back,.hdr-more,.hdr-act2')].filter(V).map(b=>parseFloat(getComputedStyle(b).borderTopLeftRadius)>=b.getBoundingClientRect().height/2);
+    o.tout=document.getElementById('hdrAll').textContent.trim().replace(/\s+/g,' ');
+    const m=[...document.querySelectorAll('.hdr-more')].filter(V)[0];o.more=m?Math.round(innerWidth-m.getBoundingClientRect().right):-1;
+    startSessionGesture();await __acCalme(400);o.bdS=bd();o.quai=[...document.querySelectorAll('#sessionDock .sd-key')].filter(V).map(k=>k.textContent.trim()).join('|');
+    return o;});
+  t(`${W} · A1623 : dans toute fenêtre, la croix est la première de sa rangée`,r.ordre.length===0,r.ordre.join());
+  t(`${W} · A1623 : croix à gauche, titre au centre de la carte (Créer, Données, Catégories)`,Object.values(r.fen).every(f=>f.g&&f.ecart<=6),JSON.stringify(r.fen));
+  if(W>780) t(`${W} · au bureau, une fenêtre laisse voir la page derrière son voile`,Object.values(r.fen).every(f=>f.voile),JSON.stringify(r.fen));
+  t(`${W} · A1624 : les boutons de l'en-tête sont ronds`,r.ronds.length>=2&&r.ronds.every(Boolean),JSON.stringify(r.ronds));
+  t(`${W} · A1621 : « Vue d’ensemble » dans l'en-tête, « ⋯ » reste à l'écran`,/Vue d’ensemble/.test(r.tout)&&r.more>=0,JSON.stringify([r.tout,r.more]));
+  t(`${W} · A1625 : pas de contour hors session ; en session, il revient`,r.bd==='transparent'&&r.bdS!=='transparent',JSON.stringify([r.bd,r.bdS]));
+  if(W<780) t(`${W} · A1621 : la touche du quai garde « Tout voir » (dernière étape)`,/Tout voir/.test(r.quai),r.quai);
+  await page.close();
+}
 });
 await sec('A1620 · le bandeau de session : l’échéance reste visible hors de la session', async () => {
   for(const [w,h] of [[390,844],[1194,834]]){const page=await br.newPage({viewport:{width:w,height:h},hasTouch:true});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});

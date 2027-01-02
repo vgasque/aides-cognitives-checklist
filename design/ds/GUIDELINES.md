@@ -363,10 +363,10 @@ Le **logo de marque** (accueil seulement) est posé en **masque CSS** sur un apl
   (`.ai-modal.page`, fond d'ambiance, cartes ; form-sheet dès 780) ; les DIALOGUES sont des cartes
   blanches. Sessions, Travail et Moi sont des VUES de l'accueil à toutes les largeurs (A365, A985) ; leurs fenêtres ne
   servent plus qu'ouvertes depuis une aide.
-- Fenêtres : gabarit unique `dlg-480` (480 px, titre 17/800, croix 44 px) ; plein écran
+- Fenêtres : croix ronde à GAUCHE, titre 17,5/800 au CENTRE, action ou « Terminé » à droite (A1623) ; gabarit unique `dlg-480` (480 px, croix 44 px) ; plein écran
   < 640 px SAUF les confirmations `dlg-confirm` (420 px, toujours centrées) ; la ZONE
   SENSIBLE est séparée par un filet et vient en dernier.
-- **Feuilles plein écran** (`.sheet-full` : « Tout voir » d'avant la session, ex-« Se repérer », A977 — « Consulter » a vécu, A367) : rembourrage haut nul,
+- **Feuilles plein écran** (`.sheet-full` : « Vue d'ensemble » d'avant la session, ex-« Tout voir », A977, A1621 — « Consulter » a vécu, A367) : rembourrage haut nul,
   leur barre de titre étant collante et devant affleurer le bord. L'exclusion se fait sur
   la CLASSE, jamais sur les fenêtres nommément — la prochaine feuille en hérite.
 - **Tout overlay défilable** reçoit une hauteur bornée au viewport VISIBLE
@@ -391,7 +391,7 @@ Trois réponses, et le choix se déduit de ce que coûte l'information cachée :
 - **Une STRUCTURE enroule.** Dans le plan, une branche cachée est une branche qu'on ne
   saura pas prendre : une rangée de branches du parcours passe à la ligne plutôt que de
   tronquer ses renvois (réponse, flèche et « · » forment une unité insécable, A448). La place existe verticalement — l'argument du quai ne s'y transpose pas.
-- **Une COMMANDE ne se tronque pas** : la croix d'un panneau s'ancre en haut à droite et
+- **Une COMMANDE ne se tronque pas** : la croix d'un panneau s'ancre en haut à gauche (A1623) et
   le reste s'enroule dessous, plutôt que de la pousser hors écran.
 - Abréger, quand il le faut, c'est **tronquer le MÊME mot** (« Cons. »), jamais en choisir
   un autre : deux noms pour un bouton, « on s'y perd ».
@@ -650,7 +650,7 @@ annexes (journal, galerie, documents, note).
   d'agir on s'oriente (condition d'entrée QRH).
 - La séquence est **SUGGÉRÉE, jamais bloquante** : la 1ʳᵉ action démarre la session, où
   qu'elle soit.
-- « Ne pas oublier » est une **CARTE DÉPLIABLE** (`foldCardHtml`, une seule fabrique avant et
+- « À ne pas oublier » est une **CARTE DÉPLIABLE** (`foldCardHtml`, une seule fabrique avant et
   pendant la session — A357/A358) : avant la session elle se lit sur l'écran de démarrage ;
   **pendant, elle vit SOUS le bloc courant, en tête des cartes** (A351 — l'ancien chapeau au-dessus
   de la séquence est retourné). Les cartes de session sont fermées d'office AVANT la session (A366)
@@ -660,7 +660,7 @@ annexes (journal, galerie, documents, note).
 
 Avant la session, l'écran d'entrée se lit comme un **écran de démarrage**, pas comme une fiche
 en réduction : **trois chapitres de même niveau, SANS numéro** — « ■ Quand l'utiliser »,
-« ■ Ne pas oublier », « Parcours » —, dont les intitulés SORTENT de leurs cadres (un titre
+« ■ À ne pas oublier », « Parcours » —, dont les intitulés SORTENT de leurs cadres (un titre
 enfermé dans sa carte se lit comme une étiquette, pas comme un chapitre).
 
 - **L'aperçu du plan est À PLAT** : ni carte, ni « 0/4 », ni « ICI ». Rien n'a commencé —
@@ -1329,7 +1329,7 @@ Le mouvement est un signal, pas une décoration. En situation de soin :
   Les propriétés de PEINTURE seule (couleurs, ombres, contours) ne sont pas concernées.
 - Le mouvement est réservé à l'alarme et à **une seule invitation, bornée** : l'arrivée du
   quai (A331 — une relevée, trois anneaux, fini à 4,8 s, jamais de boucle). Minuteurs et
-  chapeau « Ne pas oublier » n'animent jamais. Tout est inerte sous `prefers-reduced-motion`.
+  chapeau « À ne pas oublier » n'animent jamais. Tout est inerte sous `prefers-reduced-motion`.
 - **RESTAURER UNE POSITION DE DÉFILEMENT, C'EST LE FAIRE DEUX FOIS** (A340) : tout en bas d'un
   protocole, fermer une photo remontait la page — la restauration n'était pas fausse mais TROP
   TÔT. Mesuré sur iPhone : la position est juste juste après la fermeture, puis WebKit repose
