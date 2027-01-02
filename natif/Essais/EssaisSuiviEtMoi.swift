@@ -277,6 +277,9 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try constater("on dit ce que cela change") { self.present("Cet élément ne reçoit aucune parution.") }
         try toucher("À la main", exact: true)
         try ecrire("leg injury", "emergency")
+        // En paysage sur iPad, le clavier cache le bouton : la touche ✓ cherche aussi, puis le bouton reparaît.
+        app.typeText("\n")
+        try constater("la touche du clavier cherche") { self.present("Emergencies") }
         try toucher("Chercher dans MeSH")
         try toucher("Emergencies")
         try toucher("Enregistrer", exact: true)

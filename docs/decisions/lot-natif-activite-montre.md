@@ -273,3 +273,19 @@ L'attente de 13 s (A2150) tient, d'après les développeurs qui la rapportent, �
 donne à l'heure, elle ne devrait donc pas jouer. C'est une déduction.
 
 **Écarté** : la session prolongée de type rééducation (A2150), une heure au plus et un usage qu'Apple ne reconnaîtrait pas.
+
+**Essai de V (02/01/2027), vraie montre** : l'alerte de l'iPhone arrive au poignet, minuteur vital comme ordinaire (« ça fonctionne ») ;
+retard non chiffré.
+
+## A2170 — App endormie, la carte dit les échéances d'après
+
+Retour de V, minuteur ordinaire qui boucle : « au bout de 2 cycles la live activity reste à 0 ». C'est la limite dite en A2064 : le
+système redessine une fois la carte d'une app endormie, et un temps qui descend s'arrête à 0:00. Un minuteur vital y échappe quand son
+alarme est arrêtée : ce toucher réveille l'app, comme « Vu », « ＋ » ou un geste au poignet.
+
+- **Sous l'action, les trois heures d'après** (« Puis 14:36, 14:38, 14:40 »), seulement sur la carte que le système a redessinée seul :
+  quand le temps s'arrête, elles restent justes. Rien sous une minute de cycle, ni sur la petite carte de la montre, faute de place.
+- **Le 0:00 demeure** tant que rien n'est touché. Seul un envoi par un serveur d'Apple le lèverait : du réseau, une clé, et les heures
+  de la session qui sortent de l'appareil. Choix laissé à V.
+
+**Écarté** : garder l'app éveillée par un son muet (Apple le refuse) ; une activité programmée par cycle (les anciennes resteraient).
