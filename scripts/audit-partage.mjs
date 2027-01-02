@@ -1999,7 +1999,7 @@ await sec(`PARTAGE · l'hôte coupe, le CONDUCTEUR poursuit — moteur ${NOM_MOT
    surgissait à l'accueil, détaché de son geste. */
 await sec(`PARTAGE · le placard de l'invité et les réponses directes — moteur ${NOM_MOTEUR}`, async () => {
 {
-  const page = await br.newPage({ viewport: { width: 390, height: 844 } });
+  const page = await br.newPage({ viewport: { width: 820, height: 1100 } })   /* bandeau et capsule : tablette (A1634) ; le téléphone est mesuré à la fin */;
   await session(page);
   const r = await page.evaluate(async () => {
     const o = {};
@@ -2093,23 +2093,20 @@ await sec(`PARTAGE · le placard de l'invité et les réponses directes — mote
      porte : on compare donc le bandeau de l'invité AVEC et SANS son étiquette, à 320 px, où le
      titre occupe déjà deux lignes. C'est la même affirmation, mesurée sur le bon objet. */
   const cout = await page.evaluate(async () => {
-    const band = document.getElementById('crisisBand');
-    const H = () => Math.round(band.getBoundingClientRect().height * 10) / 10;
+    /* A1634 : au téléphone, le placard est au sur-titre (« Vous suivez ») — même promesse, mesurée sur l'en-tête. */
+    const hd = document.querySelector('header.bar'), sur = document.getElementById('brandSur');
+    const H = () => Math.round(hd.getBoundingClientRect().height * 10) / 10;
     Share.mode = 'guest'; Share.role = 'scribe'; Share.me = 'i'; Share.status = 'active';
     Runtime.sessionId = null;    // contrat réel v5.14.19 : fiche suivie = sans dossier local
-    Share.lastOk = Date.now(); Share.offset = 0;
+    Share.lastOk = Date.now(); Share.offset = 0; window.scrollTo(0, 0);
     render(); await new Promise(x => setTimeout(x, 350));
-    const avec = H();
-    const tg = band.querySelector('.cb-tag');
-    const vu = tg && !tg.hidden;                       // le contrôle rencontre-t-il son cas ?
-    if (tg) tg.hidden = true;
-    band.classList.remove('inv');
-    await new Promise(x => setTimeout(x, 250));
-    const sans = H();
-    if (tg) tg.hidden = false; band.classList.add('inv');
-    return { avec, sans, vu, present: H() > 0 };
+    const avec = H(), txt = sur.hidden ? '' : sur.textContent.trim(), bandeau = document.getElementById('crisisBand').getBoundingClientRect().height;
+    const vu = /Vous suivez/.test(txt) && sur.getBoundingClientRect().height > 0;
+    sur.hidden = true; await new Promise(x => setTimeout(x, 250));
+    const sans = H(); sur.hidden = false;
+    return { avec, sans, vu, txt, bandeau, pan: panOn() };
   });
-  t('témoin : l’invité a bien un bandeau ET son étiquette', cout.present && cout.vu === true,
+  t('témoin : au téléphone, l’invité lit « Vous suivez » sous le titre, une seule fois', cout.pan && cout.vu === true && cout.bandeau === 0,
     JSON.stringify(cout));
   t('le placard ne coûte RIEN à 320 px, la largeur qui compte',
     cout.avec === cout.sans, `${cout.sans} → ${cout.avec} px`);

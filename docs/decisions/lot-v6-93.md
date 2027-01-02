@@ -1,53 +1,41 @@
-# Lot v6.93 — Ce que l'IA a écrit et la révision suivent le compte, sur le web (A1634-A1637)
+# Lot v6.93 — Le panneau du bas aux vraies sessions (A1634)
 
-02/01/2027. Accord de l'auteur : « Oui, préparer la PWA », à la question « Préparer aussi la PWA pour synchroniser, avec un compte, les
-lectures de l'IA, Apprendre et les textes « À traiter » ? ». Le format, le serveur et le registre viennent du lot commun avec l'app native
-([`lot-commun-etat-compte.md`](lot-commun-etat-compte.md), A2220-A2223) ; ce lot n'écrit que la part du web et n'ajoute aucune table.
-Le détail fait foi dans [`docs/formats/etat-compte.md`](../formats/etat-compte.md), dont `tests.html` rejoue tous les exemples.
+L'auteur, après l'essai en exercice (A1632) : « Oui, aux vraies sessions ». Aucun changement de modèle, rien à rejouer sur le serveur,
+rien de plus ne sort de l'appareil (§ 3 du registre inchangé) ; le panneau ne déduit rien, il montre ce que l'auteur de l'aide a réglé.
 
-**Rien n'a été appliqué au serveur depuis ce lot.** Un serveur d'avant ne casse rien : ces contenus attendent sur l'appareil.
+## A1634 — Au téléphone tenu droit, toute session a le même écran
 
-## A1634 — Le texte complet des lectures par l'IA suit le compte (amende A850, A875, A893)
+`panOn()` : une session est ouverte, moins de 780 px, pas de quai latéral. Réelle, partagée (hôte ou invité), exercice libre ou guidé, « Essayer » :
+une seule disposition, celle de l'app native. **La tablette, l'ordinateur et le téléphone couché gardent la capsule et le quai à quatre touches.**
+La classe de page `pan-ex` devient `pan-on`.
 
-Une parution lue par l'IA au téléphone s'ouvre à l'ordinateur sans rien redemander. Une lecture **demandée** à l'IA branchée se garde
-désormais comme une lecture d'office : la rouvrir la repayait.
+**Ce que l'exercice ne montrait pas, et qui a dû trouver sa place**
 
-- Clé `lec` de `user_state` (`lecSan`, `lecOut`, `lecMerge`, `lecPose`) : parution par parution, la plus récente gagne ; à égalité, celle du
-  compte. Le document reste sous le plafond de la table (`ETAT_MAX`), les plus anciennes cèdent.
-- **La marque et la lecture partent sans attendre** (`etatVite`) : c'est ce qui retient l'autre appareil de relire.
-- Une fois par appareil, tout l'état est relu (`ac-etat-2`) : la version d'avant avait passé le curseur sur des clés qu'elle ne savait pas lire.
-- `_syncEtat` est mise en file : deux passages ne se croisent plus.
+- **Le placard, sous le titre** (`panPlacard`, `PAN_TAG`) : « ● Session · 12:04 » en vert, « Partagé · ⇄ 2 », « Vous suivez », « Vous avez la main »,
+  « Session · lien figé », « Partage coupé », « ▲ Exercice », « Essai ». Un seul, jamais deux ; il ne change pas la hauteur de l'en-tête.
+- **Deux alarmes à la fois** (`panCs`) : la tête porte la plus pressante, la seconde s'écrit à côté (« △ échu : nom »), avant tout geste. Une valeur
+  n'est jamais coupée (le nom cède), et ce qui n'entre pas est compté (« et 2 autres »).
+- **Une aide sans minuteur** : la tête dit « Depuis le début » et la durée ; elle reste la porte de la Conduite.
+- **« Terminer la session… »** : dernière rangée du menu ⋯ (amende A974), et bouton à la fin de l'algorithme (`.flow-fin`).
+- **« Lien perdu » et ses gestes** (A324) restent à l'écran, sous l'en-tête. Le premier jet les cachait avec la capsule : l'hôte et l'invité
+  n'avaient plus « Recevoir » ni « Renvoyer ». Trouvé par l'audit, pas à l'œil.
+- **Lecture seule d'un partage** : les boutons du panneau suivent `shareFrozen()`, et un partage coupé les estompe.
+- **Le guide** montre le panneau (« Lire le chrono et les minuteurs ») puis le menu ⋯ pour terminer.
 
-## A1635 — Les progrès d'« Apprendre » et les cas de la semaine suivent le compte (amende A853, A875, A891, A904, A1048)
+**La place.** Le chrome permanent tient sous les seuils d'`audit-budget` (32 % de la hauteur, 39 % texte agrandi), sans les relâcher. Sous 700 px de
+mise en page (`html.zh700`, posé par `syncZoomWidth`) la tête passe sur deux lignes, le temps à gauche ; les touches gardent 44 px.
 
-Clé `appr` : réponses, séances, cas écrits de la semaine, éléments écartés, chapitres joués, réglages (`apprMerge`, `apprOut`,
-`apprSemMerge`). Un cas écrit d'un côté se revoit de l'autre sans nouvelle demande. Un retrait (« Ne plus me le proposer » défait) voyage
-aussi, daté. Ce qui ne change pas : une revue, jamais une note ; personne d'autre que le compte ne lit ces résultats ; la séance
-interrompue reste sur l'appareil.
+**Un seul mot** : la touche dit « Vue d'ensemble » partout, tablette comprise (achève A1621, qui gardait « Tout voir » en session).
 
-## A1636 — « À traiter » suit le compte (amende A1283)
+**La carte du bloc en cours** perd son contour bleu le jour (le fond gris suffit) ; elle le garde la nuit, sans ombre pour la détacher, et le vert
+du bloc complet reste sur ses quatre côtés.
 
-Table `ia_textes`, une ligne par texte (`atrOut`, `atrIn`, `texteMerge`, `Sync._syncTextes`).
+Amende A1632 (« le reste garde son écran »), A920 et A959 (le sur-titre se tait : vrai avant la session, et sur tablette), A974, A1204 pour le téléphone
+debout (l'échéance chiffrée est dans la tête du panneau).
 
-- **Intégré ou retiré d'un côté, il l'est partout**, pour de bon. L'élément créé part **avant** la fin du texte : un appareil perdu entre les
-  deux ne fait pas disparaître un texte payé.
-- **Écrit ailleurs** : la rangée et la feuille le disent, sans « Réessayer ». Muet depuis un quart d'heure, il se montre arrêté et le propose.
-- **Les fichiers joints ne voyagent pas** : seul leur texte suit. La feuille le dit avant de réessayer.
-- Douze textes au plus ; au-delà, l'écran demande d'en intégrer ou d'en retirer un. Plus aucun texte n'est jeté en silence.
-- Un texte n'est retiré qu'une fois l'élément réellement enregistré (`_importLots` rend l'identifiant créé).
-- `ac-atr-sync` (jamais envoyé) tient le curseur, ce que le compte a, les fins à envoyer.
+**Les témoins.** Ceux de la capsule (A345, A462, A473, A915-A916, A1225, volet de la v5.6) mesuraient un téléphone debout : ils se jouent désormais là
+où la capsule vit, tablette ou texte agrandi à 130 %. Ceux du quai attendent trois touches au téléphone. Le panneau a les siens dans `audit-exercice`.
 
-## A1637 — La même demande ne se paie pas deux fois (amende A893, A894)
-
-La lecture d'office **relit le compte avant chaque parution** ; si le compte ne répond pas, elle s'arrête. Elle réserve ensuite la parution
-(`cle:'lire:…'`), comme l'écriture d'une aide (`cle:'ecrire:…'`). Le refus `deja` n'est ni une panne ni un envoi compté. « Lire avec une IA » et
-« Réessayer » depuis le même appareil restent des gestes permis.
-
-## Essais
-Deux navigateurs devant un faux serveur commun qui tient les règles du vrai (`audit-doctrine`, section « A1634-A1637 ») : les trois contenus
-passent d'un appareil à l'autre, deux lectures d'office simultanées ne font qu'une demande, rien ne part pendant un soin, sans compte ou
-sur un appareil temporaire, et un serveur d'avant laisse tout sur l'appareil. Deux défenses ôtées (la réservation, l'élément avant la fin) : les
-deux témoins rougissent. **Non essayé** : le vrai serveur, le web et l'app native ensemble.
-
-## Forme écartée
-- **Des tables propres au web** : le format est commun, décision de l'auteur.
+Constats hors de ce lot, antérieurs et laissés ouverts, sur un téléphone **couché** : la capsule est si étroite (667 px de large) qu'un minuteur
+échu n'y est dit que par « +1 » (l'écran se teinte et le signal sonne, comme ailleurs) ; le quai latéral dépasse de 7 px quand une touche porte
+« Bronchospasme ».

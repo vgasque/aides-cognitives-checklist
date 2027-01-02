@@ -1810,15 +1810,18 @@
                                         
   .sd-key.sd-start:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
                                                                                                  
-  /* ═══ A1632 — LE PANNEAU DU BAS, à l'essai en exercice libre au téléphone (`body.pan-ex`, posé par `panSync`). Une seule pièce : la tête
-     (ce que compte le temps, le temps, ce qui presse, la jauge), puis trois touches à place fixe. Tout est sous `body.pan-ex` : une
-     vraie session ne lit aucune de ces règles. */
-  body.pan-ex #crisisDock,body.pan-ex #crisisBand{display:none}
-  body.pan-ex #sessionDock .sd-in{flex-wrap:wrap;gap:8px;padding:10px;border-radius:var(--r-4)}
-  #panHead{flex:0 0 100%;min-width:0;padding:2px 6px 4px}
+  /* ═══ A1632, A1634 — LE PANNEAU DU BAS, toute session au téléphone tenu droit (`body.pan-on`, posé par `panSync`). Une seule pièce : la tête
+     (ce que compte le temps, le temps, ce qui presse, la jauge), puis trois touches à place fixe. Tout est sous `body.pan-on` :
+     tablette et téléphone couché ne lisent aucune de ces règles. */
+  body.pan-on #crisisDock,body.pan-on #crisisBand{display:none}
+  /* … sauf « Lien perdu » et ses gestes (A324) : la bannière garde sa place sous l'en-tête, seule. */
+  body.pan-on #crisisDock:has(>.dock-in+.lk-bar:not([hidden])){display:block}body.pan-on #crisisDock>.dock-in{display:none}
+  body.pan-on #sessionDock .sd-in{flex-wrap:wrap;gap:8px;padding:10px;border-radius:var(--r-4)}
+  #panHead{flex:0 0 100%;min-width:0;padding:0 6px 2px}
   #panHead[hidden]{display:none}
   .spn-o{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:4px 12px;width:100%;margin:0;padding:0;border:0;border-radius:var(--r-2);background:none;color:var(--sys-ink);font:inherit;text-align:left;cursor:pointer}
   .spn-o:hover .spn-ch{color:var(--sys-ink)}
+  .spn-o:active{background:var(--sys-2)}
   .spn-o:focus-visible{outline:2px solid var(--sys-ink);outline-offset:4px}
   .spn-l{grid-column:1/-1;padding-right:28px;font-size:var(--t-body);line-height:1.3;color:var(--sys-ink-2)}
   .spn-l b{color:var(--sys-ink);font-weight:700}
@@ -1828,7 +1831,10 @@
   .spn-t.off{color:var(--sys-ink-2)}
   .spn-c{display:grid;justify-items:end;gap:4px;min-width:0;padding-bottom:4px;font-size:var(--t-body);line-height:1.2;text-align:right;color:var(--sys-ink-2);font-variant-numeric:tabular-nums}
   .spn-c>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .spn-c>span:has(>em){display:flex;min-width:0}
+  .spn-c :is(i,em){font-style:normal}.spn-c i{min-width:0;overflow:hidden;text-overflow:ellipsis}.spn-c em{flex:none}
   .spn-c b{color:var(--sys-ink);font-weight:700}
+  .spn-c .al{color:var(--warn-sys);font-weight:700}
   .spn-c .go{color:var(--act);font-weight:700}
   [data-theme="dark"] .spn-c .go{color:var(--sys-ink)}
   .spn-g{grid-column:1/-1;height:4px;margin-top:4px;border-radius:999px;background:var(--sys-2);overflow:hidden}
@@ -1839,21 +1845,39 @@
   .btn.spn-k{flex:1 1 0;min-width:0;min-height:var(--spn-h,56px);padding:var(--spn-p,10px 16px);line-height:1.2}
   .btn.spn-k.tm-halt{flex:0 0 auto;display:grid;place-items:center;border-color:var(--line-strong)}
   .btn.spn-k.tm-halt.holding{background-image:linear-gradient(color-mix(in srgb,var(--act) 28%,transparent),color-mix(in srgb,var(--act) 28%,transparent));background-repeat:no-repeat;background-size:0% 100%;animation:holdfill var(--hold-ms,.8s) linear forwards}
-  body.pan-ex #cxKey{order:1}body.pan-ex #tkKey{order:2}body.pan-ex #allBtn{order:3}
-  body.pan-ex #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 0;min-height:56px;justify-content:center;padding:6px 2px;border-radius:var(--r-3)}
-  html:not(.zw360) body.pan-ex #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 auto;width:auto;padding-inline:0}
-  html.zw360 body.pan-ex #sessionDock .sd-in{padding:6px;gap:6px 4px}
-  html.zw360 body.pan-ex #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){min-height:44px;padding:4px 0}
-  html.zw360 body.pan-ex #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #cxKey{flex-grow:1.3}
+  body.pan-on #cxKey{order:1}body.pan-on #tkKey{order:2}body.pan-on #allBtn{order:3}
+  body.pan-on #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 0;min-height:56px;justify-content:center;padding:6px 2px;border-radius:var(--r-3)}
+  html:not(.zw360) body.pan-on #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){flex:1 1 auto;width:auto;padding-inline:0}
+  html.zw360 body.pan-on #sessionDock .sd-in{padding:6px;gap:6px 4px}
+  html.zw360 body.pan-on #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){min-height:44px;padding:4px 0}
+  html.zw360 body.pan-on #sessionDock#sessionDock.lbl-fit .sd-in:not(:has(.sd-start:not([hidden]))) #cxKey{flex-grow:1.4}
   html.zw360 #panHead{--spn-h:44px;--spn-p:4px 10px}
-  body.pan-ex #sessionDock .sd-in :is(#cxKey,#tkKey,#allBtn):not(.dp-back){background:var(--sys-2)}
+  /* A1634 : fenêtre basse (moins de 700 px de mise en page) — la tête tient sur deux lignes, le temps à gauche : les étapes
+     gardent la hauteur. Ce qui n'y tient plus est compté (« et 2 autres »), jamais tu. */
+  .spn-c .p2{display:none}
+  html.zh700 .spn-o{grid-template-columns:auto minmax(0,1fr);gap:0 12px}
+  html.zh700 .spn-t{grid-row:1/3;align-self:center;font-size:var(--t-val)}
+  html.zh700 .spn-l{grid-column:2;grid-row:1;padding-right:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html.zh700 .spn-c{grid-column:2;grid-row:2;display:flex;gap:8px;justify-content:flex-start;padding:0}
+  html.zh700 .spn-c:not(:empty)>span:nth-child(2),html.zh700 .spn-c .p1{display:none}html.zh700 .spn-c .p2{display:block;flex:none}
+  html.zh700 .spn-ch{top:10px;right:10px}
+  html.zh700 body.pan-on #sessionDock .sd-in{padding:6px;gap:4px 6px}
+  html.zh700 body.pan-on #sessionDock#sessionDock .sd-in:not(:has(.sd-start:not([hidden]))) :is(#cxKey,#tkKey,#allBtn){min-height:44px;padding-block:4px}
+  body.pan-on #sessionDock .sd-in :is(#cxKey,#tkKey,#allBtn):not(.dp-back){background:var(--sys-2)}
+  body.pan-on #allBtn:not(.dp-back){color:var(--sys-ink)}
   /* Sous le titre, comme dans l'app : « ▲ Exercice · 05:19 ». */
-  body.pan-ex header.bar .brand{align-items:center;text-align:center}
-  body.pan-ex header.bar .bt-line{justify-content:center;max-width:100%}
-  body.pan-ex #brandSur{order:2;font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none}
-  #brandSur .bs-t{font-variant-numeric:tabular-nums;white-space:pre}
+  body.pan-on header.bar .brand{align-items:center;text-align:center}
+  body.pan-on header.bar .bt-line{justify-content:center;max-width:100%}
+  body.pan-on #brandSur{order:2;font-size:var(--t-body);font-weight:600;letter-spacing:0;text-transform:none}
+  body.pan-on #brandSur:not([hidden]){display:flex;justify-content:center;max-width:100%;min-width:0}
+  body.pan-on #brandSur .bs-m{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.pan-on #brandSur.nom{color:var(--ok)}
+  body.pan-on #brandSur.nom .bs-t,body.pan-on #brandSur.off{color:var(--ink-2)}
+  #brandSur .bs-t{flex:none;font-variant-numeric:tabular-nums;white-space:pre}
+  .flow-fin{display:flex;width:100%;margin-top:12px}
+  body.share-dead #panHead .spn-k:not([data-pan="vu"]){opacity:var(--op-off)}
   /* Un seul bloc est ouvert : son contour bleu ne distingue rien, la carte suffit. */
-  body.pan-ex .ov-block.cur{border-color:transparent;box-shadow:var(--shadow-work)}
+  html:not([data-theme="dark"]) body.pan-on .ov-block.cur:not(.done){border-color:transparent;box-shadow:var(--shadow-work)}   /* la nuit, sans ombre, la carte garde sa limite (≥ 3:1) */
   .sd-key .dp-ic{display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-item);line-height:1}
   .sd-key .dp-ic svg{width:15px;height:15px}
                                                                                              
@@ -1869,7 +1893,7 @@
                                                                                                                     
                                                                                                                       
                                                                                        
-  #sessionDock.lbl-fit :is(#endKey,#allBtn){flex:0 0 44px}
+  #sessionDock.lbl-fit #endKey{flex:0 0 44px}#sessionDock.lbl-fit #allBtn{flex:0 0 calc(5.75 * var(--t-cap) + 4px)}
                                                                                              
                                                                                                    
                                                                                                    
@@ -7288,7 +7312,7 @@
                                                                                                                     
                                                                                                                   
                                                                                                                    
-  :is(ol.steps li,.cont-rest,.blk-ver,.pg-btn,.ctg-f,.seg-btn,.hdr-pl,.conf-head,.ov-tgl,.mm-row,.hc-row,.eso-row,.ctg-row,.atyp-link,.tb-tab,.card-open,.sd-key,.fil-p,.fil-all,.fil-h,.pb-head,.pb-row,.cn-btn,.tm-btn,.tm-metro,.cdv-full,.at-find,.btn){-webkit-tap-highlight-color:transparent}
+  :is(ol.steps li,.cont-rest,.blk-ver,.pg-btn,.ctg-f,.seg-btn,.hdr-pl,.conf-head,.ov-tgl,.mm-row,.hc-row,.eso-row,.ctg-row,.atyp-link,.tb-tab,.card-open,.sd-key,.spn-o,.spn-k,.flow-fin,.fil-p,.fil-all,.fil-h,.pb-head,.pb-row,.cn-btn,.tm-btn,.tm-metro,.cdv-full,.at-find,.btn){-webkit-tap-highlight-color:transparent}
   :root ol.steps li:active{background:var(--amb-2);transition:none}
   ol.steps li:active .box{transform:scale(.92);transition:none}
   :is(.cont-rest,.blk-ver,.pg-btn,.ctg-f,.seg-btn,.hdr-pl,.cn-btn,.tm-btn,.tm-metro,.cdv-full,.at-find,.fil-h):active{filter:brightness(.93);transition:none}

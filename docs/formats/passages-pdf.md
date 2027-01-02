@@ -48,5 +48,5 @@ mots entiers ; s'il ne se relit pas, rien ne part et l'écran le dit. Exemples :
 texte gardé, `texte` ce qui part (`null` : rien).
 
 **Un texte gardé peut avoir été coupé** : il s'arrête à 1 200 caractères (A1591), à 300 avant. Un texte d'exactement 300 caractères, ou de 1 200 et
-plus, est donc tenu pour coupé (A1638) : sa fin n'est pas comparée, le passage est relu sous ses bandes et part entier. Si les bandes ne le disent
+plus, est donc tenu pour coupé (A1639) : sa fin n'est pas comparée, le passage est relu sous ses bandes et part entier. Si les bandes ne le disent
 pas, il n'est pas cherché ailleurs dans la page, et rien ne part.
