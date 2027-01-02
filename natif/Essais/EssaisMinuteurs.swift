@@ -156,9 +156,10 @@ final class EssaisMinuteurs: EssaisCommuns {
     func testLesBoutonsDuCycleRestentApresLEcheance() throws {
         minuteursCourts = true   // cycle de 20 s : fenêtre de 5 s
         try lancerLeCycle()
-        let depart = Date.now
         let faite = app.buttons.matching(NSPredicate(format: "label == 'Analyse du rythme'")).firstMatch, racs = app.buttons["RACS"]
         func secondes() -> Int? { temps().split(separator: ":").last.flatMap { Int($0) } }
+        // Le départ du premier cycle, d'après le temps lu : fermer la Conduite a pu prendre dix secondes.
+        let depart = Date.now.addingTimeInterval(Double((secondes() ?? 20) - 20))
         // Le temps remonte : le cycle vient de repartir. Un simulateur lent le voit trop tard : on prend le tour suivant.
         func echeance() throws {
             var avant = 0
