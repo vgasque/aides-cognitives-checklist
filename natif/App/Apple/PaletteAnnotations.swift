@@ -186,7 +186,7 @@ struct PiedDocument<Repos: View>: View {
                 AccessibilityNotification.Announcement(a.texte).post()
                 try? await Task.sleep(for: .seconds(a.annuler == nil ? 3.5 : 6)); a.fini()
             }
-        }
+        } else { AnnonceAnnotation(annot: annot) }
     }
 
     // MARK: le texte choisi
@@ -480,14 +480,13 @@ private extension View {
     }
 }
 
-/// Ce que le document vient de faire, en une ligne qui s'efface.
+/// Ce que le document vient de faire, en une ligne qui s'efface, au-dessus de la rangée : en haut, elle cachait le titre.
 struct AnnonceAnnotation: View {
     let annot: AnnotateurPDF
     var body: some View {
         if let a = annot.annonce {
             Text(a).font(.ui(Mesure.tBody, .medium)).multilineTextAlignment(.center)
-                .padding(.horizontal, 18).padding(.vertical, 10)
-                .verreDeLecture(RoundedRectangle(cornerRadius: 22)).padding(.horizontal, 16)
+                .foregroundStyle(Color.Contrat.ink).padding(.horizontal, 18).padding(.vertical, 10).bandeau()
                 .transition(.opacity).allowsHitTesting(false)
                 .task(id: a) {
                     AccessibilityNotification.Announcement(a).post()

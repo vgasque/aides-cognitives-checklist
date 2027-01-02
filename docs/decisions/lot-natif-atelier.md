@@ -51,6 +51,9 @@ Amende A2045 (la palette et ses deux rangées) et la barre du texte choisi.
 - **Jamais pendant une session** (règle 11) : on lit et on copie ; le temps qui mène se pose au-dessus de la rangée. **Aucune source ne part** dans un partage ni sur la montre (règle 15).
 - À côté d'un protocole, ⌘Z et ⌘C sont au texte qu'on écrit.
 
+**Parcours validé par l'auteur** sur les films de l'app (02/01/2027, iPhone et iPad) : surligner sans que rien ne s'ouvre, « Protocole » à la demande,
+la ligne avec sa page, retour au document. À garder.
+
 **Gardé à la demande de l'auteur** : le bouton bleu « Annoter », en bas à gauche, et « Terminé » en haut à droite.
 
 **Formes écartées** : proposer la suite 1,2 s après chaque surlignage (« même quand j'annote sans vouloir modifier le protocole il me

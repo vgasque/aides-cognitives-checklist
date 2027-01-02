@@ -121,7 +121,6 @@ struct VoletPDF: View {
                 .id(ObjectIdentifier(pdf))
                 .ignoresSafeArea(edges: .bottom)
                 .safeAreaInset(edge: .bottom, spacing: 0) { PiedDocument(annot: annot, lien: cote.lien, protocole: protocole, aCote: true, avis: avis) { Color.clear } }
-                .overlay(alignment: .top) { AnnonceAnnotation(annot: annot).padding(.top, 8) }
                 .modifier(SaisiesAnnotation(annot: annot, lien: cote.lien))
                 // La vue vient d'être faite : PDFKit ne sait aller à une place qu'une fois posé.
                 .task(id: ObjectIdentifier(pdf)) { try? await Task.sleep(for: .milliseconds(350)); cote.estPret() }
