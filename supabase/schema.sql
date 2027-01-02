@@ -746,7 +746,11 @@ begin
     new.author := case when new.library_id is null then ''
                        else left(coalesce(nullif(auth.jwt() ->> 'email', ''), new.author, ''), 160) end;
   else
-    new.owner := old.owner; new.att_id := old.att_id; new.author := old.author;
+    -- A2223 : sauf quand la BASE détache l'auteur (`on delete set null`, son compte supprimé : un déclencheur dans un
+    -- déclencheur, ce qu'aucun client ne peut provoquer). Sans cela l'auteur revenait, et la suppression d'un compte
+    -- qui avait annoté un document de bibliothèque échouait en entier.
+    if not (new.owner is null and pg_trigger_depth() > 1) then new.owner := old.owner; end if;
+    new.att_id := old.att_id; new.author := old.author;
     if auth.uid() is not null and old.owner is distinct from auth.uid() then
       new.data := old.data; new.library_id := old.library_id; new.deleted := old.deleted or new.deleted;
     end if;
@@ -3442,8 +3446,9 @@ create policy memberships_temp_del on public.memberships as restrictive for dele
 -- laissées au milieu — quel élément, à quelle ligne ou page, quand (`repr`, A1553). Un document JSON par
 -- compte et par clé — pas une ligne par parution : l'app FUSIONNE (entrée par entrée, la plus récente gagne) avant
 -- d'écrire, le serveur ne fait que garder et dater.
--- CE QUI N'Y ENTRE PAS, par construction (jeu fermé de clés) : les résultats de révision — ils restent sur
--- l'appareil (cible A850, garde-fou 6 : « une revue, jamais une note ; résultats sur l'appareil »).
+-- A2220 (décision de l'auteur, 02/01/2027, amende A850 garde-fou 6 et A875) : s'y ajoutent le texte des lectures de
+-- parutions par l'IA (`lec`) et la révision — résultats, séances, cas de la semaine (`appr`). Format commun aux deux
+-- applications : docs/formats/etat-compte.md. Ce sont les résultats d'UNE personne : rien ici ne les additionne.
 -- QUI LE LIT : le compte, et lui seul. Aucune fonction d'administration, aucune bibliothèque, aucun autre membre.
 -- UN APPAREIL TEMPORAIRE (A647) ne le lit ni ne l'écrit : ce sont les réglages d'une personne, pas ceux du poste
 -- d'un service (`etat_ok`, et la politique `user_state_link_dead` posée avec les autres juste après, § 10quater —
@@ -3451,7 +3456,7 @@ create policy memberships_temp_del on public.memberships as restrictive for dele
 -- L'HEURE EST CELLE DU SERVEUR : `updated_at` n'est jamais lue du client (le curseur de chaque appareil s'y fie).
 create table if not exists public.user_state (
   user_id    uuid not null references auth.users on delete cascade,
-  k          text not null check (k in ('veille','ia','repr')),
+  k          text not null check (k in ('veille','ia','repr','lec','appr')),
   data       jsonb not null default '{}'::jsonb
              check (jsonb_typeof(data) = 'object' and length(data::text) <= 400000),
   updated_at timestamptz not null default now(),
@@ -3459,7 +3464,8 @@ create table if not exists public.user_state (
 );
 -- A1553 (v6.69) : la clé `repr` (les lectures à reprendre) entre dans le jeu fermé d'une table déjà créée.
 alter table public.user_state drop constraint if exists user_state_k_check;
-alter table public.user_state add constraint user_state_k_check check (k in ('veille','ia','repr'));
+-- A2220 : puis `lec` et `appr`.
+alter table public.user_state add constraint user_state_k_check check (k in ('veille','ia','repr','lec','appr'));
 alter table public.user_state enable row level security;
 revoke all on public.user_state from public, anon, authenticated;
 grant select, insert, update on public.user_state to authenticated;   -- pas de suppression : le compte l'emporte (cascade)
@@ -3532,6 +3538,70 @@ revoke execute on function public.atelier_borne() from public, anon, authenticat
 drop trigger if exists atelier_borne on public.atelier;
 create trigger atelier_borne before insert on public.atelier
   for each row execute function public.atelier_borne();
+
+-- ---------- 12ter. CE QUE L'IA ÉCRIT SUIT LE COMPTE (A2221) ----------------------------------
+-- « À traiter » : une aide ou un protocole que l'IA écrit, ses questions, ou son texte pas encore repris. Une ligne par
+-- texte, mêmes droits que l'état personnel (`etat_ok`) : le compte, et lui seul ; jamais un appareil temporaire ; aucune
+-- bibliothèque, aucun administrateur. Ce qui est gardé : le texte écrit, et le texte des sources lu sur l'appareil —
+-- jamais un PDF, jamais une image (docs/formats/etat-compte.md, § 3).
+-- `m` : l'heure du dernier changement, posée par l'appareil. LA RÈGLE EST TENUE ICI AUSSI : une écriture qui n'est pas
+-- plus récente, ou qui suit un `fin`, est ignorée sans erreur (aucune ligne rendue : l'appareil relit). Repris ou jeté,
+-- le texte devient `fin`, SANS contenu ; la ligne part au bout de 60 jours. Quarante lignes au plus par compte.
+create table if not exists public.ia_textes (
+  user_id    uuid not null references auth.users on delete cascade,
+  id         text not null check (id ~ '^[A-Za-z0-9_-]{1,64}$'),
+  data       jsonb not null,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, id)
+);
+alter table public.ia_textes drop constraint if exists ia_textes_data_check;
+alter table public.ia_textes add constraint ia_textes_data_check check (
+  jsonb_typeof(data) = 'object' and length(data::text) <= 1000000 and coalesce(jsonb_typeof(data->'m') = 'number', false)
+  and (case when data ? 'fin' then not (data ? 'x') and length(data::text) <= 200 else coalesce(jsonb_typeof(data->'x') = 'object', false) end));
+alter table public.ia_textes enable row level security;
+revoke all on public.ia_textes from public, anon, authenticated;
+grant select, insert, update on public.ia_textes to authenticated;
+drop policy if exists ia_textes_sel on public.ia_textes;
+create policy ia_textes_sel on public.ia_textes for select to authenticated
+  using (user_id = (select auth.uid()) and (select public.etat_ok()));
+drop policy if exists ia_textes_ins on public.ia_textes;
+create policy ia_textes_ins on public.ia_textes for insert to authenticated
+  with check (user_id = (select auth.uid()) and (select public.etat_ok()));
+drop policy if exists ia_textes_upd on public.ia_textes;
+create policy ia_textes_upd on public.ia_textes for update to authenticated
+  using (user_id = (select auth.uid()) and (select public.etat_ok()))
+  with check (user_id = (select auth.uid()) and (select public.etat_ok()));
+create or replace function public.ia_textes_regle()
+returns trigger language plpgsql set search_path = public, pg_temp as $$
+begin
+  if old.data ? 'fin' or (not (new.data ? 'fin') and (new.data->>'m')::numeric <= (old.data->>'m')::numeric) then return null; end if;
+  return new;
+end; $$;
+revoke execute on function public.ia_textes_regle() from public, anon, authenticated;
+drop trigger if exists ia_textes_regle on public.ia_textes;
+create trigger ia_textes_regle before update on public.ia_textes
+  for each row execute function public.ia_textes_regle();
+drop trigger if exists ia_textes_touch on public.ia_textes;
+create trigger ia_textes_touch before insert or update on public.ia_textes
+  for each row execute function public.etat_touch();
+create or replace function public.ia_textes_borne()
+returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  delete from public.ia_textes where user_id = new.user_id and data ? 'fin' and updated_at < now() - interval '60 days';
+  if not exists (select 1 from public.ia_textes where user_id = new.user_id and id = new.id)
+     and (select count(*) from public.ia_textes where user_id = new.user_id) >= 40 then
+    delete from public.ia_textes where user_id = new.user_id and id in
+      (select id from public.ia_textes where user_id = new.user_id and data ? 'fin' order by updated_at limit 10);
+    if (select count(*) from public.ia_textes where user_id = new.user_id) >= 40 then
+      raise exception 'ia_textes : trop de textes en attente' using errcode = '23514';
+    end if;
+  end if;
+  return new;
+end; $$;
+revoke execute on function public.ia_textes_borne() from public, anon, authenticated;
+drop trigger if exists ia_textes_borne on public.ia_textes;
+create trigger ia_textes_borne before insert on public.ia_textes
+  for each row execute function public.ia_textes_borne();
 
 -- ============================================================================================
 -- ---------- 13. « LU » PARTAGÉ AVEC LA BIBLIOTHÈQUE (v5.185, A892) ---------------------------
@@ -3622,7 +3692,7 @@ grant execute on function public.link_dead() to authenticated;
 do $$ declare t text; begin
   foreach t in array array['libraries','memberships','cognitive_aids','category_sets','aid_notes','aid_followups',
                            'protocols','sessions','library_requests','user_status','user_state','veille_lu',
-                           'pdf_annotations','atelier'] loop
+                           'pdf_annotations','atelier','ia_textes'] loop
     execute format('drop policy if exists %I on public.%I', t || '_link_dead', t);
     execute format('create policy %I on public.%I as restrictive for all to authenticated '
                    'using (not (select public.link_dead())) with check (not (select public.link_dead()))', t || '_link_dead', t);
@@ -3975,16 +4045,63 @@ returns boolean language sql stable security definer set search_path = public, p
 $$;
 revoke execute on function public.ia_lib_ok(text) from public, anon, authenticated;
 
+-- A2222 — NE PAS PAYER DEUX FOIS LA MÊME DEMANDE. Deux appareils du même compte pouvaient demander la même lecture à
+-- quelques secondes d'écart. Une demande porte donc, si elle le veut, une CLÉ (jeu fermé de formes : une parution à
+-- lire, le cas d'une semaine et d'un lieu, un texte à écrire). Le premier la prend, AVANT le compte du jour et avant
+-- tout fournisseur ; l'autre reçoit `deja`, et rien n'est compté. Elle tient dix minutes — plus qu'une fonction ne
+-- vit — et se rend dès que la demande échoue. Pour une lecture D'OFFICE, la marque déjà au compte (`user_state`,
+-- clé `veille`, `st[parution].ia`) répond de même, des jours plus tard (`fait`).
+-- CE QUE LA TABLE GARDE : un compte, une clé, une heure. Ni demande, ni réponse. Aucun client n'y a accès.
+create table if not exists public.ia_resa (
+  user_id  uuid not null references auth.users on delete cascade,
+  cle      text not null check (cle ~ '^(lire:(pm:[0-9]{1,9}|fx:(has|afmu):[A-Za-z0-9_.]{3,24})|cas:[0-9]{4}-[0-9]{1,2}:(urg|reg|smur)|ecrire:[A-Za-z0-9_-]{1,64})$'),
+  jusqu    timestamptz not null,
+  primary key (user_id, cle)
+);
+alter table public.ia_resa enable row level security;
+revoke all on public.ia_resa from public, anon, authenticated;
+-- Prend l'envoi sous la clé. NUL : aucune réservation, le chemin d'avant.
+create or replace function public.ia_take_cle(p_uid uuid, p_provider text, p_model text, p_auto int, p_cap int, p_cle text)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare j jsonb; v_ok boolean := false;
+begin
+  if p_cle is null then return public.ia_take_core(p_uid, p_provider, p_model, p_auto, p_cap); end if;
+  if p_uid is null then return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
+  if p_auto is not null and p_cle like 'lire:%' and exists (select 1 from public.user_state
+       where user_id = p_uid and k = 'veille' and data #> array['st', substr(p_cle, 6), 'ia'] is not null) then
+    return jsonb_build_object('ok', false, 'err', 'deja', 'fait', true); end if;
+  begin
+    insert into public.ia_resa as r (user_id, cle, jusqu) values (p_uid, p_cle, now() + interval '10 minutes')
+      on conflict (user_id, cle) do update set jusqu = excluded.jusqu where r.jusqu <= now()
+      returning true into v_ok;
+  exception when check_violation then return jsonb_build_object('ok', false, 'err', 'refuse'); end;
+  if v_ok is not true then return jsonb_build_object('ok', false, 'err', 'deja'); end if;
+  j := public.ia_take_core(p_uid, p_provider, p_model, p_auto, p_cap);
+  if (j->>'ok')::boolean is not true then delete from public.ia_resa where user_id = p_uid and cle = p_cle; end if;
+  delete from public.ia_resa where user_id = p_uid and jusqu <= now();   -- purge auto-exécutoire, les siennes seulement
+  return j;
+end; $$;
+revoke execute on function public.ia_take_cle(uuid, text, text, int, int, text) from public, anon, authenticated;
+-- La fonction `ia` rend la clé : la demande a échoué, ou le texte écrit peut demander un second tour.
+create or replace function public.ia_resa_rend_srv(p_uid uuid, p_cle text)
+returns void language sql security definer set search_path = public, pg_temp as $$
+  delete from public.ia_resa where user_id = p_uid and cle = p_cle;
+$$;
+revoke execute on function public.ia_resa_rend_srv(uuid, text) from public, anon, authenticated;
+grant  execute on function public.ia_resa_rend_srv(uuid, text) to service_role;
+
 drop function if exists public.ia_take(text, text, int, int);   -- A899 : la signature a reçu `p_lib`
-create or replace function public.ia_take(p_provider text, p_model text, p_auto int default null, p_cap int default null, p_lib text default null)
+drop function if exists public.ia_take(text, text, int, int, text);   -- A2222 : puis `p_cle`
+create or replace function public.ia_take(p_provider text, p_model text, p_auto int default null, p_cap int default null, p_lib text default null, p_cle text default null)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if auth.uid() is null or not public.is_approved() or public.link_dead() or public.link_is_poste() then
     return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
   if not public.ia_lib_ok(p_lib) then return jsonb_build_object('ok', false, 'err', 'bibliotheque'); end if;
-  return public.ia_take_core(auth.uid(), p_provider, p_model, p_auto, p_cap);
+  return public.ia_take_cle(auth.uid(), p_provider, p_model, p_auto, p_cap, p_cle);
 end; $$;
-grant execute on function public.ia_take(text, text, int, int, text) to authenticated;
+revoke execute on function public.ia_take(text, text, int, int, text, text) from public, anon;
+grant execute on function public.ia_take(text, text, int, int, text, text) to authenticated;
 
 -- A896 — COMPTER LES TOKENS D'UNE RÉPONSE — la clé de service seule (la fonction `ia`, après que le fournisseur a
 -- répondu). Bornés : un fournisseur qui rendrait un nombre absurde n'écrit pas n'importe quoi.
@@ -4171,14 +4288,15 @@ revoke execute on function public.veille_save_srv(uuid, int, jsonb, jsonb, jsonb
 -- UNE LECTURE FAITE PAR LA TÂCHE compte comme une lecture d'office du compte : mêmes plafonds, même jour, même refus
 -- avant tout fournisseur. `p_auto` est obligatoire — la tâche ne fait JAMAIS une demande « à la main ».
 drop function if exists public.ia_take_srv(uuid, text, text, int, int);   -- A899 : la signature a reçu `p_lib`
-create or replace function public.ia_take_srv(p_uid uuid, p_provider text, p_model text, p_auto int, p_cap int, p_lib text default null)
+drop function if exists public.ia_take_srv(uuid, text, text, int, int, text);   -- A2222 : puis `p_cle`
+create or replace function public.ia_take_srv(p_uid uuid, p_provider text, p_model text, p_auto int, p_cap int, p_lib text default null, p_cle text default null)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if p_uid is null or p_auto is null then return jsonb_build_object('ok', false, 'err', 'refuse'); end if;
   if not public.ia_lib_ok(p_lib) then return jsonb_build_object('ok', false, 'err', 'bibliotheque'); end if;   -- A899
-  return public.ia_take_core(p_uid, p_provider, p_model, p_auto, p_cap);
+  return public.ia_take_cle(p_uid, p_provider, p_model, p_auto, p_cap, p_cle);
 end; $$;
-revoke execute on function public.ia_take_srv(uuid, text, text, int, int, text) from public, anon, authenticated;
+revoke execute on function public.ia_take_srv(uuid, text, text, int, int, text, text) from public, anon, authenticated;
 
 -- ---------- 10bis. AUCUN MOT DE PASSE (v5.111.1, A648) ---------------------------------------
 -- L'app ne se connecte QUE par code e-mail (et, depuis v5.111, par le téléphone). Or GoTrue laisse
@@ -4353,7 +4471,7 @@ revoke execute on function public.ia_tok_srv(uuid, int, int, boolean) from publi
 -- appelables que par les privilèges par défaut du projet — vrais sur un projet Supabase ordinaire, mais ce fichier ne
 -- doit pas en dépendre (cf. la limite dite au bloc 5quater). Le bloc 28 des tests le vérifie au catalogue.
 grant  execute on function public.ia_tok_srv(uuid, int, int, boolean)   to service_role;
-grant  execute on function public.ia_take_srv(uuid, text, text, int, int, text) to service_role;
+grant  execute on function public.ia_take_srv(uuid, text, text, int, int, text, text) to service_role;
 revoke execute on function public.ia_lib_ok(text)               from public, anon, authenticated;
 grant  execute on function public.veille_due_srv(int)                   to service_role;
 grant  execute on function public.veille_save_srv(uuid, int, jsonb, jsonb, jsonb, timestamptz) to service_role;
