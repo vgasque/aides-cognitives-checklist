@@ -3133,6 +3133,15 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    eq('A1558 : le lien d’un document non repris devient son texte, les autres restent',
      A.attDelie('[a](att:x1) [b](att:x1#p3) [c](att:x2) [d](https://x.fr)',['x1']), 'a b [c](att:x2) [d](https://x.fr)');
    eq('A1560 : la table des origines se relit bornée', JSON.stringify(A.imgDeNorm(JSON.parse('{"i1":"","i2":"lib1","__proto__":"x","i3":5,"i 4":"","i5":"a/b"}'))), '{"i1":"","i2":"lib1"}');}
+  group('A1609 : le paragraphe sous le doigt, des mots jamais coupés — format commun avec l’app native');
+  {const V=await (await fetch('docs/formats/passages-pdf.json')).json();
+   V.bloc.forEach(c=>eq('paragraphe — '+c.dit, JSON.stringify(A.bloc(c.lignes,c.touche)), JSON.stringify(c.garde)));
+   const R=L=>L.map((str,i)=>({str,n:str.length,x:72,y:-(100+14*i),w:6*str.length,h:11}));
+   V.mots.forEach(c=>eq('mots — '+c.dit, A.annPasMots(R(c.lignes),{i:c.de[0],k:c.de[1]},{i:c.a[0],k:c.a[1]}), c.texte));
+   V.relus.forEach(c=>eq('relu — '+c.dit, (A.annRelu(R(c.lignes),{a:{i:c.de[0],k:c.de[1]},b:{i:c.a[0],k:c.a[1]}},c.garde)||{txt:null}).txt, c.texte));
+   eq('annLg : deux morceaux d’une même ligne se recollent, un blanc de plus de 2 h en fait deux, un morceau vide est écarté',
+     JSON.stringify(A.annLg([{str:'Dose :',n:6,x:72,y:-100,w:36,h:11},{str:' ',n:1,x:108,y:-100,w:3,h:11},{str:'0,5 mg',n:6,x:112,y:-100,w:36,h:11},{str:'IM',n:2,x:300,y:-100,w:12,h:11}]).map(l=>[l.t,l.x0,l.x1])),
+     JSON.stringify([['Dose : 0,5 mg',72,148],['IM',300,312]]));}
   group('A1583 : d’où vient une ligne — format commun avec l’app native');
   {const V=await (await fetch('docs/formats/sources-lignes.json')).json(),tri=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((r,x)=>{r[x]=v[x];return r;},{}):v);
    const jeu=x=>JSON.parse(JSON.stringify(x));
