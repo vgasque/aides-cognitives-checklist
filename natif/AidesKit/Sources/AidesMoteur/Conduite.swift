@@ -67,6 +67,9 @@ public enum Conduite {
         return nom.count > 32 ? nom.split(separator: ", ").first.map(String.init) ?? nom : nom
     }
 
+    /// Le mot d'échéance des écrans de l'app et des alarmes (A2160) : jamais coupé en son milieu.
+    public static func motCourt(_ m: Minuteur) -> String { motBref(motEcheanceEntier(m)) }
+
     /// `tmMot1` / `tmMot2` : « RACS — pouls repris » → (« RACS », « pouls repris »).
     public static func mots(_ s: String?) -> (premier: String, reste: String) {
         let p = (s ?? "").replacingOccurrences(of: "**", with: "").split(separator: tiret.r).map { $0.trimmingCharacters(in: .whitespaces) }

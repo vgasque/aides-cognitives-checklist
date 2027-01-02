@@ -135,6 +135,8 @@ consignes : la ligne d'état le dit (« Serveur injoignable : le partage se fait
 pendant deux minutes). Le quai de session n'est pas touché (A317).
 
 ## A1086 — Ce que l'audit proposait et qui n'a pas été fait
+> **Amendée par A1627** (v6.89) : on sort d'un éditeur par une croix, qui demande, ou par « Enregistrer ».
+
 
 - **« Essayer » en icône seule sous 430 px** : A520 a décidé le contraire (« jamais un libellé réduit au glyphe » ;
   c'est l'état « À relire » qui quitte l'en-tête étroit). La proposition ignorait cette décision : elle est retirée.

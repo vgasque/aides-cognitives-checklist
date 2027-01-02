@@ -160,7 +160,7 @@ enum SessionsVives {
             }
         }!
         if let y = reste(x) {
-            let e = Conduite.motEcheance(y.m)
+            let e = Conduite.motCourt(y.m)
             return Ligne(aide: x.aide, part: y.m.secondes > 0 ? y.r / Double(y.m.secondes) : nil,
                          sous: (e.isEmpty ? Meneur.nom(y.m) : e) + (e.isEmpty && y.m.nommeParSaDuree ? "\u{00A0}· " : " dans ") + mmss(y.r.rounded(.up)) + autres, alarme: nil)
         }

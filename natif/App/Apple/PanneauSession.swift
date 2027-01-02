@@ -260,7 +260,7 @@ struct LigneMeneur: View {
     private var mot: Text {
         guard let m = minuteur else { return fort("Conduite") }
         let e = session.minuteurs[m.id] ?? EtatMinuteur()
-        let nom = Meneur.nom(m), ech = Conduite.motEcheance(m), boucle = m.boucle && m.nature == .cycle
+        let nom = Meneur.nom(m), ech = Conduite.motCourt(m), boucle = m.boucle && m.nature == .cycle
         if session.cycleArrete(m.id, aide: aide) { return Text("\(fort(Conduite.mots(m.arret).premier)) depuis") }
         if session.estEchu(m.id, aide: aide) {
             return Text("△ " + (ech.isEmpty ? nom : ech)).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.warnLine)
@@ -404,7 +404,7 @@ struct ControlesCycle: View {
                 }
                 .buttonStyle(.pwaContour)
             } else if minuteur.boucle {
-                let mot = Conduite.motEcheance(minuteur)
+                let mot = Conduite.motCourt(minuteur)
                 Button { agir { $0.analyseFaite(minuteur.id, aide: aide, t: .now) } } label: {
                     Label(mot.isEmpty ? "Cycle suivant" : mot, systemImage: "checkmark")
                         .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.75)

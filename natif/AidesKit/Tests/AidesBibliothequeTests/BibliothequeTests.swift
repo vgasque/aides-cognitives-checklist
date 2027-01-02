@@ -784,6 +784,8 @@ struct MontreTests {
         let m = a.minuteurs.first { $0.id == c.id }!
         #expect(Conduite.motEcheance(m).hasSuffix("…") && Conduite.motEcheanceEntier(m) == long)
         #expect(CoupDOeil(s, aide: a, t: t0).mot == long && CoupDOeil(s, aide: a, t: t0).motBref == "Analyse du rythme")
+        let e = try #require(PlanAlarmes.echeances([(s, a)], t: t0).first { $0.minuteur == c.id })
+        #expect(e.titreAlarme(derniere: false) == "Analyse du rythme — " + a.titre)
         #expect(Conduite.motBref("Réévaluation clinique complète, gaz du sang") == "Réévaluation clinique complète")
     }
 

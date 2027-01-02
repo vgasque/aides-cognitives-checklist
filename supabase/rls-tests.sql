@@ -36,6 +36,9 @@ declare
   kim   uuid := 'abababab-abab-abab-abab-abababababab';   -- §16, compte dédié (A643)
   -- §17 (A663), comptes dédiés
   ren1  uuid := 'a1556000-0000-0000-0000-000000000001';   -- §30 (A1556), le compte supprimé
+  ate   uuid := 'a1589000-0000-0000-0000-000000000001';   -- §32-33 (A1589-A1590)
+  lec   uuid := 'a1589000-0000-0000-0000-000000000002';
+  v_s32 uuid := 'a1589000-0000-0000-0000-0000000000a1';
   ren2  uuid := 'a1556000-0000-0000-0000-000000000002';   -- … puis recréé avec la même adresse
   lea   uuid := 'a6630000-0000-0000-0000-000000000001';
   max   uuid := 'a6630000-0000-0000-0000-000000000002';
@@ -1218,7 +1221,8 @@ begin
   set local role authenticated;
   v_j := public.share_open('sh-wl','sess-wl','f-wl', jsonb_build_object(
            'id','f-wl','title','Fiche','status','', 'blocks', jsonb_build_array(
-              jsonb_build_object('id','b1','steps',jsonb_build_array('a'),'image','data:image/png;base64,AAAA')),
+              jsonb_build_object('id','b1','steps',jsonb_build_array('a'),'image','data:image/png;base64,AAAA','src','[{"k":"note","n":"x"}]'::jsonb)),
+           'items','[{"id":"i1","label":"a","src":[{"k":"note","n":"x"}]},{"id":"i2"}]'::jsonb,   -- A1588
            'localInfo','Tél renfort 06…','images',jsonb_build_array('data:image/png;base64,BBBB'),
            'attachments',jsonb_build_array(jsonb_build_object('id','att','name','x.pdf')),
            'references',jsonb_build_array('ref'),'ownerId',alice::text,'libraryId','lib-1'),
@@ -1234,6 +1238,8 @@ begin
     raise exception 'ÉCHEC 14.11 : un champ autorisé a été perdu'; end if;
   if (v_snap->'blocks'->0) ? 'image' then
     raise exception 'ÉCHEC 14.11 : l''image d''un BLOC a survécu'; end if;
+  if v_snap::text like '%"src"%' then raise exception 'ÉCHEC 14.11 : la source d''une ligne part chez l''invité (%)', v_snap; end if;
+  if v_snap->'items' is distinct from '[{"id":"i1","label":"a"},{"id":"i2"}]'::jsonb then raise exception 'ÉCHEC 14.11 : les étapes ont changé (%)', v_snap->'items'; end if;
 
   ---------------------------------------------------------------- 14.12
   -- PLAFOND DE PARTAGES VIVANTS PAR PROPRIÉTAIRE. Il n'en existait aucun : un compte — qui coûte
@@ -3615,6 +3621,88 @@ begin
     raise exception 'ÉCHEC 30.3 : le compte recréé n''est pas à valider'; end if;
   if exists (select 1 from public.memberships where user_id in (ren1, ren2)) then
     raise exception 'ÉCHEC 30.3 : le compte recréé retrouve une bibliothèque'; end if;
+
+  ------------------------------------------------------------------ 31. Un appareil ancien n'efface pas les sources (A1588)
+  reset role;
+  insert into public.protocols(id, owner, data, updated_at) values ('p-src', dave,
+    '{"id":"p-src","body":"a","lines":[{"id":"l1","t":"a","s":[{"k":"note","n":"x"}]}]}', now() - interval '1 hour');
+  -- 31.1 Clé absente : remise, et la date dépasse celle qu'on envoie.
+  update public.protocols set data = '{"id":"p-src","body":"b"}', updated_at = now() - interval '30 minutes' where id = 'p-src';
+  if (select data->'lines'->0->>'id' from public.protocols where id = 'p-src') is distinct from 'l1' then raise exception 'ÉCHEC 31.1 : un enregistrement sans la clé efface les sources'; end if;
+  if (select updated_at from public.protocols where id = 'p-src') <= now() - interval '30 minutes' then raise exception 'ÉCHEC 31.1 : la date n''avance pas quand les sources reviennent'; end if;
+  -- 31.2 `null` vaut absent, par un envoi groupé aussi.
+  insert into public.protocols(id, owner, data) values ('p-src', dave, '{"id":"p-src","body":"c","lines":null}') on conflict (id) do update set data = excluded.data;
+  if (select data->'lines'->0->>'id' from public.protocols where id = 'p-src') is distinct from 'l1' then raise exception 'ÉCHEC 31.2 : `null` efface les sources'; end if;
+  -- 31.3 Liste vide : retirées exprès, par un envoi groupé ; la clé est rangée absente.
+  insert into public.protocols(id, owner, data) values ('p-src', dave, '{"id":"p-src","body":"c","lines":[]}') on conflict (id) do update set data = excluded.data;
+  if (select data ? 'lines' from public.protocols where id = 'p-src') then raise exception 'ÉCHEC 31.3 : des sources retirées exprès sont encore là'; end if;
+  -- 31.4 Supprimé pour de bon : rien ne revient.
+  update public.protocols set data = '{"id":"p-src","body":"c","lines":[{"id":"l1","t":"a","s":[{"k":"note","n":"x"}]}]}' where id = 'p-src';
+  update public.protocols set data = '{"id":"p-src"}' where id = 'p-src';
+  if (select data ? 'lines' from public.protocols where id = 'p-src') then raise exception 'ÉCHEC 31.4 : un protocole vidé retrouve ses sources'; end if;
+  -- 31.5 Une aide : par identifiant, dans chaque liste, l'ordre gardé.
+  insert into public.cognitive_aids(id, owner, data) values ('f-src', dave,
+    '{"id":"f-src","items":[{"id":"i1","src":[{"k":"note","n":"x"}]},{"id":"i2","src":[{"k":"note","n":"y"}]}],"blocks":[],"timers":[{"id":"t1","src":[{"k":"note","n":"z"}]}]}');
+  update public.cognitive_aids set data = '{"id":"f-src","items":[{"id":"i3"},{"id":"i2","src":[]},{"id":"i1"}],"blocks":[],"timers":[{"id":"t1"}]}' where id = 'f-src';
+  if (select data from public.cognitive_aids where id = 'f-src') is distinct from
+     '{"id":"f-src","items":[{"id":"i3"},{"id":"i2"},{"id":"i1","src":[{"k":"note","n":"x"}]}],"blocks":[],"timers":[{"id":"t1","src":[{"k":"note","n":"z"}]}]}'::jsonb then
+    raise exception 'ÉCHEC 31.5 : sources d''une aide mal gardées (%)', (select data from public.cognitive_aids where id = 'f-src'); end if;
+
+  ------------------------------------------------------------------ 32. L'atelier suit le compte (A1589)
+  reset role;
+  insert into auth.users(id, email, email_confirmed_at) values (ate,'ate@test.local',now()),(lec,'lec@test.local',now());
+  insert into public.user_status(user_id,email,status) values (ate,'ate@test.local','approved'),(lec,'lec@test.local','approved')
+    on conflict (user_id) do update set status='approved';
+  insert into auth.sessions(id, user_id) values (v_s32, ate);
+  perform set_config('request.jwt.claims', json_build_object('sub',ate,'role','authenticated')::text, true);
+  set local role authenticated;
+  -- 32.1 Le compte écrit et relit ; l'heure est celle du serveur et avance ; il ne supprime pas.
+  insert into public.atelier(user_id, ent, data, updated_at) values (ate,'p1','{"at":1,"draft":{"docs":[{"id":"docatelier1"}]}}','2001-01-01');
+  select updated_at into v_t0 from public.atelier where ent = 'p1';
+  if v_t0 < now() - interval '1 minute' then raise exception 'ÉCHEC 32.1 : une heure envoyée par le client est gardée'; end if;
+  update public.atelier set data = data || '{"at":2}' where ent = 'p1';
+  select updated_at into v_t1 from public.atelier where ent = 'p1';
+  if v_t1 <= v_t0 then raise exception 'ÉCHEC 32.1 : une modification n''avance pas l''heure'; end if;
+  begin delete from public.atelier where ent = 'p1'; raise exception 'ÉCHEC 32.1 : un compte supprime une ligne';
+  exception when insufficient_privilege then null; end;
+  begin insert into public.atelier(user_id, ent) values (ate,'a/b'); raise exception 'ÉCHEC 32.1 : un identifiant hors format est accepté';
+  exception when check_violation then null; end;
+  begin insert into public.atelier(user_id, ent) values (lec,'p1'); raise exception 'ÉCHEC 32.1 : un compte écrit le travail d''un autre';
+  exception when insufficient_privilege then null; end;
+  reset role;
+  -- 32.2 Un fichier joint pendant ce travail n'est pas « sans élément ».
+  if not public.att_cite('docatelier1') then raise exception 'ÉCHEC 32.2 : un fichier du travail en cours passe pour orphelin'; end if;
+  -- 32.3 Un autre compte n'en lit rien ; un appareil temporaire non plus.
+  perform set_config('request.jwt.claims', json_build_object('sub',lec,'role','authenticated')::text, true);
+  set local role authenticated;
+  if (select count(*) from public.atelier) <> 0 then raise exception 'ÉCHEC 32.3 : un compte lit le travail d''un autre'; end if;
+  reset role;
+  perform set_config('request.jwt.claims', json_build_object('sub',ate,'role','authenticated','session_id',v_s32)::text, true);
+  set local role authenticated;
+  v_j := public.link_self(encode(extensions.digest('cle-32-0123456789abcdef', 'sha256'), 'hex'), 'Chrome · Windows', now() + interval '5 hours');
+  if (select count(*) from public.atelier) <> 0 then raise exception 'ÉCHEC 32.3 : un appareil temporaire lit le travail du compte'; end if;
+  reset role;
+  -- 32.4 Cent lignes au plus : un travail terminé cède sa place, un travail en cours jamais.
+  insert into public.atelier(user_id, ent, data) select ate, 'q'||i, case when i = 1 then '{"fin":1}'::jsonb else '{"at":1}'::jsonb end from generate_series(1,99) i;
+  insert into public.atelier(user_id, ent, data) values (ate,'q100','{"at":1}');
+  if exists (select 1 from public.atelier where ent = 'q1') then raise exception 'ÉCHEC 32.4 : un travail terminé n''a pas cédé sa place'; end if;
+  begin insert into public.atelier(user_id, ent, data) values (ate,'q101','{"at":1}'); raise exception 'ÉCHEC 32.4 : plus de cent travaux en cours';
+  exception when check_violation then null; end;
+
+  ------------------------------------------------------------------ 33. Le tableau de travail, caché aux lecteurs (A1590)
+  insert into public.libraries(id, name) values ('lib-tb','Tableaux');
+  insert into public.memberships(library_id, user_id, role) values ('lib-tb',lec,'viewer');   -- `ate`, qui la crée, en est l'administrateur
+  insert into public.protocols(id, owner, library_id, data) values ('p-tb', ate, 'lib-tb', '{"id":"p-tb","status":"validated","docs":[{"id":"tb_1"},{"id":"doc33"}]}');
+  insert into public.pdf_annotations(id, owner, library_id, att_id, data) values ('an-tb', ate, 'lib-tb', 'tb_1', '{"t":"txt"}'),('an-33', ate, 'lib-tb', 'doc33', '{"t":"txt"}');
+  perform set_config('request.jwt.claims', json_build_object('sub',lec,'role','authenticated')::text, true);
+  set local role authenticated;
+  if (select string_agg(id, ',') from public.pdf_annotations where library_id = 'lib-tb') is distinct from 'an-33' then
+    raise exception 'ÉCHEC 33 : un lecteur lit un tableau de travail (%)', (select string_agg(id, ',') from public.pdf_annotations where library_id = 'lib-tb'); end if;
+  if public.att_lisible('lib-tb','l/lib-tb/tb_1.pdf') or not public.att_lisible('lib-tb','l/lib-tb/doc33.pdf') then raise exception 'ÉCHEC 33 : le fichier d''un tableau de travail'; end if;
+  reset role;
+  perform set_config('request.jwt.claims', json_build_object('sub',ate,'role','authenticated')::text, true);
+  set local role authenticated;
+  if (select count(*) from public.pdf_annotations where library_id = 'lib-tb') <> 2 or not public.att_lisible('lib-tb','l/lib-tb/tb_1.pdf') then raise exception 'ÉCHEC 33 : un éditeur ne lit plus le tableau'; end if;
 
   ------------------------------------------------------------------ FIN
   reset role;

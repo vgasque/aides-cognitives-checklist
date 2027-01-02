@@ -26,7 +26,7 @@
 
 **Ce qui va au poignet, et seulement cela** (relecture de d100e2e) : l'aide sans images ni documents, et la session
 sans aucun texte libre (`Session.pourLePoignet` : libellé d'un repère nommé à la main, repère libre, textes archivés des
-étapes retirés ; journal borné aux 200 derniers repères). Dit au registre, `deploiement-et-conformite.md` § 3.14. Le
+étapes retirés ; journal borné aux 200 derniers repères). Dit au registre, `deploiement-et-conformite.md` § 3.15. Le
 miroir part clés triées (deux miroirs égaux font les mêmes octets), n'est retenu comme envoyé qu'une fois accepté par
 le système, et perd ses sessions les plus anciennes au-delà de 60 000 octets. L'aide n'est relue qu'une fois, à la
 réception.

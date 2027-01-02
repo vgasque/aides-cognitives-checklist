@@ -1,7 +1,7 @@
 # Langage de design — Aides cognitives
 
 > **FICHIER GÉNÉRÉ** depuis `design/contrat.mjs` par `npm run design:build` — ne pas l’éditer : `npm run check` échoue
-> s’il diffère du contrat. Empreinte du contrat : `62501dc3e16c03b8`.
+> s’il diffère du contrat. Empreinte du contrat : `353d116b44a8a54a`.
 
 Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lecture : **primitives** (valeurs brutes) →
 **rôles** (les tokens CSS, qui ne lisent qu’une primitive) → **composants** (qui ne lisent que des rôles).
@@ -159,9 +159,10 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 | `--row-ic-w` | composant | case de l’icône : le texte de toutes les rangées part du même bord (A1482) | `24px` | idem (fixe) |
 | `--row-chev` | composant | taille du chevron d’une rangée (A1482) | `14px` | idem (fixe) |
 | `--row-chev-c` | composant | encre du chevron : décorative (A1482) | `var(--ink-3)` | idem (fixe) |
+| `--hdr-r` | composant | rayon d’un bouton de la rangée d’en-tête : rond, ou en pilule quand il porte un mot (A1624) | `999px` (`rayon.pilule`) | idem (fixe) |
 | `--card-r` | composant | rayon d’une carte | `var(--r-4)` | idem (fixe) |
 | `--card-bg` | composant | matière d’une carte | `var(--work)` | idem (fixe) |
-| `--card-bd` | composant | bord d’une carte | `var(--work-line)` | idem (fixe) |
+| `--card-bd` | composant | bord d’une carte : aucun (A1625) ; le filet --work-line pendant une session | `transparent` (`mot.transparent`) | idem (fixe) |
 | `--card-sh` | composant | ombre d’une carte | `var(--shadow-work)` | idem (fixe) |
 | `--sheet-r` | composant | rayon d’une fenêtre posée sur le voile | `14px` (`rayon.r4`) | idem (fixe) |
 | `--sheet-bg` | composant | matière d’une fenêtre | `var(--work)` | idem (fixe) |
@@ -216,7 +217,6 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 - `--row-chev-c` (clair) = `var(--ink-3)` — --ink-3 : chevrons et puces, jamais du texte
 - `--card-r` (clair) = `var(--r-4)` — le cran 4
 - `--card-bg` (clair) = `var(--work)` — la matière de travail
-- `--card-bd` (clair) = `var(--work-line)` — le filet de carte (A1334)
 - `--card-sh` (clair) = `var(--shadow-work)` — niveau 1, posé
 - `--sheet-bg` (clair) = `var(--work)` — la matière de travail
 - `--sheet-sh` (clair) = `var(--shadow-dlg)` — niveau 4
@@ -250,7 +250,7 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 - **Durées** : --dur-1 · --dur-2 · --dur-3 ; **courbes** : --ease-out · --ease-pop ; animations libres (horloge, signal) : alarmPulse, sd-ring, spin, accSpin, accPulse, bootLate, cdBeat, tLife, holdfill, sldot, pulse, toastPulse, fl, sf, foldSpot, revFl, moOpen, wtOk, ovBump, grabWake
 - **Ombres** (élévation, une encre `rgba(20,24,29,…)`) : --shadow-work · --shadow-float · --shadow-menu · --shadow-dlg · --shadow-up · --shadow-cur
 - **Paliers de media query** (px) : 360 · 400 · 430 · 480 · 560 · 640 · 780 · 1000 · 1200 · 1440
-- **Paliers de mise en page** (`html.zw…`, ZOOM_W_STEPS) : 1200 · 900 · 700 · 640 · 560 · 480 · 430 · 400 · 360 · 300
+- **Paliers de mise en page** (`html.zw…`, ZOOM_W_STEPS) : 1200 · 1100 · 900 · 700 · 640 · 560 · 480 · 430 · 400 · 360 · 300
 
 ## Primitives
 
@@ -323,7 +323,7 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 
 - Règle maîtresse : `.eso-grp,.att-more,.coll-head,.sel-bar,.dir-book .dir-grid,.ctg-book,.hdr-hist,body.view-home #hdrNew,.conf-block.fold-card,.pre-flow,.ref-tocwrap>.ref-toc,.ref-main .md-body,.ed-ident,.esl-grp,.opt,body.view-read .read-side .rt-gl,.sess-join,.sess-row,.sess-grp,.last-sess,.blk,.ed-forget,.ed-card,.le-grp,.ov-block,.pre-rows,.acct-card,.su-card,.vi-card,.emp-p,.set-row,.set-grp,.adm-kpi,.stg-card,.ai-modal.page .cm-list,.rv-gs,.imp-grp,.imp-dcard,.etab-lh,.etab-l,body.view-pedit .md-ed.etab .md-ppane,.mi-acts,:is(.rt-dock.cd,.cdv) :is(.tmcard,.gst)`
 - Matière : `background:var(--card-bg)` ; `border:1px solid var(--card-bd)` ; `border-radius:var(--card-r)` ; `box-shadow:var(--card-sh)`
-- La matière de TRAVAIL : blanc, filet opaque, rayon 14, ombre posée (niveau 1) ; la nuit, pas d’ombre. Le texte à --card-pad du bord.
+- La matière de TRAVAIL : blanc, sans contour (A1625 ; le filet reste pendant une session et en contraste renforcé), rayon 14, ombre posée (niveau 1) ; la nuit, pas d’ombre. Le texte à --card-pad du bord.
 
 ### feuille
 
@@ -335,7 +335,7 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 
 - Règle maîtresse : `.ai-card .ai-x,.popmenu.sheet .pm-x`
 - Matière : `background:var(--amb-2)`
-- Toute feuille du bas a sa croix, fenêtre ou menu (A1483). La croix d’une fenêtre (A1468) : un rond de 40 px (cible 44 par halo), --amb-2 sur la carte blanche, --work sur une page ; centrée dans la tête. Une feuille de réglages la remplace par « Terminé », action en texte à l’accent.
+- Toute feuille du bas a sa croix, fenêtre ou menu (A1483). La croix d’une fenêtre (A1468) : un rond de 40 px (cible 44 par halo), --amb-2 sur la carte blanche, --work sur une page ; à gauche, le titre au centre (A1623). Une feuille de réglages la remplace par « Terminé », à droite, action en texte à l’accent.
 
 ### notice
 
@@ -356,7 +356,7 @@ sans toucher une règle.
 
 | Composant | Tokens |
 |---|---|
-| bouton | `--btn-r` `--btn-bg` `--btn-bd` `--btn-sh` `--btn-fw` `--btn-h` `--btn-h-s` `--btn-px` |
+| bouton | `--btn-r` `--btn-bg` `--btn-bd` `--btn-sh` `--btn-fw` `--btn-h` `--btn-h-s` `--btn-px` `--hdr-r` |
 | icone | `--ic-stroke` |
 | etiquette | `--tag-r` `--tag-fw` `--tag-px` |
 | puce | `--chip-r` `--chip-bg` `--chip-bd` `--chip-h` `--chip-fw` |
