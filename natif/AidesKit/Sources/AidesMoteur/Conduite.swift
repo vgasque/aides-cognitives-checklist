@@ -48,10 +48,23 @@ public enum Conduite {
 
     /// Le mot d'échéance d'un minuteur (`tmDueMot`) : la première partie de son action, 32 caractères au plus.
     public static func motEcheance(_ m: Minuteur) -> String {
-        let x = m.aEcheance.replacingOccurrences(of: "**", with: "")
+        let x = motEcheanceEntier(m)
+        return x.count > 32 ? String(x.prefix(31)).trimmingCharacters(in: .whitespaces) + "…" : x
+    }
+
+    /// Le même, sans la coupe (A2151) : la montre le met sur plusieurs lignes, et la voix le lit en entier.
+    public static func motEcheanceEntier(_ m: Minuteur) -> String {
+        m.aEcheance.replacingOccurrences(of: "**", with: "")
             .split(separator: finDeMot.r, maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init)?
             .trimmingCharacters(in: .whitespaces) ?? ""
-        return x.count > 32 ? String(x.prefix(31)).trimmingCharacters(in: .whitespaces) + "…" : x
+    }
+
+    /// Le mot d'échéance là où la place manque : au-delà de 32 caractères, ce qui précède sa parenthèse ou sa virgule,
+    /// jamais une parenthèse laissée ouverte ni un mot coupé.
+    public static func motBref(_ mot: String) -> String {
+        guard mot.count > 32 else { return mot }
+        let nom = Libelle.parties(mot).nom
+        return nom.count > 32 ? nom.split(separator: ", ").first.map(String.init) ?? nom : nom
     }
 
     /// `tmMot1` / `tmMot2` : « RACS — pouls repris » → (« RACS », « pouls repris »).

@@ -260,7 +260,11 @@ Choix de V (01/01) : plutôt qu'une alerte posée en avance ou une session prolo
   l’échéance, « C’est l’heure » et « Vu » passent avant tout : en très grand texte, la taille se borne à la place qui
   reste, sans retirer un mot de l’auteur. Un long libellé se coupait pourtant à deux lignes, sur 46 mm aussi : la pile
   partageait la hauteur avec les vides ; il est maintenant servi avant eux (la précision entre parenthèses reste). Le bouton
-  du cycle, lui, prend le nom court quand le libellé ne tient pas (« Rééva-luation… »). La mention entière reste dans la liste et pour VoiceOver.
+  du cycle, lui, prend le nom court quand le libellé ne tient pas (« Rééva-luation… »).
+  La vraie coupe était en amont : `motEcheance` s’arrête à 32 caractères, comme la PWA. Il ne change pas ; la montre reçoit
+  `motEcheanceEntier`, et l’activité en direct, le bandeau et le bouton du cycle lisent `motBref` (ce qui précède la parenthèse
+  ou la virgule d’un libellé trop long).
+  La mention entière reste dans la liste et pour VoiceOver.
   Le temps continue au poignet, les gestes partent au retour.
 
 **Ce que ce choix laisse** : iPhone hors de portée, l'alerte sonne sur lui seul ; poignet baissé, la montre ne dit rien. iPhone déverrouillé

@@ -31,7 +31,7 @@ extension CoupDOeil {
 
     /// Les deux lignes à côté du temps : où l'on en est, et ce que le temps compte.
     func lignes(du: Date?) -> (haut: String, bas: String) {
-        let quoi = mot.isEmpty ? tete : mot
+        let mot = motBref, quoi = mot.isEmpty ? tete : mot
         if du != nil { return ("△ C’est l’heure", quoi) }
         switch phase {
         case .marche: return (boucle ? tete : bloc, mot.isEmpty ? (boucle ? "Fin du cycle dans" : tete) : mot + " dans")

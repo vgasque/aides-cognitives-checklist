@@ -496,7 +496,7 @@ private struct BandeauTemps: View {
         if o.phase != .sans {
             HStack(spacing: 6) {
                 if du != nil {
-                    Text("△ \(o.mot.isEmpty ? o.tete : o.mot)").font(.footnote.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text("△ \(o.mot.isEmpty ? o.tete : o.motBref)").font(.footnote.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
                 } else {
                     // iPhone loin : l'anneau laisse sa place aux mots, sur 40 mm les deux ne tiennent pas.
                     if !loin { TimelineView(.periodic(from: .now, by: 1)) { ctx in
@@ -763,11 +763,14 @@ private struct MotCycle: View {
     let mot: String
 
     var body: some View {
-        let deux = Libelle.deuxLignes(mot), court = Libelle.deuxLignes(Libelle.court(Libelle.parties(mot).nom))
+        let deux = Libelle.deuxLignes(mot), bref = Conduite.motBref(mot)
+        let nom = Libelle.deuxLignes(bref), court = Libelle.deuxLignes(Libelle.court(Libelle.parties(bref).nom))
         ViewThatFits(in: .horizontal) {
             ligne(mot, .footnote)
             ligne(deux, .footnote)
             ligne(deux, .system(size: 11))
+            ligne(nom, .footnote)
+            ligne(nom, .system(size: 11))
             ligne(court, .footnote)
             ligne(court, .system(size: 11))
             Text(court).font(.footnote.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.7)
