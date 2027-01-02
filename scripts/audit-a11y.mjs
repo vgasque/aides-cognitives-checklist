@@ -450,7 +450,7 @@ const SURFACES = [
       await __acCalme(350);
       const g=document.querySelector('#dockSheet [data-cxgo]'); if(g)g.click();
       await new Promise(r=>setTimeout(r,700)); } },
-  { nom:'état · minuteur échu', w:390, prep:'read', must:'.seg.due,.tmcard.due', fn: async()=>{
+  { nom:'état · minuteur échu', w:390, prep:'read', must:'#panHead.due,#panHead .due,.seg.due,.tmcard.due', fn: async()=>{
       /* Les minuteurs du Runtime sont un DICTIONNAIRE par id, pas un tableau — et l'échéance se
          calcule sur `elapsedMs` + `lastStart`, pas sur une durée nue. On arme, puis on antidate. */
       const R=Runtime, ks=Object.keys(R.timers||{});
@@ -760,7 +760,7 @@ for (const [aide, w] of [[/Arrêt cardiaque/,390],[/Anaphylaxie/,390],[/Arrêt c
   const bad = m.filter(k=>k.w<44||k.h<44||k.coupe);
   checks++;
   const nom = `${aide.source} · ${w} px`;
-  if (m.length<4 || bad.length) { fails++;
+  if (m.length<3 || bad.length)   /* A1634 : trois touches au téléphone */ { fails++;
     console.log(`  ✗ ${nom} : touche(s) du quai sous 44 × 44 px touchables, ou mot coupé (${m.length} touche(s) mesurée(s))`);
     bad.forEach(k=>console.log(`      ${k.id} « ${k.txt} » ${k.w} × ${k.h}${k.coupe?' — mot coupé':''}`));
   } else console.log(`  ✓ ${nom} : ${m.map(k=>k.txt+' '+k.w+'×'+k.h).join(' · ')}`);

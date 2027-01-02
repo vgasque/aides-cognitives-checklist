@@ -233,15 +233,33 @@ const e6=await p.evaluate(async()=>{
  return {pill:!!pill,sub,jamais:document.querySelector('main').textContent.indexOf('jamais répétée')>=0};});
 t('méta SANS pastille exercice (v4.29.0 : elle captait l’œil pour rien) — la date vit dans le choix de la touche « Exercice »', e6.pill===false&&/dernier :/.test(e6.sub), JSON.stringify({pill:e6.pill,sub:e6.sub}));
 t('AUCUN rappel « jamais répétée » nulle part (décision utilisateur)', e6.jamais===false);
-console.log('=== session RÉELLE : rien ne change, compte-rendu enrichi aussi ===');
+console.log('=== session RÉELLE : le même panneau (A1634), compte-rendu enrichi aussi ===');
+/* A1634 : le panneau est un écran de téléphone ; la suite (compte rendu) ne dépend pas de la largeur. */
+await p.setViewportSize({width:390,height:844});await calme(p,700);
 const e7=await p.evaluate(async()=>{
  document.getElementById('sessStart').click();await new Promise(r=>setTimeout(r,400));
  const cb=document.getElementById('crisisBand');
- const real={pan:document.body.classList.contains('pan-ex')||!document.getElementById('panHead').hidden,capsule:document.getElementById('crisisDock').offsetHeight>0,fin:document.getElementById('endKey').offsetWidth>0,mot:document.getElementById('allBtn').innerText.trim(),tag:cb.querySelector('.cb-tag').textContent,exo:cb.classList.contains('exo'),
+ const real={pan:document.body.classList.contains('pan-on')||!document.getElementById('panHead').hidden,capsule:document.getElementById('crisisDock').offsetHeight>0,fin:document.getElementById('endKey').offsetWidth>0,mot:document.getElementById('allBtn').innerText.trim(),tag:cb.querySelector('.cb-tag').textContent,exo:cb.classList.contains('exo'),
    /* v5.6 (A14) : la pilule de mode a cédé la place au SUR-TITRE, dans la zone d'identité —
       un seul énoncé du mode, du côté où l'œil arrive. Le témoin suit le composant. */
    pilule:(document.getElementById('brandSur')||{}).textContent||'',
-   strip:document.getElementById('cbTimers').textContent};
+   strip:document.getElementById('cbTimers').textContent,menu:((_moreRows||[]).slice(-1)[0]||{}).label||''};
+ const pn=()=>document.getElementById('panHead'),pq=async()=>{updateRtStrip();await __acCalme(250);},sur=()=>document.getElementById('brandSur').textContent.replace(/\u00a0/g,' ').trim();
+ /* A1634 : sur une copie de l'état — tout est rendu avant la suite. */
+ const T=Runtime.timers,C=Runtime.fiche,al={};
+ Runtime.timers={};[['z1','Un'],['z2','Deux']].forEach(([id,l])=>{Runtime.timers[id]={id,label:l,type:'interval',seconds:60,elapsedMs:60000,running:false,ack:false,cycles:0,lastStart:0,firstAt:Date.now()-60000};});
+ await pq();al.tete=pn().querySelector('.spn-l').textContent;al.cs=pn().querySelector('.spn-c').textContent;
+ await new Promise(r=>setTimeout(r,650));{const v=pn().querySelector('[data-pan="vu"]');al.vu=!!v;if(v)v.click();}await pq();   // horloge : les boutons parus sont sourds 0,6 s
+ al.apres=pn().querySelector('.spn-l').textContent;al.cs2=pn().querySelector('.spn-c').textContent;
+ const sh={},K={mode:Share.mode,status:Share.status,role:Share.role,participants:Share.participants,isStale:Share.isStale},sid=Runtime.sessionId;
+ Share.mode='host';Share.status='active';Share.participants=[{id:'a',last_seen:new Date().toISOString()}];Share.isStale=()=>false;await pq();sh.hote=sur();
+ Share.isStale=()=>true;await pq();sh.fige=sur();sh.off=document.getElementById('brandSur').classList.contains('off');
+ Share.mode='guest';Share.status='revoked';Share.role='scribe';Runtime.sessionId=null;
+ Object.values(Runtime.timers).forEach(t=>{t.ack=true;t.elapsedMs=0;t.firstAt=0;});await pq();sh.coupe=sur();
+ await new Promise(r=>setTimeout(r,650));{const g=pn().querySelector('[data-pan="go"]');if(g)g.click();sh.gele=!!g&&!Object.values(Runtime.timers).some(t=>t.running);}   // horloge : les boutons parus sont sourds 0,6 s
+ Object.assign(Share,K);Runtime.sessionId=sid;
+ Runtime.timers={};const cs0=C.timers,cn0=C.counters;C.timers=[];C.counters=[];await pq();const sans={tete:pn().textContent};pn().querySelector('.spn-o').click();await __acCalme(400);sans.cd=cdVisible();
+ C.timers=cs0;C.counters=cn0;Runtime.timers=T;state.rtOpen=null;render();await __acCalme(300);
  /* v5.6 : l'entrée sur complication est une TOUCHE DU DOCK (règle B : à un seul événement,
     elle entre directement ; à deux ou plus, elle ouvre le volet). */
  {const k=document.getElementById('cxKey');
@@ -253,16 +271,21 @@ const e7=await p.evaluate(async()=>{
  const card=document.querySelector('.last-sess');
  exportSessionReport(lastEndedSession.id);await new Promise(r=>setTimeout(r,400));
  const h=document.getElementById('reportBody').innerHTML;
- return {real,carte:card?card.textContent.slice(0,40):null,
+ return {real,al,sh,sans,carte:card?card.textContent.slice(0,40):null,
   wm:/class="wm">EXERCICE/.test(h),cx:/class="tic bolt"/.test(h)&&/Laryngospasme/.test(h)};});
 /* v4.70.1 : la session RÉELLE n'a plus d'étiquette de bandeau — le mode se lit dans la barre,
    une seule fois. A920 (témoin réécrit — planche 15) : « SESSION » se lisait DEUX fois, au sur-titre (A519) et à la
    capsule ; le sur-titre se tait, la capsule le dit. On mesure les deux moitiés : sur-titre sans « Session », capsule
    avec « ● Session », bandeau nu. */
-t('session réelle : bandeau nu, « ● Session » au quai SEULEMENT (A920 : plus au sur-titre)',
-  e7.real.tag===''&&!/Session/i.test(e7.real.pilule)&&!e7.real.exo&&/Session/.test(e7.real.strip),
-  JSON.stringify(e7.real));
-t('A1632 · une VRAIE session garde la capsule, « Fin » et « Tout voir » : aucun panneau', !e7.real.pan&&e7.real.capsule&&e7.real.fin&&/Tout voir/.test(e7.real.mot), JSON.stringify(e7.real));
+t('A1634 · session réelle : bandeau nu, « ● Session · mm:ss » sous le titre, une seule fois à l’écran',
+  e7.real.tag===''&&/^Session · \d\d:\d\d$/.test(e7.real.pilule.replace(/\u00a0/g,' ').trim())&&!e7.real.exo&&!e7.real.capsule,JSON.stringify(e7.real));
+t('A1634 · une VRAIE session a le panneau : trois touches, ni capsule ni « Fin » ; « Terminer la session… » est la dernière rangée du menu ⋯',
+  e7.real.pan&&!e7.real.capsule&&!e7.real.fin&&/Vue d.ensemble/.test(e7.real.mot)&&/^Terminer la session…/.test(e7.real.menu),JSON.stringify(e7.real));
+t('A1634 · deux alarmes : la tête dit la première, la seconde est nommée à côté ; « Vu » passe à la suivante, jamais un oubli muet',
+  /△/.test(e7.al.tete)&&/échu :/.test(e7.al.cs)&&e7.al.vu&&/△/.test(e7.al.apres)&&!/échu :/.test(e7.al.cs2),JSON.stringify(e7.al));
+t('A1634 · le partage se dit sous le titre : « Partagé » et son compte ; lien figé, le vert tombe ; un accès retiré rend les boutons du panneau sourds',
+  /^Partagé · 1/.test(e7.sh.hote)&&/lien figé/.test(e7.sh.fige)&&e7.sh.off&&/Partage coupé/.test(e7.sh.coupe)&&e7.sh.gele,JSON.stringify(e7.sh));
+t('A1634 · sans minuteur, la tête reste : le temps depuis le début, et la porte de la Conduite',/Depuis le début/.test(e7.sans.tete)&&e7.sans.cd,JSON.stringify(e7.sans));
 t('carte-bilan réelle : « Session terminée »', /Session terminée/.test(e7.carte||''), ''+e7.carte);
 t('compte-rendu RÉEL : ⚡ complication restituée, SANS filigrane', e7.cx&&!e7.wm, JSON.stringify({cx:e7.cx,wm:e7.wm}));
 await p.close();await br.close();srv.close();

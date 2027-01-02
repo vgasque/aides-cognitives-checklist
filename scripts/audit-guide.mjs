@@ -148,7 +148,9 @@ for (const c of JOUES) {
       } else if (id === 'cx') { if (!clic('#main [data-cxback]')) clic('#cxKey'); }
       else if (id === 'tk') { if (!clic('#dockSheet .ds-x')) clic('#tkKey'); }
       else if (id === 'fin') {
-        if (!q('#endSessModal.on')) clic('#endKey');
+        if (!q('#endSessModal.on')) {   // A1634 : au téléphone, la fin est la dernière rangée du menu ⋯
+          if (!document.body.classList.contains('pan-on')) clic('#endKey');
+          else { clic('#hdrMore'); await __acCalme(300); [...document.querySelectorAll('#moreMenu .mm-row')].pop().click(); } }
         else { const b = q('#endSessYes'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
           await new Promise(r => setTimeout(r, 1400)); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); }
       }
