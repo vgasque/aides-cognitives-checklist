@@ -340,7 +340,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-cqQ+cV8xh4JmqHB+cOGTeBly6T39d484xV8nmdkiOyY='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-KshhyDOyHx7XxpndBZWvwkx8g7fAK8WNTTUQ0MfT5C8='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -14082,7 +14082,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.94.0';
+const APP_VERSION='6.94.1';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -44449,6 +44449,7 @@ function annClean(x){
 /* A1492 — `d` : ce qui attend d'être envoyé, l'heure du geste par annotation (« sale ») ; `sc` : à qui va ce qu'on pose
    dans CE document, retenu par document et par appareil ('m' = pour moi ; absent = la bibliothèque du document). */
 const ANN_QT=1200;   // A1591 : 300 coupait un passage qu'on met ensuite dans un protocole
+const ANN_QT0=300;   // A1639 : la coupe d'avant A1591 (et de l'app iOS jusqu'au 02/01/2027), encore écrite dans les surlignages d'alors
 function annVide(){return {v:1,a:Object.create(null),h:[],r:[],d:Object.create(null)};}
 function annOpClean(op){if(!op||typeof op!=='object'||!Array.isArray(op.c)||!op.c.length||op.c.length>500)return null;
   const c=[];
@@ -45324,8 +45325,8 @@ function annPasMots(runs,a,b){[a,b]=annEntiers(runs,a,b);let t='',p=null;
 /* A1609 — UN SURLIGNAGE D'AVANT LA RÈGLE PEUT FINIR AU MILIEU D'UNE DOSE (« 0, » pour « 0,5 mg »). Avant d'aller au protocole, son texte
    est relu dans la page et rendu à ses mots entiers : {a, b, txt}, ou null si la page ne dit pas la même chose à un mot près — rien ne
    part alors, et l'écran le dit ; jamais le vieux texte. `b` : ses bouts d'après ses bandes ; sinon on le cherche dans la page, et deux
-   endroits qui ne donnent pas le même texte ne décident pas. PURE (testée). */
-function annRelu(runs,b,qt){const Q=pdfPli(qt).t,coupe=String(qt||'').length>=ANN_QT,lu=(a,z)=>{[a,z]=annEntiers(runs,a,z);return {a,b:z,txt:annPasMots(runs,a,z)};};if(!Q)return null;
+   endroits qui ne donnent pas le même texte ne décident pas. A1639 : gardé à 300 caractères juste, il a été coupé là. PURE (testée). */
+function annRelu(runs,b,qt){const Q=pdfPli(qt).t,nq=String(qt||'').length,coupe=nq===ANN_QT0||nq>=ANN_QT,lu=(a,z)=>{[a,z]=annEntiers(runs,a,z);return {a,b:z,txt:annPasMots(runs,a,z)};};if(!Q)return null;
   const memes=t=>{const A=pdfPli(t).t,W=t.split(/\s+/),B=coupe?Q.slice(0,-4):Q,i=A.indexOf(B),n=w=>Math.max(1,pdfPli(w).t.length);
     return i>=0&&i<n(W[0])&&(coupe||A.length-i-B.length<n(W[W.length-1]));};
   if(b){const r=lu(b.a,b.b);if(memes(r.txt))return r;}

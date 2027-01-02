@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## [6.94.1] — 2027-01-02
+Un long surlignage ancien se remet au protocole. Rien à rejouer sur le serveur.
+
+- **Corrigé** : un surlignage de plus de 300 caractères, posé avant la version 6.78 ou dans l'application iOS, était refusé à tort par « Au
+  protocole ». Il part maintenant en entier, relu dans la page.
+- **Décision** : A1639 (`docs/decisions/lot-v6-94-1.md`), même règle et même exemple que l'application iOS.
+- **Vérifié** : défaut reproduit avant correction, tests (Chromium), 36 garde-fous, audit complet. **Non vérifié** : un vrai document ancien.
+
 ## [6.94.0] — 2027-01-02
 Avec un compte, ce que l'IA a écrit et vos révisions se retrouvent sur tous vos appareils. Le serveur doit être à jour (schéma et fonction « ia » du
 lot commun avec l'application iOS) ; avec un serveur d'avant, rien ne casse : ces contenus restent sur l'appareil.
@@ -246,21 +254,3 @@ une seule fois suffit pour cette version et la 6.76.0.
 - **Décisions** : A1589-A1590 (`docs/decisions/lot-v6-77.md`).
 - **Vérifié** : 2 760 tests (Chromium), 36 garde-fous, audit complet vert ; le schéma et ses tests joués sur un PostgreSQL 16 local. WebKit est joué
   par la CI. **Non vérifié** : deux appareils réels sur un vrai serveur.
-
-## [6.76.0] — 2027-01-01
-L'atelier, premier lot visible : écrire ou mettre à jour un protocole à côté de son PDF. **Le serveur est à rejouer**
-(`supabase/schema.sql`) avant de s'en servir en équipe.
-
-- **Le PDF à côté du protocole** : moitié d'écran sur tablette et ordinateur, plein écran au téléphone avec une carte qui ramène au texte.
-  On y entre par le menu ⋯ (« Écrire à côté du PDF »), la carte des documents, ou « Partir d'un PDF… » d'un protocole vide.
-- **Un passage sélectionné devient une ligne** : titre, texte, puce ou encadré « Attention ». Le texte pris se modifie librement.
-- **Mettre à jour un protocole existant** : toucher une ligne, puis un passage, propose « Remplacer la ligne » ou « Compléter ».
-- **Chaque ligne dit d'où elle vient**, dans l'éditeur : « p. 1 » ramène au passage, et la marge du PDF montre ce qui est déjà pris. Une ligne
-  retouchée garde sa source et se dit « reformulée ».
-- **Quitter et revenir** : un protocole publié ne change pas avant « Terminer ». Sa lecture propose « Reprendre », à la page et à la ligne
-  où l'on était. La version d'avant reste dans « Versions ».
-- **Un appareil resté sur une ancienne version n'efface plus les sources** : le serveur les garde (c'est l'objet de la mise à jour).
-- **Limites** : une mise à jour en cours reste sur l'appareil où on l'a commencée ; un PDF scanné n'a pas de texte à sélectionner.
-- **Décisions** : A1584-A1588 (`docs/decisions/lot-v6-76.md`).
-- **Vérifié** : 2 746 tests (Chromium), 36 garde-fous, audit complet (un contrôle sans lien rouge sous charge, vert rejoué seul) ; le schéma
-  et ses tests joués sur un PostgreSQL 16 local. WebKit est joué par la CI. **Non vérifié** : un iPhone et un iPad réels.
