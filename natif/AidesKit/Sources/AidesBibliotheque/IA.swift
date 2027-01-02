@@ -137,7 +137,7 @@ public enum IA {
         public var signe: String { switch self { case .confirme: "✓"; case .nuance: "≈"; case .contredit: "△" } }
     }
     public struct Point: Sendable, Hashable { public var cite: String, effet: Effet, src: String, grade: String, note: String }
-    public struct Lecture: Sendable, Equatable {
+    public struct Lecture: Sendable, Hashable {
         /// Lue sur l'article joint (sinon : sur le résumé de PubMed) ; le PDF est parti avec.
         public var article = false, pdf = false
         public var niveau = ""

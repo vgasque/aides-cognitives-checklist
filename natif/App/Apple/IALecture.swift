@@ -22,11 +22,9 @@ struct FeuilleLecture: View {
     let cible: CibleLecture
     let confronter: (IA.Lecture, LectureDemandee) -> Void
 
-    private enum Etape: Hashable { case choix, demande, resultat }
+    private enum Etape: Hashable { case demande(DemandeEnCours), resultat(IA.Lecture) }
     private struct Joint { var texte: String, nom: String, dit: String, pdf: Data?, trop = false }
     @State private var chemin: [Etape] = []
-    @State private var demande: DemandeEnCours?
-    @State private var lecture: IA.Lecture?
     @State private var joint: Joint?
     @State private var avecPDF = false
     @State private var choisir = false
@@ -45,9 +43,8 @@ struct FeuilleLecture: View {
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button(cible.deja == nil ? "Annuler" : "Fermer") { fermer() } } }
                 .navigationDestination(for: Etape.self) { p in
                     switch p {
-                    case .choix: choix
-                    case .demande: if let demande { DemandeIAVue(demande: demande) }
-                    case .resultat: if let lecture { resultat(lecture, office: false).navigationBarBackButtonHidden() }
+                    case .demande(let d): DemandeIAVue(demande: d)
+                    case .resultat(let l): resultat(l, office: false).navigationBarBackButtonHidden()
                     }
                 }
         }
@@ -150,7 +147,7 @@ struct FeuilleLecture: View {
 
     private func envoyer() {
         let d = D, e = cible.element, j = joint, pdf = avecPDF && service.fournisseur?.litPDF == true ? j?.pdf : nil
-        demande = DemandeEnCours(
+        let demande = DemandeEnCours(
             envoi: DemandeIA(.lire, prompt: d.prompt(bibliotheque.ia.consignes[.lire] ?? "", article: j != nil), bibliotheque: e.commun.bibliotheque, pmid: d.pmid,
                              article: j.map { .init(texte: $0.texte, nom: $0.nom, pdf: pdf) }),
             quoi: "le texte de «\u{a0}\(d.nom)\u{a0}», " + (j == nil ? "le titre et le numéro de la parution" : "le titre de la parution et l’article joint (son texte\(pdf == nil ? "" : " et le PDF"))"),
@@ -158,11 +155,10 @@ struct FeuilleLecture: View {
             guard let o = IA.objet(r.texte) else { return .refus("forme") }
             var l = IA.lire(o, texte: d.texte, source: j?.texte ?? r.resume, article: j != nil)
             l.pdf = r.pdf
-            lecture = l
-            chemin = [.resultat]   // la demande n'est plus derrière : revenir en arrière n'en renverrait pas une autre
+            chemin = [.resultat(l)]   // la demande n'est plus derrière : revenir en arrière n'en renverrait pas une autre
             return .recue
         }
-        chemin.append(.demande)
+        chemin.append(.demande(demande))
     }
 
     // MARK: Ce que l'IA en dit

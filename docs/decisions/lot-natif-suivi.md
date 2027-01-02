@@ -74,6 +74,11 @@ Cinq ajouts y sont nés et sont partis aussi dans la PWA (v6.74.0, A1578-A1581) 
   écrire une aide ou un protocole avec l'IA, la veille lue app fermée, l'IA de l'établissement dans Administration.
 - Essais : `-essaiIA` et `-essaiIASansCle` jouent un compte et des réponses inventés dans le simulateur ; rien ne sort.
 
+**Ce qu'une page poussée montre voyage dans le chemin** (02/01/2027, vu sur le Mac : « Lire le résumé » ouvrait une page
+blanche). La demande et la lecture étaient gardées dans des états lus seulement par `navigationDestination` : SwiftUI n'en
+suivait pas le changement. Elles sont portées par l'étape (`.demande(d)`, `.resultat(l)`) ; la recherche, l'attente et le
+refus de « Un cas clinique » sont lus par le corps de la feuille.
+
 ## A2204 — « Travail » : l'accueil pour soigner, un lieu pour le reste
 
 Décidé le 1er janvier 2027, pour le build d'après. Amende A2020, A2029, A2040, A2148 (l'accueil) et A2047 (le lieu « Suivi »).

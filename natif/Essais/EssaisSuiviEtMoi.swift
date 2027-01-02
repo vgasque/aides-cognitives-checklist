@@ -371,7 +371,7 @@ final class EssaisSuiviEtMoi: EssaisCommuns {
         try toucher("Veille")
         // Le niveau « Normal » en lit cinq d'office, par importance : la lecture se demande sur la dernière.
         try constater("les recommandations sont lues d'office") { self.present("Lu d’office par votre IA") }
-        try toucher("Afficher")   // les essais, repliés
+        try toucher("Essais, 3, Afficher")   // repliés ; la HAS a son propre « Afficher »
         try toucher("Lire avec votre IA")
         try constater("on sait ce qui part") { self.present("lit le résumé de PubMed") && self.present("L’article, si vous l’avez") }
         try toucher("Coller le texte…")
