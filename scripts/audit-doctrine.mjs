@@ -14701,7 +14701,9 @@ await sec('A951 A953 A1484 · « Apprendre » : la façon sur la révision, deux
   t('A951 · ouverte au clavier, la page met le focus sur la première révision (« Cette semaine ») ; au doigt, sur son titre (A492)',a.focus&&a.titre0,JSON.stringify(a));
   // A953 — l'étape à deux colonnes : le terme, la flèche, le champ à sa droite.
   const b=await page.evaluate(async()=>{const o={},f=fiches.find(x=>Array.isArray(x.blocks)&&apprExos(x).some(q=>q.face));if(!f)return {f:false};
-    appr.mode='ia';apprSave();let i=-1;for(let k=0;k<12&&i<0;k++){apprStart(f.id);await __acCalme(150);i=_ap.exos.findIndex(q=>q.face);}
+    appr.mode='ia';apprSave();let i=-1;
+    // le tirage est fixé par la semaine et l'identifiant (neuf à chaque banc) : douze fois la même semaine redonnait douze fois le même, parfois sans étape à deux colonnes
+    apprStart(f.id);await __acCalme(150);i=_ap.exos.findIndex(q=>q.face);for(let k=0;k<40&&i<0;k++){_ap.exos=apprPick(apprExosDe(f),{},'banc'+k,8);i=_ap.exos.findIndex(q=>q.face);}
     // le terme le plus LONG du tirage : c'est lui qui pousserait le champ sous le terme (« Adrénaline IV titrée », vu rouge)
     _ap.exos.forEach((q,j)=>{if(q.face&&q.face.length>_ap.exos[i].face.length)i=j;});
     o.i=i;if(i<0)return o;_ap.i=i;_ap.st=null;apprRepaint();await __acCalme(200);const V=document.querySelector(':is(#apprPage,#apprView)'),x=_ap.exos[i];
