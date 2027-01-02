@@ -191,7 +191,7 @@ final class CapturesTests: XCTestCase {
             image("ia-consommation")
             toucher("Travail", exact: true)
             toucher("Veille")
-            toucher("Essais, ")   // repliés : les recommandations sont déjà lues d'office
+            toucher("Essais")   // repliés : les recommandations sont déjà lues d'office
             toucher("Lire avec votre IA")
             image("ia-lire")
             toucher("Lire le résumé")
@@ -222,6 +222,8 @@ final class CapturesTests: XCTestCase {
             toucher("Bibliothèque", exact: true)
             toucher("Créer", exact: true)
             toucher("Aide cognitive")
+            Thread.sleep(forTimeInterval: 1.2)   // le titre prend le clavier, qui couvre le sommaire
+            sansClavier()
             toucher("Prise en charge")
             ecrire("Étape", "Préparer le plateau d’intubation")
             sansClavier()

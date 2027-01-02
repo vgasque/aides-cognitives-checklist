@@ -291,7 +291,7 @@ struct SuiviView: View {
                 .disabled(bibliotheque.catalogue.elements.isEmpty)
                 .accessibilityLabel("Ajouter une tâche")
         }
-        .padding(.horizontal, 4).padding(.top, 8).padding(.bottom, 10)
+        .padding(.trailing, 4).padding(.top, 8).padding(.bottom, 10)
     }
 
     @ViewBuilder private func taches(_ L: [EnPlan], seance: Bool) -> some View {

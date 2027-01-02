@@ -490,11 +490,11 @@ struct RangeeParution: View {
         }
             if let v = calcul.v.marques[ligne.id]?.lueParIA {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text("**Lu d’office par votre IA**\u{a0}· \(v.mot)").font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
+                    Text("**Lu d’office par votre IA**\u{a0}· \(v.mot.replacing("≈ ", with: "≈\u{a0}"))").font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
                         .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                     if let revoir { Button("Voir la lecture", action: revoir).modifier(LienVeille()).fixedSize() }
                 }
-                .padding(.horizontal, 12).background(Color.Contrat.amb, in: .rect(cornerRadius: 12))
+                .padding(.horizontal, 12).padding(.vertical, 10).background(Color.Contrat.amb, in: .rect(cornerRadius: 12))
             }
             if let lire {
                 Button(action: lire) { HStack(spacing: 6) { Image(systemName: "sparkles").accessibilityHidden(true); Text("Lire avec votre IA") } }.modifier(LienVeille())

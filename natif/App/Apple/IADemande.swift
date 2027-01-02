@@ -21,7 +21,11 @@ struct TagIA: View {
 }
 
 /// Une demande prête à partir, et ce qu'on fait de sa réponse.
-struct DemandeEnCours {
+/// Portée par le chemin de la navigation (`Hashable`) : lue dans un état à côté, SwiftUI gardait sa première valeur, vide.
+struct DemandeEnCours: Hashable {
+    let id = UUID()
+    static func == (a: Self, b: Self) -> Bool { a.id == b.id }
+    func hash(into h: inout Hasher) { h.combine(id) }
     enum Issue { case recue, refus(String), phrase(String) }
     let envoi: DemandeIA
     /// Après « votre consigne, » : ce qui part d'autre.

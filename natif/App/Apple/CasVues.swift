@@ -42,8 +42,9 @@ struct FeuilleCas: View {
     let depart: DepartCas
     let recu: (SeanceRevision) -> Void
 
-    private enum Etape: Hashable { case elements, sources, documents, chapitres(String), demande }
+    private enum Etape: Hashable { case elements, sources, documents, chapitres(String), demande(DemandeEnCours) }
     @State private var chemin: [Etape] = []
+    /// La demande d'un cas de la semaine : elle est la racine. Les autres sont portées par le chemin.
     @State private var demande: DemandeEnCours?
     /// Ce qui se prépare sur place avant l'envoi, ou pourquoi ça n'a pas abouti.
     @State private var attente: String?
@@ -56,6 +57,8 @@ struct FeuilleCas: View {
     private var possibles: [Element] { bibliotheque.casPossibles(parmi: bibliotheque.revisables) }
 
     var body: some View {
+        // Lus par les pages poussées (recherche, attente, refus) : sans cette lecture ici, SwiftUI ne les y suivrait pas.
+        let _ = (requete, attente, echec)
         NavigationStack(path: $chemin) {
             racine
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Annuler") { fermer() } } }
@@ -65,7 +68,7 @@ struct FeuilleCas: View {
                     case .sources: sources
                     case .documents: documents
                     case .chapitres(let id): if let e = bibliotheque.element(id) { chapitres(e, bibliotheque.apprendre.lieu, hebdo: false) }
-                    case .demande: if let demande { DemandeIAVue(demande: demande) }
+                    case .demande(let d): DemandeIAVue(demande: d)
                     }
                 }
         }
@@ -258,9 +261,8 @@ struct FeuilleCas: View {
     // MARK: Les demandes
 
     private func lancer(_ d: DemandeEnCours) {
-        demande = d
-        if case .hebdo = depart { return }   // la racine EST la demande
-        chemin.append(.demande)
+        if case .hebdo = depart { demande = d; return }   // la racine EST la demande
+        chemin.append(.demande(d))
     }
     private func finir(_ s: SeanceRevision) { bibliotheque.garderSeance(s); recu(s); fermer() }
 
