@@ -1,7 +1,7 @@
 # Langage de design — Aides cognitives
 
 > **FICHIER GÉNÉRÉ** depuis `design/contrat.mjs` par `npm run design:build` — ne pas l’éditer : `npm run check` échoue
-> s’il diffère du contrat. Empreinte du contrat : `ff5266c6529db847`.
+> s’il diffère du contrat. Empreinte du contrat : `353d116b44a8a54a`.
 
 Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lecture : **primitives** (valeurs brutes) →
 **rôles** (les tokens CSS, qui ne lisent qu’une primitive) → **composants** (qui ne lisent que des rôles).
@@ -250,7 +250,7 @@ Le contrat est la SEULE source du langage visuel. Trois étages, un sens de lect
 - **Durées** : --dur-1 · --dur-2 · --dur-3 ; **courbes** : --ease-out · --ease-pop ; animations libres (horloge, signal) : alarmPulse, sd-ring, spin, accSpin, accPulse, bootLate, cdBeat, tLife, holdfill, sldot, pulse, toastPulse, fl, sf, foldSpot, revFl, moOpen, wtOk, ovBump, grabWake
 - **Ombres** (élévation, une encre `rgba(20,24,29,…)`) : --shadow-work · --shadow-float · --shadow-menu · --shadow-dlg · --shadow-up · --shadow-cur
 - **Paliers de media query** (px) : 360 · 400 · 430 · 480 · 560 · 640 · 780 · 1000 · 1200 · 1440
-- **Paliers de mise en page** (`html.zw…`, ZOOM_W_STEPS) : 1200 · 900 · 700 · 640 · 560 · 480 · 430 · 400 · 360 · 300
+- **Paliers de mise en page** (`html.zw…`, ZOOM_W_STEPS) : 1200 · 1100 · 900 · 700 · 640 · 560 · 480 · 430 · 400 · 360 · 300
 
 ## Primitives
 

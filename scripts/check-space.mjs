@@ -29,6 +29,7 @@ const PROPS = /\b(padding|margin|gap|row-gap|column-gap|padding-top|padding-righ
 /* EXEMPTIONS — nommées par leur sélecteur et MOTIVÉES (patron `check-type`). */
 const EXEMPT = [
   { rx: /--sab|env\(safe-area/, motif: 'marges matérielles : la valeur vient du système, pas de nous' },
+  { rx: /^html\.vol-w body$/, motif: 'A1630 : la largeur de la colonne (VOL_W, 300 px) réservée à gauche — une mesure de mise en page, pas un écart entre deux éléments' },
 ];
 
 const fautes = [];
