@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## [6.93.0] — 2027-01-02
+Avec un compte, ce que l'IA a écrit et vos révisions se retrouvent sur tous vos appareils. Le serveur doit être à jour (schéma et fonction « ia » du
+lot commun avec l'application iOS) ; avec un serveur d'avant, rien ne casse : ces contenus restent sur l'appareil.
+
+- **Lectures de l'IA** : une parution lue au téléphone s'ouvre à l'ordinateur sans rien redemander. Une lecture demandée à l'IA branchée est
+  désormais gardée, elle aussi.
+- **« Apprendre »** : vos réponses, vos séances et les cas cliniques de la semaine suivent le compte.
+- **« À traiter »** : un texte écrit avec l'IA attend sur tous vos appareils. Intégré ou retiré d'un côté, il l'est partout. Pendant l'écriture, les
+  autres appareils disent « sur un autre appareil ». Les fichiers joints ne voyagent pas, seul leur texte suit.
+- **Jamais payé deux fois** : avant chaque lecture d'office, l'application relit le compte et réserve la parution.
+- **Inchangé** : sans compte ou sur un appareil temporaire, rien ne part ; rien pendant une session.
+- **Décisions** : A1634-A1637 (`docs/decisions/lot-v6-93.md`), A2220-A2223 (`docs/decisions/lot-commun-etat-compte.md`) ; registre RGPD § 3.16.
+- **Vérifié** : tests (Chromium), 36 garde-fous, audit complet, deux appareils simulés devant un serveur à jour puis ancien.
+  **Non vérifié** : WebKit (joué par la CI), le vrai serveur, le web et l'application iOS ensemble.
+
 ## [6.92.0] — 2027-01-02
 La session comme dans l'application iOS, à essayer d'abord en exercice. Une session réelle ne change pas. Rien à rejouer sur le serveur.
 
@@ -248,15 +263,3 @@ serveur.
 - **Une session partagée ne les transmet pas.**
 - **Décision** : A1583 (`docs/decisions/lot-v6-75-1.md`) ; format commun avec l'app native, `docs/formats/sources-lignes.md`.
 - **Vérifié** : 2 715 tests (Chromium), 36 garde-fous, audit complet vert. WebKit est joué par la CI.
-
-## [6.75.0] — 2027-01-01
-Les PDF d'un protocole restent sous la main pendant toute la lecture. Rien à rejouer sur le serveur, rien ne change dans le modèle.
-
-- **Un trombone en haut d'un protocole**, avec le nombre de PDF. Il reste visible quand on descend dans le texte : plus besoin de remonter.
-- **Chaque PDF avec l'aperçu de sa première page**, son nom et sa taille. Un seul PDF s'ouvre tout de suite.
-- **Dans une aide**, « Documents » est dans le menu ⋯, avant et pendant une session, et chez la personne qui suit une session partagée.
-- **Au téléphone**, « Modifier » devient un crayon, pour laisser la place au trombone.
-- La liste « Documents » reste aussi dans la page.
-- **Décision** : A1582 (`docs/decisions/lot-v6-75.md`), même présentation que l'app native.
-- **Vérifié** : 2 678 tests (Chromium), 36 garde-fous, audit complet vert ; du téléphone étroit à l’ordinateur. WebKit est joué par la CI.
-  **Non vérifié** : un iPhone.
