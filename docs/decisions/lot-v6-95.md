@@ -1,4 +1,4 @@
-# Lot v6.95 — Les touches du bas, comme dans l'app iOS (A1641)
+# Lot v6.95 — Les touches du bas, comme dans l'app iOS (A1641-A1642)
 
 Demande de l'auteur : en session, la PWA suit l'app iOS — de gauche à droite Complication, Horodater, Vue d'ensemble, et « Terminer » au
 menu ⋯. Aucun changement de modèle, rien à rejouer sur le serveur, rien de plus ne sort de l'appareil.
@@ -27,3 +27,9 @@ rangée de plus), A346, A354, A412, A969, A1103 (trois touches), A1634 (qui lais
 l'app y écrit « Retour bloc n ». À 320 px et 130 %, « Bronchospasme » manque encore de quelques pixels, comme avant (A1259).
 
 **Témoin** : section « A1641 » d'`audit-doctrine` — 390, 820, 1440 px et téléphone couché, avec et sans complication, ordre, places, mots, menu ⋯.
+
+## A1642 — « Travail » prend une mallette
+
+Demande de l'auteur : l'icône de « Travail » est une mallette, comme dans l'app iOS. Le crayon disait « Modifier », et il le dit déjà partout ailleurs
+(renommer, modifier, un brouillon) ; une icône, un sens. Deux endroits : la barre d'onglets du téléphone et la colonne. `briefcase` entre au jeu
+d'icônes (`uiIcon`), au même trait que les autres. Amende A1602 pour l'icône.

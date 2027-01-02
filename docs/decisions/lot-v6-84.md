@@ -5,7 +5,7 @@ PDF ou un tableau blanc ; que cela serve aussi à METTRE À JOUR, pas seulement 
 Accueil et Travail ». Serveur : rien à rejouer. Modèle : rien ne change.
 
 ## A1602 — Le lieu s'appelle « Travail » (amende A985, A986)
-La barre du téléphone, la colonne, le titre de la page et le glossaire disent « Travail » (icône : un crayon). Ses trois onglets restent À faire ·
+La barre du téléphone, la colonne, le titre de la page et le glossaire disent « Travail » (icône : un crayon ; une mallette depuis A1642). Ses trois onglets restent À faire ·
 Veille · Apprendre. **« Suivi » ne désigne plus qu'une chose** : les notes et les tâches d'un élément (volet des éditeurs, « ＋ Ajouter au suivi »).
 Les noms internes (`suivi…`, `data-navsuivi`, les clés de stockage) ne changent pas : les renommer n'apporterait rien à l'usage et casserait des réglages gardés.
 

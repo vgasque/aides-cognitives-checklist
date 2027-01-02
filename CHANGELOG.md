@@ -9,7 +9,8 @@ En session, les touches du bas sont les mêmes que dans l'application iOS, sur t
 - **« Terminer la session… »** est la dernière rangée du menu ⋯, et un bouton à la fin de l'algorithme. La touche « Fin » a disparu.
 - **« Complication »** au singulier quand il y en a plusieurs, avec leur nombre sur l'éclair.
 - **Corrigé** : téléphone couché, « Bronchospasme » dépassait de sa touche.
-- **Décision** : A1641 (`docs/decisions/lot-v6-95.md`), qui remplace A974.
+- **« Travail » a une mallette** à la place du crayon, comme dans l'application iOS.
+- **Décisions** : A1641, qui remplace A974, et A1642 (`docs/decisions/lot-v6-95.md`).
 - **Vérifié** : tests (Chromium), 36 garde-fous, mesures à huit tailles d'écran. WebKit et l'audit complet sont joués par la CI.
   **Non vérifié** : un vrai téléphone, une vraie tablette.
 

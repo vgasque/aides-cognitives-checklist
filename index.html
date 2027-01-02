@@ -340,7 +340,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-40hEYzWasqTDXSdRT6kmISpVHi33JOM4UzB2RrBE9ug='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-xqC28CUPtdcY4NvkOAcxJsl874aW6BvZQ/fO10kH47k='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -25542,7 +25542,7 @@ function homeSideHtml(){
         ${hsRow({on:tab==='aides',cls:'hs-navrow',label:'Accueil',mark:uiIcon('home',16),attrs:'data-navaides'+cur('aides')})}${''/* A606 : l'accueil est un lanceur, il n'a plus de compte */}${''/* A534 : les sections disent leur compte (maquette) */}
         ${hsRow({on:tab==='biblio',cls:'hs-navrow',label:'Bibliothèques',mark:uiIcon('book',16),tail:`<span class="hs-n">${bibGroups(homeVis(),true).filter(g=>g.key!=null).length}</span>`,attrs:'data-navbiblio'+cur('biblio')})}
         ${''/* A985 : quatre entrées, les mêmes que la barre d'onglets du téléphone — « À faire », « Veille » et « Apprendre » sont les onglets de « Travail » (A1602), « Sessions » une rangée de l'accueil (A987). */}
-        ${(()=>{const n=suiviLieuN();return hsRow({on:tab==='suivi',cls:'hs-navrow',label:'Travail',mark:uiIcon('pen',16),tail:`<span class="hs-n" data-suivin>${n||''}</span>`,attrs:'data-navsuivi'+cur('suivi')});})()}
+        ${(()=>{const n=suiviLieuN();return hsRow({on:tab==='suivi',cls:'hs-navrow',label:'Travail',mark:uiIcon('briefcase',16),tail:`<span class="hs-n" data-suivin>${n||''}</span>`,attrs:'data-navsuivi'+cur('suivi')});})()}
         ${hsRow({on:tab==='me',cls:'hs-navrow',label:'Moi',mark:acct.ini?`<span class="hs-avatar" aria-hidden="true">${acct.ini}<span class="acct-dot ${esc(_syncUi.state||'ok')}"></span></span>`:uiIcon('user',16),/* A500 : la pastille suit l'avatar, repeinte par setSyncChip */attrs:'data-navme'+cur('me')})}
       </nav>
       <div class="hs-sep"></div>
@@ -26305,7 +26305,7 @@ function syncTabBar(){const n=document.getElementById('tabNav');if(!n)return;
   if(!n.dataset.built){n.dataset.built='1';
     n.querySelector('[data-tab="aides"]').insertAdjacentHTML('afterbegin',uiIcon('home',22,{sw:2}));
     n.querySelector('[data-tab="biblio"]').insertAdjacentHTML('afterbegin',uiIcon('book',22,{sw:2}));
-    n.querySelector('[data-tab="suivi"]').insertAdjacentHTML('afterbegin',uiIcon('pen',22,{sw:2}));
+    n.querySelector('[data-tab="suivi"]').insertAdjacentHTML('afterbegin',uiIcon('briefcase',22,{sw:2}));
     n.querySelector('.tb-tabs').insertAdjacentHTML('afterbegin','<span class="tb-pill" aria-hidden="true"></span>');
     tbDragBind(n.querySelector('.tb-tabs'));
     /* A717 — LA BARRE SE RECALE QUAND ELLE CHANGE DE LARGEUR (signalé : fenêtre redimensionnée au bureau). La pastille
@@ -32496,6 +32496,7 @@ function uiIcon(name,size,opts){opts=opts||{};const P={
   pill:'<path d="M10.5 20.5l10-10a4.95 4.95 0 10-7-7l-10 10a4.95 4.95 0 107 7z"/><path d="M8.5 8.5L3.5 13.5a4.95 4.95 0 107 7L15.5 15.5z" fill="currentColor"/>',   // A397 : repère posologique ; A398 : une moitié pleine — c'est une GÉLULE, pas un maillon
   grid:'<path d="M4 9h16M4 15h16M9 4v16M15 4v16"/>',   // A396 : revue à tout moment
   sparkles:'<path fill="currentColor" d="M11 4l1.7 4.3L17 10l-4.3 1.7L11 16l-1.7-4.3L5 10l4.3-1.7z"/><path fill="currentColor" d="M18.5 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/>',
+  briefcase:'<rect x="2.5" y="7" width="19" height="13" rx="2.5"/><path d="M8.5 7V5.5A2 2 0 0110.5 3.5h3a2 2 0 012 2V7M2.5 12.5h19M12 11v3"/>',   // A1642 : le lieu « Travail », comme dans l'app iOS
   pen:'<path d="M17 3a2.83 2.83 0 014 4L7.5 20.5 2 22l1.5-5.5z"/>',
   palette:'<path d="M12 3a9 9 0 100 18c1.2 0 2-.9 2-2 0-.6-.3-1-.5-1.4-.3-.5-.3-1.2.2-1.6.4-.3.9-.5 1.4-.5H17a4 4 0 004-4c0-4.8-4-8.5-9-8.5z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>',
   doc:DOC_GLYPH,img:IMG_GLYPH,
