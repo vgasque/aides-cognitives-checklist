@@ -116,6 +116,27 @@ class EssaisCommuns: XCTestCase {
         try toucher("Terminé", exact: true)
         try toucher("Liste des annotations", pause: false)
     }
+    /// Un outil rangé dans « ⋯ », à un ou deux niveaux.
+    func outil(_ mots: String...) throws {
+        try toucher("Plus d’outils", exact: true)
+        for m in mots { try entree(m, exact: m != "Validé le") }
+    }
+    /// D'une annotation posée ou choisie, on revient aux outils.
+    func revenirAuxOutils() throws {
+        for m in ["Garder l’annotation", "Revenir aux outils"] where app.buttons[m].firstMatch.waitForExistence(timeout: 1.5) {
+            Thread.sleep(forTimeInterval: 0.7)
+            try toucher(m, exact: true)
+            return
+        }
+    }
+    /// « Choisir » en main : touche la page jusqu'à ce qu'un paragraphe soit pris.
+    func toucherUnParagraphe() {
+        let w = app.windows.firstMatch, x = grandEcran && w.frame.width > w.frame.height ? 0.14 : 0.3
+        for y in [0.25, 0.3, 0.35, 0.22, 0.4, 0.45, 0.5, 0.55] {
+            w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
+            if app.buttons["Copier"].firstMatch.waitForExistence(timeout: 1.5) { return }
+        }
+    }
     /// La feuille de partage du système se ferme par sa croix, sinon d'un balayage.
     func fermerLePartage() throws {
         let croix = app.buttons["header.closeButton"].firstMatch

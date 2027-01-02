@@ -653,6 +653,10 @@ struct PresenterCreation: ViewModifier {
         switch c {
         case .aide: etat.aide = .neuve(categorie: d.categorie, bibliotheque: d.bibliotheque)
         case .protocole: etat.protocole = .neuf(categorie: d.categorie, bibliotheque: d.bibliotheque)
+        case .depuisPDF:
+            var p = ProtocoleAEditer.neuf(categorie: d.categorie, bibliotheque: d.bibliotheque)
+            p.depuis = .choisir
+            etat.protocole = p
         case .importer: etat.espace = d.bibliotheque; etat.importer = true
         }
     }
@@ -661,7 +665,7 @@ struct PresenterCreation: ViewModifier {
 /// « Créer » : une aide ou un protocole, chacun dit ce qu'il est — c'est là qu'on se trompe la première fois —, puis
 /// « Importer un fichier… ». La bibliothèque où cela se range est écrite en tête.
 struct FeuilleCreer: View {
-    enum Choix { case aide, protocole, importer }
+    enum Choix { case aide, protocole, depuisPDF, importer }
     @Environment(Bibliotheque.self) private var bib
     @Environment(\.dismiss) private var fermer
     let bibliotheque: String?
@@ -673,6 +677,10 @@ struct FeuilleCreer: View {
                 Section {
                     rangee("Aide cognitive", "Un parcours à cocher en situation, avec minuteurs et compteurs", "list.bullet.rectangle", .aide, ferme: bib.aidesFermees)
                     rangee("Protocole", "Un texte à lire : procédures, consignes de service", "doc.text", .protocole, ferme: bib.protocolesFermes)
+                    // Rien de ce travail pendant une session (règle 11).
+                    if bib.atelierRefuse == nil {
+                        rangee("Partir d’un PDF…", "Un protocole écrit à côté de son document", "doc.richtext", .depuisPDF, ferme: bib.protocolesFermes)
+                    }
                 } header: {
                     if !bib.partagees.isEmpty {
                         Text("Dans « \(bib.nomBibliotheque(bibliotheque)) ». Vous pourrez changer ensuite.")

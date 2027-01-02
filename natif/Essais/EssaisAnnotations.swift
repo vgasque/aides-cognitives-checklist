@@ -4,8 +4,8 @@ import XCTest
 @MainActor
 final class EssaisAnnotations: EssaisCommuns {
     /// Annoter un PDF (A2011) : le document d'essai joint au protocole (le panneau de fichiers du système, hors de l'app,
-    /// est remplacé par lui), ouvert depuis son lien ; un trait, ↶ ↷, une forme, un texte, une note et sa réponse, un
-    /// tampon, la gomme, la liste ; le texte sélectionné surligné, souligné, barré ; la copie avec et sans annotations.
+    /// est remplacé par lui), ouvert depuis son lien ; un trait, ↶ ↷, une forme, un texte, la gomme, la liste. La suite est dans
+    /// `testNotesTamponEtSignature` et `testTexteRechercheEtCopies` : à lui seul, cet essai prenait 8 minutes (Mac, 2/1).
     func testAnnoterUnPDF() throws {
         rapide = true
         let nom = "Essai annoter \(Int(Date.now.timeIntervalSince1970) % 100_000)"
@@ -42,14 +42,16 @@ final class EssaisAnnotations: EssaisCommuns {
 
         try toucher("Annoter", exact: true, pause: false)
         // Tout est visible d'emblée, sans rien faire glisser (essai iPhone : hors de l'écran, à droite).
-        try constater("↶, ↷ et tous les outils sont à l'écran") {
-            ["Annuler", "Rétablir", "Choisir", "Marquer le texte", "Dessiner", "Écrire", "Note", "Ajouter", "Gomme"].allSatisfy { m in
+        try constater("la rangée des outils est entière à l'écran") {
+            ["Choisir", "Surligner", "Stylo", "Note", "Annuler", "Plus d’outils"].allSatisfy { m in
                 let b = self.app.buttons[m].firstMatch
                 return b.exists && self.app.frame.contains(CGPoint(x: b.frame.midX, y: b.frame.midY)) && b.frame.maxX <= self.app.frame.maxX
             }
         }
-        try toucher("Dessiner", exact: true)
         try toucher("Stylo", exact: true)
+        // Retouché, l'outil en main ouvre ses réglages, au-dessus de la rangée.
+        try toucher("Stylo", exact: true)
+        try toucher("Vert", exact: true)
         glisserSurLaPage(CGVector(dx: 0.3, dy: 0.55), CGVector(dx: 0.7, dy: 0.6))
         try listeDesAnnotations()
         try constater("la liste a le trait") { self.present("Pour vous seul, page 1") }
@@ -67,23 +69,53 @@ final class EssaisAnnotations: EssaisCommuns {
         try toucher("Document d’essai", pause: false)
         try toucher("Annoter", exact: true)
         // Des états qui durent, pas l'accusé de 3 s (essai iPad : « Rétabli : trait » passé avant d'être lu).
-        let retablir = app.buttons["Rétablir"].firstMatch
+        let annuler = app.buttons["Annuler"].firstMatch
         try toucher("Annuler", exact: true, pause: false)
-        try constater("↶ retire le trait d'avant la fermeture : ↷ devient possible") { retablir.exists && retablir.isEnabled }
+        try constater("↶ retire le trait d'avant la fermeture : plus rien à annuler") { annuler.exists && !annuler.isEnabled }
         try toucher("Terminé", exact: true)
         try constater("plus rien : la liste quitte le pied") { !self.app.buttons["Liste des annotations"].firstMatch.exists }
         try toucher("Annoter", exact: true)
-        try toucher("Rétablir", exact: true)
-        try constater("↷ le rend : plus rien à rétablir") { retablir.exists && !retablir.isEnabled }
+        try outil("Rétablir")
+        try constater("↷ le rend : on peut l'annuler") { annuler.exists && annuler.isEnabled }
 
-        try toucher("Ajouter", exact: true)
-        try entree("Rectangle")
+        try outil("Formes", "Rectangle")
         // Au-dessus de la palette, loin du trait de la gomme.
         glisserSurLaPage(CGVector(dx: 0.6, dy: 0.5), CGVector(dx: 0.85, dy: 0.57))
-        try toucher("Écrire", exact: true)
+        try outil("Texte")
         toucherLaPage(CGVector(dx: 0.3, dy: 0.45))
         try ecrire("Texte", "Vu ce jour")
         try toucher("Poser", exact: true)
+        try revenirAuxOutils()
+        try listeDesAnnotations()
+        try constater("la liste a la forme et le texte") { self.present("Rectangle") && self.present("Vu ce jour") }
+        try toucher("Fermer", exact: true)
+
+        try toucher("Annoter", exact: true)
+        try outil("Gomme")
+        glisserSurLaPage(CGVector(dx: 0.45, dy: 0.5), CGVector(dx: 0.55, dy: 0.65))
+        try toucher("Terminé", exact: true)
+
+        try toucher("Fermer", exact: true)
+        try toucher("Plus", exact: true)
+        try entree("Supprimer…")
+        try toucher("Supprimer", exact: true)
+    }
+
+    /// Le PDF déjà joint au protocole d'exemple, ouvert dans le lecteur.
+    private func ouvrirLInventaire() throws {
+        rapide = true
+        app.launchEnvironment["AIDES_ESSAI_PDF"] = "1"
+        try lancer(enPlus: ["-essaiProtocole"])
+        try aller("Bibliothèque")
+        try toucher("Ranger le chariot")
+        try toucher("Inventaire du chariot", pause: false)
+        try constater("le document s'ouvre, « Annoter » proposé") { self.present("Annoter") }
+    }
+
+    /// Une note et sa réponse, leurs ébauches gardées, un tampon, la signature.
+    func testNotesTamponEtSignature() throws {
+        try ouvrirLInventaire()
+        try toucher("Annoter", exact: true)
         try toucher("Note", exact: true)
         toucherLaPage(CGVector(dx: 0.86, dy: 0.4))
         try ecrire("Écrire la note…", "À revoir")
@@ -92,18 +124,17 @@ final class EssaisAnnotations: EssaisCommuns {
         try constater("la note commencée n'est pas jetée") { self.present("Poser cette note") }
         try toucher("Continuer d’écrire")
         try toucher("Poser la note")
-        try toucher("Ajouter", exact: true)
-        try entree("Validé le")
+        // La note posée propose sa suite ; ✕ la garde, et rend les outils.
+        try constater("la note peut aller au protocole") { self.app.buttons["Au protocole"].firstMatch.exists }
+        try revenirAuxOutils()
+        try outil("Tampon", "Validé le")
         try listeDesAnnotations()
-        try constater("la liste a la forme, le texte, la note et le tampon") {
-            self.present("Rectangle") && self.present("Vu ce jour") && self.present("À revoir") && self.present("Validé le")
-        }
+        try constater("la liste a la note et le tampon") { self.present("À revoir") && self.present("Validé le") }
         try toucher("Fermer", exact: true)
 
         // La signature : tracée une fois, posée, gardée.
         try toucher("Annoter", exact: true)
-        try toucher("Ajouter", exact: true)
-        try entree("Signature…")
+        try outil("Signature…")
         let cadre = app.descendants(matching: .any)["Cadre de signature"].firstMatch
         try constater("le cadre de signature") { cadre.exists }
         cadre.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.6)).press(forDuration: 0.05, thenDragTo: cadre.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.4)))
@@ -127,16 +158,25 @@ final class EssaisAnnotations: EssaisCommuns {
         if champs("Répondre…").isEmpty && !champRempli("Plus tard") { try toucher("Ouvrir la note") }
         try constater("la réponse commencée est rendue") { self.champRempli("Plus tard") }
         try toucher("Fermer", exact: true)
+    }
 
-        try toucher("Gomme", exact: true)
-        glisserSurLaPage(CGVector(dx: 0.45, dy: 0.5), CGVector(dx: 0.55, dy: 0.65))
+    /// Le texte du document surligné et copié, la recherche, les pages, la copie avec et sans annotations.
+    func testTexteRechercheEtCopies() throws {
+        try ouvrirLInventaire()
+
+        // Le texte du document se choisit (appui long en lecture, un toucher avec « Choisir »), puis se surligne, ou se copie.
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25)).press(forDuration: 1.2)
+        Thread.sleep(forTimeInterval: 0.8)   // la rangée qui vient d'arriver n'écoute pas tout de suite
+        try toucher("Surligner", exact: true)
+        try revenirAuxOutils()
+        try constater("en lecture, le pied est revenu") { self.app.buttons["Annoter"].firstMatch.exists }
+        try toucher("Annoter", exact: true)
+        try toucher("Choisir", exact: true)
+        toucherUnParagraphe()
+        Thread.sleep(forTimeInterval: 0.8)
+        try toucher("Copier", exact: true)
+        try constater("la copie rend les outils") { self.app.buttons["Stylo"].firstMatch.exists }
         try toucher("Terminé", exact: true)
-
-        // Le texte du document se sélectionne (appui long), puis se marque.
-        for geste in ["Surligner", "Souligner", "Barrer"] {
-            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25)).press(forDuration: 1.2)
-            try toucher(geste, exact: true)
-        }
         try toucher("Liste des annotations", pause: false)
         try constater("le passage est surligné") { self.present("Surlignage") }
         try toucher("Fermer", exact: true)
@@ -158,10 +198,6 @@ final class EssaisAnnotations: EssaisCommuns {
             try entree(copie)
             try fermerLePartage()
         }
-        try toucher("Fermer", exact: true)
-        try toucher("Plus", exact: true)
-        try entree("Supprimer…")
-        try toucher("Supprimer", exact: true)
     }
 
     /// L'Apple Pencil (A2140), sur iPad. Le simulateur n'en a pas : `-essaiStylet` fait toucher la moitié gauche de la page
@@ -188,7 +224,7 @@ final class EssaisAnnotations: EssaisCommuns {
         try constater("le document s'ouvre en lecture") { self.present("Annoter") }
 
         glisserSurLaPage(CGVector(dx: 0.15, dy: 0.35), CGVector(dx: 0.4, dy: 0.42))
-        try constater("le stylet ouvre le mode, sur « Dessiner »") { self.app.buttons["Dessiner"].firstMatch.exists && self.app.buttons["Dessiner"].firstMatch.isSelected }
+        try constater("le stylet ouvre le mode, sur « Stylo »") { self.app.buttons["Stylo"].firstMatch.exists && self.app.buttons["Stylo"].firstMatch.isSelected }
         glisserSurLaPage(CGVector(dx: 0.15, dy: 0.5), CGVector(dx: 0.4, dy: 0.55))
         for _ in 0..<5 { glisserSurLaPage(CGVector(dx: 0.8, dy: 0.7), CGVector(dx: 0.8, dy: 0.15)) }
         try toucher("Terminé", exact: true)
@@ -229,7 +265,7 @@ final class EssaisAnnotations: EssaisCommuns {
         try constater("l'image est dans le protocole") { image.exists }
         image.tap()
         try toucher("Annoter", exact: true)
-        try constater("on dessine d'emblée, pas de marquage de texte") { self.app.buttons["Dessiner"].firstMatch.isSelected && !self.app.buttons["Marquer le texte"].exists }
+        try constater("on dessine d'emblée, pas de marquage de texte") { self.app.buttons["Stylo"].firstMatch.isSelected && !self.app.buttons["Surligner"].exists }
         glisserSurLaPage(CGVector(dx: 0.3, dy: 0.45), CGVector(dx: 0.7, dy: 0.5))
         try listeDesAnnotations()
         try constater("la liste a le trait, sans numéro de page") { self.present("Pour vous seul") && !self.present("page 1") }

@@ -45,6 +45,8 @@ public final class Bibliotheque {
     @ObservationIgnored let memoVeille = MemoVeille()
     /// Les brouillons (A2020) : sur l'appareil seulement.
     public internal(set) var brouillons = EtatBrouillons()
+    /// Les protocoles qu'on écrit à côté de leur PDF, et les mises à jour gardées à part (A2210).
+    public internal(set) var ateliers: [String: Atelier] = [:]
     /// Ce que la synchro retient (lot 8, A2013).
     /// Hors de l'observation (A2147) : chaque passage y écrit une dizaine de fois (curseurs, dates, chemins), et toute vue
     /// qui demande « puis-je modifier ? » se refaisait à chaque écriture. Les vues lisent `partagees` et `reflet`, qui ne
@@ -136,7 +138,8 @@ public final class Bibliotheque {
         }
         func attend(_ c: Commun) -> Set<String> { Set(c.imagesEnAttente.map(\.empreinte).filter { !$0.isEmpty }) }
         let bro = brouillons.json
-        var tout = attend(bro)
+        let ate = Atelier.json(ateliers)
+        var tout = attend(bro).union(attend(ate))
         for c in aides.map(\.commun) + protocoles.map(\.commun) { tout.formUnion(attend(c)) }
         for v in versions { tout.formUnion(attend(v.donnees)) }
         let t = magasin.retrouver(tout)
@@ -149,6 +152,7 @@ public final class Bibliotheque {
         }
         for i in versions.indices where aUne(attend(versions[i].donnees)) { versions[i].donnees = magasin.rendre(versions[i].donnees, t) }
         if aUne(attend(bro)) { brouillons = EtatBrouillons.lu(magasin.rendre(bro, t)); enregistrerBrouillons() }
+        if aUne(attend(ate)) { ateliers = Atelier.lire(magasin.rendre(ate, t)); enregistrerAteliers() }
         enregistrerVersions(); enregistrerAides(); enregistrerProtocoles(); enregistrerEnvoi()
     }
 
@@ -441,6 +445,7 @@ public final class Bibliotheque {
         aides.removeAll { s.contains($0.id) && $0.commun.supprimeLe != nil }
         protocoles.removeAll { s.contains($0.id) && $0.commun.supprimeLe != nil }
         enregistrerAides(); enregistrerProtocoles()
+        for id in ids where ateliers[id] != nil && protocole(id) == nil { fermerAtelier(id) }
     }
 
     public func viderCorbeille() { effacer(corbeille.map(\.id)) }
@@ -845,7 +850,7 @@ public final class Bibliotheque {
         if !avant.isEmpty {
             let sessionsMem = sessions, historiqueMem = historique
             let aidesMem = aides, protocolesMem = protocoles, categoriesMem = categories, suiviMem = suivi, notesMem = notes
-            let ebauchesMem = ebauches, gardesMem = brouillons.gardes, collectionsMem = collections, epinglesMem = epingles
+            let ebauchesMem = ebauches, gardesMem = brouillons.gardes, ateliersMem = ateliers, collectionsMem = collections, epinglesMem = epingles
             for nom in Self.ordreChargement where avant.contains(nom) { chargerFichier(nom) }
             // Bloqué au lancement, un fichier n'avait en mémoire que ce qui s'y est ajouté depuis : cela S'AJOUTE à ce que le
             // disque gardait, jamais par-dessus (la copie du disque gagne pour un même identifiant).
@@ -871,6 +876,10 @@ public final class Bibliotheque {
                 let la = Set(brouillons.gardes.map(\.id))
                 brouillons.gardes += gardesMem.filter { !la.contains($0.id) }
                 enregistrerBrouillons()
+            }
+            if relu("ateliers.json"), !ateliersMem.isEmpty {
+                // Un travail gardé à part sur le disque l'emporte sur une place notée pendant le blocage.
+                ateliers.merge(ateliersMem) { d, m in d.aPart ? d : m }; enregistrerAteliers()
             }
             if relu("preferences.json"), !(collectionsMem.isEmpty && epinglesMem.isEmpty) {
                 collections = Rangement.trier(ajoutes(collectionsMem, a: collections))
@@ -968,7 +977,7 @@ public final class Bibliotheque {
 
     /// L'ordre du chargement : les catégories avant les aides (premier lancement), les aides avant les sessions.
     static let ordreChargement = ["categories.json", "aides.json", "protocoles.json", "preferences.json", "suivi.json",
-                                  "ebauches.json", "notes.json", "synchro.json", "brouillons.json", "reprendre.json", "apprendre.json",
+                                  "ebauches.json", "notes.json", "synchro.json", "brouillons.json", "ateliers.json", "reprendre.json", "apprendre.json",
                                   "veille.json", "veille-equipe.json", "ia.json",
                                   "sessions.json", "historique.json", "versions.json"]
 
@@ -1038,6 +1047,7 @@ public final class Bibliotheque {
         case "notes.json": if let j = lire(nom) { notes = NotePerso.lire(j) }
         case "synchro.json": if let j = lire(nom) { envoi = EtatEnvoi.lu(j) }
         case "brouillons.json": if let j = lire(nom) { brouillons = EtatBrouillons.lu(j) }
+        case "ateliers.json": if let j = lire(nom) { ateliers = Atelier.lire(j) }
         case "reprendre.json": if let j = lire(nom) { reprendre = EtatReprendre.lu(j, maintenant: Date.now.timeIntervalSince1970 * 1000) }
         case "apprendre.json": if let j = lire(nom) { apprendre = EtatApprendre.lu(j) }
         case "veille.json": if let j = lire(nom) { veille = EtatVeille.lu(j) }
@@ -1091,6 +1101,7 @@ public final class Bibliotheque {
     func enregistrerEnvoiRangement() { enregistrerEnvoi() }
     func enregistrerEnvoiHistorique() { enregistrerEnvoi() }
     func enregistrerBrouillons() { ecrire(brouillons.json, "brouillons.json") }
+    func enregistrerAteliers() { ecrire(Atelier.json(ateliers), "ateliers.json") }
 
     func enregistrerApprendre() { ecrire(apprendre.json, "apprendre.json") }
     func enregistrerIA() { ecrire(ia.json, "ia.json") }
@@ -1978,6 +1989,10 @@ extension Bibliotheque {
         if let i = epingles.firstIndex(of: id) { epingles[i] = n }
         for i in collections.indices { if let k = collections[i].ids.firstIndex(of: id) { collections[i].ids[k] = n } }
         if let u = usages.removeValue(forKey: id) { usages[n] = u }
+        if var x = ateliers.removeValue(forKey: id) {
+            if var o = x.travail?.objet { o["id"] = .string(n); x.travail = .object(o) }
+            ateliers[n] = x; enregistrerAteliers()
+        }
         enregistrerPreferences()
         if versions.contains(where: { $0.aide == id }) {
             for i in versions.indices where versions[i].aide == id { versions[i].aide = n }
