@@ -165,11 +165,14 @@ struct SuiviView: View {
         case seance(SeanceRevision, Double, Element?)
         case brouillon(Brouillon)
         case tache(String, Bibliotheque.Ebauche)
+        /// La mise à jour d'un protocole publié, gardée à part (A2210).
+        case miseAJour(Protocole, Double)
         var id: String {
             switch self {
             case .seance: "seance"
             case .brouillon(let b): "b:" + b.id
             case .tache(let cle, _): cle
+            case .miseAJour(let p, _): "m:" + p.id
             }
         }
         var at: Double {
@@ -177,6 +180,7 @@ struct SuiviView: View {
             case .seance(_, let a, _): a
             case .brouillon(let b): b.at
             case .tache(_, let e): e.a
+            case .miseAJour(_, let a): a
             }
         }
     }
@@ -185,6 +189,8 @@ struct SuiviView: View {
     private var enPlan: [EnPlan] {
         if bibliotheque.reprendreTait { return [] }
         var L: [EnPlan] = bibliotheque.tousLesBrouillons.map { .brouillon($0) }
+        let deja = Set(bibliotheque.tousLesBrouillons.map(\.elementId))
+        L += bibliotheque.misesAJour.filter { !deja.contains($0.protocole.id) }.map { .miseAJour($0.protocole, $0.le) }
         if let v = bibliotheque.seanceInterrompue { L.append(.seance(v.seance, v.a, v.element)) }
         L += bibliotheque.ebauches.filter { cle, e in cle.hasPrefix("s:") && bibliotheque.element(e.tache.ent) != nil && (estNeuve(cle, e) || enregistree(cle) != nil) }
             .map { .tache($0.key, $0.value) }
@@ -216,6 +222,10 @@ struct SuiviView: View {
                 case .brouillon(let b):
                     ligne("brouillonLigne", b.k == .protocole ? "doc.text" : "list.bullet", b.neuf ? (b.extrait.isEmpty ? "Encore vide" : b.extrait) : b.titre,
                           b.neuf ? b.titre : (b.k == .protocole ? "Protocole" : "Aide") + "\u{00A0}· Brouillon", b.at, now) { ouvrirBrouillon(b) }
+                case .miseAJour(let p, let a):
+                    ligne("miseAJourLigne", "doc.text", p.titre.isEmpty ? "Sans titre" : p.titre, "Protocole\u{00A0}· Mise à jour en cours", a, now) {
+                        creation.protocole = ProtocoleAEditer(protocole: p, neuf: false)
+                    }
                 case .tache(let cle, let e):
                     let t = e.tache.corps.trimmingCharacters(in: .whitespacesAndNewlines), nom = bibliotheque.element(e.tache.ent)?.commun.titre ?? ""
                     ligne("commenceeLigne", e.tache.k == .note ? "text.bubble" : "checklist", t.isEmpty ? "Encore vide" : t,

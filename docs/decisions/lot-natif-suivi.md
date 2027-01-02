@@ -101,6 +101,8 @@ Décidé le 1er janvier 2027, pour le build d'après. Amende A2020, A2029, A2040
   existera dans l'app. Une porte ne s'ouvre pas sur rien.
 - Accordé avec la PWA (v6.84.0, A1602-A1604) : « Commencer » en intertitre, « Replier », et « Rien à faire » qui propose la
   révision et la veille sous « Apprendre et Veille » (A1580). Écart : tant que l'atelier n'est pas dans l'app, « Commencer » mène à « Créer ».
+- **Une mise à jour de protocole commencée puis quittée** (gardée à part, A2210) est dans « En cours » : « Mise à jour en cours », un
+  toucher la reprend. Oubli relevé par un essai le 02/01/2027, corrigé le même jour (`Bibliotheque.misesAJour`).
 
 ## A2205 — Écrire une aide ou un protocole avec l'IA branchée
 
