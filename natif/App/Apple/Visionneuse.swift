@@ -221,7 +221,7 @@ struct VisionneusePDF: View {
         guard let pdf = PDFDocument(data: d) else { illisible = true; return }
         let a = AnnotateurPDF(attId: doc.id, empreinte: pdf.empreinteAnnotations(d), bib: bib, moi: compte.session?.utilisateur)
         a.pdf = pdf
-        a.nom = doc.nom; a.offrir = versProtocole != nil
+        a.nom = doc.nom
         charge = (pdf, d); annot = a
         if let s = doc.passage, a.memeFichier(s) {
             a.sources = SourcesSurPDF(cadre: s)
@@ -910,7 +910,6 @@ extension VuePDF {
             guard let a = calques.annot, let v = g.view as? PDFView else { return }
             if a.choisie != nil { a.quitterLeChoix(); return }
             guard !a.surImage else { return }
-            a.offre = nil
             let q = g.location(in: v)
             // Après PDFKit, qui efface la sélection au même toucher.
             Task { @MainActor [weak self] in try? await Task.sleep(for: .milliseconds(60)); self?.lien?.prendreParagraphe(q) }
