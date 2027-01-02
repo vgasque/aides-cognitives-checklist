@@ -47,6 +47,10 @@ restent deux mots : un surlignage arrêté sur « 20 » dit « 20 », la ligne e
 page en mots entiers (`annRelu`, `annRelit`), un par un comme dans la feuille d'A1591. Ce que la page ne dit pas à un mot près ne part pas, et
 l'écran le dit : le vieux texte n'est jamais un repli. Une sélection à la souris s'élargit de même. Exemples communs : liste `relus`.
 
+**Trouvé par la CI, sans lien avec le PDF** : sur un téléphone couché, chaque rendu redescend la capsule puis la remonte dans l'en-tête ; elle
+gardait jusqu'au tick suivant le contenu mesuré pour l'autre boîte (72 px au lieu de 58 à 667 × 375 et 130 %). `placeCrisisChrome` la remesure
+aussitôt.
+
 **Limites.** Deux colonnes serrées, un tableau, une page en colonnes alternées : le paragraphe peut être trop court. Une page scannée n'a pas
 de texte : on y prend une zone, en image. La recherche dans le document ouvert n'existe pas.
 

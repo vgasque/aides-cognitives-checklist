@@ -13830,7 +13830,7 @@ await sec('A875-A876 · l’état personnel synchronisé (réglages de veille, l
   await page.addInitScript(()=>{localStorage.setItem('ac-auth',JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',email:'moi@x.fr'}}));});
   await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
   // Le décor : la synchro générale est tenue à l'écart (`Sync.running`), l'étape est appelée seule, comme elle l'est dans `full`.
-  await page.evaluate(async()=>{for(let i=0;i<50&&Sync.running;i++)await __acCalme(100);Sync.running=true;
+  await page.evaluate(async()=>{for(let i=0;i<50&&Sync.running;i++)await __acCalme(100);Sync.running=true;for(let i=0;i<100&&_vlBusy;i++)await __acCalme(100);_vlBusy=true;   // la recherche d'office (8 s après le démarrage) marquait la veille « à envoyer » au milieu de la section
     veille.pub['pm:401']={t:'Guidelines 2025',j:'Resuscitation',d:'2025-10',ty:'reco'};veille.pub['pm:402']={t:'Essai',j:'NEJM',d:'2025-09',ty:'essai'};
     veille.ca[fiches[0].id]={at:Date.now(),k:'x',e:'',ids:['pm:401','pm:402'],a:[],ak:''};veilleSave();});
   // 1. Marquer « Lu » date l'entrée et la marque ; l'étape envoie le document SANS ses caches ; relire son envoi ne renvoie rien.
@@ -18841,7 +18841,8 @@ await sec('Session · A1138 le menu ⋯ à gauche du quai latéral ; A1139 le vo
   t('A1138 · téléphone couché (844 × 390) : le menu ⋯ ne passe pas sous le quai latéral (mesuré avant : 102 px dessous)',m.zlat&&m.sous<=0&&m.l>=0,JSON.stringify(m));
   await page.keyboard.press('Escape');await page.evaluate(()=>closeMoreMenu());
   await page.setViewportSize({width:667,height:375});await page.evaluate(()=>applyZoom(130));await calme(page,700);
-  await page.click('#cbTimers');await calme(page,700);
+  const h1=await page.evaluate(async()=>{const c=document.getElementById('crisisDock');c.querySelector('#cbTimers').click();const a=c.offsetHeight;await new Promise(r=>setTimeout(r,1200));return [a,c.offsetHeight];});   // horloge : un tick au moins
+  t('A1609 · téléphone couché, 130 % : ouvrir le volet ne grandit pas la capsule jusqu’au tick suivant (mesuré avant : 18 px de trop)',h1[0]===h1[1],JSON.stringify(h1));
   const v=await page.evaluate(()=>{const d=document.querySelector('.rt-dock'),b=[...d.querySelectorAll('button')].find(x=>x.offsetParent&&/Démarrer/.test(x.textContent)),r=d.getBoundingClientRect();
     return {zlat:document.documentElement.classList.contains('zlat'),volet:Math.round(r.bottom),bas:Math.round(b.getBoundingClientRect().bottom),fen:innerHeight};});
   t('A1139 · à 667 × 375 et 130 %, le volet des minuteurs montre « Démarrer » en entier (mesuré avant : « Démarrer » coupé de 13 px)',

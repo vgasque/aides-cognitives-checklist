@@ -13,6 +13,7 @@ Annoter un PDF et compléter le protocole se font d'un même geste. Rien à rejo
 - **Jamais un mot coupé** : un passage ou un surlignage arrêté au milieu de « 0,5 » prend « 0,5 ».
   Un surlignage posé avant cette version est relu dans la page quand il part au protocole ; s'il ne s'y relit pas, rien ne part et c'est dit.
 - **Corrigé** : « Remplacer la ligne » manquait au téléphone ; Échap pendant le tracé d'une zone fermait le document.
+- **Corrigé** : sur un téléphone couché, la capsule grandissait un instant à chaque rendu, et le volet des minuteurs descendait avec elle.
 - **Décisions** : A1607-A1609 (`docs/decisions/lot-v6-86.md`).
 - **Vérifié** : tests (Chromium), 36 garde-fous, audit complet. WebKit est joué par la CI. **Non vérifié** : un vrai iPhone, un vrai iPad.
 
