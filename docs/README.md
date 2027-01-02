@@ -1158,6 +1158,7 @@ décision gagne, ne jamais reproposer une forme refusée).
 | A1623 | `lot-v6-87.md` | Fenêtres et menus en feuille : croix à gauche, titre au centre, action à droite (renverse A1483 pour le côté, amende A1482) |
 | A1624 | `lot-v6-87.md` | Boutons d'en-tête ronds (`--hdr-r`), onglet pâle, « Modifier » en toutes lettres (amende A1582) |
 | A1625 | `lot-v6-87.md` | Cartes sans contour, sauf en session, dans une fenêtre blanche et en contraste renforcé (amende A1334) |
+| A1626 | `lot-v6-88.md` | Annoter un PDF ne propose plus rien de soi-même : « Au protocole » est au bout des outils, à la demande, pour toute annotation (amende A1607) |
 | A1231 | `lot-v6-30-1.md` | Le fondu d'entrée du minuteur armé dans la capsule tient à une réécriture de la capsule : `_capFresh` tombe à `animationstart` (mouvement réduit : à la pose) ; le témoin joue la course à chaque passe |
 | A1230 | `lot-v6-29-2.md` | « RACS — pouls repris », réponse de l'analyse du rythme de l'ACR d'exemple, et `haltTo` vers ce bloc ; Page : « Sur RACS · Cycle RCP » au lieu d'« Autre entrée » ; `.options` à trois réponses en une colonne ; `.pf-brief` à trois réponses espacé ; `.gd-tip.serre` |
 | A1229 | `lot-v6-30.md` | « Éléments suivis » : la liste de la veille devient une page de « Veille et IA », rangée par état (À régler en tête, Pas de veille repliée), avec une recherche et « Sélectionner » qui passe plusieurs éléments en Automatique ou en Pas de veille (amende A945) |

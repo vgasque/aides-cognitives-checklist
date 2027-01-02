@@ -334,6 +334,9 @@ async function run(A){   // async : zipParse (lecture des exports .zip) renvoie 
    const runs=[{x:0,y:100,w:100,h:10,n:10},{x:0,y:80,w:50,h:10,n:5}],fr=(i,k)=>k/runs[i].n;
    eq('le morceau sous le point', A.annRunAt(runs,20,104).i, 0);
    eq('le caractère sous le point', A.annCharAt(runs[0],0,34,fr), 3);
+   { const st=A.annVide(),P=(id,x)=>A.annDo(st,[{id,b:null,x:{id,p:0,c:'bleu',w:1,at:1,by:'',...x}}],1);
+     P('a',{t:'pen',ps:[[10,10,60,10]]});P('b',{t:'pen',ps:[[50,0,60,10,50,20]]});P('c',{t:'rect',g:[300,300,400,400]});P('d',{t:'pen',ps:[[390,390,420,420]]});
+     eq('annDessin (A1626) : deux traits qui se suivent et se touchent partent ensemble, pas celui qui est loin',[A.annDessin(st,'b').map(x=>x.id).join(),A.annDessin(st,'d').map(x=>x.id).join(),A.annDessin(st,'a').map(x=>x.id).join()],['b,a','d,c','a']); }
    eq('du 3ᵉ caractère au milieu de la ligne suivante : deux quadrilatères', A.annQuads(runs,{i:0,k:3},{i:1,k:2},fr).length, 16);
    eq('tiré à l’envers : le même texte', A.annQuads(runs,{i:1,k:2},{i:0,k:3},fr), A.annQuads(runs,{i:0,k:3},{i:1,k:2},fr));
    eq('rien entre deux points confondus', A.annQuads(runs,{i:0,k:3},{i:0,k:3},fr), []);

@@ -16,7 +16,7 @@ par l'atelier ne pouvait pas être surligné. **Après** : 53 px, et rien en con
   on descend dans la page, au doigt, et reviennent quand on remonte ; un passage choisi reste proposé.
 - **« Au protocole »** (`data-ppro`) est sur le passage, le surlignage, la note, le texte et le dessin. Il demande la forme (Titre, Texte, Puce,
   Attention ; remplacer ou compléter derrière « ⋯ »), puis dit où la ligne est allée, change de forme d'un toucher et s'annule (`ajMet`).
-- **L'offre** vient 1,2 s après un surlignage, une note ou un texte, sur la même rangée, sourde 0,6 s : un doigt déjà parti ne l'active pas.
+- *(Retirée en v6.88.0, A1626 : plus rien ne vient de soi-même.)* **L'offre** vient 1,2 s après un surlignage, une note ou un texte, sur la même rangée, sourde 0,6 s : un doigt déjà parti ne l'active pas.
   Jamais après un trait : on dessine en plusieurs fois. Un dessin se prend par « Choisir ».
 - **Un dessin part en image, avec son trait** : la zone qu'il entoure, telle qu'on la voit. Il reste sur le document.
 - **En haut, une rangée** : retour, nom et page, « ⋯ » (page, largeur, sommaire, annotations, zone, télécharger). Au téléphone, le travail
