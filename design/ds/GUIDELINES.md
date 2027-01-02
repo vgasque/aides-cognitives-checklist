@@ -303,8 +303,8 @@ Le **logo de marque** (accueil seulement) est posé en **masque CSS** sur un apl
 - Ce qui n'est pas encore possible ne se dessine pas en bouton (A972) : le pied d'un bloc écrit en TEXTE ce qui
   reste (« 2 étapes restantes ») ; le bouton n'apparaît que lorsqu'il existe, à la même place, et ANNONCE sa
   destination (« Continuer — réévaluation à 5 min → »). Le bouton voisin dit son geste : « Relire à voix haute » (A973).
-- Les éditeurs s'auto-enregistrent (brouillon « fantôme » restaurable) : « ‹ Retour »
-  remplace « Annuler ».
+- Les éditeurs s'auto-enregistrent à la pause de frappe ; on en sort par une croix, qui demande quoi garder si quelque
+  chose a changé, ou par « Enregistrer », leur unique bouton plein (A1626).
 - **Un sélecteur segmenté se GLISSE** : la pastille se laisse traîner au doigt (seuil
   6 px, commit au relâchement seulement). Elle suit le doigt même sous
   `prefers-reduced-motion` — une manipulation directe EST le geste, pas un mouvement

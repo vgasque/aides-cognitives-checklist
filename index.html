@@ -340,7 +340,7 @@
 <!-- Content-Security-Policy : durcissement. connect-src limité à l'app + Supabase (empêche
      l'exfiltration d'un jeton vers un domaine tiers) ; object-src none ; base-uri self.
      'unsafe-inline' est requis car l'app est un fichier autonome (scripts/styles en ligne, sans build). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-EsiGh3KxVbbb4U23EivxfYRr9dGZQvSNHed8B0svXJc='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xhvgiwcxaqcnacuiovhh.supabase.co https://eutils.ncbi.nlm.nih.gov/entrez/eutils/ https://www.has-sante.fr/feed/ https://api.crossref.org/journals/; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'sha256-Y0TOE3g+q8+NBqbU0W/zLiXNuGmaUxr7MFSuB/c4Q44=' 'sha256-LW1Sao6mU+58UTl+CzazQHdBTpAItBw8qGp8aPADZ24=' 'sha256-C5oVMBpmiGB9XoVpkuBFnuQJX7OmYJ/r4MoWcexXsu0='; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <!-- GARDE D'ENCADREMENT (v5.0.0, audit) — LA SEULE PROTECTION ANTI-CLICKJACKING QUI ATTEIGNE LA
      PRODUCTION. `_headers` pose `frame-ancestors 'none'` et `X-Frame-Options: DENY`, mais GitHub
      Pages — l'hébergement de production déclaré — IGNORE TOTALEMENT ce fichier, et `frame-ancestors`
@@ -1065,6 +1065,13 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   html.zw360 :is(body.view-edit,body.view-pedit) .hdr-acts{gap:4px}
   html.zw360 :is(body.view-edit,body.view-pedit) :is(.hdr-act2,.hdr-more,.bar-acct,.hdr-back)::after{inset-inline:-2px}
   html.zw360 :is(body.view-edit,body.view-pedit) .hdr-act2{padding:0 8px}
+  /* A1626 : au téléphone, la rangée d'un éditeur tient ✕, ↶, « Enregistrer » et ⋯ ; l'essai (ou l'aperçu) passe en tête du menu ⋯,
+     « ✓ » se tait quand tout est gardé (un échec et « sans titre » restent dits). Le titre est dans la page. */
+  html.zw560 :is(body.view-edit,body.view-pedit) :is(#hdrPreview,.hdr-saved.ok){display:none}
+  html.zw360 :is(body.view-edit,body.view-pedit) .id-row .brand{min-width:0;overflow:hidden}
+  html.zw360 :is(body.view-edit,body.view-pedit) #hdrRedo{display:none}
+  html.zw300 :is(body.view-edit,body.view-pedit) .id-row .brand,html.zw300 :is(body.view-edit,body.view-pedit) .hdr-rev{display:none}
+  html.zw300 :is(body.view-edit,body.view-pedit) .hdr-acts{margin-left:auto}
   .id-row .brand{flex:0 1 auto}
   header.bar:not(.home) .id-row .brand{flex:1}
                                                                                                   
@@ -1096,6 +1103,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .hdr-back{position:relative}
   .hdr-back span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .hdr-back[hidden]{display:none}
+  header.bar:not(.home) .hdr-back.croix{padding:0;width:40px}   /* A1626 : la croix d'un éditeur */
   .hdr-back:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   .hdr-back.guarded{opacity:.4;transition:opacity var(--dur-1) var(--ease-out)}                                                            
                                                                                              
@@ -9574,9 +9582,10 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   .ai-card p.conf-msg:empty{display:none}
   .ai-card #expSt{margin-top:var(--gap-lie)}
   .win-foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
-  #confirmModal .btn.danger{background:var(--crit-line);border-color:var(--crit-line);color:var(--on-primary)}
-  #confirmModal .btn.danger:hover{background:var(--crit-line);border-color:var(--crit-line);filter:brightness(1.06)}
-  html[data-theme="dark"] #confirmModal .btn.danger{color:var(--amb)}
+  .win-foot.pile{flex-direction:column;align-items:stretch;gap:8px}
+  #confirmModal .win-foot:not(.pile) .btn.danger{background:var(--crit-line);border-color:var(--crit-line);color:var(--on-primary)}
+  #confirmModal .win-foot:not(.pile) .btn.danger:hover{background:var(--crit-line);border-color:var(--crit-line);filter:brightness(1.06)}
+  html[data-theme="dark"] #confirmModal .win-foot:not(.pile) .btn.danger{color:var(--amb)}
                                                                                                 
                                                                                           
                                       
@@ -13948,7 +13957,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
   <p id="confirmMsg" class="conf-msg"></p>
   <input class="auth-field" id="confirmInput" maxlength="60" autocomplete="off" aria-labelledby="confirmMsg" hidden>
   <label class="auth-check" id="confirmCheckRow" hidden><input type="checkbox" id="confirmCheck"><span id="confirmCheckLbl"></span></label>
-  <div class="win-foot"><button class="btn" id="confirmNo">Annuler</button><button class="btn primary" id="confirmYes" data-dlgdef>Confirmer</button></div>
+  <div class="win-foot"><button class="btn" id="confirmNo">Annuler</button><button class="btn danger" id="confirmAlt" hidden></button><button class="btn primary" id="confirmYes" data-dlgdef>Confirmer</button></div>
 </div></div>
 
 <script>
@@ -13961,7 +13970,7 @@ var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribu
    ===================================================================== */
 
 // IMPORTANT : garder ce numéro synchronisé avec la constante CACHE de sw.js (même version).
-const APP_VERSION='6.87.0';
+const APP_VERSION='6.88.0';
 const IS_TOUCH=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
 // Nombre de fiches rendues par « page » dans la bibliothèque (bouton « Afficher plus » au-delà) :
 // évite de construire des centaines/milliers de cartes d'un coup sur une très grosse bibliothèque.
@@ -24033,18 +24042,19 @@ function applyViewChrome(){
    syncDock();}
   // Chrome de la rangée principale V5 (retour masqué sur l'accueil ; chaque vue pose son libellé
   // et son action via #hdrBack ; badge/Créer/recherche gérés ci-dessous).
-  document.getElementById('hdrBack').hidden=(state.view==='library');
+  document.getElementById('hdrBack').hidden=(state.view==='library');edBackPaint();
   // Badge d'état MASQUÉ à chaque rendu : les vues qui en ont un le re-posent APRÈS (éditeurs,
   // lecture de protocole, aperçus). Sinon le badge de l'éditeur (« ✓ Validée · auto-enregistré »)
   // survivait à l'enregistrement et restait dans l'en-tête de la fiche — redondant avec la
   // pastille de statut du haut de page, et envahissant sur mobile.
   document.getElementById('hdrBadge').hidden=true;
-  /* Actions d'ÉDITEUR dans la barre (SPEC §5/§6 : pas de pied de page). K5 (v4.72.0) : plus de
-     bouton « Enregistrer » — un ÉTAT à sa place, et l'unique bouton rempli devient « ▶ Essayer ».
+  /* Actions d'ÉDITEUR dans la barre (SPEC §5/§6 : pas de pied de page). K5 (v4.72.0) : un ÉTAT
+     dit ce qui est écrit ; l'unique bouton rempli est « Enregistrer » (A1626), peint par `atlEntete`.
      L'état n'apparaît qu'une fois quelque chose d'écrit : « Enregistré » sur un écran où l'on n'a
      rien fait serait une promesse sans objet. */
   {const ed=state.view==='edit'||state.view==='protocolEdit';
    const sv=document.getElementById('hdrSaved');
+   if(!ed&&!state.previewFrom)_edOrig=null;   // A1626
    if(!ed){clearTimeout(_edSaveT);_edSaveState='';_edSaveAt=0;sv.hidden=true;sv.textContent='';
      /* On QUITTE l'éditeur : l'anneau d'annulation meurt avec la séance (c'est un geste, pas un
         état du brouillon). Le filet de plus longue portée reste le point de version de v4.72.0. */
@@ -31505,6 +31515,7 @@ function renderProtocolEdit(){
   {const del=document.getElementById('delBtn');if(del)del.onclick=deleteProtocolDraft;}
   // Menu ⋯ d'éditeur (SPEC §4, sans « Modifier ») : agit sur le BROUILLON tel qu'affiché.
   setMoreMenu([
+    ...edVoirRow('Aperçu','lire le protocole comme il s’affichera'),
     ...(atlActif()&&!atlPlace()&&document.documentElement.classList.contains('zw360')?[{label:'Annuler le dernier geste',ic:uiIcon('undo',16),act:()=>edUndoDo()}]:[]),   // A1607 : à 320 px, ↶ laisse sa place à « Document · Protocole »
     ...(supportsAttachments()?[{label:'Nouveau tableau…',ic:uiIcon('annShp',16),sub:'écrire, dessiner, puis prendre ce qui sert',act:()=>atlTableau(state.pdraft)}]:[]),   // A1593
     ...(supportsAttachments()&&valDocs(state.pdraft).length?[{label:'Relier les lignes à leur document…',ic:uiIcon('link',16),sub:'celles qui s’y lisent mot pour mot',act:srcRelier}]:[]),   // A1595
@@ -32003,40 +32014,108 @@ function bindEditorMetaFields(d,prefix,o){
     imgDeNote(d,av);d.library=ns;   // A1560
     const cc=d.category;if(cc){const cat=categories.find(x=>x.id===cc);if(!cat||(cat.library||null)!==(ns||null))d.category='';}
     o.rerender();};}}
-// Sortie d'éditeur : « ‹ Retour » (SPEC gestion §2.2, ex-« Annuler » — quitter ne perd rien :
-// brouillon modifié -> parqué, repris à la prochaine édition ou via « Créer » s'il est nouveau ;
-// vierge/inchangé -> emplacement vidé, blobs PDF ajoutés purgés) + porte de sortie « Repartir de
-// la version enregistrée » du brouillon restauré.
+/* A1626 — ON SORT D'UN ÉDITEUR COMME DANS L'APP IOS (A2044, A2046) : une croix, et un bouton « Enregistrer ». L'écriture à la
+   pause de frappe reste (K5) ; la croix demande quoi en faire quand quelque chose a changé, et sait rendre l'élément tel
+   qu'il était à l'ouverture. `_edOrig` est cette ouverture, prise au PREMIER rendu de l'éditeur : {k, id, sig : le brouillon,
+   pub : l'élément publié ou null, reprise : un brouillon gardé avait été repris, mine, mineSig : ce que cette séance a
+   publié en dernier}. Gardée pendant l'aperçu et l'essai, oubliée dès qu'on sort (`applyViewChrome`).
+   Dans l'atelier (A1586), la croix ne demande rien : tout est gardé à part, rien n'est publié avant « Terminer ». */
+let _edOrig=null,_edVol=Promise.resolve(),_edLeave=null,_edSort=false;
+const edPubSig=o=>{const c=Object.assign({},o);['updatedAt','updatedBy','dirty','order'].forEach(k=>delete c[k]);return edSig(c);};
+function edOrigPrendre(cfg){const d=cfg.getDraft();if(!d||(_edOrig&&_edOrig.id===d.id&&_edOrig.k===cfg.kind))return;
+  const pub=cfg.list().find(x=>x.id===d.id)||null;
+  _edOrig={k:cfg.kind,id:d.id,sig:edSig(d),pub:pub?clonePartage(pub):null,reprise:!!state.draftRestored,mine:0,mineSig:''};}
+/* La croix au premier niveau, « ‹ » dans un bloc ou une section (on y revient à l'ensemble, on ne sort pas). */
+function edBackPaint(){const b=document.getElementById('hdrBack');if(!b)return;
+  const x=(state.view==='edit'||state.view==='protocolEdit')&&!edFocusOn()&&!edSecOn();
+  b.querySelector('svg path').setAttribute('d',x?'M6 6l12 12M18 6L6 18':'M15 6l-6 6 6 6');
+  b.classList.toggle('croix',x);b.setAttribute('aria-label',x?'Fermer':'Retour');
+  if(x)document.getElementById('hdrBackLbl').hidden=true;
+  else if(state.view==='edit'){const l=document.getElementById('hdrBackLbl');l.hidden=false;l.textContent='Retour';}}
+/* Rend l'élément tel qu'à l'ouverture. Ce que la séance a publié est remplacé par l'état d'avant ; une aide née dans la
+   séance part à la corbeille ; une version venue d'ailleurs depuis la nôtre n'est pas touchée. */
+async function edRendre(cfg){const o=_edOrig,d=cfg.getDraft(),k=cfg.kind,L=cfg.list();
+  clearTimeout(_edSaveT);_edNotePend=false;const ouvert=edUnsig(o.sig);
+  cfg.clearDraft();await _edVol;   // plus rien ne s'écrit, et ce qui s'écrivait a fini
+  const i=L.findIndex(x=>x.id===d.id),cur=i>=0?L[i]:null;let mot='';
+  if(!o.pub){
+    if(cur){await (k==='f'?softDelete:softDeleteProtocol)(cur);L.splice(i,1);mot=trashFait();}
+    await clearDraftParkIf(k,d.id);if(k==='p')atlNote(d.id,null);collForget(d.id);if(cfg.onCleanNew)cfg.onCleanNew(d);}
+  else{
+    if(cur&&o.mine){
+      if(cur.updatedAt===o.mine||edPubSig(cur)===o.mineSig){
+        const b=clonePartage(o.pub);delete b.dirty;
+        // un fichier retiré pendant la séance a pu quitter le serveur : il repart
+        if(supportsAttachments()){const la=attCiteIds([cur]);for(const id of attCiteIds([b]))if(!la.has(id)){try{const r=await IDB.getAtt(id);if(r){r.dirty=1;await attPut(r);}}catch(e){}}}
+        if(!await (k==='f'?persist:persistProtocol)(b)){cfg.setDraft(d);return null;}
+        await redirtyAttsOnLibChange(b,cur);L[i]=b;}
+      else mot='Une autre version est arrivée entre-temps : elle est gardée telle quelle.';}
+    if(o.reprise){cfg.setDraft(ouvert);await parkDraftNow(k);cfg.clearDraft();}
+    else await clearDraftParkIf(k,d.id);}
+  await purgeDraftAtts();return {exists:L.some(x=>x.id===d.id),mot};}
+/* `how` : 'x' (la croix, le retour système) ou 'save' (« Enregistrer », ⌘S, la fin de l'atelier). */
+async function edSortie(cfg,how){if(_edSort)return;_edSort=true;try{
+  const d=cfg.getDraft();if(!d)return;const k=cfg.kind,f=k==='f',o=_edOrig&&_edOrig.id===d.id?_edOrig:null,L=cfg.list;
+  const cur=()=>L().find(x=>x.id===d.id),titre=()=>String(d.title||'').trim(),change=!o||edSig(d)!==o.sig;
+  const part=!f&&(atlHeld(d)||atlActif()),ce=f?'Cette aide':'Ce protocole',e=f?'e':'';
+  const finir=(ex,mot)=>{if(mot)toast(mot,6000,true);cfg.clearDraft();state.draftRestored=null;_atl=null;_edOrig=null;
+    if(ex)cfg.openExisting(d.id);else{state.view='library';render();}};
+  const rendre=async()=>{const r=await edRendre(cfg);if(r)finir(r.exists,r.mot);};
+  if(!titre()&&!(part&&cur())){
+    if(!cur()){
+      /* A709 : un brouillon neuf et vierge s'efface sans un mot ; repris et laissé tel quel, il reste où il était. */
+      const rempli=draftBase==null?!!broTexte(k,d)||attCiteIds([d]).size||(d.images||[]).length:edSig(d)!==draftBase;
+      if(!rempli){if(how==='save'){toast('Donnez un titre '+(f?'à l’aide':'au protocole')+' pour l’enregistrer.',5000,true);edTitreFocus(k);return;}
+        await clearDraftParkIf(k,d.id);purgeDraftAtts();collForget(d.id);if(cfg.onCleanNew)cfg.onCleanNew(d);return finir(false);}   // A496 : ses collections aussi
+      if(change||how==='save'){
+        const r=await confirmDlg('Sans titre, '+(f?'elle':'il')+' n’entre pas dans la bibliothèque. Gardé'+e+' en brouillon, vous '+(f?'la':'le')+' retrouvez dans Travail.',
+          {title:ce+' n’a pas de titre',yes:'Garder en brouillon',alt:'Quitter sans '+(f?'la':'le')+' garder',no:'Lui donner un titre'});
+        if(r===null)return;if(r===false){edTitreFocus(k);return;}
+        if(r==='alt')return rendre();}
+      await parkDraftNow(k);return finir(false);}
+    if(change||how==='save'){const t=cur().title;
+      const r=await confirmDlg('Sans titre, vos derniers changements ne sont pas enregistrés.',
+        {title:'Le titre est vide',yes:'Reprendre «\u00a0'+sstr(stripBold(t),40)+'\u00a0»',alt:'Ne pas garder les changements',no:'Revenir'});
+      if(!r){if(r===false)edTitreFocus(k);return;}
+      if(r==='alt')return rendre();
+      d.title=t;}}
+  else if(how==='x'&&change&&!part){
+    const neuf=!o||!o.pub;
+    const r=await confirmDlg(neuf?ce+' ne sera pas gardé'+e+'.'+(cur()?' '+trashDit(f?'f':''):''):'Sans enregistrer, '+(f?'l’aide':'le protocole')+' redevient comme à l’ouverture.',
+      {title:'Quitter sans enregistrer\u00a0?',yes:'Enregistrer et quitter',alt:'Ne pas garder les changements',no:'Continuer d’écrire'});
+    if(!r)return;if(r==='alt'&&o)return rendre();}
+  /* K5 : on écrit ce qui reste (la frappe peut être plus récente que la dernière pause), puis les ménages DESTRUCTIFS,
+     qui n'ont lieu qu'ici : les images que plus aucune ligne ne cite, les fichiers joints à un brouillon jeté.
+     Ouvert et laissé tel quel, rien ne s'écrit : l'élément garde sa date. */
+  if(cfg.avant)cfg.avant(d);   // A1584 : les sources que plus aucune ligne ne porte
+  if(how==='save'||change||part||!o||o.reprise||o.mine){
+    const ok=await edFlush();
+    if(ok===false&&titre()&&_edSaveState==='err')return;   // A1626 : rien d'écrit, on ne sort pas en le perdant
+    if(cfg.leaveGC)cfg.leaveGC(d);}
+  const ex=!!cur();
+  /* A1093 : on revient à la lecture là où l'on écrivait (ancre de l'éditeur de protocole, au format d'A818). */
+  if(ex&&!f){const an=mdAncre(d,document.getElementById('p-body'));if(an){_edRet={v:'protocolRead',id:d.id,y:(_edRet&&_edRet.id===d.id)?_edRet.y:0,an};broNote('p',d.id,an);}}
+  finir(ex);
+  }finally{_edSort=false;}}
+// Au téléphone, l'essai et l'aperçu sont la première rangée du menu ⋯ (la rangée d'en-tête n'a plus leur place).
+function edVoirRow(l,sub){return document.documentElement.classList.contains('zw560')?[{label:l,ic:uiIcon(l==='Aperçu'?'eye':'play',16),sub,act:()=>document.getElementById('hdrPreview').click()},'sep']:[];}
+function edTitreFocus(k){const t=document.getElementById(k+'-title');
+  if(k==='f'){if(state.edFocus)edFocusSet(null);edReveal(t);}
+  if(t){t.scrollIntoView({block:'center'});t.focus({preventScroll:true});}}
+// ⌘S, Ctrl+S : « Enregistrer », comme dans l'app (jamais celui du navigateur, qui enregistrerait la page).
+document.addEventListener('keydown',e=>{if((e.key!=='s'&&e.key!=='S')||!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey)return;
+  if(state.view!=='edit'&&state.view!=='protocolEdit')return;e.preventDefault();
+  const b=document.getElementById('hdrFin');if(!e.repeat&&!_topModal()&&b&&!b.hidden)b.click();});
 function bindEditorExit(cfg){
-  document.getElementById('hdrBackLbl').hidden=false;document.getElementById('hdrBackLbl').textContent='Retour';
-  document.getElementById('hdrBack').onclick=async()=>{
+  edOrigPrendre(cfg);edBackPaint();_edLeave=()=>edSortie(cfg,'save');
+  document.getElementById('hdrBack').onclick=()=>{
     if(Date.now()-_backGuardT<700)return;   // double-tap depuis l'aperçu : absorbé (garde ECAM)
     if(edFocusOn()){edFocusSet(null);return;}   // A521 : de la page d'un bloc, on revient à l'aide
     if(edSecOn()){edSecSet(null);return;}       // A997 : d'une section, on revient au sommaire
-    const d=cfg.getDraft();
-    /* K5 — LE RETOUR N'A PLUS RIEN À DEMANDER NI À ANNONCER. Il écrit ce qui reste (la frappe
-       peut être plus récente que la dernière pause) puis nettoie ce qu'on ne garbage qu'à la
-       SORTIE : les images d'un protocole que plus aucune ligne ne référence, et les blobs PDF
-       joints à un brouillon qui n'est jamais entré dans la bibliothèque. Ces deux ménages sont
-       DESTRUCTIFS — les faire à chaque pause de frappe effacerait une image à l'instant précis
-       où l'auteur en retire la référence pour la remettre trois mots plus loin. */
-    if(cfg.avant)cfg.avant(d);   // A1584 : les sources que plus aucune ligne ne porte
-    await edFlush();
-    if(cfg.leaveGC)cfg.leaveGC(d);
-    const exists=cfg.list().some(x=>x.id===d.id);
-    /* A709 : un brouillon NEUF resté sans titre mais REMPLI n'est pas jeté — il reste au parc, repris par « Créer ».
-       « Retour » le détruisait sans un mot, à l'inverse de ce que promet l'auto-enregistrement ; seul le brouillon
-       vierge est nettoyé. */
-    if(!exists){
-      if(draftBase==null?!!broTexte(cfg.kind,d)||attCiteIds([d]).size||(d.images||[]).length:edSig(d)!==draftBase){await parkDraftNow(cfg.kind);toast('Brouillon sans titre gardé : retrouvez-le sur l’accueil, ou par «\u00a0Créer\u00a0».',7000,true);}
-      else{await clearDraftParkIf(cfg.kind,d.id);purgeDraftAtts();collForget(d.id);if(cfg.onCleanNew)cfg.onCleanNew(d);}}   // A496 : ses collections aussi
-    /* A1093 : on revient à la lecture là où l'on écrivait (ancre de l'éditeur de protocole, au format d'A818). */
-    if(exists&&cfg.kind==='p'){const an=mdAncre(d,document.getElementById('p-body'));if(an){_edRet={v:'protocolRead',id:d.id,y:(_edRet&&_edRet.id===d.id)?_edRet.y:0,an};broNote('p',d.id,an);}}
-    cfg.clearDraft();state.draftRestored=null;_atl=null;
-    if(exists)cfg.openExisting(d.id);else{state.view='library';render();}};
+    edSortie(cfg,'x');};
   {const gd=document.getElementById('ghostDrop');if(gd)gd.onclick=async()=>{
     const d=cfg.getDraft();const orig=cfg.list().find(x=>x.id===d.id);if(!orig)return;
-    await clearDraftParkIf(cfg.kind,d.id);if(atlHeld(d))atlNote(d.id,null);_atl=null;cfg.setDraft(clonePartage(orig));draftNewAtts=[];
+    await clearDraftParkIf(cfg.kind,d.id);if(atlHeld(d))atlNote(d.id,null);_atl=null;_edOrig=null;cfg.setDraft(clonePartage(orig));draftNewAtts=[];
     draftBase=edSig(cfg.getDraft());_lastParked=null;state.draftRestored=null;render();};}}
 /* ----- Enregistrement de brouillon : morceaux COMMUNS fiche/protocole (utilisés par
    les DEUX éditeurs — corriger ici corrige les deux). ----- */
@@ -41496,7 +41575,7 @@ function edApplyFocus(){const on=state.view==='edit';
    const zone=!som||(libre&&cur)?null:(g&&!g.liste&&g.kind!=='l')?'pec':(liste?null:(state.edSec||null));
    document.body.classList.toggle('ed-nav',som);
    document.body.classList.toggle('ed-som',som&&!zone&&!(libre&&cur));
-   document.body.classList.toggle('ed-sec',som&&!!zone);
+   document.body.classList.toggle('ed-sec',som&&!!zone);edBackPaint();
    if(som)main.querySelectorAll(':scope>[data-edz]').forEach(el=>el.classList.toggle('ed-zon',el.dataset.edz===zone));
    if(on){syncHdrScroll();hdrRevFit();}}   // le compte masqué au sommaire revient dans une section : la rangée se remesure (A933)
   main.querySelectorAll('[data-edgo]').forEach(b=>b.classList.toggle('on',!!cur&&b.dataset.edgo===state.edFocus));
@@ -42175,6 +42254,7 @@ function bindEditorEvents(f){
   // Menu ⋯ d'éditeur (SPEC §4, sans « Modifier ») : agit sur le BROUILLON tel qu'affiché.
   // « Versions » (fiche déjà enregistrée) : historique horodaté, restauration non destructive.
   setMoreMenu([
+    ...edVoirRow('Essayer','la dérouler comme en session, sans rien enregistrer'),
     ...(fiches.some(x=>x.id===f.id)?[{label:'Versions',ic:uiIcon('history',16),act:()=>openVersions(f.id)},'sep']:[]),   // A966
     ...(linkShared()?[]:[{label:'Faire relire par l’IA',ic:uiIcon('sparkles',16),sub:iaSrvOn()?'par '+iaNom(ia.srv.p)+', contre ses sources':'contre ses sources, par copier-coller',act:()=>revueExistante(state.draft,'ed')}]),   // A1287
     ...revAideProtos(f).map(p=>({label:'Le protocole a changé…',ic:uiIcon('book',16),sub:'revoir les étapes prises dans «\u00a0'+(p.title||'Sans titre')+'\u00a0»',act:()=>revProto(state.draft,p)})),   // A1598
@@ -42817,6 +42897,7 @@ function clonePartage(o){if(o==null)return o;const P='\u0001'+Math.random().toSt
   return s===undefined?undefined:JSON.parse(s,(k,v)=>typeof v==='string'&&v.startsWith(P)&&m.has(v)?m.get(v):v);}
 
 /* ═══ K5 (v4.72.0) — L'ENREGISTREMENT SE DIT, IL NE SE DEMANDE PAS ════════════════════════════
+   (A1626 : l'écriture à la pause reste ; un bouton « Enregistrer » est revenu, qui écrit ET ferme, et la croix demande.)
    L'éditeur s'auto-enregistrait DÉJÀ depuis la v4.5 — mais dans un PARC, et il fallait quand
    même appuyer sur « Enregistrer » pour publier. L'écran portait donc une action primaire dont
    le seul effet était de tenir une promesse que la machine tenait déjà : ce qui change ici,
@@ -42910,7 +42991,7 @@ let _edSaveMot='';   // A1586 : « Gardé », quand le travail est à part
 function edSaySave(st){_edSaveMot=state.view==='protocolEdit'&&atlHeld(state.pdraft)?' Gardé':'';
   _edSaveState=st;const el=document.getElementById('hdrSaved');if(!el)return;
   const t=_edSaveAt?fmtHM(_edSaveAt):'';
-  el.className='hdr-saved'+(st==='err'?' err':'');
+  el.className='hdr-saved'+(st==='err'?' err':st==='saved'||st==='saving'?' ok':'');
   /* Sous 560 px la barre d'éditeur est à l'étroit (mesurée à 320 par audit-doctrine) : l'état
      s'abrège en « ✓ 17:28 », la forme même de la maquette MK. C'est une TRONCATURE du même
      énoncé, jamais un autre mot — et l'heure, la seule chose qui change, ne tombe jamais. */
@@ -43060,7 +43141,8 @@ async function versPoser(kind,id){const v=_versPend;if(!v||v.kind!==kind||v.id!=
   _versPend=null;
   try{const cle=versKey(id,kind),der=(await Data.getBackups(cle)).sort((x,y)=>(y.at||0)-(x.at||0))[0];
     if(!der||versSig(der.data)!==versSig(v.data))await Data.putBackup({bid:uid('bk'),ficheId:cle,at:Date.now(),src:'edit',data:v.data});}catch(e){}}
-async function edCommit(kind){
+function edCommit(kind){const p=edCommit0(kind);_edVol=p.catch(()=>{});return p;}   // A1626 : la sortie attend ce qui s'écrit
+async function edCommit0(kind){
   kind=kind||edKind();if(!kind)return false;
   const d=edSnapshot(kind);if(!d)return false;
   if(kind==='p'&&atlHeld(d)){await parkDraftNow('p');_edSaveAt=Date.now();edSaySave('saved');return true;}   // A1586 : gardé à part, rien n'est remplacé avant « Terminer »
@@ -43069,8 +43151,11 @@ async function edCommit(kind){
   const orig=arr.find(x=>x.id===d.id);
   edSaySave('saving');
   await versPoser(kind,d.id);   // A1005 : l'état d'AVANT la séance, écrit avant qu'elle ne le remplace
+  const eo=_edOrig&&_edOrig.id===d.id&&_edOrig.k===kind?_edOrig:null;
+  if(eo&&orig&&eo.pub&&orig.updatedAt!==eo.pub.updatedAt&&orig.updatedAt!==eo.mine&&edPubSig(orig)!==eo.mineSig)eo.pub=clonePartage(orig);   // A1626 : une version venue d'ailleurs — c'est elle qu'on rendrait
   const ok=await (kind==='f'?persist(d):persistProtocol(d));
   if(!ok){edSaySave('err');return false;}
+  if(eo){eo.mine=d.updatedAt;eo.mineSig=edPubSig(d);}
   await redirtyAttsOnLibChange(d,orig);
   const i=arr.findIndex(x=>x.id===d.id);if(i>=0)arr[i]=d;else arr.push(d);
   draftNewAtts=[];                                // les blobs sont désormais référencés par du PUBLIÉ
@@ -43111,7 +43196,7 @@ function edTouch(now){
   // À LA PAUSE de frappe : un point de reprise (une rafale = un point) PUIS la publication.
   _edNotePend=true;
   _edSaveT=setTimeout(()=>{_edNotePend=false;edUndoNote();edCommit(k);},ED_SAVE_MS);}
-async function edFlush(){const k=edKind();if(!k)return;clearTimeout(_edSaveT);await edCommit(k);}
+async function edFlush(){const k=edKind();if(!k)return;clearTimeout(_edSaveT);return edCommit(k);}
 /* Un onglet mobile meurt sans prévenir : on écrit AVANT de disparaître. Même motif que le billet
    de reprise du partage — ce qui n'est pas écrit à cet instant-là n'existe plus. */
 window.addEventListener('pagehide',()=>{if(edKind())edCommit();});
@@ -45200,7 +45285,8 @@ function atlNoteLa(){if(!_atl||!_pv||!_pvAtt||_pvAtt.id!==_atl.doc)return;const 
 function atlEntete(){{const S=document.getElementById('hdrSeg');if(S&&state.view!=='protocolEdit'){S.hidden=true;document.documentElement.classList.remove('atl-s');}}
   const ed=state.view==='protocolEdit'&&!!state.pdraft,on=ed&&(atlActif()||atlHeld(state.pdraft)),b=document.getElementById('hdrFin');atlLarge();
   if(!atlActif()&&pdfModal.classList.contains('atl-pane'))closePdfViewer();   // le volet suit la vue
-  if(b){b.hidden=!on;b.onclick=atlTermine;}
+  /* A1626 : hors de l'atelier, le même bouton, à la même place, dit « Enregistrer » — l'unique bouton rempli d'un éditeur. */
+  if(b){const e=ed||(state.view==='edit'&&!!state.draft);b.hidden=!e;b.textContent=on?'Terminer':'Enregistrer';b.onclick=on?atlTermine:()=>{if(_edLeave)_edLeave();};}
   if(!ed)return;const db=document.getElementById('hdrDocs'),ds=state.pdraft.docs||[],mt=on&&ds.length;
   if(db){db.hidden=!mt;if(mt){db.innerHTML=uiIcon('clip',18);db.title=ds.length>1||atlCote()?'Changer de document':'Revenir au '+(tbEst(ds[0].id)?'tableau':'PDF');db.setAttribute('aria-label',db.title);
     db.onclick=()=>{if(!atlActif())return atlPartir(state.pdraft,db);if(ds.length===1&&!atlCote())return atlMontre();atlAutre(db);};}}
@@ -45215,7 +45301,7 @@ async function atlTermine(){const p=state.pdraft;if(!p||state.view!=='protocolEd
     if(!await edCommit('p')){atlNote(p.id,{hold:true});return;}
     toast('Protocole mis à jour. La version d’avant est dans «\u00a0Versions\u00a0».',5000);}
   atlNote(p.id,null);_atl=null;if(pdfModal.classList.contains('atl-pane'))closePdfViewer();
-  document.getElementById('hdrBack').click();}
+  if(_edLeave)await _edLeave();}
 
 /* ——— Où va le prochain passage ——— */
 // La ligne du curseur, si un bloc est ouvert.
@@ -52117,6 +52203,7 @@ const GLOSSAIRE=[
   ['Session','Le déroulé réel d’une aide : chrono, minuteurs, coches horodatées, compte rendu.'],
   ['Exercice','Une session de répétition, sans patient, marquée « Exercice » partout.'],
   ['Essayer','Dérouler une aide en cours d’écriture, depuis l’éditeur. Rien n’est enregistré.'],
+  ['Enregistrer','Garder ce que vous avez écrit et fermer l’éditeur. La croix, elle, demande quoi garder et peut rendre la version d’avant.'],
   ['Bloc','Une étape du parcours : une liste d’actions à cocher.'],
   ['Décision','Un bloc qui pose une question ; chaque réponse ouvre sa branche.'],
   ['Complication','Un bloc qu’on ouvre à tout moment, hors de la suite normale (touche à l’éclair). Une à trois par aide : chaque touche de plus dilue les autres.'],
@@ -53136,6 +53223,10 @@ function confirmDlg(msg,opts){opts=opts||{};return new Promise(res=>{
   document.getElementById('confirmMsg').textContent=corps;
   const y=document.getElementById('confirmYes');y.textContent=opts.yes||'Confirmer';
   const no=document.getElementById('confirmNo');no.textContent=opts.no||'Annuler';
+  /* `alt` (A1626) : une TROISIÈME issue, destructrice, rendue 'alt'. Trois libellés longs se lisent l'un sous l'autre, l'action
+     d'abord — l'ordre du document suit l'ordre à l'écran (le clavier aussi). */
+  const al=document.getElementById('confirmAlt'),pied=y.parentElement;al.hidden=!opts.alt;al.textContent=opts.alt||'';
+  pied.classList.toggle('pile',!!opts.alt);if(opts.alt)pied.append(y,al,no);else pied.append(no,al,y);
   /* POINT D'ENTRÉE DU CLAVIER (cf. _dlgFocus) : l'ACTION quand elle est ordinaire — Entrée
      valide aussitôt, Tab mène à « Annuler » —, mais « Annuler » quand l'action est DESTRUCTRICE
      ou encore fermée par une case à cocher. C'est la convention système, et elle a ici une raison
@@ -53171,6 +53262,7 @@ function _confirmEnd(v){confirmModal.classList.remove('on');
   r(_confirmCheck?(v===true?{checked:!!document.getElementById('confirmCheck').checked}:null):v);}
 document.getElementById('confirmYes').onclick=()=>_confirmEnd(true);
 document.getElementById('confirmNo').onclick=()=>_confirmEnd(false);
+document.getElementById('confirmAlt').onclick=()=>_confirmEnd('alt');
 bindModalDismiss(confirmModal,()=>_confirmEnd(null));
 // Barre de vie (décorative, aria-hidden) : se vide sur la durée d'affichage pour signaler quand
 // le toast va disparaître. La durée est portée par l'animation CSS `tLife` (voir .t-life).
@@ -56768,7 +56860,7 @@ async function renderVersions(){const body=document.getElementById('versBody');i
     {const ek=edKind(),dr=ek==='f'?state.draft:(ek==='p'?state.pdraft:null);
       if(dr&&dr.id===_versFiche&&(ek==='p')===P){clearTimeout(_edSaveT);
         if(P)state.pdraft=JSON.parse(JSON.stringify(restored));else state.draft=JSON.parse(JSON.stringify(restored));
-        draftBase=edSig(P?state.pdraft:state.draft);_edPrev=null;_edPubFor=null;}}
+        draftBase=edSig(P?state.pdraft:state.draft);_edPrev=null;_edPubFor=null;_edOrig=null;}}
     render();});}
 bindModalDismiss(versModal,closeVersions);
 /* ===== Corbeille (fenêtre, A1170) =====

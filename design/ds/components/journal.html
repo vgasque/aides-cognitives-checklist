@@ -654,6 +654,13 @@
   html.zw360 :is(body.view-edit,body.view-pedit) .hdr-acts{gap:4px}
   html.zw360 :is(body.view-edit,body.view-pedit) :is(.hdr-act2,.hdr-more,.bar-acct,.hdr-back)::after{inset-inline:-2px}
   html.zw360 :is(body.view-edit,body.view-pedit) .hdr-act2{padding:0 8px}
+  /* A1626 : au téléphone, la rangée d'un éditeur tient ✕, ↶, « Enregistrer » et ⋯ ; l'essai (ou l'aperçu) passe en tête du menu ⋯,
+     « ✓ » se tait quand tout est gardé (un échec et « sans titre » restent dits). Le titre est dans la page. */
+  html.zw560 :is(body.view-edit,body.view-pedit) :is(#hdrPreview,.hdr-saved.ok){display:none}
+  html.zw360 :is(body.view-edit,body.view-pedit) .id-row .brand{min-width:0;overflow:hidden}
+  html.zw360 :is(body.view-edit,body.view-pedit) #hdrRedo{display:none}
+  html.zw300 :is(body.view-edit,body.view-pedit) .id-row .brand,html.zw300 :is(body.view-edit,body.view-pedit) .hdr-rev{display:none}
+  html.zw300 :is(body.view-edit,body.view-pedit) .hdr-acts{margin-left:auto}
   .id-row .brand{flex:0 1 auto}
   header.bar:not(.home) .id-row .brand{flex:1}
                                                                                                   
@@ -685,6 +692,7 @@
   .hdr-back{position:relative}
   .hdr-back span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .hdr-back[hidden]{display:none}
+  header.bar:not(.home) .hdr-back.croix{padding:0;width:40px}   /* A1626 : la croix d'un éditeur */
   .hdr-back:focus-visible{outline:var(--focus-w) solid var(--focus-c);outline-offset:var(--focus-off)}
   .hdr-back.guarded{opacity:.4;transition:opacity var(--dur-1) var(--ease-out)}                                                            
                                                                                              
@@ -9163,9 +9171,10 @@
   .ai-card p.conf-msg:empty{display:none}
   .ai-card #expSt{margin-top:var(--gap-lie)}
   .win-foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
-  #confirmModal .btn.danger{background:var(--crit-line);border-color:var(--crit-line);color:var(--on-primary)}
-  #confirmModal .btn.danger:hover{background:var(--crit-line);border-color:var(--crit-line);filter:brightness(1.06)}
-  [data-theme="dark"] #confirmModal .btn.danger{color:var(--amb)}
+  .win-foot.pile{flex-direction:column;align-items:stretch;gap:8px}
+  #confirmModal .win-foot:not(.pile) .btn.danger{background:var(--crit-line);border-color:var(--crit-line);color:var(--on-primary)}
+  #confirmModal .win-foot:not(.pile) .btn.danger:hover{background:var(--crit-line);border-color:var(--crit-line);filter:brightness(1.06)}
+  [data-theme="dark"] #confirmModal .win-foot:not(.pile) .btn.danger{color:var(--amb)}
                                                                                                 
                                                                                           
                                       

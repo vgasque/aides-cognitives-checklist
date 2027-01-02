@@ -7872,7 +7872,7 @@ for (const H of [844, 667]) {
     const ZONE={steps:'pec',decision:'pec',interval:'tools',counter:'tools',cx:'any',poso:'refs'};
     const ouvrir=async kind=>{
       if(edSomOn()){
-        for(let i=0;i<3&&(state.edSec||state.edFocus);i++){document.getElementById('hdrBack').click();await __acCalme(300);}
+        for(let i=0;i<3&&(state.edSec||state.edFocus);i++){__acSortir();await __acCalme(300);}
         const z=ZONE[kind];
         if(z!=='pec'){const rg=document.querySelector('.eso-row[data-edsg="'+z+'"]');if(!rg||!rg.offsetParent)return null;rg.click();await __acCalme(300);}
         const plus=[...document.querySelectorAll('[data-edsadd="'+z+'"]')].find(b=>b.offsetParent);if(!plus)return null;
@@ -8331,7 +8331,7 @@ await sec('ÉDITEUR · A496-A497 collections à la création, « Nouveau protoc
     out.proto=(document.querySelector('.ed-ident .id-t')||{}).textContent||'';
     out.pkProto=!!document.getElementById('collPicker');
     out.aucune=(document.querySelector('#collPicker .cat-chip-selected')||{}).textContent||'';
-    document.getElementById('hdrBack').click();await w(800);
+    __acSortir();await w(800);
     const c=collNew('Garde SMUR',[]);collSel(c.id);render();await __acCalme(300);
     newFiche();await __acCalme(300);
     out.aide=(document.querySelector('.ed-ident .id-t')||{}).textContent||'';
@@ -8365,7 +8365,7 @@ await sec('ÉDITEUR · A496-A497 collections à la création, « Nouveau protoc
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await __acCalme(250);
     const id=state.draft.id;
     /* A997 (lot v6.5) : une aide neuve s'ouvre sur sa section « Identité » — « ‹ » ramène au sommaire, puis quitte. */
-    for(let i=0;i<3&&state.view==='edit';i++){document.getElementById('hdrBack').click();await w(800);}
+    for(let i=0;i<3&&state.view==='edit';i++){__acSortir();await w(800);}
     out.purge=colls.every(c=>c.ids.indexOf(id)<0)&&!isPinned(id);out.vue=state.view;
     return out;});
   t('390px · un protocole neuf se nomme « Nouveau protocole » dans la pancarte d’identité, une aide « Nouvelle aide »',
@@ -11265,7 +11265,7 @@ await sec('Éditeur · A390 A521 Structure en liste, bloc sur sa page, aperçu f
     history.back();await __acCalme(600);
     o.retour=state.view==='edit'&&!state.edFocus&&document.body.classList.contains('ed-ov')&&!!document.querySelector('.ed-slist').offsetParent;
     L.querySelectorAll('.esl-row[data-edgo]')[2].click();await __acCalme(300);
-    document.getElementById('hdrBack').click();await __acCalme(400);
+    __acSortir();await __acCalme(400);
     o.retourEnTete=state.view==='edit'&&!state.edFocus;
     document.getElementById('hdrPreview').click();await __acCalme(600);
     o.cartesAvant=[...document.querySelectorAll('main .fold-head .fh-t')].map(e=>e.textContent.trim());
@@ -11276,7 +11276,7 @@ await sec('Éditeur · A390 A521 Structure en liste, bloc sur sa page, aperçu f
     o.essai=Runtime.started&&Runtime.essai;o.vives=Object.keys(liveSessions).length;
     o.quai=[...document.querySelectorAll('#sessionDock .sd-key:not([hidden])')].map(k=>k.id);
     o.cartesSession=document.querySelectorAll('main [data-sessfold]').length;
-    document.getElementById('hdrBack').click();await __acCalme(400);
+    __acSortir();await __acCalme(400);
     o.replisIntacts=JSON.stringify([...mdFoldGet(id)])===replis0;
     return o;});
   t('éditeur 390 px : Identité en rangées, la Structure en liste dans le fil (A521), les blocs n\'y sont plus',
@@ -15096,7 +15096,7 @@ await sec('A729 · coller le Markdown d’un autre protocole emporte ses images'
       // Un bloc ouvert reste en texte : l'image se dessine quand il se referme (Échap), comme tout bloc collé.
       if(live){ta.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await __acCalme(300);}
       o.vue=[...document.querySelectorAll(live?'#mdDoc img':'#mdPreview img')].filter(x=>x.getAttribute('src')===imgUrl(D)).length;   // A1070 : l'image affichée porte son adresse locale
-      document.getElementById('hdrBack').click();await __acCalme(600);
+      __acSortir();await __acCalme(600);
       await openProtocolRead('p729b');await __acCalme(400);o.lu=document.querySelectorAll('.md-body figure.md-fig img').length;
       o.src=(protocols.find(x=>x.id==='p729a').images||[]).length;
       // Un protocole où le collage a été fait AVANT le correctif retrouve son image en ouvrant l'éditeur.
@@ -18504,7 +18504,7 @@ await sec('A1093-A1095 · revenir d’un éditeur à sa place, l’ouvrir à la 
   await page.evaluate(()=>[...document.querySelectorAll('.card-open')].find(x=>/Aide 2/.test(x.textContent)).click());await calme(page,600);
   await page.evaluate(()=>scrollTo(0,250));await calme(page,300);const yA=await page.evaluate(()=>Math.round(scrollY));
   await page.evaluate(()=>openEdit(state.fiche.id));await calme(page,700);
-  await page.evaluate(()=>document.getElementById('hdrBack').click());await calme(page,800);
+  await page.evaluate(()=>__acSortir());await calme(page,800);
   const yA2=await page.evaluate(()=>Math.round(scrollY));
   // Protocole : à la section lue, puis retour là où l'on écrivait
   await page.evaluate(()=>openProtocolRead('pLong'));await calme(page,600);
@@ -18529,7 +18529,7 @@ await sec('A1093-A1095 · revenir d’un éditeur à sa place, l’ouvrir à la 
   await page.evaluate(()=>document.getElementById('selTog').click());await calme(page,500);const c1=await hmY();
   await page.evaluate(()=>document.querySelector('.sel-x').click());await calme(page,500);const c2=await hmY();
   await page.evaluate(()=>[...document.querySelectorAll('.card-open')].find(x=>/Aide 2/.test(x.textContent)).click());await calme(page,600);
-  await page.evaluate(()=>document.getElementById('hdrBack').click());await calme(page,700);const c3=await hmY();
+  await page.evaluate(()=>__acSortir());await calme(page,700);const c3=await hmY();
   await page.evaluate(()=>[...document.querySelectorAll('[data-ctgcat],[data-ctglib]')].find(x=>x.offsetParent)?.click());await calme(page,500);const c4=await hmY();
   t('A1093 · catalogue en volets : « Sélectionner », ✕ et le retour d’une aide gardent la hauteur de la liste ; une autre catégorie arrive en haut',
     c1===1200&&c2===1200&&c3===1200&&c4===0,JSON.stringify({c1,c2,c3,c4}));
@@ -20493,7 +20493,7 @@ await sec('IA · A1281-A1284 créer une aide avec l’IA branchée : sources, é
   const g=await page.evaluate(async()=>{window.__ko=true;openCreateDlg();await __acCalme(200);document.querySelector('#createBody .crt-iaon').click();await __acCalme(200);_crtSrv.proto={id:'pia2',ch:-1};crtSrvRender();
     document.querySelector('#createBody [data-crtecrire]').click();for(let i=0;i<40&&!document.querySelector('#createBody [role="alert"]');i++)await __acCalme(100);
     const B=document.getElementById('createBody'),o={h:(B.querySelector('.crt-h')||{}).textContent,alerte:/plafond du jour est atteint/.test((B.querySelector('[role="alert"]')||{textContent:''}).textContent),copier:!!B.querySelector('[data-atrcp]'),dem:!!(atr()[0]&&atr()[0].dem)};
-    closeCreateDlg();await __acCalme(200);if(state.view!=='library'){document.getElementById('hdrBack').click();await __acCalme(400);}suiviGo('todo');await __acCalme(400);o.row=!!document.querySelector('.atr-ko [data-atrcp]');const x=document.querySelector('.atr-ko [data-atrx]');if(x){x.click();await __acCalme(200);}o.n=atr().length;return o;});
+    closeCreateDlg();await __acCalme(200);if(state.view!=='library'){__acSortir();await __acCalme(400);}suiviGo('todo');await __acCalme(400);o.row=!!document.querySelector('.atr-ko [data-atrcp]');const x=document.querySelector('.atr-ko [data-atrx]');if(x){x.click();await __acCalme(200);}o.n=atr().length;return o;});
   t(`A1283, A1289 · ${tag} : un échec (plafond atteint) se dit dans la feuille, titré, avec « Finir par copier-coller » ; il reste dans « À traiter » jusqu’à « Retirer »`,
     g.h==='Plafond du jour atteint'&&g.alerte&&g.copier&&g.dem&&g.row&&g.n===0,JSON.stringify(g));
   t(`A1281 · ${tag} : aucune requête hors de l’origine`,!reseau.length,JSON.stringify(reseau));
@@ -22520,7 +22520,7 @@ await sec('A1544-A1546 · Les brouillons : aucun ne se perd, tous dans « Travai
   const page=await br.newPage({viewport:{width:w,height:h}});let pe=0;page.on('pageerror',e=>{pe++;console.log(e.message);});
   await page.goto(`http://127.0.0.1:${port}/index.html`,{waitUntil:'networkidle'});await amorce(page);await page.evaluate(()=>{LANCEUR_SEUIL=0;});
   const vu=async nom=>{if(process.env.AC_VUES)await page.screenshot({path:`${process.env.AC_VUES}/${w}-${nom}.png`});};
-  const sortir=async()=>{for(let i=0;i<3&&await page.evaluate(()=>state.view)!=='library';i++){await page.click('#hdrBack');await calme(page,800);if(/Read$|^read$/.test(await page.evaluate(()=>state.view)))await page.evaluate(()=>{state.view='library';render();});}};
+  const sortir=async()=>{for(let i=0;i<3&&await page.evaluate(()=>state.view)!=='library';i++){await page.evaluate(()=>__acSortir());await calme(page,800);if(/Read$|^read$/.test(await page.evaluate(()=>state.view)))await page.evaluate(()=>{state.view='library';render();});}};
   const neuf=async(k,txt)=>{await page.evaluate(k=>k==='p'?newProtocol():newFiche(),k);await calme(page,500);
     await page.evaluate(([k,t])=>{if(k==='p')state.pdraft.body=t;else state.draft.items[0].do=t;},[k,txt]);await sortir();};
   const carte=()=>page.evaluate(async()=>{state.view='library';state.homeTab='aides';render();await __acCalme(200);const ac=!!document.querySelector('.rpr');state.homeTab='todo';render();await __acCalme(300);return {ac,R:[...document.querySelectorAll('.trav-c .rpr-row')].map(r=>r.innerText.replace(/\s+/g,' ').trim())};});
@@ -23188,7 +23188,7 @@ await sec('A1584-A1588 · l’atelier : le PDF à côté du protocole, un passag
     t(`${W} · A1584 : la ligne retouchée à la main garde sa source, le texte d’origine intact`,r3[0]===2&&/20 ml\/kg\./.test(r3[1]||''),JSON.stringify(r3));
     const dans=await page.evaluate(()=>{const e=[...document.querySelectorAll('header button')].filter(b=>b.offsetParent).filter(b=>{const r=b.getBoundingClientRect();return r.right>innerWidth+1||r.left<-1;});return e.map(b=>b.id).join();});
     t(`${W} · A1585 : aucune commande de l’en-tête ne sort de l’écran`,dans==='',dans);
-    await page.evaluate(async()=>{document.querySelector('.mdb.on .mdb-ta')?.blur();document.getElementById('hdrBack').click();await __acCalme(600);});
+    await page.evaluate(async()=>{document.querySelector('.mdb.on .mdb-ta')?.blur();__acSortir();await __acCalme(600);});
     const r4=await page.evaluate(()=>({v:state.view,pub:protocols.find(x=>x.id==='pA').body,note:!!document.querySelector('[data-atlrep]'),pane:pdfModal.classList.contains('on'),w:document.documentElement.className}));
     t(`${W} · A1586 : quitté, le protocole se lit comme avant et propose « Reprendre » ; le volet suit`,r4.v==='protocolRead'&&!/Remplissage/.test(r4.pub)&&r4.note&&!r4.pane&&!/\batl-w\b/.test(r4.w),JSON.stringify(r4));
     await page.reload();await page.waitForFunction(()=>typeof protocols!=='undefined'&&protocols.some(x=>x.id==='pA'));await page.evaluate(async()=>{openProtocolRead('pA');await __acCalme(300);document.querySelector('[data-atlrep]').click();await __acCalme(900);});
@@ -23242,7 +23242,7 @@ await sec('A1589 · une mise à jour commencée sur un appareil se reprend sur u
   await ecrit(A,T0+'texte de A');await B.evaluate(()=>{atlNote('pA',{p:7});});await sync(A);await sync(B);const b4=await lit(B);
   t('A1589 · tourner une page du PDF ici ne fait pas perdre le texte écrit là-bas',/texte de A$/.test(b4.b)&&b4.vers.length===1,JSON.stringify(b4));
   // 5. Une image ajoutée pendant le travail : rien ne part sans elle, puis elle arrive.
-  await B.evaluate(()=>{document.getElementById('hdrBack').click();});await calme(B,400);await sync(A);
+  await B.evaluate(()=>{__acSortir();});await calme(B,400);await sync(A);
   const a5=await A.evaluate(async()=>{const c=document.createElement('canvas');c.width=c.height=8;c.getContext('2d').fillRect(0,0,8,8);state.pdraft.images.push({id:'imgN',data:c.toDataURL('image/png'),w:8,h:8,caption:''});state.pdraft.body+='\n\n![](img:imgN)';await parkDraftNow('p');const r=await Sync._syncAtl();await Sync._syncImages();return {r,r2:await Sync._syncAtl()};});
   await sync(B);const b5=await lit(B);
   t('A1589 · une image ajoutée monte d’abord, puis le texte part ; l’autre appareil la reçoit',!!a5.r&&!a5.r2&&b5.im===1&&/img:imgN/.test(b5.b)&&Object.keys(srv.fic).join()==='u/u1/imgN.png'&&!/base64/.test(JSON.stringify(srv.rows)),JSON.stringify({a5,b5,f:Object.keys(srv.fic)}));
@@ -23681,6 +23681,53 @@ await sec('A1607-A1609 · annoter et écrire le protocole d’un même geste : u
     const lecteur=await voir();const f=fiches[0];openRead(f.id);ensureStarted();render();await __acCalme(300);const crise=crisisOnScreen();return {lecteur,crise,session:await voir()};});
   t('A1607 · un lecteur surligne pour lui, sans « Au protocole » ; en session, ni « Annoter » ni rangée',r.lecteur.a&&r.lecteur.n>=3&&!r.lecteur.pro&&r.crise&&!r.session.a&&r.session.n===0,JSON.stringify(r));
   await page.close();
+});
+await sec('A1626 · sortir d’un éditeur : la croix demande, « Enregistrer » enregistre et ferme, la version d’avant revient', async () => {
+  for(const [W,H] of [[390,844],[1280,800]]){
+    const page=await br.newPage({viewport:{width:W,height:H}});page.on('pageerror',e=>{ko++;console.log('  ✗ ERREUR PAGE : '+e.message);});
+    await page.goto(`http://localhost:${port}/index.html`);await amorce(page);
+    const r=await page.evaluate(async()=>{const o={},q=()=>confirmModal.classList.contains('on')?document.getElementById('confirmModalTitle').textContent:'',
+      B=id=>document.getElementById(id),clic=async id=>{B(id).click();await __acCalme(600);};
+      const f0=fiches[0],id=f0.id,t0=f0.title,ud=f0.updatedAt;
+      // rien de changé : ni question ni écriture
+      await openEdit(id);await __acCalme(400);o.croix=B('hdrBack').classList.contains('croix')&&B('hdrBack').getAttribute('aria-label')==='Fermer';
+      o.pleins=[...document.querySelectorAll('.id-row button,.ed-door')].filter(b=>b.offsetWidth&&getComputedStyle(b).backgroundColor===getComputedStyle(B('hdrFin')).backgroundColor).map(b=>b.textContent.trim());
+      o.hors=[...document.querySelectorAll('.id-row button')].some(b=>b.offsetWidth&&b.getBoundingClientRect().right>innerWidth);
+      await clic('hdrBack');o.intact=[state.view,q(),fiches.find(x=>x.id===id).updatedAt===ud];
+      // changé et publié par la pause : « Continuer », puis « Ne pas garder »
+      await openEdit(id);await __acCalme(300);state.draft.title=t0+' Z';state.draft.blocks.pop();renderEditor();await edVolFin();
+      o.publie=fiches.find(x=>x.id===id).title;
+      await clic('hdrBack');o.q=[q(),B('confirmMsg').textContent,[...document.querySelectorAll('#confirmModal .win-foot button')].filter(b=>b.offsetWidth).map(b=>b.textContent)];
+      await clic('confirmNo');o.reste=[state.view,state.draft.title];
+      await clic('hdrBack');await clic('confirmAlt');const fr=fiches.find(x=>x.id===id),disque=(await Data.getAll()).find(x=>x.id===id);
+      o.rendu=[state.view,fr.title,disque.title,fr.blocks.length===f0.blocks.length,!!(await parkDe('f',id))];
+      // « Enregistrer » et ⌘S
+      await openEdit(id);await __acCalme(300);state.draft.title=t0+' Y';renderEditor();await clic('hdrFin');o.enreg=[state.view,q(),fiches.find(x=>x.id===id).title];
+      await openEdit(id);await __acCalme(300);state.draft.title=t0;renderEditor();document.dispatchEvent(new KeyboardEvent('keydown',{key:'s',metaKey:true,bubbles:true,cancelable:true}));await __acCalme(600);o.cmdS=[state.view,fiches.find(x=>x.id===id).title];
+      // titre vidé : on reprend celui d'avant
+      await openEdit(id);await __acCalme(300);state.draft.title='';renderEditor();await clic('hdrBack');o.vide=q();await clic('confirmYes');o.videFin=[state.view,fiches.find(x=>x.id===id).title];
+      // neuve : vierge s'en va sans un mot ; sans titre demande ; titrée et écartée va à la corbeille
+      state.view='library';render();newFiche();await __acCalme(400);edSecSet(null);const n0=state.draft.id;await clic('hdrBack');o.vierge=[state.view,q(),!!(await parkDe('f',n0))];
+      newFiche();await __acCalme(400);edSecSet(null);const n1=state.draft.id;state.draft.blocks[0].title='Premier bloc';renderEditor();await __acCalme(300);await clic('hdrBack');o.sansTitre=[q(),B('confirmAlt').textContent];await clic('confirmYes');o.garde=[state.view,!!(await parkDe('f',n1))];
+      newFiche();await __acCalme(400);edSecSet(null);const n2=state.draft.id;state.draft.title='Neuve à écarter';renderEditor();await edVolFin();o.nee=fiches.some(x=>x.id===n2);await clic('hdrBack');o.neuveMsg=B('confirmMsg').textContent;await clic('confirmAlt');
+      const mort=(await Data.getAll()).find(x=>x.id===n2);o.ecartee=[state.view,fiches.some(x=>x.id===n2&&!x.deletedAt),!!(mort&&mort.deletedAt)];
+      // protocole : même chemin ; l'atelier (gardé à part) ne demande rien
+      const p=blankProtocol();p.title='Proto';p.body='# A\n\nAvant';await persistProtocol(p);protocols.push(p);
+      await openProtocolEdit(p.id);await __acCalme(300);state.pdraft.body+='\n\nAprès';renderProtocolEdit();await edVolFin();o.pPub=/Après/.test(protocols.find(x=>x.id===p.id).body);await clic('hdrBack');o.pMsg=B('confirmMsg').textContent;await clic('confirmAlt');o.p=[state.view,protocols.find(x=>x.id===p.id).body];
+      atlNote(p.id,{hold:true,b:atlEmp(protocols.find(x=>x.id===p.id))});await openProtocolEdit(p.id);await __acCalme(300);state.pdraft.body+='\n\nÀ part';renderProtocolEdit();await __acCalme(300);o.fin=B('hdrFin').textContent;await clic('hdrBack');o.atl=[q(),state.view,protocols.find(x=>x.id===p.id).body,!!(await parkDe('p',p.id))];
+      await openProtocolEdit(p.id);await __acCalme(300);await clic('hdrFin');o.atlFin=[q(),state.view,/À part/.test(protocols.find(x=>x.id===p.id).body)];
+      return o;async function edVolFin(){await new Promise(r=>setTimeout(r,60));await _edVol;}});   // horloge : l'écriture part après le rendu
+    const J=JSON.stringify(r).slice(0,900);
+    t(`${W} · une croix au premier niveau, « Enregistrer » seul bouton plein, rien hors de l’écran`,r.croix&&r.pleins.join()==='Enregistrer'&&!r.hors,J);
+    t(`${W} · ouverte et laissée telle quelle : aucune question, rien d’écrit`,r.intact[0]==='read'&&!r.intact[1]&&r.intact[2],J);
+    t(`${W} · changée : trois issues, et « Continuer d’écrire » reste dans l’éditeur`,/ Z$/.test(r.publie)&&/^Quitter sans enregistrer/.test(r.q[0])&&/redevient comme à l’ouverture/.test(r.q[1])&&r.q[2].join('|')==='Enregistrer et quitter|Ne pas garder les changements|Continuer d’écrire'&&r.reste[0]==='edit'&&/ Z$/.test(r.reste[1]),J);
+    t(`${W} · « Ne pas garder » rend l’aide de l’ouverture, à l’écran et sur le disque, sans brouillon derrière`,r.rendu[0]==='read'&&!/ Z$/.test(r.rendu[1])&&r.rendu[1]===r.rendu[2]&&r.rendu[3]&&!r.rendu[4],J);
+    t(`${W} · « Enregistrer » et ⌘S enregistrent et ferment, sans question`,r.enreg[0]==='read'&&!r.enreg[1]&&/ Y$/.test(r.enreg[2])&&r.cmdS[0]==='read'&&!/ Y$/.test(r.cmdS[1]),J);
+    t(`${W} · titre vidé : « Reprendre » remet celui d’avant`,r.vide==='Le titre est vide'&&r.videFin[0]==='read'&&!!r.videFin[1],J);
+    t(`${W} · neuve : vierge s’efface sans un mot ; sans titre, elle se garde en brouillon ou s’abandonne`,r.vierge[0]==='library'&&!r.vierge[1]&&!r.vierge[2]&&/pas de titre/.test(r.sansTitre[0])&&/sans la garder/.test(r.sansTitre[1])&&r.garde[0]==='library'&&r.garde[1],J);
+    t(`${W} · neuve déjà dans la bibliothèque et écartée : à la corbeille, et l’écran le dit avant`,r.nee&&/corbeille/.test(r.neuveMsg)&&r.ecartee[0]==='library'&&!r.ecartee[1]&&r.ecartee[2],J);
+    t(`${W} · un protocole suit la même règle ; dans l’atelier la croix ne demande rien et « Terminer » publie`,r.pPub&&/^Sans enregistrer, le protocole/.test(r.pMsg)&&r.p[0]==='protocolRead'&&!/Après/.test(r.p[1])&&r.fin==='Terminer'&&!r.atl[0]&&!/À part/.test(r.atl[2])&&r.atl[3]&&!r.atlFin[0]&&r.atlFin[1]==='protocolRead'&&r.atlFin[2],J);
+    await page.close();}
 });
 const bilanSec=sec.bilan();
 await br.close();srv.close();

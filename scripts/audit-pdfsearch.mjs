@@ -141,7 +141,7 @@ try {
 
   // Sortir de l'éditeur (l'écriture est continue : le document est déjà dans la fiche).
   /* A997 : depuis une section du téléphone, « ‹ » ramène d'abord au sommaire, puis sort. */
-  for (let i = 0; i < 3 && await page.evaluate(() => document.body.classList.contains('view-edit')); i++) { await page.click('#hdrBack'); await page.waitForTimeout(400); }   // horloge : le retour est gardé contre le double tap
+  for (let i = 0; i < 3 && await page.evaluate(() => document.body.classList.contains('view-edit')); i++) { await page.evaluate(() => __acSortir()); await page.waitForTimeout(400); }   // horloge : le retour est gardé contre le double tap
   await page.waitForFunction(() => !document.body.classList.contains('view-edit'));
 
   sec('le poids : un index, pas une copie du texte');
@@ -447,7 +447,7 @@ try {
   t(lireSeul.on && lireSeul.hl === 0 && lireSeul.pill, 'ouvert depuis sa rangée : ni surlignage ni pilule (on vient lire)', JSON.stringify(lireSeul));
   await page.evaluate(() => closePdfViewer());
   // La feuille « Consulter » est restée dessous : on la ferme par son ✕ avant de sortir.
-  await page.click('#hdrBack');
+  await page.evaluate(() => __acSortir());
   await page.waitForFunction(() => document.body.classList.contains('view-home'));
 
   sec('résilience — réinitialiser l’index');

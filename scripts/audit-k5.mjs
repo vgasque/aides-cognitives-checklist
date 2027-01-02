@@ -101,11 +101,11 @@ t('le retour ramène à l’éditeur', d.retourEditeur);
    l'état d'AVANT la modification, et son origine (`src:'edit'`, A1004). */
 console.log('=== un point de version par séance de modification ===');
 const e=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
-  const id=state.draft.id; for(let i=0;i<3&&state.view==='edit';i++){document.getElementById('hdrBack').click();await w(800);}   // A997 : au téléphone, « ‹ » ramène d'abord d'une section au sommaire
+  const id=state.draft.id; for(let i=0;i<3&&state.view==='edit';i++){__acSortir();await w(800);}   // A997 : au téléphone, « ‹ » ramène d'abord d'une section au sommaire
   const av=(await Data.getBackups(id)).length;
   await openEdit(id); await __acCalme(500);
   const ouv=(await Data.getBackups(id)).length;
-  for(let i=0;i<3&&state.view==='edit';i++){document.getElementById('hdrBack').click();await w(800);}
+  for(let i=0;i<3&&state.view==='edit';i++){__acSortir();await w(800);}
   const sorti=(await Data.getBackups(id)).length;
   await openEdit(id); await __acCalme(500);
   if(typeof edSecSet==='function')edSecSet('ident');
@@ -213,7 +213,7 @@ await p.setViewportSize({width:900,height:900});
    mesure des valeurs ABSOLUES dans un fixture partagé mesure le fixture, pas la propriété. */
 const g=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   const id=state.draft.id;
-  for(let i=0;i<3&&state.view==='edit';i++){document.getElementById('hdrBack').click();await w(800);}   // A997 : au téléphone, « ‹ » ramène d'abord d'une section au sommaire
+  for(let i=0;i<3&&state.view==='edit';i++){__acSortir();await w(800);}   // A997 : au téléphone, « ‹ » ramène d'abord d'une section au sommaire
   await openEdit(id); await __acCalme(600);
   const nb=()=>document.querySelectorAll('.blk .li').length;
   const pub=()=>((fiches.find(f=>f.id===id)||{blocks:[]}).blocks||[]).reduce((a,b)=>a+bItems(b).length,0);
@@ -295,7 +295,7 @@ const g3=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   document.querySelector('.blk .li-set').click(); await __acCalme(250);
   document.querySelector('#stepSetBody [data-rmstep]').click(); await __acCalme(250);
   const av=_edUndo.length;
-  for(let i=0;i<3&&state.view==='edit';i++){document.getElementById('hdrBack').click();await w(800);}   // A997 : au téléphone, « ‹ » ramène d'abord d'une section au sommaire
+  for(let i=0;i<3&&state.view==='edit';i++){__acSortir();await w(800);}   // A997 : au téléphone, « ‹ » ramène d'abord d'une section au sommaire
   return {av,apres:_edUndo.length,cache:document.getElementById('hdrUndo').hidden};});
 t('quitter l’éditeur vide l’anneau', g3.av>0&&g3.apres===0&&g3.cache, JSON.stringify(g3));
 
@@ -533,7 +533,7 @@ console.log('=== v4.77.0 : l’éditeur suit les paliers ===');
 /* On REVIENT dans l'éditeur : le bloc précédent finit dans l'aperçu d'essai (`state.previewFrom`),
    et rendre l'éditeur par-dessus une vue de lecture ne mesurerait rien de réel. */
 await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
-  if(state.previewFrom){document.getElementById('hdrBack').click();await w(800);}
+  if(state.previewFrom){__acSortir();await w(800);}
   if(state.view!=='edit'){const f=fiches.find(x=>!x.deletedAt);await openEdit(f.id);await w(700);}});
 await calme(p, 400);
 {
@@ -666,7 +666,7 @@ t('minuteur, compteur, complication : chacun arrive DANS l’écran, et s’écr
 console.log('=== v4.78.0 : la galerie agrège, les cartes se ressemblent ===');
 await p.setViewportSize({width:900,height:900});
 const V=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
-  if(state.previewFrom){document.getElementById('hdrBack').click();await w(800);}
+  if(state.previewFrom){__acSortir();await w(800);}
   if(state.view!=='edit'){const f=fiches.find(x=>!x.deletedAt);await openEdit(f.id);await w(700);}
   const d=state.draft;
   const px='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -759,7 +759,7 @@ console.log('=== v4.78.0 : le placard d’essai ne survit pas au retour en édit
 const V2=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
   document.getElementById('hdrPreview').click();await w(800);
   const enEssai=document.querySelector('header.bar').classList.contains('ess');
-  document.getElementById('hdrBack').click();await w(900);
+  __acSortir();await w(900);
   const bar=document.querySelector('header.bar');
   return {enEssai,apres:bar.classList.contains('ess'),
     bandeau:document.getElementById('crisisBand').classList.contains('ess'),vue:state.view};});
@@ -768,7 +768,7 @@ t('… et le retour en édition la RETIRE', !V2.apres&&!V2.bandeau, JSON.stringi
 
 console.log('=== v4.78.0 : chronomètre, champs numériques, cible de défilement ===');
 const W=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
-  if(state.previewFrom){document.getElementById('hdrBack').click();await w(800);}
+  if(state.previewFrom){__acSortir();await w(800);}
   if(state.view!=='edit'){const f=fiches.find(x=>!x.deletedAt);await openEdit(f.id);await w(700);}
   const d=state.draft;
   d.timers=[];d.counters=[];renderEditor();await __acCalme(400);
@@ -834,7 +834,7 @@ t('les champs numériques ont le gabarit des champs de leur feuille',
 
 console.log('=== v4.79.0 : ce qui est inerte pendant un déplacement en a l’air ===');
 const G=await p.evaluate(async()=>{const w=m=>new Promise(r=>setTimeout(r,m));
-  if(state.previewFrom){document.getElementById('hdrBack').click();await w(800);}
+  if(state.previewFrom){__acSortir();await w(800);}
   if(state.view!=='edit'){const f=fiches.find(x=>!x.deletedAt);await openEdit(f.id);await w(700);}
   const d=state.draft;
   setList(d,'confirmation',['Un critère','Deux']);renderEditor();await __acCalme(450);
