@@ -156,6 +156,7 @@ final class EssaisMinuteurs: EssaisCommuns {
     func testLesBoutonsDuCycleRestentApresLEcheance() throws {
         minuteursCourts = true   // cycle de 20 s : fenêtre de 5 s
         try lancerLeCycle()
+        let depart = Date.now
         let faite = app.buttons.matching(NSPredicate(format: "label == 'Analyse du rythme'")).firstMatch, racs = app.buttons["RACS"]
         func secondes() -> Int? { temps().split(separator: ":").last.flatMap { Int($0) } }
         // Le temps remonte : le cycle vient de repartir. Un simulateur lent le voit trop tard : on prend le tour suivant.
@@ -171,18 +172,20 @@ final class EssaisMinuteurs: EssaisCommuns {
         if !faite.exists || !racs.exists { throw echec("à l'échéance, « ✓ Analyse du rythme » ou « RACS » n'est plus là") }
         // Le numéro où l'on est, lu Conduite ouverte (fermée, la ligne entière est un bouton « Ouvrir la Conduite »).
         let touche = temps()
+        // On touche juste après une échéance : le nombre de tours de 20 s, arrondi, dit laquelle — la première a pu être manquée.
+        let tours = Int((Date.now.timeIntervalSince(depart) / 20).rounded())
         faite.tap()
         try constater("« ✓ Analyse » fait repartir le temps", delai: 3) { (secondes() ?? 0) >= 18 }
         try ouvrirConduite()
-        let numero = (2...6).first { present("Cycle \($0)") }
+        let numero = (2...8).first { present("Cycle \($0)") }
         guard let numero else { throw echec("aucun numéro de cycle (touché à \(touche))") }
         try fermerConduite()
         try echeance()
         guard racs.exists else { throw echec("« RACS » n'est plus là juste après l'échéance") }
         racs.press(forDuration: 1.3)
         try constater("« RACS » maintenu juste après l'échéance arrête le cycle") { self.present("Nouvel arrêt") }
-        // Deux échéances et un « ✓ Analyse » : la session en compte deux, pas trois.
-        if numero != 2 { throw echec("« ✓ Analyse » juste après l'échéance a compté un second cycle : cycle \(numero)") }
+        // L'échéance a déjà compté son cycle : « ✓ Analyse » ne doit pas en ajouter un.
+        if numero != tours + 1 { throw echec("« ✓ Analyse » juste après l'échéance : cycle \(numero), \(tours + 1) attendu") }
     }
 
     /// Sortir de la session, PUIS de l'app : le système doit tout de même prévenir à l'heure.
