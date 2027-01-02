@@ -10,6 +10,7 @@ struct SousBloc: View {
     let aide: Aide
     let session: Session
     @State private var ouverte: Feuille?
+    @Environment(\.dynamicTypeSize) private var tailleTexte
 
     enum Feuille: Identifiable, Hashable {
         case memoire, revue(String), liste(Role), references, local
@@ -70,16 +71,28 @@ struct SousBloc: View {
     private var filet: some View { Rectangle().fill(Color.Contrat.line).frame(height: 1).padding(.leading, 54) }
 
     private func rangee(_ titre: String, _ symbole: String, _ compte: String, _ f: Feuille, teinte: Color = Color.Contrat.ink2) -> some View {
-        Button { ouverte = f } label: {
-            HStack(spacing: 12) {
+        // Très grand texte : le compte et le chevron passent sous le nom, sinon coupé (« Re-cher-cher », A2158).
+        let serre = tailleTexte.isAccessibilitySize
+        let nombre = Text(compte).font(.ui(Mesure.tItem, .regular)).monospacedDigit().foregroundStyle(Color.Contrat.ink2)
+        let chevron = Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.Contrat.ink3)
+            .accessibilityHidden(true)
+        return Button { ouverte = f } label: {
+            HStack(alignment: serre ? .top : .center, spacing: 12) {
                 Image(systemName: symbole).font(.system(size: 19, weight: .medium)).foregroundStyle(teinte).frame(width: 26)
                     .accessibilityHidden(true)
-                Text(titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                let nom = Text(titre).font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Text(compte).font(.ui(Mesure.tItem, .regular)).monospacedDigit().foregroundStyle(Color.Contrat.ink2)
-                Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.Contrat.ink3)
-                    .accessibilityHidden(true)
+                if serre {
+                    VStack(alignment: .leading, spacing: 4) {
+                        nom.motsEntiers(titre, .ui(Mesure.tItem, .semibold))
+                        HStack(spacing: 10) { if !compte.isEmpty { nombre }; chevron }
+                    }
+                } else {
+                    nom
+                    Spacer(minLength: 8)
+                    nombre
+                    chevron
+                }
             }
             .padding(.horizontal, 16).padding(.vertical, 10)
             .frame(maxWidth: .infinity, minHeight: Mesure.rowH)
@@ -151,12 +164,13 @@ struct RevueContenu: View {
     let aide: Aide
     let session: Session
     let revue: Bloc
+    @Environment(\.dynamicTypeSize) private var tailleTexte
 
     var body: some View {
         let hypotheses = aide.items(du: revue)
         let e = session.etatRevue(revue.id, aide: aide)
         VStack(alignment: .leading, spacing: 8) {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], spacing: 8) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: tailleTexte.isAccessibilitySize ? 300 : 150), spacing: 8)], spacing: 8) {
                 ForEach(Array(hypotheses.enumerated()), id: \.element.id) { i, h in
                     let on = session.estCochee(revue: revue.id, i)
                     Button {

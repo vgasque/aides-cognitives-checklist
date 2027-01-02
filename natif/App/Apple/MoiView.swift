@@ -195,8 +195,10 @@ struct MoiView: View {
                     .frame(width: 48, height: 48).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(compte.session.map { adresseSecable($0.email) } ?? "Se connecter ou créer un compte")
+                let nom = Text(compte.session.map { adresseSecable($0.email) } ?? "Se connecter ou créer un compte")
                     .font(.ui(Mesure.tItem, .semibold)).foregroundStyle(Color.Contrat.ink)
+                // Une adresse se coupe où l'on veut ; des mots, jamais en leur milieu (A2158).
+                if compte.session == nil { nom.motsEntiers("Se connecter ou créer un compte", .ui(Mesure.tItem, .semibold)) } else { nom }
                 Text(compte.connecte ? synchro.phrase : "Facultatif : tout marche sans compte")
                     .font(.ui(Mesure.tBody, .regular)).foregroundStyle(Color.Contrat.ink2)
             }
