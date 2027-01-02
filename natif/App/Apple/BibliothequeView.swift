@@ -21,6 +21,42 @@ enum LieuBib: Hashable {
     }
 }
 
+/// La page de droite, à côté de la liste (iPad) : sa barre commence au milieu de la fenêtre, là où flottent les onglets quand la
+/// barre latérale est masquée. « Fermer » et « Masquer la liste » passaient dessous, ni vus ni touchables (A2154). Le système ne
+/// la descend que si l'on masque la barre latérale page OUVERTE : on regarde donc où elle est, et l'on n'ajoute une rangée que
+/// s'il ne l'a pas fait. Un vrai cadre : une marge de zone sûre n'atteint pas la barre d'une pile.
+private struct SousLesOnglets: ViewModifier {
+    let possible: Bool
+    let haut: CGFloat?
+    /// 48 points de marge en font 58 à l'écran : la page quitte la barre d'état (mesuré, iPad 11 et 13).
+    private static let rangee: CGFloat = 48, effet: CGFloat = 58
+    /// Sous sa barre, le contenu commence vers 85 quand elle est à la hauteur des onglets, vers 145 quand elle est dessous.
+    private static let seuil: CGFloat = 115
+    /// Vrai d'emblée : une page qui s'ouvre naît à sa place.
+    @State private var dessous = true
+    /// La barre latérale vient de partir : le système descend peut-être la page, on le laisse finir.
+    @State private var attend = false
+    private var descend: Bool { possible && dessous && !attend }
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.top, descend ? Self.rangee : 0)
+            .onChange(of: haut) { _, _ in juger() }
+            .onChange(of: possible) { _, p in attend = p }
+            .task(id: attend) {
+                guard attend else { return }
+                try? await Task.sleep(for: .milliseconds(600))
+                guard !Task.isCancelled else { return }
+                attend = false   // `dessous` a suivi la page pendant l'attente
+            }
+    }
+
+    private func juger() {
+        guard let haut else { return }
+        dessous = haut - (descend ? Self.effet : 0) < Self.seuil
+    }
+}
+
 struct BibliothequeView: View {
     /// Ouverte depuis la barre latérale sur une collection : elle en est la racine.
     var collection: String? = nil
@@ -37,6 +73,10 @@ struct BibliothequeView: View {
     /// redessinait (A2136).
     @State private var large: Bool?
     nonisolated private static let deux: CGFloat = 840
+    /// La barre latérale est masquée : les onglets flottent en haut de la fenêtre (A2154).
+    @State private var ongletsEnHaut = false
+    /// Où commence le contenu de la page ouverte, sous sa barre.
+    @State private var hautPage: CGFloat?
     /// La liste s'efface pendant la lecture (A2136), comme dans la PWA où un élément prend toute la page. Le choix est gardé ; la
     /// liste revient quand l'élément se ferme.
     @AppStorage("listeMasquee") private var seul = false
@@ -74,6 +114,7 @@ struct BibliothequeView: View {
                         Rectangle().fill(Color.Contrat.line).frame(width: masquee ? 0 : 1).ignoresSafeArea()
                         NavigationStack {
                             DetailElement(id: ouvert)
+                                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { hautPage = $0 }
                                 .navigationDestination(for: String.self) { DetailElement(id: $0) }
                                 .toolbar {
                                     ToolbarItem(placement: .cancellationAction) {
@@ -87,6 +128,7 @@ struct BibliothequeView: View {
                                     }
                                 }
                         }
+                        .modifier(SousLesOnglets(possible: ongletsEnHaut && !masquee, haut: hautPage))
                         .id(ouvert)
                     }
                 }
@@ -102,6 +144,8 @@ struct BibliothequeView: View {
         }
         // Un iPad de 11 pouces passe de deux colonnes à une quand on le tourne : jamais sous une session ou un PDF (A2142).
         .mesureTenue(Bool.self, sousCouvert: true) { $0.size.width >= Self.deux } action: { large = $0 }
+        // La barre latérale ne pousse plus la page : les onglets sont en haut.
+        .mesureTenue(Bool.self, sousCouvert: true) { $0.frame(in: .global).minX < 100 } action: { ongletsEnHaut = $0 }
         .onChange(of: cote) { _, c in
             guard !c else { return }
             // De côté à parcours : le même lieu, et l'élément ouvert par-dessus.

@@ -833,3 +833,17 @@ et réécrivait `versions.json` en entier (13,5 Mo) : quarante fois. Le lot l'é
 app tuée entre les deux garde l'ancien élément, ou le nouveau avec sa copie, jamais un remplacement sans copie.
 
 Règle : dans une boucle de la synchro, rien ne s'écrit par ligne ; ce qui sauve s'écrit avant ce qui remplace. Essais `LotRemplace`.
+
+## A2154 — Une page à côté d'une liste ne passe plus sous les onglets
+
+Mesuré sur iPad Pro 11 couché, barre latérale masquée, un protocole ouvert à côté de la liste : « Fermer » (x = 375-411) et « Masquer la
+liste » (x = 427-466) étaient derrière les onglets qui flottent en haut (x = 378-831, même hauteur, y = 36). Toucher l'un répondait
+« Accueil ». Même chose sur iPad 13 debout.
+
+Le système descend lui-même la page (y = 100) quand on masque la barre latérale page ouverte, et toujours dans « Moi » ; il ne le fait pas
+quand la page s'ouvre barre déjà masquée. Une première version descendait la page dans tous les cas : 58 points de vide en trop quand le
+système l'avait déjà fait. `SousLesOnglets` regarde donc où commence la page et n'ajoute sa rangée que si la barre est à la hauteur des
+onglets ; « Moi » n'y touche pas. Liste masquée ou barre latérale ouverte, rien ne change.
+
+Écarté : mettre ces boutons à droite (cinq commandes dans 340 points, le système en cacherait) ; les mettre dans la liste (le retour d'une
+page poussée resterait caché). Essai `testPageACoteSousLesOngletsIPad`.
